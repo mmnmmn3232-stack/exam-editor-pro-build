@@ -1,7 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:cross_file/cross_file.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
@@ -28,7 +27,7 @@ class BackupService {
           final imagePath = item['content'] as String? ?? '';
           final image = File(imagePath);
           if (!await image.exists()) continue;
-          item['content'] = 'backup-image|' + p.basename(imagePath) + '|' + base64Encode(await image.readAsBytes());
+          item['content'] = 'backup-image|${p.basename(imagePath)}|${base64Encode(await image.readAsBytes())};
         }
       }
       map['document_json'] = jsonEncode(content);
@@ -36,7 +35,7 @@ class BackupService {
     }
     final payload = {'format': 'professional_exam_editor_backup', 'version': 1, 'exported_at': DateTime.now().toIso8601String(), 'documents': portable};
     final temporary = await getTemporaryDirectory();
-    final file = File(p.join(temporary.path, 'exam_editor_backup_' + DateTime.now().millisecondsSinceEpoch.toString() + '.json'));
+    final file = File(p.join(temporary.path, 'exam_editor_backup_${DateTime.now().millisecondsSinceEpoch}.json'));
     await file.writeAsString(const JsonEncoder.withIndent('  ').convert(payload), flush: true);
     await Share.shareXFiles([XFile(file.path)], text: 'نسخة احتياطية من محرر الامتحانات الاحترافي');
   }
@@ -68,7 +67,7 @@ class BackupService {
           final parts = value.split('|');
           if (parts.length != 3) throw const FormatException('بيانات صورة غير صالحة في النسخة');
           final extension = p.extension(p.basename(parts[1]));
-          final target = File(p.join(assets.path, 'restored_' + DateTime.now().microsecondsSinceEpoch.toString() + '_' + imported.toString() + (extension.isEmpty ? '.img' : extension)));
+          final target = File(p.join(assets.path, 'restored_${DateTime.now().microsecondsSinceEpoch}_${imported}${extension.isEmpty ? '.img' : extension}'));
           await target.writeAsBytes(base64Decode(parts[2]), flush: true);
           item['content'] = target.path;
         }
