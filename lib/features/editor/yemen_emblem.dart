@@ -13,7 +13,7 @@ class YemenEmblem extends StatelessWidget {
     opacity: opacity.clamp(0.0, 1.0).toDouble(),
     child: CustomPaint(
       size: Size.square(size),
-      painter: _YemenEaglePainter(),
+      painter: const YemenEaglePainter(),
     ),
   );
 }
@@ -29,7 +29,6 @@ class YemenEaglePainter extends CustomPainter {
     canvas.scale(scale);
     final gold = Color(0xFFB28A35).withValues(alpha: opacity);
     final darkGold = Color(0xFF80601F).withValues(alpha: opacity);
-    final blue = Color(0xFF174B70).withValues(alpha: opacity);
     final red = Color(0xFFCE2929).withValues(alpha: opacity);
     final black = Color(0xFF222222).withValues(alpha: opacity);
     final white = Color(0xFFF9F7EF).withValues(alpha: opacity);
