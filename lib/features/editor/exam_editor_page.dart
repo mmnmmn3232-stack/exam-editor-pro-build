@@ -6,6 +6,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:uuid/uuid.dart';
+import '../../app/app_locale.dart';
 import '../../data/exam_database.dart';
 import '../../models/exam_document.dart';
 import 'yemen_emblem.dart';
@@ -85,14 +86,14 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
       setState(() { _saving = false; _dirty = _saveQueued; });
       if (!quiet && !_saveQueued) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('تم حفظ الامتحان على الجهاز')),
+          const SnackBar(content: Text(AppLocale.text('تم حفظ الامتحان على الجهاز', 'Exam saved on this device'))),
         );
       }
     } catch (error) {
       if (!mounted) return;
       setState(() => _saving = false);
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('تعذر الحفظ: $error')),
+        SnackBar(content: Text('${AppLocale.text('تعذر الحفظ', 'Could not save')}: $error')),
       );
     }
     if (mounted && _saveQueued) {
@@ -152,7 +153,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     } catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('تعذر إدراج الصورة: $error')),
+        SnackBar(content: Text('${AppLocale.text('تعذر إدراج الصورة', 'Could not insert image')}: $error')),
       );
     }
   }
@@ -162,15 +163,15 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     final value = await showDialog<String>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text(element.type == 'question' ? 'تحرير السؤال' : 'تحرير النص'),
+        title: Text(element.type == 'question' ? AppLocale.text('تحرير السؤال', 'Edit question') : AppLocale.text('تحرير النص', 'Edit text')),
         content: TextField(
           controller: controller, autofocus: true, minLines: 2, maxLines: 6,
-          textDirection: TextDirection.rtl,
+          textDirection: AppLocale.languageCode.value == 'en' ? TextDirection.ltr : TextDirection.rtl,
           decoration: const InputDecoration(border: OutlineInputBorder()),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('إلغاء')),
-          FilledButton(onPressed: () => Navigator.pop(context, controller.text), child: const Text('تطبيق')),
+          TextButton(onPressed: () => Navigator.pop(context), child: Text(AppLocale.text('إلغاء', 'Cancel'))),
+          FilledButton(onPressed: () => Navigator.pop(context, controller.text), child: Text(AppLocale.text('تطبيق', 'Apply'))),
         ],
       ),
     );
@@ -206,7 +207,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
   void _deletePage() {
     if (_pages.length <= 1) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('يجب أن يحتوي الامتحان على صفحة واحدة على الأقل')),
+        const SnackBar(content: Text(AppLocale.text('يجب أن يحتوي الامتحان على صفحة واحدة على الأقل', 'An exam must contain at least one page'))),
       );
       return;
     }
@@ -236,14 +237,14 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     textDirection: TextDirection.rtl,
     child: Scaffold(
       appBar: AppBar(
-        title: const Text('محرر الامتحان'),
+        title: Text(AppLocale.text('محرر الامتحان', 'Exam Editor')),
         actions: [
           if (_dirty) const Padding(
             padding: EdgeInsets.symmetric(horizontal: 4),
-            child: Center(child: Text('غير محفوظ', style: TextStyle(fontSize: 11))),
+            child: Center(child: Text(AppLocale.text('غير محفوظ', 'Unsaved'), style: const TextStyle(fontSize: 11))),
           ),
           IconButton(
-            tooltip: 'حفظ', onPressed: _saving ? null : () => _save(),
+            tooltip: AppLocale.text('حفظ', 'Save'), onPressed: _saving ? null : () => _save(),
             icon: _saving
               ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
               : const Icon(Icons.save_outlined),
@@ -255,47 +256,47 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
           padding: const EdgeInsets.fromLTRB(12, 12, 12, 8),
           child: Row(children: [
             Expanded(child: TextField(focusNode: _titleFocus, controller: _title, decoration: const InputDecoration(
-              labelText: 'عنوان الامتحان', isDense: true, border: OutlineInputBorder()))),
+              labelText: AppLocale.text('عنوان الامتحان', 'Exam title'), isDense: true, border: OutlineInputBorder()))),
             const SizedBox(width: 8),
             Expanded(child: TextField(focusNode: _subjectFocus, controller: _subject, decoration: const InputDecoration(
-              labelText: 'المادة', isDense: true, border: OutlineInputBorder()))),
+              labelText: AppLocale.text('المادة', 'Subject'), isDense: true, border: OutlineInputBorder()))),
           ]),
         ),
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
           child: Row(children: [
-            _tool(Icons.help_outline, 'إضافة سؤال', () => _add('question')),
+            _tool(Icons.help_outline, AppLocale.text('إضافة سؤال', 'Add question'), () => _add('question')),
             const SizedBox(width: 8),
-            _tool(Icons.text_fields, 'إضافة نص', () => _add('text')),
+            _tool(Icons.text_fields, AppLocale.text('إضافة نص', 'Add text'), () => _add('text')),
             const SizedBox(width: 8),
-            _tool(Icons.image_outlined, 'إدراج صورة', _addImage),
+            _tool(Icons.image_outlined, AppLocale.text('إدراج صورة', 'Insert image'), _addImage),
             const SizedBox(width: 8),
-            _tool(Icons.edit, 'تحرير المحدد', () {
+            _tool(Icons.edit, AppLocale.text('تحرير المحدد', 'Edit selected'), () {
               final found = _page.elements.where((e) => e.id == _selectedId);
               if (found.isNotEmpty) _edit(found.first);
             }),
             const SizedBox(width: 8),
-            _tool(Icons.delete_outline, 'حذف المحدد', _delete),
+            _tool(Icons.delete_outline, AppLocale.text('حذف المحدد', 'Delete selected'), _delete),
             const SizedBox(width: 8),
-            _tool(Icons.add_box_outlined, 'صفحة جديدة', _addPage),
+            _tool(Icons.add_box_outlined, AppLocale.text('صفحة جديدة', 'New page'), _addPage),
             const SizedBox(width: 8),
-            _tool(Icons.remove_circle_outline, 'حذف الصفحة', _deletePage),
+            _tool(Icons.remove_circle_outline, AppLocale.text('حذف الصفحة', 'Delete page'), _deletePage),
             const SizedBox(width: 8),
-            _tool(Icons.tune, 'تنسيق الورقة', _editSheetSettings),
+            _tool(Icons.tune, AppLocale.text('تنسيق الورقة', 'Sheet layout'), _editSheetSettings),
           ]),
         ),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
           child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
             IconButton(
-              tooltip: 'الصفحة السابقة',
+              tooltip: AppLocale.text('الصفحة السابقة', 'Previous page'),
               onPressed: _pageIndex > 0 ? () => _selectPage(_pageIndex - 1) : null,
               icon: const Icon(Icons.chevron_right),
             ),
-            Text('صفحة ${_pageIndex + 1} من ${_pages.length}'),
+            Text(AppLocale.languageCode.value == 'en' ? 'Page ${_pageIndex + 1} of ${_pages.length}' : 'صفحة ${_pageIndex + 1} من ${_pages.length}'),
             IconButton(
-              tooltip: 'الصفحة التالية',
+              tooltip: AppLocale.text('الصفحة التالية', 'Next page'),
               onPressed: _pageIndex < _pages.length - 1 ? () => _selectPage(_pageIndex + 1) : null,
               icon: const Icon(Icons.chevron_left),
             ),
@@ -370,7 +371,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
               style: Theme.of(context).textTheme.bodySmall)),
             FilledButton.icon(
               onPressed: _saving ? null : () => _save(),
-              icon: const Icon(Icons.save, size: 18), label: Text(_saving ? 'حفظ...' : 'حفظ')),
+              icon: const Icon(Icons.save, size: 18), label: Text(_saving ? AppLocale.text('حفظ...', 'Saving...') : AppLocale.text('حفظ', 'Save'))),
           ]),
         ),
       ]),
@@ -474,7 +475,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
       context: context,
       builder: (dialogContext) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
-          title: const Text('تنسيق ورقة الامتحان'),
+          title: const Text(AppLocale.text('تنسيق ورقة الامتحان', 'Exam sheet layout')),
           content: SizedBox(
             width: 420,
             child: SingleChildScrollView(
@@ -487,33 +488,33 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
                     maxLines: 5,
                     textDirection: TextDirection.rtl,
                     decoration: const InputDecoration(
-                      labelText: 'الترويسة اليمنى (كل سطر منفصل)',
+                      labelText: AppLocale.text('الترويسة اليمنى (كل سطر منفصل)', 'Right header (one line per row)'),
                       border: OutlineInputBorder(),
                     ),
                   ),
                   const SizedBox(height: 10),
-                  TextField(controller: grade, decoration: const InputDecoration(labelText: 'حقل الصف')),
-                  TextField(controller: subject, decoration: const InputDecoration(labelText: 'حقل المادة')),
-                  TextField(controller: date, decoration: const InputDecoration(labelText: 'حقل التاريخ')),
+                  TextField(controller: grade, decoration: const InputDecoration(labelText: AppLocale.text('حقل الصف', 'Grade field'))),
+                  TextField(controller: subject, decoration: const InputDecoration(labelText: AppLocale.text('حقل المادة', 'Subject field'))),
+                  TextField(controller: date, decoration: const InputDecoration(labelText: AppLocale.text('حقل التاريخ', 'Date field'))),
                   const SizedBox(height: 10),
                   TextField(
                     controller: examTitle,
                     textDirection: TextDirection.rtl,
-                    decoration: const InputDecoration(labelText: 'عنوان الاختبار'),
+                    decoration: const InputDecoration(labelText: AppLocale.text('عنوان الاختبار', 'Exam heading')),
                   ),
                   TextField(
                     controller: instruction,
                     textDirection: TextDirection.rtl,
-                    decoration: const InputDecoration(labelText: 'تعليمات الإجابة'),
+                    decoration: const InputDecoration(labelText: AppLocale.text('تعليمات الإجابة', 'Answer instructions')),
                   ),
                   SwitchListTile(
                     contentPadding: EdgeInsets.zero,
-                    title: const Text('إظهار العلامة المائية'),
+                    title: Text(AppLocale.text('إظهار العلامة المائية', 'Show watermark')),
                     value: showWatermark,
                     onChanged: (value) => setDialogState(() => showWatermark = value),
                   ),
                   Row(children: [
-                    const Expanded(child: Text('شفافية العلامة المائية')),
+                    Expanded(child: Text(AppLocale.text('شفافية العلامة المائية', 'Watermark opacity'))),
                     Text('${(opacity * 100).round()}%'),
                   ]),
                   Slider(
@@ -523,7 +524,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
                     onChanged: (value) => setDialogState(() => opacity = value),
                   ),
                   Row(children: [
-                    const Expanded(child: Text('حجم العلامة المائية')),
+                    Expanded(child: Text(AppLocale.text('حجم العلامة المائية', 'Watermark size'))),
                     Text('${(watermarkScale * 100).round()}%'),
                   ]),
                   Slider(
@@ -556,7 +557,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
                   watermarkScale: watermarkScale,
                 ),
               ),
-              child: const Text('حفظ التعديلات'),
+              child: Text(AppLocale.text('حفظ التعديلات', 'Save changes')),
             ),
           ],
         ),
