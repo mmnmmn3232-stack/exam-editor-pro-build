@@ -1,6 +1,7 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:uuid/uuid.dart';
+import '../../app/app_locale.dart';
 import '../../data/exam_database.dart';
 import '../../models/exam_document.dart';
 import '../editor/exam_editor_page.dart';
@@ -31,7 +32,7 @@ class _ExamHomePageState extends State<ExamHomePage> {
   Future<void> _create() async {
     final now = DateTime.now();
     final doc = ExamDocument(
-      id: const Uuid().v4(), title: 'امتحان جديد', subject: 'المادة',
+      id: const Uuid().v4(), title: AppLocale.text('امتحان جديد', 'New exam'), subject: AppLocale.text('المادة', 'Subject'),
       createdAt: now,
     );
     await ExamDatabase.instance.save(doc);
@@ -53,11 +54,11 @@ class _ExamHomePageState extends State<ExamHomePage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('محرر الامتحانات الاحترافي',
-            style: TextStyle(fontWeight: FontWeight.bold)),
+        title: Text(AppLocale.text('محرر الامتحانات الاحترافي', 'Professional Exam Editor'),
+            style: const TextStyle(fontWeight: FontWeight.bold)),
         actions: [
           IconButton(
-            tooltip: 'الإعدادات',
+            tooltip: AppLocale.text('الإعدادات', 'Settings'),
             icon: const Icon(Icons.settings_outlined),
             onPressed: () {
               Navigator.of(context).push(
@@ -71,19 +72,19 @@ class _ExamHomePageState extends State<ExamHomePage> {
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _create, icon: const Icon(Icons.add),
-        label: const Text('إنشاء امتحان'),
+        label: Text(AppLocale.text('إنشاء امتحان', 'Create exam')),
       ),
       body: Directionality(
-        textDirection: TextDirection.rtl,
+        textDirection: AppLocale.languageCode.value == 'en' ? TextDirection.ltr : TextDirection.rtl,
         child: _loading
           ? const Center(child: CircularProgressIndicator())
           : _documents.isEmpty
             ? Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
                 const Icon(Icons.description_outlined, size: 64, color: Colors.blueGrey),
                 const SizedBox(height: 12),
-                const Text('لا توجد امتحانات بعد'),
+                Text(AppLocale.text('لا توجد امتحانات بعد', 'No exams yet')),
                 const SizedBox(height: 6),
-                Text('أنشئ امتحانك الأول للبدء',
+                Text(AppLocale.text('أنشئ امتحانك الأول للبدء', 'Create your first exam to get started'),
                     style: Theme.of(context).textTheme.bodySmall),
               ]))
             : ListView.separated(
