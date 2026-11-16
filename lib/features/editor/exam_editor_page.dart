@@ -309,7 +309,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
                       width: element.width * scale, height: element.height * scale,
                       child: GestureDetector(
                         onTap: () => setState(() => _selectedId = element.id),
-                        onDoubleTap: () => _edit(element),
+                        onDoubleTap: element.type == 'image' ? null : () => _edit(element),
                         onPanUpdate: (details) => _move(element, details.delta, scale),
                         onPanEnd: (_) => _save(quiet: true),
                         child: Container(
