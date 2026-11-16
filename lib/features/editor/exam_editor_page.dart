@@ -234,7 +234,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
 
   @override
   Widget build(BuildContext context) => Directionality(
-    textDirection: TextDirection.rtl,
+    textDirection: AppLocale.languageCode.value == 'en' ? TextDirection.ltr : TextDirection.rtl,
     child: Scaffold(
       appBar: AppBar(
         title: Text(AppLocale.text('محرر الامتحان', 'Exam Editor')),
@@ -540,7 +540,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialogContext),
-              child: const Text('إلغاء'),
+              child: Text(AppLocale.text('إلغاء', 'Cancel')),
             ),
             FilledButton(
               onPressed: () => Navigator.pop(
