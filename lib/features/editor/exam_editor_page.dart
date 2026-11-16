@@ -20,6 +20,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
   int _pageIndex = 0;
   ExamPage get _page => _pages[_pageIndex];
   bool _saving = false;
+  bool _saveQueued = false;
   bool _dirty = false;
 
   @override
@@ -51,13 +52,17 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
   );
 
   Future<void> _save({bool quiet = false}) async {
-    if (_saving) return;
+    if (_saving) {
+      _saveQueued = true;
+      return;
+    }
+    _saveQueued = false;
     setState(() => _saving = true);
     try {
       await ExamDatabase.instance.save(_document());
       if (!mounted) return;
-      setState(() { _saving = false; _dirty = false; });
-      if (!quiet) {
+      setState(() { _saving = false; _dirty = _saveQueued; });
+      if (!quiet && !_saveQueued) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('تم حفظ الامتحان على الجهاز')),
         );
@@ -68,6 +73,10 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('تعذر الحفظ: $error')),
       );
+    }
+    if (mounted && _saveQueued) {
+      _saveQueued = false;
+      await _save(quiet: true);
     }
   }
 
