@@ -20,6 +20,12 @@ void main() {
     expect(find.text('محرر الامتحان'), findsOneWidget);
     expect(find.text('إضافة سؤال'), findsOneWidget);
     expect(find.text('إضافة نص'), findsOneWidget);
-    expect(find.text('اختبار تجريبي'), findsOneWidget);
+    expect(
+      find.byWidgetPredicate(
+        (widget) => widget is Text && widget.data == 'اختبار تجريبي',
+      ),
+      findsOneWidget,
+    );
+    expect(find.byType(TextField), findsNWidgets(2));
   });
 }
