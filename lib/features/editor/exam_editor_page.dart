@@ -469,6 +469,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     final instruction = TextEditingController(text: _sheetSettings.instruction);
     var showWatermark = _sheetSettings.showWatermark;
     var opacity = _sheetSettings.watermarkOpacity;
+    var watermarkScale = _sheetSettings.watermarkScale;
     final result = await showDialog<ExamSheetSettings>(
       context: context,
       builder: (dialogContext) => StatefulBuilder(
@@ -521,6 +522,16 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
                     max: 0.18,
                     onChanged: (value) => setDialogState(() => opacity = value),
                   ),
+                  Row(children: [
+                    const Expanded(child: Text('حجم العلامة المائية')),
+                    Text('${(watermarkScale * 100).round()}%'),
+                  ]),
+                  Slider(
+                    value: watermarkScale.clamp(0.4, 1.2).toDouble(),
+                    min: 0.4,
+                    max: 1.2,
+                    onChanged: (value) => setDialogState(() => watermarkScale = value),
+                  ),
                 ],
               ),
             ),
@@ -542,7 +553,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
                   instruction: instruction.text,
                   showWatermark: showWatermark,
                   watermarkOpacity: opacity,
-                  watermarkScale: _sheetSettings.watermarkScale,
+                  watermarkScale: watermarkScale,
                 ),
               ),
               child: const Text('حفظ التعديلات'),
