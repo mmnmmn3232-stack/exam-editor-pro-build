@@ -16,6 +16,8 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
   late final TextEditingController _subject;
   late List<ExamPage> _pages;
   String? _selectedId;
+  int _pageIndex = 0;
+  ExamPage get _page => _pages[_pageIndex];
   bool _saving = false;
   bool _dirty = false;
 
@@ -70,8 +72,8 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
 
   void _setElements(List<ExamElement> elements) {
     setState(() {
-      final page = _pages.first;
-      _pages[0] = ExamPage(width: page.width, height: page.height, elements: elements);
+      final page = _page;
+      _pages[_pageIndex] = ExamPage(width: page.width, height: page.height, elements: elements);
       _dirty = true;
     });
     _save(quiet: true);
@@ -79,7 +81,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
 
   Future<void> _add(String type) async {
     final question = type == 'question';
-    final count = _pages.first.elements.where((e) => e.type == 'question').length + 1;
+    final count = _page.elements.where((e) => e.type == 'question').length + 1;
     final element = ExamElement(
       id: _uuid.v4(), type: type, x: 42,
       y: 150 + _pages.first.elements.length * 62.0,
@@ -125,6 +127,21 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
         : e).toList());
       _dirty = true;
     });
+  }
+
+  void _addPage() {
+    setState(() {
+      _pages.add(const ExamPage());
+      _pageIndex = _pages.length - 1;
+      _selectedId = null;
+      _dirty = true;
+    });
+    _save(quiet: true);
+  }
+
+  void _selectPage(int index) {
+    if (index < 0 || index >= _pages.length) return;
+    setState(() { _pageIndex = index; _selectedId = null; });
   }
 
   void _delete() {
@@ -178,6 +195,24 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
             }),
             const SizedBox(width: 8),
             _tool(Icons.delete_outline, 'حذف المحدد', _delete),
+            const SizedBox(width: 8),
+            _tool(Icons.add_box_outlined, 'صفحة جديدة', _addPage),
+          ]),
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
+          child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+            IconButton(
+              tooltip: 'الصفحة السابقة',
+              onPressed: _pageIndex > 0 ? () => _selectPage(_pageIndex - 1) : null,
+              icon: const Icon(Icons.chevron_right),
+            ),
+            Text('صفحة ${_pageIndex + 1} من ${_pages.length}'),
+            IconButton(
+              tooltip: 'الصفحة التالية',
+              onPressed: _pageIndex < _pages.length - 1 ? () => _selectPage(_pageIndex + 1) : null,
+              icon: const Icon(Icons.chevron_left),
+            ),
           ]),
         ),
         Expanded(child: LayoutBuilder(builder: (context, constraints) {
