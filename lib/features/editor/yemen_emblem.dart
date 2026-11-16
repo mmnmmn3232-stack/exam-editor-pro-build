@@ -1,3 +1,6 @@
+// ignore: deprecated_member_use
+// Flutter 3.50 deprecates the umbrella import; retain it for compatibility
+// with the project's currently supported Flutter SDK range.
 import 'package:flutter/material.dart';
 
 /// A lightweight vector rendering of the Republic of Yemen's golden eagle
