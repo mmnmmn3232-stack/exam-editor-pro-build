@@ -4,6 +4,7 @@ import 'package:uuid/uuid.dart';
 import '../../data/exam_database.dart';
 import '../../models/exam_document.dart';
 import '../editor/exam_editor_page.dart';
+import '../settings/settings_page.dart';
 
 class ExamHomePage extends StatefulWidget {
   const ExamHomePage({super.key});
@@ -54,6 +55,19 @@ class _ExamHomePageState extends State<ExamHomePage> {
       appBar: AppBar(
         title: const Text('محرر الامتحانات الاحترافي',
             style: TextStyle(fontWeight: FontWeight.bold)),
+        actions: [
+          IconButton(
+            tooltip: 'الإعدادات',
+            icon: const Icon(Icons.settings_outlined),
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) => const SettingsPage(),
+                ),
+              );
+            },
+          ),
+        ],
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _create, icon: const Icon(Icons.add),
