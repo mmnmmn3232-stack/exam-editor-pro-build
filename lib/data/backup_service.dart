@@ -1,0 +1,81 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:file_picker/file_picker.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
+import 'package:share_plus/share_plus.dart';
+
+import '../models/exam_document.dart';
+import 'exam_database.dart';
+
+class BackupService {
+  BackupService._();
+
+  static Future<void> exportBackup() async {
+    final documents = await ExamDatabase.instance.all();
+    final portable = <Map<String, Object?>>[];
+    for (final document in documents) {
+      final map = document.toMap();
+      final content = jsonDecode(map['document_json']! as String) as Map<String, dynamic>;
+      final pages = content['pages'] as List<dynamic>? ?? [];
+      for (final page in pages) {
+        final elements = (page as Map<String, dynamic>)['elements'] as List<dynamic>? ?? [];
+        for (final element in elements) {
+          final item = element as Map<String, dynamic>;
+          if (item['type'] != 'image') continue;
+          final imagePath = item['content'] as String? ?? '';
+          final image = File(imagePath);
+          if (!await image.exists()) continue;
+          item['content'] = 'backup-image|' + p.basename(imagePath) + '|' + base64Encode(await image.readAsBytes());
+        }
+      }
+      map['document_json'] = jsonEncode(content);
+      portable.add(map);
+    }
+    final payload = {'format': 'professional_exam_editor_backup', 'version': 1, 'exported_at': DateTime.now().toIso8601String(), 'documents': portable};
+    final temporary = await getTemporaryDirectory();
+    final file = File(p.join(temporary.path, 'exam_editor_backup_' + DateTime.now().millisecondsSinceEpoch.toString() + '.json'));
+    await file.writeAsString(const JsonEncoder.withIndent('  ').convert(payload), flush: true);
+    await Share.shareXFiles([XFile(file.path)], text: 'نسخة احتياطية من محرر الامتحانات الاحترافي');
+  }
+
+  static Future<int?> importBackup() async {
+    final picked = await FilePicker.platform.pickFiles(type: FileType.custom, allowedExtensions: ['json'], withData: true);
+    if (picked == null || picked.files.isEmpty) return null;
+    final bytes = picked.files.single.bytes;
+    if (bytes == null) throw const FormatException('تعذر قراءة ملف النسخة الاحتياطية');
+    final decoded = jsonDecode(utf8.decode(bytes));
+    if (decoded is! Map<String, dynamic> || decoded['format'] != 'professional_exam_editor_backup' || decoded['version'] != 1 || decoded['documents'] is! List) {
+      throw const FormatException('صيغة النسخة الاحتياطية غير مدعومة');
+    }
+    final appDocuments = await getApplicationDocumentsDirectory();
+    final assets = Directory(p.join(appDocuments.path, 'exam_assets'));
+    await assets.create(recursive: true);
+    var imported = 0;
+    for (final raw in decoded['documents'] as List<dynamic>) {
+      if (raw is! Map<String, dynamic>) throw const FormatException('بيانات أحد الامتحانات غير صالحة');
+      final map = Map<String, Object?>.from(raw);
+      final content = jsonDecode(map['document_json']! as String) as Map<String, dynamic>;
+      final pages = content['pages'] as List<dynamic>? ?? [];
+      for (final page in pages) {
+        final elements = (page as Map<String, dynamic>)['elements'] as List<dynamic>? ?? [];
+        for (final element in elements) {
+          final item = element as Map<String, dynamic>;
+          final value = item['content'] as String? ?? '';
+          if (item['type'] != 'image' || !value.startsWith('backup-image|')) continue;
+          final parts = value.split('|');
+          if (parts.length != 3) throw const FormatException('بيانات صورة غير صالحة في النسخة');
+          final extension = p.extension(p.basename(parts[1]));
+          final target = File(p.join(assets.path, 'restored_' + DateTime.now().microsecondsSinceEpoch.toString() + '_' + imported.toString() + (extension.isEmpty ? '.img' : extension)));
+          await target.writeAsBytes(base64Decode(parts[2]), flush: true);
+          item['content'] = target.path;
+        }
+      }
+      map['document_json'] = jsonEncode(content);
+      await ExamDatabase.instance.save(ExamDocument.fromMap(map));
+      imported++;
+    }
+    return imported;
+  }
+}
