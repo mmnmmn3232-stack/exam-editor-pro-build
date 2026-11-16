@@ -318,8 +318,8 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
                       child: IgnorePointer(
                         child: Center(
                           child: YemenEmblem(
-                            size: 210 * _sheetSettings.watermarkScale.clamp(0.4, 1.2),
-                            opacity: _sheetSettings.watermarkOpacity.clamp(0.015, 0.18),
+                            size: (210 * _sheetSettings.watermarkScale.clamp(0.4, 1.2)).toDouble(),
+                            opacity: _sheetSettings.watermarkOpacity.clamp(0.015, 0.18).toDouble(),
                           ),
                         ),
                       ),
@@ -516,7 +516,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
                     Text('${(opacity * 100).round()}%'),
                   ]),
                   Slider(
-                    value: opacity.clamp(0.02, 0.18),
+                    value: opacity.clamp(0.02, 0.18).toDouble(),
                     min: 0.02,
                     max: 0.18,
                     onChanged: (value) => setDialogState(() => opacity = value),
