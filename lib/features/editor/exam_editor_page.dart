@@ -239,9 +239,9 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
       appBar: AppBar(
         title: Text(AppLocale.text('محرر الامتحان', 'Exam Editor')),
         actions: [
-          if (_dirty) const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 4),
-            child: Center(child: Text(AppLocale.text('غير محفوظ', 'Unsaved'), style: TextStyle(fontSize: 11))),
+          if (_dirty) Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            child: Center(child: Text(AppLocale.text('غير محفوظ', 'Unsaved'), style: const TextStyle(fontSize: 11))),
           ),
           IconButton(
             tooltip: AppLocale.text('حفظ', 'Save'), onPressed: _saving ? null : () => _save(),
