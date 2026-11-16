@@ -139,6 +139,22 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     _save(quiet: true);
   }
 
+  void _deletePage() {
+    if (_pages.length <= 1) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('يجب أن يحتوي الامتحان على صفحة واحدة على الأقل')),
+      );
+      return;
+    }
+    setState(() {
+      _pages.removeAt(_pageIndex);
+      if (_pageIndex >= _pages.length) _pageIndex = _pages.length - 1;
+      _selectedId = null;
+      _dirty = true;
+    });
+    _save(quiet: true);
+  }
+
   void _selectPage(int index) {
     if (index < 0 || index >= _pages.length) return;
     setState(() { _pageIndex = index; _selectedId = null; });
@@ -197,6 +213,8 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
             _tool(Icons.delete_outline, 'حذف المحدد', _delete),
             const SizedBox(width: 8),
             _tool(Icons.add_box_outlined, 'صفحة جديدة', _addPage),
+            const SizedBox(width: 8),
+            _tool(Icons.remove_circle_outline, 'حذف الصفحة', _deletePage),
           ]),
         ),
         Padding(
