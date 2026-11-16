@@ -15,6 +15,8 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
   static const _uuid = Uuid();
   late final TextEditingController _title;
   late final TextEditingController _subject;
+  late final FocusNode _titleFocus;
+  late final FocusNode _subjectFocus;
   late List<ExamPage> _pages;
   String? _selectedId;
   int _pageIndex = 0;
@@ -28,6 +30,8 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     super.initState();
     _title = TextEditingController(text: widget.document.title)..addListener(_changed);
     _subject = TextEditingController(text: widget.document.subject)..addListener(_changed);
+    _titleFocus = FocusNode()..addListener(_saveMetadataOnBlur);
+    _subjectFocus = FocusNode()..addListener(_saveMetadataOnBlur);
     _pages = List<ExamPage>.of(widget.document.pages);
   }
 
@@ -35,10 +39,18 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     if (mounted) setState(() => _dirty = true);
   }
 
+  void _saveMetadataOnBlur() {
+    if (!_titleFocus.hasFocus && !_subjectFocus.hasFocus && _dirty) {
+      _save(quiet: true);
+    }
+  }
+
   @override
   void dispose() {
     _title.dispose();
     _subject.dispose();
+    _titleFocus.dispose();
+    _subjectFocus.dispose();
     super.dispose();
   }
 
@@ -233,10 +245,10 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
         Padding(
           padding: const EdgeInsets.fromLTRB(12, 12, 12, 8),
           child: Row(children: [
-            Expanded(child: TextField(controller: _title, decoration: const InputDecoration(
+            Expanded(child: TextField(focusNode: _titleFocus, controller: _title, decoration: const InputDecoration(
               labelText: 'عنوان الامتحان', isDense: true, border: OutlineInputBorder()))),
             const SizedBox(width: 8),
-            Expanded(child: TextField(controller: _subject, decoration: const InputDecoration(
+            Expanded(child: TextField(focusNode: _subjectFocus, controller: _subject, decoration: const InputDecoration(
               labelText: 'المادة', isDense: true, border: OutlineInputBorder()))),
           ]),
         ),
