@@ -9,7 +9,7 @@ void main() {
       pages: const [ExamPage(elements: [
         ExamElement(id: 'e1', type: 'text', x: 10, y: 20,
           width: 200, height: 40, content: 'السؤال الأول'),
-      ]), const ExamPage(elements: [
+      ]), ExamPage(elements: [
         ExamElement(id: 'e2', type: 'question', x: 15, y: 80,
           width: 300, height: 50, content: 'السؤال الثاني'),
       ])],
