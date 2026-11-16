@@ -86,7 +86,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
       setState(() { _saving = false; _dirty = _saveQueued; });
       if (!quiet && !_saveQueued) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text(AppLocale.text('تم حفظ الامتحان على الجهاز', 'Exam saved on this device'))),
+          SnackBar(content: Text(AppLocale.text('تم حفظ الامتحان على الجهاز', 'Exam saved on this device'))),
         );
       }
     } catch (error) {
@@ -207,7 +207,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
   void _deletePage() {
     if (_pages.length <= 1) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text(AppLocale.text('يجب أن يحتوي الامتحان على صفحة واحدة على الأقل', 'An exam must contain at least one page'))),
+        SnackBar(content: Text(AppLocale.text('يجب أن يحتوي الامتحان على صفحة واحدة على الأقل', 'An exam must contain at least one page'))),
       );
       return;
     }
@@ -241,7 +241,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
         actions: [
           if (_dirty) const Padding(
             padding: EdgeInsets.symmetric(horizontal: 4),
-            child: Center(child: Text(AppLocale.text('غير محفوظ', 'Unsaved'), style: const TextStyle(fontSize: 11))),
+            child: Center(child: Text(AppLocale.text('غير محفوظ', 'Unsaved'), style: TextStyle(fontSize: 11))),
           ),
           IconButton(
             tooltip: AppLocale.text('حفظ', 'Save'), onPressed: _saving ? null : () => _save(),
@@ -255,10 +255,10 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
         Padding(
           padding: const EdgeInsets.fromLTRB(12, 12, 12, 8),
           child: Row(children: [
-            Expanded(child: TextField(focusNode: _titleFocus, controller: _title, decoration: const InputDecoration(
+            Expanded(child: TextField(focusNode: _titleFocus, controller: _title, decoration: InputDecoration(
               labelText: AppLocale.text('عنوان الامتحان', 'Exam title'), isDense: true, border: OutlineInputBorder()))),
             const SizedBox(width: 8),
-            Expanded(child: TextField(focusNode: _subjectFocus, controller: _subject, decoration: const InputDecoration(
+            Expanded(child: TextField(focusNode: _subjectFocus, controller: _subject, decoration: InputDecoration(
               labelText: AppLocale.text('المادة', 'Subject'), isDense: true, border: OutlineInputBorder()))),
           ]),
         ),
@@ -475,7 +475,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
       context: context,
       builder: (dialogContext) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
-          title: const Text(AppLocale.text('تنسيق ورقة الامتحان', 'Exam sheet layout')),
+          title: Text(AppLocale.text('تنسيق ورقة الامتحان', 'Exam sheet layout')),
           content: SizedBox(
             width: 420,
             child: SingleChildScrollView(
@@ -487,25 +487,25 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
                     minLines: 3,
                     maxLines: 5,
                     textDirection: TextDirection.rtl,
-                    decoration: const InputDecoration(
+                    decoration: InputDecoration(
                       labelText: AppLocale.text('الترويسة اليمنى (كل سطر منفصل)', 'Right header (one line per row)'),
                       border: OutlineInputBorder(),
                     ),
                   ),
                   const SizedBox(height: 10),
-                  TextField(controller: grade, decoration: const InputDecoration(labelText: AppLocale.text('حقل الصف', 'Grade field'))),
-                  TextField(controller: subject, decoration: const InputDecoration(labelText: AppLocale.text('حقل المادة', 'Subject field'))),
-                  TextField(controller: date, decoration: const InputDecoration(labelText: AppLocale.text('حقل التاريخ', 'Date field'))),
+                  TextField(controller: grade, decoration: InputDecoration(labelText: AppLocale.text('حقل الصف', 'Grade field'))),
+                  TextField(controller: subject, decoration: InputDecoration(labelText: AppLocale.text('حقل المادة', 'Subject field'))),
+                  TextField(controller: date, decoration: InputDecoration(labelText: AppLocale.text('حقل التاريخ', 'Date field'))),
                   const SizedBox(height: 10),
                   TextField(
                     controller: examTitle,
                     textDirection: TextDirection.rtl,
-                    decoration: const InputDecoration(labelText: AppLocale.text('عنوان الاختبار', 'Exam heading')),
+                    decoration: InputDecoration(labelText: AppLocale.text('عنوان الاختبار', 'Exam heading')),
                   ),
                   TextField(
                     controller: instruction,
                     textDirection: TextDirection.rtl,
-                    decoration: const InputDecoration(labelText: AppLocale.text('تعليمات الإجابة', 'Answer instructions')),
+                    decoration: InputDecoration(labelText: AppLocale.text('تعليمات الإجابة', 'Answer instructions')),
                   ),
                   SwitchListTile(
                     contentPadding: EdgeInsets.zero,
