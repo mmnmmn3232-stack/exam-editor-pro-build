@@ -27,7 +27,7 @@ class BackupService {
           final imagePath = item['content'] as String? ?? '';
           final image = File(imagePath);
           if (!await image.exists()) continue;
-          item['content'] = 'backup-image|${p.basename(imagePath)}|${base64Encode(await image.readAsBytes())};
+          item['content'] = 'backup-image|${p.basename(imagePath)}|${base64Encode(await image.readAsBytes())}';
         }
       }
       map['document_json'] = jsonEncode(content);
