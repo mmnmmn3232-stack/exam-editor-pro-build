@@ -405,18 +405,6 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(
-                  flex: 5,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('${_sheetSettings.gradeLabel} ................', style: fieldStyle),
-                      Text('${_sheetSettings.subjectLabel} ...............', style: fieldStyle),
-                      Text('${_sheetSettings.dateLabel} .... / .... / ....', style: fieldStyle),
-                    ],
-                  ),
-                ),
-                SizedBox(width: 8 * scale),
-                Expanded(
                   flex: 7,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.end,
@@ -427,6 +415,18 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
                       overflow: TextOverflow.ellipsis,
                       style: headerStyle,
                     )).toList(),
+                  ),
+                ),
+                SizedBox(width: 8 * scale),
+                Expanded(
+                  flex: 5,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('${_sheetSettings.gradeLabel} ................', style: fieldStyle),
+                      Text('${_sheetSettings.subjectLabel} ...............', style: fieldStyle),
+                      Text('${_sheetSettings.dateLabel} .... / .... / ....', style: fieldStyle),
+                    ],
                   ),
                 ),
               ],
