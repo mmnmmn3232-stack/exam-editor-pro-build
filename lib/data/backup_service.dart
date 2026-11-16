@@ -67,7 +67,7 @@ class BackupService {
           final parts = value.split('|');
           if (parts.length != 3) throw const FormatException('بيانات صورة غير صالحة في النسخة');
           final extension = p.extension(p.basename(parts[1]));
-          final target = File(p.join(assets.path, 'restored_${DateTime.now().microsecondsSinceEpoch}_${imported}${extension.isEmpty ? '.img' : extension}'));
+          final target = File(p.join(assets.path, 'restored_${DateTime.now().microsecondsSinceEpoch}_$imported${extension.isEmpty ? '.img' : extension}'));
           await target.writeAsBytes(base64Decode(parts[2]), flush: true);
           item['content'] = target.path;
         }
