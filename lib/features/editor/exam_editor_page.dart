@@ -66,6 +66,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     createdAt: widget.document.createdAt,
     schemaVersion: widget.document.schemaVersion,
     pages: _pages,
+    sheetSettings: widget.document.sheetSettings,
   );
 
   Future<void> _save({bool quiet = false}) async {
