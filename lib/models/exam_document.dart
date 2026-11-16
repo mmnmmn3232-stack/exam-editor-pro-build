@@ -9,6 +9,7 @@ class ExamDocument {
     required this.createdAt,
     this.schemaVersion = 1,
     this.pages = const [ExamPage()],
+    this.sheetSettings = const ExamSheetSettings(),
   });
 
   final String id;
@@ -17,6 +18,7 @@ class ExamDocument {
   final DateTime createdAt;
   final int schemaVersion;
   final List<ExamPage> pages;
+  final ExamSheetSettings sheetSettings;
 
   Map<String, Object?> toMap() => {
     'id': id,
@@ -24,7 +26,10 @@ class ExamDocument {
     'subject': subject,
     'created_at': createdAt.toIso8601String(),
     'schema_version': schemaVersion,
-    'document_json': jsonEncode({'pages': pages.map((p) => p.toMap()).toList()}),
+    'document_json': jsonEncode({
+      'pages': pages.map((p) => p.toMap()).toList(),
+      'sheet_settings': sheetSettings.toMap(),
+    }),
   };
 
   factory ExamDocument.fromMap(Map<String, Object?> map) {
@@ -37,6 +42,71 @@ class ExamDocument {
       createdAt: DateTime.parse(map['created_at']! as String),
       schemaVersion: map['schema_version'] as int? ?? 1,
       pages: pageData.map((e) => ExamPage.fromMap(e as Map<String, dynamic>)).toList(),
+      sheetSettings: ExamSheetSettings.fromMap(
+        raw['sheet_settings'] as Map<String, dynamic>?,
+      ),
+    );
+  }
+}
+
+/// Editable school identity and exam heading. The Yemen Republic emblem is
+/// intentionally the only default emblem; its image asset is supplied by UI.
+class ExamSheetSettings {
+  const ExamSheetSettings({
+    this.headerLines = const [
+      'الجمهورية اليمنية',
+      'وزارة التربية والتعليم',
+      'مكتب التربية والتعليم محافظة شبوة',
+      'مديرية الروضة – مدرسة الحذل للتعليم الأساسي',
+    ],
+    this.gradeLabel = 'الصف:',
+    this.subjectLabel = 'المادة:',
+    this.dateLabel = 'التاريخ:',
+    this.examTitle = 'اختبار شهر نوفمبر للعام الدراسي 2027/2026م',
+    this.instruction = 'أجب مستعيناً بالله عن جميع الأسئلة الآتية:',
+    this.showWatermark = true,
+    this.watermarkOpacity = 0.08,
+    this.watermarkScale = 0.55,
+  });
+
+  final List<String> headerLines;
+  final String gradeLabel;
+  final String subjectLabel;
+  final String dateLabel;
+  final String examTitle;
+  final String instruction;
+  final bool showWatermark;
+  final double watermarkOpacity;
+  final double watermarkScale;
+
+  Map<String, Object?> toMap() => {
+    'header_lines': headerLines,
+    'grade_label': gradeLabel,
+    'subject_label': subjectLabel,
+    'date_label': dateLabel,
+    'exam_title': examTitle,
+    'instruction': instruction,
+    'show_watermark': showWatermark,
+    'watermark_opacity': watermarkOpacity,
+    'watermark_scale': watermarkScale,
+  };
+
+  factory ExamSheetSettings.fromMap(Map<String, dynamic>? map) {
+    if (map == null) return const ExamSheetSettings();
+    final lines = map['header_lines'] as List<dynamic>?;
+    return ExamSheetSettings(
+      headerLines: lines?.map((line) => line.toString()).toList() ??
+          const ExamSheetSettings().headerLines,
+      gradeLabel: map['grade_label'] as String? ?? 'الصف:',
+      subjectLabel: map['subject_label'] as String? ?? 'المادة:',
+      dateLabel: map['date_label'] as String? ?? 'التاريخ:',
+      examTitle: map['exam_title'] as String? ??
+          'اختبار شهر نوفمبر للعام الدراسي 2027/2026م',
+      instruction: map['instruction'] as String? ??
+          'أجب مستعيناً بالله عن جميع الأسئلة الآتية:',
+      showWatermark: map['show_watermark'] as bool? ?? true,
+      watermarkOpacity: (map['watermark_opacity'] as num?)?.toDouble() ?? 0.08,
+      watermarkScale: (map['watermark_scale'] as num?)?.toDouble() ?? 0.55,
     );
   }
 }
