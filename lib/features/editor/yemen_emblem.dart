@@ -10,7 +10,7 @@ class YemenEmblem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Opacity(
-    opacity: opacity.clamp(0, 1),
+    opacity: opacity.clamp(0.0, 1.0).toDouble(),
     child: CustomPaint(
       size: Size.square(size),
       painter: _YemenEaglePainter(),
