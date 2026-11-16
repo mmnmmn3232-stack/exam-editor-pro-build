@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:professional_exam_editor/models/exam_document.dart';
 
@@ -34,16 +36,15 @@ void main() {
     expect(restored.schemaVersion, 1);
   });
 
-  test('old documents receive default exam sheet settings', () {
-    final legacy = ExamDocument(
-      id: 'legacy', title: 'قديم', subject: 'عربي',
-      createdAt: DateTime.utc(2026, 1, 2),
-    ).toMap();
-    final raw = legacy['document_json'] as String;
-    legacy['document_json'] = raw.replaceFirst(
-      ', "sheet_settings": {"header_lines": ["الجمهورية اليمنية"], "grade_label": "الصف:", "subject_label": "المادة:", "date_label": "التاريخ:", "exam_title": "اختبار شهر نوفمبر للعام الدراسي 2027/2026م", "instruction": "أجب مستعيناً بالله عن جميع الأسئلة الآتية:", "show_watermark": true, "watermark_opacity": 0.08, "watermark_scale": 0.55}',
-      '',
-    );
+  test('legacy documents receive default exam sheet settings', () {
+    final legacy = <String, Object?>{
+      'id': 'legacy',
+      'title': 'قديم',
+      'subject': 'عربي',
+      'created_at': DateTime.utc(2026, 1, 2).toIso8601String(),
+      'schema_version': 1,
+      'document_json': jsonEncode({'pages': <Object>[]}),
+    };
     final restored = ExamDocument.fromMap(legacy);
     expect(restored.sheetSettings.headerLines.first, 'الجمهورية اليمنية');
     expect(restored.sheetSettings.watermarkOpacity, 0.08);
