@@ -60,12 +60,13 @@ class _ExamHomePageState extends State<ExamHomePage> {
           IconButton(
             tooltip: AppLocale.text('الإعدادات', 'Settings'),
             icon: const Icon(Icons.settings_outlined),
-            onPressed: () {
-              Navigator.of(context).push(
+            onPressed: () async {
+              await Navigator.of(context).push(
                 MaterialPageRoute(
                   builder: (_) => const SettingsPage(),
                 ),
               );
+              await _reload();
             },
           ),
         ],
