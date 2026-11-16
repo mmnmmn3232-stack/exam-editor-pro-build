@@ -119,9 +119,12 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     final page = _pages.first;
     final x = (element.x + delta.dx / scale).clamp(0.0, page.width - element.width);
     final y = (element.y + delta.dy / scale).clamp(0.0, page.height - element.height);
-    _setElements(page.elements.map((e) => e.id == element.id
-      ? ExamElement(id: e.id, type: e.type, x: x, y: y, width: e.width, height: e.height, content: e.content)
-      : e).toList());
+    setState(() {
+      _pages[0] = ExamPage(width: page.width, height: page.height, elements: page.elements.map((e) => e.id == element.id
+        ? ExamElement(id: e.id, type: e.type, x: x, y: y, width: e.width, height: e.height, content: e.content)
+        : e).toList());
+      _dirty = true;
+    });
   }
 
   void _delete() {
@@ -210,6 +213,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
                         onTap: () => setState(() => _selectedId = element.id),
                         onDoubleTap: () => _edit(element),
                         onPanUpdate: (details) => _move(element, details.delta, scale),
+                        onPanEnd: (_) => _save(quiet: true),
                         child: Container(
                           alignment: Alignment.centerRight, padding: EdgeInsets.all(5 * scale),
                           decoration: BoxDecoration(
