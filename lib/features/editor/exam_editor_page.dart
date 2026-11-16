@@ -103,6 +103,39 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     await _edit(element);
   }
 
+  Future<void> _addImage() async {
+    try {
+      final picked = await ImagePicker().pickImage(
+        source: ImageSource.gallery,
+        imageQuality: 92,
+      );
+      if (picked == null || !mounted) return;
+      final documents = await getApplicationDocumentsDirectory();
+      final assets = Directory(p.join(documents.path, 'exam_assets'));
+      await assets.create(recursive: true);
+      final extension = p.extension(picked.path).isEmpty ? '.jpg' : p.extension(picked.path);
+      final stored = await File(picked.path).copy(
+        p.join(assets.path, '${_uuid.v4()}$extension'),
+      );
+      final image = ExamElement(
+        id: _uuid.v4(),
+        type: 'image',
+        x: 42,
+        y: 150 + _page.elements.length * 62.0,
+        width: 230,
+        height: 150,
+        content: stored.path,
+      );
+      _setElements([..._page.elements, image]);
+      setState(() => _selectedId = image.id);
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('تعذر إدراج الصورة: $error')),
+      );
+    }
+  }
+
   Future<void> _edit(ExamElement element) async {
     final controller = TextEditingController(text: element.content);
     final value = await showDialog<String>(
@@ -215,6 +248,8 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
             const SizedBox(width: 8),
             _tool(Icons.text_fields, 'إضافة نص', () => _add('text')),
             const SizedBox(width: 8),
+            _tool(Icons.image_outlined, 'إدراج صورة', _addImage),
+            const SizedBox(width: 8),
             _tool(Icons.edit, 'تحرير المحدد', () {
               final found = _page.elements.where((e) => e.id == _selectedId);
               if (found.isNotEmpty) _edit(found.first);
@@ -284,9 +319,17 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
                             border: Border.all(
                               color: _selectedId == element.id ? const Color(0xFF24749A) : Colors.transparent),
                           ),
-                          child: Text(element.content, textDirection: TextDirection.rtl,
-                            style: TextStyle(color: Colors.black,
-                              fontSize: (element.type == 'question' ? 13 : 12) * scale)),
+                          child: element.type == 'image'
+                            ? Image.file(
+                                File(element.content),
+                                fit: BoxFit.contain,
+                                errorBuilder: (_, __, ___) => const Center(
+                                  child: Icon(Icons.broken_image_outlined, color: Colors.red),
+                                ),
+                              )
+                            : Text(element.content, textDirection: TextDirection.rtl,
+                                style: TextStyle(color: Colors.black,
+                                  fontSize: (element.type == 'question' ? 13 : 12) * scale)),
                         ),
                       ),
                     ),
