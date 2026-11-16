@@ -9,11 +9,16 @@ void main() {
       pages: const [ExamPage(elements: [
         ExamElement(id: 'e1', type: 'text', x: 10, y: 20,
           width: 200, height: 40, content: 'السؤال الأول'),
+      ]), const ExamPage(elements: [
+        ExamElement(id: 'e2', type: 'question', x: 15, y: 80,
+          width: 300, height: 50, content: 'السؤال الثاني'),
       ])],
     );
     final restored = ExamDocument.fromMap(original.toMap());
     expect(restored.title, original.title);
-    expect(restored.pages.single.elements.single.content, 'السؤال الأول');
+    expect(restored.pages, hasLength(2));
+    expect(restored.pages[0].elements.single.content, 'السؤال الأول');
+    expect(restored.pages[1].elements.single.content, 'السؤال الثاني');
     expect(restored.schemaVersion, 1);
   });
 }
