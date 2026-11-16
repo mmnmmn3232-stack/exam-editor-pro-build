@@ -8,6 +8,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:uuid/uuid.dart';
 import '../../data/exam_database.dart';
 import '../../models/exam_document.dart';
+import 'yemen_emblem.dart';
 
 class ExamEditorPage extends StatefulWidget {
   const ExamEditorPage({super.key, required this.document});
@@ -23,6 +24,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
   late final FocusNode _titleFocus;
   late final FocusNode _subjectFocus;
   late List<ExamPage> _pages;
+  late ExamSheetSettings _sheetSettings;
   String? _selectedId;
   int _pageIndex = 0;
   ExamPage get _page => _pages[_pageIndex];
@@ -38,6 +40,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     _titleFocus = FocusNode()..addListener(_saveMetadataOnBlur);
     _subjectFocus = FocusNode()..addListener(_saveMetadataOnBlur);
     _pages = List<ExamPage>.of(widget.document.pages);
+    _sheetSettings = widget.document.sheetSettings;
   }
 
   void _changed() {
@@ -66,7 +69,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     createdAt: widget.document.createdAt,
     schemaVersion: widget.document.schemaVersion,
     pages: _pages,
-    sheetSettings: widget.document.sheetSettings,
+    sheetSettings: _sheetSettings,
   );
 
   Future<void> _save({bool quiet = false}) async {
@@ -112,7 +115,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     final count = _page.elements.where((e) => e.type == 'question').length + 1;
     final element = ExamElement(
       id: _uuid.v4(), type: type, x: 42,
-      y: 150 + _page.elements.length * 62.0,
+      y: 275 + _page.elements.length * 62.0,
       width: 500, height: question ? 54 : 42,
       content: question ? 'السؤال $count: اكتب نص السؤال هنا' : 'اكتب النص هنا',
     );
@@ -139,7 +142,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
         id: _uuid.v4(),
         type: 'image',
         x: 42,
-        y: 150 + _page.elements.length * 62.0,
+        y: 275 + _page.elements.length * 62.0,
         width: 230,
         height: 150,
         content: stored.path,
@@ -278,6 +281,8 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
             _tool(Icons.add_box_outlined, 'صفحة جديدة', _addPage),
             const SizedBox(width: 8),
             _tool(Icons.remove_circle_outline, 'حذف الصفحة', _deletePage),
+            const SizedBox(width: 8),
+            _tool(Icons.tune, 'تنسيق الورقة', _editSheetSettings),
           ]),
         ),
         Padding(
@@ -308,19 +313,18 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
                   boxShadow: const [BoxShadow(color: Color(0x18000000), blurRadius: 10, offset: Offset(0, 3))],
                 ),
                 child: Stack(children: [
-                  Positioned(
-                    top: 24 * scale, left: 28 * scale, right: 28 * scale,
-                    child: Column(children: [
-                      Text(_title.text.isEmpty ? 'عنوان الامتحان' : _title.text,
-                        textAlign: TextAlign.center,
-                        style: TextStyle(fontSize: 18 * scale, fontWeight: FontWeight.bold, color: Colors.black)),
-                      SizedBox(height: 5 * scale),
-                      Text(_subject.text, style: TextStyle(fontSize: 12 * scale, color: Colors.black)),
-                      Divider(height: 20 * scale, color: Colors.black54),
-                      Text('اسم الطالب: ........................................    الصف: ................',
-                        style: TextStyle(fontSize: 10 * scale, color: Colors.black)),
-                    ]),
-                  ),
+                  if (_sheetSettings.showWatermark)
+                    Positioned.fill(
+                      child: IgnorePointer(
+                        child: Center(
+                          child: YemenEmblem(
+                            size: 210 * _sheetSettings.watermarkScale.clamp(0.4, 1.2),
+                            opacity: _sheetSettings.watermarkOpacity.clamp(0.015, 0.18),
+                          ),
+                        ),
+                      ),
+                    ),
+                  _buildExamHeading(scale),
                   for (final element in _page.elements)
                     Positioned(
                       left: element.x * scale, top: element.y * scale,
@@ -372,6 +376,194 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
       ]),
     ),
   );
+
+  Widget _buildExamHeading(double scale) {
+    final black = Colors.black87;
+    final headerStyle = TextStyle(
+      fontSize: 9.2 * scale,
+      height: 1.35,
+      color: black,
+      fontWeight: FontWeight.w600,
+    );
+    final fieldStyle = TextStyle(
+      fontSize: 9.5 * scale,
+      height: 1.8,
+      color: black,
+      fontWeight: FontWeight.w600,
+    );
+    return Positioned(
+      top: 10 * scale,
+      left: 24 * scale,
+      right: 24 * scale,
+      child: Column(
+        children: [
+          Center(child: YemenEmblem(size: 68 * scale)),
+          SizedBox(height: 7 * scale),
+          SizedBox(
+            height: 76 * scale,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  flex: 5,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('${_sheetSettings.gradeLabel} ................', style: fieldStyle),
+                      Text('${_sheetSettings.subjectLabel} ...............', style: fieldStyle),
+                      Text('${_sheetSettings.dateLabel} .... / .... / ....', style: fieldStyle),
+                    ],
+                  ),
+                ),
+                SizedBox(width: 8 * scale),
+                Expanded(
+                  flex: 7,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: _sheetSettings.headerLines.map((line) => Text(
+                      line,
+                      textAlign: TextAlign.right,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: headerStyle,
+                    )).toList(),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Container(height: 2.2 * scale, color: Colors.black87),
+          SizedBox(height: 8 * scale),
+          Text(
+            _sheetSettings.examTitle,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 14 * scale,
+              fontWeight: FontWeight.bold,
+              color: black,
+            ),
+          ),
+          SizedBox(height: 8 * scale),
+          Container(height: 1.5 * scale, color: Colors.black87),
+          SizedBox(height: 8 * scale),
+          Text(
+            _sheetSettings.instruction,
+            textAlign: TextAlign.right,
+            style: TextStyle(
+              fontSize: 10.5 * scale,
+              fontWeight: FontWeight.w600,
+              color: black,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _editSheetSettings() async {
+    final header = TextEditingController(text: _sheetSettings.headerLines.join('\\n'));
+    final grade = TextEditingController(text: _sheetSettings.gradeLabel);
+    final subject = TextEditingController(text: _sheetSettings.subjectLabel);
+    final date = TextEditingController(text: _sheetSettings.dateLabel);
+    final examTitle = TextEditingController(text: _sheetSettings.examTitle);
+    final instruction = TextEditingController(text: _sheetSettings.instruction);
+    var showWatermark = _sheetSettings.showWatermark;
+    var opacity = _sheetSettings.watermarkOpacity;
+    final result = await showDialog<ExamSheetSettings>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (context, setDialogState) => AlertDialog(
+          title: const Text('تنسيق ورقة الامتحان'),
+          content: SizedBox(
+            width: 420,
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  TextField(
+                    controller: header,
+                    minLines: 3,
+                    maxLines: 5,
+                    textDirection: TextDirection.rtl,
+                    decoration: const InputDecoration(
+                      labelText: 'الترويسة اليمنى (كل سطر منفصل)',
+                      border: OutlineInputBorder(),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  TextField(controller: grade, decoration: const InputDecoration(labelText: 'حقل الصف')),
+                  TextField(controller: subject, decoration: const InputDecoration(labelText: 'حقل المادة')),
+                  TextField(controller: date, decoration: const InputDecoration(labelText: 'حقل التاريخ')),
+                  const SizedBox(height: 10),
+                  TextField(
+                    controller: examTitle,
+                    textDirection: TextDirection.rtl,
+                    decoration: const InputDecoration(labelText: 'عنوان الاختبار'),
+                  ),
+                  TextField(
+                    controller: instruction,
+                    textDirection: TextDirection.rtl,
+                    decoration: const InputDecoration(labelText: 'تعليمات الإجابة'),
+                  ),
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: const Text('إظهار العلامة المائية'),
+                    value: showWatermark,
+                    onChanged: (value) => setDialogState(() => showWatermark = value),
+                  ),
+                  Row(children: [
+                    const Expanded(child: Text('شفافية العلامة المائية')),
+                    Text('${(opacity * 100).round()}%'),
+                  ]),
+                  Slider(
+                    value: opacity.clamp(0.02, 0.18),
+                    min: 0.02,
+                    max: 0.18,
+                    onChanged: (value) => setDialogState(() => opacity = value),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: const Text('إلغاء'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(
+                dialogContext,
+                ExamSheetSettings(
+                  headerLines: header.text.split('\\n').map((e) => e.trim()).where((e) => e.isNotEmpty).toList(),
+                  gradeLabel: grade.text,
+                  subjectLabel: subject.text,
+                  dateLabel: date.text,
+                  examTitle: examTitle.text,
+                  instruction: instruction.text,
+                  showWatermark: showWatermark,
+                  watermarkOpacity: opacity,
+                  watermarkScale: _sheetSettings.watermarkScale,
+                ),
+              ),
+              child: const Text('حفظ التعديلات'),
+            ),
+          ],
+        ),
+      ),
+    );
+    header.dispose();
+    grade.dispose();
+    subject.dispose();
+    date.dispose();
+    examTitle.dispose();
+    instruction.dispose();
+    if (result == null || !mounted) return;
+    setState(() {
+      _sheetSettings = result;
+      _dirty = true;
+    });
+    await _save(quiet: true);
+  }
 
   Widget _tool(IconData icon, String label, VoidCallback action) =>
     OutlinedButton.icon(onPressed: action, icon: Icon(icon, size: 18), label: Text(label));
