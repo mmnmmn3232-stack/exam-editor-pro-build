@@ -84,11 +84,11 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     final count = _page.elements.where((e) => e.type == 'question').length + 1;
     final element = ExamElement(
       id: _uuid.v4(), type: type, x: 42,
-      y: 150 + _pages.first.elements.length * 62.0,
+      y: 150 + _page.elements.length * 62.0,
       width: 500, height: question ? 54 : 42,
       content: question ? 'السؤال $count: اكتب نص السؤال هنا' : 'اكتب النص هنا',
     );
-    _setElements([..._pages.first.elements, element]);
+    _setElements([..._page.elements, element]);
     setState(() => _selectedId = element.id);
     await _edit(element);
   }
@@ -112,17 +112,17 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     );
     controller.dispose();
     if (value == null) return;
-    _setElements(_pages.first.elements.map((e) => e.id == element.id
+    _setElements(_page.elements.map((e) => e.id == element.id
       ? ExamElement(id: e.id, type: e.type, x: e.x, y: e.y, width: e.width, height: e.height, content: value)
       : e).toList());
   }
 
   void _move(ExamElement element, Offset delta, double scale) {
-    final page = _pages.first;
+    final page = _page;
     final x = (element.x + delta.dx / scale).clamp(0.0, page.width - element.width);
     final y = (element.y + delta.dy / scale).clamp(0.0, page.height - element.height);
     setState(() {
-      _pages[0] = ExamPage(width: page.width, height: page.height, elements: page.elements.map((e) => e.id == element.id
+      _pages[_pageIndex] = ExamPage(width: page.width, height: page.height, elements: page.elements.map((e) => e.id == element.id
         ? ExamElement(id: e.id, type: e.type, x: x, y: y, width: e.width, height: e.height, content: e.content)
         : e).toList());
       _dirty = true;
@@ -147,7 +147,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
   void _delete() {
     final id = _selectedId;
     if (id == null) return;
-    _setElements(_pages.first.elements.where((e) => e.id != id).toList());
+    _setElements(_page.elements.where((e) => e.id != id).toList());
     setState(() => _selectedId = null);
   }
 
@@ -190,7 +190,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
             _tool(Icons.text_fields, 'إضافة نص', () => _add('text')),
             const SizedBox(width: 8),
             _tool(Icons.edit, 'تحرير المحدد', () {
-              final found = _pages.first.elements.where((e) => e.id == _selectedId);
+              final found = _page.elements.where((e) => e.id == _selectedId);
               if (found.isNotEmpty) _edit(found.first);
             }),
             const SizedBox(width: 8),
@@ -240,7 +240,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
                         style: TextStyle(fontSize: 10 * scale, color: Colors.black)),
                     ]),
                   ),
-                  for (final element in _pages.first.elements)
+                  for (final element in _page.elements)
                     Positioned(
                       left: element.x * scale, top: element.y * scale,
                       width: element.width * scale, height: element.height * scale,
