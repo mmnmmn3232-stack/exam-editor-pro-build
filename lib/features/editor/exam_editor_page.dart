@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:uuid/uuid.dart';
 import '../../data/exam_database.dart';
 import '../../models/exam_document.dart';
 
@@ -10,15 +11,24 @@ class ExamEditorPage extends StatefulWidget {
 }
 
 class _ExamEditorPageState extends State<ExamEditorPage> {
+  static const _uuid = Uuid();
   late final TextEditingController _title;
   late final TextEditingController _subject;
+  late List<ExamPage> _pages;
+  String? _selectedId;
   bool _saving = false;
+  bool _dirty = false;
 
   @override
   void initState() {
     super.initState();
-    _title = TextEditingController(text: widget.document.title);
-    _subject = TextEditingController(text: widget.document.subject);
+    _title = TextEditingController(text: widget.document.title)..addListener(_changed);
+    _subject = TextEditingController(text: widget.document.subject)..addListener(_changed);
+    _pages = List<ExamPage>.of(widget.document.pages);
+  }
+
+  void _changed() {
+    if (mounted) setState(() => _dirty = true);
   }
 
   @override
@@ -28,78 +38,213 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     super.dispose();
   }
 
-  Future<void> _save() async {
+  ExamDocument _document() => ExamDocument(
+    id: widget.document.id,
+    title: _title.text.trim().isEmpty ? 'امتحان بدون عنوان' : _title.text.trim(),
+    subject: _subject.text.trim(),
+    createdAt: widget.document.createdAt,
+    schemaVersion: widget.document.schemaVersion,
+    pages: _pages,
+  );
+
+  Future<void> _save({bool quiet = false}) async {
+    if (_saving) return;
     setState(() => _saving = true);
-    final updated = ExamDocument(
-      id: widget.document.id, title: _title.text.trim().isEmpty ? 'امتحان بدون عنوان' : _title.text.trim(),
-      subject: _subject.text.trim(), createdAt: widget.document.createdAt,
-      schemaVersion: widget.document.schemaVersion, pages: widget.document.pages,
+    try {
+      await ExamDatabase.instance.save(_document());
+      if (!mounted) return;
+      setState(() { _saving = false; _dirty = false; });
+      if (!quiet) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('تم حفظ الامتحان على الجهاز')),
+        );
+      }
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _saving = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('تعذر الحفظ: $error')),
+      );
+    }
+  }
+
+  void _setElements(List<ExamElement> elements) {
+    setState(() {
+      final page = _pages.first;
+      _pages[0] = ExamPage(width: page.width, height: page.height, elements: elements);
+      _dirty = true;
+    });
+    _save(quiet: true);
+  }
+
+  Future<void> _add(String type) async {
+    final question = type == 'question';
+    final count = _pages.first.elements.where((e) => e.type == 'question').length + 1;
+    final element = ExamElement(
+      id: _uuid.v4(), type: type, x: 42,
+      y: 150 + _pages.first.elements.length * 62.0,
+      width: 500, height: question ? 54 : 42,
+      content: question ? 'السؤال $count: اكتب نص السؤال هنا' : 'اكتب النص هنا',
     );
-    await ExamDatabase.instance.save(updated);
-    if (!mounted) return;
-    setState(() => _saving = false);
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('تم حفظ بيانات الامتحان محلياً')),
+    _setElements([..._pages.first.elements, element]);
+    setState(() => _selectedId = element.id);
+    await _edit(element);
+  }
+
+  Future<void> _edit(ExamElement element) async {
+    final controller = TextEditingController(text: element.content);
+    final value = await showDialog<String>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(element.type == 'question' ? 'تحرير السؤال' : 'تحرير النص'),
+        content: TextField(
+          controller: controller, autofocus: true, minLines: 2, maxLines: 6,
+          textDirection: TextDirection.rtl,
+          decoration: const InputDecoration(border: OutlineInputBorder()),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context), child: const Text('إلغاء')),
+          FilledButton(onPressed: () => Navigator.pop(context, controller.text), child: const Text('تطبيق')),
+        ],
+      ),
     );
+    controller.dispose();
+    if (value == null) return;
+    _setElements(_pages.first.elements.map((e) => e.id == element.id
+      ? ExamElement(id: e.id, type: e.type, x: e.x, y: e.y, width: e.width, height: e.height, content: value)
+      : e).toList());
+  }
+
+  void _move(ExamElement element, Offset delta, double scale) {
+    final page = _pages.first;
+    final x = (element.x + delta.dx / scale).clamp(0.0, page.width - element.width);
+    final y = (element.y + delta.dy / scale).clamp(0.0, page.height - element.height);
+    _setElements(page.elements.map((e) => e.id == element.id
+      ? ExamElement(id: e.id, type: e.type, x: x, y: y, width: e.width, height: e.height, content: e.content)
+      : e).toList());
+  }
+
+  void _delete() {
+    final id = _selectedId;
+    if (id == null) return;
+    _setElements(_pages.first.elements.where((e) => e.id != id).toList());
+    setState(() => _selectedId = null);
   }
 
   @override
-  Widget build(BuildContext context) {
-    return Directionality(
-      textDirection: TextDirection.rtl,
-      child: Scaffold(
-        appBar: AppBar(
-          title: const Text('تحرير الامتحان'),
-          actions: [IconButton(
-            tooltip: 'حفظ', onPressed: _saving ? null : _save,
-            icon: const Icon(Icons.save_outlined),
-          )],
-        ),
-        body: ListView(padding: const EdgeInsets.all(16), children: [
-          TextField(controller: _title, decoration: const InputDecoration(
-            labelText: 'عنوان الامتحان', border: OutlineInputBorder())),
-          const SizedBox(height: 12),
-          TextField(controller: _subject, decoration: const InputDecoration(
-            labelText: 'المادة الدراسية', border: OutlineInputBorder())),
-          const SizedBox(height: 20),
-          const Text('معاينة صفحة A4', style: TextStyle(fontWeight: FontWeight.bold)),
-          const SizedBox(height: 10),
-          AspectRatio(
-            aspectRatio: 595 / 842,
-            child: Container(
-              padding: const EdgeInsets.all(28),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                border: Border.all(color: const Color(0xFFD5DCE2)),
-                boxShadow: const [BoxShadow(
-                  color: Color(0x14000000), blurRadius: 12, offset: Offset(0, 4))],
-              ),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                Text(_title.text, textAlign: TextAlign.center,
-                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-                const SizedBox(height: 8),
-                Text(_subject.text, textAlign: TextAlign.center),
-                const Divider(height: 28),
-                const Text('اسم الطالب: ........................................'),
-                const SizedBox(height: 12),
-                const Text('الصف: ........................    الزمن: ........................'),
-                const SizedBox(height: 24),
-                const Text('السؤال الأول:'),
-                const SizedBox(height: 10),
-                const Text('........................................................................'),
-              ]),
-            ),
+  Widget build(BuildContext context) => Directionality(
+    textDirection: TextDirection.rtl,
+    child: Scaffold(
+      appBar: AppBar(
+        title: const Text('محرر الامتحان'),
+        actions: [
+          if (_dirty) const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 4),
+            child: Center(child: Text('غير محفوظ', style: TextStyle(fontSize: 11))),
           ),
-          const SizedBox(height: 16),
-          FilledButton.icon(
-            onPressed: _saving ? null : _save,
-            icon: const Icon(Icons.save), label: Text(_saving ? 'جارٍ الحفظ...' : 'حفظ التغييرات'),
+          IconButton(
+            tooltip: 'حفظ', onPressed: _saving ? null : () => _save(),
+            icon: _saving
+              ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
+              : const Icon(Icons.save_outlined),
           ),
-          const SizedBox(height: 8),
-          const Text('هذه معاينة تأسيسية. أدوات تنسيق الصفحة وإضافة العناصر والتصدير ستضاف في المراحل التالية.',
-            style: TextStyle(color: Colors.blueGrey)),
-        ]),
+        ],
       ),
-    );
-  }
+      body: Column(children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(12, 12, 12, 8),
+          child: Row(children: [
+            Expanded(child: TextField(controller: _title, decoration: const InputDecoration(
+              labelText: 'عنوان الامتحان', isDense: true, border: OutlineInputBorder()))),
+            const SizedBox(width: 8),
+            Expanded(child: TextField(controller: _subject, decoration: const InputDecoration(
+              labelText: 'المادة', isDense: true, border: OutlineInputBorder()))),
+          ]),
+        ),
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+          child: Row(children: [
+            _tool(Icons.help_outline, 'إضافة سؤال', () => _add('question')),
+            const SizedBox(width: 8),
+            _tool(Icons.text_fields, 'إضافة نص', () => _add('text')),
+            const SizedBox(width: 8),
+            _tool(Icons.edit, 'تحرير المحدد', () {
+              final found = _pages.first.elements.where((e) => e.id == _selectedId);
+              if (found.isNotEmpty) _edit(found.first);
+            }),
+            const SizedBox(width: 8),
+            _tool(Icons.delete_outline, 'حذف المحدد', _delete),
+          ]),
+        ),
+        Expanded(child: LayoutBuilder(builder: (context, constraints) {
+          final scale = (constraints.maxWidth - 24) / 595;
+          return SingleChildScrollView(
+            padding: const EdgeInsets.all(12),
+            child: Center(child: SizedBox(
+              width: 595 * scale, height: 842 * scale,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: Colors.white, border: Border.all(color: const Color(0xFFD5DCE2)),
+                  boxShadow: const [BoxShadow(color: Color(0x18000000), blurRadius: 10, offset: Offset(0, 3))],
+                ),
+                child: Stack(children: [
+                  Positioned(
+                    top: 24 * scale, left: 28 * scale, right: 28 * scale,
+                    child: Column(children: [
+                      Text(_title.text.isEmpty ? 'عنوان الامتحان' : _title.text,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(fontSize: 18 * scale, fontWeight: FontWeight.bold, color: Colors.black)),
+                      SizedBox(height: 5 * scale),
+                      Text(_subject.text, style: TextStyle(fontSize: 12 * scale, color: Colors.black)),
+                      Divider(height: 20 * scale, color: Colors.black54),
+                      Text('اسم الطالب: ........................................    الصف: ................',
+                        style: TextStyle(fontSize: 10 * scale, color: Colors.black)),
+                    ]),
+                  ),
+                  for (final element in _pages.first.elements)
+                    Positioned(
+                      left: element.x * scale, top: element.y * scale,
+                      width: element.width * scale, height: element.height * scale,
+                      child: GestureDetector(
+                        onTap: () => setState(() => _selectedId = element.id),
+                        onDoubleTap: () => _edit(element),
+                        onPanUpdate: (details) => _move(element, details.delta, scale),
+                        child: Container(
+                          alignment: Alignment.centerRight, padding: EdgeInsets.all(5 * scale),
+                          decoration: BoxDecoration(
+                            color: _selectedId == element.id ? const Color(0xFFEAF4FA) : Colors.transparent,
+                            border: Border.all(
+                              color: _selectedId == element.id ? const Color(0xFF24749A) : Colors.transparent),
+                          ),
+                          child: Text(element.content, textDirection: TextDirection.rtl,
+                            style: TextStyle(color: Colors.black,
+                              fontSize: (element.type == 'question' ? 13 : 12) * scale)),
+                        ),
+                      ),
+                    ),
+                ]),
+              ),
+            )),
+          );
+        })),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(12, 4, 12, 12),
+          child: Row(children: [
+            Expanded(child: Text(
+              _selectedId == null
+                ? 'حدد العنصر ثم اسحبه • اضغط مرتين لتحرير النص'
+                : 'عنصر محدد — اسحبه للتحريك أو اختر تحرير',
+              style: Theme.of(context).textTheme.bodySmall)),
+            FilledButton.icon(
+              onPressed: _saving ? null : () => _save(),
+              icon: const Icon(Icons.save, size: 18), label: Text(_saving ? 'حفظ...' : 'حفظ')),
+          ]),
+        ),
+      ]),
+    ),
+  );
+
+  Widget _tool(IconData icon, String label, VoidCallback action) =>
+    OutlinedButton.icon(onPressed: action, icon: Icon(icon, size: 18), label: Text(label));
 }
