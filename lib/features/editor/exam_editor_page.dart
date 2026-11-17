@@ -400,9 +400,9 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
         Expanded(flex: 3, child: Center(child: YemenEmblem(size: 66 * scale))),
         Expanded(flex: 4, child: Column(mainAxisAlignment: MainAxisAlignment.center,
           crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('\${_sheetSettings.gradeLabel} ............', style: small),
-            Text('\${_sheetSettings.subjectLabel} ............', style: small),
-            Text('\${_sheetSettings.dateLabel} .... / .... / ....', style: small),
+            Text('${_sheetSettings.gradeLabel} ............', style: small),
+            Text('${_sheetSettings.subjectLabel} ............', style: small),
+            Text('${_sheetSettings.dateLabel} .... / .... / ....', style: small),
             Text('الزمن: ساعتان', style: small),
           ])),
       ])),
