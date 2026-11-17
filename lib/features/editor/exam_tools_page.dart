@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 import 'dart:ui' as ui;
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_math_fork/flutter_math.dart';
@@ -195,7 +196,7 @@ class _ExamToolsPageState extends State<ExamToolsPage> {
     const Text('المتفاعلات', style: TextStyle(fontWeight: FontWeight.bold)),
     ...reactants.map((p) => partEditor(p, true)),
     TextButton.icon(onPressed: () => addPart(true), icon: const Icon(Icons.add), label: const Text('إضافة متفاعل')),
-    DropdownButtonFormField<String>(value: arrow, decoration: const InputDecoration(labelText: 'السهم'),
+    DropdownButtonFormField<String>(initialValue: arrow, decoration: const InputDecoration(labelText: 'السهم'),
       items: const [
         DropdownMenuItem(value: r'\rightarrow', child: Text('تفاعل →')),
         DropdownMenuItem(value: r'\rightleftharpoons', child: Text('اتزان ⇌')),
