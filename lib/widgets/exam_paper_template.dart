@@ -40,12 +40,14 @@ class ExamPaperTemplate extends StatelessWidget {
             settings.examTime,
             'مدير المدرسة: ${settings.managerName}',
             'معلم المادة: ${settings.teacherName}',
-            _footerMessage,
+            pageNumber < totalPages
+                ? 'للأسئلة بقية في الورقة التالية'
+                : 'مع تمنياتنا لكم بالتوفيق والنجاح',
             subject,
             ...page.elements.where((e) => e.type == 'question').map((e) => e.content),
             'صفحة $pageNumber من $totalPages',
             if (settings.logoPath != null) 'شعار مخصص',
-          ].where((value) => value.trim().isNotEmpty).join('، '),
+          ].whereType<String>().where((value) => value.trim().isNotEmpty).join('، '),
           child: CustomPaint(
             painter: _ExamPaperPainter(settings, subject, page, pageNumber, totalPages),
           ),
