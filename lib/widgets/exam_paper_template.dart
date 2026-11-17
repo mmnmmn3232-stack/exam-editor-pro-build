@@ -33,7 +33,7 @@ class ExamPaperTemplate extends StatelessWidget {
           label: [
             ...settings.headerLines,
             settings.gradeLabel, settings.subjectLabel, settings.dateLabel,
-            settings.studentNameLabel, settings.examTitle, settings.semester,
+            'اسم الطالب', settings.examTitle, settings.semester,
             settings.academicYear, settings.instruction, settings.examTime,
             'مدير المدرسة: ${settings.managerName}',
             'معلم المادة: ${settings.teacherName}',
@@ -159,7 +159,8 @@ class _ExamPaperTextPainter extends CustomPainter {
       const Rect.fromLTWH(22, 76, 169, 16), size: 7.5, color: headerInk, maxLines: 1);
     label(c, settings.examTime.trim().isEmpty ? 'الزمن:' : 'الزمن: ${settings.examTime}',
       const Rect.fromLTWH(22, 94, 169, 16), size: 7.5, color: headerInk, maxLines: 1);
-    label(c, settings.studentNameLabel,
+    // This label is part of the fixed official template, not an optional setting.
+    label(c, 'اسم الطالب',
       const Rect.fromLTWH(468, 121, 105, 16), size: 7.2, maxLines: 1);
 
     // Dynamic grading labels are painted over the blank cells in the artwork.
