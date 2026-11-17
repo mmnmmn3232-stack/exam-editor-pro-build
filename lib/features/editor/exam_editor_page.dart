@@ -8,6 +8,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:pdfx/pdfx.dart' as pdfx;
 import 'package:syncfusion_flutter_pdf/pdf.dart' as sfpdf;
+import 'package:flutter_tesseract_ocr/flutter_tesseract_ocr.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:flutter/rendering.dart';
@@ -281,6 +282,8 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
       final renderedDocument = await pdfx.PdfDocument.openFile(storedPdf.path);
       final importedPages = <ExamPage>[];
       var pagesWithExtractedText = 0;
+      var pagesWithOcrText = 0;
+      var pagesWithImageFallback = 0;
       try {
         for (var pageIndex = 0; pageIndex < renderedDocument.pagesCount; pageIndex++) {
           final page = await renderedDocument.getPage(pageIndex + 1);
@@ -313,26 +316,88 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
               ));
             }
 
-            // Image-only/scanned PDFs contain no selectable text. Keep a
-            // page image as a fallback instead of silently importing blank.
-            if (elements.isEmpty) {
-              final rendered = await page.render(
-                width: page.width * (300.0 / 72.0),
-                height: page.height * (300.0 / 72.0),
-                format: pdfx.PdfPageImageFormat.png,
-              );
-              if (rendered != null) {
-                final imageFile = File(p.join(pageImages.path, '${_uuid.v4()}.png'));
-                await imageFile.writeAsBytes(rendered.bytes, flush: true);
-                elements.add(ExamElement(
-                  id: _uuid.v4(), type: 'pdf_background', x: 0, y: 0,
-                  width: 595, height: 842, content: imageFile.path,
+            if (elements.isNotEmpty) {
+              pagesWithExtractedText++;
+              importedPages.add(ExamPage(isImportedPdf: true, elements: elements));
+              continue;
+            }
+
+            // Scanned PDFs need Arabic OCR. Render each page to a high-resolution
+            // image, then convert recognized lines into editable text elements.
+            final rendered = await page.render(
+              width: page.width * (300.0 / 72.0),
+              height: page.height * (300.0 / 72.0),
+              format: pdfx.PdfPageImageFormat.png,
+            );
+
+            if (rendered != null) {
+              final imageFile = File(p.join(pageImages.path, '${_uuid.v4()}.png'));
+              await imageFile.writeAsBytes(rendered.bytes, flush: true);
+              String recognizedText = '';
+              try {
+                recognizedText = await FlutterTesseractOcr.extractText(
+                  imageFile.path,
+                  language: 'ara',
+                  args: const {
+                    'psm': '6',
+                    'preserve_interword_spaces': '1',
+                  },
+                );
+              } catch (ocrError) {
+                debugPrint('Arabic OCR failed for PDF page ${pageIndex + 1}: $ocrError');
+              }
+
+              final recognizedLines = recognizedText
+                  .replaceAll('\r', '')
+                  .split('\n')
+                  .map((line) => line.trim())
+                  .where((line) => line.isNotEmpty)
+                  .toList();
+
+              if (recognizedLines.isNotEmpty) {
+                pagesWithOcrText++;
+                // Tesseract's Flutter bridge returns recognized text rather
+                // than word bounding boxes. Keep each recognized line editable
+                // and in reading order, using a consistent page layout.
+                const linesPerEditorPage = 40;
+                const rowHeight = 19.5;
+                for (var start = 0; start < recognizedLines.length; start += linesPerEditorPage) {
+                  final end = (start + linesPerEditorPage).clamp(0, recognizedLines.length);
+                  final chunk = recognizedLines.sublist(start, end);
+                  final ocrElements = <ExamElement>[];
+                  for (var lineIndex = 0; lineIndex < chunk.length; lineIndex++) {
+                    ocrElements.add(ExamElement(
+                      id: _uuid.v4(),
+                      type: 'text',
+                      x: 28,
+                      y: 24 + lineIndex * rowHeight,
+                      width: 539,
+                      height: 19,
+                      content: chunk[lineIndex],
+                    ));
+                  }
+                  importedPages.add(ExamPage(isImportedPdf: true, elements: ocrElements));
+                }
+              } else {
+                // Keep a visual fallback only when OCR genuinely returns no
+                // text; successful OCR pages are imported as editable text.
+                pagesWithImageFallback++;
+                importedPages.add(ExamPage(
+                  isImportedPdf: true,
+                  elements: [
+                    ExamElement(
+                      id: _uuid.v4(),
+                      type: 'pdf_background',
+                      x: 0,
+                      y: 0,
+                      width: 595,
+                      height: 842,
+                      content: imageFile.path,
+                    ),
+                  ],
                 ));
               }
-            } else {
-              pagesWithExtractedText++;
             }
-            importedPages.add(ExamPage(isImportedPdf: true, elements: elements));
           } finally {
             await page.close();
           }
@@ -351,12 +416,10 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
       });
       await _save(quiet: true);
       if (mounted) {
-        final pageCount = importedPages.length;
-        final extractedPageCount = pagesWithExtractedText;
-        final fallbackCount = pageCount - extractedPageCount;
-        final message = fallbackCount == 0
-            ? 'تم استخراج نص PDF وإدراج $pageCount صفحة كنصوص قابلة للتحرير.'
-            : 'تم استيراد $pageCount صفحة؛ $extractedPageCount صفحة كنص قابل للتحرير و$fallbackCount صفحة كصورة لعدم وجود نص قابل للاستخراج (غالباً PDF ممسوح ضوئياً).';
+        final sourcePageCount = renderedDocument.pagesCount;
+        final message = 'تم استيراد $sourcePageCount صفحة: $pagesWithExtractedText صفحة بنص PDF، '
+            '$pagesWithOcrText صفحة بنص مستخرج عبر OCR عربي، و'
+            '$pagesWithImageFallback صفحة كصورة احتياطية لتعذر التعرف على نصها.';
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
       }
     } catch (error) {
