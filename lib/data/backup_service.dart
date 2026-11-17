@@ -23,11 +23,14 @@ class BackupService {
         final elements = (page as Map<String, dynamic>)['elements'] as List<dynamic>? ?? [];
         for (final element in elements) {
           final item = element as Map<String, dynamic>;
-          if (item['type'] != 'image') continue;
-          final imagePath = item['content'] as String? ?? '';
-          final image = File(imagePath);
-          if (!await image.exists()) continue;
-          item['content'] = 'backup-image|${p.basename(imagePath)}|${base64Encode(await image.readAsBytes())}';
+          if (item['type'] != 'image' && item['type'] != 'pdf_background') continue;
+          final assetPath = item['content'] as String? ?? '';
+          if (assetPath.isEmpty) continue;
+          final asset = File(assetPath);
+          if (!await asset.exists()) {
+            throw FileSystemException('ملف مرتبط بالامتحان غير موجود أثناء إنشاء النسخة الاحتياطية', assetPath);
+          }
+          item['content'] = 'backup-image|${p.basename(assetPath)}|${base64Encode(await asset.readAsBytes())}';
         }
       }
       final sheetSettings = content['sheet_settings'] as Map<String, dynamic>?;
@@ -62,7 +65,7 @@ class BackupService {
       throw const FormatException('صيغة النسخة الاحتياطية غير مدعومة');
     }
     final appDocuments = await getApplicationDocumentsDirectory();
-    final assets = Directory(p.join(appDocuments.path, 'exam_assets'));
+    final assets = Directory(p.join(appDocuments.path, 'ProfessionalExamEditor', 'RestoredAssets'));
     await assets.create(recursive: true);
     var imported = 0;
     for (final raw in decoded['documents'] as List<dynamic>) {
@@ -75,11 +78,11 @@ class BackupService {
         for (final element in elements) {
           final item = element as Map<String, dynamic>;
           final value = item['content'] as String? ?? '';
-          if (item['type'] != 'image' || !value.startsWith('backup-image|')) continue;
+          if ((item['type'] != 'image' && item['type'] != 'pdf_background') || !value.startsWith('backup-image|')) continue;
           final parts = value.split('|');
           if (parts.length != 3) throw const FormatException('بيانات صورة غير صالحة في النسخة');
           final extension = p.extension(p.basename(parts[1]));
-          final target = File(p.join(assets.path, 'restored_${DateTime.now().microsecondsSinceEpoch}_$imported${extension.isEmpty ? '.img' : extension}'));
+          final target = File(p.join(assets.path, 'restored_${DateTime.now().microsecondsSinceEpoch}_${imported}_${p.basenameWithoutExtension(parts[1])}${extension.isEmpty ? '.png' : extension}'));
           await target.writeAsBytes(base64Decode(parts[2]), flush: true);
           item['content'] = target.path;
         }
