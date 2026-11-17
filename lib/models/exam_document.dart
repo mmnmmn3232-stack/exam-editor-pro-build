@@ -124,7 +124,19 @@ class ExamSheetSettings {
       'إدارة التربية والتعليم مديرية الروضة',
       'مدرسة الحذل للتعليم الأساسي',
     ];
+    const previousDefaultHeader = [
+      'الجمهورية اليمنية',
+      'وزارة التربية والتعليم',
+      'مكتب التربية والتعليم محافظة شبوة',
+      'مديرية الروضة – مدرسة الحذل للتعليم الأساسي',
+    ];
+    final matchesPreviousDefault = savedLines != null &&
+        savedLines.length == previousDefaultHeader.length &&
+        List.generate(savedLines.length,
+          (index) => savedLines[index] == previousDefaultHeader[index])
+          .every((same) => same);
     final usesLegacyPlaceholder = savedLines == null ||
+        matchesPreviousDefault ||
         (savedLines.length == 4 &&
          savedLines.any((line) => line.contains('........')));
     return ExamSheetSettings(
