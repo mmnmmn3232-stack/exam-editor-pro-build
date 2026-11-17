@@ -218,7 +218,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     } catch (error) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('تعذر تصدير PDF: ${error}')),
+          SnackBar(content: Text('تعذر تصدير PDF: $error')),
         );
       }
     }
