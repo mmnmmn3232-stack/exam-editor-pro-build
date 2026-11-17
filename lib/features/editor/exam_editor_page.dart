@@ -389,81 +389,42 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
   );
 
   Widget _buildExamHeading(double scale) {
-    final black = Colors.black87;
-    final headerStyle = TextStyle(
-      fontSize: 9.2 * scale,
-      height: 1.35,
-      color: black,
-      fontWeight: FontWeight.w600,
-    );
-    final fieldStyle = TextStyle(
-      fontSize: 9.5 * scale,
-      height: 1.8,
-      color: black,
-      fontWeight: FontWeight.w600,
-    );
-    return Column(
-        children: [
-          Center(child: YemenEmblem(size: 68 * scale)),
-          SizedBox(height: 7 * scale),
-          SizedBox(
-            height: 76 * scale,
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  flex: 7,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: _sheetSettings.headerLines.map((line) => Text(
-                      line,
-                      textAlign: TextAlign.right,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: headerStyle,
-                    )).toList(),
-                  ),
-                ),
-                SizedBox(width: 8 * scale),
-                Expanded(
-                  flex: 5,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('${_sheetSettings.gradeLabel} ................', style: fieldStyle),
-                      Text('${_sheetSettings.subjectLabel} ...............', style: fieldStyle),
-                      Text('${_sheetSettings.dateLabel} .... / .... / ....', style: fieldStyle),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Container(height: 2.2 * scale, color: Colors.black87),
-          SizedBox(height: 8 * scale),
-          Text(
-            _sheetSettings.examTitle,
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 14 * scale,
-              fontWeight: FontWeight.bold,
-              color: black,
-            ),
-          ),
-          SizedBox(height: 8 * scale),
-          Container(height: 1.5 * scale, color: Colors.black87),
-          SizedBox(height: 8 * scale),
-          Text(
-            _sheetSettings.instruction,
-            textAlign: TextAlign.right,
-            style: TextStyle(
-              fontSize: 10.5 * scale,
-              fontWeight: FontWeight.w600,
-              color: black,
-            ),
-          ),
-        ],
-      );
+    final ink = Colors.black87;
+    final small = TextStyle(color: ink, fontSize: 8.2 * scale, height: 1.35, fontWeight: FontWeight.w600);
+    return Column(children: [
+      SizedBox(height: 78 * scale, child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+        Expanded(flex: 5, child: Column(mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: _sheetSettings.headerLines.map((line) => Text(line, maxLines: 1,
+            overflow: TextOverflow.ellipsis, textAlign: TextAlign.right, style: small)).toList())),
+        Expanded(flex: 3, child: Center(child: YemenEmblem(size: 66 * scale))),
+        Expanded(flex: 4, child: Column(mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('\${_sheetSettings.gradeLabel} ............', style: small),
+            Text('\${_sheetSettings.subjectLabel} ............', style: small),
+            Text('\${_sheetSettings.dateLabel} .... / .... / ....', style: small),
+            Text('الزمن: ساعتان', style: small),
+          ])),
+      ])),
+      Container(height: 1.8 * scale, color: ink),
+      Container(width: double.infinity, padding: EdgeInsets.symmetric(vertical: 5 * scale, horizontal: 4 * scale),
+        color: const Color(0xFFE8E8E8), child: Text(_sheetSettings.examTitle,
+          textAlign: TextAlign.center, style: TextStyle(color: ink, fontSize: 11.5 * scale, fontWeight: FontWeight.bold))),
+      Container(width: double.infinity, padding: EdgeInsets.symmetric(vertical: 5 * scale),
+        decoration: BoxDecoration(border: Border.all(color: Colors.black45)),
+        child: Text(_sheetSettings.instruction, textAlign: TextAlign.center,
+          style: TextStyle(color: const Color(0xFFB32626), fontSize: 9.2 * scale, fontWeight: FontWeight.bold))),
+      Row(children: [
+        Expanded(flex: 2, child: Container(padding: EdgeInsets.all(5 * scale),
+          decoration: BoxDecoration(color: const Color(0xFFE6E6E6), border: Border.all(color: Colors.black45)),
+          child: Text('الدرجة', textAlign: TextAlign.center,
+            style: TextStyle(color: ink, fontSize: 9 * scale, fontWeight: FontWeight.bold)))),
+        Expanded(flex: 10, child: Container(padding: EdgeInsets.all(5 * scale),
+          decoration: BoxDecoration(color: const Color(0xFFE6E6E6), border: Border.all(color: Colors.black45)),
+          child: Text('السؤال', textAlign: TextAlign.center,
+            style: TextStyle(color: ink, fontSize: 9 * scale, fontWeight: FontWeight.bold)))),
+      ]),
+    ]);
   }
 
   Future<void> _editSheetSettings() async {
