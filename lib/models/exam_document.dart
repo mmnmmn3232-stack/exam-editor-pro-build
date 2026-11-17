@@ -62,6 +62,8 @@ class ExamSheetSettings {
     this.subjectLabel = 'المادة:',
     this.dateLabel = 'التاريخ:',
     this.examTitle = 'اختبار مادة الرياضيات',
+    this.semester = 'الأول',
+    this.academicYear = '1448هـ',
     this.instruction = 'أجب مستعيناً بالله عن جميع الأسئلة الآتية:',
     this.examTime = 'ساعتان',
     this.studentNameLabel = 'اسم الطالب:',
@@ -78,6 +80,8 @@ class ExamSheetSettings {
   final String subjectLabel;
   final String dateLabel;
   final String examTitle;
+  final String semester;
+  final String academicYear;
   final String instruction;
   final String examTime;
   final String studentNameLabel;
@@ -94,6 +98,8 @@ class ExamSheetSettings {
     'subject_label': subjectLabel,
     'date_label': dateLabel,
     'exam_title': examTitle,
+    'semester': semester,
+    'academic_year': academicYear,
     'instruction': instruction,
     'exam_time': examTime,
     'student_name_label': studentNameLabel,
@@ -129,6 +135,8 @@ class ExamSheetSettings {
               'اختبار شهر نوفمبر للعام الدراسي 2027/2026م'
           ? 'اختبار مادة الرياضيات'
           : map['exam_title'] as String? ?? 'اختبار مادة الرياضيات',
+      semester: map['semester'] as String? ?? 'الأول',
+      academicYear: map['academic_year'] as String? ?? '1448هـ',
       instruction: map['instruction'] as String? ??
           'أجب مستعيناً بالله عن جميع الأسئلة الآتية:',
       examTime: map['exam_time'] as String? ?? 'ساعتان',
