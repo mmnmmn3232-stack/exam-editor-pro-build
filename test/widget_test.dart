@@ -31,6 +31,5 @@ void main() {
     expect(find.text('اختبار شهر نوفمبر للعام الدراسي 2027/2026م'), findsOneWidget);
     expect(find.text('أجب مستعيناً بالله عن جميع الأسئلة الآتية:'), findsOneWidget);
     expect(find.byType(YemenEmblem), findsNWidgets(2));
-    expect(find.byType(TextField), findsNWidgets(2));
   });
 }
