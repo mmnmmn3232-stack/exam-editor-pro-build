@@ -24,7 +24,8 @@ void main() {
     // The exam sheet is painted on Canvas, so its printed labels are not
     // separate Text widgets. Verify the paper painter and logo assets instead.
     expect(find.byType(CustomPaint), findsWidgets);
-    expect(find.byWidgetPredicate((widget) => widget is Image && widget.image is AssetImage && (widget.image as AssetImage).assetName == 'assets/images/school_logo.jpg'), findsNWidgets(2));
+    // The header logo is intentionally blank until selected from the gallery.
+    expect(find.byWidgetPredicate((widget) => widget is Image && widget.image is AssetImage && (widget.image as AssetImage).assetName == 'assets/images/school_logo.jpg'), findsNothing);
   });
   testWidgets('exam template applies every editable heading field', (tester) async {
     const settings = ExamSheetSettings(
