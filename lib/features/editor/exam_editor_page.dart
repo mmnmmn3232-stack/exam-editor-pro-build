@@ -849,7 +849,6 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
       body: Column(children: [
         Container(color: Colors.white, child: Row(children: [
           IconButton(onPressed: _delete, icon: const Icon(Icons.delete_outline)),
-          IconButton(onPressed: _editSheetSettings, icon: const Icon(Icons.settings_outlined)),
           IconButton(onPressed: () {
             final selected = _page.elements.where((e) => e.id == _selectedId);
             if (selected.isNotEmpty) _edit(selected.first);
