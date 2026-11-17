@@ -26,13 +26,18 @@ class _ExamHomePageState extends State<ExamHomePage> {
   Future<void> _reload() async {
     final docs = await ExamDatabase.instance.all();
     if (!mounted) return;
-    setState(() { _documents = docs; _loading = false; });
+    setState(() {
+      _documents = docs;
+      _loading = false;
+    });
   }
 
   Future<void> _create() async {
     final now = DateTime.now();
     final doc = ExamDocument(
-      id: const Uuid().v4(), title: AppLocale.text('امتحان جديد', 'New exam'), subject: AppLocale.text('المادة', 'Subject'),
+      id: const Uuid().v4(),
+      title: AppLocale.text('امتحان جديد', 'New exam'),
+      subject: AppLocale.text('المادة', 'Subject'),
       createdAt: now,
     );
     await ExamDatabase.instance.save(doc);
@@ -52,59 +57,80 @@ class _ExamHomePageState extends State<ExamHomePage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(AppLocale.text('محرر الامتحانات الاحترافي', 'Professional Exam Editor'),
-            style: const TextStyle(fontWeight: FontWeight.bold)),
-        actions: [
-          IconButton(
-            tooltip: AppLocale.text('الإعدادات', 'Settings'),
-            icon: const Icon(Icons.settings_outlined),
-            onPressed: () async {
-              await Navigator.of(context).push(
-                MaterialPageRoute(
-                  builder: (_) => const SettingsPage(),
-                ),
-              );
-              await _reload();
-            },
+    final english = AppLocale.languageCode.value == 'en';
+    return Directionality(
+      textDirection: english ? TextDirection.ltr : TextDirection.rtl,
+      child: Scaffold(
+        appBar: AppBar(
+          automaticallyImplyLeading: false,
+          title: Text(
+            AppLocale.text('محرر الامتحانات', 'Exam Editor'),
+            style: const TextStyle(
+              fontSize: 21,
+              fontWeight: FontWeight.w800,
+              letterSpacing: 0.1,
+            ),
           ),
-        ],
-      ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: _create, icon: const Icon(Icons.add),
-        label: Text(AppLocale.text('إنشاء امتحان', 'Create exam')),
-      ),
-      body: Directionality(
-        textDirection: AppLocale.languageCode.value == 'en' ? TextDirection.ltr : TextDirection.rtl,
-        child: _loading
-          ? const Center(child: CircularProgressIndicator())
-          : _documents.isEmpty
-            ? Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
-                const Icon(Icons.description_outlined, size: 64, color: Colors.blueGrey),
-                const SizedBox(height: 12),
-                Text(AppLocale.text('لا توجد امتحانات بعد', 'No exams yet')),
-                const SizedBox(height: 6),
-                Text(AppLocale.text('أنشئ امتحانك الأول للبدء', 'Create your first exam to get started'),
-                    style: Theme.of(context).textTheme.bodySmall),
-              ]))
-            : ListView.separated(
-                padding: const EdgeInsets.all(16),
-                itemCount: _documents.length,
-                separatorBuilder: (_, __) => const SizedBox(height: 10),
-                itemBuilder: (context, index) {
-                  final doc = _documents[index];
-                  return Card(
-                    child: ListTile(
-                      leading: const CircleAvatar(child: Icon(Icons.article_outlined)),
-                      title: Text(doc.title),
-                      subtitle: Text(doc.subject),
-                      trailing: const Icon(Icons.chevron_left),
-                      onTap: () => _open(doc),
+          actions: [
+            IconButton(
+              tooltip: AppLocale.text('الإعدادات', 'Settings'),
+              icon: const Icon(Icons.settings_outlined),
+              onPressed: () async {
+                await Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const SettingsPage()),
+                );
+                await _reload();
+              },
+            ),
+            const SizedBox(width: 8),
+          ],
+        ),
+        floatingActionButton: FloatingActionButton.extended(
+          onPressed: _create,
+          icon: const Icon(Icons.add),
+          label: Text(AppLocale.text('إنشاء امتحان', 'Create exam')),
+        ),
+        body: _loading
+            ? const Center(child: CircularProgressIndicator())
+            : _documents.isEmpty
+                ? Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(Icons.description_outlined,
+                            size: 64, color: Colors.blueGrey),
+                        const SizedBox(height: 12),
+                        Text(AppLocale.text(
+                            'لا توجد امتحانات بعد', 'No exams yet')),
+                        const SizedBox(height: 6),
+                        Text(
+                          AppLocale.text(
+                            'أنشئ امتحانك الأول للبدء',
+                            'Create your first exam to get started',
+                          ),
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                      ],
                     ),
-                  );
-                },
-              ),
+                  )
+                : ListView.separated(
+                    padding: const EdgeInsets.all(16),
+                    itemCount: _documents.length,
+                    separatorBuilder: (_, __) => const SizedBox(height: 10),
+                    itemBuilder: (context, index) {
+                      final doc = _documents[index];
+                      return Card(
+                        child: ListTile(
+                          leading: const CircleAvatar(
+                              child: Icon(Icons.article_outlined)),
+                          title: Text(doc.title),
+                          subtitle: Text(doc.subject),
+                          trailing: const Icon(Icons.chevron_left),
+                          onTap: () => _open(doc),
+                        ),
+                      );
+                    },
+                  ),
       ),
     );
   }
