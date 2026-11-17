@@ -411,16 +411,6 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
         Container(color: Colors.white, child: Row(children: [
           IconButton(onPressed: _delete, icon: const Icon(Icons.delete_outline)),
           IconButton(onPressed: _editSheetSettings, icon: const Icon(Icons.settings_outlined)),
-          IconButton(
-            tooltip: 'استبدال شعار الترويسة من المعرض',
-            onPressed: _pickExamLogo,
-            icon: const Icon(Icons.add_photo_alternate_outlined),
-          ),
-          IconButton(
-            tooltip: 'استعادة الشعار الافتراضي',
-            onPressed: _restoreDefaultLogo,
-            icon: const Icon(Icons.restore),
-          ),
           IconButton(onPressed: () {
             final selected = _page.elements.where((e) => e.id == _selectedId);
             if (selected.isNotEmpty) _edit(selected.first);
@@ -676,6 +666,14 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
             ),
           ),
           actions: [
+            TextButton(
+              onPressed: _pickExamLogo,
+              child: Text(AppLocale.text('استبدال الشعار', 'Replace logo')),
+            ),
+            TextButton(
+              onPressed: _restoreDefaultLogo,
+              child: Text(AppLocale.text('استعادة الافتراضي', 'Restore default')),
+            ),
             TextButton(
               onPressed: () => Navigator.pop(dialogContext),
               child: Text(AppLocale.text('إلغاء', 'Cancel')),
