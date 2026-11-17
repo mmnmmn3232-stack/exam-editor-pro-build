@@ -1,8 +1,8 @@
 import 'package:flutter/painting.dart';
 
-/// Shared measurement rules for question input and the A4 paper preview.
+/// Measures the complete question text using the same width and typography
+/// as the question widget in the A4 preview. No line-count limit is applied.
 class QuestionLayout {
-  static const int maxLines = 2;
   static const double lineHeight = 1.45;
   static const double verticalPadding = 12;
 
@@ -27,12 +27,7 @@ class QuestionLayout {
       ),
       textDirection: TextDirection.rtl,
       textAlign: TextAlign.right,
-      maxLines: maxLines,
     )..layout(maxWidth: maxWidth);
-
-    if (painter.didExceedMaxLines) {
-      throw StateError('يجب ألا يتجاوز السؤال سطرين؛ اختصر النص أو قلّل حجم الخط.');
-    }
 
     return painter.height + verticalPadding;
   }
