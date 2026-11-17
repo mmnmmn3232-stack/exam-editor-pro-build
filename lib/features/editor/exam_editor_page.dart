@@ -274,7 +274,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     final height = enhanced.height;
     final left = (width * 0.015).round();
     final right = (width * 0.985).round();
-    final step = (width ~/ 650).clamp(1, 6);
+    final step = (width ~/ 650).clamp(1, 6).toInt();
     final sampledWidth = ((right - left) / step).ceil();
     final horizontalRuleThreshold = (sampledWidth * 0.72).round();
     final ruleRows = <int>[];
@@ -303,8 +303,8 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
 
     if (boundaries.length >= 3) {
       for (var i = 0; i < boundaries.length - 1; i++) {
-        final top = (boundaries[i] + 3).clamp(0, height - 1);
-        final bottom = (boundaries[i + 1] - 3).clamp(0, height);
+        final top = (boundaries[i] + 3).clamp(0, height - 1).toInt();
+        final bottom = (boundaries[i + 1] - 3).clamp(0, height).toInt();
         if (bottom - top < 24) continue;
         regions.add(_OcrRegion(
           top: top,
@@ -322,7 +322,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
 
     // For unruled pages, use horizontal ink projection to form paragraph bands.
     if (regions.isEmpty) {
-      final contentThreshold = (sampledWidth * 0.0022).round().clamp(3, 24);
+      final contentThreshold = (sampledWidth * 0.0022).round().clamp(3, 24).toInt();
       final contentRows = <int>[];
       for (var y = 0; y < height; y += 2) {
         var darkSamples = 0;
@@ -340,8 +340,8 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
         }
       }
       for (final band in bands) {
-        final top = (band.first - 8).clamp(0, height - 1);
-        final bottom = (band.last + 9).clamp(top + 1, height);
+        final top = (band.first - 8).clamp(0, height - 1).toInt();
+        final bottom = (band.last + 9).clamp(top + 1, height).toInt();
         if (bottom - top < 16) continue;
         regions.add(_OcrRegion(
           top: top,
