@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
+import 'dart:typed_data';
 
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
@@ -9,6 +10,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:pdfx/pdfx.dart' as pdfx;
 import 'package:syncfusion_flutter_pdf/pdf.dart' as sfpdf;
 import 'package:flutter_tesseract_ocr/flutter_tesseract_ocr.dart';
+import 'package:image/image.dart' as img;
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:flutter/rendering.dart';
@@ -257,6 +259,114 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     await _edit(element);
   }
 
+
+  // Enhance scanned pages and split ruled exam tables into row regions before OCR.
+  // This keeps a question and its answer choices together as one editable block.
+  List<_OcrRegion> _buildArabicOcrRegions(Uint8List sourceBytes) {
+    final decoded = img.decodeImage(sourceBytes);
+    if (decoded == null) return const [];
+    final enhanced = img.adjustColor(
+      img.grayscale(decoded),
+      contrast: 1.28,
+      brightness: 1.04,
+    );
+    final width = enhanced.width;
+    final height = enhanced.height;
+    final left = (width * 0.015).round();
+    final right = (width * 0.985).round();
+    final step = (width ~/ 650).clamp(1, 6);
+    final sampledWidth = ((right - left) / step).ceil();
+    final horizontalRuleThreshold = (sampledWidth * 0.72).round();
+    final ruleRows = <int>[];
+
+    // A real table rule spans most of the printable width; text strokes do not.
+    for (var y = 0; y < height; y++) {
+      var darkSamples = 0;
+      for (var x = left; x < right; x += step) {
+        if (enhanced.getPixel(x, y).r < 155) darkSamples++;
+      }
+      if (darkSamples >= horizontalRuleThreshold) ruleRows.add(y);
+    }
+
+    final ruleGroups = <List<int>>[];
+    for (final y in ruleRows) {
+      if (ruleGroups.isEmpty || y - ruleGroups.last.last > 5) {
+        ruleGroups.add([y]);
+      } else {
+        ruleGroups.last.add(y);
+      }
+    }
+    final boundaries = ruleGroups
+        .map((group) => ((group.first + group.last) / 2).round())
+        .toList();
+    final regions = <_OcrRegion>[];
+
+    if (boundaries.length >= 3) {
+      for (var i = 0; i < boundaries.length - 1; i++) {
+        final top = (boundaries[i] + 3).clamp(0, height - 1);
+        final bottom = (boundaries[i + 1] - 3).clamp(0, height);
+        if (bottom - top < 24) continue;
+        regions.add(_OcrRegion(
+          top: top,
+          bottom: bottom,
+          image: img.copyCrop(
+            enhanced,
+            x: 0,
+            y: top,
+            width: width,
+            height: bottom - top,
+          ),
+        ));
+      }
+    }
+
+    // For unruled pages, use horizontal ink projection to form paragraph bands.
+    if (regions.isEmpty) {
+      final contentThreshold = (sampledWidth * 0.0022).round().clamp(3, 24);
+      final contentRows = <int>[];
+      for (var y = 0; y < height; y += 2) {
+        var darkSamples = 0;
+        for (var x = left; x < right; x += step) {
+          if (enhanced.getPixel(x, y).r < 175) darkSamples++;
+        }
+        if (darkSamples >= contentThreshold) contentRows.add(y);
+      }
+      final bands = <List<int>>[];
+      for (final y in contentRows) {
+        if (bands.isEmpty || y - bands.last.last > 26) {
+          bands.add([y]);
+        } else {
+          bands.last.add(y);
+        }
+      }
+      for (final band in bands) {
+        final top = (band.first - 8).clamp(0, height - 1);
+        final bottom = (band.last + 9).clamp(top + 1, height);
+        if (bottom - top < 16) continue;
+        regions.add(_OcrRegion(
+          top: top,
+          bottom: bottom,
+          image: img.copyCrop(
+            enhanced,
+            x: 0,
+            y: top,
+            width: width,
+            height: bottom - top,
+          ),
+        ));
+      }
+    }
+
+    if (regions.isEmpty) {
+      regions.add(_OcrRegion(
+        top: 0,
+        bottom: height,
+        image: enhanced,
+      ));
+    }
+    return regions;
+  }
+
   Future<void> _importPdf() async {
     try {
       final picked = await FilePicker.platform.pickFiles(
@@ -332,58 +442,61 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
             );
 
             if (rendered != null) {
+              // Preserve the source page as an app-owned visual reference/fallback.
               final imageFile = File(p.join(pageImages.path, '${_uuid.v4()}.png'));
               await imageFile.writeAsBytes(rendered.bytes, flush: true);
-              String recognizedText = '';
-              try {
-                recognizedText = await FlutterTesseractOcr.extractText(
-                  imageFile.path,
-                  language: 'ara',
-                  args: const {
-                    'psm': '6',
-                    'preserve_interword_spaces': '1',
-                  },
-                );
-              } catch (ocrError) {
-                debugPrint('Arabic OCR failed for PDF page ${pageIndex + 1}: $ocrError');
+              final regions = _buildArabicOcrRegions(rendered.bytes);
+              final ocrElements = <ExamElement>[];
+              final scaleY = 842.0 / (page.height * (300.0 / 72.0));
+
+              for (final region in regions) {
+                final cropFile = File(p.join(pageImages.path, 'ocr_${_uuid.v4()}.png'));
+                try {
+                  await cropFile.writeAsBytes(img.encodePng(region.image), flush: true);
+                  final recognizedText = await FlutterTesseractOcr.extractText(
+                    cropFile.path,
+                    language: 'ara',
+                    args: const {
+                      'psm': '6',
+                      'preserve_interword_spaces': '1',
+                    },
+                  );
+                  final value = recognizedText
+                      .replaceAll('\r', '')
+                      .trim();
+                  if (value.isEmpty) continue;
+
+                  // Each detected table row/paragraph is one editable object.
+                  // Its vertical placement follows the source scan, while RTL
+                  // rendering and mixed Arabic/number bidi are handled by Flutter.
+                  final top = region.top * scaleY;
+                  final regionHeight = ((region.bottom - region.top) * scaleY + 8)
+                      .clamp(24.0, 150.0)
+                      .toDouble();
+                  ocrElements.add(ExamElement(
+                    id: _uuid.v4(),
+                    type: 'text',
+                    x: 28,
+                    y: top.clamp(0.0, 830.0).toDouble(),
+                    width: 539,
+                    height: regionHeight,
+                    content: value,
+                  ));
+                } catch (ocrError) {
+                  debugPrint('Arabic OCR failed for PDF page ${pageIndex + 1}: $ocrError');
+                } finally {
+                  if (await cropFile.exists()) await cropFile.delete();
+                }
               }
 
-              final recognizedLines = recognizedText
-                  .replaceAll('\r', '')
-                  .split('\n')
-                  .map((line) => line.trim())
-                  .where((line) => line.isNotEmpty)
-                  .toList();
-
-              if (recognizedLines.isNotEmpty) {
+              if (ocrElements.isNotEmpty) {
                 pagesWithOcrText++;
-                // Tesseract's Flutter bridge returns recognized text rather
-                // than word bounding boxes. Keep each recognized line editable
-                // and in reading order, using a consistent page layout.
-                const linesPerEditorPage = 40;
-                const rowHeight = 19.5;
-                for (var start = 0; start < recognizedLines.length; start += linesPerEditorPage) {
-                  final end = start + linesPerEditorPage < recognizedLines.length
-                      ? start + linesPerEditorPage
-                      : recognizedLines.length;
-                  final chunk = recognizedLines.sublist(start, end);
-                  final ocrElements = <ExamElement>[];
-                  for (var lineIndex = 0; lineIndex < chunk.length; lineIndex++) {
-                    ocrElements.add(ExamElement(
-                      id: _uuid.v4(),
-                      type: 'text',
-                      x: 28,
-                      y: 24 + lineIndex * rowHeight,
-                      width: 539,
-                      height: 19,
-                      content: chunk[lineIndex],
-                    ));
-                  }
-                  importedPages.add(ExamPage(isImportedPdf: true, elements: ocrElements));
-                }
+                importedPages.add(ExamPage(
+                  isImportedPdf: true,
+                  elements: ocrElements,
+                ));
               } else {
-                // Keep a visual fallback only when OCR genuinely returns no
-                // text; successful OCR pages are imported as editable text.
+                // Retain the original scan only if OCR produced no editable text.
                 pagesWithImageFallback++;
                 importedPages.add(ExamPage(
                   isImportedPdf: true,
@@ -1085,6 +1198,13 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
 }
 
  
+class _OcrRegion {
+  const _OcrRegion({required this.top, required this.bottom, required this.image});
+  final int top;
+  final int bottom;
+  final img.Image image;
+}
+
 class _GeometryShape {
   const _GeometryShape(this.kind, this.rect);
   final String kind;
