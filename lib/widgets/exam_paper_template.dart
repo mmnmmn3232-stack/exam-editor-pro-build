@@ -219,17 +219,24 @@ class _ExamPaperPainter extends CustomPainter {
       }
     }
 
-    // Footer with continuation notice and teacher attribution.
+    // Footer: fixed role labels, editable names, and page-aware center message.
     c.drawLine(const Offset(16, 780), const Offset(579, 780), Paint()..color = purple..strokeWidth = 1.0);
-    label(c, 'مدير المدرسة: ${settings.managerName}', const Rect.fromLTWH(22, 782, 548, 14),
-      size: 6.8, align: TextAlign.center, color: ink, maxLines: 1);
-    c.drawLine(const Offset(16, 798), const Offset(579, 798), Paint()..color = purple..strokeWidth = 1.0);
-    label(c, 'للأسئلة بقية في الورقة التالية (الثانية)', const Rect.fromLTWH(22, 800, 335, 18),
-      size: 7.0, align: TextAlign.center, color: ink, maxLines: 1);
-    label(c, 'م / ${settings.teacherName.isEmpty ? '................' : settings.teacherName}',
-      const Rect.fromLTWH(365, 800, 205, 18), size: 7.0, align: TextAlign.center, color: ink, maxLines: 1);
-    label(c, 'صفحة $pageNumber من $totalPages', const Rect.fromLTWH(220, 821, 155, 10),
-      size: 6.2, align: TextAlign.center, color: ink, maxLines: 1);
+    const footer = Rect.fromLTWH(16, 782, 563, 38);
+    box(c, footer, fill: const Color(0xFFFCFBFD), stroke: purple, sw: 0.9, radius: 2);
+    const managerCell = Rect.fromLTWH(16, 782, 188, 38);
+    const messageCell = Rect.fromLTWH(204, 782, 203, 38);
+    const teacherCell = Rect.fromLTWH(407, 782, 172, 38);
+    c.drawLine(const Offset(204, 782), const Offset(204, 820), Paint()..color = purple..strokeWidth = 0.8);
+    c.drawLine(const Offset(407, 782), const Offset(407, 820), Paint()..color = purple..strokeWidth = 0.8);
+    label(c, 'مدير المدرسة: ${settings.managerName.isEmpty ? '................' : settings.managerName}',
+      managerCell.deflate(3), size: 6.7, align: TextAlign.center, color: ink, maxLines: 2);
+    final footerMessage = pageNumber <= 1
+        ? 'للأسئلة بقية في الورقة التالية'
+        : 'مع تمنياتنا لكم بالتوفيق والنجاح';
+    label(c, footerMessage, messageCell.deflate(3),
+      size: 6.8, align: TextAlign.center, color: ink, maxLines: 2);
+    label(c, 'معلم المادة: ${settings.teacherName.isEmpty ? '................' : settings.teacherName}',
+      teacherCell.deflate(3), size: 6.7, align: TextAlign.center, color: ink, maxLines: 2);
 
     c.restore();
   }
