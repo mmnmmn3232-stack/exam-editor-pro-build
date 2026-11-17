@@ -138,6 +138,8 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
           subjectLabel: _sheetSettings.subjectLabel,
           dateLabel: _sheetSettings.dateLabel,
           examTitle: _sheetSettings.examTitle,
+          semester: _sheetSettings.semester,
+          academicYear: _sheetSettings.academicYear,
           instruction: _sheetSettings.instruction,
           examTime: _sheetSettings.examTime,
           studentNameLabel: _sheetSettings.studentNameLabel,
@@ -167,6 +169,8 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
         subjectLabel: _sheetSettings.subjectLabel,
         dateLabel: _sheetSettings.dateLabel,
         examTitle: _sheetSettings.examTitle,
+        semester: _sheetSettings.semester,
+        academicYear: _sheetSettings.academicYear,
         instruction: _sheetSettings.instruction,
         examTime: _sheetSettings.examTime,
         studentNameLabel: _sheetSettings.studentNameLabel,
@@ -385,12 +389,12 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
 
   Future<void> _add(String type) async {
     final question = type == 'question';
-    final count = _page.elements.where((e) => e.type == 'question').length + 1;
     final element = ExamElement(
       id: _uuid.v4(), type: type, x: 42,
       y: 275 + _page.elements.length * 62.0,
       width: 500, height: question ? 54 : 42,
-      content: question ? 'السؤال $count: اكتب نص السؤال هنا' : 'اكتب النص هنا',
+      // New elements start blank; no instructional/sample text is inserted.
+      content: '',
     );
     _setElements([..._page.elements, element]);
     setState(() => _selectedId = element.id);
@@ -902,15 +906,14 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
                           ? Image.file(File(_sheetSettings.logoPath!),
                               width: 205 * scale * _sheetSettings.watermarkScale.clamp(0.4, 1.2),
                               height: 205 * scale * _sheetSettings.watermarkScale.clamp(0.4, 1.2), fit: BoxFit.contain)
-                          : Image.asset('assets/images/school_logo.jpg',
-                              width: 205 * scale * _sheetSettings.watermarkScale.clamp(0.4, 1.2),
-                              height: 205 * scale * _sheetSettings.watermarkScale.clamp(0.4, 1.2), fit: BoxFit.contain))))),
+                          : const SizedBox.shrink())))),
                   if (!_page.isImportedPdf)
                     Positioned.fill(child: ExamPaperTemplate(
                       settings: _sheetSettings,
                       subject: _subject.text,
                       pageNumber: _pageIndex + 1,
                       totalPages: _pages.length,
+                      page: _page,
                     )),
                   for (final element in _page.elements)
                     Positioned(left: element.x * scale, top: element.y * scale,
@@ -958,6 +961,8 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     final subject = TextEditingController(text: _sheetSettings.subjectLabel);
     final date = TextEditingController(text: _sheetSettings.dateLabel);
     final examTitle = TextEditingController(text: _sheetSettings.examTitle);
+    final semester = TextEditingController(text: _sheetSettings.semester);
+    final academicYear = TextEditingController(text: _sheetSettings.academicYear);
     final instruction = TextEditingController(text: _sheetSettings.instruction);
     final examTime = TextEditingController(text: _sheetSettings.examTime);
     final studentNameLabel = TextEditingController(text: _sheetSettings.studentNameLabel);
@@ -996,6 +1001,16 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
                     controller: examTitle,
                     textDirection: TextDirection.rtl,
                     decoration: InputDecoration(labelText: AppLocale.text('عنوان الاختبار', 'Exam heading')),
+                  ),
+                  TextField(
+                    controller: semester,
+                    textDirection: TextDirection.rtl,
+                    decoration: InputDecoration(labelText: AppLocale.text('الفصل الدراسي', 'Semester')),
+                  ),
+                  TextField(
+                    controller: academicYear,
+                    textDirection: TextDirection.rtl,
+                    decoration: InputDecoration(labelText: AppLocale.text('العام الدراسي', 'Academic year')),
                   ),
                   TextField(
                     controller: instruction,
@@ -1066,11 +1081,11 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
           actions: [
             TextButton(
               onPressed: _pickExamLogo,
-              child: Text(AppLocale.text('استبدال الشعار', 'Replace logo')),
+              child: Text(AppLocale.text('إضافة الشعار من الاستديو', 'Add logo from gallery')),
             ),
             TextButton(
               onPressed: _restoreDefaultLogo,
-              child: Text(AppLocale.text('استعادة الافتراضي', 'Restore default')),
+              child: Text(AppLocale.text('إزالة الشعار', 'Remove logo')),
             ),
             TextButton(
               onPressed: () => Navigator.pop(dialogContext),
@@ -1085,6 +1100,8 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
                   subjectLabel: subject.text,
                   dateLabel: date.text,
                   examTitle: examTitle.text,
+                  semester: semester.text,
+                  academicYear: academicYear.text,
                   instruction: instruction.text,
                   examTime: examTime.text,
                   studentNameLabel: studentNameLabel.text,
@@ -1107,6 +1124,8 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     subject.dispose();
     date.dispose();
     examTitle.dispose();
+    semester.dispose();
+    academicYear.dispose();
     instruction.dispose();
     examTime.dispose();
     studentNameLabel.dispose();

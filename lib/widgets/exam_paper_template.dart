@@ -1,10 +1,11 @@
-// Flutter Material widgets and painting APIs are required by this template.
 import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 import '../models/exam_document.dart';
 
+/// The official A4 artwork is the fixed background. Only variable text and
+/// the optional school logo are painted above it.
 class ExamPaperTemplate extends StatelessWidget {
   const ExamPaperTemplate({
     super.key,
@@ -12,42 +13,45 @@ class ExamPaperTemplate extends StatelessWidget {
     required this.subject,
     required this.pageNumber,
     required this.totalPages,
+    this.page = const ExamPage(),
   });
 
   final ExamSheetSettings settings;
   final String subject;
   final int pageNumber;
   final int totalPages;
+  final ExamPage page;
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) => Stack(
       fit: StackFit.expand,
       children: [
+        Image.asset('assets/images/official_exam_template.jpg', fit: BoxFit.fill),
         Semantics(
           container: true,
           label: [
             ...settings.headerLines,
-            settings.gradeLabel,
-            settings.subjectLabel,
-            settings.dateLabel,
-            settings.studentNameLabel,
-            settings.examTitle,
-            settings.instruction,
-            settings.examTime,
-            settings.managerName,
-            settings.teacherName,
+            settings.gradeLabel, settings.subjectLabel, settings.dateLabel,
+            settings.studentNameLabel, settings.examTitle, settings.semester,
+            settings.academicYear, settings.instruction, settings.examTime,
+            'مدير المدرسة: ${settings.managerName}',
+            'معلم المادة: ${settings.teacherName}',
+            pageNumber < totalPages
+                ? 'للأسئلة بقية في الورقة التالية'
+                : 'مع تمنياتنا لكم بالتوفيق والنجاح',
             subject,
+            ...page.elements.where((e) => e.type == 'question').map((e) => e.content),
             'صفحة $pageNumber من $totalPages',
             if (settings.logoPath != null) 'شعار مخصص',
-          ].where((value) => value.trim().isNotEmpty).join('، '),
+          ].whereType<String>().where((v) => v.trim().isNotEmpty).join('، '),
           child: CustomPaint(
-            painter: _ExamPaperPainter(settings, subject, pageNumber, totalPages),
+            painter: _ExamPaperTextPainter(settings, subject, page, pageNumber, totalPages),
           ),
         ),
         Positioned(
           left: constraints.maxWidth * 270 / 595,
-          top: constraints.maxHeight * 22 / 842,
+          top: constraints.maxHeight * 20 / 842,
           width: constraints.maxWidth * 55 / 595,
           height: constraints.maxHeight * 55 / 842,
           child: _buildLogo(),
@@ -61,137 +65,146 @@ class ExamPaperTemplate extends StatelessWidget {
     if (path != null && path.isNotEmpty && File(path).existsSync()) {
       return Image.file(File(path), fit: BoxFit.contain);
     }
-    return Image.asset('assets/images/school_logo.jpg', fit: BoxFit.contain);
+    return const SizedBox.shrink();
   }
 }
 
-class _ExamPaperPainter extends CustomPainter {
-  const _ExamPaperPainter(this.settings, this.subject, this.pageNumber, this.totalPages);
+class _ExamPaperTextPainter extends CustomPainter {
+  const _ExamPaperTextPainter(this.settings, this.subject, this.page, this.pageNumber, this.totalPages);
 
   final ExamSheetSettings settings;
   final String subject;
+  final ExamPage page;
   final int pageNumber;
   final int totalPages;
 
-  static const purple = Color(0xFF71358A);
-  static const lilac = Color(0xFFB58BC2);
-  static const paleBlue = Color(0xFFE8F6FC);
-  static const blue = Color(0xFF64B6DC);
   static const ink = Color(0xFF21152A);
-  static const red = Color(0xFFB52B32);
+  static const headerInk = Color(0xFF30245E);
+  static const titleGreen = Color(0xFF39804A);
 
-  void box(Canvas c, Rect r, {Color fill = Colors.white, Color stroke = purple, double sw = 1, double radius = 4}) {
-    final rr = RRect.fromRectAndRadius(r, Radius.circular(radius));
-    c.drawRRect(rr, Paint()..color = fill);
-    c.drawRRect(rr, Paint()..color = stroke..style = PaintingStyle.stroke..strokeWidth = sw);
-  }
+  String get _footerMessage => pageNumber < totalPages
+      ? 'للأسئلة بقية في الورقة التالية'
+      : 'مع تمنياتنا لكم بالتوفيق والنجاح';
 
-  void label(Canvas c, String value, Rect r, {double size = 8, Color color = ink, TextAlign align = TextAlign.right, bool vertical = false}) {
-    final p = TextPainter(
-      text: TextSpan(text: value, style: TextStyle(color: color, fontSize: size, fontWeight: FontWeight.w700, height: 1.1)),
+  void label(Canvas c, String value, Rect r, {
+    double size = 8,
+    Color color = ink,
+    TextAlign align = TextAlign.right,
+    FontWeight weight = FontWeight.w600,
+    int maxLines = 2,
+    bool vertical = false,
+  }) {
+    if (value.trim().isEmpty || r.width <= 0 || r.height <= 0) return;
+    final tp = TextPainter(
+      text: TextSpan(text: value, style: TextStyle(
+        color: color, fontSize: size, fontWeight: weight, height: 1.12,
+      )),
       textDirection: TextDirection.rtl,
       textAlign: align,
-      maxLines: vertical ? 1 : 3,
+      maxLines: vertical ? 1 : maxLines,
       ellipsis: '…',
     )..layout(maxWidth: vertical ? r.height : r.width);
     c.save();
+    c.clipRect(r);
     if (vertical) {
       c.translate(r.left, r.bottom);
       c.rotate(-math.pi / 2);
-      p.paint(c, Offset((r.height-p.width)/2, (r.width-p.height)/2));
+      tp.paint(c, Offset((r.height - tp.width) / 2, (r.width - tp.height) / 2));
     } else {
-      p.paint(c, Offset(r.left+(align==TextAlign.center?(r.width-p.width)/2:3), r.top+(r.height-p.height)/2));
+      final dx = align == TextAlign.center ? (r.width - tp.width) / 2 : 3.0;
+      tp.paint(c, Offset(r.left + dx, r.top + (r.height - tp.height) / 2));
     }
     c.restore();
   }
 
-  void hatch(Canvas c, Rect r) {
-    c.save();
-    c.clipRect(r);
-    final p=Paint()..color=const Color(0xFFE9E0EC)..strokeWidth=.45;
-    for(double x=r.left-r.height;x<r.right;x+=7){c.drawLine(Offset(x,r.bottom),Offset(x+r.height,r.top),p);}
-    c.restore();
+  String _questionOrdinal(int value) {
+    const names = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس', 'السابع', 'الثامن', 'التاسع', 'العاشر'];
+    return value > 0 && value <= names.length ? names[value - 1] : value.toString();
   }
 
   @override
   void paint(Canvas c, Size size) {
     c.save();
-    c.scale(size.width/595,size.height/842);
-    c.drawRRect(RRect.fromRectAndRadius(const Rect.fromLTWH(5,5,585,832),const Radius.circular(13)),Paint()..color=purple..style=PaintingStyle.stroke..strokeWidth=2);
-    c.drawRRect(RRect.fromRectAndRadius(const Rect.fromLTWH(9,9,577,824),const Radius.circular(10)),Paint()..color=purple..style=PaintingStyle.stroke..strokeWidth=1);
+    c.scale(size.width / 595, size.height / 842);
 
-    const heads=[Rect.fromLTWH(402,15,178,102),Rect.fromLTWH(205,15,194,102),Rect.fromLTWH(15,15,184,102)];
-    for(final r in heads){box(c,r,fill:const Color(0xFFFCFBFD),sw:1.3,radius:13);hatch(c,r);}
-
-    final lines=settings.headerLines.isEmpty
-      ? const ['الجمهورية اليمنية','وزارة التربية والتعليم','اسم المدرسة']
-      : settings.headerLines;
-    for(int i=0;i<lines.length&&i<4;i++){
-      label(c,lines[i],Rect.fromLTWH(410,25+i*19,160,17),size:i==0?10:8,color:i==0?Colors.black:const Color(0xFF30245E));
-    }
-    label(c,settings.examTitle.isEmpty?'اختبار مادة $subject':settings.examTitle,const Rect.fromLTWH(210,78,184,25),size:9.5,color:const Color(0xFF39804A),align:TextAlign.center);
-
-    label(c,'${settings.gradeLabel} ................',const Rect.fromLTWH(22,20,166,15),size:7.5,color:const Color(0xFF30245E));
-    label(c,'${settings.subjectLabel} $subject',const Rect.fromLTWH(22,36,166,15),size:7.5,color:const Color(0xFF30245E));
-    label(c,'${settings.dateLabel} ................',const Rect.fromLTWH(22,52,166,15),size:7.5,color:const Color(0xFF30245E));
-    label(c,'${settings.studentNameLabel} ................',const Rect.fromLTWH(22,68,166,15),size:7.2,color:const Color(0xFF30245E));
-    label(c,'الزمن: ${settings.examTime}',const Rect.fromLTWH(22,84,166,15),size:7.5,color:const Color(0xFF30245E));
-    label(c,'الدرجة: ................',const Rect.fromLTWH(22,100,166,13),size:7,color:const Color(0xFF30245E));
-
-    c.drawRect(const Rect.fromLTWH(12,121,571,3),Paint()..color=purple);
-    const table=Rect.fromLTWH(15,130,565,54);
-    box(c,table,radius:5);
-    const heads2=['السؤال','الأول','الثاني','الثالث','الرابع','الخامس','السادس','السابع','المجموع'];
-    final cw=table.width/9;
-    for(int col=0;col<9;col++){for(int row=0;row<3;row++){
-      final r=Rect.fromLTWH(table.left+col*cw+1,table.top+row*18,cw-2,17);
-      box(c,r,fill:const Color(0xFFFFFCFF),stroke:lilac,sw:.7,radius:3);
-      final value=row==0?heads2[col]:row==1?(col==0?'الدرجة':col==8?'٣٠ درجة':'درجات'):'';
-      label(c,value,r,size:6.2,align:TextAlign.center);
-    }}
-    box(c,const Rect.fromLTWH(15,190,565,27),fill:const Color(0xFFFFFCFF),sw:1.2,radius:7);
-    label(c,settings.instruction,const Rect.fromLTWH(25,193,545,21),size:10,align:TextAlign.center);
-
-    box(c,const Rect.fromLTWH(15,221,565,365),sw:1.3,radius:8);
-    box(c,const Rect.fromLTWH(17,223,25,361),fill:paleBlue,stroke:blue,sw:1.2,radius:8);
-    box(c,const Rect.fromLTWH(553,223,25,361),fill:paleBlue,stroke:blue,sw:1.2,radius:8);
-    label(c,'السؤال الأول',const Rect.fromLTWH(554,320,23,160),size:7,color:const Color(0xFF34718C),align:TextAlign.center,vertical:true);
-    label(c,'١٠ درجات',const Rect.fromLTWH(18,330,22,150),size:7,color:const Color(0xFF34718C),align:TextAlign.center,vertical:true);
-    const heights=[28.0,28.0,28.0,28.0,44.0,44.0,28.0,44.0,44.0,28.0];
-    double y=225;
-    for(int i=0;i<heights.length;i++){final h=heights[i];
-      box(c,Rect.fromLTWH(45,y,508,h),stroke:lilac,sw:.8,radius:3);
-      box(c,Rect.fromLTWH(510,y,32,h),fill:const Color(0xFFFFFCFF),stroke:lilac,sw:.8,radius:2);
-      box(c,Rect.fromLTWH(543,y,10,h),fill:const Color(0xFFFFFCFF),stroke:lilac,sw:.8,radius:2);
-      label(c,(i+1).toString(),Rect.fromLTWH(544,y,8,h),size:6,align:TextAlign.center);
-      y+=h;
+    final headers = settings.headerLines.isEmpty
+        ? const ['الجمهورية اليمنية', 'وزارة التربية والتعليم',
+            'مكتب التربية والتعليم محافظة / ........',
+            'إدارة التربية والتعليم مديرية / ........',
+            'مدارس / مدرسة: ........']
+        : settings.headerLines;
+    for (var i = 0; i < 5; i++) {
+      label(c, i < headers.length ? headers[i] : '',
+        Rect.fromLTWH(402, 20 + i * 18, 171, 17),
+        size: i == 0 ? 9.2 : 7.2,
+        color: i == 0 ? Colors.black : headerInk,
+        maxLines: 1);
     }
 
-    box(c,const Rect.fromLTWH(15,592,565,82),sw:1.3,radius:8);
-    box(c,const Rect.fromLTWH(17,594,25,78),fill:paleBlue,stroke:blue,sw:1.1,radius:8);
-    box(c,const Rect.fromLTWH(553,594,25,78),fill:paleBlue,stroke:blue,sw:1.1,radius:8);
-    label(c,'السؤال الثاني',const Rect.fromLTWH(554,603,23,58),size:7,color:const Color(0xFF34718C),align:TextAlign.center,vertical:true);
-    label(c,'درجتان',const Rect.fromLTWH(18,603,22,58),size:7,color:const Color(0xFF34718C),align:TextAlign.center,vertical:true);
-    label(c,'أوجد الناتج',const Rect.fromLTWH(48,598,495,18),size:9.5,color:red);
-    box(c,const Rect.fromLTWH(15,680,565,72),sw:1.3,radius:8);
-    box(c,const Rect.fromLTWH(17,682,25,68),fill:paleBlue,stroke:blue,sw:1.1,radius:8);
-    box(c,const Rect.fromLTWH(553,682,25,68),fill:paleBlue,stroke:blue,sw:1.1,radius:8);
-    label(c,'السؤال الثالث',const Rect.fromLTWH(554,687,23,58),size:7,color:const Color(0xFF34718C),align:TextAlign.center,vertical:true);
-    label(c,'درجتان',const Rect.fromLTWH(18,687,22,58),size:7,color:const Color(0xFF34718C),align:TextAlign.center,vertical:true);
-    label(c,'أوجد اللوغاريتم التالي',const Rect.fromLTWH(48,686,495,18),size:9.5,color:red);
+    label(c, settings.examTitle.isEmpty ? 'امتحان نهاية الفصل الدراسي' : settings.examTitle,
+      const Rect.fromLTWH(211, 77, 175, 21),
+      size: 8.8, color: titleGreen, align: TextAlign.center, weight: FontWeight.w800);
+    label(c, 'العام الدراسي: ${settings.academicYear}',
+      const Rect.fromLTWH(211, 99, 175, 14),
+      size: 7.2, color: headerInk, align: TextAlign.center, maxLines: 1);
+    label(c, '${settings.gradeLabel} ................',
+      const Rect.fromLTWH(22, 22, 169, 16), size: 7.5, color: headerInk, maxLines: 1);
+    label(c, '${settings.subjectLabel} $subject',
+      const Rect.fromLTWH(22, 40, 169, 16), size: 7.5, color: headerInk, maxLines: 1);
+    label(c, 'الفصل الدراسي: ${settings.semester}',
+      const Rect.fromLTWH(22, 58, 169, 16), size: 7.5, color: headerInk, maxLines: 1);
+    label(c, '${settings.dateLabel} ................',
+      const Rect.fromLTWH(22, 76, 169, 16), size: 7.5, color: headerInk, maxLines: 1);
+    label(c, 'الزمن: ${settings.examTime}',
+      const Rect.fromLTWH(22, 94, 169, 16), size: 7.5, color: headerInk, maxLines: 1);
+    label(c, settings.studentNameLabel,
+      const Rect.fromLTWH(468, 121, 105, 16), size: 7.2, maxLines: 1);
 
-    box(c,const Rect.fromLTWH(15,758,565,47),sw:1.1,radius:5);
-    label(c,'مدير المدرسة: ${settings.managerName}',const Rect.fromLTWH(28,770,260,18),size:7,color:const Color(0xFF9B6A32),align:TextAlign.center);
-    label(c,'المعلم: ${settings.teacherName.isEmpty?'................':settings.teacherName}',const Rect.fromLTWH(300,770,265,18),size:7,color:const Color(0xFF9B6A32),align:TextAlign.center);
-    c.drawRect(const Rect.fromLTWH(15,809,565,3),Paint()..color=purple);
-    box(c,const Rect.fromLTWH(15,815,565,18),fill:const Color(0xFFFFFCFF),sw:1,radius:5);
-    label(c,'للأسئلة بقية في الورقة التالية (الثانية)',const Rect.fromLTWH(25,815,350,17),size:7,align:TextAlign.center);
-    label(c,'صفحة $pageNumber من $totalPages',const Rect.fromLTWH(400,815,165,17),size:6.5,align:TextAlign.center);
+    // Dynamic grading labels are painted over the blank cells in the artwork.
+    final questions = page.elements.where((e) => e.type == 'question').toList()
+      ..sort((a, b) => a.y.compareTo(b.y));
+    final count = questions.isEmpty ? 3 : questions.length;
+    const grid = Rect.fromLTWH(16, 140, 563, 57);
+    final columns = count + 2;
+    final cw = grid.width / columns;
+    final rh = grid.height / 3;
+    for (var col = 0; col < columns; col++) {
+      final x = grid.right - (col + 1) * cw;
+      for (var row = 0; row < 3; row++) {
+        var value = '';
+        if (col == 0) {
+          value = const ['السؤال', 'درجة السؤال', 'الدرجة المستحقة'][row];
+        } else if (col == columns - 1) {
+          value = row == 0 ? 'المجموع' : '';
+        } else if (row == 0) {
+          value = _questionOrdinal(col);
+        }
+        label(c, value, Rect.fromLTWH(x, grid.top + row * rh, cw, rh).deflate(1),
+          size: cw < 48 ? 5.8 : 6.5,
+          align: TextAlign.center,
+          weight: row == 0 ? FontWeight.w800 : FontWeight.w600);
+      }
+    }
+
+    label(c, 'الدرجة', const Rect.fromLTWH(16, 204, 78, 27),
+      size: 7.5, align: TextAlign.center, weight: FontWeight.w800);
+    label(c, 'السؤال', const Rect.fromLTWH(501, 204, 78, 27),
+      size: 7.5, align: TextAlign.center, weight: FontWeight.w800);
+
+    label(c, 'مدير المدرسة: ${settings.managerName.isEmpty ? '................' : settings.managerName}',
+      const Rect.fromLTWH(19, 785, 182, 32),
+      size: 6.7, align: TextAlign.center);
+    label(c, _footerMessage, const Rect.fromLTWH(207, 785, 197, 32),
+      size: 6.8, align: TextAlign.center);
+    label(c, 'معلم المادة: ${settings.teacherName.isEmpty ? '................' : settings.teacherName}',
+      const Rect.fromLTWH(410, 785, 166, 32),
+      size: 6.7, align: TextAlign.center);
+
     c.restore();
   }
 
   @override
-  bool shouldRepaint(covariant _ExamPaperPainter old) =>
-    old.settings!=settings || old.subject!=subject ||
-    old.pageNumber!=pageNumber || old.totalPages!=totalPages;
+  bool shouldRepaint(covariant _ExamPaperTextPainter old) =>
+      old.settings != settings || old.subject != subject || old.page != page ||
+      old.pageNumber != pageNumber || old.totalPages != totalPages;
 }

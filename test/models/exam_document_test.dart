@@ -36,8 +36,8 @@ void main() {
     expect(restored.sheetSettings.studentNameLabel, 'اسم الطالب:');
     expect(restored.sheetSettings.logoPath, '/local/exam_logo.png');
     expect(restored.sheetSettings.examTitle,
-        'اختبار مادة الرياضيات');
-    expect(restored.sheetSettings.showWatermark, isTrue);
+        'امتحان نهاية الفصل الدراسي الأول');
+    expect(restored.sheetSettings.showWatermark, isFalse);
     expect(restored.schemaVersion, 1);
   });
 
@@ -85,7 +85,16 @@ void main() {
       'document_json': jsonEncode({'pages': <Object>[]}),
     };
     final restored = ExamDocument.fromMap(legacy);
-    expect(restored.sheetSettings.headerLines.first, 'الجمهورية اليمنية');
+    expect(restored.sheetSettings.headerLines, [
+      'الجمهورية اليمنية',
+      'وزارة التربية والتعليم',
+      'مكتب التربية والتعليم محافظة شبوة',
+      'إدارة التربية والتعليم مديرية الروضة',
+      'مدرسة الحذل للتعليم الأساسي',
+    ]);
+    expect(restored.sheetSettings.logoPath, isNull);
+    expect(restored.sheetSettings.examTitle, 'امتحان نهاية الفصل الدراسي الأول');
     expect(restored.sheetSettings.watermarkOpacity, 0.08);
+    expect(restored.sheetSettings.showWatermark, isFalse);
   });
 }

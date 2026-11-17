@@ -49,26 +49,30 @@ class ExamDocument {
   }
 }
 
-/// Editable school identity and exam heading. The Yemen Republic emblem is
-/// intentionally the only default emblem; its image asset is supplied by UI.
+/// Editable school identity and exam heading. The logo is intentionally blank
+/// until the user selects an image from the device gallery.
 class ExamSheetSettings {
   const ExamSheetSettings({
     this.headerLines = const [
       'الجمهورية اليمنية',
       'وزارة التربية والتعليم',
-      'مدرسة: .........................',
+      'مكتب التربية والتعليم محافظة شبوة',
+      'إدارة التربية والتعليم مديرية الروضة',
+      'مدرسة الحذل للتعليم الأساسي',
     ],
     this.gradeLabel = 'الصف:',
     this.subjectLabel = 'المادة:',
     this.dateLabel = 'التاريخ:',
-    this.examTitle = 'اختبار مادة الرياضيات',
+    this.examTitle = 'امتحان نهاية الفصل الدراسي الأول',
+    this.semester = 'الأول',
+    this.academicYear = '1448هـ',
     this.instruction = 'أجب مستعيناً بالله عن جميع الأسئلة الآتية:',
     this.examTime = 'ساعتان',
     this.studentNameLabel = 'اسم الطالب:',
     this.managerName = 'محسن هيثم العمري',
     this.teacherName = '',
     this.logoPath,
-    this.showWatermark = true,
+    this.showWatermark = false,
     this.watermarkOpacity = 0.08,
     this.watermarkScale = 0.55,
   });
@@ -78,6 +82,8 @@ class ExamSheetSettings {
   final String subjectLabel;
   final String dateLabel;
   final String examTitle;
+  final String semester;
+  final String academicYear;
   final String instruction;
   final String examTime;
   final String studentNameLabel;
@@ -94,6 +100,8 @@ class ExamSheetSettings {
     'subject_label': subjectLabel,
     'date_label': dateLabel,
     'exam_title': examTitle,
+    'semester': semester,
+    'academic_year': academicYear,
     'instruction': instruction,
     'exam_time': examTime,
     'student_name_label': studentNameLabel,
@@ -108,27 +116,38 @@ class ExamSheetSettings {
   factory ExamSheetSettings.fromMap(Map<String, dynamic>? map) {
     if (map == null) return const ExamSheetSettings();
     final lines = map['header_lines'] as List<dynamic>?;
-    const legacyHeader = [
+    final savedLines = lines?.map((line) => line.toString()).toList();
+    const defaultHeader = [
+      'الجمهورية اليمنية',
+      'وزارة التربية والتعليم',
+      'مكتب التربية والتعليم محافظة شبوة',
+      'إدارة التربية والتعليم مديرية الروضة',
+      'مدرسة الحذل للتعليم الأساسي',
+    ];
+    const previousDefaultHeader = [
       'الجمهورية اليمنية',
       'وزارة التربية والتعليم',
       'مكتب التربية والتعليم محافظة شبوة',
       'مديرية الروضة – مدرسة الحذل للتعليم الأساسي',
     ];
-    final savedLines = lines?.map((line) => line.toString()).toList();
-    final usesPreviousDefault = savedLines == null ||
-        (savedLines.length == legacyHeader.length &&
-         List.generate(savedLines.length, (index) => savedLines[index] == legacyHeader[index]).every((same) => same));
+    final matchesPreviousDefault = savedLines != null &&
+        savedLines.length == previousDefaultHeader.length &&
+        List.generate(savedLines.length,
+          (index) => savedLines[index] == previousDefaultHeader[index])
+          .every((same) => same);
+    final usesLegacyPlaceholder = savedLines == null ||
+        matchesPreviousDefault ||
+        (savedLines.length == 4 &&
+         savedLines.any((line) => line.contains('........')));
     return ExamSheetSettings(
-      headerLines: usesPreviousDefault
-          ? const ['الجمهورية اليمنية', 'وزارة التربية والتعليم', 'مدرسة: .........................']
-          : savedLines,
+      headerLines: usesLegacyPlaceholder ? defaultHeader : savedLines,
       gradeLabel: map['grade_label'] as String? ?? 'الصف:',
       subjectLabel: map['subject_label'] as String? ?? 'المادة:',
       dateLabel: map['date_label'] as String? ?? 'التاريخ:',
-      examTitle: (map['exam_title'] as String?) ==
-              'اختبار شهر نوفمبر للعام الدراسي 2027/2026م'
-          ? 'اختبار مادة الرياضيات'
-          : map['exam_title'] as String? ?? 'اختبار مادة الرياضيات',
+      examTitle: map['exam_title'] as String? ??
+          'امتحان نهاية الفصل الدراسي الأول',
+      semester: map['semester'] as String? ?? 'الأول',
+      academicYear: map['academic_year'] as String? ?? '1448هـ',
       instruction: map['instruction'] as String? ??
           'أجب مستعيناً بالله عن جميع الأسئلة الآتية:',
       examTime: map['exam_time'] as String? ?? 'ساعتان',
@@ -136,7 +155,7 @@ class ExamSheetSettings {
       managerName: map['manager_name'] as String? ?? 'محسن هيثم العمري',
       teacherName: map['teacher_name'] as String? ?? '',
       logoPath: map['logo_path'] as String?,
-      showWatermark: map['show_watermark'] as bool? ?? true,
+      showWatermark: map['show_watermark'] as bool? ?? false,
       watermarkOpacity: (map['watermark_opacity'] as num?)?.toDouble() ?? 0.08,
       watermarkScale: (map['watermark_scale'] as num?)?.toDouble() ?? 0.55,
     );

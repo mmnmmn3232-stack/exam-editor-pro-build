@@ -24,7 +24,8 @@ void main() {
     // The exam sheet is painted on Canvas, so its printed labels are not
     // separate Text widgets. Verify the paper painter and logo assets instead.
     expect(find.byType(CustomPaint), findsWidgets);
-    expect(find.byWidgetPredicate((widget) => widget is Image && widget.image is AssetImage && (widget.image as AssetImage).assetName == 'assets/images/school_logo.jpg'), findsNWidgets(2));
+    // The header logo is intentionally blank until selected from the gallery.
+    expect(find.byWidgetPredicate((widget) => widget is Image && widget.image is AssetImage && (widget.image as AssetImage).assetName == 'assets/images/school_logo.jpg'), findsNothing);
   });
   testWidgets('exam template applies every editable heading field', (tester) async {
     const settings = ExamSheetSettings(
@@ -33,6 +34,8 @@ void main() {
       subjectLabel: 'المقرر:',
       dateLabel: 'موعد الاختبار:',
       examTitle: 'عنوان قابل للتغيير',
+      semester: 'الثاني',
+      academicYear: '1449هـ',
       instruction: 'تعليمات مخصصة للاختبار',
       examTime: 'ثلاث ساعات',
       studentNameLabel: 'اسم المتقدم:',
@@ -51,6 +54,9 @@ void main() {
             subject: 'الفيزياء',
             pageNumber: 2,
             totalPages: 3,
+            page: const ExamPage(elements: [
+              ExamElement(id: 'question-1', type: 'question', x: 42, y: 260, width: 500, height: 60, content: 'سؤال تجريبي ديناميكي'),
+            ]),
           ),
         ),
       ),
@@ -72,16 +78,53 @@ void main() {
       'المقرر:',
       'موعد الاختبار:',
       'عنوان قابل للتغيير',
+      'الثاني',
+      '1449هـ',
+      'سؤال تجريبي ديناميكي',
       'تعليمات مخصصة للاختبار',
       'ثلاث ساعات',
       'اسم المتقدم:',
+      'مدير المدرسة:',
       'مدير تجريبي',
+      'معلم المادة:',
       'معلم تجريبي',
+      'للأسئلة بقية في الورقة التالية',
       'الفيزياء',
       'صفحة 2 من 3',
     ]) {
       expect(semanticsWidget.properties.label, contains(expected), reason: 'Missing setting: $expected');
     }
+  });
+
+  testWidgets('final page footer shows the success message', (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(
+        body: SizedBox(
+          width: 595,
+          height: 842,
+          child: ExamPaperTemplate(
+            settings: const ExamSheetSettings(),
+            subject: 'الرياضيات',
+            pageNumber: 2,
+            totalPages: 2,
+          ),
+        ),
+      ),
+    ));
+
+    final semantics = tester.widget<Semantics>(
+      find.descendant(
+        of: find.byType(ExamPaperTemplate),
+        matching: find.byWidgetPredicate(
+          (widget) => widget is Semantics &&
+              widget.properties.label?.contains('مع تمنياتنا لكم بالتوفيق والنجاح') == true,
+        ),
+      ),
+    );
+    expect(semantics.properties.label, contains('مدير المدرسة: محسن هيثم العمري'));
+    expect(semantics.properties.label, contains('معلم المادة:'));
+    expect(semantics.properties.label, contains('مع تمنياتنا لكم بالتوفيق والنجاح'));
+    expect(semantics.properties.label, isNot(contains('للأسئلة بقية في الورقة التالية')));
   });
 
 }
