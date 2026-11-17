@@ -1149,8 +1149,24 @@ class _QuestionEditorPageState extends State<_QuestionEditorPage> {
   }
   @override
   void dispose() { _controller.dispose(); super.dispose(); }
-  void _save() => Navigator.of(context).pop(_QuestionEditResult(
-    _controller.text, _fontSize, _isBold, _isItalic, _alignment));
+  void _save() {
+    try {
+      QuestionLayout.measureHeight(
+        _controller.text,
+        _fontSize,
+        maxWidth: 465,
+        isBold: _isBold,
+        isItalic: _isItalic,
+      );
+    } on StateError catch (error) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(error.message)),
+      );
+      return;
+    }
+    Navigator.of(context).pop(_QuestionEditResult(
+      _controller.text, _fontSize, _isBold, _isItalic, _alignment));
+  }
 
   @override
   Widget build(BuildContext context) => Directionality(
