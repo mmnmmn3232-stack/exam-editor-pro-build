@@ -41,6 +41,40 @@ void main() {
     expect(restored.schemaVersion, 1);
   });
 
+
+  test('OCR question and choices remain editable after save and reopen', () {
+    const ocrBlock =
+        'السؤال ٢٣: من صور التكريم والنعيم المعنوي في الجنة؟\n'
+        'أ- الفرش   ب- الآنيات   ج- الحور العين   د- السلام من الملائكة';
+    final original = ExamDocument(
+      id: 'ocr-test',
+      title: 'امتحان مستورد',
+      subject: 'التربية الإسلامية',
+      createdAt: DateTime.utc(2026, 11, 17),
+      pages: const [
+        ExamPage(isImportedPdf: true, elements: [
+          ExamElement(
+            id: 'ocr-row-23',
+            type: 'text',
+            x: 28,
+            y: 96,
+            width: 539,
+            height: 64,
+            content: ocrBlock,
+          ),
+        ]),
+      ],
+    );
+
+    final reopened = ExamDocument.fromMap(original.toMap());
+    final page = reopened.pages.single;
+    expect(page.isImportedPdf, isTrue);
+    expect(page.elements, hasLength(1));
+    expect(page.elements.single.type, 'text');
+    expect(page.elements.single.content, ocrBlock);
+    expect(page.elements.single.y, 96);
+  });
+
   test('legacy documents receive default exam sheet settings', () {
     final legacy = <String, Object?>{
       'id': 'legacy',
