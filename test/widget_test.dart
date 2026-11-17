@@ -27,7 +27,6 @@ void main() {
     expect(find.byWidgetPredicate((widget) => widget is Image && widget.image is AssetImage && (widget.image as AssetImage).assetName == 'assets/images/school_logo.jpg'), findsNWidgets(2));
   });
   testWidgets('exam template applies every editable heading field', (tester) async {
-    final semantics = tester.ensureSemantics();
     const settings = ExamSheetSettings(
       headerLines: ['الجمهورية اليمنية', 'وزارة الاختبار', 'مدرسة التحقق'],
       gradeLabel: 'الصف التجريبي:',
@@ -57,7 +56,12 @@ void main() {
       ),
     ));
 
-    final semanticsNode = tester.getSemantics(find.byType(ExamPaperTemplate));
+    final semanticsWidget = tester.widget<Semantics>(
+      find.descendant(
+        of: find.byType(ExamPaperTemplate),
+        matching: find.byType(Semantics),
+      ),
+    );
     for (final expected in [
       'وزارة الاختبار',
       'مدرسة التحقق',
@@ -73,9 +77,8 @@ void main() {
       'الفيزياء',
       'صفحة 2 من 3',
     ]) {
-      expect(semanticsNode.label, contains(expected), reason: 'Missing setting: $expected');
+      expect(semanticsWidget.properties.label, contains(expected), reason: 'Missing setting: $expected');
     }
-    semantics.dispose();
   });
 
 }
