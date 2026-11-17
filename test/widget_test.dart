@@ -18,10 +18,9 @@ void main() {
       home: ExamEditorPage(document: document),
     ));
 
-    expect(find.text('محرر الامتحان'), findsOneWidget);
-    expect(find.text('إضافة سؤال'), findsOneWidget);
-    expect(find.text('إضافة نص'), findsOneWidget);
-    expect(find.text('تنسيق الورقة'), findsOneWidget);
+    expect(find.text('اختبار تجريبي'), findsOneWidget);
+    expect(find.byTooltip('أدوات الرياضيات والكيمياء والهندسة والمصفوفات'), findsOneWidget);
+    expect(find.byTooltip('إضافة صفحة'), findsOneWidget);
     expect(find.text('الجمهورية اليمنية'), findsOneWidget);
     expect(find.text('وزارة التربية والتعليم'), findsOneWidget);
     expect(find.text('مكتب التربية والتعليم محافظة شبوة'), findsOneWidget);
