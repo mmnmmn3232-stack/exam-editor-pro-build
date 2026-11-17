@@ -1,8 +1,13 @@
 import 'dart:io';
+import 'dart:ui' as ui;
 
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:pdf/widgets.dart' as pw;
+import 'package:printing/printing.dart';
+import 'package:share_plus/share_plus.dart';
+import 'package:cross_file/cross_file.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:uuid/uuid.dart';
@@ -32,6 +37,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
   bool _saving = false;
   bool _saveQueued = false;
   bool _dirty = false;
+  final GlobalKey _paperKey = GlobalKey();
 
   @override
   void initState() {
@@ -99,6 +105,50 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     if (mounted && _saveQueued) {
       _saveQueued = false;
       await _save(quiet: true);
+    }
+  }
+
+
+  Future<void> _exportPdf({bool printAfter = false}) async {
+    if (_saving) return;
+    final originalPage = _pageIndex;
+    final pdf = pw.Document();
+    try {
+      for (var index = 0; index < _pages.length; index++) {
+        if (!mounted) return;
+        if (_pageIndex != index) {
+          setState(() { _pageIndex = index; _selectedId = null; });
+          await WidgetsBinding.instance.endOfFrame;
+        }
+        final object = _paperKey.currentContext?.findRenderObject();
+        if (object is! RenderRepaintBoundary) throw StateError('تعذر تجهيز صفحة الامتحان');
+        final image = await object.toImage(pixelRatio: 3);
+        final data = await image.toByteData(format: ui.ImageByteFormat.png);
+        image.dispose();
+        if (data == null) throw StateError('تعذر تحويل الصفحة');
+        final png = data.buffer.asUint8List();
+        pdf.addPage(pw.Page(pageFormat: PdfPageFormat.a4, margin: pw.EdgeInsets.zero,
+          build: (_) => pw.Center(child: pw.Image(pw.MemoryImage(png), fit: pw.BoxFit.contain))));
+      }
+      final bytes = await pdf.save();
+      final root = await getApplicationDocumentsDirectory();
+      final folder = Directory(p.join(root.path, 'ProfessionalExamEditor', 'Exports'));
+      await folder.create(recursive: true);
+      final file = File(p.join(folder.path, 'exam_\${DateTime.now().millisecondsSinceEpoch}.pdf'));
+      await file.writeAsBytes(bytes, flush: true);
+      if (!mounted) return;
+      if (printAfter) {
+        await Printing.layoutPdf(onLayout: (_) async => bytes, name: 'exam.pdf');
+      } else {
+        await Share.shareXFiles([XFile(file.path)], text: 'نسخة PDF من الامتحان');
+        if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('تم حفظ PDF: \${file.path}')));
+      }
+    } catch (e) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('تعذر تصدير PDF: $e')));
+    } finally {
+      if (mounted && _pageIndex != originalPage) setState(() => _pageIndex = originalPage);
     }
   }
 
@@ -242,8 +292,8 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
         title: Text(_title.text.isEmpty ? AppLocale.text('امتحان', 'Exam') : _title.text,
           style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 17)),
         actions: [
-          IconButton(tooltip: 'تصدير PDF', onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('تصدير PDF قيد التنفيذ'))), icon: const Icon(Icons.picture_as_pdf, color: Colors.red)),
+          IconButton(tooltip: 'تصدير PDF', onPressed: () => _exportPdf(), icon: const Icon(Icons.picture_as_pdf, color: Colors.red)),
+          IconButton(tooltip: 'طباعة', onPressed: () => _exportPdf(printAfter: true), icon: const Icon(Icons.print_outlined)),
           IconButton(tooltip: AppLocale.text('حفظ', 'Save'), onPressed: _saving ? null : () => _save(),
             icon: const Icon(Icons.save_outlined)),
         ],
@@ -271,6 +321,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
           return SingleChildScrollView(padding: const EdgeInsets.all(12),
             child: Center(child: SizedBox(width: 595 * scale, height: 842 * scale,
               child: DecoratedBox(
+                key: _paperKey,
                 decoration: BoxDecoration(color: Colors.white, border: Border.all(color: Colors.black87, width: 1.2),
                   boxShadow: const [BoxShadow(color: Color(0x22000000), blurRadius: 9, offset: Offset(0, 3))]),
                 child: Stack(children: [
