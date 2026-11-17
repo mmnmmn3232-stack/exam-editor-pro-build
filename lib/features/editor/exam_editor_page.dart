@@ -9,7 +9,6 @@ import 'package:image_picker/image_picker.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:pdfx/pdfx.dart' as pdfx;
 import 'package:syncfusion_flutter_pdf/pdf.dart' as sfpdf;
-import 'package:flutter/rendering.dart';
 import 'package:flutter_math_fork/flutter_math.dart';
 import 'package:printing/printing.dart';
 import 'package:share_plus/share_plus.dart';
@@ -203,7 +202,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
       final folder = Directory(p.join(root.path, 'ProfessionalExamEditor', 'Exports'));
       await folder.create(recursive: true);
       final file = File(p.join(folder.path,
-          'exam_' + DateTime.now().millisecondsSinceEpoch.toString() + '.pdf'));
+          'exam_\${DateTime.now().millisecondsSinceEpoch}.pdf'));
       await file.writeAsBytes(bytes, flush: true);
       if (!mounted) return;
       if (printAfter) {
@@ -212,14 +211,14 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
         await Share.shareXFiles([XFile(file.path)], text: 'نسخة PDF من الامتحان');
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('تم حفظ PDF: ' + file.path)),
+            SnackBar(content: Text('تم حفظ PDF: \${file.path}')),
           );
         }
       }
     } catch (error) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('تعذر تصدير PDF: ' + error.toString())),
+          SnackBar(content: Text('تعذر تصدير PDF: \${error}')),
         );
       }
     }
