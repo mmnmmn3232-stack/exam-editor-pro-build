@@ -594,7 +594,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Text('${_sheetSettings.gradeLabel} ................', style: small),
-                    Text('${_sheetSettings.examTime}', style: small),
+                    Text(_sheetSettings.examTime, style: small),
                     Text('${_sheetSettings.studentNameLabel} ................', style: small),
                   ],
                 ),
