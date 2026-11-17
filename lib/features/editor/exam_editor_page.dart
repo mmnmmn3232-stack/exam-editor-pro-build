@@ -137,6 +137,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
           instruction: _sheetSettings.instruction,
           examTime: _sheetSettings.examTime,
           studentNameLabel: _sheetSettings.studentNameLabel,
+          managerName: _sheetSettings.managerName,
           logoPath: stored.path,
           showWatermark: _sheetSettings.showWatermark,
           watermarkOpacity: _sheetSettings.watermarkOpacity,
@@ -164,6 +165,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
         instruction: _sheetSettings.instruction,
         examTime: _sheetSettings.examTime,
         studentNameLabel: _sheetSettings.studentNameLabel,
+        managerName: _sheetSettings.managerName,
         logoPath: null,
         showWatermark: _sheetSettings.showWatermark,
         watermarkOpacity: _sheetSettings.watermarkOpacity,
@@ -657,6 +659,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
                     Text('${_sheetSettings.dateLabel} .... / .... / ....', style: small),
                     Text(_sheetSettings.examTime, style: small),
                     Text('${_sheetSettings.studentNameLabel} ................', style: small),
+                    Text('مدير المدرسة: ${_sheetSettings.managerName}', style: small),
                   ],
                 ),
               ),
@@ -694,6 +697,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     final instruction = TextEditingController(text: _sheetSettings.instruction);
     final examTime = TextEditingController(text: _sheetSettings.examTime);
     final studentNameLabel = TextEditingController(text: _sheetSettings.studentNameLabel);
+    final managerName = TextEditingController(text: _sheetSettings.managerName);
     var showWatermark = _sheetSettings.showWatermark;
     var watermarkOpacity = _sheetSettings.watermarkOpacity;
     var watermarkScale = _sheetSettings.watermarkScale;
@@ -742,6 +746,11 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
                     controller: studentNameLabel,
                     textDirection: TextDirection.rtl,
                     decoration: InputDecoration(labelText: AppLocale.text('تسمية حقل الطالب', 'Student name label')),
+                  ),
+                  TextField(
+                    controller: managerName,
+                    textDirection: TextDirection.rtl,
+                    decoration: InputDecoration(labelText: AppLocale.text('مدير المدرسة', 'School principal')),
                   ),
                   const SizedBox(height: 18),
                   const Divider(),
@@ -809,6 +818,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
                   instruction: instruction.text,
                   examTime: examTime.text,
                   studentNameLabel: studentNameLabel.text,
+                  managerName: managerName.text,
                   logoPath: _sheetSettings.logoPath,
                   showWatermark: showWatermark,
                   watermarkOpacity: watermarkOpacity,
@@ -829,6 +839,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     instruction.dispose();
     examTime.dispose();
     studentNameLabel.dispose();
+    managerName.dispose();
     if (result == null || !mounted) return;
     setState(() {
       _sheetSettings = result;
