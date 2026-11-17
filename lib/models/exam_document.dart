@@ -135,8 +135,8 @@ class ExamSheetSettings {
       dateLabel: map['date_label'] as String? ?? 'التاريخ:',
       examTitle: (map['exam_title'] as String?) ==
               'اختبار شهر نوفمبر للعام الدراسي 2027/2026م'
-          ? 'اختبار مادة الرياضيات'
-          : map['exam_title'] as String? ?? 'اختبار مادة الرياضيات',
+          ? 'امتحان نهاية الفصل الدراسي'
+          : map['exam_title'] as String? ?? 'امتحان نهاية الفصل الدراسي',
       semester: map['semester'] as String? ?? 'الأول',
       academicYear: map['academic_year'] as String? ?? '1448هـ',
       instruction: map['instruction'] as String? ??
