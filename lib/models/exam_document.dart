@@ -188,6 +188,7 @@ class ExamElement {
     required this.id, required this.type, required this.x, required this.y,
     required this.width, required this.height, this.content = '', this.fontSize,
     this.isBold = false, this.isItalic = false, this.textAlignment = 'right',
+    this.questionGroupId, this.segmentIndex = 0, this.segmentCount = 1,
   });
   final String id;
   final String type;
@@ -197,11 +198,17 @@ class ExamElement {
   final bool isBold;
   final bool isItalic;
   final String textAlignment;
+  /// Shared identity for visual fragments of one editable logical question.
+  final String? questionGroupId;
+  final int segmentIndex;
+  final int segmentCount;
 
   Map<String, Object?> toMap() => {
     'id': id, 'type': type, 'x': x, 'y': y,
     'width': width, 'height': height, 'content': content, 'font_size': fontSize,
     'is_bold': isBold, 'is_italic': isItalic, 'text_alignment': textAlignment,
+    'question_group_id': questionGroupId, 'segment_index': segmentIndex,
+    'segment_count': segmentCount,
   };
 
   factory ExamElement.fromMap(Map<String, dynamic> map) => ExamElement(
@@ -213,5 +220,8 @@ class ExamElement {
     isBold: map['is_bold'] as bool? ?? false,
     isItalic: map['is_italic'] as bool? ?? false,
     textAlignment: map['text_alignment'] as String? ?? 'right',
+    questionGroupId: map['question_group_id'] as String?,
+    segmentIndex: map['segment_index'] as int? ?? 0,
+    segmentCount: map['segment_count'] as int? ?? 1,
   );
 }

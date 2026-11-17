@@ -77,6 +77,47 @@ void main() {
     expect(restored.sheetSettings.showWatermark, isFalse);
   });
 
+  test('question continuation fragments keep one logical identity after round-trip', () {
+    final document = ExamDocument(
+      id: 'long-question-test',
+      title: 'اختبار السؤال الطويل',
+      subject: '',
+      createdAt: DateTime.utc(2026, 11, 18),
+      pages: [
+        const ExamPage(elements: [
+          ExamElement(
+            id: 'part-1', type: 'question', x: 58, y: 275,
+            width: 475, height: 460, content: 'بداية السؤال ',
+            fontSize: 16, questionGroupId: 'logical-question-1',
+            segmentIndex: 0, segmentCount: 2,
+          ),
+        ]),
+        const ExamPage(elements: [
+          ExamElement(
+            id: 'part-2', type: 'question', x: 58, y: 275,
+            width: 475, height: 120, content: 'تكملة السؤال',
+            fontSize: 16, questionGroupId: 'logical-question-1',
+            segmentIndex: 1, segmentCount: 2,
+          ),
+        ]),
+      ],
+    );
+
+    final restored = ExamDocument.fromMap(document.toMap());
+    final parts = restored.pages
+        .expand((page) => page.elements)
+        .where((element) => element.type == 'question')
+        .toList()
+      ..sort((a, b) => a.segmentIndex.compareTo(b.segmentIndex));
+
+    expect(parts, hasLength(2));
+    expect(parts.map((part) => part.questionGroupId).toSet(),
+        {'logical-question-1'});
+    expect(parts.map((part) => part.segmentIndex), [0, 1]);
+    expect(parts.map((part) => part.segmentCount), [2, 2]);
+    expect(parts.map((part) => part.content).join(), 'بداية السؤال تكملة السؤال');
+  });
+
   test('PDF embedded project attachment survives save and reopen', () async {
     const payload = '{"format":"exam-editor-project","version":1,"document":{"id":"round-trip"},"assets":{}}';
     final source = sfpdf.PdfDocument();

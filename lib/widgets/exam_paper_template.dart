@@ -177,7 +177,10 @@ class _ExamPaperTextPainter extends CustomPainter {
     // Dynamic grading labels are painted over the blank cells in the artwork.
     final questions = page.elements.where((e) => e.type == 'question').toList()
       ..sort((a, b) => a.y.compareTo(b.y));
-    final count = questions.isEmpty ? 3 : questions.length;
+    final logicalQuestionCount = questions
+        .map((question) => question.questionGroupId ?? question.id)
+        .toSet().length;
+    final count = logicalQuestionCount == 0 ? 3 : logicalQuestionCount;
     const grid = Rect.fromLTWH(16, 140, 563, 57);
     final columns = count + 2;
     final cw = grid.width / columns;
