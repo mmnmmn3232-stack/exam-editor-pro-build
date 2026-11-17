@@ -906,9 +906,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
                           ? Image.file(File(_sheetSettings.logoPath!),
                               width: 205 * scale * _sheetSettings.watermarkScale.clamp(0.4, 1.2),
                               height: 205 * scale * _sheetSettings.watermarkScale.clamp(0.4, 1.2), fit: BoxFit.contain)
-                          : Image.asset('assets/images/school_logo.jpg',
-                              width: 205 * scale * _sheetSettings.watermarkScale.clamp(0.4, 1.2),
-                              height: 205 * scale * _sheetSettings.watermarkScale.clamp(0.4, 1.2), fit: BoxFit.contain))))),
+                          : const SizedBox.shrink())))),
                   if (!_page.isImportedPdf)
                     Positioned.fill(child: ExamPaperTemplate(
                       settings: _sheetSettings,
@@ -1083,11 +1081,11 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
           actions: [
             TextButton(
               onPressed: _pickExamLogo,
-              child: Text(AppLocale.text('استبدال الشعار', 'Replace logo')),
+              child: Text(AppLocale.text('إضافة الشعار من الاستديو', 'Add logo from gallery')),
             ),
             TextButton(
               onPressed: _restoreDefaultLogo,
-              child: Text(AppLocale.text('استعادة الافتراضي', 'Restore default')),
+              child: Text(AppLocale.text('إزالة الشعار', 'Remove logo')),
             ),
             TextButton(
               onPressed: () => Navigator.pop(dialogContext),
