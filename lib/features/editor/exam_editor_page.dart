@@ -4,7 +4,9 @@ import 'dart:ui' as ui;
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
+import 'package:flutter/rendering.dart';
 import 'package:printing/printing.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:cross_file/cross_file.dart';
@@ -134,7 +136,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
       final root = await getApplicationDocumentsDirectory();
       final folder = Directory(p.join(root.path, 'ProfessionalExamEditor', 'Exports'));
       await folder.create(recursive: true);
-      final file = File(p.join(folder.path, 'exam_\${DateTime.now().millisecondsSinceEpoch}.pdf'));
+      final file = File(p.join(folder.path, 'exam_${DateTime.now().millisecondsSinceEpoch}.pdf'));
       await file.writeAsBytes(bytes, flush: true);
       if (!mounted) return;
       if (printAfter) {
@@ -142,7 +144,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
       } else {
         await Share.shareXFiles([XFile(file.path)], text: 'نسخة PDF من الامتحان');
         if (mounted) ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('تم حفظ PDF: \${file.path}')));
+          SnackBar(content: Text('تم حفظ PDF: ${file.path}')));
       }
     } catch (e) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(
