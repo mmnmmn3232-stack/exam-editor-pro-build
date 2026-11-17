@@ -25,8 +25,9 @@ import 'exam_tools_page.dart';
 import '../../widgets/exam_paper_template.dart';
 
 class ExamEditorPage extends StatefulWidget {
-  const ExamEditorPage({super.key, required this.document});
+  const ExamEditorPage({super.key, required this.document, this.startWithPdfImport = false});
   final ExamDocument document;
+  final bool startWithPdfImport;
   @override
   State<ExamEditorPage> createState() => _ExamEditorPageState();
 }
@@ -56,6 +57,11 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     _subjectFocus = FocusNode()..addListener(_saveMetadataOnBlur);
     _pages = List<ExamPage>.of(widget.document.pages);
     _sheetSettings = widget.document.sheetSettings;
+    if (widget.startWithPdfImport) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _importPdf(replaceCurrentPage: true);
+      });
+    }
   }
 
   void _changed() {
@@ -402,7 +408,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
   }
 
 
-  Future<void> _importPdf() async {
+  Future<void> _importPdf({bool replaceCurrentPage = false}) async {
     try {
       final picked = await FilePicker.platform.pickFiles(
         type: FileType.custom,
@@ -429,6 +435,9 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
       // generic third-party PDF extraction.
       final embeddedProject = await _restoreEmbeddedProject(pdfBytes);
       if (embeddedProject != null) {
+        if (embeddedProject.pages.length > 3) {
+          throw StateError('الحد الأقصى للاستيراد هو ثلاث صفحات.');
+        }
         if (!mounted) return;
         setState(() {
           _pages = List<ExamPage>.of(embeddedProject.pages);
@@ -450,6 +459,12 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
 
       final textDocument = sfpdf.PdfDocument(inputBytes: pdfBytes);
       final renderedDocument = await pdfx.PdfDocument.openFile(storedPdf.path);
+      final availablePageSlots = replaceCurrentPage ? 3 : 3 - _pages.length;
+      if (renderedDocument.pagesCount > availablePageSlots) {
+        await renderedDocument.close();
+        textDocument.dispose();
+        throw StateError('لا يمكن استيراد هذا الملف؛ الحد الأقصى للامتحان ثلاث صفحات، والمتاح حاليًا $availablePageSlots.');
+      }
       final importedPages = <ExamPage>[];
       var pagesWithText = 0;
       var pagesWithoutText = 0;
@@ -582,8 +597,13 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
       }
 
       setState(() {
-        _pages.insertAll(_pageIndex + 1, importedPages);
-        _pageIndex++;
+        if (replaceCurrentPage) {
+          _pages = importedPages;
+          _pageIndex = 0;
+        } else {
+          _pages.insertAll(_pageIndex + 1, importedPages);
+          _pageIndex++;
+        }
         _selectedId = null;
         _dirty = true;
       });
@@ -899,6 +919,12 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
   }
 
   void _addPage() {
+    if (_pages.length >= 3) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('الحد الأقصى للامتحان ثلاث صفحات.')),
+      );
+      return;
+    }
     setState(() {
       _pages.add(const ExamPage());
       _pageIndex = _pages.length - 1;
@@ -954,15 +980,16 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
       ),
       body: Column(children: [
         Container(color: Colors.white, child: Row(children: [
-          IconButton(onPressed: _delete, icon: const Icon(Icons.delete_outline)),
-          IconButton(onPressed: () {
-            final selected = _page.elements.where((e) => e.id == _selectedId);
-            if (selected.isNotEmpty) _edit(selected.first);
-          }, icon: const Icon(Icons.text_format)),
-          IconButton(onPressed: _addImage, icon: const Icon(Icons.image_outlined)),
-          IconButton(onPressed: _importPdf, tooltip: 'استيراد امتحان PDF من الهاتف', icon: const Icon(Icons.picture_as_pdf_outlined)),
-          IconButton(onPressed: _openExamTools, tooltip: 'أدوات الرياضيات والكيمياء والهندسة والمصفوفات', icon: const Icon(Icons.functions)),
-          IconButton(onPressed: _addPage, icon: const Icon(Icons.note_add_outlined)),
+          IconButton(
+            onPressed: _selectedId == null ? null : _delete,
+            tooltip: 'حذف العنصر المحدد',
+            icon: const Icon(Icons.delete_outline),
+          ),
+          IconButton(
+            onPressed: _pages.length >= 3 ? null : _addPage,
+            tooltip: _pages.length >= 3 ? 'وصلت إلى الحد الأقصى: ثلاث صفحات' : 'إضافة صفحة',
+            icon: const Icon(Icons.note_add_outlined),
+          ),
           IconButton(onPressed: _deletePage, tooltip: 'حذف الصفحة', icon: const Icon(Icons.delete_sweep_outlined)),
           const Spacer(),
           if (_dirty) const Padding(padding: EdgeInsets.symmetric(horizontal: 8),
@@ -985,13 +1012,6 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
                     fontWeight: _pageIndex == index ? FontWeight.bold : FontWeight.normal)),
               ),
             )),
-          IconButton(
-            visualDensity: VisualDensity.compact,
-            onPressed: _addPage,
-            color: Colors.white,
-            icon: const Icon(Icons.add),
-            tooltip: 'إضافة صفحة',
-          ),
         ])),
         Expanded(child: LayoutBuilder(builder: (context, constraints) {
           final scale = ((constraints.maxWidth - 24) / 595).clamp(0.45, 1.0);
