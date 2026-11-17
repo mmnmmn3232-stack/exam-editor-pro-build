@@ -135,7 +135,7 @@ class ExamQuestionsPage extends StatelessWidget {
     textDirection: TextDirection.rtl,
     child: Scaffold(
       appBar: AppBar(title: const Text('إدارة أسئلة الامتحان')),
-      floatingActionButton: FloatingActionButton.extended(onPressed: onAdd, icon: const Icon(Icons.add), label: const Text('إضافة سؤال')),
+      floatingActionButton: FloatingActionButton.extended(onPressed: () { Navigator.pop(context); onAdd(); }, icon: const Icon(Icons.add), label: const Text('إضافة سؤال')),
       body: questions.isEmpty
         ? const Center(child: Text('لا توجد أسئلة حتى الآن'))
         : ListView.separated(
@@ -155,7 +155,7 @@ class ExamQuestionsPage extends StatelessWidget {
                 ]),
                 Text(q.content.trim().isEmpty ? 'سؤال فارغ' : q.content, maxLines: 4, overflow: TextOverflow.ellipsis, textAlign: TextAlign.right, textDirection: TextDirection.rtl),
                 const SizedBox(height: 8),
-                FilledButton.tonalIcon(onPressed: () => onEdit(q), icon: const Icon(Icons.edit_outlined), label: const Text('تعديل السؤال')),
+                FilledButton.tonalIcon(onPressed: () { Navigator.pop(context); onEdit(q); }, icon: const Icon(Icons.edit_outlined), label: const Text('تعديل السؤال')),
               ]),
             ));
           },
