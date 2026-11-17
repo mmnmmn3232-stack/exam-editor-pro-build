@@ -22,6 +22,7 @@ import '../../app/app_locale.dart';
 import '../../data/exam_database.dart';
 import '../../models/exam_document.dart';
 import 'exam_tools_page.dart';
+import 'exam_management_pages.dart';
 import '../../widgets/exam_paper_template.dart';
 
 class ExamEditorPage extends StatefulWidget {
@@ -801,109 +802,36 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
   }
 
   Future<void> _manageQuestions() async {
-    final questions = _page.elements.where((element) => element.type == 'question').toList();
-    final selected = await showModalBottomSheet<ExamElement>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (sheetContext) => StatefulBuilder(
-        builder: (context, setSheetState) => Container(
-          height: MediaQuery.of(context).size.height * 0.72,
-          decoration: const BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-          ),
-          child: Column(children: [
-            const SizedBox(height: 10),
-            Container(width: 42, height: 4,
-              decoration: BoxDecoration(color: Colors.black26, borderRadius: BorderRadius.circular(8))),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(18, 18, 18, 12),
-              child: Row(children: [
-                const Icon(Icons.format_list_bulleted, color: Color(0xFF6750A4)),
-                const SizedBox(width: 10),
-                const Expanded(child: Text('إدارة أسئلة الورقة',
-                  style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold))),
-                Text('${questions.length} سؤال',
-                  style: const TextStyle(color: Colors.black54)),
-              ]),
-            ),
-            const Divider(height: 1),
-            Expanded(
-              child: questions.isEmpty
-                ? const Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
-                    Icon(Icons.quiz_outlined, size: 46, color: Colors.black38),
-                    SizedBox(height: 10),
-                    Text('لا توجد أسئلة في هذه الورقة بعد',
-                      style: TextStyle(color: Colors.black54)),
-                  ]))
-                : ListView.separated(
-                    padding: const EdgeInsets.all(14),
-                    itemCount: questions.length,
-                    separatorBuilder: (_, __) => const SizedBox(height: 10),
-                    itemBuilder: (context, index) {
-                      final question = questions[index];
-                      return Container(
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFF7F7FA),
-                          borderRadius: BorderRadius.circular(16),
-                          border: Border.all(color: const Color(0xFFE4E2EC)),
-                        ),
-                        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                          Row(children: [
-                            CircleAvatar(radius: 15,
-                              backgroundColor: const Color(0xFFEAE5F5),
-                              child: Text('${index + 1}',
-                                style: const TextStyle(color: Color(0xFF514477), fontSize: 12))),
-                            const SizedBox(width: 9),
-                            const Expanded(child: Text('السؤال',
-                              style: TextStyle(fontWeight: FontWeight.bold))),
-                            IconButton(
-                              tooltip: 'حذف السؤال',
-                              onPressed: () {
-                                _setElements(_page.elements
-                                  .where((element) => element.id != question.id).toList());
-                                setSheetState(() => questions.removeWhere(
-                                  (element) => element.id == question.id));
-                              },
-                              icon: const Icon(Icons.delete_outline, color: Colors.redAccent),
-                            ),
-                          ]),
-                          Align(
-                            alignment: Alignment.centerRight,
-                            child: Text(question.content.trim().isEmpty
-                                ? 'سؤال فارغ' : question.content,
-                              maxLines: 3, overflow: TextOverflow.ellipsis,
-                              textDirection: TextDirection.rtl,
-                              textAlign: TextAlign.right,
-                              style: const TextStyle(fontSize: 14)),
-                          ),
-                          const SizedBox(height: 8),
-                          SizedBox(height: 42,
-                            child: FilledButton.tonalIcon(
-                              onPressed: () => Navigator.pop(sheetContext, question),
-                              icon: const Icon(Icons.edit_outlined, size: 18),
-                              label: const Text('تعديل السؤال'),
-                            )),
-                        ]),
-                      );
-                    },
-                  ),
-            ),
-            SafeArea(top: false, child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 14),
-              child: SizedBox(width: double.infinity,
-                child: OutlinedButton(
-                  onPressed: () => Navigator.pop(sheetContext),
-                  child: const Text('إغلاق'),
-                )),
-            )),
-          ]),
-        ),
+    await Navigator.of(context).push(MaterialPageRoute(
+      builder: (_) => ExamQuestionsPage(
+        questions: _pages.expand((page) => page.elements)
+            .where((element) => element.type == 'question').toList(),
+        onEdit: (question) {
+          Navigator.of(context).pop();
+          _edit(question);
+        },
+        onDelete: (question) {
+          for (var index = 0; index < _pages.length; index++) {
+            final page = _pages[index];
+            if (page.elements.any((element) => element.id == question.id)) {
+              _pages[index] = ExamPage(
+                width: page.width, height: page.height,
+                isImportedPdf: page.isImportedPdf,
+                elements: page.elements.where((element) => element.id != question.id).toList(),
+              );
+              _dirty = true;
+              _save(quiet: true);
+              break;
+            }
+          }
+        },
+        onAdd: () {
+          Navigator.of(context).pop();
+          _add('question');
+        },
       ),
-    );
-    if (selected != null && mounted) await _edit(selected);
+    ));
+    if (mounted) setState(() {});
   }
 
   void _move(ExamElement element, Offset delta, double scale) {
@@ -981,16 +909,10 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
       body: Column(children: [
         Container(color: Colors.white, child: Row(children: [
           IconButton(
-            onPressed: _selectedId == null ? null : _delete,
-            tooltip: 'حذف العنصر المحدد',
-            icon: const Icon(Icons.delete_outline),
-          ),
-          IconButton(
             onPressed: _pages.length >= 3 ? null : _addPage,
             tooltip: _pages.length >= 3 ? 'وصلت إلى الحد الأقصى: ثلاث صفحات' : 'إضافة صفحة',
             icon: const Icon(Icons.note_add_outlined),
           ),
-          IconButton(onPressed: _deletePage, tooltip: 'حذف الصفحة', icon: const Icon(Icons.delete_sweep_outlined)),
           const Spacer(),
           if (_dirty) const Padding(padding: EdgeInsets.symmetric(horizontal: 8),
             child: Text('غير محفوظ', style: TextStyle(color: Colors.deepOrange, fontSize: 11))),
@@ -1044,15 +966,9 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
                     Positioned(left: element.x * scale, top: element.y * scale,
                       width: element.width * scale, height: element.height * scale,
                       child: GestureDetector(
-                        onTap: () => setState(() => _selectedId = element.id),
-                        onDoubleTap: element.type == 'image' || element.type == 'pdf_background' ? null : () => _edit(element),
-                        onPanUpdate: element.type == 'pdf_background' ? null : (details) => _move(element, details.delta, scale),
-                        onPanEnd: (_) => _save(quiet: true),
                         child: Container(
                           alignment: Alignment.centerRight, padding: EdgeInsets.all(5 * scale),
-                          decoration: BoxDecoration(
-                            color: _selectedId == element.id ? const Color(0xFFEAF3FF) : Colors.transparent,
-                            border: Border.all(color: _selectedId == element.id ? Colors.blue : Colors.transparent)),
+                          decoration: const BoxDecoration(),
                           child: element.type == 'image'
                             ? Image.file(File(element.content), fit: BoxFit.contain,
                               errorBuilder: (_, __, ___) => const Icon(Icons.broken_image_outlined, color: Colors.red))
@@ -1078,184 +994,35 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
   );
 
   Future<void> _editSheetSettings() async {
-    final header = TextEditingController(text: _sheetSettings.headerLines.join('\n'));
-    final grade = TextEditingController(text: _sheetSettings.gradeLabel);
-    final subject = TextEditingController(text: _sheetSettings.subjectLabel);
-    final date = TextEditingController(text: _sheetSettings.dateLabel);
-    final examTitle = TextEditingController(text: _sheetSettings.examTitle);
-    final semester = TextEditingController(text: _sheetSettings.semester);
-    final academicYear = TextEditingController(text: _sheetSettings.academicYear);
-    final instruction = TextEditingController(text: _sheetSettings.instruction);
-    final examTime = TextEditingController(text: _sheetSettings.examTime);
-    final studentNameLabel = TextEditingController(text: _sheetSettings.studentNameLabel);
-    final managerName = TextEditingController(text: _sheetSettings.managerName);
-    final teacherName = TextEditingController(text: _sheetSettings.teacherName);
-    var showWatermark = _sheetSettings.showWatermark;
-    var watermarkOpacity = _sheetSettings.watermarkOpacity;
-    var watermarkScale = _sheetSettings.watermarkScale;
-    final result = await showDialog<ExamSheetSettings>(
-      context: context,
-      builder: (dialogContext) => StatefulBuilder(
-        builder: (context, setDialogState) => AlertDialog(
-          title: Text(AppLocale.text('تنسيق ورقة الامتحان', 'Exam sheet layout')),
-          content: SizedBox(
-            width: 420,
-            child: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  TextField(
-                    controller: header,
-                    minLines: 3,
-                    maxLines: 5,
-                    textDirection: TextDirection.rtl,
-                    decoration: InputDecoration(
-                      labelText: AppLocale.text('الترويسة اليمنى (كل سطر منفصل)', 'Right header (one line per row)'),
-                      border: OutlineInputBorder(),
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  TextField(controller: grade, decoration: InputDecoration(labelText: AppLocale.text('حقل الصف', 'Grade field'))),
-                  TextField(controller: subject, decoration: InputDecoration(labelText: AppLocale.text('حقل المادة', 'Subject field'))),
-                  TextField(controller: date, decoration: InputDecoration(labelText: AppLocale.text('حقل التاريخ', 'Date field'))),
-                  const SizedBox(height: 10),
-                  TextField(
-                    controller: examTitle,
-                    textDirection: TextDirection.rtl,
-                    decoration: InputDecoration(labelText: AppLocale.text('عنوان الاختبار', 'Exam heading')),
-                  ),
-                  TextField(
-                    controller: semester,
-                    textDirection: TextDirection.rtl,
-                    decoration: InputDecoration(labelText: AppLocale.text('الفصل الدراسي', 'Semester')),
-                  ),
-                  TextField(
-                    controller: academicYear,
-                    textDirection: TextDirection.rtl,
-                    decoration: InputDecoration(labelText: AppLocale.text('العام الدراسي', 'Academic year')),
-                  ),
-                  TextField(
-                    controller: instruction,
-                    textDirection: TextDirection.rtl,
-                    decoration: InputDecoration(labelText: AppLocale.text('تعليمات الإجابة', 'Answer instructions')),
-                  ),
-                  TextField(
-                    controller: examTime,
-                    textDirection: TextDirection.rtl,
-                    decoration: InputDecoration(labelText: AppLocale.text('زمن الاختبار', 'Exam duration')),
-                  ),
-                  TextField(
-                    controller: studentNameLabel,
-                    textDirection: TextDirection.rtl,
-                    decoration: InputDecoration(labelText: AppLocale.text('تسمية حقل الطالب', 'Student name label')),
-                  ),
-                  TextField(
-                    controller: managerName,
-                    textDirection: TextDirection.rtl,
-                    decoration: InputDecoration(labelText: AppLocale.text('مدير المدرسة', 'School principal')),
-                  ),
-                  TextField(
-                    controller: teacherName,
-                    textDirection: TextDirection.rtl,
-                    decoration: InputDecoration(labelText: AppLocale.text('اسم المعلم', 'Teacher name')),
-                  ),
-                  const SizedBox(height: 18),
-                  const Divider(),
-                  StatefulBuilder(
-                    builder: (context, setWatermarkState) => Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        SwitchListTile(
-                          contentPadding: EdgeInsets.zero,
-                          title: Text(AppLocale.text('إظهار العلامة المائية', 'Show watermark')),
-                          value: showWatermark,
-                          onChanged: (value) => setWatermarkState(() => showWatermark = value),
-                        ),
-                        Text(AppLocale.text('شفافية العلامة المائية', 'Watermark opacity')),
-                        Slider(
-                          value: watermarkOpacity.clamp(0.01, 0.30),
-                          min: 0.01,
-                          max: 0.30,
-                          divisions: 29,
-                          label: '${(watermarkOpacity * 100).round()}%',
-                          onChanged: showWatermark
-                              ? (value) => setWatermarkState(() => watermarkOpacity = value)
-                              : null,
-                        ),
-                        Text(AppLocale.text('حجم العلامة المائية', 'Watermark size')),
-                        Slider(
-                          value: watermarkScale.clamp(0.4, 1.5),
-                          min: 0.4,
-                          max: 1.5,
-                          divisions: 22,
-                          label: '${(watermarkScale * 100).round()}%',
-                          onChanged: showWatermark
-                              ? (value) => setWatermarkState(() => watermarkScale = value)
-                              : null,
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: _pickExamLogo,
-              child: Text(AppLocale.text('إضافة الشعار من الاستديو', 'Add logo from gallery')),
-            ),
-            TextButton(
-              onPressed: _restoreDefaultLogo,
-              child: Text(AppLocale.text('إزالة الشعار', 'Remove logo')),
-            ),
-            TextButton(
-              onPressed: () => Navigator.pop(dialogContext),
-              child: Text(AppLocale.text('إلغاء', 'Cancel')),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.pop(
-                dialogContext,
-                ExamSheetSettings(
-                  headerLines: header.text.split('\n').map((e) => e.trim()).where((e) => e.isNotEmpty).toList(),
-                  gradeLabel: grade.text,
-                  subjectLabel: subject.text,
-                  dateLabel: date.text,
-                  examTitle: examTitle.text,
-                  semester: semester.text,
-                  academicYear: academicYear.text,
-                  instruction: instruction.text,
-                  examTime: examTime.text,
-                  studentNameLabel: studentNameLabel.text,
-                  managerName: managerName.text,
-                  teacherName: teacherName.text,
-                  logoPath: _sheetSettings.logoPath,
-                  showWatermark: showWatermark,
-                  watermarkOpacity: watermarkOpacity,
-                  watermarkScale: watermarkScale,
-                ),
-              ),
-              child: Text(AppLocale.text('حفظ التعديلات', 'Save changes')),
-            ),
-          ],
+    final result = await Navigator.of(context).push<ExamSheetSettings>(
+      MaterialPageRoute(
+        builder: (_) => ExamSheetSettingsPage(
+          initial: _sheetSettings,
+          onPickLogo: _pickExamLogo,
+          onRemoveLogo: _restoreDefaultLogo,
         ),
       ),
     );
-    header.dispose();
-    grade.dispose();
-    subject.dispose();
-    date.dispose();
-    examTitle.dispose();
-    semester.dispose();
-    academicYear.dispose();
-    instruction.dispose();
-    examTime.dispose();
-    studentNameLabel.dispose();
-    managerName.dispose();
-    teacherName.dispose();
     if (result == null || !mounted) return;
     setState(() {
-      _sheetSettings = result;
+      _sheetSettings = ExamSheetSettings(
+        headerLines: result.headerLines,
+        gradeLabel: result.gradeLabel,
+        subjectLabel: result.subjectLabel,
+        dateLabel: result.dateLabel,
+        examTitle: result.examTitle,
+        semester: result.semester,
+        academicYear: result.academicYear,
+        instruction: result.instruction,
+        examTime: result.examTime,
+        studentNameLabel: result.studentNameLabel,
+        managerName: result.managerName,
+        teacherName: result.teacherName,
+        logoPath: _sheetSettings.logoPath,
+        showWatermark: result.showWatermark,
+        watermarkOpacity: result.watermarkOpacity,
+        watermarkScale: result.watermarkScale,
+      );
       _dirty = true;
     });
     await _save(quiet: true);
