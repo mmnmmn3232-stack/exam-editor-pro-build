@@ -228,27 +228,70 @@ class _ExamToolsPageState extends State<ExamToolsPage> {
     if (shapes.isEmpty) return;
     await insert(geoKey, 'رسم هندسي');
   }
-  Widget matrixView() => ListView(padding: const EdgeInsets.all(16), children: [
-    Row(children: [
-      Expanded(child: TextField(controller: rows, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'الصفوف'))),
-      const SizedBox(width: 8),
-      Expanded(child: TextField(controller: cols, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'الأعمدة'))),
-      FilledButton(onPressed: resizeMatrix, child: const Text('تطبيق')),
-    ]),
-    const SizedBox(height: 14),
-    RepaintBoundary(key: matrixKey, child: Container(color: Colors.white, padding: const EdgeInsets.all(18),
-      child: Row(mainAxisSize: MainAxisSize.min, children: [
-        const Text('[', style: TextStyle(fontSize: 70, color: Colors.black)),
-        Flexible(child: Table(defaultColumnWidth: const IntrinsicColumnWidth(), children: List.generate(rowCount, (r) =>
-          TableRow(children: List.generate(colCount, (c) => Padding(padding: const EdgeInsets.all(3),
-            child: SizedBox(width: 52, child: TextField(controller: cells[r * colCount + c],
-              textAlign: TextAlign.center, textDirection: TextDirection.ltr,
-              decoration: const InputDecoration(isDense: true, border: InputBorder.none, contentPadding: EdgeInsets.symmetric(vertical: 8)),
-              onChanged: (_) => setState(() {})))))))),
-        const Text(']', style: TextStyle(fontSize: 70, color: Colors.black)),
-      ]))),
-    const Text('تُدرج المصفوفة كصورة رياضية تحافظ على شكل الشبكة والأقواس.'),
-  ]);
+  Widget matrixView() {
+    final matrixTable = Table(
+      defaultColumnWidth: const IntrinsicColumnWidth(),
+      children: List.generate(rowCount, (r) {
+        return TableRow(
+          children: List.generate(colCount, (col) {
+            return Padding(
+              padding: const EdgeInsets.all(3),
+              child: SizedBox(
+                width: 52,
+                child: TextField(
+                  controller: cells[r * colCount + col],
+                  textAlign: TextAlign.center,
+                  textDirection: TextDirection.ltr,
+                  decoration: const InputDecoration(
+                    isDense: true,
+                    border: InputBorder.none,
+                    contentPadding: EdgeInsets.symmetric(vertical: 8),
+                  ),
+                  onChanged: (_) => setState(() {}),
+                ),
+              ),
+            );
+          }),
+        );
+      }),
+    );
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        Row(children: [
+          Expanded(child: TextField(
+            controller: rows,
+            keyboardType: TextInputType.number,
+            decoration: const InputDecoration(labelText: 'الصفوف'),
+          )),
+          const SizedBox(width: 8),
+          Expanded(child: TextField(
+            controller: cols,
+            keyboardType: TextInputType.number,
+            decoration: const InputDecoration(labelText: 'الأعمدة'),
+          )),
+          FilledButton(onPressed: resizeMatrix, child: const Text('تطبيق')),
+        ]),
+        const SizedBox(height: 14),
+        RepaintBoundary(
+          key: matrixKey,
+          child: Container(
+            color: Colors.white,
+            padding: const EdgeInsets.all(18),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Text('[', style: TextStyle(fontSize: 70, color: Colors.black)),
+                Flexible(child: matrixTable),
+                const Text(']', style: TextStyle(fontSize: 70, color: Colors.black)),
+              ],
+            ),
+          ),
+        ),
+        const Text('تُدرج المصفوفة كصورة رياضية تحافظ على شكل الشبكة والأقواس.'),
+      ],
+    );
+  }
 }
 class _Painter extends CustomPainter {
   _Painter(this.shapes, this.selected);
