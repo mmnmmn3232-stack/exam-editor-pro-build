@@ -48,6 +48,19 @@ class _ExamHomePageState extends State<ExamHomePage> {
     await _reload();
   }
 
+  Future<void> _uploadFile() async {
+    final doc = ExamDocument(
+      id: const Uuid().v4(),
+      title: AppLocale.text('ملف PDF مستورد', 'Imported PDF'),
+      subject: '',
+      createdAt: DateTime.now(),
+    );
+    await Navigator.of(context).push(MaterialPageRoute(
+      builder: (_) => ExamEditorPage(document: doc, startWithPdfImport: true),
+    ));
+    await _reload();
+  }
+
   Future<void> _open(ExamDocument doc) async {
     await Navigator.of(context).push(MaterialPageRoute(
       builder: (_) => ExamEditorPage(document: doc),
@@ -85,10 +98,23 @@ class _ExamHomePageState extends State<ExamHomePage> {
             const SizedBox(width: 8),
           ],
         ),
-        floatingActionButton: FloatingActionButton.extended(
-          onPressed: _create,
-          icon: const Icon(Icons.add),
-          label: Text(AppLocale.text('إنشاء امتحان', 'Create exam')),
+        floatingActionButton: Wrap(
+          spacing: 10,
+          alignment: WrapAlignment.end,
+          children: [
+            FloatingActionButton.extended(
+              heroTag: 'create-new-exam',
+              onPressed: _create,
+              icon: const Icon(Icons.add),
+              label: Text(AppLocale.text('إنشاء جديد', 'Create new')),
+            ),
+            FloatingActionButton.extended(
+              heroTag: 'upload-exam-file',
+              onPressed: _uploadFile,
+              icon: const Icon(Icons.upload_file),
+              label: Text(AppLocale.text('رفع ملف', 'Upload file')),
+            ),
+          ],
         ),
         body: _loading
             ? const Center(child: CircularProgressIndicator())
