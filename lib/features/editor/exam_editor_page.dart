@@ -138,6 +138,8 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
           subjectLabel: _sheetSettings.subjectLabel,
           dateLabel: _sheetSettings.dateLabel,
           examTitle: _sheetSettings.examTitle,
+          semester: _sheetSettings.semester,
+          academicYear: _sheetSettings.academicYear,
           instruction: _sheetSettings.instruction,
           examTime: _sheetSettings.examTime,
           studentNameLabel: _sheetSettings.studentNameLabel,
@@ -167,6 +169,8 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
         subjectLabel: _sheetSettings.subjectLabel,
         dateLabel: _sheetSettings.dateLabel,
         examTitle: _sheetSettings.examTitle,
+        semester: _sheetSettings.semester,
+        academicYear: _sheetSettings.academicYear,
         instruction: _sheetSettings.instruction,
         examTime: _sheetSettings.examTime,
         studentNameLabel: _sheetSettings.studentNameLabel,
@@ -959,6 +963,8 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     final subject = TextEditingController(text: _sheetSettings.subjectLabel);
     final date = TextEditingController(text: _sheetSettings.dateLabel);
     final examTitle = TextEditingController(text: _sheetSettings.examTitle);
+    final semester = TextEditingController(text: _sheetSettings.semester);
+    final academicYear = TextEditingController(text: _sheetSettings.academicYear);
     final instruction = TextEditingController(text: _sheetSettings.instruction);
     final examTime = TextEditingController(text: _sheetSettings.examTime);
     final studentNameLabel = TextEditingController(text: _sheetSettings.studentNameLabel);
@@ -997,6 +1003,16 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
                     controller: examTitle,
                     textDirection: TextDirection.rtl,
                     decoration: InputDecoration(labelText: AppLocale.text('عنوان الاختبار', 'Exam heading')),
+                  ),
+                  TextField(
+                    controller: semester,
+                    textDirection: TextDirection.rtl,
+                    decoration: InputDecoration(labelText: AppLocale.text('الفصل الدراسي', 'Semester')),
+                  ),
+                  TextField(
+                    controller: academicYear,
+                    textDirection: TextDirection.rtl,
+                    decoration: InputDecoration(labelText: AppLocale.text('العام الدراسي', 'Academic year')),
                   ),
                   TextField(
                     controller: instruction,
@@ -1086,6 +1102,8 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
                   subjectLabel: subject.text,
                   dateLabel: date.text,
                   examTitle: examTitle.text,
+                  semester: semester.text,
+                  academicYear: academicYear.text,
                   instruction: instruction.text,
                   examTime: examTime.text,
                   studentNameLabel: studentNameLabel.text,
@@ -1108,6 +1126,8 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     subject.dispose();
     date.dispose();
     examTitle.dispose();
+    semester.dispose();
+    academicYear.dispose();
     instruction.dispose();
     examTime.dispose();
     studentNameLabel.dispose();
