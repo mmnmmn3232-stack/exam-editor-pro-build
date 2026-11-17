@@ -65,6 +65,8 @@ jobs:
               raise SystemExit("Could not find android:label in AndroidManifest.xml")
           manifest.write_text(updated)
           PY
+      - name: Prepare Arabic OCR language data
+        run: bash tool/download_ocr_data.sh
       - name: Resolve dependencies
         run: flutter pub get
       - name: Analyze
