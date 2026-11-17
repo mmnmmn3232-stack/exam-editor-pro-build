@@ -49,21 +49,21 @@ class ExamDocument {
   }
 }
 
-/// Editable school identity and exam heading. The Yemen Republic emblem is
-/// intentionally the only default emblem; its image asset is supplied by UI.
+/// Editable school identity and exam heading. The logo is intentionally blank
+/// until the user selects an image from the device gallery.
 class ExamSheetSettings {
   const ExamSheetSettings({
     this.headerLines = const [
       'الجمهورية اليمنية',
       'وزارة التربية والتعليم',
-      'مكتب التربية والتعليم محافظة / ........',
-      'إدارة التربية والتعليم مديرية / ........',
-      'مدارس / مدرسة: ........',
+      'مكتب التربية والتعليم محافظة شبوة',
+      'إدارة التربية والتعليم مديرية الروضة',
+      'مدارس الحذل للتعليم الأساسي',
     ],
     this.gradeLabel = 'الصف:',
     this.subjectLabel = 'المادة:',
     this.dateLabel = 'التاريخ:',
-    this.examTitle = 'امتحان نهاية الفصل الدراسي',
+    this.examTitle = 'امتحان نهاية الفصل الدراسي الأول',
     this.semester = 'الأول',
     this.academicYear = '1448هـ',
     this.instruction = 'أجب مستعيناً بالله عن جميع الأسئلة الآتية:',
@@ -72,7 +72,7 @@ class ExamSheetSettings {
     this.managerName = 'محسن هيثم العمري',
     this.teacherName = '',
     this.logoPath,
-    this.showWatermark = true,
+    this.showWatermark = false,
     this.watermarkOpacity = 0.08,
     this.watermarkScale = 0.55,
   });
@@ -116,27 +116,24 @@ class ExamSheetSettings {
   factory ExamSheetSettings.fromMap(Map<String, dynamic>? map) {
     if (map == null) return const ExamSheetSettings();
     final lines = map['header_lines'] as List<dynamic>?;
-    const legacyHeader = [
+    final savedLines = lines?.map((line) => line.toString()).toList();
+    const defaultHeader = [
       'الجمهورية اليمنية',
       'وزارة التربية والتعليم',
       'مكتب التربية والتعليم محافظة شبوة',
-      'مديرية الروضة – مدرسة الحذل للتعليم الأساسي',
+      'إدارة التربية والتعليم مديرية الروضة',
+      'مدارس الحذل للتعليم الأساسي',
     ];
-    final savedLines = lines?.map((line) => line.toString()).toList();
-    final usesPreviousDefault = savedLines == null ||
-        (savedLines.length == legacyHeader.length &&
-         List.generate(savedLines.length, (index) => savedLines[index] == legacyHeader[index]).every((same) => same));
+    final usesLegacyPlaceholder = savedLines == null ||
+        (savedLines.length == 4 &&
+         savedLines.any((line) => line.contains('........')));
     return ExamSheetSettings(
-      headerLines: usesPreviousDefault
-          ? const ['الجمهورية اليمنية', 'وزارة التربية والتعليم', 'مكتب التربية والتعليم محافظة / ........', 'إدارة التربية والتعليم مديرية / ........', 'مدارس / مدرسة: ........']
-          : savedLines,
+      headerLines: usesLegacyPlaceholder ? defaultHeader : savedLines,
       gradeLabel: map['grade_label'] as String? ?? 'الصف:',
       subjectLabel: map['subject_label'] as String? ?? 'المادة:',
       dateLabel: map['date_label'] as String? ?? 'التاريخ:',
-      examTitle: (map['exam_title'] as String?) ==
-              'اختبار شهر نوفمبر للعام الدراسي 2027/2026م'
-          ? 'امتحان نهاية الفصل الدراسي'
-          : map['exam_title'] as String? ?? 'امتحان نهاية الفصل الدراسي',
+      examTitle: map['exam_title'] as String? ??
+          'امتحان نهاية الفصل الدراسي الأول',
       semester: map['semester'] as String? ?? 'الأول',
       academicYear: map['academic_year'] as String? ?? '1448هـ',
       instruction: map['instruction'] as String? ??
@@ -146,7 +143,7 @@ class ExamSheetSettings {
       managerName: map['manager_name'] as String? ?? 'محسن هيثم العمري',
       teacherName: map['teacher_name'] as String? ?? '',
       logoPath: map['logo_path'] as String?,
-      showWatermark: map['show_watermark'] as bool? ?? true,
+      showWatermark: map['show_watermark'] as bool? ?? false,
       watermarkOpacity: (map['watermark_opacity'] as num?)?.toDouble() ?? 0.08,
       watermarkScale: (map['watermark_scale'] as num?)?.toDouble() ?? 0.55,
     );
