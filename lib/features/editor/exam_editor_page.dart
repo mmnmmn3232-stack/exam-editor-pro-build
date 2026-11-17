@@ -180,6 +180,103 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     await _save(quiet: true);
   }
 
+  Future<String> _buildEmbeddedProjectPayload() async {
+    final documentMap = _document().toMap();
+    final documentJson = jsonDecode(documentMap['document_json']! as String)
+        as Map<String, dynamic>;
+    final assets = <String, String>{};
+    final pages = documentJson['pages'] as List<dynamic>? ?? const [];
+    for (final rawPage in pages) {
+      final page = rawPage as Map<String, dynamic>;
+      final elements = page['elements'] as List<dynamic>? ?? const [];
+      for (final rawElement in elements) {
+        final element = rawElement as Map<String, dynamic>;
+        final type = element['type']?.toString();
+        final path = element['content']?.toString() ?? '';
+        if ((type == 'image' || type == 'pdf_background') &&
+            path.isNotEmpty && !assets.containsKey(path)) {
+          final file = File(path);
+          if (await file.exists()) {
+            assets[path] = base64Encode(await file.readAsBytes());
+          }
+        }
+      }
+    }
+    return jsonEncode({
+      'format': 'exam-editor-project',
+      'version': 1,
+      'document': documentMap,
+      'assets': assets,
+    });
+  }
+
+  Future<ExamDocument?> _restoreEmbeddedProject(List<int> pdfBytes) async {
+    final sourceDocument = sfpdf.PdfDocument(inputBytes: pdfBytes);
+    try {
+      for (var index = 0; index < sourceDocument.attachments.count; index++) {
+        final attachment = sourceDocument.attachments[index];
+        if (attachment.fileName != 'exam_editor_project.json') continue;
+        final payload = jsonDecode(utf8.decode(attachment.data))
+            as Map<String, dynamic>;
+        if (payload['format'] != 'exam-editor-project' ||
+            payload['version'] != 1) {
+          continue;
+        }
+
+        final documentMap = Map<String, Object?>.from(
+          payload['document'] as Map,
+        );
+        final documentJson = jsonDecode(
+          documentMap['document_json']! as String,
+        ) as Map<String, dynamic>;
+        final assets = Map<String, dynamic>.from(
+          payload['assets'] as Map? ?? const {},
+        );
+        final root = await getApplicationDocumentsDirectory();
+        final assetRoot = Directory(p.join(
+          root.path,
+          'ProfessionalExamEditor',
+          'RestoredAssets',
+          _uuid.v4(),
+        ));
+        await assetRoot.create(recursive: true);
+
+        final pages = documentJson['pages'] as List<dynamic>? ?? const [];
+        for (final rawPage in pages) {
+          final page = rawPage as Map<String, dynamic>;
+          final elements = page['elements'] as List<dynamic>? ?? const [];
+          for (final rawElement in elements) {
+            final element = rawElement as Map<String, dynamic>;
+            final oldPath = element['content']?.toString() ?? '';
+            final encoded = assets[oldPath];
+            if (encoded is String &&
+                (element['type'] == 'image' ||
+                 element['type'] == 'pdf_background')) {
+              final extension = p.extension(oldPath).isEmpty
+                  ? '.bin'
+                  : p.extension(oldPath);
+              final restoredFile = File(p.join(
+                assetRoot.path,
+                '${_uuid.v4()}$extension',
+              ));
+              await restoredFile.writeAsBytes(
+                base64Decode(encoded),
+                flush: true,
+              );
+              element['content'] = restoredFile.path;
+            }
+          }
+        }
+
+        documentMap['document_json'] = jsonEncode(documentJson);
+        return ExamDocument.fromMap(documentMap);
+      }
+      return null;
+    } finally {
+      sourceDocument.dispose();
+    }
+  }
+
   Future<void> _exportPdf({bool printAfter = false}) async {
     if (_saving) return;
     final originalPage = _pageIndex;
@@ -205,7 +302,21 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
         pdf.addPage(pw.Page(pageFormat: PdfPageFormat.a4, margin: pw.EdgeInsets.zero,
           build: (_) => pw.Center(child: pw.Image(pw.MemoryImage(png), fit: pw.BoxFit.contain))));
       }
-      final bytes = await pdf.save();
+      final visualBytes = await pdf.save();
+      final projectPayload = await _buildEmbeddedProjectPayload();
+      final portablePdf = sfpdf.PdfDocument(inputBytes: visualBytes);
+      late final List<int> bytes;
+      try {
+        portablePdf.attachments.add(sfpdf.PdfAttachment(
+          'exam_editor_project.json',
+          utf8.encode(projectPayload),
+          description: 'Editable exam project data for Exam Editor',
+          mimeType: 'application/json',
+        ));
+        bytes = await portablePdf.save();
+      } finally {
+        portablePdf.dispose();
+      }
       final root = await getApplicationDocumentsDirectory();
       final folder = Directory(p.join(root.path, 'ProfessionalExamEditor', 'Exports'));
       await folder.create(recursive: true);
@@ -278,6 +389,31 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
       final storedPdf = File(p.join(originals.path, '${_uuid.v4()}.pdf'));
       await source.copy(storedPdf.path);
       final pdfBytes = await storedPdf.readAsBytes();
+
+      // PDFs exported by this editor carry a portable editable project payload.
+      // Restore that model and its embedded image assets before attempting
+      // generic third-party PDF extraction.
+      final embeddedProject = await _restoreEmbeddedProject(pdfBytes);
+      if (embeddedProject != null) {
+        if (!mounted) return;
+        setState(() {
+          _pages = List<ExamPage>.of(embeddedProject.pages);
+          _title.text = embeddedProject.title;
+          _subject.text = embeddedProject.subject;
+          _sheetSettings = embeddedProject.sheetSettings;
+          _pageIndex = 0;
+          _selectedId = null;
+          _dirty = true;
+        });
+        await _save(quiet: true);
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('تمت استعادة مشروع الامتحان وعناصره من ملف PDF.')),
+          );
+        }
+        return;
+      }
+
       final textDocument = sfpdf.PdfDocument(inputBytes: pdfBytes);
       final renderedDocument = await pdfx.PdfDocument.openFile(storedPdf.path);
       final importedPages = <ExamPage>[];
