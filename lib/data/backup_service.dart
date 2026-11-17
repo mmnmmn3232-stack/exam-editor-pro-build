@@ -12,7 +12,7 @@ import 'exam_database.dart';
 class BackupService {
   BackupService._();
 
-  static Future<void> exportBackup() async {
+  static Future<File> exportBackup() async {
     final documents = await ExamDatabase.instance.all();
     final portable = <Map<String, Object?>>[];
     for (final document in documents) {
@@ -34,10 +34,13 @@ class BackupService {
       portable.add(map);
     }
     final payload = {'format': 'professional_exam_editor_backup', 'version': 1, 'exported_at': DateTime.now().toIso8601String(), 'documents': portable};
-    final temporary = await getTemporaryDirectory();
-    final file = File(p.join(temporary.path, 'exam_editor_backup_${DateTime.now().millisecondsSinceEpoch}.json'));
+    final appDocuments = await getApplicationDocumentsDirectory();
+    final backupDirectory = Directory(p.join(appDocuments.path, 'ProfessionalExamEditor', 'Backups'));
+    await backupDirectory.create(recursive: true);
+    final file = File(p.join(backupDirectory.path, 'exam_editor_backup_${DateTime.now().millisecondsSinceEpoch}.json'));
     await file.writeAsString(const JsonEncoder.withIndent('  ').convert(payload), flush: true);
-    await Share.shareXFiles([XFile(file.path)], text: 'نسخة احتياطية من محرر الامتحانات الاحترافي');
+    await Share.shareXFiles([XFile(file.path)], text: 'نسخة احتياطية من محرر الامتحانات');
+    return file;
   }
 
   static Future<int?> importBackup() async {
