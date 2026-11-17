@@ -686,7 +686,6 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     final alignment = element.textAlignment == 'center' ? TextAlign.center
         : element.textAlignment == 'left' ? TextAlign.left : TextAlign.right;
     return Text(element.content, textDirection: TextDirection.rtl,
-      maxLines: element.type == 'question' ? QuestionLayout.maxLines : null,
       textAlign: alignment,
       style: TextStyle(color: Colors.black,
         fontSize: (element.fontSize ?? (element.type == 'question' ? 15 : 12)) * scale,
@@ -1150,20 +1149,6 @@ class _QuestionEditorPageState extends State<_QuestionEditorPage> {
   @override
   void dispose() { _controller.dispose(); super.dispose(); }
   void _save() {
-    try {
-      QuestionLayout.measureHeight(
-        _controller.text,
-        _fontSize,
-        maxWidth: 465,
-        isBold: _isBold,
-        isItalic: _isItalic,
-      );
-    } on StateError catch (error) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(error.message)),
-      );
-      return;
-    }
     Navigator.of(context).pop(_QuestionEditResult(
       _controller.text, _fontSize, _isBold, _isItalic, _alignment));
   }
@@ -1228,7 +1213,7 @@ class _QuestionEditorPageState extends State<_QuestionEditorPage> {
             style: TextStyle(fontSize: _fontSize, height: 1.55, color: const Color(0xFF172033),
               fontWeight: _isBold ? FontWeight.w800 : FontWeight.normal,
               fontStyle: _isItalic ? FontStyle.italic : FontStyle.normal),
-            decoration: const InputDecoration(hintText: 'اكتب نص السؤال هنا (بحد أقصى سطرين)...',
+            decoration: const InputDecoration(hintText: 'اكتب نص السؤال هنا...',
               border: InputBorder.none, contentPadding: EdgeInsets.zero),
           ),
         )),
