@@ -268,7 +268,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
           final page = await document.getPage(i);
           try {
             final rendered = await page.render(
-              width: (page.width * 2).round(), height: (page.height * 2).round(),
+              width: page.width * 2, height: page.height * 2,
               format: pdfx.PdfPageImageFormat.png,
             );
             if (rendered == null) continue;
