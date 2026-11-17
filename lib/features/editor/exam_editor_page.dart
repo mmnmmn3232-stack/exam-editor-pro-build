@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -7,6 +8,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:flutter/rendering.dart';
+import 'package:flutter_math_fork/flutter_math.dart';
 import 'package:printing/printing.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:path/path.dart' as p;
@@ -282,6 +284,14 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
       MaterialPageRoute(builder: (_) => const ExamToolsPage()),
     );
     if (result == null || !mounted) return;
+    if (result.kind != null && result.content != null) {
+      final element = ExamElement(id: _uuid.v4(), type: result.kind!, x: 42,
+        y: 275 + _page.elements.length * 62.0, width: 500,
+        height: result.kind == 'matrix' ? 150 : 76, content: result.content!);
+      _setElements([..._page.elements, element]);
+      setState(() => _selectedId = element.id);
+      return;
+    }
     if (result.imageBytes != null) {
       final root = await getApplicationDocumentsDirectory();
       final folder = Directory(p.join(root.path, 'ProfessionalExamEditor', 'ExamAssets'));
@@ -315,6 +325,43 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
       _setElements([..._page.elements, element]);
       setState(() => _selectedId = element.id);
     }
+  }
+
+  Widget _elementContent(ExamElement element, double scale) {
+    if (element.type == 'math') {
+      return Center(child: Math.tex(element.content, textStyle: TextStyle(fontSize: 19 * scale, color: Colors.black),
+        onErrorFallback: (_) => Text(element.content, textDirection: TextDirection.ltr)));
+    }
+    if (element.type == 'chemistry') {
+      try {
+        final data = jsonDecode(element.content) as Map<String, dynamic>;
+        final left = (data['reactants'] as List<dynamic>? ?? const []).map((v) => v as Map<String, dynamic>);
+        final right = (data['products'] as List<dynamic>? ?? const []).map((v) => v as Map<String, dynamic>);
+        final slash = String.fromCharCode(92);
+        final arrow = data['arrow'] == '${slash}rightleftharpoons' ? '⇌' : data['arrow'] == '${slash}longrightarrow' ? '⟶' : '→';
+        String part(Map<String, dynamic> value) => '${value['coefficient'] == '1' ? '' : value['coefficient'] ?? ''}${value['formula'] ?? ''}';
+        return Center(child: SingleChildScrollView(scrollDirection: Axis.horizontal,
+          child: Text('${left.map(part).join(' + ')} $arrow ${right.map(part).join(' + ')}', textDirection: TextDirection.ltr,
+            style: TextStyle(fontSize: 17 * scale, color: Colors.black))));
+      } catch (_) { return Text(element.content, style: TextStyle(color: Colors.black, fontSize: 10 * scale)); }
+    }
+    if (element.type == 'matrix') {
+      try {
+        final data = jsonDecode(element.content) as Map<String, dynamic>;
+        final rows = data['rows'] as int, columns = data['columns'] as int;
+        final cells = data['cells'] as List<dynamic>;
+        return Center(child: Row(mainAxisSize: MainAxisSize.min, children: [
+          Text('[', style: TextStyle(fontSize: 54 * scale, color: Colors.black)),
+          Table(defaultColumnWidth: const IntrinsicColumnWidth(), children: List.generate(rows, (r) => TableRow(
+            children: List.generate(columns, (c) => Padding(padding: EdgeInsets.all(4 * scale),
+              child: Text(cells[r * columns + c].toString(), textAlign: TextAlign.center, textDirection: TextDirection.ltr,
+                style: TextStyle(fontSize: 14 * scale, color: Colors.black))))))),
+          Text(']', style: TextStyle(fontSize: 54 * scale, color: Colors.black)),
+        ]));
+      } catch (_) { return Text(element.content, style: TextStyle(color: Colors.black, fontSize: 10 * scale)); }
+    }
+    return Text(element.content, textDirection: TextDirection.rtl,
+      style: TextStyle(color: Colors.black, fontSize: (element.type == 'question' ? 13 : 12) * scale));
   }
 
   Future<void> _edit(ExamElement element) async {
@@ -459,9 +506,14 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
                   boxShadow: const [BoxShadow(color: Color(0x22000000), blurRadius: 9, offset: Offset(0, 3))]),
                 child: Stack(children: [
                   if (_sheetSettings.showWatermark)
-                    Positioned.fill(child: IgnorePointer(child: Center(child: YemenEmblem(
-                      size: 205 * scale * _sheetSettings.watermarkScale.clamp(0.4, 1.2),
-                      opacity: _sheetSettings.watermarkOpacity.clamp(0.015, 0.18))))),
+                    Positioned.fill(child: IgnorePointer(child: Center(
+                      child: _sheetSettings.logoPath != null && File(_sheetSettings.logoPath!).existsSync()
+                        ? Opacity(opacity: _sheetSettings.watermarkOpacity.clamp(0.015, 0.18),
+                            child: Image.file(File(_sheetSettings.logoPath!),
+                              width: 205 * scale * _sheetSettings.watermarkScale.clamp(0.4, 1.2),
+                              height: 205 * scale * _sheetSettings.watermarkScale.clamp(0.4, 1.2), fit: BoxFit.contain))
+                        : YemenEmblem(size: 205 * scale * _sheetSettings.watermarkScale.clamp(0.4, 1.2),
+                            opacity: _sheetSettings.watermarkOpacity.clamp(0.015, 0.18))))),
                   Positioned.fill(child: Padding(
                     padding: EdgeInsets.fromLTRB(10 * scale, 8 * scale, 10 * scale, 8 * scale),
                     child: Column(children: [
@@ -494,9 +546,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
                           child: element.type == 'image'
                             ? Image.file(File(element.content), fit: BoxFit.contain,
                               errorBuilder: (_, __, ___) => const Icon(Icons.broken_image_outlined, color: Colors.red))
-                            : Text(element.content, textDirection: TextDirection.rtl,
-                              style: TextStyle(color: Colors.black,
-                                fontSize: (element.type == 'question' ? 13 : 12) * scale)),
+                            : _elementContent(element, scale),
                         ),
                       )),
                 ]),
