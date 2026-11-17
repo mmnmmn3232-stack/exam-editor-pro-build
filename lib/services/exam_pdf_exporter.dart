@@ -148,7 +148,7 @@ class ExamPdfExporter {
     final sh=(data['canvas_height'] as num?)?.toDouble()??260;
     final sx=e.width/sw, sy=e.height/sh;
     final pen=sfpdf.PdfPen(sfpdf.PdfColor(0,0,0),width:1.2);
-    for(final raw in data['shapes'] as List<dynamic>??const[]) {
+    for(final raw in data['shapes'] as List<dynamic>? ?? const []) {
       final item=raw as Map<String,dynamic>;
       final rect=Rect.fromLTWH(e.x+(item['left'] as num).toDouble()*sx,
         e.y+(item['top'] as num).toDouble()*sy,
@@ -182,8 +182,8 @@ class ExamPdfExporter {
 
   void _drawChemistry(sfpdf.PdfGraphics g, ExamElement e) {
     final data=jsonDecode(e.content) as Map<String,dynamic>;
-    final left=(data['reactants'] as List<dynamic>??const[]).map((v)=>v as Map<String,dynamic>);
-    final right=(data['products'] as List<dynamic>??const[]).map((v)=>v as Map<String,dynamic>);
+    final left=(data['reactants'] as List<dynamic>? ?? const []).map((v)=>v as Map<String,dynamic>);
+    final right=(data['products'] as List<dynamic>? ?? const []).map((v)=>v as Map<String,dynamic>);
     final arrowValue=data['arrow']?.toString()??'';
     final arrow=arrowValue.contains('rightleftharpoons')?'⇌':arrowValue.contains('longrightarrow')?'⟶':'→';
     String part(Map<String,dynamic> v) {
@@ -223,9 +223,9 @@ class ExamPdfExporter {
       if(!await file.exists()) throw StateError('تعذر تضمين ملف المشروع المفقود: '+path);
       assets[path]=base64Encode(await file.readAsBytes());
     }
-    for(final rawPage in json['pages'] as List<dynamic>??const[]) {
+    for(final rawPage in json['pages'] as List<dynamic>? ?? const []) {
       final page=rawPage as Map<String,dynamic>;
-      for(final raw in page['elements'] as List<dynamic>??const[]) {
+      for(final raw in page['elements'] as List<dynamic>? ?? const []) {
         final e=raw as Map<String,dynamic>;
         if(e['type']=='image'||e['type']=='pdf_background') await addAsset(e['content']?.toString()??'');
       }
