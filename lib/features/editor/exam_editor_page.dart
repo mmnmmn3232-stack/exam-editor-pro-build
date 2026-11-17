@@ -467,15 +467,12 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
   }
 
   Future<void> _editSheetSettings() async {
-    final header = TextEditingController(text: _sheetSettings.headerLines.join('\\n'));
+    final header = TextEditingController(text: _sheetSettings.headerLines.join('\n'));
     final grade = TextEditingController(text: _sheetSettings.gradeLabel);
     final subject = TextEditingController(text: _sheetSettings.subjectLabel);
     final date = TextEditingController(text: _sheetSettings.dateLabel);
     final examTitle = TextEditingController(text: _sheetSettings.examTitle);
     final instruction = TextEditingController(text: _sheetSettings.instruction);
-    var showWatermark = _sheetSettings.showWatermark;
-    var opacity = _sheetSettings.watermarkOpacity;
-    var watermarkScale = _sheetSettings.watermarkScale;
     final result = await showDialog<ExamSheetSettings>(
       context: context,
       builder: (dialogContext) => StatefulBuilder(
@@ -512,32 +509,6 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
                     textDirection: TextDirection.rtl,
                     decoration: InputDecoration(labelText: AppLocale.text('تعليمات الإجابة', 'Answer instructions')),
                   ),
-                  SwitchListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: Text(AppLocale.text('إظهار العلامة المائية', 'Show watermark')),
-                    value: showWatermark,
-                    onChanged: (value) => setDialogState(() => showWatermark = value),
-                  ),
-                  Row(children: [
-                    Expanded(child: Text(AppLocale.text('شفافية العلامة المائية', 'Watermark opacity'))),
-                    Text('${(opacity * 100).round()}%'),
-                  ]),
-                  Slider(
-                    value: opacity.clamp(0.02, 0.18).toDouble(),
-                    min: 0.02,
-                    max: 0.18,
-                    onChanged: (value) => setDialogState(() => opacity = value),
-                  ),
-                  Row(children: [
-                    Expanded(child: Text(AppLocale.text('حجم العلامة المائية', 'Watermark size'))),
-                    Text('${(watermarkScale * 100).round()}%'),
-                  ]),
-                  Slider(
-                    value: watermarkScale.clamp(0.4, 1.2).toDouble(),
-                    min: 0.4,
-                    max: 1.2,
-                    onChanged: (value) => setDialogState(() => watermarkScale = value),
-                  ),
                 ],
               ),
             ),
@@ -551,15 +522,15 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
               onPressed: () => Navigator.pop(
                 dialogContext,
                 ExamSheetSettings(
-                  headerLines: header.text.split('\\n').map((e) => e.trim()).where((e) => e.isNotEmpty).toList(),
+                  headerLines: header.text.split('\n').map((e) => e.trim()).where((e) => e.isNotEmpty).toList(),
                   gradeLabel: grade.text,
                   subjectLabel: subject.text,
                   dateLabel: date.text,
                   examTitle: examTitle.text,
                   instruction: instruction.text,
-                  showWatermark: showWatermark,
-                  watermarkOpacity: opacity,
-                  watermarkScale: watermarkScale,
+                  showWatermark: _sheetSettings.showWatermark,
+                  watermarkOpacity: _sheetSettings.watermarkOpacity,
+                  watermarkScale: _sheetSettings.watermarkScale,
                 ),
               ),
               child: Text(AppLocale.text('حفظ التعديلات', 'Save changes')),
