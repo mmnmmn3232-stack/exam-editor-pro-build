@@ -16,7 +16,7 @@ void main() {
       final imageBytes = base64Decode(
         'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+j3ioAAAAASUVORK5CYII=',
       );
-      final image = File(temp.path + '/question.png');
+      final image = File('\${temp.path}/question.png');
       await image.writeAsBytes(imageBytes, flush: true);
       final fontBytes = base64Decode(
         File('assets/fonts/Almarai-Regular.ttf.base64').readAsStringSync(),
@@ -85,7 +85,7 @@ void main() {
 
       final restored = await ExamPdfExporter.restoreProjectAttachment(
         bytes,
-        Directory(temp.path + '/restored-assets'),
+        Directory('\${temp.path}/restored-assets'),
       );
       expect(restored, isNotNull);
       expect(restored!.pages, hasLength(2));
