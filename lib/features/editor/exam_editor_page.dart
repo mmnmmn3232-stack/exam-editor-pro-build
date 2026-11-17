@@ -23,6 +23,7 @@ import '../../data/exam_database.dart';
 import '../../models/exam_document.dart';
 import 'exam_management_pages.dart';
 import '../../widgets/exam_paper_template.dart';
+import 'question_layout.dart';
 
 class ExamEditorPage extends StatefulWidget {
   const ExamEditorPage({super.key, required this.document, this.startWithPdfImport = false});
@@ -685,6 +686,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     final alignment = element.textAlignment == 'center' ? TextAlign.center
         : element.textAlignment == 'left' ? TextAlign.left : TextAlign.right;
     return Text(element.content, textDirection: TextDirection.rtl,
+      maxLines: element.type == 'question' ? QuestionLayout.maxLines : null,
       textAlign: alignment,
       style: TextStyle(color: Colors.black,
         fontSize: (element.fontSize ?? (element.type == 'question' ? 15 : 12)) * scale,
@@ -701,21 +703,17 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
   double _measureQuestionHeight(String value, double fontSize, {
     required bool isBold, required bool isItalic,
   }) {
-    if (value.trim().isEmpty) return 54;
-    final painter = TextPainter(
-      text: TextSpan(text: value, style: TextStyle(
-        fontSize: fontSize, height: 1.45,
-        fontWeight: isBold ? FontWeight.w800 : FontWeight.normal,
-        fontStyle: isItalic ? FontStyle.italic : FontStyle.normal,
-      )),
-      textDirection: TextDirection.rtl,
-      textAlign: TextAlign.right,
-    )..layout(maxWidth: _questionWidth - 10);
-    return painter.height + 12;
+    return QuestionLayout.measureHeight(
+      value,
+      fontSize,
+      maxWidth: _questionWidth - 10,
+      isBold: isBold,
+      isItalic: isItalic,
+    );
   }
 
   /// Keeps each logical question intact on a single A4 page.
-  /// A question may use multiple lines, but must fit the printable area.
+  /// Each question is limited to two visible lines and remains a single element.
   List<ExamElement> _buildQuestionSegments({
     required String groupId,
     required String content,
@@ -1214,7 +1212,7 @@ class _QuestionEditorPageState extends State<_QuestionEditorPage> {
             style: TextStyle(fontSize: _fontSize, height: 1.55, color: const Color(0xFF172033),
               fontWeight: _isBold ? FontWeight.w800 : FontWeight.normal,
               fontStyle: _isItalic ? FontStyle.italic : FontStyle.normal),
-            decoration: const InputDecoration(hintText: 'اكتب نص السؤال هنا...',
+            decoration: const InputDecoration(hintText: 'اكتب نص السؤال هنا (بحد أقصى سطرين)...',
               border: InputBorder.none, contentPadding: EdgeInsets.zero),
           ),
         )),
