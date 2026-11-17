@@ -19,7 +19,8 @@ void main() {
     ));
 
     expect(find.text('اختبار تجريبي'), findsOneWidget);
-    expect(find.byTooltip('أدوات الرياضيات والكيمياء والهندسة والمصفوفات'), findsOneWidget);
+    expect(find.text('إدارة الأسئلة'), findsOneWidget);
+    expect(find.text('تنسيق الورقة'), findsOneWidget);
     expect(find.byTooltip('إضافة صفحة'), findsOneWidget);
     // The exam sheet is painted on Canvas, so its printed labels are not
     // separate Text widgets. Verify the paper painter and logo assets instead.
@@ -38,7 +39,7 @@ void main() {
       academicYear: '1449هـ',
       instruction: 'تعليمات مخصصة للاختبار',
       examTime: 'ثلاث ساعات',
-      studentNameLabel: 'اسم المتقدم:',
+      studentNameLabel: 'اسم الطالب',
       managerName: 'مدير تجريبي',
       teacherName: 'معلم تجريبي',
       showWatermark: false,
