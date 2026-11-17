@@ -52,6 +52,19 @@ jobs:
           app_gradle.write_text(updated)
           print(f"Configured {app_gradle} to compile against Android API 36")
           PY
+      - name: Set Android app display name
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          manifest = Path("android/app/src/main/AndroidManifest.xml")
+          content = manifest.read_text()
+          updated, count = re.subn(r'android:label="[^"]*"', 'android:label="محرر الامتحانات"', content, count=1)
+          if count == 0:
+              raise SystemExit("Could not find android:label in AndroidManifest.xml")
+          manifest.write_text(updated)
+          PY
       - name: Resolve dependencies
         run: flutter pub get
       - name: Analyze
