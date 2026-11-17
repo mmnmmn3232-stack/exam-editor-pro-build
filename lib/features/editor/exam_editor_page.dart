@@ -5,6 +5,8 @@ import 'dart:ui' as ui;
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:file_picker/file_picker.dart';
+import 'package:pdfx/pdfx.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:flutter/rendering.dart';
@@ -249,6 +251,57 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     await _edit(element);
   }
 
+  Future<void> _importPdf() async {
+    try {
+      final picked = await FilePicker.platform.pickFiles(
+        type: FileType.custom, allowedExtensions: ['pdf'], withData: false,
+      );
+      if (picked == null || picked.files.single.path == null || !mounted) return;
+      final source = File(picked.files.single.path!);
+      final root = await getApplicationDocumentsDirectory();
+      final folder = Directory(p.join(root.path, 'ProfessionalExamEditor', 'ImportedPdf'));
+      await folder.create(recursive: true);
+      final document = await PdfDocument.openFile(source.path);
+      final importedPages = <ExamPage>[];
+      try {
+        for (var i = 1; i <= document.pagesCount; i++) {
+          final page = await document.getPage(i);
+          try {
+            final rendered = await page.render(
+              width: (page.width * 2).round(), height: (page.height * 2).round(),
+              format: PdfPageImageFormat.png,
+            );
+            if (rendered == null) continue;
+            final imageFile = File(p.join(folder.path, '${_uuid.v4()}.png'));
+            await imageFile.writeAsBytes(rendered.bytes, flush: true);
+            importedPages.add(ExamPage(elements: [
+              ExamElement(id: _uuid.v4(), type: 'pdf_background', x: 0, y: 0,
+                width: 595, height: 842, content: imageFile.path),
+            ]));
+          } finally { await page.close(); }
+        }
+      } finally { await document.close(); }
+      if (importedPages.isEmpty || !mounted) return;
+      setState(() {
+        _pages.insertAll(_pageIndex + 1, importedPages);
+        _pageIndex++;
+        _selectedId = null;
+        _dirty = true;
+      });
+      await _save(quiet: true);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text('تم استيراد ${importedPages.length} صفحة. يمكنك إضافة الأسئلة والنصوص والرسومات فوق صفحات الملف.'),
+        ));
+      }
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('تعذر استيراد ملف PDF: $error')),
+      );
+    }
+  }
+
   Future<void> _addImage() async {
     try {
       final picked = await ImagePicker().pickImage(
@@ -290,7 +343,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     if (result.kind != null && result.content != null) {
       final element = ExamElement(id: _uuid.v4(), type: result.kind!, x: 42,
         y: 275 + _page.elements.length * 62.0, width: 500,
-        height: result.kind == 'matrix' ? 150 : 76, content: result.content!);
+        height: result.kind == 'matrix' ? 150 : result.kind == 'geometry' ? 220 : 76, content: result.content!);
       _setElements([..._page.elements, element]);
       setState(() => _selectedId = element.id);
       return;
@@ -331,6 +384,24 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
   }
 
   Widget _elementContent(ExamElement element, double scale) {
+    if (element.type == 'pdf_background') {
+      return Image.file(File(element.content), fit: BoxFit.fill,
+        errorBuilder: (_, __, ___) => const Center(child: Icon(Icons.picture_as_pdf, color: Colors.red)));
+    }
+    if (element.type == 'geometry') {
+      try {
+        final data = jsonDecode(element.content) as Map<String, dynamic>;
+        final sourceWidth = (data['canvas_width'] as num?)?.toDouble() ?? 400;
+        final sourceHeight = (data['canvas_height'] as num?)?.toDouble() ?? 260;
+        final shapes = (data['shapes'] as List<dynamic>? ?? const []).map((raw) {
+          final item = raw as Map<String, dynamic>;
+          return _GeometryShape(item['kind']?.toString() ?? 'line', Rect.fromLTWH(
+            (item['left'] as num).toDouble(), (item['top'] as num).toDouble(),
+            (item['width'] as num).toDouble(), (item['height'] as num).toDouble()));
+        }).toList();
+        return CustomPaint(painter: _GeometryElementPainter(shapes, sourceWidth, sourceHeight));
+      } catch (_) { return const SizedBox.shrink(); }
+    }
     if (element.type == 'math') {
       return Center(child: Math.tex(element.content, textStyle: TextStyle(fontSize: 19 * scale, color: Colors.black),
         onErrorFallback: (_) => Text(element.content, textDirection: TextDirection.ltr)));
@@ -368,7 +439,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
   }
 
   Future<void> _edit(ExamElement element) async {
-    if (['math', 'chemistry', 'matrix'].contains(element.type)) {
+    if (['math', 'chemistry', 'matrix', 'geometry'].contains(element.type)) {
       final result = await Navigator.of(context).push<ExamToolResult>(MaterialPageRoute(
         builder: (_) => ExamToolsPage(initialKind: element.type, initialContent: element.content)));
       if (result == null || result.content == null || !mounted) return;
@@ -475,6 +546,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
             if (selected.isNotEmpty) _edit(selected.first);
           }, icon: const Icon(Icons.text_format)),
           IconButton(onPressed: _addImage, icon: const Icon(Icons.image_outlined)),
+          IconButton(onPressed: _importPdf, tooltip: 'استيراد امتحان PDF من الهاتف', icon: const Icon(Icons.picture_as_pdf_outlined)),
           IconButton(onPressed: _openExamTools, tooltip: 'أدوات الرياضيات والكيمياء والهندسة والمصفوفات', icon: const Icon(Icons.functions)),
           IconButton(onPressed: _addPage, icon: const Icon(Icons.note_add_outlined)),
           IconButton(onPressed: _deletePage, tooltip: 'حذف الصفحة', icon: const Icon(Icons.delete_sweep_outlined)),
@@ -549,8 +621,8 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
                       width: element.width * scale, height: element.height * scale,
                       child: GestureDetector(
                         onTap: () => setState(() => _selectedId = element.id),
-                        onDoubleTap: element.type == 'image' ? null : () => _edit(element),
-                        onPanUpdate: (details) => _move(element, details.delta, scale),
+                        onDoubleTap: element.type == 'image' || element.type == 'pdf_background' ? null : () => _edit(element),
+                        onPanUpdate: element.type == 'pdf_background' ? null : (details) => _move(element, details.delta, scale),
                         onPanEnd: (_) => _save(quiet: true),
                         child: Container(
                           alignment: Alignment.centerRight, padding: EdgeInsets.all(5 * scale),
@@ -880,4 +952,39 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
 
   Widget _tool(IconData icon, String label, VoidCallback action) =>
     OutlinedButton.icon(onPressed: action, icon: Icon(icon, size: 18), label: Text(label));
+}
+
+ 
+class _GeometryShape {
+  const _GeometryShape(this.kind, this.rect);
+  final String kind;
+  final Rect rect;
+}
+
+class _GeometryElementPainter extends CustomPainter {
+  const _GeometryElementPainter(this.shapes, this.sourceWidth, this.sourceHeight);
+  final List<_GeometryShape> shapes;
+  final double sourceWidth, sourceHeight;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.save();
+    canvas.scale(size.width / sourceWidth, size.height / sourceHeight);
+    final pen = Paint()..color = Colors.black..style = PaintingStyle.stroke..strokeWidth = 2.2;
+    for (final shape in shapes) {
+      final r = shape.rect;
+      switch (shape.kind) {
+        case 'line': canvas.drawLine(r.topLeft, r.bottomRight, pen); break;
+        case 'circle': canvas.drawOval(r, pen); break;
+        case 'triangle':
+          final path = Path()..moveTo(r.center.dx, r.top)..lineTo(r.right, r.bottom)..lineTo(r.left, r.bottom)..close();
+          canvas.drawPath(path, pen); break;
+        default: canvas.drawRect(r, pen);
+      }
+    }
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(covariant _GeometryElementPainter old) => true;
 }
