@@ -110,7 +110,7 @@ class ExamSheetSettings {
       subjectLabel: map['subject_label'] as String? ?? 'المادة:',
       dateLabel: map['date_label'] as String? ?? 'التاريخ:',
       examTitle: map['exam_title'] as String? ??
-          'اختبار شهر نوفمبر للعام الدراسي 2027/2026م',
+          'اختبار مادة الرياضيات',
       instruction: map['instruction'] as String? ??
           'أجب مستعيناً بالله عن جميع الأسئلة الآتية:',
       examTime: map['exam_time'] as String? ?? 'ساعتان',
