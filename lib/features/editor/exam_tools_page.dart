@@ -72,6 +72,10 @@ class _ExamToolsPageState extends State<ExamToolsPage> {
   String _matrixText() {
     final rows = int.tryParse(_rows.text) ?? 2;
     final columns = int.tryParse(_columns.text) ?? 2;
+    if (rows < 1 || columns < 1 || rows > 8 || columns > 8 ||
+        _matrixCells.length != rows * columns) {
+      return '';
+    }
     return List.generate(rows, (r) {
       return List.generate(columns, (c) => _matrixCells[r * columns + c].text)
           .join('   ');
@@ -231,7 +235,7 @@ class _ExamToolsPageState extends State<ExamToolsPage> {
               key: _canvasKey,
               child: GestureDetector(
                 onPanUpdate: (details) {
-                  final box = context.findRenderObject() as RenderBox?;
+                  final box = _canvasKey.currentContext?.findRenderObject() as RenderBox?;
                   if (box == null) return;
                   final local = box.globalToLocal(details.globalPosition);
                   setState(() => _points.add(local));
@@ -265,7 +269,7 @@ class _ExamToolsPageState extends State<ExamToolsPage> {
           ],
         ),
         const SizedBox(height: 18),
-        if (_matrixCells.isNotEmpty)
+        if (_matrixCells.isNotEmpty && _matrixCells.length == rows * columns)
           Center(
             child: Row(
               mainAxisSize: MainAxisSize.min,
@@ -294,8 +298,8 @@ class _ExamToolsPageState extends State<ExamToolsPage> {
               ],
             ),
           ),
-        if (_matrixCells.isEmpty)
-          const Padding(padding: EdgeInsets.all(24), child: Text('حدد أبعاد المصفوفة ثم اضغط إنشاء.')),
+        if (_matrixCells.isEmpty || _matrixCells.length != rows * columns)
+          const Padding(padding: EdgeInsets.all(24), child: Text('حدد أبعاد المصفوفة ثم اضغط إنشاء لتحديث الخلايا قبل الإدراج.')),
       ],
     );
   }
