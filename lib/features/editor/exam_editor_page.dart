@@ -351,10 +351,12 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
       });
       await _save(quiet: true);
       if (mounted) {
-        final fallbackCount = importedPages.length - pagesWithExtractedText;
+        final pageCount = importedPages.length;
+        final extractedPageCount = pagesWithExtractedText;
+        final fallbackCount = pageCount - extractedPageCount;
         final message = fallbackCount == 0
-            ? 'تم استخراج نص PDF وإدراج $importedPages.length صفحة كنصوص قابلة للتحرير.'
-            : 'تم استيراد ${importedPages.length} صفحة؛ $pagesWithExtractedText صفحة كنص قابل للتحرير و$fallbackCount صفحة كصورة لعدم وجود نص قابل للاستخراج (غالباً PDF ممسوح ضوئياً).';
+            ? 'تم استخراج نص PDF وإدراج $pageCount صفحة كنصوص قابلة للتحرير.'
+            : 'تم استيراد $pageCount صفحة؛ $extractedPageCount صفحة كنص قابل للتحرير و$fallbackCount صفحة كصورة لعدم وجود نص قابل للاستخراج (غالباً PDF ممسوح ضوئياً).';
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
       }
     } catch (error) {
