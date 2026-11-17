@@ -203,8 +203,8 @@ class _ExamPaperTextPainter extends CustomPainter {
       ..style = PaintingStyle.stroke..strokeWidth = 1.2;
     for (var index = 0; index < questions.length; index++) {
       final question = questions[index];
-      final top = question.y.clamp(232.0, 758.0);
-      final bottom = (question.y + question.height).clamp(top, 758.0);
+      final top = question.y.clamp(232.0, 758.0).toDouble();
+      final bottom = (question.y + question.height).clamp(top, 758.0).toDouble();
       final railHeight = bottom - top;
       if (railHeight < 12) continue;
       final leftRail = RRect.fromRectAndRadius(
