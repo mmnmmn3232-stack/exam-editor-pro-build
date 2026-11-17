@@ -594,6 +594,8 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Text('${_sheetSettings.gradeLabel} ................', style: small),
+                    Text('${_sheetSettings.subjectLabel} ${_subject.text}', style: small),
+                    Text('${_sheetSettings.dateLabel} .... / .... / ....', style: small),
                     Text(_sheetSettings.examTime, style: small),
                     Text('${_sheetSettings.studentNameLabel} ................', style: small),
                   ],
@@ -602,6 +604,24 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
             ],
           ),
         ],
+      ),
+      const SizedBox(height: 7),
+      Container(height: 1.2 * scale, color: Colors.black),
+      Padding(
+        padding: EdgeInsets.only(top: 5 * scale),
+        child: SizedBox(
+          width: double.infinity,
+          child: Text(
+            _sheetSettings.instruction,
+            textAlign: TextAlign.right,
+            textDirection: TextDirection.rtl,
+            style: TextStyle(
+              color: ink,
+              fontSize: 9 * scale,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
       ),
     );
   }
