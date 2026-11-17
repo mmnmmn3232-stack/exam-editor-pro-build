@@ -59,7 +59,10 @@ void main() {
     final semanticsWidget = tester.widget<Semantics>(
       find.descendant(
         of: find.byType(ExamPaperTemplate),
-        matching: find.byType(Semantics),
+        matching: find.byWidgetPredicate(
+          (widget) => widget is Semantics &&
+              widget.properties.label?.contains('وزارة الاختبار') == true,
+        ),
       ),
     );
     for (final expected in [
