@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 // ignore: deprecated_member_use
@@ -6,9 +7,11 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_math_fork/flutter_math.dart';
 
 class ExamToolResult {
-  const ExamToolResult({this.text = '', this.imageBytes});
+  const ExamToolResult({this.text = '', this.imageBytes, this.kind, this.content});
   final String text;
   final Uint8List? imageBytes;
+  final String? kind;
+  final String? content;
 }
 class _Part {
   _Part(String formula, {String coefficient = '1'})
@@ -65,6 +68,22 @@ class _ExamToolsPageState extends State<ExamToolsPage> {
     final bytes = await capture(key);
     if (!mounted || bytes == null) return;
     Navigator.pop(context, ExamToolResult(text: label, imageBytes: bytes));
+  }
+  void finishMath() {
+    if (math.text.trim().isEmpty) return;
+    Navigator.pop(context, ExamToolResult(kind: 'math', content: math.text.trim()));
+  }
+  void finishChemistry() {
+    final payload = jsonEncode({
+      'reactants': reactants.map((p) => {'formula': p.formula.text.trim(), 'coefficient': p.coefficient.text.trim()}).toList(),
+      'products': products.map((p) => {'formula': p.formula.text.trim(), 'coefficient': p.coefficient.text.trim()}).toList(),
+      'arrow': arrow,
+    });
+    Navigator.pop(context, ExamToolResult(kind: 'chemistry', content: payload));
+  }
+  void finishMatrix() {
+    final payload = jsonEncode({'rows': rowCount, 'columns': colCount, 'cells': cells.map((cell) => cell.text).toList()});
+    Navigator.pop(context, ExamToolResult(kind: 'matrix', content: payload));
   }
   void resizeMatrix() {
     final r = int.tryParse(rows.text) ?? 2, c = int.tryParse(cols.text) ?? 2;
@@ -156,9 +175,9 @@ class _ExamToolsPageState extends State<ExamToolsPage> {
     textDirection: TextDirection.rtl,
     child: Scaffold(
       appBar: AppBar(title: const Text('أدوات تحرير الأسئلة'), actions: [
-        TextButton(onPressed: () => tool == 0 ? insert(mathKey, 'معادلة رياضية')
-          : tool == 1 ? insert(chemKey, 'معادلة كيميائية')
-          : tool == 2 ? finishGeometry() : insert(matrixKey, 'مصفوفة'),
+        TextButton(onPressed: () => tool == 0 ? finishMath()
+          : tool == 1 ? finishChemistry()
+          : tool == 2 ? finishGeometry() : finishMatrix(),
           child: const Text('إدراج')),
       ]),
       body: Column(children: [
@@ -289,7 +308,7 @@ class _ExamToolsPageState extends State<ExamToolsPage> {
             ),
           ),
         ),
-        const Text('تُدرج المصفوفة كصورة رياضية تحافظ على شكل الشبكة والأقواس.'),
+        const Text('تُدرج المصفوفة كعنصر مستقل؛ ويمكن تعديل قيم خلاياه لاحقاً.'),
       ],
     );
   }
