@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:professional_exam_editor/features/editor/exam_editor_page.dart';
 import 'package:professional_exam_editor/models/exam_document.dart';
+import 'package:professional_exam_editor/widgets/exam_paper_template.dart';
 
 void main() {
   testWidgets('editor renders the default Yemen A4 exam sheet', (tester) async {
@@ -23,6 +24,58 @@ void main() {
     // The exam sheet is painted on Canvas, so its printed labels are not
     // separate Text widgets. Verify the paper painter and logo assets instead.
     expect(find.byType(CustomPaint), findsWidgets);
-    expect(find.byWidgetPredicate((widget) => widget is Image && widget.image is AssetImage && (widget.image as AssetImage).assetName == 'assets/images/school_logo.jpg'), findsNWidgets(3));
+    expect(find.byWidgetPredicate((widget) => widget is Image && widget.image is AssetImage && (widget.image as AssetImage).assetName == 'assets/images/school_logo.jpg'), findsNWidgets(2));
   });
+  testWidgets('exam template applies every editable heading field', (tester) async {
+    final semantics = tester.ensureSemantics();
+    const settings = ExamSheetSettings(
+      headerLines: ['الجمهورية اليمنية', 'وزارة الاختبار', 'مدرسة التحقق'],
+      gradeLabel: 'الصف التجريبي:',
+      subjectLabel: 'المقرر:',
+      dateLabel: 'موعد الاختبار:',
+      examTitle: 'عنوان قابل للتغيير',
+      instruction: 'تعليمات مخصصة للاختبار',
+      examTime: 'ثلاث ساعات',
+      studentNameLabel: 'اسم المتقدم:',
+      managerName: 'مدير تجريبي',
+      teacherName: 'معلم تجريبي',
+      showWatermark: false,
+    );
+
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(
+        body: SizedBox(
+          width: 595,
+          height: 842,
+          child: ExamPaperTemplate(
+            settings: settings,
+            subject: 'الفيزياء',
+            pageNumber: 2,
+            totalPages: 3,
+          ),
+        ),
+      ),
+    ));
+
+    final semanticsNode = tester.getSemantics(find.byType(ExamPaperTemplate));
+    for (final expected in [
+      'وزارة الاختبار',
+      'مدرسة التحقق',
+      'الصف التجريبي:',
+      'المقرر:',
+      'موعد الاختبار:',
+      'عنوان قابل للتغيير',
+      'تعليمات مخصصة للاختبار',
+      'ثلاث ساعات',
+      'اسم المتقدم:',
+      'مدير تجريبي',
+      'معلم تجريبي',
+      'الفيزياء',
+      'صفحة 2 من 3',
+    ]) {
+      expect(semanticsNode.label, contains(expected), reason: 'Missing setting: $expected');
+    }
+    semantics.dispose();
+  });
+
 }
