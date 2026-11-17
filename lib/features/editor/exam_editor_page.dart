@@ -679,6 +679,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
             ),
           ),
           ),
+          ),
         ],
       ),
     );
