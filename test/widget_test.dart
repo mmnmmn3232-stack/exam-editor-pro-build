@@ -23,8 +23,7 @@ void main() {
     expect(find.byTooltip('إضافة صفحة'), findsOneWidget);
     expect(find.text('الجمهورية اليمنية'), findsOneWidget);
     expect(find.text('وزارة التربية والتعليم'), findsOneWidget);
-    expect(find.text('مكتب التربية والتعليم محافظة شبوة'), findsOneWidget);
-    expect(find.text('مديرية الروضة – مدرسة الحذل للتعليم الأساسي'), findsOneWidget);
+    expect(find.text('مدرسة: .........................'), findsOneWidget);
     expect(find.textContaining('الصف:'), findsOneWidget);
     expect(find.text('ساعتان'), findsOneWidget);
     expect(find.textContaining('اسم الطالب:'), findsOneWidget);
