@@ -389,12 +389,12 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
 
   Future<void> _add(String type) async {
     final question = type == 'question';
-    final count = _page.elements.where((e) => e.type == 'question').length + 1;
     final element = ExamElement(
       id: _uuid.v4(), type: type, x: 42,
       y: 275 + _page.elements.length * 62.0,
       width: 500, height: question ? 54 : 42,
-      content: question ? 'السؤال $count: اكتب نص السؤال هنا' : 'اكتب النص هنا',
+      // New elements start blank; no instructional/sample text is inserted.
+      content: '',
     );
     _setElements([..._page.elements, element]);
     setState(() => _selectedId = element.id);
