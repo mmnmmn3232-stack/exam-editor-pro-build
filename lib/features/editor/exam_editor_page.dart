@@ -23,6 +23,7 @@ import '../../data/exam_database.dart';
 import '../../models/exam_document.dart';
 import 'exam_tools_page.dart';
 import '../../widgets/exam_paper_template.dart';
+import '../../services/exam_pdf_exporter.dart';
 
 class ExamEditorPage extends StatefulWidget {
   const ExamEditorPage({super.key, required this.document});
@@ -182,195 +183,47 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     await _save(quiet: true);
   }
 
-  Future<String> _buildEmbeddedProjectPayload() async {
-    final documentMap = _document().toMap();
-    final documentJson = jsonDecode(documentMap['document_json']! as String)
-        as Map<String, dynamic>;
-    final assets = <String, String>{};
-    final pages = documentJson['pages'] as List<dynamic>? ?? const [];
-    for (final rawPage in pages) {
-      final page = rawPage as Map<String, dynamic>;
-      final elements = page['elements'] as List<dynamic>? ?? const [];
-      for (final rawElement in elements) {
-        final element = rawElement as Map<String, dynamic>;
-        final type = element['type']?.toString();
-        final path = element['content']?.toString() ?? '';
-        if ((type == 'image' || type == 'pdf_background') &&
-            path.isNotEmpty && !assets.containsKey(path)) {
-          final file = File(path);
-          if (await file.exists()) {
-            assets[path] = base64Encode(await file.readAsBytes());
-          }
-        }
-      }
-    }
-    // A custom school logo is stored in sheet_settings rather than as a
-    // page element, so it must be embedded separately for portable recovery.
-    final logoPath = _sheetSettings.logoPath;
-    if (logoPath != null && logoPath.isNotEmpty && !assets.containsKey(logoPath)) {
-      final logoFile = File(logoPath);
-      if (await logoFile.exists()) {
-        assets[logoPath] = base64Encode(await logoFile.readAsBytes());
-      }
-    }
-    return jsonEncode({
-      'format': 'exam-editor-project',
-      'version': 1,
-      'document': documentMap,
-      'assets': assets,
-    });
-  }
-
   Future<ExamDocument?> _restoreEmbeddedProject(List<int> pdfBytes) async {
-    final sourceDocument = sfpdf.PdfDocument(inputBytes: pdfBytes);
-    try {
-      for (var index = 0; index < sourceDocument.attachments.count; index++) {
-        final attachment = sourceDocument.attachments[index];
-        if (attachment.fileName != 'exam_editor_project.json') continue;
-        final payload = jsonDecode(utf8.decode(attachment.data))
-            as Map<String, dynamic>;
-        if (payload['format'] != 'exam-editor-project' ||
-            payload['version'] != 1) {
-          continue;
-        }
-
-        final documentMap = Map<String, Object?>.from(
-          payload['document'] as Map,
-        );
-        final documentJson = jsonDecode(
-          documentMap['document_json']! as String,
-        ) as Map<String, dynamic>;
-        final assets = Map<String, dynamic>.from(
-          payload['assets'] as Map? ?? const {},
-        );
-        final root = await getApplicationDocumentsDirectory();
-        final assetRoot = Directory(p.join(
-          root.path,
-          'ProfessionalExamEditor',
-          'RestoredAssets',
-          _uuid.v4(),
-        ));
-        await assetRoot.create(recursive: true);
-
-        final pages = documentJson['pages'] as List<dynamic>? ?? const [];
-        for (final rawPage in pages) {
-          final page = rawPage as Map<String, dynamic>;
-          final elements = page['elements'] as List<dynamic>? ?? const [];
-          for (final rawElement in elements) {
-            final element = rawElement as Map<String, dynamic>;
-            final oldPath = element['content']?.toString() ?? '';
-            final encoded = assets[oldPath];
-            if (encoded is String &&
-                (element['type'] == 'image' ||
-                 element['type'] == 'pdf_background')) {
-              final extension = p.extension(oldPath).isEmpty
-                  ? '.bin'
-                  : p.extension(oldPath);
-              final restoredFile = File(p.join(
-                assetRoot.path,
-                '${_uuid.v4()}$extension',
-              ));
-              await restoredFile.writeAsBytes(
-                base64Decode(encoded),
-                flush: true,
-              );
-              element['content'] = restoredFile.path;
-            }
-          }
-        }
-
-        // Restore the custom logo path as well; it lives in sheet_settings,
-        // not in the page element list.
-        final sheetSettings = documentJson['sheet_settings'] as Map<String, dynamic>?;
-        final oldLogoPath = sheetSettings?['logo_path']?.toString();
-        final encodedLogo = oldLogoPath == null ? null : assets[oldLogoPath];
-        if (sheetSettings != null &&
-            oldLogoPath != null &&
-            encodedLogo is String) {
-          final extension = p.extension(oldLogoPath).isEmpty
-              ? '.img'
-              : p.extension(oldLogoPath);
-          final restoredLogo = File(p.join(
-            assetRoot.path,
-            'school_logo_${_uuid.v4()}$extension',
-          ));
-          await restoredLogo.writeAsBytes(base64Decode(encodedLogo), flush: true);
-          sheetSettings['logo_path'] = restoredLogo.path;
-        }
-
-        documentMap['document_json'] = jsonEncode(documentJson);
-        return ExamDocument.fromMap(documentMap);
-      }
-      return null;
-    } finally {
-      sourceDocument.dispose();
-    }
+    final root = await getApplicationDocumentsDirectory();
+    final assetRoot = Directory(p.join(root.path, 'ProfessionalExamEditor',
+        'RestoredAssets', _uuid.v4()));
+    return ExamPdfExporter.restoreProjectAttachment(pdfBytes, assetRoot);
   }
 
   Future<void> _exportPdf({bool printAfter = false}) async {
     if (_saving) return;
-    final originalPage = _pageIndex;
-    final pdf = pw.Document();
     try {
-      for (var index = 0; index < _pages.length; index++) {
-        if (!mounted) return;
-        if (_pageIndex != index) {
-          setState(() { _pageIndex = index; _selectedId = null; });
-          await WidgetsBinding.instance.endOfFrame;
-        }
-        final object = _paperKey.currentContext?.findRenderObject();
-        if (object is! RenderRepaintBoundary) throw StateError('تعذر تجهيز صفحة الامتحان');
-        // Export at approximately 300 DPI regardless of the on-screen preview scale.
-        // The capture remains a raster page, but fine text and diagrams retain
-        // substantially more detail when printed or zoomed.
-        final pixelRatio = (2480.0 / object.size.width).clamp(1.0, 10.0).toDouble();
-        final image = await object.toImage(pixelRatio: pixelRatio);
-        final data = await image.toByteData(format: ui.ImageByteFormat.png);
-        image.dispose();
-        if (data == null) throw StateError('تعذر تحويل الصفحة');
-        final png = data.buffer.asUint8List();
-        pdf.addPage(pw.Page(pageFormat: PdfPageFormat.a4, margin: pw.EdgeInsets.zero,
-          build: (_) => pw.Center(child: pw.Image(pw.MemoryImage(png), fit: pw.BoxFit.contain))));
-      }
-      final visualBytes = await pdf.save();
-      final projectPayload = await _buildEmbeddedProjectPayload();
-      final portablePdf = sfpdf.PdfDocument(inputBytes: visualBytes);
-      late final List<int> bytes;
-      try {
-        portablePdf.attachments.add(sfpdf.PdfAttachment(
-          'exam_editor_project.json',
-          utf8.encode(projectPayload),
-          description: 'Editable exam project data for Exam Editor',
-          mimeType: 'application/json',
-        ));
-        bytes = await portablePdf.save();
-      } finally {
-        portablePdf.dispose();
-      }
+      final encodedFont = await rootBundle.loadString('assets/fonts/Almarai-Regular.ttf.base64');
+      final logoData = await rootBundle.load('assets/images/school_logo.jpg');
+      final logoBytes = logoData.buffer.asUint8List(logoData.offsetInBytes, logoData.lengthInBytes);
+      final exporter = ExamPdfExporter(
+        arabicFontBytes: base64Decode(encodedFont),
+        defaultLogoBytes: logoBytes,
+      );
+      final bytes = await exporter.export(_document());
       final root = await getApplicationDocumentsDirectory();
       final folder = Directory(p.join(root.path, 'ProfessionalExamEditor', 'Exports'));
       await folder.create(recursive: true);
-      final file = File(p.join(folder.path, 'exam_${DateTime.now().millisecondsSinceEpoch}.pdf'));
+      final file = File(p.join(folder.path,
+          'exam_' + DateTime.now().millisecondsSinceEpoch.toString() + '.pdf'));
       await file.writeAsBytes(bytes, flush: true);
       if (!mounted) return;
       if (printAfter) {
-        await Printing.layoutPdf(onLayout: (_) async => Uint8List.fromList(bytes), name: 'exam.pdf');
+        await Printing.layoutPdf(onLayout: (_) async => bytes, name: 'exam.pdf');
       } else {
         await Share.shareXFiles([XFile(file.path)], text: 'نسخة PDF من الامتحان');
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('تم حفظ PDF: ${file.path}')),
+            SnackBar(content: Text('تم حفظ PDF: ' + file.path)),
           );
         }
       }
-    } catch (e) {
+    } catch (error) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('تعذر تصدير PDF: $e')),
+          SnackBar(content: Text('تعذر تصدير PDF: ' + error.toString())),
         );
       }
-    } finally {
-      if (mounted && _pageIndex != originalPage) setState(() => _pageIndex = originalPage);
     }
   }
 
