@@ -203,6 +203,15 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
         }
       }
     }
+    // A custom school logo is stored in sheet_settings rather than as a
+    // page element, so it must be embedded separately for portable recovery.
+    final logoPath = _sheetSettings.logoPath;
+    if (logoPath != null && logoPath.isNotEmpty && !assets.containsKey(logoPath)) {
+      final logoFile = File(logoPath);
+      if (await logoFile.exists()) {
+        assets[logoPath] = base64Encode(await logoFile.readAsBytes());
+      }
+    }
     return jsonEncode({
       'format': 'exam-editor-project',
       'version': 1,
@@ -267,6 +276,23 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
               element['content'] = restoredFile.path;
             }
           }
+        }
+
+        // Restore the custom logo path as well; it lives in sheet_settings,
+        // not in the page element list.
+        final sheetSettings = documentJson['sheet_settings'] as Map<String, dynamic>?;
+        final oldLogoPath = sheetSettings?['logo_path']?.toString();
+        final encodedLogo = oldLogoPath == null ? null : assets[oldLogoPath];
+        if (sheetSettings != null && encodedLogo is String) {
+          final extension = p.extension(oldLogoPath).isEmpty
+              ? '.img'
+              : p.extension(oldLogoPath);
+          final restoredLogo = File(p.join(
+            assetRoot.path,
+            'school_logo_${_uuid.v4()}$extension',
+          ));
+          await restoredLogo.writeAsBytes(base64Decode(encodedLogo), flush: true);
+          sheetSettings['logo_path'] = restoredLogo.path;
         }
 
         documentMap['document_json'] = jsonEncode(documentJson);
