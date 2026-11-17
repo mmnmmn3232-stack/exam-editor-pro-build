@@ -38,8 +38,9 @@ class ExamPaperTemplate extends StatelessWidget {
             settings.academicYear,
             settings.instruction,
             settings.examTime,
-            settings.managerName,
-            settings.teacherName,
+            'مدير المدرسة: ${settings.managerName}',
+            'معلم المادة: ${settings.teacherName}',
+            _footerMessage,
             subject,
             ...page.elements.where((e) => e.type == 'question').map((e) => e.content),
             'صفحة $pageNumber من $totalPages',
@@ -83,6 +84,10 @@ class _ExamPaperPainter extends CustomPainter {
   static const paleBlue = Color(0xFFE8F6FC);
   static const blue = Color(0xFF64B6DC);
   static const ink = Color(0xFF21152A);
+
+  String get _footerMessage => pageNumber < totalPages
+      ? 'للأسئلة بقية في الورقة التالية'
+      : 'مع تمنياتنا لكم بالتوفيق والنجاح';
 
   void box(Canvas c, Rect r, {Color fill = Colors.white, Color stroke = purple, double sw = 1, double radius = 2}) {
     final rr = RRect.fromRectAndRadius(r, Radius.circular(radius));
@@ -230,10 +235,7 @@ class _ExamPaperPainter extends CustomPainter {
     c.drawLine(const Offset(407, 782), const Offset(407, 820), Paint()..color = purple..strokeWidth = 0.8);
     label(c, 'مدير المدرسة: ${settings.managerName.isEmpty ? '................' : settings.managerName}',
       managerCell.deflate(3), size: 6.7, align: TextAlign.center, color: ink, maxLines: 2);
-    final footerMessage = pageNumber < totalPages
-        ? 'للأسئلة بقية في الورقة التالية'
-        : 'مع تمنياتنا لكم بالتوفيق والنجاح';
-    label(c, footerMessage, messageCell.deflate(3),
+    label(c, _footerMessage, messageCell.deflate(3),
       size: 6.8, align: TextAlign.center, color: ink, maxLines: 2);
     label(c, 'معلم المادة: ${settings.teacherName.isEmpty ? '................' : settings.teacherName}',
       teacherCell.deflate(3), size: 6.7, align: TextAlign.center, color: ink, maxLines: 2);
