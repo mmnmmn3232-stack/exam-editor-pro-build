@@ -66,6 +66,7 @@ class ExamSheetSettings {
     this.examTime = 'ساعتان',
     this.studentNameLabel = 'اسم الطالب:',
     this.managerName = 'محسن هيثم العمري',
+    this.teacherName = '',
     this.logoPath,
     this.showWatermark = true,
     this.watermarkOpacity = 0.08,
@@ -81,6 +82,7 @@ class ExamSheetSettings {
   final String examTime;
   final String studentNameLabel;
   final String managerName;
+  final String teacherName;
   final String? logoPath;
   final bool showWatermark;
   final double watermarkOpacity;
@@ -96,6 +98,7 @@ class ExamSheetSettings {
     'exam_time': examTime,
     'student_name_label': studentNameLabel,
     'manager_name': managerName,
+    'teacher_name': teacherName,
     'logo_path': logoPath,
     'show_watermark': showWatermark,
     'watermark_opacity': watermarkOpacity,
@@ -131,6 +134,7 @@ class ExamSheetSettings {
       examTime: map['exam_time'] as String? ?? 'ساعتان',
       studentNameLabel: map['student_name_label'] as String? ?? 'اسم الطالب:',
       managerName: map['manager_name'] as String? ?? 'محسن هيثم العمري',
+      teacherName: map['teacher_name'] as String? ?? '',
       logoPath: map['logo_path'] as String?,
       showWatermark: map['show_watermark'] as bool? ?? true,
       watermarkOpacity: (map['watermark_opacity'] as num?)?.toDouble() ?? 0.08,
