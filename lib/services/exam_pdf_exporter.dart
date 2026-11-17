@@ -73,13 +73,13 @@ class ExamPdfExporter {
           color: i==0?[0,0,0]:[48,36,94]);
     }
     g.drawImage(sfpdf.PdfBitmap(logo), const Rect.fromLTWH(270,22,55,55));
-    _text(g, s.examTitle.isEmpty ? 'اختبار مادة '+doc.subject : s.examTitle,
+    _text(g, s.examTitle.isEmpty ? 'اختبار مادة \${doc.subject}' : s.examTitle,
         const Rect.fromLTWH(210,78,184,25), size: 9.5, color: [57,128,74], align: sfpdf.PdfTextAlignment.center);
-    _text(g, s.gradeLabel+' ................', const Rect.fromLTWH(22,20,166,15), size:7.5,color:[48,36,94]);
-    _text(g, s.subjectLabel+' '+doc.subject, const Rect.fromLTWH(22,36,166,15), size:7.5,color:[48,36,94]);
-    _text(g, s.dateLabel+' ................', const Rect.fromLTWH(22,52,166,15), size:7.5,color:[48,36,94]);
-    _text(g, s.studentNameLabel+' ................', const Rect.fromLTWH(22,68,166,15), size:7.2,color:[48,36,94]);
-    _text(g, 'الزمن: '+s.examTime, const Rect.fromLTWH(22,84,166,15), size:7.5,color:[48,36,94]);
+    _text(g, '\${s.gradeLabel} ................', const Rect.fromLTWH(22,20,166,15), size:7.5,color:[48,36,94]);
+    _text(g, '\${s.subjectLabel} \${doc.subject}', const Rect.fromLTWH(22,36,166,15), size:7.5,color:[48,36,94]);
+    _text(g, '\${s.dateLabel} ................', const Rect.fromLTWH(22,52,166,15), size:7.5,color:[48,36,94]);
+    _text(g, '\${s.studentNameLabel} ................', const Rect.fromLTWH(22,68,166,15), size:7.2,color:[48,36,94]);
+    _text(g, 'الزمن: \${s.examTime}', const Rect.fromLTWH(22,84,166,15), size:7.5,color:[48,36,94]);
     _text(g, 'الدرجة: ................', const Rect.fromLTWH(22,100,166,13), size:7,color:[48,36,94]);
     _rect(g, const Rect.fromLTWH(12,121,571,3), purple, 0, fill:purple);
     const table = Rect.fromLTWH(15,130,565,54);
@@ -114,12 +114,12 @@ class ExamPdfExporter {
     _rect(g,const Rect.fromLTWH(17,682,25,68),blue,1.1,fill:paleBlue);
     _rect(g,const Rect.fromLTWH(553,682,25,68),blue,1.1,fill:paleBlue);
     _rect(g,const Rect.fromLTWH(15,758,565,47),purple,1.1);
-    _text(g,'مدير المدرسة: '+s.managerName,const Rect.fromLTWH(28,770,260,18),size:7,color:[155,106,50],align:sfpdf.PdfTextAlignment.center);
-    _text(g,'المعلم: '+(s.teacherName.isEmpty?'................':s.teacherName),const Rect.fromLTWH(300,770,265,18),size:7,color:[155,106,50],align:sfpdf.PdfTextAlignment.center);
+    _text(g,'مدير المدرسة: \${s.managerName}',const Rect.fromLTWH(28,770,260,18),size:7,color:[155,106,50],align:sfpdf.PdfTextAlignment.center);
+    _text(g,'المعلم: \${s.teacherName.isEmpty ? '................' : s.teacherName}',const Rect.fromLTWH(300,770,265,18),size:7,color:[155,106,50],align:sfpdf.PdfTextAlignment.center);
     _rect(g,const Rect.fromLTWH(15,809,565,3),purple,0,fill:purple);
     _rect(g,const Rect.fromLTWH(15,815,565,18),purple,1,fill:[255,252,255]);
     _text(g,'للأسئلة بقية في الورقة التالية',const Rect.fromLTWH(25,815,350,17),size:7,align:sfpdf.PdfTextAlignment.center);
-    _text(g,'صفحة '+pageNumber.toString()+' من '+totalPages.toString(),const Rect.fromLTWH(400,815,165,17),size:6.5,align:sfpdf.PdfTextAlignment.center);
+    _text(g,'صفحة \${pageNumber} من \${totalPages}',const Rect.fromLTWH(400,815,165,17),size:6.5,align:sfpdf.PdfTextAlignment.center);
   }
 
   Future<void> _drawElement(sfpdf.PdfGraphics g, ExamElement e) async {
@@ -174,9 +174,11 @@ class ExamPdfExporter {
     final cw=(e.width-28)/cols, ch=e.height/rows;
     _text(g,'[',Rect.fromLTWH(e.x,e.y,14,e.height),size:32,direction:sfpdf.PdfTextDirection.leftToRight,align:sfpdf.PdfTextAlignment.center);
     _text(g,']',Rect.fromLTWH(e.x+e.width-14,e.y,14,e.height),size:32,direction:sfpdf.PdfTextDirection.leftToRight,align:sfpdf.PdfTextAlignment.center);
-    for(var r=0;r<rows;r++) for(var c=0;c<cols;c++) {
+    for(var r=0;r<rows;r++) {
+      for(var c=0;c<cols;c++) {
       _text(g,cells[r*cols+c].toString(),Rect.fromLTWH(e.x+14+c*cw,e.y+r*ch,cw,ch),
         size:12,direction:sfpdf.PdfTextDirection.leftToRight,align:sfpdf.PdfTextAlignment.center);
+      }
     }
   }
 
@@ -188,7 +190,7 @@ class ExamPdfExporter {
     final arrow=arrowValue.contains('rightleftharpoons')?'⇌':arrowValue.contains('longrightarrow')?'⟶':'→';
     String part(Map<String,dynamic> v) {
       final coefficient=v['coefficient']?.toString()??'';
-      return (coefficient=='1'?'':coefficient)+(v['formula']?.toString()??'');
+      return '\${coefficient=='1'?'':coefficient}\${v['formula']?.toString()??''}';
     }
     final value=left.map(part).join(' + ')+' '+arrow+' '+right.map(part).join(' + ');
     _text(g,value,Rect.fromLTWH(e.x,e.y,e.width,e.height),size:14,
@@ -220,7 +222,7 @@ class ExamPdfExporter {
     Future<void> addAsset(String path) async {
       if(path.isEmpty||assets.containsKey(path)) return;
       final file=File(path);
-      if(!await file.exists()) throw StateError('تعذر تضمين ملف المشروع المفقود: '+path);
+      if(!await file.exists()) throw StateError('تعذر تضمين ملف المشروع المفقود: \${path}');
       assets[path]=base64Encode(await file.readAsBytes());
     }
     for(final rawPage in json['pages'] as List<dynamic>? ?? const []) {
@@ -253,10 +255,10 @@ class ExamPdfExporter {
       var index=0;
       Future<String> restoreAsset(String oldPath) async {
         final encoded=assets[oldPath];
-        if(encoded is! String) throw StateError('ملف مرفق غير موجود في أرشيف المشروع: '+oldPath);
+        if(encoded is! String) throw StateError('ملف مرفق غير موجود في أرشيف المشروع: \${oldPath}');
         final ext=p.extension(oldPath);
         final safe=RegExp(r'^\.[a-zA-Z0-9]{1,8}$').hasMatch(ext)?ext:'.bin';
-        final output=File(p.join(assetDirectory.path,'asset_'+(index++).toString()+safe));
+        final output=File(p.join(assetDirectory.path,'asset_\${index++}\${safe}'));
         await output.writeAsBytes(base64Decode(encoded),flush:true);
         return output.path;
       }
