@@ -682,10 +682,14 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
         ]));
       } catch (_) { return Text(element.content, style: TextStyle(color: Colors.black, fontSize: 10 * scale)); }
     }
+    final alignment = element.textAlignment == 'center' ? TextAlign.center
+        : element.textAlignment == 'left' ? TextAlign.left : TextAlign.right;
     return Text(element.content, textDirection: TextDirection.rtl,
-      textAlign: TextAlign.right,
+      textAlign: alignment,
       style: TextStyle(color: Colors.black,
         fontSize: (element.fontSize ?? (element.type == 'question' ? 15 : 12)) * scale,
+        fontWeight: element.isBold ? FontWeight.w800 : FontWeight.normal,
+        fontStyle: element.isItalic ? FontStyle.italic : FontStyle.normal,
         height: element.type == 'question' ? 1.45 : 1.2));
   }
 
@@ -704,6 +708,9 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
       MaterialPageRoute(builder: (_) => _QuestionEditorPage(
         initialText: element.content,
         initialFontSize: element.fontSize ?? 15,
+        initialBold: element.isBold,
+        initialItalic: element.isItalic,
+        initialAlignment: element.textAlignment,
         title: element.type == 'question' ? 'تحرير السؤال' : 'تحرير النص',
       )),
     );
@@ -715,6 +722,8 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
         height: item.type == 'question'
             ? _measureQuestionHeight(result.text, result.fontSize) : item.height,
         content: result.text, fontSize: result.fontSize,
+        isBold: result.isBold, isItalic: result.isItalic,
+        textAlignment: result.textAlignment,
       );
     }).toList();
     final ordered = updated.where((item) => item.type == 'question').toList()
@@ -729,7 +738,8 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
       final y = positions[item.id];
       if (y == null) return item;
       return ExamElement(id: item.id, type: item.type, x: item.x, y: y,
-        width: item.width, height: item.height, content: item.content, fontSize: item.fontSize);
+        width: item.width, height: item.height, content: item.content, fontSize: item.fontSize,
+        isBold: item.isBold, isItalic: item.isItalic, textAlignment: item.textAlignment);
     }).toList());
   }
 
@@ -977,15 +987,22 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
 
 
 class _QuestionEditResult {
-  const _QuestionEditResult(this.text, this.fontSize);
+  const _QuestionEditResult(this.text, this.fontSize, this.isBold, this.isItalic, this.textAlignment);
   final String text;
   final double fontSize;
+  final bool isBold;
+  final bool isItalic;
+  final String textAlignment;
 }
 
 class _QuestionEditorPage extends StatefulWidget {
-  const _QuestionEditorPage({required this.initialText, required this.initialFontSize, required this.title});
+  const _QuestionEditorPage({required this.initialText, required this.initialFontSize,
+    required this.initialBold, required this.initialItalic, required this.initialAlignment, required this.title});
   final String initialText;
   final double initialFontSize;
+  final bool initialBold;
+  final bool initialItalic;
+  final String initialAlignment;
   final String title;
   @override
   State<_QuestionEditorPage> createState() => _QuestionEditorPageState();
@@ -994,15 +1011,24 @@ class _QuestionEditorPage extends StatefulWidget {
 class _QuestionEditorPageState extends State<_QuestionEditorPage> {
   late final TextEditingController _controller;
   late double _fontSize;
+  late bool _isBold;
+  late bool _isItalic;
+  late String _alignment;
+  TextAlign get _textAlign => _alignment == 'center' ? TextAlign.center
+      : _alignment == 'left' ? TextAlign.left : TextAlign.right;
   @override
   void initState() {
     super.initState();
     _controller = TextEditingController(text: widget.initialText);
     _fontSize = widget.initialFontSize.clamp(12.0, 28.0).toDouble();
+    _isBold = widget.initialBold;
+    _isItalic = widget.initialItalic;
+    _alignment = widget.initialAlignment;
   }
   @override
   void dispose() { _controller.dispose(); super.dispose(); }
-  void _save() => Navigator.of(context).pop(_QuestionEditResult(_controller.text, _fontSize));
+  void _save() => Navigator.of(context).pop(_QuestionEditResult(
+    _controller.text, _fontSize, _isBold, _isItalic, _alignment));
 
   @override
   Widget build(BuildContext context) => Directionality(
@@ -1032,6 +1058,25 @@ class _QuestionEditorPageState extends State<_QuestionEditorPage> {
               icon: const Icon(Icons.add)),
           ]),
         ),
+        Container(
+          margin: const EdgeInsets.symmetric(horizontal: 14),
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: const Color(0xFFE1E6EF))),
+          child: Row(children: [
+            IconButton(tooltip: 'عريض', color: _isBold ? Colors.indigo : Colors.blueGrey,
+              onPressed: () => setState(() => _isBold = !_isBold), icon: const Icon(Icons.format_bold)),
+            IconButton(tooltip: 'مائل', color: _isItalic ? Colors.indigo : Colors.blueGrey,
+              onPressed: () => setState(() => _isItalic = !_isItalic), icon: const Icon(Icons.format_italic)),
+            const VerticalDivider(width: 12),
+            IconButton(tooltip: 'محاذاة لليمين', color: _alignment == 'right' ? Colors.indigo : Colors.blueGrey,
+              onPressed: () => setState(() => _alignment = 'right'), icon: const Icon(Icons.format_align_right)),
+            IconButton(tooltip: 'توسيط', color: _alignment == 'center' ? Colors.indigo : Colors.blueGrey,
+              onPressed: () => setState(() => _alignment = 'center'), icon: const Icon(Icons.format_align_center)),
+            IconButton(tooltip: 'محاذاة لليسار', color: _alignment == 'left' ? Colors.indigo : Colors.blueGrey,
+              onPressed: () => setState(() => _alignment = 'left'), icon: const Icon(Icons.format_align_left)),
+          ]),
+        ),
         Expanded(child: Container(
           margin: const EdgeInsets.fromLTRB(14, 4, 14, 14), padding: const EdgeInsets.all(18),
           decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18),
@@ -1040,9 +1085,11 @@ class _QuestionEditorPageState extends State<_QuestionEditorPage> {
           child: TextField(
             controller: _controller, autofocus: true, expands: true, minLines: null, maxLines: null,
             keyboardType: TextInputType.multiline, textInputAction: TextInputAction.newline,
-            textDirection: TextDirection.rtl, textAlign: TextAlign.right,
+            textDirection: TextDirection.rtl, textAlign: _textAlign,
             textAlignVertical: TextAlignVertical.top, scrollPadding: const EdgeInsets.all(24),
-            style: TextStyle(fontSize: _fontSize, height: 1.55, color: const Color(0xFF172033)),
+            style: TextStyle(fontSize: _fontSize, height: 1.55, color: const Color(0xFF172033),
+              fontWeight: _isBold ? FontWeight.w800 : FontWeight.normal,
+              fontStyle: _isItalic ? FontStyle.italic : FontStyle.normal),
             decoration: const InputDecoration(hintText: 'اكتب نص السؤال هنا...',
               border: InputBorder.none, contentPadding: EdgeInsets.zero),
           ),
