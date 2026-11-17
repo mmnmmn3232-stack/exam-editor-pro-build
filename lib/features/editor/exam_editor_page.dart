@@ -138,6 +138,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
           examTime: _sheetSettings.examTime,
           studentNameLabel: _sheetSettings.studentNameLabel,
           managerName: _sheetSettings.managerName,
+          teacherName: _sheetSettings.teacherName,
           logoPath: stored.path,
           showWatermark: _sheetSettings.showWatermark,
           watermarkOpacity: _sheetSettings.watermarkOpacity,
@@ -166,6 +167,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
         examTime: _sheetSettings.examTime,
         studentNameLabel: _sheetSettings.studentNameLabel,
         managerName: _sheetSettings.managerName,
+        teacherName: _sheetSettings.teacherName,
         logoPath: null,
         showWatermark: _sheetSettings.showWatermark,
         watermarkOpacity: _sheetSettings.watermarkOpacity,
@@ -532,7 +534,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
                       const Spacer(),
                       Container(height: 1.2 * scale, color: Colors.black),
                       Padding(padding: EdgeInsets.only(top: 4 * scale), child: Row(children: [
-                        Expanded(child: Text('اسم المعلم: ........................',
+                        Expanded(child: Text('اسم المعلم: ${_sheetSettings.teacherName}',
                           style: TextStyle(color: Colors.black, fontSize: 8 * scale))),
                         Expanded(child: Text(_pageIndex < _pages.length - 1
                           ? 'للأسئلة بقية في الورقة التالية <<<' : 'انتهت الأسئلة، مع تمنياتنا لكم بالتوفيق',
@@ -600,6 +602,20 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
+          Padding(
+            padding: EdgeInsets.only(bottom: 5 * scale),
+            child: Text(
+              'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ',
+              textDirection: TextDirection.rtl,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: const Color(0xFF80601F),
+                fontSize: 13 * scale,
+                fontWeight: FontWeight.w800,
+                letterSpacing: 0.5 * scale,
+              ),
+            ),
+          ),
           Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
@@ -698,6 +714,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     final examTime = TextEditingController(text: _sheetSettings.examTime);
     final studentNameLabel = TextEditingController(text: _sheetSettings.studentNameLabel);
     final managerName = TextEditingController(text: _sheetSettings.managerName);
+    final teacherName = TextEditingController(text: _sheetSettings.teacherName);
     var showWatermark = _sheetSettings.showWatermark;
     var watermarkOpacity = _sheetSettings.watermarkOpacity;
     var watermarkScale = _sheetSettings.watermarkScale;
@@ -751,6 +768,11 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
                     controller: managerName,
                     textDirection: TextDirection.rtl,
                     decoration: InputDecoration(labelText: AppLocale.text('مدير المدرسة', 'School principal')),
+                  ),
+                  TextField(
+                    controller: teacherName,
+                    textDirection: TextDirection.rtl,
+                    decoration: InputDecoration(labelText: AppLocale.text('اسم المعلم', 'Teacher name')),
                   ),
                   const SizedBox(height: 18),
                   const Divider(),
@@ -819,6 +841,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
                   examTime: examTime.text,
                   studentNameLabel: studentNameLabel.text,
                   managerName: managerName.text,
+                  teacherName: teacherName.text,
                   logoPath: _sheetSettings.logoPath,
                   showWatermark: showWatermark,
                   watermarkOpacity: watermarkOpacity,
@@ -840,6 +863,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     examTime.dispose();
     studentNameLabel.dispose();
     managerName.dispose();
+    teacherName.dispose();
     if (result == null || !mounted) return;
     setState(() {
       _sheetSettings = result;
