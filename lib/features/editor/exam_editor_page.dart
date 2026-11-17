@@ -236,99 +236,66 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
   Widget build(BuildContext context) => Directionality(
     textDirection: AppLocale.languageCode.value == 'en' ? TextDirection.ltr : TextDirection.rtl,
     child: Scaffold(
+      backgroundColor: const Color(0xFFF0F1F3),
       appBar: AppBar(
-        title: Text(AppLocale.text('محرر الامتحان', 'Exam Editor')),
+        backgroundColor: Colors.white, foregroundColor: Colors.black87, elevation: 1,
+        title: Text(_title.text.isEmpty ? AppLocale.text('امتحان', 'Exam') : _title.text,
+          style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 17)),
         actions: [
-          if (_dirty) Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 4),
-            child: Center(child: Text(AppLocale.text('غير محفوظ', 'Unsaved'), style: const TextStyle(fontSize: 11))),
-          ),
-          IconButton(
-            tooltip: AppLocale.text('حفظ', 'Save'), onPressed: _saving ? null : () => _save(),
-            icon: _saving
-              ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
-              : const Icon(Icons.save_outlined),
-          ),
+          IconButton(tooltip: 'تصدير PDF', onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('تصدير PDF قيد التنفيذ'))), icon: const Icon(Icons.picture_as_pdf, color: Colors.red)),
+          IconButton(tooltip: AppLocale.text('حفظ', 'Save'), onPressed: _saving ? null : () => _save(),
+            icon: const Icon(Icons.save_outlined)),
         ],
       ),
       body: Column(children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(12, 12, 12, 8),
-          child: Row(children: [
-            Expanded(child: TextField(focusNode: _titleFocus, controller: _title, decoration: InputDecoration(
-              labelText: AppLocale.text('عنوان الامتحان', 'Exam title'), isDense: true, border: OutlineInputBorder()))),
-            const SizedBox(width: 8),
-            Expanded(child: TextField(focusNode: _subjectFocus, controller: _subject, decoration: InputDecoration(
-              labelText: AppLocale.text('المادة', 'Subject'), isDense: true, border: OutlineInputBorder()))),
-          ]),
-        ),
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-          child: Row(children: [
-            _tool(Icons.help_outline, AppLocale.text('إضافة سؤال', 'Add question'), () => _add('question')),
-            const SizedBox(width: 8),
-            _tool(Icons.text_fields, AppLocale.text('إضافة نص', 'Add text'), () => _add('text')),
-            const SizedBox(width: 8),
-            _tool(Icons.image_outlined, AppLocale.text('إدراج صورة', 'Insert image'), _addImage),
-            const SizedBox(width: 8),
-            _tool(Icons.edit, AppLocale.text('تحرير المحدد', 'Edit selected'), () {
-              final found = _page.elements.where((e) => e.id == _selectedId);
-              if (found.isNotEmpty) _edit(found.first);
-            }),
-            const SizedBox(width: 8),
-            _tool(Icons.delete_outline, AppLocale.text('حذف المحدد', 'Delete selected'), _delete),
-            const SizedBox(width: 8),
-            _tool(Icons.add_box_outlined, AppLocale.text('صفحة جديدة', 'New page'), _addPage),
-            const SizedBox(width: 8),
-            _tool(Icons.remove_circle_outline, AppLocale.text('حذف الصفحة', 'Delete page'), _deletePage),
-            const SizedBox(width: 8),
-            _tool(Icons.tune, AppLocale.text('تنسيق الورقة', 'Sheet layout'), _editSheetSettings),
-          ]),
-        ),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
-          child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-            IconButton(
-              tooltip: AppLocale.text('الصفحة السابقة', 'Previous page'),
-              onPressed: _pageIndex > 0 ? () => _selectPage(_pageIndex - 1) : null,
-              icon: const Icon(Icons.chevron_right),
-            ),
-            Text(AppLocale.languageCode.value == 'en' ? 'Page ${_pageIndex + 1} of ${_pages.length}' : 'صفحة ${_pageIndex + 1} من ${_pages.length}'),
-            IconButton(
-              tooltip: AppLocale.text('الصفحة التالية', 'Next page'),
-              onPressed: _pageIndex < _pages.length - 1 ? () => _selectPage(_pageIndex + 1) : null,
-              icon: const Icon(Icons.chevron_left),
-            ),
-          ]),
-        ),
+        Container(color: Colors.white, child: Row(children: [
+          IconButton(onPressed: _delete, icon: const Icon(Icons.delete_outline)),
+          IconButton(onPressed: _editSheetSettings, icon: const Icon(Icons.settings_outlined)),
+          IconButton(onPressed: () {
+            final selected = _page.elements.where((e) => e.id == _selectedId);
+            if (selected.isNotEmpty) _edit(selected.first);
+          }, icon: const Icon(Icons.text_format)),
+          IconButton(onPressed: _addImage, icon: const Icon(Icons.image_outlined)),
+          IconButton(onPressed: _addPage, icon: const Icon(Icons.grid_view)),
+          const Spacer(),
+          if (_dirty) const Padding(padding: EdgeInsets.symmetric(horizontal: 8),
+            child: Text('غير محفوظ', style: TextStyle(color: Colors.deepOrange, fontSize: 11))),
+        ])),
+        Container(height: 38, color: const Color(0xFFE00000), child: Row(children: [
+          Expanded(child: Center(child: Text('عرض الورقة الأولى', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)))),
+          Expanded(child: Center(child: Text('عرض الورقة الثانية', style: const TextStyle(color: Colors.white)))),
+        ])),
         Expanded(child: LayoutBuilder(builder: (context, constraints) {
-          final scale = (constraints.maxWidth - 24) / 595;
-          return SingleChildScrollView(
-            padding: const EdgeInsets.all(12),
-            child: Center(child: SizedBox(
-              width: 595 * scale, height: 842 * scale,
+          final scale = ((constraints.maxWidth - 24) / 595).clamp(0.45, 1.0);
+          return SingleChildScrollView(padding: const EdgeInsets.all(12),
+            child: Center(child: SizedBox(width: 595 * scale, height: 842 * scale,
               child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: Colors.white, border: Border.all(color: const Color(0xFFD5DCE2)),
-                  boxShadow: const [BoxShadow(color: Color(0x18000000), blurRadius: 10, offset: Offset(0, 3))],
-                ),
+                decoration: BoxDecoration(color: Colors.white, border: Border.all(color: Colors.black87, width: 1.2),
+                  boxShadow: const [BoxShadow(color: Color(0x22000000), blurRadius: 9, offset: Offset(0, 3))]),
                 child: Stack(children: [
                   if (_sheetSettings.showWatermark)
-                    Positioned.fill(
-                      child: IgnorePointer(
-                        child: Center(
-                          child: YemenEmblem(
-                            size: (210 * _sheetSettings.watermarkScale.clamp(0.4, 1.2)).toDouble(),
-                            opacity: _sheetSettings.watermarkOpacity.clamp(0.015, 0.18).toDouble(),
-                          ),
-                        ),
-                      ),
-                    ),
-                  _buildExamHeading(scale),
+                    Positioned.fill(child: IgnorePointer(child: Center(child: YemenEmblem(
+                      size: 205 * scale * _sheetSettings.watermarkScale.clamp(0.4, 1.2),
+                      opacity: _sheetSettings.watermarkOpacity.clamp(0.015, 0.18))))),
+                  Positioned.fill(child: Padding(
+                    padding: EdgeInsets.fromLTRB(10 * scale, 8 * scale, 10 * scale, 8 * scale),
+                    child: Column(children: [
+                      _buildExamHeading(scale),
+                      const Spacer(),
+                      Container(height: 1.2 * scale, color: Colors.black),
+                      Padding(padding: EdgeInsets.only(top: 4 * scale), child: Row(children: [
+                        Expanded(child: Text('اسم المعلم: ........................',
+                          style: TextStyle(color: Colors.black, fontSize: 8 * scale))),
+                        Expanded(child: Text(_pageIndex < _pages.length - 1
+                          ? 'للأسئلة بقية في الورقة التالية <<<' : 'انتهت الأسئلة، مع تمنياتنا لكم بالتوفيق',
+                          textAlign: TextAlign.end, style: TextStyle(color: const Color(0xFFB32626),
+                            fontSize: 8 * scale, fontWeight: FontWeight.bold))),
+                      ])),
+                    ]),
+                  )),
                   for (final element in _page.elements)
-                    Positioned(
-                      left: element.x * scale, top: element.y * scale,
+                    Positioned(left: element.x * scale, top: element.y * scale,
                       width: element.width * scale, height: element.height * scale,
                       child: GestureDetector(
                         onTap: () => setState(() => _selectedId = element.id),
@@ -338,42 +305,32 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
                         child: Container(
                           alignment: Alignment.centerRight, padding: EdgeInsets.all(5 * scale),
                           decoration: BoxDecoration(
-                            color: _selectedId == element.id ? const Color(0xFFEAF4FA) : Colors.transparent,
-                            border: Border.all(
-                              color: _selectedId == element.id ? const Color(0xFF24749A) : Colors.transparent),
-                          ),
+                            color: _selectedId == element.id ? const Color(0xFFEAF3FF) : Colors.transparent,
+                            border: Border.all(color: _selectedId == element.id ? Colors.blue : Colors.transparent)),
                           child: element.type == 'image'
-                            ? Image.file(
-                                File(element.content),
-                                fit: BoxFit.contain,
-                                errorBuilder: (_, __, ___) => const Center(
-                                  child: Icon(Icons.broken_image_outlined, color: Colors.red),
-                                ),
-                              )
+                            ? Image.file(File(element.content), fit: BoxFit.contain,
+                              errorBuilder: (_, __, ___) => const Icon(Icons.broken_image_outlined, color: Colors.red))
                             : Text(element.content, textDirection: TextDirection.rtl,
-                                style: TextStyle(color: Colors.black,
-                                  fontSize: (element.type == 'question' ? 13 : 12) * scale)),
+                              style: TextStyle(color: Colors.black,
+                                fontSize: (element.type == 'question' ? 13 : 12) * scale)),
                         ),
-                      ),
-                    ),
+                      )),
                 ]),
               ),
             )),
           );
         })),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(12, 4, 12, 12),
+        Container(color: Colors.white, padding: const EdgeInsets.fromLTRB(8, 7, 8, 10),
           child: Row(children: [
-            Expanded(child: Text(
-              _selectedId == null
-                ? 'حدد العنصر ثم اسحبه • اضغط مرتين لتحرير النص'
-                : 'عنصر محدد — اسحبه للتحريك أو اختر تحرير',
-              style: Theme.of(context).textTheme.bodySmall)),
-            FilledButton.icon(
-              onPressed: _saving ? null : () => _save(),
-              icon: const Icon(Icons.save, size: 18), label: Text(_saving ? AppLocale.text('حفظ...', 'Saving...') : AppLocale.text('حفظ', 'Save'))),
-          ]),
-        ),
+            Expanded(child: _tool(Icons.add, 'إنشاء سؤال', () => _add('question'))),
+            const SizedBox(width: 6),
+            Expanded(child: _tool(Icons.edit_note, 'تعديل الأسئلة', () {
+              final selected = _page.elements.where((e) => e.id == _selectedId);
+              if (selected.isNotEmpty) _edit(selected.first);
+            })),
+            const SizedBox(width: 6),
+            Expanded(child: _tool(Icons.article_outlined, 'الترويسة', _editSheetSettings)),
+          ])),
       ]),
     ),
   );
