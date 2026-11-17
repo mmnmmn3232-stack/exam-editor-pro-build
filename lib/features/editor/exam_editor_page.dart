@@ -1,7 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
-import 'dart:typed_data';
 
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
@@ -9,8 +8,6 @@ import 'package:image_picker/image_picker.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:pdfx/pdfx.dart' as pdfx;
 import 'package:syncfusion_flutter_pdf/pdf.dart' as sfpdf;
-import 'package:flutter_tesseract_ocr/flutter_tesseract_ocr.dart';
-import 'package:image/image.dart' as img;
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:flutter/rendering.dart';
@@ -260,199 +257,38 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
   }
 
 
-  // Enhance scanned pages and split ruled exam tables into row regions before OCR.
-  // This keeps a question and its answer choices together as one editable block.
-  List<_OcrRegion> _buildArabicOcrRegions(Uint8List sourceBytes) {
-    final decoded = img.decodeImage(sourceBytes);
-    if (decoded == null) return const [];
-    final enhanced = img.adjustColor(
-      img.grayscale(decoded),
-      contrast: 1.28,
-      brightness: 1.04,
-    );
-    final width = enhanced.width;
-    final height = enhanced.height;
-    final left = (width * 0.015).round();
-    final right = (width * 0.985).round();
-    final step = (width ~/ 650).clamp(1, 6).toInt();
-    final sampledWidth = ((right - left) / step).ceil();
-    final horizontalRuleThreshold = (sampledWidth * 0.72).round();
-    final ruleRows = <int>[];
-
-    // A real table rule spans most of the printable width; text strokes do not.
-    for (var y = 0; y < height; y++) {
-      var darkSamples = 0;
-      for (var x = left; x < right; x += step) {
-        if (enhanced.getPixel(x, y).r < 155) darkSamples++;
-      }
-      if (darkSamples >= horizontalRuleThreshold) ruleRows.add(y);
-    }
-
-    final ruleGroups = <List<int>>[];
-    for (final y in ruleRows) {
-      if (ruleGroups.isEmpty || y - ruleGroups.last.last > 5) {
-        ruleGroups.add([y]);
-      } else {
-        ruleGroups.last.add(y);
-      }
-    }
-    final boundaries = ruleGroups
-        .map((group) => ((group.first + group.last) / 2).round())
-        .toList();
-    final regions = <_OcrRegion>[];
-
-    if (boundaries.length >= 3) {
-      for (var i = 0; i < boundaries.length - 1; i++) {
-        final top = (boundaries[i] + 3).clamp(0, height - 1).toInt();
-        final bottom = (boundaries[i + 1] - 3).clamp(0, height).toInt();
-        if (bottom - top < 24) continue;
-        regions.add(_OcrRegion(
-          top: top,
-          bottom: bottom,
-          image: img.copyCrop(
-            enhanced,
-            x: 0,
-            y: top,
-            width: width,
-            height: bottom - top,
-          ),
-        ));
-      }
-    }
-
-    // For unruled pages, use horizontal ink projection to form paragraph bands.
-    if (regions.isEmpty) {
-      final contentThreshold = (sampledWidth * 0.0022).round().clamp(3, 24).toInt();
-      final contentRows = <int>[];
-      for (var y = 0; y < height; y += 2) {
-        var darkSamples = 0;
-        for (var x = left; x < right; x += step) {
-          if (enhanced.getPixel(x, y).r < 175) darkSamples++;
-        }
-        if (darkSamples >= contentThreshold) contentRows.add(y);
-      }
-      final bands = <List<int>>[];
-      for (final y in contentRows) {
-        if (bands.isEmpty || y - bands.last.last > 26) {
-          bands.add([y]);
-        } else {
-          bands.last.add(y);
-        }
-      }
-      for (final band in bands) {
-        final top = (band.first - 8).clamp(0, height - 1).toInt();
-        final bottom = (band.last + 9).clamp(top + 1, height).toInt();
-        if (bottom - top < 16) continue;
-        regions.add(_OcrRegion(
-          top: top,
-          bottom: bottom,
-          image: img.copyCrop(
-            enhanced,
-            x: 0,
-            y: top,
-            width: width,
-            height: bottom - top,
-          ),
-        ));
-      }
-    }
-
-    if (regions.isEmpty) {
-      regions.add(_OcrRegion(
-        top: 0,
-        bottom: height,
-        image: enhanced,
-      ));
-    }
-    return regions;
-  }
-
-  bool _looksLikeQuestionPrompt(String value) {
-    return RegExp(r'[-–—_]{2,}').hasMatch(value) ||
-        value.trim().endsWith('؟') || value.trim().endsWith('?');
-  }
-
-  // Rank OCR alternatives by useful Arabic content, not raw output length.
-  double _scoreArabicOcrText(String value) {
-    final text = value.trim();
-    if (text.isEmpty) return -1;
-    final arabic = RegExp(r'[\u0600-\u06FF]').allMatches(text).length;
-    final latin = RegExp(r'[A-Za-z]').allMatches(text).length;
-    final digits = RegExp(r'[0-9٠-٩]').allMatches(text).length;
-    final words = text.split(RegExp(r'\s+')).where((part) => part.length > 1).length;
-    final lines = text.split('\n').where((line) => line.trim().isNotEmpty).length;
-    final replacement = RegExp(r'[�□]').allMatches(text).length;
-    final repeatedNoise = RegExp(r'(.)\1{3,}').allMatches(text).length;
-    final usefulLetters = arabic + latin;
-    final languageRatio = usefulLetters == 0 ? 0.0 : arabic / usefulLetters;
-    return arabic * 1.5 + words * 2.0 + lines * 1.5 + digits * 0.5 +
-        languageRatio * 12 - replacement * 8 - repeatedNoise * 5;
-  }
-
-  Future<String> _recognizeArabicRegion(
-    File cropFile, {
-    required double aspectRatio,
-  }) async {
-    // Short, wide table rows behave like a single line; taller regions are
-    // tested as both a column and a uniform text block.
-    final modes = aspectRatio < 0.22 ? const ['7', '6', '11'] : const ['4', '6', '11'];
-    String bestText = '';
-    var bestScore = -1.0;
-    for (final mode in modes) {
-      try {
-        final candidate = (await FlutterTesseractOcr.extractText(
-          cropFile.path,
-          language: 'ara',
-          args: {
-            'psm': mode,
-            'preserve_interword_spaces': '1',
-          },
-        )).replaceAll('\r', '').trim();
-        final score = _scoreArabicOcrText(candidate);
-        if (score > bestScore) {
-          bestScore = score;
-          bestText = candidate;
-        }
-      } catch (error) {
-        debugPrint('Arabic OCR PSM $mode failed: $error');
-      }
-    }
-    return bestText;
-  }
-
   Future<void> _importPdf() async {
     try {
       final picked = await FilePicker.platform.pickFiles(
-        type: FileType.custom, allowedExtensions: ['pdf'], withData: false,
+        type: FileType.custom,
+        allowedExtensions: ['pdf'],
+        withData: false,
       );
       if (picked == null || picked.files.single.path == null || !mounted) return;
 
       final source = File(picked.files.single.path!);
       final root = await getApplicationDocumentsDirectory();
-      final appRoot = Directory(p.join(root.path, 'ProfessionalExamEditor'));
-      final originals = Directory(p.join(appRoot.path, 'ImportedPdf', 'Originals'));
-      final pageImages = Directory(p.join(appRoot.path, 'ImportedPdf', 'PageImages'));
+      final originals = Directory(
+        p.join(root.path, 'ProfessionalExamEditor', 'ImportedPdf', 'Originals'),
+      );
       await originals.create(recursive: true);
-      await pageImages.create(recursive: true);
 
-      // Keep an app-owned copy of the source PDF; never depend on the
-      // temporary path returned by Android's document picker.
+      // Keep an app-owned copy of the original PDF for traceability and recovery.
       final storedPdf = File(p.join(originals.path, '${_uuid.v4()}.pdf'));
       await source.copy(storedPdf.path);
-
       final pdfBytes = await storedPdf.readAsBytes();
       final textDocument = sfpdf.PdfDocument(inputBytes: pdfBytes);
       final renderedDocument = await pdfx.PdfDocument.openFile(storedPdf.path);
-      final sourcePageCount = renderedDocument.pagesCount;
       final importedPages = <ExamPage>[];
-      var pagesWithExtractedText = 0;
-      var pagesWithOcrText = 0;
-      var pagesWithImageFallback = 0;
+      var pagesWithText = 0;
+      var pagesWithoutText = 0;
+
       try {
         for (var pageIndex = 0; pageIndex < renderedDocument.pagesCount; pageIndex++) {
           final page = await renderedDocument.getPage(pageIndex + 1);
           try {
-            final lines = sfpdf.PdfTextExtractor(textDocument).extractTextLines(
+            final extractedLines = sfpdf.PdfTextExtractor(textDocument)
+                .extractTextLines(
               startPageIndex: pageIndex,
               endPageIndex: pageIndex,
             );
@@ -460,15 +296,19 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
             final scaleY = 842.0 / page.height;
             final elements = <ExamElement>[];
 
-            for (final line in lines) {
+            for (final line in extractedLines) {
               final value = line.text.trim();
               if (value.isEmpty) continue;
               final bounds = line.bounds;
-              final x = (bounds.left * scaleX).clamp(0.0, 590.0).toDouble();
-              final y = (bounds.top * scaleY).clamp(0.0, 837.0).toDouble();
-              final availableWidth = (595.0 - x).clamp(1.0, 595.0).toDouble();
-              final width = (bounds.width * scaleX).clamp(1.0, availableWidth).toDouble();
-              final height = (bounds.height * scaleY).clamp(16.0, 100.0).toDouble();
+              final x = (bounds.left * scaleX).clamp(0.0, 594.0).toDouble();
+              final y = (bounds.top * scaleY).clamp(0.0, 840.0).toDouble();
+              final width = (bounds.width * scaleX)
+                  .clamp(8.0, 595.0 - x)
+                  .toDouble();
+              final height = (bounds.height * scaleY)
+                  .clamp(12.0, 100.0)
+                  .toDouble();
+
               elements.add(ExamElement(
                 id: _uuid.v4(),
                 type: 'text',
@@ -480,116 +320,18 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
               ));
             }
 
-            if (elements.isNotEmpty) {
-              pagesWithExtractedText++;
-              importedPages.add(ExamPage(isImportedPdf: true, elements: elements));
+            if (elements.isEmpty) {
+              pagesWithoutText++;
               continue;
             }
 
-            // Scanned PDFs need Arabic OCR. Render each page to a high-resolution
-            // image, then convert recognized lines into editable text elements.
-            final rendered = await page.render(
-              width: page.width * (300.0 / 72.0),
-              height: page.height * (300.0 / 72.0),
-              format: pdfx.PdfPageImageFormat.png,
-            );
-
-            if (rendered != null) {
-              // Preserve the source page as an app-owned visual reference/fallback.
-              final imageFile = File(p.join(pageImages.path, '${_uuid.v4()}.png'));
-              await imageFile.writeAsBytes(rendered.bytes, flush: true);
-              final regions = _buildArabicOcrRegions(rendered.bytes);
-              final ocrElements = <ExamElement>[];
-              final recognizedBlocks = <_RecognizedOcrBlock>[];
-              final scaleY = 842.0 / (page.height * (300.0 / 72.0));
-
-              for (final region in regions) {
-                final cropFile = File(p.join(pageImages.path, 'ocr_${_uuid.v4()}.png'));
-                try {
-                  await cropFile.writeAsBytes(img.encodePng(region.image), flush: true);
-                  final aspectRatio = region.image.height / region.image.width;
-                  final value = await _recognizeArabicRegion(
-                    cropFile,
-                    aspectRatio: aspectRatio,
-                  );
-                  if (value.isEmpty) continue;
-
-                  recognizedBlocks.add(_RecognizedOcrBlock(
-                    top: region.top,
-                    bottom: region.bottom,
-                    text: value,
-                  ));
-                } catch (ocrError) {
-                  debugPrint('Arabic OCR failed for PDF page ${pageIndex + 1}: $ocrError');
-                } finally {
-                  if (await cropFile.exists()) await cropFile.delete();
-                }
-              }
-
-              // Join a prompt row to the immediately following options row.
-              // This is common in school exam tables where the prompt and A/B/C/D
-              // cells occupy two separate ruled bands in the source scan.
-              for (var blockIndex = 0; blockIndex < recognizedBlocks.length; blockIndex++) {
-                final block = recognizedBlocks[blockIndex];
-                var content = block.text;
-                var bottom = block.bottom;
-                if (_looksLikeQuestionPrompt(block.text) &&
-                    blockIndex + 1 < recognizedBlocks.length &&
-                    !_looksLikeQuestionPrompt(recognizedBlocks[blockIndex + 1].text)) {
-                  final options = recognizedBlocks[++blockIndex];
-                  content = '${block.text}\n${options.text}';
-                  bottom = options.bottom;
-                }
-                final top = block.top * scaleY;
-                final regionHeight = ((bottom - block.top) * scaleY + 8)
-                    .clamp(24.0, 180.0)
-                    .toDouble();
-                final lines = content
-                    .split('\n')
-                    .map((line) => line.trim())
-                    .where((line) => line.isNotEmpty)
-                    .toList();
-                final lineHeight = (regionHeight / lines.length)
-                    .clamp(18.0, 42.0)
-                    .toDouble();
-                for (var lineIndex = 0; lineIndex < lines.length; lineIndex++) {
-                  ocrElements.add(ExamElement(
-                    id: _uuid.v4(),
-                    type: 'text',
-                    x: 28,
-                    y: (top + lineIndex * lineHeight).clamp(0.0, 830.0).toDouble(),
-                    width: 539,
-                    height: lineHeight,
-                    content: lines[lineIndex],
-                  ));
-                }
-              }
-
-              if (ocrElements.isNotEmpty) {
-                pagesWithOcrText++;
-                importedPages.add(ExamPage(
-                  isImportedPdf: true,
-                  elements: ocrElements,
-                ));
-              } else {
-                // Retain the original scan only if OCR produced no editable text.
-                pagesWithImageFallback++;
-                importedPages.add(ExamPage(
-                  isImportedPdf: true,
-                  elements: [
-                    ExamElement(
-                      id: _uuid.v4(),
-                      type: 'pdf_background',
-                      x: 0,
-                      y: 0,
-                      width: 595,
-                      height: 842,
-                      content: imageFile.path,
-                    ),
-                  ],
-                ));
-              }
-            }
+            pagesWithText++;
+            importedPages.add(ExamPage(
+              width: 595,
+              height: 842,
+              isImportedPdf: true,
+              elements: elements,
+            ));
           } finally {
             await page.close();
           }
@@ -599,7 +341,18 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
         await renderedDocument.close();
       }
 
-      if (importedPages.isEmpty || !mounted) return;
+      if (!mounted) return;
+      if (importedPages.isEmpty) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'لم يُعثر على نص رقمي قابل للتحرير في الملف. الملفات الممسوحة ضوئياً بالكامل غير مدعومة.',
+            ),
+          ),
+        );
+        return;
+      }
+
       setState(() {
         _pages.insertAll(_pageIndex + 1, importedPages);
         _pageIndex++;
@@ -608,10 +361,16 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
       });
       await _save(quiet: true);
       if (mounted) {
-        final message = 'تم استيراد $sourcePageCount صفحة: $pagesWithExtractedText صفحة بنص PDF، '
-            '$pagesWithOcrText صفحة بنص مستخرج عبر OCR عربي، و'
-            '$pagesWithImageFallback صفحة كصورة احتياطية لتعذر التعرف على نصها.';
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+        final skipped = pagesWithoutText == 0
+            ? ''
+            : ' تم تجاوز $pagesWithoutText صفحة لا تحتوي نصاً رقمياً قابلاً للاستخراج.';
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'تم استيراد $pagesWithText صفحة بعناصر نصية قابلة للتحرير.$skipped',
+            ),
+          ),
+        );
       }
     } catch (error) {
       if (!mounted) return;
@@ -1276,19 +1035,6 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
 }
 
  
-class _RecognizedOcrBlock {
-  const _RecognizedOcrBlock({required this.top, required this.bottom, required this.text});
-  final int top;
-  final int bottom;
-  final String text;
-}
-
-class _OcrRegion {
-  const _OcrRegion({required this.top, required this.bottom, required this.image});
-  final int top;
-  final int bottom;
-  final img.Image image;
-}
 
 class _GeometryShape {
   const _GeometryShape(this.kind, this.rect);
