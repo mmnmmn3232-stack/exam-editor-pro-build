@@ -21,7 +21,6 @@ import 'package:uuid/uuid.dart';
 import '../../app/app_locale.dart';
 import '../../data/exam_database.dart';
 import '../../models/exam_document.dart';
-import 'exam_tools_page.dart';
 import 'exam_management_pages.dart';
 import '../../widgets/exam_paper_template.dart';
 
@@ -628,86 +627,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     }
   }
 
-  Future<void> _addImage() async {
-    try {
-      final picked = await ImagePicker().pickImage(
-        source: ImageSource.gallery,
-        imageQuality: 92,
-      );
-      if (picked == null || !mounted) return;
-      final documents = await getApplicationDocumentsDirectory();
-      final assets = Directory(p.join(documents.path, 'ProfessionalExamEditor', 'Assets', 'Images'));
-      await assets.create(recursive: true);
-      final extension = p.extension(picked.path).isEmpty ? '.jpg' : p.extension(picked.path);
-      final stored = await File(picked.path).copy(
-        p.join(assets.path, '${_uuid.v4()}$extension'),
-      );
-      final image = ExamElement(
-        id: _uuid.v4(),
-        type: 'image',
-        x: 42,
-        y: 275 + _page.elements.length * 62.0,
-        width: 230,
-        height: 150,
-        content: stored.path,
-      );
-      _setElements([..._page.elements, image]);
-      setState(() => _selectedId = image.id);
-    } catch (error) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('${AppLocale.text('تعذر إدراج الصورة', 'Could not insert image')}: $error')),
-      );
-    }
-  }
 
-  Future<void> _openExamTools() async {
-    final result = await Navigator.of(context).push<ExamToolResult>(
-      MaterialPageRoute(builder: (_) => const ExamToolsPage()),
-    );
-    if (result == null || !mounted) return;
-    if (result.kind != null && result.content != null) {
-      final element = ExamElement(id: _uuid.v4(), type: result.kind!, x: 42,
-        y: 275 + _page.elements.length * 62.0, width: 500,
-        height: result.kind == 'matrix' ? 150 : result.kind == 'geometry' ? 220 : 76, content: result.content!);
-      _setElements([..._page.elements, element]);
-      setState(() => _selectedId = element.id);
-      return;
-    }
-    if (result.imageBytes != null) {
-      final root = await getApplicationDocumentsDirectory();
-      final folder = Directory(p.join(root.path, 'ProfessionalExamEditor', 'Assets', 'Generated'));
-      await folder.create(recursive: true);
-      final file = File(p.join(folder.path, '${_uuid.v4()}.png'));
-      await file.writeAsBytes(result.imageBytes!, flush: true);
-      final image = ExamElement(
-        id: _uuid.v4(), type: 'image', x: 42,
-        y: 275 + _page.elements.length * 62.0,
-        width: 300, height: 210, content: file.path,
-      );
-      _setElements([..._page.elements, image]);
-      setState(() => _selectedId = image.id);
-      return;
-    }
-    if (result.text.trim().isEmpty) return;
-    final selected = _page.elements.where((e) => e.id == _selectedId);
-    if (selected.isNotEmpty && selected.first.type != 'image') {
-      final target = selected.first;
-      _setElements(_page.elements.map((e) => e.id == target.id
-        ? ExamElement(id: e.id, type: e.type, x: e.x, y: e.y,
-            width: e.width, height: e.height,
-            content: e.content.isEmpty ? result.text : '${e.content}\n${result.text}', fontSize: e.fontSize)
-        : e).toList());
-    } else {
-      final element = ExamElement(
-        id: _uuid.v4(), type: 'question', x: 42,
-        y: 275 + _page.elements.length * 62.0,
-        width: 500, height: 72, content: result.text,
-      );
-      _setElements([..._page.elements, element]);
-      setState(() => _selectedId = element.id);
-    }
-  }
 
   Widget _elementContent(ExamElement element, double scale) {
     if (element.type == 'pdf_background') {
@@ -830,17 +750,6 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     if (mounted) setState(() {});
   }
 
-  void _move(ExamElement element, Offset delta, double scale) {
-    final page = _page;
-    final x = (element.x + delta.dx / scale).clamp(0.0, page.width - element.width);
-    final y = (element.y + delta.dy / scale).clamp(0.0, page.height - element.height);
-    setState(() {
-      _pages[_pageIndex] = ExamPage(width: page.width, height: page.height, isImportedPdf: page.isImportedPdf, elements: page.elements.map((e) => e.id == element.id
-        ? ExamElement(id: e.id, type: e.type, x: x, y: y, width: e.width, height: e.height, content: e.content, fontSize: e.fontSize)
-        : e).toList());
-      _dirty = true;
-    });
-  }
 
   void _addPage() {
     if (_pages.length >= 3) {
@@ -858,33 +767,12 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     _save(quiet: true);
   }
 
-  void _deletePage() {
-    if (_pages.length <= 1) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AppLocale.text('يجب أن يحتوي الامتحان على صفحة واحدة على الأقل', 'An exam must contain at least one page'))),
-      );
-      return;
-    }
-    setState(() {
-      _pages.removeAt(_pageIndex);
-      if (_pageIndex >= _pages.length) _pageIndex = _pages.length - 1;
-      _selectedId = null;
-      _dirty = true;
-    });
-    _save(quiet: true);
-  }
 
   void _selectPage(int index) {
     if (index < 0 || index >= _pages.length) return;
     setState(() { _pageIndex = index; _selectedId = null; });
   }
 
-  void _delete() {
-    final id = _selectedId;
-    if (id == null) return;
-    _setElements(_page.elements.where((e) => e.id != id).toList());
-    setState(() => _selectedId = null);
-  }
 
   @override
   Widget build(BuildContext context) => Directionality(
