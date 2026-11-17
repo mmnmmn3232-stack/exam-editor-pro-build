@@ -196,6 +196,24 @@ class _ExamPaperTextPainter extends CustomPainter {
       const Rect.fromLTWH(96, 204, 403, 27),
       size: 8.2, align: TextAlign.center, weight: FontWeight.w800);
 
+    // Thick horizontal separators visually divide consecutive question blocks.
+    final separatorPaint = Paint()
+      ..color = const Color(0xFF29232D)
+      ..strokeWidth = 2.6
+      ..strokeCap = StrokeCap.square;
+    for (var index = 0; index < questions.length - 1; index++) {
+      final current = questions[index];
+      final next = questions[index + 1];
+      final currentBottom = current.y + current.height;
+      final gap = next.y - currentBottom;
+      final separatorY = gap > 8
+          ? currentBottom + gap / 2
+          : next.y - 3;
+      if (separatorY > current.y && separatorY < next.y + next.height) {
+        c.drawLine(Offset(49, separatorY), Offset(546, separatorY), separatorPaint);
+      }
+    }
+
     // Side rails follow each question element's actual vertical extent.
     // Their width remains fixed while their height expands or contracts with the question.
     final railFill = Paint()..color = const Color(0xFFDDF3FC);
