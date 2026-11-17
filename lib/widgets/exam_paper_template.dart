@@ -93,17 +93,25 @@ class _ExamPaperTextPainter extends CustomPainter {
     FontWeight weight = FontWeight.w600,
     int maxLines = 2,
     bool vertical = false,
+    bool fitToBounds = false,
   }) {
     if (value.trim().isEmpty || r.width <= 0 || r.height <= 0) return;
-    final tp = TextPainter(
+    var effectiveSize = size;
+    TextPainter createPainter() => TextPainter(
       text: TextSpan(text: value, style: TextStyle(
-        color: color, fontSize: size, fontWeight: weight, height: 1.12,
+        color: color, fontSize: effectiveSize, fontWeight: weight, height: 1.12,
       )),
       textDirection: TextDirection.rtl,
       textAlign: align,
       maxLines: vertical ? 1 : maxLines,
-      ellipsis: '…',
+      ellipsis: fitToBounds ? null : '…',
     )..layout(maxWidth: vertical ? r.height : r.width);
+    var tp = createPainter();
+    while (fitToBounds && effectiveSize > 5.2 &&
+        (tp.didExceedMaxLines || tp.height > r.height)) {
+      effectiveSize -= 0.3;
+      tp = createPainter();
+    }
     c.save();
     c.clipRect(r);
     if (vertical) {
@@ -138,9 +146,10 @@ class _ExamPaperTextPainter extends CustomPainter {
     for (var i = 1; i < 5; i++) {
       label(c, i < headers.length ? headers[i] : '',
         Rect.fromLTWH(402, 48 + (i - 1) * 14, 171, 13),
-        size: i == 4 ? 7.8 : 7.0,
+        size: i == 4 ? 7.8 : 7.2,
         color: headerInk,
-        maxLines: 1);
+        maxLines: 1,
+        fitToBounds: true);
     }
 
     label(c, settings.examTitle.isEmpty ? 'امتحان نهاية الفصل الدراسي' : settings.examTitle,
@@ -160,8 +169,10 @@ class _ExamPaperTextPainter extends CustomPainter {
     label(c, settings.examTime.trim().isEmpty ? 'الزمن:' : 'الزمن: ${settings.examTime}',
       const Rect.fromLTWH(22, 94, 169, 16), size: 7.5, color: headerInk, maxLines: 1);
     // This label is part of the fixed official template, not an optional setting.
-    label(c, 'اسم الطالب',
-      const Rect.fromLTWH(468, 121, 105, 16), size: 7.2, maxLines: 1);
+    label(c, settings.studentNameLabel.trim().isEmpty
+        ? 'اسم الطالب'
+        : settings.studentNameLabel.replaceAll(':', '').trim(),
+      const Rect.fromLTWH(468, 121, 105, 16), size: 7.4, maxLines: 1, fitToBounds: true);
 
     // Dynamic grading labels are painted over the blank cells in the artwork.
     final questions = page.elements.where((e) => e.type == 'question').toList()
@@ -199,7 +210,7 @@ class _ExamPaperTextPainter extends CustomPainter {
 
     // Thick horizontal separators visually divide consecutive question blocks.
     final separatorPaint = Paint()
-      ..color = const Color(0xFF9C27B0)
+      ..color = const Color(0xFF21152A)
       ..strokeWidth = 2.6
       ..strokeCap = StrokeCap.square;
     for (var index = 0; index < questions.length - 1; index++) {
@@ -217,8 +228,8 @@ class _ExamPaperTextPainter extends CustomPainter {
 
     // Side rails follow each question element's actual vertical extent.
     // Their width remains fixed while their height expands or contracts with the question.
-    final railFill = Paint()..color = const Color(0xFFB9DFEF);
-    final railStroke = Paint()..color = const Color(0xFF438EAD)
+    final railFill = Paint()..color = const Color(0xFF91C3D8);
+    final railStroke = Paint()..color = const Color(0xFF356F89)
       ..style = PaintingStyle.stroke..strokeWidth = 1.4;
     for (var index = 0; index < questions.length; index++) {
       final question = questions[index];

@@ -402,7 +402,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
       id: _uuid.v4(), type: type, x: question ? 58 : 42,
       y: question ? nextY : 275 + _page.elements.length * 62.0,
       width: question ? 475 : 500, height: question ? 54 : 42,
-      fontSize: question ? 15 : null,
+      fontSize: question ? 16 : null,
       content: '',
     );
     _setElements([..._page.elements, element]);
