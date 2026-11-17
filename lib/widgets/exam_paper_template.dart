@@ -119,6 +119,11 @@ class _ExamPaperPainter extends CustomPainter {
     c.restore();
   }
 
+  String _questionOrdinal(int value) {
+    const names = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس', 'السابع', 'الثامن', 'التاسع', 'العاشر'];
+    return value > 0 && value <= names.length ? names[value - 1] : value.toString();
+  }
+
   @override
   void paint(Canvas c, Size size) {
     c.save();
@@ -191,7 +196,6 @@ class _ExamPaperPainter extends CustomPainter {
     const instructions = Rect.fromLTWH(16, 204, 563, 27);
     box(c, instructions, fill: const Color(0xFFF8F4FA), stroke: purple, sw: 1);
     final instructionRight = Rect.fromLTWH(16, 204, 78, 27);
-    final instructionCenter = Rect.fromLTWH(94, 204, 407, 27);
     final instructionLeft = Rect.fromLTWH(501, 204, 78, 27);
     c.drawLine(const Offset(94, 204), const Offset(94, 231), Paint()..color = purple..strokeWidth = 0.8);
     c.drawLine(const Offset(501, 204), const Offset(501, 231), Paint()..color = purple..strokeWidth = 0.8);
