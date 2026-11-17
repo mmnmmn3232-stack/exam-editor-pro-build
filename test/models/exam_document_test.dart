@@ -36,7 +36,7 @@ void main() {
     expect(restored.sheetSettings.studentNameLabel, 'اسم الطالب:');
     expect(restored.sheetSettings.logoPath, '/local/exam_logo.png');
     expect(restored.sheetSettings.examTitle,
-        'اختبار شهر نوفمبر للعام الدراسي 2027/2026م');
+        'اختبار مادة الرياضيات');
     expect(restored.sheetSettings.showWatermark, isTrue);
     expect(restored.schemaVersion, 1);
   });
