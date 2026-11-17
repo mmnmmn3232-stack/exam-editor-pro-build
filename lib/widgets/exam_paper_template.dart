@@ -81,7 +81,6 @@ class _ExamPaperPainter extends CustomPainter {
   static const paleBlue = Color(0xFFE8F6FC);
   static const blue = Color(0xFF64B6DC);
   static const ink = Color(0xFF21152A);
-  static const red = Color(0xFFB52B32);
 
   void box(Canvas c, Rect r, {Color fill = Colors.white, Color stroke = purple, double sw = 1, double radius = 2}) {
     final rr = RRect.fromRectAndRadius(r, Radius.circular(radius));
@@ -143,12 +142,12 @@ class _ExamPaperPainter extends CustomPainter {
 
     label(c, settings.examTitle.isEmpty ? 'امتحان نهاية الفصل الدراسي' : settings.examTitle,
       const Rect.fromLTWH(211, 77, 175, 21), size: 8.8, color: const Color(0xFF39804A), align: TextAlign.center, weight: FontWeight.w800, maxLines: 2);
-    label(c, 'العام الدراسي: 1448هـ', const Rect.fromLTWH(211, 99, 175, 14),
+    label(c, 'العام الدراسي: ${settings.academicYear}', const Rect.fromLTWH(211, 99, 175, 14),
       size: 7.2, color: const Color(0xFF30245E), align: TextAlign.center, maxLines: 1);
 
     label(c, '${settings.gradeLabel} ................', const Rect.fromLTWH(22, 22, 169, 16), size: 7.5, color: const Color(0xFF30245E), maxLines: 1);
     label(c, '${settings.subjectLabel} $subject', const Rect.fromLTWH(22, 40, 169, 16), size: 7.5, color: const Color(0xFF30245E), maxLines: 1);
-    label(c, 'الفصل الدراسي: الأول', const Rect.fromLTWH(22, 58, 169, 16), size: 7.5, color: const Color(0xFF30245E), maxLines: 1);
+    label(c, 'الفصل الدراسي: ${settings.semester}', const Rect.fromLTWH(22, 58, 169, 16), size: 7.5, color: const Color(0xFF30245E), maxLines: 1);
     label(c, '${settings.dateLabel} ................', const Rect.fromLTWH(22, 76, 169, 16), size: 7.5, color: const Color(0xFF30245E), maxLines: 1);
     label(c, 'الزمن: ${settings.examTime}', const Rect.fromLTWH(22, 94, 169, 16), size: 7.5, color: const Color(0xFF30245E), maxLines: 1);
 
@@ -158,7 +157,7 @@ class _ExamPaperPainter extends CustomPainter {
     // Three-row grading grid; question columns follow the actual question count.
     final questions = page.elements.where((element) => element.type == 'question').toList()
       ..sort((a, b) => a.y.compareTo(b.y));
-    final questionCount = questions.isEmpty ? 3 : questions.length.clamp(1, 10);
+    final questionCount = questions.isEmpty ? 3 : questions.length.clamp(1, 10).toInt();
     const grading = Rect.fromLTWH(16, 140, 563, 57);
     box(c, grading, stroke: purple, sw: 1.1);
     final columnCount = questionCount + 2;
@@ -196,7 +195,7 @@ class _ExamPaperPainter extends CustomPainter {
 
     // Question body. The editor's movable question/text/image widgets remain
     // above this paper; this layer supplies the printed grid and side labels.
-    const body = Rect.fromLTWH(16, 238, 563, 545);
+    const body = Rect.fromLTWH(16, 238, 563, 538);
     box(c, body, stroke: purple, sw: 1.2, radius: 0);
     final bodyQuestions = questions.where((q) => q.y + q.height > body.top && q.y < body.bottom).toList();
     if (bodyQuestions.isEmpty) {
@@ -219,12 +218,15 @@ class _ExamPaperPainter extends CustomPainter {
     }
 
     // Footer with continuation notice and teacher attribution.
-    c.drawLine(const Offset(16, 790), const Offset(579, 790), Paint()..color = purple..strokeWidth = 1.2);
-    label(c, 'للأسئلة بقية في الورقة التالية (الثانية)', const Rect.fromLTWH(22, 798, 335, 22),
-      size: 7.2, align: TextAlign.center, color: ink, maxLines: 1);
+    c.drawLine(const Offset(16, 780), const Offset(579, 780), Paint()..color = purple..strokeWidth = 1.0);
+    label(c, 'مدير المدرسة: ${settings.managerName}', const Rect.fromLTWH(22, 782, 548, 14),
+      size: 6.8, align: TextAlign.center, color: ink, maxLines: 1);
+    c.drawLine(const Offset(16, 798), const Offset(579, 798), Paint()..color = purple..strokeWidth = 1.0);
+    label(c, 'للأسئلة بقية في الورقة التالية (الثانية)', const Rect.fromLTWH(22, 800, 335, 18),
+      size: 7.0, align: TextAlign.center, color: ink, maxLines: 1);
     label(c, 'م / ${settings.teacherName.isEmpty ? '................' : settings.teacherName}',
-      const Rect.fromLTWH(365, 798, 205, 22), size: 7.2, align: TextAlign.center, color: ink, maxLines: 1);
-    label(c, 'صفحة $pageNumber من $totalPages', const Rect.fromLTWH(220, 820, 155, 12),
+      const Rect.fromLTWH(365, 800, 205, 18), size: 7.0, align: TextAlign.center, color: ink, maxLines: 1);
+    label(c, 'صفحة $pageNumber من $totalPages', const Rect.fromLTWH(220, 821, 155, 10),
       size: 6.2, align: TextAlign.center, color: ink, maxLines: 1);
 
     c.restore();
