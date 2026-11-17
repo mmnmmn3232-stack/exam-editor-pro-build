@@ -111,6 +111,67 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
   }
 
 
+  Future<void> _pickExamLogo() async {
+    try {
+      final picked = await ImagePicker().pickImage(
+        source: ImageSource.gallery,
+        imageQuality: 95,
+      );
+      if (picked == null || !mounted) return;
+      final root = await getApplicationDocumentsDirectory();
+      final folder = Directory(p.join(root.path, 'ProfessionalExamEditor', 'Branding'));
+      await folder.create(recursive: true);
+      final extension = p.extension(picked.path).isEmpty ? '.png' : p.extension(picked.path);
+      final stored = await File(picked.path).copy(
+        p.join(folder.path, 'exam_logo$extension'),
+      );
+      setState(() {
+        _sheetSettings = ExamSheetSettings(
+          headerLines: _sheetSettings.headerLines,
+          gradeLabel: _sheetSettings.gradeLabel,
+          subjectLabel: _sheetSettings.subjectLabel,
+          dateLabel: _sheetSettings.dateLabel,
+          examTitle: _sheetSettings.examTitle,
+          instruction: _sheetSettings.instruction,
+          examTime: _sheetSettings.examTime,
+          studentNameLabel: _sheetSettings.studentNameLabel,
+          logoPath: stored.path,
+          showWatermark: _sheetSettings.showWatermark,
+          watermarkOpacity: _sheetSettings.watermarkOpacity,
+          watermarkScale: _sheetSettings.watermarkScale,
+        );
+        _dirty = true;
+      });
+      await _save(quiet: true);
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('تعذر استبدال الشعار: $error')),
+      );
+    }
+  }
+
+  Future<void> _restoreDefaultLogo() async {
+    setState(() {
+      _sheetSettings = ExamSheetSettings(
+        headerLines: _sheetSettings.headerLines,
+        gradeLabel: _sheetSettings.gradeLabel,
+        subjectLabel: _sheetSettings.subjectLabel,
+        dateLabel: _sheetSettings.dateLabel,
+        examTitle: _sheetSettings.examTitle,
+        instruction: _sheetSettings.instruction,
+        examTime: _sheetSettings.examTime,
+        studentNameLabel: _sheetSettings.studentNameLabel,
+        logoPath: null,
+        showWatermark: _sheetSettings.showWatermark,
+        watermarkOpacity: _sheetSettings.watermarkOpacity,
+        watermarkScale: _sheetSettings.watermarkScale,
+      );
+      _dirty = true;
+    });
+    await _save(quiet: true);
+  }
+
   Future<void> _exportPdf({bool printAfter = false}) async {
     if (_saving) return;
     final originalPage = _pageIndex;
@@ -391,8 +452,9 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
           final scale = ((constraints.maxWidth - 24) / 595).clamp(0.45, 1.0);
           return SingleChildScrollView(padding: const EdgeInsets.all(12),
             child: Center(child: SizedBox(width: 595 * scale, height: 842 * scale,
-              child: DecoratedBox(
+              child: RepaintBoundary(
                 key: _paperKey,
+                child: DecoratedBox(
                 decoration: BoxDecoration(color: Colors.white, border: Border.all(color: Colors.black87, width: 1.2),
                   boxShadow: const [BoxShadow(color: Color(0x22000000), blurRadius: 9, offset: Offset(0, 3))]),
                 child: Stack(children: [
@@ -439,6 +501,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
                       )),
                 ]),
               ),
+              ),
             )),
           );
         })),
@@ -459,41 +522,88 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
 
   Widget _buildExamHeading(double scale) {
     final ink = Colors.black87;
-    final small = TextStyle(color: ink, fontSize: 8.2 * scale, height: 1.35, fontWeight: FontWeight.w600);
-    return Column(children: [
-      SizedBox(height: 78 * scale, child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
-        Expanded(flex: 5, child: Column(mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: _sheetSettings.headerLines.map((line) => Text(line, maxLines: 1,
-            overflow: TextOverflow.ellipsis, textAlign: TextAlign.right, style: small)).toList())),
-        Expanded(flex: 3, child: Center(child: YemenEmblem(size: 66 * scale))),
-        Expanded(flex: 4, child: Column(mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('${_sheetSettings.gradeLabel} ............', style: small),
-            Text('${_sheetSettings.subjectLabel} ............', style: small),
-            Text('${_sheetSettings.dateLabel} .... / .... / ....', style: small),
-            Text('الزمن: ساعتان', style: small),
-          ])),
-      ])),
-      Container(height: 1.8 * scale, color: ink),
-      Container(width: double.infinity, padding: EdgeInsets.symmetric(vertical: 5 * scale, horizontal: 4 * scale),
-        color: const Color(0xFFE8E8E8), child: Text(_sheetSettings.examTitle,
-          textAlign: TextAlign.center, style: TextStyle(color: ink, fontSize: 11.5 * scale, fontWeight: FontWeight.bold))),
-      Container(width: double.infinity, padding: EdgeInsets.symmetric(vertical: 5 * scale),
-        decoration: BoxDecoration(border: Border.all(color: Colors.black45)),
-        child: Text(_sheetSettings.instruction, textAlign: TextAlign.center,
-          style: TextStyle(color: const Color(0xFFB32626), fontSize: 9.2 * scale, fontWeight: FontWeight.bold))),
-      Row(children: [
-        Expanded(flex: 2, child: Container(padding: EdgeInsets.all(5 * scale),
-          decoration: BoxDecoration(color: const Color(0xFFE6E6E6), border: Border.all(color: Colors.black45)),
-          child: Text('الدرجة', textAlign: TextAlign.center,
-            style: TextStyle(color: ink, fontSize: 9 * scale, fontWeight: FontWeight.bold)))),
-        Expanded(flex: 10, child: Container(padding: EdgeInsets.all(5 * scale),
-          decoration: BoxDecoration(color: const Color(0xFFE6E6E6), border: Border.all(color: Colors.black45)),
-          child: Text('السؤال', textAlign: TextAlign.center,
-            style: TextStyle(color: ink, fontSize: 9 * scale, fontWeight: FontWeight.bold)))),
-      ]),
-    ]);
+    final small = TextStyle(
+      color: ink,
+      fontSize: 8.2 * scale,
+      height: 1.35,
+      fontWeight: FontWeight.w600,
+    );
+    final logoPath = _sheetSettings.logoPath;
+    final logoFile = logoPath == null ? null : File(logoPath);
+    return Container(
+      width: double.infinity,
+      padding: EdgeInsets.all(12 * scale),
+      decoration: BoxDecoration(
+        border: Border.all(color: Colors.black, width: 1.5 * scale),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Expanded(
+                flex: 5,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: _sheetSettings.headerLines.map((line) => Text(
+                    line,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.start,
+                    style: small,
+                  )).toList(),
+                ),
+              ),
+              Expanded(
+                flex: 3,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (logoFile != null && logoFile.existsSync())
+                      Image.file(
+                        logoFile,
+                        width: 66 * scale,
+                        height: 48 * scale,
+                        fit: BoxFit.contain,
+                      )
+                    else
+                      YemenEmblem(size: 52 * scale),
+                    SizedBox(height: 5 * scale),
+                    Text(
+                      _sheetSettings.examTitle.trim().isEmpty
+                          ? 'اختبار مادة ${_subject.text}'
+                          : _sheetSettings.examTitle,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: ink,
+                        fontSize: 10 * scale,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Expanded(
+                flex: 4,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text('${_sheetSettings.gradeLabel} ................', style: small),
+                    Text('${_sheetSettings.examTime}', style: small),
+                    Text('${_sheetSettings.studentNameLabel} ................', style: small),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
   }
 
   Future<void> _editSheetSettings() async {
@@ -558,6 +668,9 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
                   dateLabel: date.text,
                   examTitle: examTitle.text,
                   instruction: instruction.text,
+                  examTime: _sheetSettings.examTime,
+                  studentNameLabel: _sheetSettings.studentNameLabel,
+                  logoPath: _sheetSettings.logoPath,
                   showWatermark: _sheetSettings.showWatermark,
                   watermarkOpacity: _sheetSettings.watermarkOpacity,
                   watermarkScale: _sheetSettings.watermarkScale,
