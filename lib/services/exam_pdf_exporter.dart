@@ -260,9 +260,9 @@ class ExamPdfExporter {
         await output.writeAsBytes(base64Decode(encoded),flush:true);
         return output.path;
       }
-      for(final rawPage in json['pages'] as List<dynamic>??const[]) {
+      for(final rawPage in json['pages'] as List<dynamic>? ?? const []) {
         final page=rawPage as Map<String,dynamic>;
-        for(final raw in page['elements'] as List<dynamic>??const[]) {
+        for(final raw in page['elements'] as List<dynamic>? ?? const []) {
           final e=raw as Map<String,dynamic>;
           if(e['type']=='image'||e['type']=='pdf_background') e['content']=await restoreAsset(e['content']?.toString()??'');
         }
