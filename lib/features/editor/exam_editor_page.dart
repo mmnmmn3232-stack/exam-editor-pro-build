@@ -354,10 +354,10 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
               final mask = Paint()..color = Colors.white;
               for (final bounds in textBounds) {
                 final rect = Rect.fromLTRB(
-                  (bounds.left * 2 - 1).clamp(0.0, renderWidth.toDouble()),
-                  (bounds.top * 2 - 0.5).clamp(0.0, renderHeight.toDouble()),
-                  (bounds.right * 2 + 1).clamp(0.0, renderWidth.toDouble()),
-                  (bounds.bottom * 2 + 0.5).clamp(0.0, renderHeight.toDouble()),
+                  (bounds.left * 2 - 1).clamp(0.0, renderWidth.toDouble()).toDouble(),
+                  (bounds.top * 2 - 0.5).clamp(0.0, renderHeight.toDouble()).toDouble(),
+                  (bounds.right * 2 + 1).clamp(0.0, renderWidth.toDouble()).toDouble(),
+                  (bounds.bottom * 2 + 0.5).clamp(0.0, renderHeight.toDouble()).toDouble(),
                 );
                 canvas.drawRect(rect, mask);
               }
