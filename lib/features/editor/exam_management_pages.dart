@@ -22,7 +22,7 @@ class _ExamSheetSettingsPageState extends State<ExamSheetSettingsPage> {
     super.initState();
     final s = widget.initial;
     fields = {
-      'header': TextEditingController(text: s.headerLines.join('\\n')),
+      'header': TextEditingController(text: s.headerLines.join('\n')),
       'grade': TextEditingController(text: s.gradeLabel),
       'subject': TextEditingController(text: s.subjectLabel),
       'date': TextEditingController(text: s.dateLabel),
@@ -61,7 +61,7 @@ class _ExamSheetSettingsPageState extends State<ExamSheetSettingsPage> {
   void save() {
     final s = widget.initial;
     Navigator.pop(context, ExamSheetSettings(
-      headerLines: fields['header']!.text.split('\\n').map((v) => v.trim()).where((v) => v.isNotEmpty).toList(),
+      headerLines: fields['header']!.text.split('\n').map((v) => v.trim()).where((v) => v.isNotEmpty).toList(),
       gradeLabel: fields['grade']!.text,
       subjectLabel: fields['subject']!.text,
       dateLabel: fields['date']!.text,
