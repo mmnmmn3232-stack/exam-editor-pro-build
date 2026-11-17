@@ -295,7 +295,10 @@ class _ExamToolsPageState extends State<ExamToolsPage> {
   ]));
   void finishGeometry() {
     if (shapes.isEmpty) return;
-    final payload = jsonEncode({'shapes': shapes.map((shape) => shape.toMap()).toList()});
+    final box = geoKey.currentContext?.findRenderObject() as RenderBox?;
+    final size = box?.size ?? const Size(400, 260);
+    final payload = jsonEncode({'canvas_width': size.width, 'canvas_height': size.height,
+      'shapes': shapes.map((shape) => shape.toMap()).toList()});
     Navigator.pop(context, ExamToolResult(kind: 'geometry', content: payload));
   }
   Widget matrixView() {
