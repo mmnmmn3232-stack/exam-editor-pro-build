@@ -12,9 +12,11 @@ void main() {
         headerLines: [
           'الجمهورية اليمنية',
           'وزارة التربية والتعليم',
-          'مكتب التربية والتعليم محافظة شبوة',
-          'مديرية الروضة – مدرسة الحذل للتعليم الأساسي',
+          'مدرسة: .........................',
         ],
+        examTime: 'ساعتان',
+        studentNameLabel: 'اسم الطالب:',
+        logoPath: '/local/exam_logo.png',
       ),
       pages: const [ExamPage(elements: [
         ExamElement(id: 'e1', type: 'text', x: 10, y: 20,
@@ -30,6 +32,9 @@ void main() {
     expect(restored.pages[0].elements.single.content, 'السؤال الأول');
     expect(restored.pages[1].elements.single.content, 'السؤال الثاني');
     expect(restored.sheetSettings.headerLines[0], 'الجمهورية اليمنية');
+    expect(restored.sheetSettings.examTime, 'ساعتان');
+    expect(restored.sheetSettings.studentNameLabel, 'اسم الطالب:');
+    expect(restored.sheetSettings.logoPath, '/local/exam_logo.png');
     expect(restored.sheetSettings.examTitle,
         'اختبار شهر نوفمبر للعام الدراسي 2027/2026م');
     expect(restored.sheetSettings.showWatermark, isTrue);
