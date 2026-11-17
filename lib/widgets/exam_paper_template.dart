@@ -68,7 +68,7 @@ class ExamPaperTemplate extends StatelessWidget {
     if (path != null && path.isNotEmpty && File(path).existsSync()) {
       return Image.file(File(path), fit: BoxFit.contain);
     }
-    return Image.asset('assets/images/school_logo.jpg', fit: BoxFit.contain);
+    return const SizedBox.shrink();
   }
 }
 
@@ -160,13 +160,16 @@ class _ExamPaperPainter extends CustomPainter {
     label(c, '${settings.dateLabel} ................', const Rect.fromLTWH(22, 76, 169, 16), size: 7.5, color: const Color(0xFF30245E), maxLines: 1);
     label(c, 'الزمن: ${settings.examTime}', const Rect.fromLTWH(22, 94, 169, 16), size: 7.5, color: const Color(0xFF30245E), maxLines: 1);
 
-    // Preserve the editable student-name field without displacing the grid.
-    label(c, '${settings.studentNameLabel} ................................', const Rect.fromLTWH(20, 121, 560, 16), size: 7.2, color: ink, maxLines: 1);
+    // Handwriting field: only the label is printed; the remaining rectangle is blank.
+    const studentField = Rect.fromLTWH(16, 121, 563, 16);
+    box(c, studentField, fill: Colors.white, stroke: lilac, sw: 0.8, radius: 2);
+    label(c, settings.studentNameLabel, const Rect.fromLTWH(468, 121, 105, 16),
+      size: 7.2, color: ink, align: TextAlign.right, maxLines: 1);
 
     // Three-row grading grid; question columns follow the actual question count.
     final questions = page.elements.where((element) => element.type == 'question').toList()
       ..sort((a, b) => a.y.compareTo(b.y));
-    final questionCount = questions.isEmpty ? 3 : questions.length.clamp(1, 10).toInt();
+    final questionCount = questions.isEmpty ? 3 : questions.length;
     const grading = Rect.fromLTWH(16, 140, 563, 57);
     box(c, grading, stroke: purple, sw: 1.1);
     final columnCount = questionCount + 2;
