@@ -217,6 +217,12 @@ class _ExamPaperPainter extends CustomPainter {
 
     // First section: ten empty question rows, preserving the narrow
     // number and mark columns visible in the supplied reference.
+    box(c, const Rect.fromLTWH(16, 238, 563, 340),
+        fill: Colors.white, stroke: purple, sw: 1.2, radius: 5);
+    box(c, const Rect.fromLTWH(18, 239, 24, 338),
+        fill: paleBlue, stroke: blue, sw: 0.8, radius: 7);
+    box(c, const Rect.fromLTWH(553, 239, 24, 338),
+        fill: paleBlue, stroke: blue, sw: 0.8, radius: 7);
     const firstTop = 238.0;
     const firstHeights = <double>[22, 22, 22, 22, 47, 47, 22, 47, 47, 22];
     var rowTop = firstTop;
@@ -229,13 +235,6 @@ class _ExamPaperPainter extends CustomPainter {
           Paint()..color = purple..strokeWidth = 0.7);
       rowTop += rowHeight;
     }
-    // Continuous empty blue side rails beside the first question block.
-    box(c, const Rect.fromLTWH(18, 239, 24, 338),
-        fill: paleBlue, stroke: blue, sw: 0.8, radius: 7);
-    box(c, const Rect.fromLTWH(553, 239, 24, 338),
-        fill: paleBlue, stroke: blue, sw: 0.8, radius: 7);
-    box(c, const Rect.fromLTWH(16, 238, 563, 340),
-        fill: Colors.white, stroke: purple, sw: 1.2, radius: 5);
 
     // Second question: one blank panel with two separated work areas.
     blankQuestionBlock(581, 79);
