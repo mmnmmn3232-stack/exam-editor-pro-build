@@ -30,6 +30,15 @@ class BackupService {
           item['content'] = 'backup-image|${p.basename(imagePath)}|${base64Encode(await image.readAsBytes())}';
         }
       }
+      final sheetSettings = content['sheet_settings'] as Map<String, dynamic>?;
+      final logoPath = sheetSettings?['logo_path'] as String?;
+      if (logoPath != null && logoPath.isNotEmpty) {
+        final logo = File(logoPath);
+        if (await logo.exists()) {
+          sheetSettings!['logo_path'] =
+              'backup-image|${p.basename(logoPath)}|${base64Encode(await logo.readAsBytes())}';
+        }
+      }
       map['document_json'] = jsonEncode(content);
       portable.add(map);
     }
@@ -74,6 +83,16 @@ class BackupService {
           await target.writeAsBytes(base64Decode(parts[2]), flush: true);
           item['content'] = target.path;
         }
+      }
+      final sheetSettings = content['sheet_settings'] as Map<String, dynamic>?;
+      final logoValue = sheetSettings?['logo_path'] as String?;
+      if (logoValue != null && logoValue.startsWith('backup-image|')) {
+        final parts = logoValue.split('|');
+        if (parts.length != 3) throw const FormatException('بيانات شعار غير صالحة في النسخة');
+        final extension = p.extension(p.basename(parts[1]));
+        final target = File(p.join(assets.path, 'restored_logo_${DateTime.now().microsecondsSinceEpoch}${extension.isEmpty ? '.png' : extension}'));
+        await target.writeAsBytes(base64Decode(parts[2]), flush: true);
+        sheetSettings!['logo_path'] = target.path;
       }
       map['document_json'] = jsonEncode(content);
       await ExamDatabase.instance.save(ExamDocument.fromMap(map));
