@@ -349,11 +349,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
       color: black,
       fontWeight: FontWeight.w600,
     );
-    return Positioned(
-      top: 10 * scale,
-      left: 24 * scale,
-      right: 24 * scale,
-      child: Column(
+    return Column(
         children: [
           Center(child: YemenEmblem(size: 68 * scale)),
           SizedBox(height: 7 * scale),
@@ -414,8 +410,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
             ),
           ),
         ],
-      ),
-    );
+      );
   }
 
   Future<void> _editSheetSettings() async {
