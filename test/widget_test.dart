@@ -2,7 +2,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:professional_exam_editor/features/editor/exam_editor_page.dart';
-import 'package:professional_exam_editor/features/editor/yemen_emblem.dart';
 import 'package:professional_exam_editor/models/exam_document.dart';
 
 void main() {
@@ -28,6 +27,6 @@ void main() {
     expect(find.text('ساعتان'), findsOneWidget);
     expect(find.textContaining('اسم الطالب:'), findsOneWidget);
     expect(find.text('اختبار مادة الرياضيات'), findsOneWidget);
-    expect(find.byType(YemenEmblem), findsNWidgets(2));
+    expect(find.byWidgetPredicate((widget) => widget is Image && widget.image is AssetImage && (widget.image as AssetImage).assetName == 'assets/images/school_logo.jpg'), findsNWidgets(2));
   });
 }
