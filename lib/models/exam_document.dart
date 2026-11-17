@@ -102,14 +102,27 @@ class ExamSheetSettings {
   factory ExamSheetSettings.fromMap(Map<String, dynamic>? map) {
     if (map == null) return const ExamSheetSettings();
     final lines = map['header_lines'] as List<dynamic>?;
+    const legacyHeader = [
+      'الجمهورية اليمنية',
+      'وزارة التربية والتعليم',
+      'مكتب التربية والتعليم محافظة شبوة',
+      'مديرية الروضة – مدرسة الحذل للتعليم الأساسي',
+    ];
+    final savedLines = lines?.map((line) => line.toString()).toList();
+    final usesPreviousDefault = savedLines == null ||
+        (savedLines.length == legacyHeader.length &&
+         List.generate(savedLines.length, (index) => savedLines[index] == legacyHeader[index]).every((same) => same));
     return ExamSheetSettings(
-      headerLines: lines?.map((line) => line.toString()).toList() ??
-          const ExamSheetSettings().headerLines,
+      headerLines: usesPreviousDefault
+          ? const ['الجمهورية اليمنية', 'وزارة التربية والتعليم', 'مدرسة: .........................']
+          : savedLines,
       gradeLabel: map['grade_label'] as String? ?? 'الصف:',
       subjectLabel: map['subject_label'] as String? ?? 'المادة:',
       dateLabel: map['date_label'] as String? ?? 'التاريخ:',
-      examTitle: map['exam_title'] as String? ??
-          'اختبار مادة الرياضيات',
+      examTitle: (map['exam_title'] as String?) ==
+              'اختبار شهر نوفمبر للعام الدراسي 2027/2026م'
+          ? 'اختبار مادة الرياضيات'
+          : map['exam_title'] as String? ?? 'اختبار مادة الرياضيات',
       instruction: map['instruction'] as String? ??
           'أجب مستعيناً بالله عن جميع الأسئلة الآتية:',
       examTime: map['exam_time'] as String? ?? 'ساعتان',
