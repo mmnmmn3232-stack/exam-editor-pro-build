@@ -399,9 +399,9 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     final nextY = previousQuestions.isEmpty ? 275.0
         : previousQuestions.last.y + previousQuestions.last.height + 14.0;
     final element = ExamElement(
-      id: _uuid.v4(), type: type, x: 48,
+      id: _uuid.v4(), type: type, x: question ? 58 : 42,
       y: question ? nextY : 275 + _page.elements.length * 62.0,
-      width: 495, height: question ? 54 : 42,
+      width: question ? 475 : 500, height: question ? 54 : 42,
       fontSize: question ? 15 : null,
       content: '',
     );
@@ -685,7 +685,8 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     return Text(element.content, textDirection: TextDirection.rtl,
       textAlign: TextAlign.right,
       style: TextStyle(color: Colors.black,
-        fontSize: (element.fontSize ?? (element.type == 'question' ? 13 : 12)) * scale));
+        fontSize: (element.fontSize ?? (element.type == 'question' ? 15 : 12)) * scale,
+        height: element.type == 'question' ? 1.45 : 1.2));
   }
 
   double _measureQuestionHeight(String value, double fontSize) {
@@ -694,7 +695,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
       text: TextSpan(text: value, style: TextStyle(fontSize: fontSize, height: 1.45)),
       textDirection: TextDirection.rtl,
       textAlign: TextAlign.right,
-    )..layout(maxWidth: 480);
+    )..layout(maxWidth: 460);
     return (painter.height + 18).clamp(54.0, 480.0).toDouble();
   }
 
@@ -809,7 +810,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     if (confirmed != true || !mounted) return;
     setState(() {
       _pages.removeAt(_pageIndex);
-      _pageIndex = _pageIndex.clamp(0, _pages.length - 1);
+      _pageIndex = _pageIndex.clamp(0, _pages.length - 1).toInt();
       _dirty = true;
     });
     await _save(quiet: true);
