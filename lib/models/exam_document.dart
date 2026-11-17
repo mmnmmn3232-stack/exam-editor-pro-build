@@ -115,7 +115,7 @@ class ExamSheetSettings {
     return ExamSheetSettings(
       headerLines: usesPreviousDefault
           ? const ['الجمهورية اليمنية', 'وزارة التربية والتعليم', 'مدرسة: .........................']
-          : savedLines,
+          : savedLines!,
       gradeLabel: map['grade_label'] as String? ?? 'الصف:',
       subjectLabel: map['subject_label'] as String? ?? 'المادة:',
       dateLabel: map['date_label'] as String? ?? 'التاريخ:',
