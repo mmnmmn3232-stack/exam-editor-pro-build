@@ -394,11 +394,15 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
 
   Future<void> _add(String type) async {
     final question = type == 'question';
+    final previousQuestions = _page.elements.where((item) => item.type == 'question').toList()
+      ..sort((a, b) => a.y.compareTo(b.y));
+    final nextY = previousQuestions.isEmpty ? 275.0
+        : previousQuestions.last.y + previousQuestions.last.height + 14.0;
     final element = ExamElement(
-      id: _uuid.v4(), type: type, x: 42,
-      y: 275 + _page.elements.length * 62.0,
-      width: 500, height: question ? 54 : 42,
-      // New elements start blank; no instructional/sample text is inserted.
+      id: _uuid.v4(), type: type, x: 48,
+      y: question ? nextY : 275 + _page.elements.length * 62.0,
+      width: 495, height: question ? 54 : 42,
+      fontSize: question ? 15 : null,
       content: '',
     );
     _setElements([..._page.elements, element]);
@@ -684,30 +688,48 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
         fontSize: (element.fontSize ?? (element.type == 'question' ? 13 : 12)) * scale));
   }
 
+  double _measureQuestionHeight(String value, double fontSize) {
+    if (value.trim().isEmpty) return 54;
+    final painter = TextPainter(
+      text: TextSpan(text: value, style: TextStyle(fontSize: fontSize, height: 1.45)),
+      textDirection: TextDirection.rtl,
+      textAlign: TextAlign.right,
+    )..layout(maxWidth: 480);
+    return (painter.height + 18).clamp(54.0, 480.0).toDouble();
+  }
+
   Future<void> _edit(ExamElement element) async {
-    final controller = TextEditingController(text: element.content);
-    final value = await showDialog<String>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(element.type == 'question' ? AppLocale.text('تحرير السؤال', 'Edit question') : AppLocale.text('تحرير النص', 'Edit text')),
-        content: TextField(
-          controller: controller, autofocus: true, minLines: 2, maxLines: 6,
-          textDirection: _page.isImportedPdf
-              ? TextDirection.rtl
-              : (AppLocale.languageCode.value == 'en' ? TextDirection.ltr : TextDirection.rtl),
-          decoration: const InputDecoration(border: OutlineInputBorder()),
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: Text(AppLocale.text('إلغاء', 'Cancel'))),
-          FilledButton(onPressed: () => Navigator.pop(context, controller.text), child: Text(AppLocale.text('تطبيق', 'Apply'))),
-        ],
-      ),
+    final result = await Navigator.of(context).push<_QuestionEditResult>(
+      MaterialPageRoute(builder: (_) => _QuestionEditorPage(
+        initialText: element.content,
+        initialFontSize: element.fontSize ?? 15,
+        title: element.type == 'question' ? 'تحرير السؤال' : 'تحرير النص',
+      )),
     );
-    controller.dispose();
-    if (value == null) return;
-    _setElements(_page.elements.map((e) => e.id == element.id
-      ? ExamElement(id: e.id, type: e.type, x: e.x, y: e.y, width: e.width, height: e.height, content: value, fontSize: e.fontSize)
-      : e).toList());
+    if (result == null || !mounted) return;
+    final updated = _page.elements.map((item) {
+      if (item.id != element.id) return item;
+      return ExamElement(
+        id: item.id, type: item.type, x: item.x, y: item.y, width: item.width,
+        height: item.type == 'question'
+            ? _measureQuestionHeight(result.text, result.fontSize) : item.height,
+        content: result.text, fontSize: result.fontSize,
+      );
+    }).toList();
+    final ordered = updated.where((item) => item.type == 'question').toList()
+      ..sort((a, b) => a.y.compareTo(b.y));
+    var cursorY = 275.0;
+    final positions = <String, double>{};
+    for (final question in ordered) {
+      positions[question.id] = cursorY;
+      cursorY += question.height + 14.0;
+    }
+    _setElements(updated.map((item) {
+      final y = positions[item.id];
+      if (y == null) return item;
+      return ExamElement(id: item.id, type: item.type, x: item.x, y: y,
+        width: item.width, height: item.height, content: item.content, fontSize: item.fontSize);
+    }).toList());
   }
 
   Future<void> _manageQuestions() async {
@@ -762,6 +784,37 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     setState(() { _pageIndex = index; });
   }
 
+  Future<void> _deleteCurrentPage() async {
+    if (_pages.length <= 1) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('يجب أن يحتوي الامتحان على ورقة واحدة على الأقل.')),
+      );
+      return;
+    }
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('حذف الصفحة'),
+        content: Text('هل تريد حذف الورقة ${_pageIndex + 1} وجميع محتوياتها؟'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('إلغاء')),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: Colors.red),
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('حذف'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    setState(() {
+      _pages.removeAt(_pageIndex);
+      _pageIndex = _pageIndex.clamp(0, _pages.length - 1);
+      _dirty = true;
+    });
+    await _save(quiet: true);
+  }
+
 
   @override
   Widget build(BuildContext context) => Directionality(
@@ -773,20 +826,36 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
         title: Text(_title.text.isEmpty ? AppLocale.text('امتحان', 'Exam') : _title.text,
           style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 17)),
         actions: [
-          IconButton(tooltip: 'تصدير PDF', onPressed: () => _exportPdf(), icon: const Icon(Icons.picture_as_pdf, color: Colors.red)),
-          IconButton(tooltip: 'طباعة', onPressed: () => _exportPdf(printAfter: true), icon: const Icon(Icons.print_outlined)),
-          IconButton(tooltip: AppLocale.text('حفظ', 'Save'), onPressed: _saving ? null : () => _save(),
-            icon: const Icon(Icons.save_outlined)),
+          PopupMenuButton<String>(
+            tooltip: 'تصدير أو طباعة',
+            icon: const Icon(Icons.ios_share_outlined),
+            onSelected: (action) {
+              if (action == 'pdf') _exportPdf();
+              if (action == 'print') _exportPdf(printAfter: true);
+            },
+            itemBuilder: (_) => const [
+              PopupMenuItem(value: 'pdf', child: ListTile(
+                leading: Icon(Icons.picture_as_pdf, color: Colors.red),
+                title: Text('تصدير PDF'), contentPadding: EdgeInsets.zero)),
+              PopupMenuItem(value: 'print', child: ListTile(
+                leading: Icon(Icons.print_outlined),
+                title: Text('طباعة'), contentPadding: EdgeInsets.zero)),
+            ],
+          ),
+          IconButton(tooltip: AppLocale.text('حفظ', 'Save'),
+            onPressed: _saving ? null : () => _save(), icon: const Icon(Icons.save_outlined)),
         ],
       ),
       body: Column(children: [
         Container(color: Colors.white, child: Row(children: [
+          const Spacer(),
+          IconButton(onPressed: _deleteCurrentPage, tooltip: 'حذف الصفحة الحالية',
+            icon: const Icon(Icons.delete_outline, color: Colors.red)),
           IconButton(
             onPressed: _pages.length >= 3 ? null : _addPage,
             tooltip: _pages.length >= 3 ? 'وصلت إلى الحد الأقصى: ثلاث صفحات' : 'إضافة صفحة',
             icon: const Icon(Icons.note_add_outlined),
           ),
-          const Spacer(),
           if (_dirty) const Padding(padding: EdgeInsets.symmetric(horizontal: 8),
             child: Text('غير محفوظ', style: TextStyle(color: Colors.deepOrange, fontSize: 11))),
         ])),
@@ -904,6 +973,87 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
 }
 
  
+
+
+class _QuestionEditResult {
+  const _QuestionEditResult(this.text, this.fontSize);
+  final String text;
+  final double fontSize;
+}
+
+class _QuestionEditorPage extends StatefulWidget {
+  const _QuestionEditorPage({required this.initialText, required this.initialFontSize, required this.title});
+  final String initialText;
+  final double initialFontSize;
+  final String title;
+  @override
+  State<_QuestionEditorPage> createState() => _QuestionEditorPageState();
+}
+
+class _QuestionEditorPageState extends State<_QuestionEditorPage> {
+  late final TextEditingController _controller;
+  late double _fontSize;
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(text: widget.initialText);
+    _fontSize = widget.initialFontSize.clamp(12.0, 28.0).toDouble();
+  }
+  @override
+  void dispose() { _controller.dispose(); super.dispose(); }
+  void _save() => Navigator.of(context).pop(_QuestionEditResult(_controller.text, _fontSize));
+
+  @override
+  Widget build(BuildContext context) => Directionality(
+    textDirection: TextDirection.rtl,
+    child: Scaffold(
+      backgroundColor: const Color(0xFFF4F6FA),
+      appBar: AppBar(
+        title: Text(widget.title, style: const TextStyle(fontWeight: FontWeight.w700)),
+        actions: [Padding(
+          padding: const EdgeInsetsDirectional.only(end: 10),
+          child: FilledButton.icon(onPressed: _save, icon: const Icon(Icons.check), label: const Text('حفظ')),
+        )],
+      ),
+      body: SafeArea(child: Column(children: [
+        Container(
+          margin: const EdgeInsets.fromLTRB(14, 12, 14, 8),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: const Color(0xFFE1E6EF))),
+          child: Row(children: [
+            const Icon(Icons.text_fields, color: Color(0xFF53657D)),
+            const SizedBox(width: 10), const Text('حجم الخط'), const Spacer(),
+            IconButton(onPressed: _fontSize <= 12 ? null : () => setState(() => _fontSize = (_fontSize - 1).clamp(12, 28).toDouble()),
+              icon: const Icon(Icons.remove)),
+            Text(_fontSize.toStringAsFixed(0), style: const TextStyle(fontWeight: FontWeight.bold)),
+            IconButton(onPressed: _fontSize >= 28 ? null : () => setState(() => _fontSize = (_fontSize + 1).clamp(12, 28).toDouble()),
+              icon: const Icon(Icons.add)),
+          ]),
+        ),
+        Expanded(child: Container(
+          margin: const EdgeInsets.fromLTRB(14, 4, 14, 14), padding: const EdgeInsets.all(18),
+          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: const Color(0xFFD9E1EC)),
+            boxShadow: const [BoxShadow(color: Color(0x120D1B2A), blurRadius: 18, offset: Offset(0, 5))]),
+          child: TextField(
+            controller: _controller, autofocus: true, expands: true, minLines: null, maxLines: null,
+            keyboardType: TextInputType.multiline, textInputAction: TextInputAction.newline,
+            textDirection: TextDirection.rtl, textAlign: TextAlign.right,
+            textAlignVertical: TextAlignVertical.top, scrollPadding: const EdgeInsets.all(24),
+            style: TextStyle(fontSize: _fontSize, height: 1.55, color: const Color(0xFF172033)),
+            decoration: const InputDecoration(hintText: 'اكتب نص السؤال هنا...',
+              border: InputBorder.none, contentPadding: EdgeInsets.zero),
+          ),
+        )),
+        Padding(padding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
+          child: SizedBox(width: double.infinity,
+            child: FilledButton.icon(onPressed: _save, icon: const Icon(Icons.save_outlined),
+              label: const Text('حفظ السؤال')))),
+      ])),
+    ),
+  );
+}
 
 class _GeometryShape {
   const _GeometryShape(this.kind, this.rect);
