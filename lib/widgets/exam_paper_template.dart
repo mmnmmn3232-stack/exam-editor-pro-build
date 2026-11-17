@@ -34,6 +34,8 @@ class ExamPaperTemplate extends StatelessWidget {
             settings.dateLabel,
             settings.studentNameLabel,
             settings.examTitle,
+            settings.semester,
+            settings.academicYear,
             settings.instruction,
             settings.examTime,
             settings.managerName,
