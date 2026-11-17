@@ -22,6 +22,7 @@ import '../../app/app_locale.dart';
 import '../../data/exam_database.dart';
 import '../../models/exam_document.dart';
 import 'exam_tools_page.dart';
+import '../../widgets/exam_paper_template.dart';
 
 class ExamEditorPage extends StatefulWidget {
   const ExamEditorPage({super.key, required this.document});
@@ -904,22 +905,13 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
                           : Image.asset('assets/images/school_logo.jpg',
                               width: 205 * scale * _sheetSettings.watermarkScale.clamp(0.4, 1.2),
                               height: 205 * scale * _sheetSettings.watermarkScale.clamp(0.4, 1.2), fit: BoxFit.contain))))),
-                  if (!_page.isImportedPdf) Positioned.fill(child: Padding(
-                    padding: EdgeInsets.fromLTRB(10 * scale, 8 * scale, 10 * scale, 8 * scale),
-                    child: Column(children: [
-                      _buildExamHeading(scale),
-                      const Spacer(),
-                      Container(height: 1.2 * scale, color: Colors.black),
-                      Padding(padding: EdgeInsets.only(top: 4 * scale), child: Row(children: [
-                        Expanded(child: Text('اسم المعلم: ${_sheetSettings.teacherName}',
-                          style: TextStyle(color: Colors.black, fontSize: 8 * scale))),
-                        Expanded(child: Text(_pageIndex < _pages.length - 1
-                          ? 'للأسئلة بقية في الورقة التالية <<<' : 'انتهت الأسئلة، مع تمنياتنا لكم بالتوفيق',
-                          textAlign: TextAlign.end, style: TextStyle(color: const Color(0xFFB32626),
-                            fontSize: 8 * scale, fontWeight: FontWeight.bold))),
-                      ])),
-                    ]),
-                  )),
+                  if (!_page.isImportedPdf)
+                    Positioned.fill(child: ExamPaperTemplate(
+                      settings: _sheetSettings,
+                      subject: _subject.text,
+                      pageNumber: _pageIndex + 1,
+                      totalPages: _pages.length,
+                    )),
                   for (final element in _page.elements)
                     Positioned(left: element.x * scale, top: element.y * scale,
                       width: element.width * scale, height: element.height * scale,
