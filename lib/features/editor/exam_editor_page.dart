@@ -236,7 +236,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
   void _setElements(List<ExamElement> elements) {
     setState(() {
       final page = _page;
-      _pages[_pageIndex] = ExamPage(width: page.width, height: page.height, elements: elements);
+      _pages[_pageIndex] = ExamPage(width: page.width, height: page.height, isImportedPdf: page.isImportedPdf, elements: elements);
       _dirty = true;
     });
     _save(quiet: true);
@@ -299,7 +299,8 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
               final bounds = line.bounds;
               final x = (bounds.left * scaleX).clamp(0.0, 590.0).toDouble();
               final y = (bounds.top * scaleY).clamp(0.0, 837.0).toDouble();
-              final width = (bounds.width * scaleX).clamp(24.0, 595.0 - x).toDouble();
+              final availableWidth = (595.0 - x).clamp(1.0, 595.0).toDouble();
+              final width = (bounds.width * scaleX).clamp(1.0, availableWidth).toDouble();
               final height = (bounds.height * scaleY).clamp(16.0, 100.0).toDouble();
               elements.add(ExamElement(
                 id: _uuid.v4(),
@@ -331,7 +332,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
             } else {
               pagesWithExtractedText++;
             }
-            importedPages.add(ExamPage(elements: elements));
+            importedPages.add(ExamPage(isImportedPdf: true, elements: elements));
           } finally {
             await page.close();
           }
@@ -538,7 +539,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     final x = (element.x + delta.dx / scale).clamp(0.0, page.width - element.width);
     final y = (element.y + delta.dy / scale).clamp(0.0, page.height - element.height);
     setState(() {
-      _pages[_pageIndex] = ExamPage(width: page.width, height: page.height, elements: page.elements.map((e) => e.id == element.id
+      _pages[_pageIndex] = ExamPage(width: page.width, height: page.height, isImportedPdf: page.isImportedPdf, elements: page.elements.map((e) => e.id == element.id
         ? ExamElement(id: e.id, type: e.type, x: x, y: y, width: e.width, height: e.height, content: e.content)
         : e).toList());
       _dirty = true;
