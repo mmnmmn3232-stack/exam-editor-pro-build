@@ -6,7 +6,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:file_picker/file_picker.dart';
-import 'package:pdfx/pdfx.dart';
+import 'package:pdfx/pdfx.dart' as pdfx;
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:flutter/rendering.dart';
@@ -261,7 +261,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
       final root = await getApplicationDocumentsDirectory();
       final folder = Directory(p.join(root.path, 'ProfessionalExamEditor', 'ImportedPdf'));
       await folder.create(recursive: true);
-      final document = await PdfDocument.openFile(source.path);
+      final document = await pdfx.PdfDocument.openFile(source.path);
       final importedPages = <ExamPage>[];
       try {
         for (var i = 1; i <= document.pagesCount; i++) {
@@ -269,7 +269,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
           try {
             final rendered = await page.render(
               width: (page.width * 2).round(), height: (page.height * 2).round(),
-              format: PdfPageImageFormat.png,
+              format: pdfx.PdfPageImageFormat.png,
             );
             if (rendered == null) continue;
             final imageFile = File(p.join(folder.path, '${_uuid.v4()}.png'));
