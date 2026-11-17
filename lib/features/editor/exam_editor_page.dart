@@ -143,12 +143,18 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
         await Printing.layoutPdf(onLayout: (_) async => bytes, name: 'exam.pdf');
       } else {
         await Share.shareXFiles([XFile(file.path)], text: 'نسخة PDF من الامتحان');
-        if (mounted) ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('تم حفظ PDF: ${file.path}')));
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('تم حفظ PDF: ${file.path}')),
+          );
+        }
       }
     } catch (e) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('تعذر تصدير PDF: $e')));
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('تعذر تصدير PDF: $e')),
+        );
+      }
     } finally {
       if (mounted && _pageIndex != originalPage) setState(() => _pageIndex = originalPage);
     }
