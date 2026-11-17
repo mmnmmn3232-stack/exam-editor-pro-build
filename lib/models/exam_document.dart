@@ -62,8 +62,11 @@ class ExamSheetSettings {
     this.gradeLabel = 'الصف:',
     this.subjectLabel = 'المادة:',
     this.dateLabel = 'التاريخ:',
-    this.examTitle = 'اختبار شهر نوفمبر للعام الدراسي 2027/2026م',
+    this.examTitle = 'اختبار مادة الرياضيات',
     this.instruction = 'أجب مستعيناً بالله عن جميع الأسئلة الآتية:',
+    this.examTime = 'ساعتان',
+    this.studentNameLabel = 'اسم الطالب:',
+    this.logoPath,
     this.showWatermark = true,
     this.watermarkOpacity = 0.08,
     this.watermarkScale = 0.55,
@@ -75,6 +78,9 @@ class ExamSheetSettings {
   final String dateLabel;
   final String examTitle;
   final String instruction;
+  final String examTime;
+  final String studentNameLabel;
+  final String? logoPath;
   final bool showWatermark;
   final double watermarkOpacity;
   final double watermarkScale;
@@ -86,6 +92,9 @@ class ExamSheetSettings {
     'date_label': dateLabel,
     'exam_title': examTitle,
     'instruction': instruction,
+    'exam_time': examTime,
+    'student_name_label': studentNameLabel,
+    'logo_path': logoPath,
     'show_watermark': showWatermark,
     'watermark_opacity': watermarkOpacity,
     'watermark_scale': watermarkScale,
@@ -104,6 +113,9 @@ class ExamSheetSettings {
           'اختبار شهر نوفمبر للعام الدراسي 2027/2026م',
       instruction: map['instruction'] as String? ??
           'أجب مستعيناً بالله عن جميع الأسئلة الآتية:',
+      examTime: map['exam_time'] as String? ?? 'ساعتان',
+      studentNameLabel: map['student_name_label'] as String? ?? 'اسم الطالب:',
+      logoPath: map['logo_path'] as String?,
       showWatermark: map['show_watermark'] as bool? ?? true,
       watermarkOpacity: (map['watermark_opacity'] as num?)?.toDouble() ?? 0.08,
       watermarkScale: (map['watermark_scale'] as num?)?.toDouble() ?? 0.55,
