@@ -744,6 +744,8 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     return remaining.substring(0, best);
   }
 
+  /// Keeps each logical question intact on a single A4 page.
+  /// A question may use multiple lines, but must fit the printable area.
   List<ExamElement> _buildQuestionSegments({
     required String groupId,
     required String content,
@@ -752,31 +754,19 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     required bool isItalic,
     required String alignment,
   }) {
-    var remaining = content;
-    final chunks = <String>[];
-    while (remaining.isNotEmpty) {
-      final fullHeight = _measureQuestionHeight(remaining, fontSize,
-        isBold: isBold, isItalic: isItalic);
-      if (fullHeight <= _questionBottomY - _questionStartY - 8) {
-        chunks.add(remaining);
-        remaining = '';
-      } else {
-        final chunk = _takeQuestionSegment(remaining, fontSize,
-          isBold: isBold, isItalic: isItalic);
-        chunks.add(chunk);
-        remaining = remaining.substring(chunk.length);
-      }
+    final height = _measureQuestionHeight(content, fontSize,
+      isBold: isBold, isItalic: isItalic);
+    final maxHeight = _questionBottomY - _questionStartY - 8;
+    if (height > maxHeight) {
+      throw StateError('نص السؤال أطول من المساحة المتاحة في صفحة واحدة؛ اختصر السؤال أو قلّل حجم الخط.');
     }
-    if (chunks.isEmpty) chunks.add('');
-    return List.generate(chunks.length, (index) => ExamElement(
+    return [ExamElement(
       id: _uuid.v4(), type: 'question', x: 58, y: _questionStartY,
-      width: _questionWidth,
-      height: _measureQuestionHeight(chunks[index], fontSize,
-        isBold: isBold, isItalic: isItalic),
-      content: chunks[index], fontSize: fontSize, isBold: isBold,
+      width: _questionWidth, height: height,
+      content: content, fontSize: fontSize, isBold: isBold,
       isItalic: isItalic, textAlignment: alignment,
-      questionGroupId: groupId, segmentIndex: index, segmentCount: chunks.length,
-    ));
+      questionGroupId: groupId, segmentIndex: 0, segmentCount: 1,
+    )];
   }
 
   List<ExamElement> _logicalQuestions() {
@@ -860,13 +850,21 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     var pageIndex = 0;
     var cursorY = _questionStartY;
     for (final question in orderedGroups) {
-      final segments = _buildQuestionSegments(
-        groupId: question.questionGroupId ?? question.id,
-        content: question.content,
-        fontSize: question.fontSize ?? 15,
-        isBold: question.isBold, isItalic: question.isItalic,
-        alignment: question.textAlignment,
-      );
+      List<ExamElement> segments;
+      try {
+        segments = _buildQuestionSegments(
+          groupId: question.questionGroupId ?? question.id,
+          content: question.content,
+          fontSize: question.fontSize ?? 15,
+          isBold: question.isBold, isItalic: question.isItalic,
+          alignment: question.textAlignment,
+        );
+      } on StateError catch (error) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(error.message)),
+        );
+        return;
+      }
       for (final segment in segments) {
         if (cursorY + segment.height > _questionBottomY && cursorY > _questionStartY) {
           pageIndex++;
