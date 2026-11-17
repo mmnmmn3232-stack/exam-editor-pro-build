@@ -806,29 +806,25 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
       builder: (_) => ExamQuestionsPage(
         questions: _pages.expand((page) => page.elements)
             .where((element) => element.type == 'question').toList(),
-        onEdit: (question) {
-          Navigator.of(context).pop();
-          _edit(question);
-        },
+        onEdit: (question) => _edit(question),
         onDelete: (question) {
           for (var index = 0; index < _pages.length; index++) {
             final page = _pages[index];
             if (page.elements.any((element) => element.id == question.id)) {
-              _pages[index] = ExamPage(
-                width: page.width, height: page.height,
-                isImportedPdf: page.isImportedPdf,
-                elements: page.elements.where((element) => element.id != question.id).toList(),
-              );
-              _dirty = true;
+              setState(() {
+                _pages[index] = ExamPage(
+                  width: page.width, height: page.height,
+                  isImportedPdf: page.isImportedPdf,
+                  elements: page.elements.where((element) => element.id != question.id).toList(),
+                );
+                _dirty = true;
+              });
               _save(quiet: true);
               break;
             }
           }
         },
-        onAdd: () {
-          Navigator.of(context).pop();
-          _add('question');
-        },
+        onAdd: () => _add('question'),
       ),
     ));
     if (mounted) setState(() {});
