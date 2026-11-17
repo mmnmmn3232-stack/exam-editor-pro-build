@@ -544,15 +544,25 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
                 final regionHeight = ((bottom - block.top) * scaleY + 8)
                     .clamp(24.0, 180.0)
                     .toDouble();
-                ocrElements.add(ExamElement(
-                  id: _uuid.v4(),
-                  type: 'text',
-                  x: 28,
-                  y: top.clamp(0.0, 830.0).toDouble(),
-                  width: 539,
-                  height: regionHeight,
-                  content: content,
-                ));
+                final lines = content
+                    .split('\n')
+                    .map((line) => line.trim())
+                    .where((line) => line.isNotEmpty)
+                    .toList();
+                final lineHeight = (regionHeight / lines.length)
+                    .clamp(18.0, 42.0)
+                    .toDouble();
+                for (var lineIndex = 0; lineIndex < lines.length; lineIndex++) {
+                  ocrElements.add(ExamElement(
+                    id: _uuid.v4(),
+                    type: 'text',
+                    x: 28,
+                    y: (top + lineIndex * lineHeight).clamp(0.0, 830.0).toDouble(),
+                    width: 539,
+                    height: lineHeight,
+                    content: lines[lineIndex],
+                  ));
+                }
               }
 
               if (ocrElements.isNotEmpty) {
