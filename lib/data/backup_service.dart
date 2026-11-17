@@ -65,8 +65,13 @@ class BackupService {
       throw const FormatException('صيغة النسخة الاحتياطية غير مدعومة');
     }
     final appDocuments = await getApplicationDocumentsDirectory();
-    final assets = Directory(p.join(appDocuments.path, 'ProfessionalExamEditor', 'RestoredAssets'));
-    await assets.create(recursive: true);
+    final appRoot = Directory(p.join(appDocuments.path, 'ProfessionalExamEditor'));
+    final imageAssets = Directory(p.join(appRoot.path, 'Assets', 'Images'));
+    final pdfAssets = Directory(p.join(appRoot.path, 'ImportedPdf', 'PageImages'));
+    final brandingAssets = Directory(p.join(appRoot.path, 'Branding'));
+    await imageAssets.create(recursive: true);
+    await pdfAssets.create(recursive: true);
+    await brandingAssets.create(recursive: true);
     var imported = 0;
     for (final raw in decoded['documents'] as List<dynamic>) {
       if (raw is! Map<String, dynamic>) throw const FormatException('بيانات أحد الامتحانات غير صالحة');
@@ -82,7 +87,8 @@ class BackupService {
           final parts = value.split('|');
           if (parts.length != 3) throw const FormatException('بيانات صورة غير صالحة في النسخة');
           final extension = p.extension(p.basename(parts[1]));
-          final target = File(p.join(assets.path, 'restored_${DateTime.now().microsecondsSinceEpoch}_${imported}_${p.basenameWithoutExtension(parts[1])}${extension.isEmpty ? '.png' : extension}'));
+          final destination = item['type'] == 'pdf_background' ? pdfAssets : imageAssets;
+          final target = File(p.join(destination.path, 'restored_${DateTime.now().microsecondsSinceEpoch}_${imported}_${p.basenameWithoutExtension(parts[1])}${extension.isEmpty ? '.png' : extension}'));
           await target.writeAsBytes(base64Decode(parts[2]), flush: true);
           item['content'] = target.path;
         }
@@ -93,7 +99,7 @@ class BackupService {
         final parts = logoValue.split('|');
         if (parts.length != 3) throw const FormatException('بيانات شعار غير صالحة في النسخة');
         final extension = p.extension(p.basename(parts[1]));
-        final target = File(p.join(assets.path, 'restored_logo_${DateTime.now().microsecondsSinceEpoch}${extension.isEmpty ? '.png' : extension}'));
+        final target = File(p.join(brandingAssets.path, 'restored_logo_${DateTime.now().microsecondsSinceEpoch}${extension.isEmpty ? '.png' : extension}'));
         await target.writeAsBytes(base64Decode(parts[2]), flush: true);
         sheetSettings!['logo_path'] = target.path;
       }
