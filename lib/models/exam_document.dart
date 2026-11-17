@@ -56,12 +56,14 @@ class ExamSheetSettings {
     this.headerLines = const [
       'الجمهورية اليمنية',
       'وزارة التربية والتعليم',
-      'مدرسة: .........................',
+      'مكتب التربية والتعليم محافظة / ........',
+      'إدارة التربية والتعليم مديرية / ........',
+      'مدارس / مدرسة: ........',
     ],
     this.gradeLabel = 'الصف:',
     this.subjectLabel = 'المادة:',
     this.dateLabel = 'التاريخ:',
-    this.examTitle = 'اختبار مادة الرياضيات',
+    this.examTitle = 'امتحان نهاية الفصل الدراسي',
     this.semester = 'الأول',
     this.academicYear = '1448هـ',
     this.instruction = 'أجب مستعيناً بالله عن جميع الأسئلة الآتية:',
@@ -126,7 +128,7 @@ class ExamSheetSettings {
          List.generate(savedLines.length, (index) => savedLines[index] == legacyHeader[index]).every((same) => same));
     return ExamSheetSettings(
       headerLines: usesPreviousDefault
-          ? const ['الجمهورية اليمنية', 'وزارة التربية والتعليم', 'مدرسة: .........................']
+          ? const ['الجمهورية اليمنية', 'وزارة التربية والتعليم', 'مكتب التربية والتعليم محافظة / ........', 'إدارة التربية والتعليم مديرية / ........', 'مدارس / مدرسة: ........']
           : savedLines,
       gradeLabel: map['grade_label'] as String? ?? 'الصف:',
       subjectLabel: map['subject_label'] as String? ?? 'المادة:',
