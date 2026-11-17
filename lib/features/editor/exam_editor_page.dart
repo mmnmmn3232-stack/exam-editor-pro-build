@@ -326,12 +326,12 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
 
             if (elements.isEmpty) {
               pagesWithoutText++;
-              continue;
             }
 
-            // Preserve non-text artwork (logos, table rules and vector drawings)
-            // as a page layer. White out only extracted text rectangles, then place
-            // the same text back as independent editable elements above that layer.
+            // Every PDF page is retained. Pages without extractable text remain
+            // as a complete visual background; no OCR is attempted.
+            // For text-bearing pages, mask extracted text and restore it as
+            // independent editable elements above the original artwork.
             final renderWidth = (page.width * 2).round();
             final renderHeight = (page.height * 2).round();
             final rendered = await page.render(
@@ -385,7 +385,9 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
               }
             }
 
-            pagesWithText++;
+            if (elements.any((element) => element.type == 'text')) {
+              pagesWithText++;
+            }
             importedPages.add(ExamPage(
               width: 595,
               height: 842,
@@ -402,15 +404,8 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
       }
 
       if (!mounted) return;
-      if (importedPages.isEmpty) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              'لم يُعثر على نص رقمي قابل للتحرير في الملف. الملفات الممسوحة ضوئياً بالكامل غير مدعومة.',
-            ),
-          ),
-        );
-        return;
+      if (importedPages.length != renderedDocument.pagesCount) {
+        throw StateError('لم يتم الاحتفاظ بجميع صفحات PDF؛ أُلغي الاستيراد لتجنب فقد المحتوى.');
       }
 
       setState(() {
@@ -421,13 +416,12 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
       });
       await _save(quiet: true);
       if (mounted) {
-        final skipped = pagesWithoutText == 0
-            ? ''
-            : ' تم تجاوز $pagesWithoutText صفحة لا تحتوي نصاً رقمياً قابلاً للاستخراج.';
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              'تم استيراد $pagesWithText صفحة بعناصر نصية قابلة للتحرير.$skipped',
+              'تم استيراد جميع الصفحات وعددها ${importedPages.length}. '
+              'الصفحات ذات النص الرقمي: $pagesWithText، '
+              'والصفحات المحفوظة كخلفية دون OCR: $pagesWithoutText.',
             ),
           ),
         );
