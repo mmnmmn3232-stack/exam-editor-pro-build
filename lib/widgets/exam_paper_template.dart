@@ -24,8 +24,26 @@ class ExamPaperTemplate extends StatelessWidget {
     builder: (context, constraints) => Stack(
       fit: StackFit.expand,
       children: [
-        CustomPaint(
-          painter: _ExamPaperPainter(settings, subject, pageNumber, totalPages),
+        Semantics(
+          container: true,
+          label: [
+            ...settings.headerLines,
+            settings.gradeLabel,
+            settings.subjectLabel,
+            settings.dateLabel,
+            settings.studentNameLabel,
+            settings.examTitle,
+            settings.instruction,
+            settings.examTime,
+            settings.managerName,
+            settings.teacherName,
+            subject,
+            'صفحة $pageNumber من $totalPages',
+            if (settings.logoPath != null) 'شعار مخصص',
+          ].where((value) => value.trim().isNotEmpty).join('، '),
+          child: CustomPaint(
+            painter: _ExamPaperPainter(settings, subject, pageNumber, totalPages),
+          ),
         ),
         Positioned(
           left: constraints.maxWidth * 270 / 595,
