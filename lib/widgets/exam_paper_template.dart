@@ -100,7 +100,7 @@ class _ExamPaperPainter extends CustomPainter {
     box(c,const Rect.fromLTWH(553,223,25,361),fill:paleBlue,stroke:blue,sw:1.2,radius:8);
     label(c,'السؤال الأول',const Rect.fromLTWH(554,320,23,160),size:7,color:const Color(0xFF34718C),align:TextAlign.center,vertical:true);
     label(c,'١٠ درجات',const Rect.fromLTWH(18,330,22,150),size:7,color:const Color(0xFF34718C),align:TextAlign.center,vertical:true);
-    const heights=[32.0,32.0,32.0,32.0,54.0,54.0,32.0,54.0,54.0,32.0];
+    const heights=[28.0,28.0,28.0,28.0,44.0,44.0,28.0,44.0,44.0,28.0];
     double y=225;
     for(int i=0;i<heights.length;i++){final h=heights[i];
       box(c,Rect.fromLTWH(45,y,508,h),stroke:lilac,sw:.8,radius:3);
