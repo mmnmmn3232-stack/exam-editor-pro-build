@@ -83,13 +83,47 @@ void main() {
       'تعليمات مخصصة للاختبار',
       'ثلاث ساعات',
       'اسم المتقدم:',
+      'مدير المدرسة:',
       'مدير تجريبي',
+      'معلم المادة:',
       'معلم تجريبي',
+      'للأسئلة بقية في الورقة التالية',
       'الفيزياء',
       'صفحة 2 من 3',
     ]) {
       expect(semanticsWidget.properties.label, contains(expected), reason: 'Missing setting: $expected');
     }
+  });
+
+  testWidgets('final page footer shows the success message', (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(
+        body: SizedBox(
+          width: 595,
+          height: 842,
+          child: ExamPaperTemplate(
+            settings: const ExamSheetSettings(),
+            subject: 'الرياضيات',
+            pageNumber: 2,
+            totalPages: 2,
+          ),
+        ),
+      ),
+    ));
+
+    final semantics = tester.widget<Semantics>(
+      find.descendant(
+        of: find.byType(ExamPaperTemplate),
+        matching: find.byWidgetPredicate(
+          (widget) => widget is Semantics &&
+              widget.properties.label?.contains('مع تمنياتنا لكم بالتوفيق والنجاح') == true,
+        ),
+      ),
+    );
+    expect(semantics.properties.label, contains('مدير المدرسة: محسن هيثم العمري'));
+    expect(semantics.properties.label, contains('معلم المادة:'));
+    expect(semantics.properties.label, contains('مع تمنياتنا لكم بالتوفيق والنجاح'));
+    expect(semantics.properties.label, isNot(contains('للأسئلة بقية في الورقة التالية')));
   });
 
 }
