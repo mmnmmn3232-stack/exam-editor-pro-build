@@ -780,6 +780,112 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
       : e).toList());
   }
 
+  Future<void> _manageQuestions() async {
+    final questions = _page.elements.where((element) => element.type == 'question').toList();
+    final selected = await showModalBottomSheet<ExamElement>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (sheetContext) => StatefulBuilder(
+        builder: (context, setSheetState) => Container(
+          height: MediaQuery.of(context).size.height * 0.72,
+          decoration: const BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+          ),
+          child: Column(children: [
+            const SizedBox(height: 10),
+            Container(width: 42, height: 4,
+              decoration: BoxDecoration(color: Colors.black26, borderRadius: BorderRadius.circular(8))),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(18, 18, 18, 12),
+              child: Row(children: [
+                const Icon(Icons.format_list_bulleted, color: Color(0xFF6750A4)),
+                const SizedBox(width: 10),
+                const Expanded(child: Text('إدارة أسئلة الورقة',
+                  style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold))),
+                Text('${questions.length} سؤال',
+                  style: const TextStyle(color: Colors.black54)),
+              ]),
+            ),
+            const Divider(height: 1),
+            Expanded(
+              child: questions.isEmpty
+                ? const Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
+                    Icon(Icons.quiz_outlined, size: 46, color: Colors.black38),
+                    SizedBox(height: 10),
+                    Text('لا توجد أسئلة في هذه الورقة بعد',
+                      style: TextStyle(color: Colors.black54)),
+                  ]))
+                : ListView.separated(
+                    padding: const EdgeInsets.all(14),
+                    itemCount: questions.length,
+                    separatorBuilder: (_, __) => const SizedBox(height: 10),
+                    itemBuilder: (context, index) {
+                      final question = questions[index];
+                      return Container(
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFF7F7FA),
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(color: const Color(0xFFE4E2EC)),
+                        ),
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                          Row(children: [
+                            CircleAvatar(radius: 15,
+                              backgroundColor: const Color(0xFFEAE5F5),
+                              child: Text('${index + 1}',
+                                style: const TextStyle(color: Color(0xFF514477), fontSize: 12))),
+                            const SizedBox(width: 9),
+                            const Expanded(child: Text('السؤال',
+                              style: TextStyle(fontWeight: FontWeight.bold))),
+                            IconButton(
+                              tooltip: 'حذف السؤال',
+                              onPressed: () {
+                                _setElements(_page.elements
+                                  .where((element) => element.id != question.id).toList());
+                                setSheetState(() => questions.removeWhere(
+                                  (element) => element.id == question.id));
+                              },
+                              icon: const Icon(Icons.delete_outline, color: Colors.redAccent),
+                            ),
+                          ]),
+                          Align(
+                            alignment: Alignment.centerRight,
+                            child: Text(question.content.trim().isEmpty
+                                ? 'سؤال فارغ' : question.content,
+                              maxLines: 3, overflow: TextOverflow.ellipsis,
+                              textDirection: TextDirection.rtl,
+                              textAlign: TextAlign.right,
+                              style: const TextStyle(fontSize: 14)),
+                          ),
+                          const SizedBox(height: 8),
+                          SizedBox(height: 42,
+                            child: FilledButton.tonalIcon(
+                              onPressed: () => Navigator.pop(sheetContext, question),
+                              icon: const Icon(Icons.edit_outlined, size: 18),
+                              label: const Text('تعديل السؤال'),
+                            )),
+                        ]),
+                      );
+                    },
+                  ),
+            ),
+            SafeArea(top: false, child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 14),
+              child: SizedBox(width: double.infinity,
+                child: OutlinedButton(
+                  onPressed: () => Navigator.pop(sheetContext),
+                  child: const Text('إغلاق'),
+                )),
+            )),
+          ]),
+        ),
+      ),
+    );
+    if (selected != null && mounted) await _edit(selected);
+  }
+
   void _move(ExamElement element, Offset delta, double scale) {
     final page = _page;
     final x = (element.x + delta.dx / scale).clamp(0.0, page.width - element.width);
@@ -943,10 +1049,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
           child: Row(children: [
             Expanded(child: _tool(Icons.add, 'إنشاء سؤال', () => _add('question'))),
             const SizedBox(width: 6),
-            Expanded(child: _tool(Icons.edit_note, 'تعديل الأسئلة', () {
-              final selected = _page.elements.where((e) => e.id == _selectedId);
-              if (selected.isNotEmpty) _edit(selected.first);
-            })),
+            Expanded(child: _tool(Icons.edit_note, 'تعديل الأسئلة', _manageQuestions)),
             const SizedBox(width: 6),
             Expanded(child: _tool(Icons.article_outlined, 'الترويسة', _editSheetSettings)),
           ])),
