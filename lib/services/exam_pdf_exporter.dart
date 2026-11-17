@@ -119,7 +119,7 @@ class ExamPdfExporter {
     _rect(g,const Rect.fromLTWH(15,809,565,3),purple,0,fill:purple);
     _rect(g,const Rect.fromLTWH(15,815,565,18),purple,1,fill:[255,252,255]);
     _text(g,'للأسئلة بقية في الورقة التالية',const Rect.fromLTWH(25,815,350,17),size:7,align:sfpdf.PdfTextAlignment.center);
-    _text(g,'صفحة ${pageNumber} من ${totalPages}',const Rect.fromLTWH(400,815,165,17),size:6.5,align:sfpdf.PdfTextAlignment.center);
+    _text(g,'صفحة $pageNumber من $totalPages',const Rect.fromLTWH(400,815,165,17),size:6.5,align:sfpdf.PdfTextAlignment.center);
   }
 
   Future<void> _drawElement(sfpdf.PdfGraphics g, ExamElement e) async {
@@ -128,7 +128,7 @@ class ExamPdfExporter {
       case 'image':
       case 'pdf_background':
         final file=File(e.content);
-        if(!await file.exists()) throw StateError('الصورة المرتبطة بالعنصر غير موجودة: '+e.content);
+        if(!await file.exists()) throw StateError('الصورة المرتبطة بالعنصر غير موجودة: ${e.content}');
         g.drawImage(sfpdf.PdfBitmap(await file.readAsBytes()),bounds);
         return;
       case 'geometry': _drawGeometry(g,e); return;
@@ -222,7 +222,7 @@ class ExamPdfExporter {
     Future<void> addAsset(String path) async {
       if(path.isEmpty||assets.containsKey(path)) return;
       final file=File(path);
-      if(!await file.exists()) throw StateError('تعذر تضمين ملف المشروع المفقود: ${path}');
+      if(!await file.exists()) throw StateError('تعذر تضمين ملف المشروع المفقود: $path');
       assets[path]=base64Encode(await file.readAsBytes());
     }
     for(final rawPage in json['pages'] as List<dynamic>? ?? const []) {
@@ -255,10 +255,10 @@ class ExamPdfExporter {
       var index=0;
       Future<String> restoreAsset(String oldPath) async {
         final encoded=assets[oldPath];
-        if(encoded is! String) throw StateError('ملف مرفق غير موجود في أرشيف المشروع: ${oldPath}');
+        if(encoded is! String) throw StateError('ملف مرفق غير موجود في أرشيف المشروع: $oldPath');
         final ext=p.extension(oldPath);
         final safe=RegExp(r'^\.[a-zA-Z0-9]{1,8}$').hasMatch(ext)?ext:'.bin';
-        final output=File(p.join(assetDirectory.path,'asset_${index++}${safe}'));
+        final output=File(p.join(assetDirectory.path,'asset_${index++}$safe'));
         await output.writeAsBytes(base64Decode(encoded),flush:true);
         return output.path;
       }
