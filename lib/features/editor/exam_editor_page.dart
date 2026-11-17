@@ -202,7 +202,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
       final folder = Directory(p.join(root.path, 'ProfessionalExamEditor', 'Exports'));
       await folder.create(recursive: true);
       final file = File(p.join(folder.path,
-          'exam_\${DateTime.now().millisecondsSinceEpoch}.pdf'));
+          'exam_${DateTime.now().millisecondsSinceEpoch}.pdf'));
       await file.writeAsBytes(bytes, flush: true);
       if (!mounted) return;
       if (printAfter) {
@@ -211,14 +211,14 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
         await Share.shareXFiles([XFile(file.path)], text: 'نسخة PDF من الامتحان');
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('تم حفظ PDF: \${file.path}')),
+            SnackBar(content: Text('تم حفظ PDF: ${file.path}')),
           );
         }
       }
     } catch (error) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('تعذر تصدير PDF: \${error}')),
+          SnackBar(content: Text('تعذر تصدير PDF: ${error}')),
         );
       }
     }
