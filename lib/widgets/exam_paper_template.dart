@@ -1,3 +1,6 @@
+// Flutter Material widgets and painting APIs are required by this template.
+// ignore_for_file: deprecated_member_use
+
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../models/exam_document.dart';
@@ -75,12 +78,12 @@ class _ExamPaperPainter extends CustomPainter {
     for(final r in heads){box(c,r,fill:const Color(0xFFFCFBFD),sw:1.3,radius:13);hatch(c,r);}
     final lines=settings.headerLines.isEmpty?const ['الجمهورية اليمنية','وزارة التربية والتعليم','اسم المدرسة']:settings.headerLines;
     for(int i=0;i<lines.length&&i<4;i++){label(c,lines[i],Rect.fromLTWH(410,25+i*19,160,17),size:i==0?10:8,color:i==0?Colors.black:const Color(0xFF30245E));}
-    label(c,settings.examTitle.isEmpty?'اختبار مادة '+subject:settings.examTitle,const Rect.fromLTWH(210,78,184,25),size:9.5,color:const Color(0xFF39804A),align:TextAlign.center);
-    label(c,settings.gradeLabel+' ................',const Rect.fromLTWH(22,21,166,16),size:8,color:const Color(0xFF30245E));
-    label(c,settings.subjectLabel+' '+subject,const Rect.fromLTWH(22,40,166,16),size:8,color:const Color(0xFF30245E));
+    label(c,settings.examTitle.isEmpty?'اختبار مادة $subject':settings.examTitle,const Rect.fromLTWH(210,78,184,25),size:9.5,color:const Color(0xFF39804A),align:TextAlign.center);
+    label(c,'${settings.gradeLabel} ................',const Rect.fromLTWH(22,21,166,16),size:8,color:const Color(0xFF30245E));
+    label(c,'${settings.subjectLabel} $subject',const Rect.fromLTWH(22,40,166,16),size:8,color:const Color(0xFF30245E));
     label(c,'الفصل الدراسي: الأول',const Rect.fromLTWH(22,59,166,16),size:8,color:const Color(0xFF30245E));
     label(c,'التاريخ: ................',const Rect.fromLTWH(22,78,166,16),size:8,color:const Color(0xFF30245E));
-    label(c,'الزمن: '+settings.examTime,const Rect.fromLTWH(22,97,166,15),size:8,color:const Color(0xFF30245E));
+    label(c,'الزمن: ${settings.examTime}',const Rect.fromLTWH(22,97,166,15),size:8,color:const Color(0xFF30245E));
 
     c.drawRect(const Rect.fromLTWH(12,121,571,3),Paint()..color=purple);
     const table=Rect.fromLTWH(15,130,565,54); box(c,table,radius:5);
@@ -126,8 +129,8 @@ class _ExamPaperPainter extends CustomPainter {
     c.drawRect(const Rect.fromLTWH(15,809,565,3),Paint()..color=purple);
     box(c,const Rect.fromLTWH(15,815,565,18),fill:const Color(0xFFFFFCFF),sw:1,radius:5);
     label(c,'للأسئلة بقية في الورقة التالية (الثانية)',const Rect.fromLTWH(25,815,350,17),size:7,align:TextAlign.center);
-    label(c,settings.teacherName.isEmpty?'اسم المعلم: ................':'م / '+settings.teacherName,const Rect.fromLTWH(390,815,180,17),size:7,color:const Color(0xFF9B6A32),align:TextAlign.center);
-    label(c,'صفحة '+pageNumber.toString()+' من '+totalPages.toString(),const Rect.fromLTWH(235,795,120,12),size:6.5,align:TextAlign.center);
+    label(c,settings.teacherName.isEmpty?'اسم المعلم: ................':'م / ${settings.teacherName}',const Rect.fromLTWH(390,815,180,17),size:7,color:const Color(0xFF9B6A32),align:TextAlign.center);
+    label(c,'صفحة $pageNumber من $totalPages',const Rect.fromLTWH(235,795,120,12),size:6.5,align:TextAlign.center);
     c.restore();
   }
 
