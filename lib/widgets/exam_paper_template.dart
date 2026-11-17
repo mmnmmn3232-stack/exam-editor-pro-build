@@ -199,7 +199,7 @@ class _ExamPaperTextPainter extends CustomPainter {
 
     // Thick horizontal separators visually divide consecutive question blocks.
     final separatorPaint = Paint()
-      ..color = const Color(0xFF29232D)
+      ..color = const Color(0xFF9C27B0)
       ..strokeWidth = 2.6
       ..strokeCap = StrokeCap.square;
     for (var index = 0; index < questions.length - 1; index++) {
@@ -217,9 +217,9 @@ class _ExamPaperTextPainter extends CustomPainter {
 
     // Side rails follow each question element's actual vertical extent.
     // Their width remains fixed while their height expands or contracts with the question.
-    final railFill = Paint()..color = const Color(0xFFDDF3FC);
-    final railStroke = Paint()..color = const Color(0xFF78B8D2)
-      ..style = PaintingStyle.stroke..strokeWidth = 1.2;
+    final railFill = Paint()..color = const Color(0xFFB9DFEF);
+    final railStroke = Paint()..color = const Color(0xFF438EAD)
+      ..style = PaintingStyle.stroke..strokeWidth = 1.4;
     for (var index = 0; index < questions.length; index++) {
       final question = questions[index];
       final top = question.y.clamp(232.0, 758.0).toDouble();
@@ -227,9 +227,9 @@ class _ExamPaperTextPainter extends CustomPainter {
       final railHeight = bottom - top;
       if (railHeight < 12) continue;
       final leftRail = RRect.fromRectAndRadius(
-        Rect.fromLTWH(18, top, 24, railHeight), const Radius.circular(8));
+        Rect.fromLTWH(34, top, 20, railHeight), const Radius.circular(7));
       final rightRail = RRect.fromRectAndRadius(
-        Rect.fromLTWH(553, top, 24, railHeight), const Radius.circular(8));
+        Rect.fromLTWH(541, top, 20, railHeight), const Radius.circular(7));
       c.drawRRect(leftRail, railFill);
       c.drawRRect(leftRail, railStroke);
       c.drawRRect(rightRail, railFill);
