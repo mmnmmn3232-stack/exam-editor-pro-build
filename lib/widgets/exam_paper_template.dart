@@ -230,7 +230,7 @@ class _ExamPaperPainter extends CustomPainter {
     c.drawLine(const Offset(407, 782), const Offset(407, 820), Paint()..color = purple..strokeWidth = 0.8);
     label(c, 'مدير المدرسة: ${settings.managerName.isEmpty ? '................' : settings.managerName}',
       managerCell.deflate(3), size: 6.7, align: TextAlign.center, color: ink, maxLines: 2);
-    final footerMessage = pageNumber <= 1
+    final footerMessage = pageNumber < totalPages
         ? 'للأسئلة بقية في الورقة التالية'
         : 'مع تمنياتنا لكم بالتوفيق والنجاح';
     label(c, footerMessage, messageCell.deflate(3),
