@@ -317,6 +317,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
                 width: width,
                 height: height,
                 content: value,
+                fontSize: (bounds.height * scaleY * 0.82).clamp(7.0, 28.0).toDouble(),
               ));
             }
 
@@ -513,7 +514,9 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
       } catch (_) { return Text(element.content, style: TextStyle(color: Colors.black, fontSize: 10 * scale)); }
     }
     return Text(element.content, textDirection: TextDirection.rtl,
-      style: TextStyle(color: Colors.black, fontSize: (element.type == 'question' ? 13 : 12) * scale));
+      textAlign: TextAlign.right,
+      style: TextStyle(color: Colors.black,
+        fontSize: (element.fontSize ?? (element.type == 'question' ? 13 : 12)) * scale));
   }
 
   Future<void> _edit(ExamElement element) async {
