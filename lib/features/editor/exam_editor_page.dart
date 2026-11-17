@@ -662,11 +662,9 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
               ),
             ],
           ),
-        ],
-      ),
-      const SizedBox(height: 7),
-      Container(height: 1.2 * scale, color: Colors.black),
-      Padding(
+          const SizedBox(height: 7),
+          Container(height: 1.2 * scale, color: Colors.black),
+          Padding(
         padding: EdgeInsets.only(top: 5 * scale),
         child: SizedBox(
           width: double.infinity,
@@ -680,7 +678,8 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
               fontWeight: FontWeight.w600,
             ),
           ),
-        ),
+          ),
+        ],
       ),
     );
   }
