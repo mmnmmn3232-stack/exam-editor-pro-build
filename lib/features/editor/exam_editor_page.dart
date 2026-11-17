@@ -9,7 +9,6 @@ import 'package:pdf/widgets.dart' as pw;
 import 'package:flutter/rendering.dart';
 import 'package:printing/printing.dart';
 import 'package:share_plus/share_plus.dart';
-import 'package:cross_file/cross_file.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:uuid/uuid.dart';
@@ -17,6 +16,7 @@ import '../../app/app_locale.dart';
 import '../../data/exam_database.dart';
 import '../../models/exam_document.dart';
 import 'yemen_emblem.dart';
+import 'exam_tools_page.dart';
 
 class ExamEditorPage extends StatefulWidget {
   const ExamEditorPage({super.key, required this.document});
@@ -90,7 +90,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     setState(() => _saving = true);
     try {
       await ExamDatabase.instance.save(_document());
-      if (!mounted) return;
+      if (!mounted) { return; }
       setState(() { _saving = false; _dirty = _saveQueued; });
       if (!quiet && !_saveQueued) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -210,6 +210,46 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     }
   }
 
+  Future<void> _openExamTools() async {
+    final result = await Navigator.of(context).push<ExamToolResult>(
+      MaterialPageRoute(builder: (_) => const ExamToolsPage()),
+    );
+    if (result == null || !mounted) return;
+    if (result.imageBytes != null) {
+      final root = await getApplicationDocumentsDirectory();
+      final folder = Directory(p.join(root.path, 'ProfessionalExamEditor', 'ExamAssets'));
+      await folder.create(recursive: true);
+      final file = File(p.join(folder.path, '${_uuid.v4()}.png'));
+      await file.writeAsBytes(result.imageBytes!, flush: true);
+      final image = ExamElement(
+        id: _uuid.v4(), type: 'image', x: 42,
+        y: 275 + _page.elements.length * 62.0,
+        width: 300, height: 210, content: file.path,
+      );
+      _setElements([..._page.elements, image]);
+      setState(() => _selectedId = image.id);
+      return;
+    }
+    if (result.text.trim().isEmpty) return;
+    final selected = _page.elements.where((e) => e.id == _selectedId);
+    if (selected.isNotEmpty && selected.first.type != 'image') {
+      final target = selected.first;
+      _setElements(_page.elements.map((e) => e.id == target.id
+        ? ExamElement(id: e.id, type: e.type, x: e.x, y: e.y,
+            width: e.width, height: e.height,
+            content: e.content.isEmpty ? result.text : '${e.content}\n${result.text}')
+        : e).toList());
+    } else {
+      final element = ExamElement(
+        id: _uuid.v4(), type: 'question', x: 42,
+        y: 275 + _page.elements.length * 62.0,
+        width: 500, height: 72, content: result.text,
+      );
+      _setElements([..._page.elements, element]);
+      setState(() => _selectedId = element.id);
+    }
+  }
+
   Future<void> _edit(ExamElement element) async {
     final controller = TextEditingController(text: element.content);
     final value = await showDialog<String>(
@@ -309,14 +349,37 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
             if (selected.isNotEmpty) _edit(selected.first);
           }, icon: const Icon(Icons.text_format)),
           IconButton(onPressed: _addImage, icon: const Icon(Icons.image_outlined)),
-          IconButton(onPressed: _addPage, icon: const Icon(Icons.grid_view)),
+          IconButton(onPressed: _openExamTools, tooltip: 'أدوات الرياضيات والكيمياء والهندسة والمصفوفات', icon: const Icon(Icons.functions)),
+          IconButton(onPressed: _addPage, icon: const Icon(Icons.note_add_outlined)),
+          IconButton(onPressed: _deletePage, tooltip: 'حذف الصفحة', icon: const Icon(Icons.delete_sweep_outlined)),
           const Spacer(),
           if (_dirty) const Padding(padding: EdgeInsets.symmetric(horizontal: 8),
             child: Text('غير محفوظ', style: TextStyle(color: Colors.deepOrange, fontSize: 11))),
         ])),
         Container(height: 38, color: const Color(0xFFE00000), child: Row(children: [
-          Expanded(child: Center(child: Text('عرض الورقة الأولى', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)))),
-          Expanded(child: Center(child: Text('عرض الورقة الثانية', style: const TextStyle(color: Colors.white)))),
+          for (var index = 0; index < _pages.length; index++)
+            Expanded(child: InkWell(
+              onTap: () => _selectPage(index),
+              child: Container(
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  border: Border(bottom: BorderSide(
+                    color: _pageIndex == index ? Colors.white : Colors.transparent,
+                    width: 3,
+                  )),
+                ),
+                child: Text('الورقة ${index + 1}',
+                  style: TextStyle(color: Colors.white,
+                    fontWeight: _pageIndex == index ? FontWeight.bold : FontWeight.normal)),
+              ),
+            )),
+          IconButton(
+            visualDensity: VisualDensity.compact,
+            onPressed: _addPage,
+            color: Colors.white,
+            icon: const Icon(Icons.add),
+            tooltip: 'إضافة صفحة',
+          ),
         ])),
         Expanded(child: LayoutBuilder(builder: (context, constraints) {
           final scale = ((constraints.maxWidth - 24) / 595).clamp(0.45, 1.0);
