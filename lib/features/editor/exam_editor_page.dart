@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:pdfx/pdfx.dart' as pdfx;
+import 'package:syncfusion_flutter_pdf/pdf.dart' as sfpdf;
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:flutter/rendering.dart';
@@ -126,7 +127,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
       await folder.create(recursive: true);
       final extension = p.extension(picked.path).isEmpty ? '.png' : p.extension(picked.path);
       final stored = await File(picked.path).copy(
-        p.join(folder.path, 'exam_logo$extension'),
+        p.join(folder.path, 'school_logo$extension'),
       );
       setState(() {
         _sheetSettings = ExamSheetSettings(
@@ -261,30 +262,85 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
         type: FileType.custom, allowedExtensions: ['pdf'], withData: false,
       );
       if (picked == null || picked.files.single.path == null || !mounted) return;
+
       final source = File(picked.files.single.path!);
       final root = await getApplicationDocumentsDirectory();
-      final folder = Directory(p.join(root.path, 'ProfessionalExamEditor', 'ImportedPdf'));
-      await folder.create(recursive: true);
-      final document = await pdfx.PdfDocument.openFile(source.path);
+      final appRoot = Directory(p.join(root.path, 'ProfessionalExamEditor'));
+      final originals = Directory(p.join(appRoot.path, 'ImportedPdf', 'Originals'));
+      final pageImages = Directory(p.join(appRoot.path, 'ImportedPdf', 'PageImages'));
+      await originals.create(recursive: true);
+      await pageImages.create(recursive: true);
+
+      // Keep an app-owned copy of the source PDF; never depend on the
+      // temporary path returned by Android's document picker.
+      final storedPdf = File(p.join(originals.path, '${_uuid.v4()}.pdf'));
+      await source.copy(storedPdf.path);
+
+      final pdfBytes = await storedPdf.readAsBytes();
+      final textDocument = sfpdf.PdfDocument(inputBytes: pdfBytes);
+      final renderedDocument = await pdfx.PdfDocument.openFile(storedPdf.path);
       final importedPages = <ExamPage>[];
+      var pagesWithExtractedText = 0;
       try {
-        for (var i = 1; i <= document.pagesCount; i++) {
-          final page = await document.getPage(i);
+        for (var pageIndex = 0; pageIndex < renderedDocument.pagesCount; pageIndex++) {
+          final page = await renderedDocument.getPage(pageIndex + 1);
           try {
-            final rendered = await page.render(
-              width: page.width * (300.0 / 72.0), height: page.height * (300.0 / 72.0),
-              format: pdfx.PdfPageImageFormat.png,
+            final lines = sfpdf.PdfTextExtractor(textDocument).extractTextLines(
+              startPageIndex: pageIndex,
+              endPageIndex: pageIndex,
             );
-            if (rendered == null) continue;
-            final imageFile = File(p.join(folder.path, '${_uuid.v4()}.png'));
-            await imageFile.writeAsBytes(rendered.bytes, flush: true);
-            importedPages.add(ExamPage(elements: [
-              ExamElement(id: _uuid.v4(), type: 'pdf_background', x: 0, y: 0,
-                width: 595, height: 842, content: imageFile.path),
-            ]));
-          } finally { await page.close(); }
+            final scaleX = 595.0 / page.width;
+            final scaleY = 842.0 / page.height;
+            final elements = <ExamElement>[];
+
+            for (final line in lines) {
+              final value = line.text.trim();
+              if (value.isEmpty) continue;
+              final bounds = line.bounds;
+              final x = (bounds.left * scaleX).clamp(0.0, 590.0).toDouble();
+              final y = (bounds.top * scaleY).clamp(0.0, 837.0).toDouble();
+              final width = (bounds.width * scaleX).clamp(24.0, 595.0 - x).toDouble();
+              final height = (bounds.height * scaleY).clamp(16.0, 100.0).toDouble();
+              elements.add(ExamElement(
+                id: _uuid.v4(),
+                type: 'text',
+                x: x,
+                y: y,
+                width: width,
+                height: height,
+                content: value,
+              ));
+            }
+
+            // Image-only/scanned PDFs contain no selectable text. Keep a
+            // page image as a fallback instead of silently importing blank.
+            if (elements.isEmpty) {
+              final rendered = await page.render(
+                width: page.width * (300.0 / 72.0),
+                height: page.height * (300.0 / 72.0),
+                format: pdfx.PdfPageImageFormat.png,
+              );
+              if (rendered != null) {
+                final imageFile = File(p.join(pageImages.path, '${_uuid.v4()}.png'));
+                await imageFile.writeAsBytes(rendered.bytes, flush: true);
+                elements.add(ExamElement(
+                  id: _uuid.v4(), type: 'pdf_background', x: 0, y: 0,
+                  width: 595, height: 842, content: imageFile.path,
+                ));
+              }
+            } else {
+              pagesWithExtractedText++;
+            }
+            importedPages.add(ExamPage(elements: elements));
+          } finally {
+            await page.close();
+          }
         }
-      } finally { await document.close(); }
+      } finally {
+        textDocument.dispose();
+        await renderedDocument.close();
+      }
+
       if (importedPages.isEmpty || !mounted) return;
       setState(() {
         _pages.insertAll(_pageIndex + 1, importedPages);
@@ -294,9 +350,11 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
       });
       await _save(quiet: true);
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text('تم استيراد ${importedPages.length} صفحة. يمكنك إضافة الأسئلة والنصوص والرسومات فوق صفحات الملف.'),
-        ));
+        final fallbackCount = importedPages.length - pagesWithExtractedText;
+        final message = fallbackCount == 0
+            ? 'تم استخراج نص PDF وإدراج ${importedPages.length} صفحة كنصوص قابلة للتحرير.'
+            : 'تم استيراد ${importedPages.length} صفحة؛ ${pagesWithExtractedText} صفحة كنص قابل للتحرير و${fallbackCount} صفحة كصورة لعدم وجود نص قابل للاستخراج (غالباً PDF ممسوح ضوئياً).';
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
       }
     } catch (error) {
       if (!mounted) return;
@@ -314,7 +372,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
       );
       if (picked == null || !mounted) return;
       final documents = await getApplicationDocumentsDirectory();
-      final assets = Directory(p.join(documents.path, 'exam_assets'));
+      final assets = Directory(p.join(documents.path, 'ProfessionalExamEditor', 'Assets', 'Images'));
       await assets.create(recursive: true);
       final extension = p.extension(picked.path).isEmpty ? '.jpg' : p.extension(picked.path);
       final stored = await File(picked.path).copy(
@@ -354,7 +412,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     }
     if (result.imageBytes != null) {
       final root = await getApplicationDocumentsDirectory();
-      final folder = Directory(p.join(root.path, 'ProfessionalExamEditor', 'ExamAssets'));
+      final folder = Directory(p.join(root.path, 'ProfessionalExamEditor', 'Assets', 'Generated'));
       await folder.create(recursive: true);
       final file = File(p.join(folder.path, '${_uuid.v4()}.png'));
       await file.writeAsBytes(result.imageBytes!, flush: true);
