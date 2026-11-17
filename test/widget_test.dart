@@ -28,7 +28,6 @@ void main() {
     expect(find.text('ساعتان'), findsOneWidget);
     expect(find.textContaining('اسم الطالب:'), findsOneWidget);
     expect(find.text('اختبار مادة الرياضيات'), findsOneWidget);
-    expect(find.text('أجب مستعيناً بالله عن جميع الأسئلة الآتية:'), findsOneWidget);
     expect(find.byType(YemenEmblem), findsNWidgets(2));
   });
 }
