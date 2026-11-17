@@ -780,12 +780,15 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
   }
 
   List<ExamElement> _logicalQuestions() {
-    final all = _pages.expand((page) => page.elements)
-        .where((element) => element.type == 'question').toList();
     final groups = <String, List<ExamElement>>{};
-    for (final element in all) {
-      final key = element.questionGroupId ?? element.id;
-      (groups[key] ??= <ExamElement>[]).add(element);
+    for (final page in _pages) {
+      final pageQuestions = page.elements
+          .where((element) => element.type == 'question').toList()
+        ..sort((a, b) => a.y.compareTo(b.y));
+      for (final element in pageQuestions) {
+        final key = element.questionGroupId ?? element.id;
+        (groups[key] ??= <ExamElement>[]).add(element);
+      }
     }
     final result = <ExamElement>[];
     for (final entry in groups.entries) {
@@ -870,8 +873,11 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
           cursorY = _questionStartY;
         }
         if (pageIndex >= rebuilt.length) {
-          if (_pages.length >= 3) {
-            throw StateError('تجاوزت الأسئلة مساحة الصفحات الثلاث؛ لم يُحفظ التعديل حتى لا يُفقد أي نص.');
+          if (pageIndex >= 3) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text('تجاوزت الأسئلة مساحة الصفحات الثلاث؛ لم يُحفظ التعديل ولم يُحذف أي محتوى.')),
+            );
+            return;
           }
           rebuilt.add(<ExamElement>[]);
         }
