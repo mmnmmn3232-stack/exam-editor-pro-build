@@ -73,8 +73,7 @@ class _ExamToolsPageState extends State<ExamToolsPage> {
     return List.generate(rows, (r) {
       return List.generate(columns, (c) => _matrixCells[r * columns + c].text)
           .join('   ');
-    }).join('\n') .replaceAllMapped(RegExp(r'(?m)^'), (_) => '│ ')
-        .replaceAll('\n', ' │\n') + ' │';
+    }).join('\n').split('\n').map((line) => '│ $line │').join('\n');
   }
 
   Future<void> _finishGeometry() async {
