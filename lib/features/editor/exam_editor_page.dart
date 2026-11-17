@@ -613,6 +613,8 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     final date = TextEditingController(text: _sheetSettings.dateLabel);
     final examTitle = TextEditingController(text: _sheetSettings.examTitle);
     final instruction = TextEditingController(text: _sheetSettings.instruction);
+    final examTime = TextEditingController(text: _sheetSettings.examTime);
+    final studentNameLabel = TextEditingController(text: _sheetSettings.studentNameLabel);
     final result = await showDialog<ExamSheetSettings>(
       context: context,
       builder: (dialogContext) => StatefulBuilder(
@@ -649,6 +651,16 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
                     textDirection: TextDirection.rtl,
                     decoration: InputDecoration(labelText: AppLocale.text('تعليمات الإجابة', 'Answer instructions')),
                   ),
+                  TextField(
+                    controller: examTime,
+                    textDirection: TextDirection.rtl,
+                    decoration: InputDecoration(labelText: AppLocale.text('زمن الاختبار', 'Exam duration')),
+                  ),
+                  TextField(
+                    controller: studentNameLabel,
+                    textDirection: TextDirection.rtl,
+                    decoration: InputDecoration(labelText: AppLocale.text('تسمية حقل الطالب', 'Student name label')),
+                  ),
                 ],
               ),
             ),
@@ -668,8 +680,8 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
                   dateLabel: date.text,
                   examTitle: examTitle.text,
                   instruction: instruction.text,
-                  examTime: _sheetSettings.examTime,
-                  studentNameLabel: _sheetSettings.studentNameLabel,
+                  examTime: examTime.text,
+                  studentNameLabel: studentNameLabel.text,
                   logoPath: _sheetSettings.logoPath,
                   showWatermark: _sheetSettings.showWatermark,
                   watermarkOpacity: _sheetSettings.watermarkOpacity,
@@ -688,6 +700,8 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     date.dispose();
     examTitle.dispose();
     instruction.dispose();
+    examTime.dispose();
+    studentNameLabel.dispose();
     if (result == null || !mounted) return;
     setState(() {
       _sheetSettings = result;
