@@ -268,10 +268,11 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
 
       final source = File(picked.files.single.path!);
       final root = await getApplicationDocumentsDirectory();
-      final originals = Directory(
-        p.join(root.path, 'ProfessionalExamEditor', 'ImportedPdf', 'Originals'),
-      );
+      final importRoot = Directory(p.join(root.path, 'ProfessionalExamEditor', 'ImportedPdf'));
+      final originals = Directory(p.join(importRoot.path, 'Originals'));
+      final pageImages = Directory(p.join(importRoot.path, 'PageImages'));
       await originals.create(recursive: true);
+      await pageImages.create(recursive: true);
 
       // Keep an app-owned copy of the original PDF for traceability and recovery.
       final storedPdf = File(p.join(originals.path, '${_uuid.v4()}.pdf'));
@@ -295,11 +296,13 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
             final scaleX = 595.0 / page.width;
             final scaleY = 842.0 / page.height;
             final elements = <ExamElement>[];
+            final textBounds = <Rect>[];
 
             for (final line in extractedLines) {
               final value = line.text.trim();
               if (value.isEmpty) continue;
               final bounds = line.bounds;
+              textBounds.add(bounds);
               final x = (bounds.left * scaleX).clamp(0.0, 594.0).toDouble();
               final y = (bounds.top * scaleY).clamp(0.0, 840.0).toDouble();
               final width = (bounds.width * scaleX)
@@ -324,6 +327,62 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
             if (elements.isEmpty) {
               pagesWithoutText++;
               continue;
+            }
+
+            // Preserve non-text artwork (logos, table rules and vector drawings)
+            // as a page layer. White out only extracted text rectangles, then place
+            // the same text back as independent editable elements above that layer.
+            final renderWidth = (page.width * 2).round();
+            final renderHeight = (page.height * 2).round();
+            final rendered = await page.render(
+              width: renderWidth,
+              height: renderHeight,
+              format: pdfx.PdfPageImageFormat.png,
+            );
+            if (rendered != null) {
+              final codec = await ui.instantiateImageCodec(rendered.bytes);
+              final frame = await codec.getNextFrame();
+              final sourceImage = frame.image;
+              final recorder = ui.PictureRecorder();
+              final canvas = Canvas(recorder);
+              canvas.drawImageRect(
+                sourceImage,
+                Rect.fromLTWH(0, 0, sourceImage.width.toDouble(), sourceImage.height.toDouble()),
+                Rect.fromLTWH(0, 0, renderWidth.toDouble(), renderHeight.toDouble()),
+                Paint(),
+              );
+              final mask = Paint()..color = Colors.white;
+              for (final bounds in textBounds) {
+                final rect = Rect.fromLTRB(
+                  (bounds.left * 2 - 1).clamp(0.0, renderWidth.toDouble()),
+                  (bounds.top * 2 - 0.5).clamp(0.0, renderHeight.toDouble()),
+                  (bounds.right * 2 + 1).clamp(0.0, renderWidth.toDouble()),
+                  (bounds.bottom * 2 + 0.5).clamp(0.0, renderHeight.toDouble()),
+                );
+                canvas.drawRect(rect, mask);
+              }
+              final picture = recorder.endRecording();
+              final composed = await picture.toImage(renderWidth, renderHeight);
+              final pngData = await composed.toByteData(format: ui.ImageByteFormat.png);
+              sourceImage.dispose();
+              composed.dispose();
+              codec.dispose();
+              if (pngData != null) {
+                final backgroundFile = File(p.join(pageImages.path, '${_uuid.v4()}.png'));
+                await backgroundFile.writeAsBytes(
+                  pngData.buffer.asUint8List(),
+                  flush: true,
+                );
+                elements.insert(0, ExamElement(
+                  id: _uuid.v4(),
+                  type: 'pdf_background',
+                  x: 0,
+                  y: 0,
+                  width: 595,
+                  height: 842,
+                  content: backgroundFile.path,
+                ));
+              }
             }
 
             pagesWithText++;
