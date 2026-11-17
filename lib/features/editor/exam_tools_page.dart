@@ -27,7 +27,9 @@ class _Shape {
   Rect rect;
 }
 class ExamToolsPage extends StatefulWidget {
-  const ExamToolsPage({super.key});
+  const ExamToolsPage({super.key, this.initialKind, this.initialContent});
+  final String? initialKind;
+  final String? initialContent;
   @override
   State<ExamToolsPage> createState() => _ExamToolsPageState();
 }
@@ -47,7 +49,42 @@ class _ExamToolsPageState extends State<ExamToolsPage> {
   Offset? start, last;
 
   @override
-  void initState() { super.initState(); resizeMatrix(); }
+  void initState() {
+    super.initState();
+    if (widget.initialKind == 'math') {
+      tool = 0;
+      math.text = widget.initialContent ?? math.text;
+    } else if (widget.initialKind == 'chemistry') {
+      tool = 1;
+      try {
+        final data = jsonDecode(widget.initialContent ?? '{}') as Map<String, dynamic>;
+        for (final part in [...reactants, ...products]) { part.dispose(); }
+        reactants..clear()..addAll((data['reactants'] as List<dynamic>? ?? const []).map((v) {
+          final item = v as Map<String, dynamic>;
+          return _Part(item['formula']?.toString() ?? '', coefficient: item['coefficient']?.toString() ?? '1');
+        }));
+        products..clear()..addAll((data['products'] as List<dynamic>? ?? const []).map((v) {
+          final item = v as Map<String, dynamic>;
+          return _Part(item['formula']?.toString() ?? '', coefficient: item['coefficient']?.toString() ?? '1');
+        }));
+        if (reactants.isEmpty) reactants.add(_Part(''));
+        if (products.isEmpty) products.add(_Part(''));
+        arrow = data['arrow']?.toString() ?? r'\rightarrow';
+      } catch (_) { /* Keep the default editable equation for legacy content. */ }
+    } else if (widget.initialKind == 'matrix') {
+      tool = 3;
+      try {
+        final data = jsonDecode(widget.initialContent ?? '{}') as Map<String, dynamic>;
+        rows.text = (data['rows'] ?? 2).toString();
+        cols.text = (data['columns'] ?? 2).toString();
+        resizeMatrix();
+        final values = data['cells'] as List<dynamic>? ?? const [];
+        for (var i = 0; i < cells.length && i < values.length; i++) { cells[i].text = values[i].toString(); }
+      } catch (_) { resizeMatrix(); }
+    } else {
+      resizeMatrix();
+    }
+  }
   @override
   void dispose() {
     math.dispose(); rows.dispose(); cols.dispose();
