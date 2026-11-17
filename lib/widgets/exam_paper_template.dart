@@ -178,7 +178,7 @@ class _ExamPaperPainter extends CustomPainter {
         } else if (row == 0) {
           value = _questionOrdinal(column);
         }
-        label(c, value, cell.deflate(const EdgeInsets.all(1)), size: columnWidth < 48 ? 5.8 : 6.5, align: TextAlign.center, weight: row == 0 ? FontWeight.w800 : FontWeight.w600, maxLines: 2);
+        label(c, value, cell.deflate(1), size: columnWidth < 48 ? 5.8 : 6.5, align: TextAlign.center, weight: row == 0 ? FontWeight.w800 : FontWeight.w600, maxLines: 2);
       }
     }
 
