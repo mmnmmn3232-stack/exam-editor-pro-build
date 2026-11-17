@@ -146,7 +146,9 @@ class ExamPdfExporter {
         case 'line': g.drawLine(pen,rect.topLeft,rect.bottomRight); break;
         case 'circle': g.drawEllipse(rect,pen:pen); break;
         case 'triangle':
-          g.drawPolygon([Offset(rect.center.dx,rect.top),Offset(rect.right,rect.bottom),Offset(rect.left,rect.bottom)],pen:pen);
+          g.drawLine(pen, Offset(rect.center.dx,rect.top), Offset(rect.right,rect.bottom));
+          g.drawLine(pen, Offset(rect.right,rect.bottom), Offset(rect.left,rect.bottom));
+          g.drawLine(pen, Offset(rect.left,rect.bottom), Offset(rect.center.dx,rect.top));
           break;
         default: g.drawRectangle(pen:pen,bounds:rect);
       }
