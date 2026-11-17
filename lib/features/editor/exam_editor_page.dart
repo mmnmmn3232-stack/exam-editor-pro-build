@@ -738,7 +738,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
       throw StateError('تعذر تقسيم السؤال إلى جزء قابل للطباعة؛ خفّض حجم الخط.');
     }
     if (best < remaining.length) {
-      final boundary = remaining.lastIndexOf(RegExp(r'\\s'), best - 1);
+      final boundary = remaining.lastIndexOf(RegExp(r'\s'), best - 1);
       if (boundary > best * 0.55) best = boundary + 1;
     }
     return remaining.substring(0, best);
@@ -799,7 +799,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
         textAlignment: first.textAlignment, questionGroupId: entry.key,
       ));
     }
-    return result..sort((a, b) => a.y.compareTo(b.y));
+    return result;
   }
 
   Future<void> _edit(ExamElement element) async {
@@ -874,7 +874,6 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
             throw StateError('تجاوزت الأسئلة مساحة الصفحات الثلاث؛ لم يُحفظ التعديل حتى لا يُفقد أي نص.');
           }
           rebuilt.add(<ExamElement>[]);
-          _pages.add(const ExamPage());
         }
         rebuilt[pageIndex].add(ExamElement(
           id: segment.id, type: segment.type, x: segment.x, y: cursorY,
