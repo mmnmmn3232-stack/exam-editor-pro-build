@@ -26,8 +26,8 @@ void main() {
     expect(find.text('مكتب التربية والتعليم محافظة شبوة'), findsOneWidget);
     expect(find.text('مديرية الروضة – مدرسة الحذل للتعليم الأساسي'), findsOneWidget);
     expect(find.textContaining('الصف:'), findsOneWidget);
-    expect(find.textContaining('المادة:'), findsOneWidget);
-    expect(find.textContaining('التاريخ:'), findsOneWidget);
+    expect(find.text('ساعتان'), findsOneWidget);
+    expect(find.textContaining('اسم الطالب:'), findsOneWidget);
     expect(find.text('اختبار شهر نوفمبر للعام الدراسي 2027/2026م'), findsOneWidget);
     expect(find.text('أجب مستعيناً بالله عن جميع الأسئلة الآتية:'), findsOneWidget);
     expect(find.byType(YemenEmblem), findsNWidgets(2));
