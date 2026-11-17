@@ -95,10 +95,20 @@ class ExamPdfExporter {
     }
     _rect(g,const Rect.fromLTWH(15,190,565,27),purple,1.2,fill:[255,252,255]);
     _text(g,s.instruction,const Rect.fromLTWH(25,193,545,21),size:10,align:sfpdf.PdfTextAlignment.center);
-    // Blank answer areas; all question wording is drawn from editable elements.
-    _rect(g,const Rect.fromLTWH(15,221,565,453),purple,1.3);
-    _rect(g,const Rect.fromLTWH(17,223,25,449),blue,1.2,fill:paleBlue);
-    _rect(g,const Rect.fromLTWH(553,223,25,449),blue,1.2,fill:paleBlue);
+    _rect(g,const Rect.fromLTWH(15,221,565,365),purple,1.3);
+    _rect(g,const Rect.fromLTWH(17,223,25,361),blue,1.2,fill:paleBlue);
+    _rect(g,const Rect.fromLTWH(553,223,25,361),blue,1.2,fill:paleBlue);
+    final rowHeights = [28.0,28.0,28.0,28.0,44.0,44.0,28.0,44.0,44.0,28.0];
+    var rowY = 225.0;
+    for (final rowHeight in rowHeights) {
+      _rect(g,Rect.fromLTWH(45,rowY,508,rowHeight),lilac,.8);
+      _rect(g,Rect.fromLTWH(510,rowY,32,rowHeight),lilac,.8,fill:[255,252,255]);
+      _rect(g,Rect.fromLTWH(543,rowY,10,rowHeight),lilac,.8,fill:[255,252,255]);
+      rowY += rowHeight;
+    }
+    _rect(g,const Rect.fromLTWH(15,592,565,82),purple,1.3);
+    _rect(g,const Rect.fromLTWH(17,594,25,78),blue,1.1,fill:paleBlue);
+    _rect(g,const Rect.fromLTWH(553,594,25,78),blue,1.1,fill:paleBlue);
     _rect(g,const Rect.fromLTWH(15,680,565,72),purple,1.3);
     _rect(g,const Rect.fromLTWH(17,682,25,68),blue,1.1,fill:paleBlue);
     _rect(g,const Rect.fromLTWH(553,682,25,68),blue,1.1,fill:paleBlue);
