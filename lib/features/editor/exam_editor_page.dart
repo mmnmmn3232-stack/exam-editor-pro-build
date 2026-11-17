@@ -449,7 +449,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
       _setElements(_page.elements.map((e) => e.id == target.id
         ? ExamElement(id: e.id, type: e.type, x: e.x, y: e.y,
             width: e.width, height: e.height,
-            content: e.content.isEmpty ? result.text : '${e.content}\n${result.text}')
+            content: e.content.isEmpty ? result.text : '${e.content}\n${result.text}', fontSize: e.fontSize)
         : e).toList());
     } else {
       final element = ExamElement(
@@ -525,7 +525,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
         builder: (_) => ExamToolsPage(initialKind: element.type, initialContent: element.content)));
       if (result == null || result.content == null || !mounted) return;
       _setElements(_page.elements.map((e) => e.id == element.id
-        ? ExamElement(id: e.id, type: e.type, x: e.x, y: e.y, width: e.width, height: e.height, content: result.content!)
+        ? ExamElement(id: e.id, type: e.type, x: e.x, y: e.y, width: e.width, height: e.height, content: result.content!, fontSize: e.fontSize)
         : e).toList());
       return;
     }
@@ -550,7 +550,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     controller.dispose();
     if (value == null) return;
     _setElements(_page.elements.map((e) => e.id == element.id
-      ? ExamElement(id: e.id, type: e.type, x: e.x, y: e.y, width: e.width, height: e.height, content: value)
+      ? ExamElement(id: e.id, type: e.type, x: e.x, y: e.y, width: e.width, height: e.height, content: value, fontSize: e.fontSize)
       : e).toList());
   }
 
@@ -560,7 +560,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     final y = (element.y + delta.dy / scale).clamp(0.0, page.height - element.height);
     setState(() {
       _pages[_pageIndex] = ExamPage(width: page.width, height: page.height, isImportedPdf: page.isImportedPdf, elements: page.elements.map((e) => e.id == element.id
-        ? ExamElement(id: e.id, type: e.type, x: x, y: y, width: e.width, height: e.height, content: e.content)
+        ? ExamElement(id: e.id, type: e.type, x: x, y: y, width: e.width, height: e.height, content: e.content, fontSize: e.fontSize)
         : e).toList());
       _dirty = true;
     });
