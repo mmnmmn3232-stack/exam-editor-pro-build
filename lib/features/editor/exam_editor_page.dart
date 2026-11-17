@@ -24,6 +24,7 @@ import '../../models/exam_document.dart';
 import 'exam_management_pages.dart';
 import '../../widgets/exam_paper_template.dart';
 import 'question_layout.dart';
+import 'math_symbol_picker.dart';
 
 class ExamEditorPage extends StatefulWidget {
   const ExamEditorPage({super.key, required this.document, this.startWithPdfImport = false});
@@ -712,7 +713,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
   }
 
   /// Keeps each logical question intact on a single A4 page.
-  /// Each question is limited to two visible lines and remains a single element.
+  /// Questions keep their complete text; height is measured without a line cap.
   List<ExamElement> _buildQuestionSegments({
     required String groupId,
     required String content,
@@ -1153,6 +1154,20 @@ class _QuestionEditorPageState extends State<_QuestionEditorPage> {
       _controller.text, _fontSize, _isBold, _isItalic, _alignment));
   }
 
+  Future<void> _insertMathSymbol() async {
+    final symbol = await showMathSymbolPicker(context);
+    if (symbol == null || !mounted) return;
+    final value = _controller.value;
+    final selection = value.selection;
+    final start = selection.isValid ? selection.start : value.text.length;
+    final end = selection.isValid ? selection.end : value.text.length;
+    final updated = value.text.replaceRange(start, end, symbol);
+    _controller.value = TextEditingValue(
+      text: updated,
+      selection: TextSelection.collapsed(offset: start + symbol.length),
+    );
+  }
+
   @override
   Widget build(BuildContext context) => Directionality(
     textDirection: TextDirection.rtl,
@@ -1191,6 +1206,11 @@ class _QuestionEditorPageState extends State<_QuestionEditorPage> {
               onPressed: () => setState(() => _isBold = !_isBold), icon: const Icon(Icons.format_bold)),
             IconButton(tooltip: 'مائل', color: _isItalic ? Colors.indigo : Colors.blueGrey,
               onPressed: () => setState(() => _isItalic = !_isItalic), icon: const Icon(Icons.format_italic)),
+            IconButton(
+              tooltip: 'الرموز الرياضية',
+              onPressed: _insertMathSymbol,
+              icon: const Icon(Icons.functions),
+            ),
             const VerticalDivider(width: 12),
             IconButton(tooltip: 'محاذاة لليمين', color: _alignment == 'right' ? Colors.indigo : Colors.blueGrey,
               onPressed: () => setState(() => _alignment = 'right'), icon: const Icon(Icons.format_align_right)),
