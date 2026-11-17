@@ -365,6 +365,15 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
   }
 
   Future<void> _edit(ExamElement element) async {
+    if (['math', 'chemistry', 'matrix'].contains(element.type)) {
+      final result = await Navigator.of(context).push<ExamToolResult>(MaterialPageRoute(
+        builder: (_) => ExamToolsPage(initialKind: element.type, initialContent: element.content)));
+      if (result == null || result.content == null || !mounted) return;
+      _setElements(_page.elements.map((e) => e.id == element.id
+        ? ExamElement(id: e.id, type: e.type, x: e.x, y: e.y, width: e.width, height: e.height, content: result.content!)
+        : e).toList());
+      return;
+    }
     final controller = TextEditingController(text: element.content);
     final value = await showDialog<String>(
       context: context,
