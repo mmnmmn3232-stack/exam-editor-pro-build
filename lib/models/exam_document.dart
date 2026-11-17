@@ -167,16 +167,17 @@ class ExamPage {
 class ExamElement {
   const ExamElement({
     required this.id, required this.type, required this.x, required this.y,
-    required this.width, required this.height, this.content = '',
+    required this.width, required this.height, this.content = '', this.fontSize,
   });
   final String id;
   final String type;
   final double x, y, width, height;
   final String content;
+  final double? fontSize;
 
   Map<String, Object?> toMap() => {
     'id': id, 'type': type, 'x': x, 'y': y,
-    'width': width, 'height': height, 'content': content,
+    'width': width, 'height': height, 'content': content, 'font_size': fontSize,
   };
 
   factory ExamElement.fromMap(Map<String, dynamic> map) => ExamElement(
@@ -184,5 +185,6 @@ class ExamElement {
     x: (map['x'] as num).toDouble(), y: (map['y'] as num).toDouble(),
     width: (map['width'] as num).toDouble(), height: (map['height'] as num).toDouble(),
     content: map['content'] as String? ?? '',
+    fontSize: (map['font_size'] as num?)?.toDouble(),
   );
 }
