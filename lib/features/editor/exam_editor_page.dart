@@ -192,7 +192,11 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
         }
         final object = _paperKey.currentContext?.findRenderObject();
         if (object is! RenderRepaintBoundary) throw StateError('تعذر تجهيز صفحة الامتحان');
-        final image = await object.toImage(pixelRatio: 3);
+        // Export at approximately 300 DPI regardless of the on-screen preview scale.
+        // The capture remains a raster page, but fine text and diagrams retain
+        // substantially more detail when printed or zoomed.
+        final pixelRatio = (2480.0 / object.size.width).clamp(1.0, 10.0).toDouble();
+        final image = await object.toImage(pixelRatio: pixelRatio);
         final data = await image.toByteData(format: ui.ImageByteFormat.png);
         image.dispose();
         if (data == null) throw StateError('تعذر تحويل الصفحة');
@@ -268,7 +272,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
           final page = await document.getPage(i);
           try {
             final rendered = await page.render(
-              width: page.width * 2, height: page.height * 2,
+              width: page.width * (300.0 / 72.0), height: page.height * (300.0 / 72.0),
               format: pdfx.PdfPageImageFormat.png,
             );
             if (rendered == null) continue;
