@@ -911,6 +911,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
                       subject: _subject.text,
                       pageNumber: _pageIndex + 1,
                       totalPages: _pages.length,
+                      page: _page,
                     )),
                   for (final element in _page.elements)
                     Positioned(left: element.x * scale, top: element.y * scale,
