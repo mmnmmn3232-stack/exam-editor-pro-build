@@ -25,6 +25,7 @@ class _Shape {
   _Shape(this.kind, this.rect);
   final String kind;
   Rect rect;
+  Map<String, Object?> toMap() => {'kind': kind, 'left': rect.left, 'top': rect.top, 'width': rect.width, 'height': rect.height};
 }
 class ExamToolsPage extends StatefulWidget {
   const ExamToolsPage({super.key, this.initialKind, this.initialContent});
@@ -71,6 +72,17 @@ class _ExamToolsPageState extends State<ExamToolsPage> {
         if (products.isEmpty) products.add(_Part(''));
         arrow = data['arrow']?.toString() ?? r'\rightarrow';
       } catch (_) { /* Keep the default editable equation for legacy content. */ }
+    } else if (widget.initialKind == 'geometry') {
+      tool = 2;
+      try {
+        final data = jsonDecode(widget.initialContent ?? '{}') as Map<String, dynamic>;
+        for (final raw in (data['shapes'] as List<dynamic>? ?? const [])) {
+          final item = raw as Map<String, dynamic>;
+          shapes.add(_Shape(item['kind']?.toString() ?? 'line', Rect.fromLTWH(
+            (item['left'] as num).toDouble(), (item['top'] as num).toDouble(),
+            (item['width'] as num).toDouble(), (item['height'] as num).toDouble())));
+        }
+      } catch (_) { shapes.clear(); }
     } else if (widget.initialKind == 'matrix') {
       tool = 3;
       try {
@@ -281,9 +293,10 @@ class _ExamToolsPageState extends State<ExamToolsPage> {
         child: CustomPaint(size: Size(box.maxWidth, box.maxHeight),
           painter: _Painter(shapes, selected)))))),
   ]));
-  Future<void> finishGeometry() async {
+  void finishGeometry() {
     if (shapes.isEmpty) return;
-    await insert(geoKey, 'رسم هندسي');
+    final payload = jsonEncode({'shapes': shapes.map((shape) => shape.toMap()).toList()});
+    Navigator.pop(context, ExamToolResult(kind: 'geometry', content: payload));
   }
   Widget matrixView() {
     final matrixTable = Table(
