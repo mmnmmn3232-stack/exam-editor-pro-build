@@ -475,7 +475,10 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
               height: renderHeight.toDouble(),
               format: pdfx.PdfPageImageFormat.png,
             );
-            if (rendered != null) {
+            if (rendered == null) {
+              throw StateError('تعذر تصوير الصفحة ${pageIndex + 1}؛ أُلغي الاستيراد لحماية محتوى الملف.');
+            }
+            {
               final codec = await ui.instantiateImageCodec(rendered.bytes);
               final frame = await codec.getNextFrame();
               final sourceImage = frame.image;
