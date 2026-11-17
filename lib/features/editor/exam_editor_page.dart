@@ -17,7 +17,6 @@ import 'package:uuid/uuid.dart';
 import '../../app/app_locale.dart';
 import '../../data/exam_database.dart';
 import '../../models/exam_document.dart';
-import 'yemen_emblem.dart';
 import 'exam_tools_page.dart';
 
 class ExamEditorPage extends StatefulWidget {
@@ -520,13 +519,15 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
                 child: Stack(children: [
                   if (_sheetSettings.showWatermark)
                     Positioned.fill(child: IgnorePointer(child: Center(
-                      child: _sheetSettings.logoPath != null && File(_sheetSettings.logoPath!).existsSync()
-                        ? Opacity(opacity: _sheetSettings.watermarkOpacity.clamp(0.015, 0.18),
-                            child: Image.file(File(_sheetSettings.logoPath!),
+                      child: Opacity(
+                        opacity: _sheetSettings.watermarkOpacity.clamp(0.015, 0.18),
+                        child: _sheetSettings.logoPath != null && File(_sheetSettings.logoPath!).existsSync()
+                          ? Image.file(File(_sheetSettings.logoPath!),
                               width: 205 * scale * _sheetSettings.watermarkScale.clamp(0.4, 1.2),
-                              height: 205 * scale * _sheetSettings.watermarkScale.clamp(0.4, 1.2), fit: BoxFit.contain))
-                        : YemenEmblem(size: 205 * scale * _sheetSettings.watermarkScale.clamp(0.4, 1.2),
-                            opacity: _sheetSettings.watermarkOpacity.clamp(0.015, 0.18))))),
+                              height: 205 * scale * _sheetSettings.watermarkScale.clamp(0.4, 1.2), fit: BoxFit.contain)
+                          : Image.asset('assets/images/school_logo.jpg',
+                              width: 205 * scale * _sheetSettings.watermarkScale.clamp(0.4, 1.2),
+                              height: 205 * scale * _sheetSettings.watermarkScale.clamp(0.4, 1.2), fit: BoxFit.contain))))),
                   Positioned.fill(child: Padding(
                     padding: EdgeInsets.fromLTRB(10 * scale, 8 * scale, 10 * scale, 8 * scale),
                     child: Column(children: [
@@ -646,7 +647,12 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
                         fit: BoxFit.contain,
                       )
                     else
-                      YemenEmblem(size: 52 * scale),
+                      Image.asset(
+                        'assets/images/school_logo.jpg',
+                        width: 66 * scale,
+                        height: 48 * scale,
+                        fit: BoxFit.contain,
+                      ),
                     SizedBox(height: 5 * scale),
                     Text(
                       _sheetSettings.examTitle.trim().isEmpty
