@@ -369,7 +369,10 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
 
   bool _looksLikeQuestionPrompt(String value) {
     return RegExp(r'[-–—_]{2,}').hasMatch(value) ||
-        RegExp(r'[؟?]\\s*
+        value.trim().endsWith('؟') || value.trim().endsWith('?');
+  }
+
+
     try {
       final picked = await FilePicker.platform.pickFiles(
         type: FileType.custom, allowedExtensions: ['pdf'], withData: false,
