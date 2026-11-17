@@ -652,7 +652,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
                 decoration: BoxDecoration(color: Colors.white, border: Border.all(color: Colors.black87, width: 1.2),
                   boxShadow: const [BoxShadow(color: Color(0x22000000), blurRadius: 9, offset: Offset(0, 3))]),
                 child: Stack(children: [
-                  if (_sheetSettings.showWatermark)
+                  if (!_page.isImportedPdf && _sheetSettings.showWatermark)
                     Positioned.fill(child: IgnorePointer(child: Center(
                       child: Opacity(
                         opacity: _sheetSettings.watermarkOpacity.clamp(0.015, 0.18),
@@ -663,7 +663,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
                           : Image.asset('assets/images/school_logo.jpg',
                               width: 205 * scale * _sheetSettings.watermarkScale.clamp(0.4, 1.2),
                               height: 205 * scale * _sheetSettings.watermarkScale.clamp(0.4, 1.2), fit: BoxFit.contain))))),
-                  Positioned.fill(child: Padding(
+                  if (!_page.isImportedPdf) Positioned.fill(child: Padding(
                     padding: EdgeInsets.fromLTRB(10 * scale, 8 * scale, 10 * scale, 8 * scale),
                     child: Column(children: [
                       _buildExamHeading(scale),
