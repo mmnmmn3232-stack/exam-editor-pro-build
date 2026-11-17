@@ -693,85 +693,236 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
         height: element.type == 'question' ? 1.45 : 1.2));
   }
 
-  double _measureQuestionHeight(String value, double fontSize) {
+  static const double _questionStartY = 275.0;
+  static const double _questionBottomY = 758.0;
+  static const double _questionGap = 14.0;
+  static const double _questionWidth = 475.0;
+
+  double _measureQuestionHeight(String value, double fontSize, {
+    required bool isBold, required bool isItalic,
+  }) {
     if (value.trim().isEmpty) return 54;
     final painter = TextPainter(
-      text: TextSpan(text: value, style: TextStyle(fontSize: fontSize, height: 1.45)),
+      text: TextSpan(text: value, style: TextStyle(
+        fontSize: fontSize, height: 1.45,
+        fontWeight: isBold ? FontWeight.w800 : FontWeight.normal,
+        fontStyle: isItalic ? FontStyle.italic : FontStyle.normal,
+      )),
       textDirection: TextDirection.rtl,
       textAlign: TextAlign.right,
-    )..layout(maxWidth: 460);
-    return (painter.height + 18).clamp(54.0, 480.0).toDouble();
+    )..layout(maxWidth: _questionWidth - 10);
+    return painter.height + 12;
+  }
+
+  /// Returns the longest prefix that fits in one printable question area.
+  /// The cut is moved to a word boundary whenever one is available.
+  String _takeQuestionSegment(String remaining, double fontSize, {
+    required bool isBold, required bool isItalic,
+  }) {
+    const maxHeight = _questionBottomY - _questionStartY - 8;
+    var low = 1, high = remaining.length, best = 0;
+    while (low <= high) {
+      final mid = (low + high) ~/ 2;
+      final height = _measureQuestionHeight(
+        remaining.substring(0, mid), fontSize,
+        isBold: isBold, isItalic: isItalic,
+      );
+      if (height <= maxHeight) {
+        best = mid;
+        low = mid + 1;
+      } else {
+        high = mid - 1;
+      }
+    }
+    if (best == 0) {
+      throw StateError('تعذر تقسيم السؤال إلى جزء قابل للطباعة؛ خفّض حجم الخط.');
+    }
+    if (best < remaining.length) {
+      final boundary = remaining.lastIndexOf(RegExp(r'\\s'), best - 1);
+      if (boundary > best * 0.55) best = boundary + 1;
+    }
+    return remaining.substring(0, best);
+  }
+
+  List<ExamElement> _buildQuestionSegments({
+    required String groupId,
+    required String content,
+    required double fontSize,
+    required bool isBold,
+    required bool isItalic,
+    required String alignment,
+  }) {
+    var remaining = content;
+    final chunks = <String>[];
+    while (remaining.isNotEmpty) {
+      final fullHeight = _measureQuestionHeight(remaining, fontSize,
+        isBold: isBold, isItalic: isItalic);
+      if (fullHeight <= _questionBottomY - _questionStartY - 8) {
+        chunks.add(remaining);
+        remaining = '';
+      } else {
+        final chunk = _takeQuestionSegment(remaining, fontSize,
+          isBold: isBold, isItalic: isItalic);
+        chunks.add(chunk);
+        remaining = remaining.substring(chunk.length);
+      }
+    }
+    if (chunks.isEmpty) chunks.add('');
+    return List.generate(chunks.length, (index) => ExamElement(
+      id: _uuid.v4(), type: 'question', x: 58, y: _questionStartY,
+      width: _questionWidth,
+      height: _measureQuestionHeight(chunks[index], fontSize,
+        isBold: isBold, isItalic: isItalic),
+      content: chunks[index], fontSize: fontSize, isBold: isBold,
+      isItalic: isItalic, textAlignment: alignment,
+      questionGroupId: groupId, segmentIndex: index, segmentCount: chunks.length,
+    ));
+  }
+
+  List<ExamElement> _logicalQuestions() {
+    final all = _pages.expand((page) => page.elements)
+        .where((element) => element.type == 'question').toList();
+    final groups = <String, List<ExamElement>>{};
+    for (final element in all) {
+      final key = element.questionGroupId ?? element.id;
+      (groups[key] ??= <ExamElement>[]).add(element);
+    }
+    final result = <ExamElement>[];
+    for (final entry in groups.entries) {
+      final parts = entry.value..sort((a, b) => a.segmentIndex.compareTo(b.segmentIndex));
+      final first = parts.first;
+      result.add(ExamElement(
+        id: entry.key, type: 'question', x: first.x, y: first.y,
+        width: first.width, height: parts.fold<double>(0, (sum, part) => sum + part.height),
+        content: parts.map((part) => part.content).join(),
+        fontSize: first.fontSize, isBold: first.isBold, isItalic: first.isItalic,
+        textAlignment: first.textAlignment, questionGroupId: entry.key,
+      ));
+    }
+    return result..sort((a, b) => a.y.compareTo(b.y));
   }
 
   Future<void> _edit(ExamElement element) async {
+    final groupId = element.questionGroupId ?? element.id;
+    final existingParts = _pages.expand((page) => page.elements)
+        .where((item) => item.type == 'question' &&
+          (item.questionGroupId ?? item.id) == groupId).toList()
+      ..sort((a, b) => a.segmentIndex.compareTo(b.segmentIndex));
+    final source = existingParts.isEmpty ? element : existingParts.first;
+    final initialText = existingParts.isEmpty
+        ? element.content : existingParts.map((part) => part.content).join();
     final result = await Navigator.of(context).push<_QuestionEditResult>(
       MaterialPageRoute(builder: (_) => _QuestionEditorPage(
-        initialText: element.content,
-        initialFontSize: element.fontSize ?? 15,
-        initialBold: element.isBold,
-        initialItalic: element.isItalic,
-        initialAlignment: element.textAlignment,
-        title: element.type == 'question' ? 'تحرير السؤال' : 'تحرير النص',
+        initialText: initialText,
+        initialFontSize: source.fontSize ?? 15,
+        initialBold: source.isBold,
+        initialItalic: source.isItalic,
+        initialAlignment: source.textAlignment,
+        title: 'تحرير السؤال',
       )),
     );
     if (result == null || !mounted) return;
-    final updated = _page.elements.map((item) {
-      if (item.id != element.id) return item;
-      return ExamElement(
-        id: item.id, type: item.type, x: item.x, y: item.y, width: item.width,
-        height: item.type == 'question'
-            ? _measureQuestionHeight(result.text, result.fontSize) : item.height,
-        content: result.text, fontSize: result.fontSize,
-        isBold: result.isBold, isItalic: result.isItalic,
-        textAlignment: result.textAlignment,
-      );
-    }).toList();
-    final ordered = updated.where((item) => item.type == 'question').toList()
-      ..sort((a, b) => a.y.compareTo(b.y));
-    var cursorY = 275.0;
-    final positions = <String, double>{};
-    for (final question in ordered) {
-      positions[question.id] = cursorY;
-      cursorY += question.height + 14.0;
+
+    final allGroups = _logicalQuestions();
+    final orderedGroups = <ExamElement>[];
+    var inserted = false;
+    for (final question in allGroups) {
+      if ((question.questionGroupId ?? question.id) == groupId) {
+        orderedGroups.add(ExamElement(
+          id: groupId, type: 'question', x: 58, y: question.y,
+          width: _questionWidth, height: 0, content: result.text,
+          fontSize: result.fontSize, isBold: result.isBold,
+          isItalic: result.isItalic, textAlignment: result.textAlignment,
+          questionGroupId: groupId,
+        ));
+        inserted = true;
+      } else {
+        orderedGroups.add(question);
+      }
     }
-    _setElements(updated.map((item) {
-      final y = positions[item.id];
-      if (y == null) return item;
-      return ExamElement(id: item.id, type: item.type, x: item.x, y: y,
-        width: item.width, height: item.height, content: item.content, fontSize: item.fontSize,
-        isBold: item.isBold, isItalic: item.isItalic, textAlignment: item.textAlignment);
-    }).toList());
+    if (!inserted) {
+      orderedGroups.add(ExamElement(
+        id: groupId, type: 'question', x: 58, y: _questionStartY,
+        width: _questionWidth, height: 0, content: result.text,
+        fontSize: result.fontSize, isBold: result.isBold,
+        isItalic: result.isItalic, textAlignment: result.textAlignment,
+        questionGroupId: groupId,
+      ));
+    }
+
+    // Reflow all logical questions in reading order across the three A4 pages.
+    final rebuilt = List<List<ExamElement>>.generate(
+      _pages.length, (index) => _pages[index].elements
+          .where((item) => item.type != 'question').toList());
+    var pageIndex = 0;
+    var cursorY = _questionStartY;
+    for (final question in orderedGroups) {
+      final segments = _buildQuestionSegments(
+        groupId: question.questionGroupId ?? question.id,
+        content: question.content,
+        fontSize: question.fontSize ?? 15,
+        isBold: question.isBold, isItalic: question.isItalic,
+        alignment: question.textAlignment,
+      );
+      for (final segment in segments) {
+        if (cursorY + segment.height > _questionBottomY && cursorY > _questionStartY) {
+          pageIndex++;
+          cursorY = _questionStartY;
+        }
+        if (pageIndex >= rebuilt.length) {
+          if (_pages.length >= 3) {
+            throw StateError('تجاوزت الأسئلة مساحة الصفحات الثلاث؛ لم يُحفظ التعديل حتى لا يُفقد أي نص.');
+          }
+          rebuilt.add(<ExamElement>[]);
+          _pages.add(const ExamPage());
+        }
+        rebuilt[pageIndex].add(ExamElement(
+          id: segment.id, type: segment.type, x: segment.x, y: cursorY,
+          width: segment.width, height: segment.height, content: segment.content,
+          fontSize: segment.fontSize, isBold: segment.isBold,
+          isItalic: segment.isItalic, textAlignment: segment.textAlignment,
+          questionGroupId: segment.questionGroupId,
+          segmentIndex: segment.segmentIndex, segmentCount: segment.segmentCount,
+        ));
+        cursorY += segment.height + _questionGap;
+      }
+    }
+    setState(() {
+      _pages = List.generate(rebuilt.length, (index) {
+        final old = index < _pages.length ? _pages[index] : const ExamPage();
+        return ExamPage(width: old.width, height: old.height,
+          isImportedPdf: old.isImportedPdf, elements: rebuilt[index]);
+      });
+      _pageIndex = _pageIndex.clamp(0, _pages.length - 1).toInt();
+      _dirty = true;
+    });
+    await _save(quiet: true);
   }
 
   Future<void> _manageQuestions() async {
     await Navigator.of(context).push(MaterialPageRoute(
       builder: (_) => ExamQuestionsPage(
-        questions: _pages.expand((page) => page.elements)
-            .where((element) => element.type == 'question').toList(),
+        questions: _logicalQuestions(),
         onEdit: (question) => _edit(question),
         onDelete: (question) {
-          for (var index = 0; index < _pages.length; index++) {
-            final page = _pages[index];
-            if (page.elements.any((element) => element.id == question.id)) {
-              setState(() {
-                _pages[index] = ExamPage(
-                  width: page.width, height: page.height,
-                  isImportedPdf: page.isImportedPdf,
-                  elements: page.elements.where((element) => element.id != question.id).toList(),
-                );
-                _dirty = true;
-              });
-              _save(quiet: true);
-              break;
-            }
-          }
+          final groupId = question.questionGroupId ?? question.id;
+          setState(() {
+            _pages = _pages.map((page) => ExamPage(
+              width: page.width, height: page.height,
+              isImportedPdf: page.isImportedPdf,
+              elements: page.elements.where((element) =>
+                element.type != 'question' ||
+                (element.questionGroupId ?? element.id) != groupId).toList(),
+            )).toList();
+            _dirty = true;
+          });
+          _save(quiet: true);
         },
         onAdd: () => _add('question'),
       ),
     ));
     if (mounted) setState(() {});
   }
-
 
   void _addPage() {
     if (_pages.length >= 3) {
