@@ -714,36 +714,6 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     return painter.height + 12;
   }
 
-  /// Returns the longest prefix that fits in one printable question area.
-  /// The cut is moved to a word boundary whenever one is available.
-  String _takeQuestionSegment(String remaining, double fontSize, {
-    required bool isBold, required bool isItalic,
-  }) {
-    const maxHeight = _questionBottomY - _questionStartY - 8;
-    var low = 1, high = remaining.length, best = 0;
-    while (low <= high) {
-      final mid = (low + high) ~/ 2;
-      final height = _measureQuestionHeight(
-        remaining.substring(0, mid), fontSize,
-        isBold: isBold, isItalic: isItalic,
-      );
-      if (height <= maxHeight) {
-        best = mid;
-        low = mid + 1;
-      } else {
-        high = mid - 1;
-      }
-    }
-    if (best == 0) {
-      throw StateError('تعذر تقسيم السؤال إلى جزء قابل للطباعة؛ خفّض حجم الخط.');
-    }
-    if (best < remaining.length) {
-      final boundary = remaining.lastIndexOf(RegExp(r'\s'), best - 1);
-      if (boundary > best * 0.55) best = boundary + 1;
-    }
-    return remaining.substring(0, best);
-  }
-
   /// Keeps each logical question intact on a single A4 page.
   /// A question may use multiple lines, but must fit the printable area.
   List<ExamElement> _buildQuestionSegments({
