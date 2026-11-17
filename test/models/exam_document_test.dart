@@ -36,7 +36,7 @@ void main() {
     expect(restored.sheetSettings.studentNameLabel, 'اسم الطالب:');
     expect(restored.sheetSettings.logoPath, '/local/exam_logo.png');
     expect(restored.sheetSettings.examTitle,
-        'امتحان نهاية الفصل الدراسي');
+        'امتحان نهاية الفصل الدراسي الأول');
     expect(restored.sheetSettings.showWatermark, isFalse);
     expect(restored.schemaVersion, 1);
   });
