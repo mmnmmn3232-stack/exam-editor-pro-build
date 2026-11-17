@@ -28,7 +28,7 @@ void main() {
     expect(find.textContaining('الصف:'), findsOneWidget);
     expect(find.text('ساعتان'), findsOneWidget);
     expect(find.textContaining('اسم الطالب:'), findsOneWidget);
-    expect(find.text('اختبار شهر نوفمبر للعام الدراسي 2027/2026م'), findsOneWidget);
+    expect(find.text('اختبار مادة الرياضيات'), findsOneWidget);
     expect(find.text('أجب مستعيناً بالله عن جميع الأسئلة الآتية:'), findsOneWidget);
     expect(find.byType(YemenEmblem), findsNWidgets(2));
   });
