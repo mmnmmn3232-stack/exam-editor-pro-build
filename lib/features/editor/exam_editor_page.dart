@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:typed_data';
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -324,7 +325,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
       await file.writeAsBytes(bytes, flush: true);
       if (!mounted) return;
       if (printAfter) {
-        await Printing.layoutPdf(onLayout: (_) async => bytes, name: 'exam.pdf');
+        await Printing.layoutPdf(onLayout: (_) async => Uint8List.fromList(bytes), name: 'exam.pdf');
       } else {
         await Share.shareXFiles([XFile(file.path)], text: 'نسخة PDF من الامتحان');
         if (mounted) {
