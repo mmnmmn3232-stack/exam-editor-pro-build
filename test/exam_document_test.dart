@@ -1,4 +1,7 @@
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
+import 'package:syncfusion_flutter_pdf/pdf.dart' as sfpdf;
 import 'package:professional_exam_editor/models/exam_document.dart';
 
 void main() {
@@ -73,4 +76,30 @@ void main() {
     expect(restored.sheetSettings.teacherName, 'معلم تجريبي');
     expect(restored.sheetSettings.showWatermark, isFalse);
   });
+
+  test('PDF embedded project attachment survives save and reopen', () async {
+    const payload = '{"format":"exam-editor-project","version":1,"document":{"id":"round-trip"},"assets":{}}';
+    final source = sfpdf.PdfDocument();
+    source.pages.add();
+    source.attachments.add(sfpdf.PdfAttachment(
+      'exam_editor_project.json',
+      utf8.encode(payload),
+      description: 'Editable exam project data for Exam Editor',
+      mimeType: 'application/json',
+    ));
+
+    final bytes = await source.save();
+    source.dispose();
+
+    final reopened = sfpdf.PdfDocument(inputBytes: bytes);
+    try {
+      expect(reopened.attachments.count, 1);
+      final attachment = reopened.attachments[0];
+      expect(attachment.fileName, 'exam_editor_project.json');
+      expect(utf8.decode(attachment.data), payload);
+    } finally {
+      reopened.dispose();
+    }
+  });
+
 }
