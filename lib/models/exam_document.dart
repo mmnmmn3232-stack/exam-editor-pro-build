@@ -187,16 +187,21 @@ class ExamElement {
   const ExamElement({
     required this.id, required this.type, required this.x, required this.y,
     required this.width, required this.height, this.content = '', this.fontSize,
+    this.isBold = false, this.isItalic = false, this.textAlignment = 'right',
   });
   final String id;
   final String type;
   final double x, y, width, height;
   final String content;
   final double? fontSize;
+  final bool isBold;
+  final bool isItalic;
+  final String textAlignment;
 
   Map<String, Object?> toMap() => {
     'id': id, 'type': type, 'x': x, 'y': y,
     'width': width, 'height': height, 'content': content, 'font_size': fontSize,
+    'is_bold': isBold, 'is_italic': isItalic, 'text_alignment': textAlignment,
   };
 
   factory ExamElement.fromMap(Map<String, dynamic> map) => ExamElement(
@@ -205,5 +210,8 @@ class ExamElement {
     width: (map['width'] as num).toDouble(), height: (map['height'] as num).toDouble(),
     content: map['content'] as String? ?? '',
     fontSize: (map['font_size'] as num?)?.toDouble(),
+    isBold: map['is_bold'] as bool? ?? false,
+    isItalic: map['is_italic'] as bool? ?? false,
+    textAlignment: map['text_alignment'] as String? ?? 'right',
   );
 }
