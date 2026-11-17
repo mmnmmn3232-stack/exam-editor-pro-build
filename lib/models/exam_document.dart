@@ -128,7 +128,7 @@ class ExamSheetSettings {
         (savedLines.length == 4 &&
          savedLines.any((line) => line.contains('........')));
     return ExamSheetSettings(
-      headerLines: usesLegacyPlaceholder ? defaultHeader : savedLines,
+      headerLines: usesLegacyPlaceholder ? defaultHeader : (savedLines ?? defaultHeader),
       gradeLabel: map['grade_label'] as String? ?? 'الصف:',
       subjectLabel: map['subject_label'] as String? ?? 'المادة:',
       dateLabel: map['date_label'] as String? ?? 'التاريخ:',
