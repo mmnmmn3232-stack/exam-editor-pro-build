@@ -200,21 +200,28 @@ class _ExamPaperPainter extends CustomPainter {
     // Its dimensions and borders remain ready for later editing.
     label(c, 'السؤال', instructionLeft, size: 7.5, align: TextAlign.center, weight: FontWeight.w800);
 
-    // Three fixed, empty question areas. Side rails are structural only;
-    // no question numbers, prompts, or score placeholders are printed.
-    const body = Rect.fromLTWH(16, 238, 563, 538);
-    box(c, body, stroke: purple, sw: 1.2, radius: 0);
-    const sectionHeight = body.height / 3;
-    for (var index = 0; index < 3; index++) {
-      final top = body.top + index * sectionHeight;
-      final bottom = index == 2 ? body.bottom : top + sectionHeight;
-      final section = Rect.fromLTRB(body.left + 1, top, body.right - 1, bottom);
-      box(c, section, stroke: lilac, sw: 0.65, radius: 0);
-      box(c, Rect.fromLTRB(18, top, 42, bottom),
-          fill: paleBlue, stroke: blue, sw: 0.75, radius: 0);
-      box(c, Rect.fromLTRB(553, top, 577, bottom),
-          fill: paleBlue, stroke: blue, sw: 0.75, radius: 0);
+    // Blank question regions follow the reference sheet proportions:
+    // one tall first-question block, two shorter blocks, then a reserved
+    // writing area above the footer. Side rails remain empty.
+    void blankQuestionBlock(double top, double height) {
+      final area = Rect.fromLTWH(16, top, 563, height);
+      box(c, area, stroke: purple, sw: 1.2, radius: 5);
+      box(c, Rect.fromLTWH(18, top + 1, 24, height - 2),
+          fill: paleBlue, stroke: blue, sw: 0.8, radius: 7);
+      box(c, Rect.fromLTWH(553, top + 1, 24, height - 2),
+          fill: paleBlue, stroke: blue, sw: 0.8, radius: 7);
+      // Wide central answer space intentionally contains no printed content.
+      box(c, Rect.fromLTWH(43, top + 2, 509, height - 4),
+          fill: Colors.white, stroke: lilac, sw: 0.65, radius: 2);
     }
+
+    blankQuestionBlock(238, 340);
+    blankQuestionBlock(581, 79);
+    blankQuestionBlock(666, 75);
+
+    // Empty continuation/writing area shown between the question blocks and footer.
+    box(c, const Rect.fromLTWH(16, 746, 563, 32),
+        fill: Colors.white, stroke: purple, sw: 0.9, radius: 2);
 
     // Footer: fixed role labels, editable names, and page-aware center message.
     c.drawLine(const Offset(16, 780), const Offset(579, 780), Paint()..color = purple..strokeWidth = 1.0);
