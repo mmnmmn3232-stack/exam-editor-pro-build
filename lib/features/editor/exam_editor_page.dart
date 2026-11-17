@@ -372,6 +372,54 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
         value.trim().endsWith('؟') || value.trim().endsWith('?');
   }
 
+  // Rank OCR alternatives by useful Arabic content, not raw output length.
+  double _scoreArabicOcrText(String value) {
+    final text = value.trim();
+    if (text.isEmpty) return -1;
+    final arabic = RegExp(r'[\u0600-\u06FF]').allMatches(text).length;
+    final latin = RegExp(r'[A-Za-z]').allMatches(text).length;
+    final digits = RegExp(r'[0-9٠-٩]').allMatches(text).length;
+    final words = text.split(RegExp(r'\s+')).where((part) => part.length > 1).length;
+    final lines = text.split('\n').where((line) => line.trim().isNotEmpty).length;
+    final replacement = RegExp(r'[�□]').allMatches(text).length;
+    final repeatedNoise = RegExp(r'(.)\1{3,}').allMatches(text).length;
+    final usefulLetters = arabic + latin;
+    final languageRatio = usefulLetters == 0 ? 0.0 : arabic / usefulLetters;
+    return arabic * 1.5 + words * 2.0 + lines * 1.5 + digits * 0.5 +
+        languageRatio * 12 - replacement * 8 - repeatedNoise * 5;
+  }
+
+  Future<String> _recognizeArabicRegion(
+    File cropFile, {
+    required double aspectRatio,
+  }) async {
+    // Short, wide table rows behave like a single line; taller regions are
+    // tested as both a column and a uniform text block.
+    final modes = aspectRatio < 0.22 ? const ['7', '6', '11'] : const ['4', '6', '11'];
+    String bestText = '';
+    var bestScore = -1.0;
+    for (final mode in modes) {
+      try {
+        final candidate = (await FlutterTesseractOcr.extractText(
+          cropFile.path,
+          language: 'ara',
+          args: {
+            'psm': mode,
+            'preserve_interword_spaces': '1',
+          },
+        )).replaceAll('\r', '').trim();
+        final score = _scoreArabicOcrText(candidate);
+        if (score > bestScore) {
+          bestScore = score;
+          bestText = candidate;
+        }
+      } catch (error) {
+        debugPrint('Arabic OCR PSM $mode failed: $error');
+      }
+    }
+    return bestText;
+  }
+
   Future<void> _importPdf() async {
     try {
       final picked = await FilePicker.platform.pickFiles(
@@ -459,17 +507,11 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
                 final cropFile = File(p.join(pageImages.path, 'ocr_${_uuid.v4()}.png'));
                 try {
                   await cropFile.writeAsBytes(img.encodePng(region.image), flush: true);
-                  final recognizedText = await FlutterTesseractOcr.extractText(
-                    cropFile.path,
-                    language: 'ara',
-                    args: const {
-                      'psm': '6',
-                      'preserve_interword_spaces': '1',
-                    },
+                  final aspectRatio = region.image.height / region.image.width;
+                  final value = await _recognizeArabicRegion(
+                    cropFile,
+                    aspectRatio: aspectRatio,
                   );
-                  final value = recognizedText
-                      .replaceAll('\r', '')
-                      .trim();
                   if (value.isEmpty) continue;
 
                   recognizedBlocks.add(_RecognizedOcrBlock(
