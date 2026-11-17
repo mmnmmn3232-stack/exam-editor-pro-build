@@ -22,6 +22,36 @@ jobs:
           cache: true
       - name: Generate Android platform scaffold
         run: flutter create --platforms=android .
+      - name: Set Android compile SDK to 36
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          candidates = [Path("android/app/build.gradle"), Path("android/app/build.gradle.kts")]
+          app_gradle = next((path for path in candidates if path.exists()), None)
+          if app_gradle is None:
+              raise SystemExit("Android app Gradle file was not generated")
+
+          content = app_gradle.read_text()
+          updated, count = re.subn(
+              r"compileSdk\\s*(?:=\\s*|Version\\s+)flutter\\.compileSdkVersion",
+              "compileSdk = 36",
+              content,
+              count=1,
+          )
+          if count == 0:
+              updated, count = re.subn(
+                  r"compileSdk\\s*=\\s*\\d+",
+                  "compileSdk = 36",
+                  content,
+                  count=1,
+              )
+          if count == 0:
+              raise SystemExit(f"Could not locate compileSdk declaration in {app_gradle}")
+          app_gradle.write_text(updated)
+          print(f"Configured {app_gradle} to compile against Android API 36")
+          PY
       - name: Resolve dependencies
         run: flutter pub get
       - name: Analyze
