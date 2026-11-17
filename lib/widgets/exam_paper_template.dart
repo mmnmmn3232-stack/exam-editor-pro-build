@@ -119,11 +119,6 @@ class _ExamPaperPainter extends CustomPainter {
     c.restore();
   }
 
-  String _questionOrdinal(int value) {
-    const names = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس', 'السابع', 'الثامن', 'التاسع', 'العاشر'];
-    return value > 0 && value <= names.length ? names[value - 1] : value.toString();
-  }
-
   @override
   void paint(Canvas c, Size size) {
     c.save();
@@ -201,32 +196,24 @@ class _ExamPaperPainter extends CustomPainter {
     c.drawLine(const Offset(94, 204), const Offset(94, 231), Paint()..color = purple..strokeWidth = 0.8);
     c.drawLine(const Offset(501, 204), const Offset(501, 231), Paint()..color = purple..strokeWidth = 0.8);
     label(c, 'الدرجة', instructionRight, size: 7.5, align: TextAlign.center, weight: FontWeight.w800);
-    label(c, settings.instruction.isEmpty ? 'أجب مستعيناً بالله عن جميع الأسئلة الآتية' : settings.instruction,
-      instructionCenter, size: 8.3, align: TextAlign.center, weight: FontWeight.w800);
+    // Keep the central instruction cell empty in the blank paper layout.
+    // Its dimensions and borders remain ready for later editing.
     label(c, 'السؤال', instructionLeft, size: 7.5, align: TextAlign.center, weight: FontWeight.w800);
 
-    // Question body. The editor's movable question/text/image widgets remain
-    // above this paper; this layer supplies the printed grid and side labels.
+    // Three fixed, empty question areas. Side rails are structural only;
+    // no question numbers, prompts, or score placeholders are printed.
     const body = Rect.fromLTWH(16, 238, 563, 538);
     box(c, body, stroke: purple, sw: 1.2, radius: 0);
-    final bodyQuestions = questions.where((q) => q.y + q.height > body.top && q.y < body.bottom).toList();
-    if (bodyQuestions.isEmpty) {
-      box(c, const Rect.fromLTWH(18, 240, 24, 541), fill: paleBlue, stroke: blue, sw: 0.8, radius: 0);
-      box(c, const Rect.fromLTWH(553, 240, 24, 541), fill: paleBlue, stroke: blue, sw: 0.8, radius: 0);
-    } else {
-      for (var index = 0; index < bodyQuestions.length; index++) {
-        final question = bodyQuestions[index];
-        final top = question.y.clamp(body.top + 1, body.bottom - 1).toDouble();
-        final bottom = (question.y + question.height).clamp(top + 12, body.bottom - 1).toDouble();
-        final section = Rect.fromLTRB(body.left + 1, top, body.right - 1, bottom);
-        box(c, section, stroke: lilac, sw: 0.65, radius: 0);
-        box(c, Rect.fromLTWH(18, top, 24, section.height), fill: paleBlue, stroke: blue, sw: 0.75, radius: 0);
-        box(c, Rect.fromLTWH(553, top, 24, section.height), fill: paleBlue, stroke: blue, sw: 0.75, radius: 0);
-        label(c, 'السؤال ${_questionOrdinal(index + 1)}', Rect.fromLTWH(18, top + 2, 24, section.height - 4),
-          size: 6.3, color: const Color(0xFF34718C), align: TextAlign.center, vertical: true, maxLines: 1);
-        label(c, '........ درجات', Rect.fromLTWH(553, top + 2, 24, section.height - 4),
-          size: 6.1, color: const Color(0xFF34718C), align: TextAlign.center, vertical: true, maxLines: 1);
-      }
+    const sectionHeight = body.height / 3;
+    for (var index = 0; index < 3; index++) {
+      final top = body.top + index * sectionHeight;
+      final bottom = index == 2 ? body.bottom : top + sectionHeight;
+      final section = Rect.fromLTRB(body.left + 1, top, body.right - 1, bottom);
+      box(c, section, stroke: lilac, sw: 0.65, radius: 0);
+      box(c, Rect.fromLTRB(18, top, 42, bottom),
+          fill: paleBlue, stroke: blue, sw: 0.75, radius: 0);
+      box(c, Rect.fromLTRB(553, top, 577, bottom),
+          fill: paleBlue, stroke: blue, sw: 0.75, radius: 0);
     }
 
     // Footer: fixed role labels, editable names, and page-aware center message.
