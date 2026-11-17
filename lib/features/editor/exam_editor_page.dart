@@ -40,7 +40,6 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
   late final FocusNode _subjectFocus;
   late List<ExamPage> _pages;
   late ExamSheetSettings _sheetSettings;
-  String? _selectedId;
   int _pageIndex = 0;
   ExamPage get _page => _pages[_pageIndex];
   bool _saving = false;
@@ -325,7 +324,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
       for (var index = 0; index < _pages.length; index++) {
         if (!mounted) return;
         if (_pageIndex != index) {
-          setState(() { _pageIndex = index; _selectedId = null; });
+          setState(() { _pageIndex = index; });
           await WidgetsBinding.instance.endOfFrame;
         }
         final object = _paperKey.currentContext?.findRenderObject();
@@ -403,7 +402,6 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
       content: '',
     );
     _setElements([..._page.elements, element]);
-    setState(() => _selectedId = element.id);
     await _edit(element);
   }
 
@@ -445,7 +443,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
           _subject.text = embeddedProject.subject;
           _sheetSettings = embeddedProject.sheetSettings;
           _pageIndex = 0;
-          _selectedId = null;
+          
           _dirty = true;
         });
         await _save(quiet: true);
@@ -604,7 +602,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
           _pages.insertAll(_pageIndex + 1, importedPages);
           _pageIndex++;
         }
-        _selectedId = null;
+        
         _dirty = true;
       });
       await _save(quiet: true);
@@ -687,15 +685,6 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
   }
 
   Future<void> _edit(ExamElement element) async {
-    if (['math', 'chemistry', 'matrix', 'geometry'].contains(element.type)) {
-      final result = await Navigator.of(context).push<ExamToolResult>(MaterialPageRoute(
-        builder: (_) => ExamToolsPage(initialKind: element.type, initialContent: element.content)));
-      if (result == null || result.content == null || !mounted) return;
-      _setElements(_page.elements.map((e) => e.id == element.id
-        ? ExamElement(id: e.id, type: e.type, x: e.x, y: e.y, width: e.width, height: e.height, content: result.content!, fontSize: e.fontSize)
-        : e).toList());
-      return;
-    }
     final controller = TextEditingController(text: element.content);
     final value = await showDialog<String>(
       context: context,
@@ -761,7 +750,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     setState(() {
       _pages.add(const ExamPage());
       _pageIndex = _pages.length - 1;
-      _selectedId = null;
+      
       _dirty = true;
     });
     _save(quiet: true);
@@ -770,7 +759,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
 
   void _selectPage(int index) {
     if (index < 0 || index >= _pages.length) return;
-    setState(() { _pageIndex = index; _selectedId = null; });
+    setState(() { _pageIndex = index; });
   }
 
 
