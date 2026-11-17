@@ -353,8 +353,8 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
       if (mounted) {
         final fallbackCount = importedPages.length - pagesWithExtractedText;
         final message = fallbackCount == 0
-            ? 'تم استخراج نص PDF وإدراج ${importedPages.length} صفحة كنصوص قابلة للتحرير.'
-            : 'تم استيراد ${importedPages.length} صفحة؛ ${pagesWithExtractedText} صفحة كنص قابل للتحرير و${fallbackCount} صفحة كصورة لعدم وجود نص قابل للاستخراج (غالباً PDF ممسوح ضوئياً).';
+            ? 'تم استخراج نص PDF وإدراج $importedPages.length صفحة كنصوص قابلة للتحرير.'
+            : 'تم استيراد ${importedPages.length} صفحة؛ $pagesWithExtractedText صفحة كنص قابل للتحرير و$fallbackCount صفحة كصورة لعدم وجود نص قابل للاستخراج (غالباً PDF ممسوح ضوئياً).';
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
       }
     } catch (error) {
