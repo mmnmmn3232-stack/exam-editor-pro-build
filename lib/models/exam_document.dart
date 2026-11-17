@@ -146,11 +146,11 @@ class ExamSheetSettings {
       dateLabel: map['date_label'] as String? ?? 'التاريخ:',
       examTitle: map['exam_title'] as String? ??
           'امتحان نهاية الفصل الدراسي الأول',
-      semester: map['semester'] as String? ?? '',
-      academicYear: map['academic_year'] as String? ?? '',
+      semester: (map['semester'] as String? ?? '') == 'الأول' ? '' : map['semester'] as String? ?? '',
+      academicYear: (map['academic_year'] as String? ?? '') == '1448هـ' ? '' : map['academic_year'] as String? ?? '',
       instruction: map['instruction'] as String? ??
           'أجب مستعيناً بالله عن جميع الأسئلة الآتية:',
-      examTime: map['exam_time'] as String? ?? '',
+      examTime: (map['exam_time'] as String? ?? '') == 'ساعتان' ? '' : map['exam_time'] as String? ?? '',
       studentNameLabel: map['student_name_label'] as String? ?? 'اسم الطالب:',
       managerName: map['manager_name'] as String? ?? 'محسن هيثم العمري',
       teacherName: map['teacher_name'] as String? ?? '',
