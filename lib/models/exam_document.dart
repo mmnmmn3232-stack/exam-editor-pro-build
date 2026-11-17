@@ -144,19 +144,21 @@ class ExamSheetSettings {
 }
 
 class ExamPage {
-  const ExamPage({this.width = 595.0, this.height = 842.0, this.elements = const []});
+  const ExamPage({this.width = 595.0, this.height = 842.0, this.isImportedPdf = false, this.elements = const []});
   final double width;
   final double height;
+  final bool isImportedPdf;
   final List<ExamElement> elements;
 
   Map<String, Object?> toMap() => {
-    'width': width, 'height': height,
+    'width': width, 'height': height, 'is_imported_pdf': isImportedPdf,
     'elements': elements.map((e) => e.toMap()).toList(),
   };
 
   factory ExamPage.fromMap(Map<String, dynamic> map) => ExamPage(
     width: (map['width'] as num?)?.toDouble() ?? 595,
     height: (map['height'] as num?)?.toDouble() ?? 842,
+    isImportedPdf: map['is_imported_pdf'] as bool? ?? false,
     elements: (map['elements'] as List<dynamic>? ?? const [])
         .map((e) => ExamElement.fromMap(e as Map<String, dynamic>)).toList(),
   );
