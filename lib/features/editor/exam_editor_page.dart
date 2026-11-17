@@ -283,7 +283,9 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
         final sheetSettings = documentJson['sheet_settings'] as Map<String, dynamic>?;
         final oldLogoPath = sheetSettings?['logo_path']?.toString();
         final encodedLogo = oldLogoPath == null ? null : assets[oldLogoPath];
-        if (sheetSettings != null && encodedLogo is String) {
+        if (sheetSettings != null &&
+            oldLogoPath != null &&
+            encodedLogo is String) {
           final extension = p.extension(oldLogoPath).isEmpty
               ? '.img'
               : p.extension(oldLogoPath);
