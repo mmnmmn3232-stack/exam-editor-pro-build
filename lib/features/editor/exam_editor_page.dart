@@ -280,6 +280,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
       final pdfBytes = await storedPdf.readAsBytes();
       final textDocument = sfpdf.PdfDocument(inputBytes: pdfBytes);
       final renderedDocument = await pdfx.PdfDocument.openFile(storedPdf.path);
+      final sourcePageCount = renderedDocument.pagesCount;
       final importedPages = <ExamPage>[];
       var pagesWithExtractedText = 0;
       var pagesWithOcrText = 0;
@@ -362,7 +363,9 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
                 const linesPerEditorPage = 40;
                 const rowHeight = 19.5;
                 for (var start = 0; start < recognizedLines.length; start += linesPerEditorPage) {
-                  final end = (start + linesPerEditorPage).clamp(0, recognizedLines.length);
+                  final end = start + linesPerEditorPage < recognizedLines.length
+                      ? start + linesPerEditorPage
+                      : recognizedLines.length;
                   final chunk = recognizedLines.sublist(start, end);
                   final ocrElements = <ExamElement>[];
                   for (var lineIndex = 0; lineIndex < chunk.length; lineIndex++) {
@@ -416,7 +419,6 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
       });
       await _save(quiet: true);
       if (mounted) {
-        final sourcePageCount = renderedDocument.pagesCount;
         final message = 'تم استيراد $sourcePageCount صفحة: $pagesWithExtractedText صفحة بنص PDF، '
             '$pagesWithOcrText صفحة بنص مستخرج عبر OCR عربي، و'
             '$pagesWithImageFallback صفحة كصورة احتياطية لتعذر التعرف على نصها.';
