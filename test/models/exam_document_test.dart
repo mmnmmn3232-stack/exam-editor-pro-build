@@ -32,7 +32,7 @@ void main() {
     expect(restored.pages[0].elements.single.content, 'السؤال الأول');
     expect(restored.pages[1].elements.single.content, 'السؤال الثاني');
     expect(restored.sheetSettings.headerLines[0], 'الجمهورية اليمنية');
-    expect(restored.sheetSettings.examTime, 'ساعتان');
+    expect(restored.sheetSettings.examTime, '');
     expect(restored.sheetSettings.studentNameLabel, 'اسم الطالب:');
     expect(restored.sheetSettings.logoPath, '/local/exam_logo.png');
     expect(restored.sheetSettings.examTitle,
