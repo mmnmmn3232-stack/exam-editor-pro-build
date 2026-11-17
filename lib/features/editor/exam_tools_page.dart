@@ -10,9 +10,12 @@ class ExamToolResult {
   final Uint8List? imageBytes;
 }
 class _Part {
-  _Part(String formula) : formula = TextEditingController(text: formula);
+  _Part(String formula, {String coefficient = '1'})
+      : formula = TextEditingController(text: formula),
+        coefficient = TextEditingController(text: coefficient);
   final TextEditingController formula;
-  void dispose() => formula.dispose();
+  final TextEditingController coefficient;
+  void dispose() { formula.dispose(); coefficient.dispose(); }
 }
 class _Shape {
   _Shape(this.kind, this.rect);
@@ -95,13 +98,13 @@ class _ExamToolsPageState extends State<ExamToolsPage> {
     final parts = <Widget>[];
     for (var i = 0; i < reactants.length; i++) {
       if (i > 0) parts.add(const Text(' + ', style: TextStyle(fontSize: 23, color: Colors.black)));
-      parts.add(formula(reactants[i].formula.text));
+      parts.add(formula('${reactants[i].coefficient.text == '1' ? '' : reactants[i].coefficient.text}${reactants[i].formula.text}'));
     }
     parts.add(Padding(padding: const EdgeInsets.symmetric(horizontal: 14),
       child: Math.tex(arrow, textStyle: const TextStyle(fontSize: 26))));
     for (var i = 0; i < products.length; i++) {
       if (i > 0) parts.add(const Text(' + ', style: TextStyle(fontSize: 23, color: Colors.black)));
-      parts.add(formula(products[i].formula.text));
+      parts.add(formula('${products[i].coefficient.text == '1' ? '' : products[i].coefficient.text}${products[i].formula.text}'));
     }
     return Container(color: Colors.white, padding: const EdgeInsets.all(20),
       child: SingleChildScrollView(scrollDirection: Axis.horizontal,
@@ -110,6 +113,10 @@ class _ExamToolsPageState extends State<ExamToolsPage> {
   Widget partEditor(_Part part, bool left) => Card(child: Padding(
     padding: const EdgeInsets.all(8),
     child: Row(children: [
+      SizedBox(width: 54, child: TextField(controller: part.coefficient, keyboardType: TextInputType.number,
+        decoration: const InputDecoration(labelText: 'المعامل', border: OutlineInputBorder(), isDense: true),
+        onChanged: (_) => setState(() {}))),
+      const SizedBox(width: 8),
       Expanded(child: TextField(controller: part.formula, textDirection: TextDirection.ltr,
         decoration: const InputDecoration(labelText: 'الصيغة (مثل H2SO4 أو SO4-)', border: OutlineInputBorder()),
         onChanged: (_) => setState(() {}))),
@@ -236,7 +243,7 @@ class _ExamToolsPageState extends State<ExamToolsPage> {
           TableRow(children: List.generate(colCount, (c) => Padding(padding: const EdgeInsets.all(3),
             child: SizedBox(width: 52, child: TextField(controller: cells[r * colCount + c],
               textAlign: TextAlign.center, textDirection: TextDirection.ltr,
-              decoration: const InputDecoration(isDense: true, border: OutlineInputBorder()),
+              decoration: const InputDecoration(isDense: true, border: InputBorder.none, contentPadding: EdgeInsets.symmetric(vertical: 8)),
               onChanged: (_) => setState(() {})))))))),
         const Text(']', style: TextStyle(fontSize: 70, color: Colors.black)),
       ]))),
