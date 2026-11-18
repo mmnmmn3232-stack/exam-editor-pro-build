@@ -6,7 +6,7 @@ import 'package:professional_exam_editor/models/exam_document.dart';
 import 'package:professional_exam_editor/widgets/exam_paper_template.dart';
 
 void main() {
-  testWidgets('editor renders the default Yemen A4 exam sheet', (tester) async {
+  testWidgets('editor renders the programmatic Yemen A4 exam sheet', (tester) async {
     final document = ExamDocument(
       id: 'test-exam',
       title: 'اختبار تجريبي',
@@ -25,6 +25,15 @@ void main() {
     // The exam sheet is painted on Canvas, so its printed labels are not
     // separate Text widgets. Verify the paper painter and logo assets instead.
     expect(find.byType(CustomPaint), findsWidgets);
+    expect(
+      find.byWidgetPredicate((widget) =>
+        widget is Image &&
+        widget.image is AssetImage &&
+        (widget.image as AssetImage).assetName ==
+            'assets/images/official_exam_template.jpg'),
+      findsNothing,
+      reason: 'The exam page must be drawn from Flutter vector/layout code, not a full-page background image.',
+    );
     // The header logo is intentionally blank until selected from the gallery.
     expect(find.byWidgetPredicate((widget) => widget is Image && widget.image is AssetImage && (widget.image as AssetImage).assetName == 'assets/images/school_logo.jpg'), findsNothing);
   });
