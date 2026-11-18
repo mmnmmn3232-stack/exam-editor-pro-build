@@ -19,10 +19,11 @@ class ExamPaperTemplate extends StatelessWidget {
       Semantics(container: true, label: [
         ...settings.headerLines, settings.gradeLabel, settings.subjectLabel,
         settings.dateLabel, settings.examTitle, settings.semester, settings.academicYear,
-        settings.instruction, settings.examTime,
+        settings.instruction, settings.examTime, subject,
+        'صفحة $pageNumber من $totalPages',
+        _footerMessage,
         'مدير المدرسة: ${settings.managerName}',
         'معلم المادة: ${settings.teacherName}',
-        pageNumber < totalPages ? 'للأسئلة بقية في الورقة التالية' : 'انتهت الأسئلة',
         ...page.elements.where((e) => e.type == 'question').map((e) => e.content),
       ].where((v) => v.trim().isNotEmpty).join('، '),
       child: CustomPaint(painter: _TemplateTextLayer(settings: settings, subject: subject,
