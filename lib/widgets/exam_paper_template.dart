@@ -42,7 +42,11 @@ class ExamPaperTemplate extends StatelessWidget {
       settings.examTime,
       settings.studentNameLabel,
       settings.managerName,
-      settings.teacherName,
+      'مدير المدرسة: ${settings.managerName}',
+      'معلم المادة: ${settings.teacherName}',
+      pageNumber < totalPages
+          ? 'للأسئلة بقية في الورقة التالية'
+          : 'مع تمنياتنا لكم بالتوفيق والنجاح',
       subject,
       'صفحة $pageNumber من $totalPages',
       ...page.elements
@@ -266,7 +270,6 @@ class A4ExamPaperPainter extends CustomPainter {
       weight: FontWeight.w700,
       alignment: TextAlign.right,
     );
-    _drawLine(canvas, const Offset(110, 216), const Offset(110, 218));
     _drawText(
       canvas,
       'الشعبة: ................................',
