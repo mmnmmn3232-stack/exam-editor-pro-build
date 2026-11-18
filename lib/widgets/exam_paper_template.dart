@@ -74,10 +74,20 @@ class ExamPaperTemplate extends StatelessWidget {
   Widget _buildLogo() {
     final path = settings.logoPath;
     if (path != null && path.isNotEmpty && File(path).existsSync()) {
-      return Image.file(File(path), fit: BoxFit.contain);
+      return Image.file(
+        File(path),
+        fit: BoxFit.contain,
+        errorBuilder: (_, __, ___) => _buildDefaultLogo(),
+      );
     }
-    return const SizedBox.shrink();
+    return _buildDefaultLogo();
   }
+
+  Widget _buildDefaultLogo() => Image.asset(
+    'assets/images/school_logo.jpg',
+    fit: BoxFit.contain,
+    errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+  );
 }
 
 /// A single text slot in the original artwork's A4 coordinate system.
