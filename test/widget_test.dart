@@ -140,4 +140,44 @@ void main() {
     expect(semantics.properties.label, isNot(contains('للأسئلة بقية في الورقة التالية')));
   });
 
+  testWidgets('question side labels remain visible in cyan flexible boxes', (tester) async {
+    final document = ExamDocument(
+      id: 'side-label-test',
+      title: 'اختبار الحقول الجانبية',
+      subject: 'اللغة العربية',
+      createdAt: DateTime(2026, 1, 1),
+      pages: const [
+        ExamPage(elements: [
+          ExamElement(
+            id: 'question-with-side-labels',
+            type: 'question',
+            x: 58,
+            y: 185,
+            width: 475,
+            height: 72,
+            content: 'اكتب الإجابة الصحيحة عن السؤال الآتي.',
+            fontSize: 16,
+            sideLabelRight: 'السؤال الأول',
+            sideLabelLeft: 'الدرجة الكاملة',
+          ),
+        ]),
+      ],
+    );
+
+    await tester.pumpWidget(MaterialApp(
+      home: ExamEditorPage(document: document),
+    ));
+
+    expect(find.text('السؤال الأول'), findsOneWidget);
+    expect(find.text('الدرجة الكاملة'), findsOneWidget);
+    expect(find.text('اكتب الإجابة الصحيحة عن السؤال الآتي.'), findsOneWidget);
+    expect(
+      find.byWidgetPredicate((widget) =>
+        widget is Container &&
+        widget.decoration is BoxDecoration &&
+        (widget.decoration as BoxDecoration).color == const Color(0xFFE7F8FC)),
+      findsNWidgets(2),
+    );
+  });
+
 }
