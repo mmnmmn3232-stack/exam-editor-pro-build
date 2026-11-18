@@ -1,21 +1,11 @@
 import 'dart:io';
-
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import '../models/exam_document.dart';
 
-/// Programmatically constructed A4 exam sheet.
-/// All geometry is measured in a single 595 x 842 logical coordinate space,
-/// shared by the on-screen preview and the PDF page capture.
+/// Vector A4 exam sheet. Geometry is shared by preview and PDF capture.
 class ExamPaperTemplate extends StatelessWidget {
-  const ExamPaperTemplate({
-    super.key,
-    required this.settings,
-    required this.subject,
-    required this.pageNumber,
-    required this.totalPages,
-    this.page = const ExamPage(),
-  });
-
+  const ExamPaperTemplate({super.key, required this.settings, required this.subject,
+    required this.pageNumber, required this.totalPages, this.page = const ExamPage()});
   final ExamSheetSettings settings;
   final String subject;
   final int pageNumber;
@@ -23,86 +13,41 @@ class ExamPaperTemplate extends StatelessWidget {
   final ExamPage page;
 
   @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, constraints) => Stack(
-      fit: StackFit.expand,
-      children: [
-        Semantics(
-          container: true,
-          label: [
-            ...settings.headerLines,
-            settings.gradeLabel,
-            settings.subjectLabel,
-            settings.dateLabel,
-            settings.examTitle,
-            settings.semester,
-            settings.academicYear,
-            settings.instruction,
-            settings.examTime,
-            'مدير المدرسة: ${settings.managerName}',
-            'معلم المادة: ${settings.teacherName}',
-            pageNumber < totalPages
-                ? 'للأسئلة بقية في الورقة التالية'
-                : 'مع تمنياتنا لكم بالتوفيق والنجاح',
-            subject,
-            'صفحة $pageNumber من $totalPages',
-            ...page.elements
-                .where((element) => element.type == 'question')
-                .map((element) => element.content),
-          ].where((value) => value.trim().isNotEmpty).join('، '),
-          child: CustomPaint(
-            painter: _TemplateTextLayer(
-              settings: settings,
-              subject: subject,
-              pageNumber: pageNumber,
-              totalPages: totalPages,
-              page: page,
-            ),
-          ),
-        ),
-        Positioned(
-          left: constraints.maxWidth * 217 / 595,
-          top: constraints.maxHeight * 20 / 842,
-          width: constraints.maxWidth * 157 / 595,
-          height: constraints.maxHeight * 96 / 842,
-          child: _buildLogo(),
-        ),
-      ],
-    ),
-  );
+  Widget build(BuildContext context) => LayoutBuilder(builder: (context, constraints) => Stack(
+    fit: StackFit.expand,
+    children: [
+      Semantics(container: true, label: [
+        ...settings.headerLines, settings.gradeLabel, settings.subjectLabel,
+        settings.dateLabel, settings.examTitle, settings.semester, settings.academicYear,
+        settings.instruction, settings.examTime,
+        'معلم المادة: \${settings.teacherName}',
+        pageNumber < totalPages ? 'للأسئلة بقية في الورقة التالية' : 'انتهت الأسئلة',
+        ...page.elements.where((e) => e.type == 'question').map((e) => e.content),
+      ].where((v) => v.trim().isNotEmpty).join('، '),
+      child: CustomPaint(painter: _TemplateTextLayer(settings: settings, subject: subject,
+        pageNumber: pageNumber, totalPages: totalPages, page: page))),
+      Positioned(left: constraints.maxWidth * 217 / 595, top: constraints.maxHeight * 43 / 842,
+        width: constraints.maxWidth * 161 / 595, height: constraints.maxHeight * 96 / 842,
+        child: _buildLogo()),
+    ],
+  ));
 
   Widget _buildLogo() {
     final path = settings.logoPath;
     if (path != null && path.isNotEmpty && File(path).existsSync()) {
-      return Image.file(
-        File(path),
-        fit: BoxFit.contain,
-        errorBuilder: (_, __, ___) => _buildDefaultLogo(),
-      );
+      return Image.file(File(path), fit: BoxFit.contain,
+        errorBuilder: (_, __, ___) => _buildDefaultLogo());
     }
     return _buildDefaultLogo();
   }
-
-  Widget _buildDefaultLogo() => Image.asset(
-    'assets/images/school_logo.jpg',
-    fit: BoxFit.contain,
-    errorBuilder: (_, __, ___) => const SizedBox.shrink(),
-  );
+  Widget _buildDefaultLogo() => Image.asset('assets/images/school_logo.jpg',
+    fit: BoxFit.contain, errorBuilder: (_, __, ___) => const SizedBox.shrink());
 }
 
-/// A single text slot in the original artwork's A4 coordinate system.
 class _TemplateTextSlot {
-  const _TemplateTextSlot({
-    required this.rect,
-    required this.text,
-    this.fontSize = 7.2,
-    this.color = const Color(0xFF21152A),
-    this.alignment = TextAlign.right,
-    this.weight = FontWeight.w600,
-    this.maxLines = 1,
-    this.minimumFontSize = 5.2,
-  });
-
+  const _TemplateTextSlot({required this.rect, required this.text, this.fontSize = 7.2,
+    this.color = const Color(0xFF30245E), this.alignment = TextAlign.right,
+    this.weight = FontWeight.w600, this.maxLines = 1, this.minimumFontSize = 5.2});
   final Rect rect;
   final String text;
   final double fontSize;
@@ -114,246 +59,153 @@ class _TemplateTextSlot {
 }
 
 class _TemplateTextLayer extends CustomPainter {
-  const _TemplateTextLayer({
-    required this.settings,
-    required this.subject,
-    required this.pageNumber,
-    required this.totalPages,
-    required this.page,
-  });
-
+  const _TemplateTextLayer({required this.settings, required this.subject,
+    required this.pageNumber, required this.totalPages, required this.page});
   final ExamSheetSettings settings;
   final String subject;
   final int pageNumber;
   final int totalPages;
   final ExamPage page;
 
-  static const _ink = Color(0xFF30245E);
-  static const _titleInk = Color(0xFF39804A);
+  static const _purple = Color(0xFF9410B5);
+  static const _deepPurple = Color(0xFF641080);
+  static const _cyan = Color(0xFFDDF4FF);
 
   String get _footerMessage => pageNumber < totalPages
-      ? 'للأسئلة بقية في الورقة التالية'
-      : 'مع تمنياتنا لكم بالتوفيق والنجاح';
+    ? 'للأسئلة بقية في الورقة التالية' : 'انتهت الأسئلة — مع تمنياتنا لكم بالتوفيق';
 
   List<_TemplateTextSlot> _buildSlots() {
-    final leftSubject = subject.trim().isEmpty
-        ? settings.subjectLabel
-        : '${settings.subjectLabel} ${subject.trim()}';
-
-    final headers = settings.headerLines.isEmpty
-        ? const [
-            'الجمهورية اليمنية',
-            'وزارة التربية والتعليم',
-            'مكتب التربية والتعليم محافظة شبوة',
-            'إدارة التربية والتعليم مديرية الروضة',
-            'مدرسة الحذل للتعليم الأساسي',
-          ]
-        : settings.headerLines;
-
+    final headers = settings.headerLines;
+    final left = ['\${settings.gradeLabel} ', '\${settings.subjectLabel} \${subject.trim()}',
+      'الفصل الدراسي: \${settings.semester}', settings.dateLabel, 'الزمن: \${settings.examTime}'];
     return [
-      // Right institutional panel. The Republic name is rendered as text too.
       for (var i = 0; i < 5; i++)
-        _TemplateTextSlot(
-          rect: Rect.fromLTWH(390, 27 + i * 16, 168, 15),
-          text: i < headers.length ? headers[i] : '',
-          fontSize: i == 4 ? 7.4 : 7.8,
-          color: _ink,
-          alignment: TextAlign.center,
-          weight: FontWeight.w700,
-        ),
-
-      // Left information panel, aligned inside the printed top-left box.
-      _TemplateTextSlot(
-        rect: const Rect.fromLTWH(36, 25, 169, 16),
-        text: settings.gradeLabel,
-        fontSize: 8.2,
-        color: _ink,
-      ),
-      _TemplateTextSlot(
-        rect: const Rect.fromLTWH(36, 43, 169, 16),
-        text: leftSubject,
-        fontSize: 8.2,
-        color: _ink,
-      ),
-      _TemplateTextSlot(
-        rect: const Rect.fromLTWH(36, 61, 169, 16),
-        text: settings.semester.isEmpty
-            ? 'الفصل الدراسي:'
-            : 'الفصل الدراسي: ${settings.semester}',
-        fontSize: 8.2,
-        color: _ink,
-      ),
-      _TemplateTextSlot(
-        rect: const Rect.fromLTWH(36, 79, 169, 16),
-        text: settings.dateLabel,
-        fontSize: 8.2,
-        color: _ink,
-      ),
-      _TemplateTextSlot(
-        rect: const Rect.fromLTWH(36, 97, 169, 16),
-        text: settings.examTime.isEmpty
-            ? 'الزمن:'
-            : 'الزمن: ${settings.examTime}',
-        fontSize: 8.2,
-        color: _ink,
-      ),
-
-      // The center header panel is reserved for the Republic emblem/logo.\n\n      // Separate exam-title band immediately below the three-part header.
-      _TemplateTextSlot(
-        rect: const Rect.fromLTWH(35, 121, 524, 22),
-        text: [
-          settings.examTitle,
-          if (settings.academicYear.trim().isNotEmpty)
-            'العام الدراسي: ${settings.academicYear}',
-        ].join('  —  '),
-        fontSize: 8.8,
-        color: _titleInk,
-        alignment: TextAlign.center,
-        weight: FontWeight.w800,
-        maxLines: 1,
-        minimumFontSize: 6.2,
-      ),
-
-      // The original sheet has a single instruction strip, not a student
-      // identification / grading matrix.
-      _TemplateTextSlot(
-        rect: const Rect.fromLTWH(35, 145, 62, 25),
-        text: 'الدرجة',
-        fontSize: 7.2,
-        alignment: TextAlign.center,
-        weight: FontWeight.w800,
-      ),
-      _TemplateTextSlot(
-        rect: const Rect.fromLTWH(98, 145, 400, 25),
-        text: settings.instruction,
-        fontSize: 8,
-        alignment: TextAlign.center,
-        weight: FontWeight.w800,
-        maxLines: 2,
-        minimumFontSize: 6.2,
-      ),
-      _TemplateTextSlot(
-        rect: const Rect.fromLTWH(499, 145, 60, 25),
-        text: 'السؤال',
-        fontSize: 7.2,
-        alignment: TextAlign.center,
-        weight: FontWeight.w800,
-      ),
-
-      // Footer cells.
-      _TemplateTextSlot(
-        rect: const Rect.fromLTWH(36, 779, 166, 29),
-        text: 'مدير المدرسة: ${settings.managerName.isEmpty ? '................' : settings.managerName}',
-        fontSize: 6.4,
-        alignment: TextAlign.center,
-      ),
-      _TemplateTextSlot(
-        rect: const Rect.fromLTWH(205, 779, 190, 29),
-        text: _footerMessage,
-        fontSize: 6.4,
-        alignment: TextAlign.center,
-      ),
-      _TemplateTextSlot(
-        rect: const Rect.fromLTWH(397, 779, 162, 29),
-        text: 'معلم المادة: ${settings.teacherName.isEmpty ? '................' : settings.teacherName}',
-        fontSize: 6.4,
-        alignment: TextAlign.center,
-      ),
+        _TemplateTextSlot(rect: Rect.fromLTWH(43, 48 + i * 17, 164, 15),
+          text: left[i], fontSize: 7.7, alignment: TextAlign.center, weight: FontWeight.w700),
+      for (var i = 0; i < 5; i++)
+        _TemplateTextSlot(rect: Rect.fromLTWH(389, 48 + i * 17, 164, 15),
+          text: i < headers.length ? headers[i] : '', fontSize: i == 0 ? 9 : 7.4,
+          alignment: TextAlign.center, weight: FontWeight.w700),
+      _TemplateTextSlot(rect: const Rect.fromLTWH(40, 150, 515, 23),
+        text: settings.examTitle, fontSize: 9.2, color: _deepPurple,
+        alignment: TextAlign.center, weight: FontWeight.w800),
+      _TemplateTextSlot(rect: const Rect.fromLTWH(113, 246, 369, 24),
+        text: settings.instruction, fontSize: 8.4, alignment: TextAlign.center, weight: FontWeight.w800),
+      _TemplateTextSlot(rect: const Rect.fromLTWH(40, 246, 58, 24), text: 'الدرجة',
+        fontSize: 8, alignment: TextAlign.center, weight: FontWeight.w800),
+      _TemplateTextSlot(rect: const Rect.fromLTWH(490, 246, 65, 24), text: 'السؤال',
+        fontSize: 8, alignment: TextAlign.center, weight: FontWeight.w800),
+      _TemplateTextSlot(rect: const Rect.fromLTWH(40, 795, 515, 20),
+        text: _footerMessage, fontSize: 7.2, alignment: TextAlign.center, weight: FontWeight.w700),
     ];
   }
 
   void _paintSlot(Canvas canvas, _TemplateTextSlot slot) {
     if (slot.text.trim().isEmpty || slot.rect.isEmpty) return;
-
     var fontSize = slot.fontSize;
     TextPainter makePainter() => TextPainter(
-      text: TextSpan(
-        text: slot.text,
-        style: TextStyle(
-          color: slot.color,
-          fontSize: fontSize,
-          fontWeight: slot.weight,
-          height: 1.12,
-        ),
-      ),
-      textDirection: TextDirection.rtl,
-      textAlign: slot.alignment,
-      maxLines: slot.maxLines,
-      ellipsis: null,
+      text: TextSpan(text: slot.text, style: TextStyle(color: slot.color,
+        fontSize: fontSize, fontWeight: slot.weight, height: 1.12)),
+      textDirection: TextDirection.rtl, textAlign: slot.alignment, maxLines: slot.maxLines,
     )..layout(maxWidth: slot.rect.width - 4);
-
     var painter = makePainter();
     while ((painter.didExceedMaxLines || painter.height > slot.rect.height) &&
         fontSize > slot.minimumFontSize) {
-      fontSize = (fontSize - 0.25).clamp(slot.minimumFontSize, slot.fontSize).toDouble();
+      fontSize = (fontSize - .25).clamp(slot.minimumFontSize, slot.fontSize).toDouble();
       painter = makePainter();
     }
-
     canvas.save();
     canvas.clipRect(slot.rect);
-    final dx = slot.alignment == TextAlign.center
-        ? (slot.rect.width - painter.width) / 2
-        : 2.0;
-    painter.paint(
-      canvas,
-      Offset(
-        slot.rect.left + dx,
-        slot.rect.top + (slot.rect.height - painter.height) / 2,
-      ),
-    );
+    painter.paint(canvas, Offset(slot.rect.left +
+      (slot.alignment == TextAlign.center ? (slot.rect.width - painter.width) / 2 : 2),
+      slot.rect.top + (slot.rect.height - painter.height) / 2));
     canvas.restore();
   }
 
-  void _drawLine(Canvas canvas, Offset a, Offset b, Paint paint) {
-    canvas.drawLine(a, b, paint);
+  void _roundRect(Canvas canvas, Rect rect, Paint paint, {double radius = 7}) =>
+    canvas.drawRRect(RRect.fromRectAndRadius(rect, Radius.circular(radius)), paint);
+
+  void _hatch(Canvas canvas, Rect rect) {
+    canvas.save();
+    canvas.clipRRect(RRect.fromRectAndRadius(rect, const Radius.circular(18)));
+    final hatch = Paint()..color = const Color(0xFFB8B8B8)..strokeWidth = .55;
+    for (double x = rect.left - rect.height; x < rect.right; x += 5) {
+      canvas.drawLine(Offset(x, rect.bottom), Offset(x + rect.height, rect.top), hatch);
+      canvas.drawLine(Offset(x, rect.top), Offset(x + rect.height, rect.bottom), hatch);
+    }
+    canvas.restore();
   }
 
-  void _drawRect(Canvas canvas, Rect rect, Paint paint) {
-    canvas.drawRect(rect, paint);
-  }
-
-  /// Rebuilds the printed paper structure with vector geometry; no full-page
-  /// raster artwork is used as a background.
   void _paintPaperStructure(Canvas canvas) {
-    final border = Paint()
-      ..color = const Color(0xFF171717)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.15;
-    final thin = Paint()
-      ..color = const Color(0xFF292929)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 0.75;
-    final headerFill = Paint()..color = const Color(0xFFF8F8F8);
+    final outer = Paint()..color = _purple..style = PaintingStyle.stroke..strokeWidth = 1.8;
+    final inner = Paint()..color = _deepPurple..style = PaintingStyle.stroke..strokeWidth = 1.05;
+    final fill = Paint()..color = const Color(0xFFFFFFFF);
+    _roundRect(canvas, const Rect.fromLTWH(35, 31, 525, 798), outer, radius: 8);
+    _roundRect(canvas, const Rect.fromLTWH(39, 35, 517, 790), inner, radius: 7);
 
-    // Page outline and institutional/header panels.
-    _drawRect(canvas, const Rect.fromLTWH(18, 16, 559, 810), border);
-    _drawRect(canvas, const Rect.fromLTWH(27, 20, 184, 96), thin);
-    _drawRect(canvas, const Rect.fromLTWH(384, 20, 176, 96), thin);
-    _drawRect(canvas, const Rect.fromLTWH(217, 20, 157, 96), thin);
-    _drawRect(canvas, const Rect.fromLTWH(27, 20, 184, 18), headerFill);
-    _drawRect(canvas, const Rect.fromLTWH(384, 20, 176, 18), headerFill);
-    _drawRect(canvas, const Rect.fromLTWH(217, 20, 157, 18), headerFill);
-    _drawLine(canvas, const Offset(27, 38), const Offset(211, 38), thin);
-    _drawLine(canvas, const Offset(384, 38), const Offset(560, 38), thin);
-    _drawLine(canvas, const Offset(217, 38), const Offset(374, 38), thin);
+    final headers = [const Rect.fromLTWH(42, 40, 171, 101),
+      const Rect.fromLTWH(213, 40, 169, 101), const Rect.fromLTWH(382, 40, 171, 101)];
+    for (final rect in headers) {
+      _roundRect(canvas, rect, fill, radius: 18);
+      _hatch(canvas, rect);
+      _roundRect(canvas, rect, inner, radius: 18);
+    }
 
-    // Full-width exam-title band.
-    _drawRect(canvas, const Rect.fromLTWH(27, 121, 533, 22), border);
+    _roundRect(canvas, const Rect.fromLTWH(42, 144, 511, 26), fill, radius: 6);
+    _roundRect(canvas, const Rect.fromLTWH(42, 144, 511, 26), inner, radius: 6);
 
-    // Instruction strip with the two narrow side columns from the legacy sheet.
-    _drawRect(canvas, const Rect.fromLTWH(27, 145, 533, 27), border);
-    _drawLine(canvas, const Offset(97, 145), const Offset(97, 172), thin);
-    _drawLine(canvas, const Offset(498, 145), const Offset(498, 172), thin);
+    const gridLeft = 42.0, gridTop = 172.0, gridWidth = 511.0;
+    const gap = 2.0, columns = 9, rows = 3, rowHeight = 22.0;
+    final cellWidth = (gridWidth - gap * (columns - 1)) / columns;
+    for (var row = 0; row < rows; row++) {
+      for (var col = 0; col < columns; col++) {
+        final rect = Rect.fromLTWH(gridLeft + col * (cellWidth + gap),
+          gridTop + row * (rowHeight + gap), cellWidth, rowHeight);
+        _roundRect(canvas, rect, fill, radius: 5);
+        _roundRect(canvas, rect, inner, radius: 5);
+      }
+    }
 
-    // Main question area begins directly below the instruction strip.
-    _drawRect(canvas, const Rect.fromLTWH(27, 176, 533, 590), border);
-    _drawLine(canvas, const Offset(35, 176), const Offset(35, 766), thin);
-    _drawLine(canvas, const Offset(552, 176), const Offset(552, 766), thin);
+    for (final rect in [const Rect.fromLTWH(42, 245, 58, 26),
+      const Rect.fromLTWH(102, 245, 380, 26), const Rect.fromLTWH(484, 245, 69, 26)]) {
+      _roundRect(canvas, rect, fill, radius: 7);
+      _roundRect(canvas, rect, inner, radius: 7);
+    }
 
-    // Footer is split into three independently aligned cells.
-    _drawRect(canvas, const Rect.fromLTWH(27, 773, 533, 42), border);
-    _drawLine(canvas, const Offset(202, 773), const Offset(202, 815), thin);
-    _drawLine(canvas, const Offset(397, 773), const Offset(397, 815), thin);
+    _roundRect(canvas, const Rect.fromLTWH(42, 273, 511, 511), fill, radius: 7);
+    _roundRect(canvas, const Rect.fromLTWH(42, 273, 511, 511), inner, radius: 7);
+    _roundRect(canvas, const Rect.fromLTWH(42, 791, 511, 28), fill, radius: 6);
+    _roundRect(canvas, const Rect.fromLTWH(42, 791, 511, 28), inner, radius: 6);
+  }
+
+  void _paintQuestionDecorations(Canvas canvas) {
+    final questions = page.elements.where((e) => e.type == 'question').toList()
+      ..sort((a, b) => a.y.compareTo(b.y));
+    final separator = Paint()..color = _deepPurple..strokeWidth = 1.1;
+    final railFill = Paint()..color = _cyan;
+    final railStroke = Paint()..color = const Color(0xFF4D9DC5)
+      ..style = PaintingStyle.stroke..strokeWidth = 1.1;
+    for (var i = 0; i < questions.length; i++) {
+      final q = questions[i];
+      final top = (273 + q.y).clamp(274.0, 783.0).toDouble();
+      final bottom = (273 + q.y + q.height).clamp(top, 783.0).toDouble();
+      if (bottom - top < 8) continue;
+      if (q.sideLabelRight.isNotEmpty) {
+        final rect = Rect.fromLTRB(44, top, 64, bottom);
+        _roundRect(canvas, rect, railFill, radius: 9);
+        _roundRect(canvas, rect, railStroke, radius: 9);
+      }
+      if (q.sideLabelLeft.isNotEmpty) {
+        final rect = Rect.fromLTRB(531, top, 551, bottom);
+        _roundRect(canvas, rect, railFill, radius: 9);
+        _roundRect(canvas, rect, railStroke, radius: 9);
+      }
+      if (i < questions.length - 1) {
+        final nextTop = (273 + questions[i + 1].y).clamp(274.0, 783.0).toDouble();
+        final y = (bottom + nextTop) / 2;
+        if (y > top && y < nextTop) canvas.drawLine(Offset(65, y), Offset(530, y), separator);
+      }
+    }
   }
 
   @override
@@ -361,39 +213,14 @@ class _TemplateTextLayer extends CustomPainter {
     canvas.save();
     canvas.scale(size.width / 595, size.height / 842);
     _paintPaperStructure(canvas);
-    for (final slot in _buildSlots()) {
-      _paintSlot(canvas, slot);
-    }
-    _paintQuestionSeparators(canvas);
+    _paintQuestionDecorations(canvas);
+    for (final slot in _buildSlots()) { _paintSlot(canvas, slot); }
     canvas.restore();
-  }
-
-  void _paintQuestionSeparators(Canvas canvas) {
-    final questions = page.elements
-        .where((element) => element.type == 'question')
-        .toList()
-      ..sort((a, b) => a.y.compareTo(b.y));
-    final paint = Paint()
-      ..color = const Color(0xFF21152A)
-      ..strokeWidth = 2.2
-      ..strokeCap = StrokeCap.square;
-    for (var index = 0; index < questions.length - 1; index++) {
-      final current = questions[index];
-      final next = questions[index + 1];
-      final bottom = current.y + current.height;
-      final gap = next.y - bottom;
-      final y = gap > 8 ? bottom + gap / 2 : next.y - 3;
-      if (y > current.y && y < next.y + next.height) {
-        canvas.drawLine(Offset(49, y), Offset(546, y), paint);
-      }
-    }
   }
 
   @override
   bool shouldRepaint(covariant _TemplateTextLayer oldDelegate) =>
-      oldDelegate.settings != settings ||
-      oldDelegate.subject != subject ||
-      oldDelegate.pageNumber != pageNumber ||
-      oldDelegate.totalPages != totalPages ||
-      oldDelegate.page != page;
+    oldDelegate.settings != settings || oldDelegate.subject != subject ||
+    oldDelegate.pageNumber != pageNumber || oldDelegate.totalPages != totalPages ||
+    oldDelegate.page != page;
 }
