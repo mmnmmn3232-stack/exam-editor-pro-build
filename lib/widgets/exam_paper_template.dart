@@ -35,6 +35,7 @@ class ExamPaperTemplate extends StatelessWidget {
             settings.gradeLabel, settings.subjectLabel, settings.dateLabel,
             settings.studentNameLabel, settings.examTitle, settings.semester,
             settings.academicYear, settings.instruction, settings.examTime,
+            settings.questionHeading, settings.scoreHeading, settings.closingText,
             'مدير المدرسة: ${settings.managerName}',
             'معلم المادة: ${settings.teacherName}',
             pageNumber < totalPages
