@@ -32,8 +32,8 @@ class ExamPaperTemplate extends StatelessWidget {
       ].where((v) => v.trim().isNotEmpty).join('، '),
       child: CustomPaint(painter: _TemplateTextLayer(settings: settings, subject: subject,
         pageNumber: pageNumber, totalPages: totalPages, page: page))),
-      Positioned(left: constraints.maxWidth * 217 / 595, top: constraints.maxHeight * 43 / 842,
-        width: constraints.maxWidth * 161 / 595, height: constraints.maxHeight * 96 / 842,
+      Positioned(left: constraints.maxWidth * 231 / 595, top: constraints.maxHeight * 35 / 842,
+        width: constraints.maxWidth * 133 / 595, height: constraints.maxHeight * 105 / 842,
         child: _buildLogo()),
     ],
   ));
