@@ -19,7 +19,7 @@ class ExamPaperTemplate extends StatelessWidget {
   Widget build(BuildContext context) => LayoutBuilder(builder: (context, constraints) => Stack(
     fit: StackFit.expand,
     children: [
-      Positioned.fill(child: Image.asset('assets/images/official_exam_template_v3.png', fit: BoxFit.fill)),
+      Positioned.fill(child: Image.asset('assets/images/official_exam_template_v2.png', fit: BoxFit.fill)),
       Semantics(container: true, label: [
         ...settings.headerLines, settings.gradeLabel, settings.subjectLabel,
         settings.dateLabel, settings.examTitle, settings.semester, settings.academicYear,
@@ -32,8 +32,8 @@ class ExamPaperTemplate extends StatelessWidget {
       ].where((v) => v.trim().isNotEmpty).join('، '),
       child: CustomPaint(painter: _TemplateTextLayer(settings: settings, subject: subject,
         pageNumber: pageNumber, totalPages: totalPages, page: page))),
-      Positioned(left: constraints.maxWidth * 231 / 595, top: constraints.maxHeight * 35 / 842,
-        width: constraints.maxWidth * 133 / 595, height: constraints.maxHeight * 105 / 842,
+      Positioned(left: constraints.maxWidth * 217 / 595, top: constraints.maxHeight * 43 / 842,
+        width: constraints.maxWidth * 161 / 595, height: constraints.maxHeight * 96 / 842,
         child: _buildLogo()),
     ],
   ));
