@@ -71,9 +71,6 @@ class _TemplateTextLayer extends CustomPainter {
   static const _deepPurple = Color(0xFF641080);
   static const _cyan = Color(0xFFDDF4FF);
 
-  String get _footerMessage => pageNumber < totalPages
-    ? 'للأسئلة بقية في الورقة التالية' : 'انتهت الأسئلة — مع تمنياتنا لكم بالتوفيق';
-
   List<_TemplateTextSlot> _buildSlots() {
     final headers = settings.headerLines;
     final left = ['\${settings.gradeLabel} ', '\${settings.subjectLabel} \${subject.trim()}',
@@ -95,8 +92,6 @@ class _TemplateTextLayer extends CustomPainter {
         fontSize: 8, alignment: TextAlign.center, weight: FontWeight.w800),
       _TemplateTextSlot(rect: const Rect.fromLTWH(490, 246, 65, 24), text: 'السؤال',
         fontSize: 8, alignment: TextAlign.center, weight: FontWeight.w800),
-      _TemplateTextSlot(rect: const Rect.fromLTWH(40, 795, 515, 20),
-        text: _footerMessage, fontSize: 7.2, alignment: TextAlign.center, weight: FontWeight.w700),
     ];
   }
 
