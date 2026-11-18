@@ -100,7 +100,7 @@ class _TemplateTextSlot {
     this.alignment = TextAlign.right,
     this.weight = FontWeight.w600,
     this.maxLines = 1,
-    this.minimumFontSize = 7.2,
+    this.minimumFontSize = 5.8,
   });
 
   final Rect rect;
@@ -168,12 +168,14 @@ class _TemplateTextLayer extends CustomPainter {
         text: settings.gradeLabel,
         fontSize: 10.2,
         color: _ink,
+        alignment: TextAlign.right,
       ),
       _TemplateTextSlot(
         rect: const Rect.fromLTWH(36, 43, 169, 16),
         text: leftSubject,
         fontSize: 10.2,
         color: _ink,
+        alignment: TextAlign.right,
       ),
       _TemplateTextSlot(
         rect: const Rect.fromLTWH(36, 61, 169, 16),
@@ -188,6 +190,7 @@ class _TemplateTextLayer extends CustomPainter {
         text: settings.dateLabel,
         fontSize: 10.2,
         color: _ink,
+        alignment: TextAlign.right,
       ),
       _TemplateTextSlot(
         rect: const Rect.fromLTWH(36, 97, 169, 16),
@@ -207,7 +210,7 @@ class _TemplateTextLayer extends CustomPainter {
         alignment: TextAlign.center,
         weight: FontWeight.w800,
         maxLines: 2,
-        minimumFontSize: 7.8,
+        minimumFontSize: 6.4,
       ),
 
       // The strip below the header is reserved for the academic year only.
@@ -221,7 +224,7 @@ class _TemplateTextLayer extends CustomPainter {
         alignment: TextAlign.center,
         weight: FontWeight.w800,
         maxLines: 1,
-        minimumFontSize: 8.0,
+        minimumFontSize: 6.4,
       ),
 
       // The original sheet has a single instruction strip, not a student
@@ -240,7 +243,7 @@ class _TemplateTextLayer extends CustomPainter {
         alignment: TextAlign.center,
         weight: FontWeight.w800,
         maxLines: 2,
-        minimumFontSize: 8.0,
+        minimumFontSize: 6.4,
       ),
       _TemplateTextSlot(
         rect: const Rect.fromLTWH(499, 145, 60, 25),
@@ -333,35 +336,37 @@ class _TemplateTextLayer extends CustomPainter {
       ..color = const Color(0xFF292929)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 0.75;
-    final headerFill = Paint()..color = const Color(0xFFF8F8F8);
-
-    // Page outline and the three equal, rounded header panels from the source.
-    _drawRect(canvas, const Rect.fromLTWH(18, 16, 559, 810), border);
-    final headerPanelPaint = Paint()
-      ..color = const Color(0xFF292929)
+    final headerFill = Paint()..color = const Color(0xFFFFFFFF);
+    final violetOuter = Paint()
+      ..color = const Color(0xFF75418A)
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 0.85;
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(
-        const Rect.fromLTWH(27, 20, 177.67, 104),
+      ..strokeWidth = 1.15;
+    final violetInner = Paint()
+      ..color = const Color(0xFFB18ABD)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 0.55;
+
+    // Preserve the A4 frame and give each header panel the same double-line
+    // treatment. The three panels retain equal widths and their current layout.
+    _drawRect(canvas, const Rect.fromLTWH(18, 16, 559, 810), border);
+    const panels = [
+      Rect.fromLTWH(27, 20, 177.67, 104),
+      Rect.fromLTWH(204.67, 20, 177.66, 104),
+      Rect.fromLTWH(382.33, 20, 177.67, 104),
+    ];
+    for (final panel in panels) {
+      final outer = RRect.fromRectAndRadius(
+        panel,
         const Radius.circular(14),
-      ),
-      headerPanelPaint,
-    );
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(
-        const Rect.fromLTWH(204.67, 20, 177.66, 104),
-        const Radius.circular(14),
-      ),
-      headerPanelPaint,
-    );
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(
-        const Rect.fromLTWH(382.33, 20, 177.67, 104),
-        const Radius.circular(14),
-      ),
-      headerPanelPaint,
-    );
+      );
+      final inner = RRect.fromRectAndRadius(
+        panel.deflate(3.0),
+        const Radius.circular(11),
+      );
+      canvas.drawRRect(outer, headerFill);
+      canvas.drawRRect(outer, violetOuter);
+      canvas.drawRRect(inner, violetInner);
+    }
 
     // Full-width exam-title band.
     _drawRect(canvas, const Rect.fromLTWH(27, 121, 533, 22), border);
