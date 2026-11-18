@@ -65,7 +65,7 @@ void main() {
             pageNumber: 2,
             totalPages: 3,
             page: const ExamPage(elements: [
-              ExamElement(id: 'question-1', type: 'question', x: 42, y: 260, width: 500, height: 60, content: 'سؤال تجريبي ديناميكي'),
+              ExamElement(id: 'question-1', type: 'question', x: 42, y: 185, width: 500, height: 60, content: 'سؤال تجريبي ديناميكي'),
             ]),
           ),
         ),
@@ -93,7 +93,6 @@ void main() {
       'سؤال تجريبي ديناميكي',
       'تعليمات مخصصة للاختبار',
       'ثلاث ساعات',
-      'اسم الطالب',
       'مدير المدرسة:',
       'مدير تجريبي',
       'معلم المادة:',
@@ -104,6 +103,7 @@ void main() {
     ]) {
       expect(semanticsWidget.properties.label, contains(expected), reason: 'Missing setting: $expected');
     }
+    expect(semanticsWidget.properties.label, isNot(contains('اسم الطالب')));
   });
 
   testWidgets('final page footer shows the success message', (tester) async {
