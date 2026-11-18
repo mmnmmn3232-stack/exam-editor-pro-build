@@ -321,57 +321,6 @@ class _TemplateTextLayer extends CustomPainter {
     canvas.restore();
   }
 
-  void _drawLine(Canvas canvas, Offset a, Offset b, Paint paint) {
-    canvas.drawLine(a, b, paint);
-  }
-
-  void _drawRect(Canvas canvas, Rect rect, Paint paint) {
-    canvas.drawRect(rect, paint);
-  }
-
-  /// Legacy vector-paper painter retained temporarily for reference only.
-  void _paintPaperStructure(Canvas canvas) {
-    final border = Paint()
-      ..color = const Color(0xFF171717)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.15;
-    final thin = Paint()
-      ..color = const Color(0xFF292929)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 0.75;
-    final headerFill = Paint()..color = const Color(0xFFF8F8F8);
-
-    // Page outline and institutional/header panels.
-    _drawRect(canvas, const Rect.fromLTWH(18, 16, 559, 810), border);
-    _drawRect(canvas, const Rect.fromLTWH(27, 20, 184, 96), thin);
-    _drawRect(canvas, const Rect.fromLTWH(384, 20, 176, 96), thin);
-    _drawRect(canvas, const Rect.fromLTWH(217, 20, 157, 96), thin);
-    _drawRect(canvas, const Rect.fromLTWH(27, 20, 184, 18), headerFill);
-    _drawRect(canvas, const Rect.fromLTWH(384, 20, 176, 18), headerFill);
-    _drawRect(canvas, const Rect.fromLTWH(217, 20, 157, 18), headerFill);
-    _drawLine(canvas, const Offset(27, 38), const Offset(211, 38), thin);
-    _drawLine(canvas, const Offset(384, 38), const Offset(560, 38), thin);
-    _drawLine(canvas, const Offset(217, 38), const Offset(374, 38), thin);
-
-    // Full-width exam-title band.
-    _drawRect(canvas, const Rect.fromLTWH(27, 121, 533, 22), border);
-
-    // Instruction strip with the two narrow side columns from the legacy sheet.
-    _drawRect(canvas, const Rect.fromLTWH(27, 145, 533, 27), border);
-    _drawLine(canvas, const Offset(97, 145), const Offset(97, 172), thin);
-    _drawLine(canvas, const Offset(498, 145), const Offset(498, 172), thin);
-
-    // Main question area begins directly below the instruction strip.
-    _drawRect(canvas, const Rect.fromLTWH(27, 176, 533, 590), border);
-    _drawLine(canvas, const Offset(35, 176), const Offset(35, 766), thin);
-    _drawLine(canvas, const Offset(552, 176), const Offset(552, 766), thin);
-
-    // Footer is split into three independently aligned cells.
-    _drawRect(canvas, const Rect.fromLTWH(27, 773, 533, 42), border);
-    _drawLine(canvas, const Offset(202, 773), const Offset(202, 815), thin);
-    _drawLine(canvas, const Offset(397, 773), const Offset(397, 815), thin);
-  }
-
   @override
   void paint(Canvas canvas, Size size) {
     canvas.save();
