@@ -141,15 +141,15 @@ class _ExamPaperTextPainter extends CustomPainter {
         : headers;
     for (var i = 0; i < 4; i++) {
       label(c, i < rightHeader.length ? rightHeader[i] : '',
-        Rect.fromLTWH(390, 30 + i * 19, 169, 17),
+        Rect.fromLTWH(379, 30 + i * 19, 180, 17),
         size: 7.2, color: headerInk, maxLines: 1);
     }
 
     label(c, settings.examTitle.isEmpty ? 'امتحان نهاية الفصل الدراسي' : settings.examTitle,
-      const Rect.fromLTWH(211, 77, 175, 21),
+      const Rect.fromLTWH(205, 77, 166, 21),
       size: 8.8, color: titleGreen, align: TextAlign.center, weight: FontWeight.w800);
     label(c, 'العام الدراسي: ${settings.academicYear}',
-      const Rect.fromLTWH(211, 99, 175, 14),
+      const Rect.fromLTWH(205, 99, 166, 14),
       size: 7.2, color: headerInk, align: TextAlign.center, maxLines: 1);
     // Left header fields are fitted to the printed left-hand header cell.
     label(c, '${settings.gradeLabel} ................',
@@ -191,12 +191,12 @@ class _ExamPaperTextPainter extends CustomPainter {
 
     // Legacy footer row: score on the left, instruction in the center,
     // and question label on the right.
-    label(c, settings.scoreHeading, const Rect.fromLTWH(35, 210, 63, 23),
+    label(c, settings.scoreHeading, const Rect.fromLTWH(35, 210, 59, 23),
       size: 7.2, align: TextAlign.center, weight: FontWeight.w800);
     label(c, settings.instruction,
-      const Rect.fromLTWH(99, 210, 397, 23),
+      const Rect.fromLTWH(94, 210, 387, 23),
       size: 7.0, align: TextAlign.center, maxLines: 1);
-    label(c, settings.questionHeading, const Rect.fromLTWH(497, 210, 63, 23),
+    label(c, settings.questionHeading, const Rect.fromLTWH(481, 210, 79, 23),
       size: 7.2, align: TextAlign.center, weight: FontWeight.w800);
 
     // Footer text is contained within the artwork's narrow bottom band.
