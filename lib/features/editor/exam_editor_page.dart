@@ -143,6 +143,9 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
           instruction: _sheetSettings.instruction,
           examTime: _sheetSettings.examTime,
           studentNameLabel: _sheetSettings.studentNameLabel,
+          questionHeading: _sheetSettings.questionHeading,
+          scoreHeading: _sheetSettings.scoreHeading,
+          closingText: _sheetSettings.closingText,
           managerName: _sheetSettings.managerName,
           teacherName: _sheetSettings.teacherName,
           logoPath: stored.path,
@@ -174,6 +177,9 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
         instruction: _sheetSettings.instruction,
         examTime: _sheetSettings.examTime,
         studentNameLabel: _sheetSettings.studentNameLabel,
+        questionHeading: _sheetSettings.questionHeading,
+        scoreHeading: _sheetSettings.scoreHeading,
+        closingText: _sheetSettings.closingText,
         managerName: _sheetSettings.managerName,
         teacherName: _sheetSettings.teacherName,
         logoPath: null,
@@ -391,7 +397,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     final question = type == 'question';
     final element = ExamElement(
       id: _uuid.v4(), type: type, x: 42,
-      y: 275 + _page.elements.length * 62.0,
+      y: 248 + _page.elements.length * 62.0,
       width: 500, height: question ? 54 : 42,
       // New elements start blank; no instructional/sample text is inserted.
       content: '',
@@ -741,6 +747,9 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     }
     return Text(element.content, textDirection: TextDirection.rtl,
       textAlign: TextAlign.right,
+      maxLines: element.type == 'question' ? 2 : null,
+      softWrap: true,
+      overflow: TextOverflow.clip,
       style: TextStyle(color: Colors.black,
         fontSize: (element.fontSize ?? (element.type == 'question' ? 13 : 12)) * scale));
   }
@@ -966,6 +975,9 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     final instruction = TextEditingController(text: _sheetSettings.instruction);
     final examTime = TextEditingController(text: _sheetSettings.examTime);
     final studentNameLabel = TextEditingController(text: _sheetSettings.studentNameLabel);
+    final questionHeading = TextEditingController(text: _sheetSettings.questionHeading);
+    final scoreHeading = TextEditingController(text: _sheetSettings.scoreHeading);
+    final closingText = TextEditingController(text: _sheetSettings.closingText);
     final managerName = TextEditingController(text: _sheetSettings.managerName);
     final teacherName = TextEditingController(text: _sheetSettings.teacherName);
     var showWatermark = _sheetSettings.showWatermark;
@@ -1026,6 +1038,21 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
                     controller: studentNameLabel,
                     textDirection: TextDirection.rtl,
                     decoration: InputDecoration(labelText: AppLocale.text('تسمية حقل الطالب', 'Student name label')),
+                  ),
+                  TextField(
+                    controller: questionHeading,
+                    textDirection: TextDirection.rtl,
+                    decoration: InputDecoration(labelText: AppLocale.text('تسمية حقل السؤال', 'Question label')),
+                  ),
+                  TextField(
+                    controller: scoreHeading,
+                    textDirection: TextDirection.rtl,
+                    decoration: InputDecoration(labelText: AppLocale.text('تسمية حقل الدرجة', 'Score label')),
+                  ),
+                  TextField(
+                    controller: closingText,
+                    textDirection: TextDirection.rtl,
+                    decoration: InputDecoration(labelText: AppLocale.text('العبارة الختامية', 'Closing text')),
                   ),
                   TextField(
                     controller: managerName,
@@ -1105,6 +1132,9 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
                   instruction: instruction.text,
                   examTime: examTime.text,
                   studentNameLabel: studentNameLabel.text,
+                  questionHeading: questionHeading.text,
+                  scoreHeading: scoreHeading.text,
+                  closingText: closingText.text,
                   managerName: managerName.text,
                   teacherName: teacherName.text,
                   logoPath: _sheetSettings.logoPath,
@@ -1129,6 +1159,9 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     instruction.dispose();
     examTime.dispose();
     studentNameLabel.dispose();
+    questionHeading.dispose();
+    scoreHeading.dispose();
+    closingText.dispose();
     managerName.dispose();
     teacherName.dispose();
     if (result == null || !mounted) return;
