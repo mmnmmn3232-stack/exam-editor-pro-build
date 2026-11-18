@@ -332,5 +332,5 @@ class _TemplateTextLayer extends CustomPainter {
       oldDelegate.settings != settings ||
       oldDelegate.subject != subject ||
       oldDelegate.pageNumber != pageNumber ||
-      oldDelegate.totalPages != totalPages;
+      oldDelegate.totalPages != totalPages ||\n      oldDelegate.page != page;
 }
