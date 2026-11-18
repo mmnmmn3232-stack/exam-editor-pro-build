@@ -49,6 +49,7 @@ class ExamPaperTemplate extends StatelessWidget {
                 ? 'للأسئلة بقية في الورقة التالية'
                 : 'مع تمنياتنا لكم بالتوفيق والنجاح',
             subject,
+            'صفحة $pageNumber من $totalPages',
             ...page.elements
                 .where((element) => element.type == 'question')
                 .map((element) => element.content),
