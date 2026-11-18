@@ -405,7 +405,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
       id: _uuid.v4(), type: type, x: question ? 58 : 42,
       y: question ? nextY : 185 + _page.elements.length * 62.0,
       width: question ? 475 : 500, height: question ? 54 : 42,
-      fontSize: question ? 16 : null,
+      fontSize: question ? 18 : null,
       content: '',
     );
     _setElements([..._page.elements, element]);
@@ -693,15 +693,43 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
       fontStyle: element.isItalic ? FontStyle.italic : FontStyle.normal,
       height: element.type == 'question' ? 1.45 : 1.2);
     if (element.type == 'question') {
-      return Row(textDirection: TextDirection.rtl, crossAxisAlignment: CrossAxisAlignment.start,
+      Widget sideBox(String value) => Container(
+        width: 48 * scale,
+        height: double.infinity,
+        alignment: Alignment.center,
+        padding: EdgeInsets.symmetric(horizontal: 2 * scale, vertical: 3 * scale),
+        decoration: BoxDecoration(
+          color: const Color(0xFFE7F8FC),
+          border: Border.all(color: const Color(0xFF69C6D8), width: 1 * scale),
+          borderRadius: BorderRadius.circular(2 * scale),
+        ),
+        child: Text(
+          value,
+          textAlign: TextAlign.center,
+          textDirection: TextDirection.rtl,
+          softWrap: true,
+          maxLines: 4,
+          overflow: TextOverflow.visible,
+          style: TextStyle(
+            color: const Color(0xFF174B58),
+            fontSize: 9.5 * scale,
+            height: 1.05,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+      );
+      return Row(
+        textDirection: TextDirection.rtl,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          SizedBox(width: 35 * scale, child: Text(element.sideLabelRight,
-            textAlign: TextAlign.center, textDirection: TextDirection.rtl, style: style)),
+          sideBox(element.sideLabelRight),
+          SizedBox(width: 4 * scale),
           Expanded(child: Text(element.content, textDirection: TextDirection.rtl,
             textAlign: alignment, style: style)),
-          SizedBox(width: 35 * scale, child: Text(element.sideLabelLeft,
-            textAlign: TextAlign.center, textDirection: TextDirection.rtl, style: style)),
-        ]);
+          SizedBox(width: 4 * scale),
+          sideBox(element.sideLabelLeft),
+        ],
+      );
     }
     return Text(element.content, textDirection: TextDirection.rtl,
       textAlign: alignment, style: style);
@@ -718,7 +746,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     return QuestionLayout.measureHeight(
       value,
       fontSize,
-      maxWidth: _questionWidth - 80,
+      maxWidth: _questionWidth - 104,
       isBold: isBold,
       isItalic: isItalic,
     );
