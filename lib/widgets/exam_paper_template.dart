@@ -283,6 +283,7 @@ class _TemplateTextLayer extends CustomPainter {
       text: TextSpan(
         text: slot.text,
         style: TextStyle(
+          fontFamily: 'NotoKufiArabic',
           color: slot.color,
           fontSize: fontSize,
           fontWeight: slot.weight,
