@@ -6,7 +6,7 @@ import 'package:professional_exam_editor/models/exam_document.dart';
 import 'package:professional_exam_editor/widgets/exam_paper_template.dart';
 
 void main() {
-  testWidgets('editor renders the programmatic Yemen A4 exam sheet', (tester) async {
+  testWidgets('editor renders the supplied Yemen A4 exam background', (tester) async {
     final document = ExamDocument(
       id: 'test-exam',
       title: 'اختبار تجريبي',
@@ -22,17 +22,16 @@ void main() {
     expect(find.text('إدارة الأسئلة'), findsOneWidget);
     expect(find.text('تنسيق الورقة'), findsOneWidget);
     expect(find.byTooltip('إضافة صفحة'), findsOneWidget);
-    // The exam sheet is painted on Canvas, so its printed labels are not
-    // separate Text widgets. Verify the paper painter and logo assets instead.
+    // Printed page artwork is a fixed image; editable text remains a foreground layer.
     expect(find.byType(CustomPaint), findsWidgets);
     expect(
       find.byWidgetPredicate((widget) =>
         widget is Image &&
         widget.image is AssetImage &&
         (widget.image as AssetImage).assetName ==
-            'assets/images/official_exam_template.jpg'),
-      findsNothing,
-      reason: 'The exam page must be drawn from Flutter vector/layout code, not a full-page background image.',
+            'assets/images/official_exam_template_v2.png'),
+      findsOneWidget,
+      reason: 'The supplied official artwork must be used as the page background.',
     );
     // The bundled school logo is the default header logo unless the user
     // chooses a replacement image from the gallery.
