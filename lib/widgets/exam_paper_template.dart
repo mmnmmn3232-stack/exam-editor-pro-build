@@ -3,8 +3,9 @@ import 'dart:io';
 import 'package:material_ui/material_ui.dart';
 import '../models/exam_document.dart';
 
-/// Official A4 artwork with a coordinate-driven editable text layer.
-/// All rectangles are measured in the template's 595 x 842 logical space.
+/// Programmatically constructed A4 exam sheet.
+/// All geometry is measured in a single 595 x 842 logical coordinate space,
+/// shared by the on-screen preview and the PDF page capture.
 class ExamPaperTemplate extends StatelessWidget {
   const ExamPaperTemplate({
     super.key,
@@ -26,10 +27,6 @@ class ExamPaperTemplate extends StatelessWidget {
     builder: (context, constraints) => Stack(
       fit: StackFit.expand,
       children: [
-        Image.asset(
-          'assets/images/official_exam_template.jpg',
-          fit: BoxFit.fill,
-        ),
         Semantics(
           container: true,
           label: [
@@ -145,13 +142,12 @@ class _TemplateTextLayer extends CustomPainter {
         : settings.headerLines;
 
     return [
-      // Right institutional panel. The Republic calligraphy is already
-      // printed in the background, so only the four following lines are drawn.
-      for (var i = 1; i < 5; i++)
+      // Right institutional panel. The Republic name is rendered as text too.
+      for (var i = 0; i < 5; i++)
         _TemplateTextSlot(
-          rect: Rect.fromLTWH(390, 43 + (i - 1) * 15, 168, 14),
+          rect: Rect.fromLTWH(390, 27 + i * 16, 168, 15),
           text: i < headers.length ? headers[i] : '',
-          fontSize: i == 4 ? 8.2 : 7.8,
+          fontSize: i == 4 ? 7.4 : 7.8,
           color: _ink,
           alignment: TextAlign.center,
           weight: FontWeight.w700,
@@ -348,10 +344,69 @@ class _TemplateTextLayer extends CustomPainter {
     canvas.restore();
   }
 
+  void _drawLine(Canvas canvas, Offset a, Offset b, Paint paint) {
+    canvas.drawLine(a, b, paint);
+  }
+
+  void _drawRect(Canvas canvas, Rect rect, Paint paint) {
+    canvas.drawRect(rect, paint);
+  }
+
+  /// Rebuilds the printed paper structure with vector geometry; no full-page
+  /// raster artwork is used as a background.
+  void _paintPaperStructure(Canvas canvas) {
+    final border = Paint()
+      ..color = const Color(0xFF171717)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.15;
+    final thin = Paint()
+      ..color = const Color(0xFF292929)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 0.75;
+    final headerFill = Paint()..color = const Color(0xFFF8F8F8);
+
+    // Page outline and institutional/header panels.
+    _drawRect(canvas, const Rect.fromLTWH(18, 16, 559, 810), border);
+    _drawRect(canvas, const Rect.fromLTWH(27, 20, 184, 96), thin);
+    _drawRect(canvas, const Rect.fromLTWH(384, 20, 176, 96), thin);
+    _drawRect(canvas, const Rect.fromLTWH(217, 20, 157, 96), thin);
+    _drawRect(canvas, const Rect.fromLTWH(27, 20, 184, 18), headerFill);
+    _drawRect(canvas, const Rect.fromLTWH(384, 20, 176, 18), headerFill);
+    _drawRect(canvas, const Rect.fromLTWH(217, 20, 157, 18), headerFill);
+    _drawLine(canvas, const Offset(27, 38), const Offset(211, 38), thin);
+    _drawLine(canvas, const Offset(384, 38), const Offset(560, 38), thin);
+    _drawLine(canvas, const Offset(217, 38), const Offset(374, 38), thin);
+
+    // Student identification and grading grid.
+    _drawRect(canvas, const Rect.fromLTWH(27, 121, 533, 91), border);
+    _drawLine(canvas, const Offset(27, 143), const Offset(560, 143), thin);
+    _drawLine(canvas, const Offset(27, 166), const Offset(560, 166), thin);
+    _drawLine(canvas, const Offset(27, 189), const Offset(560, 189), thin);
+    for (final x in [97.0, 153.0, 211.0, 269.0, 326.0, 384.0, 441.0, 498.0]) {
+      _drawLine(canvas, Offset(x, 143), Offset(x, 212), thin);
+    }
+
+    // Instruction row and question/marks columns.
+    _drawRect(canvas, const Rect.fromLTWH(27, 215, 533, 27), border);
+    _drawLine(canvas, const Offset(97, 215), const Offset(97, 242), thin);
+    _drawLine(canvas, const Offset(498, 215), const Offset(498, 242), thin);
+
+    // Main question area, kept independent of the number of questions.
+    _drawRect(canvas, const Rect.fromLTWH(27, 246, 533, 520), border);
+    _drawLine(canvas, const Offset(35, 246), const Offset(35, 766), thin);
+    _drawLine(canvas, const Offset(552, 246), const Offset(552, 766), thin);
+
+    // Footer is split into three independently aligned cells.
+    _drawRect(canvas, const Rect.fromLTWH(27, 773, 533, 42), border);
+    _drawLine(canvas, const Offset(202, 773), const Offset(202, 815), thin);
+    _drawLine(canvas, const Offset(397, 773), const Offset(397, 815), thin);
+  }
+
   @override
   void paint(Canvas canvas, Size size) {
     canvas.save();
     canvas.scale(size.width / 595, size.height / 842);
+    _paintPaperStructure(canvas);
     for (final slot in _buildSlots()) {
       _paintSlot(canvas, slot);
     }
