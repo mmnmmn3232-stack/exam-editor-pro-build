@@ -134,35 +134,62 @@ class _TemplateTextLayer extends CustomPainter {
         ? settings.subjectLabel
         : '${settings.subjectLabel} ${subject.trim()}';
 
+    final headers = settings.headerLines.isEmpty
+        ? const [
+            'الجمهورية اليمنية',
+            'وزارة التربية والتعليم',
+            'مكتب التربية والتعليم محافظة شبوة',
+            'إدارة التربية والتعليم مديرية الروضة',
+            'مدرسة الحذل للتعليم الأساسي',
+          ]
+        : settings.headerLines;
+
     return [
-      // Left information panel: positions follow the five printed guide rows.
+      // Right institutional panel. The Republic calligraphy is already
+      // printed in the background, so only the four following lines are drawn.
+      for (var i = 1; i < 5; i++)
+        _TemplateTextSlot(
+          rect: Rect.fromLTWH(390, 43 + (i - 1) * 15, 168, 14),
+          text: i < headers.length ? headers[i] : '',
+          fontSize: i == 4 ? 8.2 : 7.8,
+          color: _ink,
+          alignment: TextAlign.center,
+          weight: FontWeight.w700,
+        ),
+
+      // Left information panel, aligned inside the printed top-left box.
       _TemplateTextSlot(
-        rect: const Rect.fromLTWH(7, 25, 158, 13),
+        rect: const Rect.fromLTWH(36, 25, 169, 16),
         text: settings.gradeLabel,
+        fontSize: 8.2,
         color: _ink,
       ),
       _TemplateTextSlot(
-        rect: const Rect.fromLTWH(7, 43, 158, 13),
+        rect: const Rect.fromLTWH(36, 43, 169, 16),
         text: leftSubject,
+        fontSize: 8.2,
         color: _ink,
       ),
       _TemplateTextSlot(
-        rect: const Rect.fromLTWH(7, 61, 158, 13),
+        rect: const Rect.fromLTWH(36, 61, 169, 16),
         text: settings.semester.isEmpty
             ? 'الفصل الدراسي:'
             : 'الفصل الدراسي: ${settings.semester}',
+        fontSize: 8.2,
         color: _ink,
       ),
       _TemplateTextSlot(
-        rect: const Rect.fromLTWH(7, 79, 158, 13),
+        rect: const Rect.fromLTWH(36, 79, 169, 16),
         text: settings.dateLabel,
+        fontSize: 8.2,
         color: _ink,
       ),
       _TemplateTextSlot(
-        rect: const Rect.fromLTWH(7, 97, 158, 13),
+        rect: const Rect.fromLTWH(36, 97, 169, 16),
         text: settings.examTime.isEmpty
             ? 'الزمن:'
             : 'الزمن: ${settings.examTime}',
+        fontSize: 8.2,
         color: _ink,
       ),
 
@@ -172,7 +199,7 @@ class _TemplateTextLayer extends CustomPainter {
         text: settings.examTitle.isEmpty
             ? 'امتحان نهاية الفصل الدراسي'
             : settings.examTitle,
-        fontSize: 8.4,
+        fontSize: 10.2,
         color: _titleInk,
         alignment: TextAlign.center,
         weight: FontWeight.w800,
