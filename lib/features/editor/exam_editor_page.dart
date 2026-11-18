@@ -708,7 +708,6 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
           textAlign: TextAlign.center,
           textDirection: TextDirection.rtl,
           softWrap: true,
-          maxLines: 4,
           overflow: TextOverflow.visible,
           style: TextStyle(
             color: const Color(0xFF174B58),
@@ -742,14 +741,31 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
 
   double _measureQuestionHeight(String value, double fontSize, {
     required bool isBold, required bool isItalic,
+    String sideLabelRight = '', String sideLabelLeft = '',
   }) {
-    return QuestionLayout.measureHeight(
+    final contentHeight = QuestionLayout.measureHeight(
       value,
       fontSize,
       maxWidth: _questionWidth - 104,
       isBold: isBold,
       isItalic: isItalic,
     );
+    double measureSideLabel(String label) {
+      if (label.trim().isEmpty) return 0;
+      final painter = TextPainter(
+        text: TextSpan(
+          text: label,
+          style: const TextStyle(fontSize: 9.5, height: 1.05,
+            fontWeight: FontWeight.w700),
+        ),
+        textDirection: TextDirection.rtl,
+      )..layout(maxWidth: 44);
+      return painter.height;
+    }
+    final rightHeight = measureSideLabel(sideLabelRight);
+    final leftHeight = measureSideLabel(sideLabelLeft);
+    final sideHeight = (rightHeight > leftHeight ? rightHeight : leftHeight) + 6;
+    return contentHeight > sideHeight ? contentHeight : sideHeight;
   }
 
   /// Keeps each logical question intact on a single A4 page.
@@ -764,7 +780,8 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     String sideLabelRight = '', String sideLabelLeft = '',
   }) {
     final height = _measureQuestionHeight(content, fontSize,
-      isBold: isBold, isItalic: isItalic);
+      isBold: isBold, isItalic: isItalic,
+      sideLabelRight: sideLabelRight, sideLabelLeft: sideLabelLeft);
     final maxHeight = _questionBottomY - _questionStartY - 8;
     if (height > maxHeight) {
       throw StateError('نص السؤال أطول من المساحة المتاحة في صفحة واحدة؛ اختصر السؤال أو قلّل حجم الخط.');
