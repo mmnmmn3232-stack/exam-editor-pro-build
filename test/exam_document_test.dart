@@ -56,6 +56,9 @@ void main() {
         logoPath: '/temporary/school-logo.png',
         managerName: 'مدير تجريبي',
         teacherName: 'معلم تجريبي',
+        questionHeading: 'السؤال',
+        scoreHeading: 'الدرجة',
+        closingText: 'انتهت الأسئلة',
         showWatermark: false,
       ),
     );
@@ -74,6 +77,9 @@ void main() {
     expect(restored.sheetSettings.logoPath, original.sheetSettings.logoPath);
     expect(restored.sheetSettings.managerName, 'مدير تجريبي');
     expect(restored.sheetSettings.teacherName, 'معلم تجريبي');
+    expect(restored.sheetSettings.questionHeading, 'السؤال');
+    expect(restored.sheetSettings.scoreHeading, 'الدرجة');
+    expect(restored.sheetSettings.closingText, 'انتهت الأسئلة');
     expect(restored.sheetSettings.showWatermark, isFalse);
   });
 
