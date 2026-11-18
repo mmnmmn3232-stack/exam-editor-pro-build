@@ -73,7 +73,6 @@ class _TemplateTextLayer extends CustomPainter {
   final int totalPages;
   final ExamPage page;
 
-  static const _purple = Color(0xFF9410B5);
   static const _deepPurple = Color(0xFF641080);
   static const _cyan = Color(0xFFDDF4FF);
 
@@ -138,15 +137,35 @@ class _TemplateTextLayer extends CustomPainter {
   void _roundRect(Canvas canvas, Rect rect, Paint paint, {double radius = 7}) =>
     canvas.drawRRect(RRect.fromRectAndRadius(rect, Radius.circular(radius)), paint);
 
-  void _hatch(Canvas canvas, Rect rect) {
-    canvas.save();
-    canvas.clipRRect(RRect.fromRectAndRadius(rect, const Radius.circular(18)));
-    final hatch = Paint()..color = const Color(0xFFB8B8B8)..strokeWidth = .55;
-    for (double x = rect.left - rect.height; x < rect.right; x += 5) {
-      canvas.drawLine(Offset(x, rect.bottom), Offset(x + rect.height, rect.top), hatch);
-      canvas.drawLine(Offset(x, rect.top), Offset(x + rect.height, rect.bottom), hatch);
+
+  void _paintQuestionDecorations(Canvas canvas) {
+    final questions = page.elements.where((e) => e.type == 'question').toList()
+      ..sort((a, b) => a.y.compareTo(b.y));
+    final separator = Paint()..color = _deepPurple..strokeWidth = 1.1;
+    final railFill = Paint()..color = _cyan;
+    final railStroke = Paint()..color = const Color(0xFF4D9DC5)
+      ..style = PaintingStyle.stroke..strokeWidth = 1.1;
+    for (var i = 0; i < questions.length; i++) {
+      final q = questions[i];
+      final top = q.y.clamp(274.0, 783.0).toDouble();
+      final bottom = (q.y + q.height).clamp(top, 783.0).toDouble();
+      if (bottom - top < 8) continue;
+      if (q.sideLabelRight.isNotEmpty) {
+        final rect = Rect.fromLTRB(44, top, 64, bottom);
+        _roundRect(canvas, rect, railFill, radius: 9);
+        _roundRect(canvas, rect, railStroke, radius: 9);
+      }
+      if (q.sideLabelLeft.isNotEmpty) {
+        final rect = Rect.fromLTRB(531, top, 551, bottom);
+        _roundRect(canvas, rect, railFill, radius: 9);
+        _roundRect(canvas, rect, railStroke, radius: 9);
+      }
+      if (i < questions.length - 1) {
+        final nextTop = questions[i + 1].y.clamp(274.0, 783.0).toDouble();
+        final y = (bottom + nextTop) / 2;
+        if (y > top && y < nextTop) canvas.drawLine(Offset(65, y), Offset(530, y), separator);
+      }
     }
-    canvas.restore();
   }
 
   @override
