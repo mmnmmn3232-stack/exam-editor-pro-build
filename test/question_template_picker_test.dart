@@ -26,7 +26,6 @@ void main() {
       200,
       scrollable: listScrollable,
       maxScrolls: 20,
-      alignment: 0.5,
     );
     await tester.pumpAndSettle();
     await tester.ensureVisible(target);
