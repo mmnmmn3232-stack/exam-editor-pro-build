@@ -109,6 +109,10 @@ class LegacyImportService {
           row['N2']?.toString(),
           save['${legacyId}_madah'],
         ]);
+        final grade = _firstNonEmpty([
+          row['N3']?.toString(),
+          save['${legacyId}_save'],
+        ]);
 
         final prefix = '${legacyId}_all';
         final pageKeys = saveX.keys.where((key) {
@@ -175,6 +179,7 @@ class LegacyImportService {
           id: 'legacy-${legacyId}',
           title: title,
           subject: subject,
+          grade: grade,
           createdAt: DateTime.now(),
           pages: pages,
           // The current official sheet template remains authoritative.
