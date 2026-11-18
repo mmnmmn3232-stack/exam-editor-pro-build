@@ -12,6 +12,9 @@ class ExamPaperTemplate extends StatelessWidget {
   final int totalPages;
   final ExamPage page;
 
+  String get _footerMessage => pageNumber < totalPages
+    ? 'للأسئلة بقية في الورقة التالية' : 'مع تمنياتنا لكم بالتوفيق والنجاح';
+
   @override
   Widget build(BuildContext context) => LayoutBuilder(builder: (context, constraints) => Stack(
     fit: StackFit.expand,
