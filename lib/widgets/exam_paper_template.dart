@@ -187,8 +187,8 @@ class _TemplateTextLayer extends CustomPainter {
       ..style = PaintingStyle.stroke..strokeWidth = 1.1;
     for (var i = 0; i < questions.length; i++) {
       final q = questions[i];
-      final top = (273 + q.y).clamp(274.0, 783.0).toDouble();
-      final bottom = (273 + q.y + q.height).clamp(top, 783.0).toDouble();
+      final top = q.y.clamp(274.0, 783.0).toDouble();
+      final bottom = (q.y + q.height).clamp(top, 783.0).toDouble();
       if (bottom - top < 8) continue;
       if (q.sideLabelRight.isNotEmpty) {
         final rect = Rect.fromLTRB(44, top, 64, bottom);
@@ -201,7 +201,7 @@ class _TemplateTextLayer extends CustomPainter {
         _roundRect(canvas, rect, railStroke, radius: 9);
       }
       if (i < questions.length - 1) {
-        final nextTop = (273 + questions[i + 1].y).clamp(274.0, 783.0).toDouble();
+        final nextTop = questions[i + 1].y.clamp(274.0, 783.0).toDouble();
         final y = (bottom + nextTop) / 2;
         if (y > top && y < nextTop) canvas.drawLine(Offset(65, y), Offset(530, y), separator);
       }
