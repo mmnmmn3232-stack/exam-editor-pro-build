@@ -25,6 +25,7 @@ import 'exam_management_pages.dart';
 import '../../widgets/exam_paper_template.dart';
 import 'question_layout.dart';
 import 'math_symbol_picker.dart';
+import 'question_template_picker.dart';
 
 class ExamEditorPage extends StatefulWidget {
   const ExamEditorPage({super.key, required this.document, this.startWithPdfImport = false});
@@ -1196,6 +1197,26 @@ class _QuestionEditorPageState extends State<_QuestionEditorPage> {
     );
   }
 
+  Future<void> _insertQuestionTemplate() async {
+    final template = await showQuestionTemplatePicker(context);
+    if (template == null || !mounted) return;
+    final value = _controller.value;
+    final selection = value.selection;
+    final start = selection.isValid ? selection.start : value.text.length;
+    final end = selection.isValid ? selection.end : value.text.length;
+    final prefix = template.startsWith('أ') || template.startsWith('ب') ||
+        template.startsWith('ج') || template.startsWith('د') ||
+        template.startsWith('١') || template.startsWith('٢') ||
+        template.startsWith('٣') || template.startsWith('٤')
+        ? '' : (start > 0 && value.text.substring(0, start).endsWith('\n') ? '' : '\n');
+    final insertion = '$prefix$template';
+    final updated = value.text.replaceRange(start, end, insertion);
+    _controller.value = TextEditingValue(
+      text: updated,
+      selection: TextSelection.collapsed(offset: start + insertion.length),
+    );
+  }
+
   @override
   Widget build(BuildContext context) => Directionality(
     textDirection: TextDirection.rtl,
@@ -1203,10 +1224,14 @@ class _QuestionEditorPageState extends State<_QuestionEditorPage> {
       backgroundColor: const Color(0xFFF4F6FA),
       appBar: AppBar(
         title: Text(widget.title, style: const TextStyle(fontWeight: FontWeight.w700)),
-        actions: [Padding(
-          padding: const EdgeInsetsDirectional.only(end: 10),
-          child: FilledButton.icon(onPressed: _save, icon: const Icon(Icons.check), label: const Text('حفظ')),
-        )],
+        actions: [
+          IconButton(tooltip: 'إلغاء', onPressed: () => Navigator.of(context).pop(),
+            icon: const Icon(Icons.close)),
+          Padding(
+            padding: const EdgeInsetsDirectional.only(end: 10),
+            child: FilledButton.icon(onPressed: _save, icon: const Icon(Icons.check), label: const Text('حفظ')),
+          ),
+        ],
       ),
       body: SafeArea(child: Column(children: [
         Padding(
@@ -1248,6 +1273,11 @@ class _QuestionEditorPageState extends State<_QuestionEditorPage> {
               onPressed: () => setState(() => _isBold = !_isBold), icon: const Icon(Icons.format_bold)),
             IconButton(tooltip: 'مائل', color: _isItalic ? Colors.indigo : Colors.blueGrey,
               onPressed: () => setState(() => _isItalic = !_isItalic), icon: const Icon(Icons.format_italic)),
+            IconButton(
+              tooltip: 'قوالب ونماذج الأسئلة',
+              onPressed: _insertQuestionTemplate,
+              icon: const Icon(Icons.playlist_add),
+            ),
             IconButton(
               tooltip: 'الرموز الرياضية',
               onPressed: _insertMathSymbol,
