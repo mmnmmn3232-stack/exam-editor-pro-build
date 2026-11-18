@@ -39,7 +39,6 @@ class ExamPaperTemplate extends StatelessWidget {
             settings.academicYear,
             settings.instruction,
             settings.examTime,
-            'اسم الطالب',
             'مدير المدرسة: ${settings.managerName}',
             'معلم المادة: ${settings.teacherName}',
             pageNumber < totalPages
@@ -62,10 +61,10 @@ class ExamPaperTemplate extends StatelessWidget {
           ),
         ),
         Positioned(
-          left: constraints.maxWidth * 270 / 595,
+          left: constraints.maxWidth * 217 / 595,
           top: constraints.maxHeight * 20 / 842,
-          width: constraints.maxWidth * 55 / 595,
-          height: constraints.maxHeight * 55 / 842,
+          width: constraints.maxWidth * 157 / 595,
+          height: constraints.maxHeight * 96 / 842,
           child: _buildLogo(),
         ),
       ],
