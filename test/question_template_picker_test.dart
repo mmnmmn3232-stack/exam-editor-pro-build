@@ -15,7 +15,18 @@ void main() {
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
     expect(find.text('قوالب تحرير السؤال'), findsOneWidget);
-    await tester.tap(find.text('إختر الاجابه الصحيحه من بين الاقواس :-'));
+
+    final target = find.text('إختر الاجابه الصحيحه من بين الاقواس :-');
+    final listScrollable = find.descendant(
+      of: find.byType(ListView).first,
+      matching: find.byType(Scrollable),
+    );
+    await tester.scrollUntilVisible(
+      target,
+      250,
+      scrollable: listScrollable,
+    );
+    await tester.tap(target);
     await tester.pumpAndSettle();
     expect(selected, 'إختر الاجابه الصحيحه من بين الاقواس :-');
   });
