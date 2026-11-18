@@ -97,6 +97,45 @@ void main() {
     }
   });
 
+
+  testWidgets('vector template uses the A4 painter and exact page ratio', (tester) async {
+    await tester.pumpWidget(const MaterialApp(
+      home: Scaffold(
+        body: Center(
+          child: SizedBox(
+            width: 595,
+            child: ExamPaperTemplate(
+              settings: ExamSheetSettings(),
+              subject: 'العلوم',
+              pageNumber: 1,
+              totalPages: 1,
+            ),
+          ),
+        ),
+      ),
+    ));
+
+    final paper = tester.getSize(find.byType(ExamPaperTemplate));
+    expect(paper.width, 595);
+    expect(paper.height, closeTo(842, .01));
+    expect(
+      find.byWidgetPredicate(
+        (widget) => widget is CustomPaint &&
+            widget.painter is A4ExamPaperPainter,
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.byWidgetPredicate(
+        (widget) => widget is Image &&
+            widget.image is AssetImage &&
+            (widget.image as AssetImage).assetName ==
+                'assets/images/official_exam_template.jpg',
+      ),
+      findsNothing,
+    );
+  });
+
   testWidgets('final page footer shows the success message', (tester) async {
     await tester.pumpWidget(MaterialApp(
       home: Scaffold(
