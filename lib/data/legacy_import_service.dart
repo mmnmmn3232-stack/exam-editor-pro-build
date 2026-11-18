@@ -151,7 +151,7 @@ class LegacyImportService {
             }
 
             elements.add(ExamElement(
-              id: 'legacy-${legacyId}-q-${questionIndex++}',
+              id: 'legacy-$legacyId-q-${questionIndex++}',
               type: 'question',
               x: 58,
               y: y,
@@ -176,7 +176,7 @@ class LegacyImportService {
 
         final document = ExamDocument(
           // Re-importing the same legacy ID replaces only that imported record.
-          id: 'legacy-${legacyId}',
+          id: 'legacy-$legacyId',
           title: title,
           subject: subject,
           grade: grade,
