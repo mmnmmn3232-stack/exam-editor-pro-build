@@ -69,6 +69,9 @@ class ExamSheetSettings {
     this.instruction = 'أجب مستعيناً بالله عن جميع الأسئلة الآتية:',
     this.examTime = 'ساعتان',
     this.studentNameLabel = 'اسم الطالب:',
+    this.questionHeading = 'السؤال',
+    this.scoreHeading = 'الدرجة',
+    this.closingText = '',
     this.managerName = 'محسن هيثم العمري',
     this.teacherName = '',
     this.logoPath,
@@ -87,6 +90,9 @@ class ExamSheetSettings {
   final String instruction;
   final String examTime;
   final String studentNameLabel;
+  final String questionHeading;
+  final String scoreHeading;
+  final String closingText;
   final String managerName;
   final String teacherName;
   final String? logoPath;
@@ -105,6 +111,9 @@ class ExamSheetSettings {
     'instruction': instruction,
     'exam_time': examTime,
     'student_name_label': studentNameLabel,
+    'question_heading': questionHeading,
+    'score_heading': scoreHeading,
+    'closing_text': closingText,
     'manager_name': managerName,
     'teacher_name': teacherName,
     'logo_path': logoPath,
@@ -152,6 +161,9 @@ class ExamSheetSettings {
           'أجب مستعيناً بالله عن جميع الأسئلة الآتية:',
       examTime: map['exam_time'] as String? ?? 'ساعتان',
       studentNameLabel: map['student_name_label'] as String? ?? 'اسم الطالب:',
+      questionHeading: map['question_heading'] as String? ?? 'السؤال',
+      scoreHeading: map['score_heading'] as String? ?? 'الدرجة',
+      closingText: map['closing_text'] as String? ?? '',
       managerName: map['manager_name'] as String? ?? 'محسن هيثم العمري',
       teacherName: map['teacher_name'] as String? ?? '',
       logoPath: map['logo_path'] as String?,
