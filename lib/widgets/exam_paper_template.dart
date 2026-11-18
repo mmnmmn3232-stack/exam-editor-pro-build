@@ -19,6 +19,7 @@ class ExamPaperTemplate extends StatelessWidget {
   Widget build(BuildContext context) => LayoutBuilder(builder: (context, constraints) => Stack(
     fit: StackFit.expand,
     children: [
+      Positioned.fill(child: Image.asset('assets/images/official_exam_template_v2.png', fit: BoxFit.fill)),
       Semantics(container: true, label: [
         ...settings.headerLines, settings.gradeLabel, settings.subjectLabel,
         settings.dateLabel, settings.examTitle, settings.semester, settings.academicYear,
@@ -224,7 +225,6 @@ class _TemplateTextLayer extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     canvas.save();
     canvas.scale(size.width / 595, size.height / 842);
-    _paintPaperStructure(canvas);
     _paintQuestionDecorations(canvas);
     for (final slot in _buildSlots()) { _paintSlot(canvas, slot); }
     canvas.restore();
