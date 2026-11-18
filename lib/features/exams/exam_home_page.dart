@@ -176,7 +176,7 @@ class _ExamHomePageState extends State<ExamHomePage> {
                           leading: const CircleAvatar(
                               child: Icon(Icons.article_outlined)),
                           title: Text(doc.title),
-                          subtitle: Text(doc.subject),
+                          subtitle: Text([doc.subject, doc.grade].where((value) => value.isNotEmpty).join(' • ')),
                           trailing: const Icon(Icons.chevron_left),
                           onTap: () => _open(doc),
                         ),
