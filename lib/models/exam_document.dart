@@ -8,6 +8,7 @@ class ExamDocument {
     required this.subject,
     required this.createdAt,
     this.schemaVersion = 1,
+    this.grade = '',
     this.pages = const [ExamPage()],
     this.sheetSettings = const ExamSheetSettings(),
   });
@@ -17,6 +18,8 @@ class ExamDocument {
   final String subject;
   final DateTime createdAt;
   final int schemaVersion;
+  /// Optional legacy class/grade label retained as document metadata.
+  final String grade;
   final List<ExamPage> pages;
   final ExamSheetSettings sheetSettings;
 
@@ -26,6 +29,7 @@ class ExamDocument {
     'subject': subject,
     'created_at': createdAt.toIso8601String(),
     'schema_version': schemaVersion,
+    'grade': grade,
     'document_json': jsonEncode({
       'pages': pages.map((p) => p.toMap()).toList(),
       'sheet_settings': sheetSettings.toMap(),
@@ -41,6 +45,7 @@ class ExamDocument {
       subject: map['subject']! as String,
       createdAt: DateTime.parse(map['created_at']! as String),
       schemaVersion: map['schema_version'] as int? ?? 1,
+      grade: map['grade'] as String? ?? '',
       pages: pageData.map((e) => ExamPage.fromMap(e as Map<String, dynamic>)).toList(),
       sheetSettings: ExamSheetSettings.fromMap(
         raw['sheet_settings'] as Map<String, dynamic>?,

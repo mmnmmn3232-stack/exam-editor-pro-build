@@ -10,6 +10,7 @@ void main() {
       id: 'portable-project-test',
       title: 'اختبار الاستعادة',
       subject: 'الرياضيات',
+      grade: 'الصف التاسع',
       createdAt: DateTime.utc(2026, 11, 17),
       pages: [
         const ExamPage(
@@ -65,6 +66,7 @@ void main() {
     expect(restored.id, original.id);
     expect(restored.title, original.title);
     expect(restored.subject, original.subject);
+    expect(restored.grade, original.grade);
     expect(restored.pages, hasLength(2));
     expect(restored.pages.every((page) => page.isImportedPdf), isTrue);
     expect(restored.pages.first.elements[1].content, 'السؤال الأول');
