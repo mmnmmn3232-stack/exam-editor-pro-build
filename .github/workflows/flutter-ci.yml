@@ -1,4 +1,5 @@
 name: Flutter CI
+# Rebuild after registering the manually adjusted v3 exam background asset
 
 concurrency:
   group: flutter-ci-${{ github.workflow }}-${{ github.ref }}
