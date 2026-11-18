@@ -712,7 +712,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
   static const double _questionStartY = 282.0;
   static const double _questionBottomY = 775.0;
   static const double _questionGap = 14.0;
-  static const double _questionWidth = 475.0;
+  static const double _questionWidth = 511.0;
 
   double _measureQuestionHeight(String value, double fontSize, {
     required bool isBold, required bool isItalic,
@@ -744,7 +744,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
       throw StateError('نص السؤال أطول من المساحة المتاحة في صفحة واحدة؛ اختصر السؤال أو قلّل حجم الخط.');
     }
     return [ExamElement(
-      id: _uuid.v4(), type: 'question', x: 58, y: _questionStartY,
+      id: _uuid.v4(), type: 'question', x: 42, y: _questionStartY,
       width: _questionWidth, height: height,
       content: content, fontSize: fontSize, isBold: isBold,
       isItalic: isItalic, textAlignment: alignment,
