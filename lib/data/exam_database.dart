@@ -12,19 +12,25 @@ class ExamDatabase {
     final root = await getDatabasesPath();
     _database = await openDatabase(
       p.join(root, 'professional_exam_editor_v1.db'),
-      version: 1,
+      version: 2,
       onCreate: (db, version) async {
         await db.execute('''
           CREATE TABLE exams (
             id TEXT PRIMARY KEY,
             title TEXT NOT NULL,
             subject TEXT NOT NULL,
+            grade TEXT NOT NULL DEFAULT '',
             created_at TEXT NOT NULL,
             schema_version INTEGER NOT NULL,
             document_json TEXT NOT NULL
           )
         ''');
         await db.execute('CREATE INDEX exams_created_at_idx ON exams(created_at)');
+      },
+      onUpgrade: (db, oldVersion, newVersion) async {
+        if (oldVersion < 2) {
+          await db.execute("ALTER TABLE exams ADD COLUMN grade TEXT NOT NULL DEFAULT ''");
+        }
       },
     );
     return _database!;
