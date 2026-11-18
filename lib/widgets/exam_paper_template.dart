@@ -52,7 +52,7 @@ class ExamPaperTemplate extends StatelessWidget {
         ),
         Positioned(
           // The old editor placed its logo in the middle header cell.
-          left: constraints.maxWidth * 270 / 595,
+          left: constraints.maxWidth * 260 / 595,
           top: constraints.maxHeight * 27 / 842,
           width: constraints.maxWidth * 55 / 595,
           height: constraints.maxHeight * 48 / 842,
@@ -142,8 +142,8 @@ class _ExamPaperTextPainter extends CustomPainter {
         : headers;
     for (var i = 0; i < 4; i++) {
       label(c, i < rightHeader.length ? rightHeader[i] : '',
-        Rect.fromLTWH(379, 30 + i * 19, 180, 17),
-        size: 7.2, color: headerInk, maxLines: 1);
+        Rect.fromLTWH(379, 60 + i * 12, 180, 11),
+        size: 6.0, color: headerInk, maxLines: 1);
     }
 
     label(c, settings.examTitle.isEmpty ? 'امتحان نهاية الفصل الدراسي' : settings.examTitle,
