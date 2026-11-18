@@ -298,7 +298,7 @@ class _TemplateTextLayer extends CustomPainter {
     var painter = makePainter();
     while ((painter.didExceedMaxLines || painter.height > slot.rect.height) &&
         fontSize > slot.minimumFontSize) {
-      fontSize = (fontSize - 0.25).clamp(slot.minimumFontSize, slot.fontSize);
+      fontSize = (fontSize - 0.25).clamp(slot.minimumFontSize, slot.fontSize).toDouble();
       painter = makePainter();
     }
 
