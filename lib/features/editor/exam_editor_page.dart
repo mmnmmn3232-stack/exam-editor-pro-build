@@ -726,6 +726,9 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
 
   /// Keeps each logical question intact on a single A4 page.
   /// Questions keep their complete text; height is measured without a line cap.
+  /// Splits one logical question into ordered visual fragments when it
+  /// exceeds a page. The fragments retain a shared group ID so editing and
+  /// saving reconstruct the exact original question.
   List<ExamElement> _buildQuestionSegments({
     required String groupId,
     required String content,
@@ -735,20 +738,38 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     required String alignment,
     String sideLabelRight = '', String sideLabelLeft = '',
   }) {
-    final height = _measureQuestionHeight(content, fontSize,
-      isBold: isBold, isItalic: isItalic);
-    final maxHeight = _questionBottomY - _questionStartY - 8;
-    if (height > maxHeight) {
-      throw StateError('نص السؤال أطول من المساحة المتاحة في صفحة واحدة؛ اختصر السؤال أو قلّل حجم الخط.');
-    }
-    return [ExamElement(
-      id: _uuid.v4(), type: 'question', x: 58, y: _questionStartY,
-      width: _questionWidth, height: height,
-      content: content, fontSize: fontSize, isBold: isBold,
-      isItalic: isItalic, textAlignment: alignment,
-      sideLabelRight: sideLabelRight, sideLabelLeft: sideLabelLeft,
-      questionGroupId: groupId, segmentIndex: 0, segmentCount: 1,
-    )];
+    const maxHeight = _questionBottomY - _questionStartY - 8;
+    final chunks = QuestionLayout.splitToFit(
+      content,
+      fontSize,
+      maxWidth: _questionWidth - 80,
+      maxHeight: maxHeight,
+      isBold: isBold,
+      isItalic: isItalic,
+    );
+    return [
+      for (var index = 0; index < chunks.length; index++)
+        ExamElement(
+          id: _uuid.v4(),
+          type: 'question',
+          x: 58,
+          y: _questionStartY,
+          width: _questionWidth,
+          height: _measureQuestionHeight(
+            chunks[index], fontSize, isBold: isBold, isItalic: isItalic,
+          ),
+          content: chunks[index],
+          fontSize: fontSize,
+          isBold: isBold,
+          isItalic: isItalic,
+          textAlignment: alignment,
+          sideLabelRight: index == 0 ? sideLabelRight : '',
+          sideLabelLeft: index == 0 ? sideLabelLeft : '',
+          questionGroupId: groupId,
+          segmentIndex: index,
+          segmentCount: chunks.length,
+        ),
+    ];
   }
 
   List<ExamElement> _logicalQuestions() {
