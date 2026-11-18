@@ -62,3 +62,5 @@ flutter analyze
 flutter test
 flutter run
 ```
+
+<!-- temporary template inspection trigger -->
