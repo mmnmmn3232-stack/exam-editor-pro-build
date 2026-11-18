@@ -5,6 +5,7 @@ on:
     branches: [feature/official-exam-template]
     paths:
       - '.github/workflows/template-asset-inspect.yml'
+      - 'README.md'
 
 permissions:
   contents: read
