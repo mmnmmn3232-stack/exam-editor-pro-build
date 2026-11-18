@@ -1049,7 +1049,9 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
                           ? Image.file(File(_sheetSettings.logoPath!),
                               width: 205 * scale * _sheetSettings.watermarkScale.clamp(0.4, 1.2),
                               height: 205 * scale * _sheetSettings.watermarkScale.clamp(0.4, 1.2), fit: BoxFit.contain)
-                          : const SizedBox.shrink())))),
+                          : Image.asset('assets/images/school_logo.jpg',
+                              width: 205 * scale * _sheetSettings.watermarkScale.clamp(0.4, 1.2),
+                              height: 205 * scale * _sheetSettings.watermarkScale.clamp(0.4, 1.2), fit: BoxFit.contain))))),
                   if (!_page.isImportedPdf)
                     Positioned.fill(child: ExamPaperTemplate(
                       settings: _sheetSettings,
