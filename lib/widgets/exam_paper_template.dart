@@ -3,9 +3,8 @@ import 'dart:io';
 import 'package:material_ui/material_ui.dart';
 import '../models/exam_document.dart';
 
-/// Programmatically constructed A4 exam sheet.
-/// All geometry is measured in a single 595 x 842 logical coordinate space,
-/// shared by the on-screen preview and the PDF page capture.
+/// A4 exam sheet using the supplied artwork as a fixed background.
+/// Text and question content are rendered as independent foreground layers.
 class ExamPaperTemplate extends StatelessWidget {
   const ExamPaperTemplate({
     super.key,
@@ -27,6 +26,13 @@ class ExamPaperTemplate extends StatelessWidget {
     builder: (context, constraints) => Stack(
       fit: StackFit.expand,
       children: [
+        Positioned.fill(
+          child: Image.asset(
+            'assets/images/official_exam_template_v2.png',
+            fit: BoxFit.fill,
+            errorBuilder: (_, __, ___) => const SizedBox.expand(),
+          ),
+        ),
         Semantics(
           container: true,
           label: [
@@ -323,8 +329,7 @@ class _TemplateTextLayer extends CustomPainter {
     canvas.drawRect(rect, paint);
   }
 
-  /// Rebuilds the printed paper structure with vector geometry; no full-page
-  /// raster artwork is used as a background.
+  /// Legacy vector-paper painter retained temporarily for reference only.
   void _paintPaperStructure(Canvas canvas) {
     final border = Paint()
       ..color = const Color(0xFF171717)
@@ -371,7 +376,6 @@ class _TemplateTextLayer extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     canvas.save();
     canvas.scale(size.width / 595, size.height / 842);
-    _paintPaperStructure(canvas);
     for (final slot in _buildSlots()) {
       _paintSlot(canvas, slot);
     }
