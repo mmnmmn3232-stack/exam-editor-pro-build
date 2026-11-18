@@ -283,6 +283,7 @@ class _TemplateTextLayer extends CustomPainter {
           color: slot.color,
           fontSize: fontSize,
           fontWeight: slot.weight,
+          fontFamily: 'NotoKufiArabic',
           height: 1.12,
         ),
       ),
