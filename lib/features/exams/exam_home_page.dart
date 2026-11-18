@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:uuid/uuid.dart';
 import '../../app/app_locale.dart';
 import '../../data/exam_database.dart';
+import '../../data/legacy_import_service.dart';
 import '../../models/exam_document.dart';
 import '../editor/exam_editor_page.dart';
 import '../settings/settings_page.dart';
@@ -61,6 +62,26 @@ class _ExamHomePageState extends State<ExamHomePage> {
     await _reload();
   }
 
+  Future<void> _importLegacy() async {
+    try {
+      final result = await LegacyImportService.pickAndImport();
+      if (!mounted || result == null) return;
+      await _reload();
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(
+          'تم استيراد ${result.importedDocuments} امتحان و${result.importedQuestions} سؤال'
+          '${result.skippedDocuments > 0 ? '، وتجاوز ${result.skippedDocuments} سجل غير مكتمل' : ''}.',
+        )),
+      );
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('تعذر الاستيراد: $error')),
+      );
+    }
+  }
+
   Future<void> _open(ExamDocument doc) async {
     await Navigator.of(context).push(MaterialPageRoute(
       builder: (_) => ExamEditorPage(document: doc),
@@ -85,6 +106,11 @@ class _ExamHomePageState extends State<ExamHomePage> {
             ),
           ),
           actions: [
+            IconButton(
+              tooltip: 'استيراد بيانات التطبيق القديم',
+              icon: const Icon(Icons.settings_backup_restore),
+              onPressed: _importLegacy,
+            ),
             IconButton(
               tooltip: AppLocale.text('الإعدادات', 'Settings'),
               icon: const Icon(Icons.settings_outlined),
