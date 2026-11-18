@@ -180,4 +180,37 @@ void main() {
     );
   });
 
+  testWidgets('long cyan side labels expand without clipping', (tester) async {
+    final document = ExamDocument(
+      id: 'long-side-label-test',
+      title: 'اختبار النصوص الطويلة',
+      subject: 'اللغة العربية',
+      createdAt: DateTime(2026, 1, 1),
+      pages: const [
+        ExamPage(elements: [
+          ExamElement(
+            id: 'long-question-labels',
+            type: 'question',
+            x: 58,
+            y: 185,
+            width: 475,
+            height: 92,
+            content: 'اكتب الإجابة مع توضيح خطوات الحل.',
+            fontSize: 16,
+            sideLabelRight: 'السؤال الأول من الاختبار النهائي',
+            sideLabelLeft: 'الدرجة الكاملة لهذا السؤال',
+          ),
+        ]),
+      ],
+    );
+
+    await tester.pumpWidget(MaterialApp(
+      home: ExamEditorPage(document: document),
+    ));
+
+    expect(find.text('السؤال الأول من الاختبار النهائي'), findsOneWidget);
+    expect(find.text('الدرجة الكاملة لهذا السؤال'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
 }
