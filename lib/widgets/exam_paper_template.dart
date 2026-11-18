@@ -1,5 +1,5 @@
 import 'dart:io';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../models/exam_document.dart';
 
 /// Vector A4 exam sheet. Geometry is shared by preview and PDF capture.
@@ -47,15 +47,15 @@ class ExamPaperTemplate extends StatelessWidget {
 class _TemplateTextSlot {
   const _TemplateTextSlot({required this.rect, required this.text, this.fontSize = 7.2,
     this.color = const Color(0xFF30245E), this.alignment = TextAlign.right,
-    this.weight = FontWeight.w600, this.maxLines = 1, this.minimumFontSize = 5.2});
+    this.weight = FontWeight.w600});
   final Rect rect;
   final String text;
   final double fontSize;
   final Color color;
   final TextAlign alignment;
   final FontWeight weight;
-  final int maxLines;
-  final double minimumFontSize;
+  final int maxLines = 1;
+  final double minimumFontSize = 5.2;
 }
 
 class _TemplateTextLayer extends CustomPainter {
