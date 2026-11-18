@@ -63,7 +63,102 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) _importPdf(replaceCurrentPage: true);
       });
+    } else {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _migrateLegacyQuestionLayout();
+      });
     }
+  }
+
+  Future<void> _migrateLegacyQuestionLayout() async {
+    final hasLegacyQuestions = _pages.any((page) => !page.isImportedPdf &&
+      page.elements.any((element) => element.type == 'question' &&
+        element.y < _questionStartY - 8));
+    if (!hasLegacyQuestions) return;
+
+    final questions = _logicalQuestions();
+    if (questions.isEmpty) return;
+    final rebuilt = List<List<ExamElement>>.generate(
+      _pages.length,
+      (index) => _pages[index].elements
+        .where((element) => element.type != 'question').toList(),
+    );
+    var pageIndex = 0;
+    var cursorY = _questionStartY;
+    for (final question in questions) {
+      List<ExamElement> segments;
+      try {
+        segments = _buildQuestionSegments(
+          groupId: question.questionGroupId ?? question.id,
+          content: question.content,
+          fontSize: question.fontSize ?? 15,
+          isBold: question.isBold,
+          isItalic: question.isItalic,
+          alignment: question.textAlignment,
+          sideLabelRight: question.sideLabelRight,
+          sideLabelLeft: question.sideLabelLeft,
+        );
+      } on StateError catch (error) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('تعذر تحديث مواضع الأسئلة القديمة: ${error.message}')),
+          );
+        }
+        return;
+      }
+      for (final segment in segments) {
+        if (cursorY + segment.height > _questionBottomY &&
+            cursorY > _questionStartY) {
+          pageIndex++;
+          cursorY = _questionStartY;
+        }
+        if (pageIndex >= 3) {
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text(
+                'تحتاج الأسئلة القديمة إلى أكثر من ثلاث صفحات بعد تحديث القالب؛ لم تُغيّر البيانات.',
+              )),
+            );
+          }
+          return;
+        }
+        if (pageIndex >= rebuilt.length) rebuilt.add(<ExamElement>[]);
+        rebuilt[pageIndex].add(ExamElement(
+          id: segment.id,
+          type: segment.type,
+          x: segment.x,
+          y: cursorY,
+          width: segment.width,
+          height: segment.height,
+          content: segment.content,
+          fontSize: segment.fontSize,
+          isBold: segment.isBold,
+          isItalic: segment.isItalic,
+          textAlignment: segment.textAlignment,
+          sideLabelRight: segment.sideLabelRight,
+          sideLabelLeft: segment.sideLabelLeft,
+          questionGroupId: segment.questionGroupId,
+          segmentIndex: segment.segmentIndex,
+          segmentCount: segment.segmentCount,
+        ));
+        cursorY += segment.height + _questionGap;
+      }
+    }
+    if (!mounted) return;
+    setState(() {
+      _pages = List.generate(rebuilt.length, (index) {
+        final old = index < _pages.length ? _pages[index] : const ExamPage();
+        return ExamPage(
+          width: old.width,
+          height: old.height,
+          isImportedPdf: old.isImportedPdf,
+          elements: rebuilt[index],
+        );
+      });
+      _pageIndex = _pageIndex.clamp(0, _pages.length - 1).toInt();
+      _dirty = true;
+    });
+    await _save(quiet: true);
   }
 
   void _changed() {
@@ -773,7 +868,10 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
         width: first.width, height: parts.fold<double>(0, (sum, part) => sum + part.height),
         content: parts.map((part) => part.content).join(),
         fontSize: first.fontSize, isBold: first.isBold, isItalic: first.isItalic,
-        textAlignment: first.textAlignment, questionGroupId: entry.key,
+        textAlignment: first.textAlignment,
+        sideLabelRight: first.sideLabelRight,
+        sideLabelLeft: first.sideLabelLeft,
+        questionGroupId: entry.key,
       ));
     }
     return result;
