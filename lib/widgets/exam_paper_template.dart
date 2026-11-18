@@ -61,10 +61,10 @@ class ExamPaperTemplate extends StatelessWidget {
           ),
         ),
         Positioned(
-          left: constraints.maxWidth * 254 / 595,
-          top: constraints.maxHeight * 22 / 842,
-          width: constraints.maxWidth * 87 / 595,
-          height: constraints.maxHeight * 54 / 842,
+          left: constraints.maxWidth * 270 / 595,
+          top: constraints.maxHeight * 25 / 842,
+          width: constraints.maxWidth * 48 / 595,
+          height: constraints.maxHeight * 50 / 842,
           child: _buildLogo(),
         ),
       ],
@@ -335,17 +335,33 @@ class _TemplateTextLayer extends CustomPainter {
       ..strokeWidth = 0.75;
     final headerFill = Paint()..color = const Color(0xFFF8F8F8);
 
-    // Page outline and institutional/header panels.
+    // Page outline and the three equal, rounded header panels from the source.
     _drawRect(canvas, const Rect.fromLTWH(18, 16, 559, 810), border);
-    _drawRect(canvas, const Rect.fromLTWH(27, 20, 184, 96), thin);
-    _drawRect(canvas, const Rect.fromLTWH(384, 20, 176, 96), thin);
-    _drawRect(canvas, const Rect.fromLTWH(217, 20, 157, 96), thin);
-    _drawRect(canvas, const Rect.fromLTWH(27, 20, 184, 18), headerFill);
-    _drawRect(canvas, const Rect.fromLTWH(384, 20, 176, 18), headerFill);
-    _drawRect(canvas, const Rect.fromLTWH(217, 20, 157, 18), headerFill);
-    _drawLine(canvas, const Offset(27, 38), const Offset(211, 38), thin);
-    _drawLine(canvas, const Offset(384, 38), const Offset(560, 38), thin);
-    _drawLine(canvas, const Offset(217, 38), const Offset(374, 38), thin);
+    final headerPanelPaint = Paint()
+      ..color = const Color(0xFF292929)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 0.85;
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        const Rect.fromLTWH(27, 20, 177.67, 104),
+        const Radius.circular(14),
+      ),
+      headerPanelPaint,
+    );
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        const Rect.fromLTWH(204.67, 20, 177.66, 104),
+        const Radius.circular(14),
+      ),
+      headerPanelPaint,
+    );
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        const Rect.fromLTWH(382.33, 20, 177.67, 104),
+        const Radius.circular(14),
+      ),
+      headerPanelPaint,
+    );
 
     // Full-width exam-title band.
     _drawRect(canvas, const Rect.fromLTWH(27, 121, 533, 22), border);
