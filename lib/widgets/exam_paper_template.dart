@@ -61,10 +61,10 @@ class ExamPaperTemplate extends StatelessWidget {
           ),
         ),
         Positioned(
-          left: constraints.maxWidth * 217 / 595,
-          top: constraints.maxHeight * 20 / 842,
-          width: constraints.maxWidth * 157 / 595,
-          height: constraints.maxHeight * 96 / 842,
+          left: constraints.maxWidth * 254 / 595,
+          top: constraints.maxHeight * 22 / 842,
+          width: constraints.maxWidth * 87 / 595,
+          height: constraints.maxHeight * 54 / 842,
           child: _buildLogo(),
         ),
       ],
@@ -95,12 +95,12 @@ class _TemplateTextSlot {
   const _TemplateTextSlot({
     required this.rect,
     required this.text,
-    this.fontSize = 7.2,
+    this.fontSize = 9.5,
     this.color = const Color(0xFF21152A),
     this.alignment = TextAlign.right,
     this.weight = FontWeight.w600,
     this.maxLines = 1,
-    this.minimumFontSize = 5.2,
+    this.minimumFontSize = 7.2,
   });
 
   final Rect rect;
@@ -156,7 +156,7 @@ class _TemplateTextLayer extends CustomPainter {
         _TemplateTextSlot(
           rect: Rect.fromLTWH(390, 27 + i * 16, 168, 15),
           text: i < headers.length ? headers[i] : '',
-          fontSize: i == 4 ? 7.4 : 7.8,
+          fontSize: i == 4 ? 9.2 : 9.6,
           color: _ink,
           alignment: TextAlign.center,
           weight: FontWeight.w700,
@@ -166,7 +166,7 @@ class _TemplateTextLayer extends CustomPainter {
       _TemplateTextSlot(
         rect: const Rect.fromLTWH(36, 25, 169, 16),
         text: settings.gradeLabel,
-        fontSize: 8.2,
+        fontSize: 10.2,
         color: _ink,
       ),
       _TemplateTextSlot(
@@ -198,20 +198,30 @@ class _TemplateTextLayer extends CustomPainter {
         color: _ink,
       ),
 
-      // The center header panel is reserved for the Republic emblem/logo.\n\n      // Separate exam-title band immediately below the three-part header.
+      // The exam title belongs in the central logo panel, not the student-name area.
+      _TemplateTextSlot(
+        rect: const Rect.fromLTWH(220, 79, 151, 31),
+        text: settings.examTitle,
+        fontSize: 9.2,
+        color: _titleInk,
+        alignment: TextAlign.center,
+        weight: FontWeight.w800,
+        maxLines: 2,
+        minimumFontSize: 7.8,
+      ),
+
+      // The strip below the header is reserved for the academic year only.
       _TemplateTextSlot(
         rect: const Rect.fromLTWH(35, 121, 524, 22),
-        text: [
-          settings.examTitle,
-          if (settings.academicYear.trim().isNotEmpty)
-            'العام الدراسي: ${settings.academicYear}',
-        ].join('  —  '),
-        fontSize: 8.8,
+        text: settings.academicYear.trim().isEmpty
+            ? ''
+            : 'العام الدراسي: ${settings.academicYear}',
+        fontSize: 10.5,
         color: _titleInk,
         alignment: TextAlign.center,
         weight: FontWeight.w800,
         maxLines: 1,
-        minimumFontSize: 6.2,
+        minimumFontSize: 8.0,
       ),
 
       // The original sheet has a single instruction strip, not a student
@@ -226,11 +236,11 @@ class _TemplateTextLayer extends CustomPainter {
       _TemplateTextSlot(
         rect: const Rect.fromLTWH(98, 145, 400, 25),
         text: settings.instruction,
-        fontSize: 8,
+        fontSize: 9.5,
         alignment: TextAlign.center,
         weight: FontWeight.w800,
         maxLines: 2,
-        minimumFontSize: 6.2,
+        minimumFontSize: 8.0,
       ),
       _TemplateTextSlot(
         rect: const Rect.fromLTWH(499, 145, 60, 25),
@@ -244,7 +254,7 @@ class _TemplateTextLayer extends CustomPainter {
       _TemplateTextSlot(
         rect: const Rect.fromLTWH(36, 779, 166, 29),
         text: 'مدير المدرسة: ${settings.managerName.isEmpty ? '................' : settings.managerName}',
-        fontSize: 6.4,
+        fontSize: 8.2,
         alignment: TextAlign.center,
       ),
       _TemplateTextSlot(
