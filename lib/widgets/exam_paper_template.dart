@@ -77,6 +77,21 @@ class ExamPaperTemplate extends StatelessWidget {
                     totalPages: totalPages,
                   ),
                 ),
+                if (_hasLogo && settings.showWatermark)
+                  Positioned(
+                    left: width * (pageWidth - 250 * settings.watermarkScale) / 2 / pageWidth,
+                    top: height * 360 / pageHeight,
+                    width: width * 250 * settings.watermarkScale / pageWidth,
+                    height: height * 250 * settings.watermarkScale / pageHeight,
+                    child: Opacity(
+                      opacity: settings.watermarkOpacity.clamp(0.0, 0.22),
+                      child: Image.file(
+                        File(settings.logoPath!),
+                        fit: BoxFit.contain,
+                        errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                      ),
+                    ),
+                  ),
                 if (_hasLogo)
                   Positioned(
                     left: width * 263 / pageWidth,
@@ -180,20 +195,17 @@ class A4ExamPaperPainter extends CustomPainter {
         panelPaint);
 
     final header = settings.headerLines;
-    final rightLines = header.length > 1
-        ? header.skip(1).take(4).toList()
-        : const <String>[
-            'وزارة التربية والتعليم',
-            'مكتب التربية والتعليم',
-            'إدارة التربية والتعليم',
-            'اسم المدرسة',
-          ];
-    for (var i = 0; i < 4; i++) {
+    final institutionalLines = <String>[
+      header.isNotEmpty ? header[0] : 'الجمهورية اليمنية',
+      header.length > 1 ? header[1] : 'وزارة التربية والتعليم',
+      header.length > 4 ? header[4] : (header.length > 2 ? header.last : 'مدرسة: ................'),
+    ];
+    for (var i = 0; i < institutionalLines.length; i++) {
       _drawText(
         canvas,
-        i < rightLines.length ? rightLines[i] : '',
-        Rect.fromLTWH(382, 39 + i * 22, 178, 18),
-        fontSize: i == 3 ? 9 : 8.1,
+        institutionalLines[i],
+        Rect.fromLTWH(382, 42 + i * 25, 178, 20),
+        fontSize: i == 0 ? 10 : 8.4,
         weight: FontWeight.w700,
         alignment: TextAlign.center,
       );
@@ -201,44 +213,39 @@ class A4ExamPaperPainter extends CustomPainter {
 
     final leftLines = <String>[
       settings.gradeLabel,
-      _joinLabel(settings.subjectLabel, subject),
-      settings.semester.isEmpty
-          ? 'الفصل الدراسي:'
-          : 'الفصل الدراسي: ${settings.semester}',
-      settings.dateLabel,
-      settings.examTime.isEmpty
-          ? 'الزمن:'
-          : 'الزمن: ${settings.examTime}',
+      settings.examTime.isEmpty ? 'الزمن: ساعتان' : 'الزمن: ${settings.examTime}',
+      settings.studentNameLabel.isEmpty
+          ? 'اسم الطالب: ................'
+          : settings.studentNameLabel,
     ];
     for (var i = 0; i < leftLines.length; i++) {
       _drawText(
         canvas,
         leftLines[i],
-        Rect.fromLTWH(37, 31 + i * 20, 174, 18),
-        fontSize: 8.3,
-        weight: FontWeight.w600,
+        Rect.fromLTWH(37, 42 + i * 25, 174, 20),
+        fontSize: 9,
+        weight: FontWeight.w700,
       );
     }
 
     _drawText(
       canvas,
-      header.isNotEmpty ? header.first : 'الجمهورية اليمنية',
-      const Rect.fromLTWH(222, 99, 151, 20),
-      fontSize: 9.2,
-      weight: FontWeight.w800,
-      alignment: TextAlign.center,
-      color: _accent,
-    );
-    _drawText(
-      canvas,
       settings.examTitle,
-      const Rect.fromLTWH(155, 143, 285, 27),
-      fontSize: 15,
-      minFontSize: 10,
+      const Rect.fromLTWH(222, 104, 151, 35),
+      fontSize: 13.5,
+      minFontSize: 9.5,
       weight: FontWeight.w800,
       alignment: TextAlign.center,
       color: _accent,
       maxLines: 2,
+    );
+    _drawText(
+      canvas,
+      subject.trim().isEmpty ? '' : 'مادة: ${subject.trim()}',
+      const Rect.fromLTWH(222, 140, 151, 17),
+      fontSize: 8.2,
+      alignment: TextAlign.center,
+      color: _mutedInk,
     );
     _drawText(
       canvas,
