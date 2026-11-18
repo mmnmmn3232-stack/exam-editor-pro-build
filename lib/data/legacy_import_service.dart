@@ -233,7 +233,7 @@ class LegacyImportService {
 
   static int _estimatedLines(String text, int charsPerLine) {
     if (text.isEmpty) return 1;
-    return text.split('\\n').fold<int>(
+    return text.split('\n').fold<int>(
       0,
       (sum, line) => sum + (line.length / charsPerLine).ceil().clamp(1, 20),
     ).clamp(1, 30);
