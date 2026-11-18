@@ -189,28 +189,7 @@ class _TemplateTextLayer extends CustomPainter {
         color: _ink,
       ),
 
-      // Center panel.
-      _TemplateTextSlot(
-        rect: const Rect.fromLTWH(198, 75, 184, 19),
-        text: settings.examTitle.isEmpty
-            ? 'امتحان نهاية الفصل الدراسي'
-            : settings.examTitle,
-        fontSize: 10.2,
-        color: _titleInk,
-        alignment: TextAlign.center,
-        weight: FontWeight.w800,
-      ),
-      _TemplateTextSlot(
-        rect: const Rect.fromLTWH(198, 94, 184, 14),
-        text: settings.academicYear.isEmpty
-            ? ''
-            : 'العام الدراسي: ${settings.academicYear}',
-        fontSize: 7,
-        color: _ink,
-        alignment: TextAlign.center,
-      ),
-
-      // Separate exam-title band immediately below the three-part header.
+      // The center header panel is reserved for the Republic emblem/logo.\n\n      // Separate exam-title band immediately below the three-part header.
       _TemplateTextSlot(
         rect: const Rect.fromLTWH(35, 121, 524, 22),
         text: [
