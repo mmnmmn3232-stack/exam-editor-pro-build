@@ -20,7 +20,8 @@ class ExamPaperTemplate extends StatelessWidget {
         ...settings.headerLines, settings.gradeLabel, settings.subjectLabel,
         settings.dateLabel, settings.examTitle, settings.semester, settings.academicYear,
         settings.instruction, settings.examTime,
-        'معلم المادة: \${settings.teacherName}',
+        'مدير المدرسة: ${settings.managerName}',
+        'معلم المادة: ${settings.teacherName}',
         pageNumber < totalPages ? 'للأسئلة بقية في الورقة التالية' : 'انتهت الأسئلة',
         ...page.elements.where((e) => e.type == 'question').map((e) => e.content),
       ].where((v) => v.trim().isNotEmpty).join('، '),
@@ -71,10 +72,13 @@ class _TemplateTextLayer extends CustomPainter {
   static const _deepPurple = Color(0xFF641080);
   static const _cyan = Color(0xFFDDF4FF);
 
+  String get _footerMessage => pageNumber < totalPages
+    ? 'للأسئلة بقية في الورقة التالية' : 'مع تمنياتنا لكم بالتوفيق والنجاح';
+
   List<_TemplateTextSlot> _buildSlots() {
     final headers = settings.headerLines;
-    final left = ['\${settings.gradeLabel} ', '\${settings.subjectLabel} \${subject.trim()}',
-      'الفصل الدراسي: \${settings.semester}', settings.dateLabel, 'الزمن: \${settings.examTime}'];
+    final left = ['${settings.gradeLabel} ', '${settings.subjectLabel} ${subject.trim()}',
+      'الفصل الدراسي: ${settings.semester}', settings.dateLabel, 'الزمن: ${settings.examTime}'];
     return [
       for (var i = 0; i < 5; i++)
         _TemplateTextSlot(rect: Rect.fromLTWH(43, 48 + i * 17, 164, 15),
@@ -92,6 +96,15 @@ class _TemplateTextLayer extends CustomPainter {
         fontSize: 8, alignment: TextAlign.center, weight: FontWeight.w800),
       _TemplateTextSlot(rect: const Rect.fromLTWH(490, 246, 65, 24), text: 'السؤال',
         fontSize: 8, alignment: TextAlign.center, weight: FontWeight.w800),
+      _TemplateTextSlot(rect: const Rect.fromLTWH(43, 795, 160, 20),
+        text: 'مدير المدرسة: ${settings.managerName}', fontSize: 6.6,
+        alignment: TextAlign.center, weight: FontWeight.w700),
+      _TemplateTextSlot(rect: const Rect.fromLTWH(205, 795, 190, 20),
+        text: _footerMessage, fontSize: 6.6,
+        alignment: TextAlign.center, weight: FontWeight.w700),
+      _TemplateTextSlot(rect: const Rect.fromLTWH(397, 795, 156, 20),
+        text: 'معلم المادة: ${settings.teacherName}', fontSize: 6.6,
+        alignment: TextAlign.center, weight: FontWeight.w700),
     ];
   }
 
