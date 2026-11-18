@@ -50,10 +50,11 @@ class ExamPaperTemplate extends StatelessWidget {
           ),
         ),
         Positioned(
+          // The old editor placed its logo in the middle header cell.
           left: constraints.maxWidth * 270 / 595,
-          top: constraints.maxHeight * 20 / 842,
+          top: constraints.maxHeight * 27 / 842,
           width: constraints.maxWidth * 55 / 595,
-          height: constraints.maxHeight * 55 / 842,
+          height: constraints.maxHeight * 48 / 842,
           child: _buildLogo(),
         ),
       ],
@@ -133,12 +134,15 @@ class _ExamPaperTextPainter extends CustomPainter {
             'إدارة التربية والتعليم مديرية / ........',
             'مدارس / مدرسة: ........']
         : settings.headerLines;
-    for (var i = 0; i < 5; i++) {
-      label(c, i < headers.length ? headers[i] : '',
-        Rect.fromLTWH(402, 20 + i * 18, 171, 17),
-        size: i == 0 ? 9.2 : 7.2,
-        color: i == 0 ? Colors.black : headerInk,
-        maxLines: 1);
+    // "الجمهورية اليمنية" is already printed in the artwork's right header.
+    final rightHeader = headers.isNotEmpty &&
+            headers.first.trim() == 'الجمهورية اليمنية'
+        ? headers.skip(1).toList()
+        : headers;
+    for (var i = 0; i < 4; i++) {
+      label(c, i < rightHeader.length ? rightHeader[i] : '',
+        Rect.fromLTWH(390, 30 + i * 19, 169, 17),
+        size: 7.2, color: headerInk, maxLines: 1);
     }
 
     label(c, settings.examTitle.isEmpty ? 'امتحان نهاية الفصل الدراسي' : settings.examTitle,
@@ -147,25 +151,27 @@ class _ExamPaperTextPainter extends CustomPainter {
     label(c, 'العام الدراسي: ${settings.academicYear}',
       const Rect.fromLTWH(211, 99, 175, 14),
       size: 7.2, color: headerInk, align: TextAlign.center, maxLines: 1);
+    // Left header fields are fitted to the printed left-hand header cell.
     label(c, '${settings.gradeLabel} ................',
-      const Rect.fromLTWH(22, 22, 169, 16), size: 7.5, color: headerInk, maxLines: 1);
+      const Rect.fromLTWH(36, 28, 163, 15), size: 7.2, color: headerInk, maxLines: 1);
     label(c, '${settings.subjectLabel} $subject',
-      const Rect.fromLTWH(22, 40, 169, 16), size: 7.5, color: headerInk, maxLines: 1);
+      const Rect.fromLTWH(36, 45, 163, 15), size: 7.2, color: headerInk, maxLines: 1);
     label(c, 'الفصل الدراسي: ${settings.semester}',
-      const Rect.fromLTWH(22, 58, 169, 16), size: 7.5, color: headerInk, maxLines: 1);
+      const Rect.fromLTWH(36, 62, 163, 15), size: 7.2, color: headerInk, maxLines: 1);
     label(c, '${settings.dateLabel} ................',
-      const Rect.fromLTWH(22, 76, 169, 16), size: 7.5, color: headerInk, maxLines: 1);
+      const Rect.fromLTWH(36, 79, 163, 15), size: 7.2, color: headerInk, maxLines: 1);
     label(c, 'الزمن: ${settings.examTime}',
-      const Rect.fromLTWH(22, 94, 169, 16), size: 7.5, color: headerInk, maxLines: 1);
+      const Rect.fromLTWH(36, 96, 163, 15), size: 7.2, color: headerInk, maxLines: 1);
+    // The long horizontal box directly below the header is the student field.
     label(c, settings.studentNameLabel,
-      const Rect.fromLTWH(468, 121, 105, 16), size: 7.2, maxLines: 1);
+      const Rect.fromLTWH(466, 119, 92, 16), size: 7.2, maxLines: 1);
 
     // Dynamic grading labels are painted over the blank cells in the artwork.
     final questions = page.elements.where((e) => e.type == 'question').toList()
       ..sort((a, b) => a.y.compareTo(b.y));
-    final count = questions.isEmpty ? 3 : questions.length;
-    const grid = Rect.fromLTWH(16, 140, 563, 57);
-    final columns = count + 2;
+    // The artwork has a fixed 9-column, 3-row grading table.
+    const grid = Rect.fromLTWH(35, 139, 525, 70);
+    const columns = 9; // label + seven question columns + total
     final cw = grid.width / columns;
     final rh = grid.height / 3;
     for (var col = 0; col < columns; col++) {
@@ -180,25 +186,31 @@ class _ExamPaperTextPainter extends CustomPainter {
           value = _questionOrdinal(col);
         }
         label(c, value, Rect.fromLTWH(x, grid.top + row * rh, cw, rh).deflate(1),
-          size: cw < 48 ? 5.8 : 6.5,
-          align: TextAlign.center,
+          size: 5.8, align: TextAlign.center,
           weight: row == 0 ? FontWeight.w800 : FontWeight.w600);
       }
     }
 
-    label(c, 'الدرجة', const Rect.fromLTWH(16, 204, 78, 27),
-      size: 7.5, align: TextAlign.center, weight: FontWeight.w800);
-    label(c, 'السؤال', const Rect.fromLTWH(501, 204, 78, 27),
-      size: 7.5, align: TextAlign.center, weight: FontWeight.w800);
+    // Legacy footer row: score on the left, instruction in the center,
+    // and question label on the right.
+    label(c, settings.scoreHeading, const Rect.fromLTWH(35, 210, 63, 23),
+      size: 7.2, align: TextAlign.center, weight: FontWeight.w800);
+    label(c, settings.instruction,
+      const Rect.fromLTWH(99, 210, 397, 23),
+      size: 7.0, align: TextAlign.center, maxLines: 1);
+    label(c, settings.questionHeading, const Rect.fromLTWH(497, 210, 63, 23),
+      size: 7.2, align: TextAlign.center, weight: FontWeight.w800);
 
+    // Footer text is contained within the artwork's narrow bottom band.
     label(c, 'مدير المدرسة: ${settings.managerName.isEmpty ? '................' : settings.managerName}',
-      const Rect.fromLTWH(19, 785, 182, 32),
-      size: 6.7, align: TextAlign.center);
-    label(c, _footerMessage, const Rect.fromLTWH(207, 785, 197, 32),
-      size: 6.8, align: TextAlign.center);
+      const Rect.fromLTWH(35, 752, 150, 24),
+      size: 6.5, align: TextAlign.center, maxLines: 1);
+    label(c, settings.closingText.trim().isEmpty ? _footerMessage : settings.closingText,
+      const Rect.fromLTWH(188, 752, 218, 24),
+      size: 6.5, align: TextAlign.center, maxLines: 1);
     label(c, 'معلم المادة: ${settings.teacherName.isEmpty ? '................' : settings.teacherName}',
-      const Rect.fromLTWH(410, 785, 166, 32),
-      size: 6.7, align: TextAlign.center);
+      const Rect.fromLTWH(409, 752, 151, 24),
+      size: 6.5, align: TextAlign.center, maxLines: 1);
 
     c.restore();
   }
