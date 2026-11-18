@@ -54,7 +54,7 @@ class QuestionLayout {
       // in the preceding fragment so concatenating fragments restores the
       // original text byte-for-byte (including spaces and newlines).
       final fittingText = remaining.substring(0, end);
-      final boundary = fittingText.lastIndexOf(RegExp(r'\\s'));
+      final boundary = fittingText.lastIndexOf(RegExp(r'\s'));
       if (boundary > 0) end = boundary + 1;
 
       chunks.add(remaining.substring(0, end));
