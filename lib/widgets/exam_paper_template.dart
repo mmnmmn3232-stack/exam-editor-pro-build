@@ -210,61 +210,33 @@ class _TemplateTextLayer extends CustomPainter {
         alignment: TextAlign.center,
       ),
 
-      // Student-name field, above the grading grid.
+      // Separate exam-title band immediately below the three-part header.
       _TemplateTextSlot(
-        rect: const Rect.fromLTWH(430, 119, 128, 15),
-        text: settings.studentNameLabel.replaceAll(':', '').trim().isEmpty
-            ? 'اسم الطالب'
-            : settings.studentNameLabel.replaceAll(':', '').trim(),
-        fontSize: 7.2,
+        rect: const Rect.fromLTWH(35, 121, 524, 22),
+        text: [
+          settings.examTitle,
+          if (settings.academicYear.trim().isNotEmpty)
+            'العام الدراسي: ${settings.academicYear}',
+        ].join('  —  '),
+        fontSize: 8.8,
+        color: _titleInk,
         alignment: TextAlign.center,
+        weight: FontWeight.w800,
+        maxLines: 1,
+        minimumFontSize: 6.2,
       ),
 
-      // Fixed printed grid: never recalculate its columns from question count.
+      // The original sheet has a single instruction strip, not a student
+      // identification / grading matrix.
       _TemplateTextSlot(
-        rect: const Rect.fromLTWH(97, 145, 56, 22),
-        text: 'المجموع',
-        fontSize: 6.2,
-        alignment: TextAlign.center,
-        weight: FontWeight.w800,
-      ),
-      _TemplateTextSlot(
-        rect: const Rect.fromLTWH(269, 145, 57, 22),
-        text: 'الأول',
-        fontSize: 6.2,
-        alignment: TextAlign.center,
-        weight: FontWeight.w800,
-      ),
-      _TemplateTextSlot(
-        rect: const Rect.fromLTWH(498, 145, 61, 22),
-        text: 'السؤال',
-        fontSize: 6.2,
-        alignment: TextAlign.center,
-        weight: FontWeight.w800,
-      ),
-      _TemplateTextSlot(
-        rect: const Rect.fromLTWH(498, 168, 61, 22),
-        text: 'درجة السؤال',
-        fontSize: 5.8,
-        alignment: TextAlign.center,
-      ),
-      _TemplateTextSlot(
-        rect: const Rect.fromLTWH(498, 191, 61, 21),
-        text: 'الدرجة المستحقة',
-        fontSize: 5.6,
-        alignment: TextAlign.center,
-      ),
-
-      // Instruction strip.
-      _TemplateTextSlot(
-        rect: const Rect.fromLTWH(35, 215, 62, 25),
+        rect: const Rect.fromLTWH(35, 145, 62, 25),
         text: 'الدرجة',
         fontSize: 7.2,
         alignment: TextAlign.center,
         weight: FontWeight.w800,
       ),
       _TemplateTextSlot(
-        rect: const Rect.fromLTWH(98, 215, 400, 25),
+        rect: const Rect.fromLTWH(98, 145, 400, 25),
         text: settings.instruction,
         fontSize: 8,
         alignment: TextAlign.center,
@@ -273,7 +245,7 @@ class _TemplateTextLayer extends CustomPainter {
         minimumFontSize: 6.2,
       ),
       _TemplateTextSlot(
-        rect: const Rect.fromLTWH(499, 215, 60, 25),
+        rect: const Rect.fromLTWH(499, 145, 60, 25),
         text: 'السؤال',
         fontSize: 7.2,
         alignment: TextAlign.center,
@@ -377,24 +349,18 @@ class _TemplateTextLayer extends CustomPainter {
     _drawLine(canvas, const Offset(384, 38), const Offset(560, 38), thin);
     _drawLine(canvas, const Offset(217, 38), const Offset(374, 38), thin);
 
-    // Student identification and grading grid.
-    _drawRect(canvas, const Rect.fromLTWH(27, 121, 533, 91), border);
-    _drawLine(canvas, const Offset(27, 143), const Offset(560, 143), thin);
-    _drawLine(canvas, const Offset(27, 166), const Offset(560, 166), thin);
-    _drawLine(canvas, const Offset(27, 189), const Offset(560, 189), thin);
-    for (final x in [97.0, 153.0, 211.0, 269.0, 326.0, 384.0, 441.0, 498.0]) {
-      _drawLine(canvas, Offset(x, 143), Offset(x, 212), thin);
-    }
+    // Full-width exam-title band.
+    _drawRect(canvas, const Rect.fromLTWH(27, 121, 533, 22), border);
 
-    // Instruction row and question/marks columns.
-    _drawRect(canvas, const Rect.fromLTWH(27, 215, 533, 27), border);
-    _drawLine(canvas, const Offset(97, 215), const Offset(97, 242), thin);
-    _drawLine(canvas, const Offset(498, 215), const Offset(498, 242), thin);
+    // Instruction strip with the two narrow side columns from the legacy sheet.
+    _drawRect(canvas, const Rect.fromLTWH(27, 145, 533, 27), border);
+    _drawLine(canvas, const Offset(97, 145), const Offset(97, 172), thin);
+    _drawLine(canvas, const Offset(498, 145), const Offset(498, 172), thin);
 
-    // Main question area, kept independent of the number of questions.
-    _drawRect(canvas, const Rect.fromLTWH(27, 246, 533, 520), border);
-    _drawLine(canvas, const Offset(35, 246), const Offset(35, 766), thin);
-    _drawLine(canvas, const Offset(552, 246), const Offset(552, 766), thin);
+    // Main question area begins directly below the instruction strip.
+    _drawRect(canvas, const Rect.fromLTWH(27, 176, 533, 590), border);
+    _drawLine(canvas, const Offset(35, 176), const Offset(35, 766), thin);
+    _drawLine(canvas, const Offset(552, 176), const Offset(552, 766), thin);
 
     // Footer is split into three independently aligned cells.
     _drawRect(canvas, const Rect.fromLTWH(27, 773, 533, 42), border);
