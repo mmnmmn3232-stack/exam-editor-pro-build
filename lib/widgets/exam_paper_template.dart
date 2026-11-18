@@ -2,7 +2,7 @@ import 'dart:io';
 import 'package:material_ui/material_ui.dart';
 import '../models/exam_document.dart';
 
-/// Vector A4 exam sheet. Geometry is shared by preview and PDF capture.
+/// A4 exam sheet with the approved artwork behind the existing editable layers.
 class ExamPaperTemplate extends StatelessWidget {
   const ExamPaperTemplate({super.key, required this.settings, required this.subject,
     required this.pageNumber, required this.totalPages, this.page = const ExamPage()});
