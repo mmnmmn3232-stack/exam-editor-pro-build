@@ -1,0 +1,21 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:professional_exam_editor/features/editor/question_template_picker.dart';
+
+void main() {
+  testWidgets('legacy question templates are selectable', (tester) async {
+    String? selected;
+    await tester.pumpWidget(MaterialApp(home: Builder(builder: (context) =>
+      Scaffold(body: ElevatedButton(
+        onPressed: () async => selected = await showQuestionTemplatePicker(context),
+        child: const Text('open'),
+      )),
+    )));
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    expect(find.text('قوالب تحرير السؤال'), findsOneWidget);
+    await tester.tap(find.text('إختر الاجابه الصحيحه من بين الاقواس :-'));
+    await tester.pumpAndSettle();
+    expect(selected, 'إختر الاجابه الصحيحه من بين الاقواس :-');
+  });
+}
