@@ -240,7 +240,7 @@ class LegacyImportService {
     if (text.isEmpty) return 1;
     return text.split('\n').fold<int>(
       0,
-      (sum, line) => sum + (line.length / charsPerLine).ceil().clamp(1, 20),
-    ).clamp(1, 30);
+      (sum, line) => sum + (line.length / charsPerLine).ceil().clamp(1, 20).toInt(),
+    ).clamp(1, 30).toInt();
   }
 }
