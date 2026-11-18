@@ -34,8 +34,11 @@ void main() {
       findsNothing,
       reason: 'The exam page must be drawn from Flutter vector/layout code, not a full-page background image.',
     );
-    // The header logo is intentionally blank until selected from the gallery.
-    expect(find.byWidgetPredicate((widget) => widget is Image && widget.image is AssetImage && (widget.image as AssetImage).assetName == 'assets/images/school_logo.jpg'), findsNothing);
+    // The bundled school logo is the default header logo unless the user
+    // chooses a replacement image from the gallery.
+    expect(find.byWidgetPredicate((widget) =>
+      widget is Image && widget.image is AssetImage &&
+      (widget.image as AssetImage).assetName == 'assets/images/school_logo.jpg'), findsOneWidget);
   });
   testWidgets('exam template applies every editable heading field', (tester) async {
     const settings = ExamSheetSettings(
