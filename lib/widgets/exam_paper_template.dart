@@ -59,6 +59,7 @@ class ExamPaperTemplate extends StatelessWidget {
               subject: subject,
               pageNumber: pageNumber,
               totalPages: totalPages,
+              page: page,
             ),
           ),
         ),
@@ -111,12 +112,14 @@ class _TemplateTextLayer extends CustomPainter {
     required this.subject,
     required this.pageNumber,
     required this.totalPages,
+    required this.page,
   });
 
   final ExamSheetSettings settings;
   final String subject;
   final int pageNumber;
   final int totalPages;
+  final ExamPage page;
 
   static const _ink = Color(0xFF30245E);
   static const _titleInk = Color(0xFF39804A);
@@ -324,7 +327,29 @@ class _TemplateTextLayer extends CustomPainter {
     for (final slot in _buildSlots()) {
       _paintSlot(canvas, slot);
     }
+    _paintQuestionSeparators(canvas);
     canvas.restore();
+  }
+
+  void _paintQuestionSeparators(Canvas canvas) {
+    final questions = page.elements
+        .where((element) => element.type == 'question')
+        .toList()
+      ..sort((a, b) => a.y.compareTo(b.y));
+    final paint = Paint()
+      ..color = const Color(0xFF21152A)
+      ..strokeWidth = 2.2
+      ..strokeCap = StrokeCap.square;
+    for (var index = 0; index < questions.length - 1; index++) {
+      final current = questions[index];
+      final next = questions[index + 1];
+      final bottom = current.y + current.height;
+      final gap = next.y - bottom;
+      final y = gap > 8 ? bottom + gap / 2 : next.y - 3;
+      if (y > current.y && y < next.y + next.height) {
+        canvas.drawLine(Offset(49, y), Offset(546, y), paint);
+      }
+    }
   }
 
   @override
@@ -332,5 +357,6 @@ class _TemplateTextLayer extends CustomPainter {
       oldDelegate.settings != settings ||
       oldDelegate.subject != subject ||
       oldDelegate.pageNumber != pageNumber ||
-      oldDelegate.totalPages != totalPages ||\n      oldDelegate.page != page;
+      oldDelegate.totalPages != totalPages ||
+      oldDelegate.page != page;
 }
