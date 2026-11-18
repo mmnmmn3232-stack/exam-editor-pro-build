@@ -143,4 +143,26 @@ void main() {
     }
   });
 
+
+  test('question side fields survive document round-trip', () {
+    final original = ExamDocument(
+      id: 'side-fields',
+      title: 'اختبار الحقول',
+      subject: 'اللغة العربية',
+      createdAt: DateTime.utc(2026, 11, 18),
+      pages: const [
+        ExamPage(elements: [
+          ExamElement(
+            id: 'q1', type: 'question', x: 58, y: 275,
+            width: 475, height: 40, content: 'نص السؤال',
+            sideLabelRight: '٥', sideLabelLeft: 'درجة',
+          ),
+        ]),
+      ],
+    );
+    final restored = ExamDocument.fromMap(original.toMap());
+    final question = restored.pages.single.elements.single;
+    expect(question.sideLabelRight, '٥');
+    expect(question.sideLabelLeft, 'درجة');
+  });
 }
