@@ -6,7 +6,7 @@ import 'package:professional_exam_editor/models/exam_document.dart';
 import 'package:professional_exam_editor/widgets/exam_paper_template.dart';
 
 void main() {
-  testWidgets('editor renders the default Yemen A4 exam sheet', (tester) async {
+  testWidgets('editor renders the programmatic Yemen A4 exam sheet', (tester) async {
     final document = ExamDocument(
       id: 'test-exam',
       title: 'اختبار تجريبي',
@@ -25,8 +25,20 @@ void main() {
     // The exam sheet is painted on Canvas, so its printed labels are not
     // separate Text widgets. Verify the paper painter and logo assets instead.
     expect(find.byType(CustomPaint), findsWidgets);
-    // The header logo is intentionally blank until selected from the gallery.
-    expect(find.byWidgetPredicate((widget) => widget is Image && widget.image is AssetImage && (widget.image as AssetImage).assetName == 'assets/images/school_logo.jpg'), findsNothing);
+    expect(
+      find.byWidgetPredicate((widget) =>
+        widget is Image &&
+        widget.image is AssetImage &&
+        (widget.image as AssetImage).assetName ==
+            'assets/images/official_exam_template.jpg'),
+      findsNothing,
+      reason: 'The exam page must be drawn from Flutter vector/layout code, not a full-page background image.',
+    );
+    // The bundled school logo is the default header logo unless the user
+    // chooses a replacement image from the gallery.
+    expect(find.byWidgetPredicate((widget) =>
+      widget is Image && widget.image is AssetImage &&
+      (widget.image as AssetImage).assetName == 'assets/images/school_logo.jpg'), findsOneWidget);
   });
   testWidgets('exam template applies every editable heading field', (tester) async {
     const settings = ExamSheetSettings(
@@ -56,7 +68,7 @@ void main() {
             pageNumber: 2,
             totalPages: 3,
             page: const ExamPage(elements: [
-              ExamElement(id: 'question-1', type: 'question', x: 42, y: 260, width: 500, height: 60, content: 'سؤال تجريبي ديناميكي'),
+              ExamElement(id: 'question-1', type: 'question', x: 42, y: 185, width: 500, height: 60, content: 'سؤال تجريبي ديناميكي'),
             ]),
           ),
         ),
@@ -84,7 +96,6 @@ void main() {
       'سؤال تجريبي ديناميكي',
       'تعليمات مخصصة للاختبار',
       'ثلاث ساعات',
-      'اسم الطالب',
       'مدير المدرسة:',
       'مدير تجريبي',
       'معلم المادة:',
@@ -95,6 +106,7 @@ void main() {
     ]) {
       expect(semanticsWidget.properties.label, contains(expected), reason: 'Missing setting: $expected');
     }
+    expect(semanticsWidget.properties.label, isNot(contains('اسم الطالب')));
   });
 
   testWidgets('final page footer shows the success message', (tester) async {

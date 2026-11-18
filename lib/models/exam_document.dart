@@ -54,8 +54,8 @@ class ExamDocument {
   }
 }
 
-/// Editable school identity and exam heading. The logo is intentionally blank
-/// until the user selects an image from the device gallery.
+/// Editable school identity and exam heading. The bundled school logo is the
+/// default; [logoPath] stores an optional user-selected replacement image.
 class ExamSheetSettings {
   const ExamSheetSettings({
     this.headerLines = const [

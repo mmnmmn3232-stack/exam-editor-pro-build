@@ -399,11 +399,11 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     final question = type == 'question';
     final previousQuestions = _page.elements.where((item) => item.type == 'question').toList()
       ..sort((a, b) => a.y.compareTo(b.y));
-    final nextY = previousQuestions.isEmpty ? 275.0
+    final nextY = previousQuestions.isEmpty ? 185.0
         : previousQuestions.last.y + previousQuestions.last.height + 14.0;
     final element = ExamElement(
       id: _uuid.v4(), type: type, x: question ? 58 : 42,
-      y: question ? nextY : 275 + _page.elements.length * 62.0,
+      y: question ? nextY : 185 + _page.elements.length * 62.0,
       width: question ? 475 : 500, height: question ? 54 : 42,
       fontSize: question ? 16 : null,
       content: '',
@@ -707,7 +707,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
       textAlign: alignment, style: style);
   }
 
-  static const double _questionStartY = 275.0;
+  static const double _questionStartY = 185.0;
   static const double _questionBottomY = 758.0;
   static const double _questionGap = 14.0;
   static const double _questionWidth = 475.0;

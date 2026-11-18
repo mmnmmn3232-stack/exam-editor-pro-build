@@ -133,7 +133,7 @@ class LegacyImportService {
           }
 
           var elements = <ExamElement>[];
-          var y = 275.0;
+          var y = 185.0;
           for (final item in decoded) {
             if (item is! Map) continue;
             final question = (item['1'] ?? '').toString();
@@ -144,14 +144,14 @@ class LegacyImportService {
             final size = _number(item['4'], 15).clamp(9, 48).toDouble();
             final lineCount = _estimatedLines(question, 58);
             final height = (lineCount * size * 1.65 + 12).clamp(34, 420).toDouble();
-            if (y + height > 805 && elements.isNotEmpty) {
+            if (y + height > 758 && elements.isNotEmpty) {
               pages.add(ExamPage(elements: List<ExamElement>.from(elements)));
               elements = <ExamElement>[];
-              y = 275;
+              y = 185;
             }
 
             elements.add(ExamElement(
-              id: 'legacy-${legacyId}-q-${questionIndex++}',
+              id: 'legacy-$legacyId-q-${questionIndex++}',
               type: 'question',
               x: 58,
               y: y,
@@ -176,7 +176,7 @@ class LegacyImportService {
 
         final document = ExamDocument(
           // Re-importing the same legacy ID replaces only that imported record.
-          id: 'legacy-${legacyId}',
+          id: 'legacy-$legacyId',
           title: title,
           subject: subject,
           grade: grade,

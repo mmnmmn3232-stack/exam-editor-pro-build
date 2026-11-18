@@ -24,7 +24,7 @@ dependencies:
   image: ^4.5.4
   printing: ^5.14.2
   flutter_math_fork: ^0.7.4
-  xml: ^6.5.0
+  xml: ^7.0.1
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -33,4 +33,3 @@ flutter:
   uses-material-design: true
   assets:
     - assets/images/school_logo.jpg
-    - assets/images/official_exam_template.jpg
