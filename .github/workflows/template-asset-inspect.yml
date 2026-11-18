@@ -1,4 +1,4 @@
-name: Inspect official template asset
+name: Verify legacy field layout migration
 
 on:
   push:
@@ -11,17 +11,46 @@ permissions:
   contents: read
 
 jobs:
-  package:
+  verify:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Package template image for layout inspection
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Generate Android platform scaffold
+        run: flutter create --platforms=android .
+      - name: Set Android compile SDK to 36
         run: |
-          mkdir -p output
-          cp assets/images/official_exam_template.jpg output/
-          file output/official_exam_template.jpg
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          candidates = [Path("android/app/build.gradle"), Path("android/app/build.gradle.kts")]
+          app_gradle = next((path for path in candidates if path.exists()), None)
+          if app_gradle is None:
+              raise SystemExit("Android app Gradle file was not generated")
+          content = app_gradle.read_text()
+          updated, count = re.subn(
+              r"compileSdk\s*(?:=\s*|Version\s+)flutter\.compileSdkVersion",
+              "compileSdk = 36", content, count=1)
+          if count == 0:
+              updated, count = re.subn(r"compileSdk\s*=\s*\d+",
+                  "compileSdk = 36", content, count=1)
+          if count == 0:
+              raise SystemExit(f"Could not locate compileSdk declaration in {app_gradle}")
+          app_gradle.write_text(updated)
+          PY
+      - name: Resolve dependencies
+        run: flutter pub get
+      - name: Analyze
+        run: flutter analyze
+      - name: Test
+        run: flutter test
+      - name: Build APK
+        run: flutter build apk --release
       - uses: actions/upload-artifact@v4
         with:
-          name: official-template-image
-          path: output/official_exam_template.jpg
-          retention-days: 1
+          name: professional-exam-editor-field-layout
+          path: build/app/outputs/flutter-apk/app-release.apk
+          retention-days: 3
