@@ -18,11 +18,7 @@ jobs:
         run: |
           mkdir -p output
           cp assets/images/official_exam_template.jpg output/
-          python3 - <<'PY'
-          from PIL import Image
-          image = Image.open("output/official_exam_template.jpg")
-          print("Template dimensions:", image.size)
-          PY
+          file output/official_exam_template.jpg
       - uses: actions/upload-artifact@v4
         with:
           name: official-template-image
