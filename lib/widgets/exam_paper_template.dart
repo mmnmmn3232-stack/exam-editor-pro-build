@@ -172,7 +172,7 @@ class _TemplateTextLayer extends CustomPainter {
       _TemplateTextSlot(
         rect: const Rect.fromLTWH(36, 43, 169, 16),
         text: leftSubject,
-        fontSize: 8.2,
+        fontSize: 10.2,
         color: _ink,
       ),
       _TemplateTextSlot(
@@ -180,13 +180,13 @@ class _TemplateTextLayer extends CustomPainter {
         text: settings.semester.isEmpty
             ? 'الفصل الدراسي:'
             : 'الفصل الدراسي: ${settings.semester}',
-        fontSize: 8.2,
+        fontSize: 10.2,
         color: _ink,
       ),
       _TemplateTextSlot(
         rect: const Rect.fromLTWH(36, 79, 169, 16),
         text: settings.dateLabel,
-        fontSize: 8.2,
+        fontSize: 10.2,
         color: _ink,
       ),
       _TemplateTextSlot(
@@ -194,7 +194,7 @@ class _TemplateTextLayer extends CustomPainter {
         text: settings.examTime.isEmpty
             ? 'الزمن:'
             : 'الزمن: ${settings.examTime}',
-        fontSize: 8.2,
+        fontSize: 10.2,
         color: _ink,
       ),
 
@@ -254,7 +254,7 @@ class _TemplateTextLayer extends CustomPainter {
       _TemplateTextSlot(
         rect: const Rect.fromLTWH(36, 779, 166, 29),
         text: 'مدير المدرسة: ${settings.managerName.isEmpty ? '................' : settings.managerName}',
-        fontSize: 8.2,
+        fontSize: 10.2,
         alignment: TextAlign.center,
       ),
       _TemplateTextSlot(
