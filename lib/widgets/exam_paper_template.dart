@@ -19,7 +19,7 @@ class ExamPaperTemplate extends StatelessWidget {
   Widget build(BuildContext context) => LayoutBuilder(builder: (context, constraints) => Stack(
     fit: StackFit.expand,
     children: [
-      Positioned.fill(child: Image.asset('assets/images/official_exam_template_v2.png', fit: BoxFit.fill)),
+      Positioned.fill(child: Image.asset('assets/images/official_exam_template_v3.png', fit: BoxFit.fill)),
       Semantics(container: true, label: [
         ...settings.headerLines, settings.gradeLabel, settings.subjectLabel,
         settings.dateLabel, settings.examTitle, settings.semester, settings.academicYear,
