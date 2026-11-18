@@ -6,7 +6,7 @@ concurrency:
 
 on:
   push:
-    branches: [main]
+    branches: [main, feature/v2-background-on-44305341359]
   pull_request:
     branches: [main]
   workflow_dispatch:
