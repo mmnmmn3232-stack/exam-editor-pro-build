@@ -33,3 +33,7 @@ flutter:
   uses-material-design: true
   assets:
     - assets/images/school_logo.jpg
+  fonts:
+    - family: NotoKufiArabic
+      fonts:
+        - asset: assets/fonts/nasa_soft160.ttf
