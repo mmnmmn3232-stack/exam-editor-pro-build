@@ -695,20 +695,22 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     if (element.type == 'question') {
       return Row(textDirection: TextDirection.rtl, crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SizedBox(width: 35 * scale, child: Text(element.sideLabelRight,
-            textAlign: TextAlign.center, textDirection: TextDirection.rtl, style: style)),
+          SizedBox(width: 22 * scale, child: Center(child: RotatedBox(quarterTurns: 3,
+            child: Text(element.sideLabelRight, maxLines: 1, softWrap: false,
+              textAlign: TextAlign.center, textDirection: TextDirection.rtl, style: style)))),
           Expanded(child: Text(element.content, textDirection: TextDirection.rtl,
             textAlign: alignment, style: style)),
-          SizedBox(width: 35 * scale, child: Text(element.sideLabelLeft,
-            textAlign: TextAlign.center, textDirection: TextDirection.rtl, style: style)),
+          SizedBox(width: 22 * scale, child: Center(child: RotatedBox(quarterTurns: 1,
+            child: Text(element.sideLabelLeft, maxLines: 1, softWrap: false,
+              textAlign: TextAlign.center, textDirection: TextDirection.rtl, style: style)))),
         ]);
     }
     return Text(element.content, textDirection: TextDirection.rtl,
       textAlign: alignment, style: style);
   }
 
-  static const double _questionStartY = 185.0;
-  static const double _questionBottomY = 758.0;
+  static const double _questionStartY = 282.0;
+  static const double _questionBottomY = 775.0;
   static const double _questionGap = 14.0;
   static const double _questionWidth = 475.0;
 
