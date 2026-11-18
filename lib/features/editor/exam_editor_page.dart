@@ -694,7 +694,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
       height: element.type == 'question' ? 1.45 : 1.2);
     if (element.type == 'question') {
       Widget sideBox(String value) => Container(
-        width: 48 * scale,
+        width: _sideLabelWidth(value) * scale,
         height: double.infinity,
         alignment: Alignment.center,
         padding: EdgeInsets.symmetric(horizontal: 2 * scale, vertical: 3 * scale),
@@ -739,14 +739,35 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
   static const double _questionGap = 14.0;
   static const double _questionWidth = 475.0;
 
+  // Side-label boxes grow with their text (within the available A4 width)
+  // instead of forcing long labels to overflow a fixed 48-point column.
+  double _sideLabelWidth(String label) {
+    if (label.trim().isEmpty) return 48;
+    final painter = TextPainter(
+      text: TextSpan(
+        text: label,
+        style: const TextStyle(
+          fontSize: 9.5,
+          height: 1.05,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+      textDirection: TextDirection.rtl,
+    )..layout(maxWidth: 74);
+    return (painter.width + 8).clamp(48.0, 82.0).toDouble();
+  }
+
   double _measureQuestionHeight(String value, double fontSize, {
     required bool isBold, required bool isItalic,
     String sideLabelRight = '', String sideLabelLeft = '',
   }) {
+    final rightWidth = _sideLabelWidth(sideLabelRight);
+    final leftWidth = _sideLabelWidth(sideLabelLeft);
+    final contentWidth = _questionWidth - rightWidth - leftWidth - 8;
     final contentHeight = QuestionLayout.measureHeight(
       value,
       fontSize,
-      maxWidth: _questionWidth - 104,
+      maxWidth: contentWidth,
       isBold: isBold,
       isItalic: isItalic,
     );
@@ -759,7 +780,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
             fontWeight: FontWeight.w700),
         ),
         textDirection: TextDirection.rtl,
-      )..layout(maxWidth: 44);
+      )..layout(maxWidth: _sideLabelWidth(label) - 4);
       return painter.height;
     }
     final rightHeight = measureSideLabel(sideLabelRight);
