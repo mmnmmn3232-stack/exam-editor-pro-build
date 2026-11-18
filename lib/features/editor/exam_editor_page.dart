@@ -686,13 +686,24 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     }
     final alignment = element.textAlignment == 'center' ? TextAlign.center
         : element.textAlignment == 'left' ? TextAlign.left : TextAlign.right;
+    final style = TextStyle(color: Colors.black,
+      fontSize: (element.fontSize ?? (element.type == 'question' ? 15 : 12)) * scale,
+      fontWeight: element.isBold ? FontWeight.w800 : FontWeight.normal,
+      fontStyle: element.isItalic ? FontStyle.italic : FontStyle.normal,
+      height: element.type == 'question' ? 1.45 : 1.2);
+    if (element.type == 'question') {
+      return Row(textDirection: TextDirection.rtl, crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(width: 35 * scale, child: Text(element.sideLabelRight,
+            textAlign: TextAlign.center, textDirection: TextDirection.rtl, style: style)),
+          Expanded(child: Text(element.content, textDirection: TextDirection.rtl,
+            textAlign: alignment, style: style)),
+          SizedBox(width: 35 * scale, child: Text(element.sideLabelLeft,
+            textAlign: TextAlign.center, textDirection: TextDirection.rtl, style: style)),
+        ]);
+    }
     return Text(element.content, textDirection: TextDirection.rtl,
-      textAlign: alignment,
-      style: TextStyle(color: Colors.black,
-        fontSize: (element.fontSize ?? (element.type == 'question' ? 15 : 12)) * scale,
-        fontWeight: element.isBold ? FontWeight.w800 : FontWeight.normal,
-        fontStyle: element.isItalic ? FontStyle.italic : FontStyle.normal,
-        height: element.type == 'question' ? 1.45 : 1.2));
+      textAlign: alignment, style: style);
   }
 
   static const double _questionStartY = 275.0;
@@ -706,7 +717,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     return QuestionLayout.measureHeight(
       value,
       fontSize,
-      maxWidth: _questionWidth - 10,
+      maxWidth: _questionWidth - 80,
       isBold: isBold,
       isItalic: isItalic,
     );
@@ -721,6 +732,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     required bool isBold,
     required bool isItalic,
     required String alignment,
+    String sideLabelRight = '', String sideLabelLeft = '',
   }) {
     final height = _measureQuestionHeight(content, fontSize,
       isBold: isBold, isItalic: isItalic);
@@ -733,6 +745,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
       width: _questionWidth, height: height,
       content: content, fontSize: fontSize, isBold: isBold,
       isItalic: isItalic, textAlignment: alignment,
+      sideLabelRight: sideLabelRight, sideLabelLeft: sideLabelLeft,
       questionGroupId: groupId, segmentIndex: 0, segmentCount: 1,
     )];
   }
@@ -779,6 +792,8 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
         initialBold: source.isBold,
         initialItalic: source.isItalic,
         initialAlignment: source.textAlignment,
+        initialSideLabelRight: source.sideLabelRight,
+        initialSideLabelLeft: source.sideLabelLeft,
         title: 'تحرير السؤال',
       )),
     );
@@ -794,6 +809,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
           width: _questionWidth, height: 0, content: result.text,
           fontSize: result.fontSize, isBold: result.isBold,
           isItalic: result.isItalic, textAlignment: result.textAlignment,
+          sideLabelRight: result.sideLabelRight, sideLabelLeft: result.sideLabelLeft,
           questionGroupId: groupId,
         ));
         inserted = true;
@@ -826,6 +842,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
           fontSize: question.fontSize ?? 15,
           isBold: question.isBold, isItalic: question.isItalic,
           alignment: question.textAlignment,
+          sideLabelRight: question.sideLabelRight, sideLabelLeft: question.sideLabelLeft,
         );
       } on StateError catch (error) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -852,6 +869,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
           width: segment.width, height: segment.height, content: segment.content,
           fontSize: segment.fontSize, isBold: segment.isBold,
           isItalic: segment.isItalic, textAlignment: segment.textAlignment,
+          sideLabelRight: segment.sideLabelRight, sideLabelLeft: segment.sideLabelLeft,
           questionGroupId: segment.questionGroupId,
           segmentIndex: segment.segmentIndex, segmentCount: segment.segmentCount,
         ));
@@ -1109,22 +1127,27 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
 
 
 class _QuestionEditResult {
-  const _QuestionEditResult(this.text, this.fontSize, this.isBold, this.isItalic, this.textAlignment);
+  const _QuestionEditResult(this.text, this.fontSize, this.isBold, this.isItalic, this.textAlignment, this.sideLabelRight, this.sideLabelLeft);
   final String text;
   final double fontSize;
   final bool isBold;
   final bool isItalic;
   final String textAlignment;
+  final String sideLabelRight;
+  final String sideLabelLeft;
 }
 
 class _QuestionEditorPage extends StatefulWidget {
   const _QuestionEditorPage({required this.initialText, required this.initialFontSize,
-    required this.initialBold, required this.initialItalic, required this.initialAlignment, required this.title});
+    required this.initialBold, required this.initialItalic, required this.initialAlignment,
+    required this.initialSideLabelRight, required this.initialSideLabelLeft, required this.title});
   final String initialText;
   final double initialFontSize;
   final bool initialBold;
   final bool initialItalic;
   final String initialAlignment;
+  final String initialSideLabelRight;
+  final String initialSideLabelLeft;
   final String title;
   @override
   State<_QuestionEditorPage> createState() => _QuestionEditorPageState();
@@ -1136,6 +1159,8 @@ class _QuestionEditorPageState extends State<_QuestionEditorPage> {
   late bool _isBold;
   late bool _isItalic;
   late String _alignment;
+  late final TextEditingController _rightSideController;
+  late final TextEditingController _leftSideController;
   TextAlign get _textAlign => _alignment == 'center' ? TextAlign.center
       : _alignment == 'left' ? TextAlign.left : TextAlign.right;
   @override
@@ -1146,12 +1171,15 @@ class _QuestionEditorPageState extends State<_QuestionEditorPage> {
     _isBold = widget.initialBold;
     _isItalic = widget.initialItalic;
     _alignment = widget.initialAlignment;
+    _rightSideController = TextEditingController(text: widget.initialSideLabelRight);
+    _leftSideController = TextEditingController(text: widget.initialSideLabelLeft);
   }
   @override
-  void dispose() { _controller.dispose(); super.dispose(); }
+  void dispose() { _controller.dispose(); _rightSideController.dispose(); _leftSideController.dispose(); super.dispose(); }
   void _save() {
     Navigator.of(context).pop(_QuestionEditResult(
-      _controller.text, _fontSize, _isBold, _isItalic, _alignment));
+      _controller.text, _fontSize, _isBold, _isItalic, _alignment,
+      _rightSideController.text, _leftSideController.text));
   }
 
   Future<void> _insertMathSymbol() async {
@@ -1181,6 +1209,20 @@ class _QuestionEditorPageState extends State<_QuestionEditorPage> {
         )],
       ),
       body: SafeArea(child: Column(children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(14, 8, 14, 0),
+          child: Row(children: [
+            Expanded(child: TextField(controller: _rightSideController,
+              textAlign: TextAlign.center, textDirection: TextDirection.rtl,
+              decoration: const InputDecoration(labelText: 'الحقل الجانبي الأيمن',
+                isDense: true, border: OutlineInputBorder()))),
+            const SizedBox(width: 10),
+            Expanded(child: TextField(controller: _leftSideController,
+              textAlign: TextAlign.center, textDirection: TextDirection.rtl,
+              decoration: const InputDecoration(labelText: 'الحقل الجانبي الأيسر',
+                isDense: true, border: OutlineInputBorder()))),
+          ]),
+        ),
         Container(
           margin: const EdgeInsets.fromLTRB(14, 12, 14, 8),
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
