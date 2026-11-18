@@ -23,9 +23,15 @@ void main() {
     );
     await tester.scrollUntilVisible(
       target,
-      250,
+      200,
       scrollable: listScrollable,
+      maxScrolls: 20,
+      alignment: 0.5,
     );
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(target);
+    await tester.pumpAndSettle();
+    expect(tester.getRect(target).overlaps(Offset.zero & tester.view.physicalSize), isTrue);
     await tester.tap(target);
     await tester.pumpAndSettle();
     expect(selected, 'إختر الاجابه الصحيحه من بين الاقواس :-');
