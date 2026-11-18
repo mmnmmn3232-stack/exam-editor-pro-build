@@ -229,7 +229,7 @@ class _TemplateTextLayer extends CustomPainter {
       _TemplateTextSlot(
         rect: const Rect.fromLTWH(35, 145, 62, 25),
         text: 'الدرجة',
-        fontSize: 7.2,
+        fontSize: 9.0,
         alignment: TextAlign.center,
         weight: FontWeight.w800,
       ),
@@ -245,7 +245,7 @@ class _TemplateTextLayer extends CustomPainter {
       _TemplateTextSlot(
         rect: const Rect.fromLTWH(499, 145, 60, 25),
         text: 'السؤال',
-        fontSize: 7.2,
+        fontSize: 9.0,
         alignment: TextAlign.center,
         weight: FontWeight.w800,
       ),
@@ -260,13 +260,13 @@ class _TemplateTextLayer extends CustomPainter {
       _TemplateTextSlot(
         rect: const Rect.fromLTWH(205, 779, 190, 29),
         text: _footerMessage,
-        fontSize: 6.4,
+        fontSize: 8.0,
         alignment: TextAlign.center,
       ),
       _TemplateTextSlot(
         rect: const Rect.fromLTWH(397, 779, 162, 29),
         text: 'معلم المادة: ${settings.teacherName.isEmpty ? '................' : settings.teacherName}',
-        fontSize: 6.4,
+        fontSize: 8.0,
         alignment: TextAlign.center,
       ),
     ];
