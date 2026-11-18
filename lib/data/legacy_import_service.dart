@@ -24,7 +24,7 @@ class LegacyImportResult {
 }
 
 /// Imports the old Android application's SQLite index and SharedPreferences.
-/// The old application stored question bodies in saveX.xml, not in SQLite.
+/// Question bodies were stored in saveX.xml, not in SQLite.
 class LegacyImportService {
   LegacyImportService._();
 
@@ -62,13 +62,17 @@ class LegacyImportService {
 
     if (databaseBytes == null || !preferences.containsKey('savex')) {
       throw const FormatException(
-        'يلزم اختيار Nasasoft.db وsaveX.xml على الأقل. أضف save.xml لاستعادة أسماء المواد والصفوف بدقة.',
+        'يلزم اختيار Nasasoft.db وsaveX.xml على الأقل. أضف save.xml لاستعادة أسماء المستندات والمواد من بياناتها الاحتياطية.',
       );
     }
 
     final temp = await getTemporaryDirectory();
-    final dbFile = File(p.join(temp.path, 'legacy_import_${DateTime.now().microsecondsSinceEpoch}.db'));
+    final dbFile = File(p.join(
+      temp.path,
+      'legacy_import_${DateTime.now().microsecondsSinceEpoch}.db',
+    ));
     await dbFile.writeAsBytes(databaseBytes, flush: true);
+
     Database? oldDb;
     try {
       oldDb = await openDatabase(dbFile.path, readOnly: true);
@@ -78,6 +82,7 @@ class LegacyImportService {
       if (tables.isEmpty) {
         throw const FormatException('لم يُعثر على جدول Tuall داخل قاعدة البيانات المختارة.');
       }
+
       final rows = await oldDb.rawQuery('SELECT ID, N1, N2, N3 FROM Tuall ORDER BY rowid');
       final save = preferences['save'] ?? const <String, String>{};
       final saveX = preferences['savex']!;
@@ -91,6 +96,7 @@ class LegacyImportService {
           skippedDocuments++;
           continue;
         }
+
         final title = _firstNonEmpty([
           row['N1']?.toString(),
           save['${legacyId}_name'],
@@ -103,10 +109,13 @@ class LegacyImportService {
           row['N2']?.toString(),
           save['${legacyId}_madah'],
         ]);
-        final pageKeys = saveX.keys
-            .where((key) => key.startsWith('${legacyId}_all'))
-            .where((key) => RegExp(r'^' + RegExp.escape('${legacyId}_all') + r'\d*).hasMatch(key))
-            .toList()
+
+        final prefix = '${legacyId}_all';
+        final pageKeys = saveX.keys.where((key) {
+          if (!key.startsWith(prefix)) return false;
+          final suffix = key.substring(prefix.length);
+          return suffix.isEmpty || int.tryParse(suffix) != null;
+        }).toList()
           ..sort((a, b) => _pageNumber(a, legacyId).compareTo(_pageNumber(b, legacyId)));
 
         final pages = <ExamPage>[];
@@ -118,7 +127,8 @@ class LegacyImportService {
           if (decoded is! List) {
             throw FormatException('بيانات الأسئلة تالفة في المفتاح $key للمستند $legacyId.');
           }
-          final elements = <ExamElement>[];
+
+          var elements = <ExamElement>[];
           var y = 275.0;
           for (final item in decoded) {
             if (item is! Map) continue;
@@ -126,14 +136,16 @@ class LegacyImportService {
             final right = (item['2'] ?? '').toString();
             final left = (item['3'] ?? '').toString();
             if (question.trim().isEmpty && right.trim().isEmpty && left.trim().isEmpty) continue;
+
             final size = _number(item['4'], 15).clamp(9, 48).toDouble();
             final lineCount = _estimatedLines(question, 58);
             final height = (lineCount * size * 1.65 + 12).clamp(34, 420).toDouble();
             if (y + height > 805 && elements.isNotEmpty) {
               pages.add(ExamPage(elements: List<ExamElement>.from(elements)));
-              elements.clear();
+              elements = <ExamElement>[];
               y = 275;
             }
+
             elements.add(ExamElement(
               id: 'legacy-${legacyId}-q-${questionIndex++}',
               type: 'question',
@@ -149,6 +161,7 @@ class LegacyImportService {
             y += height + 10;
             importedQuestions++;
           }
+
           if (elements.isNotEmpty) {
             pages.add(ExamPage(elements: List<ExamElement>.from(elements)));
           } else if (pages.isEmpty) {
@@ -158,14 +171,15 @@ class LegacyImportService {
         if (pages.isEmpty) pages.add(const ExamPage());
 
         final document = ExamDocument(
-          // Stable IDs make repeated imports update the same imported record.
+          // Re-importing the same legacy ID replaces only that imported record.
           id: 'legacy-${legacyId}',
           title: title,
           subject: subject,
           createdAt: DateTime.now(),
           pages: pages,
-          // Keep the current official sheet template; do not import legacy
-          // header, logo, font paths, password, or Tarwesah screen fields.
+          // The current official sheet template remains authoritative.
+          // Legacy headers, logos, font paths, passwords and Tarwesah fields
+          // are intentionally excluded.
         );
         await ExamDatabase.instance.save(document);
         importedDocuments++;
@@ -190,126 +204,10 @@ class LegacyImportService {
       if (key == null) continue;
       if (node.name.local == 'string') {
         result[key] = node.innerText;
-      } else if (node.name.local == 'int' || node.name.local == 'long' ||
-          node.name.local == 'float' || node.name.local == 'boolean') {
-        result[key] = node.getAttribute('value') ?? node.innerText;
-      }
-    }
-    return result;
-  }
-
-  static int _pageNumber(String key, String id) {
-    final suffix = key.substring('${id}_all'.length);
-    return suffix.isEmpty ? 1 : int.tryParse(suffix) ?? 1 << 30;
-  }
-
-  static String _firstNonEmpty(List<String?> values) {
-    for (final value in values) {
-      if (value != null && value.trim().isNotEmpty) return value.trim();
-    }
-    return '';
-  }
-
-  static double _number(Object? value, double fallback) {
-    if (value is num) return value.toDouble();
-    return double.tryParse(value?.toString() ?? '') ?? fallback;
-  }
-
-  static int _estimatedLines(String text, int charsPerLine) {
-    if (text.isEmpty) return 1;
-    return text.split('\\n').fold<int>(
-      0,
-      (sum, line) => sum + (line.length / charsPerLine).ceil().clamp(1, 20),
-    ).clamp(1, 30);
-  }
-}
-).hasMatch(key))
-            .toList()
-          ..sort((a, b) => _pageNumber(a, legacyId).compareTo(_pageNumber(b, legacyId)));
-
-        final pages = <ExamPage>[];
-        var questionIndex = 0;
-        for (final key in pageKeys) {
-          final raw = saveX[key];
-          if (raw == null || raw.trim().isEmpty) continue;
-          final decoded = jsonDecode(raw);
-          if (decoded is! List) {
-            throw FormatException('بيانات الأسئلة تالفة في المفتاح $key للمستند $legacyId.');
-          }
-          final elements = <ExamElement>[];
-          var y = 275.0;
-          for (final item in decoded) {
-            if (item is! Map) continue;
-            final question = (item['1'] ?? '').toString();
-            final right = (item['2'] ?? '').toString();
-            final left = (item['3'] ?? '').toString();
-            if (question.trim().isEmpty && right.trim().isEmpty && left.trim().isEmpty) continue;
-            final size = _number(item['4'], 15).clamp(9, 48).toDouble();
-            final lineCount = _estimatedLines(question, 58);
-            final height = (lineCount * size * 1.65 + 12).clamp(34, 420).toDouble();
-            if (y + height > 805 && elements.isNotEmpty) {
-              pages.add(ExamPage(elements: List<ExamElement>.from(elements)));
-              elements.clear();
-              y = 275;
-            }
-            elements.add(ExamElement(
-              id: 'legacy-${legacyId}-q-${questionIndex++}',
-              type: 'question',
-              x: 58,
-              y: y,
-              width: 475,
-              height: height,
-              content: question,
-              fontSize: size,
-              sideLabelRight: right,
-              sideLabelLeft: left,
-            ));
-            y += height + 10;
-            importedQuestions++;
-          }
-          if (elements.isNotEmpty) {
-            pages.add(ExamPage(elements: List<ExamElement>.from(elements)));
-          } else if (pages.isEmpty) {
-            pages.add(const ExamPage());
-          }
-        }
-        if (pages.isEmpty) pages.add(const ExamPage());
-
-        final document = ExamDocument(
-          // Stable IDs make repeated imports update the same imported record.
-          id: 'legacy-${legacyId}',
-          title: title,
-          subject: subject,
-          createdAt: DateTime.now(),
-          pages: pages,
-          // Keep the current official sheet template; do not import legacy
-          // header, logo, font paths, password, or Tarwesah screen fields.
-        );
-        await ExamDatabase.instance.save(document);
-        importedDocuments++;
-      }
-
-      return LegacyImportResult(
-        importedDocuments: importedDocuments,
-        importedQuestions: importedQuestions,
-        skippedDocuments: skippedDocuments,
-      );
-    } finally {
-      await oldDb?.close();
-      if (await dbFile.exists()) await dbFile.delete();
-    }
-  }
-
-  static Map<String, String> _readPreferences(String source) {
-    final document = XmlDocument.parse(source);
-    final result = <String, String>{};
-    for (final node in document.rootElement.children.whereType<XmlElement>()) {
-      final key = node.getAttribute('name');
-      if (key == null) continue;
-      if (node.name.local == 'string') {
-        result[key] = node.innerText;
-      } else if (node.name.local == 'int' || node.name.local == 'long' ||
-          node.name.local == 'float' || node.name.local == 'boolean') {
+      } else if (node.name.local == 'int' ||
+          node.name.local == 'long' ||
+          node.name.local == 'float' ||
+          node.name.local == 'boolean') {
         result[key] = node.getAttribute('value') ?? node.innerText;
       }
     }
