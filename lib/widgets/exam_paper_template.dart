@@ -1,11 +1,10 @@
 import 'dart:io';
-import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 import '../models/exam_document.dart';
 
-/// The official A4 artwork is the fixed background. Only variable text and
-/// the optional school logo are painted above it.
+/// Official A4 artwork with a coordinate-driven editable text layer.
+/// All rectangles are measured in the template's 595 x 842 logical space.
 class ExamPaperTemplate extends StatelessWidget {
   const ExamPaperTemplate({
     super.key,
@@ -27,26 +26,40 @@ class ExamPaperTemplate extends StatelessWidget {
     builder: (context, constraints) => Stack(
       fit: StackFit.expand,
       children: [
-        Image.asset('assets/images/official_exam_template.jpg', fit: BoxFit.fill),
+        Image.asset(
+          'assets/images/official_exam_template.jpg',
+          fit: BoxFit.fill,
+        ),
         Semantics(
           container: true,
           label: [
             ...settings.headerLines,
-            settings.gradeLabel, settings.subjectLabel, settings.dateLabel,
-            'اسم الطالب', settings.examTitle, settings.semester,
-            settings.academicYear, settings.instruction, settings.examTime,
+            settings.gradeLabel,
+            settings.subjectLabel,
+            settings.dateLabel,
+            settings.examTitle,
+            settings.semester,
+            settings.academicYear,
+            settings.instruction,
+            settings.examTime,
+            'اسم الطالب',
             'مدير المدرسة: ${settings.managerName}',
             'معلم المادة: ${settings.teacherName}',
             pageNumber < totalPages
                 ? 'للأسئلة بقية في الورقة التالية'
                 : 'مع تمنياتنا لكم بالتوفيق والنجاح',
             subject,
-            ...page.elements.where((e) => e.type == 'question').map((e) => e.content),
-            'صفحة $pageNumber من $totalPages',
-            if (settings.logoPath != null) 'شعار مخصص',
-          ].whereType<String>().where((v) => v.trim().isNotEmpty).join('، '),
+            ...page.elements
+                .where((element) => element.type == 'question')
+                .map((element) => element.content),
+          ].where((value) => value.trim().isNotEmpty).join('، '),
           child: CustomPaint(
-            painter: _ExamPaperTextPainter(settings, subject, page, pageNumber, totalPages),
+            painter: _TemplateTextLayer(
+              settings: settings,
+              subject: subject,
+              pageNumber: pageNumber,
+              totalPages: totalPages,
+            ),
           ),
         ),
         Positioned(
@@ -69,206 +82,255 @@ class ExamPaperTemplate extends StatelessWidget {
   }
 }
 
-class _ExamPaperTextPainter extends CustomPainter {
-  const _ExamPaperTextPainter(this.settings, this.subject, this.page, this.pageNumber, this.totalPages);
+/// A single text slot in the original artwork's A4 coordinate system.
+class _TemplateTextSlot {
+  const _TemplateTextSlot({
+    required this.rect,
+    required this.text,
+    this.fontSize = 7.2,
+    this.color = const Color(0xFF21152A),
+    this.alignment = TextAlign.right,
+    this.weight = FontWeight.w600,
+    this.maxLines = 1,
+    this.minimumFontSize = 5.2,
+  });
+
+  final Rect rect;
+  final String text;
+  final double fontSize;
+  final Color color;
+  final TextAlign alignment;
+  final FontWeight weight;
+  final int maxLines;
+  final double minimumFontSize;
+}
+
+class _TemplateTextLayer extends CustomPainter {
+  const _TemplateTextLayer({
+    required this.settings,
+    required this.subject,
+    required this.pageNumber,
+    required this.totalPages,
+  });
 
   final ExamSheetSettings settings;
   final String subject;
-  final ExamPage page;
   final int pageNumber;
   final int totalPages;
 
-  static const ink = Color(0xFF21152A);
-  static const headerInk = Color(0xFF30245E);
-  static const titleGreen = Color(0xFF39804A);
+  static const _ink = Color(0xFF30245E);
+  static const _titleInk = Color(0xFF39804A);
 
   String get _footerMessage => pageNumber < totalPages
       ? 'للأسئلة بقية في الورقة التالية'
       : 'مع تمنياتنا لكم بالتوفيق والنجاح';
 
-  void label(Canvas c, String value, Rect r, {
-    double size = 8,
-    Color color = ink,
-    TextAlign align = TextAlign.right,
-    FontWeight weight = FontWeight.w600,
-    int maxLines = 2,
-    bool vertical = false,
-    bool fitToBounds = false,
-  }) {
-    if (value.trim().isEmpty || r.width <= 0 || r.height <= 0) return;
-    var effectiveSize = size;
-    TextPainter createPainter() => TextPainter(
-      text: TextSpan(text: value, style: TextStyle(
-        color: color, fontSize: effectiveSize, fontWeight: weight, height: 1.12,
-      )),
+  List<_TemplateTextSlot> _buildSlots() {
+    final leftSubject = subject.trim().isEmpty
+        ? settings.subjectLabel
+        : '${settings.subjectLabel} ${subject.trim()}';
+
+    return [
+      // Left information panel: positions follow the five printed guide rows.
+      _TemplateTextSlot(
+        rect: const Rect.fromLTWH(7, 25, 158, 13),
+        text: settings.gradeLabel,
+        color: _ink,
+      ),
+      _TemplateTextSlot(
+        rect: const Rect.fromLTWH(7, 43, 158, 13),
+        text: leftSubject,
+        color: _ink,
+      ),
+      _TemplateTextSlot(
+        rect: const Rect.fromLTWH(7, 61, 158, 13),
+        text: settings.semester.isEmpty
+            ? 'الفصل الدراسي:'
+            : 'الفصل الدراسي: ${settings.semester}',
+        color: _ink,
+      ),
+      _TemplateTextSlot(
+        rect: const Rect.fromLTWH(7, 79, 158, 13),
+        text: settings.dateLabel,
+        color: _ink,
+      ),
+      _TemplateTextSlot(
+        rect: const Rect.fromLTWH(7, 97, 158, 13),
+        text: settings.examTime.isEmpty
+            ? 'الزمن:'
+            : 'الزمن: ${settings.examTime}',
+        color: _ink,
+      ),
+
+      // Center panel.
+      _TemplateTextSlot(
+        rect: const Rect.fromLTWH(198, 75, 184, 19),
+        text: settings.examTitle.isEmpty
+            ? 'امتحان نهاية الفصل الدراسي'
+            : settings.examTitle,
+        fontSize: 8.4,
+        color: _titleInk,
+        alignment: TextAlign.center,
+        weight: FontWeight.w800,
+      ),
+      _TemplateTextSlot(
+        rect: const Rect.fromLTWH(198, 94, 184, 14),
+        text: settings.academicYear.isEmpty
+            ? ''
+            : 'العام الدراسي: ${settings.academicYear}',
+        fontSize: 7,
+        color: _ink,
+        alignment: TextAlign.center,
+      ),
+
+      // Student-name field, above the grading grid.
+      _TemplateTextSlot(
+        rect: const Rect.fromLTWH(430, 119, 128, 15),
+        text: settings.studentNameLabel.replaceAll(':', '').trim().isEmpty
+            ? 'اسم الطالب'
+            : settings.studentNameLabel.replaceAll(':', '').trim(),
+        fontSize: 7.2,
+        alignment: TextAlign.center,
+      ),
+
+      // Fixed printed grid: never recalculate its columns from question count.
+      _TemplateTextSlot(
+        rect: const Rect.fromLTWH(97, 145, 56, 22),
+        text: 'المجموع',
+        fontSize: 6.2,
+        alignment: TextAlign.center,
+        weight: FontWeight.w800,
+      ),
+      _TemplateTextSlot(
+        rect: const Rect.fromLTWH(269, 145, 57, 22),
+        text: 'الأول',
+        fontSize: 6.2,
+        alignment: TextAlign.center,
+        weight: FontWeight.w800,
+      ),
+      _TemplateTextSlot(
+        rect: const Rect.fromLTWH(498, 145, 61, 22),
+        text: 'السؤال',
+        fontSize: 6.2,
+        alignment: TextAlign.center,
+        weight: FontWeight.w800,
+      ),
+      _TemplateTextSlot(
+        rect: const Rect.fromLTWH(498, 168, 61, 22),
+        text: 'درجة السؤال',
+        fontSize: 5.8,
+        alignment: TextAlign.center,
+      ),
+      _TemplateTextSlot(
+        rect: const Rect.fromLTWH(498, 191, 61, 21),
+        text: 'الدرجة المستحقة',
+        fontSize: 5.6,
+        alignment: TextAlign.center,
+      ),
+
+      // Instruction strip.
+      _TemplateTextSlot(
+        rect: const Rect.fromLTWH(35, 215, 62, 25),
+        text: 'الدرجة',
+        fontSize: 7.2,
+        alignment: TextAlign.center,
+        weight: FontWeight.w800,
+      ),
+      _TemplateTextSlot(
+        rect: const Rect.fromLTWH(98, 215, 400, 25),
+        text: settings.instruction,
+        fontSize: 8,
+        alignment: TextAlign.center,
+        weight: FontWeight.w800,
+        maxLines: 2,
+        minimumFontSize: 6.2,
+      ),
+      _TemplateTextSlot(
+        rect: const Rect.fromLTWH(499, 215, 60, 25),
+        text: 'السؤال',
+        fontSize: 7.2,
+        alignment: TextAlign.center,
+        weight: FontWeight.w800,
+      ),
+
+      // Footer cells.
+      _TemplateTextSlot(
+        rect: const Rect.fromLTWH(36, 779, 166, 29),
+        text: 'مدير المدرسة: ${settings.managerName.isEmpty ? '................' : settings.managerName}',
+        fontSize: 6.4,
+        alignment: TextAlign.center,
+      ),
+      _TemplateTextSlot(
+        rect: const Rect.fromLTWH(205, 779, 190, 29),
+        text: _footerMessage,
+        fontSize: 6.4,
+        alignment: TextAlign.center,
+      ),
+      _TemplateTextSlot(
+        rect: const Rect.fromLTWH(397, 779, 162, 29),
+        text: 'معلم المادة: ${settings.teacherName.isEmpty ? '................' : settings.teacherName}',
+        fontSize: 6.4,
+        alignment: TextAlign.center,
+      ),
+    ];
+  }
+
+  void _paintSlot(Canvas canvas, _TemplateTextSlot slot) {
+    if (slot.text.trim().isEmpty || slot.rect.isEmpty) return;
+
+    var fontSize = slot.fontSize;
+    TextPainter makePainter() => TextPainter(
+      text: TextSpan(
+        text: slot.text,
+        style: TextStyle(
+          color: slot.color,
+          fontSize: fontSize,
+          fontWeight: slot.weight,
+          height: 1.12,
+        ),
+      ),
       textDirection: TextDirection.rtl,
-      textAlign: align,
-      maxLines: vertical ? 1 : maxLines,
-      ellipsis: fitToBounds ? null : '…',
-    )..layout(maxWidth: vertical ? r.height : r.width);
-    var tp = createPainter();
-    while (fitToBounds && effectiveSize > 5.2 &&
-        (tp.didExceedMaxLines || tp.height > r.height)) {
-      effectiveSize -= 0.3;
-      tp = createPainter();
-    }
-    c.save();
-    c.clipRect(r);
-    if (vertical) {
-      c.translate(r.left, r.bottom);
-      c.rotate(-math.pi / 2);
-      tp.paint(c, Offset((r.height - tp.width) / 2, (r.width - tp.height) / 2));
-    } else {
-      final dx = align == TextAlign.center ? (r.width - tp.width) / 2 : 3.0;
-      tp.paint(c, Offset(r.left + dx, r.top + (r.height - tp.height) / 2));
-    }
-    c.restore();
-  }
+      textAlign: slot.alignment,
+      maxLines: slot.maxLines,
+      ellipsis: null,
+    )..layout(maxWidth: slot.rect.width - 4);
 
-  String _questionOrdinal(int value) {
-    const names = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس', 'السابع', 'الثامن', 'التاسع', 'العاشر'];
-    return value > 0 && value <= names.length ? names[value - 1] : value.toString();
-  }
-
-  @override
-  void paint(Canvas c, Size size) {
-    c.save();
-    c.scale(size.width / 595, size.height / 842);
-
-    final headers = settings.headerLines.isEmpty
-        ? const ['الجمهورية اليمنية', 'وزارة التربية والتعليم',
-            'مكتب التربية والتعليم محافظة شبوة',
-            'إدارة التربية والتعليم مديرية الروضة',
-            'مدرسة الحذل للتعليم الأساسي']
-        : settings.headerLines;
-    // The Yemen Republic calligraphy is already printed in the background artwork.
-    // Paint only the four editable institutional lines beneath it to avoid duplication.
-    for (var i = 1; i < 5; i++) {
-      label(c, i < headers.length ? headers[i] : '',
-        Rect.fromLTWH(402, 48 + (i - 1) * 14, 171, 13),
-        size: i == 4 ? 7.8 : 7.2,
-        color: headerInk,
-        maxLines: 1,
-        fitToBounds: true);
+    var painter = makePainter();
+    while ((painter.didExceedMaxLines || painter.height > slot.rect.height) &&
+        fontSize > slot.minimumFontSize) {
+      fontSize = (fontSize - 0.25).clamp(slot.minimumFontSize, slot.fontSize);
+      painter = makePainter();
     }
 
-    label(c, settings.examTitle.isEmpty ? 'امتحان نهاية الفصل الدراسي' : settings.examTitle,
-      const Rect.fromLTWH(211, 77, 175, 21),
-      size: 8.8, color: titleGreen, align: TextAlign.center, weight: FontWeight.w800);
-    label(c, settings.academicYear.trim().isEmpty ? '' : 'العام الدراسي: ${settings.academicYear}',
-      const Rect.fromLTWH(211, 99, 175, 14),
-      size: 7.2, color: headerInk, align: TextAlign.center, maxLines: 1);
-    label(c, settings.gradeLabel,
-      const Rect.fromLTWH(22, 22, 169, 16), size: 7.5, color: headerInk, maxLines: 1);
-    label(c, subject.trim().isEmpty ? settings.subjectLabel : '${settings.subjectLabel} $subject',
-      const Rect.fromLTWH(22, 40, 169, 16), size: 7.5, color: headerInk, maxLines: 1);
-    label(c, settings.semester.trim().isEmpty ? 'الفصل الدراسي:' : 'الفصل الدراسي: ${settings.semester}',
-      const Rect.fromLTWH(22, 58, 169, 16), size: 7.5, color: headerInk, maxLines: 1);
-    label(c, settings.dateLabel,
-      const Rect.fromLTWH(22, 76, 169, 16), size: 7.5, color: headerInk, maxLines: 1);
-    label(c, settings.examTime.trim().isEmpty ? 'الزمن:' : 'الزمن: ${settings.examTime}',
-      const Rect.fromLTWH(22, 94, 169, 16), size: 7.5, color: headerInk, maxLines: 1);
-    // This label is part of the fixed official template, not an optional setting.
-    label(c, settings.studentNameLabel.trim().isEmpty
-        ? 'اسم الطالب'
-        : settings.studentNameLabel.replaceAll(':', '').trim(),
-      const Rect.fromLTWH(468, 121, 105, 16), size: 7.4, maxLines: 1, fitToBounds: true);
-
-    // Dynamic grading labels are painted over the blank cells in the artwork.
-    final questions = page.elements.where((e) => e.type == 'question').toList()
-      ..sort((a, b) => a.y.compareTo(b.y));
-    final logicalQuestionCount = questions
-        .map((question) => question.questionGroupId ?? question.id)
-        .toSet().length;
-    final count = logicalQuestionCount == 0 ? 3 : logicalQuestionCount;
-    const grid = Rect.fromLTWH(16, 140, 563, 57);
-    final columns = count + 2;
-    final cw = grid.width / columns;
-    final rh = grid.height / 3;
-    for (var col = 0; col < columns; col++) {
-      final x = grid.right - (col + 1) * cw;
-      for (var row = 0; row < 3; row++) {
-        var value = '';
-        if (col == 0) {
-          value = const ['السؤال', 'درجة السؤال', 'الدرجة المستحقة'][row];
-        } else if (col == columns - 1) {
-          value = row == 0 ? 'المجموع' : '';
-        } else if (row == 0) {
-          value = _questionOrdinal(col);
-        }
-        label(c, value, Rect.fromLTWH(x, grid.top + row * rh, cw, rh).deflate(1),
-          size: cw < 48 ? 5.8 : 6.5,
-          align: TextAlign.center,
-          weight: row == 0 ? FontWeight.w800 : FontWeight.w600);
-      }
-    }
-
-    label(c, 'الدرجة', const Rect.fromLTWH(16, 204, 78, 27),
-      size: 7.5, align: TextAlign.center, weight: FontWeight.w800);
-    label(c, 'السؤال', const Rect.fromLTWH(501, 204, 78, 27),
-      size: 7.5, align: TextAlign.center, weight: FontWeight.w800);
-    label(c, settings.instruction,
-      const Rect.fromLTWH(96, 204, 403, 27),
-      size: 8.2, align: TextAlign.center, weight: FontWeight.w800);
-
-    // Thick horizontal separators visually divide consecutive question blocks.
-    final separatorPaint = Paint()
-      ..color = const Color(0xFF21152A)
-      ..strokeWidth = 2.6
-      ..strokeCap = StrokeCap.square;
-    for (var index = 0; index < questions.length - 1; index++) {
-      final current = questions[index];
-      final next = questions[index + 1];
-      final currentBottom = current.y + current.height;
-      final gap = next.y - currentBottom;
-      final separatorY = gap > 8
-          ? currentBottom + gap / 2
-          : next.y - 3;
-      if (separatorY > current.y && separatorY < next.y + next.height) {
-        c.drawLine(Offset(49, separatorY), Offset(546, separatorY), separatorPaint);
-      }
-    }
-
-    // Side rails follow each question element's actual vertical extent.
-    // Their width remains fixed while their height expands or contracts with the question.
-    final railFill = Paint()..color = const Color(0xFF91C3D8);
-    final railStroke = Paint()..color = const Color(0xFF356F89)
-      ..style = PaintingStyle.stroke..strokeWidth = 1.4;
-    for (var index = 0; index < questions.length; index++) {
-      final question = questions[index];
-      final top = question.y.clamp(232.0, 758.0).toDouble();
-      final bottom = (question.y + question.height).clamp(top, 758.0).toDouble();
-      final railHeight = bottom - top;
-      if (railHeight < 12) continue;
-      final leftRail = RRect.fromRectAndRadius(
-        Rect.fromLTWH(34, top, 20, railHeight), const Radius.circular(7));
-      final rightRail = RRect.fromRectAndRadius(
-        Rect.fromLTWH(541, top, 20, railHeight), const Radius.circular(7));
-      c.drawRRect(leftRail, railFill);
-      c.drawRRect(leftRail, railStroke);
-      c.drawRRect(rightRail, railFill);
-      c.drawRRect(rightRail, railStroke);
-      label(c, 'الدرجة', leftRail.outerRect.deflate(2), size: 6.2,
-        color: headerInk, align: TextAlign.center, vertical: true);
-      label(c, 'السؤال ${_questionOrdinal(index + 1)}',
-        rightRail.outerRect.deflate(2), size: 6.2,
-        color: headerInk, align: TextAlign.center, vertical: true);
-    }
-
-    label(c, 'مدير المدرسة: ${settings.managerName.isEmpty ? '................' : settings.managerName}',
-      const Rect.fromLTWH(19, 785, 182, 32),
-      size: 6.7, align: TextAlign.center);
-    label(c, _footerMessage, const Rect.fromLTWH(207, 785, 197, 32),
-      size: 6.8, align: TextAlign.center);
-    label(c, 'معلم المادة: ${settings.teacherName.isEmpty ? '................' : settings.teacherName}',
-      const Rect.fromLTWH(410, 785, 166, 32),
-      size: 6.7, align: TextAlign.center);
-
-    c.restore();
+    canvas.save();
+    canvas.clipRect(slot.rect);
+    final dx = slot.alignment == TextAlign.center
+        ? (slot.rect.width - painter.width) / 2
+        : 2.0;
+    painter.paint(
+      canvas,
+      Offset(
+        slot.rect.left + dx,
+        slot.rect.top + (slot.rect.height - painter.height) / 2,
+      ),
+    );
+    canvas.restore();
   }
 
   @override
-  bool shouldRepaint(covariant _ExamPaperTextPainter old) =>
-      old.settings != settings || old.subject != subject || old.page != page ||
-      old.pageNumber != pageNumber || old.totalPages != totalPages;
+  void paint(Canvas canvas, Size size) {
+    canvas.save();
+    canvas.scale(size.width / 595, size.height / 842);
+    for (final slot in _buildSlots()) {
+      _paintSlot(canvas, slot);
+    }
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(covariant _TemplateTextLayer oldDelegate) =>
+      oldDelegate.settings != settings ||
+      oldDelegate.subject != subject ||
+      oldDelegate.pageNumber != pageNumber ||
+      oldDelegate.totalPages != totalPages;
 }
