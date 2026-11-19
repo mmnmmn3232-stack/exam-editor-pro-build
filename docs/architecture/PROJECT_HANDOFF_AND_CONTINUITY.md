@@ -372,3 +372,38 @@ Upstream tests cover ordinary crossings and some tangent/interior cases. They do
 6. Update this handoff and roadmap after the fixture matrix and cross-engine review; Phase 3 remains blocked.
 
 **Current status:** Phase 2 in progress; Geometry remains open; no library approved; no package installed; no runtime test executed; no production implementation authorized.
+
+
+## 15. Continuation update — product Geometry intersection matrix (2026-11-19)
+
+### Verified work added
+
+Created:
+`docs/architecture/PHASE-2_GEOMETRY_INTERSECTION_TEST_MATRIX.md`
+
+The document defines the product-owned typed intersection result vocabulary and fixture specification for:
+- segment/segment, including collinear overlap/coincidence, endpoint contact, zero-length and near-parallel cases;
+- segment/circle and circle/circle, including external/internal tangency, coincident circles, zero/negative radii and near-tangent perturbations;
+- ray/segment and ray/circle, including zero direction, collinear overlap and origin-boundary behavior;
+- polygon containment/boundary classification, self-intersection, repeated vertices and polygon boundary contacts;
+- ellipse/arc validity and rotation/sweep semantics;
+- metamorphic transforms, scale invariance, symmetry, incidence, determinism, finite outputs and seeded property testing requirements.
+
+### Evidence and decision status
+
+- The matrix is a written specification only.
+- No executable product tests were added or run.
+- No Dart/Flutter build, benchmark, fuzz run or Android-device test is claimed.
+- Predicate robustness, construction rounding, Canvas interaction tolerance and serialization precision remain separate policies.
+- Canonical page units and final numeric thresholds remain a cross-engine decision with Document Core/PDF.
+- geometry_kit remains not approved as the correctness authority; Ramanujan remains unverified at source level.
+- No package installed, no production implementation authorized, Phase 2 remains open and Phase 3 remains not started.
+
+### Exact next actions
+
+1. Review the matrix for completeness and resolve policy ambiguities (especially zero-radius primitives, degenerate point-segment semantics, polygon fill rule, and multi-turn arcs).
+2. Complete the remaining source/test review for geometry_kit and record any additional behavior against the matrix.
+3. Verify Ramanujan provenance/source again only if a live source becomes available; otherwise retain the exclusion/challenger status.
+4. Compare the matrix and Geometry↔Canvas contracts with Document Core, Text and PDF coordinate/unit decisions.
+5. When a Dart runtime/project test target is available, translate the authored fixtures into executable tests and record actual results separately.
+6. Update this handoff after the cross-engine review. Do not start Phase 3.
