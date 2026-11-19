@@ -895,8 +895,9 @@ The primitive test corpus was expanded after source review to include:
 - immutable control-point editing throws a range error for an invalid index.
 
 Latest test source: `test/engine_poc/geometry_primitives_poc_test.dart`  
-Commit: `9f3b61e6a3b6908a31bff29c51a4b57e54c16315`  
-Blob SHA: `617d67585fcfe9ee69e902983ecd0631cfe257d2`
+Original commit: `9f3b61e6a3b6908a31bff29c51a4b57e54c16315`  
+Matcher correction commit: `db3cdd02716a4b1de95dd3b41f42caa712bcccb0`  
+Latest blob SHA: `6d657bfe005733e3167a4b8df626b877d428427a`
 
 These remain authored tests only. No Flutter SDK is available in this environment, so compile/runtime validation is still pending.
 
