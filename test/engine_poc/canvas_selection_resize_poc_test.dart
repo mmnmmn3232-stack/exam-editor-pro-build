@@ -15,19 +15,27 @@ ui.Rect clampRectToPage(ui.Rect rect, ui.Rect page) {
   return rect.shift(ui.Offset(left - rect.left, top - rect.top));
 }
 
+ui.Rect resizeFromBottomRight(ui.Rect original, ui.Offset delta,
+    {double minSize = 20}) {
+  return ui.Rect.fromLTWH(
+    original.left,
+    original.top,
+    (original.width + delta.dx).clamp(minSize, 10000).toDouble(),
+    (original.height + delta.dy).clamp(minSize, 10000).toDouble(),
+  );
+}
+
 double snapValue(double value, double grid) =>
     (value / grid).roundToDouble() * grid;
 
-class CanvasSelectionResizePrototype extends StatefulWidget {
-  const CanvasSelectionResizePrototype({super.key});
+class CanvasSelectionPrototype extends StatefulWidget {
+  const CanvasSelectionPrototype({super.key});
   @override
-  State<CanvasSelectionResizePrototype> createState() =>
-      _CanvasSelectionResizePrototypeState();
+  State<CanvasSelectionPrototype> createState() =>
+      _CanvasSelectionPrototypeState();
 }
 
-class _CanvasSelectionResizePrototypeState
-    extends State<CanvasSelectionResizePrototype> {
-  static const page = ui.Rect.fromLTWH(0, 0, 240, 240);
+class _CanvasSelectionPrototypeState extends State<CanvasSelectionPrototype> {
   final elements = [
     POCElement('A', const ui.Rect.fromLTWH(30, 30, 90, 80)),
     POCElement('B', const ui.Rect.fromLTWH(60, 60, 100, 90)),
@@ -35,90 +43,37 @@ class _CanvasSelectionResizePrototypeState
   ];
   final selected = <String>{};
   String? active;
-  ui.Offset? resizeStart;
-  ui.Rect? rectAtResizeStart;
 
-  String? hit(ui.Offset p) {
-    for (final e in elements.reversed) {
-      if (e.rect.contains(p)) return e.id;
-    }
-    return null;
-  }
-
-  void toggleMulti() => setState(() {
+  void setMultiSelection() => setState(() {
         selected
           ..clear()
           ..addAll(['A', 'B']);
         active = 'B';
       });
 
-  void startResize(ui.Offset p) {
-    final e = elements.firstWhere((e) => e.id == 'B');
-    resizeStart = p;
-    rectAtResizeStart = e.rect;
-    active = e.id;
-    selected
-      ..clear()
-      ..add(e.id);
-  }
-
-  void updateResize(ui.Offset p) {
-    if (resizeStart == null || rectAtResizeStart == null) return;
-    final delta = p - resizeStart!;
-    final original = rectAtResizeStart!;
-    final resized = ui.Rect.fromLTWH(
-      original.left,
-      original.top,
-      (original.width + delta.dx).clamp(20, page.width).toDouble(),
-      (original.height + delta.dy).clamp(20, page.height).toDouble(),
-    );
-    final bounded = clampRectToPage(resized, page);
-    setState(() => elements.firstWhere((e) => e.id == 'B').rect = bounded);
-  }
-
   @override
   Widget build(BuildContext context) => SizedBox(
         width: 240,
         height: 240,
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTapDown: (d) {
-            final id = hit(d.localPosition);
-            setState(() {
-              active = id;
-              selected
-                ..clear()
-                ..addAll(id == null ? [] : [id]);
-            });
-          },
-          child: Stack(children: [
-            CustomPaint(
-              size: const Size(240, 240),
-              painter: _SelectionPainter(elements, selected),
+        child: Stack(children: [
+          CustomPaint(
+            size: const Size(240, 240),
+            painter: _SelectionPainter(elements, selected),
+          ),
+          Positioned(
+            left: 4,
+            top: 4,
+            child: Text('selected:${(selected.toList()..sort())};active:$active'),
+          ),
+          Positioned(
+            left: 4,
+            top: 30,
+            child: TextButton(
+              onPressed: setMultiSelection,
+              child: const Text('multi-select'),
             ),
-            Positioned(
-              left: 4,
-              top: 4,
-              child: Text('selected:${selected.toList()..sort()};active:$active'),
-            ),
-            Positioned(
-              left: 4,
-              top: 30,
-              child: TextButton(
-                onPressed: toggleMulti,
-                child: const Text('multi-select'),
-              ),
-            ),
-            Positioned(
-              left: 4,
-              top: 65,
-              child: TextButton(
-                onPressed: () => startResize(const ui.Offset(0, 0)),
-                child: const Text('resize-start'),
-              ),
-            ),
-          ]),
-        ),
+          ),
+        ]),
       );
 }
 
@@ -143,18 +98,48 @@ class _SelectionPainter extends CustomPainter {
       old.elements != elements || old.selected != selected;
 }
 
+class _CanvasHitTestFixture {
+  final elements = [
+    POCElement('A', const ui.Rect.fromLTWH(30, 30, 90, 80)),
+    POCElement('B', const ui.Rect.fromLTWH(60, 60, 100, 90)),
+    POCElement('C', const ui.Rect.fromLTWH(80, 75, 80, 70)),
+  ];
+  String? hit(ui.Offset p) {
+    for (final e in elements.reversed) {
+      if (e.rect.contains(p)) return e.id;
+    }
+    return null;
+  }
+}
+
 void main() {
   test('PoC-03: overlapping hit-test resolves topmost element (reverse Z)', () {
-    final widget = _CanvasHitTestFixture();
-    expect(widget.hit(const ui.Offset(90, 90)), 'C');
-    expect(widget.hit(const ui.Offset(65, 65)), 'B');
-    expect(widget.hit(const ui.Offset(35, 35)), 'A');
+    final fixture = _CanvasHitTestFixture();
+    expect(fixture.hit(const ui.Offset(90, 90)), 'C');
+    expect(fixture.hit(const ui.Offset(65, 65)), 'B');
+    expect(fixture.hit(const ui.Offset(35, 35)), 'A');
   });
 
   test('PoC-03: snapping helper rounds to nearest grid interval', () {
     expect(snapValue(13, 10), 10);
     expect(snapValue(16, 10), 20);
     expect(snapValue(-14, 10), -10);
+  });
+
+  test('PoC-03: resize delta changes dimensions without moving origin', () {
+    const original = ui.Rect.fromLTWH(60, 60, 100, 90);
+    final resized = resizeFromBottomRight(original, const ui.Offset(25, 15));
+    expect(resized.left, original.left);
+    expect(resized.top, original.top);
+    expect(resized.width, 125);
+    expect(resized.height, 105);
+  });
+
+  test('PoC-03: resize enforces minimum width and height', () {
+    const original = ui.Rect.fromLTWH(10, 10, 50, 40);
+    final resized = resizeFromBottomRight(original, const ui.Offset(-90, -90));
+    expect(resized.width, 20);
+    expect(resized.height, 20);
   });
 
   test('PoC-03: page bounds clamp preserves element dimensions', () {
@@ -170,24 +155,10 @@ void main() {
   testWidgets('PoC-03: multi-select fixture reports two selected IDs',
       (tester) async {
     await tester.pumpWidget(const MaterialApp(
-      home: Scaffold(body: CanvasSelectionResizePrototype()),
+      home: Scaffold(body: CanvasSelectionPrototype()),
     ));
     await tester.tap(find.text('multi-select'));
     await tester.pump();
     expect(find.text('selected:[A, B];active:B'), findsOneWidget);
   });
-}
-
-class _CanvasHitTestFixture {
-  final elements = [
-    POCElement('A', const ui.Rect.fromLTWH(30, 30, 90, 80)),
-    POCElement('B', const ui.Rect.fromLTWH(60, 60, 100, 90)),
-    POCElement('C', const ui.Rect.fromLTWH(80, 75, 80, 70)),
-  ];
-  String? hit(ui.Offset p) {
-    for (final e in elements.reversed) {
-      if (e.rect.contains(p)) return e.id;
-    }
-    return null;
-  }
 }
