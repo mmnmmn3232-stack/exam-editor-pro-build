@@ -115,3 +115,16 @@ The Geometry candidate audit advanced from package documentation review to sourc
 Ramanujan 1.0.0's published API, BSD-3-Clause metadata, Dart 3.12 minimum and two direct dependencies were checked. Its linked GitHub repository currently returns 404, preventing independent source/test/CI inspection; publisher is marked unverified and the documented generic point-on-segment operation remains unfinished. It is not approved as a dependency.
 
 Initial ownership contracts are now documented for Geometry↔Canvas, Geometry↔Text and Geometry↔PDF & Print, while the canonical page unit remains a cross-engine decision. Geometry remains open; no package is selected, no runtime tests are claimed, and Phase 3 remains not started.
+
+
+## Update — Focused geometry intersection audit and Canvas contract (2026-11-19)
+
+Direct inspection was expanded to current upstream source and tests for Line, Circle, Ray, Polygon, Ellipse, Arc and Point. The package manifest at repository HEAD declares 1.3.0 / Dart >=3.5, while the pub.dev index snapshot available to this review still displayed 1.2.2; publication of 1.3.0 is therefore not independently confirmed.
+
+Confirmed source-level limitations include: collinear segment overlap collapsed to null; exact-zero denominator checks; fixed absolute length/cross-product tolerances; zero-length segment division in circle intersection; strict circle-circle boolean excluding tangency while point construction returns a tangent point; concentric equal circles represented by empty points; zero-direction Ray unsafe in ray-circle quadratic; polygon validation limited to vertex count; ray-casting vertex-boundary ambiguity; and unvalidated zero/negative radii for circle/ellipse. Ellipse rotation rotates center only, not its axes.
+
+Existing upstream tests cover ordinary intersections and some tangent cases but do not demonstrate the degeneracy, overlap, near-tangent, scale-invariance, metamorphic, or randomized property corpus required by this product. Tests were not executed; findings are source inspection only.
+
+The Geometry↔Canvas boundary is refined: Canvas inverse-transforms screen pointers and owns camera/gesture/selection; Geometry operates only in canonical page coordinates and returns typed hit/intersection/snap/bounds/path/construction results. Screen-space hit/snap tolerances are converted to document-space query options and must not affect topology. Geometry previews are transient; Canvas commits one typed command on gesture completion.
+
+No dependency approved, no tests run, no implementation started. Geometry remains an open Phase 2 gate.
