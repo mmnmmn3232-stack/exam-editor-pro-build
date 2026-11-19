@@ -15,6 +15,7 @@ class _CanvasGesturePrototypeState extends State<CanvasGesturePrototype> {
   Rect element = const Rect.fromLTWH(40, 50, 80, 60);
   bool selected = false;
   Offset? dragStart;
+  Offset dragDelta = Offset.zero;
   Rect? elementAtDragStart;
 
   Offset toPage(Offset viewport) => (viewport - pan) / zoom;
@@ -35,6 +36,7 @@ class _CanvasGesturePrototypeState extends State<CanvasGesturePrototype> {
         onPanStart: (_) {
           if (dragStart != null) {
             elementAtDragStart = element;
+            dragDelta = Offset.zero;
             setState(() => selected = true);
           } else {
             elementAtDragStart = null;
@@ -42,12 +44,16 @@ class _CanvasGesturePrototypeState extends State<CanvasGesturePrototype> {
         },
         onPanUpdate: (details) {
           if (dragStart == null || elementAtDragStart == null) return;
-          final current = toPage(details.localPosition);
-          final delta = current - dragStart!;
-          setState(() => element = elementAtDragStart!.shift(delta));
+          // DragUpdateDetails.delta is the incremental pointer movement in
+          // this gesture's local coordinate space. Accumulate it rather than
+          // subtracting localPosition values, which may be transformed
+          // differently by the test/view coordinate pipeline.
+          dragDelta += details.delta / zoom;
+          setState(() => element = elementAtDragStart!.shift(dragDelta));
         },
         onPanEnd: (_) {
           dragStart = null;
+          dragDelta = Offset.zero;
           elementAtDragStart = null;
         },
         child: Stack(
