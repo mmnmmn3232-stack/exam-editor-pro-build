@@ -171,3 +171,10 @@ The upstream repository also exposes tag geometry_kit-v1.2.3 at 29024bec8bf39d2b
 - Review proposals: top-left/+X-right/+Y-down page frame; PDF-point page units/double precision; exact-mm presets; legacy 595×842 preservation; explicit Y-up local math reflection; radians internally; PDF MediaBox independent of viewport.
 - These are proposals only. P1–P8 remain open and unapproved; no migration, production implementation, or package adoption.
 - No tests were executed. Phase 2 remains open; Phase 3 has not started.
+
+### Document Core / PDF & Print cross-check (2026-11-19)
+
+- Confirmed the current ExamDocument is schema-versioned JSON stored in SQLite; ExamPage defaults to 595×842 logical units and ExamElement stores legacy x/y/width/height values.
+- Typed question/page-fragment modeling remains a research/PoC direction; legacy flat elements and grouped segments must be preserved.
+- Current PDF export is a raster image of the rendered page embedded in PDF with editable project payload; it is not vector/text PDF evidence and does not prove exact MediaBox, selectable text, Arabic shaping or print fidelity.
+- Therefore P2/P3/P7/P8 remain open: canonical unit, explicit legacy compatibility, Text-to-PDF metrics/shaping, and physical PDF page mapping require PoC evidence.
