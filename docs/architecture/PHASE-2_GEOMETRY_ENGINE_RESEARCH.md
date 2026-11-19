@@ -395,3 +395,135 @@ These contracts refine the ownership table in Section 8. They are architecture b
 5. Add cross-engine contract review to the Phase 2 closure record.
 
 Geometry research remains **open**. No package was added, no production implementation was started, and no test or benchmark is reported as executed.
+
+
+## 17. Focused source audit — intersections, degeneracy and numerical behavior (2026-11-19)
+
+This section records findings from direct inspection of current upstream source and corresponding tests in `samderlust/geometry_kit` (repository `main`, package path `packages/geometry_kit`). These are source-review findings, not runtime test results.
+
+### 17.1 Version/provenance clarification
+
+The upstream repository's current package manifest declares `geometry_kit 1.3.0` and Dart `>=3.5.0 <4.0.0`. The pub.dev search/index snapshot available during this review still displayed 1.2.2. Therefore distinguish **repository HEAD manifest 1.3.0** from **independently confirmed published release**; publication of 1.3.0 was not verified in this review. Do not describe 1.3.0 as a confirmed pub.dev release until the package API/version endpoint or archive is checked.
+
+### 17.2 Segment/segment intersection
+
+Source: `lib/src/kit/line.dart`, `getIntersectPoint`.
+
+- Uses the determinant denominator and rejects only `denom == 0`; near-parallel segments can produce unstable large parameters/coordinates.
+- The finite-segment parameter checks (`t,s ∈ [0,1]`) correctly distinguish segment crossing from intersection of infinite extensions for ordinary non-degenerate inputs.
+- Collinear overlap, identical segments and endpoint-only collinear contact all collapse to `null`, indistinguishable from disjoint parallel segments. This is a data-model limitation for an editor that needs construction feedback and overlap selection.
+- A zero-length segment is not assigned a point/segment semantic category. Its determinant path can classify it as parallel and return null even when its point lies on another segment.
+- `intersect` delegates to `getIntersectPoint`, so it inherits all these limitations.
+- `hasPoint` uses `abs(distance(A,P)+distance(P,B)-distance(A,B)) < 1e-10`; this is a fixed absolute length tolerance, not scale-aware and not tied to coordinate units.
+- `isParallelTo` uses a raw cross-product absolute threshold of `1e-10`, whose dimensional magnitude scales quadratically with coordinate scale; it is not a normalized angular predicate.
+- Vertical/horizontal classification uses exact coordinate equality. This is acceptable only as exact stored-value classification, not as a robust geometric predicate.
+
+### 17.3 Circle/segment and circle/circle
+
+Source: `lib/src/kit/circle.dart`.
+
+- Segment-circle intersection solves the quadratic in segment parameter and correctly filters roots to `[0,1]` for ordinary nonzero segments.
+- A zero-length segment makes quadratic coefficient `a = 0`; the method proceeds to divide by `2*a`. This is a concrete unguarded degenerate-input path.
+- Discriminant sign is tested exactly (`< 0`, `> 0)); near-tangent cases are sensitive to floating-point cancellation and scale.
+- Circle-circle boolean intersection uses strict inequalities, so external and internal tangency return false. The point-producing method returns one point for external tangency. Boolean and construction semantics therefore disagree.
+- Coincident equal circles return an empty point list, which is ambiguous unless the caller separately distinguishes coincident/infinite-overlap from disjoint.
+- The point method uses exact comparisons for concentricity and containment boundaries, then a fixed `h < 1e-10` tangent threshold. That threshold is not scale-aware.
+- Constructors do not enforce finite, non-negative radii. Negative radius values can produce nonsensical area/containment/intersection behavior and must be rejected at a domain boundary if this library is wrapped.
+
+### 17.4 Ray intersections
+
+Source: `lib/src/kit/ray.dart`.
+
+- Ray/segment intersection also relies on exact `denom == 0`, so near-parallel stability is not established.
+- Collinear ray/segment overlap is returned as null, not represented as overlap or a boundary interval.
+- A zero direction vector is normalized to (0,0). Ray/circle intersection then has quadratic coefficient `a = 0` and divides by zero in the tangent/general root branches. A zero-direction Ray is therefore not a safe point primitive.
+- Ray/circle tangent classification uses exact `discriminant == 0`; near-tangent outcomes are not robust.
+
+### 17.5 Polygon containment and intersections
+
+Source: `lib/src/kit/polygon.dart`.
+
+- Constructor assertion only checks at least three vertices; it does not reject non-finite coordinates, duplicate consecutive vertices, zero-area polygons, self-intersections, or invalid winding/order.
+- `contains` returns true for vertices and edge points, despite a stale doc comment claiming boundary points return false. The test suite expects a vertex to be inside. This is a boundary-policy/documentation mismatch.
+- Ray-casting counts intersections through the general segment-intersection API. A ray passing exactly through a polygon vertex can count adjacent edges inconsistently; no half-open crossing rule is visible in the inspected implementation.
+- `intersectsLine` relies on endpoint containment or edge segment intersections, so collinear overlap inherits the segment API's null result. A line lying on a polygon boundary may be reported false if neither endpoint is accepted by the particular boundary checks.
+- `intersectsCircle` checks center containment then distance to each projected edge. It is a boolean only and cannot return contact points, distinguish tangency from overlap, or describe coincident boundary portions.
+- Convexity uses exact `cross != 0` sign tests, which are sensitive to near-collinear triples.
+
+### 17.6 Ellipse, arc and point observations
+
+- `Ellipse.contains` divides by squared radii without constructor validation; zero semi-axes can yield NaN/Infinity. Negative radii are also not rejected. Its `rotate` implementation rotates the center only and explicitly leaves the axis-aligned radii unchanged, so it is not a true general ellipse rotation.
+- `Arc` stores raw radius and angles without validation. Negative radius, non-finite values, sweeps beyond one revolution, and equal start/end semantics need product-level validation/specification. The current sweep normalization adds one revolution for negative difference but does not define a robust multi-turn arc model.
+- `Point.normalized` maps a zero vector to (0,0), which is a useful convenience but callers must not assume the result is a unit vector. Point equality is exact component equality; that is suitable for identity/value equality, not geometric coincidence.
+
+### 17.7 Existing test coverage versus missing evidence
+
+The current upstream tests cover ordinary crossing segments, non-crossing/parallel segments, a T-junction, circle through/tangent/miss, circle-circle crossing/tangent/concentric, polygon interior/exterior/vertex containment and ordinary line/circle overlap. The reviewed tests do **not** establish the following cases:
+
+| Fixture family | Required cases not demonstrated by reviewed tests |
+|---|---|
+| Segment/segment | collinear disjoint, partial overlap, full coincidence, endpoint collinear touch, zero-length point segment, near-parallel at tiny/large scales |
+| Segment/circle | zero-length segment inside/on/outside, endpoint tangent, near-tangent on both sides, very large/small coordinates |
+| Circle/circle | internal tangency, near external/internal tangency, coincident equal circles as explicit overlap, zero/negative radius |
+| Ray | zero direction, collinear overlap, origin on boundary, tangent with perturbed discriminant |
+| Polygon | self-intersection, repeated vertices, zero area, collinear vertices, ray through vertex, boundary overlap, near-collinear convexity |
+| Ellipse/arc | zero and negative radii, extreme aspect ratios, non-finite input, rotated ellipse semantics, full/multi-turn arc semantics |
+| Numerical invariants | translation/rotation/scale metamorphic checks; symmetry of intersection; result points lie on both inputs; finite outputs; scale invariance |
+
+**Test status:** upstream test source was inspected only. No Dart/Flutter runtime was available in this session, so no tests, benchmarks, or fuzz tests are claimed as executed.
+
+### 17.8 Product test contract (must precede dependency approval)
+
+For every intersection operation, the product API must distinguish at minimum:
+- `none`
+- `point` (including endpoint contact and tangent)
+- `twoPoints`
+- `overlap` (segment interval, coincident circle/path, or overlapping boundary)
+- `invalidInput` / `degenerateInput`
+
+Predicates and constructions must share one classification implementation so `intersects == (result != none)` under a documented contact policy. The test corpus must include:
+- absolute fixtures at tiny, normal and very large coordinate scales;
+- near-degenerate perturbations on both sides of each boundary;
+- metamorphic transforms (translation, rotation, uniform scaling);
+- symmetry and incidence invariants;
+- finite-value and deterministic-output checks;
+- seeded randomized/property tests, with failing seeds retained as regression fixtures.
+
+Use adaptive/robust orientation and incircle-style predicates (or a justified robust equivalent) for topology decisions. A single global epsilon is not an adequate substitute. Construction-coordinate accuracy is a separate policy from topological classification. Where exact robust predicates are not practical, define a scale-aware error bound and an explicit indeterminate/near-degenerate outcome rather than silently forcing a boolean.
+
+## 18. Geometry ↔ Canvas contract refinement
+
+This refines Section 15.1 and the Page & Canvas research; it is still a design contract, not implementation authorization.
+
+### 18.1 Ownership and data flow
+
+1. Canvas owns the camera matrix, page viewport, gesture state, active tool, selection/z-order arbitration, and screen-space interaction thresholds.
+2. Canvas inverse-transforms a pointer from viewport/screen space into canonical page/document space before invoking Geometry.
+3. Geometry accepts only finite document-space values and explicit operation options; it never receives a camera matrix, device-pixel ratio, widget size, or Gesture event.
+4. Geometry returns typed semantic results: hit/miss/indeterminate; candidate snap points with semantic kind and stable source ID; intersection classification and construction points; renderer-neutral paths/bounds.
+5. Canvas converts a fixed screen-space hit/snap radius into document-space tolerance using camera scale and passes it as a query-only option. This tolerance must not alter topology predicates or persisted geometry.
+6. Geometry preview results remain transient. Canvas owns drag lifecycle and submits one accepted typed command to the shared command/history boundary on commit; cancel discards preview.
+
+### 18.2 Required query contracts
+
+- `hitTest(point, tolerance)` returns a typed result with distance/feature identity, not only a boolean.
+- `intersections(a, b)` returns the classified result set described in Section 17.8; boolean convenience methods must derive from it.
+- `snapCandidates(query, constraints)` returns document-space candidates with priority/source metadata; Canvas decides screen-space ranking and hysteresis.
+- `bounds(geometry)` returns conservative document-space bounds suitable for Canvas broad-phase filtering.
+- `toPath(geometry)` returns renderer-neutral move/line/quadratic/cubic/close commands and fill rule; Flutter `Path` stays in the Canvas renderer adapter.
+- `construct(operation, inputs, parameters)` returns validated immutable geometry plus typed provenance or an explicit failure; it does not mutate document storage.
+
+### 18.3 Coordinate and precision separation
+
+- Persisted geometry uses the canonical page-local coordinate unit agreed by Document Core and PDF; no viewport or physical device pixels.
+- Mathematical topology uses robust predicates, not the interaction tolerance.
+- Construction results use a separately specified numerical precision/rounding policy.
+- Canvas interaction tolerances are screen-stable and transient.
+- PDF stroke/marker dimensions use explicit physical/document style semantics and do not inherit zoom.
+- RTL affects Text/UI direction only; it never mirrors page-space geometry.
+
+**Canvas dependency decision remains unchanged:** start with product-owned finite page scene and Flutter native primitives; native camera baseline remains a focused PoC candidate. Geometry does not adopt a canvas/editor package and does not hand ownership of its semantic model to Canvas.
+
+## 19. Current source-audit disposition
+
+geometry_kit is useful as a reference implementation and may supply isolated low-risk calculations behind adapters, but the inspected intersection/topology surface is not acceptable as the product's correctness authority without substantial wrapping/replacement and a product-owned regression corpus. No package approval. No source fork. No implementation.
