@@ -536,3 +536,18 @@ A dedicated specification is now maintained at `docs/architecture/PHASE-2_GEOMET
 The matrix explicitly distinguishes closed-boundary contact, overlap/coincidence, invalid and degenerate inputs, and numerical indeterminacy. It requires translation/rotation/uniform-scale variants, operand symmetry, incidence, deterministic ordering, finite outputs and perturbations on both sides of near-degenerate boundaries. Predicate robustness, construction precision, interaction tolerance and serialization precision remain separate policies.
 
 **Evidence status:** specification authored only. No test code was implemented or executed; no runtime, benchmark, fuzz or device evidence exists. Canonical page units and numeric constants remain pending the Document Core/PDF cross-engine decision. Geometry remains open; no dependency is approved and Phase 3 remains blocked.
+
+
+## 21. Coordinate-frame dependency and cross-engine review
+
+Review of the current Page & Canvas research confirms that the canonical page coordinate origin, axis direction, unit and precision are still intentionally unresolved. Its current proposal is page-local logical coordinates mapped deterministically to PDF points; PDF points are a recommendation, not an approved canonical unit. The legacy page model uses rounded 595×842 dimensions, while exact A4 mapping is approximately 595.28×841.89 PDF points and requires an explicit compatibility adapter/migration policy.
+
+The existing Geometry PoC also documents positive arc sweep in Flutter screen coordinates (+Y downward). This is a prototype convention, not yet a product-wide mathematical contract. The Geometry API must explicitly distinguish:
+- canonical page-space coordinates;
+- any local mathematical construction frame;
+- renderer/viewport coordinates;
+- signed angle and winding conventions.
+
+Unoriented intersection classification must be invariant under a consistent reflection. Oriented semantics (signed angle, arc sweep, polygon winding and left/right tests) require explicit sign rules and reflection regression tests. Do not silently assume that Flutter's Y-down convention or conventional mathematical Y-up is authoritative for every engine.
+
+The product-owned intersection matrix now states this precondition. Final coordinate-frame, unit and serialization precision decisions must be reviewed jointly with Page & Canvas, Document Core, Text and PDF & Print before numerical constants or angle fixtures are frozen. No implementation or Phase 3 authorization follows from this research update.
