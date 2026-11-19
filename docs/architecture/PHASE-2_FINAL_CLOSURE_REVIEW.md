@@ -191,3 +191,45 @@ The detailed normative decision record is in [PHASE-2_COORDINATE_UNIT_ANGLE_CONT
 ## 12. Updated CI snapshot
 
 The CI run for baseline commit `b5f9c2856d9101a3ccc06fae44c9641dbaa47ece` completed successfully: [run 44597399363](https://github.com/Xhdkxnnd/exam-editor-pro/actions/runs/44597399363). It does not validate the new documentation decision commit created after that baseline. The decision-document commit must receive its own CI result; do not infer it from the preceding successful run.
+
+
+
+## 13. Ten-step review ledger and latest evidence update (2026-11-19)
+
+This ledger refers to the original ten-step Phase 2 review sequence. It is not the twelve-item Phase 2 closure-gate list in section 9. A step is marked complete when its assigned research/review activity is complete; this does not imply that every production implementation or acceptance gate in that area has passed.
+
+| Original step | Review activity | Status | Evidence / boundary |
+|---|---|---|---|
+| 1 | Understand the project handoff and scope | **COMPLETE** | Handoff and Phase 2 scope reviewed; Phase 3 remains prohibited until closure. |
+| 2 | Verify repository, working branch and protected scope | **COMPLETE** | Work branch and `main` heads checked; no write or merge to `main`. |
+| 3 | Initial geometry_kit investigation | **COMPLETE** | Candidate/source review initiated and risks recorded; no adoption. |
+| 4 | Initial Ramanujan verification | **COMPLETE** | Published package metadata and source-provenance concerns recorded. |
+| 5 | Review Canvas, PDF and Text research/contracts | **COMPLETE** | Cross-engine source review recorded; PDF raster/fixed-A4 and RTL parity limitations identified. |
+| 6 | Update and consolidate research documentation | **COMPLETE** | Research, contract, matrix and closure documents are present on the work branch. |
+| 7 | Audit remaining geometry_kit source files and upstream tests | **COMPLETE — STATIC REVIEW ONLY** | Expanded source/test inspection recorded; upstream tests were not executed; geometry_kit is not approved as correctness authority. |
+| 8 | Final Ramanujan disposition | **COMPLETE — EXCLUDED** | Source repository returned 404 on recheck; excluded from current dependency shortlist pending verifiable provenance. |
+| 9 | Review shared contracts across engines | **COMPLETE AS A REVIEW** | P1/P2 are decided at architecture level; P3 is a preservation invariant; P4/P6/P7 remain open, P5 deferred, P8 blocked. These open dispositions are findings, not unfinished review work. |
+| 10 | Final evidence review and Phase 2 closure decision | **IN PROGRESS — NOT CLOSED** | Documentation consistency and latest CI evidence are being reconciled. Device/install, print/PDF fidelity and several cross-engine acceptance gates remain unproven. |
+
+### Latest Git and CI evidence
+
+- Verified work branch head at review start: `625ceeb78952cef8b90952545eeaca07bf1cd307`.
+- Verified `main` head: `584393bc48ee25e2b31fd08186d62026211382ad`; no change to `main` was made.
+- Latest workflow run checked: [Flutter CI run 44598984414](https://github.com/Xhdkxnnd/exam-editor-pro/actions/runs/44598984414), for work-branch head `625ceeb78952cef8b90952545eeaca07bf1cd307`.
+- Dependency resolution, analysis and Flutter tests passed; the log reports **89 tests passed**.
+- Release APK build failed while Android SDK Manager was downloading NDK `28.2.13676358`, with `Premature EOF`; the APK upload step was skipped. This is an environment/download failure in the observed log, not evidence that the APK build succeeded.
+- The earlier successful APK artifact in run `44596222981` is historical evidence for an earlier code commit only. It does not supersede the failed build for the latest reviewed head.
+- No APK artifact was produced by run `44598984414`; no install/launch smoke test on a physical Android device is evidenced here.
+
+### Step 10 remaining closure blockers
+
+1. Re-run the release build after resolving/retrying the NDK download and confirm artifact upload for the current reviewed commit.
+2. Perform Android install/launch and core interaction smoke tests; CI compilation alone is insufficient.
+3. Execute the product-owned geometry edge/property tests and the required coordinate/reflection acceptance tests; existing authored matrices are not passing evidence.
+4. Define and test the remaining P4 and P6 contracts; keep P5 deferred until typed arc serialization exists.
+5. Complete the persisted Arabic/mixed-script text contract and preview/PDF comparison for P7.
+6. Replace or separately validate the current fixed-A4 raster export before claiming P8; verify page boxes, fonts, text/image fidelity and physical 100% print.
+7. Complete the remaining Document Core, Assets, backup/restore, failure-recovery, performance and implementation-order gates in section 9, or explicitly defer each with owner, rationale and a safe boundary.
+8. Reconcile the final evidence and record an explicit reviewed closure decision. Until then, Phase 2 remains open and Phase 3 must not start.
+
+**Current decision:** Steps 1–9 are complete as review activities. Step 10 is active and cannot yet be closed. This ledger does not claim that the application implementation is 90% complete or that the Phase 2 closure gates have passed.
