@@ -1,0 +1,88 @@
+# Phase 2 — Roadmap Correction & Progress Audit
+
+**Date:** 2026-11-19  
+**Branch:** `phase-2-engine-map`  
+**Status:** Working audit; Phase 2 remains open.
+
+## 1. Phase status
+
+- Phase 1 — Foundation: **closed** (existing approved Phase 1 document is authoritative).
+- Phase 2 — Engine Map & Technology Research: **in progress**.
+- Phase 3 — Implementation: **not started and must not begin until Phase 2 closure criteria are satisfied**.
+
+This audit corrects the sequence; it does not close any engine or claim that written PoC source has been executed.
+
+## 2. Seven-engine scope (confirmed)
+
+1. E1 — Page & Canvas Engine
+2. E2 — Text Engine
+3. E3 — Mathematics & Matrix Engine
+4. E4 — Geometry Engine
+5. E5 — Chemistry Engine
+6. E6 — Assets Engine
+7. E7 — Exam & Question Engine
+
+PDF & Print is a critical shared output/integration system and must be researched and contracted. It is not silently dropped because it is not one of the original seven engines.
+
+### Page & Canvas is not Geometry
+
+- Page & Canvas owns workspace, page-space, viewport/camera, zoom/pan, selection, interaction routing, hit testing, transform overlays, snapping/alignment orchestration, and multi-page scene presentation.
+- Geometry owns mathematical geometric objects, construction/measurement semantics, constraints, and geometry-specific editing.
+- They share rendering/coordinate infrastructure and interaction contracts but have distinct responsibilities. Neither should be merged into one engine.
+
+## 3. Current research inventory (not completion status)
+
+| Engine/system | Research artifacts / baseline | Current status |
+|---|---|---|
+| Text | Text research + RTL/PDF shaping addendum; native Flutter baseline; RTL PoC test authored | Research ongoing; runtime/manual tests pending |
+| Math & Matrix | Candidate comparison, corpus and decision criteria documented | Research ongoing; runtime PoC pending |
+| Chemistry | Candidate research and notation risks documented | Research ongoing; offline/render/edit/export PoC pending |
+| Page & Canvas | New dedicated research file; architecture direction, boundaries, candidate review, legacy source audit, test matrix | Research ongoing; camera/transform PoC pending |
+| Geometry | Preliminary engine-map baseline | Full research not completed |
+| Assets | Approved ID-based image lifecycle contract; in-memory portability PoC authored | Lifecycle/device/backup tests pending |
+| Exam & Question | Typed domain-model research and PoC test authored | Contracts and legacy migration tests pending |
+| PDF & Print | Existing-stack viability researched; vector/text output baseline | Arabic/font/vector/export PoC pending |
+
+The repository's Flutter/Dart runtime is not available in the assistant work session. Do not describe test files as passed. Code/source inspection and GitHub commits are verifiable, but runtime results and Android device evidence remain pending.
+
+## 4. Corrected working sequence
+
+This is a practical research sequence, not a statement that the original engine ordering is being discarded:
+
+1. **Text Engine:** complete source/RTL/font/measurement/PDF-shaping research and decision criteria.
+2. **Math & Matrix Engine:** close candidate and source-preservation research; document unresolved runtime gates.
+3. **Chemistry Engine:** finish notation/offline/editability/export candidate research.
+4. **Page & Canvas Engine:** establish coordinate/camera/interaction/selection/rendering contracts and legacy adapter needs.
+5. **Geometry Engine:** research only after the page-space and interaction foundation is clear; preserve separate semantic ownership.
+6. **Assets Engine:** complete registry, managed lifecycle, backup/restore, atomicity and reference cleanup contracts.
+7. **Exam & Question Engine:** finish typed domain model, question/fragment ownership, numbering, marks, page-flow and legacy adapters.
+8. **PDF & Print:** complete vector/text, Arabic shaping, fonts, image resolution, print fidelity and export contracts.
+9. **Cross-engine architecture:** finalize shared Document Core/schema, IDs, command/history, persistence, migration, offline/recovery, font/assets resolution, diagnostics and renderer adapters.
+10. **Dependency/license audit:** versions, SDK compatibility, licenses, transitive dependencies, Android release/build risk, APK/memory/performance cost, alternatives and reversibility.
+11. **PoC/test evidence matrix:** identify authored vs executed tests, expected vs observed results, unresolved risks and device evidence.
+12. **Phase 2 closure document:** final engine map, approved contracts/decisions, deferred decisions, migration/implementation sequence, risks, acceptance gates and a Phase 3 plan. Only after review/closure begin Phase 3.
+
+## 5. Phase 2 closure checklist
+
+- [ ] Responsibility boundaries for all seven engines and PDF & Print.
+- [ ] Canonical document model and page-coordinate contract.
+- [ ] Cross-engine dependency and mutation/command contracts.
+- [ ] Storage, backup/restore, offline recovery, schema migrations and stable ID strategy.
+- [ ] Technology decisions with alternatives, SDK/version compatibility and license audit.
+- [ ] Arabic RTL, text shaping, fonts, math, chemistry, geometry, assets and question composition test corpora.
+- [ ] PDF/print renderer independent from editor viewport and widget capture.
+- [ ] PoC evidence explicitly distinguishes test source, executed test, manual/device evidence and unverified claims.
+- [ ] Legacy compatibility and migration approach (without performing Phase 3 audit prematurely).
+- [ ] Performance/memory/APK and failure-recovery risks.
+- [ ] Final implementation order, dependency graph, acceptance criteria and deferred features.
+- [ ] Phase 2 completion document reviewed and committed.
+
+## 6. Current resume point
+
+Page & Canvas research is underway in:
+
+`docs/architecture/PHASE-2_PAGE_CANVAS_ENGINE_RESEARCH.md`
+
+It is a research draft. Its recommendation is a product-owned finite page workspace using Flutter native canvas/painting primitives with a separate camera/viewport and interaction overlays. Native InteractiveViewer is a baseline/challenger for camera behavior, not an approved production dependency. The document includes a source-based legacy audit of `ExamPage`/`ExamElement` coordinates and current raster PDF capture behavior.
+
+Next actions are to continue Page & Canvas research and refine its coordinate/transform and gesture contracts, then continue through the corrected sequence. Phase 2 remains open until all closure criteria are resolved or explicitly deferred with rationale.
