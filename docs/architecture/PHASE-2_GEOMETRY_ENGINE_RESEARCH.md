@@ -215,3 +215,70 @@ The initial product should focus on precise static and editable diagrams and sel
 - Verify numeric tolerances and edge cases through property/unit tests.
 - Test vector output and Arabic label placement in PDF.
 - Geometry research remains open until these are addressed or deferred with explicit reasons.
+
+
+## 9. Numerical robustness policy — refined research
+
+The kernel must distinguish **predicates** (decisions such as orientation, collinearity, intersection existence, inside/outside) from **constructions** (coordinates, distances, angles and intersection points). A predicate that controls topology must not silently rely on an arbitrary fixed epsilon or a raw floating-point equality check.
+
+
+### 9.1 Practical policy
+- Use double-precision floating point for document-space coordinates and ordinary measurement/construction values.
+- Centralize tolerances by operation and document-unit scale; do not scatter literal epsilons across tools.
+- Where feasible, make grid/entered decimal coordinates preserve exact input intent (e.g. decimal/quantized representation at input boundaries), but convert to doubles for rendering and ordinary calculations.
+- Use robust/adaptive predicates for high-impact orientation/collinearity/intersection decisions if the normal floating estimate is near its error bound; exact arithmetic is not required for every measurement.
+- Separate tolerance used for geometric equality/selection from mathematical classification tolerance. Viewport hit tolerance is screen-space and must be converted through Canvas scale; it must never redefine the actual geometry.
+- Ensure a consistent boundary policy for point-on-edge and polygon containment.
+- Explicitly model intersection outcomes: none, one point (including tangent), two points, overlap/coincident, or invalid/degenerate. Avoid bool-only APIs where the caller needs the result geometry.
+- Reject or diagnose NaN/infinity and invalid dimensions at model boundaries.
+
+### 9.2 Required degeneracy fixtures
+
+The PoC test corpus must cover: coincident points; zero-length segments; parallel and coincident lines; near-parallel lines; collinear overlapping segments; endpoint touching; tangent line-circle and circle-circle; duplicate polygon vertices; collinear triangle; nearly collinear triangle at small and large coordinate scales; point exactly on polygon edge/vertex; clockwise/counter-clockwise winding; angles near 0/360 wrap; negative/zero radius; invalid/non-finite coordinates; and two-intersection branch identity if dependent construction is prototyped.
+
+A fixed epsilon alone is not considered sufficient evidence of robustness. Adaptive or exact predicate techniques are an advanced kernel option, supported by established computational-geometry research. [Sources: Shewchuk robust predicates; filtered predicates research]
+
+
+## 10. Static vs. dependent construction decision
+
+Adopt a staged semantic model rather than a full dynamic-geometry system in v1:
+- v1 objects are semantic and editable; points, segments, rays, circles, arcs, angles, triangles and polygons retain their types and parameters.
+- Construction commands may create results such as midpoint, perpendicular foot, bisector, intersection, centroid, incenter, circumcenter and orthocenter. Initially, each result may be materialized as an editable object with explicit provenance metadata rather than requiring a live dependency graph.
+- Reserve stable source IDs, typed construction parameters, and a versioned construction-operation vocabulary so a future dependency graph can be introduced without replacing the document format.
+- Dynamic recomputation, branch continuity, constraints and loci remain deferred until a validated educational use case and prototype justify their complexity.
+- When a source object changes, v1 must not imply that derived objects automatically update unless that behavior is explicitly implemented and surfaced.
+
+This avoids misleading users about live dependencies while preserving a migration path toward dynamic constructions.
+
+
+## 11. Candidate package audit — updated snapshot
+
+### geometry_kit
+Pub.dev currently documents a broad 2D shape utility set, immutable value models, transforms, containment, line/circle intersections and triangle notable points. Its 1.0 rewrite was breaking. MIT is documented. It remains the first candidate for a narrow kernel adapter PoC, not the product model. Audit tests/source for edge-case behavior, tolerance rules, angle convention, and invalid input before adoption. [Pub.dev package/docs/changelog/license]
+
+### Ramanujan
+Current documentation describes analytical operations for multiple segment types and path intersections/overlap. This is a promising challenger for vector/path algorithms, but not automatically the semantic geometry kernel. Verify the exact API, test suite, license and precision edge cases against our fixture corpus before considering it. [Pub.dev docs/license]
+
+### Jet CAD 2D
+The package describes a pure-Dart CAD model, spatial index, picking/snapping, command undo and deterministic JSON. Its architecture is useful as a reference for spatial indexing and editing systems. It is CAD-oriented and recent 0.7.x; it may overlap with Canvas and Document Core ownership. Do not adopt its document model as Exam Editor Pro's canonical schema. [Pub.dev package/docs/changelog]
+
+### Updated disposition
+- **No package is approved or installed.**
+- geometry_kit is the primary utility candidate for a narrow, isolated audit.
+- Ramanujan is the analytical path/intersection challenger.
+- Jet CAD 2D is the spatial-index/command architecture reference only.
+- Package APIs must be wrapped behind product-owned interfaces; canonical Exam Editor Pro objects cannot contain third-party package types.
+
+
+## 12. Decision gates before closing Geometry research
+
+1. Define the required primitive/operation matrix for school exam diagrams.
+2. Inspect candidate source/tests and reproduce required cases in a controlled PoC.
+3. Compare geometry_kit vs Ramanujan for intersection semantics, degeneracies, transformations, API fit and performance—not just feature count.
+4. Audit license, transitive dependencies, SDK constraints, maintenance and package change history.
+5. Validate semantic model, construction provenance and future dependency migration path.
+6. Define Canvas interaction contracts for snapping/hit testing and PDF vector path contracts.
+7. Record tested evidence separately from authored test cases; runtime/device execution remains unavailable in this research session.
+
+Geometry Engine research remains open; this update does not approve a package or close the engine.
+
