@@ -679,3 +679,11 @@ The current app has a useful foundation for local file picking and portable proj
 - Control points remain an immutable, index-addressed prototype. This is explicitly not the final persisted model; stable IDs and serialization are still design gates.
 
 **Review note:** GeometryArc's screen-coordinate sign convention (positive Y downward) is intentional for the Flutter canvas prototype. Math notation may use a different convention; conversion must be explicit at the rendering boundary. No test was executed because Flutter runtime is unavailable.
+
+
+### Geometry edge-case and angle-selection addendum
+- Added tests for zero-sweep arcs (only the start point is selectable within radial tolerance) and full-circle sweep.
+- Added ray hit-testing for the angle model so either ray can be selected near its segment; the interior wedge is not selected by this ray-only rule.
+- Added a non-negative radius assertion to the circle model.
+- Latest Geometry PoC source commit: `0c2a15d07050deb2be794af7494ff5a4d7b4fe09`.
+- All geometry assertions remain unexecuted. Angle arc rendering, angular labels and filled-wedge selection semantics remain separate decisions.
