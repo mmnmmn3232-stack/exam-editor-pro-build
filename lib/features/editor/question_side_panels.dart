@@ -34,7 +34,7 @@ class QuestionSidePanelsPainter extends CustomPainter {
   static const double rightWidth = 29.0;
   static const double verticalBleed = 2.75;
   static const double strokeWidth = 2.2;
-  static const double cornerRadius = 10.8;
+  static const double cornerRadius = 7.1;
 
   static const Color fillColor = Color(0xFFE4F2FD);
   static const Color outlineColor = Color(0xFF42386C);
