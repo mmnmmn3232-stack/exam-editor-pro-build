@@ -1,0 +1,303 @@
+# Exam Editor Pro — Project Handoff & Continuity Document
+
+**Document type:** Authoritative working handoff / continuity checkpoint  
+**Last updated:** 2026-11-19  
+**Repository:** `Xhdkxnnd/exam-editor-pro`  
+**Working branch:** `phase-2-engine-map`  
+**Project phase:** Phase 2 — Engine Map & Technology Research  
+**Overall status:** In progress; Phase 1 closed; Phase 3 not started.
+
+> This document is the first-read checkpoint for resuming work in a new conversation. It records verified project direction and the known working state at the date above. When source files or GitHub state disagree with this document, inspect the repository and update this document; do not silently assume either is current.
+
+---
+
+## 1. Project identity and product boundary
+
+Exam Editor Pro is a specialized Android exam-authoring application. It is **not** a general-purpose word processor, presentation tool, Canva clone, or unrestricted document editor.
+
+The current product release is an exam editor. Its authoring tools must be purpose-built for exam composition: page setup, Arabic text, mathematical and scientific notation, geometry diagrams, images/assets, questions and exam structure, and reliable print/PDF output.
+
+The product must be engineered for substantial future growth without implementing every future feature now.
+
+## 2. Long-term product vision — School Pro
+
+The architecture must be future-proof for a broader school-management suite with these 15 domains:
+
+1. Exam editor.
+2. Automation and Bubble Sheet editor.
+3. Monthly grades.
+4. Term plan.
+5. Daily lesson plan.
+6. Attendance and absence.
+7. Final results.
+8. Student ID cards.
+9. Progress cards.
+10. Certificates.
+11. Books and study-notes editor.
+12. Official school correspondence.
+13. School accounting.
+14. Management of multiple independent schools.
+15. Additional tools.
+
+**Interpretation:** This is an architectural compatibility requirement, not a requirement to implement all 15 domains in the current release. Current implementation remains focused on exam authoring. Data boundaries, identity, permissions, storage, migrations, backup/restore, offline behavior, subscriptions and reporting must not make future expansion require rebuilding the core.
+
+## 3. Non-negotiable engineering principles
+
+- Do not omit an engine, technology, or capability that materially improves robustness, durability, correctness, stability, or future extensibility merely to reduce short-term effort.
+- Do not add complexity without a defined product or engineering benefit. Evaluate technologies against requirements and evidence.
+- The assistant owns technical discovery and recommendations. Do not ask the user to make engineering decisions that can be resolved through research, source inspection, and sound engineering judgment.
+- Do not silently change approved decisions. Record alternatives, trade-offs, consequences, and migration implications.
+- Keep semantic document data independent from rendering, viewport state, and third-party package models.
+- Prefer product-owned domain models and adapter boundaries; third-party libraries must be replaceable.
+- Distinguish research recommendations, written test cases, executed tests, and device/manual evidence. Never report an unexecuted test as passed.
+- Keep work traceable in GitHub. Verify every created or updated document after writing it.
+- Before major transitions, update this handoff and the relevant engine/roadmap documents.
+
+## 4. Confirmed architecture and storage direction
+
+### 4.1 Hybrid storage
+
+Approved direction:
+
+- Application data and the exam database live in the application's private storage area under `Android/data`.
+- Media assets and backup/restore files live under `Android/media`.
+- Maintain clear ownership, stable IDs, validation, and safe migration between these storage responsibilities.
+- Design entitlement/subscription behavior so expiration does not cause user data loss. Subscription access may affect features, but must not destroy or silently erase user-created data.
+
+### 4.2 Assets and image lifecycle
+
+The image lifecycle direction has been approved:
+
+1. Receive image from camera or gallery.
+2. Recover a pending picker result if Android closed/recreated the activity during selection (including lost-result recovery).
+3. Validate MIME/type, file size, dimensions, and decodability.
+4. Copy accepted image bytes into managed durable app media storage.
+5. Assign a stable asset ID independent of file path.
+6. Reference assets from exam elements by ID, not fragile absolute paths.
+7. Include only assets actually referenced by the exported/backup payload.
+8. Prevent deletion of referenced assets unless references are safely removed or replaced.
+9. Validate checksums/integrity and handle missing/corrupt assets explicitly.
+10. Make imports/restores atomic or safely recoverable; a failed restore must not corrupt the existing exam.
+11. Support deduplication where appropriate without conflating identity and physical path.
+12. Preserve required image quality for editing and print.
+
+The detailed approved lifecycle is recorded in the central Phase 2 research document, including its Assets section. Re-check the latest file before changing this contract.
+
+## 5. Current phase and seven engines
+
+Phase 1 — Foundation: **closed**; its existing approved document remains authoritative.
+
+Phase 2 — Engine Map & Technology Research: **in progress**.
+
+Phase 3 — Implementation: **not started**. Do not begin Phase 3 until Phase 2 closure criteria have been satisfied and recorded.
+
+The seven confirmed engines:
+
+1. E1 — Page & Canvas Engine.
+2. E2 — Arabic Text Engine.
+3. E3 — Mathematics & Matrix Engine.
+4. E4 — Geometry Engine.
+5. E5 — Chemistry Engine.
+6. E6 — Assets Engine.
+7. E7 — Exam & Question Engine.
+
+PDF & Print is a critical shared output/integration system. It must be researched and contracted; it must not be ignored merely because it is outside the original seven-engine list.
+
+### Critical boundary: Page & Canvas is not Geometry
+
+- Page & Canvas owns page workspace, page-space/viewport transforms, camera, zoom/pan, interaction routing, selection, hit testing, transform overlays, snapping/alignment orchestration, and multi-page presentation.
+- Geometry owns semantic geometric objects, mathematical calculations, construction/measurement semantics, and geometry-specific validity.
+- They share coordinate/rendering/interaction contracts but remain separate engines.
+
+## 6. Current research sequence and state
+
+The corrected working sequence is:
+
+1. Text Engine.
+2. Mathematics & Matrix Engine.
+3. Chemistry Engine.
+4. Page & Canvas Engine.
+5. Geometry Engine.
+6. Assets Engine.
+7. Exam & Question Engine.
+8. PDF & Print.
+9. Cross-engine architecture and shared contracts.
+10. Dependency, SDK, and license audit.
+11. Proof-of-concept and test evidence matrix.
+12. Phase 2 closure document and approved Phase 3 plan.
+
+This is the working research sequence, not a claim that any engine is complete.
+
+### 6.1 Page & Canvas — research underway
+
+Dedicated file:
+`docs/architecture/PHASE-2_PAGE_CANVAS_ENGINE_RESEARCH.md`
+
+Recorded direction and contracts include:
+
+- Product-owned finite page workspace; the canonical exam is a finite page document, not an infinite whiteboard.
+- Separate Document Space, Viewport/Camera, and Interaction Layer.
+- Uniform scale plus translation as the initial transform contract:
+  - page-to-viewport: `p_v = k * p_d + t`
+  - inverse: `p_d = (p_v - t) / k`
+- Use a consistent Flutter matrix/transform convention and explicit document-space vs viewport-space types at API boundaries.
+- Camera state is transient and must not be serialized as exam content.
+- Focal-point zoom invariant, fit-page/fit-width, center/reset, finite bounds, and inverse-transform hit testing are required.
+- Gesture arbitration must be explicit. Text editing has priority; handles/tools/selected-object transforms and camera gestures must not compete unpredictably.
+- Drag/transform preview must not continuously persist. Commit once through a command/history boundary; cancellation discards preview.
+- Snapping and touch affordances are viewport-stable; convert thresholds to document units using camera scale.
+- Flutter native InteractiveViewer/TransformationController is a PoC baseline, not an approved final production dependency. A challenger is considered only if native behavior fails requirements.
+- Legacy source audit identified `ExamPage` defaults around 595×842 and element coordinates; existing PDF export path captures a rendered widget as a raster image. This is source-inspection evidence, not runtime validation.
+- PDF/print must not be architecturally tied to a screenshot of the visible editor viewport.
+- ISO paper preset and PDF-point conversion research exists. Canonical page-unit recommendation remains a cross-engine decision requiring review by Document Core, Text and PDF/Print.
+
+Page & Canvas remains open pending PoC/device evidence and cross-engine contract closure.
+
+### 6.2 Geometry — research underway; current resume point
+
+Dedicated file:
+`docs/architecture/PHASE-2_GEOMETRY_ENGINE_RESEARCH.md`
+
+Geometry is a semantic math engine, not merely a shape painter. Its scope includes points, lines/segments/rays, circles/arcs, angles, triangles/polygons, measurements, intersections, constructions, validity, hit-test geometry and deterministic vector paths.
+
+Current product recommendation:
+
+- Build a product-owned semantic model and kernel boundary.
+- Use third-party pure-Dart geometry libraries only behind adapters.
+- Keep v1 objects semantic and editable.
+- Support essential construction operations (e.g. midpoint, perpendicular foot, bisectors and intersections) with explicit provenance.
+- Reserve stable source IDs and typed construction metadata for future dependencies.
+- Defer full dynamic recomputation/constraint graph, loci, theorem proving, and 3D until justified by a validated educational use case.
+- Do not imply dependent objects update live unless that feature is actually implemented.
+
+Numerical robustness requirements now recorded:
+
+- Distinguish topological predicates (orientation, collinearity, inside/outside, intersection classification) from coordinate constructions (intersection coordinates, distances, angles).
+- Use double precision for ordinary geometry, with centralized operation/scale-aware tolerance policy.
+- Never rely on raw floating-point equality or a scattered arbitrary epsilon for topology decisions.
+- Consider robust/adaptive predicates when a result is near numerical uncertainty.
+- Distinguish geometric classification tolerances from viewport hit-test tolerances.
+- Represent intersection outcomes explicitly: none, tangent/single point, two points, overlap/coincident, invalid/degenerate.
+- Test coincident points, zero-length segments, parallel/coincident and near-parallel lines, overlaps, tangencies, duplicate polygon vertices, collinear/nearly-collinear triangles, edge/vertex containment, angle wraparound, invalid radii and non-finite values.
+- Preserve intersection branch identity if dependent constructions are ever implemented.
+
+Candidate dispositions (none adopted):
+
+- `geometry_kit`: first candidate for a narrow utility audit/PoC.
+- `Ramanujan`: analytical/path/intersection challenger.
+- `Jet CAD 2D`: spatial-index/picking/snapping/command architecture reference only; CAD model must not become canonical.
+- `industrial_drawing_flutter`: feature reference only.
+- `mafs_flutter`: possible specialized graph/plot visualization, not core geometry.
+- `regula2`: advanced dynamic-geometry architecture reference, not a current direct dependency.
+
+Next Geometry actions:
+1. Inspect source, APIs, tests, changelogs, versions, license and transitive dependencies of geometry_kit and Ramanujan.
+2. Build a focused comparison matrix using the degeneracy/intersection corpus above.
+3. Determine whether package behavior is robust and sufficiently aligned; do not decide from feature count alone.
+4. Define Geometry-to-Canvas hit-test/snapping contracts and Geometry-to-PDF vector path contracts.
+5. Record PoC code/tests as authored until actually executed in a runtime environment.
+6. Keep Geometry open until decision gates and evidence are complete.
+
+### 6.3 Other engines
+
+The following research artifacts already exist; their presence does not mean their engines are closed:
+
+- `docs/architecture/PHASE-2_CHEMISTRY_ENGINE_RESEARCH.md`
+- `docs/architecture/PHASE-2_TEXT_ENGINE_RESEARCH.md`
+- `docs/architecture/PHASE-2_TEXT_ENGINE_RTL_PDF_SHAPING_RESEARCH.md`
+- `docs/architecture/PHASE-2_MATH_ENGINE_CANDIDATE_RESEARCH.md`
+- `docs/architecture/PHASE-2_PAGE_CANVAS_ENGINE_RESEARCH.md`
+- `docs/architecture/PHASE-2_GEOMETRY_ENGINE_RESEARCH.md`
+- `docs/architecture/PHASE-2_ROADMAP_PROGRESS_AUDIT.md`
+- `docs/architecture/PHASE-2_ENGINE_MAP_RESEARCH.md`
+
+Read each current file from GitHub before making a new decision. This handoff summarizes, but does not replace, those detailed records.
+
+## 7. PDF & Print — shared critical system
+
+PDF & Print must be treated as a first-class shared system, not a final screenshot/export button.
+
+Required research/architecture concerns:
+
+- Vector output for geometry and other vector-capable elements.
+- Correct Arabic shaping, RTL ordering, fonts and glyph coverage.
+- Math and chemistry fidelity.
+- Image resolution, placement, clipping and color/print behavior.
+- Physical page dimensions, margins, page breaks and deterministic output.
+- Separation from editor viewport, zoom, selection chrome and screen resolution.
+- Reproducible output and regression corpus.
+- Safe export and error handling.
+
+The legacy raster capture path is a migration concern, not an acceptable constraint for the future architecture.
+
+## 8. Phase 2 closure gates
+
+Phase 2 cannot close until the following are resolved or explicitly deferred with documented rationale:
+
+- [ ] Responsibility boundaries for all seven engines and PDF & Print.
+- [ ] Canonical document model, IDs, page-coordinate and unit contracts.
+- [ ] Cross-engine dependency, mutation, command/history and renderer contracts.
+- [ ] Storage, backup/restore, offline recovery, schema migration and legacy compatibility strategy.
+- [ ] Technology decisions with alternatives, versions, SDK compatibility, licenses and transitive dependency audit.
+- [ ] Arabic RTL, font, text shaping, math, chemistry, geometry, assets and question composition test corpora.
+- [ ] PDF/print architecture independent from viewport screenshots.
+- [ ] Evidence ledger separating proposed design, authored tests, executed tests, and Android device/manual evidence.
+- [ ] Performance, memory, APK size, reliability and recovery risks.
+- [ ] Implementation dependency graph, sequence, acceptance criteria and deferred scope.
+- [ ] Final Phase 2 closure document and Phase 3 plan committed and reviewed.
+
+## 9. Tooling and evidence limitations
+
+At the last checkpoint, the assistant session could inspect/update GitHub documents, but did not have a verified Flutter/Dart runtime or Android device test environment.
+
+Therefore:
+- GitHub file content and commits can be verified.
+- Source inspection can be reported as source inspection.
+- Test source can be reported as authored.
+- Do not report compilation, runtime tests, performance benchmarks, or device behavior as passed unless a real execution result is obtained.
+- Re-check available tools/environment at the time of resumption; do not assume the limitation is permanent.
+
+## 10. Working with GitHub
+
+Repository: `Xhdkxnnd/exam-editor-pro`  
+Working branch: `phase-2-engine-map`
+
+Useful paths:
+
+- `docs/architecture/PHASE-2_ENGINE_MAP_RESEARCH.md`
+- `docs/architecture/PHASE-2_ROADMAP_PROGRESS_AUDIT.md`
+- `docs/architecture/PHASE-2_PAGE_CANVAS_ENGINE_RESEARCH.md`
+- `docs/architecture/PHASE-2_GEOMETRY_ENGINE_RESEARCH.md`
+- `docs/architecture/PHASE-2_TEXT_ENGINE_RESEARCH.md`
+- `docs/architecture/PHASE-2_TEXT_ENGINE_RTL_PDF_SHAPING_RESEARCH.md`
+- `docs/architecture/PHASE-2_MATH_ENGINE_CANDIDATE_RESEARCH.md`
+- `docs/architecture/PHASE-2_CHEMISTRY_ENGINE_RESEARCH.md`
+
+Recent verified changes at this checkpoint:
+
+- Geometry research expansion commit: `563f19cedbb06151fcfdc66f7bbb0e38e1a69dfb`
+- Roadmap geometry update commit: `29ce1f34010ac6fd99a66789c614d9ac8320074c`
+
+These commits updated the Geometry research and roadmap respectively. The documents were fetched again after writing and their new sections were confirmed present.
+
+## 11. Exact resume instructions for the next session
+
+When resuming:
+
+1. Read this handoff first.
+2. Fetch the current branch and the latest contents of the central engine map, roadmap, Geometry research, and any engine document relevant to the next action. Do not rely only on this summary.
+3. Confirm the active branch and current file SHAs before editing.
+4. Continue Geometry research at the package-source/test/license audit and focused geometry_kit vs Ramanujan comparison; do not restart the initial engine overview.
+5. Update the Geometry research document with findings and explicit evidence status.
+6. Update the roadmap only when status or sequencing materially changes.
+7. Verify every GitHub write by fetching the changed file.
+8. Keep Phase 3 unstarted until Phase 2 closure gates are met.
+9. If signs of context degradation appear—forgotten decisions, contradictory recommendations, repeated questions, confusion between files/engines, or loss of the next step—update this handoff immediately before continuing.
+
+## 12. Change log
+
+- **2026-11-19:** Initial continuity handoff created. Captures product vision, non-negotiable engineering principles, storage/assets direction, seven-engine scope, corrected Phase 2 sequence, Page & Canvas and Geometry research status, PDF/Print requirements, closure gates, evidence limitations and exact resume instructions.
+
+---
+
+**Current single next task:** Continue the Geometry Engine source-level audit and comparative PoC planning for geometry_kit vs Ramanujan, then document findings and verify them in GitHub. Do not begin implementation phase.
