@@ -742,3 +742,30 @@ Exam semantics should not remain implicit in arbitrary `type` strings and `conte
 - Test how logical question IDs map to page fragments and how page-flow constraints are represented separately from Canvas coordinates.
 
 **Conclusion:** Current schema is a usable positioned-element document base, but the specialized exam/question domain contract is not yet established. Phase 2 must define this boundary; Phase 3 will audit legacy behavior before migration implementation.
+
+
+## 24. Chemistry renderer research refresh
+
+**Updated:** 2026-11-19  
+**Status:** Candidate comparison refined; no technology selected.
+
+### Current candidates and published claims
+
+- **flutter_math_fork (existing baseline):** lowest integration risk because it is already in the project. Chemistry coverage through mhchem-like syntax still must be verified against a real school chemistry corpus; existing math widget smoke tests are not proof of chemistry support.
+- **val_latex / val_latex_flutter (challenger):** current package documentation advertises pure-Dart/native Flutter rendering, RTL math, mhchem including \ce and \pu, source-span/selection support, and recoverable diagnostics. Its breadth and relative ecosystem maturity remain unverified for this project; these are package claims, not our test results. Docs: https://pub.dev/documentation/val_latex/latest/ and https://pub.dev/documentation/val_latex_flutter/latest/.
+- **flutter_tex (fallback):** current docs advertise offline rendering, LaTeX/TeX/MathML/AsciiMath, Math2SVG as a pure Flutter path, and a WebView-based TeXView for richer content. Offline setup, Android startup/memory, package size and export behavior need direct verification. Docs: https://pub.dev/documentation/flutter_tex/latest/.
+
+### Chemistry-specific test corpus to add
+
+1. Simple subscripts: H2O, CO2, NH3.
+2. Multi-level formula: H2SO4, Ca(OH)2.
+3. Ionic charges and superscripts: Na+, SO4^2-, NH4+.
+4. State symbols: (s), (l), (g), (aq).
+5. Reaction arrows and reversible arrows.
+6. Balanced equation with coefficients and multi-product layout.
+7. Arabic question text adjacent to formulas, including Arabic-Indic digits and punctuation.
+8. Malformed or incomplete formula input must not crash editing; source must be preserved.
+
+### Decision implications
+
+Chemistry notation should be stored as source or a typed chemistry payload rather than flattened display text. Rendering success alone is insufficient: editing, source round-trip, fallback diagnostics, offline behavior, dimensions, and PDF/print parity are independent gates. No new package or production code was introduced in this research update.
