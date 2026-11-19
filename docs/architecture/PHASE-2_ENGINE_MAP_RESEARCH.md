@@ -225,3 +225,45 @@ Any candidate failing offline operation, document source preservation, license r
 3. Test TextField cursor movement and selection at mixed-script boundaries manually on Android; record screenshots.
 4. Compare native text with Flutter Quill only for paragraph-level rich formatting and selection use cases; keep native baseline if it meets exam editor needs.
 
+
+
+## 13. PoC-01 follow-up — validation matrix and execution constraints
+
+**Updated:** 2026-11-19  
+**Status:** Test source and validation protocol prepared; no runtime result recorded.
+
+### Validation matrix (manual Android + Flutter test runner)
+
+| Case | Sample | Expected observation | Evidence/status |
+|---|---|---|---|
+| Arabic plain text | السؤال الأول: اشرح الفكرة. | Correct RTL flow, punctuation at intended visual side | Pending device screenshot |
+| Arabic with diacritics | مُعَلِّم، مَسْأَلَةٌ | Marks render without clipping or collisions at normal exam sizes | Pending |
+| Mixed Latin/Arabic | Flutter / PDF داخل السؤال | Direction and slash boundaries remain readable | Pending |
+| Numerals | ١٢٣ and 123 in same sentence | Numeral sequence remains ordered and legible | Pending |
+| Mathematical fragments | E = mc², x₁, (A-B) | Latin/operator segments do not reorder unexpectedly | Pending |
+| Parentheses and punctuation | (مثال)، «نص»؛ السؤال؟ | Bidi punctuation visually correct | Pending |
+| Narrow column wrapping | Long Arabic sentence at question-column width | Wraps without overflow or stranded fragments | Pending |
+| Cursor at mixed-script boundary | Arabic + English + digits | Cursor movement and selection follow user intent | Pending manual Android test |
+| Selection/editing | Select part of mixed paragraph | Correct selection range and editable text | Pending manual Android test |
+| Keyboard/IME | Arabic keyboard, switch to Latin, continue typing | Composition and direction stable | Pending manual Android test |
+| Font fallback | Arabic bundled font + Latin fallback | No missing glyphs or inconsistent baseline | Pending visual check |
+
+
+### Existing repository font evidence
+
+The repository FONT-INVENTORY.md records bundled fonts, including Noto Kufi Arabic (nasa_soft160.ttf) and Arial. The visual matrix must use the actual registered font configuration; a generic system font result is not sufficient to close this PoC.
+
+
+### Native text vs Quill decision gate
+
+Quill is **not** to be adopted by default. First validate the native Flutter text/editing baseline for exam requirements. A comparison is justified only if the product needs paragraph-level rich formatting (multiple styles within a paragraph, advanced selection/format controls, or robust editable spans) beyond native TextField/TextSpan capabilities.
+
+If comparison is triggered, use the same sample corpus and compare: RTL correctness, selection across Arabic/Latin boundaries, inline styles, keyboard/IME, serialization stability, offline behavior, performance, and PDF mapping. Record results before adding a dependency.
+
+
+### Execution limitation and next action
+
+The current assistant work environment has no Flutter SDK/device runtime, so it cannot execute flutter test, generate Android screenshots, or perform cursor/IME device checks. The repository GitHub Actions workflow currently triggers on pushes/PRs targeting main and manual dispatch on the default branch; the feature branch is not configured for automatic CI runs. Do not report the authored tests as passing.
+
+Next: create a minimal PR targeting main only if/when the user approves the integration boundary, or run the test suite in a Flutter-capable environment. Until execution evidence is available, PoC-01 remains **prepared, not validated**.
+
