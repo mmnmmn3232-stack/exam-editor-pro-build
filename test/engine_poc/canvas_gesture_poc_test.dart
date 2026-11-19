@@ -27,14 +27,16 @@ class _CanvasGesturePrototypeState extends State<CanvasGesturePrototype> {
       height: 300,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
+        onPanDown: (details) {
+          final pagePosition = toPage(details.localPosition);
+          dragStart = element.contains(pagePosition) ? pagePosition : null;
+        },
         onTapDown: (details) => setState(() => selected = hit(details.localPosition)),
-        onPanStart: (details) {
-          if (hit(details.localPosition)) {
-            dragStart = toPage(details.localPosition);
+        onPanStart: (_) {
+          if (dragStart != null) {
             elementAtDragStart = element;
             setState(() => selected = true);
           } else {
-            dragStart = null;
             elementAtDragStart = null;
           }
         },
