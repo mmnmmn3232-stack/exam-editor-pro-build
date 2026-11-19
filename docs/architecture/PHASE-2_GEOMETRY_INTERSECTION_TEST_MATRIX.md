@@ -295,3 +295,8 @@ Apply translation, rotation, reflection and uniform positive scaling to every va
 - Section 11 remains the coordinate-frame preconditions section; the added primitive-family cases are section 12.
 - Every case in sections 2–8 and 12 is authored only. The execution ledger explicitly includes the added primitive families and records all as unexecuted.
 - Before converting specifications to executable tests, resolve open policy alternatives (zero-radius semantics, negative scale, boundary contact, curve extrapolation, equal arc angles and multi-turn arcs) into a versioned product contract. An expected result that still contains alternatives is a decision prompt, not a final assertion.
+
+
+## 14. Cross-engine frame dependency
+
+The executable geometry acceptance criteria depend on the unresolved P1–P8 decisions in `PHASE-2_COORDINATE_UNIT_ANGLE_CONTRACT_REVIEW.md`. In particular, reflection invariance can be tested abstractly now, but signed angle, winding, arc sweep, tolerance and serialization assertions cannot be finalized until the frame and precision policy are approved. All such tests remain unexecuted.
