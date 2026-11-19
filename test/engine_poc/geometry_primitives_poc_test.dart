@@ -244,4 +244,27 @@ void main() {
     );
     expect(angle.degrees, closeTo(90, 1e-9));
   });
+
+  test('Geometry PoC: triangle tolerance handles points just outside edges', () {
+    const triangle = GeometryTriangle(ui.Offset(0, 0), ui.Offset(100, 0), ui.Offset(50, 100));
+    expect(triangle.hitTest(const ui.Offset(50, 103), tolerance: 4), isTrue);
+    expect(triangle.hitTest(const ui.Offset(50, 106), tolerance: 4), isFalse);
+  });
+
+  test('Geometry PoC: angle handles zero-length ray without NaN', () {
+    const angle = GeometryAngle(ui.Offset(0, 0), ui.Offset(0, 0), ui.Offset(0, 10));
+    expect(angle.degrees, 0);
+  });
+
+  test('Geometry PoC: zero-radius circle behaves as a point circumference', () {
+    const circle = GeometryCircle(ui.Offset(10, 10), 0);
+    expect(circle.hitTest(const ui.Offset(10, 10), tolerance: 1), isTrue);
+    expect(circle.hitTest(const ui.Offset(12, 10), tolerance: 1), isFalse);
+  });
+
+  test('Geometry PoC: control point move rejects invalid index', () {
+    final model = GeometryControlPoints(const [ui.Offset(1, 1)]);
+    expect(() => model.move(2, const ui.Offset(2, 2)), throwsRangeError);
+  });
+
 }
