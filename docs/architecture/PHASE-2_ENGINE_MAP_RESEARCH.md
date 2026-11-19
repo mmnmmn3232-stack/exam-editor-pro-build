@@ -378,3 +378,45 @@ The malformed-formula smoke test was adjusted to avoid a `const` wrapper around 
 ### Canvas decision direction (provisional)
 
 Prefer a product-owned page/canvas layer based on Flutter `CustomPaint`/`Canvas`, with the document model retaining page-space logical coordinates. Transform only at the viewport boundary; selection and manipulation geometry should be derived from canonical element/page geometry, not stored in screen coordinates. The prototype package `canvas_editor_flutter` remains a comparison candidate but is not selected. This preserves the specialized exam document schema and pagination while avoiding premature adoption of a general scene-editor model.
+
+
+## 17. PoC-03 follow-up — selection, resize math, snapping, and bounds
+
+**Updated:** 2026-11-19  
+**Status:** Additional test source committed; Flutter execution still pending.
+
+### Test artifact
+- File: `test/engine_poc/canvas_selection_resize_poc_test.dart`
+- Commit: `3c258532bf22998847356cfbae0f0d95e16d7ac6`
+
+### New cases authored
+- Three overlapping rectangles with reverse-order hit-test fixture; intended rule is topmost painted element wins.
+- Multi-selection state fixture selecting A and B with B as active element.
+- Grid snapping helper tested for positive and negative values.
+- Bottom-right resize math tested for dimension changes while preserving origin.
+- Minimum resize dimensions enforced (20 logical units in the prototype).
+- Page-bound clamping tested for an element crossing right/bottom edges, preserving its dimensions.
+
+### Interpretation and limitations
+These are isolated prototype/helper tests, not proof of a complete canvas interaction system. Multi-selection is currently set through a test button rather than modifier-key/touch gesture behavior. Resize math is tested as a pure helper; a resize-handle widget gesture is not implemented. Z-order is verified through a fixture rather than the painter's integrated pointer pipeline. Snapping is only arithmetic coverage, not visual alignment or snapping hysteresis.
+
+### Updated Canvas PoC coverage map
+
+| Capability | Evidence in current PoCs | Status |
+|---|---|---|
+| Page/viewport transform and inverse | Transform helper tests | Source-authored; unexecuted |
+| Tap selection | Widget gesture prototype | Source-authored; unexecuted |
+| Drag movement in page units | Widget gesture prototype | Source-authored; unexecuted |
+| Overlap / reverse Z hit priority | 3-element hit-test fixture | Source-authored; unexecuted |
+| Multi-selection state | Widget state fixture | Source-authored; unexecuted |
+| Resize calculation and minimum size | Pure helper tests | Source-authored; unexecuted |
+| Page-edge clamp | Pure geometry test | Source-authored; unexecuted |
+| Grid snap rounding | Pure helper test | Source-authored; unexecuted |
+| Actual resize-handle gesture | Not implemented | Pending |
+| Pan/zoom gestures and pinch | Not implemented | Pending |
+| Selection modifier gestures | Not implemented | Pending |
+| Snap guides / visual feedback | Not implemented | Pending |
+| Undo/redo for canvas mutations | Not implemented | Pending |
+| Multi-page performance | Not measured | Pending |
+
+**Next Canvas work:** prototype actual resize-handle interaction and pan/zoom gesture mapping, then assess whether the test harness should be expanded into a small reusable interaction fixture. Keep the production engine untouched until Phase 2 architecture gates are complete.
