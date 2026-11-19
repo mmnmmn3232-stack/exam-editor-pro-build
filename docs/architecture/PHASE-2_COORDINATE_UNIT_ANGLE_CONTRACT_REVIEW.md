@@ -212,3 +212,36 @@ This section supersedes any reading of the earlier proposals as near-approved. I
 - Keep P1/P2/P4/P6/P7 open; defer P5 until a typed geometry schema exists; P8 is blocked until the PDF renderer is redesigned and evidenced.
 - The fixed-A4 raster export is an existing behavior that must be preserved as a compatibility path until a separately validated replacement exists; it is not the target architecture.
 - No production code, schema, dependency, migration or PDF export behavior was changed by this review.
+
+
+## 13. Required source-backed fixtures before any P1–P8 approval
+
+These tests are the minimum evidence gap revealed by the source audit. They are specifications only and have not been implemented or executed.
+
+### Document Core / P2 / P3 / P6
+- Load representative schemaVersion 1 fixtures with page sizes 595×842, fractional custom dimensions, imported-PDF dimensions, and missing width/height fields.
+- Round-trip fractional positive and negative element positions, fractional dimensions, and fontSize through ExamDocument.toMap/fromMap and SQLite save/reopen; compare numeric values and serialized output under an explicitly chosen equivalence rule.
+- Confirm no silent conversion from 595×842 to 595.2755906×841.8897638.
+- Confirm non-finite values are rejected at the correct boundary before persistence; determine explicit policy for negative width/height and out-of-page elements.
+- Test explicit migration on a copy of a legacy fixture only; compare all element bounds, grouped question fragments, logos/assets and imported backgrounds.
+
+### Page & Canvas / P1 / P4 / P6
+- Trace all creation, paint, hit-test, drag, resize, snapping and import coordinate paths; assert they use the same page-local frame.
+- Verify page↔viewport↔page round-trip over representative scales/translations and multi-page offsets.
+- Verify RTL locale changes text direction only and never mirrors page geometry.
+- Verify reflection changes signed orientation/winding as specified but preserves unoriented intersection classification.
+- Do not set numeric tolerances until the page unit and precision policy are approved.
+
+### Text / P7
+- Persist and restore explicit paragraph direction for RTL, LTR and mixed-script cases.
+- Compare TextPainter line count, line metrics, baseline, wrapping and bounds using the actual bundled font against exported PDF output.
+- Test Arabic diacritics, punctuation, neutral-leading text, nested Latin runs, Arabic/Latin numerals, equations, caret/selection and IME composition.
+- Verify font fallback and license/embedding behavior.
+
+### PDF & Print / P8
+- Inspect generated PDF page boxes for A4, custom, imported and landscape pages; compare MediaBox to physical dimensions.
+- Verify output independent of editor zoom, pan, device pixel ratio and viewport size.
+- Compare raster compatibility output with a canonical renderer; measure vector sharpness, selectable/searchable text, embedded fonts, extraction order, image resolution, page breaks, file size and memory.
+- Print physical samples at 100% scale and check page dimensions, clipping, margins and line placement.
+
+**Gate:** P2/P6/P7/P8 cannot be approved by source inspection alone. They require executed model, Android, PDF and print evidence. P1/P4 require source trace plus transform/reflection tests. P3's preservation invariant remains in force immediately, while any migration remains separately gated.
