@@ -618,7 +618,7 @@ The previously linked GitHub repository URL, https://github.com/tejainece/ramanu
 **Decision:** Ramanujan is **excluded from the geometry adoption shortlist** for now. It may remain in the research notes as an unverified reference only. Reconsideration requires an official source repository or authenticated source archive tied to the published 1.0.0 package, inspectable tests/CI, confirmed license and provenance. No dependency has been added and no correctness claim is made about its implementation.
 
 
-### 14.9 Version provenance refinement
+## 16. Version provenance refinement
 
 The upstream repository exposes two relevant package tags: geometry_kit-v1.2.3 at commit 29024bec8bf39d2bf002da44a2401e418f9cda92 and geometry_kit-v1.3.0 at commit d8a2def8d2c136be2572ad3c66c5e292acdf407f. pub.dev's stable versions page still lists 1.2.2 as the latest published stable release; neither repository tag is evidence that 1.2.3 or 1.3.0 was published to pub.dev. The 1.2.3 tag is an upstream repository tag, not a published release in the package version listing.
 
