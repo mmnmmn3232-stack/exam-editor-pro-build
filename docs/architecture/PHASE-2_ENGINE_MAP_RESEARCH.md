@@ -1047,3 +1047,15 @@ This contract proposal requires review against the legacy compatibility audit be
 - The prototype is in-memory and does not access gallery/camera/files, copy files, hash/deduplicate content, optimize images, clean storage, or integrate with ExamDocument. It is only a schema/portability smoke test, not a production asset engine.
 - Commit: `fe7f2804aa86e3e102f958a1700471533afa5592`.
 - Runtime execution remains pending because Flutter/Dart test tooling is unavailable in this work session.
+
+
+## 28. Exam & Question typed-model PoC authored
+
+**Updated:** 2026-11-19  
+**Status:** Source committed; execution pending.
+
+- Artifact: `test/engine_poc/question_model_poc_test.dart`.
+- Prototypes typed question kinds, stable question/option/part IDs, multiple-choice options, subparts with independent marks, JSON serialization, and basic validation (required prompt/ID, non-negative marks, minimum options, unique IDs).
+- Tests authored for JSON round-trip, marks at subpart level, malformed multiple-choice shape, duplicate option IDs, and negative marks.
+- This PoC intentionally omits correct-answer metadata, rich content blocks, template instances, numbering policies, pagination, migration from legacy elements, and renderer integration. It is not a production schema recommendation.
+- Source corrections were made after a GitHub fetch review; test execution remains unverified because Flutter tooling is unavailable.
