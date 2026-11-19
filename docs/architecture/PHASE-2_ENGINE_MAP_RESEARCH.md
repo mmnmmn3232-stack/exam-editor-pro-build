@@ -490,3 +490,24 @@ The PoCs continue to support a product-owned viewport and interaction layer over
 This is a small gesture prototype, not production canvas code. It covers only bottom-right resizing of a rectangular element; other handles, aspect-ratio lock, rotation, multi-selection resize, transformed viewport resizing, and Undo/Redo remain unimplemented. The Flutter test runtime is unavailable in this session, so the assertions are authored but not executed.
 
 **Next:** test grid snapping during element movement (not only helper rounding), including negative coordinates and snapping enable/disable behavior; then move to Geometry primitives PoC if the remaining Canvas interactions are adequately bounded. Phase 2 remains open.
+
+
+## 20. PoC-03 follow-up — snapping integrated with page-space movement math
+
+**Updated:** 2026-11-19  
+**Status:** Source committed; runtime execution pending.
+
+### Artifact
+- File: `test/engine_poc/canvas_snap_move_poc_test.dart`
+- Commit: `dd4849e053a4728f3ffef71adda89f2250f724dd`
+
+### New assertions
+- Snap final page-coordinate position to a grid after applying movement delta.
+- Preserve fractional movement when snapping is disabled.
+- Clamp the moved rectangle to page bounds.
+- Validate snapping for negative values.
+
+### Important behavior distinction
+This prototype snaps the element's resulting top-left position, not the pointer itself. Page-edge clamping occurs after snapping and can result in a final position that is not a grid multiple if the page edge is not aligned to the grid. The product must later decide whether to snap origins, edges, centers, guides, or combinations, and how to reconcile snapping with bounds.
+
+**Next Canvas gate:** review interaction coverage and edge cases, then begin the Geometry PoC with typed editable primitives (line, circle, rectangle, triangle, angle/arc and labels) and explicit geometry hit-testing. Canvas remains research-only; no production implementation or dependency adoption has occurred.
