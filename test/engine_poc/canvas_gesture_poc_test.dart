@@ -157,9 +157,12 @@ void main() {
     final gesture = await tester.startGesture(origin + const Offset(140, 130));
     await gesture.moveBy(const Offset(30, 45));
     await tester.pump();
-    // Inspect each stage of the gesture before pointer-up can clear transient state.
-    // Viewport movement (30,45) converts to page movement (20,30) at zoom 1.5.
-    expect(find.textContaining('selected:true;left:60;'), findsOneWidget);
+    // Inspect the actual widget state before asserting the expected movement.
+    final stateText = tester.widget<Text>(find.byType(Text)).data;
+    // ignore: avoid_print
+    print('CANVAS_DRAG_DIAGNOSTIC: $stateText');
+    // Viewport movement (30,45) should convert to page movement (20,30) at zoom 1.5.
+    expect(find.textContaining('selected:true;left:60;'), findsOneWidget, reason: 'Actual canvas state: $stateText');
     expect(find.textContaining('pointer:true;'), findsOneWidget);
     expect(find.textContaining('pan:true;'), findsOneWidget);
     expect(find.textContaining('update:true'), findsOneWidget);
