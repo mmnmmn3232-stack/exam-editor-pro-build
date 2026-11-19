@@ -881,3 +881,21 @@ Test document round-trip across current schema, simulated migration, database re
 
 ### Conclusion
 Current SQLite persistence and portable PDF attachment recovery are useful foundations. Full durability, schema migration, transaction safety and backup/restore behavior are not yet proven; Storage remains a shared infrastructure contract and Phase 2 research gate.
+
+
+## 36. Geometry PoC — edge-case regression expansion
+
+**Updated:** 2026-11-19  
+**Status:** Test cases authored; execution pending.
+
+The primitive test corpus was expanded after source review to include:
+- triangle edge tolerance just inside/outside the configured hit radius;
+- degenerate angle (zero-length ray) returns a finite zero angle instead of NaN;
+- zero-radius circle selection behaves as a point circumference;
+- immutable control-point editing throws a range error for an invalid index.
+
+Latest test source: `test/engine_poc/geometry_primitives_poc_test.dart`  
+Commit: `9f3b61e6a3b6908a31bff29c51a4b57e54c16315`  
+Blob SHA: `617d67585fcfe9ee69e902983ecd0631cfe257d2`
+
+These remain authored tests only. No Flutter SDK is available in this environment, so compile/runtime validation is still pending.
