@@ -177,6 +177,12 @@ A scale-aware uncertainty bound may return `indeterminate`; it must not silently
 | Polygon validity/interactions | authored | no | pending runtime |
 | Ellipse/arc validation | authored | no | pending runtime |
 | Metamorphic/property tests | authored | no | pending runtime |
+| Rectangle validity/contact | authored | no | pending runtime |
+| Triangle/quadrilateral validity | authored | no | pending runtime |
+| Ring/capsule validity | authored | no | pending runtime |
+| Polyline degeneracy | authored | no | pending runtime |
+| Bézier/spline parameter and bounds | authored | no | pending runtime |
+| Arc/unit/reflection semantics | authored | no | pending runtime |
 
 **Current evidence statement:** this matrix has been authored as a product requirement. No implementation, Dart test, benchmark, fuzz run or Android-device result is implied. Candidate package approval remains blocked until the matrix is implemented and executed against a product-owned kernel or a candidate behind a replaceable adapter.
 
@@ -197,23 +203,23 @@ Unoriented intersection classifications (none/point/twoPoints/overlap) must rema
 Until this contract is approved, angle orientation and winding fixtures are specification placeholders, not executable acceptance criteria.
 
 
-## 11. Additional primitive-family and curve fixtures
+## 12. Additional primitive-family and curve fixtures
 
 These cases extend the earlier intersection matrix after static inspection of Rectangle, Triangle, Quadrilateral, Ring, Capsule, Polyline, Bézier, Spline, Arc and unit helpers. They are product-owned specifications; no fixture has been executed.
 
-### 11.1 Rectangle
+### 12.1 Rectangle
 
 | ID | Input | Expected contract |
 |---|---|---|
-| RC-01 | width < 0 or height < 0 | invalidInput; do not silently reinterpret dimensions |
-| RC-02 | width = 0 or height = 0 | degenerateInput, unless an explicit line/point adapter is requested |
-| RC-03 | two rectangles share one edge | boundary contact classified separately from positive-area overlap |
-| RC-04 | two rectangles share one corner | point contact |
-| RC-05 | rectangle-line is collinear with one rectangle edge | overlap, not none |
-| RC-06 | negative/non-finite scale or coordinates | invalidInput or explicit transform rejection |
-| RC-07 | rotate 90/ arbitrary angle | preserve semantic rotated geometry; AABB is a separately named derived bound |
+| RECT-01 | width < 0 or height < 0 | invalidInput; do not silently reinterpret dimensions |
+| RECT-02 | width = 0 or height = 0 | degenerateInput, unless an explicit line/point adapter is requested |
+| RECT-03 | two rectangles share one edge | boundary contact classified separately from positive-area overlap |
+| RECT-04 | two rectangles share one corner | point contact |
+| RECT-05 | rectangle-line is collinear with one rectangle edge | overlap, not none |
+| RECT-06 | negative/non-finite scale or coordinates | invalidInput or explicit transform rejection |
+| RECT-07 | rotate 90/ arbitrary angle | preserve semantic rotated geometry; AABB is a separately named derived bound |
 
-### 11.2 Triangle and quadrilateral validity
+### 12.2 Triangle and quadrilateral validity
 
 | ID | Input | Expected contract |
 |---|---|---|
@@ -227,7 +233,7 @@ These cases extend the earlier intersection matrix after static inspection of Re
 | TQ-08 | four collinear quadrilateral vertices | degenerateInput; isConvex must not return true by vacuous all-zero turns |
 | TQ-09 | same quadrilateral under reversed winding/reflection | containment invariant; signed winding flips predictably |
 
-### 11.3 Ring and capsule
+### 12.3 Ring and capsule
 
 | ID | Input | Expected contract |
 |---|---|---|
@@ -240,7 +246,7 @@ These cases extend the earlier intersection matrix after static inspection of Re
 | RCAP-07 | capsule axis endpoints coincide or are reversed | deterministic equivalence; no NaN/Infinity |
 | RCAP-08 | fromRect with zero/negative/non-finite dimensions | explicit degenerate or invalid result; no negative radius |
 
-### 11.4 Polyline
+### 12.4 Polyline
 
 | ID | Input | Expected contract |
 |---|---|---|
@@ -251,7 +257,7 @@ These cases extend the earlier intersection matrix after static inspection of Re
 | PL-05 | simplify tolerance < 0 or non-finite | invalidInput |
 | PL-06 | simplify on zero-length baseline | deterministic result without division by zero |
 
-### 11.5 Bézier and spline
+### 12.5 Bézier and spline
 
 | ID | Input | Expected contract |
 |---|---|---|
@@ -266,7 +272,7 @@ These cases extend the earlier intersection matrix after static inspection of Re
 | CV-09 | tangent at cusp/zero derivative and at final endpoint | no fabricated direction without a documented fallback status |
 | CV-10 | sample count <= 0 and out-of-range spline t | explicit validation/extrapolation contract |
 
-### 11.6 Arc and unit semantics
+### 12.6 Arc and unit semantics
 
 | ID | Input | Expected contract |
 |---|---|---|
@@ -278,6 +284,14 @@ These cases extend the earlier intersection matrix after static inspection of Re
 | AU-06 | degree/radian conversion round trip | bounded numeric residual; API boundaries identify units |
 | AU-07 | Y-up math arc rendered in Y-down viewport | renderer adapter performs explicit transform; semantic arc direction is not silently inverted |
 
-### 11.7 Transform/metamorphic extension
+### 12.7 Transform/metamorphic extension
 
 Apply translation, rotation, reflection and uniform positive scaling to every valid primitive-family fixture. Translation/rotation/positive scaling preserve topology classifications; reflection preserves unoriented intersection classes but flips orientation-dependent signs (signed angle, sweep, winding, left/right). Negative scale is tested as reflection plus magnitude, not treated as an ordinary positive scale. All transformed coordinates/results must remain finite and deterministic.
+
+
+## 13. Matrix maintenance and traceability
+
+- Test identifiers are globally unique within this document. Rectangle cases use the `RECT-` prefix; `RC-` remains reserved for Ray/Circle.
+- Section 11 remains the coordinate-frame preconditions section; the added primitive-family cases are section 12.
+- Every case in sections 2–8 and 12 is authored only. The execution ledger explicitly includes the added primitive families and records all as unexecuted.
+- Before converting specifications to executable tests, resolve open policy alternatives (zero-radius semantics, negative scale, boundary contact, curve extrapolation, equal arc angles and multi-turn arcs) into a versioned product contract. An expected result that still contains alternatives is a decision prompt, not a final assertion.
