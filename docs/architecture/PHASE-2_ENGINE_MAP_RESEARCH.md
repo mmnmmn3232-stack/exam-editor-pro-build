@@ -361,3 +361,20 @@ No Flutter SDK/device runtime is available in this work session. The new tests a
 ### PoC-02 test source correction
 
 The malformed-formula smoke test was adjusted to avoid a `const` wrapper around the widget tree (`Math.tex` construction is not assumed to be const). Corrective commit: `958ba05837fd761f49cb788bcebe04d1879217a5`. This source-level adjustment is not a test execution result; the Flutter suite remains unrun.
+
+
+## 16. PoC-03 — Canvas gesture prototype added
+
+**Updated:** 2026-11-19  
+**Status:** Coordinate tests and widget gesture prototype authored; runtime execution pending.
+
+- Prototype file: `test/engine_poc/canvas_gesture_poc_test.dart`
+- Initial commit: `f6168cf1832ff16a7f4b25cad04ed2ac435e115d`
+- Assertions strengthened in: `23f10dffebf684d71ecd04984fa84fe9a6699f05`
+- The widget prototype uses a single page-space rectangle, fixed viewport zoom/pan, inverse coordinate mapping, tap selection, drag movement, and a test-visible state label. It asserts selection and page-space movement (screen drag delta is divided by zoom).
+- This remains an isolated prototype in tests. No production editor code was touched; resize handles, multi-select, snapping, z-order, pan gestures, undo/redo and page scrolling are not yet covered.
+
+
+### Canvas decision direction (provisional)
+
+Prefer a product-owned page/canvas layer based on Flutter `CustomPaint`/`Canvas`, with the document model retaining page-space logical coordinates. Transform only at the viewport boundary; selection and manipulation geometry should be derived from canonical element/page geometry, not stored in screen coordinates. The prototype package `canvas_editor_flutter` remains a comparison candidate but is not selected. This preserves the specialized exam document schema and pagination while avoiding premature adoption of a general scene-editor model.
