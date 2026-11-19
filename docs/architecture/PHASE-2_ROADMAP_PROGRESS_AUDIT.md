@@ -86,3 +86,8 @@ Page & Canvas research is underway in:
 It is a research draft. Its recommendation is a product-owned finite page workspace using Flutter native canvas/painting primitives with a separate camera/viewport and interaction overlays. Native InteractiveViewer is a baseline/challenger for camera behavior, not an approved production dependency. The document includes a source-based legacy audit of `ExamPage`/`ExamElement` coordinates and current raster PDF capture behavior.
 
 Next actions are to continue Page & Canvas research and refine its coordinate/transform and gesture contracts, then continue through the corrected sequence. Phase 2 remains open until all closure criteria are resolved or explicitly deferred with rationale.
+
+
+## Update — 2026-11-19 Canvas transform/gesture research expanded
+
+Page & Canvas research now includes a formal scale/translation transform contract, inverse hit-test conversion, round-trip tolerance criteria, focal-point zoom invariant, finite-camera bounds requirements, camera command list, explicit gesture ownership/lifecycle, viewport-stable snapping and touch thresholds, and a native InteractiveViewer vs camera-only challenger disposition. These are documented requirements/recommendations, not runtime validated. The engine remains open; no package approved and no Phase 3 work started.
