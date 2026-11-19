@@ -77,13 +77,13 @@ Geometry must be deterministic and robust near degeneracy:
 Current pub.dev documentation advertises immutable point/line/circle/ellipse/rectangle/triangle/polygon/quadrilateral/arc/ray/ring/capsule/polyline/Bezier/spline types, transformations, containment, intersections and triangle centers. The 1.x rewrite is a breaking redesign, and its documentation describes a MIT license.
 **Strengths:** broad useful 2D primitive coverage; immutable value models; potentially reusable calculations; pure Dart and Flutter-compatible.
 **Risks:** verify edge-case numerical behavior, intersection semantics/tolerances, angle convention and API stability; its shape model may not represent our semantic constraints/derived constructions; tests in package do not establish product correctness.
-**Disposition:** leading utility-library candidate for a focused audit and adapter PoC; not canonical document schema.
+**Disposition:** source-audited but not approved as correctness authority. No dependency installed; isolated helpers only remain a future possibility behind product-owned validation and tests.
 
 ### Ramanujan (Dart)
 Documentation describes a pure-Dart vector geometry library with points, rectangles, circles, ellipses, affine transforms, line/arc/Bezier segments, analytical intersection operations, splitting, and overlap analysis.
 **Strengths:** analytical methods and segment operations may be useful for precise vector rendering and geometry queries.
 **Risks:** package maturity, API/version/license, required subset and robustness of intersection cases need verification; not an exam semantic model.
-**Disposition:** technical challenger to geometry_kit for analytical/path operations; no adoption.
+**Disposition:** excluded from the adoption shortlist pending verifiable source provenance and maintainer identity; retain only as a documented unverified reference, not an active challenger.
 
 ### Jet CAD 2D
 The package describes a pure-Dart CAD document model with scene tree, entities, geometry stores, spatial index, picking/snapping, command-based undo, and a deterministic file format.
@@ -194,7 +194,7 @@ No test has been executed. This corpus is a test plan for a later PoC.
 
 ## 11. Preliminary decision
 
-**Recommendation:** keep Geometry Engine's semantic model, validation, construction relationships, educational labels and export contracts product-owned. Audit geometry_kit first for pure math utilities, with Ramanujan as analytical-geometry challenger. Use packages only for isolated calculations if tests pass and licenses/SDK are compatible. Do not import generic drawing or CAD document models as the canonical exam schema.
+**Recommendation:** keep Geometry Engine's semantic model, validation, construction relationships, educational labels and export contracts product-owned. Do not select a geometry package at this stage. geometry_kit has completed a static source/test audit and is not approved as correctness authority. Ramanujan is excluded from the adoption shortlist because its published source repository cannot currently be verified. Any future package use must be isolated behind product-owned validation and tests. Do not import generic drawing or CAD document models as the canonical exam schema.
 
 The initial product should focus on precise static and editable diagrams and selected construction helpers. Full dynamic geometry, loci, theorem automation, projective/non-Euclidean systems and CAD are deferred unless a future requirement proves their value.
 
@@ -553,7 +553,7 @@ Unoriented intersection classification must be invariant under a consistent refl
 The product-owned intersection matrix now states this precondition. Final coordinate-frame, unit and serialization precision decisions must be reviewed jointly with Page & Canvas, Document Core, Text and PDF & Print before numerical constants or angle fixtures are frozen. No implementation or Phase 3 authorization follows from this research update.
 
 
-## 13. Expanded static source audit — remaining primitive families (2026-11-19)
+## 14. Expanded static source audit — remaining primitive families (2026-11-19)
 
 **Evidence boundary:** Static inspection of upstream samderlust/geometry_kit repository main at commit d8a2def8d2c136be2572ad3c66c5e292acdf407f, including rectangle.dart, triangle.dart, quadrilateral.dart, ring.dart, capsule.dart, polyline.dart, bezier.dart, spline.dart, arc.dart, units.dart, and corresponding tests. Source/test review only; no Dart tests were executed. This repository HEAD declares package version 1.3.0, while pub.dev stable versions still lists 1.2.2 as latest. These are distinct provenance states.
 
@@ -607,3 +607,12 @@ The product-owned intersection matrix now states this precondition. Final coordi
 The expanded audit adds correctness and semantic gaps beyond the previously reviewed line/circle/ray/polygon/ellipse/arc core. The package remains not approved as correctness authority. At most, isolated helpers may be reconsidered behind product-owned validation/adapters after the independent test matrix and cross-engine coordinate contract are closed. Do not add the dependency or build production geometry on it at this stage.
 
 **Test status:** Upstream tests were read statically; none were executed in this work session. All product-owned matrix cases remain specifications, not passing tests.
+
+
+## 15. Ramanujan provenance decision (2026-11-19)
+
+Current pub.dev metadata identifies ramanujan 1.0.0, minimum Dart SDK 3.12, BSD-3-Clause license, dependencies fraction and polynomial, and an unverified uploader. Its published documentation advertises broad analytical segment intersections, coincidence overlap, boolean path operations, offsets and stroke expansion. The generic Segment.isPointOn operation is explicitly listed as unfinished in package TODOs. These are publisher-authored descriptions, not independently verified implementation evidence.
+
+The previously linked GitHub repository URL, https://github.com/tejainece/ramanujan, was rechecked and returned HTTP 404 through the connected GitHub source fetch. No maintainer-confirmed alternate repository, authenticated source tree, source tests, CI history or verifiable commit provenance was found in this review. Package documentation/API pages are available, but they do not substitute for source inspection.
+
+**Decision:** Ramanujan is **excluded from the geometry adoption shortlist** for now. It may remain in the research notes as an unverified reference only. Reconsideration requires an official source repository or authenticated source archive tied to the published 1.0.0 package, inspectable tests/CI, confirmed license and provenance. No dependency has been added and no correctness claim is made about its implementation.
