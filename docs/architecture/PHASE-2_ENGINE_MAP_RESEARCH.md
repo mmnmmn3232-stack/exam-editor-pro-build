@@ -797,3 +797,23 @@ No production schema changes or dependencies were made during this audit.
 
 ### Arc selection semantics refined
 Code review of the latest Geometry PoC confirms that arc hit-testing now falls back to endpoint distance when the pointer angle lies outside the sweep. This makes arc endpoints selectable within tolerance without treating the entire circle as selectable. A dedicated endpoint-near/outside-sweep test was present in the latest fetched source and was reviewed alongside positive/negative sweep, zero sweep and full-circle tests. Latest fetched Geometry source blob: `943d270d83ed857044e9a58d27843c2b9a7c4807`. These tests remain unexecuted.
+
+
+## 27. Chemistry engine source cross-check — offline rendering and mhchem candidates
+
+**Updated:** 2026-11-19  
+**Status:** Candidate review only; corpus PoC still required.
+
+- `flutter_tex` currently advertises MathML/TeX/LaTeX/AsciiMath and offline math/chemistry rendering. Its options include a Flutter-based Math2SVG path and a WebView-based TeXView path. This creates a key PoC question: which path actually supports the chemistry corpus offline with acceptable Android release behavior, SVG/vector export and initialization overhead?
+- `val_latex` advertises pure-Dart rendering, broad command/environment coverage and mhchem chemistry. Its package maturity and claims require verification against our corpus; do not assume advertised breadth equals compatibility.
+- `flutter_ai_chat_markdown` documents an mhchem transform that converts `\\ce{}` input into plain LaTeX for `flutter_math_fork`, including formulas, subscripts/superscripts, arrows, state symbols and ionic charge. This is useful as a transform reference, but the chat package itself is not selected as our renderer.
+
+### PoC decision criteria
+Compare the current `flutter_math_fork` baseline with one challenger using the exact same corpus and rendering/export targets. Evaluate equation parsing, chemistry syntax, Arabic adjacent text, malformed-input fallback, RTL, offline release mode, render latency, repeated-formula memory, widget lifecycle, and PDF parity. A separate WebView implementation must demonstrate it does not rely on remote network assets after installation.
+
+### Source links
+- https://pub.dev/packages/flutter_tex
+- https://pub.dev/packages/val_latex
+- https://pub.dev/documentation/flutter_ai_chat_markdown/latest/index.html
+
+No package or dependency was changed.
