@@ -311,3 +311,48 @@ Next: create a minimal PR targeting main only if/when the user approves the inte
 
 Keep flutter_math_fork as the baseline because it is already in the project. Add val_latex_flutter to the shortlist as a high-priority challenger based on its published RTL, source-span, chemistry and compatibility claims; do not adopt it until corpus tests and build checks verify those claims. Keep flutter_tex as a fallback candidate for broad format coverage, but treat its WebView path and offline setup as explicit cost/risk points. No winner is selected in this research-only update.
 
+
+
+## 15. PoC-02 — math renderer corpus tests authored; PoC-03 Canvas transform tests started
+
+**Updated:** 2026-11-19  
+**Status:** Test sources committed; execution pending in Flutter environment. No production dependency or engine implementation changed.
+
+### PoC-02 test artifact
+
+- File: `test/engine_poc/math_renderer_poc_test.dart`
+- Commit: `16022fd86bca131f0ab02f969986938e9c581b1b`
+- Test scope: mount the existing `flutter_math_fork` `Math.tex` widget under an RTL Flutter tree for representative formula strings, plus malformed-input containment.
+- Corpus: inline expression, fraction, nested fraction, root, indexed root, scripts, limit, matrix, cases, chemistry notation, malformed/incomplete input.
+- Important limitation: these are widget smoke tests only. They do not measure pixel fidelity, formula correctness, RTL math ordering, selection/editing, PDF parity, performance, APK size, or prove every formula is supported. The chemistry case may expose unsupported syntax and is intentionally a candidate test, not a pass claim.
+
+### Research update — renderer shortlist
+
+Current pub.dev documentation advertises `val_latex_flutter` as pure Dart/native Flutter, no WebView, inline formula text, wrapping, selection and source-span interaction, with a compatibility library for `flutter_math_fork` API shapes. It is very new (0.1.x), so maturity and correctness remain major risks. `flutter_tex` currently advertises offline support and a pure Flutter Math2SVG path in addition to WebView TeXView; claims require local setup and runtime verification. Existing `flutter_math_fork` remains the lowest-risk baseline because it is already used by the application. Research links: https://pub.dev/documentation/val_latex_flutter/latest/ ; https://pub.dev/documentation/flutter_tex/latest/ ; https://pub.dev/documentation/flutter_math_fork/latest/.
+
+### PoC-03 test artifact — Canvas coordinate mapping and hit-test bounds
+
+- File: `test/engine_poc/canvas_transform_poc_test.dart`
+- Commit: `b6e54dbdaab77f19e61a838ec5d2da9bb1242ed9`
+- Scope: pure helpers for page-to-viewport mapping, inverse mapping, rectangle transformation, inclusive edge hit-testing, and round-trip stability at several zoom levels.
+- These are coordinate contract tests, not a canvas UI implementation. They deliberately validate the core mapping first, before gesture/render integration.
+
+### Canvas architecture findings
+
+Flutter `Canvas` supports a transformation matrix and save/restore; `CustomPainter` supports painting and hit testing in the painter coordinate system. This makes a product-owned Canvas with explicit page-space coordinates a viable baseline, while interaction state and selection should be separate from paint operations. Reference documentation: https://api.flutter.dev/flutter/dart-ui/Canvas-class.html and https://api.flutter.dev/flutter/rendering/CustomPainter-class.html.
+
+A third-party `canvas_editor_flutter` package is now a research candidate. It includes scene editing, selection, movement, snapping, viewport controls, layers, history and export, but it is a general scene editor with its own document/core/rendering model and UI assumptions. Its integration cost and fit to our exam-specific model, A4 pagination, Arabic text, and existing document schema must be assessed before considering it. Do not adopt or add it to dependencies in this PoC.
+
+### Canvas PoC next gates
+
+1. Execute the pure coordinate tests.
+2. Add gesture tests for tap selection, drag movement, resize handles, pan/zoom and pointer-to-page mapping using a widget-level prototype.
+3. Verify snapping/alignment and z-order hit selection with at least 3 overlapping primitives.
+4. Confirm selection/manipulation geometry remains in page logical coordinates and transforms only at viewport boundary.
+5. Compare a minimal product-owned prototype with `canvas_editor_flutter` package integration effort; score fit, schema control, A4/page flow, RTL text, undo/redo, accessibility, offline, dependency and APK size.
+6. Keep the page/document schema authoritative; do not migrate to a scene package's document model unless a proof shows a clear net benefit.
+
+
+### Execution caveat
+
+No Flutter SDK/device runtime is available in this work session. The new tests are authored and committed, but remain **unexecuted**. The stage-2 document must not mark PoC-02 or PoC-03 as validated until actual test output or device evidence is recorded.
