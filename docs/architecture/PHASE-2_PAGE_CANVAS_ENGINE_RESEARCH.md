@@ -456,3 +456,12 @@ A4's legacy stored dimensions of 595 × 842 are rounded approximations, not exac
 - Conversion examples: https://madegooddesigns.com/tools/paper-sizes/
 
 **Status:** unit recommendation and paper preset research documented. Canonical unit approval must be cross-engine (Document Core, Text, PDF & Print) rather than a Canvas-only decision.
+
+
+## 25. Cross-engine coordinate contract review (2026-11-19)
+
+A dedicated review draft now consolidates the coordinate/unit/angle boundary across Page & Canvas, Document Core, Geometry, Text and PDF & Print: `PHASE-2_COORDINATE_UNIT_ANGLE_CONTRACT_REVIEW.md`.
+
+The draft proposes (not approves) a page-local top-left origin with +X right/+Y down, PDF-point page units with double precision, exact-mm paper presets, preservation of legacy 595×842 values, and an explicit reflection adapter to a local Y-up mathematical frame. It also records the incompatibility between the Geometry PoC's +Y-down positive sweep and geometry_kit Arc's mathematical CCW convention.
+
+P1–P8 remain open. In particular, no canonical origin, unit, precision, arc serialization frame, or legacy migration has been approved. The draft's acceptance tests are requirements only and remain unexecuted.
