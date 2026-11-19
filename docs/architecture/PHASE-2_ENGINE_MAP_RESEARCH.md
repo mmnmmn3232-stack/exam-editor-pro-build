@@ -842,3 +842,14 @@ Render a minimal A4 sample with Arabic RTL text, selectable text, mathematical e
 
 ### Conclusion
 Current export is functional as a visual raster PDF with embedded editable project payload; it is not yet a vector/text PDF engine. The PDF renderer is a critical architecture PoC and must not be considered solved by the existing export path.
+
+
+## 25. Chemistry smoke-test corpus expanded
+
+**Updated:** 2026-11-19  
+**Status:** Additional test cases authored; execution pending.
+
+- Expanded the existing Math renderer widget smoke-test corpus with hydroxide, ammonium/hydroxide reaction, gas state notation, and iron oxidation-state notation examples.
+- The cases intentionally probe mhchem-style support in the currently installed flutter_math_fork. They are not assertions that the renderer supports the syntax; mounting without exception is a limited widget smoke gate only.
+- Artifact: `test/engine_poc/math_renderer_poc_test.dart`; update commit `483e373b6f3894c895a54c18f1b086b9abc8d830`.
+- Chemistry-specific correctness, typography, source editing, visual rendering, PDF output, and offline runtime remain unverified without executing the tests and inspecting rendered output.
