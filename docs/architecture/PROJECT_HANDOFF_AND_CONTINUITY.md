@@ -461,3 +461,9 @@ A new review artifact is available: `PHASE-2_COORDINATE_UNIT_ANGLE_CONTRACT_REVI
 Important conflict recorded: Geometry PoC positive sweep currently follows Y-down screen coordinates, whereas geometry_kit Arc documents mathematical counter-clockwise sweep. The adapter and serialization frame must be explicit.
 
 P1–P8 are still open proposals, not approved decisions. No canonical migration, production implementation, dependency selection, test execution or Phase 3 work has occurred. Next: review each proposal against Document Core's actual schema and PDF & Print implementation, then define numeric/serialization bounds and owner sign-off before finalizing executable geometry fixtures.
+
+### Additional contract review — Document Core and PDF & Print
+
+The coordinate review was cross-checked against the current legacy model and export path. ExamDocument is versioned JSON in SQLite; ExamPage defaults to 595×842 logical units and ExamElement carries flat geometry/style/content fields. Typed question/page-fragment schema is not approved. Existing values must be preserved through an explicit compatibility adapter.
+
+Current PDF export captures the rendered page as an image and embeds it in PDF with an editable project payload. It is a raster visual export, not vector/text PDF proof. Exact MediaBox, selectable text, Arabic shaping parity, font embedding, extraction and physical-print behavior remain unverified. P2/P3/P7/P8 remain open; no migration or production changes authorized.
