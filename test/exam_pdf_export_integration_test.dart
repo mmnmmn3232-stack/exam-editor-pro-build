@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:image/image.dart' as img;
 import 'package:syncfusion_flutter_pdf/pdf.dart' as sfpdf;
 
 import 'package:professional_exam_editor/data/exam_pdf_export_service.dart';
@@ -11,9 +12,9 @@ void main() {
   test('editor export creates a multi-page portable PDF with editable project data', () async {
     final directory = await Directory.systemTemp.createTemp('exam-export-test-');
     try {
-      final imageBytes = base64Decode(
-        'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/p0sAAAAASUVORK5CYII=',
-      );
+      // Generate a checksum-valid PNG fixture instead of relying on a
+      // hand-copied base64 sample that can be corrupted silently.
+      final imageBytes = img.encodePng(img.Image(width: 2, height: 2));
       final imageFile = File('${directory.path}/question-image.png');
       await imageFile.writeAsBytes(imageBytes, flush: true);
 
