@@ -467,3 +467,18 @@ P1–P8 are still open proposals, not approved decisions. No canonical migration
 The coordinate review was cross-checked against the current legacy model and export path. ExamDocument is versioned JSON in SQLite; ExamPage defaults to 595×842 logical units and ExamElement carries flat geometry/style/content fields. Typed question/page-fragment schema is not approved. Existing values must be preserved through an explicit compatibility adapter.
 
 Current PDF export captures the rendered page as an image and embeds it in PDF with an editable project payload. It is a raster visual export, not vector/text PDF proof. Exact MediaBox, selectable text, Arabic shaping parity, font embedding, extraction and physical-print behavior remain unverified. P2/P3/P7/P8 remain open; no migration or production changes authorized.
+
+
+## Continuity — source-backed coordinate contract disposition (2026-11-19)
+
+Read `lib/models/exam_document.dart`, `lib/features/editor/exam_editor_page.dart`, document round-trip tests, RTL Text PoC and Text/PDF research notes.
+
+Key facts:
+- ExamPage defaults to 595×842 doubles; ExamElement persists x/y/width/height doubles. Neither stores unit ID, origin, axis direction or frame version.
+- ExamDocument schemaVersion defaults to 1; page/settings data are JSON in document_json. Existing tests cover ordinary round-trip but not broad fractional/legacy migration precision.
+- Generic PDF import normalizes text bounds using 595/sourceWidth and 842/sourceHeight.
+- PDF export captures the on-screen RepaintBoundary to PNG and embeds it in fixed PdfPageFormat.a4 using BoxFit.contain. An editable JSON attachment is separate from the raster visual page.
+- RTL TextPainter/TextField PoC explicitly sets RTL, but the persisted element model has no paragraph-direction/run/font/line-metric contract. Raster PDF export does not prove PDF shaping or selectable text.
+- SDK constraint is Dart >=3.4.0 <4.0.0.
+
+P1 open; P2 open (PDF points not approved); P3 approved only as non-destructive preservation requirement; P4 open; P5 deferred until typed geometry schema; P6 open; P7 open; P8 blocked pending canonical PDF renderer and evidence. No schema or code changes made. Continue with explicit legacy fixture coverage and cross-engine review; do not start migration or Phase 3.
