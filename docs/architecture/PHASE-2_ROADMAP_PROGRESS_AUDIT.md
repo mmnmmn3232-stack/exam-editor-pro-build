@@ -142,3 +142,15 @@ Progress classification: **specification authored; executable tests not authored
 Cross-review of Page & Canvas, Engine Map and Geometry research confirms that canonical page origin, axis direction, unit and precision remain unresolved. PDF points are a candidate recommendation only; legacy 595×842 page dimensions are rounded and require explicit compatibility handling against exact A4 dimensions. The Geometry PoC's Y-down positive arc sweep is a prototype convention, not a product-wide decision.
 
 The intersection matrix now records that unoriented classifications must be reflection-invariant, while signed angles, arc sweeps, winding and left/right semantics require explicit coordinate-frame rules and reflection fixtures. Freeze neither angle semantics nor numeric thresholds before the Page & Canvas / Document Core / Text / PDF cross-engine review. Geometry remains open; no package approved; Phase 3 not started.
+
+
+## Update — Geometry source audit expanded and Ramanujan disposition (2026-11-19)
+
+- Rechecked upstream geometry_kit repository main at commit d8a2def8d2c136be2572ad3c66c5e292acdf407f and expanded static review to Rectangle, Triangle, Quadrilateral, Ring, Capsule, Polyline, Bézier, Spline, Arc and unit helpers plus corresponding test files.
+- Newly documented risks include negative/non-finite dimensions and radii, collinear triangle circumcenter division, scale-dependent fixed epsilons, vacuous convexity for all-collinear quadrilaterals, unsupported concave/self-crossing containment assumptions, zero-length polyline division, fixed-step curve-length approximation, ignored Spline alpha parameter, and incomplete arc multi-turn/equal-angle semantics.
+- pub.dev currently lists geometry_kit 1.2.2 as the latest stable release, while the inspected repository main pubspec declares 1.3.0. Treat the source HEAD and published stable artifact as different versions; no 1.3.0 publication is inferred.
+- geometry_kit remains not approved as correctness authority. No dependency was added and no upstream or product test was executed.
+- Ramanujan 1.0.0 metadata confirms Dart >=3.12, BSD-3-Clause, dependencies fraction/polynomial and an unverified uploader. Its linked GitHub source repository returned 404 on recheck; no authenticated alternate source/tests/CI were established. Decision: exclude it from the adoption shortlist pending verifiable provenance.
+- Product-owned intersection/primitive matrix expanded with rectangle, triangle/quadrilateral, ring/capsule, polyline, Bézier/spline, arc/unit and transform/reflection cases. These remain authored specifications only.
+
+**Progress classification:** Source/test audit expanded (static only); candidate decision documented; matrix specification expanded. Runtime tests, fuzzing, benchmarks, PDF/device validation and cross-engine coordinate contract remain pending. Geometry remains open; Phase 2 remains open; Phase 3 not started.
