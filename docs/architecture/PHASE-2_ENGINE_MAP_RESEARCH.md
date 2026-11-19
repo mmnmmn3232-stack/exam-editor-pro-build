@@ -1111,3 +1111,43 @@ A package is not selected because it is feature-rich or popular. Prefer the smal
 
 ### Technology direction
 Keep `pdf` + `printing` as the first vector/text PoC target. The architecture should render canonical document data independently of the screen widget tree. If Arabic shaping, complex content or font embedding fail, investigate targeted alternatives rather than replacing the entire export stack prematurely.
+
+
+## 46. Assets Engine — approved image lifecycle decision
+
+**Approved:** 2026-11-19  
+**Status:** Engineering decision approved for Phase 2 architecture; implementation remains deferred until the execution phase.  
+**Decision:** Adopt the managed, ID-based image lifecycle below as the Assets Engine contract. This supersedes path-only image identity as the target architecture.
+
+
+### Required lifecycle
+1. Acquire images from camera or gallery using the existing picker baseline.
+2. Recover interrupted Android picker operations at app startup using `retrieveLostData()` and route recovered results through the same validation/import pipeline.
+3. Validate image readability, supported MIME/type, file size and pixel dimensions. Reject or safely handle unsupported, malformed and oversized files; do not crash the editor.
+4. Copy accepted bytes into app-owned permanent storage. Temporary picker/cache paths must not be canonical storage.
+5. Assign a generated stable asset ID that is independent of file name and absolute path. Use safe managed filenames; keep path as internal storage metadata only.
+6. Register metadata in the asset catalog (at minimum: ID, relative managed path, MIME/type, dimensions, byte size, checksum, creation/import source, and optional original/optimized variant information).
+7. Exam elements reference the stable asset ID, never a temporary picker path. Asset resolution is centralized and returns explicit missing/corrupt states.
+8. Backup/export packages include the image bytes and metadata for assets actually referenced by the document/package. Restore validates payloads and resolves IDs without relying on the originating device's paths.
+9. Delete an asset only after a reference check confirms that no document, reusable content, or in-progress operation depends on it. Cleanup is conservative; unresolved references prevent deletion.
+
+### Integrity and recovery safeguards
+- Import/copy and registry update should be designed to avoid dangling references: validate first, copy to managed storage, then register; handle failures and rollback/cleanup safely.
+- Restore/import should validate the manifest and file contents, use integrity checks (checksum where adopted), and avoid partially replacing a valid document on failure.
+- Preserve image clarity for exam diagrams, text and labels. Compression/normalization is optional and evidence-driven; retain originals when practical.
+- Deduplicate by checksum only if implemented safely; stable IDs remain the document-facing identity and must not be derived from a mutable path.
+- Missing, unreadable or corrupt assets should surface a recoverable placeholder/status rather than silently disappear or crash rendering.
+
+### PoC and implementation acceptance tests
+- Camera and gallery intake; interrupted-picker recovery.
+- Unsupported format, corrupt bytes, excessive file size/dimensions and copy failure.
+- Managed-file persistence after cache cleanup/restart.
+- Stable ID survives rename/move of internal file; multiple references resolve to one asset record.
+- Duplicate-content behavior and checksum integrity.
+- Missing/corrupt-file resolution and recoverable UI state.
+- Backup/export includes only referenced assets and restores them; path independence across devices.
+- Reference-aware cleanup does not delete used assets and safely removes true orphans.
+- Import/restore failure does not leave a document pointing to an unregistered or partial asset.
+
+### Scope and implementation status
+This decision adds no dependency and changes no production code during Phase 2. `image_picker`, `path_provider`, and app-private permanent storage remain candidates/baseline; exact registry/storage mechanics will be finalized through contracts and PoC evidence. The earlier in-memory portability PoC is insufficient to prove file lifecycle, Android recovery, atomicity, or cleanup; those tests remain outstanding.
