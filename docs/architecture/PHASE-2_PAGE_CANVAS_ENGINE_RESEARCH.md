@@ -423,3 +423,36 @@ Open items:
 - finalize renderer and PDF/export integration contracts.
 
 **No dependency has been added. No runtime tests were executed.**
+
+
+## 24. Paper preset and unit decision research
+
+ISO 216 defines A-series trimmed paper sizes in millimeters. PDF uses points (1 point = 1/72 inch; 1 inch = 25.4 mm). A4 is 210 × 297 mm, which converts to approximately 595.28 × 841.89 PDF points. Rounded print-oriented tables commonly represent A4 as 595 × 842 points.
+
+### Proposed canonical page units
+**Recommendation for Document Core review:** store page dimensions and element geometry in PDF points (72 points per inch), with double precision. This aligns page geometry with PDF output and minimizes export conversion. UI pixels/logical Flutter pixels remain render-only; viewport scale is separate. Text font sizes remain typographic points and must not be conflated with element geometry.
+
+Use exact millimeter preset definitions as the authoritative source values, and convert to points using the exact 72/25.4 factor when materializing the canonical page dimensions. This avoids repeated rounding and makes orientation a width/height swap. Custom page dimensions should preserve user-entered physical units and normalize once.
+
+### Reference presets (portrait; orientation can swap)
+| Preset | ISO dimensions (mm) | Approx. PDF points |
+|---|---:|---:|
+| A3 | 297 × 420 | 841.89 × 1190.55 |
+| A4 | 210 × 297 | 595.28 × 841.89 |
+| A5 | 148 × 210 | 419.53 × 595.28 |
+
+A4's legacy stored dimensions of 595 × 842 are rounded approximations, not exact dimensions. Existing documents must be preserved through an explicit legacy compatibility adapter; do not silently normalize legacy geometry during load/save. Conversion should be an explicit migration, validated against visual placement and PDF print output.
+
+### Preset implementation requirements (future Phase 3)
+- Paper format ID (e.g., ISO_A4), physical width/height and orientation are explicit page metadata; never infer format solely from dimensions after custom edits.
+- Orientation change swaps page bounds only according to an explicit behavior (preserve content coordinates, rotate content, or reflow); this remains a product decision to test and specify.
+- Custom dimensions, page margins and print-safe guides are distinct: page size is physical media; margins are layout guides/constraints and should not silently shrink the page.
+- PDF page MediaBox must match canonical physical page dimensions; viewport scale must never affect it.
+- Tests cover preset values, orientation, unit conversion, custom dimensions, legacy rounded A4 documents and export page boxes.
+
+### Evidence
+- ISO 216 A-series dimensions: https://cdn.standards.iteh.ai/samples/36631/c0883203ea25445c9992bb09343620c5/ISO-216-2007.pdf
+- PDF/PostScript point conversions and rounded paper sizes: https://efi.my.site.com/community/s/article/International-standard-paper-sizes-in-PostScript-and-PDF?language=en_US
+- Conversion examples: https://madegooddesigns.com/tools/paper-sizes/
+
+**Status:** unit recommendation and paper preset research documented. Canonical unit approval must be cross-engine (Document Core, Text, PDF & Print) rather than a Canvas-only decision.
