@@ -46,7 +46,7 @@ void main() {
   testWidgets('PoC-02: malformed formula mounts without taking down editor',
       (tester) async {
     await tester.pumpWidget(
-      const MaterialApp(
+      MaterialApp(
         home: Scaffold(
           body: Center(child: Math.tex(r'\frac{a}{')),
         ),
