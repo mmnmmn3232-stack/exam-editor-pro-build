@@ -264,3 +264,38 @@ No package is approved for production. This research is not closed. Next researc
 3. compare native InteractiveViewer with a camera-only challenger through a focused PoC;
 4. refine engine contracts and integration with Text, Geometry, Assets, Exam/Question and PDF;
 5. update the central Phase 2 roadmap and final deliverable checklist after the canvas research is sufficiently reviewed.
+
+
+## 16. Legacy editor audit — repository evidence
+
+**Reviewed:** 2026-11-19  
+**Files inspected:** `lib/models/exam_document.dart`, `lib/features/editor/exam_editor_page.dart`  
+**Status:** Static source inspection only; no runtime/device validation.
+
+### Verified existing model
+- `ExamPage` stores page width and height (defaults 595 × 842 logical units), imported-PDF flag, and elements.
+- `ExamElement` stores stable element ID, type, x/y, width/height, content, style flags and alignment, optional question-group ID, and segment index/count.
+- The model comment identifies coordinates as logical A4 points; actual page defaults are approximations (595 × 842), so future coordinate contract must specify exact units and tolerances.
+- ExamDocument serializes pages and sheet settings as JSON inside the database record and includes schemaVersion.
+- Editor currently maintains pages and sheet settings in local state and saves document snapshots to SQLite.
+
+### Verified current editor/export behavior
+- The editor's PDF export temporarily switches active page, obtains a RenderRepaintBoundary from the on-screen paper widget, captures it to an image at a calculated pixel ratio (target width about 2480 px), and inserts the raster page into a PDF A4 page.
+- Export therefore depends on the rendered widget/page boundary and is not a canonical-model vector/text PDF renderer yet.
+- The inspected code contains element addition and question placement calculations using page-local coordinates, but this audit excerpt does not establish the complete gesture/hit-test implementation or performance behavior.
+- Imported PDFs are normalized to page dimensions around 595 × 842 points during generic import in the inspected code path; current generic PDF import is limited to three pages. These are legacy workflow constraints to assess, not necessarily future product limits.
+- Branding logo path and imported image/page background paths are currently file-path based in portions of the model/payload; stable asset identity is a separately approved future Assets Engine requirement.
+
+### Migration implications
+1. Preserve existing page width/height and element x/y/width/height values through an explicit legacy adapter; do not silently rescale or reinterpret them.
+2. Treat the current 595 × 842 dimensions as legacy approximations. New exact page-format definitions must use explicit mapping and a migration decision (including tolerance/rounding) rather than assuming they equal exact A4.
+3. Establish canonical page units and coordinate origin before implementing camera/zoom, snapping, hit testing, selection and transforms.
+4. Replace widget-capture PDF dependency only through a separate PDF & Print engine migration; Canvas must not force a simultaneous PDF rewrite.
+5. Keep imported-PDF page limits and raster/background behavior as documented legacy behavior until a product decision is made; do not carry these limits forward automatically.
+6. The inspected source does not provide evidence that transform, multi-select, snapping, gesture arbitration or camera architecture is already implemented. These remain open research/PoC tasks and must be verified against the full source before asserting absence.
+
+### Evidence files
+- `lib/models/exam_document.dart`
+- `lib/features/editor/exam_editor_page.dart`
+
+This audit is a source-based baseline, not a complete legacy compatibility audit (Phase 3 remains separate).
