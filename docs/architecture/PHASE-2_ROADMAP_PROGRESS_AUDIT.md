@@ -106,3 +106,12 @@ Initial Geometry Engine candidate research is now documented in `docs/architectu
 ## Update — Geometry Engine numerical and construction research expanded (2026-11-19)
 
 Geometry research now distinguishes topological predicates from coordinate constructions, records a scale-aware centralized tolerance policy, rejects fixed epsilon as sufficient robustness, defines intersection outcome categories and a degeneracy fixture list, and recommends staged semantic constructions with provenance before any live dependency graph. geometry_kit remains the first narrow utility audit candidate; Ramanujan is the analytical challenger; Jet CAD 2D is a spatial/editing reference. No package adopted, no tests executed, and Geometry remains open.
+
+
+## Update — Geometry source audit and integration contracts (2026-11-19)
+
+The Geometry candidate audit advanced from package documentation review to source inspection for geometry_kit 1.3.0. The current source and tests are visible in the upstream repository. The audit identified fixed absolute tolerances and exact comparisons in topology-related methods, a tangent-intersection boolean inconsistency, and unguarded degenerate-input paths. Its tests are authored and visible but were not executed in this session. Its Dart SDK floor (3.5.0) is above this app's declared lower bound (3.4.0).
+
+Ramanujan 1.0.0's published API, BSD-3-Clause metadata, Dart 3.12 minimum and two direct dependencies were checked. Its linked GitHub repository currently returns 404, preventing independent source/test/CI inspection; publisher is marked unverified and the documented generic point-on-segment operation remains unfinished. It is not approved as a dependency.
+
+Initial ownership contracts are now documented for Geometry↔Canvas, Geometry↔Text and Geometry↔PDF & Print, while the canonical page unit remains a cross-engine decision. Geometry remains open; no package is selected, no runtime tests are claimed, and Phase 3 remains not started.
