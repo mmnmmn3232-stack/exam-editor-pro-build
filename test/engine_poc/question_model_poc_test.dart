@@ -70,18 +70,20 @@ class PoCExamQuestion {
         'parts': parts.map((part) => part.toMap()).toList(),
       };
 
-  factory PoCExamQuestion.fromMap(Map<String, dynamic> map) => PoCExamQuestion(
-        id: map['id'] as String,
-        type: PoCQuestionType.values.byName(map['type'] as String),
-        prompt: map['prompt'] as String,
-        marks: (map['marks'] as num).toDouble(),
-        options: (map['options'] as List<dynamic>? ?? const [])
-            .map((entry => PoCQuestionOption.fromMap(entry as Map<String, dynamic>))
-            .toList(),
-        parts: (map['parts'] as List<dynamic>? ?? const [])
-            .map((entry => PoCQuestionPart.fromMap(entry as Map<String, dynamic>))
-            .toList(),
-      );
+  factory PoCExamQuestion.fromMap(Map<String, dynamic> map) {
+    final optionData = map['options'] as List<dynamic>? ?? const [];
+    final partData = map['parts'] as List<dynamic>? ?? const [];
+    return PoCExamQuestion(
+      id: map['id'] as String,
+      type: PoCQuestionType.values.byName(map['type'] as String),
+      prompt: map['prompt'] as String,
+      marks: (map['marks'] as num).toDouble(),
+      options: optionData.map((entry) =>
+          PoCQuestionOption.fromMap(entry as Map<String, dynamic>)).toList(),
+      parts: partData.map((entry =>
+          PoCQuestionPart.fromMap(entry as Map<String, dynamic>))).toList(),
+    );
+  }
 }
 
 void main() {
