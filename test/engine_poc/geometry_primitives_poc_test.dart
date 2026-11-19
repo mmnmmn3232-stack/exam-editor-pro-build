@@ -93,6 +93,47 @@ class GeometryAngle {
   double get degrees => radians * 180 / math.pi;
 }
 
+
+/// Arc sweep uses radians. Positive sweep follows Flutter's screen coordinates
+/// (positive Y downward); negative sweep traverses the opposite direction.
+class GeometryArc extends GeometryPrimitive {
+  const GeometryArc({required this.center, required this.radius, required this.startAngle, required this.sweepAngle})      : assert(radius >= 0);
+  final ui.Offset center;
+  final double radius;
+  final double startAngle;
+  final double sweepAngle;
+
+  bool _angleOnSweep(double angle) {
+    if (sweepAngle.abs() >= 2 * math.pi) return true;
+    double normalize(double value) => (value % (2 * math.pi) + 2 * math.pi) % (2 * math.pi);
+    if (sweepAngle >= 0) return normalize(angle - startAngle) <= sweepAngle;
+    return normalize(startAngle - angle) <= -sweepAngle;
+  }
+
+
+  @override
+  bool hitTest(ui.Offset point, {double tolerance = 5}) {
+    final delta = point - center;
+    if ((delta.distance - radius).abs() > tolerance) return false;
+    if (delta.distance == 0) return radius <= tolerance && sweepAngle != 0;
+    return _angleOnSweep(math.atan2(delta.dy, delta.dx));
+  }
+}
+
+
+/// Immutable control-point collection; edits return a new value.
+class GeometryControlPoints {
+  GeometryControlPoints(Iterable<ui.Offset> points) : points = List.unmodifiable(points);
+  final List<ui.Offset> points;
+
+
+  GeometryControlPoints move(int index, ui.Offset next) {
+    final updated = List<ui.Offset>.of(points);
+    updated[index] = next; // Bounds are intentionally checked by List indexing.
+    return GeometryControlPoints(updated);
+  }
+}
+
 void main() {
   test('Geometry PoC: line hit-test uses segment distance and tolerance', () {
     const line = GeometryLine(ui.Offset(0, 0), ui.Offset(100, 0));
@@ -128,6 +169,30 @@ void main() {
     expect(triangle.hitTest(const ui.Offset(50, 30)), isTrue);
     expect(triangle.hitTest(const ui.Offset(50, 99), tolerance: 2), isTrue);
     expect(triangle.hitTest(const ui.Offset(50, 110), tolerance: 2), isFalse);
+  });
+
+
+  test('Geometry PoC: arc hit-test respects positive sweep', () {
+    const arc = GeometryArc(center: ui.Offset(0, 0), radius: 50, startAngle: 0, sweepAngle: math.pi / 2);
+    expect(arc.hitTest(const ui.Offset(50, 0), tolerance: 1), isTrue);
+    expect(arc.hitTest(const ui.Offset(0, 50), tolerance: 1), isTrue);
+    expect(arc.hitTest(const ui.Offset(-50, 0), tolerance: 1), isFalse);
+  });
+
+  test('Geometry PoC: arc hit-test respects negative sweep', () {
+    const arc = GeometryArc(center: ui.Offset(0, 0), radius: 50, startAngle: 0, sweepAngle: -math.pi / 2);
+    expect(arc.hitTest(const ui.Offset(0, -50), tolerance: 1), isTrue);
+    expect(arc.hitTest(const ui.Offset(0, 50), tolerance: 1), isFalse);
+  });
+
+  test('Geometry PoC: immutable control-point edit preserves other points', () {
+    const initial = [ui.Offset(0, 0), ui.Offset(10, 10), ui.Offset(20, 20)];
+    final model = GeometryControlPoints(initial);
+    final moved = model.move(1, const ui.Offset(15, 12));
+    expect(model.points[1], const ui.Offset(10, 10));
+    expect(moved.points[1], const ui.Offset(15, 12));
+    expect(moved.points[0], initial[0]);
+    expect(moved.points[2], initial[2]);
   });
 
   test('Geometry PoC: angle model computes 90 degrees', () {
