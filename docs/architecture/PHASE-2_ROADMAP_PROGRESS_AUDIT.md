@@ -96,3 +96,8 @@ Page & Canvas research now includes a formal scale/translation transform contrac
 ## Update — Page units and ISO paper preset research
 
 Page & Canvas research now documents ISO A3/A4/A5 preset dimensions, PDF point conversion, a recommendation to review PDF points as canonical page geometry across Document Core/Text/PDF, legacy A4 rounding compatibility, orientation/custom-size behavior, and future Phase 3 test requirements. This is a cross-engine recommendation, not yet a final approved unit decision.
+
+
+## Update — Geometry Engine research started
+
+Initial Geometry Engine candidate research is now documented in `docs/architecture/PHASE-2_GEOMETRY_ENGINE_RESEARCH.md`. It distinguishes semantic geometric objects and construction calculations from Canvas interactions and generic CAD/drawing packages, evaluates geometry_kit, Ramanujan, Jet CAD 2D, industrial_drawing_flutter, Mafs Flutter and regula2, and records a PoC corpus and licensing/SDK gates. This research is preliminary; no package adopted, no tests executed, and the engine remains open.
