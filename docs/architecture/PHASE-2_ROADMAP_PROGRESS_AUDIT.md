@@ -91,3 +91,8 @@ Next actions are to continue Page & Canvas research and refine its coordinate/tr
 ## Update — 2026-11-19 Canvas transform/gesture research expanded
 
 Page & Canvas research now includes a formal scale/translation transform contract, inverse hit-test conversion, round-trip tolerance criteria, focal-point zoom invariant, finite-camera bounds requirements, camera command list, explicit gesture ownership/lifecycle, viewport-stable snapping and touch thresholds, and a native InteractiveViewer vs camera-only challenger disposition. These are documented requirements/recommendations, not runtime validated. The engine remains open; no package approved and no Phase 3 work started.
+
+
+## Update — Page units and ISO paper preset research
+
+Page & Canvas research now documents ISO A3/A4/A5 preset dimensions, PDF point conversion, a recommendation to review PDF points as canonical page geometry across Document Core/Text/PDF, legacy A4 rounding compatibility, orientation/custom-size behavior, and future Phase 3 test requirements. This is a cross-engine recommendation, not yet a final approved unit decision.
