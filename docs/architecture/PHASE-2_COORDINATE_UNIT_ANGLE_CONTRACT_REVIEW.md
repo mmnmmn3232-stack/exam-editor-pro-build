@@ -152,3 +152,28 @@ This review has reconciled the existing engine documents and made conflicts expl
 - no package selection based on angle conventions;
 - no production geometry implementation;
 - no Phase 2 closure and no Phase 3 start.
+
+
+## 11. Legacy Document Core and PDF & Print cross-check
+
+The engine-map audit adds important constraints to the proposed contract:
+
+### Document Core
+- Current `ExamDocument` carries a schema version and stores page data/settings in a JSON payload in SQLite.
+- `ExamPage` stores width/height, imported-PDF marker and flat element list; `ExamElement` stores type/content, x/y/width/height and style/group metadata.
+- The legacy page defaults are 595 × 842 logical units; a model comment calls them logical A4 points, but they are rounded approximations.
+- A typed question model and page-fragment model are research/PoC directions, not an approved replacement schema. Existing flat elements and grouped segments must remain readable and preserved.
+- Consequently P2/P3 cannot be applied by simply changing the page dimensions or rewriting x/y values. A versioned compatibility adapter is required.
+
+### PDF & Print
+- The current export captures the rendered page as an image and embeds it in a PDF, while also carrying an editable project payload. It is a functional visual raster export, not proof of vector/text PDF fidelity.
+- The proposed PDF PoC explicitly calls for Arabic RTL text, selectable text, math, geometry, image and multiple pages; compare text extraction, font embedding, vector sharpness, page dimensions, image handling, file size, memory and physical print.
+- The current research does not yet establish that PDF MediaBox exactly follows physical A4 dimensions, nor that PDF text shaping/metrics match the Flutter TextPainter preview.
+- The PDF engine must render from canonical document data and must not depend on a captured editor viewport, zoom or pan. This is a target contract, not the current implementation.
+
+### Cross-engine implications
+- P2 (PDF-point canonical units) remains a proposal because existing persisted values are legacy logical units and current PDF output is raster-based.
+- P3 (legacy preservation) is mandatory before any coordinate migration.
+- P7 (Text metrics) remains open until the same Arabic/mixed-script corpus is measured in Flutter and exported through the selected PDF shaping path.
+- P8 (PDF mapping) remains open until MediaBox, vector/text output, font embedding, extraction and print checks are evidenced.
+- No existing raster export or TextPainter measurement should be described as proof that these gates pass.
