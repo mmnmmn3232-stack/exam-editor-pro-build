@@ -1,0 +1,9 @@
+{
+  "id": "legacy-imported-multipage-v1",
+  "title": "مستند قديم — صفحات PDF متعددة",
+  "subject": "الكيمياء",
+  "created_at": "2025-11-03T13:45:00.000Z",
+  "schema_version": 1,
+  "grade": "",
+  "document_json": "{\"pages\":[{\"width\":595,\"height\":842,\"is_imported_pdf\":true,\"elements\":[{\"id\":\"multi-bg-1\",\"type\":\"pdf_background\",\"x\":0,\"y\":0,\"width\":595,\"height\":842,\"content\":\"/legacy/ImportedPdf/PageImages/multi-1.png\"}]},{\"width\":595,\"height\":842,\"is_imported_pdf\":true,\"elements\":[{\"id\":\"multi-bg-2\",\"type\":\"pdf_background\",\"x\":0,\"y\":0,\"width\":595,\"height\":842,\"content\":\"/legacy/ImportedPdf/PageImages/multi-2.png\"},{\"id\":\"multi-txt-2\",\"type\":\"text\",\"x\":28.25,\"y\":112.75,\"width\":535.5,\"height\":31.125,\"content\":\"صفحة ثانية\",\"font_size\":16.25}]}],\"sheet_settings\":{}}"
+}
