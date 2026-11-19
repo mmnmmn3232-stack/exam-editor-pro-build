@@ -87,7 +87,7 @@ class GeometryAngle {
     final dot = v1.dx * v2.dx + v1.dy * v2.dy;
     final denom = v1.distance * v2.distance;
     if (denom == 0) return 0;
-    return math.acos((dot / denom).clamp(-1.0, 1.0));
+    return math.acos((dot / denom).clamp(-1.0, 1.0).toDouble());
   }
 
   double get degrees => radians * 180 / math.pi;
