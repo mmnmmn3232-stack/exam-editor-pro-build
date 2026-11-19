@@ -35,19 +35,19 @@ Workflow: `.github/workflows/flutter-ci.yml`
 Run: [Flutter CI run 44596222981](https://github.com/Xhdkxnnd/exam-editor-pro/actions/runs/44596222981)  
 Head: `b6d6ae0bd46113bff509e751172c8148d2d581a8`
 
-At the time of this review:
-- Checkout: success
-- Flutter setup: success
-- Android platform scaffold: success
-- Android compile SDK configuration: success
+The CI run for the preceding code commit `b6d6ae0bd46113bff509e751172c8148d2d581a8` completed successfully:
+- Checkout and Flutter setup: success
+- Android platform scaffold and compile SDK configuration: success
 - App display-name configuration: success
 - `flutter pub get`: success
 - `flutter analyze --no-fatal-infos`: success
 - `flutter test`: success
-- `flutter build apk --release`: in progress
-- APK artifact upload: pending
+- `flutter build apk --release`: success
+- APK artifact upload: success
 
-Therefore the test suite and analyzer have executed successfully in CI for this exact commit. The release APK build is not yet confirmed complete, and no uploaded APK is claimed here. This CI run does not establish device interaction, physical print fidelity, or the open cross-engine contracts below.
+Run: [Flutter CI run 44596222981](https://github.com/Xhdkxnnd/exam-editor-pro/actions/runs/44596222981). Uploaded artifact: `professional-exam-editor-apk`, 31,391,446 bytes, SHA-256 digest `a475185c88b463841c5e398f37fa24e4f813dec1b4d8e08ec4f827cd21f73da1`. The artifact is available from the run's Artifacts section and expires 2027-02-17.
+
+A second CI run was triggered by this review document commit `9612765aeb2b88c8f0c4fb9ed24526cddf7d0746`; it was still in progress at the time of the final verification snapshot. The successful preceding run validates the code commit, while the second run validates the documentation commit. Neither run establishes device interaction, physical print fidelity, or closure of the open cross-engine contracts below.
 
 ## 4. Engine and shared-system disposition
 
@@ -177,4 +177,4 @@ Phase 2 may be reconsidered for closure only after all of the following are eith
 No production implementation, schema migration, dependency adoption, merge, or Phase 3 work is authorized by this document. Keep `main` unchanged. Revisit this review after the outstanding evidence and approvals are recorded.
 
 ---
-**Evidence snapshot:** GitHub branch/commit/tree metadata, branch-vs-main comparison, source documents and tests at `b6d6ae0bd46113bff509e751172c8148d2d581a8`, plus the live CI run linked above. CI status can change after this snapshot; update this document if the release build or artifact upload completes.
+**Evidence snapshot:** GitHub branch/commit/tree metadata, branch-vs-main comparison, source documents and tests at `b6d6ae0bd46113bff509e751172c8148d2d581a8`, successful CI run 44596222981 and its uploaded APK artifact. This review document is committed as `9612765aeb2b88c8f0c4fb9ed24526cddf7d0746`; CI run 44597314731 for that documentation commit was in progress at the final verification snapshot.
