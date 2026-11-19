@@ -28,16 +28,16 @@ class QuestionSidePanelsPainter extends CustomPainter {
   static const double pageHeight = 842;
 
   // Calibrated from the supplied filled reference image (307974.jpg).
-  static const double leftX = 42.1;
-  static const double leftWidth = 26.8;
-  static const double rightX = 523.6;
-  static const double rightWidth = 29.0;
+  static const double leftX = 42.5;
+  static const double leftWidth = 25.6;
+  static const double rightX = 525.0;
+  static const double rightWidth = 27.3;
   static const double verticalBleed = 2.75;
   static const double strokeWidth = 2.2;
   static const double cornerRadius = 7.1;
 
   static const Color fillColor = Color(0xFFE4F2FD);
-  static const Color outlineColor = Color(0xFF42386C);
+  static const Color outlineColor = Color(0xFF5B7397);
   static const Color labelColor = Color(0xFF31545E);
 
   int get visibleGroupCount => questions.where((question) =>
