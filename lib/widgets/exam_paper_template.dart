@@ -54,7 +54,11 @@ class ExamPaperTemplate extends StatelessWidget {
             'صفحة $pageNumber من $totalPages',
             ...page.elements
                 .where((element) => element.type == 'question')
-                .map((element) => element.content),
+                .expand((element) => [
+                      element.content,
+                      element.sideLabelRight,
+                      element.sideLabelLeft,
+                    ]),
           ].where((value) => value.trim().isNotEmpty).join('، '),
           child: CustomPaint(
             painter: _TemplateTextLayer(
