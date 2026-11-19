@@ -18,7 +18,7 @@ class GeometryLine extends GeometryPrimitive {
     if (lengthSquared == 0) return (p - start).distance;
     final t = (((p - start).dx * d.dx + (p - start).dy * d.dy) /
             lengthSquared)
-        .clamp(0.0, 1.0);
+        .clamp(0.0, 1.0).toDouble();
     final closest = start + d * t;
     return (p - closest).distance;
   }
@@ -29,7 +29,7 @@ class GeometryLine extends GeometryPrimitive {
 }
 
 class GeometryCircle extends GeometryPrimitive {
-  const GeometryCircle(thiscenter, this.radius) : center = thiscenter;
+  const GeometryCircle(ui.Offset center, this.radius) : center = center;
   final ui.Offset center;
   final double radius;
   @override
@@ -75,8 +75,8 @@ class GeometryTriangle extends GeometryPrimitive {
 }
 
 class GeometryAngle {
-  const GeometryAngle(thisvertex, this.ray1, this.ray2)
-      : vertex = thisvertex;
+  const GeometryAngle(ui.Offset vertex, this.ray1, this.ray2)
+      : vertex = vertex;
   final ui.Offset vertex;
   final ui.Offset ray1;
   final ui.Offset ray2;
