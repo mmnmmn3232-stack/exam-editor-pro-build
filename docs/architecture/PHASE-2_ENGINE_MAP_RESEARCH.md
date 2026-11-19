@@ -586,7 +586,7 @@ The primitives are test-only data types, not the final persisted element schema.
 - Numerical edge cases, including zero radius, zero sweep, full sweep and near-degenerate triangle behavior.
 
 
-## 23. Geometry PoC — arc angular hit-testing
+## 24. Geometry PoC — arc angular hit-testing
 
 **Updated:** 2026-11-19  
 **Status:** Test source committed; execution pending.
@@ -601,7 +601,7 @@ The primitives are test-only data types, not the final persisted element schema.
 **Limitations:** test-only model; angle convention, invalid-radius policy, coordinate-space behavior, edit handles, serialization, and rendering remain open contract decisions. Flutter tests remain unexecuted in the current environment.
 
 
-## 24. Chemistry renderer research update — package claims and evaluation risks
+## 25. Chemistry renderer research update — package claims and evaluation risks
 
 **Updated:** 2026-11-19  
 **Status:** Research only; no package selected or added.
@@ -627,7 +627,7 @@ Use one corpus for all candidates: simple formulae (H2O, CO2), polyatomic subscr
 No chemistry renderer is selected. Existing `flutter_math_fork` is the baseline; `val_latex` is an interesting high-coverage challenger with RTL/mhchem claims but high maturity risk; `flutter_tex` is a fallback to test for offline/vector setup and integration cost. Do not add dependencies until a local, repeatable comparison can be run.
 
 
-## 24. Geometry PoC follow-up — signed arcs and immutable control-point edits
+## 26. Geometry PoC follow-up — signed arcs and immutable control-point edits
 
 **Updated:** 2026-11-19  
 **Status:** Source verified on branch; Flutter test execution remains pending.
@@ -641,7 +641,7 @@ No chemistry renderer is selected. Existing `flutter_math_fork` is the baseline;
 **Open questions:** angle semantics must be standardized (Flutter screen coordinates, Y-down), tolerance should be transformed to viewport-independent logical units, and arc endpoint/control-point editing should be integrated with commands/Undo-Redo only after engine contracts are defined.
 
 
-## 25. Assets Engine — baseline implementation audit
+## 27. Assets Engine — baseline implementation audit
 
 **Updated:** 2026-11-19  
 **Status:** Code inspection only; no changes to production files.
@@ -667,7 +667,7 @@ Build an isolated testable registry concept with immutable asset IDs, metadata (
 The current app has a useful foundation for local file picking and portable project payloads, but it does not yet demonstrate a fully centralized asset engine. Asset registry, stable IDs, lifecycle and restore validation remain Phase 2 research/contract tasks.
 
 
-## 23. Geometry PoC follow-up — arc hit-testing and endpoint tolerance review
+## 28. Geometry PoC follow-up — arc hit-testing and endpoint tolerance review
 
 **Updated:** 2026-11-19  
 **Status:** Source refinement committed; Flutter execution remains pending.
@@ -689,7 +689,7 @@ The current app has a useful foundation for local file picking and portable proj
 - All geometry assertions remain unexecuted. Angle arc rendering, angular labels and filled-wedge selection semantics remain separate decisions.
 
 
-## 25. Assets Engine — image-processing technology scan
+## 29. Assets Engine — image-processing technology scan
 
 **Updated:** 2026-11-19  
 **Status:** Research shortlist only; no dependency selected or added.
@@ -720,7 +720,7 @@ Keep asset metadata and lifecycle product-owned (asset ID, original/derived vari
 **PoC acceptance tests (not yet authored):** large JPEG/PNG import, EXIF orientation, alpha PNG, crop coordinates, resize without unintended upscaling, rotate/flip, compression size/quality, background processing, corrupt-image error handling, target-device memory profiling, asset-reference persistence, and PDF parity. Package pages are claims, not verification.
 
 
-## 26. Exam & Question Engine — baseline model audit
+## 30. Exam & Question Engine — baseline model audit
 
 **Updated:** 2026-11-19  
 **Status:** Model inspection only; no production schema changes.
@@ -744,7 +744,7 @@ Exam semantics should not remain implicit in arbitrary `type` strings and `conte
 **Conclusion:** Current schema is a usable positioned-element document base, but the specialized exam/question domain contract is not yet established. Phase 2 must define this boundary; Phase 3 will audit legacy behavior before migration implementation.
 
 
-## 24. Chemistry renderer research refresh
+## 31. Chemistry renderer research refresh
 
 **Updated:** 2026-11-19  
 **Status:** Candidate comparison refined; no technology selected.
@@ -771,7 +771,7 @@ Exam semantics should not remain implicit in arbitrary `type` strings and `conte
 Chemistry notation should be stored as source or a typed chemistry payload rather than flattened display text. Rendering success alone is insufficient: editing, source round-trip, fallback diagnostics, offline behavior, dimensions, and PDF/print parity are independent gates. No new package or production code was introduced in this research update.
 
 
-## 26. Exam & Question Engine — baseline schema audit
+## 32. Exam & Question Engine — baseline schema audit
 
 **Updated:** 2026-11-19  
 **Status:** Code inspection; requirements gap analysis, not a production change.
@@ -799,7 +799,7 @@ No production schema changes or dependencies were made during this audit.
 Code review of the latest Geometry PoC confirms that arc hit-testing now falls back to endpoint distance when the pointer angle lies outside the sweep. This makes arc endpoints selectable within tolerance without treating the entire circle as selectable. A dedicated endpoint-near/outside-sweep test was present in the latest fetched source and was reviewed alongside positive/negative sweep, zero sweep and full-circle tests. Latest fetched Geometry source blob: `943d270d83ed857044e9a58d27843c2b9a7c4807`. These tests remain unexecuted.
 
 
-## 27. Chemistry engine source cross-check — offline rendering and mhchem candidates
+## 33. Chemistry engine source cross-check — offline rendering and mhchem candidates
 
 **Updated:** 2026-11-19  
 **Status:** Candidate review only; corpus PoC still required.
@@ -819,7 +819,7 @@ Compare the current `flutter_math_fork` baseline with one challenger using the e
 No package or dependency was changed.
 
 
-## 27. PDF/Export Engine — existing implementation audit
+## 34. PDF/Export Engine — existing implementation audit
 
 **Updated:** 2026-11-19  
 **Status:** Code inspection only; no production change.
@@ -844,7 +844,7 @@ Render a minimal A4 sample with Arabic RTL text, selectable text, mathematical e
 Current export is functional as a visual raster PDF with embedded editable project payload; it is not yet a vector/text PDF engine. The PDF renderer is a critical architecture PoC and must not be considered solved by the existing export path.
 
 
-## 25. Chemistry smoke-test corpus expanded
+## 35. Chemistry smoke-test corpus expanded
 
 **Updated:** 2026-11-19  
 **Status:** Additional test cases authored; execution pending.
