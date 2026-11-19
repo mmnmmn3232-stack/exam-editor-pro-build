@@ -29,7 +29,7 @@ class GeometryLine extends GeometryPrimitive {
 }
 
 class GeometryCircle extends GeometryPrimitive {
-  const GeometryCircle(ui.Offset center, this.radius) : center = center;
+  const GeometryCircle(ui.Offset center, this.radius) : center = center, assert(radius >= 0);
   final ui.Offset center;
   final double radius;
   @override
@@ -93,6 +93,10 @@ class GeometryAngle {
   }
 
   double get degrees => radians * 180 / math.pi;
+
+  bool hitTest(ui.Offset point, {double tolerance = 5}) =>
+      GeometryLine(vertex, ray1).hitTest(point, tolerance: tolerance) ||
+      GeometryLine(vertex, ray2).hitTest(point, tolerance: tolerance);
 }
 
 
@@ -222,6 +226,14 @@ void main() {
     const arc = GeometryArc(center: ui.Offset(0, 0), radius: 40, startAngle: 0, sweepAngle: math.pi / 2);
     expect(arc.hitTest(const ui.Offset(42, -2), tolerance: 3), isTrue);
     expect(arc.hitTest(const ui.Offset(43, -4), tolerance: 2), isFalse);
+  });
+
+
+  test('Geometry PoC: angle hit-test selects both rays', () {
+    const angle = GeometryAngle(ui.Offset(0, 0), ui.Offset(50, 0), ui.Offset(0, 50));
+    expect(angle.hitTest(const ui.Offset(20, 2), tolerance: 3), isTrue);
+    expect(angle.hitTest(const ui.Offset(2, 20), tolerance: 3), isTrue);
+    expect(angle.hitTest(const ui.Offset(20, 20), tolerance: 3), isFalse);
   });
 
   test('Geometry PoC: angle model computes 90 degrees', () {
