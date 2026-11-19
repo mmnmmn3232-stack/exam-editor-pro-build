@@ -90,7 +90,7 @@ void main() {
       expect(reopened.pages[1].elements.last.height, 31.125);
     });
 
-    test('legacy document row survives SQLite-shaped map save/reopen without unit conversion', () {
+    test('legacy schema row survives map save/reopen without unit conversion', () {
       final fixture = loadFixture('legacy-custom-decimals.json');
       final firstRestore = ExamDocument.fromMap(fixture);
       final persistedRow = firstRestore.toMap();
