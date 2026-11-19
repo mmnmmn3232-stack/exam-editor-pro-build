@@ -639,3 +639,29 @@ No chemistry renderer is selected. Existing `flutter_math_fork` is the baseline;
 
 
 **Open questions:** angle semantics must be standardized (Flutter screen coordinates, Y-down), tolerance should be transformed to viewport-independent logical units, and arc endpoint/control-point editing should be integrated with commands/Undo-Redo only after engine contracts are defined.
+
+
+## 25. Assets Engine — baseline implementation audit
+
+**Updated:** 2026-11-19  
+**Status:** Code inspection only; no changes to production files.
+
+### Verified existing implementation
+- Dependencies include `image_picker`, `file_picker`, `path_provider`, `image`, `share_plus`, and `cross_file`.
+- School-logo replacement uses `ImagePicker` with gallery source and copies the chosen image into app-owned `ProfessionalExamEditor/Branding` storage; the resulting path is persisted in sheet settings.
+- Page elements are currently represented by a flat `ExamElement` with `type`, geometry, and string `content`. Image/background payloads appear to be path-based in the current model.
+- Embedded-project payload construction scans page elements of type `image` or `pdf_background`, reads existing files, and embeds them as Base64 keyed by path. The custom school logo is embedded separately because it lives in sheet settings.
+
+### Architectural gaps / risks
+- Asset paths are currently acting as identity keys. Stable asset IDs and an asset metadata registry are not established in the canonical schema.
+- Portability relies on project-embedding behavior rather than a documented asset lifecycle and manifest; missing-file and restore semantics need explicit tests.
+- Image picking and import flows should be audited separately for camera, gallery, file selection, image compression, crop/rotation, duplicate imports, permissions and cleanup. The gallery logo flow is verified; full camera/image-element support is not asserted from this inspection.
+- Asset references need clear ownership and deletion policy so deleting an element does not accidentally delete shared files.
+- PDF pages/backgrounds and ordinary images should share storage/portability primitives without conflating their rendering or editing behavior.
+
+### Proposed Assets PoC (pending)
+Build an isolated testable registry concept with immutable asset IDs, metadata (source type, MIME, file name, byte length, optional dimensions), and an element reference independent of filesystem path. Exercise import/copy, duplicate-file handling, missing-file detection, embedded backup/restore resolution, and deletion/reference-count behavior. Compare the proposed registry with current path-keyed embedding; do not change the production schema until the PoC and migration impact are reviewed.
+
+
+### Conclusion
+The current app has a useful foundation for local file picking and portable project payloads, but it does not yet demonstrate a fully centralized asset engine. Asset registry, stable IDs, lifecycle and restore validation remain Phase 2 research/contract tasks.
