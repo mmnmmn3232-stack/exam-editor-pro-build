@@ -465,3 +465,9 @@ A dedicated review draft now consolidates the coordinate/unit/angle boundary acr
 The draft proposes (not approves) a page-local top-left origin with +X right/+Y down, PDF-point page units with double precision, exact-mm paper presets, preservation of legacy 595×842 values, and an explicit reflection adapter to a local Y-up mathematical frame. It also records the incompatibility between the Geometry PoC's +Y-down positive sweep and geometry_kit Arc's mathematical CCW convention.
 
 P1–P8 remain open. In particular, no canonical origin, unit, precision, arc serialization frame, or legacy migration has been approved. The draft's acceptance tests are requirements only and remain unexecuted.
+
+## 26. Coordinate-unit recommendation re-evaluated against implementation (2026-11-19)
+
+The earlier PDF-point recommendation is not approved. Direct source inspection shows that current document geometry is stored as untyped doubles in schema v1 with 595×842 defaults, while generic PDF import explicitly normalizes extracted text bounds into 595×842. Current PDF export captures the rendered widget to PNG and places it on a fixed A4 page; it does not render directly from canonical page dimensions.
+
+Therefore Canvas must not unilaterally adopt PDF points or rescale existing geometry. P1/P2/P6 remain open; P3 is approved only as a non-destructive preservation invariant; P4/P5 remain open/deferred; P8 is blocked pending a canonical PDF renderer. See `PHASE-2_COORDINATE_UNIT_ANGLE_CONTRACT_REVIEW.md` for the source-backed P1–P8 disposition and required acceptance fixtures.
