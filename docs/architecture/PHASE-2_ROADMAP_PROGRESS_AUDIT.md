@@ -154,3 +154,8 @@ The intersection matrix now records that unoriented classifications must be refl
 - Product-owned intersection/primitive matrix expanded with rectangle, triangle/quadrilateral, ring/capsule, polyline, Bézier/spline, arc/unit and transform/reflection cases. These remain authored specifications only.
 
 **Progress classification:** Source/test audit expanded (static only); candidate decision documented; matrix specification expanded. Runtime tests, fuzzing, benchmarks, PDF/device validation and cross-engine coordinate contract remain pending. Geometry remains open; Phase 2 remains open; Phase 3 not started.
+
+
+### Version provenance refinement — geometry_kit
+
+The upstream repository also exposes tag geometry_kit-v1.2.3 at 29024bec8bf39d2bf002da44a2401e418f9cda92, in addition to geometry_kit-v1.3.0 at d8a2def8d2c136be2572ad3c66c5e292acdf407f. pub.dev's published stable version listing remains at 1.2.2. The 1.2.3 tag is not proof of a pub.dev release. GitHub compare reports 19 commits from the 1.2.3 tag to 1.3.0; inspected package changes are mainly a new Geometry interface, API/equality adjustments and test relocation/addition, not a substantive correction of the reviewed robustness gaps. The exact published 1.2.2 archive has not been independently audited, so that remains a source-provenance gap.
