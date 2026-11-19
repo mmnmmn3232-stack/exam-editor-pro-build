@@ -527,3 +527,12 @@ This refines Section 15.1 and the Page & Canvas research; it is still a design c
 ## 19. Current source-audit disposition
 
 geometry_kit is useful as a reference implementation and may supply isolated low-risk calculations behind adapters, but the inspected intersection/topology surface is not acceptable as the product's correctness authority without substantial wrapping/replacement and a product-owned regression corpus. No package approval. No source fork. No implementation.
+
+
+## 20. Product-owned intersection matrix authored (2026-11-19)
+
+A dedicated specification is now maintained at `docs/architecture/PHASE-2_GEOMETRY_INTERSECTION_TEST_MATRIX.md`. It defines typed result categories and fixture families for segment/segment, segment/circle, circle/circle, ray interactions, polygon validity/containment, ellipse/arc validation, and metamorphic/numerical invariants.
+
+The matrix explicitly distinguishes closed-boundary contact, overlap/coincidence, invalid and degenerate inputs, and numerical indeterminacy. It requires translation/rotation/uniform-scale variants, operand symmetry, incidence, deterministic ordering, finite outputs and perturbations on both sides of near-degenerate boundaries. Predicate robustness, construction precision, interaction tolerance and serialization precision remain separate policies.
+
+**Evidence status:** specification authored only. No test code was implemented or executed; no runtime, benchmark, fuzz or device evidence exists. Canonical page units and numeric constants remain pending the Document Core/PDF cross-engine decision. Geometry remains open; no dependency is approved and Phase 3 remains blocked.
