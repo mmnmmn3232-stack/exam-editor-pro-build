@@ -420,3 +420,50 @@ These are isolated prototype/helper tests, not proof of a complete canvas intera
 | Multi-page performance | Not measured | Pending |
 
 **Next Canvas work:** prototype actual resize-handle interaction and pan/zoom gesture mapping, then assess whether the test harness should be expanded into a small reusable interaction fixture. Keep the production engine untouched until Phase 2 architecture gates are complete.
+
+
+## 18. PoC-03 follow-up — viewport pan/zoom prototype and selection repaint correction
+
+**Updated:** 2026-11-19  
+**Status:** Test source committed; Flutter runtime execution pending.
+
+### Viewport test artifact
+- File: `test/engine_poc/canvas_viewport_poc_test.dart`
+- Commit: `c9655bbe2f915b43353ba401fe9d03a8c8a81529`
+
+### Cases authored
+- Page-to-viewport and inverse coordinate mapping after combined zoom/pan.
+- Zoom clamping to a provisional range of 0.5x–4.0x.
+- One-pointer drag pan prototype using the scale gesture recognizer.
+- Two-pointer pinch prototype; moving fingers apart is expected to increase zoom while the focal midpoint stays fixed.
+
+The zoom range is a test prototype assumption, not a product-approved setting. Gesture event behavior and expected test values require execution on the Flutter test runtime and Android device.
+
+### Selection painter correction
+- File: `test/engine_poc/canvas_selection_resize_poc_test.dart`
+- Corrective commit: `7b4357179222263b34db255cdc6bca2ad7f681cf`
+- The prototype painter now snapshots the selected-ID set instead of retaining the mutable state set. This avoids a false unchanged-state comparison in `shouldRepaint` when selection mutates in place.
+
+### Updated Canvas PoC coverage map
+
+| Capability | Evidence | Status |
+|---|---|---|
+| Transform/inverse transform | Pure coordinate tests | Authored, unexecuted |
+| Tap selection / page-space drag | Gesture widget test | Authored, unexecuted |
+| Overlap hit priority | Reverse-Z fixture | Authored, unexecuted |
+| Multi-selection state | Widget fixture | Authored, unexecuted |
+| Resize math/minimum size | Pure helpers | Authored, unexecuted |
+| Page-edge clamp | Pure helper | Authored, unexecuted |
+| Snap rounding | Pure helper | Authored, unexecuted |
+| Pan | Scale-gesture widget prototype | Authored, unexecuted |
+| Pinch zoom | Two-pointer widget prototype | Authored, unexecuted |
+| Actual resize handle | Not yet implemented | Pending |
+| Gesture multi-select | Not yet implemented | Pending |
+| Visual snap guides / alignment | Not yet implemented | Pending |
+| Canvas Undo/Redo command integration | Not yet implemented | Pending |
+| Multi-page performance | Not measured | Pending |
+
+### Architectural implication
+The PoCs continue to support a product-owned viewport and interaction layer over page-space document coordinates. Pan and zoom are viewport state, not persisted element geometry. Page/document coordinates remain canonical. Zoom limits and gesture policy must be product decisions informed by usability testing, not inherited from this prototype.
+
+**Next:** implement a minimal actual resize-handle gesture in the test prototype (not production UI), then test snapping behavior with movement deltas and page coordinates. After Canvas interaction coverage, proceed to the Geometry engine's typed primitives and editability PoC; Phase 2 remains open until all engine gates and the architecture decision are documented.
