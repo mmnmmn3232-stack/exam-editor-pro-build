@@ -18,10 +18,10 @@ Source: `307974.jpg` (1091 x 1536 px), mapped to a 595 x 842 logical A4 page.
 
 | Property | Left panel | Right panel |
 |---|---:|---:|
-| Outer X | 42.1 pt | 523.6 pt |
-| Outer width | 26.8 pt | 29.0 pt |
+| Outer X | 42.5 pt | 525.0 pt |
+| Outer width | 25.6 pt | 27.3 pt |
 | Fill color | #E4F2FD | #E4F2FD |
-| Outline | #42386C | #49386D |
+| Outline | #5B7397 | #49386D |
 | Outline thickness | 2.2 pt | 2.2 pt |
 | Painter path radius | 7.1 pt | 7.1 pt |
 
