@@ -28,8 +28,7 @@ class _CanvasGesturePrototypeState extends State<CanvasGesturePrototype> {
   Widget build(BuildContext context) {
     return Listener(
       onPointerDown: (event) {
-        // Capture the original pointer-down position before the pan recognizer
-        // wins the gesture arena and moves beyond the touch slop.
+        // Preserve the original pointer-down point in page coordinates.
         final pagePosition = toPage(event.localPosition);
         dragStart = element.contains(pagePosition) ? pagePosition : null;
         pointerDownCaptured = dragStart != null;
@@ -38,51 +37,57 @@ class _CanvasGesturePrototypeState extends State<CanvasGesturePrototype> {
         width: 300,
         height: 300,
         child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTapDown: (details) => setState(() => selected = hit(details.localPosition)),
-        onPanStart: (_) {
-          if (dragStart != null) {
-            panStarted = true;
-            elementAtDragStart = element;
+          behavior: HitTestBehavior.opaque,
+          onTapDown: (details) =>
+              setState(() => selected = hit(details.localPosition)),
+          onPanStart: (details) {
+            if (dragStart != null) {
+              panStarted = true;
+              elementAtDragStart = element;
+              // Flutter may use the touch-slop movement to win the gesture
+              // arena without emitting onPanUpdate for that movement. Recover
+              // that initial delta from pointer-down to pan-start coordinates.
+              dragDelta = toPage(details.localPosition) - dragStart!;
+              setState(() {
+                selected = true;
+                element = elementAtDragStart!.shift(dragDelta);
+              });
+            } else {
+              elementAtDragStart = null;
+            }
+          },
+          onPanUpdate: (details) {
+            if (dragStart == null || elementAtDragStart == null) return;
+            // Add every subsequent incremental viewport delta in page units.
+            panUpdated = true;
+            dragDelta += details.delta / zoom;
+            setState(() => element = elementAtDragStart!.shift(dragDelta));
+          },
+          onPanEnd: (_) {
+            dragStart = null;
             dragDelta = Offset.zero;
-            setState(() => selected = true);
-          } else {
             elementAtDragStart = null;
-          }
-        },
-        onPanUpdate: (details) {
-          if (dragStart == null || elementAtDragStart == null) return;
-          // DragUpdateDetails.delta is the incremental pointer movement in
-          // this gesture's local coordinate space. Accumulate it rather than
-          // subtracting localPosition values, which may be transformed
-          // differently by the test/view coordinate pipeline.
-          panUpdated = true;
-          dragDelta += details.delta / zoom;
-          setState(() => element = elementAtDragStart!.shift(dragDelta));
-        },
-        onPanEnd: (_) {
-          dragStart = null;
-          dragDelta = Offset.zero;
-          elementAtDragStart = null;
-        },
-        child: Stack(
-          children: [
-            CustomPaint(
-              size: const Size(300, 300),
-              painter: _PrototypePainter(
-                element: element,
-                zoom: zoom,
-                pan: pan,
-                selected: selected,
+          },
+          child: Stack(
+            children: [
+              CustomPaint(
+                size: const Size(300, 300),
+                painter: _PrototypePainter(
+                  element: element,
+                  zoom: zoom,
+                  pan: pan,
+                  selected: selected,
+                ),
               ),
-            ),
-            Positioned(
-              left: 4,
-              top: 4,
-              child: Text('selected:$selected;left:${element.left.toStringAsFixed(0)};pointer:$pointerDownCaptured;pan:$panStarted;update:$panUpdated'),
-            ),
-          ],
-        ),
+              Positioned(
+                left: 4,
+                top: 4,
+                child: Text(
+                  'selected:$selected;left:${element.left.toStringAsFixed(0)};top:${element.top.toStringAsFixed(0)};pointer:$pointerDownCaptured;pan:$panStarted;update:$panUpdated',
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -144,30 +149,43 @@ void main() {
     final origin = tester.getTopLeft(find.byType(CanvasGesturePrototype));
     await tester.tapAt(origin + const Offset(140, 130));
     await tester.pump();
-    expect(find.textContaining('selected:true;left:40;'), findsOneWidget);
+    expect(find.textContaining('selected:true;left:40;top:50;'), findsOneWidget);
     expect(find.textContaining('pointer:true;'), findsOneWidget);
   });
 
-  testWidgets('PoC-03: drag moves selected element in page coordinates',
+  testWidgets('PoC-03: drag accumulates all movement in page coordinates',
       (tester) async {
     await tester.pumpWidget(const MaterialApp(
       home: Scaffold(body: Center(child: CanvasGesturePrototype())),
     ));
     final origin = tester.getTopLeft(find.byType(CanvasGesturePrototype));
     final gesture = await tester.startGesture(origin + const Offset(140, 130));
+
+    // The first movement crosses touch slop and starts the pan recognizer.
+    // Its delta must be included even if Flutter emits no onPanUpdate for it.
     await gesture.moveBy(const Offset(30, 45));
     await tester.pump();
-    // Inspect the actual widget state before asserting the expected movement.
-    final stateText = tester.widget<Text>(find.byType(Text)).data;
+    var stateText = tester.widget<Text>(find.byType(Text)).data!;
     // ignore: avoid_print
-    print('CANVAS_DRAG_DIAGNOSTIC: $stateText');
-    // Viewport movement (30,45) should convert to page movement (20,30) at zoom 1.5.
-    expect(find.textContaining('selected:true;left:60;'), findsOneWidget, reason: 'Actual canvas state: $stateText');
+    print('CANVAS_DRAG_AFTER_START: $stateText');
+    expect(find.textContaining('selected:true;left:60;top:80;'), findsOneWidget,
+        reason: 'Initial touch-slop movement must be applied: $stateText');
     expect(find.textContaining('pointer:true;'), findsOneWidget);
     expect(find.textContaining('pan:true;'), findsOneWidget);
+
+    // A second movement must arrive through onPanUpdate and accumulate.
+    await gesture.moveBy(const Offset(15, 15));
+    await tester.pump();
+    stateText = tester.widget<Text>(find.byType(Text)).data!;
+    // ignore: avoid_print
+    print('CANVAS_DRAG_AFTER_UPDATE: $stateText');
+    // Total viewport delta (45,60) / zoom 1.5 = page delta (30,40).
+    expect(find.textContaining('selected:true;left:70;top:90;'), findsOneWidget,
+        reason: 'All drag deltas must be accumulated in page coordinates: $stateText');
     expect(find.textContaining('update:true'), findsOneWidget);
+
     await gesture.up();
     await tester.pump();
-    expect(find.textContaining('selected:true;left:60;'), findsOneWidget);
+    expect(find.textContaining('selected:true;left:70;top:90;'), findsOneWidget);
   });
 }
