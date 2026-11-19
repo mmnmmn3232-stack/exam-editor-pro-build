@@ -37,7 +37,7 @@ class QuestionSidePanelsPainter extends CustomPainter {
   static const double cornerRadius = 10.8;
 
   static const Color fillColor = Color(0xFFE4F2FD);
-  static const Color outlineColor = Color(0xFF49386D);
+  static const Color outlineColor = Color(0xFF42386C);
   static const Color labelColor = Color(0xFF31545E);
 
   int get visibleGroupCount => questions.where((question) =>
