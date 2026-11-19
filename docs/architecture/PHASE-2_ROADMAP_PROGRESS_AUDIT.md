@@ -135,3 +135,10 @@ No dependency approved, no tests run, no implementation started. Geometry remain
 Created `docs/architecture/PHASE-2_GEOMETRY_INTERSECTION_TEST_MATRIX.md` as the product's independent correctness specification. It covers segment, circle, ray, polygon, ellipse and arc edge cases plus metamorphic, scale-invariance, symmetry, incidence, determinism and finite-output requirements. It defines typed classifications including none, point, twoPoints, overlap, invalidInput, degenerateInput and indeterminate.
 
 Progress classification: **specification authored; executable tests not authored or run**. No runtime/benchmark/fuzz/device evidence is claimed. The matrix is a prerequisite for candidate approval, not a Phase 2 closure by itself. Geometry remains open; no dependency approved; Phase 3 not started.
+
+
+## Update — Geometry coordinate-frame dependency identified (2026-11-19)
+
+Cross-review of Page & Canvas, Engine Map and Geometry research confirms that canonical page origin, axis direction, unit and precision remain unresolved. PDF points are a candidate recommendation only; legacy 595×842 page dimensions are rounded and require explicit compatibility handling against exact A4 dimensions. The Geometry PoC's Y-down positive arc sweep is a prototype convention, not a product-wide decision.
+
+The intersection matrix now records that unoriented classifications must be reflection-invariant, while signed angles, arc sweeps, winding and left/right semantics require explicit coordinate-frame rules and reflection fixtures. Freeze neither angle semantics nor numeric thresholds before the Page & Canvas / Document Core / Text / PDF cross-engine review. Geometry remains open; no package approved; Phase 3 not started.
