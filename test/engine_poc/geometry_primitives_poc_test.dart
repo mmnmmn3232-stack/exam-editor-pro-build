@@ -264,7 +264,7 @@ void main() {
 
   test('Geometry PoC: control point move rejects invalid index', () {
     final model = GeometryControlPoints(const [ui.Offset(1, 1)]);
-    expect(() => model.move(2, const ui.Offset(2, 2)), throwsRangeError);
+    expect(() => model.move(2, const ui.Offset(2, 2)), throwsA(isA<RangeError>()));
   });
 
 }
