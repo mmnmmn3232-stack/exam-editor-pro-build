@@ -92,7 +92,9 @@ class _ResizePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     canvas.drawRect(rect, Paint()..color = Colors.blue.withOpacity(.12));
-    canvas.drawRect(rect, Paint()..color = Colors.blue..style = PaintingStyle.stroke);
+    final stroke = Paint()..color = Colors.blue;
+    stroke.style = PaintingStyle.stroke;
+    canvas.drawRect(rect, stroke);
   }
   @override
   bool shouldRepaint(_ResizePainter old) => old.rect != rect;
