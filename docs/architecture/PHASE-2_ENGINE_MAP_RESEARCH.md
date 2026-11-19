@@ -599,3 +599,29 @@ The primitives are test-only data types, not the final persisted element schema.
 
 
 **Limitations:** test-only model; angle convention, invalid-radius policy, coordinate-space behavior, edit handles, serialization, and rendering remain open contract decisions. Flutter tests remain unexecuted in the current environment.
+
+
+## 24. Chemistry renderer research update — package claims and evaluation risks
+
+**Updated:** 2026-11-19  
+**Status:** Research only; no package selected or added.
+
+### Candidate evidence from package documentation
+- `flutter_tex` advertises offline rendering after setup and a `Math2SVG` path that uses Flutter/vector rendering without WebView, alongside a separate WebView-based `TeXView` option. The project must test initialization/setup, offline behavior, Android compatibility, memory and PDF output rather than assume these claims hold in our deployment.
+- `val_latex` advertises pure-Dart LaTeX parsing/layout, RTL math, mhchem commands including `\\ce`, diagnostic handling for invalid/incomplete input, source spans, and normalized LaTeX serialization. The package is very recent; advertised breadth and performance are vendor/package claims and require a shared corpus PoC.
+- `flutter_math_fork` remains the existing dependency and baseline; its docs describe a pure Dart/Flutter KaTeX-style renderer and selectable math as experimental. Existing integration reduces migration risk but does not establish chemistry support or PDF parity.
+- `flutter_ai_chat_markdown` demonstrates an mhchem transform feeding a math renderer, but it is chat-Markdown-focused. It is not shortlisted as the exam chemistry engine; its transform is reference material only if code/license review is justified.
+
+### Source links
+- https://pub.dev/packages/flutter_tex
+- https://pub.dev/packages/val_latex
+- https://pub.dev/documentation/flutter_math_fork/latest/
+- https://pub.dev/packages/flutter_ai_chat_markdown
+
+
+### Chemistry PoC design (pending)
+Use one corpus for all candidates: simple formulae (H2O, CO2), polyatomic subscripts (H2SO4), ion charge (Fe^2+), state symbols, single/double/reversible arrows, coefficients, reaction alignment, organic structural shorthand, Arabic text adjacent to formulae, malformed/incomplete chemistry input, and a balanced reaction. Record initialization cost, offline success, layout dimensions, error behavior, source round-trip, APK size/dependency impact and PDF output. Screen-only success is not an acceptance result.
+
+
+### Current direction
+No chemistry renderer is selected. Existing `flutter_math_fork` is the baseline; `val_latex` is an interesting high-coverage challenger with RTL/mhchem claims but high maturity risk; `flutter_tex` is a fallback to test for offline/vector setup and integration cost. Do not add dependencies until a local, repeatable comparison can be run.
