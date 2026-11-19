@@ -15,6 +15,10 @@ const mathCorpus = <String>[
   r'\begin{pmatrix}1&2\\3&4\end{pmatrix}',
   r'\begin{cases}x^2 & x>0\\-x & x\le0\end{cases}',
   r'\ce{H2SO4 + 2 NaOH -> Na2SO4 + 2 H2O}',
+  r'\ce{Ca(OH)2}',
+  r'\ce{NH4+ + OH- -> NH3 + H2O}',
+  r'\ce{2 H2 + O2 -> 2 H2O (g)}',
+  r'\ce{Fe^3+ + e- -> Fe^2+}',
 ];
 
 void main() {
