@@ -223,7 +223,7 @@ This ledger refers to the original ten-step Phase 2 review sequence. It is not t
 
 ### Step 10 remaining closure blockers
 
-1. Re-run the release build after resolving/retrying the NDK download and confirm artifact upload for the current reviewed commit.
+1. **CI release build/artifact gate: PASSED for commit `91af349445c7f8912650d41ceaba52b4d400ad8d` in run `44600789278`** (see evidence update below).
 2. Perform Android install/launch and core interaction smoke tests; CI compilation alone is insufficient.
 3. Execute the product-owned geometry edge/property tests and the required coordinate/reflection acceptance tests; existing authored matrices are not passing evidence.
 4. Define and test the remaining P4 and P6 contracts; keep P5 deferred until typed arc serialization exists.
@@ -233,3 +233,18 @@ This ledger refers to the original ten-step Phase 2 review sequence. It is not t
 8. Reconcile the final evidence and record an explicit reviewed closure decision. Until then, Phase 2 remains open and Phase 3 must not start.
 
 **Current decision:** Steps 1–9 are complete as review activities. Step 10 is active and cannot yet be closed. This ledger does not claim that the application implementation is 90% complete or that the Phase 2 closure gates have passed.
+
+
+## 14. CI evidence update — release APK artifact produced (2026-11-19)
+
+This update supersedes the earlier statement that the latest APK build was blocked by the NDK download failure.
+
+- Workflow run: [Flutter CI run 44600789278](https://github.com/Xhdkxnnd/exam-editor-pro/actions/runs/44600789278)
+- Branch/head: `phase-2-engine-map` / `91af349445c7f8912650d41ceaba52b4d400ad8d`
+- Overall workflow conclusion: **success**.
+- Dependency resolution, static analysis, Flutter tests, release APK build, and artifact upload: **success**.
+- Artifact: `professional-exam-editor-apk`, 31,391,428 bytes.
+- SHA-256: `dbe1c78fd2087818ede9311ee2e50b5c1b09f4103c01e33abf9a7dd52a6dd019`.
+- Artifact ID: `14568641083`; available and not expired at review time (expires 2027-02-17).
+
+**Updated gate disposition:** the CI release-build and artifact-upload gate is passed for this exact commit. This does not prove that the APK was installed or launched on a physical Android device. The Android install/launch and core interaction smoke test remain open, as do the geometry matrix, cross-engine, PDF/print, Assets, recovery, and performance gates. Phase 2 remains **NOT CLOSED**; Phase 3 remains prohibited.
