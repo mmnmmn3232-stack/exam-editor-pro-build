@@ -40,13 +40,14 @@ class QuestionLayout {
     if (value.trim().isEmpty) return 0;
 
     final painter = TextPainter(
-      text: const TextSpan(
-        style: TextStyle(
+      text: TextSpan(
+        text: value,
+        style: const TextStyle(
           fontSize: sideLabelFontSize,
           height: 1.05,
           fontWeight: FontWeight.w700,
         ),
-      ).copyWith(text: value),
+      ),
       textDirection: TextDirection.rtl,
       maxLines: 1,
     )..layout();
