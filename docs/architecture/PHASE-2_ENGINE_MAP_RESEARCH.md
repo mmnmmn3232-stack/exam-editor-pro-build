@@ -625,3 +625,17 @@ Use one corpus for all candidates: simple formulae (H2O, CO2), polyatomic subscr
 
 ### Current direction
 No chemistry renderer is selected. Existing `flutter_math_fork` is the baseline; `val_latex` is an interesting high-coverage challenger with RTL/mhchem claims but high maturity risk; `flutter_tex` is a fallback to test for offline/vector setup and integration cost. Do not add dependencies until a local, repeatable comparison can be run.
+
+
+## 24. Geometry PoC follow-up — signed arcs and immutable control-point edits
+
+**Updated:** 2026-11-19  
+**Status:** Source verified on branch; Flutter test execution remains pending.
+
+- GeometryArc now uses a named-parameter constructor with radius assertion, signed sweep angles, and hit testing against radius plus angular sweep.
+- Coverage includes positive and negative sweep, zero sweep, full-circle sweep, and arc endpoint selection.
+- `GeometryControlPoints` provides an immutable point collection; `move(index, next)` returns a new collection and leaves the original unchanged. Index validity relies on List indexing rather than a custom validation policy.
+- Duplicate arc implementations and duplicate legacy-constructor tests were removed; the test file was verified to contain one GeometryArc definition.
+
+
+**Open questions:** angle semantics must be standardized (Flutter screen coordinates, Y-down), tolerance should be transformed to viewport-independent logical units, and arc endpoint/control-point editing should be integrated with commands/Undo-Redo only after engine contracts are defined.
