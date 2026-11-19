@@ -24,6 +24,7 @@ import '../../models/exam_document.dart';
 import 'exam_management_pages.dart';
 import '../../widgets/exam_paper_template.dart';
 import 'question_layout.dart';
+import 'question_side_panels.dart';
 import 'math_symbol_picker.dart';
 import 'question_template_picker.dart';
 
@@ -693,41 +694,16 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
       fontStyle: element.isItalic ? FontStyle.italic : FontStyle.normal,
       height: element.type == 'question' ? 1.45 : 1.2);
     if (element.type == 'question') {
-      Widget sideBox(String value) => Container(
-        width: 48 * scale,
-        height: double.infinity,
-        alignment: Alignment.center,
-        padding: EdgeInsets.symmetric(horizontal: 2 * scale, vertical: 3 * scale),
-        decoration: BoxDecoration(
-          color: const Color(0xFFE7F8FC),
-          border: Border.all(color: const Color(0xFF69C6D8), width: 1 * scale),
-          borderRadius: BorderRadius.circular(2 * scale),
-        ),
+      // The paired cyan capsules are painted independently at page level.
+      // Keep the question text in the clear central column between them.
+      return Padding(
+        padding: EdgeInsets.symmetric(horizontal: 12 * scale),
         child: Text(
-          value,
-          textAlign: TextAlign.center,
+          element.content,
           textDirection: TextDirection.rtl,
-          softWrap: true,
-          overflow: TextOverflow.visible,
-          style: TextStyle(
-            color: const Color(0xFF174B58),
-            fontSize: 9.5 * scale,
-            height: 1.05,
-            fontWeight: FontWeight.w700,
-          ),
+          textAlign: alignment,
+          style: style,
         ),
-      );
-      return Row(
-        textDirection: TextDirection.rtl,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          sideBox(element.sideLabelRight),
-          SizedBox(width: 4 * scale),
-          Expanded(child: Text(element.content, textDirection: TextDirection.rtl,
-            textAlign: alignment, style: style)),
-          SizedBox(width: 4 * scale),
-          sideBox(element.sideLabelLeft),
-        ],
       );
     }
     return Text(element.content, textDirection: TextDirection.rtl,
@@ -746,25 +722,16 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     final contentHeight = QuestionLayout.measureHeight(
       value,
       fontSize,
-      maxWidth: _questionWidth - 104,
+      maxWidth: _questionWidth - 34,
       isBold: isBold,
       isItalic: isItalic,
     );
-    double measureSideLabel(String label) {
-      if (label.trim().isEmpty) return 0;
-      final painter = TextPainter(
-        text: TextSpan(
-          text: label,
-          style: const TextStyle(fontSize: 9.5, height: 1.05,
-            fontWeight: FontWeight.w700),
-        ),
-        textDirection: TextDirection.rtl,
-      )..layout(maxWidth: 44);
-      return painter.height;
-    }
-    final rightHeight = measureSideLabel(sideLabelRight);
-    final leftHeight = measureSideLabel(sideLabelLeft);
-    final sideHeight = (rightHeight > leftHeight ? rightHeight : leftHeight) + 6;
+    final rightHeight =
+        QuestionLayout.measureVerticalLabelHeight(sideLabelRight);
+    final leftHeight =
+        QuestionLayout.measureVerticalLabelHeight(sideLabelLeft);
+    final sideHeight =
+        rightHeight > leftHeight ? rightHeight : leftHeight;
     return contentHeight > sideHeight ? contentHeight : sideHeight;
   }
 
@@ -1101,6 +1068,16 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
                       totalPages: _pages.length,
                       page: _page,
                     )),
+                  if (!_page.isImportedPdf)
+                    Positioned.fill(
+                      child: IgnorePointer(
+                        child: QuestionSidePanels(
+                          questions: _page.elements
+                              .where((element) => element.type == 'question')
+                              .toList(),
+                        ),
+                      ),
+                    ),
                   for (final element in _page.elements)
                     Positioned(left: element.x * scale, top: element.y * scale,
                       width: element.width * scale, height: element.height * scale,
