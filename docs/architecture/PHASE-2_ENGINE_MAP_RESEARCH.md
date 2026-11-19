@@ -467,3 +467,26 @@ The zoom range is a test prototype assumption, not a product-approved setting. G
 The PoCs continue to support a product-owned viewport and interaction layer over page-space document coordinates. Pan and zoom are viewport state, not persisted element geometry. Page/document coordinates remain canonical. Zoom limits and gesture policy must be product decisions informed by usability testing, not inherited from this prototype.
 
 **Next:** implement a minimal actual resize-handle gesture in the test prototype (not production UI), then test snapping behavior with movement deltas and page coordinates. After Canvas interaction coverage, proceed to the Geometry engine's typed primitives and editability PoC; Phase 2 remains open until all engine gates and the architecture decision are documented.
+
+
+## 19. PoC-03 follow-up — real resize-handle drag widget
+
+**Updated:** 2026-11-19  
+**Status:** Widget test source committed; execution pending.
+
+### Artifact
+- File: `test/engine_poc/canvas_resize_handle_poc_test.dart`
+- Initial commit: `e88da7d3d25b7f61fc8e5ee64a4a14366b89a929`
+- Source correction: `82a57b1c70562cd89c7972f86f1fdbc69976dcba`
+
+### Interaction implemented in test prototype
+- A visible bottom-right resize handle with a drag recognizer.
+- Width and height update from page-space drag delta.
+- Minimum size is enforced.
+- Resizing is bounded by the page right and bottom edges.
+- Widget tests assert both normal drag sizing and edge-constrained sizing.
+
+### Caveats
+This is a small gesture prototype, not production canvas code. It covers only bottom-right resizing of a rectangular element; other handles, aspect-ratio lock, rotation, multi-selection resize, transformed viewport resizing, and Undo/Redo remain unimplemented. The Flutter test runtime is unavailable in this session, so the assertions are authored but not executed.
+
+**Next:** test grid snapping during element movement (not only helper rounding), including negative coordinates and snapping enable/disable behavior; then move to Geometry primitives PoC if the remaining Canvas interactions are adequately bounded. Phase 2 remains open.
