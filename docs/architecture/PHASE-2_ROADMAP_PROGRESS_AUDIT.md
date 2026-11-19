@@ -128,3 +128,10 @@ Existing upstream tests cover ordinary intersections and some tangent cases but 
 The Geometry↔Canvas boundary is refined: Canvas inverse-transforms screen pointers and owns camera/gesture/selection; Geometry operates only in canonical page coordinates and returns typed hit/intersection/snap/bounds/path/construction results. Screen-space hit/snap tolerances are converted to document-space query options and must not affect topology. Geometry previews are transient; Canvas commits one typed command on gesture completion.
 
 No dependency approved, no tests run, no implementation started. Geometry remains an open Phase 2 gate.
+
+
+## Update — Product-owned Geometry intersection matrix (2026-11-19)
+
+Created `docs/architecture/PHASE-2_GEOMETRY_INTERSECTION_TEST_MATRIX.md` as the product's independent correctness specification. It covers segment, circle, ray, polygon, ellipse and arc edge cases plus metamorphic, scale-invariance, symmetry, incidence, determinism and finite-output requirements. It defines typed classifications including none, point, twoPoints, overlap, invalidInput, degenerateInput and indeterminate.
+
+Progress classification: **specification authored; executable tests not authored or run**. No runtime/benchmark/fuzz/device evidence is claimed. The matrix is a prerequisite for candidate approval, not a Phase 2 closure by itself. Geometry remains open; no dependency approved; Phase 3 not started.
