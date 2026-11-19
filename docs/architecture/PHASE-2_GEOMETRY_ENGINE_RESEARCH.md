@@ -551,3 +551,59 @@ The existing Geometry PoC also documents positive arc sweep in Flutter screen co
 Unoriented intersection classification must be invariant under a consistent reflection. Oriented semantics (signed angle, arc sweep, polygon winding and left/right tests) require explicit sign rules and reflection regression tests. Do not silently assume that Flutter's Y-down convention or conventional mathematical Y-up is authoritative for every engine.
 
 The product-owned intersection matrix now states this precondition. Final coordinate-frame, unit and serialization precision decisions must be reviewed jointly with Page & Canvas, Document Core, Text and PDF & Print before numerical constants or angle fixtures are frozen. No implementation or Phase 3 authorization follows from this research update.
+
+
+## 13. Expanded static source audit — remaining primitive families (2026-11-19)
+
+**Evidence boundary:** Static inspection of upstream samderlust/geometry_kit repository main at commit d8a2def8d2c136be2572ad3c66c5e292acdf407f, including rectangle.dart, triangle.dart, quadrilateral.dart, ring.dart, capsule.dart, polyline.dart, bezier.dart, spline.dart, arc.dart, units.dart, and corresponding tests. Source/test review only; no Dart tests were executed. This repository HEAD declares package version 1.3.0, while pub.dev stable versions still lists 1.2.2 as latest. These are distinct provenance states.
+
+### 13.1 Rectangle
+- Constructor accepts arbitrary width/height without finite or non-negative validation. Negative dimensions can invert containment/overlap assumptions; negative scale also produces negative dimensions.
+- contains is inclusive on edges, while overlaps uses strict inequalities, so edge-touch is not overlap. This semantic distinction needs product policy.
+- intersectsLine delegates edge checks to Line.intersect and inherits collinearity/degeneracy limitations already recorded.
+- rotate returns an axis-aligned bounding rectangle of rotated corners, not a true oriented rectangle primitive.
+- Tests cover ordinary positive dimensions, edge containment and basic overlap, but not negative/non-finite dimensions, zero area, degenerate lines, edge/corner-only contact, or scale invariance.
+
+### 13.2 Triangle
+- Constructor assert checks only pairwise distinct vertices; three distinct collinear points are accepted. area is signed, so orientation changes its sign.
+- Circumcenter divides by the doubled cross product without a collinear guard; collinear input can produce non-finite output.
+- Classification relies on fixed absolute epsilon 1e-4 for lengths and angles, so results are scale-dependent.
+- Degenerate and boundary behavior needs explicit contracts. Existing tests do not establish robust collinear, near-collinear, huge/tiny-scale or non-finite behavior.
+
+### 13.3 Quadrilateral
+- Four vertices are accepted without checking distinctness, finite values, self-intersection, zero area, convexity or ordering.
+- isConvex skips exact-zero turns and returns true when all turns are zero; fully collinear input can be called convex. It uses exact cross-product sign comparisons.
+- contains decomposes into triangles ABC and ACD; this is not a robust general solution for concave, bow-tie/self-intersecting or degenerate vertex orders.
+- Parallelism inherits Line's fixed absolute cross-product threshold; side/diagonal equality uses fixed absolute 1e-4.
+- Tests cover common convex shapes, not invalid ordering, repeated vertices, concavity, self-intersection, zero area, or scale invariance.
+
+### 13.4 Ring and Capsule
+- Ring constructor uses asserts for outerRadius > innerRadius and innerRadius >= 0; asserts are not a release-mode validation contract and non-finite values are not explicitly rejected. scale accepts negative factors and can create invalid radii.
+- Capsule constructor has no radius validation; negative/non-finite radius is accepted. Zero-length medial axis is treated as circle by distance calculation, but no explicit degeneracy classification is returned.
+- Capsule.fromRect assumes finite non-negative dimensions; negative dimensions can yield invalid radii/axis geometry.
+- Both APIs expose boolean containment only; boundary inclusion is inclusive and needs an explicit product contract.
+- Tests cover ordinary cases but not invalid radii, negative scale, NaN/Infinity, near-zero axis or topology classifications.
+
+### 13.5 Polyline
+- Constructor only asserts at least two points; it does not validate finite coordinates or repeated consecutive points.
+- pointAt divides by segment length when target falls on a zero-length segment; repeated-point or all-identical paths can produce division by zero/NaN.
+- Simplification does not validate negative/non-finite tolerance; degenerate first/last points need explicit handling.
+- Tests omit repeated points, all-zero length, invalid coordinates, tolerance boundaries and scale variants.
+
+### 13.6 Bézier curves and splines
+- Quadratic/cubic Bézier constructors accept non-finite control points and unrestricted parameters. pointAt and split do not validate or clamp t.
+- Bézier length uses a fixed 50-step polyline approximation with no error estimate. Quadratic bounds include the control point; cubic bounds use the control hull. Both are conservative rather than tight extrema.
+- Spline exposes alpha and documents centripetal parameterization, but the inspected interpolation routine uses the uniform Catmull–Rom polynomial and does not use alpha. This is an API/implementation semantic mismatch.
+- Spline does not validate finite points, duplicate adjacent points, or alpha range. Tangent uses fixed finite-difference dt and returns (1,0) for zero derivative, potentially masking a cusp/degenerate tangent.
+- Tests omit alpha-dependent output, repeated points, out-of-range t, cusp/zero tangent, extrema accuracy and approximation error bounds.
+
+### 13.7 Arc and angle units
+- Arc documents counter-clockwise sweep and uses radians internally; negative sweep is wrapped by adding one full turn once. Multi-turn values, equal start/end semantics, negative/non-finite radius and angle values are not validated.
+- Rad and Deg are typedef aliases of double, not distinct runtime types; they do not prevent degree/radian mixing.
+- Arc uses standard mathematical Y-up trigonometric convention in inspected implementation; do not silently merge this with the Geometry PoC's experimental Y-down screen convention.
+- Tests omit wraparound, multiple turns, reflection, zero/negative radius, non-finite angles and cross-renderer agreement.
+
+### 13.8 Candidate assessment update
+The expanded audit adds correctness and semantic gaps beyond the previously reviewed line/circle/ray/polygon/ellipse/arc core. The package remains not approved as correctness authority. At most, isolated helpers may be reconsidered behind product-owned validation/adapters after the independent test matrix and cross-engine coordinate contract are closed. Do not add the dependency or build production geometry on it at this stage.
+
+**Test status:** Upstream tests were read statically; none were executed in this work session. All product-owned matrix cases remain specifications, not passing tests.
