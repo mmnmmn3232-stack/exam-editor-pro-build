@@ -853,3 +853,31 @@ Current export is functional as a visual raster PDF with embedded editable proje
 - The cases intentionally probe mhchem-style support in the currently installed flutter_math_fork. They are not assertions that the renderer supports the syntax; mounting without exception is a limited widget smoke gate only.
 - Artifact: `test/engine_poc/math_renderer_poc_test.dart`; update commit `483e373b6f3894c895a54c18f1b086b9abc8d830`.
 - Chemistry-specific correctness, typography, source editing, visual rendering, PDF output, and offline runtime remain unverified without executing the tests and inspecting rendered output.
+
+
+## 28. Storage & recovery — existing persistence audit
+
+**Updated:** 2026-11-19  
+**Status:** Code inspection only; no production changes.
+
+### Verified baseline
+- SQLite database is `professional_exam_editor_v1.db`; current database version is 2.
+- The `exams` table stores document metadata and a JSON document payload; a creation-date index is present.
+- Database upgrade from version 1 to 2 adds the grade column. Saves use replace by document ID; listing sorts newest first; delete is by ID.
+- The document JSON includes a schema version and page data/sheet settings; elements currently serialize as flat typed-by-string records.
+- Legacy import reads the prior SQLite index plus SharedPreferences XML, extracts per-document question payloads from `saveX.xml`, reconstructs pages/elements and imports records with a `legacy-` ID prefix.
+- Exported PDF project attachments include document data and path-keyed Base64 assets; restore writes embedded assets back to app storage and rebuilds document references.
+
+### Risks / missing gates
+- DB migration version and document schema migration are separate version domains and need an explicit compatibility policy.
+- Replace-on-save and import behavior need transactional integrity tests, including interruption, duplicate IDs, malformed JSON, and failed asset writes.
+- Autosave, recovery after process termination, backup validation, restore conflict policy, schema migrations and asset cleanup need dedicated test evidence.
+- The legacy importer estimates question layout and reconstructs a limited model; it must be treated as a compatibility importer, not lossless restoration. Phase 3 will document omissions and mapping behavior.
+- Portable project attachment needs size limits, integrity validation, defensive parsing, and atomic restore; none should be assumed from code inspection alone.
+
+### Proposed Storage PoC (pending)
+Test document round-trip across current schema, simulated migration, database reopen, import/restore with embedded assets, corrupt/missing asset handling, duplicate legacy IDs, failed write rollback, and a recovery scenario. Establish stable IDs and migration rules before the new typed document schema is implemented.
+
+
+### Conclusion
+Current SQLite persistence and portable PDF attachment recovery are useful foundations. Full durability, schema migration, transaction safety and backup/restore behavior are not yet proven; Storage remains a shared infrastructure contract and Phase 2 research gate.
