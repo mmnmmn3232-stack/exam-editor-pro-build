@@ -16,6 +16,7 @@ class _CanvasGesturePrototypeState extends State<CanvasGesturePrototype> {
   bool selected = false;
   Offset? dragStart;
   Offset dragDelta = Offset.zero;
+  Offset pointerDelta = Offset.zero;
   Rect? elementAtDragStart;
   bool pointerDownCaptured = false;
   bool panStarted = false;
@@ -32,6 +33,11 @@ class _CanvasGesturePrototypeState extends State<CanvasGesturePrototype> {
         final pagePosition = toPage(event.localPosition);
         dragStart = element.contains(pagePosition) ? pagePosition : null;
         pointerDownCaptured = dragStart != null;
+        pointerDelta = Offset.zero;
+      },
+      onPointerMove: (event) {
+        // Track movement before the pan recognizer wins the gesture arena.
+        if (dragStart != null) pointerDelta += event.delta;
       },
       child: SizedBox(
         width: 300,
@@ -44,10 +50,10 @@ class _CanvasGesturePrototypeState extends State<CanvasGesturePrototype> {
             if (dragStart != null) {
               panStarted = true;
               elementAtDragStart = element;
-              // Flutter may use the touch-slop movement to win the gesture
-              // arena without emitting onPanUpdate for that movement. Recover
-              // that initial delta from pointer-down to pan-start coordinates.
-              dragDelta = toPage(details.localPosition) - dragStart!;
+              // Flutter can consume the touch-slop movement to win the gesture
+              // arena without emitting onPanUpdate. Listener captured those
+              // pointer deltas before the recognizer won; convert them once.
+              dragDelta = pointerDelta / zoom;
               setState(() {
                 selected = true;
                 element = elementAtDragStart!.shift(dragDelta);
@@ -66,6 +72,7 @@ class _CanvasGesturePrototypeState extends State<CanvasGesturePrototype> {
           onPanEnd: (_) {
             dragStart = null;
             dragDelta = Offset.zero;
+            pointerDelta = Offset.zero;
             elementAtDragStart = null;
           },
           child: Stack(
