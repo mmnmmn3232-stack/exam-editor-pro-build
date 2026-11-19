@@ -20,14 +20,12 @@ No Android handset, physical printer, or visual PDF comparison was available to 
 
 ## 2. Git state and scope protection
 
-- `phase-2-engine-map` exists and points to `b6d6ae0bd46113bff509e751172c8148d2d581a8`.
-- Head commit message: `docs: record confirmed exam template layout requirements`.
-- Commit timestamp: `2026-11-19T19:14:15Z`.
-- The commit adds only `docs/requirements/EXAM_TEMPLATE_LAYOUT_REQUIREMENTS.md` (55 lines).
-- `main` currently points to `584393bc48ee25e2b31fd08186d62026211382ad`.
-- GitHub compare reports the phase branch is **159 commits ahead and 0 behind** main; the merge base is the current main head.
-- No merge, rebase, force-push, or write to `main` was performed during this review.
-- The phase branch is not protected according to the branch metadata; this is a repository governance risk, not a reason to alter branch settings in this review.
+- Reviewed code baseline: `b5f9c2856d9101a3ccc06fae44c9641dbaa47ece`.
+- P1/P2 engineering decision record: `4ea7cd18695892938cd1d40ee182f591c6a8bd59`.
+- The closure register is being updated on the same work branch after that decision record.
+- `main` remains at `584393bc48ee25e2b31fd08186d62026211382ad`.
+- No merge, rebase, force-push, or write to `main` was performed.
+- The phase branch is not protected according to the branch metadata; this governance risk remains unchanged.
 
 ## 3. Latest CI evidence
 
@@ -47,7 +45,7 @@ The CI run for the preceding code commit `b6d6ae0bd46113bff509e751172c8148d2d581
 
 Run: [Flutter CI run 44596222981](https://github.com/Xhdkxnnd/exam-editor-pro/actions/runs/44596222981). Uploaded artifact: `professional-exam-editor-apk`, 31,391,446 bytes, SHA-256 digest `a475185c88b463841c5e398f37fa24e4f813dec1b4d8e08ec4f827cd21f73da1`. The artifact is available from the run's Artifacts section and expires 2027-02-17.
 
-A second CI run was triggered by this review document commit `9612765aeb2b88c8f0c4fb9ed24526cddf7d0746`; it was still in progress at the time of the final verification snapshot. The successful preceding run validates the code commit, while the second run validates the documentation commit. Neither run establishes device interaction, physical print fidelity, or closure of the open cross-engine contracts below.
+A later CI run for baseline commit `b5f9c2856d9101a3ccc06fae44c9641dbaa47ece` also completed successfully (run 44597399363). The P1/P2 decision documentation triggered a separate run; the newest closure-register update must be checked independently. CI success does not establish device interaction, physical print fidelity, or closure of the remaining cross-engine contracts below.
 
 ## 4. Engine and shared-system disposition
 
@@ -114,7 +112,7 @@ Do not change the legacy coordinate interpretation or migrate existing files unt
 - Static analysis: passed.
 - Flutter test suite: passed.
 
-These are exact CI step conclusions for run 44596222981. The run's release APK build was still in progress at the time this document was written.
+These are exact CI step conclusions for run 44596222981. The release APK build and artifact upload completed successfully in that run.
 
 ### Authored and included in the Flutter test suite
 
