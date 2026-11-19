@@ -1151,3 +1151,10 @@ Keep `pdf` + `printing` as the first vector/text PoC target. The architecture sh
 
 ### Scope and implementation status
 This decision adds no dependency and changes no production code during Phase 2. `image_picker`, `path_provider`, and app-private permanent storage remain candidates/baseline; exact registry/storage mechanics will be finalized through contracts and PoC evidence. The earlier in-memory portability PoC is insufficient to prove file lifecycle, Android recovery, atomicity, or cleanup; those tests remain outstanding.
+
+
+## 47. Cross-engine coordinate/unit/angle contract review (2026-11-19)
+
+See `PHASE-2_COORDINATE_UNIT_ANGLE_CONTRACT_REVIEW.md` for the consolidated draft across Document Core, Page & Canvas, Geometry, Text and PDF & Print. It separates page, local mathematical, workspace, viewport and device frames; proposes explicit conversion boundaries; and records the legacy 595×842 compatibility requirement.
+
+This is a review artifact, not an approval. P1–P8 remain open; no production schema migration or implementation is authorized.
