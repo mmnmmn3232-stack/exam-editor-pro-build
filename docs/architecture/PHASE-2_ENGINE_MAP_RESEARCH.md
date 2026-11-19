@@ -718,3 +718,27 @@ Keep asset metadata and lifecycle product-owned (asset ID, original/derived vari
 - https://pub.dev/packages/image_forge_core
 
 **PoC acceptance tests (not yet authored):** large JPEG/PNG import, EXIF orientation, alpha PNG, crop coordinates, resize without unintended upscaling, rotate/flip, compression size/quality, background processing, corrupt-image error handling, target-device memory profiling, asset-reference persistence, and PDF parity. Package pages are claims, not verification.
+
+
+## 26. Exam & Question Engine — baseline model audit
+
+**Updated:** 2026-11-19  
+**Status:** Model inspection only; no production schema changes.
+
+### Verified baseline
+- `ExamDocument` has a `schemaVersion` and serializes page data plus sheet settings into a JSON payload.
+- `ExamPage` stores dimensions, imported-PDF marker, and a list of `ExamElement` values.
+- `ExamElement` is a flat positioned element with type string, geometry, content string, optional font size, bold/italic, text alignment, two side labels, and optional question group ID with segment index/count.
+- The existing question-group/segment fields provide a partial logical-question identity across visual fragments, but the model does not yet establish a complete typed question domain with question kind, choices, answer key, marks, nested parts, validation rules, numbering policy, or page-flow constraints.
+
+
+### Architectural gap
+Exam semantics should not remain implicit in arbitrary `type` strings and `content` text. A typed question model should distinguish a logical question from its visual/rendered elements and compose typed content blocks (text, math, chemistry, geometry, assets) while preserving stable IDs and schema migration. Existing legacy element types and grouped segments require a compatibility mapping in Phase 3; do not discard or reinterpret them in Phase 2.
+
+### Proposed Exam Engine PoC (pending)
+- Define a small typed model for a multiple-choice question, short-answer question and multi-part question, with stable IDs, marks, choices, optional answer data, and typed content blocks.
+- Validate required fields, mark totals, choice IDs, numbering, and nested-part ordering.
+- Round-trip the model through JSON and test backward-compatibility mapping from legacy flat elements without mutating original legacy data.
+- Test how logical question IDs map to page fragments and how page-flow constraints are represented separately from Canvas coordinates.
+
+**Conclusion:** Current schema is a usable positioned-element document base, but the specialized exam/question domain contract is not yet established. Phase 2 must define this boundary; Phase 3 will audit legacy behavior before migration implementation.
