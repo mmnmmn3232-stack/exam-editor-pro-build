@@ -1092,3 +1092,22 @@ This contract proposal requires review against the legacy compatibility audit be
 
 ### Decision rule
 A package is not selected because it is feature-rich or popular. Prefer the smallest dependable solution that satisfies exam-specific requirements, preserves the canonical schema and offline workflow, and can be tested. Disqualifying failure in offline operation, source preservation, licensing, Android build, or output fidelity overrides a weighted score. Final scores remain pending until local runtime and export evidence exists.
+
+
+## 45. PDF technology research — existing stack viability
+
+**Status:** Official package documentation reviewed; no implementation or package selection change.
+
+- The existing `pdf` package supports multi-page PDF creation through a widget-like layout API and low-level graphics, images and text using TrueType fonts. The current dependency is therefore a credible vector/text baseline rather than a raster-only library.
+- `printing` integrates generation and print workflow and exposes preview/print operations; it should remain an output/print integration, not the canonical document renderer.
+- Current `syncfusion_flutter_pdf` usage in the application is for reopening the generated PDF and attaching the portable project payload. Avoid overlapping PDF stacks until a concrete requirement and measured PoC justify one.
+- PDF package support for TrueType fonts does not prove Arabic shaping, mixed-script bidi, line wrapping or font embedding quality for our bundled font. These are mandatory tests using the actual school font and exam samples.
+
+### Official references
+- https://pub.dev/documentation/pdf/latest/
+- https://pub.dev/documentation/printing/latest/
+- https://pub.dev/packages/syncfusion_flutter_pdf
+
+
+### Technology direction
+Keep `pdf` + `printing` as the first vector/text PoC target. The architecture should render canonical document data independently of the screen widget tree. If Arabic shaping, complex content or font embedding fail, investigate targeted alternatives rather than replacing the entire export stack prematurely.
