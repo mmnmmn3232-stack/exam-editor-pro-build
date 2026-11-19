@@ -995,3 +995,42 @@ These are references for patterns, not dependencies or direct adoption. The edit
 ### Preliminary direction
 
 Retain existing flat elements as a legacy-compatible representation during audit. Investigate a typed question/domain payload with stable IDs and explicit fragments; avoid premature schema migration or production implementation in Phase 2. Assets and question models must integrate through shared document IDs and command/history contracts rather than editor-page state.
+
+
+## 29. Draft Engine Contracts — boundary proposal (not approved)
+
+This section is a draft contract to review before Phase 2 closure. It is intentionally technology-neutral and does not introduce production interfaces.
+
+### Canonical content shape
+- Document: stable document ID, schema version, page definitions, school/exam settings, logical questions, typed content blocks and asset manifest.
+- Page: logical page dimensions/format and ordered references to layout elements or fragments.
+- Element/fragment: stable ID, logical owner ID (question or independent object), page-space bounds, z-order, type discriminator, typed payload and optional style.
+- Typed content blocks: text runs, math source, chemistry source, geometry model and asset reference. Avoid using one untyped string for every engine.
+- Viewport state (zoom, pan, selection) is ephemeral editor state and is not persisted as canonical document geometry.
+
+### Engine contracts
+| Engine | Inputs | Outputs | Must not own |
+|---|---|---|---|
+| Page & Canvas | page model + viewport + interaction events | render scene, selection/manipulation intents | question semantics, persistence |
+| Text | text source/runs + style + width + direction | measured layout, render spans, edit operations | page placement, question numbering |
+| Math | math source + display constraints | formula layout/render + diagnostics/source mapping where available | generic text document, page placement |
+| Geometry | typed primitives + style + manipulation intent | geometry render, measurements, hit-test and updated geometry | viewport navigation, file persistence |
+| Chemistry | formula/reaction source + constraints | structured/rendered chemical notation + diagnostics | generic math/text ownership, page placement |
+| Assets | import request + bytes + metadata | stable asset reference, stored bytes, metadata, lifecycle results | page layout or element drawing |
+| Exam/Question | logical question data + validation/context | validated domain objects, numbering/marks/page-flow intents | low-level text/math paint, viewport and file IO |
+
+### Shared mutation contract
+Mutations should be represented as typed intents/commands with stable target IDs and reversible before/after state where feasible. The shared command/history layer validates and applies mutations, owns Undo/Redo and coalescing policy, and then emits document changes. Engines may compute proposals but should not bypass the mutation boundary or directly mutate unrelated engines' state.
+
+### Export contract
+Preview and export read the same canonical document model. Each renderer owns its output-specific layout/painting; PDF rendering must not scrape the editor widget tree or depend on current viewport zoom. Asset resolution, font resolution and page layout inputs should be deterministic and explicit.
+
+### Open questions before approval
+- Is the logical-question model stored as a first-class document structure, or is it a stable owner ID referenced by page fragments?
+- How are layout constraints, pagination and overflow represented without storing screen coordinates?
+- What minimum content-block set is needed for the first production release?
+- How will text/math source selection map to source spans and editing commands?
+- How are assets referenced in document JSON and restored atomically?
+- What are command boundaries for multi-engine edits (e.g. question insertion with text, math and image blocks)?
+
+This contract proposal requires review against the legacy compatibility audit before final approval.
