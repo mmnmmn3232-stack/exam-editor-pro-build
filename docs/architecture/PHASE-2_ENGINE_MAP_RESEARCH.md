@@ -1059,3 +1059,36 @@ This contract proposal requires review against the legacy compatibility audit be
 - Tests authored for JSON round-trip, marks at subpart level, malformed multiple-choice shape, duplicate option IDs, and negative marks.
 - This PoC intentionally omits correct-answer metadata, rich content blocks, template instances, numbering policies, pagination, migration from legacy elements, and renderer integration. It is not a production schema recommendation.
 - Source corrections were made after a GitHub fetch review; test execution remains unverified because Flutter tooling is unavailable.
+
+
+## 44. Technology selection — preliminary baseline/shortlist matrix
+
+**Status:** Decision framework; no final dependency approval. Scores are intentionally not assigned without executable PoC evidence.
+
+| Area | Baseline / preferred architecture | Challenger / alternative | Selection posture |
+|---|---|---|---|
+| Page & Canvas | Flutter Canvas/CustomPainter, product-owned page coordinates | General canvas editor packages | Prefer native product-owned implementation; package adoption only if PoC proves lower total cost without schema lock-in |
+| Text/RTL | Flutter native text primitives, explicit text-run payload | Flutter Quill/Delta | Keep native unless rich-span editing/selection evidence shows a material requirement unmet |
+| Math | Existing flutter_math_fork | val_latex_flutter; flutter_tex | Compare shared corpus, RTL, offline, error fallback, dimensions and PDF; do not switch based on package claims |
+| Geometry | Typed product-owned primitives and Canvas | General drawing/CAD packages | Product-owned model preferred for educational shape semantics and deterministic output |
+| Chemistry | mhchem-compatible source conversion + renderer (not yet chosen) | val_latex; flutter_tex; existing math renderer | Highest-risk notation PoC; select only after formula/reaction corpus and offline release evidence |
+ | Assets | image_picker/file_picker + managed app storage + registry | Retain intake packages; centralize asset identity, lifecycle and portable restore |
+ | Exam/Question | Typed product-owned question/domain model | Avoid generic quiz platforms; maintain legacy adapter through Phase 3 |
+ | PDF | Existing pdf/printing stack as baseline, vector/text layout | Existing Syncfusion PDF already present for inspection/attachment; avoid adding export stacks until measured | 
+ | Storage | SQLite/sqflite + versioned JSON + explicit migrations | Retain baseline; strengthen transactional and recovery proofs |
+
+
+### Required decision record for each technology
+1. Candidate/version and direct official documentation.
+2. Product-fit evidence and shared PoC results (not marketing claims).
+3. Offline behavior, Android release build, startup/performance and memory.
+4. Arabic/RTL, typography and school notation results where relevant.
+5. PDF/print output and canonical document compatibility.
+6. License and bundled-font/asset obligations.
+7. Dependency/APK size and maintenance risk.
+8. Rejected alternatives with explicit reasons and migration cost.
+9. Decision owner/date and whether adoption is reversible.
+
+
+### Decision rule
+A package is not selected because it is feature-rich or popular. Prefer the smallest dependable solution that satisfies exam-specific requirements, preserves the canonical schema and offline workflow, and can be tested. Disqualifying failure in offline operation, source preservation, licensing, Android build, or output fidelity overrides a weighted score. Final scores remain pending until local runtime and export evidence exists.
