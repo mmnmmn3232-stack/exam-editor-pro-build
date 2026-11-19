@@ -49,14 +49,23 @@ class _CanvasGesturePrototypeState extends State<CanvasGesturePrototype> {
           dragStart = null;
           elementAtDragStart = null;
         },
-        child: CustomPaint(
-          size: const Size(300, 300),
-          painter: _PrototypePainter(
-            element: element,
-            zoom: zoom,
-            pan: pan,
-            selected: selected,
-          ),
+        child: Stack(
+          children: [
+            CustomPaint(
+              size: const Size(300, 300),
+              painter: _PrototypePainter(
+                element: element,
+                zoom: zoom,
+                pan: pan,
+                selected: selected,
+              ),
+            ),
+            Positioned(
+              left: 4,
+              top: 4,
+              child: Text('selected:$selected;left:${element.left.toStringAsFixed(0)}'),
+            ),
+          ],
         ),
       ),
     );
@@ -115,9 +124,10 @@ void main() {
       home: Scaffold(body: Center(child: CanvasGesturePrototype())),
     ));
     // Page rect (40,50)-(120,110) becomes viewport (80,85)-(200,175).
-    await tester.tapAt(const Offset(120, 120));
+    final origin = tester.getTopLeft(find.byType(CanvasGesturePrototype));
+    await tester.tapAt(origin + const Offset(140, 130));
     await tester.pump();
-    expect(find.byType(CanvasGesturePrototype), findsOneWidget);
+    expect(find.text('selected:true;left:40'), findsOneWidget);
   });
 
   testWidgets('PoC-03: drag moves selected element in page coordinates',
@@ -125,10 +135,12 @@ void main() {
     await tester.pumpWidget(const MaterialApp(
       home: Scaffold(body: Center(child: CanvasGesturePrototype())),
     ));
-    final gesture = await tester.startGesture(const Offset(120, 120));
+    final origin = tester.getTopLeft(find.byType(CanvasGesturePrototype));
+    final gesture = await tester.startGesture(origin + const Offset(140, 130));
     await gesture.moveBy(const Offset(30, 45));
     await gesture.up();
     await tester.pump();
-    expect(find.byType(CanvasGesturePrototype), findsOneWidget);
+    // Viewport movement (30,45) converts to page movement (20,30) at zoom 1.5.
+    expect(find.text('selected:true;left:60'), findsOneWidget);
   });
 }
