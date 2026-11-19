@@ -817,3 +817,28 @@ Compare the current `flutter_math_fork` baseline with one challenger using the e
 - https://pub.dev/documentation/flutter_ai_chat_markdown/latest/index.html
 
 No package or dependency was changed.
+
+
+## 27. PDF/Export Engine — existing implementation audit
+
+**Updated:** 2026-11-19  
+**Status:** Code inspection only; no production change.
+
+### Verified baseline
+- Export captures each rendered page from a `RepaintBoundary` to PNG using a high pixel ratio targeting roughly 2480 pixels across the capture, then places the raster image into an A4 PDF page with zero margins.
+- The visual PDF is produced using the `pdf` package; the exported file is then reopened with `syncfusion_flutter_pdf` to attach an `exam_editor_project.json` payload containing the document and embedded Base64 assets.
+- The attached project data supports a recovery/import path distinct from the flattened page appearance.
+- Printing is handled through `Printing.layoutPdf`; sharing/export uses the generated PDF file.
+
+### Limitations and risks
+- Text and geometry in the visible PDF are rasterized, not selectable/editable vector content. Higher pixel ratio improves sharpness but increases memory and file size; it does not replace vector text.
+- Preview/export consistency is achieved by raster capture of the rendered page, but print sharpness, accessibility/searchable text and large-page memory usage require separate evaluation.
+- The project attachment format and asset path-keyed Base64 payload need versioned validation, corruption/missing-file handling and round-trip tests.
+- PDF import, existing PDF backgrounds and generated output are different flows; the engine contract should separate them.
+
+### Proposed PDF PoC (pending)
+Render a minimal A4 sample with Arabic RTL text, selectable text, mathematical expression, geometry line/circle, image, and at least two pages using a vector/text PDF path. Compare text extraction, font embedding, vector sharpness, page dimensions, image handling, file size, memory, and physical-print result against the current raster capture. Verify that the same canonical document is consumed by both preview and PDF renderer and that portable project attachment restore remains intact.
+
+
+### Conclusion
+Current export is functional as a visual raster PDF with embedded editable project payload; it is not yet a vector/text PDF engine. The PDF renderer is a critical architecture PoC and must not be considered solved by the existing export path.
