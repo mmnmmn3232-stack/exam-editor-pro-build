@@ -17,6 +17,9 @@ class _CanvasGesturePrototypeState extends State<CanvasGesturePrototype> {
   Offset? dragStart;
   Offset dragDelta = Offset.zero;
   Rect? elementAtDragStart;
+  bool pointerDownCaptured = false;
+  bool panStarted = false;
+  bool panUpdated = false;
 
   Offset toPage(Offset viewport) => (viewport - pan) / zoom;
   bool hit(Offset viewport) => element.contains(toPage(viewport));
@@ -29,6 +32,7 @@ class _CanvasGesturePrototypeState extends State<CanvasGesturePrototype> {
         // wins the gesture arena and moves beyond the touch slop.
         final pagePosition = toPage(event.localPosition);
         dragStart = element.contains(pagePosition) ? pagePosition : null;
+        pointerDownCaptured = dragStart != null;
       },
       child: SizedBox(
         width: 300,
@@ -38,6 +42,7 @@ class _CanvasGesturePrototypeState extends State<CanvasGesturePrototype> {
         onTapDown: (details) => setState(() => selected = hit(details.localPosition)),
         onPanStart: (_) {
           if (dragStart != null) {
+            panStarted = true;
             elementAtDragStart = element;
             dragDelta = Offset.zero;
             setState(() => selected = true);
@@ -51,6 +56,7 @@ class _CanvasGesturePrototypeState extends State<CanvasGesturePrototype> {
           // this gesture's local coordinate space. Accumulate it rather than
           // subtracting localPosition values, which may be transformed
           // differently by the test/view coordinate pipeline.
+          panUpdated = true;
           dragDelta += details.delta / zoom;
           setState(() => element = elementAtDragStart!.shift(dragDelta));
         },
@@ -73,7 +79,7 @@ class _CanvasGesturePrototypeState extends State<CanvasGesturePrototype> {
             Positioned(
               left: 4,
               top: 4,
-              child: Text('selected:$selected;left:${element.left.toStringAsFixed(0)}'),
+              child: Text('selected:$selected;left:${element.left.toStringAsFixed(0)};pointer:$pointerDownCaptured;pan:$panStarted;update:$panUpdated'),
             ),
           ],
         ),
@@ -149,9 +155,15 @@ void main() {
     final origin = tester.getTopLeft(find.byType(CanvasGesturePrototype));
     final gesture = await tester.startGesture(origin + const Offset(140, 130));
     await gesture.moveBy(const Offset(30, 45));
+    await tester.pump();
+    // Inspect each stage of the gesture before pointer-up can clear transient state.
+    // Viewport movement (30,45) converts to page movement (20,30) at zoom 1.5.
+    expect(
+      find.text('selected:true;left:60;pointer:true;pan:true;update:true'),
+      findsOneWidget,
+    );
     await gesture.up();
     await tester.pump();
-    // Viewport movement (30,45) converts to page movement (20,30) at zoom 1.5.
-    expect(find.text('selected:true;left:60'), findsOneWidget);
+    expect(find.textContaining('selected:true;left:60;'), findsOneWidget);
   });
 }
