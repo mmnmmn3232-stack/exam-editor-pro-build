@@ -333,3 +333,42 @@ Geometry remains semantic and package-independent. Canvas owns camera, gesture r
 6. Keep Phase 3 unstarted until every Phase 2 closure gate is satisfied or explicitly deferred and the closure document is reviewed.
 
 **Current status:** Phase 2 in progress; Geometry research open; no production implementation authorized.
+
+
+## 14. Continuation update — intersection audit and Geometry/Canvas boundary (2026-11-19)
+
+### Source review completed in this pass
+
+Reviewed current upstream implementation and matching test files for geometry_kit Line, Circle, Ray, Polygon, Ellipse, Arc and Point. Important confirmed source findings are recorded in Geometry Research Section 17:
+- segment overlap/collinearity collapses to null; exact determinant-zero checks and fixed absolute tolerances;
+- zero-length segment can reach division by zero in segment-circle intersection;
+- circle-circle tangent boolean and point result disagree; equal concentric circles return empty point list;
+- zero-direction ray is not safe in ray-circle intersection;
+- polygon constructor does not validate simple/non-degenerate topology; ray-casting boundary behavior requires hardening;
+- ellipse zero axes are unguarded and ellipse rotation only rotates center, not ellipse orientation.
+
+The upstream package manifest says 1.3.0 / Dart >=3.5.0, but the pub.dev index result available during this review showed 1.2.2. Treat 1.3.0 as repository HEAD source version until its publication is independently verified.
+
+### Test evidence status
+
+Upstream tests cover ordinary crossings and some tangent/interior cases. They do not establish collinear overlap, zero-length inputs, internal tangency, near-tangent perturbations, large/small scale robustness, invalid radii, polygon self-intersection, metamorphic invariants or fuzz/property behavior. The tests were read, not run. Do not report test execution or runtime behavior as verified.
+
+### Geometry ↔ Canvas contract refinement
+
+- Canvas owns camera, gesture, viewport, selection/z-order and screen-stable interaction thresholds.
+- Canvas inverse-transforms pointers into canonical page coordinates before Geometry calls.
+- Geometry accepts finite document-space inputs only; it does not receive screen coordinates or camera state.
+- Geometry returns typed intersection/hit/snap/bounds/path/construction results; booleans derive from shared classified outcomes.
+- Screen hit/snap tolerance is converted to page-space for interaction queries only and never changes topology or persisted values.
+- Geometry preview is transient; Canvas commits one accepted command on gesture end.
+
+### Exact next actions
+
+1. Create the product-owned intersection fixture specification with expected classifications and scale variants.
+2. Continue reviewing all geometry_kit tests and remaining primitives for hidden assumptions; do not infer correctness from test names.
+3. Verify Ramanujan source provenance; if still unavailable, formally exclude it from candidate selection.
+4. Review Geometry/Canvas contract against the complete Page & Canvas research and Document Core coordinate decision.
+5. Run the product-owned fixture suite against any candidate implementation once a Dart runtime/PoC is available. Until then mark it authored/unexecuted.
+6. Update this handoff and roadmap after the fixture matrix and cross-engine review; Phase 3 remains blocked.
+
+**Current status:** Phase 2 in progress; Geometry remains open; no library approved; no package installed; no runtime test executed; no production implementation authorized.
