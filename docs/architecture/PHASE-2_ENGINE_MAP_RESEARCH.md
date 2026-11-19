@@ -665,3 +665,17 @@ Build an isolated testable registry concept with immutable asset IDs, metadata (
 
 ### Conclusion
 The current app has a useful foundation for local file picking and portable project payloads, but it does not yet demonstrate a fully centralized asset engine. Asset registry, stable IDs, lifecycle and restore validation remain Phase 2 research/contract tasks.
+
+
+## 23. Geometry PoC follow-up — arc hit-testing and endpoint tolerance review
+
+**Updated:** 2026-11-19  
+**Status:** Source refinement committed; Flutter execution remains pending.
+
+- The Geometry test file was fetched again before editing because the branch had changed during the work; the stale SHA conflict was not forced or overwritten.
+- Consolidated the arc implementation into a single class and retained the existing named constructor/API already used by the branch's test corpus.
+- Arc hit-testing now measures radial distance while the queried angle lies on the sweep, and otherwise measures distance to the nearest arc endpoint. This improves touch selection near endpoints without treating the excluded quadrant as part of the arc.
+- Existing tests cover positive and negative sweeps, zero sweep, full-circle sweep, and radial tolerance. A new test covers near-endpoint selection outside the angular sweep.
+- Control points remain an immutable, index-addressed prototype. This is explicitly not the final persisted model; stable IDs and serialization are still design gates.
+
+**Review note:** GeometryArc's screen-coordinate sign convention (positive Y downward) is intentional for the Flutter canvas prototype. Math notation may use a different convention; conversion must be explicit at the rendering boundary. No test was executed because Flutter runtime is unavailable.
