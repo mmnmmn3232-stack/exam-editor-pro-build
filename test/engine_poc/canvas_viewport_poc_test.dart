@@ -40,7 +40,8 @@ class _CanvasViewportPrototypeState extends State<CanvasViewportPrototype> {
           onScaleUpdate: (details) {
             setState(() {
               zoom = clampZoom(zoomAtGestureStart * details.scale);
-              pan = panAtGestureStart + details.focalPointDelta;
+              // focalPointDelta is incremental; accumulate it across updates.
+              pan += details.focalPointDelta;
             });
           },
           child: Stack(children: [
