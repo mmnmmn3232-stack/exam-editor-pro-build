@@ -407,3 +407,14 @@ The document defines the product-owned typed intersection result vocabulary and 
 4. Compare the matrix and Geometry↔Canvas contracts with Document Core, Text and PDF coordinate/unit decisions.
 5. When a Dart runtime/project test target is available, translate the authored fixtures into executable tests and record actual results separately.
 6. Update this handoff after the cross-engine review. Do not start Phase 3.
+
+
+## 16. Cross-engine coordinate-frame review — 2026-11-19
+
+A focused review of the Page & Canvas and central Engine Map documents found a material unresolved dependency for Geometry: page origin, axis directions, canonical unit and precision are not yet approved. PDF points are proposed as canonical page units, but the recommendation is not final. The legacy page model's 595×842 dimensions are rounded approximations; exact A4 is approximately 595.28×841.89 PDF points and requires an explicit compatibility strategy.
+
+The existing Geometry PoC uses positive arc sweep in Flutter screen coordinates (+Y downward). Treat this as a prototype convention only. Geometry must explicitly separate page-space, local mathematical construction and renderer/viewport frames. Unoriented intersection classifications must remain invariant under coordinate reflection; signed angles, arc sweeps, winding and left/right semantics require explicit orientation rules and reflection tests.
+
+The new intersection matrix records these preconditions. Do not freeze angle/winding fixtures or numeric tolerances until the cross-engine coordinate/unit/serialization contract is reviewed with Page & Canvas, Document Core, Text and PDF & Print.
+
+**Next continuation focus:** complete this cross-engine contract review and audit the remaining candidate evidence. Phase 2 remains open; no dependency approved; no implementation authorized; Phase 3 not started.
