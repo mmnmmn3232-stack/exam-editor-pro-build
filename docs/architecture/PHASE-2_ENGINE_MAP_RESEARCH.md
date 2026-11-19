@@ -584,3 +584,18 @@ The primitives are test-only data types, not the final persisted element schema.
 - Transform-aware hit-testing and resize/edit gestures.
 - Geometry rendering and PDF/vector export comparison.
 - Numerical edge cases, including zero radius, zero sweep, full sweep and near-degenerate triangle behavior.
+
+
+## 23. Geometry PoC — arc angular hit-testing
+
+**Updated:** 2026-11-19  
+**Status:** Test source committed; execution pending.
+
+- File: `test/engine_poc/geometry_primitives_poc_test.dart`
+- Commit: `a2e951eca038712e5a2c5912d1a2a8160dc2f8c4`
+- Added `GeometryArc` model: center, radius, start angle, signed sweep angle.
+- Hit-testing combines radial distance tolerance with angular sweep membership; supports clockwise and counterclockwise sweeps and full-circle sweep values.
+- Tests cover endpoints, interior sweep point, point outside sweep, radial tolerance, and negative sweep.
+
+
+**Limitations:** test-only model; angle convention, invalid-radius policy, coordinate-space behavior, edit handles, serialization, and rendering remain open contract decisions. Flutter tests remain unexecuted in the current environment.
