@@ -899,3 +899,57 @@ Commit: `9f3b61e6a3b6908a31bff29c51a4b57e54c16315`
 Blob SHA: `617d67585fcfe9ee69e902983ecd0631cfe257d2`
 
 These remain authored tests only. No Flutter SDK is available in this environment, so compile/runtime validation is still pending.
+
+
+## 37. Assets Engine — image lifecycle and storage research
+
+**Updated:** 2026-11-19  
+**Status:** Baseline architecture recommendations; no dependency changes.
+
+### Confirmed constraints
+- The asset engine must own durable local copies, not rely on picker/cache paths. Official `image_picker` guidance notes camera/picked media may live in temporary cache and must be moved to permanent storage when required.
+- On Android, the picker flow may be interrupted if the host activity is killed under memory pressure; `retrieveLostData()` recovery is part of robust intake.
+- Flutter's `path_provider` + `dart:io` documents/app-support storage model is suitable for durable app-private files, while cache directories may be deleted by the OS.
+
+### Provisional asset lifecycle
+1. Acquire through gallery or camera (current picker baseline).
+2. Recover interrupted picker results at startup.
+3. Validate type, dimensions and size; optionally normalize/compress only when justified.
+4. Copy to app-owned permanent asset storage using generated stable IDs and safe filenames.
+5. Register metadata in the document/asset catalog (id, relative path, MIME, dimensions, byte size, checksum, creation source).
+6. Reference assets from document elements by stable ID; never persist temporary absolute picker paths as canonical references.
+7. Cleanup only orphaned assets after verifying no document references them; backup/export should package referenced assets.
+
+### Candidate notes
+- Keep `image_picker` as the default acquisition path; do not replace it with a media-management package without a concrete requirement.
+- `photo_manager` exposes gallery abstractions but is not required for simple picker intake; reconsider only if asset browsing/management becomes a first-class feature.
+- Compression is a measured optimization, not an unconditional step: preserve diagram/text image clarity and original asset where practical.
+
+### Source links
+- Flutter image_picker: https://pub.dev/packages/image_picker
+- Flutter path_provider: https://pub.dev/packages/path_provider
+- Flutter file persistence recipe: https://docs.flutter.dev/cookbook/persistence/reading-writing-files
+- photo_manager: https://pub.dev/packages/photo_manager
+
+No package was installed or changed.
+
+
+## 38. Exam & Question Engine — model and workflow research
+
+**Updated:** 2026-11-19  
+**Status:** Domain findings; contract/PoC still pending.
+
+### Architectural direction
+- Treat a question as a typed domain object, not as a styled text block. Use a discriminated type/kind and type-specific payload; validation and rendering are separate concerns.
+- The canonical exam/document remains the single source of truth. Preview, question layout, export and answer-key variants should derive from it rather than maintain parallel copies.
+- Question bank items should be reusable independently of their placement in a particular exam; placement/order/marks should be exam-instance data.
+- Preserve offline-first local persistence, stable IDs, versioned schema, explicit validation and recoverable migration/backup.
+- The first question-kind inventory should remain deliberately bounded and prioritize print workflow: single-choice, multiple-select, true/false, fill-in, short-answer, essay/structured, matching, ordering, and table-based question as candidates. Each kind must be evaluated against paper layout and answer-key needs before adoption.
+
+### Research references
+- OpenAssess architecture and interoperability overview: https://github.com/collinsherriff/openassess
+- Quiz-Keeper question types, test preview and export patterns: https://github.com/mbryant02/Quiz-Keeper
+- Quizcrate offline question-bank and backup workflow: https://github.com/Tnmying/Quizcrate
+- Exam Builder document-driven model: https://github.com/DimalJay/exam-builder
+
+These are references for patterns, not dependencies or direct adoption. The editor is a printable exam composition product, so online quiz delivery, grading analytics and student session features are outside the present scope unless later requirements explicitly add them.
