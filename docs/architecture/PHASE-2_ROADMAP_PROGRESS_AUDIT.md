@@ -178,3 +178,20 @@ The upstream repository also exposes tag geometry_kit-v1.2.3 at 29024bec8bf39d2b
 - Typed question/page-fragment modeling remains a research/PoC direction; legacy flat elements and grouped segments must be preserved.
 - Current PDF export is a raster image of the rendered page embedded in PDF with editable project payload; it is not vector/text PDF evidence and does not prove exact MediaBox, selectable text, Arabic shaping or print fidelity.
 - Therefore P2/P3/P7/P8 remain open: canonical unit, explicit legacy compatibility, Text-to-PDF metrics/shaping, and physical PDF page mapping require PoC evidence.
+
+
+## Source-backed P1–P8 disposition (2026-11-19)
+
+Direct source review of ExamDocument, ExamPage, ExamElement, editor PDF import/export, document tests, RTL Text PoC and SDK constraint was recorded in `PHASE-2_COORDINATE_UNIT_ANGLE_CONTRACT_REVIEW.md`.
+
+- P1 origin/axes: open; existing model does not encode origin or axis direction.
+- P2 canonical unit: open; PDF points are not approved. Current 595×842 legacy values are untyped doubles and generic PDF import normalizes to that frame.
+- P3 legacy preservation: approved as a non-destructive requirement only. No silent rescale/reinterpretation. No migration approved.
+- P4 math angle frame: open; no persisted geometry convention exists.
+- P5 arc serialization: deferred until typed geometry schema exists.
+- P6 precision/rounding: open; double storage exists, but no finite-value/range/rounding policy.
+- P7 text metrics/direction: open; RTL PoC sets explicit direction but ExamElement does not persist paragraph direction or text-run/font/line metrics; no PDF parity evidence.
+- P8 PDF mapping: blocked by current implementation. Export captures a widget PNG and places it on fixed A4; this is not canonical-dimension/vector/text output. Editable JSON attachment is a separate recovery payload.
+- Existing model tests cover basic round-trip, not broad legacy numeric precision/migration. No runtime tests were run in this review.
+
+No production changes, schema migration, package addition or PDF redesign occurred. P1/P2/P4/P6/P7 remain open; P5 deferred; P8 blocked. Phase 2 remains open.
