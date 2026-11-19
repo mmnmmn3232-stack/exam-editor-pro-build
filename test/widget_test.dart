@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:professional_exam_editor/features/editor/exam_editor_page.dart';
 import 'package:professional_exam_editor/models/exam_document.dart';
 import 'package:professional_exam_editor/widgets/exam_paper_template.dart';
+import 'package:professional_exam_editor/features/editor/question_side_panels.dart';
 
 void main() {
   testWidgets('editor renders the supplied Yemen A4 exam background', (tester) async {
@@ -167,16 +168,16 @@ void main() {
       home: ExamEditorPage(document: document),
     ));
 
-    expect(find.text('السؤال الأول'), findsOneWidget);
-    expect(find.text('الدرجة الكاملة'), findsOneWidget);
     expect(find.text('اكتب الإجابة الصحيحة عن السؤال الآتي.'), findsOneWidget);
-    expect(
+    final panelPaint = tester.widget<CustomPaint>(
       find.byWidgetPredicate((widget) =>
-        widget is Container &&
-        widget.decoration is BoxDecoration &&
-        (widget.decoration as BoxDecoration).color == const Color(0xFFE7F8FC)),
-      findsNWidgets(2),
+          widget is CustomPaint &&
+          widget.painter is QuestionSidePanelsPainter),
     );
+    final panelPainter = panelPaint.painter as QuestionSidePanelsPainter;
+    expect(panelPainter.visibleGroupCount, 1);
+    expect(panelPainter.questions.single.sideLabelRight, 'السؤال الأول');
+    expect(panelPainter.questions.single.sideLabelLeft, 'الدرجة الكاملة');
   });
 
 }
