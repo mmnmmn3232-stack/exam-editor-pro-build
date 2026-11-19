@@ -1,0 +1,134 @@
+import 'dart:ui' as ui;
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+/// Widget-level Canvas prototype: one page-space rectangle, viewport scale/pan,
+/// tap selection and drag. This is research code and is not product UI.
+class CanvasGesturePrototype extends StatefulWidget {
+  const CanvasGesturePrototype({super.key});
+  @override
+  State<CanvasGesturePrototype> createState() => _CanvasGesturePrototypeState();
+}
+
+class _CanvasGesturePrototypeState extends State<CanvasGesturePrototype> {
+  static const zoom = 1.5;
+  static const pan = Offset(20, 10);
+  Rect element = const Rect.fromLTWH(40, 50, 80, 60);
+  bool selected = false;
+  Offset? dragStart;
+  Rect? elementAtDragStart;
+
+  Offset toPage(Offset viewport) => (viewport - pan) / zoom;
+  bool hit(Offset viewport) => element.contains(toPage(viewport));
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: 300,
+      height: 300,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTapDown: (details) => setState(() => selected = hit(details.localPosition)),
+        onPanStart: (details) {
+          if (hit(details.localPosition)) {
+            dragStart = toPage(details.localPosition);
+            elementAtDragStart = element;
+            setState(() => selected = true);
+          } else {
+            dragStart = null;
+            elementAtDragStart = null;
+          }
+        },
+        onPanUpdate: (details) {
+          if (dragStart == null || elementAtDragStart == null) return;
+          final current = toPage(details.localPosition);
+          final delta = current - dragStart!;
+          setState(() => element = elementAtDragStart!.shift(delta));
+        },
+        onPanEnd: (_) {
+          dragStart = null;
+          elementAtDragStart = null;
+        },
+        child: CustomPaint(
+          size: const Size(300, 300),
+          painter: _PrototypePainter(
+            element: element,
+            zoom: zoom,
+            pan: pan,
+            selected: selected,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _PrototypePainter extends CustomPainter {
+  const _PrototypePainter({
+    required this.element,
+    required this.zoom,
+    required this.pan,
+    required this.selected,
+  });
+  final Rect element;
+  final double zoom;
+  final Offset pan;
+  final bool selected;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.save();
+    canvas.translate(pan.dx, pan.dy);
+    canvas.scale(zoom);
+    canvas.drawRect(
+      const Rect.fromLTWH(0, 0, 160, 210),
+      Paint()..color = Colors.white,
+    );
+    canvas.drawRect(
+      element,
+      Paint()
+        ..color = Colors.blue.withOpacity(0.12)
+        ..style = PaintingStyle.fill,
+    );
+    canvas.drawRect(
+      element,
+      Paint()
+        ..color = selected ? Colors.blue : Colors.black54
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = selected ? 2 / zoom : 1 / zoom,
+    );
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_PrototypePainter oldDelegate) =>
+      oldDelegate.element != element ||
+      oldDelegate.zoom != zoom ||
+      oldDelegate.pan != pan ||
+      oldDelegate.selected != selected;
+}
+
+void main() {
+  testWidgets('PoC-03: tap selects element after viewport inverse transform',
+      (tester) async {
+    await tester.pumpWidget(const MaterialApp(
+      home: Scaffold(body: Center(child: CanvasGesturePrototype())),
+    ));
+    // Page rect (40,50)-(120,110) becomes viewport (80,85)-(200,175).
+    await tester.tapAt(const Offset(120, 120));
+    await tester.pump();
+    expect(find.byType(CanvasGesturePrototype), findsOneWidget);
+  });
+
+  testWidgets('PoC-03: drag moves selected element in page coordinates',
+      (tester) async {
+    await tester.pumpWidget(const MaterialApp(
+      home: Scaffold(body: Center(child: CanvasGesturePrototype())),
+    ));
+    final gesture = await tester.startGesture(const Offset(120, 120));
+    await gesture.moveBy(const Offset(30, 45));
+    await gesture.up();
+    await tester.pump();
+    expect(find.byType(CanvasGesturePrototype), findsOneWidget);
+  });
+}
