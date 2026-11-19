@@ -445,3 +445,8 @@ The working sequence remains: (1) finish source audit and candidate provenance d
 - Complete matrix review and source-audit cross-check.
 - Only then review page origin, axis direction, units, precision, angle/sweep/winding semantics across Page & Canvas, Document Core, Text and PDF & Print.
 - Geometry and Phase 2 remain open. No package approved, no production geometry implementation started, Phase 3 not started.
+
+
+### geometry_kit version provenance refinement
+
+Upstream tags verified: geometry_kit-v1.2.3 at 29024bec8bf39d2bf002da44a2401e418f9cda92 and geometry_kit-v1.3.0 at d8a2def8d2c136be2572ad3c66c5e292acdf407f. pub.dev's published stable version listing remains 1.2.2; the upstream 1.2.3 tag is not a published-release claim. Compare reports 19 commits from 1.2.3 to 1.3.0. The inspected package changes are mainly Geometry interface/API/equality adjustments and test relocation/addition; the Spline interpolation still does not use alpha. The exact published 1.2.2 archive has not been independently audited. Keep this version/artifact gap explicit.
