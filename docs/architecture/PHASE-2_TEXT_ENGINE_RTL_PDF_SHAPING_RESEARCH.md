@@ -138,3 +138,10 @@ No final Text Engine decision until evidence covers:
 - Offline operation, performance/memory, package size and licenses.
 - Dependency and migration impact against legacy ExamDocument elements.
 
+
+
+## 10. Cross-engine persisted text contract status (2026-11-19)
+
+Direct inspection of the current `ExamElement` model confirms it stores text content, optional fontSize, bold/italic flags and a textAlignment string, but does not persist paragraph TextDirection, font family, line-height, baseline, structured text runs or shaping metadata. The RTL PoC sets TextDirection.rtl and TextAlign.right explicitly in test code; this demonstrates a test setup, not a persisted document contract or production behavior.
+
+The current PDF export rasterizes the rendered widget, so it cannot establish PDF text shaping parity, embedded-font behavior or selectable/searchable text. P7 remains open until a versioned text-block/run contract and a shared Arabic/mixed-script preview/PDF corpus are validated. Do not infer PDF Points font metrics directly from element geometry; define typography and page-space conversion separately.
