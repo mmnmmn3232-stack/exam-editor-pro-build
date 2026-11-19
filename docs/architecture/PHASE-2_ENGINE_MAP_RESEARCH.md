@@ -148,3 +148,57 @@ Package adoption is not approved merely because a package exists. Evaluate maint
 - [ ] Phase 2 completion document; then proceed to Phase 3 (Legacy Compatibility Audit).
 
 **Resume point:** Continue Phase 2 research by reviewing technology candidates and designing isolated PoCs. Do not start production engine implementation or reopen Phase 1.
+
+## 9. Candidate-package research notes (2026-11-19)
+
+### Canvas / editor frameworks
+- Flutter's own Canvas/CustomPainter is the baseline and remains the preferred first candidate because the exam sheet is a constrained, paged A4 surface rather than a generic infinite design canvas.
+- `canvas_editor_flutter` provides a full scene editor (selection, snapping, history, layers, image tools and export) but its scene model and abstractions would need compatibility testing against the exam document, question flow, Arabic text and A4 output. Do not adopt it without a prototype.
+- `paper_canvas` focuses on multi-page drawing/handwriting and vector PDF; it is not yet established as a fit for mixed editable exam content.
+
+### Text
+- Flutter native text layout/editing is the baseline. `flutter_quill` is a rich-text candidate, but a standalone rich-text document may not map naturally to positioned exam elements and multi-page question flow. Prototype the smallest needed rich text requirements before considering Quill.
+
+### Math and chemistry
+- `flutter_math_fork` is already in the app and is a baseline renderer for TeX math. It must be tested for nested expressions, matrices, rendering failures and PDF export.
+- `val_latex` (and its Flutter integration `val_latex_flutter`) is a promising research candidate: its package description advertises pure-Dart TeX layout, RTL math, broad LaTeX environments and mhchem chemistry support. It is newly published and has limited ecosystem history; treat those advertised capabilities as claims to verify, not proven suitability. Test its license, package graph, fonts, editing/source round-trip, Android release build and visual output before any adoption.
+- `flutter_tex` is another chemistry/math candidate. Its docs describe offline setup and a Math2SVG rendering path; test offline behavior and Android integration. Do not assume the WebView-based TeXView path is needed or preferred.
+- `flutter_ai_chat_markdown` advertises mhchem support through a transform, but it is a chat-oriented rendering package and should not be adopted as the chemistry engine. It may be useful only as a source/reference for its chemical transform if license and implementation review permit.
+
+### PDF
+- Existing `pdf` + `printing` are the first candidates for PDF generation and print-preview integration. Build a vector/text PoC. `syncfusion_flutter_pdf` is already a dependency for PDF import/inspection; avoid adding overlapping export stacks without a measured reason.
+
+### Official package references
+- Flutter Canvas: https://docs.flutter.dev/flutter-for/android-devs
+- Flutter Quill: https://pub.dev/packages/flutter_quill
+- flutter_math_fork: https://pub.dev/packages/flutter_math_fork
+- val_latex: https://pub.dev/packages/val_latex
+- flutter_tex: https://pub.dev/packages/flutter_tex
+- canvas_editor_flutter: https://pub.dev/packages/canvas_editor_flutter
+- paper_canvas: https://pub.dev/packages/paper_canvas
+- pdf: https://pub.dev/packages/pdf
+- printing: https://pub.dev/packages/printing
+
+## 10. Selection criteria and scoring
+
+Each candidate will be scored from 0–5, weighted by the following criteria; package popularity is a secondary signal only:
+
+- Product fit and editable document integration — 25%
+- Arabic/RTL and typography quality — 20%
+- Offline and reliability — 15%
+- PDF/print fidelity — 15%
+- Touch performance and accessibility — 10%
+- Maintenance, licensing and ecosystem maturity — 10%
+- APK size / dependency cost — 5%
+
+Any candidate failing offline operation, document source preservation, license review or Android release build is disqualified regardless of its total score.
+
+## 11. PoC sequence refinement
+
+1. **Text/RTL baseline:** Flutter native editable text + custom text-run payload vs Quill Delta for selected editing cases; no dependency added until results are recorded.
+2. **Math/chemistry:** compare current `flutter_math_fork`, `val_latex`/Flutter integration, and the offline `flutter_tex` path against a shared equation corpus.
+3. **Canvas:** prove transform, hit-testing, multi-selection and resize using the current A4 page; compare package integration only if custom implementation cost is unexpectedly high.
+4. **Geometry:** validate typed primitives and selection/editing on Canvas; package candidates are optional, not assumed.
+5. **Assets/questions:** verify stable asset IDs, portable backup, question composition and automatic numbering against a small schema test.
+6. **PDF:** test selectable text, vector shapes, embedded Arabic font, images and preview-print consistency with existing PDF dependencies.
+
