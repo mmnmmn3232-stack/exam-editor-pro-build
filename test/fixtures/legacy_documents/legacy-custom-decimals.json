@@ -1,0 +1,9 @@
+{
+  "id": "legacy-custom-decimals-v1",
+  "title": "مستند قديم — أبعاد مخصصة وكسور",
+  "subject": "الفيزياء",
+  "created_at": "2025-10-02T11:15:30.125Z",
+  "schema_version": 1,
+  "grade": "الثاني الثانوي",
+  "document_json": "{\"pages\":[{\"width\":612.375,\"height\":792.625,\"is_imported_pdf\":false,\"elements\":[{\"id\":\"fractional-element\",\"type\":\"text\",\"x\":12.125,\"y\":23.875,\"width\":301.625,\"height\":42.0625,\"content\":\"قيمة عشرية محفوظة\",\"font_size\":15.75,\"is_bold\":true,\"is_italic\":false,\"text_alignment\":\"left\"}]}],\"sheet_settings\":{\"header_lines\":[\"مدرسة تجريبية\"],\"watermark_opacity\":0.075,\"watermark_scale\":0.625}}"
+}
