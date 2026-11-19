@@ -1035,3 +1035,15 @@ Preview and export read the same canonical document model. Each renderer owns it
 - What are command boundaries for multi-engine edits (e.g. question insertion with text, math and image blocks)?
 
 This contract proposal requires review against the legacy compatibility audit before final approval.
+
+
+## 27. Assets registry portability PoC authored
+
+**Updated:** 2026-11-19  
+**Status:** Test source committed; execution pending.
+
+- Artifact: `test/engine_poc/assets_registry_poc_test.dart`.
+- Added an isolated asset-record prototype with stable ID, file name, MIME type and byte payload; Base64 export/import; ID resolution; duplicate-ID rejection; and missing-reference behavior.
+- The prototype is in-memory and does not access gallery/camera/files, copy files, hash/deduplicate content, optimize images, clean storage, or integrate with ExamDocument. It is only a schema/portability smoke test, not a production asset engine.
+- Commit: `fe7f2804aa86e3e102f958a1700471533afa5592`.
+- Runtime execution remains pending because Flutter/Dart test tooling is unavailable in this work session.
