@@ -245,3 +245,20 @@ These tests are the minimum evidence gap revealed by the source audit. They are 
 - Print physical samples at 100% scale and check page dimensions, clipping, margins and line placement.
 
 **Gate:** P2/P6/P7/P8 cannot be approved by source inspection alone. They require executed model, Android, PDF and print evidence. P1/P4 require source trace plus transform/reflection tests. P3's preservation invariant remains in force immediately, while any migration remains separately gated.
+
+
+## 14. Legacy fixture suite added (2026-11-19)
+
+Added source-shaped schema-v1 fixture files under `test/fixtures/legacy_documents/`:
+- default dimensions omitted (model fallback 595×842);
+- custom page dimensions and fractional element geometry/font size;
+- one imported PDF page normalized to 595×842 with background path and extracted text;
+- two imported PDF pages with order and per-page elements preserved.
+
+Added `test/legacy_document_fixtures_test.dart` with model round-trip, repeated JSON round-trip, imported page and multipage assertions. Added PDF format baselines: create an A4 page with the same `pdf` package A4 page format used by the editor export and inspect the saved page bounds with Syncfusion; separately save/reopen a custom-size PDF page and inspect dimensions.
+
+**Provenance limitation:** These are synthetic, source-shaped regression fixtures, not extracted historical SQLite rows. No actual production database backup was available. The fixture README states this explicitly.
+
+**Coverage limitation:** The map round-trip test is not a real SQLite integration test. The A4 baseline test reproduces the current PDF page-format behavior but does not invoke the private editor export method, capture a Flutter RenderRepaintBoundary, compare rendered page pixels, or exercise the platform print dialog. Imported-PDF source extraction/normalization is also not run end-to-end. These remain unverified integration gates.
+
+The Flutter CI workflow now includes `phase-2-engine-map` in push and pull-request branch filters. A workflow run has not yet been observed for this branch; no test pass is claimed.
