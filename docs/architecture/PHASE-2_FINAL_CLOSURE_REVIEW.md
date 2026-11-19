@@ -3,7 +3,7 @@
 **Review date:** 2026-11-19  
 **Repository:** `Xhdkxnnd/exam-editor-pro`  
 **Review branch:** `phase-2-engine-map`  
-**Reviewed head:** `b6d6ae0bd46113bff509e751172c8148d2d581a8`  
+**Reviewed baseline:** `b5f9c2856d9101a3ccc06fae44c9641dbaa47ece` (engineering decision update follows in the commit history)  
 **Decision:** **NOT CLOSED — Phase 2 remains open; Phase 3 must not start.**
 
 ## 1. Purpose and evidence boundary
@@ -88,8 +88,8 @@ The source-backed contract review is authoritative for the following disposition
 
 | ID | Topic | Decision at this review | Required next evidence |
 |---|---|---|---|
-| P1 | Page origin and axes | **OPEN**. Page-local usage exists, but origin/axis direction is not encoded in the persisted model. | Trace placement, paint, hit-test, drag, resize and import; approve one frame and add transform tests. |
-| P2 | Canonical page unit | **OPEN**. Do not approve PDF points as persisted canonical units yet. | Compare legacy documents, physical dimensions, renderer and PDF mapping; define versioned unit contract. |
+| P1 | Page origin and axes | **DECIDED: top-left origin, +X right, +Y down.** Independent of viewport, device density and RTL. | Implement shared adapters and executable page↔viewport, hit-test, RTL and reflection tests. |
+| P2 | Canonical page unit | **DECIDED FOR NEW VERSIONED SCHEMA: PDF points. SCHEMA V1 FROZEN:** preserve existing values/interpretation unchanged. | Implement explicit v2 unit metadata/serializer/renderer; no automatic v1 migration. Migration requires source-aware copy and visual/MediaBox tests. |
 | P3 | Legacy preservation | **APPROVED AS A NON-DESTRUCTIVE INVARIANT ONLY**. Never silently reinterpret or rescale existing values. | Expand fixture coverage and define a versioned, explicit migration separately. |
 | P4 | Mathematical angle frame | **OPEN**. No persisted typed geometry currently fixes the convention. | Define Y-up/Y-down adapter, signed-angle and reflection behavior; test invariants. |
 | P5 | Arc serialization frame | **DEFERRED**. Current document schema has no typed arc payload. | Decide with typed geometry schema; serialize frame and angle unit explicitly. |
@@ -172,9 +172,24 @@ Phase 2 may be reconsidered for closure only after all of the following are eith
 
 ## 10. Final review decision
 
-**Phase 2 is NOT CLOSED.** Research has advanced and the CI analyzer/tests pass for the reviewed head, but multiple architecture contracts remain open and PDF/print/device evidence is incomplete. P3 is approved only as a preservation invariant; P5 is deferred; P8 remains blocked; P1, P2, P4, P6 and P7 remain open.
+**Phase 2 is NOT CLOSED.** Research has advanced and the CI analyzer/tests pass for the reviewed head, but multiple architecture contracts remain open and PDF/print/device evidence is incomplete. P1 is decided as a page-local top-left/+X-right/+Y-down contract. P2 is decided as PDF points for an explicitly versioned future schema, while schema v1 is frozen and must preserve existing values. P3 remains a mandatory preservation invariant; P5 is deferred; P8 remains blocked; P4, P6 and P7 remain open.
 
-No production implementation, schema migration, dependency adoption, merge, or Phase 3 work is authorized by this document. Keep `main` unchanged. Revisit this review after the outstanding evidence and approvals are recorded.
+These decisions do not authorize production implementation or schema migration by themselves. No dependency adoption, merge, or Phase 3 work is authorized by this document. Keep `main` unchanged. Revisit this review after the outstanding evidence and approvals are recorded.
 
 ---
 **Evidence snapshot:** GitHub branch/commit/tree metadata, branch-vs-main comparison, source documents and tests at `b6d6ae0bd46113bff509e751172c8148d2d581a8`, successful CI run 44596222981 and its uploaded APK artifact. This review document is committed as `9612765aeb2b88c8f0c4fb9ed24526cddf7d0746`; CI run 44597314731 for that documentation commit was in progress at the final verification snapshot.
+
+
+## 11. Engineering decision update — P1/P2 (2026-11-19)
+
+The detailed normative decision record is in [PHASE-2_COORDINATE_UNIT_ANGLE_CONTRACT_REVIEW.md](PHASE-2_COORDINATE_UNIT_ANGLE_CONTRACT_REVIEW.md), section 15.
+
+- **P1 decided:** page-local origin at top-left; +X right; +Y down. Camera/viewport/device transforms remain transient. RTL never mirrors page geometry. A Y-up mathematical engine must use an explicit reflection adapter.
+- **P2 decided for future schema:** canonical page geometry uses PDF points (72 pt/in), with physical presets sourced from exact millimeters. Flutter logical-pixel rendering uses an explicit 4/3 conversion before camera scale.
+- **Schema v1 frozen:** preserve all legacy dimensions, positions, sizes, font-size values and imported-PDF normalization exactly. Never relabel v1 values as PDF points or silently scale them.
+- **No automatic migration:** future migration must be profile-aware, create a v2 copy/revision, retain the original payload, and refuse to guess when source physical dimensions are unknown.
+- These are architecture decisions, not proof that adapters, schema v2, PDF renderer, migration, or acceptance tests have been implemented. P6 precision/tolerance details and P8 PDF/print validation remain open gates.
+
+## 12. Updated CI snapshot
+
+The CI run for baseline commit `b5f9c2856d9101a3ccc06fae44c9641dbaa47ece` completed successfully: [run 44597399363](https://github.com/Xhdkxnnd/exam-editor-pro/actions/runs/44597399363). It does not validate the new documentation decision commit created after that baseline. The decision-document commit must receive its own CI result; do not infer it from the preceding successful run.
