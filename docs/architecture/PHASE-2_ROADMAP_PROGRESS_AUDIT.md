@@ -195,3 +195,14 @@ Direct source review of ExamDocument, ExamPage, ExamElement, editor PDF import/e
 - Existing model tests cover basic round-trip, not broad legacy numeric precision/migration. No runtime tests were run in this review.
 
 No production changes, schema migration, package addition or PDF redesign occurred. P1/P2/P4/P6/P7 remain open; P5 deferred; P8 blocked. Phase 2 remains open.
+
+
+## Legacy document fixtures — implementation status (2026-11-19)
+
+- Added four synthetic source-shaped schema-v1 fixtures: omitted/default dimensions, custom fractional geometry, one imported-PDF page, and two imported-PDF pages.
+- Added tests for model restore, repeated JSON round-trip, legacy page dimensions, fractional geometry, imported background/text retention and page ordering.
+- Added PDF page-size baselines: A4 generated using the same pdf-package A4 page format as the current editor exporter, inspected after reopen through Syncfusion; custom PDF page dimensions are also saved/reopened and inspected.
+- Fixture provenance is synthetic/source-shaped, not copied from a real user SQLite database. No actual historical DB backup was available.
+- Map round-trip is not SQLite integration. PDF A4 test is not the actual private editor export widget capture path; physical printing, image comparison and import end-to-end remain open.
+- CI workflow branch filters now include phase-2-engine-map. No GitHub Actions run has appeared for the branch at audit time; no tests are claimed as passed.
+- No production source/schema changes. Phase 2 remains open.
