@@ -769,3 +769,27 @@ Exam semantics should not remain implicit in arbitrary `type` strings and `conte
 ### Decision implications
 
 Chemistry notation should be stored as source or a typed chemistry payload rather than flattened display text. Rendering success alone is insufficient: editing, source round-trip, fallback diagnostics, offline behavior, dimensions, and PDF/print parity are independent gates. No new package or production code was introduced in this research update.
+
+
+## 26. Exam & Question Engine — baseline schema audit
+
+**Updated:** 2026-11-19  
+**Status:** Code inspection; requirements gap analysis, not a production change.
+
+### Existing document structure
+- `ExamDocument` carries identity/title/subject/date, schema version, grade, page list, and sheet settings.
+- `ExamPage` stores dimensions, imported-PDF marker, and element list.
+- `ExamElement` is currently a generic positioned element with type string, x/y/width/height, content, basic text style/alignment, side labels, and optional question-group/segment metadata.
+- JSON persistence is versioned at the document level, but the question model remains element-oriented rather than typed-question-oriented.
+
+### Engineering implication
+The future Question Engine should not force every exam question into a single text blob or immediately replace the existing legacy element model. Define a typed logical question (stable question ID, question kind, prompt/content blocks, answer/options where applicable, points, numbering/metadata) and a separate layout/render representation that may split a question into segments across pages. Preserve legacy compatibility through explicit migration/adapters and keep image/math/geometry references as typed content blocks or asset IDs rather than embedding raw binary data.
+
+### Open contract decisions
+- Supported question kinds and answer structures (MCQ, true/false, short/long answer, matching, fill-in, etc.).
+- Separation between logical question identity and page fragments; segment order and page-break rules.
+- Stable numbering, scoring/marks, optional answer key, teacher-only data, and student-facing rendering.
+- Schema version migration, unknown element/type preservation, import mapping, and safe round-trip behavior.
+- Editing commands and undo/redo should operate on logical questions or explicit layout operations with deterministic effects.
+
+No production schema changes or dependencies were made during this audit.
