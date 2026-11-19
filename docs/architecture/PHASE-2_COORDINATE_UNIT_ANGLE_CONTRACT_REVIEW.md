@@ -177,3 +177,38 @@ The engine-map audit adds important constraints to the proposed contract:
 - P7 (Text metrics) remains open until the same Arabic/mixed-script corpus is measured in Flutter and exported through the selected PDF shaping path.
 - P8 (PDF mapping) remains open until MediaBox, vector/text output, font embedding, extraction and print checks are evidenced.
 - No existing raster export or TextPainter measurement should be described as proof that these gates pass.
+
+
+## 12. Source-backed disposition of P1–P8 (2026-11-19)
+
+This section supersedes any reading of the earlier proposals as near-approved. It is based on direct inspection of `lib/models/exam_document.dart`, `lib/features/editor/exam_editor_page.dart`, `test/exam_document_test.dart`, `test/engine_poc/text_rtl_poc_test.dart`, the Text Engine research notes, and `pubspec.yaml`. Static inspection only; no test command or Android/PDF runtime was executed.
+
+### Directly verified implementation facts
+
+1. `ExamPage` stores `width` and `height` as doubles, defaults to 595.0 × 842.0, and serializes those numbers directly. `ExamElement` stores x/y/width/height as doubles. Neither model stores an explicit coordinate-unit ID, origin, axis direction, or coordinate-frame version.
+2. `ExamDocument` has `schemaVersion` default 1 and stores pages/sheet settings as JSON in `document_json`. `fromMap` reads page dimensions and element coordinates directly (with defaults for missing page dimensions); `toMap` JSON-encodes the values. Existing tests cover ordinary model round-trip and one imported-page case, but do not cover arbitrary fractional values, old page dimension variants, numeric boundary values, migration, or byte-identical JSON preservation.
+3. The current export iterates the on-screen page, captures its `RenderRepaintBoundary` as PNG, then adds that image to a `pw.Page(pageFormat: PdfPageFormat.a4)` using `BoxFit.contain`. The output is a fixed-A4 raster page, not a vector/text renderer derived directly from canonical page dimensions. The PDF also carries an editable project JSON attachment, which preserves a recovery payload but does not change the visual page into vector output.
+4. Generic PDF import computes `scaleX = 595 / sourcePage.width` and `scaleY = 842 / sourcePage.height`, then maps extracted text bounds into that legacy-sized frame. This is explicit normalization to the legacy 595×842 coordinate space, not exact physical-page preservation. Imported visual page backgrounds are handled separately.
+5. The text RTL PoC sets `TextDirection.rtl` and `TextAlign.right` in test widgets and TextPainter. Current `ExamElement` has text alignment but no persisted paragraph direction, text-run model, font family, line-height, baseline or shaping metadata. The Text Engine notes identify these as product-owned model/contract work. The current PDF export rasterizes the page, so it does not validate PDF text shaping or selectable text.
+6. Project SDK constraint is Dart `>=3.4.0 <4.0.0`; any future shaping/camera dependency must be checked against that actual constraint rather than assuming a newer SDK.
+
+### P1–P8 decision register
+
+| ID | Source-backed disposition | What can be settled now | Remaining evidence / owner |
+|---|---|---|---|
+| P1 Page origin and axes | **OPEN — do not approve yet** | Existing element coordinates are page-local in usage, but model data does not encode origin or axis direction. | Inspect every placement, paint, hit-test and import path; Document Core + Page & Canvas must approve top-left/+X-right/+Y-down and add contract tests. |
+| P2 Canonical page unit | **OPEN — PDF points not approved** | Legacy values are persisted as untyped doubles; 595×842 is the active default and import normalization target. | Compare legacy documents, physical mm presets, renderer and PDF output; decide whether to keep legacy logical units or introduce a versioned canonical unit. Document Core + PDF + Text sign-off. |
+| P3 Legacy preservation | **APPROVE AS A NON-DESTRUCTIVE REQUIREMENT ONLY** | Never silently reinterpret or rescale existing width/height/x/y/width/height values. Current schema v1 values must remain readable. | This is not approval of a migration. Add fractional-value and representative legacy fixture round-trips; specify schema-version adapter and explicit opt-in migration before any conversion. |
+| P4 Mathematical angle frame | **OPEN — defer implementation contract** | No persisted geometry/arc model currently establishes an angle convention. | Geometry must specify local frame, signed-angle and reflection behavior; Page & Canvas/PDF approve adapters and tests before arc tools. |
+| P5 Arc serialization frame | **DEFERRED — no current document field to approve** | Current ExamElement schema has no typed arc/angle payload. | Define only when typed geometry entities are designed; serialize frame and angle unit explicitly, with schema version. |
+| P6 Precision and rounding | **OPEN — double is storage representation, not a precision policy** | Values are represented as Dart doubles and JSON numbers; there is no finite-value validation or documented rounding bound in the model. | Define finite/range validation, calculation precision, JSON round-trip bound and PDF conversion error from tests. Do not round during interaction. |
+| P7 Text metrics and direction | **OPEN — partial PoC only** | RTL TextPainter/TextField examples explicitly set RTL direction; this is not a persisted text contract and does not prove PDF parity. | Define paragraph direction, run/style model, font resolution, line metrics and page-unit mapping; run same corpus through preview and PDF shaping/export. Text + Document Core + PDF. |
+| P8 PDF page mapping | **BLOCKED BY CURRENT EXPORT DESIGN** | Current visual export is fixed A4 and rasterized from the widget; embedded project payload is a separate recovery channel. | PoC must render from canonical document data, use page-specific physical dimensions/MediaBox, and test vector/text, fonts, extraction, images, file size and physical print. PDF & Print + Document Core. |
+
+### Updated architectural conclusion
+
+- Do not adopt PDF points as canonical persisted units in this phase. The legacy model and current PDF output do not yet establish a safe conversion path.
+- Treat P3 as a preservation invariant, not as a migration approval.
+- Keep P1/P2/P4/P6/P7 open; defer P5 until a typed geometry schema exists; P8 is blocked until the PDF renderer is redesigned and evidenced.
+- The fixed-A4 raster export is an existing behavior that must be preserved as a compatibility path until a separately validated replacement exists; it is not the target architecture.
+- No production code, schema, dependency, migration or PDF export behavior was changed by this review.
