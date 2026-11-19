@@ -299,3 +299,127 @@ No package is approved for production. This research is not closed. Next researc
 - `lib/features/editor/exam_editor_page.dart`
 
 This audit is a source-based baseline, not a complete legacy compatibility audit (Phase 3 remains separate).
+
+
+## 17. Coordinate transformation contract (formalized)
+
+For the first PoC, restrict camera transforms to uniform scale plus translation; no rotation, skew, or perspective.
+
+Let document point p_d=(x_d,y_d), scale k>0, and viewport translation t=(t_x,t_y). Then:
+
+p_v = k p_d + t
+
+Inverse mapping:
+
+p_d = (p_v-t)/k
+
+These equations are conceptual. Production code should use Flutter Matrix4 and its inverse consistently, not duplicate hand-coded transform paths for rendering, hit testing, placement and snapping.
+
+**Contract requirements**
+- Camera transform is invertible and validated (finite scale/translation; nonzero scale).
+- Camera state is transient and not part of the exam document's canonical element positions.
+- Document point, viewport point and screen/global point types should be distinguishable at API boundaries to reduce accidental mixing.
+- All gesture coordinates are converted from local viewport coordinates to page/document coordinates once, at the interaction boundary.
+- Rendering, hit-testing, placement, selection bounds and snapping use the same transform definition.
+- Page-local coordinates remain local to their page; page/workspace offsets are a separate transform, particularly in continuous multi-page mode.
+- Numeric precision and rounding are applied at serialization/commit boundaries, not during pointer previews. Define tolerance in the canonical unit and test it.
+
+### Round-trip acceptance
+For valid points and transforms, document→viewport→document and viewport→document→viewport round trips must remain within a defined tolerance. Test corners, center, arbitrary points, negative workspace offsets, multiple pages, extreme permitted scales and translation. Tolerance must be selected based on canonical units and renderer behavior; do not arbitrarily round each frame.
+
+## 18. Camera behavior contract
+
+### Focal-point zoom
+When zooming around a viewport focal point, the document point beneath the focal point should remain visually stationary unless constrained by camera bounds. This invariant must be tested. Flutter InteractiveViewer implements focal-point-preserving transformations and exposes interaction callbacks, but its gesture callbacks provide viewport event coordinates; scene conversion must use TransformationController.toScene or the equivalent shared camera service.
+
+### Camera commands
+Required commands: zoom-in/out, pinch zoom, pan, fit page, fit width, center page, reset view, center selected element (optional but useful). Camera commands should not mutate the exam content.
+
+### Scale limits
+Do not hard-code min/max scales from an example package. Derive and validate a practical range using:
+- minimum scale sufficient to show the selected page and workspace controls;
+- maximum scale sufficient to edit small content precisely without excessive rendering or inaccessible navigation;
+- device viewport and page size;
+- memory/performance limits and touch ergonomics.
+
+Record the chosen values only after PoC/device tests. Provide a smooth bounded zoom and no abrupt jumps at limits.
+
+### Bounds policy
+Finite page workspaces require deliberate camera bounds. A user must not lose the page or strand it beyond reachable viewport space. Define how much surrounding workspace is permitted, whether the page can be centered at low zoom, how fit/reset behave, and whether bounds apply to a single-page or multi-page scene. Test both small and large viewports and pages in portrait/landscape.
+
+## 19. Gesture arbitration and interaction state machine
+
+The PoC must implement a documented priority/ownership scheme. Do not stack independent gesture detectors and hope Flutter's gesture arena resolves product semantics.
+
+Proposed precedence:
+1. Active text-editing/caret/selection gestures are owned by Text Engine.
+2. Explicit transform handle interaction owns move/resize/transform.
+3. Active tool (question, image, geometry, etc.) owns its creation/placement gesture.
+4. Selected element drag owns move if drag begins inside its eligible hit region and no higher-priority owner exists.
+5. Multi-pointer gesture owns camera pan/zoom when policy allows.
+6. Empty-page single-pointer drag is pan by default; marquee is explicit select mode.
+
+This precedence is a starting point and must be tested with actual Flutter gesture arena behavior. The product interaction router should own cancellation, pointer-count changes, page switches, interrupted gestures, and commit/discard semantics.
+
+### Gesture lifecycle
+- Pointer down: identify candidate owner; capture start camera/model revisions and pointer positions.
+- Update: compute transient preview in document space; update guides/feedback only; no database writes.
+- Pointer count/owner change: either cancel cleanly or transition by a documented rule; do not silently convert a partially committed element drag into camera pan.
+- End: validate, emit one command through shared command/history layer, and commit once.
+- Cancel: discard preview and restore original content/camera policy.
+- Undo: one gesture corresponds to one logical history operation (with deliberate coalescing for repeated tool edits).
+
+## 20. Snap and touch thresholds
+
+Visual snap thresholds and handle/touch sizes are viewport-space quantities. Convert them to document-space thresholds using the inverse camera scale:
+
+delta_d = delta_v/k
+
+Thus, if a snap target should feel equally close on screen at different zoom levels, its document-space search threshold changes inversely with scale. The snapping result is computed in document space, but the visual activation threshold is kept consistent in viewport space.
+
+- Use deterministic priority (page edge/margin, centerline, object edges/centers, spacing guides); exact ordering is a PoC decision.
+- Prevent snap oscillation and flicker by hysteresis or stable target selection.
+- Handles should remain screen-space sized; their drawn size and touch hit area should not shrink with zoom.
+- A screen-space hit area is converted to a document-space region only for candidate testing; final interaction remains anchored to the screen handle.
+
+## 21. Camera challenger review
+
+### Native Flutter InteractiveViewer / TransformationController
+Advantages:
+- Built-in pan and scale gestures, transformation matrix, focal-point zoom behavior, bounds/clip controls, and scene coordinate conversion via toScene.
+- Native framework primitive and no additional package dependency.
+- Interaction callbacks expose start/update/end; callbacks provide local/viewport coordinates, and scene conversion must be explicit.
+Risks:
+- Gesture ownership can conflict with element manipulation, text selection and tool-specific gestures.
+- boundaryMargin, constrained, clipBehavior and child sizing need a page-workspace configuration, not defaults.
+- Does not provide our selection, snapping, object transforms, multi-page model or typed renderer architecture.
+**PoC baseline: preferred first test.** Use a bounded page workspace and custom interaction router/overlays; verify focal zoom, bounds, hit-test conversions, page navigation and gesture conflicts.
+
+### custom_interactive_viewer
+Current package documentation describes camera controls for touch/mouse/trackpad/wheel, focal-point zoom, animation, configurable bounds and finite-content support. It is camera-only and explicitly does not know about scene nodes.
+Research snapshot lists Flutter 3.41 / Dart 3.11 minimum, which must be checked against the project SDK, release target and dependency graph.
+**PoC challenger:** evaluate only if native InteractiveViewer fails requirements or its gesture/bounds behavior requires extensive workarounds. Check API stability, maintenance, license, dependency tree and actual Android behavior before adoption.
+
+### Decision
+Neither is production-approved. Start with native Flutter baseline to reduce dependencies. A camera abstraction should keep the scene model and interaction router independent so the camera implementation can be replaced without changing canonical exam data.
+
+## 22. Updated source references
+- Flutter InteractiveViewer: https://api.flutter.dev/flutter/widgets/InteractiveViewer-class.html
+- TransformationController: https://api.flutter.dev/flutter/widgets/TransformationController-class.html
+- TransformationController.toScene: https://api.flutter.dev/flutter/widgets/TransformationController/toScene.html
+- InteractiveViewer interaction callbacks: https://api.flutter.dev/flutter/widgets/InteractiveViewer/onInteractionUpdate.html
+- custom_interactive_viewer package documentation: https://pub.dev/documentation/custom_interactive_viewer/latest/index.html
+
+## 23. Research update and remaining closure gates
+Formal transform contract, focal zoom invariant, camera bounds requirements, gesture ownership/lifecycle, screen-space snapping and touch thresholds, and camera challenger disposition are now documented. These remain research/PoC contracts, not runtime results.
+
+Open items:
+- inspect current Flutter SDK constraint/CI and Android min/target SDK before candidate compatibility decision;
+- define page unit conversion, exact page presets and legacy coordinate adapter with Document Core;
+- validate camera focal zoom and bounds on Android;
+- test gesture-arena conflicts for element drag, text selection, tool placement and camera;
+- measure low/mid-tier performance and multi-page scene behavior;
+- define stable snap priorities and touch-size metrics based on usability tests;
+- finalize renderer and PDF/export integration contracts.
+
+**No dependency has been added. No runtime tests were executed.**
