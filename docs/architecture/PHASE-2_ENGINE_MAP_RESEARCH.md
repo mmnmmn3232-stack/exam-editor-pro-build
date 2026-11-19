@@ -202,3 +202,26 @@ Any candidate failing offline operation, document source preservation, license r
 5. **Assets/questions:** verify stable asset IDs, portable backup, question composition and automatic numbering against a small schema test.
 6. **PDF:** test selectable text, vector shapes, embedded Arabic font, images and preview-print consistency with existing PDF dependencies.
 
+
+## 12. PoC-01 — Arabic RTL native Flutter baseline (started)
+
+**Test file:** `test/engine_poc/text_rtl_poc_test.dart`  
+**Commit:** `f79d6ef81eb5267fe316bbd909659372a34a712f`  
+**Status:** Test cases authored; execution pending (Flutter test runtime not available in this work session).
+
+### Coverage authored
+- Arabic paragraph with punctuation, numerals, Latin/math-like fragments; measured at a constrained width and expected to wrap.
+- Mixed Arabic/English spans in a single RTL paragraph; verifies measurable line metrics.
+- RTL `TextField` accepts Arabic plus Latin text and keeps selection at the input end.
+
+### What this PoC does not prove
+- Visual glyph shaping/kerning, font-specific diacritics quality, punctuation placement, or bidi cursor behavior under manual cursor movement.
+- Partial span styling interaction, undo/redo, IME composition, long-text performance.
+- Preview/PDF parity or selectable text in exported PDF.
+
+### Next test actions
+1. Run `flutter test test/engine_poc/text_rtl_poc_test.dart` in a Flutter-capable environment and fix any test/API issues.
+2. Add a golden/manual visual matrix using the bundled NotoKufiArabic font and fallback Latin fonts: Arabic plain/diacritics, mixed Latin/numbers/math, punctuation, parentheses, multi-line wrapping.
+3. Test TextField cursor movement and selection at mixed-script boundaries manually on Android; record screenshots.
+4. Compare native text with Flutter Quill only for paragraph-level rich formatting and selection use cases; keep native baseline if it meets exam editor needs.
+
