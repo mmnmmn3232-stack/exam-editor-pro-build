@@ -36,6 +36,14 @@ class ExamDatabase {
     return _database!;
   }
 
+  /// Closes the cached connection so callers can reopen the same on-disk DB.
+  /// Used by lifecycle management and real SQLite integration tests.
+  Future<void> close() async {
+    final current = _database;
+    _database = null;
+    if (current != null) await current.close();
+  }
+
   Future<void> save(ExamDocument document) async {
     final db = await database;
     await db.insert('exams', document.toMap(),
