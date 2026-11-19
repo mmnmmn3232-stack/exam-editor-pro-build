@@ -687,3 +687,34 @@ The current app has a useful foundation for local file picking and portable proj
 - Added a non-negative radius assertion to the circle model.
 - Latest Geometry PoC source commit: `0c2a15d07050deb2be794af7494ff5a4d7b4fe09`.
 - All geometry assertions remain unexecuted. Angle arc rendering, angular labels and filled-wedge selection semantics remain separate decisions.
+
+
+## 25. Assets Engine — image-processing technology scan
+
+**Updated:** 2026-11-19  
+**Status:** Research shortlist only; no dependency selected or added.
+
+### Exam-editor asset requirements
+- Import images; crop, resize with aspect-ratio control, rotate/flip, compress/encode, inspect dimensions, and preview.
+- Store image assets independently; page elements should reference asset IDs and geometry instead of embedding repeated binaries into document JSON.
+- Processing must not block the UI; evaluate isolate/native processing for large images and low-memory Android devices.
+- PDF/export must validate image orientation, alpha/transparency, quality, and memory behavior.
+
+### Candidate technologies
+1. **Dart `image` package** — broad format support and pure-Dart crop/resize/rotate/flip/filter/drawing operations; includes a Command API for isolate processing. Baseline candidate; benchmark large-image memory.
+2. **`image_crop_compress`** — native-first crop/compress/resize/rotate pipeline and editor UI, advertises Android/iOS. Requires device PoC for maturity, dependency footprint, and API stability.
+3. **`document_scan_editor`** — document crop/perspective correction and enhancement, Android-focused per package metadata; potentially useful for scanned sheets but not ordinary question illustrations. Model/license provenance must be checked.
+4. **`flutter_image_clip`** — crop UI plus isolate-backed/file-backed operations, previews, cancellation, and large-image handling; candidate for comparison only.
+5. **`image_forge_core`** — native/Rust processing including resize/crop/rotate/compress and GPU paths; platform/build/native-binary and license implications require investigation.
+
+### Provisional engineering direction
+Keep asset metadata and lifecycle product-owned (asset ID, original/derived variants, dimensions, MIME/format, placement references). Treat image-processing package selection as replaceable behind an Assets service. Compare baseline Dart processing against one native/isolate challenger; do not add multiple overlapping engines to production.
+
+### Source links
+- https://pub.dev/packages/image
+- https://pub.dev/packages/image_crop_compress
+- https://pub.dev/packages/document_scan_editor
+- https://pub.dev/documentation/flutter_image_clip/latest/
+- https://pub.dev/packages/image_forge_core
+
+**PoC acceptance tests (not yet authored):** large JPEG/PNG import, EXIF orientation, alpha PNG, crop coordinates, resize without unintended upscaling, rotate/flip, compression size/quality, background processing, corrupt-image error handling, target-device memory profiling, asset-reference persistence, and PDF parity. Package pages are claims, not verification.
