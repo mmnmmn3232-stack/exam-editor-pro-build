@@ -54,10 +54,10 @@ class QuestionSidePanelsPainter extends CustomPainter {
     final labelHeight = math.max(
       QuestionLayout.measureVerticalLabelHeight(question.sideLabelRight),
       QuestionLayout.measureVerticalLabelHeight(question.sideLabelLeft),
-    );
+    ).toDouble();
     final contentHeight = question.height + verticalBleed * 2;
     final minimumHeight = labelHeight + verticalBleed * 2;
-    final height = math.max(contentHeight, minimumHeight);
+    final height = math.max(contentHeight, minimumHeight).toDouble();
     final centerY = question.y + question.height / 2;
 
     return Rect.fromLTWH(
