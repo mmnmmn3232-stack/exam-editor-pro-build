@@ -953,3 +953,45 @@ No package was installed or changed.
 - Exam Builder document-driven model: https://github.com/DimalJay/exam-builder
 
 These are references for patterns, not dependencies or direct adoption. The editor is a printable exam composition product, so online quiz delivery, grading analytics and student session features are outside the present scope unless later requirements explicitly add them.
+
+
+## 26. Assets and Exam/Question engine baseline audit
+
+**Updated:** 2026-11-19  
+**Status:** Initial existing-model audit; contracts remain open.
+
+### Assets — confirmed baseline observations
+
+- The editor currently imports image selection via `image_picker`, file selection via `file_picker`, and uses app documents storage (`path_provider`).
+- Custom school logo is copied into a local Branding directory and represented by a file path in sheet settings.
+- Project payload construction scans page elements of type `image` / `pdf_background`, reads local files, and embeds bytes as Base64. A custom logo is handled separately because it is metadata rather than a page element.
+- This demonstrates some portable-export behavior, but paths remain the identity in places and there is no verified central asset registry/stable asset ID contract.
+
+### Assets risks and required PoC
+
+- Repeated references may duplicate bytes unless a canonical asset ID/deduplication strategy is introduced.
+- File path can become stale after restore, device migration or cleanup; missing assets need an explicit recoverable state.
+- Image lifecycle requirements include camera/gallery/files, copy into managed storage, crop/rotate/scale metadata, original vs optimized bytes, MIME/dimensions, and safe cleanup only when unreferenced.
+- Backup/import should package asset records and bytes, not depend on absolute device paths. Test duplicate references, missing file, invalid image, large image, and restored asset resolution.
+- Existing dependencies are candidates, not a final approval: image_picker and file_picker must be checked for camera permissions, Android version behavior and source selection; offline document handling must not depend on remote URLs.
+
+### Exam & Question engine — confirmed baseline observations
+
+- ExamDocument contains document metadata and schema version; pages and sheet settings are nested in a JSON payload stored in SQLite.
+- ExamPage stores dimensions, imported-PDF flag, and a list of elements.
+- ExamElement is a flat type/content/geometry/style record with question-group identity and segment index/count fields. This is useful legacy compatibility evidence but not yet a sufficient typed question schema.
+- The current question layout helper measures Arabic RTL text using TextPainter and returns a height; it does not represent question semantics or structured answer options.
+- The template picker is a static list of Arabic prompt strings and numbering/marker strings; templates currently insert text, not typed question structures.
+
+### Question model PoC acceptance criteria
+
+- Question identity separate from rendered element/fragment identity; support split fragments without losing logical grouping.
+- Typed question kinds (e.g. multiple choice, true/false, fill-in, short answer, essay, matching, calculation/diagram) with a versioned schema and validation.
+- Subparts, options, correct-answer metadata when needed, marks at question/subpart level, instructions, numbering policy, ordering and reusable templates.
+- Composition can reference text, math, chemistry, geometry and assets without flattening all content to a single string.
+- Pagination/layout is a rendering concern; domain data must survive page-flow changes and be editable after save/reopen.
+- Backward compatibility/migration from legacy string templates and flat ExamElement records must be explicitly tested; do not silently reinterpret existing content.
+
+### Preliminary direction
+
+Retain existing flat elements as a legacy-compatible representation during audit. Investigate a typed question/domain payload with stable IDs and explicit fragments; avoid premature schema migration or production implementation in Phase 2. Assets and question models must integrate through shared document IDs and command/history contracts rather than editor-page state.
