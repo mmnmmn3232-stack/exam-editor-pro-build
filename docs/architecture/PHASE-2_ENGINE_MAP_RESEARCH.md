@@ -511,3 +511,47 @@ This is a small gesture prototype, not production canvas code. It covers only bo
 This prototype snaps the element's resulting top-left position, not the pointer itself. Page-edge clamping occurs after snapping and can result in a final position that is not a grid multiple if the page edge is not aligned to the grid. The product must later decide whether to snap origins, edges, centers, guides, or combinations, and how to reconcile snapping with bounds.
 
 **Next Canvas gate:** review interaction coverage and edge cases, then begin the Geometry PoC with typed editable primitives (line, circle, rectangle, triangle, angle/arc and labels) and explicit geometry hit-testing. Canvas remains research-only; no production implementation or dependency adoption has occurred.
+
+
+## 21. PoC-03 Canvas interaction follow-up — resize-handle and snap movement
+
+**Updated:** 2026-11-19  
+**Status:** Test sources committed; runtime execution pending.
+
+- Resize-handle widget prototype: `test/engine_poc/canvas_resize_handle_poc_test.dart`
+- Commits: `e88da7d3d25b7f61fc8e5ee64a4a14366b89a929`, source correction `82a57b1c70562cd89c7972f86f1fdbc69976dcba`
+- Snap movement math: `test/engine_poc/canvas_snap_move_poc_test.dart`
+- Commit: `dd4849e053a4728f3ffef71adda89f2250f724dd`
+
+The resize widget exercises a real pointer drag on a bottom-right handle and checks normal growth plus right/bottom page-edge constraints. Snap-move tests distinguish snapping the final element origin from unsnapped fractional movement and then applying page-bound constraints. These prototypes remain isolated from production code and are unexecuted due to unavailable Flutter runtime.
+
+## 22. Geometry engine — typed primitive hit-testing PoC started
+
+**Updated:** 2026-11-19  
+**Status:** Test source authored and committed; execution pending.
+
+### Artifact
+- File: `test/engine_poc/geometry_primitives_poc_test.dart`
+- Initial commit: `ebd68e435ec4f59ead33c6dcb9a88c2c292859b0`
+- Source correction: `5f9458c45f94edf8fce4214d195622c98324b405`
+- Numeric type correction: `a9423ca6fd1fd1a95c03da51537740f624aad7c1`
+
+### Typed primitives currently modeled
+- Line segment with point-to-segment distance and tolerance-based hit-testing, including a degenerate segment.
+- Circle outline hit-test with radial tolerance.
+- Rectangle hit-test with an inflated selection tolerance.
+- Triangle containment plus edge tolerance, including degenerate-triangle fallback to edge checks.
+- Angle model with radian/degree measurement and zero-length ray handling.
+
+### Test cases authored
+- Line near/far hits and endpoint behavior.
+- Degenerate line.
+- Circle circumference selection, interior non-outline selection, and outside tolerance.
+- Rectangle border vicinity.
+- Triangle interior and near-edge/outside points.
+- Right-angle measurement (90 degrees).
+
+### PoC limitations
+The primitives are test-only data types, not the final persisted element schema. No drawing UI, labels, arrowheads, line styles, arc representation, coordinate transforms, drag-editing, snapping guides, serialization, or PDF export are included. Hit-test policy may differ by tool: filled shapes should select interior, while outline-only shapes should use distance-to-boundary. These semantics must be explicit in engine contracts rather than generalized accidentally.
+
+**Next Geometry work:** add a robust arc/angle hit-test and editable control-point model, then assess serialization stability and page-coordinate transformations. No production implementation or package dependency has been introduced.
