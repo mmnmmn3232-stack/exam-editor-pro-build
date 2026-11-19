@@ -1,0 +1,180 @@
+# Phase 2 — Final Closure Review
+
+**Review date:** 2026-11-19  
+**Repository:** `Xhdkxnnd/exam-editor-pro`  
+**Review branch:** `phase-2-engine-map`  
+**Reviewed head:** `b6d6ae0bd46113bff509e751172c8148d2d581a8`  
+**Decision:** **NOT CLOSED — Phase 2 remains open; Phase 3 must not start.**
+
+## 1. Purpose and evidence boundary
+
+This document consolidates the current repository state, research artifacts, source inspections, authored tests, available CI evidence, accepted constraints, and unresolved gates. It is a closure review, not an implementation authorization.
+
+Evidence labels used below:
+- **Verified source/repository fact:** directly read from the reviewed branch or GitHub metadata.
+- **Executed CI evidence:** a GitHub Actions step reports a completed result.
+- **Authored only:** a test, matrix, or acceptance criterion exists but has no recorded execution result.
+- **Open/deferred/blocked:** no final engineering approval is claimed.
+
+No Android handset, physical printer, or visual PDF comparison was available to this review. Do not infer those results from a successful build or unit test.
+
+## 2. Git state and scope protection
+
+- `phase-2-engine-map` exists and points to `b6d6ae0bd46113bff509e751172c8148d2d581a8`.
+- Head commit message: `docs: record confirmed exam template layout requirements`.
+- Commit timestamp: `2026-11-19T19:14:15Z`.
+- The commit adds only `docs/requirements/EXAM_TEMPLATE_LAYOUT_REQUIREMENTS.md` (55 lines).
+- `main` currently points to `584393bc48ee25e2b31fd08186d62026211382ad`.
+- GitHub compare reports the phase branch is **159 commits ahead and 0 behind** main; the merge base is the current main head.
+- No merge, rebase, force-push, or write to `main` was performed during this review.
+- The phase branch is not protected according to the branch metadata; this is a repository governance risk, not a reason to alter branch settings in this review.
+
+## 3. Latest CI evidence
+
+Workflow: `.github/workflows/flutter-ci.yml`  
+Run: [Flutter CI run 44596222981](https://github.com/Xhdkxnnd/exam-editor-pro/actions/runs/44596222981)  
+Head: `b6d6ae0bd46113bff509e751172c8148d2d581a8`
+
+At the time of this review:
+- Checkout: success
+- Flutter setup: success
+- Android platform scaffold: success
+- Android compile SDK configuration: success
+- App display-name configuration: success
+- `flutter pub get`: success
+- `flutter analyze --no-fatal-infos`: success
+- `flutter test`: success
+- `flutter build apk --release`: in progress
+- APK artifact upload: pending
+
+Therefore the test suite and analyzer have executed successfully in CI for this exact commit. The release APK build is not yet confirmed complete, and no uploaded APK is claimed here. This CI run does not establish device interaction, physical print fidelity, or the open cross-engine contracts below.
+
+## 4. Engine and shared-system disposition
+
+The architecture scope remains seven distinct engines plus the critical shared PDF & Print system. Page & Canvas and Geometry remain separate owners.
+
+| Area | Current evidence / disposition | Closure status |
+|---|---|---|
+| Page & Canvas | Research and test sources cover transforms, viewport, gestures, selection, resize and snapping. Some interaction paths remain prototype-only; performance and device evidence are absent. | Open |
+| Text | Native Flutter text is the baseline research direction; Quill remains a challenger only. RTL PoC test source exists and CI passed, but persisted paragraph direction/runs/font metrics and PDF parity are not established. | Open |
+| Mathematics & Matrix | Candidate research and renderer corpus exist. No final package/renderer approval or full runtime/device evidence is recorded. | Open |
+| Geometry | Source audit and product-owned intersection matrix exist. geometry_kit is not approved as correctness authority; Ramanujan is excluded from current dependency consideration pending verifiable source provenance. | Open |
+| Chemistry | Candidate and notation research exists; offline/edit/export PoC and runtime evidence remain outstanding. | Open |
+| Assets | ID-based lifecycle direction and PoC tests exist. Gallery, backup/restore, atomicity, portability and reference-cleanup device scenarios remain gates. | Open |
+| Exam & Question | Typed model and fixture tests exist. Final ownership, page-flow, numbering/marks and migration contracts still require approval. | Open |
+| PDF & Print | Current visual export is a raster capture of the editor page embedded into a fixed A4 PDF, with a separate editable project payload. It is not yet an independent canonical vector/text renderer. | Blocked for final approval |
+
+## 5. Geometry dependency decision
+
+### geometry_kit
+
+Source and corresponding upstream tests were inspected; they were not executed in this review. Findings recorded in the Geometry research include fixed absolute tolerances and exact comparisons in topology-sensitive methods, tangent-intersection inconsistencies, and insufficiently guarded degenerate-input paths. The inspected upstream repository manifest has a Dart SDK floor of 3.5.0, while this application declares `>=3.4.0 <4.0.0`. The package is not a declared dependency in this application's `pubspec.yaml`.
+
+**Decision:** do not adopt geometry_kit as the product's Geometry Engine or correctness authority. A later controlled PoC may evaluate isolated low-risk utilities behind product-owned validation and regression tests. No dependency addition is authorized.
+
+### Ramanujan
+
+The linked source repository returned 404 during the documented source-provenance check; independent inspection of its source, tests and CI was therefore unavailable.
+
+**Decision:** exclude Ramanujan from current dependency approval. Reconsider only if a verifiable source repository or matching source archive and release provenance become available.
+
+### Product-owned geometry evidence
+
+`PHASE-2_GEOMETRY_INTERSECTION_TEST_MATRIX.md` specifies segment, circle, ray, polygon, ellipse/arc, degeneracy, metamorphic and numerical cases. The matrix explicitly marks these cases as authored and not executed. It is a specification, not a passing test report.
+
+## 6. Cross-engine contract decision register
+
+The source-backed contract review is authoritative for the following disposition:
+
+| ID | Topic | Decision at this review | Required next evidence |
+|---|---|---|---|
+| P1 | Page origin and axes | **OPEN**. Page-local usage exists, but origin/axis direction is not encoded in the persisted model. | Trace placement, paint, hit-test, drag, resize and import; approve one frame and add transform tests. |
+| P2 | Canonical page unit | **OPEN**. Do not approve PDF points as persisted canonical units yet. | Compare legacy documents, physical dimensions, renderer and PDF mapping; define versioned unit contract. |
+| P3 | Legacy preservation | **APPROVED AS A NON-DESTRUCTIVE INVARIANT ONLY**. Never silently reinterpret or rescale existing values. | Expand fixture coverage and define a versioned, explicit migration separately. |
+| P4 | Mathematical angle frame | **OPEN**. No persisted typed geometry currently fixes the convention. | Define Y-up/Y-down adapter, signed-angle and reflection behavior; test invariants. |
+| P5 | Arc serialization frame | **DEFERRED**. Current document schema has no typed arc payload. | Decide with typed geometry schema; serialize frame and angle unit explicitly. |
+| P6 | Precision and rounding | **OPEN**. Doubles are a representation, not a numeric policy. | Define finite/range validation, calculation precision, serialization bound and PDF conversion error. |
+| P7 | Text metrics and direction | **OPEN**. RTL PoC does not establish a persisted text contract or PDF parity. | Define paragraph direction, text runs, font resolution and line metrics; run shared preview/PDF corpus. |
+| P8 | PDF page mapping | **BLOCKED** by current raster/fixed-A4 export design for final approval. | Independent document renderer, page-specific MediaBox, vector/text/font/extraction and print evidence. |
+
+Important legacy facts:
+- `ExamPage` defaults to 595 × 842 and stores dimensions as doubles.
+- `ExamElement` stores x/y/width/height as doubles without an explicit unit or coordinate-frame identifier.
+- `ExamDocument` schema version defaults to 1 and stores document data as JSON.
+- Generic PDF import normalizes extracted text geometry into the legacy 595 × 842 frame.
+- Existing export captures the rendered page as PNG and places it on a fixed A4 PDF page; the editable JSON attachment is a separate recovery channel.
+
+Do not change the legacy coordinate interpretation or migrate existing files until P1/P2/P3/P6 and PDF compatibility are resolved with evidence.
+
+## 7. Tests: authored versus executed
+
+### Executed in GitHub Actions for reviewed head
+
+- Dependency resolution: passed.
+- Static analysis: passed.
+- Flutter test suite: passed.
+
+These are exact CI step conclusions for run 44596222981. The run's release APK build was still in progress at the time this document was written.
+
+### Authored and included in the Flutter test suite
+
+The branch contains PoC tests for:
+- Assets registry/lifecycle.
+- Canvas gesture, transform, viewport, resize, selection/resize and snap movement.
+- Geometry primitives.
+- Math renderer.
+- Question model.
+- RTL text.
+- Exam database and legacy document fixtures.
+- PDF export integration.
+
+The full Flutter suite passing means these test assertions passed in CI. It does **not** turn prototype tests into production implementation, nor does it establish untested acceptance requirements such as real Android gallery flows, print output, visual RTL/PDF parity, performance or multi-device behavior.
+
+### Still required / not evidenced
+
+- Android device interaction and gallery replacement flow.
+- Actual preview-to-PDF visual comparison for Arabic, mixed bidi, math, fonts and image placement.
+- PDF page-box/MediaBox verification across A4, custom, imported and landscape pages.
+- Physical 100% scale print checks for dimensions, clipping and margins.
+- Geometry fuzz/property/metamorphic tests beyond the current authored matrix.
+- Camera/gesture behavior across devices, zoom levels and multi-page documents.
+- Backup/restore, offline recovery, asset portability and failure atomicity.
+- APK build completion, artifact upload and install/launch smoke test.
+
+## 8. User-confirmed exam template requirements
+
+`docs/requirements/EXAM_TEMPLATE_LAYOUT_REQUIREMENTS.md` records requirements, not implementation evidence:
+- Use `assets/images/official_exam_template_v2.png` as the authoritative template; do not redesign or approximate its layout.
+- Keep the logo in its designated position and permit replacement from the Android gallery.
+- Show Arabic `اسم الطالب` on the right and English `Student Name` on the left, with no in-app student-name entry field.
+- Cyan vertical side panels must have rounded corners and sit flush with the adjacent content edges.
+- Verify text and layout in preview, exported PDF and physical print.
+- Exact field measurements still need to be derived from the image asset.
+
+This requirement commit does not mean the template work has been implemented or accepted.
+
+## 9. Remaining Phase 2 closure gates
+
+Phase 2 may be reconsidered for closure only after all of the following are either approved with evidence or explicitly deferred with owner, rationale and a safe implementation boundary:
+
+1. Final responsibility and mutation boundaries for all seven engines and PDF & Print.
+2. P1–P8 register updated with signed/recorded approvals, deferrals and owners.
+3. Document Core schema, stable IDs, command/history, persistence, backup/restore, offline recovery and migration strategy.
+4. Technology/dependency decisions with SDK compatibility, versions, licenses, transitive dependencies, APK/performance cost and reversibility.
+5. Geometry numerical policy and product-owned regression matrix.
+6. Arabic RTL, mixed-script, font, math and chemistry corpora with execution evidence.
+7. PDF renderer plan and proof that output is independent of editor viewport; print acceptance criteria.
+8. Assets lifecycle and legacy document migration evidence.
+9. Performance, memory, APK and failure-recovery risks.
+10. Final implementation order, dependency graph and acceptance criteria.
+11. Final CI result for release APK build and artifact upload, followed by install/launch smoke test.
+12. A reviewed Phase 2 closure decision. Phase 3 remains prohibited until this gate is explicitly met.
+
+## 10. Final review decision
+
+**Phase 2 is NOT CLOSED.** Research has advanced and the CI analyzer/tests pass for the reviewed head, but multiple architecture contracts remain open and PDF/print/device evidence is incomplete. P3 is approved only as a preservation invariant; P5 is deferred; P8 remains blocked; P1, P2, P4, P6 and P7 remain open.
+
+No production implementation, schema migration, dependency adoption, merge, or Phase 3 work is authorized by this document. Keep `main` unchanged. Revisit this review after the outstanding evidence and approvals are recorded.
+
+---
+**Evidence snapshot:** GitHub branch/commit/tree metadata, branch-vs-main comparison, source documents and tests at `b6d6ae0bd46113bff509e751172c8148d2d581a8`, plus the live CI run linked above. CI status can change after this snapshot; update this document if the release build or artifact upload completes.
