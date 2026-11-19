@@ -159,3 +159,15 @@ The intersection matrix now records that unoriented classifications must be refl
 ### Version provenance refinement — geometry_kit
 
 The upstream repository also exposes tag geometry_kit-v1.2.3 at 29024bec8bf39d2bf002da44a2401e418f9cda92, in addition to geometry_kit-v1.3.0 at d8a2def8d2c136be2572ad3c66c5e292acdf407f. pub.dev's published stable version listing remains at 1.2.2. The 1.2.3 tag is not proof of a pub.dev release. GitHub compare reports 19 commits from the 1.2.3 tag to 1.3.0; inspected package changes are mainly a new Geometry interface, API/equality adjustments and test relocation/addition, not a substantive correction of the reviewed robustness gaps. The exact published 1.2.2 archive has not been independently audited, so that remains a source-provenance gap.
+
+
+## Update — Matrix consistency audit and cross-engine contract review (2026-11-19)
+
+- Fixed a global test-ID collision: rectangle cases now use RECT-01…RECT-07; RC- remains reserved for Ray/Circle.
+- Removed duplicate section numbering by moving added primitive-family fixtures to section 12; section 11 remains coordinate-frame preconditions.
+- Expanded the execution ledger to include rectangle, triangle/quadrilateral, ring/capsule, polyline, Bézier/spline and arc/unit/reflection groups. All remain authored and unexecuted.
+- Added matrix maintenance rules: unresolved alternatives are decision prompts, not executable expected assertions.
+- Created `PHASE-2_COORDINATE_UNIT_ANGLE_CONTRACT_REVIEW.md` to reconcile Page & Canvas, Document Core, Geometry, Text and PDF & Print.
+- Review proposals: top-left/+X-right/+Y-down page frame; PDF-point page units/double precision; exact-mm presets; legacy 595×842 preservation; explicit Y-up local math reflection; radians internally; PDF MediaBox independent of viewport.
+- These are proposals only. P1–P8 remain open and unapproved; no migration, production implementation, or package adoption.
+- No tests were executed. Phase 2 remains open; Phase 3 has not started.
