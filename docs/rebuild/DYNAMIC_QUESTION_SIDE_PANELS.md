@@ -21,7 +21,7 @@ Source: `307974.jpg` (1091 x 1536 px), mapped to a 595 x 842 logical A4 page.
 | Outer X | 42.1 pt | 523.6 pt |
 | Outer width | 26.8 pt | 29.0 pt |
 | Fill color | #E4F2FD | #E4F2FD |
-| Outline | #49386D | #49386D |
+| Outline | #42386C | #49386D |
 | Outline thickness | 2.2 pt | 2.2 pt |
 | Corner radius | 10.8 pt | 10.8 pt |
 
