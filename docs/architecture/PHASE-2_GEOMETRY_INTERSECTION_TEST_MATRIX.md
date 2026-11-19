@@ -195,3 +195,89 @@ Before converting angle/arc and oriented-predicate cases into executable tests, 
 Unoriented intersection classifications (none/point/twoPoints/overlap) must remain invariant under a consistent coordinate reflection. Oriented outputs (signed angles, arc sweeps, polygon winding, left/right side tests) must have explicit sign conventions and dedicated reflection tests. Do not infer a universal Y-up or Y-down rule from Flutter's canvas or from a test fixture.
 
 Until this contract is approved, angle orientation and winding fixtures are specification placeholders, not executable acceptance criteria.
+
+
+## 11. Additional primitive-family and curve fixtures
+
+These cases extend the earlier intersection matrix after static inspection of Rectangle, Triangle, Quadrilateral, Ring, Capsule, Polyline, Bézier, Spline, Arc and unit helpers. They are product-owned specifications; no fixture has been executed.
+
+### 11.1 Rectangle
+
+| ID | Input | Expected contract |
+|---|---|---|
+| RC-01 | width < 0 or height < 0 | invalidInput; do not silently reinterpret dimensions |
+| RC-02 | width = 0 or height = 0 | degenerateInput, unless an explicit line/point adapter is requested |
+| RC-03 | two rectangles share one edge | boundary contact classified separately from positive-area overlap |
+| RC-04 | two rectangles share one corner | point contact |
+| RC-05 | rectangle-line is collinear with one rectangle edge | overlap, not none |
+| RC-06 | negative/non-finite scale or coordinates | invalidInput or explicit transform rejection |
+| RC-07 | rotate 90/ arbitrary angle | preserve semantic rotated geometry; AABB is a separately named derived bound |
+
+### 11.2 Triangle and quadrilateral validity
+
+| ID | Input | Expected contract |
+|---|---|---|
+| TQ-01 | three distinct collinear triangle vertices | degenerateInput; area magnitude zero, no finite circumcenter claim |
+| TQ-02 | near-collinear triangle at tiny/ordinary/large scales | stable classification under uniform scaling |
+| TQ-03 | duplicate triangle vertices | degenerateInput |
+| TQ-04 | triangle orientation reversed | non-negative area magnitude; orientation available as a separate signed property |
+| TQ-05 | quadrilateral with repeated adjacent or non-adjacent vertices | degenerateInput or invalidInput according to explicit structural rule |
+| TQ-06 | bow-tie/self-intersecting quadrilateral | invalidInput for simple-polygon contract; never treated as ordinary convex shape |
+| TQ-07 | concave quadrilateral point in the reflex region | containment agrees with the selected polygon fill rule |
+| TQ-08 | four collinear quadrilateral vertices | degenerateInput; isConvex must not return true by vacuous all-zero turns |
+| TQ-09 | same quadrilateral under reversed winding/reflection | containment invariant; signed winding flips predictably |
+
+### 11.3 Ring and capsule
+
+| ID | Input | Expected contract |
+|---|---|---|
+| RCAP-01 | innerRadius < 0, outerRadius <= innerRadius, or non-finite radius | invalidInput |
+| RCAP-02 | innerRadius = 0 | valid disk-like ring only if explicitly supported; document boundary semantics |
+| RCAP-03 | negative scale factor | reject as invalid transform or normalize through a documented reflection/absolute-scale rule |
+| RCAP-04 | capsule radius < 0 or non-finite | invalidInput |
+| RCAP-05 | capsule medial axis has zero length and radius > 0 | circle-equivalent geometry |
+| RCAP-06 | capsule medial axis zero and radius = 0 | degenerate point |
+| RCAP-07 | capsule axis endpoints coincide or are reversed | deterministic equivalence; no NaN/Infinity |
+| RCAP-08 | fromRect with zero/negative/non-finite dimensions | explicit degenerate or invalid result; no negative radius |
+
+### 11.4 Polyline
+
+| ID | Input | Expected contract |
+|---|---|---|
+| PL-01 | repeated consecutive points among valid points | accepted only with deterministic zero-length segment semantics, or normalized with provenance |
+| PL-02 | all points identical | degenerateInput; pointAt must not divide by zero |
+| PL-03 | non-finite point coordinate | invalidInput |
+| PL-04 | pointAt at exact cumulative boundary after zero-length segment | finite deterministic point and parameter |
+| PL-05 | simplify tolerance < 0 or non-finite | invalidInput |
+| PL-06 | simplify on zero-length baseline | deterministic result without division by zero |
+
+### 11.5 Bézier and spline
+
+| ID | Input | Expected contract |
+|---|---|---|
+| CV-01 | Bézier parameter t < 0 or t > 1 | explicit reject or documented extrapolation; never accidental behavior |
+| CV-02 | quadratic/cubic all control points coincide | point-degenerate curve with finite length/bounds |
+| CV-03 | quadratic extremum between endpoints | tight bounds include true derivative root; conservative bounds separately identified |
+| CV-04 | cubic with control points outside actual extrema | bounds contract states exact vs conservative and tests both |
+| CV-05 | length approximation at increasing tolerances/sample budgets | bounded convergence/error; fixed sample count alone is not acceptance evidence |
+| CV-06 | split at t=0, t=1 and outside interval | endpoint and invalid-parameter semantics explicit |
+| CV-07 | spline alpha values 0, 0.5, 1 | output must change according to documented uniform/centripetal/chordal parameterization, or alpha removed |
+| CV-08 | adjacent duplicate spline control points | finite position/tangent or explicit degenerate classification |
+| CV-09 | tangent at cusp/zero derivative and at final endpoint | no fabricated direction without a documented fallback status |
+| CV-10 | sample count <= 0 and out-of-range spline t | explicit validation/extrapolation contract |
+
+### 11.6 Arc and unit semantics
+
+| ID | Input | Expected contract |
+|---|---|---|
+| AU-01 | startAngle = endAngle | explicitly choose zero sweep or full turn; never infer silently |
+| AU-02 | endAngle - startAngle exceeds 2π | multi-turn policy explicit: preserve turns or normalize |
+| AU-03 | negative radius or non-finite center/radius/angles | invalidInput |
+| AU-04 | negative start/end angle crossing zero | normalized containment and endpoints consistent |
+| AU-05 | reflect arc across X or Y axis | geometric locus preserved; signed sweep/winding follows documented sign rule |
+| AU-06 | degree/radian conversion round trip | bounded numeric residual; API boundaries identify units |
+| AU-07 | Y-up math arc rendered in Y-down viewport | renderer adapter performs explicit transform; semantic arc direction is not silently inverted |
+
+### 11.7 Transform/metamorphic extension
+
+Apply translation, rotation, reflection and uniform positive scaling to every valid primitive-family fixture. Translation/rotation/positive scaling preserve topology classifications; reflection preserves unoriented intersection classes but flips orientation-dependent signs (signed angle, sweep, winding, left/right). Negative scale is tested as reflection plus magnitude, not treated as an ordinary positive scale. All transformed coordinates/results must remain finite and deterministic.
