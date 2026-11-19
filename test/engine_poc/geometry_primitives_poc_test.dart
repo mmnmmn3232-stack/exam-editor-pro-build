@@ -76,32 +76,6 @@ class GeometryTriangle extends GeometryPrimitive {
 
 
 
-class GeometryArc extends GeometryPrimitive {
-  const GeometryArc(this.center, this.radius, this.startRadians, this.sweepRadians);
-  final ui.Offset center;
-  final double radius;
-  final double startRadians;
-  final double sweepRadians;
-
-  double _normalize(double angle) {
-    final twoPi = 2 * math.pi;
-    final normalized = angle % twoPi;
-    return normalized < 0 ? normalized + twoPi : normalized;
-  }
-  bool _angleContains(double angle) {
-    if (sweepRadians.abs() >= 2 * math.pi) return true;
-    if (sweepRadians >= 0) return _normalize(angle - startRadians) <= sweepRadians;
-    return _normalize(startRadians - angle) <= sweepRadians.abs();
-  }
-  @override
-  bool hitTest(ui.Offset point, {double tolerance = 5}) {
-    final radialDistance = (point - center).distance;
-    if ((radialDistance - radius).abs() > tolerance || radialDistance == 0) return false;
-    final angle = math.atan2(point.dy - center.dy, point.dx - center.dx);
-    return _angleContains(angle);
-  }
-}
-
 class GeometryAngle {
   const GeometryAngle(ui.Offset vertex, this.ray1, this.ray2)
       : vertex = vertex;
@@ -235,19 +209,6 @@ void main() {
     expect(moved.points[2], initial[2]);
   });
 
-  test('Geometry PoC: arc hit-test respects radius and angular sweep', () {
-    const arc = GeometryArc(ui.Offset(0, 0), 50, 0, math.pi / 2);
-    expect(arc.hitTest(const ui.Offset(50, 0), tolerance: 2), isTrue);
-    expect(arc.hitTest(const ui.Offset(0, 50), tolerance: 2), isTrue);
-    expect(arc.hitTest(const ui.Offset(-50, 0), tolerance: 2), isFalse);
-    expect(arc.hitTest(const ui.Offset(35, 35), tolerance: 2), isTrue);
-    expect(arc.hitTest(const ui.Offset(35, 35), tolerance: 1), isFalse);
-  });
-  test('Geometry PoC: clockwise arc sweep is supported', () {
-    const arc = GeometryArc(ui.Offset(0, 0), 20, 0, -math.pi / 2);
-    expect(arc.hitTest(const ui.Offset(0, -20), tolerance: 1), isTrue);
-    expect(arc.hitTest(const ui.Offset(0, 20), tolerance: 1), isFalse);
-  });
   test('Geometry PoC: angle model computes 90 degrees', () {
     const angle = GeometryAngle(
       ui.Offset(0, 0),
