@@ -482,3 +482,14 @@ Key facts:
 - SDK constraint is Dart >=3.4.0 <4.0.0.
 
 P1 open; P2 open (PDF points not approved); P3 approved only as non-destructive preservation requirement; P4 open; P5 deferred until typed geometry schema; P6 open; P7 open; P8 blocked pending canonical PDF renderer and evidence. No schema or code changes made. Continue with explicit legacy fixture coverage and cross-engine review; do not start migration or Phase 3.
+
+
+## Continuity — legacy document fixture suite (2026-11-19)
+
+Created `test/fixtures/legacy_documents/` with four synthetic, source-shaped schema-v1 fixtures: defaulted 595×842 page dimensions, custom fractional dimensions/element values, one imported PDF page, and a two-page imported PDF document. Added `test/legacy_document_fixtures_test.dart` to exercise model restore and repeated JSON save/reopen semantics, imported-page flags/background references/text, page order and fractional preservation.
+
+Added PDF baseline tests that create an A4 PDF using the same `pdf` package A4 format as the current editor exporter and inspect saved page bounds via Syncfusion; a separate custom-size PDF is also saved/reopened and checked.
+
+Important limits: fixtures are synthetic and not extracted from a production SQLite backup. The map round-trip is not an SQLite integration test. The PDF A4 baseline does not call the private editor export path or render its widget screenshot; import end-to-end, visual comparison and physical print remain untested. The fixture README records these boundaries.
+
+The Flutter CI workflow was updated to include `phase-2-engine-map` in push/PR branch filters. No Actions run was visible yet, and no test pass is claimed. Next: obtain authentic redacted DB/PDF samples if available, add sqflite-backed integration coverage, run Flutter CI on this branch, then add editor-export widget/integration and physical print checks.
