@@ -101,3 +101,8 @@ Page & Canvas research now documents ISO A3/A4/A5 preset dimensions, PDF point c
 ## Update — Geometry Engine research started
 
 Initial Geometry Engine candidate research is now documented in `docs/architecture/PHASE-2_GEOMETRY_ENGINE_RESEARCH.md`. It distinguishes semantic geometric objects and construction calculations from Canvas interactions and generic CAD/drawing packages, evaluates geometry_kit, Ramanujan, Jet CAD 2D, industrial_drawing_flutter, Mafs Flutter and regula2, and records a PoC corpus and licensing/SDK gates. This research is preliminary; no package adopted, no tests executed, and the engine remains open.
+
+
+## Update — Geometry Engine numerical and construction research expanded (2026-11-19)
+
+Geometry research now distinguishes topological predicates from coordinate constructions, records a scale-aware centralized tolerance policy, rejects fixed epsilon as sufficient robustness, defines intersection outcome categories and a degeneracy fixture list, and recommends staged semantic constructions with provenance before any live dependency graph. geometry_kit remains the first narrow utility audit candidate; Ramanujan is the analytical challenger; Jet CAD 2D is a spatial/editing reference. No package adopted, no tests executed, and Geometry remains open.
