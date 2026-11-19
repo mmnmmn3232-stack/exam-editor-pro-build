@@ -144,7 +144,8 @@ void main() {
     final origin = tester.getTopLeft(find.byType(CanvasGesturePrototype));
     await tester.tapAt(origin + const Offset(140, 130));
     await tester.pump();
-    expect(find.text('selected:true;left:40'), findsOneWidget);
+    expect(find.textContaining('selected:true;left:40;'), findsOneWidget);
+    expect(find.textContaining('pointer:true;'), findsOneWidget);
   });
 
   testWidgets('PoC-03: drag moves selected element in page coordinates',
@@ -158,10 +159,10 @@ void main() {
     await tester.pump();
     // Inspect each stage of the gesture before pointer-up can clear transient state.
     // Viewport movement (30,45) converts to page movement (20,30) at zoom 1.5.
-    expect(
-      find.text('selected:true;left:60;pointer:true;pan:true;update:true'),
-      findsOneWidget,
-    );
+    expect(find.textContaining('selected:true;left:60;'), findsOneWidget);
+    expect(find.textContaining('pointer:true;'), findsOneWidget);
+    expect(find.textContaining('pan:true;'), findsOneWidget);
+    expect(find.textContaining('update:true'), findsOneWidget);
     await gesture.up();
     await tester.pump();
     expect(find.textContaining('selected:true;left:60;'), findsOneWidget);
