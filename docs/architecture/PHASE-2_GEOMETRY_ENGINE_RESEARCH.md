@@ -282,3 +282,116 @@ The package describes a pure-Dart CAD model, spatial index, picking/snapping, co
 
 Geometry Engine research remains open; this update does not approve a package or close the engine.
 
+
+
+## 14. Source-level candidate audit — 2026-11-19
+
+This update supersedes older package snapshots where their version or repository status differs from the current source.
+
+### 14.1 geometry_kit — source inspected; candidate remains unapproved
+
+**Current published version inspected:** 1.3.0.  
+**Repository:** https://github.com/samderlust/geometry_kit  
+**Package source path:** `packages/geometry_kit/`  
+**Package SDK constraint:** Dart `>=3.5.0 <4.0.0`.  
+**License:** MIT.  
+**Current package structure:** pure-Dart `geometry_kit`, with separate higher-level workspace packages for 3D, widgets and editor. The exam application must not adopt the widget/editor layers because they would duplicate Page & Canvas ownership.
+
+Source-level observations:
+
+- The package's current 2D value types are immutable and provide value equality; 1.3.0 adds a shared `Geometry` interface and fixes equality/hash consistency for Triangle, Polygon and Spline.
+- The package has a test suite in the current repository, including per-type tests and a new top-level geometry interface suite. Older repository contribution text saying the core test folder is empty is stale relative to the current tree.
+- The reviewed tests cover common arithmetic, transforms, intersections, containment and value equality. They do not establish the required degeneracy/scale robustness corpus, and they have not been executed in this project session.
+- `Line.getIntersectPoint` uses an exact `denom == 0` parallel check. `Line.hasPoint`, parallel and perpendicular checks use a fixed absolute `1e-10` tolerance. These are not the scale-aware/adaptive predicate policy required by Exam Editor Pro.
+- `Line` represents a finite segment, not an infinite line; its semantics must not be confused with line/ray/segment types in our schema.
+- `Circle.getLineIntersections` computes a quadratic using the segment direction and divides by `2*a`; the zero-length segment case is not guarded before this division.
+- `Circle.intersectsCircle` uses strict inequalities, so external/internal tangency returns false even though `getCircleIntersections` returns a tangent point. The package's own tests encode this boolean-vs-point inconsistency (the tangent case expects false for `intersectsCircle`, one point for `getCircleIntersections`).
+- Circle intersection uses exact comparisons for coincident centers/radii and no centralized tolerance policy.
+- `Triangle.circumcenter` divides by the determinant of the three vertices; collinear/near-collinear input requires a product-side validation guard.
+- Polygon construction only asserts a minimum vertex count. It does not establish a valid simple polygon or reject duplicate/collinear/self-intersecting vertices. Its point containment path combines exact vertex equality, fixed-tolerance edge checks and ray casting; boundary semantics need a product-owned policy.
+- The reviewed API includes useful basic primitives and calculations, but it is not a robust topology kernel and does not provide our semantic IDs, construction provenance, command/history, or renderer contracts.
+
+**Disposition:** keep geometry_kit as a possible isolated utility source only. Do not use its predicates as the authoritative topology kernel without product-owned guards and tests. Do not expose package classes in persisted document data. Its Dart minimum of 3.5.0 is stricter than this application's declared lower bound of 3.4.0; compatibility must be resolved against the actual supported Flutter/Dart release policy before any dependency decision.
+
+### 14.2 Ramanujan — published API reviewed; source audit blocked
+
+**Published version inspected:** 1.0.0 only.  
+**License metadata:** BSD-3-Clause.  
+**Publisher status:** unverified uploader.  
+**Declared minimum Dart SDK:** 3.12.  
+**Published direct dependencies:** `fraction` and `polynomial`.  
+**Repository link in pub.dev metadata:** https://github.com/tejainece/ramanujan — currently returns HTTP 404.
+
+The published API documentation advertises a substantially richer path-oriented surface than geometry_kit: line/circular-arc/elliptical-arc/quadratic/cubic segments, analytical segment intersections, coincidence overlap, vector paths/loops, boolean path operations, offsets, stroke expansion and curve fitting. Its documentation also explicitly lists generic segment `isPointOn` as unfinished.
+
+Important limits of this audit:
+
+- The package's linked source repository is not currently retrievable (404), so implementation algorithms, test files, CI, changelog history and transitive source behavior could not be independently inspected.
+- Published documentation and license metadata are not substitutes for source/test verification.
+- Its declared Dart SDK minimum of 3.12 is materially above the application's current declared minimum of 3.4.0.
+- A single published version and unverified publisher increase provenance and maintenance uncertainty; these are risk indicators, not proof of a defect.
+
+**Disposition:** do not adopt Ramanujan or depend on it for correctness-critical geometry at this stage. Keep it as a documented analytical/path challenger only. Re-open its source audit if the linked repository becomes accessible or a verifiable source archive and matching release provenance can be obtained. No source-level correctness claim is made.
+
+### 14.3 Comparative result
+
+| Area | geometry_kit 1.3.0 | Ramanujan 1.0.0 |
+|---|---|---|
+| Source availability | Public GitHub source inspected | Linked GitHub source unavailable (404) |
+| Test visibility | Current package tests inspected; not executed | Not independently inspected |
+| SDK floor | Dart 3.5 | Dart 3.12 |
+| License metadata | MIT | BSD-3-Clause |
+| Main strength | Basic immutable 2D primitives and educational shape calculations | Analytical path/segment and Boolean path API claims |
+| Confirmed concerns | Fixed tolerances, exact determinant checks, tangent boolean inconsistency, degenerate-input gaps | Unfinished generic point-on-segment API; source/test provenance cannot be verified |
+| Exam Editor Pro role | At most isolated helper behind defensive adapter | No dependency approval; challenger only |
+
+**Candidate decision:** neither package is approved as the Geometry Engine or as a correctness authority. The product-owned semantic model and numerical policy remain mandatory. A later PoC may compare narrowly selected utility operations, but only after the source/provenance gate and the shared degeneracy fixtures are satisfied.
+
+## 15. Cross-engine integration contracts — architecture baseline
+
+These contracts refine the ownership table in Section 8. They are architecture boundaries, not implementation authorization. The final canonical coordinate unit remains a cross-engine Document Core decision; do not hard-code PDF points or viewport pixels into Geometry before that decision is closed.
+
+### 15.1 Geometry ↔ Page & Canvas
+
+- Geometry accepts and returns page/document-space coordinates only. It must not receive camera scale, viewport translation, device pixels, gesture state or selection-overlay geometry.
+- Canvas owns camera transforms and converts pointer locations into document-space points before requesting geometry hit tests or construction operations.
+- Geometry exposes shape-aware bounds, containment/distance queries, projections and candidate snap locations. Canvas owns z-order arbitration, active selection, gesture ownership, screen-stable hit/snap thresholds and visual guides.
+- If a snap threshold is specified in screen units, Canvas converts it through the current camera scale and passes the resulting document-space tolerance as an explicit query parameter. That interaction tolerance must never change mathematical equality or topology.
+- Canvas sends typed semantic edit intents/commands to the shared Document Core command/history boundary. Geometry does not mutate SQLite, own undo/redo, or persist drag-preview frames.
+- Geometry may return immutable preview results for a proposed operation; Canvas owns preview lifecycle and commit/cancel behavior.
+
+### 15.2 Geometry ↔ Text
+
+- Geometry owns a label's semantic association and anchor/placement geometry only: associated geometry ID, anchor point, preferred side/alignment, offset and any shape-specific placement constraints.
+- Text owns the label's text content, text runs, font selection/fallback, paragraph direction, bidi/shaping, line breaking, measurement, caret/selection and editing.
+- Geometry must not mirror x-coordinates or infer text direction from page direction. RTL affects text layout, not the mathematical coordinate system.
+- The integration boundary passes a document-space anchor/available layout region to Text and receives measured layout bounds/placement feedback through a defined layout contract. Collision/avoidance policy must be assigned explicitly rather than hidden in a shape class.
+- Math expressions remain Math Engine content; Geometry supplies their anchor/association only. A geometry label must not serialize a third-party text-editor object.
+
+### 15.3 Geometry ↔ PDF & Print
+
+- PDF & Print consumes canonical semantic geometry and a renderer-neutral path description in document/page units; it must not capture the editor widget, viewport or selection overlay.
+- Geometry provides deterministic path commands/shape parameters, fill rule, closure, bounds and semantic style data. A Flutter Canvas adapter may translate these to Flutter paths; a PDF adapter translates the same source geometry to PDF vector operations.
+- Geometry must not return a Flutter `Path`, `Canvas`, `Paint`, widget or raster screenshot as its canonical output contract. Renderer-specific objects stay inside adapters.
+- PDF owns page clipping, MediaBox/page dimensions, pagination, physical output scaling, PDF object generation, font embedding and export errors. Geometry supplies shape geometry and physical style semantics; it does not generate PDF files.
+- Stroke width, dash lengths, arrowheads and marker sizes need explicit document/physical-unit semantics and must not accidentally scale with editor zoom. Their final unit mapping is coupled to the still-open Document Core page-unit decision.
+- Vector output is the default for supported geometry. Any raster fallback must be explicit, bounded and tested for print resolution.
+
+### 15.4 Shared invariants
+
+- Stable product-owned IDs and typed semantic geometry are canonical; package types are adapter-local only.
+- Geometry operations distinguish predicates from constructions and return explicit result categories (none, tangent/single, two points, overlap/coincident, invalid/degenerate) where applicable.
+- Non-finite and invalid geometry is rejected or diagnosed at the domain boundary.
+- Construction outputs in v1 are editable materialized values with typed provenance; no live dependency recomputation is implied.
+- All renderers consume the same semantic source, while screen and PDF layout/shaping remain separate adapters.
+- Coordinate units, precision, rounding and migration of legacy coordinates must be finalized with Document Core, Canvas, Text and PDF before implementation.
+
+## 16. Remaining closure blockers
+
+1. Obtain verifiable Ramanujan source/release provenance or formally record its exclusion from dependency consideration.
+2. Run a controlled geometry_kit audit/PoC against the required degeneracy corpus when a Dart runtime is available; the current findings are source inspection only.
+3. Resolve the project's Dart SDK support floor against candidate SDK constraints.
+4. Confirm the coordinate-unit and physical-style contract with Document Core, Page & Canvas, Text and PDF & Print.
+5. Add cross-engine contract review to the Phase 2 closure record.
+
+Geometry research remains **open**. No package was added, no production implementation was started, and no test or benchmark is reported as executed.
