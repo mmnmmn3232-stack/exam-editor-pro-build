@@ -418,3 +418,30 @@ The existing Geometry PoC uses positive arc sweep in Flutter screen coordinates 
 The new intersection matrix records these preconditions. Do not freeze angle/winding fixtures or numeric tolerances until the cross-engine coordinate/unit/serialization contract is reviewed with Page & Canvas, Document Core, Text and PDF & Print.
 
 **Next continuation focus:** complete this cross-engine contract review and audit the remaining candidate evidence. Phase 2 remains open; no dependency approved; no implementation authorized; Phase 3 not started.
+
+
+## Continuity update — Geometry source audit and candidate decisions (2026-11-19)
+
+The working sequence remains: (1) finish source audit and candidate provenance decisions, (2) expand the product-owned test matrix, then (3) conduct cross-engine coordinate/unit/angle contract review. Do not reorder these steps or begin Phase 3 early.
+
+### geometry_kit
+- Expanded static audit reviewed Rectangle, Triangle, Quadrilateral, Ring, Capsule, Polyline, quadratic/cubic Bézier, Spline, Arc and unit helpers, plus their corresponding upstream tests.
+- Additional risks are recorded in PHASE-2_GEOMETRY_ENGINE_RESEARCH.md: dimension/radius validation gaps; collinear triangle circumcenter division; fixed scale-dependent epsilons; quadrilateral convexity/containment edge cases; zero-length polyline parameter division; fixed-step Bézier length approximation; Spline alpha not used by interpolation; arc turn/equal-angle semantics; Rad/Deg are aliases rather than strong types.
+- Inspected upstream main commit: d8a2def8d2c136be2572ad3c66c5e292acdf407f. Its pubspec declares 1.3.0; pub.dev stable versions currently list 1.2.2. Do not conflate source HEAD with published stable version.
+- Decision remains **not approved as correctness authority**. No dependency installed. All upstream tests were inspected statically and not executed.
+
+### Ramanujan
+- pub.dev lists 1.0.0, Dart SDK >=3.12, BSD-3-Clause, dependencies fraction and polynomial, and an unverified uploader.
+- Published docs advertise analytical geometry/path operations but list generic Segment.isPointOn as unfinished.
+- Previously linked GitHub repository tejainece/ramanujan returned 404 on recheck; no authenticated alternate source, tests, CI or commit provenance was established.
+- Decision: **excluded from the adoption shortlist pending verifiable source provenance**. Documentation is not implementation evidence.
+
+### Product-owned test matrix
+- Expanded with rectangle, triangle/quadrilateral, ring/capsule, polyline, Bézier/spline, arc/unit, and reflection/transform cases.
+- Status is specification authored only. No fixtures executed, no fuzz/benchmark/device/PDF evidence.
+
+### Current gates
+- Continue remaining source audit and verify candidate provenance before any library selection.
+- Complete matrix review and source-audit cross-check.
+- Only then review page origin, axis direction, units, precision, angle/sweep/winding semantics across Page & Canvas, Document Core, Text and PDF & Print.
+- Geometry and Phase 2 remain open. No package approved, no production geometry implementation started, Phase 3 not started.
