@@ -301,3 +301,35 @@ When resuming:
 ---
 
 **Current single next task:** Continue the Geometry Engine source-level audit and comparative PoC planning for geometry_kit vs Ramanujan, then document findings and verify them in GitHub. Do not begin implementation phase.
+
+
+## 13. Verified continuation checkpoint — 2026-11-19 17:xx +03
+
+### Repository state rechecked
+
+- Working branch remains `phase-2-engine-map`, HEAD `6b6dc27ff751292df5a0f6fa364143c4a4b6351d` (handoff checkpoint commit).
+- `main` HEAD is `584393bc48ee25e2b31fd08186d62026211382ad`.
+- PR #2 (official A4 template) is **merged**, not open. Merge commit: `67baae5b13df13cd434f2c850faeb003ddbc291`. Do not treat the old PR state in earlier conversation memory as current.
+- `feature/official-exam-template` still exists at `ffdeb02fc5861d8d73c3cc2011d25ed7016667f8`; it is not the Phase 2 working branch.
+- The Phase 2 architecture documents and this handoff are present on `phase-2-engine-map`; the current `main` docs directory does not contain this architecture set. Continue on the dedicated Phase 2 branch.
+
+### Geometry source-audit findings
+
+- geometry_kit has advanced to published version 1.3.0. Source is available in `samderlust/geometry_kit`, package path `packages/geometry_kit`; the current source tree includes per-type tests. Source review found fixed absolute tolerances/exact predicate comparisons, tangent boolean inconsistency, and degenerate-input gaps. SDK floor 3.5.0 vs this app's declared lower bound 3.4.0; MIT metadata.
+- Ramanujan is published as 1.0.0 with BSD-3-Clause metadata, Dart 3.12 minimum and `fraction`/`polynomial` dependencies. Its linked GitHub repository `tejainece/ramanujan` returns 404, so source/tests/CI could not be audited. Publisher is marked unverified; no adoption.
+- Neither package is approved. No packages were installed and no tests were executed.
+
+### Contracts drafted
+
+Geometry remains semantic and package-independent. Canvas owns camera, gesture routing, selection, screen-stable hit/snap thresholds and command lifecycle; Geometry operates only in document/page space and returns semantic hit/snap/path data. Text owns label content, fonts, bidi/shaping, editing and measurement; Geometry owns label association and anchor placement only. PDF & Print consumes renderer-neutral vector geometry from canonical document data; it owns page clipping/MediaBox/export and must not rasterize the editor viewport as the geometry source. Canonical coordinate units and physical stroke mapping remain cross-engine decisions.
+
+### Exact next actions
+
+1. Continue the Ramanujan source/provenance investigation only if a verifiable release archive/source can be obtained; otherwise record a formal exclusion rationale.
+2. Expand geometry_kit source review to the remaining primitives and relevant test files; separate confirmed defects from untested risks.
+3. Build the shared degeneracy fixture matrix and mark it as authored until actually executed with Dart.
+4. Review the drafted Canvas/Text/PDF contracts against Document Core, Text, Page & Canvas and PDF research. Do not finalize page units independently.
+5. Update this handoff, Geometry research and roadmap after any material decision. Verify each GitHub write by fetching the changed file.
+6. Keep Phase 3 unstarted until every Phase 2 closure gate is satisfied or explicitly deferred and the closure document is reviewed.
+
+**Current status:** Phase 2 in progress; Geometry research open; no production implementation authorized.
