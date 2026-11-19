@@ -179,3 +179,19 @@ A scale-aware uncertainty bound may return `indeterminate`; it must not silently
 | Metamorphic/property tests | authored | no | pending runtime |
 
 **Current evidence statement:** this matrix has been authored as a product requirement. No implementation, Dart test, benchmark, fuzz run or Android-device result is implied. Candidate package approval remains blocked until the matrix is implemented and executed against a product-owned kernel or a candidate behind a replaceable adapter.
+
+
+## 11. Coordinate-frame preconditions and unresolved conventions
+
+The numeric fixtures above define abstract planar coordinates. They do not approve the canonical document coordinate frame or page unit.
+
+Before converting angle/arc and oriented-predicate cases into executable tests, the cross-engine contract must explicitly decide:
+- canonical page origin and axis directions (Page & Canvas currently requires these to be specified, not yet approved);
+- canonical page unit and exact page-size conversion (PDF points are the current recommendation, not a final approval);
+- whether positive angular sweep is clockwise in page coordinates (Y-down) or counter-clockwise in a mathematical Y-up frame;
+- the explicit transform between page coordinates and any local mathematical construction frame;
+- how legacy page dimensions 595×842 are preserved versus exact A4 dimensions approximately 595.28×841.89 PDF points.
+
+Unoriented intersection classifications (none/point/twoPoints/overlap) must remain invariant under a consistent coordinate reflection. Oriented outputs (signed angles, arc sweeps, polygon winding, left/right side tests) must have explicit sign conventions and dedicated reflection tests. Do not infer a universal Y-up or Y-down rule from Flutter's canvas or from a test fixture.
+
+Until this contract is approved, angle orientation and winding fixtures are specification placeholders, not executable acceptance criteria.
