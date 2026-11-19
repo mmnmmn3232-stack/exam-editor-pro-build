@@ -185,6 +185,18 @@ void main() {
     expect(arc.hitTest(const ui.Offset(0, 50), tolerance: 1), isFalse);
   });
 
+
+  test('Geometry PoC: zero-sweep arc only selects its start point', () {
+    const arc = GeometryArc(center: ui.Offset(0, 0), radius: 40, startAngle: 0, sweepAngle: 0);
+    expect(arc.hitTest(const ui.Offset(40, 0), tolerance: 1), isTrue);
+    expect(arc.hitTest(const ui.Offset(0, 40), tolerance: 1), isFalse);
+  });
+
+  test('Geometry PoC: full-circle arc accepts any circumference angle', () {
+    const arc = GeometryArc(center: ui.Offset(0, 0), radius: 40, startAngle: 1, sweepAngle: 2 * math.pi);
+    expect(arc.hitTest(const ui.Offset(-40, 0), tolerance: 1), isTrue);
+  });
+
   test('Geometry PoC: immutable control-point edit preserves other points', () {
     const initial = [ui.Offset(0, 0), ui.Offset(10, 10), ui.Offset(20, 20)];
     final model = GeometryControlPoints(initial);
