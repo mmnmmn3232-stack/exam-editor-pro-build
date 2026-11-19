@@ -23,15 +23,18 @@ class _CanvasGesturePrototypeState extends State<CanvasGesturePrototype> {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: 300,
-      height: 300,
-      child: GestureDetector(
+    return Listener(
+      onPointerDown: (event) {
+        // Capture the original pointer-down position before the pan recognizer
+        // wins the gesture arena and moves beyond the touch slop.
+        final pagePosition = toPage(event.localPosition);
+        dragStart = element.contains(pagePosition) ? pagePosition : null;
+      },
+      child: SizedBox(
+        width: 300,
+        height: 300,
+        child: GestureDetector(
         behavior: HitTestBehavior.opaque,
-        onPanDown: (details) {
-          final pagePosition = toPage(details.localPosition);
-          dragStart = element.contains(pagePosition) ? pagePosition : null;
-        },
         onTapDown: (details) => setState(() => selected = hit(details.localPosition)),
         onPanStart: (_) {
           if (dragStart != null) {
@@ -73,6 +76,7 @@ class _CanvasGesturePrototypeState extends State<CanvasGesturePrototype> {
               child: Text('selected:$selected;left:${element.left.toStringAsFixed(0)}'),
             ),
           ],
+        ),
         ),
       ),
     );
