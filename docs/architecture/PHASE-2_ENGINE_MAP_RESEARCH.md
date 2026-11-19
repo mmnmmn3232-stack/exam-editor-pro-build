@@ -267,3 +267,47 @@ The current assistant work environment has no Flutter SDK/device runtime, so it 
 
 Next: create a minimal PR targeting main only if/when the user approves the integration boundary, or run the test suite in a Flutter-capable environment. Until execution evidence is available, PoC-01 remains **prepared, not validated**.
 
+
+
+## 14. PoC-02 — Math renderer shortlist refreshed (research only)
+
+**Updated:** 2026-11-19  
+**Status:** Candidate shortlist and test corpus prepared; no dependency or production code change.
+
+### Candidates
+
+| Candidate | Evidence-based strengths to investigate | Main uncertainty / risk |
+|---|---|---|
+| Existing flutter_math_fork | Pure Flutter/Dart renderer; TeX parsing; existing project dependency; selectable math is experimental | Editing/source round-trip, unsupported TeX, long equations, export parity; current project version must be checked |
+| val_latex_flutter / val_latex | New pure-Dart/native Flutter approach; package claims broad TeX and mhchem coverage, RTL math, source spans and selection; compatibility wrapper for flutter_math_fork APIs exists | New ecosystem and version maturity; package claims require verification against exam corpus, visual output, APK size, PDF integration, and license notices |
+| flutter_tex | Package advertises offline after setup and multiple formats including TeX/LaTeX/MathML/AsciiMath; offers Math2SVG and WebView-based TeXView | Initialization/offline proof, Android WebView and memory/performance costs, output/PDF workflow, package size |
+
+### Shared equation corpus for the comparison
+
+1. Basic inline: `x + 5 = 12`.
+2. Fraction and nested fraction: `\\frac{a+b}{c}` and `\\frac{1}{1+\\frac{1}{x}}`.
+3. Roots: `\\sqrt{x}` and `\\sqrt[3]{x^2+1}`.
+4. Superscripts/subscripts and limits: `x_1^2`, `\\lim_{x\\to0}`.
+5. Matrices: `\\begin{pmatrix}1&2\\\\3&4\\end{pmatrix}`.
+6. Cases and aligned multi-line equations.
+7. Greek, operators, accents and physics-style symbols.
+8. Arabic text adjacent to equations; Arabic-Indic and Western digits; RTL brackets.
+9. Chemistry overlap sample: `\\ce{H2SO4 + 2 NaOH -> Na2SO4 + 2 H2O}` — shared only to evaluate Math/Chemistry boundary.
+10. Invalid/incomplete input; renderer must show recoverable error and must not crash the editor.
+
+
+### PoC acceptance gates
+
+- Rendering is local/offline after app installation, without external service calls.
+- Correct output for the corpus, including Arabic-adjacent notation and matrices.
+- No editor crash for invalid/incomplete expressions; deterministic fallback and error state.
+- Stable resize/reflow and predictable formula dimensions for page layout.
+- Source preservation: store formula source separately from display output; renderer output must not replace editable source.
+- Measure cold start, repeated render, scrolling workload, and APK/dependency impact.
+- Assess selection/editing only as a secondary requirement: current exam editor needs formula insertion and later editability more than selecting individual glyphs.
+- PDF/print parity is a separate gate; successful screen rendering does not prove PDF rendering.
+
+### Current research conclusion (not a selection)
+
+Keep flutter_math_fork as the baseline because it is already in the project. Add val_latex_flutter to the shortlist as a high-priority challenger based on its published RTL, source-span, chemistry and compatibility claims; do not adopt it until corpus tests and build checks verify those claims. Keep flutter_tex as a fallback candidate for broad format coverage, but treat its WebView path and offline setup as explicit cost/risk points. No winner is selected in this research-only update.
+
