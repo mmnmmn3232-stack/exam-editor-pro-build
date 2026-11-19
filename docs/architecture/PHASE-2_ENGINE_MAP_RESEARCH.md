@@ -356,3 +356,8 @@ A third-party `canvas_editor_flutter` package is now a research candidate. It in
 ### Execution caveat
 
 No Flutter SDK/device runtime is available in this work session. The new tests are authored and committed, but remain **unexecuted**. The stage-2 document must not mark PoC-02 or PoC-03 as validated until actual test output or device evidence is recorded.
+
+
+### PoC-02 test source correction
+
+The malformed-formula smoke test was adjusted to avoid a `const` wrapper around the widget tree (`Math.tex` construction is not assumed to be const). Corrective commit: `958ba05837fd761f49cb788bcebe04d1879217a5`. This source-level adjustment is not a test execution result; the Flutter suite remains unrun.
