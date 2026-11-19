@@ -555,3 +555,32 @@ The resize widget exercises a real pointer drag on a bottom-right handle and che
 The primitives are test-only data types, not the final persisted element schema. No drawing UI, labels, arrowheads, line styles, arc representation, coordinate transforms, drag-editing, snapping guides, serialization, or PDF export are included. Hit-test policy may differ by tool: filled shapes should select interior, while outline-only shapes should use distance-to-boundary. These semantics must be explicit in engine contracts rather than generalized accidentally.
 
 **Next Geometry work:** add a robust arc/angle hit-test and editable control-point model, then assess serialization stability and page-coordinate transformations. No production implementation or package dependency has been introduced.
+
+
+## 23. Geometry PoC follow-up — arcs and immutable control-point edits
+
+**Updated:** 2026-11-19  
+**Status:** Test source extended and committed; execution pending.
+
+### Added model coverage
+- `GeometryArc`: center, non-negative radius, start angle and signed sweep; hit-testing checks both radial tolerance and whether the point's polar angle belongs to the sweep. Positive sweep follows screen coordinates (+Y downward); negative sweep follows the reverse direction. Sweeps of at least one full revolution accept all circumference angles.
+- `GeometryControlPoints`: immutable point collection with indexed movement returning a new value; original collection remains unchanged.
+
+### Added test cases
+- Positive quarter-arc accepts points on its endpoints/interior sweep and rejects a point outside the sweep.
+- Negative quarter-arc accepts reverse-direction point and rejects the opposite point.
+- Control-point movement preserves original state and unaffected points.
+
+### Artifact and status
+- File: `test/engine_poc/geometry_primitives_poc_test.dart`
+- Commit: `8bce4499ed7cb99c19eb0deb1408ec9beca2ea4e`
+- These tests are authored, not executed. No production geometry code or dependency has been added.
+
+
+### Remaining geometry research gates
+- Explicit fill-versus-outline hit-testing policy for each shape.
+- Editable labels and control-point/handle semantics.
+- Serialization and schema stability for each primitive.
+- Transform-aware hit-testing and resize/edit gestures.
+- Geometry rendering and PDF/vector export comparison.
+- Numerical edge cases, including zero radius, zero sweep, full sweep and near-degenerate triangle behavior.
