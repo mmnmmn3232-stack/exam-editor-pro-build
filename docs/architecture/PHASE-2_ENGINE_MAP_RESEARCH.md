@@ -855,7 +855,7 @@ Current export is functional as a visual raster PDF with embedded editable proje
 - Chemistry-specific correctness, typography, source editing, visual rendering, PDF output, and offline runtime remain unverified without executing the tests and inspecting rendered output.
 
 
-## 28. Storage & recovery — existing persistence audit
+## 36. Storage & recovery — existing persistence audit
 
 **Updated:** 2026-11-19  
 **Status:** Code inspection only; no production changes.
@@ -883,7 +883,7 @@ Test document round-trip across current schema, simulated migration, database re
 Current SQLite persistence and portable PDF attachment recovery are useful foundations. Full durability, schema migration, transaction safety and backup/restore behavior are not yet proven; Storage remains a shared infrastructure contract and Phase 2 research gate.
 
 
-## 36. Geometry PoC — edge-case regression expansion
+## 37. Geometry PoC — edge-case regression expansion
 
 **Updated:** 2026-11-19  
 **Status:** Test cases authored; execution pending.
@@ -902,7 +902,7 @@ Latest blob SHA: `6d657bfe005733e3167a4b8df626b877d428427a`
 These remain authored tests only. No Flutter SDK is available in this environment, so compile/runtime validation is still pending.
 
 
-## 37. Assets Engine — image lifecycle and storage research
+## 38. Assets Engine — image lifecycle and storage research
 
 **Updated:** 2026-11-19  
 **Status:** Baseline architecture recommendations; no dependency changes.
@@ -935,7 +935,7 @@ These remain authored tests only. No Flutter SDK is available in this environmen
 No package was installed or changed.
 
 
-## 38. Exam & Question Engine — model and workflow research
+## 39. Exam & Question Engine — model and workflow research
 
 **Updated:** 2026-11-19  
 **Status:** Domain findings; contract/PoC still pending.
@@ -956,7 +956,7 @@ No package was installed or changed.
 These are references for patterns, not dependencies or direct adoption. The editor is a printable exam composition product, so online quiz delivery, grading analytics and student session features are outside the present scope unless later requirements explicitly add them.
 
 
-## 26. Assets and Exam/Question engine baseline audit
+## 40. Assets and Exam/Question engine baseline audit
 
 **Updated:** 2026-11-19  
 **Status:** Initial existing-model audit; contracts remain open.
@@ -998,7 +998,7 @@ These are references for patterns, not dependencies or direct adoption. The edit
 Retain existing flat elements as a legacy-compatible representation during audit. Investigate a typed question/domain payload with stable IDs and explicit fragments; avoid premature schema migration or production implementation in Phase 2. Assets and question models must integrate through shared document IDs and command/history contracts rather than editor-page state.
 
 
-## 29. Draft Engine Contracts — boundary proposal (not approved)
+## 41. Draft Engine Contracts — boundary proposal (not approved)
 
 This section is a draft contract to review before Phase 2 closure. It is intentionally technology-neutral and does not introduce production interfaces.
 
@@ -1037,7 +1037,7 @@ Preview and export read the same canonical document model. Each renderer owns it
 This contract proposal requires review against the legacy compatibility audit before final approval.
 
 
-## 27. Assets registry portability PoC authored
+## 42. Assets registry portability PoC authored
 
 **Updated:** 2026-11-19  
 **Status:** Test source committed; execution pending.
@@ -1049,7 +1049,7 @@ This contract proposal requires review against the legacy compatibility audit be
 - Runtime execution remains pending because Flutter/Dart test tooling is unavailable in this work session.
 
 
-## 28. Exam & Question typed-model PoC authored
+## 43. Exam & Question typed-model PoC authored
 
 **Updated:** 2026-11-19  
 **Status:** Source committed; execution pending.
