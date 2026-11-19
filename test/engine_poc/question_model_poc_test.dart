@@ -80,8 +80,8 @@ class PoCExamQuestion {
       marks: (map['marks'] as num).toDouble(),
       options: optionData.map((entry) =>
           PoCQuestionOption.fromMap(entry as Map<String, dynamic>)).toList(),
-      parts: partData.map((entry =>
-          PoCQuestionPart.fromMap(entry as Map<String, dynamic>))).toList(),
+      parts: partData.map((entry) =>
+          PoCQuestionPart.fromMap(entry as Map<String, dynamic>)).toList(),
     );
   }
 }
