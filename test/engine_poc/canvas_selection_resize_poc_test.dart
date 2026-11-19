@@ -78,7 +78,7 @@ class _CanvasSelectionPrototypeState extends State<CanvasSelectionPrototype> {
 }
 
 class _SelectionPainter extends CustomPainter {
-  _SelectionPainter(this.elements, this.selected);
+  _SelectionPainter(this.elements, Set<String> selected) : selected = Set.of(selected);
   final List<POCElement> elements;
   final Set<String> selected;
   @override
