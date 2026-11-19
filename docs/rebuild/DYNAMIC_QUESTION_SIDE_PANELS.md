@@ -23,11 +23,13 @@ Source: `307974.jpg` (1091 x 1536 px), mapped to a 595 x 842 logical A4 page.
 | Fill color | #E4F2FD | #E4F2FD |
 | Outline | #42386C | #49386D |
 | Outline thickness | 2.2 pt | 2.2 pt |
-| Corner radius | 10.8 pt | 10.8 pt |
+| Painter path radius | 7.1 pt | 7.1 pt |
 
-The source's outer bounds are raster-derived and include anti-aliasing. The radius
-and stroke values are calibrated vector approximations, not claimed as recovered
-original Bézier control points.
+The source's outer bounds are raster-derived and include anti-aliasing. The fitted
+visible fill-corner radius is approximately 6.0 pt; after accounting for the
+2.2 pt outline, the outer contour is approximately 8.2 pt. The painter uses a
+7.1 pt stroke-center path radius. These are calibrated vector approximations,
+not claimed as recovered original Bézier control points.
 
 ## Sizing contract
 
