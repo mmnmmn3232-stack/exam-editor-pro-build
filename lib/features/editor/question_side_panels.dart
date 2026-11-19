@@ -99,7 +99,7 @@ class QuestionSidePanelsPainter extends CustomPainter {
   void _paintPanel(Canvas canvas, Rect outerRect, String label) {
     final innerRect = outerRect.deflate(strokeWidth / 2);
     final radius = Radius.circular(
-      math.min(cornerRadius, innerRect.width / 2),
+      math.min(cornerRadius, innerRect.width / 2).toDouble(),
     );
     final capsule = RRect.fromRectAndRadius(innerRect, radius);
 
