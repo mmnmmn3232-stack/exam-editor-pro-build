@@ -96,10 +96,11 @@ class GeometryAngle {
 }
 
 
-/// Arc sweep uses radians. Positive sweep follows Flutter's screen coordinates
+/// Arc sweep uses radians. Positive sweep follows Flutter screen coordinates
 /// (positive Y downward); negative sweep traverses the opposite direction.
 class GeometryArc extends GeometryPrimitive {
-  const GeometryArc({required this.center, required this.radius, required this.startAngle, required this.sweepAngle})      : assert(radius >= 0);
+  const GeometryArc({required this.center, required this.radius, required this.startAngle, required this.sweepAngle})
+      : assert(radius >= 0);
   final ui.Offset center;
   final double radius;
   final double startAngle;
@@ -112,16 +113,24 @@ class GeometryArc extends GeometryPrimitive {
     return normalize(startAngle - angle) <= -sweepAngle;
   }
 
+  ui.Offset get startPoint => center +
+      ui.Offset(math.cos(startAngle), math.sin(startAngle)) * radius;
+
+  ui.Offset get endPoint => center +
+      ui.Offset(math.cos(startAngle + sweepAngle), math.sin(startAngle + sweepAngle)) * radius;
+
+  double distanceToArc(ui.Offset point) {
+    if (radius == 0) return (point - center).distance;
+    final delta = point - center;
+    final angle = math.atan2(delta.dy, delta.dx);
+    if (_angleOnSweep(angle)) return (delta.distance - radius).abs();
+    return math.min((point - startPoint).distance, (point - endPoint).distance);
+  }
 
   @override
-  bool hitTest(ui.Offset point, {double tolerance = 5}) {
-    final delta = point - center;
-    if ((delta.distance - radius).abs() > tolerance) return false;
-    if (delta.distance == 0) return radius <= tolerance && sweepAngle != 0;
-    return _angleOnSweep(math.atan2(delta.dy, delta.dx));
-  }
+  bool hitTest(ui.Offset point, {double tolerance = 5}) =>
+      distanceToArc(point) <= tolerance;
 }
-
 
 /// Immutable control-point collection; edits return a new value.
 class GeometryControlPoints {
@@ -207,6 +216,12 @@ void main() {
     expect(moved.points[1], const ui.Offset(15, 12));
     expect(moved.points[0], initial[0]);
     expect(moved.points[2], initial[2]);
+  });
+
+  test('Geometry PoC: arc endpoint proximity is selectable outside angular sweep', () {
+    const arc = GeometryArc(center: ui.Offset(0, 0), radius: 40, startAngle: 0, sweepAngle: math.pi / 2);
+    expect(arc.hitTest(const ui.Offset(42, -2), tolerance: 3), isTrue);
+    expect(arc.hitTest(const ui.Offset(43, -4), tolerance: 2), isFalse);
   });
 
   test('Geometry PoC: angle model computes 90 degrees', () {
