@@ -262,3 +262,71 @@ Added `test/legacy_document_fixtures_test.dart` with model round-trip, repeated 
 **Coverage limitation:** The map round-trip test is not a real SQLite integration test. The A4 baseline test reproduces the current PDF page-format behavior but does not invoke the private editor export method, capture a Flutter RenderRepaintBoundary, compare rendered page pixels, or exercise the platform print dialog. Imported-PDF source extraction/normalization is also not run end-to-end. These remain unverified integration gates.
 
 The Flutter CI workflow now includes `phase-2-engine-map` in push and pull-request branch filters. A workflow run has not yet been observed for this branch; no test pass is claimed.
+
+## 15. Engineering decisions — P1 and P2 (2026-11-19)
+
+This section is the engineering decision record and supersedes earlier proposal-only language in sections 2–4 and the open P1/P2 rows in sections 8 and 12. It separates an approved architectural contract from permission to change production data or claim implementation completion.
+
+### P1 — Page coordinate frame: DECIDED
+
+**Decision:** The canonical page-local frame is top-left origin, +X right, +Y down.
+
+Normative rules:
+1. Every persisted page element bound (x, y, width, height) is expressed in that page's local frame.
+2. The frame is independent of screen/viewport coordinates, device pixel ratio, zoom, pan, workspace/page offsets, locale, and text paragraph direction.
+3. Positive x moves right; positive y moves down. The page bounds are [0, page.width] × [0, page.height].
+4. Page-to-viewport conversion belongs to the Page & Canvas camera/viewport adapter. The inverse conversion is mandatory for pointer input. Camera operations must never rewrite persisted geometry.
+5. RTL changes text layout only. It must not mirror page geometry, element positions, image placement, or page order.
+6. Mathematical Y-up algorithms must receive an explicit frame adapter. For page height H, the page-to-math reflection is (x, H-y); signed orientation/winding changes sign, while unoriented intersection classifications remain invariant.
+7. PDF output maps page-local coordinates to the page's physical PDF coordinate space directly; it must not use viewport or device transforms.
+
+Source basis: the editor lays elements out with Positioned(left: x, top: y), uses page dimensions 595 × 842, scales page and element bounds together for preview, and generic PDF import normalizes extracted text bounds into the same top-left 595 × 842 frame. This supports the selected frame as the least disruptive contract; it does not prove all future gesture, geometry, and PDF paths already comply.
+
+**Implementation gate (not a reason to leave the contract undecided):** before production interaction/renderer code is accepted, add executable tests for all four page corners, center, page↔viewport round-trip at multiple zoom/pan values, multi-page offsets, RTL non-mirroring, pointer hit-test conversion, and Y-up reflection invariants. The current editor does not yet implement a complete shared camera/interaction pipeline, so these are future implementation acceptance tests.
+
+### P2 — Canonical units: DECIDED FOR NEW SCHEMA; LEGACY V1 FROZEN
+
+**Decision:** New canonical documents use PDF points (pt), where 1 pt = 1/72 inch, for page width/height and all page-space geometry. Use finite IEEE-754 doubles internally. Text font sizes are typographic points and must be converted through the text renderer's explicit adapter; they are not viewport pixels.
+
+Physical paper presets are defined in exact millimeters and converted once:
+- points = millimeters × 72 / 25.4
+- ISO A4 portrait = 595.275590551... × 841.889763780... pt
+- ISO A3 portrait = 841.889763780... × 1190.551181102... pt
+- ISO A5 portrait = 419.527559055... × 595.275590551... pt
+
+Renderer boundaries are explicit:
+- PDF user space consumes points directly (subject to the PDF page's declared coordinate convention).
+- Flutter logical pixels use 96 logical px/in, so 1 pt = 4/3 logical px before camera scale.
+- Device pixels are downstream of Flutter's device-pixel ratio and never enter document storage.
+- No intermediate rounding. Serialization precision and tolerances must be set by round-trip and PDF MediaBox tests, not chosen arbitrarily.
+
+**Schema boundary:** the existing schemaVersion 1 profile is immutable legacy data. Its dimensions, element coordinates, font sizes, imported-PDF normalized geometry, and omitted-field defaults must be read and written with their existing numeric values unchanged. Do not relabel v1 values as pt, do not apply 4/3 or any other scale to them, and do not silently change 595 × 842 to exact A4 dimensions.
+
+The new unit contract applies only to a future explicitly versioned schema (schema v2 or later) after its serializer, renderer and migration boundary are implemented and tested. The versioned document profile must make the unit explicit (for example, `coordinate_unit: "pt"`) rather than infer it from dimensions. New-document creation may switch to that profile only in the implementation phase after the complete v2 read/write path exists.
+
+### Legacy migration policy — NO AUTOMATIC MIGRATION
+
+There is no safe universal scale factor for all v1 documents:
+- 595 × 842 pages may be rounded A4 or normalized imported pages.
+- Custom dimensions may represent a physical PDF page, an application logical canvas, or another legacy convention.
+- The current raster exporter places the captured page on fixed A4 regardless of custom page dimensions.
+- Existing text font sizes are rendered through Flutter and then rasterized; their legacy visual meaning cannot be inferred by simply multiplying the stored number by 4/3.
+
+Therefore:
+1. Loading, editing, and saving v1 must not convert units.
+2. No database-wide migration, background rewrite, or implicit upgrade is authorized.
+3. A future migration must create a v2 copy/new revision while retaining the original v1 payload unchanged and recoverable.
+4. Migration must be profile-aware. If physical dimensions/source provenance are unknown, preserve the legacy frame and flag the document as unmigrated; never guess.
+5. Before migration is offered, execute fixture and real-backup tests covering default A4, custom dimensions, imported PDF backgrounds/text, multiple pages, fractional values, grouped questions, images/assets, font sizes, and before/after PDF visual/MediaBox comparison.
+6. If migration cannot prove equivalence within declared tolerances, do not migrate that document.
+
+### P1/P2 status and release gates
+
+| Item | Engineering decision | Production implementation status |
+|---|---|---|
+| P1 page origin/axes | **DECIDED: top-left, +X right, +Y down** | Shared adapters and acceptance tests still required |
+| P2 new canonical unit | **DECIDED: PDF points for explicitly versioned new schema** | Schema v2 serializer/renderer and tests not implemented |
+| P2 schema v1 | **FROZEN: preserve legacy values and interpretation** | Existing compatibility behavior must be regression-tested; no migration |
+| P3 preservation | **MANDATORY INVARIANT** | Explicit copy-based migration remains separately gated |
+
+These decisions settle the architecture direction; they do not close Phase 2, authorize a schema migration, or claim that the current implementation already satisfies the new-schema contract. P6 precision policy remains open for the exact serialization/tolerance rules. P8 remains blocked until the independent PDF renderer and print evidence exist.
