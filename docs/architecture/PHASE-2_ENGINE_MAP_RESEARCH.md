@@ -793,3 +793,7 @@ The future Question Engine should not force every exam question into a single te
 - Editing commands and undo/redo should operate on logical questions or explicit layout operations with deterministic effects.
 
 No production schema changes or dependencies were made during this audit.
+
+
+### Arc selection semantics refined
+Code review of the latest Geometry PoC confirms that arc hit-testing now falls back to endpoint distance when the pointer angle lies outside the sweep. This makes arc endpoints selectable within tolerance without treating the entire circle as selectable. A dedicated endpoint-near/outside-sweep test was present in the latest fetched source and was reviewed alongside positive/negative sweep, zero sweep and full-circle tests. Latest fetched Geometry source blob: `943d270d83ed857044e9a58d27843c2b9a7c4807`. These tests remain unexecuted.
