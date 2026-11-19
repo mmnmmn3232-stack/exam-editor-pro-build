@@ -1,0 +1,9 @@
+{
+  "id": "legacy-defaults-v1",
+  "title": "مستند قديم — أبعاد افتراضية",
+  "subject": "الرياضيات",
+  "created_at": "2025-09-14T08:30:00.000Z",
+  "schema_version": 1,
+  "grade": "الصف التاسع",
+  "document_json": "{\"pages\":[{\"is_imported_pdf\":false,\"elements\":[{\"id\":\"default-q1\",\"type\":\"question\",\"x\":58,\"y\":185,\"width\":475,\"height\":54,\"content\":\"احسب مساحة المستطيل\",\"font_size\":18,\"is_bold\":false,\"is_italic\":false,\"text_alignment\":\"right\"}]}],\"sheet_settings\":{\"header_lines\":[\"الجمهورية اليمنية\",\"وزارة التربية والتعليم\",\"مدرسة قديمة\"],\"exam_title\":\"امتحان الفصل الأول\",\"show_watermark\":false}}"
+}
