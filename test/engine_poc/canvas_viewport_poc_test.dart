@@ -25,7 +25,6 @@ class _CanvasViewportPrototypeState extends State<CanvasViewportPrototype> {
   double zoom = 1;
   ui.Offset pan = ui.Offset.zero;
   double zoomAtGestureStart = 1;
-  ui.Offset panAtGestureStart = ui.Offset.zero;
 
   @override
   Widget build(BuildContext context) => SizedBox(
@@ -35,7 +34,6 @@ class _CanvasViewportPrototypeState extends State<CanvasViewportPrototype> {
           behavior: HitTestBehavior.opaque,
           onScaleStart: (_) {
             zoomAtGestureStart = zoom;
-            panAtGestureStart = pan;
           },
           onScaleUpdate: (details) {
             setState(() {
