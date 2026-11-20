@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
 import '../models/exam_document.dart';
+import 'exam_grade_grid.dart';
 
 /// A4 exam sheet using the supplied artwork as a fixed background.
 /// Text and question content are rendered as independent foreground layers.
@@ -13,6 +14,7 @@ class ExamPaperTemplate extends StatelessWidget {
     required this.pageNumber,
     required this.totalPages,
     this.page = const ExamPage(),
+    this.isEnglish = false,
   });
 
   final ExamSheetSettings settings;
@@ -20,6 +22,7 @@ class ExamPaperTemplate extends StatelessWidget {
   final int pageNumber;
   final int totalPages;
   final ExamPage page;
+  final bool isEnglish;
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
@@ -67,6 +70,7 @@ class ExamPaperTemplate extends StatelessWidget {
               pageNumber: pageNumber,
               totalPages: totalPages,
               page: page,
+              isEnglish: isEnglish,
             ),
           ),
         ),
@@ -111,6 +115,7 @@ class _TemplateTextSlot {
     this.weight = FontWeight.w600,
     this.maxLines = 1,
     this.minimumFontSize = 7.2,
+    this.textDirection = TextDirection.rtl,
   });
 
   final Rect rect;
@@ -121,6 +126,7 @@ class _TemplateTextSlot {
   final FontWeight weight;
   final int maxLines;
   final double minimumFontSize;
+  final TextDirection textDirection;
 }
 
 class _TemplateTextLayer extends CustomPainter {
@@ -130,6 +136,7 @@ class _TemplateTextLayer extends CustomPainter {
     required this.pageNumber,
     required this.totalPages,
     required this.page,
+    required this.isEnglish,
   });
 
   final ExamSheetSettings settings;
@@ -137,6 +144,7 @@ class _TemplateTextLayer extends CustomPainter {
   final int pageNumber;
   final int totalPages;
   final ExamPage page;
+  final bool isEnglish;
 
   static const _ink = Color(0xFF30245E);
   static const _titleInk = Color(0xFF39804A);
@@ -260,6 +268,20 @@ class _TemplateTextLayer extends CustomPainter {
         weight: FontWeight.w800,
       ),
 
+      // The 9 x 3 score grid. Logical cell order is RTL, row by row.
+      for (var index = 0; index < 27; index++)
+        if (ExamGradeGridLayout.labelsForPage(pageNumber, isEnglish: isEnglish)[index].isNotEmpty)
+          _TemplateTextSlot(
+            rect: ExamGradeGridLayout.cellRect(index),
+            text: ExamGradeGridLayout.labelsForPage(pageNumber, isEnglish: isEnglish)[index],
+            fontSize: 8.2,
+            color: _ink,
+            alignment: TextAlign.center,
+            weight: FontWeight.w800,
+            minimumFontSize: 6.0,
+            textDirection: isEnglish ? TextDirection.ltr : TextDirection.rtl,
+          ),
+
       // Footer cells.
       _TemplateTextSlot(
         rect: const Rect.fromLTWH(36, 779, 166, 29),
@@ -297,7 +319,7 @@ class _TemplateTextLayer extends CustomPainter {
           height: 1.12,
         ),
       ),
-      textDirection: TextDirection.rtl,
+      textDirection: slot.textDirection,
       textAlign: slot.alignment,
       maxLines: slot.maxLines,
       ellipsis: null,
