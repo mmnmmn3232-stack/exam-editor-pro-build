@@ -88,6 +88,48 @@ class QuestionSidePanelsPainter extends CustomPainter {
       ..sort((a, b) => a.y.compareTo(b.y));
   }
 
+
+  /// Rebuilds the editor's logical-question list without dropping per-question
+  /// side-panel values when another question is added or edited.
+  static List<ExamElement> logicalQuestions(Iterable<ExamElement> source) {
+    final grouped = <String, List<ExamElement>>{};
+    for (final question in source) {
+      if (question.type != 'question') continue;
+      final key = question.questionGroupId ?? question.id;
+      (grouped[key] ??= <ExamElement>[]).add(question);
+    }
+
+    return grouped.entries.map((entry) {
+      final parts = entry.value
+        ..sort((a, b) => a.segmentIndex.compareTo(b.segmentIndex));
+      final first = parts.first;
+      String firstLabel(bool right) {
+        for (final part in parts) {
+          final label = (right ? part.sideLabelRight : part.sideLabelLeft).trim();
+          if (label.isNotEmpty) return label;
+        }
+        return '';
+      }
+
+      return ExamElement(
+        id: entry.key,
+        type: 'question',
+        x: first.x,
+        y: first.y,
+        width: first.width,
+        height: parts.fold<double>(0, (sum, part) => sum + part.height),
+        content: parts.map((part) => part.content).join(),
+        fontSize: first.fontSize,
+        isBold: first.isBold,
+        isItalic: first.isItalic,
+        textAlignment: first.textAlignment,
+        sideLabelRight: firstLabel(true),
+        sideLabelLeft: firstLabel(false),
+        questionGroupId: entry.key,
+      );
+    }).toList();
+  }
+
   int get visibleGroupCount => logicalGroupsOnPage(questions)
       .where((question) => question.sideLabelRight.trim().isNotEmpty ||
           question.sideLabelLeft.trim().isNotEmpty).length;
