@@ -233,3 +233,14 @@ At the start of a new conversation:
 5. After each substantive assistant response on the project, update this document with the new decision, evidence, action, or blocker and commit it to `main`.
 6. Verify the uploaded file by fetching it back from GitHub. If verification fails, report that clearly and do not claim successful upload.
 7. Keep the upload documentation-only unless the user separately authorizes application or project-state changes.
+
+
+## Update — item-level audit expansion and private-repository access (2026-11-20)
+
+- Repository visibility was changed to Private by the user. GitHub connector verification succeeded: repository `Xhdkxnnd/exam-editor-pro`, default branch `main`, visibility `private`, and current connection permissions include read, push and admin.
+- The detailed audit register `docs/project/PROJECT_AUDIT_REGISTER.md` was expanded with item-level results, evidence paths, evidence classifications, status and remaining gates for all seven Phase 2 engines and shared systems.
+- The ten Phase 2 review steps now have individual dispositions and evidence boundaries. Step 10 remains in progress; Phase 2 remains NOT CLOSED.
+- Cross-engine contracts P1–P8 are listed separately with their decisions and implementation gates.
+- Phase 3 is explicitly isolated as NOT STARTED / DEFERRED; its legacy feature-parity branch is not counted toward Phase 2 closure.
+- The audit update is documentation-only. No source code, template asset, branch, PR or issue was modified.
+- Resume point: continue Phase 2 step 10 by reviewing exact commit ancestry and patch overlap for PRs #18/#19/#20/#21 and older template/PDF PRs; do not merge or close anything.
