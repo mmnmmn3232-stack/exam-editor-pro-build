@@ -56,10 +56,10 @@ class QuestionSidePanelsPainter extends CustomPainter {
     return grouped.values.map((parts) {
       parts.sort((a, b) => a.segmentIndex.compareTo(b.segmentIndex));
       final first = parts.first;
-      final top = parts.map((part) => part.y).reduce(math.min);
+      final top = parts.map((part) => part.y).reduce((a, b) => a < b ? a : b);
       final bottom = parts
           .map((part) => part.y + part.height)
-          .reduce(math.max);
+          .reduce((a, b) => a > b ? a : b);
       String firstLabel(bool right) {
         for (final part in parts) {
           final label = (right ? part.sideLabelRight : part.sideLabelLeft).trim();
