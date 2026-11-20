@@ -760,3 +760,10 @@ The user's two handset screenshots provide visual evidence for T01-01 and T01-02
 | T01-05 | **Pass (visual)** | Shadda and vowel marks visible without obvious clipping |
 
 Scope is limited to visual inspection of the supplied screenshots, not exhaustive glyph conformance. Handset model, Android version, exact build metadata read from the app, and font identity were not captured. T01-09 (long paragraph in a narrow field) remains not executed. PDF and physical-print evidence remain separate and untested. No application source, template, schema, dependency, PR or branch was changed; PR #24 remains draft/open/unmerged and the Text Engine remains unapproved for production.
+
+
+## 28. T01-09 long-paragraph handset observation (2026-11-20)
+
+The third handset screenshot shows the T01-01 paragraph repeated five times in the current question area. All five instances are visible, each wraps to two lines, and no obvious clipping, line overlap, or diacritic collision is apparent. Paragraph spacing remains legible.
+
+**Disposition: PARTIAL PASS.** Evidence supports long-content wrapping in the displayed question area, but does not establish the planned narrow-field behavior because the field is not demonstrably narrow. Narrow-width wrapping/clipping remains open; do not mark T01-09 fully passed. PDF and physical-print checks remain separate and untested. Device model, Android version, exact build metadata, and font identity remain unrecorded. No app source, template, schema, dependency, PR or branch changed. PR #24 remains draft/open/unmerged; Text Engine is not production-approved.
