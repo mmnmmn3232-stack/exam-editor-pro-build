@@ -52,7 +52,7 @@ class ExamGradeGridLayout {
     return [
       questionWord,
       for (var ordinal = firstOrdinal; ordinal < firstOrdinal + 7; ordinal++)
-        ordinalWord(ordinal, isEnglish: isEnglish),
+        ordinalWord(ordinal, isEnglish: false),
       totalWord,
       questionMarkWord,
       '', '', '', '', '', '', '', '',
