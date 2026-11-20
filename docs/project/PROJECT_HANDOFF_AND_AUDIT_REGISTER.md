@@ -250,3 +250,15 @@ At the start of a new conversation:
 - Next: complete the Text Engine contract/corpus and renderer comparison. Keep schema v1 frozen, do not adopt a package until the PoC evidence and license/SDK review pass.
 - Phase 2 remains NOT CLOSED; Phase 3 remains NOT STARTED / DEFERRED.
 
+
+
+## Update — clean Text Engine work branch and contract draft (2026-11-20)
+
+- Created `phase-2/text-engine-v1.2` from the then-current main head `b482aed0`. Current head `81f62116` is 3 commits ahead / 0 behind main; the only changed paths are the branch-local Flutter CI filter and `PHASE-2_TEXT_ENGINE_CONTRACT_DRAFT.md`.
+- The new contract draft maps approved requirements v1.2 to the existing source model, preserves schema v1, and proposes a future versioned text-block/run boundary without authorizing implementation.
+- Candidate research found that `pdf_text_shaper` 1.1.1 needs Dart 3.13+ and `pdf ^3.13.0`, while the app currently declares Dart >=3.4 and uses `pdf ^3.11.3`. `flutter_quill` 11.6.0 requires Dart 3.12; `arabic_pdf_fixer` is an unverified-publisher wrapper and is not selected. No package was added.
+- U+0640 Tatweel is a Join_Causing character; naive insertion can damage appearance and copy/search behavior. Manual authored Tatweel versus layout-time kashida remains an explicit open decision.
+- The branch's latest CI was pending/in progress at the last check; do not claim a pass until the exact head is green.
+- No application source, document schema, dependency, PDF export, template asset, main branch, PR or Issue was changed.
+- Next: review the Text Engine contract and kashida policy, then build the shared test corpus. Phase 2 remains open; Phase 3 remains deferred.
+
