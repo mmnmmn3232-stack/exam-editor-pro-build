@@ -68,8 +68,10 @@ class QuestionSidePanelsPainter extends CustomPainter {
       (grouped[key] ??= <ExamElement>[]).add(question);
     }
 
-    return grouped.values.map((parts) {
-      parts.sort((a, b) => a.segmentIndex.compareTo(b.segmentIndex));
+    return grouped.entries.map((entry) {
+      final key = entry.key;
+      final parts = entry.value
+        ..sort((a, b) => a.segmentIndex.compareTo(b.segmentIndex));
       final first = parts.first;
       final groupParts = (allQuestions ?? pageQuestions)
           .where((part) =>
