@@ -75,10 +75,10 @@ class ExamPaperTemplate extends StatelessWidget {
           ),
         ),
         Positioned(
-          left: constraints.maxWidth * 254 / 595,
-          top: constraints.maxHeight * 22 / 842,
-          width: constraints.maxWidth * 87 / 595,
-          height: constraints.maxHeight * 54 / 842,
+          left: constraints.maxWidth * 237.5 / 595,
+          top: constraints.maxHeight * 7 / 842,
+          width: constraints.maxWidth * 120 / 595,
+          height: constraints.maxHeight * 84 / 842,
           child: _buildLogo(),
         ),
       ],
@@ -98,7 +98,7 @@ class ExamPaperTemplate extends StatelessWidget {
   }
 
   Widget _buildDefaultLogo() => Image.asset(
-    'assets/images/school_logo.jpg',
+    'assets/images/school_logoV2.jpg',
     fit: BoxFit.contain,
     errorBuilder: (_, __, ___) => const SizedBox.shrink(),
   );
@@ -153,9 +153,32 @@ class _TemplateTextLayer extends CustomPainter {
       : 'مع تمنياتنا لكم بالتوفيق والنجاح';
 
   List<_TemplateTextSlot> _buildSlots() {
-    final leftSubject = subject.trim().isEmpty
+    final subjectValue = subject.trim();
+    final subjectLabel = settings.subjectLabel.trim();
+    final normalizedSubject = subjectLabel.isEmpty
+        ? subjectValue
+        : subjectValue.replaceFirst(
+            RegExp('^${RegExp.escape(subjectLabel)}\\s*'),
+          ).trim();
+    final leftSubject = normalizedSubject.isEmpty
         ? settings.subjectLabel
-        : '${settings.subjectLabel} ${subject.trim()}';
+        : '${settings.subjectLabel} $normalizedSubject';
+    final examTitle = settings.examTitle.trim().contains('2027/2026')
+        ? settings.examTitle.trim()
+        : '${settings.examTitle.trim()} 2027/2026 م';
+    final titlePainter = TextPainter(
+      text: TextSpan(
+        text: examTitle,
+        style: const TextStyle(
+          fontSize: 9.4,
+          fontFamily: 'NotoKufiArabic',
+          height: 1.12,
+        ),
+      ),
+      textDirection: TextDirection.rtl,
+      maxLines: 2,
+    )..layout(maxWidth: 179); 
+    final examTitleNeedsTwoLines = titlePainter.computeLineMetrics().length > 1;
 
     final headers = settings.headerLines.isEmpty
         ? const [
@@ -189,7 +212,7 @@ class _TemplateTextLayer extends CustomPainter {
       // All five fields stay within the measured left header rectangle.
       _TemplateTextSlot(
         rect: const Rect.fromLTWH(45, 39, 183, 25),
-        text: settings.examTitle,
+        text: examTitle,
         fontSize: 9.4,
         color: _ink,
         maxLines: 2,
@@ -214,13 +237,15 @@ class _TemplateTextLayer extends CustomPainter {
         color: _ink,
       ),
       _TemplateTextSlot(
-        rect: const Rect.fromLTWH(45, 116, 183, 16),
-        text: settings.examTime.isEmpty
-            ? 'الزمن:'
-            : 'الزمن: ${settings.examTime}',
-        fontSize: 9.2,
-        color: _ink,
-      ),
+        if (!examTitleNeedsTwoLines)
+        _TemplateTextSlot(
+          rect: const Rect.fromLTWH(45, 116, 183, 16),
+          text: settings.examTime.isEmpty
+              ? ''
+              : 'الزمن: ${settings.examTime}',
+          fontSize: 9.2,
+          color: _ink,
+        ),
 
       // The first band below the header is reserved for the student's name.
       // Show its label on the appropriate side, only on page one; the writing
@@ -316,7 +341,9 @@ class _TemplateTextLayer extends CustomPainter {
     canvas.clipRect(slot.rect);
     final dx = slot.alignment == TextAlign.center
         ? (slot.rect.width - painter.width) / 2
-        : 2.0;
+        : slot.alignment == TextAlign.right
+            ? slot.rect.width - painter.width - 2.0
+            : 2.0;
     painter.paint(
       canvas,
       Offset(
