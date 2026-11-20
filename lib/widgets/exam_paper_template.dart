@@ -360,8 +360,8 @@ class _TemplateTextLayer extends CustomPainter {
         // The side rules are drawn by QuestionSidePanelsPainter and meet this
         // line at x=70 and x=522. Capsule geometry remains untouched.
         // Match the measured inner edges of the template's outer frame.
-        // These are the same horizontal bounds used by the first student-name
-        // band and the score grid, so the separator reaches both frame lines.
+        // Shared calibrated bounds keep separators flush with the frame,
+        // student-name band, and score-grid outer edges.
         const frameLeft = 43.710;
         const frameRight = 551.290;
         canvas.drawLine(
