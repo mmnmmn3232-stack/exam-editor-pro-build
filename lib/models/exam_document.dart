@@ -55,7 +55,7 @@ class ExamDocument {
       sheetSettings: ExamSheetSettings.fromMap(
         raw['sheet_settings'] as Map<String, dynamic>?,
       ),
-      examLanguage: raw['exam_language'] as String? == 'en' ? 'en' : 'ar',
+      examLanguage: (raw['exam_language'] as String?) == 'en' ? 'en' : 'ar',
     );
   }
 }
