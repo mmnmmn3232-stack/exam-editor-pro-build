@@ -145,7 +145,7 @@ class _ExamSheetSettingsPageState extends State<ExamSheetSettingsPage> {
                                       label: Text('الفصل $semester'),
                                       onPressed: () => Navigator.pop(
                                         sheetContext,
-                                        'امتحان الفصل الدراسي\\n${semester == 'الأول' ? 'الأول' : 'الثاني'} ${startYear + 1}/$startYear م',
+                                        'امتحان الفصل الدراسي\n${semester == 'الأول' ? 'الأول' : 'الثاني'} ${startYear + 1}/$startYear م',
                                       ),
                                     ),
                                 ],
@@ -188,7 +188,7 @@ class _ExamSheetSettingsPageState extends State<ExamSheetSettingsPage> {
                                         label: Text(months[monthIndex]),
                                         onPressed: () => Navigator.pop(
                                           sheetContext,
-                                          'اختبار شهر ${months[monthIndex]}\\n$year م',
+                                          'اختبار شهر ${months[monthIndex]}\n$year م',
                                         ),
                                       ),
                                 ],
