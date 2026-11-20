@@ -10,20 +10,37 @@ import 'question_layout.dart';
 ///
 /// Coordinates are in the same 595 x 842 A4 point space used by ExamPage.
 class QuestionSidePanels extends StatelessWidget {
-  const QuestionSidePanels({super.key, required this.questions});
+  const QuestionSidePanels({
+    super.key,
+    required this.questions,
+    this.questionLabels = const {},
+    this.isEnglish = false,
+  });
 
   final List<ExamElement> questions;
+  final Map<String, String> questionLabels;
+  final bool isEnglish;
 
   @override
   Widget build(BuildContext context) => CustomPaint(
-        painter: QuestionSidePanelsPainter(questions),
+        painter: QuestionSidePanelsPainter(
+          questions,
+          questionLabels: questionLabels,
+          isEnglish: isEnglish,
+        ),
       );
 }
 
 class QuestionSidePanelsPainter extends CustomPainter {
-  const QuestionSidePanelsPainter(this.questions);
+  const QuestionSidePanelsPainter(
+    this.questions, {
+    this.questionLabels = const {},
+    this.isEnglish = false,
+  });
 
   final List<ExamElement> questions;
+  final Map<String, String> questionLabels;
+  final bool isEnglish;
 
   static const double pageWidth = 595;
   static const double pageHeight = 842;
@@ -36,6 +53,11 @@ class QuestionSidePanelsPainter extends CustomPainter {
   static const double verticalBleed = 2.75;
   static const double strokeWidth = 2.2;
   static const double cornerRadius = 7.1;
+
+  // Slim separators sit in the clear gutters between the text column and capsules.
+  static const double leftDividerX = 70.0;
+  static const double rightDividerX = 522.0;
+  static const double dividerStrokeWidth = 2.2;
 
   static const Color fillColor = Color(0xFFE4F2FD);
   static const Color outlineColor = Color(0xFF5B7397);
@@ -88,9 +110,108 @@ class QuestionSidePanelsPainter extends CustomPainter {
       ..sort((a, b) => a.y.compareTo(b.y));
   }
 
-  int get visibleGroupCount => logicalGroupsOnPage(questions)
-      .where((question) => question.sideLabelRight.trim().isNotEmpty ||
-          question.sideLabelLeft.trim().isNotEmpty).length;
+
+  /// Rebuilds the editor's logical-question list without dropping per-question
+  /// side-panel values when another question is added or edited.
+  static List<ExamElement> logicalQuestions(Iterable<ExamElement> source) {
+    final grouped = <String, List<ExamElement>>{};
+    for (final question in source) {
+      if (question.type != 'question') continue;
+      final key = question.questionGroupId ?? question.id;
+      (grouped[key] ??= <ExamElement>[]).add(question);
+    }
+
+    return grouped.entries.map((entry) {
+      final parts = entry.value
+        ..sort((a, b) => a.segmentIndex.compareTo(b.segmentIndex));
+      final first = parts.first;
+      String firstLabel(bool right) {
+        for (final part in parts) {
+          final label = (right ? part.sideLabelRight : part.sideLabelLeft).trim();
+          if (label.isNotEmpty) return label;
+        }
+        return '';
+      }
+
+      return ExamElement(
+        id: entry.key,
+        type: 'question',
+        x: first.x,
+        y: first.y,
+        width: first.width,
+        height: parts.fold<double>(0, (sum, part) => sum + part.height),
+        content: parts.map((part) => part.content).join(),
+        fontSize: first.fontSize,
+        isBold: first.isBold,
+        isItalic: first.isItalic,
+        textAlignment: first.textAlignment,
+        sideLabelRight: firstLabel(true),
+        sideLabelLeft: firstLabel(false),
+        questionGroupId: entry.key,
+      );
+    }).toList();
+  }
+
+  static const List<String> _arabicOrdinals = [
+    'الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس',
+    'السادس', 'السابع', 'الثامن', 'التاسع', 'العاشر',
+    'الحادي عشر', 'الثاني عشر', 'الثالث عشر', 'الرابع عشر',
+    'الخامس عشر', 'السادس عشر', 'السابع عشر', 'الثامن عشر',
+    'التاسع عشر', 'العشرون',
+  ];
+
+  /// Resolves numbering across pages while leaving continued-question labels blank.
+  /// A logical question receives its ordinal only on the page where it first appears.
+  static Map<String, String> questionLabelsForPage(
+    List<ExamPage> pages,
+    int pageIndex, {
+    bool isEnglish = false,
+  }) {
+    final ordinals = <String, int>{};
+    final labels = <String, String>{};
+    for (var index = 0; index <= pageIndex && index < pages.length; index++) {
+      final groups = logicalGroupsOnPage(
+        pages[index].elements
+            .where((element) => element.type == 'question')
+            .toList(),
+      );
+      final previouslySeen = ordinals.keys.toSet();
+      for (final question in groups) {
+        final id = question.questionGroupId ?? question.id;
+        final isContinuation = previouslySeen.contains(id);
+        final ordinal = ordinals.putIfAbsent(id, () => ordinals.length + 1);
+        if (index == pageIndex) {
+          labels[id] = isContinuation ? '' : questionNumberLabel(ordinal, isEnglish: isEnglish);
+        }
+      }
+    }
+    return labels;
+  }
+
+  /// Generates the right capsule label from the question's reading-order index.
+  static String questionNumberLabel(int number, {bool isEnglish = false}) {
+    if (number < 1) throw ArgumentError.value(number, 'number');
+    if (isEnglish) {
+      const englishOrdinals = [
+        'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight',
+        'Nine', 'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen',
+        'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen', 'Twenty',
+      ];
+      return number <= englishOrdinals.length
+          ? 'Question ${englishOrdinals[number - 1]}'
+          : 'Question $number';
+    }
+    if (number <= _arabicOrdinals.length) {
+      return 'السؤال ${_arabicOrdinals[number - 1]}';
+    }
+    final digits = number.toString().split('').map((digit) {
+      const arabicDigits = '٠١٢٣٤٥٦٧٨٩';
+      return arabicDigits[int.parse(digit)];
+    }).join();
+    return 'السؤال رقم $digits';
+  }
+
+  int get visibleGroupCount => logicalGroupsOnPage(questions).length;
 
   /// Returns the measured page-space rectangle for one side of a question.
   /// Its height follows the question, but never falls below the label height.
@@ -122,24 +243,76 @@ class QuestionSidePanelsPainter extends CustomPainter {
     canvas.save();
     canvas.scale(size.width / pageWidth, size.height / pageHeight);
 
-    for (final question in logicalGroupsOnPage(questions)) {
-      final leftLabel = question.sideLabelLeft.trim();
-      final rightLabel = question.sideLabelRight.trim();
-      if (leftLabel.isEmpty && rightLabel.isEmpty) continue;
+    final groups = logicalGroupsOnPage(questions);
+    final dividerPaint = Paint()
+      ..color = const Color(0xFF9B1DBE)
+      ..strokeWidth = dividerStrokeWidth
+      ..strokeCap = StrokeCap.square;
+
+    for (var index = 0; index < groups.length; index++) {
+      final source = groups[index];
+      final question = ExamElement(
+        id: source.id,
+        type: source.type,
+        x: source.x,
+        y: source.y,
+        width: source.width,
+        height: source.height,
+        content: source.content,
+        fontSize: source.fontSize,
+        isBold: source.isBold,
+        isItalic: source.isItalic,
+        textAlignment: source.textAlignment,
+        sideLabelRight: isEnglish
+            ? source.sideLabelLeft
+            : questionLabels[source.questionGroupId ?? source.id] ??
+                questionNumberLabel(index + 1, isEnglish: isEnglish),
+        sideLabelLeft: isEnglish
+            ? questionLabels[source.questionGroupId ?? source.id] ??
+                questionNumberLabel(index + 1, isEnglish: true)
+            : source.sideLabelLeft,
+        questionGroupId: source.questionGroupId,
+      );
+
+      // Extend the two slim side rules to the exact separator junctions.
+      // This joins the rules to the horizontal separators without changing
+      // either capsule's fill, outline, dimensions, radius or coordinates.
+      final topY = index == 0
+          ? question.y
+          : _separatorY(groups[index - 1], question);
+      final bottomY = index == groups.length - 1
+          ? question.y + question.height
+          : _separatorY(question, groups[index + 1]);
+      canvas.drawLine(
+        Offset(leftDividerX, topY),
+        Offset(leftDividerX, bottomY),
+        dividerPaint,
+      );
+      canvas.drawLine(
+        Offset(rightDividerX, topY),
+        Offset(rightDividerX, bottomY),
+        dividerPaint,
+      );
 
       _paintPanel(
         canvas,
         panelRectFor(question, right: false),
-        leftLabel,
+        question.sideLabelLeft.trim(),
       );
       _paintPanel(
         canvas,
         panelRectFor(question, right: true),
-        rightLabel,
+        question.sideLabelRight,
       );
     }
 
     canvas.restore();
+  }
+
+  double _separatorY(ExamElement current, ExamElement next) {
+    final bottom = current.y + current.height;
+    final gap = next.y - bottom;
+    return gap > 8 ? bottom + gap / 2 : next.y - 3;
   }
 
   void _paintPanel(Canvas canvas, Rect outerRect, String label) {
@@ -175,7 +348,7 @@ class QuestionSidePanelsPainter extends CustomPainter {
           fontWeight: FontWeight.w700,
         ),
       ),
-      textDirection: TextDirection.rtl,
+      textDirection: isEnglish ? TextDirection.ltr : TextDirection.rtl,
       textAlign: TextAlign.center,
       maxLines: 1,
     )..layout();
@@ -193,5 +366,7 @@ class QuestionSidePanelsPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant QuestionSidePanelsPainter oldDelegate) =>
-      oldDelegate.questions != questions;
+      oldDelegate.questions != questions ||
+      oldDelegate.questionLabels != questionLabels ||
+      oldDelegate.isEnglish != isEnglish;
 }

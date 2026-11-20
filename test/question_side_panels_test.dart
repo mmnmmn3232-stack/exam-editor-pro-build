@@ -4,6 +4,54 @@ import 'package:professional_exam_editor/features/editor/question_side_panels.da
 import 'package:professional_exam_editor/models/exam_document.dart';
 
 void main() {
+  test('right capsule question number is generated from reading order', () {
+    expect(QuestionSidePanelsPainter.questionNumberLabel(1), 'السؤال الأول');
+    expect(QuestionSidePanelsPainter.questionNumberLabel(2), 'السؤال الثاني');
+    expect(QuestionSidePanelsPainter.questionNumberLabel(11), 'السؤال الحادي عشر');
+    expect(QuestionSidePanelsPainter.questionNumberLabel(21), 'السؤال رقم ٢١');
+  });
+
+  test('numbering continues across pages and hides labels on continued questions', () {
+    const firstPage = ExamPage(elements: [
+      ExamElement(
+        id: 'q1', type: 'question', x: 58, y: 185, width: 475,
+        height: 54, content: 'الأول',
+      ),
+      ExamElement(
+        id: 'q2-p1', type: 'question', x: 58, y: 253, width: 475,
+        height: 54, content: 'بداية الثاني',
+        questionGroupId: 'q2', segmentIndex: 0, segmentCount: 2,
+      ),
+    ]);
+    const secondPage = ExamPage(elements: [
+      ExamElement(
+        id: 'q2-p2', type: 'question', x: 58, y: 185, width: 475,
+        height: 54, content: 'تكملة الثاني',
+        questionGroupId: 'q2', segmentIndex: 1, segmentCount: 2,
+      ),
+      ExamElement(
+        id: 'q3', type: 'question', x: 58, y: 253, width: 475,
+        height: 54, content: 'الثالث',
+      ),
+    ]);
+
+    final labels = QuestionSidePanelsPainter.questionLabelsForPage(
+      const [firstPage, secondPage],
+      1,
+    );
+
+    expect(labels['q2'], isEmpty);
+    expect(labels['q3'], 'السؤال الثالث');
+  });
+
+  test('vertical dividers stay in the gutters between capsules and question text', () {
+    expect(QuestionSidePanelsPainter.leftDividerX, closeTo(70.0, 0.001));
+    expect(QuestionSidePanelsPainter.leftDividerX, lessThan(525.0));
+    expect(QuestionSidePanelsPainter.rightDividerX, greaterThan(68.1));
+    expect(QuestionSidePanelsPainter.rightDividerX, closeTo(522.0, 0.001));
+    expect(QuestionSidePanelsPainter.dividerStrokeWidth, 2.2);
+  });
+
   test('vertical label measurement uses its full rotated text width', () {
     final shortLabel =
         QuestionLayout.measureVerticalLabelHeight('درجتان');
@@ -114,6 +162,29 @@ void main() {
       QuestionSidePanelsPainter.panelRectFor(groups.single, right: true).height,
       closeTo(265.5, 0.001),
     );
+  });
+
+  test('logical question list preserves each question side-panel pair', () {
+    const first = ExamElement(
+      id: 'question-1', type: 'question', x: 58, y: 185, width: 475,
+      height: 54, content: 'السؤال الأول',
+      sideLabelRight: 'السؤال الأول', sideLabelLeft: 'درجتان',
+    );
+    const second = ExamElement(
+      id: 'question-2', type: 'question', x: 58, y: 253, width: 475,
+      height: 54, content: 'السؤال الثاني',
+      sideLabelRight: 'السؤال الثاني', sideLabelLeft: 'خمس درجات',
+    );
+
+    final logical = QuestionSidePanelsPainter.logicalQuestions(
+      const [first, second],
+    );
+
+    expect(logical, hasLength(2));
+    expect(logical[0].sideLabelRight, 'السؤال الأول');
+    expect(logical[0].sideLabelLeft, 'درجتان');
+    expect(logical[1].sideLabelRight, 'السؤال الثاني');
+    expect(logical[1].sideLabelLeft, 'خمس درجات');
   });
 
   test('a group crossing pages gets page-local capsules on both pages', () {

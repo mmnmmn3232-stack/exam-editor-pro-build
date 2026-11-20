@@ -44,6 +44,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
   late final FocusNode _subjectFocus;
   late List<ExamPage> _pages;
   late ExamSheetSettings _sheetSettings;
+  late String _examLanguage;
   int _pageIndex = 0;
   ExamPage get _page => _pages[_pageIndex];
   bool _saving = false;
@@ -60,6 +61,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     _subjectFocus = FocusNode()..addListener(_saveMetadataOnBlur);
     _pages = List<ExamPage>.of(widget.document.pages);
     _sheetSettings = widget.document.sheetSettings;
+    _examLanguage = widget.document.examLanguage;
     if (widget.startWithPdfImport) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) _importPdf(replaceCurrentPage: true);
@@ -94,6 +96,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     schemaVersion: widget.document.schemaVersion,
     pages: _pages,
     sheetSettings: _sheetSettings,
+    examLanguage: _examLanguage,
   );
 
   Future<void> _save({bool quiet = false}) async {
@@ -151,6 +154,10 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
           academicYear: _sheetSettings.academicYear,
           instruction: _sheetSettings.instruction,
           examTime: _sheetSettings.examTime,
+          gradeQuestionTitle: _sheetSettings.gradeQuestionTitle,
+          gradeTotalTitle: _sheetSettings.gradeTotalTitle,
+          gradeQuestionMarkTitle: _sheetSettings.gradeQuestionMarkTitle,
+          gradeObtainedMarkTitle: _sheetSettings.gradeObtainedMarkTitle,
           studentNameLabel: _sheetSettings.studentNameLabel,
           managerName: _sheetSettings.managerName,
           teacherName: _sheetSettings.teacherName,
@@ -182,6 +189,10 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
         academicYear: _sheetSettings.academicYear,
         instruction: _sheetSettings.instruction,
         examTime: _sheetSettings.examTime,
+          gradeQuestionTitle: _sheetSettings.gradeQuestionTitle,
+          gradeTotalTitle: _sheetSettings.gradeTotalTitle,
+          gradeQuestionMarkTitle: _sheetSettings.gradeQuestionMarkTitle,
+          gradeObtainedMarkTitle: _sheetSettings.gradeObtainedMarkTitle,
         studentNameLabel: _sheetSettings.studentNameLabel,
         managerName: _sheetSettings.managerName,
         teacherName: _sheetSettings.teacherName,
@@ -400,17 +411,24 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     final question = type == 'question';
     final previousQuestions = _page.elements.where((item) => item.type == 'question').toList()
       ..sort((a, b) => a.y.compareTo(b.y));
-    final nextY = previousQuestions.isEmpty ? 185.0
-        : previousQuestions.last.y + previousQuestions.last.height + 14.0;
+    final nextY = previousQuestions.isEmpty ? _questionStartY
+        : previousQuestions.last.y + previousQuestions.last.height + _questionGap;
     final element = ExamElement(
       id: _uuid.v4(), type: type, x: question ? 58 : 42,
-      y: question ? nextY : 185 + _page.elements.length * 62.0,
-      width: question ? 475 : 500, height: question ? 54 : 42,
+      y: question ? nextY : _questionStartY + _page.elements.length * 62.0,
+      width: question ? _questionWidth : 500, height: question ? 54 : 42,
       fontSize: question ? 18 : null,
+      textAlignment: question && _examLanguage == 'en' ? 'left' : 'right',
       content: '',
     );
-    _setElements([..._page.elements, element]);
-    await _edit(element);
+    if (question) {
+      // Do not persist an empty placeholder. _edit performs the complete
+      // three-page reflow and commits only after capacity validation.
+      await _edit(element);
+    } else {
+      _setElements([..._page.elements, element]);
+      await _edit(element);
+    }
   }
 
 
@@ -450,6 +468,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
           _title.text = embeddedProject.title;
           _subject.text = embeddedProject.subject;
           _sheetSettings = embeddedProject.sheetSettings;
+          _examLanguage = embeddedProject.examLanguage;
           _pageIndex = 0;
           
           _dirty = true;
@@ -687,7 +706,9 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
       } catch (_) { return Text(element.content, style: TextStyle(color: Colors.black, fontSize: 10 * scale)); }
     }
     final alignment = element.textAlignment == 'center' ? TextAlign.center
-        : element.textAlignment == 'left' ? TextAlign.left : TextAlign.right;
+        : element.textAlignment == 'left' ||
+            (element.type == 'question' && _examLanguage == 'en')
+            ? TextAlign.left : TextAlign.right;
     final style = TextStyle(color: Colors.black,
       fontSize: (element.fontSize ?? (element.type == 'question' ? 15 : 12)) * scale,
       fontWeight: element.isBold ? FontWeight.w800 : FontWeight.normal,
@@ -697,41 +718,53 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
       // The paired cyan capsules are painted independently at page level.
       // Keep the question text in the clear central column between them.
       return Padding(
-        padding: EdgeInsets.symmetric(horizontal: 12 * scale),
-        child: Text(
-          element.content,
-          textDirection: TextDirection.rtl,
-          textAlign: alignment,
-          style: style,
+        padding: EdgeInsets.symmetric(horizontal: 14 * scale),
+        child: SizedBox(
+          width: double.infinity,
+          child: Text(
+            element.content,
+            textDirection: _examLanguage == 'en' ? TextDirection.ltr : TextDirection.rtl,
+            textAlign: alignment,
+            style: style,
+          ),
         ),
       );
     }
-    return Text(element.content, textDirection: TextDirection.rtl,
+    return Text(element.content, textDirection: _examLanguage == 'en' ? TextDirection.ltr : TextDirection.rtl,
       textAlign: alignment, style: style);
   }
 
-  static const double _questionStartY = 185.0;
-  static const double _questionBottomY = 758.0;
-  static const double _questionGap = 14.0;
+  // Questions begin immediately below the measured lower instruction strip
+  // and stop before the measured footer band.
+  static const double _questionStartY = 265.5;
+  static const double _questionBottomY = 770.737;
+  static const double _questionGap = 18.0;
   static const double _questionWidth = 475.0;
 
   double _measureQuestionHeight(String value, double fontSize, {
     required bool isBold, required bool isItalic,
+    required String questionNumberLabel,
     String sideLabelRight = '', String sideLabelLeft = '',
   }) {
+    final textDirection = _examLanguage == 'en'
+        ? TextDirection.ltr : TextDirection.rtl;
     final contentHeight = QuestionLayout.measureHeight(
       value,
       fontSize,
       maxWidth: _questionWidth - 34,
       isBold: isBold,
       isItalic: isItalic,
+      textDirection: textDirection,
+      textAlign: _examLanguage == 'en' ? TextAlign.left : TextAlign.right,
     );
-    final rightHeight =
-        QuestionLayout.measureVerticalLabelHeight(sideLabelRight);
-    final leftHeight =
-        QuestionLayout.measureVerticalLabelHeight(sideLabelLeft);
-    final sideHeight =
-        rightHeight > leftHeight ? rightHeight : leftHeight;
+    final rightHeight = QuestionLayout.measureVerticalLabelHeight(
+      sideLabelRight, textDirection: textDirection);
+    final leftHeight = QuestionLayout.measureVerticalLabelHeight(
+      sideLabelLeft, textDirection: textDirection);
+    final numberHeight = QuestionLayout.measureVerticalLabelHeight(
+      questionNumberLabel, textDirection: textDirection);
+    final sideHeight = [rightHeight, leftHeight, numberHeight]
+        .reduce((a, b) => a > b ? a : b);
     return contentHeight > sideHeight ? contentHeight : sideHeight;
   }
 
@@ -744,10 +777,12 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     required bool isBold,
     required bool isItalic,
     required String alignment,
+    required String questionNumberLabel,
     String sideLabelRight = '', String sideLabelLeft = '',
   }) {
     final height = _measureQuestionHeight(content, fontSize,
       isBold: isBold, isItalic: isItalic,
+      questionNumberLabel: questionNumberLabel,
       sideLabelRight: sideLabelRight, sideLabelLeft: sideLabelLeft);
     final maxHeight = _questionBottomY - _questionStartY - 8;
     if (height > maxHeight) {
@@ -764,29 +799,14 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
   }
 
   List<ExamElement> _logicalQuestions() {
-    final groups = <String, List<ExamElement>>{};
+    final questions = <ExamElement>[];
     for (final page in _pages) {
       final pageQuestions = page.elements
           .where((element) => element.type == 'question').toList()
         ..sort((a, b) => a.y.compareTo(b.y));
-      for (final element in pageQuestions) {
-        final key = element.questionGroupId ?? element.id;
-        (groups[key] ??= <ExamElement>[]).add(element);
-      }
+      questions.addAll(pageQuestions);
     }
-    final result = <ExamElement>[];
-    for (final entry in groups.entries) {
-      final parts = entry.value..sort((a, b) => a.segmentIndex.compareTo(b.segmentIndex));
-      final first = parts.first;
-      result.add(ExamElement(
-        id: entry.key, type: 'question', x: first.x, y: first.y,
-        width: first.width, height: parts.fold<double>(0, (sum, part) => sum + part.height),
-        content: parts.map((part) => part.content).join(),
-        fontSize: first.fontSize, isBold: first.isBold, isItalic: first.isItalic,
-        textAlignment: first.textAlignment, questionGroupId: entry.key,
-      ));
-    }
-    return result;
+    return QuestionSidePanelsPainter.logicalQuestions(questions);
   }
 
   Future<void> _edit(ExamElement element) async {
@@ -805,8 +825,8 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
         initialBold: source.isBold,
         initialItalic: source.isItalic,
         initialAlignment: source.textAlignment,
-        initialSideLabelRight: source.sideLabelRight,
         initialSideLabelLeft: source.sideLabelLeft,
+        isEnglish: _examLanguage == 'en',
         title: 'تحرير السؤال',
       )),
     );
@@ -822,7 +842,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
           width: _questionWidth, height: 0, content: result.text,
           fontSize: result.fontSize, isBold: result.isBold,
           isItalic: result.isItalic, textAlignment: result.textAlignment,
-          sideLabelRight: result.sideLabelRight, sideLabelLeft: result.sideLabelLeft,
+          sideLabelLeft: result.sideLabelLeft,
           questionGroupId: groupId,
         ));
         inserted = true;
@@ -846,7 +866,10 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
           .where((item) => item.type != 'question').toList());
     var pageIndex = 0;
     var cursorY = _questionStartY;
-    for (final question in orderedGroups) {
+    for (var questionIndex = 0; questionIndex < orderedGroups.length; questionIndex++) {
+      final question = orderedGroups[questionIndex];
+      final ordinalLabel = QuestionSidePanelsPainter.questionNumberLabel(
+        questionIndex + 1, isEnglish: _examLanguage == 'en');
       List<ExamElement> segments;
       try {
         segments = _buildQuestionSegments(
@@ -855,7 +878,8 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
           fontSize: question.fontSize ?? 15,
           isBold: question.isBold, isItalic: question.isItalic,
           alignment: question.textAlignment,
-          sideLabelRight: question.sideLabelRight, sideLabelLeft: question.sideLabelLeft,
+          questionNumberLabel: ordinalLabel,
+          sideLabelLeft: question.sideLabelLeft,
         );
       } on StateError catch (error) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -1067,6 +1091,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
                       pageNumber: _pageIndex + 1,
                       totalPages: _pages.length,
                       page: _page,
+                      isEnglish: _examLanguage == 'en',
                     )),
                   if (!_page.isImportedPdf)
                     Positioned.fill(
@@ -1075,6 +1100,13 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
                           questions: _page.elements
                               .where((element) => element.type == 'question')
                               .toList(),
+                          isEnglish: _examLanguage == 'en',
+                          questionLabels:
+                              QuestionSidePanelsPainter.questionLabelsForPage(
+                            _pages,
+                            _pageIndex,
+                            isEnglish: _examLanguage == 'en',
+                          ),
                         ),
                       ),
                     ),
@@ -1083,7 +1115,9 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
                       width: element.width * scale, height: element.height * scale,
                       child: GestureDetector(
                         child: Container(
-                          alignment: Alignment.centerRight, padding: EdgeInsets.all(5 * scale),
+                          alignment: element.type == 'question' && _examLanguage == 'en'
+                              ? Alignment.centerLeft : Alignment.centerRight,
+                          padding: EdgeInsets.all(5 * scale),
                           decoration: const BoxDecoration(),
                           child: element.type == 'image'
                             ? Image.file(File(element.content), fit: BoxFit.contain,
@@ -1129,6 +1163,10 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
         academicYear: result.academicYear,
         instruction: result.instruction,
         examTime: result.examTime,
+        gradeQuestionTitle: result.gradeQuestionTitle,
+        gradeTotalTitle: result.gradeTotalTitle,
+        gradeQuestionMarkTitle: result.gradeQuestionMarkTitle,
+        gradeObtainedMarkTitle: result.gradeObtainedMarkTitle,
         studentNameLabel: result.studentNameLabel,
         managerName: result.managerName,
         teacherName: result.teacherName,
@@ -1150,27 +1188,40 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
 
 
 class _QuestionEditResult {
-  const _QuestionEditResult(this.text, this.fontSize, this.isBold, this.isItalic, this.textAlignment, this.sideLabelRight, this.sideLabelLeft);
+  const _QuestionEditResult(
+    this.text,
+    this.fontSize,
+    this.isBold,
+    this.isItalic,
+    this.textAlignment,
+    this.sideLabelLeft,
+  );
   final String text;
   final double fontSize;
   final bool isBold;
   final bool isItalic;
   final String textAlignment;
-  final String sideLabelRight;
   final String sideLabelLeft;
 }
 
 class _QuestionEditorPage extends StatefulWidget {
-  const _QuestionEditorPage({required this.initialText, required this.initialFontSize,
-    required this.initialBold, required this.initialItalic, required this.initialAlignment,
-    required this.initialSideLabelRight, required this.initialSideLabelLeft, required this.title});
+  const _QuestionEditorPage({
+    required this.initialText,
+    required this.initialFontSize,
+    required this.initialBold,
+    required this.initialItalic,
+    required this.initialAlignment,
+    required this.initialSideLabelLeft,
+    required this.isEnglish,
+    required this.title,
+  });
   final String initialText;
   final double initialFontSize;
   final bool initialBold;
   final bool initialItalic;
   final String initialAlignment;
-  final String initialSideLabelRight;
   final String initialSideLabelLeft;
+  final bool isEnglish;
   final String title;
   @override
   State<_QuestionEditorPage> createState() => _QuestionEditorPageState();
@@ -1182,7 +1233,6 @@ class _QuestionEditorPageState extends State<_QuestionEditorPage> {
   late bool _isBold;
   late bool _isItalic;
   late String _alignment;
-  late final TextEditingController _rightSideController;
   late final TextEditingController _leftSideController;
   TextAlign get _textAlign => _alignment == 'center' ? TextAlign.center
       : _alignment == 'left' ? TextAlign.left : TextAlign.right;
@@ -1193,16 +1243,16 @@ class _QuestionEditorPageState extends State<_QuestionEditorPage> {
     _fontSize = widget.initialFontSize.clamp(12.0, 28.0).toDouble();
     _isBold = widget.initialBold;
     _isItalic = widget.initialItalic;
-    _alignment = widget.initialAlignment;
-    _rightSideController = TextEditingController(text: widget.initialSideLabelRight);
+    _alignment = widget.isEnglish && widget.initialAlignment == 'right'
+        ? 'left' : widget.initialAlignment;
     _leftSideController = TextEditingController(text: widget.initialSideLabelLeft);
   }
   @override
-  void dispose() { _controller.dispose(); _rightSideController.dispose(); _leftSideController.dispose(); super.dispose(); }
+  void dispose() { _controller.dispose(); _leftSideController.dispose(); super.dispose(); }
   void _save() {
     Navigator.of(context).pop(_QuestionEditResult(
       _controller.text, _fontSize, _isBold, _isItalic, _alignment,
-      _rightSideController.text, _leftSideController.text));
+      _leftSideController.text));
   }
 
   Future<void> _insertMathSymbol() async {
@@ -1241,7 +1291,7 @@ class _QuestionEditorPageState extends State<_QuestionEditorPage> {
 
   @override
   Widget build(BuildContext context) => Directionality(
-    textDirection: TextDirection.rtl,
+    textDirection: widget.isEnglish ? TextDirection.ltr : TextDirection.rtl,
     child: Scaffold(
       backgroundColor: const Color(0xFFF4F6FA),
       appBar: AppBar(
@@ -1259,15 +1309,10 @@ class _QuestionEditorPageState extends State<_QuestionEditorPage> {
         Padding(
           padding: const EdgeInsets.fromLTRB(14, 8, 14, 0),
           child: Row(children: [
-            Expanded(child: TextField(controller: _rightSideController,
-              textAlign: TextAlign.center, textDirection: TextDirection.rtl,
-              decoration: const InputDecoration(labelText: 'الحقل الجانبي الأيمن',
-                isDense: true, border: OutlineInputBorder()))),
-            const SizedBox(width: 10),
             Expanded(child: TextField(controller: _leftSideController,
-              textAlign: TextAlign.center, textDirection: TextDirection.rtl,
-              decoration: const InputDecoration(labelText: 'الحقل الجانبي الأيسر',
-                isDense: true, border: OutlineInputBorder()))),
+              textAlign: TextAlign.center, textDirection: widget.isEnglish ? TextDirection.ltr : TextDirection.rtl,
+              decoration: InputDecoration(labelText: widget.isEnglish ? 'Grade' : 'الدرجة',
+                isDense: true, border: const OutlineInputBorder()))),
           ]),
         ),
         Container(
@@ -1322,12 +1367,12 @@ class _QuestionEditorPageState extends State<_QuestionEditorPage> {
           child: TextField(
             controller: _controller, autofocus: true, expands: true, minLines: null, maxLines: null,
             keyboardType: TextInputType.multiline, textInputAction: TextInputAction.newline,
-            textDirection: TextDirection.rtl, textAlign: _textAlign,
+            textDirection: widget.isEnglish ? TextDirection.ltr : TextDirection.rtl, textAlign: _textAlign,
             textAlignVertical: TextAlignVertical.top, scrollPadding: const EdgeInsets.all(24),
             style: TextStyle(fontSize: _fontSize, height: 1.55, color: const Color(0xFF172033),
               fontWeight: _isBold ? FontWeight.w800 : FontWeight.normal,
               fontStyle: _isItalic ? FontStyle.italic : FontStyle.normal),
-            decoration: const InputDecoration(hintText: 'اكتب نص السؤال هنا...',
+            decoration: InputDecoration(hintText: widget.isEnglish ? 'Enter question text...' : 'اكتب نص السؤال هنا...',
               border: InputBorder.none, contentPadding: EdgeInsets.zero),
           ),
         )),
