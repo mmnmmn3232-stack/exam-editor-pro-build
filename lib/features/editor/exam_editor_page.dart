@@ -692,7 +692,9 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
       } catch (_) { return Text(element.content, style: TextStyle(color: Colors.black, fontSize: 10 * scale)); }
     }
     final alignment = element.textAlignment == 'center' ? TextAlign.center
-        : element.textAlignment == 'left' ? TextAlign.left : TextAlign.right;
+        : element.textAlignment == 'left' ||
+            (element.type == 'question' && _examLanguage == 'en')
+            ? TextAlign.left : TextAlign.right;
     final style = TextStyle(color: Colors.black,
       fontSize: (element.fontSize ?? (element.type == 'question' ? 15 : 12)) * scale,
       fontWeight: element.isBold ? FontWeight.w800 : FontWeight.normal,
@@ -703,11 +705,14 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
       // Keep the question text in the clear central column between them.
       return Padding(
         padding: EdgeInsets.symmetric(horizontal: 14 * scale),
-        child: Text(
-          element.content,
-          textDirection: _examLanguage == 'en' ? TextDirection.ltr : TextDirection.rtl,
-          textAlign: alignment,
-          style: style,
+        child: SizedBox(
+          width: double.infinity,
+          child: Text(
+            element.content,
+            textDirection: _examLanguage == 'en' ? TextDirection.ltr : TextDirection.rtl,
+            textAlign: alignment,
+            style: style,
+          ),
         ),
       );
     }
@@ -717,26 +722,33 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
 
   static const double _questionStartY = 185.0;
   static const double _questionBottomY = 758.0;
-  static const double _questionGap = 14.0;
+  static const double _questionGap = 18.0;
   static const double _questionWidth = 475.0;
 
   double _measureQuestionHeight(String value, double fontSize, {
     required bool isBold, required bool isItalic,
+    required String questionNumberLabel,
     String sideLabelRight = '', String sideLabelLeft = '',
   }) {
+    final textDirection = _examLanguage == 'en'
+        ? TextDirection.ltr : TextDirection.rtl;
     final contentHeight = QuestionLayout.measureHeight(
       value,
       fontSize,
       maxWidth: _questionWidth - 34,
       isBold: isBold,
       isItalic: isItalic,
+      textDirection: textDirection,
+      textAlign: _examLanguage == 'en' ? TextAlign.left : TextAlign.right,
     );
-    final rightHeight =
-        QuestionLayout.measureVerticalLabelHeight(sideLabelRight);
-    final leftHeight =
-        QuestionLayout.measureVerticalLabelHeight(sideLabelLeft);
-    final sideHeight =
-        rightHeight > leftHeight ? rightHeight : leftHeight;
+    final rightHeight = QuestionLayout.measureVerticalLabelHeight(
+      sideLabelRight, textDirection: textDirection);
+    final leftHeight = QuestionLayout.measureVerticalLabelHeight(
+      sideLabelLeft, textDirection: textDirection);
+    final numberHeight = QuestionLayout.measureVerticalLabelHeight(
+      questionNumberLabel, textDirection: textDirection);
+    final sideHeight = [rightHeight, leftHeight, numberHeight]
+        .reduce((a, b) => a > b ? a : b);
     return contentHeight > sideHeight ? contentHeight : sideHeight;
   }
 
@@ -749,10 +761,12 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     required bool isBold,
     required bool isItalic,
     required String alignment,
+    required String questionNumberLabel,
     String sideLabelRight = '', String sideLabelLeft = '',
   }) {
     final height = _measureQuestionHeight(content, fontSize,
       isBold: isBold, isItalic: isItalic,
+      questionNumberLabel: questionNumberLabel,
       sideLabelRight: sideLabelRight, sideLabelLeft: sideLabelLeft);
     final maxHeight = _questionBottomY - _questionStartY - 8;
     if (height > maxHeight) {
@@ -836,7 +850,10 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
           .where((item) => item.type != 'question').toList());
     var pageIndex = 0;
     var cursorY = _questionStartY;
-    for (final question in orderedGroups) {
+    for (var questionIndex = 0; questionIndex < orderedGroups.length; questionIndex++) {
+      final question = orderedGroups[questionIndex];
+      final ordinalLabel = QuestionSidePanelsPainter.questionNumberLabel(
+        questionIndex + 1, isEnglish: _examLanguage == 'en');
       List<ExamElement> segments;
       try {
         segments = _buildQuestionSegments(
@@ -845,6 +862,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
           fontSize: question.fontSize ?? 15,
           isBold: question.isBold, isItalic: question.isItalic,
           alignment: question.textAlignment,
+          questionNumberLabel: ordinalLabel,
           sideLabelLeft: question.sideLabelLeft,
         );
       } on StateError catch (error) {
@@ -1080,7 +1098,9 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
                       width: element.width * scale, height: element.height * scale,
                       child: GestureDetector(
                         child: Container(
-                          alignment: Alignment.centerRight, padding: EdgeInsets.all(5 * scale),
+                          alignment: element.type == 'question' && _examLanguage == 'en'
+                              ? Alignment.centerLeft : Alignment.centerRight,
+                          padding: EdgeInsets.all(5 * scale),
                           decoration: const BoxDecoration(),
                           child: element.type == 'image'
                             ? Image.file(File(element.content), fit: BoxFit.contain,
@@ -1202,7 +1222,8 @@ class _QuestionEditorPageState extends State<_QuestionEditorPage> {
     _fontSize = widget.initialFontSize.clamp(12.0, 28.0).toDouble();
     _isBold = widget.initialBold;
     _isItalic = widget.initialItalic;
-    _alignment = widget.initialAlignment;
+    _alignment = widget.isEnglish && widget.initialAlignment == 'right'
+        ? 'left' : widget.initialAlignment;
     _leftSideController = TextEditingController(text: widget.initialSideLabelLeft);
   }
   @override

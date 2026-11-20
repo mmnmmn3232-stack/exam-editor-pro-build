@@ -14,6 +14,8 @@ class QuestionLayout {
     required double maxWidth,
     required bool isBold,
     required bool isItalic,
+    TextDirection textDirection = TextDirection.rtl,
+    TextAlign textAlign = TextAlign.right,
   }) {
     if (value.trim().isEmpty) return 54;
 
@@ -27,8 +29,8 @@ class QuestionLayout {
           fontStyle: isItalic ? FontStyle.italic : FontStyle.normal,
         ),
       ),
-      textDirection: TextDirection.rtl,
-      textAlign: TextAlign.right,
+      textDirection: textDirection,
+      textAlign: textAlign,
     )..layout(maxWidth: maxWidth);
 
     return painter.height + verticalPadding;
@@ -36,7 +38,10 @@ class QuestionLayout {
 
   /// A side label is rotated as one line. Its unrotated text width therefore
   /// becomes the minimum vertical space required by the capsule.
-  static double measureVerticalLabelHeight(String value) {
+  static double measureVerticalLabelHeight(
+    String value, {
+    TextDirection textDirection = TextDirection.rtl,
+  }) {
     if (value.trim().isEmpty) return 0;
 
     final painter = TextPainter(
@@ -48,7 +53,7 @@ class QuestionLayout {
           fontWeight: FontWeight.w700,
         ),
       ),
-      textDirection: TextDirection.rtl,
+      textDirection: textDirection,
       maxLines: 1,
     )..layout();
 
