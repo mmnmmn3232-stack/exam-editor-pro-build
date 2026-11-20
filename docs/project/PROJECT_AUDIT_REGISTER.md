@@ -341,3 +341,130 @@ The ten steps below are review activities, not a percentage-complete measure of 
 4. No result is marked PDF/print verified without an inspected exported PDF or physical print; none is established by the cited CI run.
 5. No test is marked executed unless an execution record identifies the exact commit/run and result.
 6. Research branch evidence is not merged into `main`; no branch, PR, issue, source code or template asset was changed by this register update.
+
+
+---
+
+## 16. Repository inventory closure — verified snapshot (2026-11-20)
+
+**Inventory status: CLOSED for this read-only snapshot.** This closes the repository inventory exercise only. It does not close Phase 2, close GitHub PRs/issues, delete branches, or approve any merge.
+
+### 16.1 Snapshot identity and code-baseline reconciliation
+
+- Repository visibility: `private`; GitHub access verified after the visibility change.
+- Snapshot branch/head: `main` at `6a8120a04f243e2c0058fd4be2f00b481693534b`.
+- BASELINE 01: `f9262d223f78e7f15d7898201ce00cb87fce2b2b`.
+- The current main history from BASELINE 01 to the snapshot consists of six documentation commits only: approved requirements, handoff, audit register, handoff/register linkage, expanded evidence ledger, and this continuity update. No application source or template asset commit follows BASELINE 01 in that ancestry.
+- `reference/baseline-2026-11-20` points exactly to BASELINE 01 and is 0 commits ahead / 6 behind current main; comparison reports no file delta. This confirms it is the code reference, while current main carries the subsequent documentation.
+- PR #21 is closed and merged by repository owner `Xhdkxnnd`; its merge commit is exactly BASELINE 01. Its head branch descends from PR #20, which descends from PR #19, which descends from PR #18. Thus the changes in PRs #18, #19 and #20 are included in the merged PR #21 baseline even though those three PR records remain open.
+- The user-confirmed installed-device acceptance applies to BASELINE 01, including the corrected template coordinates/positions. Do not re-open this work based solely on old branches or historical issue text.
+
+### 16.2 Complete branch inventory
+
+GitHub returned 25 branches in one page. The following ahead/behind counts were freshly calculated against the snapshot `main` head above. Counts describe graph divergence, not merge readiness.
+
+| Branch | Ahead | Behind | Association / finding | Inventory disposition |
+|---|---:|---:|---|---|
+| `main` | 0 | 0 | Default branch; documentation updated after BASELINE 01 | **REFERENCE** |
+| `reference/baseline-2026-11-20` | 0 | 6 | Exact BASELINE 01 code commit; no file delta against main | **PRESERVE** |
+| `experiment/english-layout-and-purple-rules` | 85 | 9 | PR #21, closed/merged; merge commit is BASELINE 01 | **MERGED BASELINE HISTORY** |
+| `experiment/bilingual-exam-layout` | 23 | 9 | PR #20; ancestor of merged PR #21 | **SUPERSEDED BY BASELINE; PR STILL OPEN** |
+| `feat/automatic-question-numbering-and-side-dividers` | 12 | 9 | PR #19; ancestor of merged PR #21 | **SUPERSEDED BY BASELINE; PR STILL OPEN** |
+| `fix/preserve-side-panels-per-question` | 3 | 9 | PR #18; ancestor of merged PR #21 | **SUPERSEDED BY BASELINE; PR STILL OPEN** |
+| `fix/dynamic-side-panels-audit` | 15 | 9 | PR #17; distinct continuation-label behavior, conflicts with current main test expectation | **OPEN — DECISION REQUIRED** |
+| `feature/v2-background-on-44305341359` | 28 | 61 | PR #16; old implementation differs from current main renderer | **OPEN — STALE / DO NOT MERGE AS-IS** |
+| `work/header-reference-alignment` | 6 | 55 | PR #15; old header-alignment experiment | **OPEN — STALE / PROTECTED TEMPLATE** |
+| `feature/exact-official-exam-template` | 12 | 61 | PR #14; older template rebuild | **OPEN — STALE / PROTECTED TEMPLATE** |
+| `fix/core-question-pagination` | 4 | 61 | PR #13; old pagination fix | **OPEN — FAILED CI / REASSESS AGAINST BASELINE** |
+| `feature/vector-a4-template-engine` | 10 | 62 | PR #12; draft vector A4 renderer | **OPEN — FAILED CI / PROTECTED TEMPLATE** |
+| `feature/vector-pdf-export` | 22 | 138 | PR #1; draft vector PDF/export recovery | **OPEN — FAILED CI / SHARED PDF GATE** |
+| `fix/xml-dependency-resolution` | 2 | 62 | PR #9; dependency change overlaps main, importer patch differs | **OPEN — PARTIALLY SUPERSEDED / DO NOT MERGE AS-IS** |
+| `feature/rebuild-template-text-layer` | 6 | 62 | PR #10; closed without merge | **CLOSED UNMERGED / HISTORICAL** |
+| `feature/rebuild-template-text-layer-main` | 19 | 62 | PR #11, merged | **MERGED HISTORY** |
+| `feature/automatic-question-pagination` | 16 | 66 | PR #6, merged | **MERGED HISTORY** |
+| `feature/legacy-data-import` | 31 | 64 | PR #8, merged | **MERGED HISTORY** |
+| `feature/legacy-math-symbol-picker` | 17 | 64 | PR #7, merged | **MERGED HISTORY** |
+| `feature/official-exam-template` | 17 | 102 | PR #2, merged | **MERGED HISTORY** |
+| `feature/question-formatting-controls` | 0 | 66 | PR #5, merged | **MERGED HISTORY** |
+| `fix/arabic-template-overflow` | 0 | 69 | PR #4, merged | **MERGED HISTORY** |
+| `architecture/modular-editor-foundation` | 1 | 49 | Standalone architecture proposal; one documentation file; no PR | **UNASSOCIATED PROPOSAL — RETAIN FOR OWNER DECISION** |
+| `phase-2-engine-map` | 167 | 31 | Seven-engine research, contracts and PoC/test artifacts; no PR | **PHASE 2 RESEARCH — KEEP SEPARATE** |
+| `rebuild/feature-parity-audit` | 14 | 62 | Legacy feature parity audit; no PR | **PHASE 3 — DEFERRED** |
+
+No branch was deleted, renamed, moved, rebased, or merged during this inventory.
+
+### 16.3 Complete pull-request inventory
+
+There are 20 pull requests. The earlier snapshot omitted PR #7; this table corrects that omission. Issue #3 is not a PR.
+
+| PR | Current GitHub state | Head / key evidence | CI / mergeability | Inventory disposition |
+|---:|---|---|---|---|
+| #21 | Closed, merged | `experiment/english-layout-and-purple-rules`; merge commit `f9262d2` | Verify **success** | **MERGED — BASELINE 01** |
+| #20 | Open, draft | `experiment/bilingual-exam-layout`; ancestor of #21 | Verify **success**; merge state **dirty** | **Already represented in #21 baseline; administratively open** |
+| #19 | Open | `feat/automatic-question-numbering-and-side-dividers`; ancestor of #20/#21 | Verify **success**; merge state **dirty** | **Already represented in #21 baseline; administratively open** |
+| #18 | Open | `fix/preserve-side-panels-per-question`; ancestor of #19/#20/#21 | Verify **success**; merge state **dirty** | **Already represented in #21 baseline; administratively open** |
+| #17 | Open, draft | `fix/dynamic-side-panels-audit`; distinct continuation-label behavior | Verify **success**; merge state **dirty** | **Conflicting behavior; decision required** |
+| #16 | Open | `feature/v2-background-on-44305341359` | Verify **success**; merge state **dirty** | **Old implementation; do not merge as-is** |
+| #15 | Open, draft | `work/header-reference-alignment` | Verify **success**, two `analyze-and-test` checks **failure**; merge state **dirty** | **Old WIP; do not merge as-is** |
+| #14 | Open, draft | `feature/exact-official-exam-template` | Verify **success**; merge state **dirty** | **Old template implementation; protected baseline takes precedence** |
+| #13 | Open | `fix/core-question-pagination` | Verify **failure**; merge state **dirty** | **Reassess current baseline before any reuse** |
+| #12 | Open, draft | `feature/vector-a4-template-engine` | Verify **failure**; merge state **dirty** | **Old renderer; do not merge as-is** |
+| #11 | Closed, merged | `feature/rebuild-template-text-layer-main` | Merged | **MERGED HISTORY** |
+| #10 | Closed, not merged | `feature/rebuild-template-text-layer`; base was `fix/xml-dependency-resolution` | Closed without merge | **HISTORICAL / NO ACTION** |
+| #9 | Open | `fix/xml-dependency-resolution` | Verify **success**; merge state **clean** | **Dependency overlap only; importer patch is stale** |
+| #8 | Closed, merged | `feature/legacy-data-import` | Merged | **MERGED HISTORY** |
+| #7 | Closed, merged | `feature/legacy-math-symbol-picker` | Merged | **MERGED HISTORY** |
+| #6 | Closed, merged | `feature/automatic-question-pagination` | Merged | **MERGED HISTORY** |
+| #5 | Closed, merged | `feature/question-formatting-controls` | Merged | **MERGED HISTORY** |
+| #4 | Closed, merged | `fix/arabic-template-overflow` | Merged | **MERGED HISTORY** |
+| #2 | Closed, merged | `feature/official-exam-template` | Merged | **MERGED HISTORY** |
+| #1 | Open, draft | `feature/vector-pdf-export` | Verify **failure**; merge state **dirty** | **Unmerged PDF proposal; shared PDF gate remains open** |
+
+**Counts:** 11 open; 8 closed/merged; 1 closed/unmerged. No PR was changed during the inventory.
+
+### 16.4 Verified overlap and conflict findings
+
+1. **PR #18 → #19 → #20 → #21 ancestry:** GitHub commit comparison confirms each later branch descends from the prior one. PR #21 was merged as BASELINE 01. The main-branch `question_side_panels.dart` blob is identical to the PR #21 branch blob; main also contains exam-language persistence, English direction/ordinal behavior, question-group label preservation, dividers, and their tests. PRs #18–#20 are therefore not candidates for a second merge. Their open GitHub records are administrative leftovers; closure is an owner decision.
+2. **PR #17 is not in that ancestry.** Its branch passes a CI run but changes continuation-page semantics: its test expects the side-panel labels to repeat on later-page fragments, while the current main test explicitly expects the continuation label to be empty. Its description also claims distinct left/right outline colors, but the branch code and test use one shared `outlineColor`. This PR needs a product decision and correction/rebase before it can be considered.
+3. **PR #9:** main already declares `xml: ^7.0.1`, so the dependency constraint itself is present. However, the branch's `legacy_import_service.dart` differs from main: its import layout starts at y=275 and uses a bottom threshold of 805, while main starts at y=185 and uses 758. The branch also carries older logo asset declarations. Do not merge the whole PR merely to obtain a dependency change already present.
+4. **PR #16:** the official v2 background asset exists on main and the current main template references it. The PR #16 template/editor implementation is not identical to current main and is dirty against main; the asset being present does not make the old PR patch safe to merge.
+5. **PRs #1/#12/#13:** each has a failed verify check and a dirty merge state. Their branches are not approved substitutes for the current baseline.
+6. **PRs #14/#15:** despite a successful verify check on #14 and one successful job on #15, both are dirty against current main and modify protected template/header code. PR #15 also has two failed analyze-and-test checks. Neither is merge-ready.
+7. **PR #17/#18/#19/#20:** green CI on their historical heads does not override current merge conflicts or the main-branch behavior. In particular, #18–#20 are already included in #21's merged baseline.
+8. **PDF & Print:** main's current export path captures each rendered page with `toImage`, encodes PNG, and embeds the bitmap on an A4 PDF page. The PDF also carries an editable project JSON attachment. It is not an independent vector/text renderer; PR #1 remains an unmerged, failed-CI proposal. PDF fidelity remains an open Phase 2 shared-system gate.
+
+### 16.5 Complete issue inventory
+
+| Issue | State | Verified meaning | Disposition |
+|---:|---|---|---|
+| #3 | Open | Historical report of template coordinate/text-layout defects. The user later confirmed the installed BASELINE 01 handset build corrected the coordinates/positions and was tested. | **Technically resolved for BASELINE 01 by user confirmation; administratively open. Do not reopen the fix.** |
+| #22 | Open | Explicitly deferred request for seven independent integer question-grade inputs, Arabic singular/plural wording, automatic total and persistence; row 3 remains blank for handwriting. | **DEFERRED to a later build; keep out of Phase 2 and do not implement without the specified authorization.** |
+
+The repository's issues endpoint returned only these two non-PR issues. No issue comments were present on #3 or #22 at the snapshot.
+
+### 16.6 CI and evidence snapshot
+
+- BASELINE 01 commit `f9262d2`: Flutter CI run `44748005901` — **success** (dependency resolution, analyze, tests, release APK build and artifact upload).
+- PR #21 head `a165b0d`: verify — **success**; PR merged to BASELINE 01.
+- Current main head at snapshot `6a8120a`: workflow run `44776042644` was **in progress** when inspected. This head contains documentation updates only; do not report that run as passed until GitHub reports completion.
+- Earlier documentation head `22c7c10`: workflow run `44773999864` — **success**.
+- Phase 2 research branch head `7b0be7b`: verify — **success** for that exact branch commit. This does not mean all seven engine acceptance gates passed or that the research branch is merged.
+- Historical PR checks are recorded above and are scoped to the exact head commits inspected. A green historical check does not establish current mergeability, device acceptance, PDF inspection or print verification.
+
+### 16.7 Inventory closure decision
+
+**Repository inventory: CLOSED as a documented, read-only snapshot.**
+
+The inventory now accounts for:
+- all 25 branches and their exact ahead/behind relationship to main;
+- all 20 PRs, including the previously omitted PR #7;
+- both non-PR Issues (#3 and #22);
+- the current main code baseline and its documentation-only commits;
+- the #18/#19/#20/#21 ancestry and the distinct #17 behavior conflict;
+- the dependency overlap and stale importer changes in #9;
+- the CI evidence and its exact commit scope;
+- the separate Phase 2 research and Phase 3 feature-parity branches.
+
+No source code, template asset, branch ref, PR state, or issue state was changed. Open PRs/issues and historical branches remain on GitHub; their cleanup is not required to close this inventory and remains an explicit owner decision.
+
+**Next project stage:** proceed to Phase 2 only. Phase 2 is still **NOT CLOSED**; the inventory closure is not a Phase 2 approval. Phase 3 remains **NOT STARTED / DEFERRED**.
