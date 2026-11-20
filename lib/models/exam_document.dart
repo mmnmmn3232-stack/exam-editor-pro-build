@@ -79,6 +79,10 @@ class ExamSheetSettings {
     this.academicYear = '',
     this.instruction = 'أجب مستعينًا بالله على جميع الأسئلة الآتية:',
     this.examTime = '',
+    this.gradeQuestionTitle = 'السؤال',
+    this.gradeTotalTitle = 'المجموع',
+    this.gradeQuestionMarkTitle = 'درجة السؤال',
+    this.gradeObtainedMarkTitle = 'الدرجة المستحقة',
     this.studentNameLabel = 'اسم الطالب:',
     this.managerName = 'محسن هيثم العمري',
     this.teacherName = '',
@@ -97,6 +101,10 @@ class ExamSheetSettings {
   final String academicYear;
   final String instruction;
   final String examTime;
+  final String gradeQuestionTitle;
+  final String gradeTotalTitle;
+  final String gradeQuestionMarkTitle;
+  final String gradeObtainedMarkTitle;
   final String studentNameLabel;
   final String managerName;
   final String teacherName;
@@ -115,6 +123,10 @@ class ExamSheetSettings {
     'academic_year': academicYear,
     'instruction': instruction,
     'exam_time': examTime,
+    'grade_question_title': gradeQuestionTitle,
+    'grade_total_title': gradeTotalTitle,
+    'grade_question_mark_title': gradeQuestionMarkTitle,
+    'grade_obtained_mark_title': gradeObtainedMarkTitle,
     'student_name_label': studentNameLabel,
     'manager_name': managerName,
     'teacher_name': teacherName,
@@ -162,6 +174,10 @@ class ExamSheetSettings {
       instruction: map['instruction'] as String? ??
           'أجب مستعيناً بالله عن جميع الأسئلة الآتية:',
       examTime: (map['exam_time'] as String? ?? '') == 'ساعتان' ? '' : map['exam_time'] as String? ?? '',
+      gradeQuestionTitle: map['grade_question_title'] as String? ?? 'السؤال',
+      gradeTotalTitle: map['grade_total_title'] as String? ?? 'المجموع',
+      gradeQuestionMarkTitle: map['grade_question_mark_title'] as String? ?? 'درجة السؤال',
+      gradeObtainedMarkTitle: map['grade_obtained_mark_title'] as String? ?? 'الدرجة المستحقة',
       studentNameLabel: map['student_name_label'] as String? ?? 'اسم الطالب:',
       managerName: map['manager_name'] as String? ?? 'محسن هيثم العمري',
       teacherName: map['teacher_name'] as String? ?? '',
