@@ -354,7 +354,31 @@ class _TemplateTextLayer extends CustomPainter {
       final gap = next.y - bottom;
       final y = gap > 8 ? bottom + gap / 2 : next.y - 3;
       if (y > current.y && y < next.y + next.height) {
-        canvas.drawLine(Offset(49, y), Offset(546, y), paint);
+        // Keep the horizontal separator visually detached from the fixed
+        // outer frame and from the two slim capsule-adjacent vertical rules.
+        // These are intentional clearances; no capsule geometry is changed.
+        const frameClearance = 3.5;
+        const junctionClearance = 3.5;
+        const frameLeft = 49.0;
+        const frameRight = 546.0;
+        const leftCapsuleRule = 70.0;
+        const rightCapsuleRule = 522.0;
+
+        canvas.drawLine(
+          Offset(frameLeft + frameClearance, y),
+          Offset(leftCapsuleRule - junctionClearance, y),
+          paint,
+        );
+        canvas.drawLine(
+          Offset(leftCapsuleRule + junctionClearance, y),
+          Offset(rightCapsuleRule - junctionClearance, y),
+          paint,
+        );
+        canvas.drawLine(
+          Offset(rightCapsuleRule + junctionClearance, y),
+          Offset(frameRight - frameClearance, y),
+          paint,
+        );
       }
     }
   }
