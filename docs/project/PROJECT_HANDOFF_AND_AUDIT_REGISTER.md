@@ -199,7 +199,7 @@ The Phase 2 closure review on `phase-2-engine-map` records:
 
 Do not conflate the Phase 2 branch's successful CI artifact with the installed BASELINE 01 APK. Ask the user to test on-device only when a specific new build or behavior genuinely requires it; do not ask them to repeat already completed baseline verification.
 
-## 10. Open work — ordered next actions
+## 10. Detailed audit register\n\nThe detailed source/branch/PR/issue/evidence matrix is maintained separately in `docs/project/PROJECT_AUDIT_REGISTER.md`. That file is the detailed audit source of truth; this handoff document records continuity, operating rules, phase boundaries, and the current resume point. Keep both synchronized after substantive project responses.\n\n## 11. Open work — ordered next actions
 
 1. Finish the read-only audit of exact commit overlap and file-level patch relationships for PRs, especially #18/#19/#20/#21 and older template/PDF PRs. Do not merge or close anything.
 2. Reconcile `main` code baseline, the BASELINE 01 reference branch, and the research branch without moving commits.
@@ -209,7 +209,7 @@ Do not conflate the Phase 2 branch's successful CI artifact with the installed B
 6. Keep Issue #22 and legacy feature parity out of Phase 2 closure.
 7. Do not begin Phase 3 until a reviewed Phase 2 closure decision is explicitly recorded.
 
-## 11. Work performed in this audit snapshot
+## 12. Work performed in this audit snapshot
 
 - GitHub connector access was confirmed.
 - Read-only repository, branch, PR, issue, document, source, and test inspections were performed.
@@ -219,11 +219,11 @@ Do not conflate the Phase 2 branch's successful CI artifact with the installed B
 - The seven-engine map and original ten-step review ledger were recovered from `phase-2-engine-map`.
 - The main-branch README, measurement map, font inventory, grade-grid source and grade-grid test were inspected.
 - No application code, template asset, baseline ref, branch, PR, or issue was modified.
-- This document is the first consolidated audit/handoff register on `main`.
+- The detailed audit register was created at `docs/project/PROJECT_AUDIT_REGISTER.md` on `main` as a separate document.
 
 ---
 
-## 12. Continuation protocol for the next conversation
+## 13. Continuation protocol for the next conversation
 
 At the start of a new conversation:
 1. Read this document from `main`.
