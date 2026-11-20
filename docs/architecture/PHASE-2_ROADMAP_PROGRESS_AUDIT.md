@@ -206,3 +206,24 @@ No production changes, schema migration, package addition or PDF redesign occurr
 - Map round-trip is not SQLite integration. PDF A4 test is not the actual private editor export widget capture path; physical printing, image comparison and import end-to-end remain open.
 - CI workflow branch filters now include phase-2-engine-map. No GitHub Actions run has appeared for the branch at audit time; no tests are claimed as passed.
 - No production source/schema changes. Phase 2 remains open.
+
+
+---
+
+## Resume checkpoint after repository inventory closure (2026-11-20)
+
+The repository inventory is now closed and documented on `main` in `docs/project/PROJECT_AUDIT_REGISTER.md`, Section 16. Phase 2 is now the active project stage; Phase 3 remains deferred.
+
+### Corrected Phase 2 evidence snapshot
+
+- Research branch head: `phase-2-engine-map` at `7b0be7bc406f83fd877bd1ae4941263f48fb625c`.
+- Relative to the repository-inventory comparison head `main` at `6a8120a04f243e2c0058fd4be2f00b481693534b`, the research branch is 167 commits ahead and 31 behind. It is a separate work/research branch and must not be merged wholesale.
+- Its local requirements copy remains v1.1. The authoritative requirements are v1.2 on main; use v1.2 for all new Phase 2 analysis.
+- CI run `44625494862` for exact branch head `7b0be7b` completed successfully: dependency resolution, Analyze, Test, release APK build and artifact upload. Artifact `professional-exam-editor-apk`, ID `14579586553`, size 31,393,195 bytes. This does not establish handset install/launch, visual PDF parity or physical print acceptance.
+- The ten-step ledger (steps 1–9 complete as review activities; step 10 in progress) is distinct from the twelve Phase 2 closure gates. Neither CI success nor completion of the review activities closes Phase 2.
+
+### Research resume correction
+
+The earlier Section 6 resume sentence that Page & Canvas research was the current next task is historical. Geometry source review, product-owned matrix authoring and Ramanujan exclusion are now documented; their test matrix remains unexecuted. The next research gate is **Text Engine alignment against requirements v1.2**, especially REQ-TEXT-006 Arabic kashida, persisted paragraph direction/runs, and preview/PDF shaping. See the updated Text Engine Research Note.
+
+No dependency adoption, production schema migration, merge to main, template change or Phase 3 work is authorized by this checkpoint. Phase 2 remains NOT CLOSED.
