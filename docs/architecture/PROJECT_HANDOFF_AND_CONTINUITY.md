@@ -493,3 +493,21 @@ Added PDF baseline tests that create an A4 PDF using the same `pdf` package A4 f
 Important limits: fixtures are synthetic and not extracted from a production SQLite backup. The map round-trip is not an SQLite integration test. The PDF A4 baseline does not call the private editor export path or render its widget screenshot; import end-to-end, visual comparison and physical print remain untested. The fixture README records these boundaries.
 
 The Flutter CI workflow was updated to include `phase-2-engine-map` in push/PR branch filters. No Actions run was visible yet, and no test pass is claimed. Next: obtain authentic redacted DB/PDF samples if available, add sqflite-backed integration coverage, run Flutter CI on this branch, then add editor-export widget/integration and physical print checks.
+
+## 17. Continuity update — inventory closed; Phase 2 Text Engine is next (2026-11-20)
+
+The repository inventory is closed on main; see `docs/project/PROJECT_AUDIT_REGISTER.md`, Section 16. Do not repeat the inventory unless live GitHub state materially changes.
+
+### Current Phase 2 checkpoint
+
+- Work/research branch: `phase-2-engine-map`, head `7b0be7bc406f83fd877bd1ae4941263f48fb625c`.
+- Relative to main's inventory comparison head `6a8120a04f243e2c0058fd4be2f00b481693534b`: 167 ahead / 31 behind. It is not safe to merge wholesale.
+- The branch's requirements file is v1.1; the authoritative approved requirements are v1.2 on main. All new Phase 2 work must use v1.2.
+- CI run `44625494862` for the exact Phase 2 head passed dependency resolution, Analyze, Test, release APK build and artifact upload. Artifact ID `14579586553` (31,393,195 bytes). No physical install/launch, PDF inspection or print evidence is established by that run.
+- Phase 2 remains NOT CLOSED. Phase 3 remains NOT STARTED / DEFERRED.
+
+### Corrected resume point
+
+The older next-action list to continue geometry_kit source review is superseded: the static source audit and Ramanujan exclusion are documented; the product-owned geometry matrix remains authored but unexecuted. The current next task is **Text Engine requirements v1.2 alignment**, particularly Arabic kashida (REQ-TEXT-006), persisted paragraph direction/style runs, mixed bidi behavior, Android IME/cursor evidence, and preview/PDF shaping. See `PHASE-2_TEXT_ENGINE_RESEARCH.md`.
+
+Do not adopt a package, change schema v1, migrate data, alter the protected template, merge the research branch, or begin Phase 3 as part of this research checkpoint. Any production implementation must be separately scoped and reversible.
