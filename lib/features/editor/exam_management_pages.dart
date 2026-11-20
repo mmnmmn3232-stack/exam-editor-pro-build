@@ -59,6 +59,157 @@ class _ExamSheetSettingsPageState extends State<ExamSheetSettingsPage> {
     ),
   );
 
+  Future<void> _chooseExamTitle() async {
+    const months = [
+      'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
+      'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر',
+    ];
+    final selected = await showModalBottomSheet<String>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (sheetContext) => DraggableScrollableSheet(
+        expand: false,
+        initialChildSize: 0.78,
+        minChildSize: 0.48,
+        maxChildSize: 0.94,
+        builder: (context, scrollController) => Container(
+          decoration: const BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+          ),
+          child: Column(
+            children: [
+              const SizedBox(height: 10),
+              Container(
+                width: 42, height: 5,
+                decoration: BoxDecoration(
+                  color: const Color(0xFFD5D9E2),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+              ),
+              const Padding(
+                padding: EdgeInsets.fromLTRB(18, 16, 18, 6),
+                child: Row(
+                  children: [
+                    Icon(Icons.event_note_rounded, color: Color(0xFF51418B)),
+                    SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        'اختيار عبارة الاختبار',
+                        style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 18),
+                child: Align(
+                  alignment: Alignment.centerRight,
+                  child: Text(
+                    'اختر نوع الاختبار أو الشهر والسنة، وستُدرج العبارة تلقائيًا في الترويسة.',
+                    style: TextStyle(fontSize: 12, color: Colors.black54),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 8),
+              Expanded(
+                child: ListView(
+                  controller: scrollController,
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+                  children: [
+                    const _ExamTitleSectionHeading('امتحانات الفصل الدراسي'),
+                    for (var startYear = 2026; startYear <= 2029; startYear++)
+                      Card(
+                        margin: const EdgeInsets.only(bottom: 8),
+                        elevation: 0,
+                        color: const Color(0xFFF6F5FA),
+                        child: Padding(
+                          padding: const EdgeInsets.all(10),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Text(
+                                'العام الدراسي ${startYear + 1}/$startYear م',
+                                style: const TextStyle(fontWeight: FontWeight.w700),
+                              ),
+                              const SizedBox(height: 8),
+                              Wrap(
+                                spacing: 8,
+                                runSpacing: 8,
+                                children: [
+                                  for (final semester in ['الأول', 'الثاني'])
+                                    ActionChip(
+                                      avatar: const Icon(Icons.school_outlined, size: 17),
+                                      label: Text('الفصل $semester'),
+                                      onPressed: () => Navigator.pop(
+                                        sheetContext,
+                                        'امتحان الفصل الدراسي\\n${semester == 'الأول' ? 'الأول' : 'الثاني'} ${startYear + 1}/$startYear م',
+                                      ),
+                                    ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    const SizedBox(height: 10),
+                    const _ExamTitleSectionHeading('الاختبارات الشهرية'),
+                    const Padding(
+                      padding: EdgeInsets.only(bottom: 8),
+                      child: Text(
+                        'من ديسمبر 2026 م حتى ديسمبر 2030 م',
+                        style: TextStyle(fontSize: 12, color: Colors.black54),
+                      ),
+                    ),
+                    for (var year = 2026; year <= 2030; year++)
+                      Card(
+                        margin: const EdgeInsets.only(bottom: 8),
+                        elevation: 0,
+                        color: const Color(0xFFF6F5FA),
+                        child: Padding(
+                          padding: const EdgeInsets.all(10),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Text(
+                                'السنة $year م',
+                                style: const TextStyle(fontWeight: FontWeight.w700),
+                              ),
+                              const SizedBox(height: 8),
+                              Wrap(
+                                spacing: 7,
+                                runSpacing: 7,
+                                children: [
+                                  for (var monthIndex = 0; monthIndex < 12; monthIndex++)
+                                    if ((year != 2026 || monthIndex == 11))
+                                      ActionChip(
+                                        label: Text(months[monthIndex]),
+                                        onPressed: () => Navigator.pop(
+                                          sheetContext,
+                                          'اختبار شهر ${months[monthIndex]}\\n$year م',
+                                        ),
+                                      ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (selected == null || !mounted) return;
+    fields['title']!.text = selected;
+    setState(() {});
+  }
+
   void save() {
     final s = widget.initial;
     Navigator.pop(context, ExamSheetSettings(
@@ -98,7 +249,17 @@ class _ExamSheetSettingsPageState extends State<ExamSheetSettingsPage> {
         const Divider(height: 28),
         const Text('عنوان وتعليمات الامتحان', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
         const SizedBox(height: 12),
-        field('title', 'عنوان الاختبار'),
+        OutlinedButton.icon(
+          onPressed: _chooseExamTitle,
+          icon: const Icon(Icons.expand_circle_down_outlined),
+          label: const Text('اختيار عبارة الاختبار من القائمة'),
+          style: OutlinedButton.styleFrom(
+            minimumSize: const Size.fromHeight(46),
+            alignment: Alignment.centerRight,
+          ),
+        ),
+        const SizedBox(height: 10),
+        field('title', 'عنوان الاختبار (يمكن تعديله يدويًا)', lines: 2),
         field('semester', 'الفصل الدراسي'),
         field('year', 'العام الدراسي'),
         field('instruction', 'تعليمات الإجابة'),
@@ -120,6 +281,24 @@ class _ExamSheetSettingsPageState extends State<ExamSheetSettingsPage> {
         const SizedBox(height: 20),
         FilledButton.icon(onPressed: save, icon: const Icon(Icons.save_outlined), label: const Text('حفظ التعديلات')),
       ]),
+    ),
+  );
+}
+
+class _ExamTitleSectionHeading extends StatelessWidget {
+  const _ExamTitleSectionHeading(this.title);
+  final String title;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(2, 14, 2, 8),
+    child: Text(
+      title,
+      style: const TextStyle(
+        fontSize: 15,
+        fontWeight: FontWeight.w800,
+        color: Color(0xFF40336F),
+      ),
     ),
   );
 }
