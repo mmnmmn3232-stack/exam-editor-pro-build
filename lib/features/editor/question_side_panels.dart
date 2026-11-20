@@ -50,8 +50,8 @@ class QuestionSidePanelsPainter extends CustomPainter {
   static const double cornerRadius = 7.1;
 
   // Slim separators sit in the clear gutters between the text column and capsules.
-  static const double leftDividerX = 71.0;
-  static const double rightDividerX = 522.5;
+  static const double leftDividerX = 70.0;
+  static const double rightDividerX = 522.0;
   static const double dividerStrokeWidth = 2.2;
 
   static const Color fillColor = Color(0xFFE4F2FD);
