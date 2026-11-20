@@ -173,92 +173,72 @@ class _TemplateTextLayer extends CustomPainter {
     );
 
     return [
-      // Right institutional panel. The Republic name is rendered as text too.
+      // Right institutional panel: keep all five official lines inside the
+      // measured right header rectangle. The background artwork owns the box.
       for (var i = 0; i < 5; i++)
         _TemplateTextSlot(
-          rect: Rect.fromLTWH(390, 27 + i * 16, 168, 15),
+          rect: Rect.fromLTWH(367, 39 + i * 19, 182, 17),
           text: i < headers.length ? headers[i] : '',
-          fontSize: i == 4 ? 9.2 : 9.6,
+          fontSize: i == 4 ? 9.0 : 9.4,
           color: _ink,
           alignment: TextAlign.center,
           weight: FontWeight.w700,
+          minimumFontSize: 7.4,
         ),
 
-      // Left information panel, aligned inside the printed top-left box.
+      // Left header panel: exam type, grade, subject, date, and duration.
+      // All five fields stay within the measured left header rectangle.
       _TemplateTextSlot(
-        rect: const Rect.fromLTWH(36, 25, 169, 16),
+        rect: const Rect.fromLTWH(45, 39, 183, 25),
+        text: settings.examTitle,
+        fontSize: 9.4,
+        color: _ink,
+        maxLines: 2,
+        minimumFontSize: 7.6,
+      ),
+      _TemplateTextSlot(
+        rect: const Rect.fromLTWH(45, 65, 183, 16),
         text: settings.gradeLabel,
-        fontSize: 10.2,
+        fontSize: 9.2,
         color: _ink,
       ),
       _TemplateTextSlot(
-        rect: const Rect.fromLTWH(36, 43, 169, 16),
+        rect: const Rect.fromLTWH(45, 82, 183, 16),
         text: leftSubject,
-        fontSize: 10.2,
+        fontSize: 9.2,
         color: _ink,
       ),
       _TemplateTextSlot(
-        rect: const Rect.fromLTWH(36, 61, 169, 16),
-        text: settings.semester.isEmpty
-            ? 'الفصل الدراسي:'
-            : 'الفصل الدراسي: ${settings.semester}',
-        fontSize: 10.2,
-        color: _ink,
-      ),
-      _TemplateTextSlot(
-        rect: const Rect.fromLTWH(36, 79, 169, 16),
+        rect: const Rect.fromLTWH(45, 99, 183, 16),
         text: settings.dateLabel,
-        fontSize: 10.2,
+        fontSize: 9.2,
         color: _ink,
       ),
       _TemplateTextSlot(
-        rect: const Rect.fromLTWH(36, 97, 169, 16),
+        rect: const Rect.fromLTWH(45, 116, 183, 16),
         text: settings.examTime.isEmpty
             ? 'الزمن:'
             : 'الزمن: ${settings.examTime}',
-        fontSize: 10.2,
+        fontSize: 9.2,
         color: _ink,
       ),
 
-      // The exam title belongs in the central logo panel, not the student-name area.
-      _TemplateTextSlot(
-        rect: const Rect.fromLTWH(220, 79, 151, 31),
-        text: settings.examTitle,
-        fontSize: 9.2,
-        color: _titleInk,
-        alignment: TextAlign.center,
-        weight: FontWeight.w800,
-        maxLines: 2,
-        minimumFontSize: 7.8,
-      ),
+      // The first band below the header is reserved for the student's name.
+      // Show its label on the appropriate side, only on page one; the writing
+      // area itself remains blank for the student to fill by hand.
+      if (pageNumber == 1)
+        _TemplateTextSlot(
+          rect: const Rect.fromLTWH(43.710, 144.171, 507.580, 23.023),
+          text: isEnglish ? 'Student Name:' : settings.studentNameLabel,
+          fontSize: 9.5,
+          alignment: isEnglish ? TextAlign.left : TextAlign.right,
+          textDirection: isEnglish ? TextDirection.ltr : TextDirection.rtl,
+          weight: FontWeight.w800,
+        ),
 
-      // The strip below the header is reserved for the academic year only.
-      _TemplateTextSlot(
-        rect: const Rect.fromLTWH(35, 121, 524, 22),
-        text: settings.academicYear.trim().isEmpty
-            ? ''
-            : 'العام الدراسي: ${settings.academicYear}',
-        fontSize: 10.5,
-        color: _titleInk,
-        alignment: TextAlign.center,
-        weight: FontWeight.w800,
-        maxLines: 1,
-        minimumFontSize: 8.0,
-      ),
-
-      // Student identification occupies the single band between the header
-      // and score grid. It is deliberately blank apart from its language label.
-      _TemplateTextSlot(
-        rect: const Rect.fromLTWH(43.710, 144.171, 507.580, 23.023),
-        text: isEnglish ? 'Student Name:' : settings.studentNameLabel,
-        fontSize: 9.5,
-        alignment: isEnglish ? TextAlign.left : TextAlign.right,
-        textDirection: isEnglish ? TextDirection.ltr : TextDirection.rtl,
-        weight: FontWeight.w800,
-      ),
-
-      // The independent instruction strip below the score grid. The side
-      // fields remain empty for the teacher to fill in by hand.
+      // The second rectangle below the score grid is the three-part
+      // instruction strip. Only its center carries text; both side fields
+      // remain completely blank for handwritten question/grade notes.
       _TemplateTextSlot(
         rect: const Rect.fromLTRB(104.904, 238.457, 490.096, 262.577),
         text: settings.instruction,
