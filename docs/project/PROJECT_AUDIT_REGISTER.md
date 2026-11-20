@@ -810,3 +810,8 @@ Evidence: one user-supplied screenshot from the installed handset app. The rende
 ## T05-01 — multilingual handset fixture preparation (2026-11-20)
 
 The initial proposed multilingual fixture was rejected by the handset editor because its content exceeded the one-page limit. The test was **not executed** and no rendering result is assigned. The fixture must be shortened while retaining Arabic, English, French (including accented characters), mixed-direction punctuation, and numeric/symbol content. Do not alter official page or template dimensions to accommodate the oversized fixture. Await the shortened fixture screenshot before recording a pass/fail result.
+
+
+## T05-01 — first handset attempt invalidated by input-copy error (2026-11-20)
+
+A screenshot was submitted, but the user clarified that they copied the entire assistant message rather than only the intended multilingual fixture. Mark this attempt **INVALID / NOT EVALUATED**; do not assign pass or fail to multilingual rendering from this screenshot. The intended fixture remains pending. No app source, template geometry, schema v1, dependency, PR, issue, or branch ref was changed. Do not alter official page dimensions to accommodate test content.
