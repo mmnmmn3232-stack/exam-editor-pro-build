@@ -664,3 +664,22 @@ No handset, PDF or physical-print test is claimed as executed by this review. Ea
 - PR #24 remains open/draft/unmerged; Text Engine is not production-approved.
 - Repository inventory remains CLOSED; Phase 2 OPEN/ACTIVE; Phase 3 NOT STARTED/DEFERRED.
 - Next: execute the handset visual checklist, correct the three traceability mismatches, then update the 102-case matrix only where the corresponding evidence exists.
+
+
+## 22. Product vision clarification — seven-engine user value (2026-11-20)
+
+The owner requested a product-level explanation before continuing device verification because the current application already supports editing and printing. This section records the intended value framing only; it is not an implementation approval or acceptance result.
+
+| Engine | Intended user-visible outcome | Important boundary |
+|---|---|---|
+| E1 Page & Canvas | More precise page workspace, zoom/pan, selection, object movement/resizing and alignment | Preserve the approved template and legacy document geometry |
+| E2 Text | Reliable Arabic shaping/RTL, mixed Arabic-English/numbers, formatting, cursor/IME and line layout | Schema v1 remains frozen; preview/PDF parity is unproven |
+| E3 Mathematics & Matrix | Structured fractions, roots, powers, equations, nested expressions and matrices | Renderer candidate not selected; source round-trip and PDF output need evidence |
+| E4 Geometry | Editable geometric constructions, measurements, intersections and constraints | Geometry kernel correctness/numerical policy remains open; no package approved |
+| E5 Chemistry | Structured chemical formulas, subscripts/superscripts and reaction notation | Offline behavior, editable source and export remain unverified |
+| E6 Assets | Stable image/asset references, replacement, portability and recovery | Gallery/device lifecycle, backup/restore and atomicity remain unverified |
+| E7 Exam & Question | Typed question/fragment structure, ordering, numbering, marks and page-flow semantics | Contracts, persistence and migration acceptance remain open |
+
+PDF & Print is a shared output/integration system, not an eighth engine. Its intended role is to render the canonical document consistently and independently of the editor viewport. The current main-branch export is raster capture on fixed A4; vector/text rendering, page mapping, font embedding, text extraction, preview parity and physical print acceptance remain open.
+
+The target vision is an integrated exam-authoring application in which these engines cooperate behind the existing product experience; they do not necessarily appear as seven new menu items. The current working baseline and approved template are protected. This clarification authorizes no production changes, schema migration, dependency adoption, PR merge or Phase 3 work. Phase 2 remains OPEN; Phase 3 remains DEFERRED.
