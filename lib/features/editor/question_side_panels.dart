@@ -43,10 +43,10 @@ class QuestionSidePanelsPainter extends CustomPainter {
   // Calibrated from the supplied filled reference image (307974.jpg).
   // Outer capsule bounds fitted from filled_exam_reference_307974.jpg.
   // Pixel bounds [77, 127) and [960, 1014), scaled to 595 pt.
-  static const double leftX = 41.99;
-  static const double leftWidth = 27.27;
+  static const double leftX = 42.54;
+  static const double leftWidth = 26.18;
   static const double rightX = 523.56;
-  static const double rightWidth = 29.45;
+  static const double rightWidth = 28.36;
   static const double verticalBleed = QuestionLayout.sidePanelVerticalBleed;
   static const double strokeWidth = 2.2;
   static const double cornerRadius = 7.1;
@@ -177,20 +177,27 @@ class QuestionSidePanelsPainter extends CustomPainter {
     String label,
     Color outlineColor,
   ) {
-    final innerRect = outerRect.deflate(strokeWidth / 2);
-    final radius = Radius.circular(
-      math.min(cornerRadius, innerRect.width / 2).toDouble(),
+    // The stroke is centered on its path. Keep the cyan fill inside the
+    // stroke's inner edge instead of painting fill beneath the stroke.
+    final strokePathRect = outerRect.deflate(strokeWidth / 2);
+    final fillRect = outerRect.deflate(strokeWidth);
+    final strokeRadius = Radius.circular(
+      math.min(cornerRadius, strokePathRect.width / 2).toDouble(),
     );
-    final capsule = RRect.fromRectAndRadius(innerRect, radius);
+    final fillRadius = Radius.circular(
+      math.min(cornerRadius - strokeWidth / 2, fillRect.width / 2).toDouble(),
+    );
+    final strokePath = RRect.fromRectAndRadius(strokePathRect, strokeRadius);
+    final fillPath = RRect.fromRectAndRadius(fillRect, fillRadius);
 
     canvas.drawRRect(
-      capsule,
+      fillPath,
       Paint()
         ..color = fillColor
         ..style = PaintingStyle.fill,
     );
     canvas.drawRRect(
-      capsule,
+      strokePath,
       Paint()
         ..color = outlineColor
         ..style = PaintingStyle.stroke
