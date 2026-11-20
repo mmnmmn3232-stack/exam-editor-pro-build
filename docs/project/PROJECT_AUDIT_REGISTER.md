@@ -683,3 +683,30 @@ The owner requested a product-level explanation before continuing device verific
 PDF & Print is a shared output/integration system, not an eighth engine. Its intended role is to render the canonical document consistently and independently of the editor viewport. The current main-branch export is raster capture on fixed A4; vector/text rendering, page mapping, font embedding, text extraction, preview parity and physical print acceptance remain open.
 
 The target vision is an integrated exam-authoring application in which these engines cooperate behind the existing product experience; they do not necessarily appear as seven new menu items. The current working baseline and approved template are protected. This clarification authorizes no production changes, schema migration, dependency adoption, PR merge or Phase 3 work. Phase 2 remains OPEN; Phase 3 remains DEFERRED.
+
+
+## 23. Strategic completeness review — engine count versus product capability (2026-11-20)
+
+**Finding:** Seven specialist engines are a reasonable domain decomposition for a professional exam-authoring application, but engine count is not a measure of competitive completeness. No distinct eighth specialist engine is justified at this point.
+
+### Shared platform foundations already identified
+The engine-map research explicitly lists these as shared infrastructure, not extra engines: Document Core/schema and stable IDs/migrations; Command & History (Undo/Redo); persistence/autosave/recovery/integrity; managed asset storage and references; independent PDF/Print renderer; font registry/embedding/measurement consistency; and test infrastructure. These are critical workstreams and must not be treated as optional glue.
+
+### Capability coverage recommendations
+| Capability | Initial ownership recommendation | Status |
+|---|---|---|
+| Question bank, reusable items, taxonomy, exam blueprint, marks/difficulty rules, exam assembly | E7 Exam & Question | Candidate scope expansion; not approved implementation |
+| Exam validation (missing marks, numbering, overflow, missing assets, unsupported glyphs) | Cross-engine validation service coordinated with E7 and Document Core | Candidate platform service |
+| Templates/document library and sharing | Platform/workspace service | Future strategic option |
+| Cloud sync, collaboration, conflict resolution and version history | Platform service, only if multi-device/team workflow is a product goal | Future strategic option |
+| Accessibility and localization | Cross-cutting product requirements | Needs requirements audit |
+| Exam analytics and institutional workflow | Separate product capability only if target customers require it | Future strategic option |
+
+### Recommendation and boundaries
+1. Define target customers and workflows before adding another engine.
+2. Conduct a capability-to-owner matrix across all seven engines and shared services; identify gaps, overlaps and acceptance evidence.
+3. Prefer extending E7 with assessment-design capabilities or creating a bounded shared service over adding an eighth engine solely for symmetry.
+4. Treat collaboration/cloud, analytics and institutional workflows as strategic options, not mandatory scope for the current offline-capable editor.
+5. Preserve the working baseline, approved template and frozen schema v1. No production implementation, dependency adoption, PR #24 merge or Phase 3 start is authorized by this review.
+
+**Disposition:** seven engines retained as the current architecture map; no eighth engine selected. Phase 2 remains OPEN; Phase 3 remains DEFERRED.
