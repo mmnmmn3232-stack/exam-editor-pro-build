@@ -607,3 +607,19 @@ Both branch heads were checked against their recorded exact commits: `phase-2/te
 
 ### 20.5 Count correction
 A recount of test declarations confirms 17 newly added cases and **34 authored cases total** (17 original + 17 new), not 33. The latest 17 cases remain pending CI on the current branch head. This correction supersedes the earlier count above; do not mark the expansion passed until CI for the exact latest SHA is green.
+
+
+## 16.8 Latest native Flutter corpus CI result (2026-11-20)
+
+**Verified result: SUCCESS.** GitHub Actions run `44791398754` completed successfully for exact PR #24 head `e282615785abcab664a15226419d1d388d8a1a8b` on `phase-2/native-flutter-test-starter-verify`, targeting `main`.
+
+- Job `verify` (ID `136479790579`): completed / success.
+- Successful steps: checkout; Flutter setup; Android scaffold generation; Android compile SDK configuration; app display-name configuration; dependency resolution; Analyze; Test; Build APK; Upload APK.
+- Artifact: `professional-exam-editor-apk`, ID `14656074765`, 33,640,937 bytes, SHA-256 `3b721fdf8bbe00a7ee90a50ad1a9b61313749f07f5cd05f54f7f345ddaa6498b`; not expired at time of verification.
+- Test source count: **34 authored cases (17 original + 17 added)**. This is not the same as the 102 planned shared-corpus cases; cases not implemented remain Not run.
+- This success supersedes the prior pending status for run 44791398754 and the earlier incorrect total-count wording in Section 20.2/20.3. The corrected count is 17 newly added / 34 total.
+- Evidence scope: successful CI analysis, test command, APK build and artifact upload for this exact SHA only. It does not prove physical Android device/IME/caret/selection behavior, full visual bidi/shaping correctness, automatic-kashida quality or performance, PDF shaping/text extraction/font embedding/parity, or physical print output.
+- PR #24 remains open, draft, unmerged. CI success is not merge approval.
+- No production source, dependencies, schema, PDF pipeline, template geometry, or Phase 3 work was changed by this checkpoint. Schema v1 remains frozen.
+
+**Disposition:** retain PR #24 for review; next evidence gates remain any required physical Android checks and separate PDF/print validation. Repository inventory CLOSED; Phase 2 OPEN / ACTIVE; Phase 3 NOT STARTED / DEFERRED.
