@@ -262,3 +262,19 @@ At the start of a new conversation:
 - No application source, document schema, dependency, PDF export, template asset, main branch, PR or Issue was changed.
 - Next: review the Text Engine contract and kashida policy, then build the shared test corpus. Phase 2 remains open; Phase 3 remains deferred.
 
+
+
+---
+
+## Update — live repository and Phase 2 branch verification (2026-11-20)
+
+- Re-read both project documents from `main`. The repository remains private; the linked GitHub connection currently reports push and admin permissions. No additional account authorization was needed to update these documents.
+- Current `main` head at verification: `9bd671698375a4c4279895ab94cd39be434c6f89`. Compared with `reference/baseline-2026-11-20` (BASELINE 01 `f9262d2`), main is 14 commits ahead / 0 behind, and the entire file delta is limited to `REQUIREMENTS_SPEC_v1.2.md` and the two project documentation registers. Application code, tests, dependencies and template assets remain identical to the installed/tested baseline.
+- Repository inventory remains **CLOSED** under Audit Register Section 16. The later main commits are documentation-only; no inventory rerun is required.
+- Phase 2 is **OPEN / ACTIVE**. The clean Text Engine branch `phase-2/text-engine-v1.2` is 3 ahead / 2 behind current main and contains only the branch-local CI filter change plus the Text Engine contract draft. Keep it separate pending review.
+- The broader `phase-2-engine-map` research branch is 171 ahead / 39 behind current main and includes application/source and PoC changes. Keep it isolated; do not merge wholesale.
+- CI refresh: run `44776042644` is **cancelled**. Run `44778284841` is **successful** for `phase-2-engine-map` at exact head `2274520d`; artifact `14652485993` was produced. This is not a CI result for `phase-2/text-engine-v1.2`, and neither run establishes handset, PDF or print acceptance.
+- Phase 3 remains **NOT STARTED / DEFERRED**. Keep `rebuild/feature-parity-audit` separate from Phase 2.
+- No application source, template, dependency, branch ref, PR state or issue state was changed. The approved BASELINE 01 geometry remains protected.
+- **Resume point:** review the Text Engine v1.2 contract and settle the manual-authored Tatweel versus layout-time kashida policy; then define/extend the shared test corpus. Do not install a renderer package or implement schema/source changes before the relevant review gate is approved.
+- The detailed live verification and evidence are recorded in Audit Register Section 19.
