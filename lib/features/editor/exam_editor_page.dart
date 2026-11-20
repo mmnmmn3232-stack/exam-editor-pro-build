@@ -764,29 +764,14 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
   }
 
   List<ExamElement> _logicalQuestions() {
-    final groups = <String, List<ExamElement>>{};
+    final questions = <ExamElement>[];
     for (final page in _pages) {
       final pageQuestions = page.elements
           .where((element) => element.type == 'question').toList()
         ..sort((a, b) => a.y.compareTo(b.y));
-      for (final element in pageQuestions) {
-        final key = element.questionGroupId ?? element.id;
-        (groups[key] ??= <ExamElement>[]).add(element);
-      }
+      questions.addAll(pageQuestions);
     }
-    final result = <ExamElement>[];
-    for (final entry in groups.entries) {
-      final parts = entry.value..sort((a, b) => a.segmentIndex.compareTo(b.segmentIndex));
-      final first = parts.first;
-      result.add(ExamElement(
-        id: entry.key, type: 'question', x: first.x, y: first.y,
-        width: first.width, height: parts.fold<double>(0, (sum, part) => sum + part.height),
-        content: parts.map((part) => part.content).join(),
-        fontSize: first.fontSize, isBold: first.isBold, isItalic: first.isItalic,
-        textAlignment: first.textAlignment, questionGroupId: entry.key,
-      ));
-    }
-    return result;
+    return QuestionSidePanelsPainter.logicalQuestions(questions);
   }
 
   Future<void> _edit(ExamElement element) async {
