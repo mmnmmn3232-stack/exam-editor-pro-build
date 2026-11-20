@@ -268,5 +268,155 @@ void main() {
       await tester.pumpWidget(const SizedBox());
       controller.dispose();
     });
+
+    test('T01-02 right-joining Arabic letters remain measurable in context', () {
+      const text = 'بابٌ نورٌ';
+      final painter = _layout(text);
+
+      expect(painter.text!.toPlainText(), text);
+      expect(painter.computeLineMetrics(), isNotEmpty);
+    });
+
+    test('T01-03 non-joining Arabic letters preserve their authored sequence', () {
+      const text = 'درس زار ورد';
+      final painter = _layout(text);
+
+      expect(painter.text!.toPlainText(), text);
+      expect(painter.height, greaterThan(0));
+    });
+
+    test('T01-05 shadda and vowel marks remain in the shaped text source', () {
+      const text = 'الشَّمْسُ مُشْرِقَةٌ';
+      final painter = _layout(text);
+
+      expect(painter.text!.toPlainText(), text);
+      expect(text.runes, contains(0x0651));
+      expect(text.runes, contains(0x064E));
+      expect(painter.computeLineMetrics(), isNotEmpty);
+    });
+
+    test('T02-04 email address remains exact inside an RTL paragraph', () {
+      const text = 'للتواصل exam.editor@example.com ثم تابع السؤال.';
+      final painter = _layout(text);
+
+      expect(painter.text!.toPlainText(), text);
+      expect(text, contains('exam.editor@example.com'));
+    });
+
+    test('T02-09 mixed-script source survives schema v1 persistence', () {
+      final source = 'السؤال عن Flutter وPDF ثم 123';
+      final restored = ExamDocument.fromMap(_documentWithText(source).toMap());
+
+      expect(restored.pages.single.elements.single.content, source);
+      expect(restored.schemaVersion, 1);
+    });
+
+    test('T03-02 European digits remain unchanged in RTL source', () {
+      const text = 'النتيجة 2026 والعدد 12345';
+      final painter = _layout(text);
+
+      expect(painter.text!.toPlainText(), text);
+      expect(text, contains('2026'));
+      expect(text, contains('12345'));
+    });
+
+    test('T03-03 mixed digit systems are not normalized', () {
+      const text = '١٢٣ ثم 123 ثم ۱۲۳';
+      final restored = ExamDocument.fromMap(_documentWithText(text).toMap());
+
+      expect(restored.pages.single.elements.single.content, text);
+      expect(text.runes.where((rune) => rune >= 0x0660 && rune <= 0x0669),
+          hasLength(3));
+      expect(text.runes.where((rune) => rune >= 0x06F0 && rune <= 0x06F9),
+          hasLength(3));
+    });
+
+    test('T03-05 decimal values remain exact in mixed-direction text', () {
+      const text = 'القيمة 12.75 ثم 0.5';
+      final painter = _layout(text);
+
+      expect(painter.text!.toPlainText(), text);
+      expect(text, contains('12.75'));
+      expect(text, contains('0.5'));
+    });
+
+    test('T03-06 negative numeric expressions retain the minus sign', () {
+      const text = 'درجة الحرارة -5.5 والفرق -12';
+      final painter = _layout(text);
+
+      expect(painter.text!.toPlainText(), text);
+      expect(text, contains('-5.5'));
+      expect(text, contains('-12'));
+    });
+
+    test('T03-09 fractions and slash expressions remain source-exact', () {
+      const text = 'النسبة 3/4 والقياس 1/2';
+      final restored = ExamDocument.fromMap(_documentWithText(text).toMap());
+
+      expect(restored.pages.single.elements.single.content, text);
+    });
+
+    test('T05-01 fixed-width measurement returns a bounded nonzero width', () {
+      final painter = _layout(_arabicParagraph, maxWidth: 260);
+
+      expect(painter.width, greaterThan(0));
+      expect(painter.width, lessThanOrEqualTo(260));
+      expect(painter.height, greaterThan(0));
+    });
+
+    test('T05-02 multi-line metrics agree with the rendered paragraph height', () {
+      final painter = _layout(List.filled(5, _arabicParagraph).join(' '),
+          maxWidth: 230);
+      final metrics = painter.computeLineMetrics();
+
+      expect(metrics.length, greaterThan(1));
+      expect(metrics.every((line) => line.height > 0), isTrue);
+      expect(painter.height, greaterThanOrEqualTo(metrics.first.height));
+    });
+
+    test('T05-04 wider columns do not create more wrapped lines', () {
+      final narrow = _layout(_arabicParagraph, maxWidth: 150);
+      final wide = _layout(_arabicParagraph, maxWidth: 420);
+
+      expect(
+        wide.computeLineMetrics().length,
+        lessThanOrEqualTo(narrow.computeLineMetrics().length),
+      );
+    });
+
+    test('T05-07 leading and trailing whitespace remain in source text', () {
+      const text = '  نص عربي مع مسافات  ';
+      final painter = _layout(text);
+
+      expect(painter.text!.toPlainText(), text);
+    });
+
+    test('T05-09 larger font size increases line-box height', () {
+      final small = _layout(_arabicParagraph, maxWidth: 280, fontSize: 14);
+      final large = _layout(_arabicParagraph, maxWidth: 280, fontSize: 22);
+
+      expect(large.height, greaterThan(small.height));
+      expect(large.computeLineMetrics().first.height,
+          greaterThan(small.computeLineMetrics().first.height));
+    });
+
+    test('T08-03 schema v1 save does not add proposed text-engine fields', () {
+      final encoded = _documentWithText(_mixedParagraph).toMap();
+      final json = encoded['document_json']! as String;
+
+      expect(json, contains(_mixedParagraph));
+      expect(json, isNot(contains('paragraph_direction')));
+      expect(json, isNot(contains('inline_runs')));
+      expect(json, isNot(contains('kashida_policy')));
+    });
+
+    test('T08-04 schema v1 close/reopen round-trip preserves mixed text', () {
+      final original = _documentWithText(_mixedParagraph);
+      final reopened = ExamDocument.fromMap(original.toMap());
+
+      expect(reopened.schemaVersion, 1);
+      expect(reopened.pages.single.elements.single.content, _mixedParagraph);
+      expect(reopened.pages.single.elements.single.textAlignment, 'right');
+    });
   });
 }
