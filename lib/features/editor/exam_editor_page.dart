@@ -94,6 +94,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     schemaVersion: widget.document.schemaVersion,
     pages: _pages,
     sheetSettings: _sheetSettings,
+    examLanguage: widget.document.examLanguage,
   );
 
   Future<void> _save({bool quiet = false}) async {
@@ -407,6 +408,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
       y: question ? nextY : 185 + _page.elements.length * 62.0,
       width: question ? 475 : 500, height: question ? 54 : 42,
       fontSize: question ? 18 : null,
+      textAlignment: question && widget.document.isEnglish ? 'left' : 'right',
       content: '',
     );
     _setElements([..._page.elements, element]);
@@ -700,13 +702,13 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
         padding: EdgeInsets.symmetric(horizontal: 14 * scale),
         child: Text(
           element.content,
-          textDirection: TextDirection.rtl,
+          textDirection: widget.document.isEnglish ? TextDirection.ltr : TextDirection.rtl,
           textAlign: alignment,
           style: style,
         ),
       );
     }
-    return Text(element.content, textDirection: TextDirection.rtl,
+    return Text(element.content, textDirection: widget.document.isEnglish ? TextDirection.ltr : TextDirection.rtl,
       textAlign: alignment, style: style);
   }
 
@@ -791,6 +793,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
         initialItalic: source.isItalic,
         initialAlignment: source.textAlignment,
         initialSideLabelLeft: source.sideLabelLeft,
+        isEnglish: widget.document.isEnglish,
         title: 'تحرير السؤال',
       )),
     );
@@ -1059,10 +1062,12 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
                           questions: _page.elements
                               .where((element) => element.type == 'question')
                               .toList(),
+                          isEnglish: widget.document.isEnglish,
                           questionLabels:
                               QuestionSidePanelsPainter.questionLabelsForPage(
                             _pages,
                             _pageIndex,
+                            isEnglish: widget.document.isEnglish,
                           ),
                         ),
                       ),
@@ -1163,6 +1168,7 @@ class _QuestionEditorPage extends StatefulWidget {
     required this.initialItalic,
     required this.initialAlignment,
     required this.initialSideLabelLeft,
+    required this.isEnglish,
     required this.title,
   });
   final String initialText;
@@ -1171,6 +1177,7 @@ class _QuestionEditorPage extends StatefulWidget {
   final bool initialItalic;
   final String initialAlignment;
   final String initialSideLabelLeft;
+  final bool isEnglish;
   final String title;
   @override
   State<_QuestionEditorPage> createState() => _QuestionEditorPageState();
@@ -1239,7 +1246,7 @@ class _QuestionEditorPageState extends State<_QuestionEditorPage> {
 
   @override
   Widget build(BuildContext context) => Directionality(
-    textDirection: TextDirection.rtl,
+    textDirection: widget.isEnglish ? TextDirection.ltr : TextDirection.rtl,
     child: Scaffold(
       backgroundColor: const Color(0xFFF4F6FA),
       appBar: AppBar(
@@ -1315,7 +1322,7 @@ class _QuestionEditorPageState extends State<_QuestionEditorPage> {
           child: TextField(
             controller: _controller, autofocus: true, expands: true, minLines: null, maxLines: null,
             keyboardType: TextInputType.multiline, textInputAction: TextInputAction.newline,
-            textDirection: TextDirection.rtl, textAlign: _textAlign,
+            textDirection: widget.isEnglish ? TextDirection.ltr : TextDirection.rtl, textAlign: _textAlign,
             textAlignVertical: TextAlignVertical.top, scrollPadding: const EdgeInsets.all(24),
             style: TextStyle(fontSize: _fontSize, height: 1.55, color: const Color(0xFF172033),
               fontWeight: _isBold ? FontWeight.w800 : FontWeight.normal,
