@@ -403,7 +403,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     final question = type == 'question';
     final previousQuestions = _page.elements.where((item) => item.type == 'question').toList()
       ..sort((a, b) => a.y.compareTo(b.y));
-    final nextY = previousQuestions.isEmpty ? 185.0
+    final nextY = previousQuestions.isEmpty ? _questionStartY
         : previousQuestions.last.y + previousQuestions.last.height + _questionGap;
     final element = ExamElement(
       id: _uuid.v4(), type: type, x: question ? 58 : 42,
