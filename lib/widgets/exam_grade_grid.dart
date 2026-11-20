@@ -55,9 +55,9 @@ class ExamGradeGridLayout {
         ordinalWord(ordinal, isEnglish: isEnglish),
       totalWord,
       questionMarkWord,
-      '', '', '', '', '', '', '',
+      '', '', '', '', '', '', '', '',
       obtainedMarkWord,
-      '', '', '', '', '', '', '',
+      '', '', '', '', '', '', '', '',
     ];
   }
 
