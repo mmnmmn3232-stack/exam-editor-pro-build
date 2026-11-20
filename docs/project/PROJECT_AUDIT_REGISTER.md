@@ -791,3 +791,10 @@ Evidence: one user-supplied screenshot from the installed handset app. The displ
 **Disposition: PARTIAL PASS.** The screenshot does not show the complete prepared fixture: the intended examples كِتابٌ، كِتابًا، كِتابٍ and لَمْ يَكْتُبْ are absent from the rendered text. Therefore the three tanween forms and the targeted sukoon case were not actually exercised and must remain unverified. Do not record a full pass for tanween or sukoon. Other visible elements are visual passes only, not exhaustive shaping conformance.
 
 Handset model, Android version, exact build metadata read from the app, and font identity remain unrecorded. No app source, template geometry, schema v1, dependency, PR, issue, or branch ref was changed. PR #24 remains open/draft/unmerged; Text Engine remains not production-approved.
+
+
+## T01-COMBO-02 — handset tanween/sukoon/shadda visual check (2026-11-20)
+
+Evidence: one user-supplied screenshot from the installed handset app showing the targeted fixture: كِتابٌ، كِتابًا، كِتابٍ; لَمْ يَكْتُبْ، مُعَلِّمٌ، الشَّمْسُ. Visual inspection: the three tanween forms are visible and legible; sukoon in لَمْ يَكْتُبْ is visible; shadda in مُعَلِّمٌ and الشَّمْسُ is visible. The short two-line fixture is readable, with no obvious clipping, line overlap, or diacritic collision.
+
+**Disposition: PASS (visual, fixture-scoped).** This closes the missing tanween and sukoon observations from T01-COMBO-01 for these exact examples only. It does not establish exhaustive Arabic diacritic coverage or PDF/print parity. Handset model, Android version, exact build metadata read from the app, and font identity remain unrecorded. No app source, template geometry, schema v1, dependency, PR, issue, or branch ref was changed. PR #24 remains open/draft/unmerged; Text Engine remains not production-approved.
