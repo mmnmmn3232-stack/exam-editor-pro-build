@@ -147,7 +147,6 @@ class _TemplateTextLayer extends CustomPainter {
   final bool isEnglish;
 
   static const _ink = Color(0xFF30245E);
-  static const _titleInk = Color(0xFF39804A);
 
   String get _footerMessage => pageNumber < totalPages
       ? 'للأسئلة بقية في الورقة التالية'
