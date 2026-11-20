@@ -166,9 +166,14 @@ class _TemplateTextLayer extends CustomPainter {
         : subjectLabel.isNotEmpty && subjectValue.startsWith(subjectLabel)
             ? subjectValue.substring(subjectLabel.length).trim()
             : subjectValue;
-    final leftSubject = normalizedSubject.isEmpty
-        ? settings.subjectLabel
-        : '${settings.subjectLabel} $normalizedSubject';
+    final explicitSubject = subjectLabel.contains(':')
+        ? subjectLabel.substring(subjectLabel.indexOf(':') + 1).trim()
+        : '';
+    final leftSubject = explicitSubject.isNotEmpty
+        ? subjectLabel
+        : normalizedSubject.isEmpty
+            ? settings.subjectLabel
+            : '${settings.subjectLabel} $normalizedSubject';
     final examTitle = settings.examTitle.trim();
 
     final headers = settings.headerLines.isEmpty
