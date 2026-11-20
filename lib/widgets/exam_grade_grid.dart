@@ -44,10 +44,10 @@ class ExamGradeGridLayout {
       throw ArgumentError.value(pageNumber, 'pageNumber');
     }
     final firstOrdinal = (pageNumber - 1) * 7 + 1;
-    final questionWord = isEnglish ? 'Question' : 'السؤال';
-    final totalWord = isEnglish ? 'Total' : 'المجموع';
-    final questionMarkWord = isEnglish ? 'Mark' : 'درجة السؤال';
-    final obtainedMarkWord = isEnglish ? 'Obtained Mark' : 'الدرجة المستحقة';
+    const questionWord = 'السؤال';
+    const totalWord = 'المجموع';
+    const questionMarkWord = 'درجة السؤال';
+    const obtainedMarkWord = 'الدرجة المستحقة';
 
     return [
       questionWord,
