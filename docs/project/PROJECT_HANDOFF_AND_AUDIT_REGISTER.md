@@ -349,3 +349,21 @@ A recount of the actual test declarations found **17 newly added cases**, not 16
 - Potential future platform subsystems, subject to product strategy, include cloud sync/collaboration/version history, template/document library and sharing, accessibility/localization, and exam analytics/workflow. They are not authorized or selected by this review.
 - Recommendation: before proposing a new engine, define the target product tier and user workflows, then perform a capability-to-engine coverage audit and dependency/ownership review. Prefer extending E7 or adding a bounded platform service over adding an engine by count.
 - No code, schema v1, template, dependency, PR #24 or merge state changed. Phase 2 remains open; Phase 3 remains deferred.
+
+
+## First application update — proposed scope (2026-11-20)
+
+Status: proposal for product planning only; not implementation authorization. Phase 2 remains open and must be completed before Phase 3 or production implementation begins. No application code, template coordinates, schema v1, or PR #24 status is changed by this proposal.
+
+Proposed first-update priorities:
+1. Stabilize the current editor baseline: document/page handling, selection and editing flows, save/reopen reliability, and regression protection.
+2. Complete and validate Arabic text editing: RTL and mixed-direction text, shaping/diacritics, cursor and selection behavior, keyboard/IME, line wrapping, and font fallback.
+3. Improve core question authoring within E7: question types, parts, choices, marks, numbering, ordering, and consistent pagination.
+4. Add document-quality checks: missing marks or numbering errors, page overflow/clipping, missing assets, and missing glyphs, with actionable warnings.
+5. Strengthen PDF export and print parity: selectable/searchable text where feasible, correct Arabic/font handling, page-size/layout fidelity, and repeatable PDF/print tests.
+6. Improve document persistence and recovery: autosave behavior, safe reopen/recovery, stable asset references, and non-destructive compatibility with existing documents.
+7. Add focused usability improvements only after the above are verified; prioritize predictable editing over feature count.
+
+Explicitly out of first-update scope unless separately approved: a new eighth engine, cloud sync, multi-user collaboration, institutional administration, analytics, automatic exam generation/assessment intelligence, schema v1 changes, template-coordinate changes, and production adoption of the experimental text engine.
+
+Acceptance gate: each item must have a defined requirement, implemented status, regression tests, and evidence. CI, physical Android tests, PDF validation, and printer validation must be reported separately. The list is provisional and must be refined against the target user segment before implementation.
