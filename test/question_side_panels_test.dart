@@ -87,4 +87,62 @@ void main() {
     expect(left.center.dy, closeTo(right.center.dy, 0.001));
     expect(left.height, closeTo(right.height, 0.001));
   });
+
+  test('multiple fragments of one logical question produce one capsule pair', () {
+    const first = ExamElement(
+      id: 'fragment-1', type: 'question', x: 58, y: 100, width: 475,
+      height: 110, content: 'بداية السؤال', questionGroupId: 'logical-1',
+      segmentIndex: 0, segmentCount: 2,
+    );
+    const second = ExamElement(
+      id: 'fragment-2', type: 'question', x: 58, y: 220, width: 475,
+      height: 140, content: 'تكملة السؤال',
+      sideLabelRight: 'السؤال الأول', sideLabelLeft: 'درجتان',
+      questionGroupId: 'logical-1', segmentIndex: 1, segmentCount: 2,
+    );
+
+    final groups = QuestionSidePanelsPainter.logicalGroupsOnPage(
+      const [first, second],
+    );
+
+    expect(groups, hasLength(1));
+    expect(groups.single.y, 100);
+    expect(groups.single.height, 260);
+    expect(groups.single.sideLabelRight, 'السؤال الأول');
+    expect(groups.single.sideLabelLeft, 'درجتان');
+    expect(
+      QuestionSidePanelsPainter.panelRectFor(groups.single, right: true).height,
+      closeTo(265.5, 0.001),
+    );
+  });
+
+  test('a group crossing pages gets page-local capsules on both pages', () {
+    const firstPage = ExamElement(
+      id: 'page-1', type: 'question', x: 58, y: 700, width: 475,
+      height: 100, content: 'الجزء الأول',
+      sideLabelRight: 'السؤال الممتد', sideLabelLeft: 'ثلاث درجات',
+      questionGroupId: 'logical-spanning', segmentIndex: 0, segmentCount: 2,
+    );
+    const secondPage = ExamElement(
+      id: 'page-2', type: 'question', x: 58, y: 185, width: 475,
+      height: 90, content: 'الجزء الثاني',
+      questionGroupId: 'logical-spanning', segmentIndex: 1, segmentCount: 2,
+    );
+
+    final pageOne = QuestionSidePanelsPainter.logicalGroupsOnPage(
+      const [firstPage],
+    );
+    final pageTwo = QuestionSidePanelsPainter.logicalGroupsOnPage(
+      const [secondPage],
+    );
+
+    expect(pageOne, hasLength(1));
+    expect(pageTwo, hasLength(1));
+    expect(pageOne.single.y, 700);
+    expect(pageOne.single.height, 100);
+    expect(pageTwo.single.y, 185);
+    expect(pageTwo.single.height, 90);
+    expect(pageTwo.single.sideLabelRight, isEmpty);
+  });
+
 }
