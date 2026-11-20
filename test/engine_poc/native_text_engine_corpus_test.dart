@@ -242,7 +242,7 @@ void main() {
       controller.dispose();
     });
 
-    testWidgets('T07-08 TextField accepts precomposed Arabic with tashkeel',
+    testWidgets('NATIVE-EDIT-01 TextField accepts precomposed Arabic with tashkeel',
         (tester) async {
       final controller = TextEditingController();
       await tester.pumpWidget(
