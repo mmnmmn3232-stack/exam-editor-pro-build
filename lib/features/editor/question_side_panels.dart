@@ -10,20 +10,32 @@ import 'question_layout.dart';
 ///
 /// Coordinates are in the same 595 x 842 A4 point space used by ExamPage.
 class QuestionSidePanels extends StatelessWidget {
-  const QuestionSidePanels({super.key, required this.questions});
+  const QuestionSidePanels({
+    super.key,
+    required this.questions,
+    this.allQuestions,
+  });
 
   final List<ExamElement> questions;
+  final List<ExamElement>? allQuestions;
 
   @override
   Widget build(BuildContext context) => CustomPaint(
-        painter: QuestionSidePanelsPainter(questions),
+        painter: QuestionSidePanelsPainter(
+          questions,
+          allQuestions: allQuestions,
+        ),
       );
 }
 
 class QuestionSidePanelsPainter extends CustomPainter {
-  const QuestionSidePanelsPainter(this.questions);
+  const QuestionSidePanelsPainter(
+    this.questions, {
+    this.allQuestions,
+  });
 
   final List<ExamElement> questions;
+  final List<ExamElement>? allQuestions;
 
   static const double pageWidth = 595;
   static const double pageHeight = 842;
@@ -33,19 +45,21 @@ class QuestionSidePanelsPainter extends CustomPainter {
   static const double leftWidth = 25.6;
   static const double rightX = 525.0;
   static const double rightWidth = 27.3;
-  static const double verticalBleed = 2.75;
+  static const double verticalBleed = QuestionLayout.sidePanelVerticalBleed;
   static const double strokeWidth = 2.2;
   static const double cornerRadius = 7.1;
 
   static const Color fillColor = Color(0xFFE4F2FD);
-  static const Color outlineColor = Color(0xFF5B7397);
+  static const Color leftOutlineColor = Color(0xFF5B7397);
+  static const Color rightOutlineColor = Color(0xFF49386D);
   static const Color labelColor = Color(0xFF31545E);
 
   /// Coalesces visual fragments by logical question identity on this page.
   /// A group crossing pages is naturally clipped to the fragments present here.
   static List<ExamElement> logicalGroupsOnPage(
-    List<ExamElement> pageQuestions,
-  ) {
+    List<ExamElement> pageQuestions, {
+    List<ExamElement>? allQuestions,
+  }) {
     final grouped = <String, List<ExamElement>>{};
     for (final question in pageQuestions) {
       if (question.type != 'question') continue;
@@ -56,12 +70,18 @@ class QuestionSidePanelsPainter extends CustomPainter {
     return grouped.values.map((parts) {
       parts.sort((a, b) => a.segmentIndex.compareTo(b.segmentIndex));
       final first = parts.first;
+      final groupParts = (allQuestions ?? pageQuestions)
+          .where((part) =>
+              part.type == 'question' &&
+              (part.questionGroupId ?? part.id) == key)
+          .toList()
+        ..sort((a, b) => a.segmentIndex.compareTo(b.segmentIndex));
       final top = parts.map((part) => part.y).reduce((a, b) => a < b ? a : b);
       final bottom = parts
           .map((part) => part.y + part.height)
           .reduce((a, b) => a > b ? a : b);
       String firstLabel(bool right) {
-        for (final part in parts) {
+        for (final part in groupParts) {
           final label = (right ? part.sideLabelRight : part.sideLabelLeft).trim();
           if (label.isNotEmpty) return label;
         }
@@ -88,7 +108,10 @@ class QuestionSidePanelsPainter extends CustomPainter {
       ..sort((a, b) => a.y.compareTo(b.y));
   }
 
-  int get visibleGroupCount => logicalGroupsOnPage(questions)
+  int get visibleGroupCount => logicalGroupsOnPage(
+        questions,
+        allQuestions: allQuestions,
+      )
       .where((question) => question.sideLabelRight.trim().isNotEmpty ||
           question.sideLabelLeft.trim().isNotEmpty).length;
 
@@ -122,7 +145,10 @@ class QuestionSidePanelsPainter extends CustomPainter {
     canvas.save();
     canvas.scale(size.width / pageWidth, size.height / pageHeight);
 
-    for (final question in logicalGroupsOnPage(questions)) {
+    for (final question in logicalGroupsOnPage(
+      questions,
+      allQuestions: allQuestions,
+    )) {
       final leftLabel = question.sideLabelLeft.trim();
       final rightLabel = question.sideLabelRight.trim();
       if (leftLabel.isEmpty && rightLabel.isEmpty) continue;
@@ -131,18 +157,25 @@ class QuestionSidePanelsPainter extends CustomPainter {
         canvas,
         panelRectFor(question, right: false),
         leftLabel,
+        leftOutlineColor,
       );
       _paintPanel(
         canvas,
         panelRectFor(question, right: true),
         rightLabel,
+        rightOutlineColor,
       );
     }
 
     canvas.restore();
   }
 
-  void _paintPanel(Canvas canvas, Rect outerRect, String label) {
+  void _paintPanel(
+    Canvas canvas,
+    Rect outerRect,
+    String label,
+    Color outlineColor,
+  ) {
     final innerRect = outerRect.deflate(strokeWidth / 2);
     final radius = Radius.circular(
       math.min(cornerRadius, innerRect.width / 2).toDouble(),
