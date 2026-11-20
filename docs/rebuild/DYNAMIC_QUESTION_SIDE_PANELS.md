@@ -14,6 +14,8 @@ their geometry from being coupled to the text row widget.
 
 ## Reference calibration
 
+The outline color is uniform across both sides and every capsule: `#5B7397`.
+
 Source: `307974.jpg` (1091 x 1536 px), mapped to a 595 x 842 logical A4 page.
 
 | Property | Left panel | Right panel |
@@ -21,7 +23,7 @@ Source: `307974.jpg` (1091 x 1536 px), mapped to a 595 x 842 logical A4 page.
 | Outer X | 42.5 pt | 525.0 pt |
 | Outer width | 25.6 pt | 27.3 pt |
 | Fill color | #E4F2FD | #E4F2FD |
-| Outline | #5B7397 | #49386D |
+| Outline | #5B7397 | #5B7397 |
 | Outline thickness | 2.2 pt | 2.2 pt |
 | Painter path radius | 7.1 pt | 7.1 pt |
 
