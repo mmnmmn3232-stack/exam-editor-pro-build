@@ -407,3 +407,20 @@ Prepared visual fixtures:
 6. T01-09 long paragraph: repeat fixture 1 several times in a narrow text area; inspect line breaks, mark attachment, clipping, and paragraph height.
 
 Current state: session protocol and fixtures prepared; no handset test has yet been executed or passed. Await user-provided device/build details and visual evidence for result recording. No production code, template geometry, schema v1, or PR #24 state changed.
+
+
+## 27. Handset Arabic shaping results — first visual batch (2026-11-20)
+
+**Evidence received:** two screenshots from the user's Android app session, showing T01-01 and the combined T01-02 through T01-05 fixtures on the installed BASELINE 01, as confirmed by the user. The user clarified they are not a teacher and have no real exams; the displayed new exam is a test workspace, not an existing production exam.
+
+| Case | Fixture | Visual result | Evidence |
+|---|---|---|---|
+| T01-01 | Arabic paragraph about mass and energy | **Pass (visual)** — connected Arabic shaping and RTL paragraph wrapping appear correct; no visible clipping or overlap | User screenshot 1 |
+| T01-02 | بابٌ نورٌ | **Pass (visual)** — connected forms and visible tanween | User screenshot 2 |
+| T01-03 | درس زار ورد | **Pass (visual)** — separate word/letter forms render as expected | User screenshot 2 |
+| T01-04 | مُعَلِّمٌ يَقْرَأُ النَّصَّ | **Pass (visual)** — tashkeel and shadda are visible; no obvious collision | User screenshot 2 |
+| T01-05 | الشَّمْسُ مُشْرِقَةٌ | **Pass (visual)** — shadda and vowel marks are visible; no obvious clipping or collision | User screenshot 2 |
+
+These are visual observations from the supplied screenshots, not a claim of exhaustive glyph-level conformance. The screenshots do not establish handset model, Android version, exact build metadata as read from the app, or font identity; those fields remain **not recorded**. The user identifies the installed app as BASELINE 01; no separate build-screen evidence was supplied.
+
+**Still open:** T01-09 long-paragraph/narrow-field wrapping and clipping inspection. PDF and physical-print checks remain separate and untested. No app source, template, schema, dependency, PR or branch was changed. PR #24 remains draft/open/unmerged; Text Engine is not production-approved.
