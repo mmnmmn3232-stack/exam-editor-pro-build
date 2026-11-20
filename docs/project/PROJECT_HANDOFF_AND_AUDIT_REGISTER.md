@@ -1,0 +1,235 @@
+# Project Handoff & Audit Register — Exam Editor Pro
+
+**Snapshot date:** 2026-11-20  
+**Repository:** `Xhdkxnnd/exam-editor-pro`  
+**Default branch:** `main`  
+**Document status:** Living handoff and audit register  
+**Update policy:** Update this document after every assistant response that advances or changes project work. Commit the updated document to GitHub `main`, verify the resulting file, and report only the upload status in chat unless the user asks to see its contents.
+
+---
+
+## 1. Operating rules
+
+1. This document is the continuity record for future conversations. Read it before continuing project work.
+2. Keep the approved template and its geometry protected. No design, dimension, coordinate, artwork, color, typography, or placement changes without the user's explicit approval.
+3. Do not remove or regress existing application functionality. Legacy feature-parity work belongs to Phase 3 and must not be mixed into Phase 2.
+4. Do not modify source code, template assets, branch refs, pull requests, or issues without explicit user authorization for that specific change.
+5. This register is a documentation artifact. Updating it must not be represented as approval to merge branches, close issues, implement features, or alter the application.
+6. Distinguish source inspection, authored tests, executed CI tests, APK build evidence, handset testing, PDF inspection, and physical print testing. Never infer one from another.
+7. The user's confirmation that the installed BASELINE 01 APK has been tested and that the template coordinate/placement problem is resolved is accepted as practical user-device evidence. Do not reopen that work merely because an old GitHub issue or measurement note remains open.
+8. When a fact is uncertain or a connector result is incomplete, record it as unverified rather than guessing.
+
+## 2. Approved project decisions
+
+Source of requirements: `REQUIREMENTS_SPEC_v1.2.md` on `main`.
+
+- Approved requirements document: version 1.2.
+- School name: **مدرسة الحذل للتعليم الأساسي**.
+- Official instruction phrase: **«أجب مستعينًا بالله على جميع الأسئلة الآتية:»** (use «على», not «عن»).
+- Question marks/grades: whole integers only; decimal fractions are not allowed.
+- Preserve the official reference template. No changes to its geometry or visual design without explicit approval.
+- Preserve legacy application functionality.
+- A successful build does not by itself establish acceptance completion.
+- Score grid: 9 columns × 3 rows = 27 cells. Row 1 has fixed headings/ordinals; row 2 contains the «درجة السؤال» heading and seven intended independent grade inputs plus the total; row 3 contains «الدرجة المستحقة» and remains blank for handwriting. No student grade-management system is in scope.
+
+## 3. Repository and baseline state
+
+- Repository: `Xhdkxnnd/exam-editor-pro`.
+- `main` head at the audit snapshot: `d5e0a17d1067152cf966fedea27fadad61fa646f`.
+- BASELINE 01 code commit: `f9262d223f78e7f15d7898201ce00cb87fce2b2b`.
+- Requirements-document commit: `d5e0a17d1067152cf966fedea27fadad61fa646f`.
+- Requirements file SHA: `f2111fc2f8999d3a4c9b521140ccbfb56772cc9e`.
+- Branch `reference/baseline-2026-11-20` points to the BASELINE 01 commit; comparison with `main` shows it is behind by the one documentation commit and has no code delta.
+- The user's handset has BASELINE 01 installed and the user has tested it. The user confirms the template coordinate/placement issue was resolved in practice.
+- No application code, template asset, or baseline commit was changed as part of this audit. The current document upload is a documentation-only change.
+
+## 4. Phase boundaries
+
+### Phase 1 — Requirements
+Closed. Requirements 1.2 are approved. Do not reopen approved decisions without an explicit change request.
+
+### Phase 2 — Seven engines and ten review steps
+This is the current project phase. The authoritative research and review materials were found on branch `phase-2-engine-map`, not on `main`.
+
+The seven engines are:
+1. E1 — Page & Canvas Engine.
+2. E2 — Text Engine.
+3. E3 — Mathematics & Matrix Engine.
+4. E4 — Geometry Engine.
+5. E5 — Chemistry Engine.
+6. E6 — Assets Engine.
+7. E7 — Exam & Question Engine.
+
+PDF & Print is a critical shared output/integration system, not an eighth engine. Document Core/schema, command/history, persistence, asset storage, fonts, export/print, and test infrastructure are shared systems. Page & Canvas and Geometry have distinct responsibilities and must not be collapsed into one engine.
+
+The original ten-step review sequence recorded in `PHASE-2_ROADMAP_PROGRESS_AUDIT.md` / `PHASE-2_FINAL_CLOSURE_REVIEW.md` is:
+1. Understand project handoff and scope.
+2. Verify repository, working branch, and protected scope.
+3. Initial geometry_kit investigation.
+4. Initial Ramanujan verification.
+5. Review Canvas, PDF, and Text research/contracts.
+6. Update and consolidate research documentation.
+7. Audit remaining geometry_kit source files and upstream tests.
+8. Final Ramanujan disposition.
+9. Review shared contracts across engines.
+10. Final evidence review and Phase 2 closure decision.
+
+**Recorded status in the branch's closure review (dated 2026-11-19):** steps 1–9 are complete as review activities; step 10 is in progress; Phase 2 is explicitly **NOT CLOSED**. This does not mean the seven production engines are implemented or complete. Phase 3 must not start until Phase 2 is explicitly closed.
+
+The branch's closure review also records:
+- P1 page frame: top-left origin, +X right, +Y down, independent of RTL and viewport.
+- P2: PDF points for a future explicitly versioned schema; schema v1 is frozen and legacy values must remain unchanged.
+- P3: non-destructive legacy-preservation invariant.
+- P4 mathematical angle frame open.
+- P5 arc serialization deferred.
+- P6 numeric precision/rounding open.
+- P7 persisted text direction/metrics and preview/PDF parity open.
+- P8 PDF page mapping blocked for final approval because the current export is raster capture on fixed A4 rather than an independent canonical vector/text renderer.
+
+These are architecture findings/decisions in the research branch; they are not proof that adapters, schema v2, migration, or acceptance tests have been implemented on `main`.
+
+### Phase 3 — Legacy feature parity
+Not started. Branch `rebuild/feature-parity-audit` relates to this later phase. Do not repeat the legacy feature inventory or implement Phase 3 work while closing Phase 2.
+
+## 5. Branch inventory and relationship to main
+
+At the audit snapshot, 25 branches were returned by GitHub branch search (the next page was empty). Key branches and comparison results against `main`:
+
+| Branch | Ahead | Behind | Interpretation |
+|---|---:|---:|---|
+| `main` | 0 | 0 | Current default branch |
+| `reference/baseline-2026-11-20` | 0 | 1 | BASELINE 01 code reference, one documentation commit behind |
+| `experiment/english-layout-and-purple-rules` | 85 | 4 | Large diverged experiment; not a main replacement |
+| `experiment/bilingual-exam-layout` | 23 | 4 | Bilingual behavior work |
+| `feat/automatic-question-numbering-and-side-dividers` | 12 | 4 | Numbering and divider work |
+| `fix/preserve-side-panels-per-question` | 3 | 4 | Side-panel preservation fix |
+| `fix/dynamic-side-panels-audit` | 15 | 4 | Dynamic side-panel audit |
+| `feature/v2-background-on-44305341359` | 28 | 56 | Older template-background branch |
+| `work/header-reference-alignment` | 6 | 50 | Older header-alignment branch |
+| `feature/exact-official-exam-template` | 12 | 56 | Older template branch |
+| `feature/vector-pdf-export` | 22 | 133 | Older, diverged PDF-export branch |
+| `phase-2-engine-map` | 167 | 26 | Separate research/engineering branch; merge base `584393bc48ee25e2b31fd08186d62026211382ad` |
+| `rebuild/feature-parity-audit` | 14 | 57 | Phase 3 feature-parity work; defer |
+
+Do not merge branches based on ahead/behind counts alone. Their merge bases differ, and some PRs contain earlier fixes or unrelated inherited history. Inspect exact head/base SHAs and file patches before any future merge recommendation.
+
+## 6. Pull request inventory
+
+Individual PR metadata was fetched for the historical set of 19 PRs returned in this audit.
+
+| PR | State at audit | Merged | Subject |
+|---:|---|---|---|
+| #21 | Closed | Yes | Draft CI validation: English layout and unified purple template |
+| #20 | Open, draft | No | Exam-specific Arabic and English question direction |
+| #19 | Open | No | Automatic question capsule numbering and side dividers |
+| #18 | Open | No | Preserve capsule pairs when adding questions |
+| #17 | Open, draft | No | Dynamic side-panel continuation rendering |
+| #16 | Open | No | Official v2 background |
+| #15 | Open, draft | No | Header alignment and Arabic text fitting |
+| #14 | Open, draft | No | Rebuild official exam sheet from approved reference |
+| #13 | Open | No | Preserve long questions across A4 pages |
+| #12 | Open | No | Vector A4 renderer |
+| #11 | Closed | Yes | Programmatic A4 layout |
+| #10 | Closed | No | Coordinate-driven template text layer; closed without merge |
+| #9 | Open | No | XML dependency conflict fix |
+| #8 | Closed | Yes | Legacy Android app import |
+| #6 | Closed | Yes | Multi-line question clipping/page layout |
+| #5 | Closed | Yes | Basic question formatting controls |
+| #4 | Closed | Yes | Arabic template text fitting/line styling |
+| #2 | Closed | Yes | Official A4 Arabic exam template |
+| #1 | Open, draft | No | Vector-first searchable PDF export and project recovery |
+
+Counts in this fetched set: **11 open, 7 closed/merged, 1 closed/unmerged**.
+
+Important clarifications:
+- PR #21 is merged. Its merge commit is exactly BASELINE 01 `f9262d223f78e7f15d7898201ce00cb87fce2b2b`; it does not represent a later code delta beyond the baseline commit.
+- PR #19 and #20 are open and unmerged according to the detailed PR payloads. A compact search response previously showed confusing non-null merge SHA fields; those fields were not authoritative. The detailed fetch confirmed `merged=false` and no merge commit.
+- PR #19 includes the earlier side-panel preservation fix associated with PR #18. This is a potential overlap, not a reason to merge either automatically.
+- PR #20 is bilingual direction/language work and remains separate from the baseline.
+- PR #10 is closed without merge; its head branch was `feature/rebuild-template-text-layer`, with base `fix/xml-dependency-resolution`.
+- PR #11 is merged. PR #9 remains open, despite the dependency-fix history and dependencies described by older PRs.
+- No PR was merged, closed, retargeted, or otherwise modified during this audit.
+
+Recheck PR states before relying on these counts in a later session; GitHub state is live and may change.
+
+## 7. Issues and application feature status
+
+### Issue #3 — template layout/coordinates
+Still administratively open in GitHub. The issue body describes the historical coordinate/text placement problems. The user has since confirmed that the reference build installed on their handset has the positions corrected and has been practically tested. Treat the technical fix as user-confirmed complete for the baseline. Do not reopen the geometry work merely because Issue #3 remains open. An administrative closure/comment may be proposed later, but do not change the issue without permission.
+
+### Issue #22 — question grade inputs
+Still open and explicitly planned for a later build. Do not claim it is implemented.
+The code on `main` includes `lib/widgets/exam_grade_grid.dart` and `test/exam_grade_grid_test.dart`. These establish fixed cell rectangles, label positions/ordinal continuation, and geometry/label tests. They do **not** establish independent editable grade fields, integer-only validation, automatic sum, Arabic singular/plural wording, or persistence/reload of seven values. Preserve the row 3 blank cells and the approved grid geometry. This is not student grade management.
+
+### README
+`README.md` on `main` is stale relative to approved requirements 1.2. It still contains the old instruction phrase using «عن» and outdated school/template identity text. This is a documentation inconsistency only; no template change is authorized by it. Do not edit README without explicit permission.
+
+### Measurement map
+`docs/rebuild/EXAM_TEMPLATE_MEASUREMENT_MAP.md` exists on `main` and records the A4 coordinate measurements and score-grid geometry. It still lists some historical visual checks as remaining. The user's later handset confirmation takes precedence for the practical coordinate fix; retain the stale-note discrepancy as a documentation reconciliation item, not a reason to redo the fix.
+
+### Font inventory
+`FONT-INVENTORY.md` records an initial inventory of 12 font files and the Noto Kufi Arabic registration. This is an inventory, not a full licensing/redistribution clearance.
+
+## 8. Current verified code facts on main
+
+Files directly inspected:
+- `lib/data/exam_database.dart`
+- `lib/features/editor/exam_editor_page.dart`
+- `lib/models/exam_document.dart`
+- `lib/widgets/exam_paper_template.dart`
+- `lib/widgets/exam_grade_grid.dart`
+- `test/exam_grade_grid_test.dart`
+
+Observed:
+- SQLite database schema version 2, with exam metadata and JSON document payload.
+- `ExamDocument` schema version defaults to 1; it carries grade metadata and exam language.
+- Question elements support group/segment metadata.
+- The editor saves and restores document JSON and can import PDF content.
+- The current visual PDF export captures a rendered page as PNG and places it on a fixed A4 PDF page, with a separate editable project JSON attachment. This is not an independent vector/text PDF renderer.
+- The grade grid source and tests concern layout/labels, not the deferred mark-input workflow.
+
+These are source-inspection findings. They do not imply runtime test execution during this audit.
+
+## 9. CI and device evidence
+
+The Phase 2 closure review on `phase-2-engine-map` records:
+- Flutter CI run `44600789278` succeeded for commit `91af349445c7f8912650d41ceaba52b4d400ad8d`, including dependency resolution, analyze, tests, release APK build, and artifact upload.
+- The closure review separately states that install/launch smoke testing on a physical Android handset was not evidenced there.
+- The user has independently confirmed that BASELINE 01 is installed and tested on their handset, and that template placement is resolved in that baseline.
+
+Do not conflate the Phase 2 branch's successful CI artifact with the installed BASELINE 01 APK. Ask the user to test on-device only when a specific new build or behavior genuinely requires it; do not ask them to repeat already completed baseline verification.
+
+## 10. Open work — ordered next actions
+
+1. Finish the read-only audit of exact commit overlap and file-level patch relationships for PRs, especially #18/#19/#20/#21 and older template/PDF PRs. Do not merge or close anything.
+2. Reconcile `main` code baseline, the BASELINE 01 reference branch, and the research branch without moving commits.
+3. Complete the source/test evidence matrix for the seven engines and shared systems, marking each item as source-present, test-authored, CI-executed, handset-tested, PDF-inspected, or print-verified.
+4. Reconcile the living handoff and audit register with any new verified facts.
+5. Continue Phase 2 step 10 only after the evidence inventory is complete. The branch's final closure review explicitly keeps Phase 2 open.
+6. Keep Issue #22 and legacy feature parity out of Phase 2 closure.
+7. Do not begin Phase 3 until a reviewed Phase 2 closure decision is explicitly recorded.
+
+## 11. Work performed in this audit snapshot
+
+- GitHub connector access was confirmed.
+- Read-only repository, branch, PR, issue, document, source, and test inspections were performed.
+- 25 branches were listed; the next branch-search page was empty.
+- 19 PRs were individually fetched for detailed state/head/base metadata.
+- Key branch comparisons against `main` were performed.
+- The seven-engine map and original ten-step review ledger were recovered from `phase-2-engine-map`.
+- The main-branch README, measurement map, font inventory, grade-grid source and grade-grid test were inspected.
+- No application code, template asset, baseline ref, branch, PR, or issue was modified.
+- This document is the first consolidated audit/handoff register on `main`.
+
+---
+
+## 12. Continuation protocol for the next conversation
+
+At the start of a new conversation:
+1. Read this document from `main`.
+2. Confirm the current `main` head and refresh any live GitHub states that matter.
+3. Resume at Section 10, action 1, unless the user has given a new priority.
+4. Do not ask the user to repeat project history already captured here.
+5. After each substantive assistant response on the project, update this document with the new decision, evidence, action, or blocker and commit it to `main`.
+6. Verify the uploaded file by fetching it back from GitHub. If verification fails, report that clearly and do not claim successful upload.
+7. Keep the upload documentation-only unless the user separately authorizes application or project-state changes.
