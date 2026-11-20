@@ -710,3 +710,12 @@ The engine-map research explicitly lists these as shared infrastructure, not ext
 5. Preserve the working baseline, approved template and frozen schema v1. No production implementation, dependency adoption, PR #24 merge or Phase 3 start is authorized by this review.
 
 **Disposition:** seven engines retained as the current architecture map; no eighth engine selected. Phase 2 remains OPEN; Phase 3 remains DEFERRED.
+
+
+## 24. Proposed first application update scope (2026-11-20)
+
+Recorded a provisional first-update scope for planning: stabilize the existing editor baseline; complete Arabic text editing validation; strengthen core E7 question authoring; add document-quality checks; improve PDF/print parity; and strengthen persistence/recovery. Usability refinements follow only after these foundations are verified.
+
+This is a planning proposal, not implementation approval. Phase 2 remains open; Phase 3 remains deferred. No eighth engine, cloud collaboration, institutional administration, analytics, automatic exam generation, schema v1 change, template-coordinate change, production text-engine adoption, or PR #24 merge is authorized by this entry.
+
+Evidence and acceptance must distinguish CI from physical Android, PDF, and printer validation. The scope remains provisional pending confirmation of the initial target user segment.
