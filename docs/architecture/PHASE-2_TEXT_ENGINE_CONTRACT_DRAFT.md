@@ -176,3 +176,16 @@ Therefore REQ-TEXT-006 must not be reduced to “insert U+0640 anywhere between 
 3. **Letterform elongation:** a more advanced typographic operation may alter glyph forms without simply inserting a Unicode character; this is outside the current implementation scope until explicitly specified.
 
 The corpus must include dual-joining and right-joining letters, non-joining characters, diacritics (transparent to joining), ZWNJ boundaries, punctuation/digits, ligatures, line breaks, copy/paste and PDF extraction. The manual-versus-automatic behavior remains **OPEN**; no implementation is authorized by the requirement alone.
+
+
+## 13. Owner decision — manual and automatic kashida evaluation (2026-11-20)
+
+The project owner has selected **both modes for evaluation**, with an explicit benefit-versus-cost gate:
+
+1. **Manual/authored Tatweel is in scope for support testing.** U+0640 is source text entered by the user and must be preserved exactly through editing, save/reopen and source round-trip.
+2. **Automatic/layout-time kashida is in scope for a controlled PoC only.** It may affect visual layout at typographically valid opportunities but must not mutate canonical source text.
+3. Automatic mode is **not approved for production adoption yet**. Compare it against the same baseline with automatic mode disabled, on identical content, fonts, device and toolchain. Measure latency (including tail behavior), memory, visual quality, line fitting, copy/search, persistence and PDF extraction.
+4. If automatic mode introduces noticeable slowdown, instability, shaping defects or source/export inconsistencies whose cost outweighs its visual benefit, reject automatic mode and retain manual Tatweel support.
+5. Do not invent a numerical performance threshold. Establish a repeatable baseline and agree the acceptance threshold before declaring Pass/Fail.
+
+This decision resolves the product-policy question to **test both with a strict adoption gate**; it does not authorize a production implementation, dependency, schema change or PDF change. Schema v1 remains frozen.
