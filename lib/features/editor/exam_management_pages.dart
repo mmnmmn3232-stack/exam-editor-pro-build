@@ -178,7 +178,7 @@ class _ExamSheetSettingsPageState extends State<ExamSheetSettingsPage> {
     final match = RegExp(r'(\d{1,2})/(\d{1,2})/(\d{4})').firstMatch(raw);
     if (match != null) {
       final parsed = DateTime.tryParse(
-        '\${match.group(3)}-\${match.group(2)!.padLeft(2, '0')}-\${match.group(1)!.padLeft(2, '0')}',
+        '${match.group(3)}-${match.group(2)!.padLeft(2, '0')}-${match.group(1)!.padLeft(2, '0')}',
       );
       if (parsed != null && !parsed.isBefore(today) &&
           !parsed.isAfter(DateTime(lastAllowedYear, 12, 31))) {
@@ -197,7 +197,7 @@ class _ExamSheetSettingsPageState extends State<ExamSheetSettingsPage> {
     if (picked == null || !mounted) return;
     final day = picked.day.toString().padLeft(2, '0');
     final month = picked.month.toString().padLeft(2, '0');
-    fields['date']!.text = 'التاريخ: $day/$month/\${picked.year}';
+    fields['date']!.text = 'التاريخ: $day/$month/${picked.year}';
     setState(() {});
   }
 
