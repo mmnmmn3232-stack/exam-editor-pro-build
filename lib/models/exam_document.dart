@@ -74,7 +74,7 @@ class ExamSheetSettings {
     this.gradeLabel = 'الصف:',
     this.subjectLabel = 'المادة:',
     this.dateLabel = 'التاريخ:',
-    this.examTitle = 'امتحان نهاية الفصل الدراسي الأول',
+    this.examTitle = 'امتحان نهاية الفصل الدراسي الأول 2027/2026 م',
     this.semester = '',
     this.academicYear = '',
     this.instruction = 'أجب مستعينًا بالله على جميع الأسئلة الآتية:',
@@ -156,7 +156,7 @@ class ExamSheetSettings {
       subjectLabel: map['subject_label'] as String? ?? 'المادة:',
       dateLabel: map['date_label'] as String? ?? 'التاريخ:',
       examTitle: map['exam_title'] as String? ??
-          'امتحان نهاية الفصل الدراسي الأول',
+          'امتحان نهاية الفصل الدراسي الأول 2027/2026 م',
       semester: (map['semester'] as String? ?? '') == 'الأول' ? '' : map['semester'] as String? ?? '',
       academicYear: (map['academic_year'] as String? ?? '') == '1448هـ' ? '' : map['academic_year'] as String? ?? '',
       instruction: map['instruction'] as String? ??
