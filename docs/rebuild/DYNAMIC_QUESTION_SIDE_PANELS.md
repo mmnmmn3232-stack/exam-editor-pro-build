@@ -20,14 +20,17 @@ Source: `307974.jpg` (1091 x 1536 px), mapped to a 595 x 842 logical A4 page.
 
 | Property | Left panel | Right panel |
 |---|---:|---:|
-| Outer X | 42.5 pt | 525.0 pt |
-| Outer width | 25.6 pt | 27.3 pt |
+| Outer X | 41.99 pt | 523.56 pt |
+| Outer width | 27.27 pt | 29.45 pt |
 | Fill color | #E4F2FD | #E4F2FD |
 | Outline | #5B7397 | #5B7397 |
 | Outline thickness | 2.2 pt | 2.2 pt |
 | Painter path radius | 7.1 pt | 7.1 pt |
 
-The source's outer bounds are raster-derived and include anti-aliasing. The fitted
+The outer X positions and widths are derived from estimated raster bounds
+[77, 127) px on the left and [960, 1014) px on the right, mapped from
+1091 px to 595 pt. The cyan fill bounds are narrower: approximately 21.82 pt
+(left) and 24.00 pt (right). The source's outer bounds are raster-derived and include anti-aliasing. The fitted
 visible fill-corner radius is approximately 6.0 pt; after accounting for the
 2.2 pt outline, the outer contour is approximately 8.2 pt. The painter uses a
 7.1 pt stroke-center path radius. These are calibrated vector approximations,
