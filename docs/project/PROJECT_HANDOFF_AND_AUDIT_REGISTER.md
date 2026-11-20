@@ -291,3 +291,8 @@ At the start of a new conversation:
 - Only three PR paths are in scope: the contract draft, shared test corpus, and native test starter. No production code, dependency, schema, PDF pipeline, template geometry, Phase 3 feature, or main-branch application source was changed.
 - Next gate: verify CI for exact latest head; then continue the 102-case matrix by adding testable pure/widget cases while keeping physical Android IME, visual bidi, kashida performance, PDF and print as separate evidence tracks.
 - Phase 2 remains OPEN; Phase 3 remains NOT STARTED / DEFERRED.
+
+
+## Count correction — native text test expansion (2026-11-20)
+
+A recount of the actual test declarations found **17 newly added cases**, not 16. The native test file therefore contains **34 authored cases total** (17 original + 17 new). The latest 17 remain pending CI on the current branch head. This correction supersedes the earlier count in the preceding update; all other scope and evidence boundaries remain unchanged.
