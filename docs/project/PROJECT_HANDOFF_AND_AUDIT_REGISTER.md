@@ -446,3 +446,12 @@ Evidence: three user-supplied screenshots from the installed BASELINE 01 handset
 These passes are limited to the displayed fixtures and screenshots. They do not establish cursor/selection/IME behavior, nested TextSpan behavior, all bidi edge cases, PDF shaping/extraction, or print parity. Do not treat the exploratory fixture as proof of untested shared-corpus cases.
 
 **Next handset fixture:** a combined Arabic diacritics/shadda/tanween/hamza and mixed-English case is prepared in chat but **not yet executed**; do not record a result until its screenshot is received. Continue using a disposable test document. No application source, template geometry, schema v1, dependency, PR, issue or branch ref was changed. PR #24 remains open/draft/unmerged; Text Engine remains not production-approved.
+
+
+## T01-COMBO-01 — handset diacritics/mixed-script visual check (2026-11-20)
+
+Evidence: one user-supplied screenshot from the installed handset app. The displayed text contains Arabic with visible diacritics, shadda in the word الشدة, hamza-bearing forms, the English token "Education" in parentheses, and multi-line Arabic/Latin mixed text. Visual inspection shows readable Arabic shaping, legible Latin text, expected RTL/LTR presentation, and no obvious diacritic collision, clipping, or line overlap in the visible area.
+
+**Disposition: PARTIAL PASS.** The screenshot does not show the complete prepared fixture: the intended examples كِتابٌ، كِتابًا، كِتابٍ and لَمْ يَكْتُبْ are absent from the rendered text. Therefore the three tanween forms and the targeted sukoon case were not actually exercised and must remain unverified. Do not record a full pass for tanween or sukoon. Other visible elements are visual passes only, not exhaustive shaping conformance.
+
+Handset model, Android version, exact build metadata read from the app, and font identity remain unrecorded. No app source, template geometry, schema v1, dependency, PR, issue, or branch ref was changed. PR #24 remains open/draft/unmerged; Text Engine remains not production-approved.
