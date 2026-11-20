@@ -245,7 +245,7 @@ class QuestionSidePanelsPainter extends CustomPainter {
 
     final groups = logicalGroupsOnPage(questions);
     final dividerPaint = Paint()
-      ..color = const Color(0xFF7B2D8C)
+      ..color = const Color(0xFF9B1DBE)
       ..strokeWidth = dividerStrokeWidth
       ..strokeCap = StrokeCap.square;
 
