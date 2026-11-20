@@ -14,16 +14,19 @@ class QuestionSidePanels extends StatelessWidget {
     super.key,
     required this.questions,
     this.questionLabels = const {},
+    this.isEnglish = false,
   });
 
   final List<ExamElement> questions;
   final Map<String, String> questionLabels;
+  final bool isEnglish;
 
   @override
   Widget build(BuildContext context) => CustomPaint(
         painter: QuestionSidePanelsPainter(
           questions,
           questionLabels: questionLabels,
+          isEnglish: isEnglish,
         ),
       );
 }
@@ -32,10 +35,12 @@ class QuestionSidePanelsPainter extends CustomPainter {
   const QuestionSidePanelsPainter(
     this.questions, {
     this.questionLabels = const {},
+    this.isEnglish = false,
   });
 
   final List<ExamElement> questions;
   final Map<String, String> questionLabels;
+  final bool isEnglish;
 
   static const double pageWidth = 595;
   static const double pageHeight = 842;
@@ -159,8 +164,9 @@ class QuestionSidePanelsPainter extends CustomPainter {
   /// A logical question receives its ordinal only on the page where it first appears.
   static Map<String, String> questionLabelsForPage(
     List<ExamPage> pages,
-    int pageIndex,
-  ) {
+    int pageIndex, {
+    bool isEnglish = false,
+  }) {
     final ordinals = <String, int>{};
     final labels = <String, String>{};
     for (var index = 0; index <= pageIndex && index < pages.length; index++) {
@@ -175,7 +181,7 @@ class QuestionSidePanelsPainter extends CustomPainter {
         final isContinuation = previouslySeen.contains(id);
         final ordinal = ordinals.putIfAbsent(id, () => ordinals.length + 1);
         if (index == pageIndex) {
-          labels[id] = isContinuation ? '' : questionNumberLabel(ordinal);
+          labels[id] = isContinuation ? '' : questionNumberLabel(ordinal, isEnglish: isEnglish);
         }
       }
     }
@@ -183,8 +189,18 @@ class QuestionSidePanelsPainter extends CustomPainter {
   }
 
   /// Generates the right capsule label from the question's reading-order index.
-  static String questionNumberLabel(int number) {
+  static String questionNumberLabel(int number, {bool isEnglish = false}) {
     if (number < 1) throw ArgumentError.value(number, 'number');
+    if (isEnglish) {
+      const englishOrdinals = [
+        'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight',
+        'Nine', 'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen',
+        'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen', 'Twenty',
+      ];
+      return number <= englishOrdinals.length
+          ? 'Question ${englishOrdinals[number - 1]}'
+          : 'Question $number';
+    }
     if (number <= _arabicOrdinals.length) {
       return 'السؤال ${_arabicOrdinals[number - 1]}';
     }
@@ -247,9 +263,14 @@ class QuestionSidePanelsPainter extends CustomPainter {
         isBold: source.isBold,
         isItalic: source.isItalic,
         textAlignment: source.textAlignment,
-        sideLabelRight: questionLabels[source.questionGroupId ?? source.id] ??
-            questionNumberLabel(index + 1),
-        sideLabelLeft: source.sideLabelLeft,
+        sideLabelRight: isEnglish
+            ? source.sideLabelLeft
+            : questionLabels[source.questionGroupId ?? source.id] ??
+                questionNumberLabel(index + 1),
+        sideLabelLeft: isEnglish
+            ? questionLabels[source.questionGroupId ?? source.id] ??
+                questionNumberLabel(index + 1, isEnglish: true)
+            : source.sideLabelLeft,
         questionGroupId: source.questionGroupId,
       );
 
@@ -313,7 +334,7 @@ class QuestionSidePanelsPainter extends CustomPainter {
           fontWeight: FontWeight.w700,
         ),
       ),
-      textDirection: TextDirection.rtl,
+      textDirection: isEnglish ? TextDirection.ltr : TextDirection.rtl,
       textAlign: TextAlign.center,
       maxLines: 1,
     )..layout();
@@ -331,5 +352,7 @@ class QuestionSidePanelsPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant QuestionSidePanelsPainter oldDelegate) =>
-      oldDelegate.questions != questions;
+      oldDelegate.questions != questions ||
+      oldDelegate.questionLabels != questionLabels ||
+      oldDelegate.isEnglish != isEnglish;
 }
