@@ -147,3 +147,32 @@ A successful widget test or APK build does not establish Android IME behavior, P
 **Text Engine: OPEN.** Requirements v1.2 is the authority. Native Flutter text is the baseline candidate; Quill and PDF shaping packages remain challengers. Schema v1 is frozen. No production code, migration, dependency, PDF export or template change is authorized by this draft.
 
 **Phase 2: NOT CLOSED. Phase 3: NOT STARTED / DEFERRED.**
+
+
+---
+
+## 11. Candidate package and toolchain evidence snapshot (2026-11-20)
+
+This is a metadata/source-document check, not a runtime PoC or adoption decision.
+
+| Candidate | Current published metadata / claims | Compatibility and risk | Disposition |
+|---|---|---|---|
+| Flutter stable | Flutter 3.50.0 bundles Dart 3.14.0 (released 2026-11-11; see [Flutter What's New](https://docs.flutter.dev/release/whats-new)). | Current CI uses the unpinned `stable` channel; record the actual toolchain used for each run before making SDK-sensitive decisions. | Toolchain baseline to pin/record. |
+| `flutter_quill` 11.6.0 | MIT; pub.dev metadata lists minimum Dart 3.12 and a broad dependency graph including Delta, localization, HTML conversion and native bridge packages. [Package](https://pub.dev/packages/flutter_quill) · [Versions](https://pub.dev/packages/flutter_quill/versions) | Raises the project's declared minimum SDK floor from its current `>=3.4.0` if adopted. RTL cursor/selection/IME and adapter mapping still require device tests. | Rich-editor challenger only. |
+| `pdf_text_shaper` 1.1.1 | Apache-2.0; HarfBuzz FFI shaping; docs claim Arabic/Persian support, fallback fonts, line wrapping, vector glyph paths and an optional invisible Unicode text layer. [API/docs](https://pub.dev/documentation/pdf_text_shaper/latest/) · [License](https://pub.dev/packages/pdf_text_shaper/license) | Requires Dart 3.13+ and documents `pdf: ^3.13.0`; current app uses `pdf: ^3.11.3`. It depends on `ffi`/`harfbuzz_ffi`, supports Android but not Web, and its docs explicitly say complex nested mixed-bidi is not a complete Unicode Bidi Algorithm implementation. Vector paths can increase file size; invisible text is described as a pragmatic extraction bridge, not a custom CID/ToUnicode shaper. | Best PDF shaping PoC candidate so far, **not selected**. Requires SDK and `pdf` dependency review plus release/ABI/Arabic/PDF tests. |
+| `arabic_pdf_fixer` 1.0.0 | Apache-2.0 facade over `pdf_text_shaper`; pub.dev shows an unverified publisher and one stable version. [Package](https://pub.dev/packages/arabic_pdf_fixer) · [Versions](https://pub.dev/packages/arabic_pdf_fixer/versions) | Adds a wrapper without a separate shaping engine; publisher provenance and maintenance history are weakly evidenced. | **Do not adopt by default**; evaluate the underlying shaper directly first. |
+
+The latest `pdf_text_shaper` documentation's install example requires `pdf ^3.13.0`; the app currently pins the compatible range `pdf ^3.11.3`. The current stable Flutter/Dart release is new enough for the package's Dart floor, but adopting it would intentionally raise the project's supported minimum SDK and require a PDF dependency upgrade. Do not change `pubspec.yaml` until a controlled branch PoC proves the benefit and the minimum-toolchain policy is approved.
+
+## 12. Kashida / Tatweel evidence and unresolved product policy
+
+- Unicode classifies U+0640 ARABIC TATWEEL as **Join_Causing**; unlike dual-joining letters, it does not change its own shape. See [Unicode Core Specification — Arabic joining types](https://www.unicode.org/versions/Unicode16.0.0/core-spec/chapter-9/).
+- W3C Arabic Layout Requirements explains that U+0640 has a visible glyph and enforces joining behavior; see [Arabic & Persian Layout Requirements](https://www.w3.org/TR/alreq/).
+- W3C's justification guidance warns that simplistic insertion of U+0640 at candidate points can look poor and can affect copy/paste and search; see [Approaches to full justification](https://www.w3.org/International/articles/typography/justification.en.html).
+
+Therefore REQ-TEXT-006 must not be reduced to “insert U+0640 anywhere between Arabic letters.” The product decision must distinguish:
+1. **Authored Tatweel:** the user explicitly inserts U+0640; preserve it as part of the source text and verify joining/font behavior.
+2. **Layout-time kashida:** a justification engine chooses typographically valid opportunities for a particular line/font; any visual insertion must not silently mutate the canonical source. Copy/search/PDF extraction behavior must be defined.
+3. **Letterform elongation:** a more advanced typographic operation may alter glyph forms without simply inserting a Unicode character; this is outside the current implementation scope until explicitly specified.
+
+The corpus must include dual-joining and right-joining letters, non-joining characters, diacritics (transparent to joining), ZWNJ boundaries, punctuation/digits, ligatures, line breaks, copy/paste and PDF extraction. The manual-versus-automatic behavior remains **OPEN**; no implementation is authorized by the requirement alone.
