@@ -44,6 +44,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
   late final FocusNode _subjectFocus;
   late List<ExamPage> _pages;
   late ExamSheetSettings _sheetSettings;
+  late String _examLanguage;
   int _pageIndex = 0;
   ExamPage get _page => _pages[_pageIndex];
   bool _saving = false;
@@ -60,6 +61,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     _subjectFocus = FocusNode()..addListener(_saveMetadataOnBlur);
     _pages = List<ExamPage>.of(widget.document.pages);
     _sheetSettings = widget.document.sheetSettings;
+    _examLanguage = widget.document.examLanguage;
     if (widget.startWithPdfImport) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) _importPdf(replaceCurrentPage: true);
@@ -94,7 +96,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     schemaVersion: widget.document.schemaVersion,
     pages: _pages,
     sheetSettings: _sheetSettings,
-    examLanguage: widget.document.examLanguage,
+    examLanguage: _examLanguage,
   );
 
   Future<void> _save({bool quiet = false}) async {
@@ -408,7 +410,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
       y: question ? nextY : 185 + _page.elements.length * 62.0,
       width: question ? 475 : 500, height: question ? 54 : 42,
       fontSize: question ? 18 : null,
-      textAlignment: question && widget.document.isEnglish ? 'left' : 'right',
+      textAlignment: question && _examLanguage == 'en' ? 'left' : 'right',
       content: '',
     );
     _setElements([..._page.elements, element]);
@@ -452,6 +454,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
           _title.text = embeddedProject.title;
           _subject.text = embeddedProject.subject;
           _sheetSettings = embeddedProject.sheetSettings;
+          _examLanguage = embeddedProject.examLanguage;
           _pageIndex = 0;
           
           _dirty = true;
