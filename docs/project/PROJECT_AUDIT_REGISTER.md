@@ -815,3 +815,10 @@ The initial proposed multilingual fixture was rejected by the handset editor bec
 ## T05-01 — first handset attempt invalidated by input-copy error (2026-11-20)
 
 A screenshot was submitted, but the user clarified that they copied the entire assistant message rather than only the intended multilingual fixture. Mark this attempt **INVALID / NOT EVALUATED**; do not assign pass or fail to multilingual rendering from this screenshot. The intended fixture remains pending. No app source, template geometry, schema v1, dependency, PR, issue, or branch ref was changed. Do not alter official page dimensions to accommodate test content.
+
+
+## T05-01 — correction: screenshot is valid multilingual fixture evidence (2026-11-20)
+
+Correction to the preceding INVALID / NOT EVALUATED note: on reinspection, the user-provided screenshot does contain the multilingual test fixture (Arabic, English, French with accented characters, Western and Arabic-Indic digits, percentage, arithmetic symbols, parentheses, and quotation marks). The user clarified that the fixture had already been entered; the assistant incorrectly asked for it again. The screenshot is valid evidence and the attempt must not remain classified as invalid.
+
+**Disposition: PARTIAL PASS (visual, fixture-scoped).** Arabic, English, and French text are legible; accented French characters render; numbers and symbols are visible; no obvious clipping or glyph collision is seen. However, continuation-line alignment/wrapping in the English and French runs merits a focused follow-up before claiming robust mixed-direction paragraph behavior. Do not request re-entry of the same fixture. No app source, template geometry, schema v1, dependency, PR, issue, or branch ref was changed. PR #24 remains open/draft/unmerged; Text Engine remains not production-approved.
