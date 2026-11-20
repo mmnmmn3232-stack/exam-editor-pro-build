@@ -506,3 +506,34 @@ The existing `text_rtl_poc_test.dart` covers constrained Arabic RTL wrapping/mea
 No production code, schema, package dependency, PDF exporter, template asset, branch merge, PR state or issue state was changed in this kickoff. Issue #22 remains deferred to its specified later build. The approved template remains protected.
 
 **Phase 2 status: OPEN / IN PROGRESS. Phase 3: NOT STARTED / DEFERRED.**
+
+
+---
+
+## 18. Text Engine contract draft and candidate evidence (2026-11-20)
+
+### 18.1 Clean Phase 2 work branch
+
+- Created `phase-2/text-engine-v1.2` from main head `b482aed0d123cd825d827673df2fd4987f28cc60`.
+- Current head: `81f621169e7b6fc858f3e5a499a931a4a8501230`; comparison to main: **3 ahead / 0 behind**.
+- Its only changes are the new `docs/architecture/PHASE-2_TEXT_ENGINE_CONTRACT_DRAFT.md` and a branch-local CI workflow filter that enables pushes to `phase-2/**`. No application source, schema, dependency, asset or template file changed.
+- The branch is cleanly based on the installed/tested baseline and the current approved requirements v1.2. The older `phase-2-engine-map` branch remains a separate, diverged research reference and is not merged.
+
+### 18.2 Text Engine design findings
+
+- The contract draft is explicitly **not approved for production implementation**. It preserves schema v1 and treats a richer text-block/run model as a future versioned design.
+- Current candidates: Flutter native Text/TextPainter/EditableText remains the baseline; Quill is a challenger; PDF shaping is a separate evaluation.
+- Current package metadata snapshot:
+  - `flutter_quill` 11.6.0 is MIT and requires Dart 3.12.
+  - `pdf_text_shaper` 1.1.1 is Apache-2.0, requires Dart 3.13+, documents `pdf ^3.13.0`, and uses `ffi`/`harfbuzz_ffi`. It supports Android, but the documentation says complex nested mixed-bidi is not a complete Unicode Bidi Algorithm implementation and that vector glyph paths can increase PDF size. The app currently uses `pdf ^3.11.3` and declares a lower Dart SDK bound of 3.4.0; adoption would require a deliberate SDK-floor and PDF dependency decision.
+  - `arabic_pdf_fixer` 1.0.0 is an unverified-publisher wrapper over `pdf_text_shaper`; it is not selected.
+  - Current stable Flutter 3.50.0 bundles Dart 3.14.0. The repository workflow uses an unpinned `stable` channel; record the exact toolchain on candidate PoC runs.
+- Kashida evidence: Unicode classifies U+0640 as Join_Causing; W3C warns that naive Tatweel insertion can look poor and affect copy/paste/search. REQ-TEXT-006 therefore needs an explicit manual-source versus layout-time-justification policy. Do not mutate canonical source text silently.
+- No package has been installed or selected. No production code, schema, PDF exporter or template was changed.
+
+### 18.3 CI status and next gate
+
+- Branch-local workflow filter now includes `phase-2/**`; it is not a main-branch workflow change.
+- The run for the workflow-filter commit `db25c616` was in progress when checked; the latest run for the evidence addendum commit `81f62116` was pending. Do not report either as passed until GitHub records completion.
+- Next Text Engine gate: review the contract, resolve the kashida policy, extend the shared corpus, then run candidate PoCs and device/PDF/print evidence separately.
+- Phase 2 remains **OPEN**; Phase 3 remains **NOT STARTED / DEFERRED**.
