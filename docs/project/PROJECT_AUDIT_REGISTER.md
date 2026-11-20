@@ -575,3 +575,31 @@ Both branch heads were checked against their recorded exact commits: `phase-2/te
 - **Phase 2: OPEN / ACTIVE.** Current first gate remains Text Engine contract/corpus alignment against approved requirements v1.2, including mixed Arabic/Latin runs, paragraph direction, cursor/selection/IME behavior, kashida policy and separate PDF shaping evidence.
 - **Phase 3: NOT STARTED / DEFERRED.** Keep `rebuild/feature-parity-audit` separate; do not mix Phase 3 parity work into Phase 2.
 - BASELINE 01 and its user-confirmed template geometry remain protected. No template, geometry, application source, dependency, PR, issue or branch-ref change is authorized by this documentation update.
+
+
+## 20. Native Flutter test expansion and CI evidence checkpoint (2026-11-20)
+
+### 20.1 Owner-approved operating decision
+- Record the green CI checkpoint for the exact validated commit; keep PR #24 open as a draft and do not merge it.
+- Text Engine remains **not approved for production**.
+- `schema v1`, production source and approved template geometry remain frozen.
+- Expand the shared 102-case corpus incrementally, with independent evidence tracks for CI, physical Android, PDF/preview and print.
+
+### 20.2 Test assets and current counts
+- PR #24: `https://github.com/Xhdkxnnd/exam-editor-pro/pull/24`; state open, draft=true, merged=false; base `main`; head branch `phase-2/native-flutter-test-starter-verify`.
+- Native starter: `test/engine_poc/native_text_engine_corpus_test.dart`; 33 test cases authored after adding 16 cases to the original 17.
+- Shared matrix: `docs/architecture/PHASE-2_SHARED_TEXT_TEST_CORPUS.md`; 102 planned cases across ten suites; still open.
+- Contract: `docs/architecture/PHASE-2_TEXT_ENGINE_CONTRACT_DRAFT.md`; review disposition remains reviewed with open items, not production-approved.
+
+### 20.3 CI evidence and limitations
+- Original 17-case starter checkpoint: commit `a099abbc64e9f02f8d4ed98f7f9fef8f48936c13`; successful Flutter CI run `44788583066` (same exact head SHA). Analyze, Test, Release APK build and artifact upload passed.
+- Expansion: 16 additional cases authored; total 33. These new cases are not passed until CI executes the latest head.
+- Run `44791102491` on intermediate commit `a3af7a0db2be5a900197e6a27ef6c689331968db` was cancelled during rapid updates; it is not a test failure.
+- Run `44791135088` was in progress on intermediate commit `3602ebe87dc8375ccfc9784d8c8c0ef8476ed6b2`. Contract text was subsequently updated, producing latest head `84f19bfae45bc2f33114b5cdb9cb0a97885228fc`; require a green run for that exact SHA before marking the expansion executed/passed.
+- CI does not establish physical Android keyboard/IME/caret/selection, visual bidi correctness, automatic-kashida quality/performance, PDF shaping/extraction/parity or physical print.
+
+### 20.4 Scope and next gate
+- PR #24 changes only three paths: Text Engine contract draft, shared test corpus, and native test starter.
+- No production source, dependency, schema, PDF pipeline, template geometry or Phase 3 feature was changed.
+- Next: verify CI at the exact latest head, then continue adding bounded test coverage from the 102-case matrix. Keep device, PDF and print evidence separate.
+- Repository inventory remains CLOSED; Phase 2 remains OPEN / ACTIVE; Phase 3 remains NOT STARTED / DEFERRED.
