@@ -384,3 +384,26 @@ Candidate capabilities:
 Strategic value: move beyond page-based exam composition toward assessment authoring and design, while retaining E7 as the owning engine. This could materially differentiate the product, but depends on stable question/document models, metadata, validation rules, and a clear target-user workflow.
 
 Sequencing: do not add this to the first-update implementation scope by default. First complete Phase 2 and stabilize the core editor, text, persistence, and PDF/print foundations. Then define Assessment Design requirements and data contracts as a separate scoped capability. No schema v1 changes, new engine, or implementation is authorized by this note.
+
+
+## Handset test session prepared — Arabic shaping and diacritics (2026-11-20)
+
+Next active task: prepare and begin real-device visual verification of the installed BASELINE 01, starting with Arabic shaping/diacritics because these are prerequisites for later mixed-bidi, cursor/selection, wrapping, and editing checks.
+
+Scope for the first handset session:
+- Test IDs: T01-01, T01-02, T01-03, T01-04, T01-05, T01-09.
+- Inspect Arabic letter joining and non-joining, glyph forms, diacritic placement/visibility, clipping/overlap, and narrow-width/long-paragraph wrapping.
+- Use a temporary test document or disposable copy only. Do not edit the approved official template or overwrite existing user work.
+- Record device model, Android version, app/build identity (BASELINE 01 commit f9262d223f78e7f15d7898201ce00cb87fce2b2), selected font if visible, exact fixture, result (Pass/Fail/Blocked), and screenshot evidence.
+- Keep handset results separate from PR #24's authored Flutter widget tests and CI. The PoC test source checks source retention and layout metrics in several T01 cases; those checks do not prove rendered glyph shaping or visual diacritic placement.
+- Do not infer a pass from opening the app or from a screenshot that does not show the tested fixture clearly.
+
+Prepared visual fixtures:
+1. T01-01 general Arabic paragraph / wrapping: السؤال الأول: اشرح العلاقة بين الكتلة والطاقة، ثم اذكر مثالًا من الحياة اليومية.
+2. T01-02 joining-letter context: بابٌ نورٌ
+3. T01-03 non-joining-letter context: درس زار ورد
+4. T01-04 diacritics: مُعَلِّمٌ يَقْرَأُ النَّصَّ
+5. T01-05 shadda and vowel marks: الشَّمْسُ مُشْرِقَةٌ
+6. T01-09 long paragraph: repeat fixture 1 several times in a narrow text area; inspect line breaks, mark attachment, clipping, and paragraph height.
+
+Current state: session protocol and fixtures prepared; no handset test has yet been executed or passed. Await user-provided device/build details and visual evidence for result recording. No production code, template geometry, schema v1, or PR #24 state changed.
