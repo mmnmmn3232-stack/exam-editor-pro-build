@@ -623,3 +623,44 @@ A recount of test declarations confirms 17 newly added cases and **34 authored c
 - No production source, dependencies, schema, PDF pipeline, template geometry, or Phase 3 work was changed by this checkpoint. Schema v1 remains frozen.
 
 **Disposition:** retain PR #24 for review; next evidence gates remain any required physical Android checks and separate PDF/print validation. Repository inventory CLOSED; Phase 2 OPEN / ACTIVE; Phase 3 NOT STARTED / DEFERRED.
+
+
+## 21. Review of native text test results and handset evidence gates (2026-11-20)
+
+### 21.1 Exact CI checkpoint
+- PR #24 is open, draft=true, merged=false; head `e282615785abcab664a15226419d1d388d8a1a8b`.
+- Workflow run `44791398754` completed successfully on the exact PR head. Job `verify` passed Analyze, Test, Build APK and Upload APK.
+- The source contains 34 test declarations: 33 with shared-corpus IDs and one supporting probe `NATIVE-EDIT-01`. CI success proves execution of the Flutter test command on this commit, not acceptance of all 102 planned cases.
+
+### 21.2 Traceability defects found
+| Test declaration | Current assertion scope | Matrix definition | Disposition |
+|---|---|---|---|
+| T02-06 | Styled TextSpan/source retention | Nested mixed-direction punctuation | ID mapping mismatch; do not count as T02-06 coverage |
+| T05-09 | Larger font size increases line-box height | Line-height variation | Partial/incorrect mapping; requires a distinct line-height fixture |
+| T07-01 | TextField accepts mixed Arabic/Latin and checks end selection | Visual caret movement in Arabic | Widget smoke test only; not caret-movement acceptance |
+| NATIVE-EDIT-01 | TextField accepts precomposed Arabic with tashkeel | No shared corpus ID | Supporting probe; keep separate from 102-case count |
+
+### 21.3 Handset visual verification plan — not yet executed
+- Arabic shaping/diacritics: T01-01, T01-02, T01-03, T01-04, T01-05, T01-09.
+- Mixed bidi/URLs/email: T02-01, T02-03, T02-04. Matrix T02-06 additionally needs a new nested-punctuation visual fixture; the current test does not cover it.
+- Digits and mathematical order: T03-01, T03-02, T03-03, T03-05, T03-06, T03-07, T03-09.
+- Layout and wrapping: T05-01 to T05-05, T05-07, T05-08 and T05-09. Inspect exact line breaks, line boxes, whitespace and clipping.
+- Physical editing: T07-01 and NATIVE-EDIT-01 need actual Android keyboard/IME follow-up. Also test visual caret movement in RTL/LTR runs, backspace/delete at grapheme boundaries, selection and keyboard-language switching; these behaviors are not proven by tester.enterText.
+- Manual Tatweel: T04-01 requires visible shaping inspection as well as source preservation. Automatic kashida has no executable acceptance test in the current 34 declarations.
+- Persistence on handset: T02-09, T08-01, T08-03 and T08-04 can be smoke-checked through save/close/reopen; do not confuse data round-trip with visual parity.
+
+### 21.4 Separate evidence still missing
+- Real-device keyboard/IME composition and language switching.
+- Full visual bidi, Arabic shaping and selection/caret behavior.
+- Font fallback and missing-glyph reporting.
+- Automatic-kashida visual quality, source immutability and benchmark comparison.
+- PDF glyph shaping, searchable text/extraction, font embedding and preview/PDF parity.
+- Physical 100% print, margins and clipping.
+
+No handset, PDF or physical-print test is claimed as executed by this review. Each result must record device/build/toolchain/font/fixture and an inspectable evidence artifact. Keep CI, Android, persistence, PDF and print evidence classes separate.
+
+### 21.5 Controls and next gate
+- No production code, template geometry, dependencies, schema v1, PDF pipeline or PR state was changed.
+- PR #24 remains open/draft/unmerged; Text Engine is not production-approved.
+- Repository inventory remains CLOSED; Phase 2 OPEN/ACTIVE; Phase 3 NOT STARTED/DEFERRED.
+- Next: execute the handset visual checklist, correct the three traceability mismatches, then update the 102-case matrix only where the corresponding evidence exists.
