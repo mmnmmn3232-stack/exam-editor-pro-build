@@ -159,7 +159,7 @@ class _TemplateTextLayer extends CustomPainter {
     required String defaultLabel,
     String fallbackValue = '',
   }) {
-    final colonIndex = rawText.indexOf(':') >= 0
+    final colonIndex = rawText.contains(':')
         ? rawText.indexOf(':')
         : rawText.indexOf('：');
     final label = colonIndex >= 0
@@ -274,7 +274,7 @@ class _TemplateTextLayer extends CustomPainter {
         top: 116,
         rawText: settings.examTime.isEmpty
             ? 'الزمن:'
-            : 'الزمن: ' + settings.examTime,
+            : 'الزمن: ${settings.examTime}',
         defaultLabel: 'الزمن:',
       ),
 
