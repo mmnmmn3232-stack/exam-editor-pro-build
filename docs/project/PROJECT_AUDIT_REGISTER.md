@@ -469,3 +469,40 @@ The inventory now accounts for:
 No source code, template asset, branch ref, PR state, or issue state was changed. Open PRs/issues and historical branches remain on GitHub; their cleanup is not required to close this inventory and remains an explicit owner decision.
 
 **Next project stage:** proceed to Phase 2 only. Phase 2 is still **NOT CLOSED**; the inventory closure is not a Phase 2 approval. Phase 3 remains **NOT STARTED / DEFERRED**.
+
+
+---
+
+## 17. Phase 2 kickoff — Text Engine v1.2 alignment (2026-11-20)
+
+**Phase 2 is now the active stage following formal inventory closure.** This is a kickoff/research checkpoint, not a Phase 2 closure or production implementation approval.
+
+### 17.1 Current Phase 2 branch state
+
+- Research branch: `phase-2-engine-map`.
+- Latest branch head after the documentation checkpoint: `2274520dba722aac8cc1ffbe85043ceb5bfa94b6`.
+- Compared with main at `b2baf67ab157bdbd2460853117520b5163ec07a5`: **171 ahead / 35 behind**. It remains diverged and must not be merged wholesale.
+- Four Phase 2 documentation files were refreshed and fetched back successfully: Text Engine Research, Roadmap Progress Audit, Final Closure Review, and Project Handoff/Continuity.
+- The branch-local `docs/requirements/REQUIREMENTS_SPEC.md` is v1.1 and is historical. The authoritative approved specification is `REQUIREMENTS_SPEC_v1.2.md` on main (blob `f2111fc2f8999d3a4c9b521140ccbfb56772cc9e`). New Phase 2 work must follow v1.2.
+- Latest CI for the new Phase 2 documentation head was in progress at inspection (run `44778284841`). Earlier code/research head `7b0be7bc` passed run `44625494862`, including Analyze, Test, release APK build and artifact upload; artifact ID `14579586553`, size 31,393,195 bytes. This earlier run is scoped to its exact commit and is not a handset/PDF/print acceptance result.
+
+### 17.2 Text Engine source-backed gap assessment
+
+| Requirement / concern | Current evidence | Status |
+|---|---|---|
+| Arabic RTL and English LTR | `ExamDocument.examLanguage` persists `ar`/`en` at exam level; editor uses that value for question direction. | **PARTIAL** — no per-paragraph direction or mixed-direction run model. |
+| Mixed Arabic/Latin content | Text PoC covers a mixed string in a TextField; main renderer selects direction at exam level. | **OPEN** — cursor/selection/IME boundaries and nested runs not proven on physical Android. |
+| Persisted rich text | Main `ExamElement` stores content, fontSize, bold, italic and textAlignment. | **OPEN** — no persisted text runs, font family, paragraph direction, line-height/baseline or shaping metadata. |
+| Arabic kashida — REQ-TEXT-006 | Approved in v1.2 as verify-required. No source/test evidence of a kashida workflow was found in main. | **OPEN** — behavior and allowed insertion/justification policy must be specified and tested. |
+| Preview/PDF shaping | Main PDF export captures the rendered widget as PNG on fixed A4. | **BLOCKED for parity evidence** — current output cannot prove selectable text, PDF shaping or embedded-font metrics. |
+| Text renderer candidate | Native Flutter Text/TextSpan/TextPainter/EditableText is the baseline; Quill is a challenger; `pdf_text_shaper` is a PDF PoC candidate only. | **RESEARCH ONLY** — no package selected or installed. |
+
+The existing `text_rtl_poc_test.dart` covers constrained Arabic RTL wrapping/measurement, styled spans and basic editable-field input. Phase 2 CI passed for an earlier exact branch head, but this does not prove physical Android cursor/IME behavior, kashida, persisted text semantics, or PDF/print parity.
+
+### 17.3 Current next task
+
+**Text Engine contract and corpus alignment against requirements v1.2.** Define a minimal versioned text-block/run contract while keeping schema v1 frozen; extend the shared corpus to Arabic punctuation/diacritics/kashida, mixed Arabic–Latin runs, English paragraphs in Arabic exams, numerals, narrow-width wrapping, selection/caret, paste and IME composition; compare native Flutter with Quill only if the baseline cannot satisfy the required editing operations; evaluate PDF shaping separately. Record authored tests, executed CI, Android device evidence, PDF inspection and physical print as separate evidence classes.
+
+No production code, schema, package dependency, PDF exporter, template asset, branch merge, PR state or issue state was changed in this kickoff. Issue #22 remains deferred to its specified later build. The approved template remains protected.
+
+**Phase 2 status: OPEN / IN PROGRESS. Phase 3: NOT STARTED / DEFERRED.**
