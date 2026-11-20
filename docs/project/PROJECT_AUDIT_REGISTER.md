@@ -728,3 +728,20 @@ Recorded user interest in a potentially high-impact expansion of E7: searchable/
 Classification: candidate E7 capability, not an approved eighth engine, not part of the committed first-update scope, and not implementation authorization. Its value is shifting the product from document composition toward assessment design. Dependencies include stable question/document models, metadata and validation contracts, and a defined target-user workflow.
 
 Required sequence: close Phase 2 and stabilize core editor/text/persistence/PDF-print foundations first; then scope Assessment Design separately. No schema v1 or production code changes are authorized.
+
+
+## 26. Real-device Arabic/diacritics session prepared (2026-11-20)
+
+**Status: PREPARED / NOT YET EXECUTED.** First handset gate is T01-01, T01-02, T01-03, T01-04, T01-05, and T01-09 on the user's installed BASELINE 01 (f9262d223f78e7f15d7898201ce00cb87fce2b2).
+
+Visual inspection targets: joining and non-joining letter forms, Arabic shaping, diacritic attachment/visibility, clipping/overlap, narrow-width wrapping, and long-paragraph layout. Prepared fixtures:
+- T01-01: السؤال الأول: اشرح العلاقة بين الكتلة والطاقة، ثم اذكر مثالًا من الحياة اليومية.
+- T01-02: بابٌ نورٌ
+- T01-03: درس زار ورد
+- T01-04: مُعَلِّمٌ يَقْرَأُ النَّصَّ
+- T01-05: الشَّمْسُ مُشْرِقَةٌ
+- T01-09: repeat the T01-01 paragraph several times in a narrow text area.
+
+Use a temporary/disposable document, never the approved template or existing work. For each case record handset model, Android version, exact app/build identity, font if known, fixture, Pass/Fail/Blocked, and screenshot evidence. PR #24 widget tests and CI are separate evidence; source-string retention or TextPainter metrics do not prove visual shaping/diacritic placement.
+
+No real-device test has been run yet. Do not mark any case passed until the user supplies clear device evidence. No app code, template, schema v1, or PR #24 status changed.
