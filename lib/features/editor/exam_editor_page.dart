@@ -705,13 +705,13 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
         padding: EdgeInsets.symmetric(horizontal: 14 * scale),
         child: Text(
           element.content,
-          textDirection: widget.document.isEnglish ? TextDirection.ltr : TextDirection.rtl,
+          textDirection: _examLanguage == 'en' ? TextDirection.ltr : TextDirection.rtl,
           textAlign: alignment,
           style: style,
         ),
       );
     }
-    return Text(element.content, textDirection: widget.document.isEnglish ? TextDirection.ltr : TextDirection.rtl,
+    return Text(element.content, textDirection: _examLanguage == 'en' ? TextDirection.ltr : TextDirection.rtl,
       textAlign: alignment, style: style);
   }
 
@@ -796,7 +796,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
         initialItalic: source.isItalic,
         initialAlignment: source.textAlignment,
         initialSideLabelLeft: source.sideLabelLeft,
-        isEnglish: widget.document.isEnglish,
+        isEnglish: _examLanguage == 'en',
         title: 'تحرير السؤال',
       )),
     );
@@ -1065,12 +1065,12 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
                           questions: _page.elements
                               .where((element) => element.type == 'question')
                               .toList(),
-                          isEnglish: widget.document.isEnglish,
+                          isEnglish: _examLanguage == 'en',
                           questionLabels:
                               QuestionSidePanelsPainter.questionLabelsForPage(
                             _pages,
                             _pageIndex,
-                            isEnglish: widget.document.isEnglish,
+                            isEnglish: _examLanguage == 'en',
                           ),
                         ),
                       ),
