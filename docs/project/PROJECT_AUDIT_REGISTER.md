@@ -719,3 +719,12 @@ Recorded a provisional first-update scope for planning: stabilize the existing e
 This is a planning proposal, not implementation approval. Phase 2 remains open; Phase 3 remains deferred. No eighth engine, cloud collaboration, institutional administration, analytics, automatic exam generation, schema v1 change, template-coordinate change, production text-engine adoption, or PR #24 merge is authorized by this entry.
 
 Evidence and acceptance must distinguish CI from physical Android, PDF, and printer validation. The scope remains provisional pending confirmation of the initial target user segment.
+
+
+## 25. Assessment Design — strategic capability candidate (2026-11-20)
+
+Recorded user interest in a potentially high-impact expansion of E7: searchable/classifiable question bank; learning-objective and topic tagging; assessment blueprint for marks and difficulty distribution; balanced question selection and exam assembly; multiple exam forms; and coverage/balance validation.
+
+Classification: candidate E7 capability, not an approved eighth engine, not part of the committed first-update scope, and not implementation authorization. Its value is shifting the product from document composition toward assessment design. Dependencies include stable question/document models, metadata and validation contracts, and a defined target-user workflow.
+
+Required sequence: close Phase 2 and stabilize core editor/text/persistence/PDF-print foundations first; then scope Assessment Design separately. No schema v1 or production code changes are authorized.
