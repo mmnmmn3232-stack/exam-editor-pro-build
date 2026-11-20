@@ -35,7 +35,8 @@ Source of requirements: `REQUIREMENTS_SPEC_v1.2.md` on `main`.
 ## 3. Repository and baseline state
 
 - Repository: `Xhdkxnnd/exam-editor-pro`.
-- `main` head at the audit snapshot: `d5e0a17d1067152cf966fedea27fadad61fa646f`.
+- `main` head at the initial requirements snapshot: `d5e0a17d1067152cf966fedea27fadad61fa646f`.
+- Repository-inventory comparison snapshot: `6a8120a04f243e2c0058fd4be2f00b481693534b`; all commits after BASELINE 01 through this snapshot are documentation-only.
 - BASELINE 01 code commit: `f9262d223f78e7f15d7898201ce00cb87fce2b2b`.
 - Requirements-document commit: `d5e0a17d1067152cf966fedea27fadad61fa646f`.
 - Requirements file SHA: `f2111fc2f8999d3a4c9b521140ccbfb56772cc9e`.
@@ -91,7 +92,7 @@ These are architecture findings/decisions in the research branch; they are not p
 ### Phase 3 — Legacy feature parity
 Not started. Branch `rebuild/feature-parity-audit` relates to this later phase. Do not repeat the legacy feature inventory or implement Phase 3 work while closing Phase 2.
 
-## 5. Branch inventory and relationship to main
+## 5. Branch inventory and relationship to main (historical snapshot; see audit register Section 16.2 for the closed inventory)
 
 At the audit snapshot, 25 branches were returned by GitHub branch search (the next page was empty). Key branches and comparison results against `main`:
 
@@ -113,7 +114,7 @@ At the audit snapshot, 25 branches were returned by GitHub branch search (the ne
 
 Do not merge branches based on ahead/behind counts alone. Their merge bases differ, and some PRs contain earlier fixes or unrelated inherited history. Inspect exact head/base SHAs and file patches before any future merge recommendation.
 
-## 6. Pull request inventory
+## 6. Pull request inventory (historical snapshot; see audit register Section 16.3 for the corrected 20-PR inventory)
 
 Individual PR metadata was fetched for the historical set of 19 PRs returned in this audit.
 
@@ -201,20 +202,20 @@ Do not conflate the Phase 2 branch's successful CI artifact with the installed B
 
 ## 10. Detailed audit register\n\nThe detailed source/branch/PR/issue/evidence matrix is maintained separately in `docs/project/PROJECT_AUDIT_REGISTER.md`. That file is the detailed audit source of truth; this handoff document records continuity, operating rules, phase boundaries, and the current resume point. Keep both synchronized after substantive project responses.\n\n## 11. Open work — ordered next actions
 
-1. Finish the read-only audit of exact commit overlap and file-level patch relationships for PRs, especially #18/#19/#20/#21 and older template/PDF PRs. Do not merge or close anything.
-2. Reconcile `main` code baseline, the BASELINE 01 reference branch, and the research branch without moving commits.
-3. Complete the source/test evidence matrix for the seven engines and shared systems, marking each item as source-present, test-authored, CI-executed, handset-tested, PDF-inspected, or print-verified.
-4. Reconcile the living handoff and audit register with any new verified facts.
-5. Continue Phase 2 step 10 only after the evidence inventory is complete. The branch's final closure review explicitly keeps Phase 2 open.
-6. Keep Issue #22 and legacy feature parity out of Phase 2 closure.
-7. Do not begin Phase 3 until a reviewed Phase 2 closure decision is explicitly recorded.
+1. **Repository inventory is closed.** The authoritative read-only snapshot is documented in `docs/project/PROJECT_AUDIT_REGISTER.md`, Section 16. Do not repeat branch/PR/issue discovery unless GitHub state changes.
+2. **Next stage: Phase 2 only.** Resume the seven-engine and shared-system scope using the research and contract records on `phase-2-engine-map`; distinguish research/test source from code on `main`.
+3. Treat BASELINE 01 (`f9262d223f78e7f15d7898201ce00cb87fce2b2`) as the installed, user-tested code baseline. Preserve the approved template and existing behavior.
+4. Continue Phase 2 acceptance work from the first genuinely open engineering gate. Phase 2 is NOT CLOSED; the inventory closure is not an engineering or release approval.
+5. Keep Issue #22 deferred to a later build. Do not merge historical branches or close PRs/issues/delete branches as inventory cleanup.
+6. Keep `rebuild/feature-parity-audit` isolated as Phase 3. Do not start Phase 3 before an explicit Phase 2 closure decision.
+7. After each substantive project response, update both documents on `main` and fetch them back to verify the upload.
 
 ## 12. Work performed in this audit snapshot
 
 - GitHub connector access was confirmed.
 - Read-only repository, branch, PR, issue, document, source, and test inspections were performed.
-- 25 branches were listed; the next branch-search page was empty.
-- 19 PRs were individually fetched for detailed state/head/base metadata.
+- 25 branches were listed; the branch endpoint returned the complete set.
+- All 20 PRs were inventoried; the two non-PR issues (#3 and #22) were fetched and classified.
 - Key branch comparisons against `main` were performed.
 - The seven-engine map and original ten-step review ledger were recovered from `phase-2-engine-map`.
 - The main-branch README, measurement map, font inventory, grade-grid source and grade-grid test were inspected.
@@ -223,41 +224,14 @@ Do not conflate the Phase 2 branch's successful CI artifact with the installed B
 
 ---
 
-## 13. Continuation protocol for the next conversation
+## 13. Continuation protocol
 
 At the start of a new conversation:
-1. Read this document from `main`.
-2. Confirm the current `main` head and refresh any live GitHub states that matter.
-3. Resume at Section 10, action 1, unless the user has given a new priority.
-4. Do not ask the user to repeat project history already captured here.
-5. After each substantive assistant response on the project, update this document with the new decision, evidence, action, or blocker and commit it to `main`.
-6. Verify the uploaded file by fetching it back from GitHub. If verification fails, report that clearly and do not claim successful upload.
-7. Keep the upload documentation-only unless the user separately authorizes application or project-state changes.
+1. Read this document from `main` and read Section 16 of `docs/project/PROJECT_AUDIT_REGISTER.md`.
+2. Confirm the current `main` head and refresh only live facts that materially changed since the closed inventory snapshot.
+3. Do not repeat the completed inventory or ask the user to repeat recorded project history.
+4. Resume with Phase 2 only, preserving BASELINE 01 and the approved template. Do not treat the research branch as merged code.
+5. Keep Phase 3 deferred until Phase 2 receives an explicit reviewed closure decision.
+6. Do not merge/close PRs, close issues, or delete branches without explicit authorization for that specific action.
+7. After each substantive project response, update both documents on `main`, fetch both back, and report the exact verification result. If upload verification fails, say so clearly.
 
-
-## Update — item-level audit expansion and private-repository access (2026-11-20)
-
-- Repository visibility was changed to Private by the user. GitHub connector verification succeeded: repository `Xhdkxnnd/exam-editor-pro`, default branch `main`, visibility `private`, and current connection permissions include read, push and admin.
-- The detailed audit register `docs/project/PROJECT_AUDIT_REGISTER.md` was expanded with item-level results, evidence paths, evidence classifications, status and remaining gates for all seven Phase 2 engines and shared systems.
-- The ten Phase 2 review steps now have individual dispositions and evidence boundaries. Step 10 remains in progress; Phase 2 remains NOT CLOSED.
-- Cross-engine contracts P1–P8 are listed separately with their decisions and implementation gates.
-- Phase 3 is explicitly isolated as NOT STARTED / DEFERRED; its legacy feature-parity branch is not counted toward Phase 2 closure.
-- The audit update is documentation-only. No source code, template asset, branch, PR or issue was modified.
-- Resume point: continue Phase 2 step 10 by reviewing exact commit ancestry and patch overlap for PRs #18/#19/#20/#21 and older template/PDF PRs; do not merge or close anything.
-
-
-## Update — repository inventory formally closed (2026-11-20)
-
-- Completed a fresh read-only inventory against private repository `Xhdkxnnd/exam-editor-pro`.
-- Inventory snapshot code/document reference: `main` at `6a8120a04f243e2c0058fd4be2f00b481693534b`; BASELINE 01 remains `f9262d223f78e7f15d7898201ce00cb87fce2b2`.
-- Verified 25 branches, 20 pull requests, and the two non-PR issues (#3 and #22). The earlier PR inventory omitted merged PR #7; the detailed register corrects this.
-- Verified the current main history after BASELINE 01 consists of documentation-only commits. No application source or template asset was changed after the installed/tested baseline in that ancestry.
-- Confirmed PR #21 was merged as BASELINE 01. PR #18, #19 and #20 are ancestors of #21 and their code is represented in main; their PR records remain open and are administrative leftovers, not merge candidates.
-- PR #17 remains a separate behavior conflict: its branch repeats side-panel labels on continuation pages, while main's test expects continuation labels to remain blank. Its claim about distinct left/right outline colors is not reflected by its implementation/test. No merge recommendation is approved.
-- PR #9's XML version change is already present in main, but its importer patch changes vertical placement and is stale. Other old template/PDF PRs were classified by exact CI and mergeability evidence.
-- Issue #3 is technically resolved for BASELINE 01 by the user's handset confirmation but remains administratively open. Issue #22 remains deferred to a later build.
-- The detailed closure record is in `docs/project/PROJECT_AUDIT_REGISTER.md`, Section 16. That section is the authoritative full branch/PR/issue/CI matrix.
-- **Repository inventory status: CLOSED as a read-only documented snapshot.** No branch, PR, issue, application source, or template asset was mutated. Administrative cleanup remains an owner decision.
-- **Next stage: Phase 2 only.** Phase 2 remains NOT CLOSED; the inventory closure is not a Phase 2 approval. Phase 3 remains NOT STARTED / DEFERRED.
-- Audit-register update commit: `5f7b4fd71fb1bc417f23410dcb48a6e8702b1b9e`.
-- Resume instruction: begin Phase 2 work from the approved seven-engine/shared-system scope and preserve all existing baseline behavior; do not start Phase 3 or merge historical branches as cleanup.
