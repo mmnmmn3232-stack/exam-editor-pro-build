@@ -43,6 +43,29 @@ void main() {
     expect(longHeight, greaterThan(shortHeight));
   });
 
+  test('English question measurement uses left-to-right text direction', () {
+    final height = QuestionLayout.measureHeight(
+      'Explain the difference between an element and a compound.',
+      16,
+      maxWidth: 220,
+      isBold: false,
+      isItalic: false,
+      textDirection: TextDirection.ltr,
+      textAlign: TextAlign.left,
+    );
+
+    expect(height, greaterThan(0));
+  });
+
+  test('English ordinal label requires more than the compact question height', () {
+    final labelHeight = QuestionLayout.measureVerticalLabelHeight(
+      'Question One',
+      textDirection: TextDirection.ltr,
+    );
+
+    expect(labelHeight, greaterThan(54));
+  });
+
   test('measurement respects bold and italic text styles', () {
     final normalHeight = QuestionLayout.measureHeight(
       'هذا سؤال طويل لاختبار قياس ارتفاع النص وتنسيقه في القالب.',
