@@ -10,20 +10,32 @@ import 'question_layout.dart';
 ///
 /// Coordinates are in the same 595 x 842 A4 point space used by ExamPage.
 class QuestionSidePanels extends StatelessWidget {
-  const QuestionSidePanels({super.key, required this.questions});
+  const QuestionSidePanels({
+    super.key,
+    required this.questions,
+    this.questionNumberOffset = 0,
+  });
 
   final List<ExamElement> questions;
+  final int questionNumberOffset;
 
   @override
   Widget build(BuildContext context) => CustomPaint(
-        painter: QuestionSidePanelsPainter(questions),
+        painter: QuestionSidePanelsPainter(
+          questions,
+          questionNumberOffset: questionNumberOffset,
+        ),
       );
 }
 
 class QuestionSidePanelsPainter extends CustomPainter {
-  const QuestionSidePanelsPainter(this.questions);
+  const QuestionSidePanelsPainter(
+    this.questions, {
+    this.questionNumberOffset = 0,
+  });
 
   final List<ExamElement> questions;
+  final int questionNumberOffset;
 
   static const double pageWidth = 595;
   static const double pageHeight = 842;
@@ -36,6 +48,11 @@ class QuestionSidePanelsPainter extends CustomPainter {
   static const double verticalBleed = 2.75;
   static const double strokeWidth = 2.2;
   static const double cornerRadius = 7.1;
+
+  // Slim separators sit in the clear gutters between the text column and capsules.
+  static const double leftDividerX = 71.0;
+  static const double rightDividerX = 522.5;
+  static const double dividerStrokeWidth = 2.2;
 
   static const Color fillColor = Color(0xFFE4F2FD);
   static const Color outlineColor = Color(0xFF5B7397);
@@ -130,9 +147,28 @@ class QuestionSidePanelsPainter extends CustomPainter {
     }).toList();
   }
 
-  int get visibleGroupCount => logicalGroupsOnPage(questions)
-      .where((question) => question.sideLabelRight.trim().isNotEmpty ||
-          question.sideLabelLeft.trim().isNotEmpty).length;
+  static const List<String> _arabicOrdinals = [
+    'الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس',
+    'السادس', 'السابع', 'الثامن', 'التاسع', 'العاشر',
+    'الحادي عشر', 'الثاني عشر', 'الثالث عشر', 'الرابع عشر',
+    'الخامس عشر', 'السادس عشر', 'السابع عشر', 'الثامن عشر',
+    'التاسع عشر', 'العشرون',
+  ];
+
+  /// Generates the right capsule label from the question's reading-order index.
+  static String questionNumberLabel(int number) {
+    if (number < 1) throw ArgumentError.value(number, 'number');
+    if (number <= _arabicOrdinals.length) {
+      return 'السؤال ${_arabicOrdinals[number - 1]}';
+    }
+    final digits = number.toString().split('').map((digit) {
+      const arabicDigits = '٠١٢٣٤٥٦٧٨٩';
+      return arabicDigits[int.parse(digit)];
+    }).join();
+    return 'السؤال رقم $digits';
+  }
+
+  int get visibleGroupCount => logicalGroupsOnPage(questions).length;
 
   /// Returns the measured page-space rectangle for one side of a question.
   /// Its height follows the question, but never falls below the label height.
@@ -164,20 +200,52 @@ class QuestionSidePanelsPainter extends CustomPainter {
     canvas.save();
     canvas.scale(size.width / pageWidth, size.height / pageHeight);
 
-    for (final question in logicalGroupsOnPage(questions)) {
-      final leftLabel = question.sideLabelLeft.trim();
-      final rightLabel = question.sideLabelRight.trim();
-      if (leftLabel.isEmpty && rightLabel.isEmpty) continue;
+    final groups = logicalGroupsOnPage(questions);
+    final dividerPaint = Paint()
+      ..color = const Color(0xFF21152A)
+      ..strokeWidth = dividerStrokeWidth
+      ..strokeCap = StrokeCap.square;
+
+    for (var index = 0; index < groups.length; index++) {
+      final source = groups[index];
+      final question = ExamElement(
+        id: source.id,
+        type: source.type,
+        x: source.x,
+        y: source.y,
+        width: source.width,
+        height: source.height,
+        content: source.content,
+        fontSize: source.fontSize,
+        isBold: source.isBold,
+        isItalic: source.isItalic,
+        textAlignment: source.textAlignment,
+        sideLabelRight: questionNumberLabel(questionNumberOffset + index + 1),
+        sideLabelLeft: source.sideLabelLeft,
+        questionGroupId: source.questionGroupId,
+      );
+
+      // Match the existing inter-question separator's color, thickness and cap.
+      canvas.drawLine(
+        Offset(leftDividerX, question.y),
+        Offset(leftDividerX, question.y + question.height),
+        dividerPaint,
+      );
+      canvas.drawLine(
+        Offset(rightDividerX, question.y),
+        Offset(rightDividerX, question.y + question.height),
+        dividerPaint,
+      );
 
       _paintPanel(
         canvas,
         panelRectFor(question, right: false),
-        leftLabel,
+        question.sideLabelLeft.trim(),
       );
       _paintPanel(
         canvas,
         panelRectFor(question, right: true),
-        rightLabel,
+        question.sideLabelRight,
       );
     }
 
