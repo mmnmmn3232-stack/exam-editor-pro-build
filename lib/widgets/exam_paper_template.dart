@@ -342,7 +342,7 @@ class _TemplateTextLayer extends CustomPainter {
         .toList()
       ..sort((a, b) => a.y.compareTo(b.y));
     final paint = Paint()
-      ..color = const Color(0xFF7B2D8C)
+      ..color = const Color(0xFF9B1DBE)
       ..strokeWidth = 2.2
       ..strokeCap = StrokeCap.square;
     for (var index = 0; index < questions.length - 1; index++) {
