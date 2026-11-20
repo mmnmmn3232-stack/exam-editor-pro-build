@@ -64,12 +64,17 @@ Implementation: `lib/widgets/exam_grade_grid.dart`, rendered by `lib/widgets/exa
 - The student-name field is a single field: Arabic aligned right, English aligned left, first page only. It must not be duplicated or leave a visible field on later pages.
 - Keep the bilingual exam-language setting independent from the application UI locale.
 
-## Remaining geometry checks before changing question positions
+## Applied geometry decisions for the current correction
 
-1. The current editor starts new questions at y = 185.0, while the measured question content area begins at y = 259.836. This is a substantial mismatch and must be resolved before changing pagination.
-2. The filled cyan-panel reference records the first question's panel top at y = 234.620. The current panel painter derives its top from the question y minus 2.75 points. This reference therefore needs to be reconciled with the measured question-area start and the lower strip before changing the question start coordinate.
-3. Confirm the exact role of the lower-strip center region before placing the student-name field there.
-4. Calibrate the individual header text baselines and logo position against the original reference; region bounds alone do not establish text baselines.
-5. Verify the final render in both preview and exported PDF. A passing CI build is not visual approval.
+- The band at y = 144.171–167.194 is the single student-name field. It displays only "اسم الطالب" for Arabic exams or "Student Name" for English exams, aligned to the corresponding side.
+- The independent three-part lower strip at y = 237.909–262.577 is the instruction strip. Its right and left cells remain empty; only the center cell contains the instruction text.
+- Questions start at y = 265.5, immediately below the lower strip, and end no later than y = 770.737, before the footer band.
+- The score-grid geometry and footer geometry remain unchanged. Score-grid labels are Arabic for both Arabic and English exam content.
+- The existing three-page limit is enforced during question reflow. An uncommittable addition must not leave an empty placeholder in the saved document.
+
+## Remaining geometry checks
+
+1. Calibrate the individual header text baselines and logo position against the original reference; region bounds alone do not establish text baselines.
+2. Verify the final render in both preview and exported PDF. A passing CI build is not visual approval.
 
 No main-branch files are changed by this work.
