@@ -697,7 +697,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
       // The paired cyan capsules are painted independently at page level.
       // Keep the question text in the clear central column between them.
       return Padding(
-        padding: EdgeInsets.symmetric(horizontal: 12 * scale),
+        padding: EdgeInsets.symmetric(horizontal: 14 * scale),
         child: Text(
           element.content,
           textDirection: TextDirection.rtl,
