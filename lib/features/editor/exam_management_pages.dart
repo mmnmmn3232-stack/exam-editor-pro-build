@@ -59,6 +59,182 @@ class _ExamSheetSettingsPageState extends State<ExamSheetSettingsPage> {
     ),
   );
 
+
+  Future<String?> _chooseFromOptions({
+    required String title,
+    required List<String> options,
+    String? currentValue,
+  }) => showModalBottomSheet<String>(
+    context: context,
+    isScrollControlled: true,
+    backgroundColor: Colors.transparent,
+    builder: (sheetContext) => DraggableScrollableSheet(
+      expand: false,
+      initialChildSize: 0.72,
+      minChildSize: 0.42,
+      maxChildSize: 0.92,
+      builder: (context, scrollController) => Container(
+        decoration: const BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        ),
+        child: Column(
+          children: [
+            const SizedBox(height: 10),
+            Container(
+              width: 42, height: 5,
+              decoration: BoxDecoration(
+                color: const Color(0xFFD5D9E2),
+                borderRadius: BorderRadius.circular(8),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(18, 16, 18, 10),
+              child: Row(
+                children: [
+                  const Icon(Icons.list_alt_rounded, color: Color(0xFF51418B)),
+                  const SizedBox(width: 10),
+                  Expanded(child: Text(title, style: const TextStyle(
+                    fontSize: 18, fontWeight: FontWeight.w800,
+                  ))),
+                ],
+              ),
+            ),
+            Expanded(
+              child: ListView.separated(
+                controller: scrollController,
+                padding: const EdgeInsets.fromLTRB(12, 4, 12, 24),
+                itemCount: options.length,
+                separatorBuilder: (_, __) => const Divider(height: 1),
+                itemBuilder: (context, index) {
+                  final option = options[index];
+                  final selected = option == currentValue;
+                  return ListTile(
+                    dense: true,
+                    title: Text(option, textAlign: TextAlign.right),
+                    trailing: selected
+                        ? const Icon(Icons.check_circle, color: Color(0xFF51418B))
+                        : const Icon(Icons.chevron_left_rounded),
+                    onTap: () => Navigator.pop(sheetContext, option),
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+
+  Future<void> _chooseGrade() async {
+    const grades = [
+      'الصف: الأول الأساسي', 'الصف: الثاني الأساسي',
+      'الصف: الثالث الأساسي', 'الصف: الرابع الأساسي',
+      'الصف: الخامس الأساسي', 'الصف: السادس الأساسي',
+      'الصف: السابع الأساسي', 'الصف: الثامن الأساسي',
+      'الصف: التاسع الأساسي', 'الصف: الأول الثانوي',
+      'الصف: الثاني الثانوي', 'الصف: الثالث الثانوي',
+    ];
+    final selected = await _chooseFromOptions(
+      title: 'اختيار الصف الدراسي',
+      options: grades,
+      currentValue: fields['grade']!.text,
+    );
+    if (selected == null || !mounted) return;
+    fields['grade']!.text = selected;
+    setState(() {});
+  }
+
+  Future<void> _chooseSubject() async {
+    const subjects = [
+      'القرآن الكريم', 'التربية الإسلامية', 'اللغة العربية',
+      'اللغة الإنجليزية', 'الرياضيات', 'العلوم',
+      'الفيزياء', 'الكيمياء', 'الأحياء',
+      'الاجتماعيات', 'التاريخ', 'الجغرافيا',
+      'التربية الوطنية', 'الفلسفة والمنطق', 'علم الاجتماع',
+      'علم النفس', 'الحاسوب', 'التربية الفنية',
+      'التربية البدنية', 'المهارات الحياتية والأسرية',
+      'التربية المهنية', 'اللغة الفرنسية',
+    ];
+    final current = fields['subject']!.text;
+    final selected = await _chooseFromOptions(
+      title: 'اختيار المادة الدراسية',
+      options: subjects,
+      currentValue: current.contains(':')
+          ? current.substring(current.indexOf(':') + 1).trim()
+          : current.trim(),
+    );
+    if (selected == null || !mounted) return;
+    fields['subject']!.text = 'المادة: $selected';
+    setState(() {});
+  }
+
+  Future<void> _chooseExamDate() async {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    const lastAllowedYear = 2030;
+    DateTime initialDate = today;
+    final raw = fields['date']!.text;
+    final match = RegExp(r'(\d{1,2})/(\d{1,2})/(\d{4})').firstMatch(raw);
+    if (match != null) {
+      final parsed = DateTime.tryParse(
+        '\${match.group(3)}-\${match.group(2)!.padLeft(2, '0')}-\${match.group(1)!.padLeft(2, '0')}',
+      );
+      if (parsed != null && !parsed.isBefore(today) &&
+          !parsed.isAfter(DateTime(lastAllowedYear, 12, 31))) {
+        initialDate = parsed;
+      }
+    }
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: initialDate,
+      firstDate: today,
+      lastDate: DateTime(lastAllowedYear, 12, 31),
+      helpText: 'اختر تاريخ الامتحان',
+      cancelText: 'إلغاء',
+      confirmText: 'اعتماد',
+    );
+    if (picked == null || !mounted) return;
+    final day = picked.day.toString().padLeft(2, '0');
+    final month = picked.month.toString().padLeft(2, '0');
+    fields['date']!.text = 'التاريخ: $day/$month/\${picked.year}';
+    setState(() {});
+  }
+
+  Future<void> _chooseExamTime() async {
+    const durations = [
+      '30 دقيقة', '45 دقيقة', 'ساعة واحدة',
+      'ساعة و15 دقيقة', 'ساعة ونصف',
+      'ساعة و45 دقيقة', 'ساعتان',
+      'ساعتان ونصف', 'ثلاث ساعات',
+    ];
+    final selected = await _chooseFromOptions(
+      title: 'اختيار زمن الاختبار',
+      options: durations,
+      currentValue: fields['time']!.text,
+    );
+    if (selected == null || !mounted) return;
+    fields['time']!.text = selected;
+    setState(() {});
+  }
+
+  Widget _pickerButton({
+    required String label,
+    required IconData icon,
+    required VoidCallback onPressed,
+  }) => Padding(
+    padding: const EdgeInsets.only(bottom: 12),
+    child: OutlinedButton.icon(
+      onPressed: onPressed,
+      icon: Icon(icon),
+      label: Text(label),
+      style: OutlinedButton.styleFrom(
+        minimumSize: const Size.fromHeight(44),
+        alignment: Alignment.centerRight,
+      ),
+    ),
+  );
+
   Future<void> _chooseExamTitle() async {
     const months = [
       'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
@@ -243,9 +419,12 @@ class _ExamSheetSettingsPageState extends State<ExamSheetSettingsPage> {
         const Text('بيانات الترويسة', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
         const SizedBox(height: 12),
         field('header', 'أسطر الترويسة (كل سطر منفصل)', lines: 5),
-        field('grade', 'حقل الصف'),
-        field('subject', 'حقل المادة'),
-        field('date', 'حقل التاريخ'),
+        field('grade', 'الصف الدراسي'),
+        _pickerButton(label: 'اختيار الصف من القائمة', icon: Icons.school_outlined, onPressed: _chooseGrade),
+        field('subject', 'المادة الدراسية'),
+        _pickerButton(label: 'اختيار المادة من القائمة', icon: Icons.menu_book_outlined, onPressed: _chooseSubject),
+        field('date', 'تاريخ الامتحان'),
+        _pickerButton(label: 'اختيار التاريخ من تقويم الهاتف', icon: Icons.calendar_month_outlined, onPressed: _chooseExamDate),
         const Divider(height: 28),
         const Text('عنوان وتعليمات الامتحان', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
         const SizedBox(height: 12),
@@ -264,6 +443,7 @@ class _ExamSheetSettingsPageState extends State<ExamSheetSettingsPage> {
         field('year', 'العام الدراسي'),
         field('instruction', 'تعليمات الإجابة'),
         field('time', 'زمن الاختبار'),
+        _pickerButton(label: 'اختيار زمن الاختبار المعتمد', icon: Icons.schedule_rounded, onPressed: _chooseExamTime),
         field('student', 'تسمية حقل الطالب'),
         const Divider(height: 28),
         const Text('الدرجات والتذييل', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
