@@ -424,3 +424,10 @@ Current state: session protocol and fixtures prepared; no handset test has yet b
 These are visual observations from the supplied screenshots, not a claim of exhaustive glyph-level conformance. The screenshots do not establish handset model, Android version, exact build metadata as read from the app, or font identity; those fields remain **not recorded**. The user identifies the installed app as BASELINE 01; no separate build-screen evidence was supplied.
 
 **Still open:** T01-09 long-paragraph/narrow-field wrapping and clipping inspection. PDF and physical-print checks remain separate and untested. No app source, template, schema, dependency, PR or branch was changed. PR #24 remains draft/open/unmerged; Text Engine is not production-approved.
+
+
+## 28. T01-09 long-paragraph handset observation (2026-11-20)
+
+A third user screenshot shows the T01-01 paragraph repeated five times in the current question text area. All five paragraph instances are visible and each wraps onto two lines. No obvious text clipping, line overlap, or diacritic collision is visible. Spacing between paragraphs is legible.
+
+**Disposition: PARTIAL PASS.** This screenshot supports long-content wrapping and visibility in the displayed question area. It does **not** establish the specifically planned narrow-field behavior because the displayed text area is not demonstrably narrow. Keep narrow-width wrapping/clipping acceptance open; do not upgrade T01-09 to full Pass until that condition is tested. PDF and physical-print checks remain separate and untested. The screenshot does not establish handset model, Android version, exact build metadata, or font identity. No app source, template, schema, dependency, PR or branch was changed. PR #24 remains draft/open/unmerged; Text Engine remains not production-approved.
