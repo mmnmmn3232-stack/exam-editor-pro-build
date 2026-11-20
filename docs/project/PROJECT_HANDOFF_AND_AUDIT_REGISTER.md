@@ -278,3 +278,16 @@ At the start of a new conversation:
 - No application source, template, dependency, branch ref, PR state or issue state was changed. The approved BASELINE 01 geometry remains protected.
 - **Resume point:** review the Text Engine v1.2 contract and settle the manual-authored Tatweel versus layout-time kashida policy; then define/extend the shared test corpus. Do not install a renderer package or implement schema/source changes before the relevant review gate is approved.
 - The detailed live verification and evidence are recorded in Audit Register Section 19.
+
+
+## Update — native Flutter test expansion after first green CI checkpoint (2026-11-20)
+
+- Owner decision reaffirmed: record CI success for the validated commit, keep PR #24 open as draft/unmerged, do not approve the Text Engine for production, and keep schema v1 and template source frozen.
+- PR #24 remains open, draft, unmerged; base `main`; head branch `phase-2/native-flutter-test-starter-verify`.
+- The original 17-test starter had a green CI checkpoint on exact commit `a099abbc64e9f02f8d4ed98f7f9fef8f48936c13` (successful Flutter CI; Analyze, Test, Release APK build and artifact upload passed). This does not establish physical Android, IME, PDF or print acceptance.
+- Expanded `test/engine_poc/native_text_engine_corpus_test.dart` by 16 authored cases, for 33 total. Added coverage is limited to source preservation, TextPainter layout/metrics and schema-v1 serialization/reopen probes. Do not mark these 16 as passed until the latest-head CI result is green.
+- Updated `docs/architecture/PHASE-2_SHARED_TEXT_TEST_CORPUS.md` with the additional mappings and evidence qualifications. Updated `docs/architecture/PHASE-2_TEXT_ENGINE_CONTRACT_DRAFT.md` to reflect the 33 authored tests and separate execution status.
+- Latest observed CI run `44791135088` was in progress on intermediate commit `3602ebe87dc8375ccfc9784d8c8c0ef8476ed6b2`; an earlier rapid-push run `44791102491` was cancelled, not failed. Contract documentation was subsequently updated at head `84f19bfae45bc2f33114b5cdb9cb0a97885228fc`; verify a CI run for that exact head before claiming the expanded batch passed.
+- Only three PR paths are in scope: the contract draft, shared test corpus, and native test starter. No production code, dependency, schema, PDF pipeline, template geometry, Phase 3 feature, or main-branch application source was changed.
+- Next gate: verify CI for exact latest head; then continue the 102-case matrix by adding testable pure/widget cases while keeping physical Android IME, visual bidi, kashida performance, PDF and print as separate evidence tracks.
+- Phase 2 remains OPEN; Phase 3 remains NOT STARTED / DEFERRED.
