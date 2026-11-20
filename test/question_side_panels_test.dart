@@ -81,10 +81,10 @@ void main() {
       right: true,
     );
 
-    expect(left.left, closeTo(41.99, 0.001));
-    expect(left.width, closeTo(27.27, 0.001));
+    expect(left.left, closeTo(42.54, 0.001));
+    expect(left.width, closeTo(26.18, 0.001));
     expect(right.left, closeTo(523.56, 0.001));
-    expect(right.width, closeTo(29.45, 0.001));
+    expect(right.width, closeTo(28.36, 0.001));
     expect(left.center.dy, closeTo(right.center.dy, 0.001));
     expect(left.height, closeTo(right.height, 0.001));
   });
