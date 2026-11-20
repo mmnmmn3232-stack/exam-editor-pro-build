@@ -217,6 +217,7 @@ void main() {
       expect(controller.text, _mixedParagraph);
       expect(controller.selection.baseOffset, _mixedParagraph.length);
       expect(controller.selection.extentOffset, _mixedParagraph.length);
+      await tester.pumpWidget(const SizedBox());
       controller.dispose();
     });
 
@@ -239,6 +240,7 @@ void main() {
 
       expect(controller.text, _manualTatweel);
       expect(controller.text.runes.where((rune) => rune == 0x0640).length, 3);
+      await tester.pumpWidget(const SizedBox());
       controller.dispose();
     });
 
@@ -262,6 +264,7 @@ void main() {
 
       expect(controller.text, committedText);
       expect(controller.value.composing.isCollapsed, isTrue);
+      await tester.pumpWidget(const SizedBox());
       controller.dispose();
     });
   });
