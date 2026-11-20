@@ -329,3 +329,13 @@ A recount of the actual test declarations found **17 newly added cases**, not 16
 - No phone test has been performed or claimed in this update. Record device model, Android version, app build/commit, font, fixture, screenshot/video and Pass/Fail/Blocked result when performed.
 - Scope guard: no production source, template, dependency, schema v1, PDF pipeline or PR merge was changed. PR #24 remains draft/open/unmerged; Phase 2 remains open; Phase 3 deferred.
 - Next action: prepare and execute the handset checklist above, then reconcile test-ID mappings and update the 102-case matrix only with matching evidence.
+
+
+## Clarification — expected user-facing value of the seven engines (2026-11-20)
+
+- The owner asked for a plain-language product vision before proceeding with handset visual checks: the current app already edits and prints, so Phase 2 must be justified by concrete capability/quality gains, not a rewrite for its own sake.
+- The seven-engine map is: E1 Page & Canvas; E2 Text; E3 Mathematics & Matrix; E4 Geometry; E5 Chemistry; E6 Assets; E7 Exam & Question.
+- PDF & Print remains a critical shared output/integration system, not an eighth engine.
+- Expected product-level outcomes to communicate: more flexible page/object manipulation; robust Arabic/mixed-script text; structured math and matrices; editable/calculable geometry; proper chemical notation; reliable asset references and recovery; structured question/section/marks/page-flow semantics.
+- These are intended capabilities, not claims that the engines are implemented or accepted. The existing baseline must remain functional and the approved template must remain unchanged. Current PDF export is still raster-based; independent vector/text output and preview/PDF/print parity remain open gates.
+- No implementation, schema migration, dependency addition, PR merge, or change to production scope is authorized by this clarification. Phase 2 remains open; Phase 3 remains deferred.
