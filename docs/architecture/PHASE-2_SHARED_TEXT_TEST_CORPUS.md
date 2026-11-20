@@ -169,3 +169,32 @@ A widget test or APK build cannot establish Android IME correctness, PDF parity 
 **0/102 cases executed in this document.** The previously existing three-test RTL PoC remains preliminary evidence only; it does not execute or satisfy this full corpus. The corpus itself is not a test run and does not close Phase 2.
 
 **Phase 2: OPEN. Phase 3: NOT STARTED / DEFERRED.**
+
+
+## 8. Native Flutter baseline starter — authored, not executed
+
+The first native Flutter subset is authored in `test/engine_poc/native_text_engine_corpus_test.dart` (17 test cases). The current mapping is:
+
+| Corpus case | Test coverage | Qualification |
+|---|---|---|
+| T01-01 | Arabic paragraph wrapping and width | TextPainter layout assertion |
+| T01-04 | Arabic diacritics retained in source | Source-codepoint and layout smoke check |
+| T01-09 | Long Arabic content line metrics | TextPainter stress fixture |
+| T02-01 | Mixed Arabic/Latin source order | Verifies logical source text is not rewritten; not a screenshot-based visual bidi proof |
+| T02-03 | URL inside RTL paragraph | Source preservation only |
+| T02-06 | Styled TextSpan runs | Source flattening and layout smoke check |
+| T03-01 | Arabic-Indic and Latin digits | Source preservation only |
+| T03-07 | Mathematical operators | Source preservation and layout smoke check |
+| T05-03 | Narrow-column layout | Measurability/line-wrap smoke check |
+| T05-05 | Explicit line breaks | Source and line-count check |
+| T05-08 | Repeatable layout metrics | Same-runtime deterministic comparison |
+| T08-01 | Legacy schema v1 round-trip | Model serialization compatibility check |
+| T08-08 | Authored U+0640 round-trip | Exact source preservation in v1 element content |
+| T07-01 | RTL TextField input/caret at end | Widget/controller test only; not a physical keyboard test |
+| T04-01 | Manual Tatweel in TextField | Widget/controller source preservation only |
+
+Two additional tests are supporting probes rather than full corpus acceptance: Dart UTF-16 code-unit semantics for a supplementary character, and TextField entry of precomposed Arabic with tashkeel. They do not prove grapheme-safe selection or Android IME composition.
+
+**Execution status: 0/17 tests verified in this workflow.** The source file is authored only. Run `flutter analyze` and `flutter test test/engine_poc/native_text_engine_corpus_test.dart` on the branch, then record the exact commit and CI run. The full 102-case matrix remains open.
+
+The following are deliberately not represented as passing native Flutter unit/widget tests: physical Android cursor/IME behavior, automatic-kashida visual quality/performance, font fallback completeness, PDF text extraction/embedding, preview/PDF parity, and physical printing.
