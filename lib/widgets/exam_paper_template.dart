@@ -155,7 +155,16 @@ class _TemplateTextLayer extends CustomPainter {
   List<_TemplateTextSlot> _buildSlots() {
     final subjectValue = subject.trim();
     final subjectLabel = settings.subjectLabel.trim();
-    final bareSubjectLabel = subjectLabel.replaceFirst(RegExp(r'[:：]\\s*
+    final bareSubjectLabel = subjectLabel
+        .replaceAll(':', '')
+        .replaceAll('：', '')
+        .trim();
+    final normalizedSubject = subjectValue == subjectLabel ||
+            subjectValue == bareSubjectLabel
+        ? ''
+        : subjectLabel.isNotEmpty && subjectValue.startsWith(subjectLabel)
+            ? subjectValue.substring(subjectLabel.length).trim()
+            : subjectValue;
     final leftSubject = normalizedSubject.isEmpty
         ? settings.subjectLabel
         : '${settings.subjectLabel} $normalizedSubject';
