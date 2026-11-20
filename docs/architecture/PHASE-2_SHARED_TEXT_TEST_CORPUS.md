@@ -190,11 +190,30 @@ The first native Flutter subset is authored in `test/engine_poc/native_text_engi
 | T05-08 | Repeatable layout metrics | Same-runtime deterministic comparison |
 | T08-01 | Legacy schema v1 round-trip | Model serialization compatibility check |
 | T08-08 | Authored U+0640 round-trip | Exact source preservation in v1 element content |
+| T01-02 | Right-joining Arabic letters | TextPainter layout/source smoke check; not a screenshot-based joining proof |
+| T01-03 | Non-joining Arabic letters | Authored sequence and measurable layout; visual joining remains unverified |
+| T01-05 | Shadda with vowel | Combining-mark codepoints and source retention |
+| T02-04 | Email address in RTL paragraph | Exact source retention only; visual bidi position not proven |
+| T02-09 | Mixed text save/reopen | Schema v1 model round-trip of mixed-script source |
+| T03-02 | European digits | Exact source retention |
+| T03-03 | Mixed digit systems | Arabic-Indic, Extended Arabic-Indic and European digit preservation |
+| T03-05 | Decimal number | Exact numeric substring retention |
+| T03-06 | Negative number | Minus-sign and numeric substring retention |
+| T03-09 | Fractions and slash | Schema v1 source round-trip |
+| T05-01 | Single-line measurement | Bounded nonzero TextPainter dimensions |
+| T05-02 | Multi-line wrapping | Line-metric and paragraph-height sanity checks |
+| T05-04 | Wide column | Wider-width line-count comparison |
+| T05-07 | Leading/trailing spaces | Source whitespace preservation |
+| T05-09 | Line-height variation | Relative line-box height check at two font sizes |
+| T08-03 | Legacy v1 save | Confirms proposed direction/run/kashida fields are not serialized |
+| T08-04 | Legacy v1 reopen | Schema v1 mixed-text round-trip |
 | T07-01 | RTL TextField input/caret at end | Widget/controller test only; not a physical keyboard test |
 | T04-01 | Manual Tatweel in TextField | Widget/controller source preservation only |
 
 Two additional tests are supporting probes rather than full corpus acceptance: Dart UTF-16 code-unit semantics for a supplementary character, and TextField entry of precomposed Arabic with tashkeel. They do not prove grapheme-safe selection or Android IME composition.
 
-**Execution status: 0/17 tests verified in this workflow.** The source file is authored only. Run `flutter analyze` and `flutter test test/engine_poc/native_text_engine_corpus_test.dart` on the branch, then record the exact commit and CI run. The full 102-case matrix remains open.
+**Execution status at the first green CI checkpoint:** 17/17 previously authored test cases were executed as part of CI run `44788583066` on commit `a099abbc64e9f02f8d4ed98f7f9fef8f48936c13`; the workflow completed Analyze, Test and Release APK build successfully. This proves CI execution only, not physical Android, IME, PDF or print acceptance.
+
+A second batch of 16 cases has now been authored, bringing this file to 33 test cases total. Those 16 new cases are **Not run / pending CI** until a workflow executes the updated branch. Keep the 102-case master matrix open and update individual case status only when the matching assertion and evidence are available.
 
 The following are deliberately not represented as passing native Flutter unit/widget tests: physical Android cursor/IME behavior, automatic-kashida visual quality/performance, font fallback completeness, PDF text extraction/embedding, preview/PDF parity, and physical printing.
