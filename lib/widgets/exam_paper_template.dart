@@ -169,22 +169,7 @@ class _TemplateTextLayer extends CustomPainter {
     final leftSubject = normalizedSubject.isEmpty
         ? settings.subjectLabel
         : '${settings.subjectLabel} $normalizedSubject';
-    final examTitle = settings.examTitle.trim().contains('2027/2026')
-        ? settings.examTitle.trim()
-        : '${settings.examTitle.trim()} 2027/2026 م';
-    final titlePainter = TextPainter(
-      text: TextSpan(
-        text: examTitle,
-        style: const TextStyle(
-          fontSize: 9.4,
-          fontFamily: 'NotoKufiArabic',
-          height: 1.12,
-        ),
-      ),
-      textDirection: TextDirection.rtl,
-      maxLines: 2,
-    )..layout(maxWidth: 179); 
-    final examTitleNeedsTwoLines = titlePainter.computeLineMetrics().length > 1;
+    final examTitle = settings.examTitle.trim();
 
     final headers = settings.headerLines.isEmpty
         ? const [
@@ -222,8 +207,9 @@ class _TemplateTextLayer extends CustomPainter {
         fontSize: 9.4,
         color: _ink,
         alignment: TextAlign.center,
+        weight: FontWeight.w800,
         maxLines: 2,
-        minimumFontSize: 7.6,
+        minimumFontSize: 8.2,
       ),
       _TemplateTextSlot(
         rect: const Rect.fromLTWH(45, 65, 183, 16),
