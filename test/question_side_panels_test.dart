@@ -117,9 +117,8 @@ void main() {
     );
   });
 
-  test('left and right capsules use their independently calibrated outlines', () {
-    expect(QuestionSidePanelsPainter.leftOutlineColor, const Color(0xFF5B7397));
-    expect(QuestionSidePanelsPainter.rightOutlineColor, const Color(0xFF49386D));
+  test('all capsules use the same calibrated outline color', () {
+    expect(QuestionSidePanelsPainter.outlineColor, const Color(0xFF5B7397));
   });
 
   test('a group crossing pages gets page-local capsules on both pages', () {
