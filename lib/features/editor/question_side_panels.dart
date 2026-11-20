@@ -50,8 +50,7 @@ class QuestionSidePanelsPainter extends CustomPainter {
   static const double cornerRadius = 7.1;
 
   static const Color fillColor = Color(0xFFE4F2FD);
-  static const Color leftOutlineColor = Color(0xFF5B7397);
-  static const Color rightOutlineColor = Color(0xFF49386D);
+  static const Color outlineColor = Color(0xFF5B7397);
   static const Color labelColor = Color(0xFF31545E);
 
   /// Coalesces visual fragments by logical question identity on this page.
@@ -157,13 +156,13 @@ class QuestionSidePanelsPainter extends CustomPainter {
         canvas,
         panelRectFor(question, right: false),
         leftLabel,
-        leftOutlineColor,
+        outlineColor,
       );
       _paintPanel(
         canvas,
         panelRectFor(question, right: true),
         rightLabel,
-        rightOutlineColor,
+        outlineColor,
       );
     }
 
