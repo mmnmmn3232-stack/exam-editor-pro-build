@@ -249,14 +249,14 @@ class _TemplateTextLayer extends CustomPainter {
       // The original sheet has a single instruction strip, not a student
       // identification / grading matrix.
       _TemplateTextSlot(
-        rect: const Rect.fromLTWH(35, 145, 62, 25),
+        rect: const Rect.fromLTWH(43.71, 144.171, 53.544, 23.023),
         text: 'الدرجة',
         fontSize: 9.0,
         alignment: TextAlign.center,
         weight: FontWeight.w800,
       ),
       _TemplateTextSlot(
-        rect: const Rect.fromLTWH(98, 145, 400, 25),
+        rect: const Rect.fromLTWH(100.533, 144.171, 393.934, 23.023),
         text: settings.instruction,
         fontSize: 9.5,
         alignment: TextAlign.center,
@@ -265,7 +265,7 @@ class _TemplateTextLayer extends CustomPainter {
         minimumFontSize: 8.0,
       ),
       _TemplateTextSlot(
-        rect: const Rect.fromLTWH(499, 145, 60, 25),
+        rect: const Rect.fromLTWH(497.746, 144.171, 53.544, 23.023),
         text: 'السؤال',
         fontSize: 9.0,
         alignment: TextAlign.center,
