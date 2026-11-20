@@ -167,6 +167,10 @@ class _TemplateTextLayer extends CustomPainter {
             'مدرسة الحذل للتعليم الأساسي',
           ]
         : settings.headerLines;
+    final gradeGridLabels = ExamGradeGridLayout.labelsForPage(
+      pageNumber,
+      isEnglish: isEnglish,
+    );
 
     return [
       // Right institutional panel. The Republic name is rendered as text too.
@@ -270,10 +274,10 @@ class _TemplateTextLayer extends CustomPainter {
 
       // The 9 x 3 score grid. Logical cell order is RTL, row by row.
       for (var index = 0; index < 27; index++)
-        if (ExamGradeGridLayout.labelsForPage(pageNumber, isEnglish: isEnglish)[index].isNotEmpty)
+        if (gradeGridLabels[index].isNotEmpty)
           _TemplateTextSlot(
             rect: ExamGradeGridLayout.cellRect(index),
-            text: ExamGradeGridLayout.labelsForPage(pageNumber, isEnglish: isEnglish)[index],
+            text: gradeGridLabels[index],
             fontSize: 8.2,
             color: _ink,
             alignment: TextAlign.center,
