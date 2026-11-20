@@ -242,8 +242,7 @@ class _TemplateTextLayer extends CustomPainter {
         fontSize: 9.2,
         color: _ink,
       ),
-      _TemplateTextSlot(
-        if (!examTitleNeedsTwoLines)
+      if (!examTitleNeedsTwoLines)
         _TemplateTextSlot(
           rect: const Rect.fromLTWH(45, 116, 183, 16),
           text: settings.examTime.isEmpty
