@@ -226,6 +226,10 @@ class _TemplateTextLayer extends CustomPainter {
     final gradeGridLabels = ExamGradeGridLayout.labelsForPage(
       pageNumber,
       isEnglish: isEnglish,
+      questionTitle: settings.gradeQuestionTitle,
+      totalTitle: settings.gradeTotalTitle,
+      questionMarkTitle: settings.gradeQuestionMarkTitle,
+      obtainedMarkTitle: settings.gradeObtainedMarkTitle,
     );
 
     return [
