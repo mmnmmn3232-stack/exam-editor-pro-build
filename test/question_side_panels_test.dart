@@ -4,6 +4,21 @@ import 'package:professional_exam_editor/features/editor/question_side_panels.da
 import 'package:professional_exam_editor/models/exam_document.dart';
 
 void main() {
+  test('right capsule question number is generated from reading order', () {
+    expect(QuestionSidePanelsPainter.questionNumberLabel(1), 'السؤال الأول');
+    expect(QuestionSidePanelsPainter.questionNumberLabel(2), 'السؤال الثاني');
+    expect(QuestionSidePanelsPainter.questionNumberLabel(11), 'السؤال الحادي عشر');
+    expect(QuestionSidePanelsPainter.questionNumberLabel(21), 'السؤال رقم ٢١');
+  });
+
+  test('vertical dividers stay in the gutters between capsules and question text', () {
+    expect(QuestionSidePanelsPainter.leftDividerX, greaterThan(68.1));
+    expect(QuestionSidePanelsPainter.leftDividerX, lessThan(525.0));
+    expect(QuestionSidePanelsPainter.rightDividerX, greaterThan(68.1));
+    expect(QuestionSidePanelsPainter.rightDividerX, lessThan(525.0));
+    expect(QuestionSidePanelsPainter.dividerStrokeWidth, 2.2);
+  });
+
   test('vertical label measurement uses its full rotated text width', () {
     final shortLabel =
         QuestionLayout.measureVerticalLabelHeight('درجتان');
