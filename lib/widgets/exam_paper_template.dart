@@ -77,7 +77,7 @@ class ExamPaperTemplate extends StatelessWidget {
         ),
         Positioned(
           left: constraints.maxWidth * 237.5 / 595,
-          top: constraints.maxHeight * 7 / 842,
+          top: constraints.maxHeight * 42.5 / 842,
           width: constraints.maxWidth * 120 / 595,
           height: constraints.maxHeight * 84 / 842,
           child: _buildLogo(),
