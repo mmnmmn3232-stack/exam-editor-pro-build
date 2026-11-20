@@ -367,3 +367,20 @@ Proposed first-update priorities:
 Explicitly out of first-update scope unless separately approved: a new eighth engine, cloud sync, multi-user collaboration, institutional administration, analytics, automatic exam generation/assessment intelligence, schema v1 changes, template-coordinate changes, and production adoption of the experimental text engine.
 
 Acceptance gate: each item must have a defined requirement, implemented status, regression tests, and evidence. CI, physical Android tests, PDF validation, and printer validation must be reported separately. The list is provisional and must be refined against the target user segment before implementation.
+
+
+## Assessment Design — strategic E7 expansion candidate (2026-11-20)
+
+The user identified Assessment Design as a potentially major product capability. Record it as a proposed expansion within E7 (Exam & Question Engine), not as an approved eighth engine and not as an implementation commitment.
+
+Candidate capabilities:
+- Searchable, classifiable question bank with reusable question records.
+- Learning objectives, curriculum topics, and skill tagging.
+- Assessment blueprint defining topic/objective coverage, marks, question types, and difficulty distribution.
+- Question selection and balanced exam assembly against the blueprint.
+- Multiple exam forms/versions with controlled variation and equivalent structure.
+- Coverage, marks-balance, difficulty-balance, duplication, and completeness validation.
+
+Strategic value: move beyond page-based exam composition toward assessment authoring and design, while retaining E7 as the owning engine. This could materially differentiate the product, but depends on stable question/document models, metadata, validation rules, and a clear target-user workflow.
+
+Sequencing: do not add this to the first-update implementation scope by default. First complete Phase 2 and stabilize the core editor, text, persistence, and PDF/print foundations. Then define Assessment Design requirements and data contracts as a separate scoped capability. No schema v1 changes, new engine, or implementation is authorized by this note.
