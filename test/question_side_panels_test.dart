@@ -45,10 +45,10 @@ void main() {
   });
 
   test('vertical dividers stay in the gutters between capsules and question text', () {
-    expect(QuestionSidePanelsPainter.leftDividerX, greaterThan(68.1));
+    expect(QuestionSidePanelsPainter.leftDividerX, closeTo(70.0, 0.001));
     expect(QuestionSidePanelsPainter.leftDividerX, lessThan(525.0));
     expect(QuestionSidePanelsPainter.rightDividerX, greaterThan(68.1));
-    expect(QuestionSidePanelsPainter.rightDividerX, lessThan(525.0));
+    expect(QuestionSidePanelsPainter.rightDividerX, closeTo(522.0, 0.001));
     expect(QuestionSidePanelsPainter.dividerStrokeWidth, 2.2);
   });
 
