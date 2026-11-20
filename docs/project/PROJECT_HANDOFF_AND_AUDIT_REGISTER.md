@@ -235,3 +235,18 @@ At the start of a new conversation:
 6. Do not merge/close PRs, close issues, or delete branches without explicit authorization for that specific action.
 7. After each substantive project response, update both documents on `main`, fetch both back, and report the exact verification result. If upload verification fails, say so clearly.
 
+
+
+## Update — Phase 2 started after inventory closure (2026-11-20)
+
+- Repository inventory is closed; do not repeat it. The detailed closure is in `PROJECT_AUDIT_REGISTER.md`, Section 16.
+- Phase 2 is now the active stage. The first active research gate is Text Engine alignment with approved requirements v1.2, especially paragraph direction/runs, mixed bidi behavior, Arabic kashida (REQ-TEXT-006), and preview/PDF shaping.
+- The Phase 2 research branch `phase-2-engine-map` is at `2274520dba722aac8cc1ffbe85043ceb5bfa94b6`, 171 ahead / 35 behind main at `b2baf67ab157bdbd2460853117520b5163ec07a5`. It is a diverged research branch; do not merge wholesale.
+- The branch-local requirements copy is v1.1. Use `REQUIREMENTS_SPEC_v1.2.md` on main as the authoritative requirements source.
+- Refreshed four Phase 2 documents on the research branch: Text Engine Research, Roadmap Progress Audit, Final Closure Review and Project Handoff/Continuity. Each was fetched back and verified.
+- CI run `44625494862` passed Analyze, Test, Release APK build and artifact upload for exact earlier Phase 2 head `7b0be7b`; artifact ID `14579586553`. The latest documentation-only branch head has a new CI run `44778284841` in progress. Neither result establishes physical Android, PDF or print acceptance.
+- Text Engine current code gap: exam-wide `examLanguage` exists, but schema-v1 `ExamElement` has no persisted paragraph direction, structured runs, font family or line metrics. No kashida implementation/test was found. Current PDF remains raster capture.
+- No production source, schema, dependency, PDF export, template, main branch, PR or issue was changed. Issue #22 remains deferred.
+- Next: complete the Text Engine contract/corpus and renderer comparison. Keep schema v1 frozen, do not adopt a package until the PoC evidence and license/SDK review pass.
+- Phase 2 remains NOT CLOSED; Phase 3 remains NOT STARTED / DEFERRED.
+
