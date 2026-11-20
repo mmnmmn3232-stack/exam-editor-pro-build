@@ -77,7 +77,7 @@ class ExamSheetSettings {
     this.examTitle = 'امتحان نهاية الفصل الدراسي الأول',
     this.semester = '',
     this.academicYear = '',
-    this.instruction = 'أجب مستعيناً بالله عن جميع الأسئلة الآتية:',
+    this.instruction = 'أجب مستعينًا بالله على جميع الأسئلة الآتية:',
     this.examTime = '',
     this.studentNameLabel = 'اسم الطالب:',
     this.managerName = 'محسن هيثم العمري',
