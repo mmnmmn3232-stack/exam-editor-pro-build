@@ -774,16 +774,6 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     return QuestionSidePanelsPainter.logicalQuestions(questions);
   }
 
-  int _questionNumberOffsetForPage(int pageIndex) {
-    final precedingQuestions = <ExamElement>[];
-    for (var index = 0; index < pageIndex; index++) {
-      precedingQuestions.addAll(
-        _pages[index].elements.where((element) => element.type == 'question'),
-      );
-    }
-    return QuestionSidePanelsPainter.logicalQuestions(precedingQuestions).length;
-  }
-
   Future<void> _edit(ExamElement element) async {
     final groupId = element.questionGroupId ?? element.id;
     final existingParts = _pages.expand((page) => page.elements)
@@ -1069,8 +1059,11 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
                           questions: _page.elements
                               .where((element) => element.type == 'question')
                               .toList(),
-                          questionNumberOffset:
-                              _questionNumberOffsetForPage(_pageIndex),
+                          questionLabels:
+                              QuestionSidePanelsPainter.questionLabelsForPage(
+                            _pages,
+                            _pageIndex,
+                          ),
                         ),
                       ),
                     ),
