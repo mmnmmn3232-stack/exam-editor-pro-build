@@ -732,7 +732,11 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
         QuestionLayout.measureVerticalLabelHeight(sideLabelLeft);
     final sideHeight =
         rightHeight > leftHeight ? rightHeight : leftHeight;
-    return contentHeight > sideHeight ? contentHeight : sideHeight;
+    final requiredPanelHeight =
+        sideHeight + QuestionLayout.sidePanelVerticalBleed * 2;
+    return contentHeight > requiredPanelHeight
+        ? contentHeight
+        : requiredPanelHeight;
   }
 
   /// Keeps each logical question intact on a single A4 page.
@@ -1073,6 +1077,10 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
                       child: IgnorePointer(
                         child: QuestionSidePanels(
                           questions: _page.elements
+                              .where((element) => element.type == 'question')
+                              .toList(),
+                          allQuestions: _pages
+                              .expand((page) => page.elements)
                               .where((element) => element.type == 'question')
                               .toList(),
                         ),
