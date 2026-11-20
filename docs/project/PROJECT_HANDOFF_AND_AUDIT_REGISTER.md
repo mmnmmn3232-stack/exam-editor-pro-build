@@ -309,3 +309,23 @@ A recount of the actual test declarations found **17 newly added cases**, not 16
 - PR #24 remains **open, draft, and unmerged**. Do not merge it as a consequence of CI success alone.
 - No production source, dependency, schema, PDF exporter, template geometry, or Phase 3 scope was changed by this verification.
 - Repository inventory remains **CLOSED**; Phase 2 remains **OPEN / ACTIVE**; Phase 3 remains **NOT STARTED / DEFERRED**; schema v1 remains frozen.
+
+
+## Update — review of 34 native text tests and Android visual verification plan (2026-11-20)
+
+- Re-verified PR #24: open, draft, unmerged; base `main`; head `e282615785abcab664a15226419d1d388d8a1a8b`. No PR state change was made.
+- Re-verified GitHub Actions run `44791398754` on that exact head: completed successfully. The single `verify` job passed Analyze, Test, Release APK build and artifact upload. This is CI evidence only.
+- Recounted the test source: 34 declarations = 33 corpus-labelled tests plus one supporting probe `NATIVE-EDIT-01`. Do not describe this as 34 distinct accepted corpus cases.
+- Review finding: several tests prove source preservation or TextPainter measurability only, not visual Arabic shaping/Bidi. Specifically, `T02-06` is named/mapped to styled TextSpan source checks although the matrix defines T02-06 as nested punctuation; `T05-09` checks larger font size/line-box height whereas the matrix defines line-height variation; `T07-01` tests TextField entry and end selection rather than visual caret movement in RTL. These mappings must be reconciled before counting matrix coverage.
+- Android handset visual checks required before any screen-rendering acceptance:
+  1. Arabic joining and glyph forms: `T01-01`, `T01-02`, `T01-03`, `T01-04`, `T01-05`, `T01-09`; inspect joins, non-joins, diacritic attachment, clipping and narrow-width wrapping.
+  2. Mixed bidi and punctuation: `T02-01`, `T02-03`, `T02-04`; add a visual nested-punctuation fixture for matrix `T02-06` because the existing test does not cover it.
+  3. Digits/math: `T03-01`, `T03-02`, `T03-03`, `T03-05`, `T03-06`, `T03-07`, `T03-09`; inspect sign/operator association, slash/fraction order and mixed digit order.
+  4. Layout: `T05-01` through `T05-05`, plus `T05-07`, `T05-08`, `T05-09`; capture line breaks, baseline/line height, whitespace, clipping and width changes.
+  5. Editing: `T07-01` and `NATIVE-EDIT-01` require physical-device follow-up for actual keyboard, caret placement/movement, composition and tashkeel entry. The existing `tester.enterText` widget test is not IME evidence.
+  6. Manual Tatweel: `T04-01` requires visual rendering review in addition to source preservation. Automatic kashida has no acceptance test in the 34-test file and remains unverified.
+  7. Persistence: `T02-09`, `T08-01`, `T08-03`, `T08-04` require a device save/close/reopen smoke check if the screen editor integration is under test; visual parity must be recorded separately from serialization.
+- Not represented by the 34 tests: real Android keyboard/IME switching and composition, full caret/selection/backspace behavior, font fallback/missing-glyph detection, automatic-kashida visual/performance acceptance, PDF extraction/font embedding/parity, and physical print.
+- No phone test has been performed or claimed in this update. Record device model, Android version, app build/commit, font, fixture, screenshot/video and Pass/Fail/Blocked result when performed.
+- Scope guard: no production source, template, dependency, schema v1, PDF pipeline or PR merge was changed. PR #24 remains draft/open/unmerged; Phase 2 remains open; Phase 3 deferred.
+- Next action: prepare and execute the handset checklist above, then reconcile test-ID mappings and update the 102-case matrix only with matching evidence.
