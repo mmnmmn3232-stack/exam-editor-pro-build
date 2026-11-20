@@ -603,3 +603,7 @@ Both branch heads were checked against their recorded exact commits: `phase-2/te
 - No production source, dependency, schema, PDF pipeline, template geometry or Phase 3 feature was changed.
 - Next: verify CI at the exact latest head, then continue adding bounded test coverage from the 102-case matrix. Keep device, PDF and print evidence separate.
 - Repository inventory remains CLOSED; Phase 2 remains OPEN / ACTIVE; Phase 3 remains NOT STARTED / DEFERRED.
+
+
+### 20.5 Count correction
+A recount of test declarations confirms 17 newly added cases and **34 authored cases total** (17 original + 17 new), not 33. The latest 17 cases remain pending CI on the current branch head. This correction supersedes the earlier count above; do not mark the expansion passed until CI for the exact latest SHA is green.
