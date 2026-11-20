@@ -274,15 +274,23 @@ class QuestionSidePanelsPainter extends CustomPainter {
         questionGroupId: source.questionGroupId,
       );
 
-      // Match the existing inter-question separator's color, thickness and cap.
+      // Extend the two slim side rules to the exact separator junctions.
+      // This joins the rules to the horizontal separators without changing
+      // either capsule's fill, outline, dimensions, radius or coordinates.
+      final topY = index == 0
+          ? question.y
+          : _separatorY(groups[index - 1], question);
+      final bottomY = index == groups.length - 1
+          ? question.y + question.height
+          : _separatorY(question, groups[index + 1]);
       canvas.drawLine(
-        Offset(leftDividerX, question.y),
-        Offset(leftDividerX, question.y + question.height),
+        Offset(leftDividerX, topY),
+        Offset(leftDividerX, bottomY),
         dividerPaint,
       );
       canvas.drawLine(
-        Offset(rightDividerX, question.y),
-        Offset(rightDividerX, question.y + question.height),
+        Offset(rightDividerX, topY),
+        Offset(rightDividerX, bottomY),
         dividerPaint,
       );
 
@@ -299,6 +307,12 @@ class QuestionSidePanelsPainter extends CustomPainter {
     }
 
     canvas.restore();
+  }
+
+  double _separatorY(ExamElement current, ExamElement next) {
+    final bottom = current.y + current.height;
+    final gap = next.y - bottom;
+    return gap > 8 ? bottom + gap / 2 : next.y - 3;
   }
 
   void _paintPanel(Canvas canvas, Rect outerRect, String label) {
