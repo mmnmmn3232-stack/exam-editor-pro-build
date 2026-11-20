@@ -189,3 +189,54 @@ The project owner has selected **both modes for evaluation**, with an explicit b
 5. Do not invent a numerical performance threshold. Establish a repeatable baseline and agree the acceptance threshold before declaring Pass/Fail.
 
 This decision resolves the product-policy question to **test both with a strict adoption gate**; it does not authorize a production implementation, dependency, schema change or PDF change. Schema v1 remains frozen.
+
+
+## 14. Contract review findings — remaining decisions and implementation risks
+
+This review is against the approved `REQUIREMENTS_SPEC_v1.2.md` and the current repository source. It is a review record, not approval to change production behavior.
+
+### 14.1 Contract points that remain underspecified
+
+| Area | Finding | Required clarification before implementation/acceptance |
+|---|---|---|
+| Paragraph direction | `auto` is listed but its initialization and persistence semantics are open. | Define whether auto is a one-time first-strong-character default or a continuously inferred direction; store the resolved base direction explicitly if stable editing is required. Keyboard/UI locale must not silently change it. |
+| Alignment | Start/end/justify are listed without exact relationship to paragraph direction. | Define logical alignment semantics and mapping to Flutter/PDF APIs; specify treatment of center and legacy `textAlignment`. |
+| Text runs | Run ordering and style inheritance are proposed, not normative. | Define whether runs are a lossless partition of source text, how adjacent equal styles normalize, and what happens to unknown style attributes. Keep REQ-TEXT-003 proposed until approved. |
+| Selection offsets | The contract requires range-to-source mapping but does not define offset units. | Define UTF-16 code-unit offsets at Flutter API boundaries and grapheme-cluster-safe user operations; specify conversion and behavior for surrogate pairs, combining marks and ZWJ sequences. |
+| Font metrics | Point size is named, but line height, baseline, leading and font fallback metric policy are not fully specified. | Define point conversion against A4 page-space units, metric rounding/tolerance, fallback order and missing-glyph failure reporting. |
+| Measurement | Width/height and line boxes are returned, but comparison tolerances and overflow semantics are open. | Define content-box versus advance width, line-box/baseline values, clipping/overflow flags and deterministic comparison tolerances. |
+| Editing history | Undo/redo appears in the corpus, but command granularity and selection restoration are not defined. | Specify transaction boundaries, composition commits, selection restoration and redo invalidation. |
+| Bidi controls | Isolates/overrides are mentioned without a sanitization/display policy. | Define supported Unicode bidi control characters, preservation, visualization/debugging and export behavior. Do not strip authored source implicitly. |
+| Kashida | The owner decision now requires both manual and automatic modes to be evaluated, not automatically adopted. | Define a typographic eligibility algorithm, line-specific justification scope, copy/search semantics and performance acceptance threshold before automatic mode can pass. |
+| PDF parity | “Same canonical source” is stated, but exact parity tolerances and extraction normalization are open. | Define line-break/geometry tolerances, extraction order, font embedding checks, text-search normalization and print measurement method. |
+
+### 14.2 Existing automatic-kashida code found during source inspection
+
+The current `lib/widgets/exam_paper_template.dart` contains private helpers `_withKashida` and `_stretchArabicToWidth`. They add U+0640 to derived strings used by the template painter. This is existing renderer behavior, not a newly authorized implementation.
+
+Source-level risks requiring targeted tests/review:
+
+- Candidate detection is based on adjacent code points and a local right-joining exclusion set; it does not implement the complete Unicode Arabic joining-property model.
+- Combining marks are not explicitly skipped as transparent characters when discovering joining opportunities, so a base-letter + mark + base-letter sequence can be treated differently from the underlying joining sequence.
+- The helpers do not expose candidate positions, inserted-count diagnostics, or a source-to-display range map.
+- The fixed insertion interval and bounded width-stretch loop are heuristics; no evidence yet demonstrates typographic quality across fonts, line widths, ligatures or diacritics.
+- The current helper tests are absent from the shared native test suite because the implementation is private and embedded in a template painter. A later isolated adapter/service PoC would make it testable without broadening production behavior.
+
+The derived display string appears to be passed to painting rather than assigned to the document model, but this source inspection alone is not a save/copy/search/PDF proof. Verify those paths separately before concluding source immutability end-to-end.
+
+### 14.3 Native Flutter test starter — current status
+
+A starter test file has been authored at `test/engine_poc/native_text_engine_corpus_test.dart`. It covers a first executable subset of TextPainter layout, mixed-script source preservation, styled spans, digits/symbols, explicit Tatweel round-trip in schema v1, and TextField controller behavior.
+
+The file currently contains 17 test cases, but **none has been executed in this review**. In particular, a widget test using `tester.enterText` is not a physical keyboard/IME test; it must not be reported as Android IME acceptance. The UTF-16 fixture documents Dart string offset semantics; it does not prove grapheme-safe selection behavior in the editor.
+
+Automatic kashida performance and visual acceptance remain untested. Do not add a brittle wall-clock assertion to ordinary CI; use a repeatable benchmark protocol on a fixed device/toolchain and agree a regression threshold before pass/fail.
+
+### 14.4 Review disposition
+
+- Native Flutter `TextPainter`/TextSpan/TextField remains the first baseline candidate.
+- The 17 authored tests are an initial subset, not the complete 102-case corpus and not a pass.
+- Actual Android IME/caret/selection, font fallback, automatic kashida quality/performance, PDF extraction, PDF parity and physical print remain open.
+- No production code, dependency, schema, PDF pipeline or template geometry was changed by this review.
+
+**Text Engine contract: REVIEWED WITH OPEN ITEMS — NOT APPROVED FOR PRODUCTION. Phase 2 remains OPEN.**
