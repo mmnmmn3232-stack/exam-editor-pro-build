@@ -41,10 +41,12 @@ class QuestionSidePanelsPainter extends CustomPainter {
   static const double pageHeight = 842;
 
   // Calibrated from the supplied filled reference image (307974.jpg).
-  static const double leftX = 42.5;
-  static const double leftWidth = 25.6;
-  static const double rightX = 525.0;
-  static const double rightWidth = 27.3;
+  // Outer capsule bounds fitted from filled_exam_reference_307974.jpg.
+  // Pixel bounds [77, 127) and [960, 1014), scaled to 595 pt.
+  static const double leftX = 41.99;
+  static const double leftWidth = 27.27;
+  static const double rightX = 523.56;
+  static const double rightWidth = 29.45;
   static const double verticalBleed = QuestionLayout.sidePanelVerticalBleed;
   static const double strokeWidth = 2.2;
   static const double cornerRadius = 7.1;
