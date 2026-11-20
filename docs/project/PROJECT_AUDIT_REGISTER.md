@@ -264,3 +264,80 @@ For the next session:
 4. Resume at Section 12, action 1, unless the user sets a different priority.
 5. After each substantive project response, update both the handoff document and this register with new decisions/evidence/actions, commit to `main`, and fetch both files to verify.
 6. Keep documentation updates separate from application code changes. Never imply the user's instruction to maintain these records authorizes any other repository mutation.
+
+
+---
+
+## 15. Item-level evidence ledger — detailed Phase 2 results (2026-11-20)
+
+**Purpose:** make each engine/system result, its evidence, its evidence class, and its remaining status independently traceable. This section supplements the summary matrix above; it does not change the Phase 2 closure decision.
+
+### 15.1 Seven engines
+
+| Item | Audited result / finding | Evidence on `phase-2-engine-map` | Evidence class | Status / remaining gate |
+|---|---|---|---|---|
+| E1 — Page & Canvas | Product-owned finite-page scene using Flutter native primitives is the preferred PoC direction; keep document coordinates separate from viewport/camera state. Formal transform, inverse hit-test, focal-point zoom, bounds, gesture ownership, selection/resize and snapping contracts are documented. Generic canvas/editor packages are not approved. | `docs/architecture/PHASE-2_PAGE_CANVAS_ENGINE_RESEARCH.md`; `test/engine_poc/canvas_transform_poc_test.dart`; `canvas_viewport_poc_test.dart`; `canvas_gesture_poc_test.dart`; `canvas_selection_resize_poc_test.dart`; `canvas_resize_handle_poc_test.dart`; `canvas_snap_move_poc_test.dart` | Research + authored PoC tests; Flutter CI run 44600789278 reports suite success for commit `91af349445c7f8912650d41ceaba52b4d400ad8d`. No physical-device interaction/performance evidence is recorded for that branch head. | **OPEN.** Need Android gesture/hit-test/zoom/multi-page and performance acceptance on the intended devices; prove integration against canonical document state. |
+| E2 — Text | Native Flutter text primitives are the baseline direction; Quill remains a challenger, not a selected dependency. RTL PoC explicitly exercises text direction/layout at widget-test level, but does not establish persisted paragraph direction/runs/font metrics or PDF parity. | `docs/architecture/PHASE-2_TEXT_ENGINE_RESEARCH.md`; `docs/architecture/PHASE-2_TEXT_ENGINE_RTL_PDF_SHAPING_RESEARCH.md`; `test/engine_poc/text_rtl_poc_test.dart` | Research + authored test; CI suite success recorded for the exact reviewed commit above. Manual Android cursor/IME and Arabic/mixed-script visual corpus are not evidenced. | **OPEN.** Define persisted text model, font resolution and line metrics; execute Android input/cursor/selection tests and same-corpus preview/PDF comparison. |
+| E3 — Mathematics & Matrix | Candidate research and a shared equation-renderer corpus are documented. Existing `flutter_math_fork` remains a baseline candidate; `val_latex` and other options require measured comparison. No renderer winner or production math model is approved. | `docs/architecture/PHASE-2_MATH_ENGINE_CANDIDATE_RESEARCH.md`; math section in `PHASE-2_ENGINE_MAP_RESEARCH.md`; `test/engine_poc/math_renderer_poc_test.dart` | Candidate research + authored PoC test; no separate runtime/device/PDF comparison result is recorded. CI suite pass for the cited commit is not renderer acceptance. | **OPEN.** Execute the corpus across fractions, matrices, nested expressions, RTL/mixed content, source round-trip, Android release and PDF export; record measured results and license/package decision. |
+| E4 — Geometry | Source review identified correctness risks in `geometry_kit`; it is not approved as correctness authority. Ramanujan is excluded pending verifiable source provenance. Product-owned intersection/degeneracy/metamorphic matrix exists, but is a specification, not executable passing evidence. | `docs/architecture/PHASE-2_GEOMETRY_ENGINE_RESEARCH.md`; `docs/architecture/PHASE-2_GEOMETRY_INTERSECTION_TEST_MATRIX.md`; `test/engine_poc/geometry_primitives_poc_test.dart` | Static upstream source/test inspection; product matrix authored only; geometry PoC test source exists. Upstream tests and product matrix were not executed in the recorded review. | **OPEN.** Define P4/P6 numerical and angle rules, implement product-owned kernel/adapter, convert matrix to executable tests, run degeneracy/property/metamorphic tests and record results. |
+| E5 — Chemistry | Research compares the existing `flutter_math_fork` baseline with `flutter_tex`/MathJax paths and `val_latex` challengers. No package is selected. Required corpus includes chemical notation/mhchem and offline/export checks. | `docs/architecture/PHASE-2_CHEMISTRY_ENGINE_RESEARCH.md`; chemistry sections in `PHASE-2_ENGINE_MAP_RESEARCH.md` | Research/shortlist only. No Chemistry PoC test file or executed runtime/offline result is evidenced in the reviewed inventory. | **OPEN.** Build and run shared chemistry corpus; verify editable source preservation, offline/airplane-mode behavior, Android release, PDF/print output and licensing. |
+| E6 — Assets | Product-owned ID-based asset registry/lifecycle is the proposed direction. A registry portability PoC test is present; image-processing candidates and lifecycle safeguards are researched. Gallery/device lifecycle, backup/restore, atomicity, portability and reference cleanup remain unproven. | Assets sections in `docs/architecture/PHASE-2_ENGINE_MAP_RESEARCH.md`; `test/engine_poc/assets_registry_poc_test.dart` | Research + authored PoC test; CI suite pass is recorded for the cited commit, but no separate device/gallery/backup-restore acceptance evidence is recorded. | **OPEN.** Execute lifecycle tests and Android gallery flows; test missing files, import/export, backup/restore, atomic writes, orphan cleanup and recovery. |
+| E7 — Exam & Question | Product-owned typed question/domain model is the preferred direction. A schema/model PoC and fixture test source exist. Ownership, numbering/marks, page flow, migration and persistence contracts are not fully accepted. | Exam/Question sections in `docs/architecture/PHASE-2_ENGINE_MAP_RESEARCH.md`; `test/engine_poc/question_model_poc_test.dart`; main-branch `lib/models/exam_document.dart`, `test/exam_grade_grid_test.dart` | Research + authored PoC and baseline tests; CI suite pass for the cited research-branch commit. Source inspection does not establish all workflow acceptance behavior. | **OPEN.** Approve typed ownership/serialization contracts; execute round-trip, legacy fixture, numbering, marks, pagination and migration tests. Keep Issue #22 grading-input workflow deferred as recorded above. |
+
+### 15.2 Shared systems — separate from the seven engines
+
+| Shared item | Audited result / evidence | Evidence class | Status |
+|---|---|---|---|
+| Document Core / schema / persistence | Main-branch SQLite schema v2 and JSON document payload inspected; model defaults to document schema v1. Research branch records versioned future schema direction and legacy preservation constraints. | Main source verified; authored model/database/legacy fixture tests; CI suite evidence applies only to cited commit. | **OPEN.** Versioned schema, stable IDs, migrations, recovery and backup/restore need explicit contracts and executed tests. |
+| PDF & Print | Main export path captures a rendered widget/page as raster and embeds it on fixed A4; editable JSON is separate. Research branch identifies independent canonical vector/text renderer, page MediaBox, font embedding, extraction and print requirements. | Main source verified; PDF integration test source exists; CI evidence does not prove visual/PDF/print acceptance. | **BLOCKED for final approval.** Independent renderer and PDF/physical print evidence required. |
+| Fonts | `FONT-INVENTORY.md` lists 12 font files and Noto Kufi Arabic registration. | Inventory/source verified only. | **OPEN.** Licensing/redistribution clearance and preview/PDF metrics parity remain. |
+| Test infrastructure | PoC and baseline test sources are present. Closure review records Flutter CI run 44600789278 successful for commit `91af349445c7f8912650d41ceaba52b4d400ad8d`, including dependency resolution, analyze, tests, release APK build and artifact upload. | Executed CI for that exact commit only; no implication for other commits or manual acceptance. | **PARTIAL.** Map each acceptance criterion to executed test output; Android device, PDF inspection, print and performance evidence remain distinct gates. |
+
+### 15.3 Ten-step Phase 2 review ledger
+
+The ten steps below are review activities, not a percentage-complete measure of production implementation.
+
+| Step | Review item | Recorded result | Evidence / limitation | Status |
+|---:|---|---|---|---|
+| 1 | Understand project handoff and scope | Handoff and protected scope reviewed; Phase 2/3 boundary established. | Handoff/continuity and roadmap records on `phase-2-engine-map`. | **COMPLETE — review activity** |
+| 2 | Verify repository, working branch and protected scope | Work branch and `main` heads checked; no merge/write to main during that engineering audit. | Git/branch metadata recorded in closure review. | **COMPLETE — review activity** |
+| 3 | Initial geometry_kit investigation | Candidate/source review initiated; risks recorded; no adoption. | Geometry research and source inspection; upstream tests not executed. | **COMPLETE — static review only** |
+| 4 | Initial Ramanujan verification | Source provenance could not be verified; package excluded from current shortlist. | Linked source repository returned 404 in recorded review. | **COMPLETE — excluded pending provenance** |
+| 5 | Review Canvas, PDF and Text research/contracts | Cross-engine review identified raster/fixed-A4 PDF limitation and incomplete persisted RTL/PDF parity. | Engine research and coordinate/unit/angle review. | **COMPLETE — review activity; findings remain open** |
+| 6 | Update and consolidate research documentation | Engine, candidate, contract, test-matrix and closure documents consolidated on research branch. | Files under `docs/architecture/` listed in repository tree. | **COMPLETE — documentation activity** |
+| 7 | Audit remaining geometry_kit source files and upstream tests | Expanded static inspection of primitive families and corresponding upstream test sources. | Source/test reading only; no Dart tests/benchmarks/fuzz tests executed. | **COMPLETE — STATIC REVIEW ONLY** |
+| 8 | Final Ramanujan disposition | Excluded from geometry adoption shortlist until official source/provenance is verifiable. | Explicit decision in Geometry research. | **COMPLETE — disposition recorded** |
+| 9 | Review shared contracts across engines | P1/P2 architecture decisions recorded; P3 preservation invariant; P4/P6/P7 open; P5 deferred; P8 blocked. | Coordinate/unit/angle contract review, especially decision update section 15. | **COMPLETE AS A REVIEW — implementation gates remain** |
+| 10 | Final evidence review and Phase 2 closure decision | Evidence reconciliation still incomplete; no closure approval. | CI run 44600789278 passed for exact commit, but device, geometry, text/PDF, Assets, recovery and performance gates remain. | **IN PROGRESS — PHASE 2 NOT CLOSED** |
+
+### 15.4 Cross-engine contract register
+
+| Contract | Decision/result | Implementation/evidence status |
+|---|---|---|
+| P1 — page coordinate frame | **DECIDED:** top-left origin, +X right, +Y down. | Shared adapters and corner/round-trip/multi-page/RTL/hit-test acceptance tests still required. |
+| P2 — canonical unit | **DECIDED FOR FUTURE VERSIONED SCHEMA:** PDF points; legacy schema v1 frozen. | Schema v2 serializer/renderer/migration are not implemented; no automatic migration. |
+| P3 — legacy preservation | **MANDATORY INVARIANT.** | Must be proven by fixtures and non-destructive migration/recovery tests. |
+| P4 — mathematical angle frame | **OPEN.** | Define local frame, signed-angle and reflection behavior; execute invariants. |
+| P5 — arc serialization | **DEFERRED.** | No typed arc payload in current document schema; decide with typed geometry schema. |
+| P6 — precision/rounding | **OPEN.** | Define finite/range validation, calculation precision, serialization bounds and PDF conversion error. |
+| P7 — text direction/metrics | **OPEN.** | Persist direction/runs/font metrics and compare same corpus in preview/PDF. |
+| P8 — PDF page mapping | **BLOCKED.** | Replace raster/fixed-A4 path with independent canonical renderer and prove MediaBox/vector/text/font/extraction/print behavior. |
+
+### 15.5 Phase 3 — separate register; not part of Phase 2 closure
+
+**Phase 3 status: NOT STARTED / DEFERRED.** The separate branch `rebuild/feature-parity-audit` is a Phase 3 reference only. The legacy feature inventory and parity implementation must not be counted as Phase 2 engine completion or mixed into its closure.
+
+| Phase 3 item | Evidence currently known | Status / boundary |
+|---|---|---|
+| Legacy feature inventory | Branch `rebuild/feature-parity-audit` identified in branch inventory; detailed parity work belongs here. | **DEFERRED.** Do not repeat or implement during Phase 2 closure. |
+| Legacy behavior preservation | Approved project-wide requirement and P3 invariant. | **REQUIRED CONSTRAINT**, not authorization to start parity implementation. |
+| Feature parity implementation | No Phase 3 implementation is authorized or recorded as started by this audit. | **NOT STARTED.** Requires Phase 2 closure and a separate approved Phase 3 plan. |
+
+### 15.6 Evidence integrity and traceability rules
+
+1. Each status above is tied to the named branch/path and, where available, the exact commit/run. A branch's test source is not evidence that the same code exists on `main`.
+2. CI pass is scoped to commit `91af349445c7f8912650d41ceaba52b4d400ad8d` and run `44600789278`; it must not be generalized to later commits, handset behavior, PDF fidelity or print output.
+3. The user's handset confirmation applies to BASELINE 01 commit `f9262d223f78e7f15d7898201ce00cb87fce2b2b` and the approved template coordinate/placement behavior only.
+4. No result is marked PDF/print verified without an inspected exported PDF or physical print; none is established by the cited CI run.
+5. No test is marked executed unless an execution record identifies the exact commit/run and result.
+6. Research branch evidence is not merged into `main`; no branch, PR, issue, source code or template asset was changed by this register update.
