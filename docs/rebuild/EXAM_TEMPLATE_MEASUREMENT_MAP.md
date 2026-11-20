@@ -64,13 +64,17 @@ Implementation: `lib/widgets/exam_grade_grid.dart`, rendered by `lib/widgets/exa
 - The student-name field is a single field: Arabic aligned right, English aligned left, first page only. It must not be duplicated or leave a visible field on later pages.
 - Keep the bilingual exam-language setting independent from the application UI locale.
 
-## Applied geometry decisions for the current correction
+## Applied template interpretation
 
-- The band at y = 144.171–167.194 is the single student-name field. It displays only "اسم الطالب" for Arabic exams or "Student Name" for English exams, aligned to the corresponding side.
-- The independent three-part lower strip at y = 237.909–262.577 is the instruction strip. Its right and left cells remain empty; only the center cell contains the instruction text.
-- Questions start at y = 265.5, immediately below the lower strip, and end no later than y = 770.737, before the footer band.
-- The score-grid geometry and footer geometry remain unchanged. Score-grid labels are Arabic for both Arabic and English exam content.
-- The existing three-page limit is enforced during question reflow. An uncommittable addition must not leave an empty placeholder in the saved document.
+The original template is the primary geometric reference. The approved requirements specify content and behavior only where they do not contradict the original artwork.
+
+- Header right panel [364.431, 37.276, 552.383, 137.592]: the five official institutional lines.
+- Header center panel [232.208, 37.276, 362.792, 137.592]: the school logo only. No exam title, academic-year text, or other text is overlaid in this panel.
+- Header left panel [42.071, 37.276, 231.116, 137.592]: exam type/title, grade, subject, date, and duration. Text is constrained to this panel; a long exam title may use two lines.
+- First rectangle below the header [43.710, 144.171, 551.290, 167.194]: one student-name field. Arabic label is right-aligned; English label is left-aligned. It appears on page one only, and the writing area remains blank.
+- Three-part strip below the score grid: right and left cells remain empty; only the center contains the instruction phrase. The strip geometry is unchanged.
+- Questions start below the lower strip and stop before the footer band. Existing question pagination must not overflow the three-page limit.
+- Score-grid and footer geometry remain unchanged. Score-grid labels stay Arabic for both Arabic and English exam content.
 
 ## Remaining geometry checks
 
