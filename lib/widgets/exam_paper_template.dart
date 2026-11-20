@@ -153,6 +153,41 @@ class _TemplateTextLayer extends CustomPainter {
       ? 'للأسئلة بقية في الورقة التالية'
       : 'مع تمنياتنا لكم بالتوفيق والنجاح';
 
+  /// Adds restrained Arabic kashida at valid joining boundaries.
+  /// This expands the word horizontally without scaling or distorting glyphs.
+  String _withKashida(String value, {int interval = 2}) {
+    if (value.isEmpty) return value;
+    const rightJoiningOnly = <int>{
+      0x0622, 0x0623, 0x0624, 0x0625, 0x0627, 0x0629,
+      0x062F, 0x0630, 0x0631, 0x0632, 0x0648, 0x0671,
+      0x0672, 0x0673, 0x0675, 0x0676, 0x0677, 0x0688,
+      0x0691, 0x0698, 0x06C0, 0x06C3, 0x06C4, 0x06C5,
+      0x06C6, 0x06C7, 0x06C8, 0x06C9, 0x06CA, 0x06CB,
+      0x06CD, 0x06CF, 0x06D2, 0x06D3,
+    };
+    bool isArabicLetter(int rune) =>
+        (rune >= 0x0621 && rune <= 0x064A) ||
+        (rune >= 0x066E && rune <= 0x06D3);
+    final runes = value.runes.toList(growable: false);
+    final result = StringBuffer();
+    var eligibleCount = 0;
+    for (var i = 0; i < runes.length; i++) {
+      result.writeCharCode(runes[i]);
+      if (i == runes.length - 1) continue;
+      final current = runes[i];
+      final next = runes[i + 1];
+      if (isArabicLetter(current) &&
+          isArabicLetter(next) &&
+          !rightJoiningOnly.contains(current)) {
+        eligibleCount++;
+        if (eligibleCount % interval == 0) result.write('\u0640');
+      } else if (current == 0x0020) {
+        eligibleCount = 0;
+      }
+    }
+    return result.toString();
+  }
+
   List<_TemplateTextSlot> _headerFieldSlots({
     required double top,
     required String rawText,
@@ -174,7 +209,7 @@ class _TemplateTextLayer extends CustomPainter {
     return [
       _TemplateTextSlot(
         rect: Rect.fromLTWH(panelLeft + halfWidth, top, halfWidth, rowHeight),
-        text: label,
+        text: _withKashida(label, interval: 2),
         fontSize: 9.2,
         minimumFontSize: 7.2,
         alignment: TextAlign.left,
@@ -182,7 +217,7 @@ class _TemplateTextLayer extends CustomPainter {
       ),
       _TemplateTextSlot(
         rect: Rect.fromLTWH(panelLeft, top, halfWidth, rowHeight),
-        text: value,
+        text: _withKashida(value, interval: 2),
         fontSize: 9.2,
         minimumFontSize: 6.2,
         alignment: TextAlign.right,
@@ -250,7 +285,7 @@ class _TemplateTextLayer extends CustomPainter {
       // All five fields stay within the measured left header rectangle.
       _TemplateTextSlot(
         rect: const Rect.fromLTWH(45, 39, 183, 25),
-        text: examTitle,
+        text: _withKashida(examTitle, interval: 4),
         fontSize: 9.4,
         color: _ink,
         alignment: TextAlign.center,
