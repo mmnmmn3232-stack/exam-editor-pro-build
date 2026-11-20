@@ -146,7 +146,6 @@ class _ExamHomePageState extends State<ExamHomePage> {
     await _reload();
   }
 
-  @override
   Widget _menuOption({
     required IconData icon,
     required String label,
@@ -173,6 +172,7 @@ class _ExamHomePageState extends State<ExamHomePage> {
     ),
   );
 
+  @override
   Widget build(BuildContext context) {
     final english = AppLocale.languageCode.value == 'en';
     return Directionality(
