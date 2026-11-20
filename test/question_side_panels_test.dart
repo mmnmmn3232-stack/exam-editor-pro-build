@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:professional_exam_editor/features/editor/question_layout.dart';
 import 'package:professional_exam_editor/features/editor/question_side_panels.dart';
@@ -116,6 +117,11 @@ void main() {
     );
   });
 
+  test('left and right capsules use their independently calibrated outlines', () {
+    expect(QuestionSidePanelsPainter.leftOutlineColor, const Color(0xFF5B7397));
+    expect(QuestionSidePanelsPainter.rightOutlineColor, const Color(0xFF49386D));
+  });
+
   test('a group crossing pages gets page-local capsules on both pages', () {
     const firstPage = ExamElement(
       id: 'page-1', type: 'question', x: 58, y: 700, width: 475,
@@ -129,11 +135,14 @@ void main() {
       questionGroupId: 'logical-spanning', segmentIndex: 1, segmentCount: 2,
     );
 
+    const allPages = [firstPage, secondPage];
     final pageOne = QuestionSidePanelsPainter.logicalGroupsOnPage(
       const [firstPage],
+      allQuestions: allPages,
     );
     final pageTwo = QuestionSidePanelsPainter.logicalGroupsOnPage(
       const [secondPage],
+      allQuestions: allPages,
     );
 
     expect(pageOne, hasLength(1));
@@ -142,7 +151,18 @@ void main() {
     expect(pageOne.single.height, 100);
     expect(pageTwo.single.y, 185);
     expect(pageTwo.single.height, 90);
-    expect(pageTwo.single.sideLabelRight, isEmpty);
+    expect(pageTwo.single.sideLabelRight, 'السؤال الممتد');
+    expect(pageTwo.single.sideLabelLeft, 'ثلاث درجات');
+    final continuationPanel = QuestionSidePanelsPainter.panelRectFor(
+      pageTwo.single,
+      right: true,
+    );
+    expect(
+      continuationPanel.height,
+      greaterThanOrEqualTo(
+        QuestionLayout.measureVerticalLabelHeight('السؤال الممتد') + 5.5,
+      ),
+    );
   });
 
 }
