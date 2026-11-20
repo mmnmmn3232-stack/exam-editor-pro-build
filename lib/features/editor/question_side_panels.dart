@@ -41,10 +41,56 @@ class QuestionSidePanelsPainter extends CustomPainter {
   static const Color outlineColor = Color(0xFF5B7397);
   static const Color labelColor = Color(0xFF31545E);
 
-  int get visibleGroupCount => questions.where((question) =>
-      question.type == 'question' &&
-      (question.sideLabelRight.trim().isNotEmpty ||
-          question.sideLabelLeft.trim().isNotEmpty)).length;
+  /// Coalesces visual fragments by logical question identity on this page.
+  /// A group crossing pages is naturally clipped to the fragments present here.
+  static List<ExamElement> logicalGroupsOnPage(
+    List<ExamElement> pageQuestions,
+  ) {
+    final grouped = <String, List<ExamElement>>{};
+    for (final question in pageQuestions) {
+      if (question.type != 'question') continue;
+      final key = question.questionGroupId ?? question.id;
+      (grouped[key] ??= <ExamElement>[]).add(question);
+    }
+
+    return grouped.values.map((parts) {
+      parts.sort((a, b) => a.segmentIndex.compareTo(b.segmentIndex));
+      final first = parts.first;
+      final top = parts.map((part) => part.y).reduce(math.min);
+      final bottom = parts
+          .map((part) => part.y + part.height)
+          .reduce(math.max);
+      String firstLabel(bool right) {
+        for (final part in parts) {
+          final label = (right ? part.sideLabelRight : part.sideLabelLeft).trim();
+          if (label.isNotEmpty) return label;
+        }
+        return '';
+      }
+
+      return ExamElement(
+        id: first.questionGroupId ?? first.id,
+        type: 'question',
+        x: first.x,
+        y: top,
+        width: first.width,
+        height: bottom - top,
+        content: parts.map((part) => part.content).join(),
+        fontSize: first.fontSize,
+        isBold: first.isBold,
+        isItalic: first.isItalic,
+        textAlignment: first.textAlignment,
+        sideLabelRight: firstLabel(true),
+        sideLabelLeft: firstLabel(false),
+        questionGroupId: first.questionGroupId,
+      );
+    }).toList()
+      ..sort((a, b) => a.y.compareTo(b.y));
+  }
+
+  int get visibleGroupCount => logicalGroupsOnPage(questions)
+      .where((question) => question.sideLabelRight.trim().isNotEmpty ||
+          question.sideLabelLeft.trim().isNotEmpty).length;
 
   /// Returns the measured page-space rectangle for one side of a question.
   /// Its height follows the question, but never falls below the label height.
@@ -76,8 +122,7 @@ class QuestionSidePanelsPainter extends CustomPainter {
     canvas.save();
     canvas.scale(size.width / pageWidth, size.height / pageHeight);
 
-    for (final question in questions) {
-      if (question.type != 'question') continue;
+    for (final question in logicalGroupsOnPage(questions)) {
       final leftLabel = question.sideLabelLeft.trim();
       final rightLabel = question.sideLabelRight.trim();
       if (leftLabel.isEmpty && rightLabel.isEmpty) continue;
