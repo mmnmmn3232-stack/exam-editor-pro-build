@@ -34,12 +34,31 @@ class _ExamHomePageState extends State<ExamHomePage> {
   }
 
   Future<void> _create() async {
+    final examLanguage = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('نوع الامتحان / Exam language'),
+        content: const Text('اختر لغة واتجاه منطقة الأسئلة.\nChoose the question language and direction.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, 'ar'),
+            child: const Text('امتحان عربي'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, 'en'),
+            child: const Text('English exam'),
+          ),
+        ],
+      ),
+    );
+    if (examLanguage == null || !mounted) return;
     final now = DateTime.now();
     final doc = ExamDocument(
       id: const Uuid().v4(),
       title: AppLocale.text('امتحان جديد', 'New exam'),
       subject: AppLocale.text('المادة', 'Subject'),
       createdAt: now,
+      examLanguage: examLanguage,
     );
     await ExamDatabase.instance.save(doc);
     if (!mounted) return;
