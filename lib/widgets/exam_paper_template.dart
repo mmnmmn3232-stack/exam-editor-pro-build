@@ -153,6 +153,44 @@ class _TemplateTextLayer extends CustomPainter {
       ? 'للأسئلة بقية في الورقة التالية'
       : 'مع تمنياتنا لكم بالتوفيق والنجاح';
 
+  List<_TemplateTextSlot> _headerFieldSlots({
+    required double top,
+    required String rawText,
+    required String defaultLabel,
+    String fallbackValue = '',
+  }) {
+    final colonIndex = rawText.indexOf(':') >= 0
+        ? rawText.indexOf(':')
+        : rawText.indexOf('：');
+    final label = colonIndex >= 0
+        ? rawText.substring(0, colonIndex + 1).trim()
+        : defaultLabel;
+    final value = colonIndex >= 0
+        ? rawText.substring(colonIndex + 1).trim()
+        : fallbackValue.trim();
+    const panelLeft = 45.0;
+    const halfWidth = 91.5;
+    const rowHeight = 16.0;
+    return [
+      _TemplateTextSlot(
+        rect: Rect.fromLTWH(panelLeft + halfWidth, top, halfWidth, rowHeight),
+        text: label,
+        fontSize: 9.2,
+        minimumFontSize: 7.2,
+        alignment: TextAlign.left,
+        weight: FontWeight.w800,
+      ),
+      _TemplateTextSlot(
+        rect: Rect.fromLTWH(panelLeft, top, halfWidth, rowHeight),
+        text: value,
+        fontSize: 9.2,
+        minimumFontSize: 6.2,
+        alignment: TextAlign.right,
+        weight: FontWeight.w700,
+      ),
+    ];
+  }
+
   List<_TemplateTextSlot> _buildSlots() {
     final subjectValue = subject.trim();
     final subjectLabel = settings.subjectLabel.trim();
@@ -216,31 +254,28 @@ class _TemplateTextLayer extends CustomPainter {
         maxLines: 2,
         minimumFontSize: 8.2,
       ),
-      _TemplateTextSlot(
-        rect: const Rect.fromLTWH(45, 65, 183, 16),
-        text: settings.gradeLabel,
-        fontSize: 9.2,
-        color: _ink,
+      ..._headerFieldSlots(
+        top: 65,
+        rawText: settings.gradeLabel,
+        defaultLabel: 'الصف:',
       ),
-      _TemplateTextSlot(
-        rect: const Rect.fromLTWH(45, 82, 183, 16),
-        text: leftSubject,
-        fontSize: 9.2,
-        color: _ink,
+      ..._headerFieldSlots(
+        top: 82,
+        rawText: leftSubject,
+        defaultLabel: 'المادة:',
+        fallbackValue: normalizedSubject,
       ),
-      _TemplateTextSlot(
-        rect: const Rect.fromLTWH(45, 99, 183, 16),
-        text: settings.dateLabel,
-        fontSize: 9.2,
-        color: _ink,
+      ..._headerFieldSlots(
+        top: 99,
+        rawText: settings.dateLabel,
+        defaultLabel: 'التاريخ:',
       ),
-      _TemplateTextSlot(
-        rect: const Rect.fromLTWH(45, 116, 183, 16),
-        text: settings.examTime.isEmpty
+      ..._headerFieldSlots(
+        top: 116,
+        rawText: settings.examTime.isEmpty
             ? 'الزمن:'
-            : 'الزمن: ${settings.examTime}',
-        fontSize: 9.2,
-        color: _ink,
+            : 'الزمن: ' + settings.examTime,
+        defaultLabel: 'الزمن:',
       ),
 
       // The first band below the header is reserved for the student's name.
