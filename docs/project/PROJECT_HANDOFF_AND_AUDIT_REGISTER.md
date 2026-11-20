@@ -296,3 +296,16 @@ At the start of a new conversation:
 ## Count correction — native text test expansion (2026-11-20)
 
 A recount of the actual test declarations found **17 newly added cases**, not 16. The native test file therefore contains **34 authored cases total** (17 original + 17 new). The latest 17 remain pending CI on the current branch head. This correction supersedes the earlier count in the preceding update; all other scope and evidence boundaries remain unchanged.
+
+
+## Update — latest native Flutter corpus CI passed (2026-11-20)
+
+- Verified GitHub Actions run **44791398754** completed with conclusion **success** for exact head commit `e282615785abcab664a15226419d1d388d8a1a8b` on `phase-2/native-flutter-test-starter-verify`, PR #24, base `main`.
+- The single `verify` job succeeded. All reported steps passed: checkout, Flutter setup, Android scaffold generation, compile SDK/display-name setup, dependency resolution, Analyze, Test, Build APK, and Upload APK.
+- Uploaded artifact: `professional-exam-editor-apk`; artifact ID `14656074765`; size 33,640,937 bytes; SHA-256 `3b721fdf8bbe00a7ee90a50ad1a9b61313749f07f5cd05f54f7f345ddaa6498b`. Artifact is not expired at verification time.
+- The test source contains **34 authored test cases**: 17 original + 17 added. The successful Test step is CI execution evidence for the test command on this exact head; it does not mean all 102 shared-corpus cases are implemented or passed.
+- This run supersedes the earlier pending/cancelled-run notes for this exact latest head. Intermediate cancelled runs remain cancellations, not failures.
+- Evidence boundary remains strict: CI Analyze/Test/APK build/artifact success does **not** establish physical Android handset/IME/caret acceptance, full visual bidi/shaping quality, PDF text extraction/font embedding/parity, or physical print acceptance.
+- PR #24 remains **open, draft, and unmerged**. Do not merge it as a consequence of CI success alone.
+- No production source, dependency, schema, PDF exporter, template geometry, or Phase 3 scope was changed by this verification.
+- Repository inventory remains **CLOSED**; Phase 2 remains **OPEN / ACTIVE**; Phase 3 remains **NOT STARTED / DEFERRED**; schema v1 remains frozen.
