@@ -537,3 +537,41 @@ No production code, schema, package dependency, PDF exporter, template asset, br
 - The run for the workflow-filter commit `db25c616` was in progress when checked; the latest run for the evidence addendum commit `81f62116` was pending. Do not report either as passed until GitHub records completion.
 - Next Text Engine gate: review the contract, resolve the kashida policy, extend the shared corpus, then run candidate PoCs and device/PDF/print evidence separately.
 - Phase 2 remains **OPEN**; Phase 3 remains **NOT STARTED / DEFERRED**.
+
+
+---
+
+## 19. Live repository and Phase 2 branch verification (2026-11-20)
+
+This addendum supersedes only the live-head, branch-divergence and CI-in-progress statements in earlier snapshots. It does not reopen the closed inventory or change any project decision.
+
+### 19.1 Current main and protected baseline
+
+- Current `main` head verified: `9bd671698375a4c4279895ab94cd39be434c6f89`. Comparing `main` with this exact commit returns **identical**.
+- Repository visibility remains **private**. The linked GitHub connection reports `pull=true`, `push=true`, and `admin=true`.
+- `reference/baseline-2026-11-20` remains exactly BASELINE 01: `f9262d223f78e7f15d7898201ce00cb87fce2b2b`.
+- Comparing that reference with current `main` returns **14 commits ahead / 0 behind**. The complete file delta contains exactly three added documentation files: `REQUIREMENTS_SPEC_v1.2.md`, `docs/project/PROJECT_AUDIT_REGISTER.md`, and `docs/project/PROJECT_HANDOFF_AND_AUDIT_REGISTER.md`. No application source, test, dependency, template asset or other runtime file differs from BASELINE 01.
+- Section 16 remains the formal repository-inventory closure. Its `main` head `6a8120a` is the historical closure snapshot; the later commits are documentation-only and do not invalidate the inventory findings. Do not repeat or reopen the inventory absent a material repository change.
+
+### 19.2 Current Phase 2 branch relationships
+
+| Branch | Verified relationship to current `main` | Verified scope | Disposition |
+|---|---|---|---|
+| `phase-2/text-engine-v1.2` | **3 ahead / 2 behind**; its base `b482aed0` is 3 commits behind current main | Exactly `.github/workflows/flutter-ci.yml` (one-line workflow-filter change) and `docs/architecture/PHASE-2_TEXT_ENGINE_CONTRACT_DRAFT.md` | Keep separate; review the contract and branch CI scope before any merge |
+| `phase-2-engine-map` | **171 ahead / 39 behind** | Research docs plus application changes in `lib/data`, `lib/features/editor`, `pubspec.yaml`, and PoC/integration tests | Keep isolated as research; do not merge wholesale |
+
+Both branch heads were checked against their recorded exact commits: `phase-2/text-engine-v1.2` matches `81f621169e7b6fc858f3e5a499a931a4a8501230`; `phase-2-engine-map` matches `2274520dba722aac8cc1ffbe85043ceb5bfa94b6`. The 3-ahead/0-behind figure for the clean Text Engine branch is valid only against its original base `b482aed0`, not against today's `main`.
+
+### 19.3 Refreshed CI status
+
+- Main documentation head run `44776042644` (the run previously recorded as in progress) is now **cancelled**. Do not describe it as a pass.
+- Run `44778284841` is **success** for branch `phase-2-engine-map`, exact head `2274520dba722aac8cc1ffbe85043ceb5bfa94b6`; artifact `14652485993` (`professional-exam-editor-apk`) was produced.
+- Run `44778284841` does **not** validate `phase-2/text-engine-v1.2`; it belongs to `phase-2-engine-map`. No CI pass is claimed here for the clean Text Engine branch's exact head.
+- CI success remains limited to the exact workflow commit and does not establish physical Android editing acceptance, PDF parity, print output or production readiness.
+
+### 19.4 Stage boundary and next gate
+
+- **Repository inventory: CLOSED.**
+- **Phase 2: OPEN / ACTIVE.** Current first gate remains Text Engine contract/corpus alignment against approved requirements v1.2, including mixed Arabic/Latin runs, paragraph direction, cursor/selection/IME behavior, kashida policy and separate PDF shaping evidence.
+- **Phase 3: NOT STARTED / DEFERRED.** Keep `rebuild/feature-parity-audit` separate; do not mix Phase 3 parity work into Phase 2.
+- BASELINE 01 and its user-confirmed template geometry remain protected. No template, geometry, application source, dependency, PR, issue or branch-ref change is authorized by this documentation update.
