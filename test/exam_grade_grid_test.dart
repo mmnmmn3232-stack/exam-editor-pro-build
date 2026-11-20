@@ -32,17 +32,16 @@ void main() {
     ]);
   });
 
-  test('English score grid continues across pages without repeating labels', () {
+  test('score grid labels remain Arabic even in English exams', () {
+    for (var page = 1; page <= 3; page++) {
+      expect(
+        ExamGradeGridLayout.labelsForPage(page, isEnglish: true),
+        ExamGradeGridLayout.labelsForPage(page),
+      );
+    }
     expect(ExamGradeGridLayout.labelsForPage(1, isEnglish: true).take(9), [
-      'Question', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Total',
-    ]);
-    expect(ExamGradeGridLayout.labelsForPage(2, isEnglish: true).take(9), [
-      'Question', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve',
-      'Thirteen', 'Fourteen', 'Total',
-    ]);
-    expect(ExamGradeGridLayout.labelsForPage(3, isEnglish: true).take(9), [
-      'Question', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen',
-      'Nineteen', 'Twenty', 'Twenty-one', 'Total',
+      'السؤال', 'الأول', 'الثاني', 'الثالث', 'الرابع',
+      'الخامس', 'السادس', 'السابع', 'المجموع',
     ]);
   });
 
