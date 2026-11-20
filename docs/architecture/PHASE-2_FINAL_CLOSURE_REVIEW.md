@@ -248,3 +248,41 @@ This update supersedes the earlier statement that the latest APK build was block
 - Artifact ID: `14568641083`; available and not expired at review time (expires 2027-02-17).
 
 **Updated gate disposition:** the CI release-build and artifact-upload gate is passed for this exact commit. This does not prove that the APK was installed or launched on a physical Android device. The Android install/launch and core interaction smoke test remain open, as do the geometry matrix, cross-engine, PDF/print, Assets, recovery, and performance gates. Phase 2 remains **NOT CLOSED**; Phase 3 remains prohibited.
+
+
+---
+
+## 15. Repository inventory closure and refreshed Phase 2 checkpoint (2026-11-20)
+
+The prerequisite repository inventory has been closed as a read-only snapshot in main's `PROJECT_AUDIT_REGISTER.md`, Section 16. This does not close Phase 2 or authorize Phase 3.
+
+### Current branch and requirements authority
+
+- Current Phase 2 research branch head: `7b0be7bc406f83fd877bd1ae4941263f48fb625c`.
+- Compared with main's inventory snapshot head `6a8120a04f243e2c0058fd4be2f00b481693534b`: 167 ahead / 31 behind. Do not merge the branch wholesale.
+- The branch-local `docs/requirements/REQUIREMENTS_SPEC.md` is version 1.1. The approved current authority is `REQUIREMENTS_SPEC_v1.2.md` on main (blob `f2111fc2f8999d3a4c9b521140ccbfb56772cc9e`). New engineering work must use v1.2; the branch v1.1 copy is historical.
+- The v1.2 additions relevant to Phase 2 include REQ-UI-003, REQ-DATA-006, REQ-PAGE-006, REQ-TEXT-006 (Arabic kashida), the detailed 9×3 grade-grid behavior, and REQ-LAYOUT-013 template protection. Issue #22 grading-input implementation remains deferred to its specified later build.
+
+### Fresh CI evidence
+
+For exact branch head `7b0be7bc406f83fd877bd1ae4941263f48fb625c`, GitHub Actions run `44625494862` completed **successfully**. The recorded job steps include dependency resolution, Analyze, Test, Build APK and Upload APK, all successful. Uploaded artifact:
+- Name: `professional-exam-editor-apk`
+- Artifact ID: `14579586553`
+- Size: 31,393,195 bytes
+- Expiry: 2027-02-17
+
+This is stronger than a test-only pass, but remains CI evidence for the research branch only. It is not a physical Android install/launch test, PDF inspection, print verification, or approval to merge.
+
+### Refreshed engine disposition
+
+The seven engines and PDF & Print remain open. P1 is decided (top-left origin, +X right, +Y down). P2 is decided for a future explicitly versioned schema using PDF points; schema v1 remains frozen and no automatic migration is permitted. P3 remains a non-destructive preservation invariant. P4 and P6 remain open, P5 deferred, P7 open, and P8 blocked by the raster/fixed-A4 export.
+
+The ten-step review ledger remains: steps 1–9 complete as review activities; step 10 in progress. The twelve closure gates in Section 9 remain the actual Phase 2 closure requirements.
+
+### Next Phase 2 task — Text Engine v1.2 alignment
+
+The current Text PoC tests Arabic RTL wrapping, styled spans and basic TextField input, but it does not prove persisted paragraph direction, mixed-direction runs, kashida, IME/cursor behavior on physical Android, or PDF shaping parity. Main's schema-v1 `ExamElement` stores content/fontSize/bold/italic/textAlignment but no text runs, font family, paragraph direction or line metrics; `ExamDocument.examLanguage` is exam-wide only. The current PDF path rasterizes the editor widget.
+
+Complete the Text Engine contract/corpus and renderer comparison before package adoption or production schema changes. The detailed task is in the updated `PHASE-2_TEXT_ENGINE_RESEARCH.md`. No production implementation is approved by this checkpoint.
+
+**Decision:** Phase 2 remains **NOT CLOSED**; Phase 3 remains **NOT STARTED / DEFERRED**.
