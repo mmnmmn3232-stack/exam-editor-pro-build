@@ -1268,7 +1268,7 @@ class _QuestionEditorPageState extends State<_QuestionEditorPage> {
           padding: const EdgeInsets.fromLTRB(14, 8, 14, 0),
           child: Row(children: [
             Expanded(child: TextField(controller: _leftSideController,
-              textAlign: TextAlign.center, textDirection: TextDirection.rtl,
+              textAlign: TextAlign.center, textDirection: widget.isEnglish ? TextDirection.ltr : TextDirection.rtl,
               decoration: InputDecoration(labelText: widget.isEnglish ? 'Grade' : 'الدرجة',
                 isDense: true, border: const OutlineInputBorder()))),
           ]),
