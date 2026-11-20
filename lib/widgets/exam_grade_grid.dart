@@ -39,24 +39,23 @@ class ExamGradeGridLayout {
   static List<String> labelsForPage(
     int pageNumber, {
     bool isEnglish = false,
+    String questionTitle = 'السؤال',
+    String totalTitle = 'المجموع',
+    String questionMarkTitle = 'درجة السؤال',
+    String obtainedMarkTitle = 'الدرجة المستحقة',
   }) {
     if (pageNumber < 1) {
       throw ArgumentError.value(pageNumber, 'pageNumber');
     }
     final firstOrdinal = (pageNumber - 1) * 7 + 1;
-    const questionWord = 'السؤال';
-    const totalWord = 'المجموع';
-    const questionMarkWord = 'درجة السؤال';
-    const obtainedMarkWord = 'الدرجة المستحقة';
-
     return [
-      questionWord,
+      questionTitle,
       for (var ordinal = firstOrdinal; ordinal < firstOrdinal + 7; ordinal++)
         ordinalWord(ordinal, isEnglish: false),
-      totalWord,
-      questionMarkWord,
+      totalTitle,
+      questionMarkTitle,
       '', '', '', '', '', '', '', '',
-      obtainedMarkWord,
+      obtainedMarkTitle,
       '', '', '', '', '', '', '', '',
     ];
   }
