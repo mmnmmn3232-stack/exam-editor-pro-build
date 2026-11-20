@@ -7,6 +7,7 @@ class QuestionLayout {
   static const double verticalPadding = 12;
   static const double sideLabelFontSize = 9.5;
   static const double sideLabelVerticalPadding = 12;
+  static const double sidePanelVerticalBleed = 2.75;
 
   static double measureHeight(
     String value,
