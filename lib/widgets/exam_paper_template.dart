@@ -188,6 +188,75 @@ class _TemplateTextLayer extends CustomPainter {
     return result.toString();
   }
 
+  /// Adds kashida at valid Arabic joining boundaries until the text occupies
+  /// the requested width. Glyph size and panel geometry remain unchanged.
+  String _stretchArabicToWidth(
+    String value, {
+    required double targetWidth,
+    required double fontSize,
+  }) {
+    if (value.trim().isEmpty) return value;
+    const rightJoiningOnly = <int>{
+      0x0622, 0x0623, 0x0624, 0x0625, 0x0627, 0x0629,
+      0x062F, 0x0630, 0x0631, 0x0632, 0x0648, 0x0671,
+      0x0672, 0x0673, 0x0675, 0x0676, 0x0677, 0x0688,
+      0x0691, 0x0698, 0x06C0, 0x06C3, 0x06C4, 0x06C5,
+      0x06C6, 0x06C7, 0x06C8, 0x06C9, 0x06CA, 0x06CB,
+      0x06CD, 0x06CF, 0x06D2, 0x06D3,
+    };
+    bool isArabicLetter(int rune) =>
+        (rune >= 0x0621 && rune <= 0x064A) ||
+        (rune >= 0x066E && rune <= 0x06D3);
+    final runes = value.runes.toList(growable: false);
+    final joinPositions = <int>[
+      for (var i = 0; i < runes.length - 1; i++)
+        if (isArabicLetter(runes[i]) &&
+            isArabicLetter(runes[i + 1]) &&
+            !rightJoiningOnly.contains(runes[i]))
+          i,
+    ];
+    if (joinPositions.isEmpty) return value;
+
+    final additions = List<int>.filled(runes.length, 0);
+    String compose() {
+      final result = StringBuffer();
+      for (var i = 0; i < runes.length; i++) {
+        result.writeCharCode(runes[i]);
+        for (var j = 0; j < additions[i]; j++) {
+          result.write('\u0640');
+        }
+      }
+      return result.toString();
+    }
+
+    double measure(String text) {
+      final painter = TextPainter(
+        text: TextSpan(
+          text: text,
+          style: TextStyle(
+            fontSize: fontSize,
+            fontWeight: FontWeight.w800,
+            fontFamily: 'NotoKufiArabic',
+          ),
+        ),
+        textDirection: TextDirection.rtl,
+        maxLines: 1,
+      )..layout(maxWidth: targetWidth * 2);
+      return painter.width;
+    }
+
+    var result = value;
+    var cursor = 0;
+    // A hard cap prevents over-stretching very short labels.
+    for (var attempt = 0; attempt < 48; attempt++) {
+      if (measure(result) >= targetWidth * 0.88) break;
+      additions[joinPositions[cursor % joinPositions.length]]++;
+      cursor++;
+      result = compose();
+    }
+    return result;
+  }
+
   List<_TemplateTextSlot> _headerFieldSlots({
     required double top,
     required String rawText,
@@ -209,15 +278,15 @@ class _TemplateTextLayer extends CustomPainter {
     return [
       _TemplateTextSlot(
         rect: Rect.fromLTWH(panelLeft + halfWidth, top, halfWidth, rowHeight),
-        text: _withKashida(label, interval: 2),
+        text: _stretchArabicToWidth(label, targetWidth: halfWidth - 8, fontSize: 9.2),
         fontSize: 9.2,
         minimumFontSize: 7.2,
-        alignment: TextAlign.left,
+        alignment: TextAlign.right,
         weight: FontWeight.w800,
       ),
       _TemplateTextSlot(
         rect: Rect.fromLTWH(panelLeft, top, halfWidth, rowHeight),
-        text: _withKashida(value, interval: 2),
+        text: _stretchArabicToWidth(value, targetWidth: halfWidth - 8, fontSize: 9.2),
         fontSize: 9.2,
         minimumFontSize: 6.2,
         alignment: TextAlign.right,
@@ -285,7 +354,7 @@ class _TemplateTextLayer extends CustomPainter {
       // All five fields stay within the measured left header rectangle.
       _TemplateTextSlot(
         rect: const Rect.fromLTWH(45, 39, 183, 25),
-        text: _withKashida(examTitle, interval: 4),
+        text: _withKashida(examTitle, interval: 5),
         fontSize: 9.4,
         color: _ink,
         alignment: TextAlign.center,
