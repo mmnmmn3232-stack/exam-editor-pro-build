@@ -221,6 +221,7 @@ class _TemplateTextLayer extends CustomPainter {
         text: examTitle,
         fontSize: 9.4,
         color: _ink,
+        alignment: TextAlign.center,
         maxLines: 2,
         minimumFontSize: 7.6,
       ),
@@ -242,15 +243,14 @@ class _TemplateTextLayer extends CustomPainter {
         fontSize: 9.2,
         color: _ink,
       ),
-      if (!examTitleNeedsTwoLines)
-        _TemplateTextSlot(
-          rect: const Rect.fromLTWH(45, 116, 183, 16),
-          text: settings.examTime.isEmpty
-              ? 'الزمن:'
-              : 'الزمن: ${settings.examTime}',
-          fontSize: 9.2,
-          color: _ink,
-        ),
+      _TemplateTextSlot(
+        rect: const Rect.fromLTWH(45, 116, 183, 16),
+        text: settings.examTime.isEmpty
+            ? 'الزمن:'
+            : 'الزمن: ${settings.examTime}',
+        fontSize: 9.2,
+        color: _ink,
+      ),
 
       // The first band below the header is reserved for the student's name.
       // Show its label on the appropriate side, only on page one; the writing
