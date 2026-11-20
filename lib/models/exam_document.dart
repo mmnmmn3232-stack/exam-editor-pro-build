@@ -11,6 +11,7 @@ class ExamDocument {
     this.grade = '',
     this.pages = const [ExamPage()],
     this.sheetSettings = const ExamSheetSettings(),
+    this.examLanguage = 'ar',
   });
 
   final String id;
@@ -22,6 +23,9 @@ class ExamDocument {
   final String grade;
   final List<ExamPage> pages;
   final ExamSheetSettings sheetSettings;
+  /// Language and reading direction of question content; independent of app UI locale.
+  final String examLanguage;
+  bool get isEnglish => examLanguage == 'en';
 
   Map<String, Object?> toMap() => {
     'id': id,
@@ -33,6 +37,7 @@ class ExamDocument {
     'document_json': jsonEncode({
       'pages': pages.map((p) => p.toMap()).toList(),
       'sheet_settings': sheetSettings.toMap(),
+      'exam_language': examLanguage,
     }),
   };
 
@@ -50,6 +55,7 @@ class ExamDocument {
       sheetSettings: ExamSheetSettings.fromMap(
         raw['sheet_settings'] as Map<String, dynamic>?,
       ),
+      examLanguage: raw['exam_language'] as String? == 'en' ? 'en' : 'ar',
     );
   }
 }
