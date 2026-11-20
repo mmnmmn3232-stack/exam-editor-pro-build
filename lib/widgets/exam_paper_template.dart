@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../models/exam_document.dart';
 import 'exam_grade_grid.dart';
 
+/// Build verification: duplicated trailing source removed.
 /// A4 exam sheet using the supplied artwork as a fixed background.
 /// Text and question content are rendered as independent foreground layers.
 class ExamPaperTemplate extends StatelessWidget {
