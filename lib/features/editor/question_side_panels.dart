@@ -13,17 +13,17 @@ class QuestionSidePanels extends StatelessWidget {
   const QuestionSidePanels({
     super.key,
     required this.questions,
-    this.questionNumberOffset = 0,
+    this.questionLabels = const {},
   });
 
   final List<ExamElement> questions;
-  final int questionNumberOffset;
+  final Map<String, String> questionLabels;
 
   @override
   Widget build(BuildContext context) => CustomPaint(
         painter: QuestionSidePanelsPainter(
           questions,
-          questionNumberOffset: questionNumberOffset,
+          questionLabels: questionLabels,
         ),
       );
 }
@@ -31,11 +31,11 @@ class QuestionSidePanels extends StatelessWidget {
 class QuestionSidePanelsPainter extends CustomPainter {
   const QuestionSidePanelsPainter(
     this.questions, {
-    this.questionNumberOffset = 0,
+    this.questionLabels = const {},
   });
 
   final List<ExamElement> questions;
-  final int questionNumberOffset;
+  final Map<String, String> questionLabels;
 
   static const double pageWidth = 595;
   static const double pageHeight = 842;
@@ -155,6 +155,33 @@ class QuestionSidePanelsPainter extends CustomPainter {
     'التاسع عشر', 'العشرون',
   ];
 
+  /// Resolves numbering across pages while leaving continued-question labels blank.
+  /// A logical question receives its ordinal only on the page where it first appears.
+  static Map<String, String> questionLabelsForPage(
+    List<ExamPage> pages,
+    int pageIndex,
+  ) {
+    final ordinals = <String, int>{};
+    final labels = <String, String>{};
+    for (var index = 0; index <= pageIndex && index < pages.length; index++) {
+      final groups = logicalGroupsOnPage(
+        pages[index].elements
+            .where((element) => element.type == 'question')
+            .toList(),
+      );
+      final previouslySeen = ordinals.keys.toSet();
+      for (final question in groups) {
+        final id = question.questionGroupId ?? question.id;
+        final isContinuation = previouslySeen.contains(id);
+        final ordinal = ordinals.putIfAbsent(id, () => ordinals.length + 1);
+        if (index == pageIndex) {
+          labels[id] = isContinuation ? '' : questionNumberLabel(ordinal);
+        }
+      }
+    }
+    return labels;
+  }
+
   /// Generates the right capsule label from the question's reading-order index.
   static String questionNumberLabel(int number) {
     if (number < 1) throw ArgumentError.value(number, 'number');
@@ -220,7 +247,8 @@ class QuestionSidePanelsPainter extends CustomPainter {
         isBold: source.isBold,
         isItalic: source.isItalic,
         textAlignment: source.textAlignment,
-        sideLabelRight: questionNumberLabel(questionNumberOffset + index + 1),
+        sideLabelRight: questionLabels[source.questionGroupId ?? source.id] ??
+            questionNumberLabel(index + 1),
         sideLabelLeft: source.sideLabelLeft,
         questionGroupId: source.questionGroupId,
       );
