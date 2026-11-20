@@ -3,7 +3,8 @@
 **Audit snapshot:** 2026-11-20  
 **Repository:** `Xhdkxnnd/exam-editor-pro`  
 **Branch audited for current application state:** `main`  
-**Main head at snapshot:** `d5e0a17d1067152cf966fedea27fadad61fa646f`  
+**Main head at initial audit snapshot:** `d5e0a17d1067152cf966fedea27fadad61fa646f`  
+**Current repository-inventory comparison head:** `6a8120a04f243e2c0058fd4be2f00b481693534b` (subsequent commits are documentation-only).  
 **BASELINE 01:** `f9262d223f78e7f15d7898201ce00cb87fce2b2b`  
 **Status:** Working audit; not a Phase 2 closure approval.
 
@@ -163,7 +164,7 @@ The current main-branch grid layout source/tests establish only geometry and lab
 - `FONT-INVENTORY.md` lists 12 font files and identifies Noto Kufi Arabic. It is an inventory, not licensing clearance.
 - Do not update these files unless explicitly authorized.
 
-## 9. Branch inventory and comparison to main
+## 9. Branch inventory and comparison to main (historical snapshot; superseded by Section 16.2)
 
 GitHub branch search returned 25 branches; the next page was empty. Key branch comparisons:
 
@@ -185,7 +186,7 @@ GitHub branch search returned 25 branches; the next page was empty. Key branch c
 
 Ahead/behind counts are relative to the current main snapshot and are not merge recommendations. Merge bases differ. Inspect exact commit ancestry and patches before any future merge decision.
 
-## 10. Pull request audit
+## 10. Pull request audit (historical snapshot; superseded by Section 16.3)
 
 19 historical PRs were individually fetched for detailed metadata.
 
