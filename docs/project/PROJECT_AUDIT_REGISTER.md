@@ -767,3 +767,18 @@ Scope is limited to visual inspection of the supplied screenshots, not exhaustiv
 The third handset screenshot shows the T01-01 paragraph repeated five times in the current question area. All five instances are visible, each wraps to two lines, and no obvious clipping, line overlap, or diacritic collision is apparent. Paragraph spacing remains legible.
 
 **Disposition: PARTIAL PASS.** Evidence supports long-content wrapping in the displayed question area, but does not establish the planned narrow-field behavior because the field is not demonstrably narrow. Narrow-width wrapping/clipping remains open; do not mark T01-09 fully passed. PDF and physical-print checks remain separate and untested. Device model, Android version, exact build metadata, and font identity remain unrecorded. No app source, template, schema, dependency, PR or branch changed. PR #24 remains draft/open/unmerged; Text Engine is not production-approved.
+
+
+## Handset mixed-script visual results — 2026-11-20
+
+Evidence: three user-supplied screenshots from the installed BASELINE 01 handset session. Results are visual observations only; handset model, Android version, exact build metadata read from the app, and font identity were not captured.
+
+| Case | Fixture / coverage | Result | Evidence and limits |
+|---|---|---|---|
+| T02-01 | Arabic RTL paragraph containing English identifiers TextPainter, RTL and LTR | **Pass (visual)** | Arabic/Latin runs remain readable and in expected visual order; paragraph wraps; no obvious clipping or overlap in the screenshot |
+| T03-01 | Mixed Arabic and Western/Arabic-Indic digits with 25 + 17 = 42 | **Pass (visual)** | Digits and arithmetic operators are legible in the Arabic paragraph; no obvious reversal or collision. This case was temporarily called T02-02 in chat; normalized here to T03-01 to match the shared corpus suite for digits/math |
+| T02-03 | Mixed Arabic/Latin text with (Hello World), quoted Text, digits, punctuation and RTL/LTR terms | **Pass (visual)** | Parentheses, quotation marks, Latin runs and punctuation remain visually readable; multi-line wrapping appears correct; no obvious clipping or overlap |
+
+These passes are limited to the displayed fixtures and screenshots. They do not establish cursor/selection/IME behavior, nested TextSpan behavior, all bidi edge cases, PDF shaping/extraction, or print parity. Do not treat the exploratory fixture as proof of untested shared-corpus cases.
+
+**Next handset fixture:** a combined Arabic diacritics/shadda/tanween/hamza and mixed-English case is prepared in chat but **not yet executed**; do not record a result until its screenshot is received. Continue using a disposable test document. No application source, template geometry, schema v1, dependency, PR, issue or branch ref was changed. PR #24 remains open/draft/unmerged; Text Engine remains not production-approved.
