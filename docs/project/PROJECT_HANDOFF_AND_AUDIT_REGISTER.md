@@ -339,3 +339,13 @@ A recount of the actual test declarations found **17 newly added cases**, not 16
 - Expected product-level outcomes to communicate: more flexible page/object manipulation; robust Arabic/mixed-script text; structured math and matrices; editable/calculable geometry; proper chemical notation; reliable asset references and recovery; structured question/section/marks/page-flow semantics.
 - These are intended capabilities, not claims that the engines are implemented or accepted. The existing baseline must remain functional and the approved template must remain unchanged. Current PDF export is still raster-based; independent vector/text output and preview/PDF/print parity remain open gates.
 - No implementation, schema migration, dependency addition, PR merge, or change to production scope is authorized by this clarification. Phase 2 remains open; Phase 3 remains deferred.
+
+
+## Strategic architecture review — seven engines and platform completeness (2026-11-20)
+
+- The seven-engine set is a sound specialist-engine map for an exam authoring editor, but is not by itself a guarantee of market competitiveness or product completeness.
+- The existing engine-map document already identifies shared infrastructure (not an eighth engine): Document Core/schema, Command & History, Persistence/autosave/recovery, managed Assets storage, Export/Print, Fonts and test infrastructure. These must be treated as first-class architecture workstreams and acceptance gates.
+- No eighth specialist engine is currently justified. Candidate capabilities should first be mapped to existing ownership: question bank, exam blueprinting, reusable items, marks/difficulty/outcome rules and automated exam assembly belong initially under E7 Exam & Question; automated completeness/layout/marks checks are cross-cutting validation services.
+- Potential future platform subsystems, subject to product strategy, include cloud sync/collaboration/version history, template/document library and sharing, accessibility/localization, and exam analytics/workflow. They are not authorized or selected by this review.
+- Recommendation: before proposing a new engine, define the target product tier and user workflows, then perform a capability-to-engine coverage audit and dependency/ownership review. Prefer extending E7 or adding a bounded platform service over adding an engine by count.
+- No code, schema v1, template, dependency, PR #24 or merge state changed. Phase 2 remains open; Phase 3 remains deferred.
