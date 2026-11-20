@@ -1269,8 +1269,8 @@ class _QuestionEditorPageState extends State<_QuestionEditorPage> {
           child: Row(children: [
             Expanded(child: TextField(controller: _leftSideController,
               textAlign: TextAlign.center, textDirection: TextDirection.rtl,
-              decoration: const InputDecoration(labelText: 'الدرجة',
-                isDense: true, border: OutlineInputBorder()))),
+              decoration: InputDecoration(labelText: widget.isEnglish ? 'Grade' : 'الدرجة',
+                isDense: true, border: const OutlineInputBorder()))),
           ]),
         ),
         Container(
@@ -1330,7 +1330,7 @@ class _QuestionEditorPageState extends State<_QuestionEditorPage> {
             style: TextStyle(fontSize: _fontSize, height: 1.55, color: const Color(0xFF172033),
               fontWeight: _isBold ? FontWeight.w800 : FontWeight.normal,
               fontStyle: _isItalic ? FontStyle.italic : FontStyle.normal),
-            decoration: const InputDecoration(hintText: 'اكتب نص السؤال هنا...',
+            decoration: InputDecoration(hintText: widget.isEnglish ? 'Enter question text...' : 'اكتب نص السؤال هنا...',
               border: InputBorder.none, contentPadding: EdgeInsets.zero),
           ),
         )),
