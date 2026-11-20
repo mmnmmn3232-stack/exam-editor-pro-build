@@ -228,14 +228,14 @@ The derived display string appears to be passed to painting rather than assigned
 
 A starter test file has been authored at `test/engine_poc/native_text_engine_corpus_test.dart`. It covers a first executable subset of TextPainter layout, mixed-script source preservation, styled spans, digits/symbols, explicit Tatweel round-trip in schema v1, and TextField controller behavior.
 
-The file currently contains 17 test cases, but **none has been executed in this review**. In particular, a widget test using `tester.enterText` is not a physical keyboard/IME test; it must not be reported as Android IME acceptance. The UTF-16 fixture documents Dart string offset semantics; it does not prove grapheme-safe selection behavior in the editor.
+The file has since been expanded to 33 authored test cases. The original 17-case starter was included in successful CI run `44788583066` on exact commit `a099abbc64e9f02f8d4ed98f7f9fef8f48936c13` (Analyze, Test, Release APK build and artifact upload passed). A second batch of 16 cases is authored on the current PR branch and remains pending its own CI result. A widget test using `tester.enterText` is not a physical keyboard/IME test; it must not be reported as Android IME acceptance. The UTF-16 fixture documents Dart string offset semantics; it does not prove grapheme-safe selection behavior in the editor.
 
 Automatic kashida performance and visual acceptance remain untested. Do not add a brittle wall-clock assertion to ordinary CI; use a repeatable benchmark protocol on a fixed device/toolchain and agree a regression threshold before pass/fail.
 
 ### 14.4 Review disposition
 
 - Native Flutter `TextPainter`/TextSpan/TextField remains the first baseline candidate.
-- The 17 authored tests are an initial subset, not the complete 102-case corpus and not a pass.
+- The 33 authored tests are an initial subset, not the complete 102-case corpus. Only the original 17-case batch has a recorded green CI checkpoint; the latest 16-case expansion remains pending CI.
 - Actual Android IME/caret/selection, font fallback, automatic kashida quality/performance, PDF extraction, PDF parity and physical print remain open.
 - No production code, dependency, schema, PDF pipeline or template geometry was changed by this review.
 
