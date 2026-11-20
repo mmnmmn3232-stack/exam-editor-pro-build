@@ -241,7 +241,7 @@ class _TemplateTextLayer extends CustomPainter {
         _TemplateTextSlot(
           rect: const Rect.fromLTWH(45, 116, 183, 16),
           text: settings.examTime.isEmpty
-              ? ''
+              ? 'الزمن:'
               : 'الزمن: ${settings.examTime}',
           fontSize: 9.2,
           color: _ink,
