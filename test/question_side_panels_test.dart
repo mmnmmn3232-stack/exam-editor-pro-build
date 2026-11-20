@@ -116,6 +116,29 @@ void main() {
     );
   });
 
+  test('logical question list preserves each question side-panel pair', () {
+    const first = ExamElement(
+      id: 'question-1', type: 'question', x: 58, y: 185, width: 475,
+      height: 54, content: 'السؤال الأول',
+      sideLabelRight: 'السؤال الأول', sideLabelLeft: 'درجتان',
+    );
+    const second = ExamElement(
+      id: 'question-2', type: 'question', x: 58, y: 253, width: 475,
+      height: 54, content: 'السؤال الثاني',
+      sideLabelRight: 'السؤال الثاني', sideLabelLeft: 'خمس درجات',
+    );
+
+    final logical = QuestionSidePanelsPainter.logicalQuestions(
+      const [first, second],
+    );
+
+    expect(logical, hasLength(2));
+    expect(logical[0].sideLabelRight, 'السؤال الأول');
+    expect(logical[0].sideLabelLeft, 'درجتان');
+    expect(logical[1].sideLabelRight, 'السؤال الثاني');
+    expect(logical[1].sideLabelLeft, 'خمس درجات');
+  });
+
   test('a group crossing pages gets page-local capsules on both pages', () {
     const firstPage = ExamElement(
       id: 'page-1', type: 'question', x: 58, y: 700, width: 475,
