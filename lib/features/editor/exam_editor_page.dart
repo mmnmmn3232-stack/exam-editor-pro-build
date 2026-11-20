@@ -407,14 +407,20 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
         : previousQuestions.last.y + previousQuestions.last.height + _questionGap;
     final element = ExamElement(
       id: _uuid.v4(), type: type, x: question ? 58 : 42,
-      y: question ? nextY : 185 + _page.elements.length * 62.0,
-      width: question ? 475 : 500, height: question ? 54 : 42,
+      y: question ? nextY : _questionStartY + _page.elements.length * 62.0,
+      width: question ? _questionWidth : 500, height: question ? 54 : 42,
       fontSize: question ? 18 : null,
       textAlignment: question && _examLanguage == 'en' ? 'left' : 'right',
       content: '',
     );
-    _setElements([..._page.elements, element]);
-    await _edit(element);
+    if (question) {
+      // Do not persist an empty placeholder. _edit performs the complete
+      // three-page reflow and commits only after capacity validation.
+      await _edit(element);
+    } else {
+      _setElements([..._page.elements, element]);
+      await _edit(element);
+    }
   }
 
 
@@ -720,8 +726,10 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
       textAlign: alignment, style: style);
   }
 
-  static const double _questionStartY = 185.0;
-  static const double _questionBottomY = 758.0;
+  // Questions begin immediately below the measured lower instruction strip
+  // and stop before the measured footer band.
+  static const double _questionStartY = 265.5;
+  static const double _questionBottomY = 770.737;
   static const double _questionGap = 18.0;
   static const double _questionWidth = 475.0;
 
