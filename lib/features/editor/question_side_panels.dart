@@ -266,7 +266,7 @@ class QuestionSidePanelsPainter extends CustomPainter {
         sideLabelRight: isEnglish
             ? source.sideLabelLeft
             : questionLabels[source.questionGroupId ?? source.id] ??
-                questionNumberLabel(index + 1),
+                questionNumberLabel(index + 1, isEnglish: isEnglish),
         sideLabelLeft: isEnglish
             ? questionLabels[source.questionGroupId ?? source.id] ??
                 questionNumberLabel(index + 1, isEnglish: true)
