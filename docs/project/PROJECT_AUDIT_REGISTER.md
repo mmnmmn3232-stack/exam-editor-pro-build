@@ -745,3 +745,18 @@ Visual inspection targets: joining and non-joining letter forms, Arabic shaping,
 Use a temporary/disposable document, never the approved template or existing work. For each case record handset model, Android version, exact app/build identity, font if known, fixture, Pass/Fail/Blocked, and screenshot evidence. PR #24 widget tests and CI are separate evidence; source-string retention or TextPainter metrics do not prove visual shaping/diacritic placement.
 
 No real-device test has been run yet. Do not mark any case passed until the user supplies clear device evidence. No app code, template, schema v1, or PR #24 status changed.
+
+
+## 27. Handset Arabic shaping results — first visual batch (2026-11-20)
+
+The user's two handset screenshots provide visual evidence for T01-01 and T01-02 through T01-05 on the installed BASELINE 01, as identified by the user. The user clarified that the newly created exam is only a test workspace; they have no real exams.
+
+| Case | Result | Evidence summary |
+|---|---|---|
+| T01-01 | **Pass (visual)** | Arabic paragraph shaping and RTL wrapping appear correct; no visible clipping/overlap |
+| T01-02 | **Pass (visual)** | Connected forms and tanween visible |
+| T01-03 | **Pass (visual)** | Non-joining forms render as expected |
+| T01-04 | **Pass (visual)** | Tashkeel and shadda visible without obvious collision |
+| T01-05 | **Pass (visual)** | Shadda and vowel marks visible without obvious clipping |
+
+Scope is limited to visual inspection of the supplied screenshots, not exhaustive glyph conformance. Handset model, Android version, exact build metadata read from the app, and font identity were not captured. T01-09 (long paragraph in a narrow field) remains not executed. PDF and physical-print evidence remain separate and untested. No application source, template, schema, dependency, PR or branch was changed; PR #24 remains draft/open/unmerged and the Text Engine remains unapproved for production.
