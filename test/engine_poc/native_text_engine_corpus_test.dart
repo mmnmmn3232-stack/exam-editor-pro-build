@@ -141,6 +141,26 @@ void main() {
       );
     });
 
+    test('T02-06 styled TextSpan runs retain their source text', () {
+      const text = 'النص العربي English ثم العربية';
+      final painter = TextPainter(
+        text: const TextSpan(
+          children: [
+            TextSpan(text: 'النص العربي '),
+            TextSpan(
+              text: 'English',
+              style: TextStyle(fontWeight: FontWeight.bold),
+            ),
+            TextSpan(text: ' ثم العربية'),
+          ],
+        ),
+        textDirection: TextDirection.rtl,
+      )..layout(maxWidth: 280);
+
+      expect(painter.text!.toPlainText(), text);
+      expect(painter.computeLineMetrics(), isNotEmpty);
+    });
+
     test('T06-07 source offsets use Dart UTF-16 code-unit length', () {
       const text = 'A😀ب';
       expect(text.length, 4);
@@ -222,7 +242,7 @@ void main() {
       controller.dispose();
     });
 
-    testWidgets('T07-08 Arabic IME composition fixture can be entered and committed',
+    testWidgets('T07-08 TextField accepts precomposed Arabic with tashkeel',
         (tester) async {
       final controller = TextEditingController();
       await tester.pumpWidget(
