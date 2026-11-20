@@ -246,30 +246,27 @@ class _TemplateTextLayer extends CustomPainter {
         minimumFontSize: 8.0,
       ),
 
-      // The original sheet has a single instruction strip, not a student
-      // identification / grading matrix.
+      // Student identification occupies the single band between the header
+      // and score grid. It is deliberately blank apart from its language label.
       _TemplateTextSlot(
-        rect: const Rect.fromLTWH(43.71, 144.171, 53.544, 23.023),
-        text: 'الدرجة',
-        fontSize: 9.0,
-        alignment: TextAlign.center,
+        rect: const Rect.fromLTWH(43.710, 144.171, 507.580, 23.023),
+        text: isEnglish ? 'Student Name:' : settings.studentNameLabel,
+        fontSize: 9.5,
+        alignment: isEnglish ? TextAlign.left : TextAlign.right,
+        textDirection: isEnglish ? TextDirection.ltr : TextDirection.rtl,
         weight: FontWeight.w800,
       ),
+
+      // The independent instruction strip below the score grid. The side
+      // fields remain empty for the teacher to fill in by hand.
       _TemplateTextSlot(
-        rect: const Rect.fromLTWH(100.533, 144.171, 393.934, 23.023),
+        rect: const Rect.fromLTRB(104.904, 238.457, 490.096, 262.577),
         text: settings.instruction,
         fontSize: 9.5,
         alignment: TextAlign.center,
         weight: FontWeight.w800,
         maxLines: 2,
         minimumFontSize: 8.0,
-      ),
-      _TemplateTextSlot(
-        rect: const Rect.fromLTWH(497.746, 144.171, 53.544, 23.023),
-        text: 'السؤال',
-        fontSize: 9.0,
-        alignment: TextAlign.center,
-        weight: FontWeight.w800,
       ),
 
       // The 9 x 3 score grid. Logical cell order is RTL, row by row.
@@ -283,7 +280,7 @@ class _TemplateTextLayer extends CustomPainter {
             alignment: TextAlign.center,
             weight: FontWeight.w800,
             minimumFontSize: 6.0,
-            textDirection: isEnglish ? TextDirection.ltr : TextDirection.rtl,
+            textDirection: TextDirection.rtl,
           ),
 
       // Footer cells.
@@ -400,5 +397,6 @@ class _TemplateTextLayer extends CustomPainter {
       oldDelegate.subject != subject ||
       oldDelegate.pageNumber != pageNumber ||
       oldDelegate.totalPages != totalPages ||
-      oldDelegate.page != page;
+      oldDelegate.page != page ||
+      oldDelegate.isEnglish != isEnglish;
 }
