@@ -214,6 +214,6 @@ Two additional tests are supporting probes rather than full corpus acceptance: D
 
 **Execution status at the first green CI checkpoint:** 17/17 previously authored test cases were executed as part of CI run `44788583066` on commit `a099abbc64e9f02f8d4ed98f7f9fef8f48936c13`; the workflow completed Analyze, Test and Release APK build successfully. This proves CI execution only, not physical Android, IME, PDF or print acceptance.
 
-A second batch of 16 cases has now been authored, bringing this file to 33 test cases total. Those 16 new cases are **Not run / pending CI** until a workflow executes the updated branch. Keep the 102-case master matrix open and update individual case status only when the matching assertion and evidence are available.
+A second batch of 17 cases has now been authored, bringing this file to 34 test cases total. Those 16 new cases are **Not run / pending CI** until a workflow executes the updated branch. Keep the 102-case master matrix open and update individual case status only when the matching assertion and evidence are available.
 
 The following are deliberately not represented as passing native Flutter unit/widget tests: physical Android cursor/IME behavior, automatic-kashida visual quality/performance, font fallback completeness, PDF text extraction/embedding, preview/PDF parity, and physical printing.
