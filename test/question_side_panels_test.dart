@@ -11,6 +11,39 @@ void main() {
     expect(QuestionSidePanelsPainter.questionNumberLabel(21), 'السؤال رقم ٢١');
   });
 
+  test('numbering continues across pages and hides labels on continued questions', () {
+    const firstPage = ExamPage(elements: [
+      ExamElement(
+        id: 'q1', type: 'question', x: 58, y: 185, width: 475,
+        height: 54, content: 'الأول',
+      ),
+      ExamElement(
+        id: 'q2-p1', type: 'question', x: 58, y: 253, width: 475,
+        height: 54, content: 'بداية الثاني',
+        questionGroupId: 'q2', segmentIndex: 0, segmentCount: 2,
+      ),
+    ]);
+    const secondPage = ExamPage(elements: [
+      ExamElement(
+        id: 'q2-p2', type: 'question', x: 58, y: 185, width: 475,
+        height: 54, content: 'تكملة الثاني',
+        questionGroupId: 'q2', segmentIndex: 1, segmentCount: 2,
+      ),
+      ExamElement(
+        id: 'q3', type: 'question', x: 58, y: 253, width: 475,
+        height: 54, content: 'الثالث',
+      ),
+    ]);
+
+    final labels = QuestionSidePanelsPainter.questionLabelsForPage(
+      const [firstPage, secondPage],
+      1,
+    );
+
+    expect(labels['q2'], isEmpty);
+    expect(labels['q3'], 'السؤال الثالث');
+  });
+
   test('vertical dividers stay in the gutters between capsules and question text', () {
     expect(QuestionSidePanelsPainter.leftDividerX, greaterThan(68.1));
     expect(QuestionSidePanelsPainter.leftDividerX, lessThan(525.0));
