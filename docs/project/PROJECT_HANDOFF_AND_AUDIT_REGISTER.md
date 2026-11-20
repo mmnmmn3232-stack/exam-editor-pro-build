@@ -244,3 +244,20 @@ At the start of a new conversation:
 - Phase 3 is explicitly isolated as NOT STARTED / DEFERRED; its legacy feature-parity branch is not counted toward Phase 2 closure.
 - The audit update is documentation-only. No source code, template asset, branch, PR or issue was modified.
 - Resume point: continue Phase 2 step 10 by reviewing exact commit ancestry and patch overlap for PRs #18/#19/#20/#21 and older template/PDF PRs; do not merge or close anything.
+
+
+## Update — repository inventory formally closed (2026-11-20)
+
+- Completed a fresh read-only inventory against private repository `Xhdkxnnd/exam-editor-pro`.
+- Inventory snapshot code/document reference: `main` at `6a8120a04f243e2c0058fd4be2f00b481693534b`; BASELINE 01 remains `f9262d223f78e7f15d7898201ce00cb87fce2b2`.
+- Verified 25 branches, 20 pull requests, and the two non-PR issues (#3 and #22). The earlier PR inventory omitted merged PR #7; the detailed register corrects this.
+- Verified the current main history after BASELINE 01 consists of documentation-only commits. No application source or template asset was changed after the installed/tested baseline in that ancestry.
+- Confirmed PR #21 was merged as BASELINE 01. PR #18, #19 and #20 are ancestors of #21 and their code is represented in main; their PR records remain open and are administrative leftovers, not merge candidates.
+- PR #17 remains a separate behavior conflict: its branch repeats side-panel labels on continuation pages, while main's test expects continuation labels to remain blank. Its claim about distinct left/right outline colors is not reflected by its implementation/test. No merge recommendation is approved.
+- PR #9's XML version change is already present in main, but its importer patch changes vertical placement and is stale. Other old template/PDF PRs were classified by exact CI and mergeability evidence.
+- Issue #3 is technically resolved for BASELINE 01 by the user's handset confirmation but remains administratively open. Issue #22 remains deferred to a later build.
+- The detailed closure record is in `docs/project/PROJECT_AUDIT_REGISTER.md`, Section 16. That section is the authoritative full branch/PR/issue/CI matrix.
+- **Repository inventory status: CLOSED as a read-only documented snapshot.** No branch, PR, issue, application source, or template asset was mutated. Administrative cleanup remains an owner decision.
+- **Next stage: Phase 2 only.** Phase 2 remains NOT CLOSED; the inventory closure is not a Phase 2 approval. Phase 3 remains NOT STARTED / DEFERRED.
+- Audit-register update commit: `5f7b4fd71fb1bc417f23410dcb48a6e8702b1b9e`.
+- Resume instruction: begin Phase 2 work from the approved seven-engine/shared-system scope and preserve all existing baseline behavior; do not start Phase 3 or merge historical branches as cleanup.
