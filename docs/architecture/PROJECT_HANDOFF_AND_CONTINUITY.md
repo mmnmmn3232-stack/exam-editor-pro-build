@@ -528,3 +528,13 @@ Phase 2.5 is placed **between Phase 2 and Phase 3**. It is a formal scope/depend
 The exact YouTube-derived feature list is not present in the retrieved continuity records. It must be recovered from the original material before individual features are specified; no list is fabricated. Phase 2.5 exit requires feature-by-feature scope, engine ownership, dependencies/architecture impacts, priorities, implementation order, acceptance criteria, verification plans, and an updated Phase 3 plan.
 
 **Sequence:** Phase 2 closure → Phase 2.5 feature consolidation/review → Phase 3 implementation. Phase 3 must not begin before both preceding gates are satisfied.
+## Continuity update — incremental implementation and WebView timing (2026-11-21)
+
+The current user-approved execution strategy supersedes any interpretation of Phase 3 as one serial batch.
+
+- **Phase 2 (current):** establish seven-engine architecture/specifications/contracts. Explicitly define E3/E5 WebView boundaries, Flutter-owned structured data round-trip, offline assets, lifecycle, persistence/recovery, error handling, and output interfaces now. WebView is not deferred from architectural planning until after the seven engines.
+- **Phase 2.5:** consolidate the YouTube/reference-derived and other approved feature list; scope each item, assign engine/system, dependencies/architecture impact, priorities, acceptance criteria, verification, and implementation order. Recover the exact YouTube list from original source material rather than inventing.
+- **Phase 3:** implement incrementally when each responsible engine's contract is stable. Native Flutter work (E1/E2/E4/E6/E7 and shared systems) must not wait for E3/E5 specialist editors. The math editor PoC/integration starts when E3 contracts stabilize; chemistry PoC/integration starts when E5 contracts stabilize. Both remain WebView-confined to E3/E5. Independent work packages may proceed in parallel and receive continuous integration testing.
+- **Final integration:** comprehensive cross-engine regression and acceptance, including Arabic/Bidi, math/chemistry, geometry, pagination, save/recovery, offline, PDF/A4 and print/device fidelity. Integration testing begins continuously during implementation, not only at the end.
+
+The work-package timing examples and constraints are captured in the implementation schedule. This update replaces any earlier implication that WebView implementation waits for all seven engines or that native features wait for both specialist editors to finish.
