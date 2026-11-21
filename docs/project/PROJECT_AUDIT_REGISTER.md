@@ -883,3 +883,22 @@ The native text-engine starter test file is on PR branch `phase-2/native-flutter
 - **Not confirmed:** neither discrepancy has been demonstrated to cause the punctuation displacement. Flutter bidi line-break/neutral resolution, exact production constraints, and font/runtime interaction still require a focused reproduction.
 - **Next:** build a non-destructive test that mirrors production `Text` widget, theme, scale, padding and width constraints, then compare with the isolated `TextPainter` starter and the recorded T05-02/T05-03 fixtures. Add a line-boundary punctuation fixture and test line metrics/visual output before proposing a patch. No handset retest is requested at this point.
 
+
+
+## Monetization-Ready Architecture checkpoint — scheduled mandatory gate (2026-11-21)
+
+**Timing decision:** Execute immediately after Phase 2 is formally closed and before Phase 3 work begins. This is a mandatory pre-Phase-3 gate, not work to defer until release or monetization. Phase 2 must continue on its current track; this checkpoint does not interrupt or expand the current Text Engine/Bidi investigation.
+
+**Gate:** Phase 3 must not start until this checkpoint is reviewed, documented, and its architectural requirements are integrated into the project plan.
+
+**Scope at checkpoint (architecture only; no monetization implementation):**
+- Central entitlement/feature-access model with free/base, Pro, license, and time-limited rewarded access sources.
+- License architecture for one-time codes, duration/expiry, device binding, revocation/replacement, secure validation, and offline grace behavior; acknowledge that device binding is deterrence, not absolute anti-tamper protection.
+- Provider-independent Ads integration boundary for rewarded ads, no-ad-available handling, reward grants, and avoiding ad dependencies in core editing/save flows.
+- Subscription/renewal/payment integration boundaries; local/manual-payment workflow and future admin issuance/management are considered, not built now.
+- Expiry behavior must preserve base functionality and all user data; Pro-only access may expire, but exams/data cannot be deleted or held hostage.
+- Cross-check the design against all seven engines, identity/permissions, hybrid storage, backups/restore, offline operation, migration, and future school-suite expansion.
+
+**Deliverables/exit criteria:** a decision record and updated architecture/roadmap specifying contracts, data boundaries, security/privacy considerations, offline policy, migration implications, and integration points; identify what is intentionally deferred. No SDK, ad network, payment processor, backend, subscription UI, activation-code issuing system, or paid feature implementation is added during this checkpoint unless separately approved and scoped.
+
+**Status:** SCHEDULED — BLOCKS PHASE 3 START until completed and signed off. Not started; no code changes for monetization.
