@@ -86,3 +86,22 @@ Level 1 establishes whether the architecture can accommodate the known legacy re
 This is the already-approved, narrowly scoped semantic use of the final question slot on multi-page exams. It does not authorize changes to grid dimensions, geometry, colors, fonts, typography, header, or unrelated placement/design. No additional circle or line is to be introduced below the grid.
 
 **Tracking rule:** Track the multi-page total as an explicit acceptance sub-item under the Issue #22 grading work package. It must not be omitted when Issue #22 is implemented, and the combined package closes only when both grade-input behavior and multi-page total behavior pass their respective acceptance checks. This scheduling correction supersedes any earlier wording that deferred multi-page total implementation to a later general Phase 3 page/layout pass.
+
+
+## Mandatory specification reconciliation — grading inputs vs. final-page total (2026-11-21)
+
+This section resolves a capacity conflict between the original Issue #22 wording (“seven independent grade inputs”) and the approved multi-page final-page total rule. It supersedes any interpretation that requires seven question-grade inputs on every page, including the final page of a multi-page exam.
+
+### Canonical rule: one grade input per actual question
+- Grade inputs in row 2 (“درجة السؤال”) are created for **each actual question slot**, not as an unconditional fixed count of seven per page.
+- Single-page exam: all seven question slots remain; all seven may have independent grade inputs, and the existing single-page total behavior/position remains unchanged.
+- Two-page exam: page 1 retains Q1–Q7; final page retains Q8–Q13. Q14 is replaced by the approved overall-total area and has no question-grade input.
+- Three-page exam: page 1 retains Q1–Q7, page 2 retains Q8–Q14, and final page retains Q15–Q20. Q21 is replaced by the approved overall-total area and has no question-grade input.
+- The overall total is calculated from the grade values of **all actual questions across all pages**, not merely from the final page and not from a removed question slot.
+- On the final page of a multi-page exam, the penultimate score-grid cell is labeled “المجموع” and the final cell displays the whole-exam total value. The final Arabic wording accompanying the total value remains undecided pending explicit approval.
+- Row 3 (“الدرجة المستحقة”) remains blank for manual marking, subject only to its already-approved fixed heading and the approved total-cell semantics. No student grade-management workflow is introduced.
+
+### Acceptance and implementation linkage
+Issue #22 and the multi-page total remain one coordinated grading/score-grid work package at the already-approved timing. Its acceptance tests must cover one-, two-, and three-page exams; question-slot capacity and numbering; exactly one grade input per actual question; absence of an input for Q14/Q21 when replaced; whole-exam aggregation across pages; Arabic singular/plural wording; persistence/reopen; and PDF/print output.
+
+**Non-negotiable:** Do not preserve a seventh grade input on the final page by overlapping, relocating, or silently retaining the removed question slot. The removed slot belongs to the overall-total area. Do not alter grid geometry or redesign the protected template. This reconciliation is part of the current approved work-package definition, not a new feature or a later phase.
