@@ -66,3 +66,23 @@ Level 2 does not repeat Level 1 as a separate architectural exercise unless new 
 
 ### Separation and anti-skip rule
 Level 1 establishes whether the architecture can accommodate the known legacy requirements; Level 2 proves that the required capabilities actually work. Completion of one does not imply completion of the other. Level 1 is a Phase 2 gate; Level 2 is a Phase 3 implementation and acceptance obligation. Neither level may be silently omitted or marked complete without documented evidence.
+
+
+## Official timing correction — multi-page overall total alongside grading Issue #22 (2026-11-21)
+
+**User-approved scheduling decision:** The multi-page overall-exam-total behavior is not to be postponed to a later independent stage. Schedule its implementation together with **Issue #22 — question grade inputs**, as one coordinated grading/score-grid work package in the first applicable implementation build after the required Phase 2 / Phase 2.5 gates. Do not defer it beyond Issue #22 or create a separate later milestone for it.
+
+### Combined work-package scope
+- Implement Issue #22's seven independent integer grade inputs, no default values, Arabic singular/plural wording, automatic total in the approved total cell, persistence and restore, and its specified blank/manual row behavior.
+- In the same work package, implement the approved multi-page overall-total behavior:
+  - Single-page exam: preserve the existing template and all seven question slots without change.
+  - Two-page exam: on the final page replace Q14's final question slot with the overall-total label/value area.
+  - Three-page exam: on the final page replace Q21's final question slot with the overall-total label/value area.
+  - The penultimate score-grid cell on the final page is labeled “المجموع”; the final cell displays the whole-exam total value.
+  - Keep the exact Arabic wording for the overall-total value label undecided until separately approved.
+- Integrate question-capacity/page-count logic, mark-entry values, total calculation, persistence/reopen, numbering, and PDF/print verification in the same acceptance package.
+
+### Protected-template constraint and status
+This is the already-approved, narrowly scoped semantic use of the final question slot on multi-page exams. It does not authorize changes to grid dimensions, geometry, colors, fonts, typography, header, or unrelated placement/design. No additional circle or line is to be introduced below the grid.
+
+**Tracking rule:** Track the multi-page total as an explicit acceptance sub-item under the Issue #22 grading work package. It must not be omitted when Issue #22 is implemented, and the combined package closes only when both grade-input behavior and multi-page total behavior pass their respective acceptance checks. This scheduling correction supersedes any earlier wording that deferred multi-page total implementation to a later general Phase 3 page/layout pass.
