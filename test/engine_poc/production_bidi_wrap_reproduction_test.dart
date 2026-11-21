@@ -8,7 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 /// Geometry is logged without asserting a guessed bidi punctuation outcome.
 const _rtlFixtureT0502 =
     'هذا نص عربي للاختبار يتضمن English phrase that wraps across the line, '
-    'then punctuation. ونكمل بالعربية بعد ذلك حتى تظهر علامات الترقيم عند حدود السطر';
+    'then punctuation. ونكمل بالعربية بعد ذلك حتى تظهر علامات الترقيم عند حدود السطر.';
 const _rtlFixtureT0503 =
     'راجع العبارة (Version 1.0) ثم اكتب "Français: très bien." وبعدها '
     'تابع بالعربية مع الأقواس [A/B] وعلامة النسبة 25%.';
@@ -88,11 +88,55 @@ void _dumpTextGeometry(WidgetTester tester, String fixtureId, String text) {
   }
 }
 
+
+void _dumpPainterGeometry(String fixtureId, String text) {
+  final painter = TextPainter(
+    text: TextSpan(
+      text: text,
+      style: const TextStyle(
+        fontFamily: 'Arial',
+        fontSize: 15,
+        fontWeight: FontWeight.normal,
+        fontStyle: FontStyle.normal,
+        height: 1.45,
+      ),
+    ),
+    textDirection: TextDirection.rtl,
+    textAlign: TextAlign.right,
+  )..layout(maxWidth: 441);
+  final lines = painter.computeLineMetrics();
+  debugPrint('[' + fixtureId + '-TextPainter] width=441 lineCount=' + lines.length.toString());
+  for (var i = 0; i < lines.length; i++) {
+    final line = lines[i];
+    debugPrint('[' + fixtureId + '-TextPainter] line ' + (i + 1).toString() +
+        ': left=' + line.left.toStringAsFixed(2) +
+        ' width=' + line.width.toStringAsFixed(2) +
+        ' baseline=' + line.baseline.toStringAsFixed(2));
+  }
+  for (final mark in ['.', ',', ':', ';', '(', ')', '[', ']', '"', '%']) {
+    var from = 0;
+    while (true) {
+      final index = text.indexOf(mark, from);
+      if (index < 0) break;
+      final boxes = painter.getBoxesForSelection(
+        TextSelection(baseOffset: index, extentOffset: index + mark.length),
+      );
+      debugPrint('[' + fixtureId + '-TextPainter] mark=' + mark +
+          ' index=' + index.toString() + ' boxes=' +
+          boxes.map((b) => '(' + b.left.toStringAsFixed(2) + ',' +
+              b.top.toStringAsFixed(2) + '-' + b.right.toStringAsFixed(2) +
+              ',' + b.bottom.toStringAsFixed(2) + ')').join(';'));
+      from = index + mark.length;
+    }
+  }
+  painter.dispose();
+}
+
 void main() {
   testWidgets('T05-02: production RTL mixed-language wrapped punctuation geometry',
       (tester) async {
     await tester.pumpWidget(_productionQuestion(text: _rtlFixtureT0502));
-    _dumpTextGeometry(tester, 'T05-02', _rtlFixtureT0502);
+    _dumpTextGeometry(tester, 'T05-02', _rtlFixtureT0502);\n    _dumpPainterGeometry('T05-02', _rtlFixtureT0502);
     expect(find.byKey(const Key('production-question-text')), findsOneWidget);
     expect(tester.renderObject<RenderParagraph>(
       find.byKey(const Key('production-question-text')),
@@ -102,7 +146,7 @@ void main() {
   testWidgets('T05-03: production RTL brackets, quotes and decimal punctuation',
       (tester) async {
     await tester.pumpWidget(_productionQuestion(text: _rtlFixtureT0503));
-    _dumpTextGeometry(tester, 'T05-03', _rtlFixtureT0503);
+    _dumpTextGeometry(tester, 'T05-03', _rtlFixtureT0503);\n    _dumpPainterGeometry('T05-03', _rtlFixtureT0503);
     expect(find.byKey(const Key('production-question-text')), findsOneWidget);
     expect(tester.renderObject<RenderParagraph>(
       find.byKey(const Key('production-question-text')),
