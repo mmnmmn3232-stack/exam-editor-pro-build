@@ -530,3 +530,13 @@ The combined evidence points to a mixed bidirectional-text handling defect, espe
 - Template header/footer `TextPainter` and kashida helpers are a separate rendering path; question-body rendering does not call them.
 - Root cause remains **UNCONFIRMED**. Next: create a production-mirroring, non-destructive reproduction with exact theme, width, padding and direction; add line-boundary punctuation fixtures and compare before selecting any fix. Do not request another handset test yet.
 - No application code, template, schema v1, dependency, branch or PR was changed. Documentation-only audit updates are recorded separately.
+
+
+## Mandatory checkpoint scheduled: Monetization-Ready Architecture
+- **When:** After Phase 2 closure, immediately before Phase 3 begins.
+- **Blocker:** Phase 3 cannot begin until this checkpoint is completed, documented, and incorporated into the roadmap.
+- **Purpose:** Prepare the architecture for future subscriptions, digital licenses/one-time activation codes, device-bound validity, expiry/revocation/replacement, rewarded ads, centralized entitlements, and payment/admin integration without implementing monetization now.
+- **Must protect:** free/base editing and user data remain intact after Pro/license expiry; editing and saving must not depend on ads; offline behavior, backups, storage, migration, and the seven engines are reviewed for compatibility.
+- **Checkpoint deliverables:** architecture decision record + updated roadmap + defined interfaces/data boundaries/security and offline policy + explicit deferred implementation list.
+- **Not in this checkpoint:** ad SDK, payment provider, subscription UI, backend, license issuance/admin dashboard, or monetized feature implementation.
+- **Status:** SCHEDULED / MANDATORY GATE. Phase 2 continues as planned; do not start Phase 3 before this checkpoint is closed.
