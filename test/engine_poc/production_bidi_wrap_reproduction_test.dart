@@ -61,7 +61,6 @@ void _dumpRenderGeometry(WidgetTester tester, String fixtureId, String text) {
     textAlign: paragraph.textAlign,
     textScaler: paragraph.textScaler,
     maxLines: paragraph.maxLines,
-    ellipsis: paragraph.ellipsis,
     locale: paragraph.locale,
     strutStyle: paragraph.strutStyle,
     textWidthBasis: paragraph.textWidthBasis,
