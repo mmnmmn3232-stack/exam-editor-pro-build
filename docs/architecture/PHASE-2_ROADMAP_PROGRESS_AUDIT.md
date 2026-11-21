@@ -236,3 +236,14 @@ Phase 2 remains active and must close first. A new **Phase 2.5 — Application F
 Phase 2.5 will define feature-by-feature scope, engine/system ownership, dependencies and architectural impact, priority/implementation order, acceptance criteria, verification strategy, and updated Phase 3 plan. Phase 2 must also proactively validate compatibility for the approved deferred requirements: multi-page overall exam total (final question slot becomes total only on the final page; single-page exams unchanged) and E2 independent character/span enlargement for early-grade questions (RTL, wrapping, persistence/reopen). These are architecture requirements now, not implementation tasks now.
 
 Updated gate order: **Phase 2 closure → Phase 2.5 scope review/exit → Phase 3 implementation**.
+## Update — corrected Phase 2/2.5/3 implementation sequence (2026-11-21)
+
+Phase 2 remains the current foundation stage. Complete seven-engine specs and integration contracts, and define E3/E5 WebView integration boundaries/data/lifecycle/offline/persistence/output contracts now. Do not implement all application features in Phase 2.
+
+Phase 2.5 remains the YouTube/reference and additional approved feature consolidation gate. Recover the exact inventory from original sources; for each feature establish scope, engine/system owner, dependencies, architecture impact, priority, implementation order, acceptance criteria, and verification plan.
+
+Phase 3 is **incremental and dependency-driven**, not a single serial wait. Start implementation as each responsible engine contract stabilizes. Flutter-native work proceeds independently of Math/Chemistry editors. E3's MathLive/KaTeX PoC and WebView integration begin once E3 contracts are stable; E5's JSME/alternative evaluation and integration begin once E5 contracts are stable. Neither requires all seven engines to be finished first, and neither blocks unrelated native work. WebView remains limited to E3/E5.
+
+Work-package tests and integration checks run continuously through Phase 3. The final gate performs comprehensive cross-engine regression, Arabic/mixed scripts, math/chemistry, geometry, pagination, persistence/recovery, offline operation, PDF A4 and print/device fidelity.
+
+**Sequence:** Phase 2 foundation/contracts → Phase 2.5 feature consolidation and implementation planning → Phase 3 incremental parallel implementation → final integration/acceptance.
