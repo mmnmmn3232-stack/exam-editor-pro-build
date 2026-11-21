@@ -117,3 +117,26 @@ This section resolves a capacity conflict between the original Issue #22 wording
 Issue #22 and the multi-page total remain one coordinated grading/score-grid work package at the already-approved timing. Its acceptance tests must cover one-, two-, and three-page exams; question-slot capacity and numbering; exactly one grade input per actual question; absence of an input for Q14/Q21 when replaced; whole-exam aggregation across pages; Arabic singular/plural wording; persistence/reopen; and PDF/print output.
 
 **Non-negotiable:** Do not preserve a seventh grade input on the final page by overlapping, relocating, or silently retaining the removed question slot. The removed slot belongs to the overall-total area. Do not alter grid geometry or redesign the protected template. This reconciliation is part of the current approved work-package definition, not a new feature or a later phase.
+
+
+## Update — YouTube Source 01 features: Phase 2 architectural preparation (2026-11-22)
+
+**Package name:** YouTube Source 01 features. Eight capabilities derived from YouTube/reference material. This package is separate from the three teacher-requested features and Level 1/Level 2 legacy audit checkpoints.
+
+### Phase 2 (preparation only; no feature implementation)
+Prepare the eight capabilities across their owning engines: research/feasibility, candidate libraries and licensing, engine ownership, data/model contracts, integration boundaries, persistence/restore, offline behavior, output requirements, dependencies, and acceptance-test requirements. Do not implement user-facing features in Phase 2 and do not defer this architectural preparation to Phase 2.5.
+
+1. Question Builder — question types, structure, options, subquestions, marks and components (Flutter/E7/shared contracts).
+2. RTL Math Editor — math notation/equation authoring (E3; bounded WebView evaluation).
+3. Matrix Generator — matrix construction/insertion (E3; canonical data and integration remain Flutter-owned).
+4. Chemistry Editor — chemical notation, formulas and molecular structures (E5; bounded WebView evaluation).
+5. Geometry Canvas — geometric objects, construction, measurement and editing (E4 coordinated with E1).
+6. Multi-Version Exams — controlled alternate forms/question variation and relationship preservation (E7/shared document model).
+7. Header & Layout — compatibility with protected approved template; no redesign or geometry changes (E1/E7).
+8. A4 PDF Export & Print — page/output contracts, A4 mapping and fidelity requirements (shared PDF & Print system).
+
+### Mandatory E3/E5 WebView gate within Phase 2
+After foundational contracts for E3/E5 are established, complete and document a bounded PoC/integration gate: evaluate MathLive/KaTeX for E3 and JSME or a verified alternative for E5; validate local/offline assets, lifecycle, structured-data round trip, recovery/error handling, Android performance/resource use and feasibility. Complete and disposition this gate before Phase 2 closes. WebView is forbidden outside E3 and E5.
+
+### Phase 2 tracking/exit
+Track this package explicitly. Architectural preparation is not implementation evidence. Do not close the package or Phase 2 without evidence or formal disposition of required gates.
