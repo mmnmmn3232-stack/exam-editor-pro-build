@@ -566,12 +566,12 @@ The combined evidence points to a mixed bidirectional-text handling defect, espe
 - This narrowly scoped template change is approved. No extra circle/line beneath the grid, and no unrelated header/grid geometry or visual redesign. Implementation must verify page capacity, question numbering, marks, totals, and PDF/print output.
 
 
-## Update — YouTube Source 01 features split across Phase 2 and Phase 3 (2026-11-22)
+## Update — Phase 3 documents consolidated into one canonical roadmap (2026-11-22)
 
-The eight capabilities from YouTube/reference material are tracked as **YouTube Source 01 features**. They are separate from the three teacher-requested features and Level 1/Level 2 checkpoints.
-- **Phase 2:** PHASE-2_ROADMAP_PROGRESS_AUDIT.md and PHASE-2_IMPLEMENTATION_SCHEDULE_AND_GATES.md track architectural preparation only: feasibility/research, libraries/licenses, engine ownership, contracts, integration boundaries, persistence/restore, offline/output requirements and acceptance-test preparation. No user-facing feature implementation is performed in Phase 2.
-- **Phase 2 WebView gate:** E3 Math & Matrix and E5 Chemistry only. The bounded PoC/integration gate (local/offline assets, lifecycle, data round trip, recovery, performance and feasibility) must be completed and documented before Phase 2 closes.
-- **Phase 3:** docs/architecture/PHASE-3_YOUTUBE_SOURCE_01_FEATURES.md tracks actual incremental implementation and acceptance. Implementation starts only after Phase 2 closure and the mandatory Phase 2.5 exit.
-- Flutter remains canonical. WebView is restricted to E3/E5. Header & Layout preserves the protected template unless the user separately authorizes a change.
+Phase 3 planning is consolidated in **docs/architecture/PHASE-3_EXECUTION_ROADMAP.md** on branch `phase-2-engine-map`. The standalone YouTube Source 01 Phase 3 document was removed after consolidation. The canonical roadmap contains all Phase 3 commitments in one place:
+- Level 2 — legacy functional implementation, parity, traceability, and teacher-workflow acceptance.
+- The three teacher-requested features: image edit mode/locking, move or swap questions, and independent character/text-span enlargement.
+- The eight YouTube Source 01 features: Question Builder; RTL Math Editor; Matrix Generator; Chemistry Editor; Geometry Canvas; Multi-Version Exams; Header & Layout; A4 PDF Export & Print.
+- Phase 3 entry gates, incremental/dependency-driven execution, bounded WebView scope (E3/E5 only), acceptance evidence, protected template, and approved multi-page overall-total behavior.
 
-Eight features: Question Builder; RTL Math Editor; Matrix Generator; Chemistry Editor; Geometry Canvas; Multi-Version Exams; Header & Layout; A4 PDF Export & Print. Each is tracked with engine ownership/dependencies, acceptance tests and evidence. Do not confuse this list with teacher-requested features, Level 1 or Level 2.
+Phase 2 continues to track architectural preparation and the mandatory E3/E5 WebView gate in its own Phase 2 documents. Flutter remains canonical. This consolidation changes documentation organization only; it does not open Phase 3 or authorize feature implementation.
