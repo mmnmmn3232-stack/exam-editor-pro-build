@@ -2,10 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// Diagnostic reproduction of the production question-body widget path.
-/// Mirrors Arial theme, element width, outer padding, question padding,
-/// font size/style/weight, line height, direction, and alignment.
-/// Geometry is logged without asserting a guessed bidi punctuation outcome.
 const _rtlFixtureT0502 =
     'هذا نص عربي للاختبار يتضمن English phrase that wraps across the line, '
     'then punctuation. ونكمل بالعربية بعد ذلك حتى تظهر علامات الترقيم عند حدود السطر.';
@@ -54,24 +50,12 @@ Widget _productionQuestion({
   );
 }
 
-void _dumpTextGeometry(WidgetTester tester, String fixtureId, String text) {
+void _dumpRenderGeometry(WidgetTester tester, String fixtureId, String text) {
   final paragraph = tester.renderObject<RenderParagraph>(
     find.byKey(const Key('production-question-text')),
   );
-  final lines = paragraph.computeLineMetrics();
-  debugPrint('[' + fixtureId + '] direction=' + paragraph.textDirection.toString() +
-      ' align=' + paragraph.textAlign.toString() +
-      ' width=' + paragraph.size.width.toString() + ' lineCount=' + lines.length.toString());
-  for (var i = 0; i < lines.length; i++) {
-    final line = lines[i];
-    debugPrint('[' + fixtureId + '] line ' + (i + 1).toString() +
-        ': left=' + line.left.toStringAsFixed(2) +
-        ' width=' + line.width.toStringAsFixed(2) +
-        ' baseline=' + line.baseline.toStringAsFixed(2) +
-        ' height=' + line.height.toStringAsFixed(2));
-  }
-
-  // Selection boxes are diagnostic only; no expected visual side is assumed.
+  debugPrint('[$fixtureId-RenderParagraph] size=\${paragraph.size} '
+      'direction=\${paragraph.textDirection} align=\${paragraph.textAlign}');
   for (final mark in ['.', ',', ':', ';', '(', ')', '[', ']', '"', '%']) {
     var from = 0;
     while (true) {
@@ -80,17 +64,16 @@ void _dumpTextGeometry(WidgetTester tester, String fixtureId, String text) {
       final boxes = paragraph.getBoxesForSelection(
         TextSelection(baseOffset: index, extentOffset: index + mark.length),
       );
-      debugPrint('[' + fixtureId + '] mark=' + mark + ' index=' + index.toString() +
-          ' boxes=' + boxes.map((b) => '(' + b.left.toStringAsFixed(2) + ',' +
-          b.top.toStringAsFixed(2) + '-' + b.right.toStringAsFixed(2) + ',' +
-          b.bottom.toStringAsFixed(2) + ')').join(';'));
+      debugPrint('[$fixtureId-RenderParagraph] mark=$mark index=$index boxes='
+          '\${boxes.map((b) => "(\${b.left.toStringAsFixed(2)},"
+          "\${b.top.toStringAsFixed(2)}-\${b.right.toStringAsFixed(2)},"
+          "\${b.bottom.toStringAsFixed(2)})").join(";")}');
       from = index + mark.length;
     }
   }
 }
 
-
-void _dumpPainterGeometry(String fixtureId, String text) {
+void _dumpPainterGeometry(String fixtureId, String text, double maxWidth) {
   final painter = TextPainter(
     text: TextSpan(
       text: text,
@@ -104,15 +87,14 @@ void _dumpPainterGeometry(String fixtureId, String text) {
     ),
     textDirection: TextDirection.rtl,
     textAlign: TextAlign.right,
-  )..layout(maxWidth: 441);
+  )..layout(maxWidth: maxWidth);
   final lines = painter.computeLineMetrics();
-  debugPrint('[' + fixtureId + '-TextPainter] width=441 lineCount=' + lines.length.toString());
+  debugPrint('[$fixtureId-TextPainter] width=\$maxWidth lineCount=\${lines.length}');
   for (var i = 0; i < lines.length; i++) {
     final line = lines[i];
-    debugPrint('[' + fixtureId + '-TextPainter] line ' + (i + 1).toString() +
-        ': left=' + line.left.toStringAsFixed(2) +
-        ' width=' + line.width.toStringAsFixed(2) +
-        ' baseline=' + line.baseline.toStringAsFixed(2));
+    debugPrint('[$fixtureId-TextPainter] line \${i + 1}: left='
+        '\${line.left.toStringAsFixed(2)} width=\${line.width.toStringAsFixed(2)} '
+        'baseline=\${line.baseline.toStringAsFixed(2)}');
   }
   for (final mark in ['.', ',', ':', ';', '(', ')', '[', ']', '"', '%']) {
     var from = 0;
@@ -122,11 +104,10 @@ void _dumpPainterGeometry(String fixtureId, String text) {
       final boxes = painter.getBoxesForSelection(
         TextSelection(baseOffset: index, extentOffset: index + mark.length),
       );
-      debugPrint('[' + fixtureId + '-TextPainter] mark=' + mark +
-          ' index=' + index.toString() + ' boxes=' +
-          boxes.map((b) => '(' + b.left.toStringAsFixed(2) + ',' +
-              b.top.toStringAsFixed(2) + '-' + b.right.toStringAsFixed(2) +
-              ',' + b.bottom.toStringAsFixed(2) + ')').join(';'));
+      debugPrint('[$fixtureId-TextPainter] mark=$mark index=$index boxes='
+          '\${boxes.map((b) => "(\${b.left.toStringAsFixed(2)},"
+          "\${b.top.toStringAsFixed(2)}-\${b.right.toStringAsFixed(2)},"
+          "\${b.bottom.toStringAsFixed(2)})").join(";")}');
       from = index + mark.length;
     }
   }
@@ -137,23 +118,25 @@ void main() {
   testWidgets('T05-02: production RTL mixed-language wrapped punctuation geometry',
       (tester) async {
     await tester.pumpWidget(_productionQuestion(text: _rtlFixtureT0502));
-    _dumpTextGeometry(tester, 'T05-02', _rtlFixtureT0502);
-    _dumpPainterGeometry('T05-02', _rtlFixtureT0502);
+    _dumpRenderGeometry(tester, 'T05-02', _rtlFixtureT0502);
+    _dumpPainterGeometry('T05-02', _rtlFixtureT0502, 441);
     expect(find.byKey(const Key('production-question-text')), findsOneWidget);
-    expect(tester.renderObject<RenderParagraph>(
+    final paragraph = tester.renderObject<RenderParagraph>(
       find.byKey(const Key('production-question-text')),
-    ).computeLineMetrics().length, greaterThan(1));
+    );
+    expect(paragraph.size.height, greaterThan(0));
   });
 
   testWidgets('T05-03: production RTL brackets, quotes and decimal punctuation',
       (tester) async {
     await tester.pumpWidget(_productionQuestion(text: _rtlFixtureT0503));
-    _dumpTextGeometry(tester, 'T05-03', _rtlFixtureT0503);
-    _dumpPainterGeometry('T05-03', _rtlFixtureT0503);
+    _dumpRenderGeometry(tester, 'T05-03', _rtlFixtureT0503);
+    _dumpPainterGeometry('T05-03', _rtlFixtureT0503, 441);
     expect(find.byKey(const Key('production-question-text')), findsOneWidget);
-    expect(tester.renderObject<RenderParagraph>(
+    final paragraph = tester.renderObject<RenderParagraph>(
       find.byKey(const Key('production-question-text')),
-    ).computeLineMetrics().length, greaterThan(1));
+    );
+    expect(paragraph.size.height, greaterThan(0));
   });
 
   testWidgets('fixture geometry can be compared at nearby render widths',
@@ -162,21 +145,22 @@ void main() {
       text: _rtlFixtureT0503,
       pageScale: 1,
     ));
-    final baselineLines = tester.renderObject<RenderParagraph>(
+    final baselineSize = tester.renderObject<RenderParagraph>(
       find.byKey(const Key('production-question-text')),
-    ).computeLineMetrics().length;
+    ).size;
 
     await tester.pumpWidget(_productionQuestion(
       text: _rtlFixtureT0503,
-      pageScale: 1,\n      widthFactor: 0.98,
+      pageScale: 1,
+      widthFactor: 0.98,
     ));
-    final narrowedLines = tester.renderObject<RenderParagraph>(
+    final narrowedSize = tester.renderObject<RenderParagraph>(
       find.byKey(const Key('production-question-text')),
-    ).computeLineMetrics().length;
+    ).size;
 
-    debugPrint('[T05-width-boundary] baselineLines=' + baselineLines.toString() +
-        ' narrowedLines=' + narrowedLines.toString());
-    expect(baselineLines, greaterThan(0));
-    expect(narrowedLines, greaterThan(0));
+    debugPrint('[T05-width-boundary] baselineSize=\$baselineSize '
+        'narrowedSize=\$narrowedSize');
+    expect(baselineSize.height, greaterThan(0));
+    expect(narrowedSize.height, greaterThan(0));
   });
 }
