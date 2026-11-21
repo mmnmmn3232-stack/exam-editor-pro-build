@@ -186,3 +186,42 @@ The YouTube-derived feature inventory has not been recovered in the current cont
 1. Phase 2 — complete seven-engine research, contracts, shared architecture, and required future-feature compatibility review.
 2. Phase 2.5 — consolidate and formally scope YouTube/reference-derived and additional approved application features; resolve sequencing, dependencies, and acceptance plans.
 3. Phase 3 — implement the approved feature backlog incrementally under the updated plan; no implementation is implied by this documentation update.
+## Update — Incremental implementation sequencing and WebView timing (2026-11-21)
+
+The user clarified the project execution strategy: **Phase 2 does architecture/foundation; feature implementation is incremental and does not wait for all seven engines or all editors to finish.** Keep the research focused on completing the seven-engine specifications/contracts, while proactively defining E3/E5 WebView integration points and data contracts.
+
+### Phase 2 — now (foundation only)
+- Complete the seven-engine specifications, responsibilities, contracts, and shared interfaces.
+- Define E3 and E5 WebView boundaries, structured data exchanged with Flutter-owned models, lifecycle, offline packaging, persistence/restore, error handling, and export interfaces.
+- Ensure no other engine or shared application function depends on WebView.
+- Do not implement the full feature backlog during Phase 2.
+
+### Phase 2.5 — feature inventory and implementation planning
+Keep Phase 2.5 as the consolidation/review checkpoint for the YouTube/reference-derived and other approved features. It must establish item-level scope, engine ownership, dependencies, architecture impact, acceptance criteria, verification, and implementation sequencing. Recover the exact YouTube-derived feature inventory from its original sources; do not invent missing items.
+
+### Phase 3 — incremental, dependency-driven implementation
+Phase 3 is not a single serial block that begins only after all seven engines and both specialist editors are complete. Once the responsible engine's architecture/contracts are stable and the work package is ready, begin implementing and testing that capability. Native Flutter work can proceed independently of E3/E5 editor integrations and must not be blocked by them.
+
+Examples of dependency-driven sequencing:
+- Question types, question hierarchy, numbering, marks/totals, and question movement/reordering: begin with E7 contracts stable; develop and validate incrementally.
+- Page composition, pagination, layout, answer spaces/lines, and approved header/template data behavior: begin when E1/E2 contracts and dependencies are stable.
+- Assets/image import, editing mode/lock, stable IDs, persistence and recovery: begin after E6 lifecycle contracts stabilize.
+- Geometry editor: begin after E4 semantic and interaction contracts stabilize.
+- Multiple exam forms/shuffling: after E7 entity/relationship contracts stabilize.
+- Math editor: after E3 contract stabilizes, run MathLive/KaTeX evaluation/PoC and implement/ integrate the selected solution within E3 only.
+- Chemistry editor: after E5 contract stabilizes, evaluate JSME or best supported alternative and integrate within E5 only.
+- PDF/print foundation and validation: start as soon as canonical document, page-layout, text and renderer contracts are sufficiently stable; do not unnecessarily wait for unrelated editor polish. Final cross-engine verification follows integration.
+
+### WebView timing — corrected
+Do **not** postpone WebView research/architecture boundary definition until after all seven engines are completed. Its boundaries and integration contracts are Phase 2 work now. The actual MathLive/KaTeX and JSME/alternative PoCs and WebView implementation remain later Phase 3 work, after E3/E5 contracts stabilize. WebView remains restricted to E3 and E5; Flutter/Dart owns app state, canonical exam data, persistence, page composition, and final PDF/print.
+
+### Integration/testing stage
+Run engine/work-package tests continuously as implementation proceeds. The final integration stage is not the first time engines interact: continuously test dependencies and interactions, then perform a comprehensive cross-engine regression, Arabic/mixed-script, pagination, save/restore, offline, PDF A4 and print verification.
+
+### Updated sequence
+1. Phase 2 — seven-engine foundation/specifications/contracts; prepare E3/E5 WebView boundaries and future-feature architecture compatibility.
+2. Phase 2.5 — consolidate YouTube/reference and approved feature inventory; scope, dependencies, ownership, acceptance and implementation order.
+3. Phase 3 — incremental Flutter-native work and specialist E3/E5 editor work packages as each engine contract stabilizes; parallelize independent work and test continuously.
+4. Integration/acceptance — continuous integration throughout Phase 3 plus final full regression, PDF/print and device acceptance.
+
+This supersedes any prior wording implying that all seven engines must be completed before WebView work is considered, or that all native features must wait for both specialist editors.
