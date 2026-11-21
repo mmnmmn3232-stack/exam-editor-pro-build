@@ -54,8 +54,8 @@ void _dumpRenderGeometry(WidgetTester tester, String fixtureId, String text) {
   final paragraph = tester.renderObject<RenderParagraph>(
     find.byKey(const Key('production-question-text')),
   );
-  debugPrint('[$fixtureId-RenderParagraph] size=\${paragraph.size} '
-      'direction=\${paragraph.textDirection} align=\${paragraph.textAlign}');
+  debugPrint('[$fixtureId-RenderParagraph] size=${paragraph.size} '
+      'direction=${paragraph.textDirection} align=${paragraph.textAlign}');
   for (final mark in ['.', ',', ':', ';', '(', ')', '[', ']', '"', '%']) {
     var from = 0;
     while (true) {
@@ -65,9 +65,9 @@ void _dumpRenderGeometry(WidgetTester tester, String fixtureId, String text) {
         TextSelection(baseOffset: index, extentOffset: index + mark.length),
       );
       debugPrint('[$fixtureId-RenderParagraph] mark=$mark index=$index boxes='
-          '\${boxes.map((b) => "(\${b.left.toStringAsFixed(2)},"
-          "\${b.top.toStringAsFixed(2)}-\${b.right.toStringAsFixed(2)},"
-          "\${b.bottom.toStringAsFixed(2)})").join(";")}');
+          '${boxes.map((b) => "(${b.left.toStringAsFixed(2)},"
+          "${b.top.toStringAsFixed(2)}-${b.right.toStringAsFixed(2)},"
+          "${b.bottom.toStringAsFixed(2)})").join(";")}');
       from = index + mark.length;
     }
   }
@@ -89,12 +89,12 @@ void _dumpPainterGeometry(String fixtureId, String text, double maxWidth) {
     textAlign: TextAlign.right,
   )..layout(maxWidth: maxWidth);
   final lines = painter.computeLineMetrics();
-  debugPrint('[$fixtureId-TextPainter] width=\$maxWidth lineCount=\${lines.length}');
+  debugPrint('[$fixtureId-TextPainter] width=$maxWidth lineCount=${lines.length}');
   for (var i = 0; i < lines.length; i++) {
     final line = lines[i];
-    debugPrint('[$fixtureId-TextPainter] line \${i + 1}: left='
-        '\${line.left.toStringAsFixed(2)} width=\${line.width.toStringAsFixed(2)} '
-        'baseline=\${line.baseline.toStringAsFixed(2)}');
+    debugPrint('[$fixtureId-TextPainter] line ${i + 1}: left='
+        '${line.left.toStringAsFixed(2)} width=${line.width.toStringAsFixed(2)} '
+        'baseline=${line.baseline.toStringAsFixed(2)}');
   }
   for (final mark in ['.', ',', ':', ';', '(', ')', '[', ']', '"', '%']) {
     var from = 0;
@@ -105,9 +105,9 @@ void _dumpPainterGeometry(String fixtureId, String text, double maxWidth) {
         TextSelection(baseOffset: index, extentOffset: index + mark.length),
       );
       debugPrint('[$fixtureId-TextPainter] mark=$mark index=$index boxes='
-          '\${boxes.map((b) => "(\${b.left.toStringAsFixed(2)},"
-          "\${b.top.toStringAsFixed(2)}-\${b.right.toStringAsFixed(2)},"
-          "\${b.bottom.toStringAsFixed(2)})").join(";")}');
+          '${boxes.map((b) => "(${b.left.toStringAsFixed(2)},"
+          "${b.top.toStringAsFixed(2)}-${b.right.toStringAsFixed(2)},"
+          "${b.bottom.toStringAsFixed(2)})").join(";")}');
       from = index + mark.length;
     }
   }
@@ -158,8 +158,8 @@ void main() {
       find.byKey(const Key('production-question-text')),
     ).size;
 
-    debugPrint('[T05-width-boundary] baselineSize=\$baselineSize '
-        'narrowedSize=\$narrowedSize');
+    debugPrint('[T05-width-boundary] baselineSize=$baselineSize '
+        'narrowedSize=$narrowedSize');
     expect(baselineSize.height, greaterThan(0));
     expect(narrowedSize.height, greaterThan(0));
   });
