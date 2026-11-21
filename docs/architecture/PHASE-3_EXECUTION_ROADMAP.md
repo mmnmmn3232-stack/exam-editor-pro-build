@@ -1,70 +1,106 @@
-# Phase 3 — Level 2 Legacy Functional Implementation & Acceptance Roadmap
+# Phase 3 — Functional Implementation, Legacy Parity & Teacher Workflow Acceptance
 
 **Branch:** `phase-2-engine-map`  
-**Status:** CLOSED DOCUMENT — planning decisions only; Phase 3 not opened.  
-**Opening rule:** This document remains closed until Phase 3 is officially opened by the user or the user explicitly requests opening it.
+**Status:** CLOSED DOCUMENT — planning decisions only; Phase 3 is not opened.  
+**Opening rule:** This document remains closed until Phase 3 is officially opened by the user or the user explicitly requests opening it.  
+**Consolidation:** This is the single canonical Phase 3 roadmap. It consolidates Level 2, the three teacher-requested features, and YouTube Source 01 features. Do not maintain these work packages as separate Phase 3 documents.
 
-## 1. Phase 3 role
+## 1. Phase 3 role, entry gates, and execution model
 
-Level 2 is the functional and implementation portion of the legacy application audit, originally scoped under Phase 3. Level 1 was moved into Phase 2 as an architectural-impact review to prepare engine and shared-system contracts. Level 2 must use those Level 1 findings; do not repeat Level 1 from scratch.
+Phase 3 is the functional implementation, legacy parity, and teacher-workflow acceptance phase. Level 1 was moved into Phase 2 as a Legacy Architectural Impact Review; Level 2 consumes Level 1 findings and must not repeat the architectural review from scratch unless new findings materially change architecture.
 
-This roadmap is separate from the YouTube/reference feature inventory and consolidation work. Do not mix the two inventories.
+Phase 3 opens only after Phase 2 is closed and the mandatory pre-Phase-3 checkpoint(s), including the monetization-ready architecture checkpoint and the agreed Phase 2.5 scope/exit gate, are completed and documented. The schedule and gate documents remain authoritative for gate details.
 
-## 2. Level 2 — Functional implementation and legacy parity
+Implementation is incremental and dependency-driven; it does not wait for all seven engines or both specialist editors to finish:
+- Flutter-native work proceeds as its responsible contracts stabilize.
+- Math/WebView implementation starts when E3 contracts are stable.
+- Chemistry/WebView implementation starts when E5 contracts are stable.
+- Shared integration and regression checks run continuously.
 
-For each legacy feature identified and evidenced in the existing audit:
+## 2. Level 2 — Legacy functional implementation, parity, and acceptance
 
-1. Implement the feature in the responsible engine or shared system, or provide an approved equivalent/improvement.
-2. Preserve all legacy behavior, content, formatting, relationships, assets and data where applicable.
-3. Compare the old workflow with the new workflow, feature by feature.
-4. Verify all edge cases and cross-engine interactions.
-5. Maintain traceability from legacy evidence → Level 1 architectural review → implementation task → acceptance test/evidence.
-6. Record results as implemented-but-untested, tested, handset-confirmed, PDF/print-verified, or unresolved; never claim parity from the presence of a button alone.
-7. Close the feature only when its acceptance criteria and evidence are satisfied.
+For each legacy feature identified and evidenced in the approved audit:
+1. Refresh the feature-level legacy inventory where needed; do not restart Level 1.
+2. Implement in the responsible engine/shared system or provide an approved equivalent/improvement.
+3. Preserve legacy behavior, content, formatting, relationships, assets, and data where applicable.
+4. Compare old and new workflows feature-by-feature and verify edge cases and cross-engine interactions.
+5. Maintain traceability: legacy evidence → Level 1 architectural review → implementation/work package → acceptance test/evidence.
+6. Record status accurately: implemented-but-untested, tested, handset-confirmed, PDF/print-verified, or unresolved. A button or UI presence alone is not parity evidence.
+7. Close only when acceptance criteria and evidence are satisfied.
 
-Level 2 is an implementation and acceptance workstream within Phase 3, not a separate project phase.
+Level 2 is a Phase 3 implementation and acceptance workstream, not a separate project phase. Closure requires every legacy feature to be traced to implementation or approved equivalent; relevant save/reopen, persistence, assets, pagination, preview/PDF/print, integration and regression checks to pass; no legacy feature to be silently dropped; and user/device acceptance gaps to be explicitly recorded.
 
-## 3. Incremental, dependency-driven execution
+## 3. Teacher-requested features — early Phase 3 work packages
 
-Phase 3 implementation proceeds incrementally as responsible engine contracts stabilize. It does not wait for all seven engines or both specialist editors to be completed.
+These three features have architecture/contracts preparation in Phase 2. Implement early in Phase 3 after the responsible contracts stabilize. They must remain visible as separate work packages and must not be skipped or moved into an ad-hoc Phase 2.5.
 
-- Flutter-native features proceed independently of E3/E5 specialist editor completion.
-- Math/WebView work starts when E3 contracts are stable.
-- Chemistry/WebView work starts when E5 contracts are stable.
-- Shared integration and regression checks run continuously throughout implementation.
+### 3.1 Image editing inside a question
+Provide a dedicated image-edit mode for resizing and repositioning within the question field. On confirmation/exit, return to text-edit mode and lock the image against accidental touch movement; re-enter image editing only through explicit action. Acceptance covers bounds, cancel/confirm, interaction-state separation, save/reopen, and output/export behavior.
 
-## 4. Teacher's three features — early Phase 3 work packages
+### 3.2 Move/swap questions
+Move or swap complete question entities without losing text, formatting, images/assets, math/matrix, chemistry, geometry, child parts, options, marks, answer-key links, or other relationships. Renumber from canonical order and synchronize question-number/mark capsules and score-grid entries; recalculate totals as applicable. Acceptance includes multiple pages, boundaries, recovery/undo if supported, save/reopen, and output parity. No orphaned content or references.
 
-These three features have architectural groundwork recorded in Phase 2 and are scheduled for early implementation in Phase 3 after the responsible contracts stabilize. They are not to be forgotten or moved into an ad-hoc Phase 2.5.
+### 3.3 Enlarge a character or text span
+Allow independent enlargement of a selected character or text span (including early-grade letter-identification use) without resizing surrounding text. Preserve Arabic RTL/Bidi, mixed content, wrapping, selection, formatting, persistence, and reopen fidelity. This is a text-run/model capability, not a fragile visual overlay.
 
-### 4.1 Image editing inside a question
-Dedicated edit mode for image resize and reposition. On confirmation, return to text editing with the image locked against accidental touch movement. Acceptance covers bounds, save/reopen, cancel/confirm, export and interaction separation.
+## 4. YouTube Source 01 features — eight implementation work packages
 
-### 4.2 Move/swap questions
-Move or swap question positions without losing question content, formatting, images, linked assets or other associations. Renumbering and marks/total synchronization must be correct. Acceptance covers multiple pages, boundaries, undo/recovery if supported, save/reopen and output parity.
+**Package name:** YouTube Source 01 features  
+**Origin:** Capabilities collected from YouTube videos and reference material.  
+These eight capabilities are distinct from the teacher-requested features and Level 1/Level 2 legacy checkpoints. Implement incrementally based on engine contracts, dependencies, and acceptance evidence.
 
-### 4.3 Enlarge a character or text span
-Independently enlarge a selected character or text segment inside a question. Must preserve Arabic RTL/Bidi, wrapping, mixed text, selection behavior, formatting, persistence and reopen fidelity. This is a text-run/model feature, not a fragile visual overlay.
+1. **Question Builder (E7/shared contracts):** build question types, structure, options, subquestions, marks, and components.
+2. **RTL Math Editor (E3):** specialist equation/notation editing with bounded WebView integration where required.
+3. **Matrix Generator (E3):** create/edit matrices and insert into questions; canonical model remains Flutter-owned.
+4. **Chemistry Editor (E5):** chemical notation/formulas and structure editing with bounded WebView integration where required.
+5. **Geometry Canvas (E4, coordinated with E1):** geometric objects, construction, measurement, and interactive editing while preserving Geometry and Page & Canvas ownership boundaries.
+6. **Multi-Version Exams (E7/shared document model):** alternate exam forms and controlled question variation, preserving content, relationships, marks, and answer-key integrity.
+7. **Header & Layout (E1/E7):** integration with the approved protected template only. No redesign or geometry/typography/color/placement change without explicit approval.
+8. **A4 PDF Export & Print (shared system):** page mapping, A4 output, print fidelity, and output acceptance.
 
-## 5. Phase 3 entry and acceptance gates
+Each work package must have an explicit owner, dependencies, acceptance criteria, and evidence (tests, save/reopen, offline/recovery, assets, pagination, PDF/print as applicable). Phase 2 architectural preparation does not count as implementation completion.
 
-Phase 3 opens only after Phase 2 closure and the separately defined feature-consolidation gate is completed, unless the user explicitly changes the project sequence.
+## 5. WebView and technology boundaries
 
-Level 2 closure requires:
-- Every legacy feature in the approved audit is traced to implementation or an approved equivalent.
-- Each feature has independent acceptance criteria and evidence.
-- Save/reopen, persistence, assets, pagination, preview/PDF/print and cross-engine interactions are verified where applicable.
-- No legacy feature is silently dropped.
-- Final regression and user/device acceptance gaps are explicitly listed.
+- Flutter remains the application foundation and owns canonical exam data, state, persistence, assets, page composition, and PDF/print orchestration.
+- WebView is permitted only in E3 Math & Matrix and E5 Chemistry, invoked when needed.
+- Local/offline assets and bounded specialist-editor integration are required; JavaScript must not become the canonical application/data owner.
+- The Phase 2 WebView gate for E3/E5 (PoC/integration feasibility, local/offline assets, lifecycle, structured-data round trip, recovery/error handling, Android performance/resource use) is mandatory and must be completed, documented, and dispositioned before Phase 2 closes. Full feature implementation remains Phase 3 work.
+- Do not expand WebView to other engines.
 
-## 6. Protected decisions
+## 6. Protected template and multi-page total behavior
 
-- Flutter remains the application foundation and owns structured data, state, persistence, page composition and export orchestration.
-- WebView is confined to E3 Mathematics and E5 Chemistry, invoked only when needed.
-- The approved header and grade template cannot be redesigned or changed without the user's explicit prior permission.
-- Multi-page overall total behavior is limited to the final page; one-page exams remain unchanged. This package is separately held for the first upcoming handset build, and the user will signal its timing. It is not a Phase 3 Level 2 implementation item until that trigger.
-- Phase 2.5 is not a fixed mandatory phase; it is opened only for qualifying new requirements at its agreed timing.
+The approved header and grade template are protected. Header & Layout means integration with the existing template, not redesign. No unapproved geometry, font, color, typography, or placement changes.
 
-## 7. Document control
+The approved multi-page total behavior applies only to exams with more than one page:
+- One-page exams retain the existing template and all seven question slots unchanged.
+- Two-page exams: on the final page, replace Q14's final question slot with the overall-exam-total area.
+- Three-page exams: on the final page, replace Q21's final question slot with the overall-exam-total area.
+- The penultimate score-grid cell on the final page is labeled **المجموع**; the final cell displays the overall exam total value.
+- Exact Arabic wording for the overall-total value label remains undecided and must not be selected without approval.
+- No extra circle/line beneath the grid; no unrelated template redesign.
 
-This is a planning-only, closed roadmap. Decisions and requirements may be appended while it remains closed, but adding them does not open Phase 3 or authorize implementation. Opening requires the user to start Phase 3 or explicitly request this document to be opened.
+This behavior is scheduled together with Issue #22 — question grade inputs — in the first applicable implementation build after the required Phase 2/Phase 2.5 gates. Track it as an explicit acceptance sub-item under **GRADING_AND_MULTI_PAGE_TOTAL**; neither component may be skipped or deferred beyond the other. Acceptance includes page capacity, numbering, grade-entry counts, aggregation, persistence/reopen, and PDF/print.
+
+## 7. Cross-work-package acceptance and evidence
+
+For every package, verify relevant combinations of:
+- correct engine/shared ownership and dependency integration;
+- content, formatting, relationships, assets, and data integrity;
+- save/reopen, persistence, offline behavior, and recovery;
+- pagination, preview, PDF/print output and fidelity;
+- cross-engine interactions, regression, and handset confirmation where required.
+
+Evidence and status must be recorded per package. Do not claim completion without acceptance evidence.
+
+## 8. Protected decisions and deferred scope
+
+- Flutter remains canonical; WebView is confined to E3/E5.
+- The approved header/grade template cannot be changed without prior explicit user approval, except the specifically approved final-page total-cell semantics above.
+- Multi-page overall total is not a one-page behavior.
+- Phase 2.5 is not a fixed mandatory phase for new features; only the agreed checkpoint/gates apply. Do not use it to defer work already scheduled.
+- Future school-management modules remain outside Phase 3 exam-editor parity.
+
+## 9. Document control
+
+This is the single closed planning document for Phase 3. Decisions and requirements may be appended without opening the phase or authorizing implementation. Phase 3 begins only when the user explicitly starts it or requests this document to be opened.
