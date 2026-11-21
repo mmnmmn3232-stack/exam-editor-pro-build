@@ -564,3 +564,14 @@ The combined evidence points to a mixed bidirectional-text handling defect, espe
 - User approval is explicit: on a multi-page exam only, remove the last question slot on the final page and use that slot for the overall-total label. The penultimate score-grid cell on the final page is labeled “المجموع”; the final cell displays the whole-exam total value. Arabic wording for the value label is deferred (e.g., “الدرجة الكاملة” or “الدرجة النهائية”); do not settle it yet.
 - Page distribution: page 1 questions 1–7; page 2 questions 8–14; page 3 questions 15–21. For a two-page exam, final-page Q14 is removed/replaced; for a three-page exam, final-page Q21 is removed/replaced. Do not apply the change to a one-page exam: its template and existing total behavior remain exactly as-is.
 - This narrowly scoped template change is approved. No extra circle/line beneath the grid, and no unrelated header/grid geometry or visual redesign. Implementation must verify page capacity, question numbering, marks, totals, and PDF/print output.
+
+
+## Update — YouTube Source 01 features split across Phase 2 and Phase 3 (2026-11-22)
+
+The eight capabilities from YouTube/reference material are tracked as **YouTube Source 01 features**. They are separate from the three teacher-requested features and Level 1/Level 2 checkpoints.
+- **Phase 2:** PHASE-2_ROADMAP_PROGRESS_AUDIT.md and PHASE-2_IMPLEMENTATION_SCHEDULE_AND_GATES.md track architectural preparation only: feasibility/research, libraries/licenses, engine ownership, contracts, integration boundaries, persistence/restore, offline/output requirements and acceptance-test preparation. No user-facing feature implementation is performed in Phase 2.
+- **Phase 2 WebView gate:** E3 Math & Matrix and E5 Chemistry only. The bounded PoC/integration gate (local/offline assets, lifecycle, data round trip, recovery, performance and feasibility) must be completed and documented before Phase 2 closes.
+- **Phase 3:** docs/architecture/PHASE-3_YOUTUBE_SOURCE_01_FEATURES.md tracks actual incremental implementation and acceptance. Implementation starts only after Phase 2 closure and the mandatory Phase 2.5 exit.
+- Flutter remains canonical. WebView is restricted to E3/E5. Header & Layout preserves the protected template unless the user separately authorizes a change.
+
+Eight features: Question Builder; RTL Math Editor; Matrix Generator; Chemistry Editor; Geometry Canvas; Multi-Version Exams; Header & Layout; A4 PDF Export & Print. Each is tracked with engine ownership/dependencies, acceptance tests and evidence. Do not confuse this list with teacher-requested features, Level 1 or Level 2.
