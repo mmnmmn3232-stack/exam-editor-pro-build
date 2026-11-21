@@ -36,3 +36,33 @@ Prepare contracts, architectural accommodation, dependencies, and test/acceptanc
 
 ### 5. Non-skippable tracking
 The items above are binding plan commitments, not evidence of implementation. Keep each feature visible in phase tracking and close it only with implementation evidence and acceptance tests. Phase 2 closure is blocked by the E3/E5 WebView gate and all other approved Phase 2 exit requirements.
+
+
+## Official plan clarification — Level 1 and Level 2 (2026-11-21)
+
+These two levels are binding checkpoints with distinct scope and timing. They must not be merged, skipped, or treated as interchangeable.
+
+### Level 1 — Phase 2: Legacy Architectural Impact Review
+**Timing:** During Phase 2; required before Phase 2 closure.
+
+- Conduct a focused review of known legacy requirements and prior feature inventory—not a fresh full legacy-parity audit from zero.
+- Map known requirements and relevant workflows to the seven engine contracts, shared Document Core/schema, persistence and asset lifecycle, page/layout, PDF/print, validation, integration, and test strategy.
+- Identify architectural impacts on ownership, data/model, interfaces, rendering, storage, dependencies, and Future-Proof Architecture.
+- Record decisions, gaps, risks, required accommodations, and dispositioned follow-up items in the Phase 2 documentation.
+- Level 1 is an architecture-capability review. It does **not** implement the legacy feature backlog or prove functional parity.
+
+**Phase 2 exit condition:** Level 1 findings are incorporated into the contracts/architecture or explicitly dispositioned; the review is documented and complete.
+
+### Level 2 — Phase 3: Functional Implementation, Legacy Parity & Teacher Workflow Acceptance
+**Timing:** Phase 3, after Phase 2 and the Phase 2.5 scope checkpoint have satisfied their exit conditions.
+
+- Perform the comprehensive feature-level legacy audit/refresh as needed, then implement required capabilities or approved improved equivalents.
+- Verify legacy parity and the teacher workflows end-to-end, feature by feature, using explicit acceptance criteria and evidence.
+- Maintain a traceability matrix from each requirement to engine ownership, implementation/work package, tests, and acceptance evidence.
+- Include relevant integration, save/reopen, offline/recovery, asset integrity, page composition, PDF/print, and regression verification where each requirement demands them.
+- Level 2 is implementation and functional verification—not merely research, contracts, skeletons, or planning.
+
+Level 2 does not repeat Level 1 as a separate architectural exercise unless new findings materially change the architecture and require review.
+
+### Separation and anti-skip rule
+Level 1 establishes whether the architecture can accommodate the known legacy requirements; Level 2 proves that the required capabilities actually work. Completion of one does not imply completion of the other. Level 1 is a Phase 2 gate; Level 2 is a Phase 3 implementation and acceptance obligation. Neither level may be silently omitted or marked complete without documented evidence.
