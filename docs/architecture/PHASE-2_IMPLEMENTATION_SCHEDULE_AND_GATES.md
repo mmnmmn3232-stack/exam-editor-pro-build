@@ -88,6 +88,18 @@ This is the already-approved, narrowly scoped semantic use of the final question
 **Tracking rule:** Track the multi-page total as an explicit acceptance sub-item under the Issue #22 grading work package. It must not be omitted when Issue #22 is implemented, and the combined package closes only when both grade-input behavior and multi-page total behavior pass their respective acceptance checks. This scheduling correction supersedes any earlier wording that deferred multi-page total implementation to a later general Phase 3 page/layout pass.
 
 
+## Canonical work-package identity — GRADING_AND_MULTI_PAGE_TOTAL
+
+**User-facing recall keyword (Arabic):** «حزمة الدرجات والمجموع الكلي».
+
+When the user says **«استدعِ حزمة الدرجات والمجموع الكلي»** or uses the exact package ID `GRADING_AND_MULTI_PAGE_TOTAL`, retrieve and apply this complete coordinated work package:
+1. Issue #22 — independent grade inputs for every actual question slot.
+2. Multi-page overall-exam-total behavior, replacing Q14 or Q21 on the final page as specified.
+3. The reconciled input-count rule, whole-exam aggregation, persistence/reopen, Arabic degree wording, and PDF/print acceptance requirements.
+4. The shared implementation timing: first applicable implementation opportunity after the required Phase 2 and Phase 2.5 gates; neither sub-feature is to be separated, skipped, or deferred beyond the other.
+
+**Canonical source of truth:** this schedule section plus GitHub Issue #22. If either source is revised, keep both aligned. The recall keyword identifies the whole package, not only one of its two sub-features.
+
 ## Mandatory specification reconciliation — grading inputs vs. final-page total (2026-11-21)
 
 This section resolves a capacity conflict between the original Issue #22 wording (“seven independent grade inputs”) and the approved multi-page final-page total rule. It supersedes any interpretation that requires seven question-grade inputs on every page, including the final page of a multi-page exam.
