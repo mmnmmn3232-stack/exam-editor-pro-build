@@ -520,3 +520,13 @@ The combined evidence points to a mixed bidirectional-text handling defect, espe
 - **Root cause is not confirmed.** Do not patch or adopt a dependency yet.
 - Next engineering action is source-level tracing and a controlled, non-destructive comparison of the existing text pipeline: logical input string, paragraph direction, inline spans/runs and their directions, line breaking, and punctuation/neutral resolution. Use the existing screenshots and fixtures as evidence; do not ask the user to repeat these handset tests.
 - Preserve schema v1, the official template, and BASELINE 01. Text Engine remains unapproved for production; Phase 2 remains OPEN.
+
+
+## Text Engine investigation update — 2026-11-21
+
+- Source tracing started on repository `Xhdkxnnd/exam-editor-pro`, main head inspected: `67ab42b0a2161a84c665aeaa88f1c19be177c6c9`.
+- Question body path in `exam_editor_page.dart` uses native Flutter `Text` with explicit RTL/LTR direction; no custom question-body bidi or punctuation rewriting was found in the inspected path.
+- `QuestionLayout.measureHeight()` uses `TextPainter` but its font configuration does not explicitly mirror the app ThemeData Arial font. Its measured width is 441 page units, while the rendered question's nested padding leaves about 437 units. This is a verified measurement/render mismatch candidate, not a confirmed root cause for punctuation displacement.
+- Template header/footer `TextPainter` and kashida helpers are a separate rendering path; question-body rendering does not call them.
+- Root cause remains **UNCONFIRMED**. Next: create a production-mirroring, non-destructive reproduction with exact theme, width, padding and direction; add line-boundary punctuation fixtures and compare before selecting any fix. Do not request another handset test yet.
+- No application code, template, schema v1, dependency, branch or PR was changed. Documentation-only audit updates are recorded separately.
