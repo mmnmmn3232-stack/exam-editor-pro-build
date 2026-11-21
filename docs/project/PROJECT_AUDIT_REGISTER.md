@@ -836,3 +836,23 @@ Evidence: user-supplied screenshot from the installed Arabic handset editor, usi
 Evidence: user-supplied screenshot from the Arabic handset editor using English, French, and Arabic text with parentheses, square brackets, quotation marks, guillemets, dashes, full stops, numeric version `1.0`, and a short numeric/symbol expression. Brackets and quote glyphs are visible; French accented characters render. However, punctuation placement is visibly incorrect in mixed-direction lines: the English version string wraps as `1.0` with the full stop displaced to the visual start of the continuation line, and the French sentence full stop appears before `Français` at the visual line start. The lower numeric/symbol test line is only partially visible in the screenshot, so that part cannot be evaluated.
 
 **Disposition: PARTIAL PASS / DEFECT OBSERVED (visual, fixture-scoped).** Bracket/quote glyph rendering is present, but punctuation and numeric-version bidi ordering are defective; the final numeric/symbol line is unevaluated due to incomplete visibility. This corroborates T05-02: the issue is not limited to ordinary paragraph wrapping and affects punctuation placement in mixed RTL/LTR content. Preserve screenshot as evidence. No app source, official template geometry, schema v1, dependency, PR, issue, or branch ref was changed. PR #24 remains open/draft/unmerged; Text Engine remains not production-approved.
+
+
+## T05-02 / T05-03 / T05-04 — combined Bidi evidence analysis (2026-11-21)
+
+**Scope:** Read-only analysis of the three handset screenshots; no code, template, schema, dependency, PR, or branch changes.
+
+### Evidence synthesis
+- **T05-02:** Mixed Arabic paragraph with wrapped English/French LTR text shows sentence-final punctuation displaced to the visual beginning/edge of continuation lines. This is the clearest line-wrap punctuation defect.
+- **T05-03:** Mixed RTL/LTR punctuation and bracket fixture shows misplaced punctuation and a decimal-version 1.0 whose full stop is displaced in the wrapped presentation. The lower symbol line is not fully visible and remains unevaluated. This corroborates that the issue is not confined to one ordinary sentence fixture.
+- **T05-04:** Western digits, dates, decimal values, percentage, and arithmetic operators are broadly legible in the Arabic paragraph. The screenshot does not isolate or clearly reproduce the same punctuation displacement for every arithmetic expression; it is therefore supporting mixed-direction coverage, not a new confirmed defect for every operator or number pattern.
+
+### Engineering interpretation (hypothesis, not source-confirmed root cause)
+The combined evidence points to a mixed bidirectional-text handling defect, especially around neutral punctuation and numeric punctuation at wrapped-line boundaries. Arabic/Latin glyph rendering and general wrapping work in the shown cases, so the evidence does not currently indicate a font-glyph or Arabic-shaping failure. A likely fault area is the text-layout pipeline's direction/run treatment and bidi resolution when line wrapping places punctuation or numeric tokens at line boundaries. Possible contributors include paragraph-level direction being applied without correctly isolated inline LTR runs, incorrect handling of neutral characters (periods, brackets, quotes), or line-level bidi recomputation/continuation handling. The screenshots cannot distinguish these mechanisms or identify a precise code location.
+
+### Disposition
+- T05-02 and T05-03 remain **PARTIAL PASS / DEFECT OBSERVED**, fixture-scoped.
+- T05-04 remains **PARTIAL PASS**, fixture-scoped; it does not establish universal equation/operator bidi correctness and is not a clean reproduction of the punctuation defect.
+- **Root cause is not confirmed.** Do not patch or adopt a dependency yet.
+- Next engineering action is source-level tracing and a controlled, non-destructive comparison of the existing text pipeline: logical input string, paragraph direction, inline spans/runs and their directions, line breaking, and punctuation/neutral resolution. Use the existing screenshots and fixtures as evidence; do not ask the user to repeat these handset tests.
+- Preserve schema v1, the official template, and BASELINE 01. Text Engine remains unapproved for production; Phase 2 remains OPEN.
