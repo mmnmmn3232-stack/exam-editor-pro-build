@@ -16,6 +16,7 @@ const _rtlFixtureT0503 =
 Widget _productionQuestion({
   required String text,
   double pageScale = 1,
+  double widthFactor = 1,
   TextDirection direction = TextDirection.rtl,
   TextAlign alignment = TextAlign.right,
 }) {
@@ -24,7 +25,7 @@ Widget _productionQuestion({
     home: Scaffold(
       body: Center(
         child: SizedBox(
-          width: 475 * pageScale,
+          width: 475 * pageScale * widthFactor,
           child: Container(
             padding: EdgeInsets.all(5 * pageScale),
             child: Padding(
@@ -136,7 +137,8 @@ void main() {
   testWidgets('T05-02: production RTL mixed-language wrapped punctuation geometry',
       (tester) async {
     await tester.pumpWidget(_productionQuestion(text: _rtlFixtureT0502));
-    _dumpTextGeometry(tester, 'T05-02', _rtlFixtureT0502);\n    _dumpPainterGeometry('T05-02', _rtlFixtureT0502);
+    _dumpTextGeometry(tester, 'T05-02', _rtlFixtureT0502);
+    _dumpPainterGeometry('T05-02', _rtlFixtureT0502);
     expect(find.byKey(const Key('production-question-text')), findsOneWidget);
     expect(tester.renderObject<RenderParagraph>(
       find.byKey(const Key('production-question-text')),
@@ -146,7 +148,8 @@ void main() {
   testWidgets('T05-03: production RTL brackets, quotes and decimal punctuation',
       (tester) async {
     await tester.pumpWidget(_productionQuestion(text: _rtlFixtureT0503));
-    _dumpTextGeometry(tester, 'T05-03', _rtlFixtureT0503);\n    _dumpPainterGeometry('T05-03', _rtlFixtureT0503);
+    _dumpTextGeometry(tester, 'T05-03', _rtlFixtureT0503);
+    _dumpPainterGeometry('T05-03', _rtlFixtureT0503);
     expect(find.byKey(const Key('production-question-text')), findsOneWidget);
     expect(tester.renderObject<RenderParagraph>(
       find.byKey(const Key('production-question-text')),
@@ -165,7 +168,7 @@ void main() {
 
     await tester.pumpWidget(_productionQuestion(
       text: _rtlFixtureT0503,
-      pageScale: 0.98,
+      pageScale: 1,\n      widthFactor: 0.98,
     ));
     final narrowedLines = tester.renderObject<RenderParagraph>(
       find.byKey(const Key('production-question-text')),
