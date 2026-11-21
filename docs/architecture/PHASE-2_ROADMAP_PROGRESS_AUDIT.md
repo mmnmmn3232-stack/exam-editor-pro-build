@@ -62,6 +62,32 @@ This is a practical research sequence, not a statement that the original engine 
 11. **PoC/test evidence matrix:** identify authored vs executed tests, expected vs observed results, unresolved risks and device evidence.
 12. **Phase 2 closure document:** final engine map, approved contracts/decisions, deferred decisions, migration/implementation sequence, risks, acceptance gates and a Phase 3 plan. Only after review/closure begin Phase 3.
 
+
+## Update — Legacy feature audit Level 1 moved into Phase 2; teacher-feature architecture groundwork (2026-11-22)
+
+### Level 1 — Legacy application audit: architectural impact (Phase 2)
+This is the architectural portion of the legacy application audit originally scoped under Phase 3. It is moved into Phase 2 because the legacy functions must be accounted for before engine contracts and shared architecture are finalized. It is **not** YouTube feature inventory, feature implementation, or acceptance testing.
+
+For each already-identified legacy feature, review and record:
+- mapping to the seven engines and shared systems;
+- impact on Document Core/schema, data ownership, persistence, storage, assets, text, page composition, PDF/print, and cross-engine contracts as applicable;
+- required architectural capabilities, dependencies, risks, gaps, and decisions;
+- what must be prepared now versus what remains implementation/functional verification for Phase 3.
+
+Do not repeat the audit from scratch. Preserve the existing feature inventory and its evidence, and continue from the recorded findings. Level 1 closes as an architectural-impact review; it does not claim implementation or functional parity.
+
+### Teacher's three features — architectural groundwork in Phase 2
+Prepare engine contracts, data/state behavior, interaction ownership, persistence, and acceptance implications for the three teacher requests, without implementing the features in Phase 2:
+1. **Image editing inside a question:** a dedicated image-edit mode for resizing/repositioning, confirm and return to text mode, then lock the image against accidental touch movement.
+2. **Move/swap questions:** preserve all question content and linked assets/formatting while moving or swapping; synchronize numbering, marks, and totals.
+3. **Enlarge a character or text span:** independently size a selected character/segment, preserving RTL/Bidi, wrapping, mixed content, persistence and reopen fidelity; model this as a text-run capability.
+
+Their implementation is scheduled for early Phase 3 after the relevant E1/E2/E6/E7 contracts stabilize. Phase 2 prepares the architecture only.
+
+### GRADING_AND_MULTI_PAGE_TOTAL — next handset build trigger
+The grading fields and multi-page total package is **not scheduled as Phase 2 research/implementation work**. It is held for the first upcoming build that will be installed on the user's handset. The user will explicitly notify when its timing arrives. Do not implement, schedule, or move this package before that trigger.
+
+
 ## 5. Phase 2 closure checklist
 
 - [ ] Responsibility boundaries for all seven engines and PDF & Print.
