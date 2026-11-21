@@ -225,3 +225,23 @@ Run engine/work-package tests continuously as implementation proceeds. The final
 4. Integration/acceptance — continuous integration throughout Phase 3 plus final full regression, PDF/print and device acceptance.
 
 This supersedes any prior wording implying that all seven engines must be completed before WebView work is considered, or that all native features must wait for both specialist editors.
+
+## Binding user-approved correction — WebView timing (2026-11-21)
+
+This correction supersedes any earlier schedule wording in this document that places actual WebView integration only after Phase 2 closure.
+
+**Approved timing: WebView integration and proof-of-concept work for E3 and E5 is a Phase 2 gate, after the foundational contracts for E3 (Math & Matrix) and E5 (Chemistry) are established, and before Phase 2 is formally closed. It must not be skipped or carried past Phase 2 closure.**
+
+- First establish the Flutter-owned foundations and stable integration/data contracts for E3 and E5; then embed and exercise WebView strictly within those two specialist engines.
+- During Phase 2, perform the bounded integration/technology proof required to validate the boundary, local/offline assets, lifecycle, structured-data round trip, recovery/error handling, Android performance/resource behavior, and candidate-library feasibility. MathLive/KaTeX and JSME (or the best verified alternative) are evaluated at this gate.
+- This gate is not authorization to implement every math or chemistry feature in Phase 2, and it must not derail or replace the seven-engine foundation work. Full editor feature implementation remains incremental Phase 3 work once the relevant contracts are stable and the Phase 3 work package is ready.
+- WebView remains forbidden outside E3 and E5. Flutter/Dart remains the owner of canonical exam data, application state, persistence, assets, page composition, and final PDF/print output. WebView is not the source of truth.
+- Phase 2 cannot close until this E3/E5 WebView integration gate has been completed, its evidence and decision recorded, and any failed library candidate has a documented alternative path. The required math and chemistry editing capabilities may not be dropped.
+
+### Corrected sequence
+1. Phase 2: establish all seven engines; stabilize E3/E5 foundations and contracts; **complete the E3/E5 WebView integration/PoC gate before Phase 2 closure**; verify future-feature architectural compatibility.
+2. Phase 2.5: consolidate feature references, including the YouTube-derived list, into itemized scope, dependencies, acceptance criteria, verification, and implementation order.
+3. Phase 3: implement feature capabilities incrementally and in parallel when dependencies allow. Full math and chemistry editor capabilities are developed within E3/E5; native Flutter work is not blocked by specialist editors.
+4. Continuously integrate and test; complete final cross-engine, PDF/print, and device acceptance after feature integration.
+
+**Non-skippable checkpoint:** E3/E5 WebView gate completed and documented before Phase 2 closure. Do not advance the phase gate while it remains outstanding.
