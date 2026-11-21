@@ -140,3 +140,5 @@ After foundational contracts for E3/E5 are established, complete and document a 
 
 ### Phase 2 tracking/exit
 Track this package explicitly. Architectural preparation is not implementation evidence. Do not close the package or Phase 2 without evidence or formal disposition of required gates.
+
+**Phase 3 implementation reference:** All actual implementation packages and acceptance tracking for Level 2, the three teacher-requested features, and the eight YouTube Source 01 features are consolidated in the single canonical document: `docs/architecture/PHASE-3_EXECUTION_ROADMAP.md` (branch `phase-2-engine-map`). The former standalone YouTube Phase 3 document has been removed.
