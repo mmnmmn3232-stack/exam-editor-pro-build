@@ -160,3 +160,29 @@ The teacher-requested list is now an explicit Level 2 tracking set. Existing sch
 - Question distribution baseline: page 1 Q1–Q7; page 2 Q8–Q14; page 3 Q15–Q21. On a two-page exam, final page Q14 is removed and its slot becomes the total label; on a three-page exam, final page Q21 is removed and its slot becomes the total label. The second-to-last score-grid cell on the final page carries “المجموع”; the last cell carries the overall exam total value.
 - This is final behavior, not merely a proposal. The user explicitly approved this limited template change. It applies **only when page count is greater than one**. A single-page exam must retain the original template, all seven question slots, and its existing total behavior without any alteration.
 - Do not add the previously considered circle/line below the grid. Preserve page 1 and any non-final pages. Verify capacity, numbering, marks, totals, and PDF/print consistency during implementation. The exact total-label wording remains pending; no other template redesign is authorized.
+
+
+## Update — Phase 2 architectural preparation and Phase 2.5 (2026-11-21)
+
+### Deferred requirements registered now — implementation remains scheduled
+These approved requirements must be considered during Phase 2 architecture, schema, engine-contract, pagination, persistence, and output reviews so their later implementation does not force expensive core changes:
+
+- **Multi-page exam overall total:** only when the exam has more than one page, replace the final question slot on the last page (Q14 for a two-page exam; Q21 for a three-page exam under the current 7-question/page layout) with the overall-total label. The penultimate score-grid cell is labeled “المجموع”; the final cell shows the exam total value. Single-page exams retain the original template and behavior. The exact Arabic wording for the total label remains undecided. No extra circle/line below the grid. This approved behavior must not change the locked template geometry or styling beyond the explicitly approved slot/cell semantics.
+- **Inline character/span sizing for early-grade questions:** E2 must eventually support independently sizing a selected character or text span, preserving Arabic RTL/Bidi, line wrapping, mixed text, and save/reopen fidelity. It is a text-run/model capability, not a visual workaround. Implementation is deferred to its scheduled work package.
+
+Phase 2 must verify architectural compatibility and document required data/contract accommodations; it must not prematurely implement these features.
+
+
+### Phase 2.5 — Application feature consolidation and scope review (new)
+Phase 2.5 is a planned checkpoint **after Phase 2 is formally closed and before Phase 3 implementation begins**. It is not a reason to start Phase 3 early.
+
+Its purpose is to consolidate and review the additional application features identified from YouTube/reference material and other approved product inputs, which were previously left ambiguously between Phase 2 and Phase 3. These features are assigned to Phase 2.5 for explicit scope, acceptance criteria, dependency/engine ownership, architecture impact, implementation order, and test/verification planning.
+
+The YouTube-derived feature inventory has not been recovered in the current continuity context. Do not invent or infer its items. Retrieve/reconstruct that list from the source/reference material when available, then record each feature individually in the Phase 2.5 scope and traceability list.
+
+**Phase 2.5 exit gate:** the feature inventory is reviewed and categorized; each item has a responsible engine/system, dependency and architectural impact, implementation priority/sequence, acceptance criteria, and verification plan; necessary architectural prerequisites are incorporated into the Phase 2 foundation or documented follow-up; and the Phase 3 implementation plan is updated. Phase 3 starts only after Phase 2 closure and Phase 2.5 review/exit.
+
+### Updated phase sequence
+1. Phase 2 — complete seven-engine research, contracts, shared architecture, and required future-feature compatibility review.
+2. Phase 2.5 — consolidate and formally scope YouTube/reference-derived and additional approved application features; resolve sequencing, dependencies, and acceptance plans.
+3. Phase 3 — implement the approved feature backlog incrementally under the updated plan; no implementation is implied by this documentation update.
