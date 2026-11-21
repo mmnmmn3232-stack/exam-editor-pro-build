@@ -119,3 +119,27 @@ Maintain a visible checklist/status for every work package in subsequent phase t
 5. **Before release:** close every required work package and pass end-to-end regression and print-output verification.
 
 This schedule is a binding implementation-tracking baseline. It does not claim that the listed features or integrations are already implemented.
+
+
+## Plan update — legacy requirements levels and Phase 3 scope (2026-11-21)
+
+### Level 1 — Phase 2: Legacy Architectural Impact Review (mandatory before Phase 2 closure)
+This is a focused architecture review of the known legacy application and teacher-requested requirements, not the full legacy parity audit and not feature implementation. Review the existing legacy audit and requirement records; do not restart the inventory. Map each known requirement to the seven engine contracts, shared Document Core/schema, persistence and asset lifecycle, page/layout, PDF/print, validation, test strategy, and Future-Proof Architecture. Identify requirements that affect ownership, data structures, interfaces, rendering, storage, or integration; record decisions, gaps, and follow-up work. Phase 2 cannot close until this Level 1 review is complete and its findings are incorporated or explicitly dispositioned.
+
+
+### Level 2 — Phase 3: Functional Implementation, Legacy Parity & Teacher Workflow Acceptance
+This is the full feature-level audit, implementation, parity verification, and acceptance-testing level. It starts only after Phase 2 is formally closed. Refresh the legacy inventory where needed, implement required capabilities or approved improved equivalents, and close the feature-by-feature traceability matrix with evidence. Do not repeat Level 1 as a separate architecture exercise unless a new finding warrants it.
+
+
+### Teacher-requested exam workflow requirements — explicitly tracked in Level 2
+- Question types: multiple choice, true/false, fill-in-the-blank, essay/long-answer, short-answer, and multi-part questions.
+- Question/part hierarchy, automatic numbering and renumbering after insertion, deletion, copying, moving, or reordering.
+- Per-question and per-subquestion marks; automatic totals; integer-only mark validation; pre-export checks for missing/invalid marks and incomplete questions.
+- Reusable question library; save, search/retrieve, duplicate, copy, move, and insert questions without losing their content, marks, or asset references.
+- Multiple exam forms (A/B/C and extensible): configurable question and option shuffle; stable/reproducible seed or saved permutation; preserve subquestion, marks, images/assets, and relationships; generate a form-specific answer key.
+- Rich authoring support required by exam content: Arabic RTL/Bidi and mixed scripts, math/matrices, chemistry, geometry, images/assets, page composition, answer areas, and reliable PDF/print output.
+- Editing safety and reliability: autosave, recovery after interruption, Undo/Redo, offline editing, validation, save/reopen integrity, and failure/cancellation safety.
+- Preserve the approved header and grading layout exactly. Grade input/automation must work within the locked design; no redesign or replacement.
+
+The teacher-requested list is now an explicit Level 2 tracking set. Existing schedule entries may cover some items, but listing or planning them is not evidence of implementation or acceptance. Future school-management modules remain future scope and are not part of Level 2 exam-editor parity.
+
