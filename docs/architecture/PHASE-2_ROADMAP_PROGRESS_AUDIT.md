@@ -227,3 +227,12 @@ The repository inventory is now closed and documented on `main` in `docs/project
 The earlier Section 6 resume sentence that Page & Canvas research was the current next task is historical. Geometry source review, product-owned matrix authoring and Ramanujan exclusion are now documented; their test matrix remains unexecuted. The next research gate is **Text Engine alignment against requirements v1.2**, especially REQ-TEXT-006 Arabic kashida, persisted paragraph direction/runs, and preview/PDF shaping. See the updated Text Engine Research Note.
 
 No dependency adoption, production schema migration, merge to main, template change or Phase 3 work is authorized by this checkpoint. Phase 2 remains NOT CLOSED.
+
+
+## Update — Phase 2.5 inserted into the project sequence (2026-11-21)
+
+Phase 2 remains active and must close first. A new **Phase 2.5 — Application Feature Consolidation & Scope Review** is inserted after Phase 2 and before Phase 3. Additional application features collected from YouTube/reference material are assigned to this checkpoint rather than left ambiguously between Phase 2 and Phase 3. Their exact inventory must be recovered from source material; it is not available in the current continuity record and must not be guessed.
+
+Phase 2.5 will define feature-by-feature scope, engine/system ownership, dependencies and architectural impact, priority/implementation order, acceptance criteria, verification strategy, and updated Phase 3 plan. Phase 2 must also proactively validate compatibility for the approved deferred requirements: multi-page overall exam total (final question slot becomes total only on the final page; single-page exams unchanged) and E2 independent character/span enlargement for early-grade questions (RTL, wrapping, persistence/reopen). These are architecture requirements now, not implementation tasks now.
+
+Updated gate order: **Phase 2 closure → Phase 2.5 scope review/exit → Phase 3 implementation**.
