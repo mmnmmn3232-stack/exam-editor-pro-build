@@ -511,3 +511,20 @@ The repository inventory is closed on main; see `docs/project/PROJECT_AUDIT_REGI
 The older next-action list to continue geometry_kit source review is superseded: the static source audit and Ramanujan exclusion are documented; the product-owned geometry matrix remains authored but unexecuted. The current next task is **Text Engine requirements v1.2 alignment**, particularly Arabic kashida (REQ-TEXT-006), persisted paragraph direction/style runs, mixed bidi behavior, Android IME/cursor evidence, and preview/PDF shaping. See `PHASE-2_TEXT_ENGINE_RESEARCH.md`.
 
 Do not adopt a package, change schema v1, migrate data, alter the protected template, merge the research branch, or begin Phase 3 as part of this research checkpoint. Any production implementation must be separately scoped and reversible.
+
+
+## Update — Deferred feature registry and Phase 2.5 checkpoint (2026-11-21)
+
+The following requirements are recorded now for architectural compatibility; implementation remains deferred until its scheduled work package:
+
+- **Multi-page exam total:** only multi-page exams change. The last question slot on the final page becomes the overall-total label (Q14 on a two-page exam, Q21 on a three-page exam under current distribution). The penultimate score-grid cell is “المجموع” and the last cell contains the exam total. One-page exams remain unchanged. Exact total wording is pending. No added circle/line below the grid. This is the explicitly approved limited template change; do not expand it into redesign.
+- **E2 character/span enlargement for early-grade questions:** allow independent font sizing of a selected character or span, with RTL/Bidi, wrapping, mixed-content, persistence, and reopen fidelity. Treat as text-run/model capability, not a separate hack. Implementation is deferred.
+
+These items must be included in Phase 2 cross-engine impact reviews and checked against E1 page composition, E2 text model, E7 question structure, Document Core/schema, persistence, assets as applicable, validation, and PDF/print. Prepare only the architecture needed now; do not implement prematurely.
+
+### New Phase 2.5 — Application feature consolidation and review
+Phase 2.5 is placed **between Phase 2 and Phase 3**. It is a formal scope/dependency/acceptance-planning checkpoint for the additional application features gathered from YouTube/reference material and other approved inputs. Previously ambiguous features are no longer considered to sit informally between Phase 2 and Phase 3.
+
+The exact YouTube-derived feature list is not present in the retrieved continuity records. It must be recovered from the original material before individual features are specified; no list is fabricated. Phase 2.5 exit requires feature-by-feature scope, engine ownership, dependencies/architecture impacts, priorities, implementation order, acceptance criteria, verification plans, and an updated Phase 3 plan.
+
+**Sequence:** Phase 2 closure → Phase 2.5 feature consolidation/review → Phase 3 implementation. Phase 3 must not begin before both preceding gates are satisfied.
