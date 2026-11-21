@@ -856,3 +856,30 @@ The combined evidence points to a mixed bidirectional-text handling defect, espe
 - **Root cause is not confirmed.** Do not patch or adopt a dependency yet.
 - Next engineering action is source-level tracing and a controlled, non-destructive comparison of the existing text pipeline: logical input string, paragraph direction, inline spans/runs and their directions, line breaking, and punctuation/neutral resolution. Use the existing screenshots and fixtures as evidence; do not ask the user to repeat these handset tests.
 - Preserve schema v1, the official template, and BASELINE 01. Text Engine remains unapproved for production; Phase 2 remains OPEN.
+
+
+## 29. Text Engine source trace — Bidi punctuation investigation (2026-11-21)
+
+**Scope:** Read-only inspection of `main` at commit `67ab42b0a2161a84c665aeaa88f1c19be177c6c9`. No production code, templates, schema v1, dependencies, branches or PRs were changed during source tracing.
+
+### Verified rendering path
+- `lib/features/editor/exam_editor_page.dart`: `_elementContent()` renders question content through Flutter `Text(element.content)`, with exam-level explicit `TextDirection.rtl/ltr`, selected `TextAlign`, and a style. No custom TextSpan/run construction or punctuation rewriting is present in the question-rendering path inspected.
+- The question editor's `TextField` also sets direction and alignment from exam language. Input is saved as `_controller.text`; the inspected save path does not rewrite punctuation.
+- `lib/features/editor/question_layout.dart`: `QuestionLayout.measureHeight()` uses a single `TextSpan(text: value)` and `TextPainter`, passing direction and alignment; line height is 1.45. It does not pass the app theme's font family explicitly.
+- `lib/app/exam_editor_app.dart`: app light/dark ThemeData declares `fontFamily: 'Arial'`. The question render Text style omits fontFamily and therefore inherits the ambient theme, while the standalone measurement TextPainter does not explicitly mirror that theme font family. This is a verified measurement/render configuration difference and a candidate contributor to metric mismatch, not a proven cause of punctuation displacement.
+- `_measureQuestionHeight()` measures at `_questionWidth - 34` (475 - 34 = 441 page units). The actual question rendering is nested in a Positioned width of 475, a Container padding of 5 on each side, and a question Padding of 14 on each side, yielding approximately 437 page units available to the Text widget. The measurement width is therefore 4 page units wider than the current render width, assuming the same scale. This is a concrete measurement/render width mismatch that may affect line breaks or height allocation; it does not by itself explain bidi punctuation placement.
+- `lib/widgets/exam_paper_template.dart`: template header/footer text is a separate CustomPainter/TextPainter path. It contains explicit Arabic kashida insertion/stretch helpers (`_withKashida`, `_stretchArabicToWidth`) for template text slots, not the question content path traced above. Do not conflate this template path with question rendering.
+- `lib/features/editor/question_side_panels.dart`: side capsule labels use a separate TextPainter path; question body content is not painted by this painter.
+
+### Flutter comparison
+Flutter's official API documentation describes `TextDirection` as required context for disambiguating bidirectional text, including Arabic mixed with numerals, and describes `Text`/`TextPainter` as the native paragraph layout/rendering APIs. The main question path uses these native APIs rather than a custom bidi algorithm. This confirms the API usage pattern only; it does not prove that the observed fixture is free of framework/platform/font-specific behavior.
+
+### Test evidence limitation
+The native text-engine starter test file is on PR branch `phase-2/native-flutter-test-starter-verify`, not the default main branch. It uses isolated `TextPainter` source/metrics checks and source-preservation assertions. Those checks do not reproduce the production question widget's exact theme, padding, width constraints, or screenshot-based punctuation behavior. Test case naming/mapping issues already recorded in the handoff remain open.
+
+### Current disposition
+- **Confirmed:** production question body uses Flutter `Text` with explicit exam-level direction; no custom question-body bidi/punctuation rewriting was found in the inspected path.
+- **Confirmed candidate discrepancy:** question height measurement and actual render width differ by about 4 page units; measurement also does not explicitly match the app's Arial theme font.
+- **Not confirmed:** neither discrepancy has been demonstrated to cause the punctuation displacement. Flutter bidi line-break/neutral resolution, exact production constraints, and font/runtime interaction still require a focused reproduction.
+- **Next:** build a non-destructive test that mirrors production `Text` widget, theme, scale, padding and width constraints, then compare with the isolated `TextPainter` starter and the recorded T05-02/T05-03 fixtures. Add a line-boundary punctuation fixture and test line metrics/visual output before proposing a patch. No handset retest is requested at this point.
+
