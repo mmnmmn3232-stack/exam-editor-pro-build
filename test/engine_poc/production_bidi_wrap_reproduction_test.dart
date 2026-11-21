@@ -55,8 +55,16 @@ void _dumpRenderGeometry(WidgetTester tester, String fixtureId, String text) {
   final paragraph = tester.renderObject<RenderParagraph>(
     find.byKey(const Key('production-question-text')),
   );
+  final renderLines = paragraph.computeLineMetrics();
   debugPrint('[$fixtureId-RenderParagraph] size=${paragraph.size} '
-      'direction=${paragraph.textDirection} align=${paragraph.textAlign}');
+      'direction=${paragraph.textDirection} align=${paragraph.textAlign} '
+      'lineCount=${renderLines.length}');
+  for (var i = 0; i < renderLines.length; i++) {
+    final line = renderLines[i];
+    debugPrint('[$fixtureId-RenderParagraph] line ${i + 1}: left='
+        '${line.left.toStringAsFixed(2)} width=${line.width.toStringAsFixed(2)} '
+        'baseline=${line.baseline.toStringAsFixed(2)} height=${line.height.toStringAsFixed(2)}');
+  }
   for (final mark in ['.', ',', ':', ';', '(', ')', '[', ']', '"', '%']) {
     var from = 0;
     while (true) {
