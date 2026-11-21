@@ -55,16 +55,30 @@ void _dumpRenderGeometry(WidgetTester tester, String fixtureId, String text) {
   final paragraph = tester.renderObject<RenderParagraph>(
     find.byKey(const Key('production-question-text')),
   );
-  final renderLines = paragraph.computeLineMetrics();
-  debugPrint('[$fixtureId-RenderParagraph] size=${paragraph.size} '
+  final renderMetricsPainter = TextPainter(
+    text: paragraph.text,
+    textDirection: paragraph.textDirection,
+    textAlign: paragraph.textAlign,
+    textScaler: paragraph.textScaler,
+    maxLines: paragraph.maxLines,
+    ellipsis: paragraph.ellipsis,
+    locale: paragraph.locale,
+    strutStyle: paragraph.strutStyle,
+    textWidthBasis: paragraph.textWidthBasis,
+    textHeightBehavior: paragraph.textHeightBehavior,
+  )..layout(maxWidth: paragraph.constraints.maxWidth);
+  final renderLines = renderMetricsPainter.computeLineMetrics();
+  debugPrint('[$fixtureId-RenderParagraph-derived] size=${paragraph.size} '
+      'constraints=${paragraph.constraints} '
       'direction=${paragraph.textDirection} align=${paragraph.textAlign} '
       'lineCount=${renderLines.length}');
   for (var i = 0; i < renderLines.length; i++) {
     final line = renderLines[i];
-    debugPrint('[$fixtureId-RenderParagraph] line ${i + 1}: left='
+    debugPrint('[$fixtureId-RenderParagraph-derived] line ${i + 1}: left='
         '${line.left.toStringAsFixed(2)} width=${line.width.toStringAsFixed(2)} '
         'baseline=${line.baseline.toStringAsFixed(2)} height=${line.height.toStringAsFixed(2)}');
   }
+  renderMetricsPainter.dispose();
   for (final mark in ['.', ',', ':', ';', '(', ')', '[', ']', '"', '%']) {
     var from = 0;
     while (true) {
@@ -128,7 +142,7 @@ void main() {
       (tester) async {
     await tester.pumpWidget(_productionQuestion(text: _rtlFixtureT0502));
     _dumpRenderGeometry(tester, 'T05-02', _rtlFixtureT0502);
-    _dumpPainterGeometry('T05-02', _rtlFixtureT0502, 441);
+    _dumpPainterGeometry('T05-02', _rtlFixtureT0502, 437);
     expect(find.byKey(const Key('production-question-text')), findsOneWidget);
     final paragraph = tester.renderObject<RenderParagraph>(
       find.byKey(const Key('production-question-text')),
@@ -140,7 +154,7 @@ void main() {
       (tester) async {
     await tester.pumpWidget(_productionQuestion(text: _rtlFixtureT0503));
     _dumpRenderGeometry(tester, 'T05-03', _rtlFixtureT0503);
-    _dumpPainterGeometry('T05-03', _rtlFixtureT0503, 441);
+    _dumpPainterGeometry('T05-03', _rtlFixtureT0503, 437);
     expect(find.byKey(const Key('production-question-text')), findsOneWidget);
     final paragraph = tester.renderObject<RenderParagraph>(
       find.byKey(const Key('production-question-text')),
