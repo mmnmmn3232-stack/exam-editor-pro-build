@@ -675,3 +675,9 @@ Added a diagnostic-only test on branch `phase-2/textpainter-parity-isolation` to
 ## Handoff — TextSpan tree / constructor-source probes added (2026-11-22)
 - After CI #650 showed all six individually added settings neutral, added diagnostic test commit `fb870271a307bb004ce21ecdc4d7c9f1082d941b` on PR #27 branch. It logs RenderParagraph's TextSpan tree and effective exposed configuration, then tests two comparison paths: manual span + full exposed settings, and RenderParagraph's original span + manual constructor settings.
 - Purpose: isolate whether divergence follows span/style-tree/source or constructor-setting pathway. Await CI; analyze numerical output after confirming green. Diagnostic-only, production untouched, PR still unmerged.
+
+
+## Update — CI #655 failed on one diagnostic-only lint; corrected (2026-11-22)
+- Run #655 (`45010664120`) reached `flutter analyze` and failed before tests/build because one lint `unnecessary_brace_in_string_interps` was reported in `_describeSpanTree` (line 382). Later workflow steps were skipped, so it provided no test or build result.
+- Corrected the string interpolation on the diagnostic branch; fix commit `9da1e1071c356fc3bc6a6d41353d041fdd2caa21`. Await the rerun CI for full validation before interpreting span-tree/constructor probes. Production remains untouched; PR #27 is draft/unmerged.
+- Run #655: https://github.com/Xhdkxnnd/exam-editor-pro/actions/runs/45010664120
