@@ -106,9 +106,9 @@ Evidence and status must be recorded per package. Do not claim completion withou
 This is the single closed planning document for Phase 3. Decisions and requirements may be appended without opening the phase or authorizing implementation. Phase 3 begins only when the user explicitly starts it or requests this document to be opened.
 
 
-## 10. Approved additional native work packages — table editor and edit confirmation (2026-11-22)
+## 10. YouTube Source 02 features — table editor and edit confirmation (2026-11-22)
 
-These are planning additions only; they do not open Phase 3 or authorize implementation before the phase gates.
+These are the approved features extracted from YouTube Source 02. Planning additions only; they do not open Phase 3 or authorize implementation before the phase gates.
 
 
 ### 10.1 Dedicated table object/editor
