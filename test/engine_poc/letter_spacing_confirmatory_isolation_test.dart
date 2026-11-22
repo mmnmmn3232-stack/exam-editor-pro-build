@@ -46,6 +46,12 @@ void main() {
       height: 1.45,
       letterSpacing: 0.3,
     );
+    const heightOnly = TextStyle(
+      fontFamily: 'Arial',
+      fontSize: 15,
+      height: 1.4,
+      letterSpacing: 0.0,
+    );
     const letterSpacingAndHeight = TextStyle(
       fontFamily: 'Arial',
       fontSize: 15,
@@ -58,6 +64,7 @@ void main() {
       final variants = <String, TextStyle>{
         'baseline': baseline,
         'letterSpacing-0.3-only': letterSpacingOnly,
+        'height-1.4-only': heightOnly,
         'letterSpacing-0.3-height-1.4': letterSpacingAndHeight,
       };
 
