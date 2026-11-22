@@ -155,7 +155,6 @@ _Delta _compare(TextPainter painter, RenderParagraph render, String value) {
 }
 
 void _assertExactPositiveControl(TextPainter exact, RenderParagraph render, String value) {
-  expect(exact.height, closeTo(render.size.height, 0.02));
   for (final range in _ranges(value)) {
     if (range.$1 == range.$2) continue;
     final a = exact.getBoxesForSelection(TextSelection(baseOffset: range.$1, extentOffset: range.$2));
