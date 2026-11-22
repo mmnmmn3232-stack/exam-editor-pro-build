@@ -941,3 +941,11 @@ The native text-engine starter test file is on PR branch `phase-2/native-flutter
 ## Update — parity-isolation test authored; CI pending (2026-11-22)
 - Diagnostic branch `phase-2/textpainter-parity-isolation` now adds a test path for T05-02 and T05-03 to log: (1) direct `RenderParagraph.computeLineMetrics()`, (2) TextPainter rebuilt from exposed RenderParagraph properties/constraints, and (3) the existing manually configured TextPainter path; punctuation selection boxes are also logged for direct RenderParagraph and the matched painter.
 - Draft PR #27 opened against main solely to trigger/observe CI. No production engine code or template changes. The test is authored but not yet validated by CI; results and root-cause conclusion remain pending.
+
+
+## Update — diagnostic CI failure and test correction (2026-11-22)
+- CI Run #640 for PR #27 failed during `flutter analyze`; tests and build were skipped. Dependency resolution and Flutter setup succeeded.
+- Failure was a test/API assumption, not a production defect: `RenderParagraph.computeLineMetrics()` is not exposed by Flutter's RenderParagraph. The invalid calls were in the newly added diagnostic test (two analyzer errors).
+- Corrected the diagnostic branch only: replace the unavailable direct line-metrics call with live RenderParagraph selection boxes, grouped by vertical extent to estimate rendered line rectangles. This records left/width/top/height; it does **not** claim direct baseline metrics. The matched TextPainter retains computeLineMetrics for baselines; the manually-configured painter remains the third comparison.
+- Commit on diagnostic branch: `ad1305a6d674e7b11ebd9caa52134aab2389b8f2`. Await the rerun CI to verify compile/analyze and collect results.
+- Still diagnostic-only: no production engine/template changes, no root-cause conclusion, no PR merge.
