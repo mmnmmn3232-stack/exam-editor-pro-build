@@ -964,3 +964,13 @@ Source: Run #705, Job ID 137218250005, test commit 529af572ab0bbeb043c5c61ec556f
 ## Run #705 — detailed per-probe coordinate table
 
 A machine-readable companion table is committed at [docs/offset_probe_deltas_run705.csv](../offset_probe_deltas_run705.csv). It preserves all **228 probe-results** and expands multi-box selections into **262 ordered box-level rows**. Each row reports Δtop, Δbottom, Δleft, and Δright as current measurement painter minus RenderParagraph, alongside fixture, font size, width, token, offset, script class, and box index/count. All 228 records parsed and all corresponding box counts matched; no records were dropped. Source coordinates in CI are rounded to 0.1 logical pixels. This is a quantitative displacement dataset, not root-cause proof. PR #27 remains open, draft, and unmerged; production source remains unchanged.
+
+## Source configuration correlation — pending factorial CI (2026-11-22)
+
+Current-branch source inspection confirms two production measurement/render input differences:
+- The app theme sets Arial; the question `Text` inherits that theme font, while `QuestionLayout.measureHeight()` creates a standalone TextPainter without an explicit font family.
+- The question's actual available text width is 437 page units (475 element width − 10 outer horizontal padding − 28 question padding), while the measurement path passes 441 (475 − 34).
+
+Run #705 tested equal render/painter widths within each case, so it did not isolate the actual 441-vs-437 production pairing. A diagnostic-only 2×2 factorial test was added at `test/engine_poc/question_layout_config_factorial_test.dart`, commit `440cb2509bad36adde441c317855e0be65cf51a0`, comparing omitted/Arial font family against 441/437 painter width while rendering at 437. It retains the matched RenderParagraph reconstruction as the positive control. No production source was modified.
+
+**CI is pending:** no workflow run for this commit is visible. Do not infer the factorial outcome or make a production change until this test is executed and its output is reviewed. PR #27 remains open/draft/unmerged.
