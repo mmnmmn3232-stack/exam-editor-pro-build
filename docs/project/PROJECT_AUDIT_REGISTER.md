@@ -902,3 +902,38 @@ The native text-engine starter test file is on PR branch `phase-2/native-flutter
 **Deliverables/exit criteria:** a decision record and updated architecture/roadmap specifying contracts, data boundaries, security/privacy considerations, offline policy, migration implications, and integration points; identify what is intentionally deferred. No SDK, ad network, payment processor, backend, subscription UI, activation-code issuing system, or paid feature implementation is added during this checkpoint unless separately approved and scoped.
 
 **Status:** SCHEDULED — BLOCKS PHASE 3 START until completed and signed off. Not started; no code changes for monetization.
+
+
+## 30. Diagnostic CI #705 — Phase 1 closure and first word/punctuation offset results (2026-11-22)
+
+**Evidence source:** GitHub Actions run [#705 / 45025737177](https://github.com/Xhdkxnnd/exam-editor-pro/actions/runs/45025737177), branch `phase-2/textpainter-parity-isolation`, commit `529af572ab0bbeb043c5c61ec556f3ec4768ea15`. This is diagnostic-branch evidence only; it is not a production-source change or merge approval.
+
+### Phase 1 — diagnostic harness and test integrity: CLOSED
+
+- `flutter analyze`: passed; log reports `No issues found!`.
+- `flutter test`: passed; 59 tests passed.
+- Release APK build (`assembleRelease`): passed.
+- Artifact upload: passed; `professional-exam-editor-apk`, 33,640,929 bytes. ZIP SHA-256: `40e5c567bb83a2b122526cb9061a20284cb1f4c062e8cfdc98b01850e532cbe9`.
+- The production-mirroring parity test obtains the intended `RenderParagraph` by its keyed Text widget, reconstructs a `TextPainter` from the paragraph's effective configuration, and asserts geometry parity. The eight-case matrix covers T05-02/T05-03, font sizes 15/18, and widths 441/437.
+- **Disposition:** Phase 1 exit criteria are met. This closes the diagnostic tooling/test-integrity phase only; it does not identify or confirm the root cause.
+
+### Initial word/punctuation offset findings — analysis remains open
+
+The executed offset test emitted 57 probes per matrix sweep: 28 for T05-02 and 29 for T05-03. In each of the eight matrix cases:
+- T05-02: `currentDiffs=28`, `exactDiffs=0`.
+- T05-03: `currentDiffs=29`, `exactDiffs=0`.
+
+Thus the current measurement painter's geometry differs from the live `RenderParagraph` for every recorded word/punctuation probe, while the painter reconstructed from the live paragraph's effective settings matches it for every probe. This is strong evidence of a measurement/render configuration-parity problem. It is not yet a causal proof that any single configuration property explains the handset-visible bidi punctuation defect. Detailed coordinate patterns and controlled isolation remain required.
+
+### Updated investigation disposition
+
+- Phase 1: **CLOSED**.
+- Phase 2: **OPEN / IN ANALYSIS** — exact-config parity control passes; current measurement path diverges in all 57 probes per sweep. Detailed coordinate analysis and attribution remain pending.
+- Phase 3: **OPEN / IN ANALYSIS** — word and punctuation probes are now executed; the spatial direction and repeatability pattern of the differences still need to be characterized.
+- Phases 4–8: **NOT STARTED**.
+- Closed phases: **1 of 8**.
+- No production source, template, schema v1, dependency, default branch, issue, or PR merge state was changed by this documentation update. PR #27 remains the active diagnostic workspace and unmerged.
+
+### Next action
+
+Inspect the per-probe coordinate output from run #705, classify the displacement by token type and line position, and relate it to the current measurement painter's effective text configuration. Continue with diagnostic-only changes; do not patch production code or merge PR #27 before the evidence establishes a reproducible root cause.
