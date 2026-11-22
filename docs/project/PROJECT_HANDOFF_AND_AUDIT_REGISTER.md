@@ -768,3 +768,32 @@ The user requires that investigation itself be error-free to the greatest practi
 - Latest PR #27 head is e93cb7ddf85a0ee327861b3d99b77a7d3e7e643d. CI Run #690 / ID 45018702030 is in progress for this exact head. Run #689 for the superseded intermediate head 762eebefcfdb4505d087c26407be532b492d7eef was cancelled by the newer push; do not count it.
 - PR #27 remains open, draft and unmerged. Changed files remain limited to diagnostic tests under test/engine_poc/. No production code, template, schema, or approved geometry changed. No merge or production repair authorized.
 - Next gate: require Run #690 Analyze and Test success, inspect the actual assertion-backed test logs and expected comparisons, then require Release APK build and artifact upload success. If an assertion fails, halt causal interpretation and fix only the diagnostic probe.
+
+
+## Handoff — CI #697 failure and mandatory document-first investigation protocol (2026-11-22)
+
+**Verified repository:** `Xhdkxnnd/exam-editor-pro`  
+**Active investigation:** PR #27, branch `phase-2/textpainter-parity-isolation`  
+**Diagnostic commit checked:** `ba4658d6df62769d3a9fcf50015f075537410524`  
+**CI:** [Run #697 / 45023427308](https://github.com/Xhdkxnnd/exam-editor-pro/actions/runs/45023427308)
+
+### CI result and current gate
+- The commit fixes the missing closing parenthesis in `test/engine_poc/question_layout_word_punctuation_offset_parity_test.dart`.
+- Run #697 completed **FAILURE**. The `verify` job reached `Analyze`, which reported 21 info-level `prefer_interpolation_to_compose_strings` diagnostics in that diagnostic test file and exited with code 1.
+- `Test`, `Build APK`, and `Upload APK` were skipped. No word/punctuation geometry output was produced by this run; it is not evidence for or against any rendering hypothesis.
+- PR #27 was verified **open, draft, and unmerged**. No production code was changed by the referenced commit.
+- **Investigation Stage 1 remains OPEN.** The parenthesis correction is complete, but the CI gate is not. Stages 2 and 3 have preparatory work only; their result analysis has not been completed. Fully closed investigation stages remain **0/8**.
+
+### Mandatory document-first law
+1. Before stating the current investigation stage, progress, last verified commit/run, or next action, fetch and read both `docs/project/PROJECT_HANDOFF_AND_AUDIT_REGISTER.md` and `docs/project/PROJECT_AUDIT_REGISTER.md` from the relevant current branch/ref.
+2. Treat these two documents as the continuity and detailed-evidence authorities. Chat memory, prior conversation summaries, and recollection are not evidence and must not be used as substitutes.
+3. Cross-check their claims against the live repository, PR, commit, workflow run, and job logs whenever the claim concerns current GitHub state or CI.
+4. If the documents disagree, or either is stale/inaccessible, stop and reconcile the discrepancy against primary repository evidence before proceeding. Do not silently choose one version.
+5. After every material investigation action, update both documents as needed, fetch them back, and verify the recorded change. Record exact commit SHAs, run IDs, conclusions, and what did not execute.
+6. Never report a test as passed unless its test step actually ran and passed; never infer geometry from a run that stopped at Analyze.
+
+### Search-boundary rule
+The eight investigation stages are the initial structured route, not a closed list of possible causes. The search is bounded by evidence and explicit test objectives, but remains open to new causal factors. Add a stage or sub-stage only when observed evidence exposes an unresolved factor outside the current coverage; define its question, controlled test, and closure criterion. Do not impose a maximum stage count, and do not close the investigation merely because the original eight stages have been traversed. Close only after the root cause is demonstrated and the repair passes the required validation.
+
+### Next action
+Correct only the 21 diagnostic-test lint findings, review the complete test-only diff, then obtain a new CI run. Keep production code untouched and PR #27 unmerged. Stage 1 closes only after Analyze and the diagnostic tests pass and the measurement capture is verified.
