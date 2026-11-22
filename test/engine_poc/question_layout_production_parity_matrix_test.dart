@@ -1,4 +1,4 @@
-// ignore: deprecated_member_use
+// ignore_for_file: deprecated_member_use
 // Diagnostic-only: compare the existing QuestionLayout measurement path
 // with the actual Text/RenderParagraph path. No production code is changed.
 import 'package:flutter/material.dart';
