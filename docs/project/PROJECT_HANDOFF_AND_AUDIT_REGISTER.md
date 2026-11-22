@@ -637,3 +637,12 @@ The next diagnostic is prepared on `phase-2/textpainter-parity-isolation`:
 Eight-stage status: Stage 4 (text-style isolation) is the active investigation target. Stages 2 and 3 remain open; width 437 did not achieve parity in the production-mirroring test. Stage 7 remains open and root cause is **UNCONFIRMED**.
 
 No production source changes. No merge to `main`. PR #27 remains open and unmerged.
+
+
+## 20. Run #721 failure and harness correction — 2026-11-22
+
+- [Run #721](https://github.com/Xhdkxnnd/exam-editor-pro/actions/runs/45052277021) checked out `71db853d1fc4977023c6ae982b1962612b062868` on the investigation branch.
+- Flutter setup, project scaffold generation, Android API 36 configuration and dependency resolution succeeded. **Analyze failed** with two related argument errors at line 256 in `question_layout_inherited_style_isolation_test.dart`: the second painter invocation retained an obsolete extra `fontSize` argument.
+- Test, Build APK and Upload APK were skipped. No style candidate was run and no layout evidence was produced.
+- Corrected the duplicate invocation in commit `17bce727473815dfbf71cc7bb7899e8bf79e6c24`; both repeated painters now receive the same candidate style and signature. Awaiting a new CI run to validate the correction and execute the diagnostics.
+- This is a test-harness compile/analyzer issue, not a production defect and not a root-cause finding. Root cause remains **UNCONFIRMED**. No production source changes; no merge to `main`; PR #27 remains open and unmerged.
