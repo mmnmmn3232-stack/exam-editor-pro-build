@@ -77,7 +77,7 @@ TextPainter _painter(
 List<(String, int, int)> _probes(String value) {
   final result = <(String, int, int)>[];
   for (final match in RegExp(r'\S+').allMatches(value)) {
-    result.add(('word:\${match.group(0)}', match.start, match.end));
+    result.add(('word:${match.group(0)}', match.start, match.end));
   }
   for (final mark in [
     '.', ',', ':', ';', '!', '?', '،', '؛', '؟',
@@ -135,7 +135,7 @@ void main() {
   for (final fixture in _fixtures) {
     for (final fontSize in <double>[15, 18]) {
       testWidgets(
-        'confirm font-family and width factors \${fixture.$1} font=$fontSize',
+        'confirm font-family and width factors ${fixture.$1} font=$fontSize',
         (tester) async {
           await tester.pumpWidget(_app(fixture.$2, fontSize));
           final paragraph = tester.renderObject<RenderParagraph>(
@@ -175,27 +175,27 @@ void main() {
           final both = variants['D_Arial_437']!;
 
           debugPrint(
-            '[confirm-factor \${fixture.$1} font=$fontSize] '
-            'renderWidth=\${paragraph.constraints.maxWidth} '
-            'renderLines=\${exact.computeLineMetrics().length} '
-            'probeCount=\${probes.length}',
+            '[confirm-factor ${fixture.$1} font=$fontSize] '
+            'renderWidth=${paragraph.constraints.maxWidth} '
+            'renderLines=${exact.computeLineMetrics().length} '
+            'probeCount=${probes.length}',
           );
           for (final entry in variants.entries) {
             debugPrint(
-              '[confirm-result \${fixture.$1} font=$fontSize \${entry.key}] '
-              'lines=\${entry.value.computeLineMetrics().length} '
-              'height=\${entry.value.height.toStringAsFixed(3)} '
-              'diffVsExact=\${_differentProbeCount(entry.value, exact, probes)}/\${probes.length}',
+              '[confirm-result ${fixture.$1} font=$fontSize ${entry.key}] '
+              'lines=${entry.value.computeLineMetrics().length} '
+              'height=${entry.value.height.toStringAsFixed(3)} '
+              'diffVsExact=${_differentProbeCount(entry.value, exact, probes)}/${probes.length}',
             );
           }
 
           // Pairwise effects isolate each factor while holding the other fixed.
           debugPrint(
-            '[confirm-pairwise \${fixture.$1} font=$fontSize] '
-            'fontEffectAt441=\${_differentProbeCount(baseline, fontOnly, probes)}/\${probes.length} '
-            'fontEffectAt437=\${_differentProbeCount(widthOnly, both, probes)}/\${probes.length} '
-            'widthEffectWithoutArial=\${_differentProbeCount(baseline, widthOnly, probes)}/\${probes.length} '
-            'widthEffectWithArial=\${_differentProbeCount(fontOnly, both, probes)}/\${probes.length}',
+            '[confirm-pairwise ${fixture.$1} font=$fontSize] '
+            'fontEffectAt441=${_differentProbeCount(baseline, fontOnly, probes)}/${probes.length} '
+            'fontEffectAt437=${_differentProbeCount(widthOnly, both, probes)}/${probes.length} '
+            'widthEffectWithoutArial=${_differentProbeCount(baseline, widthOnly, probes)}/${probes.length} '
+            'widthEffectWithArial=${_differentProbeCount(fontOnly, both, probes)}/${probes.length}',
           );
 
           // Positive control: exact reconstruction must match the live render.
@@ -203,7 +203,7 @@ void main() {
             expect(
               _boxes(exact, probe.$2, probe.$3),
               isNotEmpty,
-              reason: '\${fixture.$1} \${probe.$1} must be measurable',
+              reason: '${fixture.$1} ${probe.$1} must be measurable',
             );
             expect(
               _sameBoxes(
@@ -213,7 +213,7 @@ void main() {
                 ),
               ),
               isTrue,
-              reason: '\${fixture.$1} exact control \${probe.$1}',
+              reason: '${fixture.$1} exact control ${probe.$1}',
             );
           }
 
