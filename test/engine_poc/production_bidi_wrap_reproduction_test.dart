@@ -376,7 +376,7 @@ void _dumpManualSettingVariants(String fixtureId, String text, RenderParagraph p
 String _describeSpanTree(InlineSpan span) {
   if (span is TextSpan) {
     final style = span.style;
-    final own = 'TextSpan(textLength=${span.text?.length ?? 0},style=$style,children=${span.children?.length ?? 0})';
+    final own = 'TextSpan(textLength=${span.text?.length ?? 0},style=$style,children=$span.children?.length)';
     return span.children == null || span.children!.isEmpty
         ? own
         : '${own}[${span.children!.map(_describeSpanTree).join(' | ')}]';
