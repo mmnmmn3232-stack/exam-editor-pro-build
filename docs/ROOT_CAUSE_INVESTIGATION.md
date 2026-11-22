@@ -644,3 +644,14 @@ No production source was changed. No merge to `main`. PR #27 remains open and un
 - Run #744: [45071153969](https://github.com/Xhdkxnnd/exam-editor-pro/actions/runs/45071153969)، head `c890333ccd60c0d522e8ae3bb3ef3a1e2048f4a2`؛ بدأ تلقائياً على push وهو قيد التنفيذ عند التوثيق. لا توجد نتائج Analyze/Test أو سجلات تشخيصية نهائية بعد.
 - معيار التفسير: لا يُعد الحقل مؤثراً إلا إذا غيّر geometry عن baseline فوق tolerance؛ لا تُنفذ pairwise إلا بين الحقول المؤثرة في الحالة نفسها. نجاح البناء وحده لا يغلق أي مرحلة.
 - الحالة: اختبار مؤلف، CI قيد التنفيذ، النتائج معلقة. Stage 4 وStage 7 يظلان مفتوحين؛ السبب الجذري **UNCONFIRMED**. لا تعديل إنتاجي، لا دمج إلى `main`، وPR #27 يبقى مفتوحاً وغير مدموج.
+
+## نتائج Production Mirror — عزل خصائص TextStyle (Run #747، 2026-11-22)
+
+- التشغيل: [Run #747](https://github.com/Xhdkxnnd/exam-editor-pro/actions/runs/45071654352)، commit `8fb06e81cd4ceca27e78a2516f6c0d3bce3d7070`. اجتازت Analyze وTest وBuild APK وUpload APK.
+- أصلح commit `8fb06e8` خطأ التحليل السابق بإضافة تعريف ثابت عرض القياس `_measurementWidth=441.0`؛ بقي عرض RenderParagraph المثبت `437px`. لا تعديل في كود الإنتاج.
+- جميع الحالات الأربع استخدمت Locale الفعلي `en_US`: T05-02 وT05-03 عند حجمي 15 و18.
+- النتيجة الفردية المتكررة في الحالات الأربع: `letterSpacing=0.3` هو الحقل الوحيد الذي غيّر هندسة baseline. أزال الفروق الأفقية تماماً (`horizontalDiffs=0`) لكنه أبقى الفروق الرأسية (T05-02: 29؛ T05-03: 36/37 بحسب الحجم). لذلك لم يحقق parity كاملاً مع exact RenderParagraph mirror.
+- الحقول `fontFamily`, `textBaseline`, `leadingDistribution`, `height`, `fontWeight`, `fontStyle` لم تغيّر baseline geometry منفردة في هذه الحالات؛ وظهر `fontFamily=Arial` و`textBaseline=alphabetic` و`leadingDistribution=even` و`height=1.4` بالفعل في effective RenderParagraph style.
+- لأن `letterSpacing` كان الحقل الفعال الوحيد في كل حالة، لم تتوفر أزواج مؤثرة لاختبارها في هذه الجولة؛ لم تُنفذ pairwise combinations. هذا لا يثبت أو ينفي التفاعل الاصطناعي السابق `letterSpacing + leadingDistribution`، لكنه يعني أن أثر `leadingDistribution` المنفرد لم يتكرر في Production Mirror الحالي.
+- الاستنتاج المحدود: `letterSpacing` يفسر المكوّن الأفقي من اختلاف صناديق الكلمات، لكنه لا يفسر المكوّن الرأسي. لا يزال هناك فرق رأسي غير محسوم، ويجب التحقيق في مصدره ومدى صلاحية baseline/قياس TextPainter قبل أي استنتاج سببي نهائي.
+- Stage 4 لا يُغلق؛ Stage 7 مفتوح؛ السبب الجذري **UNCONFIRMED**. لا تعديل إنتاجي، لا دمج إلى `main`، وPR #27 يبقى مفتوحاً وغير مدموج.
