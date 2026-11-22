@@ -745,3 +745,19 @@ Run #724: https://github.com/Xhdkxnnd/exam-editor-pro/actions/runs/45056275413
 
 
 آخر تحديث للاختبار: commit `0ba5f4e3c235e140d3b4ae4fc4ec30dc60749da0` (استيراد `Locale` صراحةً من `dart:ui`). هذا هو head المطلوب اختباره في CI؛ لا توجد نتائج CI لهذا الـhead حتى الآن.
+
+
+## Run #729 — factorial TextStyle interaction results (2026-11-22)
+
+- [Run #729](https://github.com/Xhdkxnnd/exam-editor-pro/actions/runs/45060919920) completed successfully on `phase-2/textpainter-parity-isolation`, head `990194d7ee04933e4571b8f3b411b669a94d68ba`.
+- Analyze, Test, APK build, and artifact upload passed.
+- The diagnostic factorial test covered 16 masks × 4 fixture/font combinations = 64 candidate combinations at fixed width 437. It varied fontFamily, letterSpacing, textBaseline, and leadingDistribution.
+- Positive-control assertions and the per-candidate repeatability checks (two independent painters, 0.001 geometry tolerance) passed as part of CI Test.
+- **Mask 10 (letterSpacing + leadingDistribution) achieved complete parity in all four cases:** zero probe/horizontal/vertical/shape differences, zero maxDx/maxDy, and zero height delta. Line counts matched the RenderParagraph reference.
+- letterSpacing alone removed horizontal differences but retained vertical differences in all four cases. leadingDistribution alone removed vertical differences completely in three cases and partially in one, but retained horizontal differences in all four.
+- fontFamily alone and textBaseline alone did not alter baseline metrics. fontFamily + letterSpacing (mask 3) achieved full parity in three cases but failed to do so for T05-03/font 18. Masks 11, 14, and 15 also matched fully, but each includes the already-sufficient mask-10 pair; adding fontFamily/textBaseline provided no further improvement.
+- Thus, among the 16 tested combinations, letterSpacing + leadingDistribution is the smallest combination that achieved repeatable full parity across all four cases. This is diagnostic evidence, not yet a complete production-root-cause declaration.
+- Stage 4 (TextStyle isolation) remains active/open; Stage 7 remains open and root cause **UNCONFIRMED** until the pair is confirmed in a production-mirroring path and remaining inputs are assessed.
+- No production source changes. No merge to main. PR #27 remains open and unmerged.
+
+**Next:** build a controlled production-mirroring confirmation of the minimal pair, without changing production code.
