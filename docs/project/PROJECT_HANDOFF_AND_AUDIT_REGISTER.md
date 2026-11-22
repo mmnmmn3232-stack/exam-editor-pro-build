@@ -664,3 +664,15 @@ No production source changes. No merge to `main`. PR #27 remains open and unmerg
 - Eight-stage status: Stage 1 closed; Stage 4 active but open; Stages 2 and 3 open; Stage 7 open with root cause **UNCONFIRMED**; Stage 8 not started. Other stage states remain as recorded in the investigation plan.
 - Next: run a separate confirmatory test of `letterSpacing=0.25` alone in the production-mirroring path at width 437; inspect residual vertical differences and the extreme T05-03/font-15 probe independently. Do not combine factors until each is tested alone.
 - **No production source changes. No merge to `main`. PR #27 remains open and unmerged.**
+
+
+## 21. Production-mirroring letterSpacing confirmation — test prepared (2026-11-22)
+
+- New test: `test/engine_poc/question_layout_letter_spacing_confirmation_test.dart`.
+- Creation commit `a69f40e3ef0e3d9e1ad796da3be02dfeb2f60bc7`; package import correction commit `5f2d958944e75c5cf74aee635743542121c08602`.
+- Fixed actual RenderParagraph width at **437** by reconstructing the production width chain: 475 - 10 outer padding - 28 inner question padding.
+- The baseline reconstructs the TextPainter configuration used by `QuestionLayout.measureHeight`; the only candidate change is the effective inherited `letterSpacing=0.25`. T05-02/T05-03 are tested at font sizes 15 and 18.
+- The test checks RenderParagraph positive-control parity, validates the reconstructed baseline height against the production helper, and repeats both baseline and candidate box geometry. It logs horizontal and vertical differences separately, plus probe/shape counts, max deltas, line counts and height delta.
+- The vertical investigation is deliberately not mixed into this run: vertical metrics are observed as residuals, but no leadingDistribution/textBaseline/height setting is changed.
+- **CI validation pending** for the corrected head. Do not interpret results until Analyze and Test pass and all four baseline/candidate log pairs are reviewed.
+- No production file changed. No merge to `main`. PR #27 remains open and unmerged. Root cause remains **UNCONFIRMED**.
