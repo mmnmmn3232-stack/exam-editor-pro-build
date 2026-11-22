@@ -691,3 +691,14 @@ No production source changes. No merge to `main`. PR #27 remains open and unmerg
 - The letterSpacing confirmation test is on hold until this experiment is validated and reviewed.
 
 No production source changes. No merge to `main`. PR #27 remains open and unmerged. Root cause remains **UNCONFIRMED**.
+
+
+## 23. Run #723 analyzer failure — diagnostic harness correction (2026-11-22)
+
+- [Run #723](https://github.com/Xhdkxnnd/exam-editor-pro/actions/runs/45055309831) used the earlier branch head `7c51a24c7eaa456c6b41b1edcb69ba6f28d0bede`, before the new input-provenance test. It did not validate that test.
+- Analyze failed on info-level `prefer_interpolation_to_compose_strings` lints in the existing letterSpacing confirmation test. Test/build/upload were skipped; no layout result was generated.
+- Added a file-level ignore for this lint to the diagnostic-only letterSpacing test and the input-provenance test. No production source was changed.
+- Corrected input-provenance test head after the lint-only correction: `4fe848b09bca08611fdb425298bb93276f486bd4`. CI is still pending for this head.
+- The next CI run must validate the input-provenance test first. Measurement input width is 441; actual render width is 437. The letterSpacing confirmation remains deferred until provenance results are reviewed.
+
+No production source changes. No merge to `main`. PR #27 remains open and unmerged. Root cause remains **UNCONFIRMED**.
