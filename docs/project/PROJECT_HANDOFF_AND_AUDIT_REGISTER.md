@@ -646,3 +646,21 @@ No production source changes. No merge to `main`. PR #27 remains open and unmerg
 - Test, Build APK and Upload APK were skipped. No style candidate was run and no layout evidence was produced.
 - Corrected the duplicate invocation in commit `17bce727473815dfbf71cc7bb7899e8bf79e6c24`; both repeated painters now receive the same candidate style and signature. Awaiting a new CI run to validate the correction and execute the diagnostics.
 - This is a test-harness compile/analyzer issue, not a production defect and not a root-cause finding. Root cause remains **UNCONFIRMED**. No production source changes; no merge to `main`; PR #27 remains open and unmerged.
+
+
+## Run #722 — inherited TextStyle isolation executed (2026-11-22)
+
+- [Run #722](https://github.com/Xhdkxnnd/exam-editor-pro/actions/runs/45053564261) completed successfully on `phase-2/textpainter-parity-isolation`, head `7c494ead3f4066f020658b2876029588774acc2a`.
+- Analyze, Test, APK build and artifact upload passed; **79 tests passed**.
+- The corrected `question_layout_inherited_style_isolation_test.dart` ran all four cases (T05-02/T05-03 × font 15/18). The exact RenderParagraph positive control passed for every word/punctuation probe. Two independently created painters per candidate passed repeatability checks at 0.001 tolerance.
+- Logged effective RenderParagraph style: Arial, `letterSpacing=0.25`, alphabetic text baseline, `leadingDistribution=even`, `height=1.45`; width fixed at 437.
+- **Results:**
+  - Baseline and `fontFamily_only` and `textBaseline_only` were identical in all four cases.
+  - `letterSpacing_only` removed all horizontal differences (0 horizontal diffs, maxDx 0.000) in all four cases, but retained vertical differences: 29, 29, 36 and 37 respectively. Probe differences remained 28/28 or 29/29.
+  - `leadingDistribution_only` removed vertical differences for both font-18 cases (0 vertical diffs, maxDy 0.000). At T05-02/font-15 it retained 29 vertical differences; at T05-03/font-15 it retained 7 and maxDy was 22.000. It did not remove horizontal differences.
+  - No candidate achieved full parity. Line counts and height deltas remained unchanged; shapeDiffs was 0.
+- **Interpretation:** effective letter spacing is a strong candidate for the horizontal component only; leading distribution may affect vertical geometry in a font-size/fixture-dependent way. Neither is established as the complete production root cause. Arial and alphabetic baseline showed no independent effect in this test.
+- This supersedes the Run #721 pending-CI note: Run #721's analyzer failure was fixed, and Run #722 successfully validated and executed the diagnostic test. Run #721 itself remains a harness failure, not layout evidence.
+- Eight-stage status: Stage 1 closed; Stage 4 active but open; Stages 2 and 3 open; Stage 7 open with root cause **UNCONFIRMED**; Stage 8 not started. Other stage states remain as recorded in the investigation plan.
+- Next: run a separate confirmatory test of `letterSpacing=0.25` alone in the production-mirroring path at width 437; inspect residual vertical differences and the extreme T05-03/font-15 probe independently. Do not combine factors until each is tested alone.
+- **No production source changes. No merge to `main`. PR #27 remains open and unmerged.**
