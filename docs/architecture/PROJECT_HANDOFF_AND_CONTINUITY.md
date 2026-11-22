@@ -581,3 +581,25 @@ Added **Section 10.5** to `PHASE-3_EXECUTION_ROADMAP.md`, under the existing Sou
 - Phase 2 remains open; Phase 3 remains closed as a planning document and has not been opened.
 - Continue respecting Phase 2 contracts/gates, the Phase 2.5 consolidation/exit gate, and Phase 3 dependency-driven implementation timing.
 - The separate edit-pencil confirmation and exam-creation-entry requirements from Source 02 remain in the Phase 3 roadmap; this update does not alter them.
+
+
+## Continuity update — Source 03 visual features and audio transcript (2026-11-22)
+
+**User's mandatory constraint:** The editing interface/editing method must apply uniformly to all question types. Do not create a question-specific editing interface or interaction exception. Shared editing interaction contracts and validation must cover every supported question type; specialized tools may differ only in their content-specific operations.
+
+### Phase 2 — foundation placement
+The video features have been placed in Phase 2 as shared architectural groundwork/contracts, in Section 49 of the Phase 2 engine map: universal selection/edit-state and insertion contracts; separate add-question versus add-paragraph semantics; page/display-scale and zoom separation; common navigation state and gestures; all-page/global settings semantics; shared typography/property controls; save/reopen, validation, preview/export contracts; and cross-question PoC/acceptance coverage. This is not implementation and does not close Phase 2.
+
+### Phase 3 — functional implementation placement
+The implementation feature list has been placed in Section 10.7 of the Phase 3 execution roadmap: add independent question/save; add paragraph/element with relative placement; PDF view/page selection/external open/Drive/print/share; WhatsApp and system sharing; phone display-scale control; editor zoom and preview; predefined and white backgrounds; page navigation by controls and swipe; global visibility/decoration/ruling settings applied across all pages; and header editing/font family/font size.
+
+### Source and deduplication notes
+- Extraction was performed visually, then confirmed with the audio transcript; duplicate visual/audio mentions are consolidated into one requirement per feature.
+- Display-size numeric examples (1000, 1250, 1550, 1600, and over 2200) are examples only, not locked preset values.
+- Header details beyond what was explicitly shown or spoken remain subject to reference verification.
+- These items are documentation/planning updates only; no code or UI was changed.
+
+### Status and phase safeguards
+- Phase 2 remains open; this addition does not approve architecture or close gates.
+- Phase 3 remains closed as a roadmap/planning document; no implementation is started or authorized by this update.
+- Continue following the Phase 2.5 consolidation/exit checkpoint and existing Phase 3 entry gates.
