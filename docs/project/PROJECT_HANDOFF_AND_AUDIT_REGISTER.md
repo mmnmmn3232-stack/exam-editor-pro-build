@@ -596,3 +596,25 @@ Only Stage 1 is fully closed. Do not count an authored test, a source-level arit
 ### Next action
 
 After Run #720 completes, inspect Analyze and Test results and extract every `production-width-candidate` result for T05-02/T05-03 at font sizes 15/18. Verify actual render constraint 437, measurement argument 441, positive-control parity, repeatability, and all line/height/probe/box deltas for candidate widths 441 and 437. If 437 removes the differences in this production-mirroring test, repeat the width factor alone before assigning causality. If differences remain, continue isolating other factors. No production patch or merge is permitted during this investigation.
+
+
+## 18. Run #720 result and revised investigation direction — 2026-11-22
+
+- [Run #720](https://github.com/Xhdkxnnd/exam-editor-pro/actions/runs/45050333340) completed successfully on the investigation branch at `032cdc5bf33ec43e722494bdd68a955d7ff9f4ee`. Analyze, Test, Build APK and Upload APK passed; 75 tests passed.
+- The provenance test confirmed render width 437, measurement argument 441 and a 4-unit gap in all four cases. Its positive control and repeatability checks passed.
+- Comparing candidate width 441 to 437 reduced horizontal differences only partially; vertical differences persisted in every case. Exact metrics:
+
+| Fixture / font | Horizontal diffs 441 → 437 | Vertical diffs (both) | maxDx 441 → 437 | maxDy (both) |
+|---|---:|---:|---:|---:|
+| T05-02 / 15 | 29 → 14 | 29 | 10.250 → 6.250 | 1.688 |
+| T05-02 / 18 | 29 → 13 | 29 | 9.500 → 5.500 | 2.025 |
+| T05-03 / 15 | 36 → 32 | 36 | 416.250 → 420.250 | 20.313 |
+| T05-03 / 18 | 37 → 32 | 37 | 7.000 → 3.000 | 2.025 |
+
+Line counts and height deltas did not change; shapeDiffs was zero. The very large T05-03/font-15 maxDx occurs in a mixed-direction/reflow probe and is not a simple 4-unit displacement.
+
+**Disposition:** width mismatch is verified, and changing width alone improves some horizontal measures, but does not establish parity and is not sufficient to explain the remaining vertical and horizontal differences. The effective RenderParagraph style includes inherited properties (including Arial and letterSpacing 0.3) that the standalone production-like TextPainter style does not explicitly mirror. This is the next isolation lead only; it is not a causal finding. Earlier Arial-only comparison did not establish Arial as the cause.
+
+**Next:** hold width at 437; obtain the effective RenderParagraph style and isolate inherited text-style fields one at a time (start with letterSpacing and other fields confirmed by logs). Keep a positive control, repeat each candidate, and do not change production code. Root cause remains UNCONFIRMED.
+
+The eight-stage statuses are unchanged except that the provenance CI evidence for Stages 2/3/5 is now complete: those stages remain open because parity was not achieved. Stages 4 (text style) is now the next active isolation target. No production source change and no merge to `main`.
