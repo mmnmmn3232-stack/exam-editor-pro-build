@@ -633,3 +633,13 @@ Branch created: `phase-2/textpainter-parity-isolation`. Investigation not yet co
 
 ## Progress update — diagnostic parity test submitted for CI (2026-11-22)
 Added a diagnostic-only test on branch `phase-2/textpainter-parity-isolation` to compare T05-02/T05-03 across direct `RenderParagraph.computeLineMetrics()`, a TextPainter reconstructed from exposed paragraph settings, and the original manually configured TextPainter. It logs punctuation selection boxes for the direct render object and reconstructed painter. Draft PR #27 targets `main` to run the CI workflow. **CI has not yet been verified; the test may still require adjustment.** No production code/template fix has been made.
+
+
+## Handoff — after Run #640 failure and diagnostic test correction (2026-11-22)
+**Current active task:** continue the T05-02/T05-03 Bidi/wrapping isolation on PR #27, branch `phase-2/textpainter-parity-isolation`.
+
+- Run #640 failed at `flutter analyze`; two errors were invalid calls to `RenderParagraph.computeLineMetrics()`. Test/build steps were skipped.
+- API limitation confirmed: RenderParagraph does not expose direct line metrics. The diagnostic has been corrected to collect actual selection boxes from the live RenderParagraph and group them into line rectangles by vertical bounds. This is a direct render-object geometry observation, but it cannot provide baseline values; label it accurately.
+- Matched TextPainter still logs line metrics/baselines and punctuation selection boxes; the original manually configured TextPainter remains as comparison path.
+- Fix commit: `ad1305a6d674e7b11ebd9caa52134aab2389b8f2`. Next: inspect the new workflow run, verify analyze succeeds, then execute tests and extract T05-02/T05-03 geometry before drawing any conclusions.
+- Do not touch production code, do not merge PR #27, and keep this diagnostic until evidence supports the next step.
