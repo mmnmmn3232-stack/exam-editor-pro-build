@@ -643,3 +643,10 @@ Added a diagnostic-only test on branch `phase-2/textpainter-parity-isolation` to
 - Matched TextPainter still logs line metrics/baselines and punctuation selection boxes; the original manually configured TextPainter remains as comparison path.
 - Fix commit: `ad1305a6d674e7b11ebd9caa52134aab2389b8f2`. Next: inspect the new workflow run, verify analyze succeeds, then execute tests and extract T05-02/T05-03 geometry before drawing any conclusions.
 - Do not touch production code, do not merge PR #27, and keep this diagnostic until evidence supports the next step.
+
+
+## Handoff checkpoint — CI Run #643 active (2026-11-22)
+- PR #27 description was corrected: live RenderParagraph selection-box rectangles grouped by vertical bounds (without baseline metrics), matched TextPainter line metrics/baselines, and the manually authored TextPainter are distinct evidence paths.
+- New CI Run #643 / run ID `45007601433` is in progress; job `verify` was last seen at Flutter setup. Await its result before proceeding.
+- Updated test commit: `ad1305a6d674e7b11ebd9caa52134aab2389b8f2`.
+- Preserve the isolation-only scope: no production edits, no repair, no merge. On successful analyze/tests, capture T05-02 and T05-03 output and compare line rects, matched-painter metrics, and punctuation selection boxes. If failure, diagnose the test/workflow only and record before any further step.
