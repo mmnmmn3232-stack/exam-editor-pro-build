@@ -676,3 +676,18 @@ No production source changes. No merge to `main`. PR #27 remains open and unmerg
 - The vertical investigation is deliberately not mixed into this run: vertical metrics are observed as residuals, but no leadingDistribution/textBaseline/height setting is changed.
 - **CI validation pending** for the corrected head. Do not interpret results until Analyze and Test pass and all four baseline/candidate log pairs are reviewed.
 - No production file changed. No merge to `main`. PR #27 remains open and unmerged. Root cause remains **UNCONFIRMED**.
+
+
+## 22. Input-provenance diagnostic prepared — 2026-11-22
+
+- Added `test/engine_poc/question_layout_input_provenance_test.dart` on `phase-2/textpainter-parity-isolation`; commit `e780627f87d0f001a04240878457b600c2d69bc9`.
+- This test precedes and blocks the separate letterSpacing confirmation experiment.
+- Four cases: T05-02/T05-03 at font sizes 15/18. Production-like render width is reconstructed as 475 - 10 outer padding - 28 question padding = 437.
+- Captures source text vs RenderParagraph text equality and Unicode code points; compares the TextStyle created by the current QuestionLayout measurement path with the effective RenderParagraph root style; records layout configuration and width constraints.
+- Compares the current production measurement painter against the live RenderParagraph, while a second TextPainter rebuilt from RenderParagraph inputs acts as a positive control. It records line counts, heights, horizontal/vertical box deltas, probe/shape differences and max deltas.
+- No letterSpacing or other style candidate is applied. Any detected input mismatch is evidence to investigate, not by itself proof of root cause.
+- **CI pending:** no workflow run is currently associated with commit `e780627f87d0f001a04240878457b600c2d69bc9`. The diagnostic is authored but not yet executed.
+- Decision rule: input mismatch → isolate the differing input first; matching observable inputs with a passing positive control → investigate layout-path behavior; failed positive control → reject the harness as inconclusive.
+- The letterSpacing confirmation test is on hold until this experiment is validated and reviewed.
+
+No production source changes. No merge to `main`. PR #27 remains open and unmerged. Root cause remains **UNCONFIRMED**.
