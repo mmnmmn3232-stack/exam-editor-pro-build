@@ -702,3 +702,9 @@ Added a diagnostic-only test on branch `phase-2/textpainter-parity-isolation` to
 - CI #666 run `45013397099` was still in progress at latest check (Analyze running; test/build/upload pending). Recheck before interpreting data.
 - Matrix must still be extended/confirmed with original TextSpan tree compared to manually flattened span; do not claim a cause until controlled toggles and replication show it.
 - Diagnostic-only, no production changes, PR #27 draft/open/unmerged.
+
+
+## Handoff — CI #666 analyzer failure and test-only correction (2026-11-22)
+- Run #666 `45013397099` / job `137180421725` failed in Analyze; tests and APK build were skipped. Failure was diagnostic test syntax: nested quote/string interpolation in selection box debug print and span-tree child count.
+- Fixed only `test/engine_poc/production_bidi_wrap_reproduction_test.dart` in commit `7883f274d21c0ab10cf00c4d19098ddaf66dddcb`; no production edits. PR #27 remains open/draft/unmerged, verified head at this commit.
+- Workflow run for the fix commit not yet surfaced by commit-run lookup; find the new run and verify CI. No matrix geometry results can be concluded until tests pass.
