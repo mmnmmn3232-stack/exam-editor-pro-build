@@ -785,3 +785,13 @@ Run #724: https://github.com/Xhdkxnnd/exam-editor-pro/actions/runs/45056275413
 - Run #744: https://github.com/Xhdkxnnd/exam-editor-pro/actions/runs/45071153969 — CI بدأ على head `c890333ccd60c0d522e8ae3bb3ef3a1e2048f4a2`، وكان قيد التنفيذ عند آخر تحقق. لا توجد نتائج تشخيصية معتمدة بعد.
 - الخطوة التالية: مراجعة Analyze/Test ثم سجلات كل خاصية منفردة؛ مراجعة تفاعلات الأزواج فقط بعد إثبات الأثر المنفرد. لا استنتاج من نجاح CI العام وحده.
 - لا تعديل إنتاجي، لا دمج إلى main، PR #27 مفتوح وغير مدموج، والسبب الجذري UNCONFIRMED.
+
+## Run #747 — Production Mirror TextStyle property isolation (2026-11-22)
+
+- [GitHub Actions Run #747](https://github.com/Xhdkxnnd/exam-editor-pro/actions/runs/45071654352)، commit `8fb06e81cd4ceca27e78a2516f6c0d3bce3d7070`: Analyze/Test/Build APK/Upload APK كلها **success**.
+- إصلاح Analyze السابق كان إضافة تعريف `_measurementWidth=441.0` مع الإبقاء على RenderParagraph width عند 437px؛ لا تغيير في الإنتاج.
+- الأربع حالات (T05-02/T05-03 × font 15/18) ثبتت عند width 437px وLocale الفعلي en_US.
+- `letterSpacing=0.3` هو الحقل الوحيد الذي أحدث فرقاً عن baseline في الحالات الأربع. أزال horizontal diffs بالكامل، لكنه أبقى vertical diffs (29 في T05-02؛ 36 أو 37 في T05-03). لم يصل أي candidate منفرد إلى exact mirror.
+- `fontFamily`, `textBaseline`, `leadingDistribution`, `height`, `fontWeight`, `fontStyle` لم تُحدث تغييراً هندسياً منفرداً. لذلك لم تتوفر أزواج مؤثرة لإجراء pairwise في هذه الجولة. ملاحظة مهمة: أثر `leadingDistribution` الذي ظهر في factorial harness السابق لم يتكرر كأثر منفرد هنا؛ لا نعمم بين harnessين مختلفين.
+- التفسير: letterSpacing يفسر المكوّن الأفقي فقط؛ الاختلاف الرأسي ما زال غير مفسر. لا إعلان سبب جذري.
+- التالي: تدقيق مصدر الفرق الرأسي داخل مسار القياس مقابل exact RenderParagraph، مع مراجعة baseline/الخصائص الموروثة وسلامة قياس الصناديق؛ لا نغيّر الإنتاج. Stage 4 وStage 7 مفتوحان، root cause **UNCONFIRMED**؛ لا دمج إلى main وPR #27 غير مدموج.
