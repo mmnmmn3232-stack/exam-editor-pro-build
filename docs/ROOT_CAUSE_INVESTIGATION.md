@@ -271,3 +271,28 @@ The parser found 228/228 probe records and 262/262 corresponding box pairs; no p
 **Interpretation limit:** this table quantifies the displacement but does not identify its cause. The current-vs-render delta is not itself evidence that a particular font, spacing, directionality, or constraint setting is responsible. PR #27 remains draft/open/unmerged; no production code was changed.
 
 Source: Run #705 / Job #137218250005, test commit `529af572ab0bbeb043c5c61ec556f3ec4768ea15`.
+
+## Source-to-diagnostic configuration correlation — controlled screen prepared (2026-11-22)
+
+Read-only inspection of the current diagnostic branch confirms two measurement/render configuration discrepancies in the production question path:
+
+1. **Font family:** `lib/app/exam_editor_app.dart` declares `fontFamily: 'Arial'` in both light and dark `ThemeData`. The question widget in `_elementContent()` supplies a `TextStyle` without `fontFamily`, so its `Text` inherits the ambient theme family. In contrast, `QuestionLayout.measureHeight()` constructs a standalone `TextPainter` with a `TextSpan` style specifying size, height, weight, and style, but no `fontFamily`. This is a verified configuration mismatch in the production source path and is consistent with the omission in the Run #705 manual-painter diagnostic. It remains a candidate contributor until a controlled CI comparison shows its effect.
+
+2. **Available width:** the question element is positioned at width `_questionWidth = 475`. Its parent `Container` applies horizontal padding `5 * scale` on both sides, and the question widget applies another `14 * scale` on both sides. At the diagnostic page scale of 1, the actual text width is therefore 475 − 10 − 28 = **437**. `_measureQuestionHeight()` instead passes `_questionWidth - 34 = 441` to `QuestionLayout.measureHeight()`. This is a verified 4-unit width mismatch. Run #705's eight-case matrix varied width, but used the same width for the rendered widget and manual painter in each case; it did not model this production 441-measure / 437-render pairing.
+
+### Next controlled diagnostic
+
+Added `test/engine_poc/question_layout_config_factorial_test.dart` on the diagnostic branch (commit `440cb2509bad36adde441c317855e0be65cf51a0`). It holds the rendered paragraph at width 437 with the app's Arial theme and screens a 2×2 factorial matrix:
+
+- Font family omitted vs explicitly set to Arial.
+- Painter width 441 vs 437.
+
+The four variants are: (A) no font family / 441, matching the current measurement configuration; (B) Arial / 441, isolating font family; (C) no font family / 437, isolating width; and (D) Arial / 437, matching both render inputs. The live RenderParagraph reconstruction is retained as a positive control. The test reports line count, height delta, and per-probe selection-box differences for T05-02/T05-03 at font sizes 15/18. It changes no production source.
+
+**Execution status:** the test file is committed and verified on the PR head, but no CI run for commit `440cb2509bad36adde441c317855e0be65cf51a0` is currently visible in the Actions run list. The available GitHub integration exposes workflow reads and reruns, but no workflow-dispatch operation; rerunning Run #705 would execute its old commit and would not validate this test. Therefore the factorial results are **pending CI**, not evaluated.
+
+### Current inference
+
+Font-family inheritance and available text width are both confirmed source-level mismatches. Neither is yet proven to be the root cause of the observed punctuation displacement, and their individual or combined effects have not yet been measured. Do not modify `QuestionLayout` or any production file until the factorial test has run and its numerical output has been reviewed.
+
+Production source remains unchanged. PR #27 remains draft/open/unmerged.
