@@ -1189,3 +1189,23 @@ Phase 2 foundation/contracts to establish:
 - shared editing behavior is to be designed across E1 Page & Canvas, E2 Text, E7 Exam & Question and relevant shared systems, without collapsing E1 and Geometry ownership.
 
 Phase 2 does not implement these controls or approve a production schema by this addition. Define contracts, cross-engine impacts and PoC/acceptance coverage; retain the Phase 2 gates and evidence requirements.
+
+
+## 49. YouTube Source 03 — universal exam editing interface and shared controls (2026-11-22)
+
+**Source:** Video visual inspection plus audio transcript, unified feature extraction.
+**Status:** Phase 2 foundation and contracts only. Phase 3 feature implementation remains deferred to its proper roadmap and gates.
+
+**Mandatory cross-question rule:** The editing interface/model and editing method must apply consistently to every supported question, not be designed or implemented as a special mode for one question type. Question-specific content operations may differ, but common selection, edit entry, placement, formatting, confirmation, navigation, and applicable settings must use shared patterns and contracts.
+
+Phase 2 must establish/review:
+- Shared question/paragraph/object identity, selection and edit-state contracts that work across every supported question type.
+- A common add-question workflow distinct from adding a paragraph/element within an existing question; common relative insertion/placement semantics where applicable (above, below, left, right).
+- Shared page/viewport sizing and zoom contract, including the distinction between document/page dimensions and phone-screen display scale.
+- Shared page navigation state and gestures, including button navigation and swipe, without question-specific navigation behavior.
+- Global page-setting semantics and persistence: visibility toggles for header, question box, seat number, decorative frame/background and light ruling; explicitly define whether settings apply document-wide/all pages or per-page, with this source requiring all-page behavior for the described settings.
+- Shared typography/property-editing boundaries for header text and supported objects, including font family and size; avoid creating inconsistent controls per question type.
+- Save/reopen, undo/history if supported, validation, preview, and PDF/print consistency for the common editing and settings model.
+- Cross-question PoC and acceptance coverage demonstrating the same interface/edit entry pattern on every supported question type, plus global-setting propagation across all pages.
+
+No production UI controls, model migration, or implementation is implied by this Phase 2 addition; this is foundation/contracts and validation planning only.
