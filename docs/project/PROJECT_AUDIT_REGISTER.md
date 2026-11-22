@@ -985,3 +985,9 @@ The native text-engine starter test file is on PR branch `phase-2/native-flutter
 - Run #655 (`45010664120`) reached `flutter analyze` and failed before tests/build because one lint `unnecessary_brace_in_string_interps` was reported in `_describeSpanTree` (line 382). Later workflow steps were skipped, so it provided no test or build result.
 - Corrected the string interpolation on the diagnostic branch; fix commit `9da1e1071c356fc3bc6a6d41353d041fdd2caa21`. Await the rerun CI for full validation before interpreting span-tree/constructor probes. Production remains untouched; PR #27 is draft/unmerged.
 - Run #655: https://github.com/Xhdkxnnd/exam-editor-pro/actions/runs/45010664120
+
+
+## Update — CI #658 pinpointed the remaining interpolation lint (2026-11-22)
+- CI #658 (45011687197) failed at Analyze, with Tests/Build skipped. It still reported `unnecessary_brace_in_string_interps` at the span-tree helper line 382. Reviewing the exact merge-commit source identified the remaining unnecessary braces around `own` in the nested interpolation; the earlier fix had removed braces around `span.children` but not `own`.
+- Removed the remaining `${own}` braces on the diagnostic branch in commit 576146173f5b83a6bbd92ab142a001c38dd8574f. This is a test-source lint fix only. No production code changed. Await a fresh CI run before drawing diagnostic conclusions.
+- Run #658: https://github.com/Xhdkxnnd/exam-editor-pro/actions/runs/45011687197
