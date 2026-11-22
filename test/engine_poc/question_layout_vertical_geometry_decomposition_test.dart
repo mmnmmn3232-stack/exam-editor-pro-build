@@ -88,6 +88,19 @@ TextPainter _exactMirror(RenderParagraph render) => TextPainter(
   textHeightBehavior: render.textHeightBehavior,
 )..layout(maxWidth: render.constraints.maxWidth);
 
+/// Returns the RenderParagraph origin in the nearest repaint-boundary space.
+/// RenderParagraph.paint forwards this paint offset unchanged to TextPainter.paint.
+Offset _renderParagraphPaintOffset(RenderParagraph render) {
+  RenderObject? ancestor = render.parent;
+  while (ancestor != null && ancestor is! RenderRepaintBoundary) {
+    ancestor = ancestor.parent;
+  }
+  if (ancestor == null) {
+    throw StateError('RenderParagraph has no RenderRepaintBoundary ancestor');
+  }
+  return render.localToGlobal(Offset.zero, ancestor: ancestor);
+}
+
 
 Map<String, double> _lineMetric(LineMetrics line) => {
   'baseline': line.baseline,
@@ -274,6 +287,35 @@ void main() {
           final baselineLines = baseline.computeLineMetrics();
           final letterSpacingLines = letterSpacingCandidate.computeLineMetrics();
           final exactLines = exact.computeLineMetrics();
+
+          expect(exactLines, isNotEmpty);
+          final renderPaintOffset = _renderParagraphPaintOffset(render);
+          final renderBaselineBeforePaint =
+              render.getDistanceToBaseline(TextBaseline.alphabetic);
+          final exactBaselineBeforePaint = exactLines.first.baseline;
+          final candidateBaselineBeforePaint = letterSpacingLines.first.baseline;
+          final renderBaselineAfterPaint = renderBaselineBeforePaint == null
+              ? null
+              : renderBaselineBeforePaint + renderPaintOffset.dy;
+          final exactBaselineAfterPaint =
+              exactBaselineBeforePaint + renderPaintOffset.dy;
+          final candidateBaselineAfterPaint =
+              candidateBaselineBeforePaint + renderPaintOffset.dy;
+          debugPrint(
+            '[paint-dy ${fixture.$1} font=$fontSize] '
+            'renderParagraphLocalOrigin=$renderPaintOffset '
+            'TextPainter.paint.dy=${renderPaintOffset.dy.toStringAsFixed(4)} '
+            'renderBaseline.before=$renderBaselineBeforePaint '
+            'exactBaseline.before=${exactBaselineBeforePaint.toStringAsFixed(4)} '
+            'candidateBaseline.before=${candidateBaselineBeforePaint.toStringAsFixed(4)} '
+            'renderBaseline.after=$renderBaselineAfterPaint '
+            'exactBaseline.after=${exactBaselineAfterPaint.toStringAsFixed(4)} '
+            'candidateBaseline.after=${candidateBaselineAfterPaint.toStringAsFixed(4)} '
+            'candidateExactDelta.before='
+            '${(candidateBaselineBeforePaint - exactBaselineBeforePaint).toStringAsFixed(4)} '
+            'candidateExactDelta.after='
+            '${(candidateBaselineAfterPaint - exactBaselineAfterPaint).toStringAsFixed(4)}',
+          );
           // RenderParagraph has no public line-metrics accessor. This exact
           // TextPainter mirror uses RenderParagraph's live text and layout
           // configuration, so it is the supported reference for its metrics.
