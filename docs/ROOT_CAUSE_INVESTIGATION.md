@@ -394,3 +394,46 @@ Dispatch Flutter CI for the current PR head `a90101c52a38dbce5f29a1ead0919e41157
 - This is a diagnostic-test source error, not evidence about text layout. Test execution, Build APK and artifact upload were skipped; no candidate geometry was measured.
 - Corrected the duplicate invocation so both repeatability instances use the same `_painter(value, entry.value)` signature. Fix commit: `17bce727473815dfbf71cc7bb7899e8bf79e6c24`.
 - Next: rerun Flutter CI on the corrected head. Do not interpret Run #721 as a style-isolation result. Root cause remains **UNCONFIRMED**; production remains untouched and no merge to `main`.
+
+
+## Run #722 — fixed-width inherited TextStyle isolation results (2026-11-22)
+
+- [CI Run #722](https://github.com/Xhdkxnnd/exam-editor-pro/actions/runs/45053564261) completed with conclusion **success** on `phase-2/textpainter-parity-isolation`, tested head `7c494ead3f4066f020658b2876029588774acc2a`.
+- Analyze, Test, Build APK and Upload APK all passed; **79 tests passed**.
+- The corrected style-isolation diagnostic executed all four fixture/font combinations. The RenderParagraph-derived positive control passed for every probe, and each candidate's two independently constructed TextPainters passed the repeatability assertions (0.001 tolerance).
+- Actual effective RenderParagraph style logged by the test: `fontFamily=Arial`, `letterSpacing=0.25`, `textBaseline=alphabetic`, `leadingDistribution=even`, `height=1.45`; fixed render width = 437.
+- The test candidate metrics are:
+
+| Fixture / font | Candidate | Probe diffs | Horizontal diffs | Vertical diffs | Shape diffs | maxDx | maxDy |
+|---|---|---:|---:|---:|---:|---:|---:|
+| T05-02 / 15 | baseline | 28/28 | 14 | 29 | 0 | 6.250 | 1.688 |
+| T05-02 / 15 | fontFamily only | 28/28 | 14 | 29 | 0 | 6.250 | 1.688 |
+| T05-02 / 15 | letterSpacing only | 28/28 | 0 | 29 | 0 | 0.000 | 1.688 |
+| T05-02 / 15 | textBaseline only | 28/28 | 14 | 29 | 0 | 6.250 | 1.688 |
+| T05-02 / 15 | leadingDistribution only | 28/28 | 14 | 29 | 0 | 6.250 | 1.688 |
+| T05-02 / 18 | baseline | 28/28 | 13 | 29 | 0 | 5.500 | 2.025 |
+| T05-02 / 18 | fontFamily only | 28/28 | 13 | 29 | 0 | 5.500 | 2.025 |
+| T05-02 / 18 | letterSpacing only | 28/28 | 0 | 29 | 0 | 0.000 | 2.025 |
+| T05-02 / 18 | textBaseline only | 28/28 | 13 | 29 | 0 | 5.500 | 2.025 |
+| T05-02 / 18 | leadingDistribution only | 12/28 | 13 | 0 | 0 | 5.500 | 0.000 |
+| T05-03 / 15 | baseline | 29/29 | 32 | 36 | 0 | 420.250 | 20.313 |
+| T05-03 / 15 | fontFamily only | 29/29 | 32 | 36 | 0 | 420.250 | 20.313 |
+| T05-03 / 15 | letterSpacing only | 29/29 | 0 | 36 | 0 | 0.000 | 1.688 |
+| T05-03 / 15 | textBaseline only | 29/29 | 32 | 36 | 0 | 420.250 | 20.313 |
+| T05-03 / 15 | leadingDistribution only | 26/29 | 32 | 7 | 0 | 420.250 | 22.000 |
+| T05-03 / 18 | baseline | 29/29 | 32 | 37 | 0 | 3.000 | 2.025 |
+| T05-03 / 18 | fontFamily only | 29/29 | 32 | 37 | 0 | 3.000 | 2.025 |
+| T05-03 / 18 | letterSpacing only | 29/29 | 0 | 37 | 0 | 0.000 | 2.025 |
+| T05-03 / 18 | textBaseline only | 29/29 | 32 | 37 | 0 | 3.000 | 2.025 |
+| T05-03 / 18 | leadingDistribution only | 25/29 | 32 | 0 | 0 | 3.000 | 0.000 |
+
+- Line counts and height deltas were unchanged across candidates in each fixture/font case (`lineDelta=0`, `heightDelta=0.000`). Shape differences were zero throughout.
+- **Interpretation (strictly scoped):**
+  1. `letterSpacing` is a strong horizontal-parity factor in this harness: setting the effective value (0.25) alone removed all counted horizontal box-edge differences in all four cases. It did **not** remove vertical differences or all probe-level differences.
+  2. `leadingDistribution` (effective value `even`) removed counted vertical differences in the two font-18 cases, but not T05-02/font-15; T05-03/font-15 retained 7 vertical differences and showed a larger maxDy (22.000). It is therefore not a universal explanation.
+  3. `fontFamily=Arial` and `textBaseline=alphabetic` produced metrics identical to baseline in all four cases.
+  4. No candidate achieved full geometry parity. In particular, `probeDiffs` remain nonzero for every candidate. The T05-03/font-15 large maxDx (420.250) persists in candidates other than letterSpacing-only and warrants probe-level inspection; do not interpret it as a simple uniform displacement.
+- **Disposition:** this run validates the corrected diagnostic harness and provides evidence that inherited letter spacing explains the measured horizontal component in these fixtures. It does not prove that letter spacing is the sole cause of the production defect, and the vertical/probe residuals remain unresolved. No root cause is accepted.
+- Eight-stage status: Stage 1 remains closed; Stage 4 is now actively being investigated but remains open; Stages 2 and 3 remain open because full parity has not been achieved; Stage 7 remains open and root cause is **UNCONFIRMED**. Stages 5 and 6 remain as previously recorded; Stage 8 has not started.
+- **Next controlled experiment:** preserve width 437 and all other settings; test the effective `letterSpacing=0.25` alone in a separate production-mirroring/confirmatory case and repeat it. Separately investigate the residual vertical differences, including `leadingDistribution`, without combining factors prematurely. Inspect the T05-03/font-15 probe responsible for the extreme horizontal delta. Do not change production code or merge.
+- Restrictions remain: no production source changes, no merge to `main`, PR #27 remains open/unmerged.
