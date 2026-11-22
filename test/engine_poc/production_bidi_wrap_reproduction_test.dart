@@ -185,4 +185,85 @@ void main() {
     expect(baselineSize.height, greaterThan(0));
     expect(narrowedSize.height, greaterThan(0));
   });
+  testWidgets('diagnostic: direct RenderParagraph vs matched TextPainter vs manual',
+      (tester) async {
+    for (final fixture in [
+      ('T05-02', _rtlFixtureT0502),
+      ('T05-03', _rtlFixtureT0503),
+    ]) {
+      await tester.pumpWidget(_productionQuestion(text: fixture.$2));
+      _dumpParityIsolation(tester, fixture.$1, fixture.$2);
+      _dumpPainterGeometry('${fixture.$1}-manual', fixture.$2, 437);
+      final paragraph = tester.renderObject<RenderParagraph>(
+        find.byKey(const Key('production-question-text')),
+      );
+      expect(paragraph.computeLineMetrics(), isNotEmpty);
+    }
+  });
+
+}
+
+
+// Diagnostic-only parity isolation: measure the live RenderParagraph directly,
+// then compare with a TextPainter rebuilt using its exposed configuration.
+void _dumpParityIsolation(WidgetTester tester, String fixtureId, String text) {
+  final paragraph = tester.renderObject<RenderParagraph>(
+    find.byKey(const Key('production-question-text')),
+  );
+  final direct = paragraph.computeLineMetrics();
+  debugPrint('[$fixtureId-RenderParagraph-direct] lineCount=${direct.length}');
+  for (var i = 0; i < direct.length; i++) {
+    final line = direct[i];
+    debugPrint('[$fixtureId-RenderParagraph-direct] line ${i + 1}: '
+        'left=${line.left.toStringAsFixed(2)} '
+        'width=${line.width.toStringAsFixed(2)} '
+        'baseline=${line.baseline.toStringAsFixed(2)} '
+        'height=${line.height.toStringAsFixed(2)}');
+  }
+
+  final matched = TextPainter(
+    text: paragraph.text,
+    textDirection: paragraph.textDirection,
+    textAlign: paragraph.textAlign,
+    textScaler: paragraph.textScaler,
+    maxLines: paragraph.maxLines,
+    locale: paragraph.locale,
+    strutStyle: paragraph.strutStyle,
+    textWidthBasis: paragraph.textWidthBasis,
+    textHeightBehavior: paragraph.textHeightBehavior,
+  )..layout(maxWidth: paragraph.constraints.maxWidth);
+  final matchedLines = matched.computeLineMetrics();
+  debugPrint('[$fixtureId-TextPainter-matched] '
+      'width=${paragraph.constraints.maxWidth} lineCount=${matchedLines.length}');
+  for (var i = 0; i < matchedLines.length; i++) {
+    final line = matchedLines[i];
+    debugPrint('[$fixtureId-TextPainter-matched] line ${i + 1}: '
+        'left=${line.left.toStringAsFixed(2)} '
+        'width=${line.width.toStringAsFixed(2)} '
+        'baseline=${line.baseline.toStringAsFixed(2)} '
+        'height=${line.height.toStringAsFixed(2)}');
+  }
+
+  for (final mark in ['.', ',', ':', ';', '(', ')', '[', ']', '"', '%']) {
+    var from = 0;
+    while (true) {
+      final index = text.indexOf(mark, from);
+      if (index < 0) break;
+      final renderBoxes = paragraph.getBoxesForSelection(
+        TextSelection(baseOffset: index, extentOffset: index + mark.length),
+      );
+      final matchedBoxes = matched.getBoxesForSelection(
+        TextSelection(baseOffset: index, extentOffset: index + mark.length),
+      );
+      debugPrint('[$fixtureId-parity] mark=$mark index=$index '
+          'render=${renderBoxes.map((b) => "(${b.left.toStringAsFixed(2)},"
+              "${b.top.toStringAsFixed(2)}-${b.right.toStringAsFixed(2)},"
+              "${b.bottom.toStringAsFixed(2)})").join(";")} '
+          'matched=${matchedBoxes.map((b) => "(${b.left.toStringAsFixed(2)},"
+              "${b.top.toStringAsFixed(2)}-${b.right.toStringAsFixed(2)},"
+              "${b.bottom.toStringAsFixed(2)})").join(";")}');
+      from = index + mark.length;
+    }
+  }
+  matched.dispose();
 }
