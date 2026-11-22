@@ -611,3 +611,12 @@ Phase 2 continues to track architectural preparation and the mandatory E3/E5 Web
 - **Continuity:** this handoff on `main` now records the universal editing rule and both classified feature lists to prevent loss.
 - The branch documents could not be fetched through the connected GitHub file-fetch operation in this session (the branch is visible, but branch-path reads returned 404). Therefore the Phase 2 and Phase 3 target files themselves have **not yet been modified or verified**. Do not claim the split is uploaded to those documents; resume by obtaining readable contents/branch access and inserting the above in the exact existing sections, preserving the rest of those documents.
 - This feature extraction is documentation/planning only; it does not authorize Phase 3 start, application source changes, template changes, or feature implementation. Phase 2 remains active and Phase 3 deferred until Phase 2 is explicitly closed.
+
+## Update — Source 02 feature split successfully inserted into Phase 2 and Phase 3 (2026-11-22)
+
+**Supersedes the earlier placement-status note above that said the two target documents had not been modified.** The branch access issue was resolved by reading the files through the raw GitHub source at the exact branch head and then using the contents API with the verified blob SHAs.
+
+- Phase 2: `docs/architecture/PHASE-2_ENGINE_MAP_RESEARCH.md`, section **48.1 — Source 02 shared editing foundation across every question type**. Includes universal editing-model requirement, shared edit-state lifecycle, stable targeting, common insertion/mutation/clipboard contracts, common styling/property model, persistence/history/preview/output contracts and engine boundaries. Verified after update.
+- Phase 3: `docs/architecture/PHASE-3_EXECUTION_ROADMAP.md`, section **10.6 — Source 02 matching-question workflow and feature completion list**. Includes the universal edit-pencil rule across all question types, matching-table creation workflow, object placement, formatting/spacing, editor affordances, paper preview/zoom, and acceptance evidence. Verified after update.
+- Branch: `phase-2-engine-map`. Phase 2 file content SHA: `f4e4f062ae433adfec0c9f84fbab4ab762cb0487`. Phase 3 file content SHA: `93e595dced1a856d6e2c433d77cc0183256b7626`.
+- Confirmed both sections exist on branch read-back. These are planning/documentation additions only: Phase 2 remains open; Phase 3 remains closed/not opened; no source-code or feature implementation was performed.
