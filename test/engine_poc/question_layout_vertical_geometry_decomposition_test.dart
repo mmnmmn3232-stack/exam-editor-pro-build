@@ -116,16 +116,49 @@ List<(int, int)> _wordRanges(String value) => [
     (match.start, match.end),
 ];
 
-({int boxes, int differingWords, String firstDifference, double maxDelta})
-    _wordBoxComparison(
+int _lineIndexForBox(TextBox box, List<LineMetrics> lines) {
+  final center = (box.top + box.bottom) / 2;
+  var bestIndex = 0;
+  var bestDistance = double.infinity;
+  for (var i = 0; i < lines.length; i++) {
+    final line = lines[i];
+    final top = line.baseline - line.ascent;
+    final bottom = line.baseline + line.descent;
+    final distance = center < top ? top - center
+        : center > bottom ? center - bottom : 0.0;
+    if (distance < bestDistance) {
+      bestDistance = distance;
+      bestIndex = i;
+    }
+  }
+  return bestIndex;
+}
+
+({
+  int boxes,
+  int differingWords,
+  int verticalTranslationOnly,
+  int horizontalTranslationOnly,
+  int sizeOrShapeChange,
+  int crossLineWords,
+  String firstDifference,
+  double maxDelta,
+}) _wordBoxComparison(
   TextPainter candidate,
   TextPainter exact,
   String value,
 ) {
+  final candidateLines = candidate.computeLineMetrics();
+  final exactLines = exact.computeLineMetrics();
   var boxes = 0;
   var differingWords = 0;
+  var verticalTranslationOnly = 0;
+  var horizontalTranslationOnly = 0;
+  var sizeOrShapeChange = 0;
+  var crossLineWords = 0;
   var maxDelta = 0.0;
   var firstDifference = 'none';
+
   for (final range in _wordRanges(value)) {
     final selection = TextSelection(
       baseOffset: range.$1,
@@ -136,44 +169,66 @@ List<(int, int)> _wordRanges(String value) => [
     final word = value.substring(range.$1, range.$2);
     if (a.length != b.length) {
       differingWords++;
+      crossLineWords++;
       if (firstDifference == 'none') {
-        firstDifference = 'word="$word" range=${range.$1}:${range.$2} '
-            'boxCount candidate=${a.length} exact=${b.length}';
+        firstDifference = 'word="$word" range=\${range.$1}:\${range.$2} '
+            'boxCount candidate=\${a.length} exact=\${b.length}';
       }
       continue;
     }
+
     var wordDiffers = false;
+    var wordVerticalOnly = false;
+    var wordHorizontalOnly = false;
+    var wordShapeChange = false;
+    var wordCrossLine = false;
     for (var i = 0; i < a.length; i++) {
       boxes++;
-      final aRect = a[i].toRect();
-      final bRect = b[i].toRect();
-      final deltas = <String, double>{
-        'left': (aRect.left - bRect.left).abs(),
-        'top': (aRect.top - bRect.top).abs(),
-        'right': (aRect.right - bRect.right).abs(),
-        'bottom': (aRect.bottom - bRect.bottom).abs(),
-        'width': (aRect.width - bRect.width).abs(),
-        'height': (aRect.height - bRect.height).abs(),
-      };
-      for (final delta in deltas.values) {
+      final ar = a[i].toRect();
+      final br = b[i].toRect();
+      final dxLeft = (ar.left - br.left).abs();
+      final dxRight = (ar.right - br.right).abs();
+      final dyTop = (ar.top - br.top).abs();
+      final dyBottom = (ar.bottom - br.bottom).abs();
+      final dWidth = (ar.width - br.width).abs();
+      final dHeight = (ar.height - br.height).abs();
+      final deltas = [dxLeft, dxRight, dyTop, dyBottom, dWidth, dHeight];
+      for (final delta in deltas) {
         if (delta > maxDelta) maxDelta = delta;
       }
-      final changed = deltas.entries
-          .where((entry) => entry.value > _tolerance)
-          .toList();
-      if (changed.isNotEmpty) {
+      final verticalChanged = dyTop > _tolerance || dyBottom > _tolerance;
+      final horizontalChanged = dxLeft > _tolerance || dxRight > _tolerance;
+      final shapeChanged = dWidth > _tolerance || dHeight > _tolerance;
+      final lineChanged = _lineIndexForBox(a[i], candidateLines) !=
+          _lineIndexForBox(b[i], exactLines);
+      wordVerticalOnly |= verticalChanged && !horizontalChanged && !shapeChanged;
+      wordHorizontalOnly |= horizontalChanged && !verticalChanged && !shapeChanged;
+      wordShapeChange |= shapeChanged;
+      wordCrossLine |= lineChanged;
+      if (verticalChanged || horizontalChanged || shapeChanged || lineChanged) {
         wordDiffers = true;
         if (firstDifference == 'none') {
-          firstDifference = 'word="$word" range=${range.$1}:${range.$2} '
-              'deltas=${{for (final entry in changed) entry.key: entry.value.toStringAsFixed(4)}}';
+          firstDifference = 'word="$word" range=\${range.$1}:\${range.$2} '
+              'dx=(\${dxLeft.toStringAsFixed(4)},\${dxRight.toStringAsFixed(4)}) '
+              'dy=(\${dyTop.toStringAsFixed(4)},\${dyBottom.toStringAsFixed(4)}) '
+              'dSize=(\${dWidth.toStringAsFixed(4)},\${dHeight.toStringAsFixed(4)}) '
+              'lineChanged=$lineChanged';
         }
       }
     }
     if (wordDiffers) differingWords++;
+    if (wordVerticalOnly) verticalTranslationOnly++;
+    if (wordHorizontalOnly) horizontalTranslationOnly++;
+    if (wordShapeChange) sizeOrShapeChange++;
+    if (wordCrossLine) crossLineWords++;
   }
   return (
     boxes: boxes,
     differingWords: differingWords,
+    verticalTranslationOnly: verticalTranslationOnly,
+    horizontalTranslationOnly: horizontalTranslationOnly,
+    sizeOrShapeChange: sizeOrShapeChange,
+    crossLineWords: crossLineWords,
     firstDifference: firstDifference,
     maxDelta: maxDelta,
   );
