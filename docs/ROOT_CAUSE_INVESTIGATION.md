@@ -574,3 +574,6 @@ C. **التفاعل:** مصفوفة 2×2 تجمع (measurement/render TextStyle)
 في commit `f9bc5c4ff50ac89ce6443ddcef88a297a3dab5dc` تم تشديد المرجع الإيجابي: أصبح TextPainter المرجعي يستخدم `render.text` نفسه مباشرةً، مع خصائص RenderParagraph المكشوفة، بدلاً من إعادة إنشاء TextSpan مماثل يدوياً. بذلك يكون اختبار المرجع أقرب إلى إعادة بناء مدخلات العرض الفعلية، ويظل شرط مطابقته لصناديق RenderParagraph قائماً قبل تفسير أي candidate.
 
 **آخر head للاختبار والفرع قبل تشغيل CI:** `f9bc5c4ff50ac89ce6443ddcef88a297a3dab5dc`. لم يُشغّل CI بعد على هذا الـhead.
+
+
+بعد إضافة الاستيراد الصريح لـ`Locale` من `dart:ui` في commit `0ba5f4e3c235e140d3b4ae4fc4ec30dc60749da0`، أصبح هذا هو آخر head للاختبار والفرع. لم يُشغّل CI على هذا الـhead بعد.
