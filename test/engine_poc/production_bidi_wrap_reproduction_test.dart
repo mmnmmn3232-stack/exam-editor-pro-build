@@ -225,6 +225,7 @@ void main() {
       final p = tester.renderObject<RenderParagraph>(find.byKey(const Key('production-question-text')));
       debugPrint('[${fixture.$1}-spanTree] ${_describeSpanTree(p.text)}');
       debugPrint('[${fixture.$1}-paragraph] style=${p.text.style} direction=${p.textDirection} align=${p.textAlign} maxLines=${p.maxLines} constraints=${p.constraints} textScaler=${p.textScaler} locale=${p.locale} strut=${p.strutStyle} widthBasis=${p.textWidthBasis} heightBehavior=${p.textHeightBehavior}');
+      _dumpStyleMatrix(fixture.$1, fixture.$2, p);
       final manualStyle = const TextStyle(fontFamily: 'Arial', fontSize: 15, height: 1.45);
       final probes = <String, TextPainter Function()>{
         'manual-span-matched-settings': () => TextPainter(
@@ -373,6 +374,37 @@ void _dumpManualSettingVariants(String fixtureId, String text, RenderParagraph p
 }
 
 
+// Diagnostic matrix: isolate style differences surfaced by the paragraph span.
+void _dumpStyleMatrix(String fixtureId, String text, RenderParagraph p) {
+  const base = TextStyle(fontFamily: 'Arial', fontSize: 15, height: 1.45);
+  final style = p.text.style ?? base;
+  final variants = <String, TextStyle>{
+    'manual-baseline': base,
+    'manual-letterSpacing-0.3': base.copyWith(letterSpacing: 0.3),
+    'manual-height-1.4': base.copyWith(height: 1.4),
+    'manual-letterSpacing-height': base.copyWith(letterSpacing: 0.3, height: 1.4),
+    'paragraph-style-plain-span': style,
+  };
+  for (final entry in variants.entries) {
+    final painter = TextPainter(
+      text: TextSpan(text: text, style: entry.value),
+      textDirection: TextDirection.rtl,
+      textAlign: TextAlign.right,
+    )..layout(maxWidth: p.constraints.maxWidth);
+    final metrics = painter.computeLineMetrics();
+    debugPrint('[$fixtureId-styleMatrix-${entry.key}] lineCount=${metrics.length}');
+    for (var i = 0; i < metrics.length; i++) {
+      final m = metrics[i];
+      debugPrint('[$fixtureId-styleMatrix-${entry.key}] line ${i + 1}: left=${m.left.toStringAsFixed(2)} width=${m.width.toStringAsFixed(2)} baseline=${m.baseline.toStringAsFixed(2)} height=${m.height.toStringAsFixed(2)}');
+    }
+    final indices = fixtureId == 'T05-03' ? [23, 44, 55, 56, 90, 94, 112, 113] : [68, 86, 149];
+    for (final index in indices) {
+      final boxes = painter.getBoxesForSelection(TextSelection(baseOffset: index, extentOffset: index + 1));
+      debugPrint('[$fixtureId-styleMatrix-${entry.key}] selection@$index boxes=${boxes.map((b) => '(${b.left.toStringAsFixed(2)},${b.top.toStringAsFixed(2)}-${b.right.toStringAsFixed(2)},${b.bottom.toStringAsFixed(2)})').join(';'));
+    }
+    painter.dispose();
+  }
+}
 String _describeSpanTree(InlineSpan span) {
   if (span is TextSpan) {
     final style = span.style;
