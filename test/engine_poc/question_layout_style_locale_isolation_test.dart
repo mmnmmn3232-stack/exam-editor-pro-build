@@ -93,6 +93,18 @@ TextPainter _painter(
   textHeightBehavior: render.textHeightBehavior,
 )..layout(maxWidth: _renderWidth);
 
+TextPainter _renderInputPainter(RenderParagraph render) => TextPainter(
+  text: render.text,
+  textDirection: render.textDirection,
+  textAlign: render.textAlign,
+  textScaler: render.textScaler,
+  maxLines: render.maxLines,
+  locale: render.locale,
+  strutStyle: render.strutStyle,
+  textWidthBasis: render.textWidthBasis,
+  textHeightBehavior: render.textHeightBehavior,
+)..layout(maxWidth: render.constraints.maxWidth);
+
 List<TextBox> _painterBoxes(TextPainter painter, int start, int end) =>
     painter.getBoxesForSelection(
       TextSelection(baseOffset: start, extentOffset: end),
@@ -257,9 +269,7 @@ void main() {
           expect(renderLocale, isNotNull);
 
           final probes = _probes(value);
-          final positive = _painter(
-            render, value, renderStyle, renderLocale,
-          );
+          final positive = _renderInputPainter(render);
           _expectPositiveControl(
             positive, render, probes, 'RenderParagraph positive control',
           );
