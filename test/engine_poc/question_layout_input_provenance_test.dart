@@ -18,7 +18,6 @@ const questionHorizontalPadding = 28.0;
 const renderWidth = elementWidth - outerHorizontalPadding -
     questionHorizontalPadding;
 const lineHeight = QuestionLayout.lineHeight;
-const verticalPadding = QuestionLayout.verticalPadding;
 
 Widget productionTree(String value, double fontSize) => MaterialApp(
   theme: ThemeData(useMaterial3: true, fontFamily: 'Arial'),
@@ -80,7 +79,7 @@ TextPainter renderInputPainter(RenderParagraph render) => TextPainter(
 
 List<(String, int, int)> makeProbes(String value) {
   final result = <(String, int, int)>[];
-  for (final match in RegExp(r'\\S+').allMatches(value)) {
+  for (final match in RegExp(r'\S+').allMatches(value)) {
     result.add(('word:' + match.group(0)!, match.start, match.end));
   }
   for (final mark in <String>[
@@ -131,6 +130,54 @@ void expectGeometryMatches(
   }
 }
 
+class GeometryMetrics {
+  const GeometryMetrics(this.probes, this.horizontal, this.vertical,
+      this.shape, this.maxDx, this.maxDy);
+  final int probes, horizontal, vertical, shape;
+  final double maxDx, maxDy;
+}
+
+GeometryMetrics compareMeasurement(
+  TextPainter painter,
+  RenderParagraph render,
+  List<(String, int, int)> probes,
+) {
+  var probeDiffs = 0;
+  var horizontal = 0;
+  var vertical = 0;
+  var shape = 0;
+  var maxDx = 0.0;
+  var maxDy = 0.0;
+  for (final probe in probes) {
+    final a = painterBoxes(painter, probe.$2, probe.$3);
+    final b = renderBoxes(render, probe.$2, probe.$3);
+    if (a.length != b.length) {
+      shape++;
+      probeDiffs++;
+      continue;
+    }
+    var changed = false;
+    for (var i = 0; i < a.length; i++) {
+      final dx = [
+        (a[i].left - b[i].left).abs(),
+        (a[i].right - b[i].right).abs(),
+      ].reduce((x, y) => x > y ? x : y);
+      final dy = [
+        (a[i].top - b[i].top).abs(),
+        (a[i].bottom - b[i].bottom).abs(),
+      ].reduce((x, y) => x > y ? x : y);
+      if (dx > 0.02) { horizontal++; changed = true; }
+      if (dy > 0.02) { vertical++; changed = true; }
+      if (dx > maxDx) maxDx = dx;
+      if (dy > maxDy) maxDy = dy;
+    }
+    if (changed) probeDiffs++;
+  }
+  return GeometryMetrics(
+    probeDiffs, horizontal, vertical, shape, maxDx, maxDy,
+  );
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -156,7 +203,7 @@ void main() {
           final productionPainter = measurementPainter(value, fontSize);
           final actualInputPainter = renderInputPainter(render);
 
-          final productionHeight = QuestionLayout.measureHeight(
+          final measurementMetrics = compareMeasurement(\n            productionPainter, render, probes,\n          );\n\n          final productionHeight = QuestionLayout.measureHeight(
             value,
             fontSize,
             maxWidth: renderWidth,
