@@ -455,8 +455,8 @@ Dispatch Flutter CI for the current PR head `a90101c52a38dbce5f29a1ead0919e41157
 
 The next experiment was deliberately redirected to answer the prior question first: are the inputs used by `QuestionLayout.measureHeight` the same as the effective inputs used by the live `RenderParagraph`, or do equal inputs still produce different layout?
 
-- Added `test/engine_poc/question_layout_input_provenance_test.dart` on the investigation branch. Diagnostic commit: `e780627f87d0f001a04240878457b600c2d69bc9`.
-- The test covers T05-02 and T05-03 at font sizes 15 and 18. It recreates the measured production-like render width from the width chain (475 - 10 - 28 = 437) and calls the actual `QuestionLayout.measureHeight` helper with that width.
+- Added `test/engine_poc/question_layout_input_provenance_test.dart` on the investigation branch. Initial diagnostic commit `e780627f87d0f001a04240878457b600c2d69bc9`; width-provenance correction commit `9ed685166b4f62533cbb1f472a86aa1da545fe5f`.
+- The test covers T05-02 and T05-03 at font sizes 15 and 18. It preserves the distinct production widths: the actual helper call uses `_questionWidth - 34` = 441 (for a 475-wide question), while the RenderParagraph receives 475 - 10 outer padding - 28 inner padding = 437. The helper is called with 441; the live render positive control uses 437.
 - It records exact source/render text equality, UTF-16 lengths and Unicode code points; compares the production TextStyle against the effective root TextStyle exposed by `RenderParagraph`; records render constraints, direction, alignment, scaler, maxLines, locale, strut, text width basis and text-height behavior.
 - It constructs a baseline painter using the current `QuestionLayout.measureHeight` configuration and a positive-control painter from the live RenderParagraph inputs. It reports line counts, height values and per-word/punctuation geometry deltas (horizontal and vertical separately).
 - The RenderParagraph-derived painter must match the live render geometry before the production-vs-render comparison is interpreted. Text/style input mismatches are recorded, not force-corrected or treated as proof of causality.
