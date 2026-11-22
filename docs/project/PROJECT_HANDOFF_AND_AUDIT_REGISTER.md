@@ -540,3 +540,59 @@ The combined evidence points to a mixed bidirectional-text handling defect, espe
 - **Checkpoint deliverables:** architecture decision record + updated roadmap + defined interfaces/data boundaries/security and offline policy + explicit deferred implementation list.
 - **Not in this checkpoint:** ad SDK, payment provider, subscription UI, backend, license issuance/admin dashboard, or monetized feature implementation.
 - **Status:** SCHEDULED / MANDATORY GATE. Phase 2 continues as planned; do not start Phase 3 before this checkpoint is closed.
+
+
+---
+
+## 17. Current root-cause investigation checkpoint — 2026-11-22
+
+This checkpoint supersedes earlier pending-status notes about the TextPainter/RenderParagraph width and font experiments. It records evidence only; it does not authorize production changes or a merge.
+
+### Scope and protected working state
+
+- Repository: `Xhdkxnnd/exam-editor-pro`.
+- Investigation PR: #27, open/unmerged.
+- Investigation branch: `phase-2/textpainter-parity-isolation`.
+- Current tested head: `032cdc5bf33ec43e722494bdd68a955d7ff9f4ee`.
+- All diagnostic work and this documentation update remain on the investigation branch.
+- **No production source change; no merge to `main`.** Keep both restrictions in force.
+
+### Verified evidence
+
+1. Run #716 — [CI 45046029139](https://github.com/Xhdkxnnd/exam-editor-pro/actions/runs/45046029139): CI passed for the diagnostic factorial comparison. Arial versus omitted font family did not show a clear independent effect in the tested matrix. Width 437 improved parity compared with 441, but the earlier test still showed residual differences; neither factor was accepted as root cause.
+2. Run #719 — [CI 45048548573](https://github.com/Xhdkxnnd/exam-editor-pro/actions/runs/45048548573): Analyze, Test, APK build and artifact upload passed; 71 tests passed. The width-only isolation test reported zero horizontal, vertical and shape differences (and zero maxDx/maxDy) at width 437 for T05-02 and T05-03 at font sizes 15 and 18. Wider candidates retained differences. This result is scoped to that isolation test and does not replace the production-provenance reproduction.
+3. Production source inspection of `lib/features/editor/exam_editor_page.dart` established the width arithmetic:
+   - Question element width = 475.
+   - Measurement path subtracts 34, producing width 441 for `QuestionLayout.measureHeight()`.
+   - Render path subtracts outer horizontal padding 5 + 5 and inner question padding 14 + 14, producing actual `RenderParagraph` width 437.
+   - The source-level measurement/render discrepancy is therefore 4 logical units.
+   - This is a confirmed width-provenance mismatch, **not yet a confirmed complete root cause** for all word, punctuation, or vertical differences.
+4. Diagnostic test `test/engine_poc/question_layout_width_provenance_test.dart` was added in commit `405367116efec7b9fd335e6d122ba33fd096c5ad`, with width arithmetic corrected in `032cdc5bf33ec43e722494bdd68a955d7ff9f4ee`. It reconstructs the production-like widget padding chain, reads the actual RenderParagraph maxWidth, checks measurement 441 versus render 437, and compares candidates 441 and 437 against a RenderParagraph-derived positive control. It is test-only; no production file is modified.
+
+### Latest CI execution — pending
+
+- Run #720: [45050333340](https://github.com/Xhdkxnnd/exam-editor-pro/actions/runs/45050333340).
+- Branch: `phase-2/textpainter-parity-isolation`.
+- Head SHA: `032cdc5bf33ec43e722494bdd68a955d7ff9f4ee`.
+- Event: `workflow_dispatch`.
+- Last observed status: `in_progress`; Flutter setup was still running. Analyze, Test and APK build had not started at the last check.
+- Do not record the provenance test as passed or failed until the run completes and its logs are inspected.
+
+### Eight-stage investigation status
+
+| Stage | Status |
+|---|---|
+| 1. Diagnostic tooling and test integrity | Closed on previously recorded CI evidence |
+| 2. Measurement/render parity | In progress; 441-versus-437 mismatch established, provenance CI pending |
+| 3. Word wrapping and punctuation analysis | In progress; width-only test matched at 437 in named fixtures, full provenance result and residual-difference analysis pending |
+| 4. Fonts and text configuration | Not started as a separate isolation stage; no font root cause established |
+| 5. Dimensions, padding and constraints | Source-level 4-unit discrepancy verified; provenance test pending |
+| 6. Arabic/mixed-direction behavior | Not started |
+| 7. Root-cause isolation and proof | Not started; no accepted root cause |
+| 8. Final verification and regression | Not started |
+
+Only Stage 1 is fully closed. Do not count an authored test, a source-level arithmetic finding, or a partial parity result as closure of another stage.
+
+### Next action
+
+After Run #720 completes, inspect Analyze and Test results and extract every `production-width-candidate` result for T05-02/T05-03 at font sizes 15/18. Verify actual render constraint 437, measurement argument 441, positive-control parity, repeatability, and all line/height/probe/box deltas for candidate widths 441 and 437. If 437 removes the differences in this production-mirroring test, repeat the width factor alone before assigning causality. If differences remain, continue isolating other factors. No production patch or merge is permitted during this investigation.
