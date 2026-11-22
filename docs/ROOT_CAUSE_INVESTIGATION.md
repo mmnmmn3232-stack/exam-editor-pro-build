@@ -631,3 +631,16 @@ No production source was changed. No merge to `main`. PR #27 remains open and un
 - **Next:** extend the production-mirroring experiment to change one actual input dimension at a time (width, effective TextStyle, locale), keeping the others fixed and retaining the exact RenderParagraph positive control. Then re-test the previously identified `letterSpacing + leadingDistribution` pair in that same production-mirroring path. Do not infer sufficiency from the earlier synthetic factorial test.
 - Stage 1 remains closed (99 tests and CI pipeline passed). Stages 2/3/4/5 remain open pending causal isolation and full geometry analysis; Stage 7 remains open. Root cause is **UNCONFIRMED**.
 - No production source changes. No merge to `main`. PR #27 remains open and unmerged.
+
+
+## Production Mirror — تفكيك خصائص TextStyle منفردة (2026-11-22)
+
+- أضيف الاختبار `test/engine_poc/question_layout_textstyle_property_isolation_test.dart` على فرع `phase-2/textpainter-parity-isolation`.
+- Commit الاختبار: `f65901d0a8338497bf0264d3b1e96675944b5974`؛ تصحيح interpolation وإزالة ثابت غير مستخدم: `c890333ccd60c0d522e8ae3bb3ef3a1e2048f4a2`.
+- الاختبار يثبت العرض عند 437px ويستخدم Locale الفعلي من RenderParagraph في كل baseline/candidate، ويعيد بناء positive control من `render.text` ومدخلات RenderParagraph.
+- يفصل الحقول التالية، كل واحد منفرداً عن measurement TextStyle: `fontFamily`, `letterSpacing`, `textBaseline`, `leadingDistribution`, `height`, `fontWeight`, `fontStyle`.
+- تُقارن هندسة كل candidate بالـbaseline وبالـexact RenderParagraph mirror، مع تكرار مستقل للتحقق من الثبات. بعد ذلك فقط تُختبر أزواج الحقول التي أحدث كل منها فرقاً هندسياً منفرداً في الحالة نفسها.
+- الحالات: T05-02/T05-03 عند font 15/18. لا تغيير في كود الإنتاج.
+- Run #744: [45071153969](https://github.com/Xhdkxnnd/exam-editor-pro/actions/runs/45071153969)، head `c890333ccd60c0d522e8ae3bb3ef3a1e2048f4a2`؛ بدأ تلقائياً على push وهو قيد التنفيذ عند التوثيق. لا توجد نتائج Analyze/Test أو سجلات تشخيصية نهائية بعد.
+- معيار التفسير: لا يُعد الحقل مؤثراً إلا إذا غيّر geometry عن baseline فوق tolerance؛ لا تُنفذ pairwise إلا بين الحقول المؤثرة في الحالة نفسها. نجاح البناء وحده لا يغلق أي مرحلة.
+- الحالة: اختبار مؤلف، CI قيد التنفيذ، النتائج معلقة. Stage 4 وStage 7 يظلان مفتوحين؛ السبب الجذري **UNCONFIRMED**. لا تعديل إنتاجي، لا دمج إلى `main`، وPR #27 يبقى مفتوحاً وغير مدموج.
