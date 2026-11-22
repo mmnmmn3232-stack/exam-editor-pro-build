@@ -546,3 +546,20 @@ The work-package timing examples and constraints are captured in the implementat
 - The three teacher features receive architectural groundwork in Phase 2 and early incremental implementation in Phase 3 after the relevant E1/E2/E6/E7 contracts stabilize: (1) dedicated image edit mode to resize/reposition, confirm, return to text mode and lock image against accidental movement; (2) move/swap questions while preserving content/assets/formatting and synchronizing numbering/marks/total; (3) independently enlarge a selected character/text span with RTL/Bidi, wrapping, mixed content, persistence/reopen support.
 - **GRADING_AND_MULTI_PAGE_TOTAL is on hold for the first upcoming handset-installed build.** The user will signal when its timing arrives. Do not implement or schedule it ahead of that trigger.
 - Official docs: Phase 2 audit `docs/architecture/PHASE-2_ROADMAP_PROGRESS_AUDIT.md`; closed Phase 3 roadmap `docs/architecture/PHASE-3_EXECUTION_ROADMAP.md`. Phase 3 roadmap stays closed until the user opens Phase 3 or explicitly requests opening it. Future requirements/decisions may be appended without opening it.
+
+
+## Update — Approved table editor, edit-confirmation interaction, and creation-entry requirements (2026-11-22)
+
+These requirements are approved for the plan and are **not implemented**. They belong to Phase 3 functional implementation; Phase 2 must not be disrupted or closed prematurely.
+
+### Table editor work package (Phase 3)
+Implement a dedicated table object inside the exam with: create-time row/column selection; changing row/column counts after creation; column operations (insert before a selected column, delete, copy to clipboard, replace from clipboard); individual-cell editing with confirm/cancel; numeric value aggregation where supported and verified; table borders (color/thickness), corner rounding, background, cell text font family/size/weight/color, alignment, cell spacing/padding; placement/insertion relative to content (top/right/left/bottom); a dedicated object tool panel; and paper preview/zoom including page-one/page-two preview. Preserve RTL text behavior, document-space positioning, editability, persistence/reopen, pagination and PDF/print fidelity. Do not claim unverified video details as confirmed requirements.
+
+### Unified edit-confirmation interaction
+Selecting/tapping an object must not directly enter editing. Show an edit-pencil affordance as an explicit confirmation step; only pressing the pencil opens edit mode. Apply this consistently to text, images, tables, and other question content. For the future “صل” editor, use the same confirmation rule; its detailed editor behavior remains pending the user's later video.
+
+### Exam creation entry screen
+The first creation screen requires only a PDF filename. Subject and grade are selected from within the app later; do not require them on the first screen. Keep “PDF filename” distinct from “exam name.”
+
+### Phase 3 timing
+Start these work packages in Phase 3 after Phase 2 closure and the mandatory Phase 2.5 exit gate, dependency-driven as the E1 Page & Canvas, E2 Arabic Text, E7 Exam & Question and PDF & Print contracts stabilize. The table editor is an early native Flutter work package across those boundaries; do not wait for specialist WebView editors unless a real dependency is identified. The edit-pencil interaction is a shared interaction contract and should be established before individual editing work packages are built. “صل” detailed implementation is scheduled only after its reference video is reviewed.
