@@ -1,3 +1,4 @@
+// ignore_for_file: deprecated_member_use
 // Integration diagnostic: exercise the actual ExamEditorPage question widget.
 // Production sources are imported but not modified.
 import 'package:flutter/material.dart';
