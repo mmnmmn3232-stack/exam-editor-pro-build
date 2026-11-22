@@ -379,7 +379,7 @@ String _describeSpanTree(InlineSpan span) {
     final own = 'TextSpan(textLength=${span.text?.length ?? 0},style=$style,children=$span.children?.length)';
     return span.children == null || span.children!.isEmpty
         ? own
-        : '${own}[${span.children!.map(_describeSpanTree).join(' | ')}]';
+        : '$own[${span.children!.map(_describeSpanTree).join(' | ')}]';
   }
   return span.runtimeType.toString();
 }
