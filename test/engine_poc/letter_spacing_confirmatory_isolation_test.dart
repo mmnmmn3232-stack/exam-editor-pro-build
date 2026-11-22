@@ -34,7 +34,12 @@ Widget _buildFixture(String text, TextStyle style) {
 void main() {
   testWidgets('letterSpacing and line-height isolated on T05 fixtures',
       (tester) async {
-    const baseline = TextStyle(fontFamily: 'Arial', fontSize: 15, height: 1.45);
+    const baseline = TextStyle(
+      fontFamily: 'Arial',
+      fontSize: 15,
+      height: 1.45,
+      letterSpacing: 0.0,
+    );
     const letterSpacingOnly = TextStyle(
       fontFamily: 'Arial',
       fontSize: 15,
