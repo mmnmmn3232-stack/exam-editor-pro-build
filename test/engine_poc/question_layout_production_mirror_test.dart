@@ -9,18 +9,9 @@ const fixtures = <(String, String)>[
   ('T05-02', 'هذا نص عربي للاختبار يتضمن English phrase that wraps across the line, then punctuation. ونكمل بالعربية بعد ذلك حتى تظهر علامات الترقيم عند حدود السطر.'),
   ('T05-03', 'راجع العبارة (Version 1.0) ثم اكتب "Français: très bien." وبعدها تابع بالعربية مع الأقواس [A/B] وعلامة النسبة 25%.'),
 ];
-const pageWidth = 595.0;
 const questionWidth = 475.0;
 const measurementWidth = questionWidth - 34.0;
 const paragraphKey = Key('production-mirror-question');
-
-Widget productionMirror(String value, double fontSize) => MaterialApp(
-  theme: ThemeData(useMaterial3: true, fontFamily: 'Arial'),
-  home: const Directionality(
-    textDirection: TextDirection.rtl,
-    child: SizedBox.shrink(),
-  ),
-);
 
 Widget buildMirror(String value, double fontSize) => MaterialApp(
   theme: ThemeData(useMaterial3: true, fontFamily: 'Arial'),
@@ -28,7 +19,7 @@ Widget buildMirror(String value, double fontSize) => MaterialApp(
     textDirection: TextDirection.rtl,
     child: Scaffold(
       body: SizedBox(
-        width: pageWidth,
+        width: 595,
         height: 842,
         child: Stack(children: [
           Positioned(
@@ -99,7 +90,7 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   for (final fixture in fixtures) {
     for (final fontSize in <double>[15, 18]) {
-      testWidgets('production mirror \${fixture.$1} font=$fontSize', (tester) async {
+      testWidgets('production mirror ${fixture.$1} font=$fontSize', (tester) async {
         final value = fixture.$2;
         await tester.pumpWidget(buildMirror(value, fontSize));
         final render = tester.renderObject<RenderParagraph>(find.byKey(paragraphKey));
@@ -107,23 +98,22 @@ void main() {
         final exact = renderMirror(render);
 
         debugPrint(
-          '[production-mirror \${fixture.$1} font=$fontSize] '
-          'pageWidth=$pageWidth questionWidth=$questionWidth '
-          'measurementMaxWidth=$measurementWidth '
-          'constraints=\${render.constraints} renderSize=\${render.size} '
-          'direction=\${render.textDirection} align=\${render.textAlign} '
-          'effectiveStyle=\${render.text.style} '
-          'textScaler=\${render.textScaler} locale=\${render.locale} '
-          'strutStyle=\${render.strutStyle} widthBasis=\${render.textWidthBasis} '
-          'heightBehavior=\${render.textHeightBehavior} maxLines=\${render.maxLines} '
-          'softWrap=\${render.softWrap}',
+          '[production-mirror ${fixture.$1} font=$fontSize] '
+          'questionWidth=$questionWidth measurementMaxWidth=$measurementWidth '
+          'constraints=${render.constraints} renderSize=${render.size} '
+          'direction=${render.textDirection} align=${render.textAlign} '
+          'effectiveStyle=${render.text.style} textScaler=${render.textScaler} '
+          'locale=${render.locale} strutStyle=${render.strutStyle} '
+          'widthBasis=${render.textWidthBasis} '
+          'heightBehavior=${render.textHeightBehavior} '
+          'maxLines=${render.maxLines} softWrap=${render.softWrap}',
         );
         debugPrint(
-          '[production-mirror-metrics \${fixture.$1} font=$fontSize] '
-          'measureHeight=\${measured.height} renderHeight=\${render.size.height} '
-          'exactMirrorHeight=\${exact.height} '
-          'measureLines=\${measured.computeLineMetrics().length} '
-          'renderLines=\${exact.computeLineMetrics().length}',
+          '[production-mirror-metrics ${fixture.$1} font=$fontSize] '
+          'measureHeight=${measured.height} renderHeight=${render.size.height} '
+          'exactMirrorHeight=${exact.height} '
+          'measureLines=${measured.computeLineMetrics().length} '
+          'renderLines=${exact.computeLineMetrics().length}',
         );
 
         var measureDiffs = 0;
@@ -147,8 +137,8 @@ void main() {
           if (differs(c, b)) exactDiffs++;
         }
         debugPrint(
-          '[production-mirror-boxes \${fixture.$1} font=$fontSize] '
-          'wordRanges=\${wordRanges(value).length} '
+          '[production-mirror-boxes ${fixture.$1} font=$fontSize] '
+          'wordRanges=${wordRanges(value).length} '
           'measurementDiffs=$measureDiffs exactRenderMirrorDiffs=$exactDiffs',
         );
 
