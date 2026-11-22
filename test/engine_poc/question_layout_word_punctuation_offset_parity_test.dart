@@ -39,7 +39,7 @@ TextPainter matchedPainter(RenderParagraph p) => TextPainter(
 
 List<(String, int, int)> probes(String value) {
   final out = <(String, int, int)>[];
-  for (final m in RegExp(r'\\S+').allMatches(value)) {
+  for (final m in RegExp(r'\S+').allMatches(value)) {
     out.add(('word:${m.group(0)!}', m.start, m.end));
   }
   for (final mark in ['.', ',', ':', ';', '!', '?', '،', '؛', '؟',
