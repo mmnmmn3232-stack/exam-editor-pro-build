@@ -1034,3 +1034,13 @@ The native text-engine starter test file is on PR branch `phase-2/native-flutter
 - Simplified the punctuation logger to output selection boxes via `toString()` and committed `617ca20cce681e720f0e1e07db9f7f288b3ae302`; no application code was changed.
 - CI #678 (`45015823373`) for that commit was located and verified `in_progress`. Wait for completion and inspect the actual test logs before interpreting geometry.
 - Confirmatory comparison remains pending; no production changes, no merge, and no root-cause claim.
+
+
+## Operating decision — zero-error diagnostic discipline (2026-11-22)
+- Investigation speed is subordinate to correctness. Diagnostic tests and scripts are treated as engineering code: review syntax, types, API usage, lint rules, fixture assumptions, and expected output before committing or triggering CI.
+- Do not create a probe by improvising unverified API calls or fragile nested string logging. Prefer minimal, already-validated constructs and separate data capture from formatting.
+- Before any diagnostic commit: inspect the complete diff, verify scope is test/documentation-only, run the narrowest available local formatter/analyzer/test check when available, and record which checks were actually run. Never imply local checks ran if they did not.
+- CI Analyze is a gate, not a debugging loop to discover basic syntax errors. If a diagnostic check fails, stop interpretation, identify the exact cause from logs, correct only the probe, review the correction, and rerun validation.
+- Measurements are interpreted only after the diagnostic is verified to compile and execute. Log output must be sanity-checked for fixture identity, expected variant coverage, completeness, units, and plausible values; malformed/incomplete output is invalid evidence.
+- Every hypothesis requires controlled isolation and a confirmatory on/off replication before being promoted to cause. A probe result cannot itself authorize a production edit.
+- Target: zero avoidable mistakes in our workflow; if any error is detected, disclose it, contain it, correct it, and document its impact before proceeding. This is a process standard, not a claim that mistakes are impossible.
