@@ -38,7 +38,6 @@ Widget _app(String value, double fontSize) => MaterialApp(
 
 TextPainter _painter(
   String value,
-  double fontSize,
   TextStyle style,
 ) => TextPainter(
   text: TextSpan(text: value, style: style),
@@ -253,7 +252,7 @@ void main() {
           );
 
           for (final entry in candidates.entries) {
-            final first = _painter(value, fontSize, entry.value);
+            final first = _painter(value, entry.value);
             final second = _painter(value, fontSize, entry.value);
             _expectRepeatable(first, second, probes);
             final metrics = _compare(first, render, probes);
