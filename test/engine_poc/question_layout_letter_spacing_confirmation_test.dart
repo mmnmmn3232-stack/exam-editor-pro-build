@@ -3,7 +3,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:exam_editor_pro/features/editor/question_layout.dart';
+import 'package:professional_exam_editor/features/editor/question_layout.dart';
 
 const fixtures = <(String, String)>[
   ('T05-02', 'هذا نص عربي للاختبار يتضمن English phrase that wraps across the line, then punctuation. ونكمل بالعربية بعد ذلك حتى تظهر علامات الترقيم عند حدود السطر.'),
