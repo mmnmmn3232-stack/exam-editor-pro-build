@@ -6,7 +6,7 @@ concurrency:
 
 on:
   push:
-    branches: [main]
+    branches: [main, phase-2/textpainter-parity-isolation]
   pull_request:
     branches: [main]
   workflow_dispatch:
