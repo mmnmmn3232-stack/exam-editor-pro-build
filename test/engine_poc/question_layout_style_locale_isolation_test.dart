@@ -2,7 +2,6 @@
 // Diagnostic-only: isolate TextStyle and Locale at the proven render width.
 // No production source is modified. The RenderParagraph positive control is
 // validated before any candidate result is interpreted.
-import 'dart:ui' show Locale;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
