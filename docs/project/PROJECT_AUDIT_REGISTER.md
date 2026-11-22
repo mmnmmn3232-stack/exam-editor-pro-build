@@ -1000,3 +1000,10 @@ The native text-engine starter test file is on PR branch `phase-2/native-flutter
 - Printed span/style details reveal a concrete candidate difference: the RenderParagraph text/style tree includes Arial 15 with letterSpacing 0.3, height 1.4, and inherited/style flags as shown by the log, whereas the manually created style explicitly uses height 1.45 and omits letterSpacing. This is a strong candidate explanation for wrapping/geometry divergence, but the combined style/tree differences are not yet causally isolated.
 - Next controlled probe: preserve both fixtures and compare the original style/tree to a manual span by toggling letterSpacing, line-height, and span-tree construction individually and in a small interaction matrix; log line breaks, line geometry, and punctuation selection boxes. Confirm candidate(s) with a revert/on-off replication before stating cause.
 - Diagnostic-only; no production code changed; PR #27 remains draft/open and unmerged.
+
+
+## Update — Style-isolation matrix added; CI #666 running (2026-11-22)
+- Added diagnostic style matrix on PR #27 branch in commit `aa6dc39d5ca076f4198bf9b7d36550b40f5555f6`: manual baseline; letterSpacing 0.3 alone; height 1.4 alone; both together; and paragraph root style applied to a plain manual span. It logs line count, line metrics and punctuation selection boxes for T05-02/T05-03.
+- CI #666 (run ID `45013397099`) triggered for this commit and was still in progress at the latest check (Analyze running; tests/build/upload pending). Do not interpret the matrix until CI passes and logs are captured.
+- This probe isolates style values, but a full original TextSpan-tree versus flattened/manual-span matrix remains necessary. After CI, expand or adjust the test to include original span tree as an explicit variant and evaluate interactions without changing production.
+- No production edits; PR #27 remains draft/unmerged.
