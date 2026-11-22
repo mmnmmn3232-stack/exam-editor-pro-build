@@ -15,6 +15,8 @@ const paragraphKey = Key('input-provenance-paragraph');
 const elementWidth = 475.0;
 const outerHorizontalPadding = 10.0;
 const questionHorizontalPadding = 28.0;
+const measurementHorizontalInset = 34.0;
+const measurementWidth = elementWidth - measurementHorizontalInset;
 const renderWidth = elementWidth - outerHorizontalPadding -
     questionHorizontalPadding;
 const lineHeight = QuestionLayout.lineHeight;
@@ -63,7 +65,7 @@ TextPainter measurementPainter(String value, double fontSize) => TextPainter(
   text: TextSpan(text: value, style: measurementStyle(fontSize)),
   textDirection: TextDirection.rtl,
   textAlign: TextAlign.right,
-)..layout(maxWidth: renderWidth);
+)..layout(maxWidth: measurementWidth);
 
 TextPainter renderInputPainter(RenderParagraph render) => TextPainter(
   text: render.text,
@@ -184,7 +186,7 @@ void main() {
   for (final fixture in fixtures) {
     for (final fontSize in <double>[15, 18]) {
       testWidgets(
-        'input provenance ${fixture.$1} font=$fontSize width=437',
+        'input provenance ${fixture.$1} font=$fontSize measure=441 render=437',
         (tester) async {
           final value = fixture.$2;
           await tester.pumpWidget(productionTree(value, fontSize));
@@ -198,6 +200,7 @@ void main() {
           final productionStyle = measurementStyle(fontSize);
           final styleMatches = renderStyle == productionStyle;
           final widthMatches = render.constraints.maxWidth == renderWidth;
+          final measurementWidthMatches = measurementWidth == 441.0;
 
           final probes = makeProbes(value);
           final productionPainter = measurementPainter(value, fontSize);
@@ -210,7 +213,7 @@ void main() {
           final productionHeight = QuestionLayout.measureHeight(
             value,
             fontSize,
-            maxWidth: renderWidth,
+            maxWidth: measurementWidth,
             isBold: false,
             isItalic: false,
             textDirection: TextDirection.rtl,
@@ -235,7 +238,8 @@ void main() {
             'widthMatches=$widthMatches '
             'renderConstraints=${render.constraints} '
             'renderWidth=${render.constraints.maxWidth} '
-            'productionWidth=$renderWidth '
+            'measurementInset=$measurementHorizontalInset '
+            'measurementWidth=$measurementWidth '
             'direction=${render.textDirection}/TextDirection.rtl '
             'alignment=${render.textAlign}/TextAlign.right '
             'textScaler=${render.textScaler} '
@@ -268,6 +272,7 @@ void main() {
           // interpretable and the test must fail rather than infer a cause.
           expect(sourceTextMatches, isTrue);
           expect(widthMatches, isTrue);
+          expect(measurementWidthMatches, isTrue);
           expect(render.textDirection, TextDirection.rtl);
           expect(render.textAlign, TextAlign.right);
           expect(actualInputPainter.height, closeTo(render.size.height, 0.02));
