@@ -961,3 +961,6 @@ Counts overlap: vertical and horizontal differences are independent measurements
 All eight cases continue to report exactDiffs=0. This is a coordinate classification, not root-cause proof. Next: compute per-probe Δtop/Δbottom/Δleft/Δright and correlate by script/punctuation, then isolate candidate configuration variables. Production code remains untouched; PR #27 is not merged.
 
 Source: Run #705, Job ID 137218250005, test commit 529af572ab0bbeb043c5c61ec556f3ec4768ea15.
+## Run #705 — detailed per-probe coordinate table
+
+A machine-readable companion table is committed at [docs/offset_probe_deltas_run705.csv](../offset_probe_deltas_run705.csv). It preserves all **228 probe-results** and expands multi-box selections into **262 ordered box-level rows**. Each row reports Δtop, Δbottom, Δleft, and Δright as current measurement painter minus RenderParagraph, alongside fixture, font size, width, token, offset, script class, and box index/count. All 228 records parsed and all corresponding box counts matched; no records were dropped. Source coordinates in CI are rounded to 0.1 logical pixels. This is a quantitative displacement dataset, not root-cause proof. PR #27 remains open, draft, and unmerged; production source remains unchanged.
