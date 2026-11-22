@@ -739,3 +739,9 @@ The user requires that investigation itself be error-free to the greatest practi
 - Use controlled variable isolation plus confirmation/reversal replication before concluding causality; no diagnostic result authorizes production edits on its own.
 - Aim for zero avoidable errors, but do not promise impossibility. Any detected mistake must be transparently reported, contained, corrected and documented before continuing.
 - Current text-engine probe remains pending CI #678 verification. No production code edits, merge, or root-cause conclusion.
+
+
+## Handoff — CI #678 failed; isolate and correct diagnostic imports before retry (2026-11-22)
+- Run #678 (`45015823373`) completed failure in Analyze; Test/Build/Upload skipped. Log diagnostics on the new confirmatory probe: invalid URI `package:flutter_test/flutter.dart`, undefined `testWidgets`/`find`, and unresolved RenderParagraph type. The diagnostic test source has the typo in the Flutter test import; expected path is `package:flutter_test/flutter_test.dart`. It also needs an explicit Flutter rendering import for RenderParagraph (`package:flutter/rendering.dart`). The deprecation notice is info-level, not the failing cause.
+- This CI failure is a diagnostic-test source mistake only. It is **not evidence** about wrapping, Bidi, or letterSpacing. No tests executed and no geometry output is valid from #678.
+- Next: make only the import corrections after verifying against known working Flutter test imports, review the complete diff, run local checks if available before committing, then rerun CI. Do not alter production code or merge PR #27. Root cause remains unconfirmed.
