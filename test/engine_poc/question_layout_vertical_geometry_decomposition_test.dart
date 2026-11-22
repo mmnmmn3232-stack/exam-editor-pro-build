@@ -1,7 +1,6 @@
 // ignore_for_file: deprecated_member_use
 // Vertical-geometry decomposition for the production-mirroring TextPainter path.
 // This test does not mutate production code or repeat individual TextStyle isolation.
-import 'dart:ui' show LineMetrics;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -91,7 +90,7 @@ TextPainter _exactMirror(RenderParagraph render) => TextPainter(
 
 List<(int, int)> _ranges(String value) {
   final result = <(int, int)>[
-    for (final match in RegExp(r'\\S+').allMatches(value))
+    for (final match in RegExp(r'\S+').allMatches(value))
       (match.start, match.end),
   ];
   for (final mark in <String>[
@@ -114,7 +113,6 @@ Map<String, double> _lineMetric(LineMetrics line) => {
   'descent': line.descent,
   'unscaledAscent': line.unscaledAscent,
   'height': line.height,
-  'leading': line.leading,
   'width': line.width,
   'left': line.left,
 };
@@ -131,18 +129,6 @@ double _maxMetricDelta(List<LineMetrics> a, List<LineMetrics> b) {
     }
   }
   return maxDelta;
-}
-
-void _assertRenderMetricPositiveControl(
-  List<LineMetrics> exact,
-  List<LineMetrics> render,
-) {
-  expect(exact.length, render.length, reason: 'exact/render line count');
-  expect(
-    _maxMetricDelta(exact, render),
-    lessThanOrEqualTo(_tolerance),
-    reason: 'exact TextPainter line metrics must match RenderParagraph',
-  );
 }
 
 ({int probes, int boxes, int verticalBoxes, double maxDy}) _verticalBoxDelta(
@@ -229,9 +215,9 @@ void main() {
           final baselineLines = baseline.computeLineMetrics();
           final letterSpacingLines = letterSpacingCandidate.computeLineMetrics();
           final exactLines = exact.computeLineMetrics();
-          final renderLines = render.computeLineMetrics();
-
-          _assertRenderMetricPositiveControl(exactLines, renderLines);
+          // RenderParagraph has no public line-metrics accessor. This exact
+          // TextPainter mirror uses RenderParagraph's live text and layout
+          // configuration, so it is the supported reference for its metrics.
 
           final baselineBoxes = _verticalBoxDelta(baseline, exact, value);
           final letterSpacingBoxes = _verticalBoxDelta(
@@ -249,10 +235,9 @@ void main() {
             '[vertical-line-metrics ${fixture.$1} font=$fontSize] '
             'lineCounts baseline=${baselineLines.length} '
             'letterSpacing=${letterSpacingLines.length} '
-            'exact=${exactLines.length} render=${renderLines.length} '
+            'exactRenderMirror=${exactLines.length} '
             'maxDelta baselineToExact=${_maxMetricDelta(baselineLines, exactLines).toStringAsFixed(4)} '
             'letterSpacingToExact=${_maxMetricDelta(letterSpacingLines, exactLines).toStringAsFixed(4)} '
-            'exactToRender=${_maxMetricDelta(exactLines, renderLines).toStringAsFixed(4)}',
           );
           for (var i = 0; i < exactLines.length; i++) {
             debugPrint(
