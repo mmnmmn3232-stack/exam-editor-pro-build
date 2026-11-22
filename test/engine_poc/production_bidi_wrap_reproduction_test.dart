@@ -161,6 +161,19 @@ void main() {
     expect(paragraph.size.height, greaterThan(0));
   });
 
+  testWidgets('diagnostic: isolate RenderParagraph settings against manual painter', (tester) async {
+    for (final fixture in [
+      ('T05-02', _rtlFixtureT0502),
+      ('T05-03', _rtlFixtureT0503),
+    ]) {
+      await tester.pumpWidget(_productionQuestion(text: fixture.$2));
+      final paragraph = tester.renderObject<RenderParagraph>(
+        find.byKey(const Key('production-question-text')),
+      );
+      _dumpManualSettingVariants(fixture.$1, fixture.$2, paragraph);
+    }
+  });
+
   testWidgets('fixture geometry can be compared at nearby render widths',
       (tester) async {
     await tester.pumpWidget(_productionQuestion(
@@ -289,3 +302,40 @@ void _dumpParityIsolation(WidgetTester tester, String fixtureId, String text) {
   }
   matched.dispose();
 }
+
+// Diagnostic: apply each exposed RenderParagraph property independently to the
+// manual TextPainter. This is a screening experiment, not proof of causality.
+void _dumpManualSettingVariants(String fixtureId, String text, RenderParagraph p) {
+  final style = const TextStyle(
+    fontFamily: 'Arial',
+    fontSize: 15,
+    fontWeight: FontWeight.normal,
+    fontStyle: FontStyle.normal,
+    height: 1.45,
+  );
+  final variants = <String, TextPainter Function()>{
+    'manual-baseline': () => TextPainter(text: TextSpan(text: text, style: style), textDirection: TextDirection.rtl, textAlign: TextAlign.right),
+    'plus-textScaler': () => TextPainter(text: TextSpan(text: text, style: style), textDirection: TextDirection.rtl, textAlign: TextAlign.right, textScaler: p.textScaler),
+    'plus-maxLines': () => TextPainter(text: TextSpan(text: text, style: style), textDirection: TextDirection.rtl, textAlign: TextAlign.right, maxLines: p.maxLines),
+    'plus-locale': () => TextPainter(text: TextSpan(text: text, style: style), textDirection: TextDirection.rtl, textAlign: TextAlign.right, locale: p.locale),
+    'plus-strut': () => TextPainter(text: TextSpan(text: text, style: style), textDirection: TextDirection.rtl, textAlign: TextAlign.right, strutStyle: p.strutStyle),
+    'plus-widthBasis': () => TextPainter(text: TextSpan(text: text, style: style), textDirection: TextDirection.rtl, textAlign: TextAlign.right, textWidthBasis: p.textWidthBasis),
+    'plus-textHeightBehavior': () => TextPainter(text: TextSpan(text: text, style: style), textDirection: TextDirection.rtl, textAlign: TextAlign.right, textHeightBehavior: p.textHeightBehavior),
+  };
+  for (final entry in variants.entries) {
+    final painter = entry.value()..layout(maxWidth: p.constraints.maxWidth);
+    final metrics = painter.computeLineMetrics();
+    debugPrint('[$fixtureId-${entry.key}] lineCount=${metrics.length}');
+    for (var i = 0; i < metrics.length; i++) {
+      final m = metrics[i];
+      debugPrint('[$fixtureId-${entry.key}] line ${i+1}: left=${m.left.toStringAsFixed(2)} width=${m.width.toStringAsFixed(2)} baseline=${m.baseline.toStringAsFixed(2)} height=${m.height.toStringAsFixed(2)}');
+    }
+    final indices = fixtureId == 'T05-03' ? [23, 44, 55, 56, 90, 94, 112, 113] : [68, 86, 149];
+    for (final index in indices) {
+      final boxes = painter.getBoxesForSelection(TextSelection(baseOffset: index, extentOffset: index+1));
+      debugPrint('[$fixtureId-${entry.key}] selection@index boxes=${boxes.map((b) => '(${b.left.toStringAsFixed(2)},${b.top.toStringAsFixed(2)}-${b.right.toStringAsFixed(2)},${b.bottom.toStringAsFixed(2)})').join(';')}');
+    }
+    painter.dispose();
+  }
+}
+
