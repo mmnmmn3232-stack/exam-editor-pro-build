@@ -145,13 +145,15 @@ List<(int, int)> _wordRanges(String value) => [
     var wordDiffers = false;
     for (var i = 0; i < a.length; i++) {
       boxes++;
+      final aRect = a[i].toRect();
+      final bRect = b[i].toRect();
       final deltas = <String, double>{
-        'left': (a[i].left - b[i].left).abs(),
-        'top': (a[i].top - b[i].top).abs(),
-        'right': (a[i].right - b[i].right).abs(),
-        'bottom': (a[i].bottom - b[i].bottom).abs(),
-        'width': (a[i].width - b[i].width).abs(),
-        'height': (a[i].height - b[i].height).abs(),
+        'left': (aRect.left - bRect.left).abs(),
+        'top': (aRect.top - bRect.top).abs(),
+        'right': (aRect.right - bRect.right).abs(),
+        'bottom': (aRect.bottom - bRect.bottom).abs(),
+        'width': (aRect.width - bRect.width).abs(),
+        'height': (aRect.height - bRect.height).abs(),
       };
       for (final delta in deltas.values) {
         if (delta > maxDelta) maxDelta = delta;
