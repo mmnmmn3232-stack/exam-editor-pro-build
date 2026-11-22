@@ -1019,3 +1019,11 @@ The native text-engine starter test file is on PR branch `phase-2/native-flutter
 ## Update — Follow-up CI run located (2026-11-22)
 - Verified CI #669 run ID `45013735020` for the test-only syntax-fix commit `7883f274d21c0ab10cf00c4d19098ddaf66dddcb`; status is `in_progress`.
 - PR #27 confirmed open, draft, unmerged. Await run completion before extracting style matrix measurements; no geometry conclusions yet.
+
+ 
+## Update — confirmatory letterSpacing/height isolation probe (2026-11-22)
+- Added a focused, diagnostic-only test file `test/engine_poc/letter_spacing_confirmatory_isolation_test.dart` on branch `phase-2/textpainter-parity-isolation`, commit `3b2ca3208f754062db42b18d627603b95177b205`. It probes T05-02 and T05-03 with baseline style, `letterSpacing=0.3`, and `letterSpacing=0.3 + height=1.4`, recording live RenderParagraph selection-box line rectangles and punctuation boxes. This isolates horizontal letter-spacing effects from the vertical height change.
+- CI #674 (`45015513096`) failed at Analyze; Test and Build were skipped. The failure was confined to the newly added diagnostic file (a malformed closing parenthesis caused parse/URI cascade plus lint diagnostics). No application/production files touched.
+- Corrected formatting and test syntax in commit `98e8f807cbb3ca0dda0254180d941c11b891766d`. The PR head is now this commit. CI #675 (`45015663377`) was verified `in_progress` at the latest check; results pending.
+- This experiment is **not yet evidence** until CI completes and logs are examined. No production repair is proposed, no merge, no Phase 2 closure, and no root-cause claim.
+- Next: inspect #675; if green, compare line count/geometry and punctuation-box changes across the three controlled variants on both fixtures. If Analyze fails, correct only the test file and repeat CI.
