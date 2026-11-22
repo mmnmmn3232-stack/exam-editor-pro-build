@@ -1014,3 +1014,8 @@ The native text-engine starter test file is on PR branch `phase-2/native-flutter
 - Corrected both diagnostics-only issues in commit `7883f274d21c0ab10cf00c4d19098ddaf66dddcb` on `phase-2/textpainter-parity-isolation`. No production files changed.
 - PR #27 verified open, draft, unmerged, head now `7883f274d21c0ab10cf00c4d19098ddaf66dddcb`. The commit-workflow wrapper did not return a run for this new commit; the follow-up CI status still needs locating/checking.
 - Matrix findings are not yet available: CI #666 never reached tests. Next: locate CI triggered for the syntax-fix commit, inspect its results/logs, then continue matrix analysis and explicitly compare original TextSpan tree vs flattened span.
+
+
+## Update — Follow-up CI run located (2026-11-22)
+- Verified CI #669 run ID `45013735020` for the test-only syntax-fix commit `7883f274d21c0ab10cf00c4d19098ddaf66dddcb`; status is `in_progress`.
+- PR #27 confirmed open, draft, unmerged. Await run completion before extracting style matrix measurements; no geometry conclusions yet.
