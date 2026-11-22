@@ -702,3 +702,20 @@ No production source changes. No merge to `main`. PR #27 remains open and unmerg
 - The next CI run must validate the input-provenance test first. Measurement input width is 441; actual render width is 437. The letterSpacing confirmation remains deferred until provenance results are reviewed.
 
 No production source changes. No merge to `main`. PR #27 remains open and unmerged. Root cause remains **UNCONFIRMED**.
+
+
+## تحديث تسليم التحقيق — CI Run #724 (2026-11-22)
+
+Run #724: https://github.com/Xhdkxnnd/exam-editor-pro/actions/runs/45056275413
+- فرع التحقيق: `phase-2/textpainter-parity-isolation`
+- head tested: `e57fb006a4fdf649bb99b8ad28b3c1d8ba48d1f0`
+- Analyze / Test / Build APK / Upload APK: success؛ 87 tests passed.
+- اختبار input provenance اجتاز الحالات الأربع T05-02/T05-03 عند font 15/18.
+- Positive control صالح: TextPainter المعاد بناؤه من مدخلات RenderParagraph طابق ارتفاعه وصناديق الكلمات/الترقيم ضمن tolerance 0.02؛ النص مطابق حرفياً.
+- اختلافات المدخلات المؤكدة: measurement width=441 مقابل render width=437؛ TextStyle مختلف (نمط القياس يرث، بينما RenderParagraph يحسم Arial وletterSpacing=0.3 وbaseline alphabetic وleadingDistribution even وغيرها)؛ locale القياس null مقابل RenderParagraph en_US.
+- النتائج: probe diffs 28/28، 28/28، 29/29، 29/29. فروق صناديق أفقية/رأسية على الترتيب 29/29، 29/29، 36/36، 37/37؛ shapeDiffs=0. helper أعلى من production TextPainter بـ12px في الحالات الأربع، مع تساوي line counts.
+- الاستنتاج: اختلاف المدخلات مثبت، لكن لم يُثبت بعد أي عامل منها سببياً. Root cause UNCONFIRMED.
+- الخطوة التالية: عزل العرض، TextStyle، وlocale كل على حدة في اختبارات تشخيصية، مع عدم تغيير كود الإنتاج. تجربة letterSpacing التأكيدية مؤجلة.
+- قيود ثابتة: لا تعديل إنتاجي، لا دمج إلى main، ولا إعلان عن الجاني قبل اختبار سببي قابل للتكرار.
+
+راجع قسم "نتائج Input Provenance — CI Run #724" في `docs/ROOT_CAUSE_INVESTIGATION.md` لجدول النتائج والتفسير الكامل.
