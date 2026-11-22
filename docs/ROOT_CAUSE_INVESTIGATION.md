@@ -532,3 +532,38 @@ Root cause remains **UNCONFIRMED**. No production source changes. No merge to `m
 - لم يتغير عدد الأسطر أو ارتفاع TextPainter خلال هذا الاختبار.
 
 هذا دليل سببي قوي على أن فرق العرض 441 مقابل 437 يفسر اختلاف هندسة الصناديق في تجربة العزل عندما تكون بقية مدخلات النص مطابقة لمدخلات RenderParagraph. لكنه لا يثبت أن العرض هو العامل الوحيد في مسار الإنتاج؛ لأن اختبار input provenance أظهر أيضاً اختلاف TextStyle وlocale، كما أن تجربة width-only تستخدم مدخلات نمط RenderParagraph لا نمط القياس الإنتاجي. لذلك يجب عزل TextStyle وlocale بشكل مستقل قبل حسم كامل السبب الجذري.
+
+
+## إعداد عزل TextStyle وLocale عند عرض ثابت 437px — 2026-11-22
+
+أُضيف الاختبار التشخيصي:
+`test/engine_poc/question_layout_style_locale_isolation_test.dart`
+
+Commit إنشاء الاختبار: `ce6132a7699323505ab8fc50d61006c7f67eee85`.
+Commit تصحيح Regex لاستخراج الكلمات: `62eb74984942289354442f7e65e0b498d549732e`.
+
+### تصميم التجربة
+
+- العرض ثابت عند 437px في جميع الـpainters، وهو عرض RenderParagraph الفعلي الذي تحققت مطابقته في تجربة width-only.
+- الحالات: T05-02 وT05-03 × fontSize 15 و18.
+- TextStyle baseline هو النمط المستخدم في القياس (`fontSize`, `height`, `fontWeight`, `fontStyle`).
+- TextStyle candidate هو `render.text.style` الفعلي الملتقط من RenderParagraph.
+- Locale baseline هو null كما في مسار القياس، وLocale candidate هو `render.locale` الفعلي (المتوقع en_US).
+
+### التجارب المفصولة
+
+A. **TextStyle وحده:** مقارنة measurement style مع RenderParagraph style مع تثبيت Locale على قيمة RenderParagraph في الطرفين.
+
+B. **Locale وحده:** مقارنة null مع RenderParagraph locale مع تثبيت TextStyle على measurement style في الطرفين.
+
+C. **التفاعل:** مصفوفة 2×2 تجمع (measurement/render TextStyle) مع (null/render Locale)، بعد تسجيل نتيجتي A وB منفصلتين.
+
+### ضوابط الصلاحية
+
+- positive control يعيد بناء TextPainter من RenderParagraph style وlocale وإعدادات الفقرة والعرض 437، ويجب أن يطابق صناديق RenderParagraph ضمن tolerance 0.02 قبل تفسير أي مرشح.
+- كل تركيبة تُنشأ مرتين للتحقق من ثبات الهندسة ضمن 0.001.
+- يسجل كل اختبار probeDiffs وhorizontalDiffs وverticalDiffs وshapeDiffs وmaxDx وmaxDy وعدد الأسطر وفرق الارتفاع.
+- لا تُفرض نتيجة تطابق على أي candidate؛ الاختبار يرصد الفروق ولا يعلن السبب.
+- لا يتضمن الاختبار تغيير letterSpacing منفرداً، ولا يعدّل أي ملف إنتاجي.
+
+**الحالة: أُعد الاختبار وصُحح Regex الخاص بتقسيم الكلمات؛ CI لم يُشغّل بعد على head الجديد.** لا توجد نتائج تجريبية حتى الآن. لا تعديل إنتاجي، لا دمج إلى main، والسبب الجذري UNCONFIRMED. بعد نجاح Analyze وTest، تُراجع سجلات style-only وlocale-only أولاً، ثم interaction matrix. لا تُشغّل تجربة letterSpacing التأكيدية قبل هذه المراجعة.
