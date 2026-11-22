@@ -1,3 +1,4 @@
+// ignore_for_file: prefer_interpolation_to_compose_strings
 // Diagnostic-only input-provenance test.
 // Compares the exact TextPainter inputs created by QuestionLayout with the
 // effective inputs exposed by the live production-like RenderParagraph.
