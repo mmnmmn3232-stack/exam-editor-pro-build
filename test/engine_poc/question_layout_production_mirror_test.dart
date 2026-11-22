@@ -1,6 +1,6 @@
 // Integration diagnostic: exercise the actual ExamEditorPage question widget.
 // Production sources are imported but not modified.
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:professional_exam_editor/features/editor/exam_editor_page.dart';
@@ -27,7 +27,15 @@ ExamDocument fixtureDocument(String value, double fontSize) => ExamDocument(
         x: 58,
         y: 265.5,
         width: 475,
-        height: 180,
+        height: QuestionLayout.measureHeight(
+          value,
+          fontSize,
+          maxWidth: measurementWidth,
+          isBold: false,
+          isItalic: false,
+          textDirection: TextDirection.rtl,
+          textAlign: TextAlign.right,
+        ),
         content: value,
         fontSize: fontSize,
       ),
@@ -64,6 +72,19 @@ TextPainter renderMirror(RenderParagraph render) => TextPainter(
 List<(int, int)> wordRanges(String value) => [
   for (final m in RegExp(r'\S+').allMatches(value)) (m.start, m.end),
 ];
+
+int renderedLineCount(RenderParagraph render, String value) {
+  final boxes = render.getBoxesForSelection(
+    TextSelection(baseOffset: 0, extentOffset: value.length),
+  );
+  final tops = <double>[];
+  for (final box in boxes) {
+    if (!tops.any((top) => (top - box.top).abs() <= 0.5)) {
+      tops.add(box.top);
+    }
+  }
+  return tops.length;
+}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -102,7 +123,9 @@ void main() {
           'measureHeight=${measured.height} renderHeight=${render.size.height} '
           'exactMirrorHeight=${exact.height} '
           'measureLines=${measured.computeLineMetrics().length} '
-          'renderLines=${exact.computeLineMetrics().length}',
+          'renderSelectionLines=${renderedLineCount(render, value)} '
+          'exactMirrorLines=${exact.computeLineMetrics().length} '
+          'renderMaxHeight=${render.constraints.maxHeight}',
         );
 
         var measureDiffs = 0;
@@ -135,7 +158,14 @@ void main() {
 
         expect(render.constraints.maxWidth, closeTo(437, 0.02));
         expect(exactDiffs, 0);
-        expect(exact.height, closeTo(render.size.height, 0.02));
+        // RenderParagraph.size is constrained by its parent and may be smaller
+        // than the paragraph's intrinsic TextPainter height. Compare line
+        // geometry directly instead of treating the constrained box height
+        // as the paragraph's intrinsic height.
+        expect(
+          exact.computeLineMetrics().length,
+          renderedLineCount(render, value),
+        );
         expect(
           QuestionLayout.measureHeight(
             value, fontSize, maxWidth: measurementWidth,
