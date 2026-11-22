@@ -437,3 +437,15 @@ Dispatch Flutter CI for the current PR head `a90101c52a38dbce5f29a1ead0919e41157
 - Eight-stage status: Stage 1 remains closed; Stage 4 is now actively being investigated but remains open; Stages 2 and 3 remain open because full parity has not been achieved; Stage 7 remains open and root cause is **UNCONFIRMED**. Stages 5 and 6 remain as previously recorded; Stage 8 has not started.
 - **Next controlled experiment:** preserve width 437 and all other settings; test the effective `letterSpacing=0.25` alone in a separate production-mirroring/confirmatory case and repeat it. Separately investigate the residual vertical differences, including `leadingDistribution`, without combining factors prematurely. Inspect the T05-03/font-15 probe responsible for the extreme horizontal delta. Do not change production code or merge.
 - Restrictions remain: no production source changes, no merge to `main`, PR #27 remains open/unmerged.
+
+
+## Confirmatory production-mirroring test prepared — letterSpacing only (2026-11-22)
+
+- Added `test/engine_poc/question_layout_letter_spacing_confirmation_test.dart` in commit `a69f40e3ef0e3d9e1ad796da3be02dfeb2f60bc7`; corrected its package import in commit `5f2d958944e75c5cf74aee635743542121c08602`.
+- This is a diagnostic-only test. It reconstructs the production question widget width chain (475 element width minus 10 outer padding and 28 question padding = **437 RenderParagraph width**) and uses the same Arabic RTL/right-aligned question text style as the production question path.
+- The baseline painter mirrors the actual `QuestionLayout.measureHeight` TextPainter configuration. The sole candidate change is explicit `letterSpacing=0.25`, sourced from the effective `RenderParagraph` style. No font family, baseline, leading distribution, line height, direction, alignment, strut, scaler, locale, or width factor is varied.
+- Fixtures/font sizes: T05-02 and T05-03 at 15 and 18. For every case, the test checks the exact RenderParagraph-derived positive control, verifies the production helper's returned height against the reconstructed baseline painter, and repeats both baseline and candidate geometry independently.
+- Horizontal and vertical box-edge differences, shape/probe differences, maxDx/maxDy, line counts and height changes are reported separately. Vertical differences are measured as residuals only; no vertical style property is changed in this experiment.
+- CI has **not yet validated** this new test. Await a pull-request CI run for the corrected test head, then inspect Analyze/Test logs and every `letter-spacing-baseline` and `letter-spacing-candidate` record.
+- Interpretation remains pending. Even if horizontal diffs reach zero again, that establishes only repeatable horizontal parity in these production-mirroring fixtures; vertical and probe residuals must be assessed separately. No root cause is declared.
+- Restrictions: no production source changes, no merge to `main`; PR #27 remains open and unmerged.
