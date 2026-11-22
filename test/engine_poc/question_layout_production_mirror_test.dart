@@ -1,59 +1,38 @@
-// Diagnostic mirror of the production question layout tree.
-// No production source is modified by this test.
+// Integration diagnostic: exercise the actual ExamEditorPage question widget.
+// Production sources are imported but not modified.
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:professional_exam_editor/features/editor/exam_editor_page.dart';
 import 'package:professional_exam_editor/features/editor/question_layout.dart';
+import 'package:professional_exam_editor/models/exam_document.dart';
 
 const fixtures = <(String, String)>[
   ('T05-02', 'هذا نص عربي للاختبار يتضمن English phrase that wraps across the line, then punctuation. ونكمل بالعربية بعد ذلك حتى تظهر علامات الترقيم عند حدود السطر.'),
   ('T05-03', 'راجع العبارة (Version 1.0) ثم اكتب "Français: très bien." وبعدها تابع بالعربية مع الأقواس [A/B] وعلامة النسبة 25%.'),
 ];
-const questionWidth = 475.0;
-const measurementWidth = questionWidth - 34.0;
-const paragraphKey = Key('production-mirror-question');
+const measurementWidth = 441.0;
 
-Widget buildMirror(String value, double fontSize) => MaterialApp(
-  theme: ThemeData(useMaterial3: true, fontFamily: 'Arial'),
-  home: Directionality(
-    textDirection: TextDirection.rtl,
-    child: Scaffold(
-      body: SizedBox(
-        width: 595,
-        height: 842,
-        child: Stack(children: [
-          Positioned(
-            left: 58, top: 265.5, width: questionWidth, height: 180,
-            child: GestureDetector(
-              child: Container(
-                alignment: Alignment.centerRight,
-                padding: const EdgeInsets.all(5),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 14),
-                  child: SizedBox(
-                    width: double.infinity,
-                    child: Text(
-                      value,
-                      key: paragraphKey,
-                      textDirection: TextDirection.rtl,
-                      textAlign: TextAlign.right,
-                      style: TextStyle(
-                        color: Colors.black,
-                        fontSize: fontSize,
-                        fontWeight: FontWeight.normal,
-                        fontStyle: FontStyle.normal,
-                        height: 1.45,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ]),
+ExamDocument fixtureDocument(String value, double fontSize) => ExamDocument(
+  id: 'production-mirror',
+  title: 'Diagnostic',
+  subject: '',
+  createdAt: DateTime(2026),
+  examLanguage: 'ar',
+  pages: [
+    ExamPage(elements: [
+      ExamElement(
+        id: 'question-1',
+        type: 'question',
+        x: 58,
+        y: 265.5,
+        width: 475,
+        height: 180,
+        content: value,
+        fontSize: fontSize,
       ),
-    ),
-  ),
+    ]),
+  ],
 );
 
 TextPainter measurementPainter(String value, double fontSize) => TextPainter(
@@ -90,17 +69,27 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   for (final fixture in fixtures) {
     for (final fontSize in <double>[15, 18]) {
-      testWidgets('production mirror ${fixture.$1} font=$fontSize', (tester) async {
+      testWidgets('actual production page ${fixture.$1} font=$fontSize', (tester) async {
+        tester.view.physicalSize = const Size(900, 1200);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+
         final value = fixture.$2;
-        await tester.pumpWidget(buildMirror(value, fontSize));
-        final render = tester.renderObject<RenderParagraph>(find.byKey(paragraphKey));
+        await tester.pumpWidget(MaterialApp(
+          theme: ThemeData(useMaterial3: true, fontFamily: 'Arial'),
+          home: ExamEditorPage(document: fixtureDocument(value, fontSize)),
+        ));
+
+        // The paragraph is built by ExamEditorPage._elementContent().
+        final render = tester.renderObject<RenderParagraph>(find.text(value));
         final measured = measurementPainter(value, fontSize);
         final exact = renderMirror(render);
 
         debugPrint(
           '[production-mirror ${fixture.$1} font=$fontSize] '
-          'questionWidth=$questionWidth measurementMaxWidth=$measurementWidth '
-          'constraints=${render.constraints} renderSize=${render.size} '
+          'renderConstraints=${render.constraints} renderSize=${render.size} '
+          'measurementMaxWidth=$measurementWidth '
           'direction=${render.textDirection} align=${render.textAlign} '
           'effectiveStyle=${render.text.style} textScaler=${render.textScaler} '
           'locale=${render.locale} strutStyle=${render.strutStyle} '
@@ -142,6 +131,7 @@ void main() {
           'measurementDiffs=$measureDiffs exactRenderMirrorDiffs=$exactDiffs',
         );
 
+        expect(render.constraints.maxWidth, closeTo(437, 0.02));
         expect(exactDiffs, 0);
         expect(exact.height, closeTo(render.size.height, 0.02));
         expect(
