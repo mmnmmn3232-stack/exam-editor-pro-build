@@ -253,7 +253,7 @@ void main() {
 
           for (final entry in candidates.entries) {
             final first = _painter(value, entry.value);
-            final second = _painter(value, fontSize, entry.value);
+            final second = _painter(value, entry.value);
             _expectRepeatable(first, second, probes);
             final metrics = _compare(first, render, probes);
             debugPrint(
