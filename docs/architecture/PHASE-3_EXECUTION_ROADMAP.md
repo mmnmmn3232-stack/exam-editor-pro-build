@@ -152,3 +152,18 @@ The unified Source 02 list's Section 2 is tracked here as a distinct set of Phas
 - support text and numeric cell values within the column and numeric aggregation only when its behavior is confirmed against the source and tested.
 
 Acceptance must verify correct target-column identity, row/cell alignment, data preservation on copy/replace, invalid/empty clipboard handling, save/reopen, RTL/content fidelity, undo/recovery if supported, and pagination/PDF/print integrity. Do not infer an aggregation rule from ambiguous footage or implement an unverified numeric behavior. Phase 3 remains a closed planning document; this addition does not open the phase.
+
+### 10.6 Source 02 — matching-question workflow and feature completion list
+
+**Universal rule (user-approved):** The editing method and explicit edit-confirmation interaction must be consistent across **all question types**. A single tap selects an object; it does not open edit mode. Selection reveals the pencil/edit affordance, and pressing that affordance is the explicit action to enter edit mode. Apply the common model to text, images, tables and question objects, while allowing content-specific controls. Verify this across all supported question types—not just «صل».
+
+
+**Implementation work items from the unified visual/audio extraction (avoid duplicating the table foundation and explicit column-operation work already listed in 10.1 and 10.5; these are additive clarifications):**
+- Matching question («صل»): create its question/header content, insert a two-column matching table, set row/column counts (example shown: two columns and five rows), and add rows from the table's bottom add control.
+- Add/insert question content or objects relative to nearby content using above/below/right/left placement where the workflow supports it; delete selected objects; extend question paragraphs/elements with add controls; confirm or cancel edits.
+- Table/column/row formatting controls: palette-based background choice and clear/no-color; border thickness and color; corner rounding; text direction; font family, size, weight/thickness and color; element dimensions/length; inside/outside spacing and per-side spacing (right/left/top/bottom/all), including numeric fields and slider controls.
+- Table editor screen affordances: title entry, help, back, editing tools, numeric input/keypad, add, confirm and cancel. Implement behavior only where verified; icons alone do not imply additional undocumented capabilities.
+- Paper navigation and preview: first/second page tabs, final paper preview and zoom. Ensure edited content appears in preview and output.
+
+**Acceptance and evidence:** Test creation, selection/edit/confirm/cancel, table sizing, add-row, independent column/row/element targeting, formatting and spacing, copy/replace and deletion as applicable; save/reopen and recovery; consistent edit-mode interaction across every supported question type; RTL; pagination; preview; PDF/print fidelity; and preservation of data/style/assets/relationships. Track test evidence, not just UI presence. Any unclear option (including numeric aggregation) remains unimplemented until its semantics are confirmed.
+
