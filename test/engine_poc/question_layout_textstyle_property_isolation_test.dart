@@ -13,7 +13,6 @@ const _fixtures = <(String, String)>[
   ('T05-03', 'راجع العبارة (Version 1.0) ثم اكتب "Français: très bien." وبعدها تابع بالعربية مع الأقواس [A/B] وعلامة النسبة 25%.'),
 ];
 const _paragraphWidth = 475.0;
-const _measurementWidth = 441.0;
 const _renderWidth = 437.0;
 const _tolerance = 0.02;
 
@@ -122,7 +121,7 @@ class _Delta {
   @override
   String toString() => 'probeDiffs=$probes horizontalDiffs=$horizontal '
       'verticalDiffs=$vertical shapeDiffs=$shape '
-      'maxDx=\${maxDx.toStringAsFixed(3)} maxDy=\${maxDy.toStringAsFixed(3)}';
+      'maxDx=${maxDx.toStringAsFixed(3)} maxDy=${maxDy.toStringAsFixed(3)}';
 }
 
 _Delta _comparePainters(TextPainter a, TextPainter b, String value) {
@@ -225,7 +224,7 @@ void main() {
   for (final fixture in _fixtures) {
     for (final fontSize in <double>[15, 18]) {
       testWidgets(
-        'Production Mirror TextStyle property isolation \${fixture.$1} font=$fontSize',
+        'Production Mirror TextStyle property isolation ${fixture.$1} font=$fontSize',
         (tester) async {
           tester.view.physicalSize = const Size(900, 1200);
           tester.view.devicePixelRatio = 1;
@@ -253,8 +252,8 @@ void main() {
 
           final baselineParity = _comparePainters(baseline, exact, value);
           debugPrint(
-            '[style-property-input \${fixture.$1} font=$fontSize] '
-            'width=\${render.constraints.maxWidth} locale=$actualLocale '
+            '[style-property-input ${fixture.$1} font=$fontSize] '
+            'width=${render.constraints.maxWidth} locale=$actualLocale '
             'baselineStyle=$baselineStyle actualStyle=$actualStyle '
             'baselineToExact=$baselineParity',
           );
@@ -273,8 +272,8 @@ void main() {
             final fromBaseline = _comparePainters(baseline, candidate, value);
             final toExact = _comparePainters(candidate, exact, value);
             debugPrint(
-              '[style-property \${fixture.$1} font=$fontSize] '
-              '\${mutation.name} fromBaseline=$fromBaseline toExact=$toExact '
+              '[style-property ${fixture.$1} font=$fontSize] '
+              '${mutation.name} fromBaseline=$fromBaseline toExact=$toExact '
               'candidateStyle=$candidateStyle',
             );
             if (fromBaseline.hasDifference) {
@@ -301,17 +300,17 @@ void main() {
               );
               _assertRepeatable(pair, pairRepeat, value);
               debugPrint(
-                '[style-property-pair \${fixture.$1} font=$fontSize] '
-                '\${first.name}+\${second.name} '
-                'fromBaseline=\${_comparePainters(baseline, pair, value)} '
-                'toExact=\${_comparePainters(pair, exact, value)}',
+                '[style-property-pair ${fixture.$1} font=$fontSize] '
+                '${first.name}+${second.name} '
+                'fromBaseline=${_comparePainters(baseline, pair, value)} '
+                'toExact=${_comparePainters(pair, exact, value)}',
               );
               painters.addAll([pair, pairRepeat]);
             }
           }
           debugPrint(
-            '[style-property-effective \${fixture.$1} font=$fontSize] '
-            '\${effective.map((item) => item.name).join(',')}',
+            '[style-property-effective ${fixture.$1} font=$fontSize] '
+            '${effective.map((item) => item.name).join(',')}',
           );
 
           for (final painter in painters) {
