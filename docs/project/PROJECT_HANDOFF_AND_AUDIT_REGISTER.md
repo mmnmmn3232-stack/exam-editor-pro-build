@@ -650,3 +650,11 @@ Added a diagnostic-only test on branch `phase-2/textpainter-parity-isolation` to
 - New CI Run #643 / run ID `45007601433` is in progress; job `verify` was last seen at Flutter setup. Await its result before proceeding.
 - Updated test commit: `ad1305a6d674e7b11ebd9caa52134aab2389b8f2`.
 - Preserve the isolation-only scope: no production edits, no repair, no merge. On successful analyze/tests, capture T05-02 and T05-03 output and compare line rects, matched-painter metrics, and punctuation selection boxes. If failure, diagnose the test/workflow only and record before any further step.
+
+## Handoff — Run #643 success and next isolation stage (2026-11-22)
+- Verified CI Run #643 (45007601433): success. Flutter analyze reports No issues found; test suite reports 40 tests passed; release APK built and artifact upload completed. PR #27 remains draft/open and unmerged.
+- Key finding: RenderParagraph live selection-box geometry and the matched TextPainter rebuilt from exposed RenderParagraph configuration agree for T05-02 and T05-03; matched line metrics/baselines also align. The prior manual TextPainter still diverges.
+- T05-02: six lines in all; manual painter line 2–4 left/width geometry differs, and punctuation selection boxes are consistently vertically +1.68 px; line 5–6 horizontal geometry match.
+- T05-03: five lines in all; manual geometry substantially changes line distribution (line 1 width 435 vs 392.75; line 5 width 60 vs 166). Dot at index 55 and quote at 56 move from matched/live top≈47.63 (line 3) to manual top≈27.31 (line 2), about 20.32 px. Other punctuation also differs.
+- Current diagnosis: mismatch is narrowed to the manually configured TextPainter configuration/path relative to the RenderParagraph-matched configuration. The exact causal property (or combination) remains unisolated; this is not a proven engine/Bidi bug.
+- Next: run a one-variable-at-a-time diagnostic experiment to identify which manual-vs-matched settings cause the observed divergence. Capture numerical before/after results, keep both fixtures and punctuation boxes. No production fix, no production/template changes, and no merge until the specific cause is demonstrated.
