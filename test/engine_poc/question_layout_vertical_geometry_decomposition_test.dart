@@ -88,24 +88,6 @@ TextPainter _exactMirror(RenderParagraph render) => TextPainter(
   textHeightBehavior: render.textHeightBehavior,
 )..layout(maxWidth: render.constraints.maxWidth);
 
-List<(int, int)> _ranges(String value) {
-  final result = <(int, int)>[
-    for (final match in RegExp(r'\S+').allMatches(value))
-      (match.start, match.end),
-  ];
-  for (final mark in <String>[
-    '.', ',', ':', ';', '!', '?', '،', '؛', '؟', '(', ')', '[', ']', '"', '%',
-  ]) {
-    var from = 0;
-    while (true) {
-      final index = value.indexOf(mark, from);
-      if (index < 0) break;
-      result.add((index, index + mark.length));
-      from = index + mark.length;
-    }
-  }
-  return result;
-}
 
 Map<String, double> _lineMetric(LineMetrics line) => {
   'baseline': line.baseline,
