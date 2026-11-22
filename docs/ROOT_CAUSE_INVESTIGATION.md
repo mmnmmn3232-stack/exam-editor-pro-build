@@ -466,3 +466,15 @@ The next experiment was deliberately redirected to answer the prior question fir
 - The separate `letterSpacing=0.25` confirmation test remains on hold until this provenance test has passed and its logs have been reviewed.
 
 Stage status is unchanged: Stage 1 closed; Stages 2 and 3 remain open; Stage 4 is active but open; Stage 7 remains open with root cause **UNCONFIRMED**. No production source changes. No merge to `main`. PR #27 remains open and unmerged.
+
+
+## 23. Run #723 analyzer failure and diagnostic-only lint correction (2026-11-22)
+
+- [Run #723](https://github.com/Xhdkxnnd/exam-editor-pro/actions/runs/45055309831) ran on the earlier branch head `7c51a24c7eaa456c6b41b1edcb69ba6f28d0bede`; it predates the input-provenance diagnostic and does not validate it.
+- Flutter setup, Android scaffold, dependency resolution all succeeded. Analyze failed because the existing `question_layout_letter_spacing_confirmation_test.dart` emitted `prefer_interpolation_to_compose_strings` info-level lints, which the workflow treats as blocking. Test, APK build and upload were skipped. No letterSpacing candidate result was produced.
+- Added a file-level ignore for that specific lint to the diagnostic-only letterSpacing test, and the same narrow ignore to the new input-provenance test to prevent the same test-harness-only issue. No production source was changed.
+- The corrected input-provenance test head is now `4fe848b09bca08611fdb425298bb93276f486bd4`. CI validation remains pending for this head.
+- Run #723 is a test-harness lint failure only; it provides no evidence for or against either input mismatch or Flutter layout-path behavior.
+- The letterSpacing confirmation remains on hold. First run and review the input-provenance test, with measurement width 441 and render width 437 kept distinct.
+
+Root cause remains **UNCONFIRMED**. No production source changes. No merge to `main`. PR #27 remains open and unmerged.
