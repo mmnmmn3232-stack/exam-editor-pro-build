@@ -620,3 +620,12 @@ Phase 2 continues to track architectural preparation and the mandatory E3/E5 Web
 - Phase 3: `docs/architecture/PHASE-3_EXECUTION_ROADMAP.md`, section **10.6 — Source 02 matching-question workflow and feature completion list**. Includes the universal edit-pencil rule across all question types, matching-table creation workflow, object placement, formatting/spacing, editor affordances, paper preview/zoom, and acceptance evidence. Verified after update.
 - Branch: `phase-2-engine-map`. Phase 2 file content SHA: `f4e4f062ae433adfec0c9f84fbab4ab762cb0487`. Phase 3 file content SHA: `93e595dced1a856d6e2c433d77cc0183256b7626`.
 - Confirmed both sections exist on branch read-back. These are planning/documentation additions only: Phase 2 remains open; Phase 3 remains closed/not opened; no source-code or feature implementation was performed.
+
+
+## Update — Text Engine diagnostic isolation in progress (2026-11-22)
+
+The confirmed Run #583 (CI passed; 39 tests) revealed a limitation in the original comparison: the RenderParagraph-labeled route rebuilds a TextPainter from RenderParagraph properties rather than collecting RenderParagraph's direct line metrics. The manual TextPainter route uses a separately authored TextSpan/style and does not copy every exposed paragraph setting. T05-02 has equal six-line counts and relatively small horizontal differences with a consistent 1.68 px baseline shift; T05-03 has equal five-line counts but large per-line width/left-position differences and punctuation placement disagreements (period at index 55 and quote at 56 move vertically by about one line). These observations are signals, not a proven cause.
+
+**Next experiment, intentionally diagnostic only:** record actual RenderParagraph.computeLineMetrics(), reconstruct a TextPainter with RenderParagraph's exposed text, direction, alignment, scaler, locale, strut, width basis, height behavior and width constraint, and retain the existing manual TextPainter as the third path. Compare line geometry and punctuation boxes in T05-02/T05-03; note API properties that cannot be replicated. Do not modify production engine or template.
+
+Branch created: `phase-2/textpainter-parity-isolation`. Investigation not yet completed; no fix made.
