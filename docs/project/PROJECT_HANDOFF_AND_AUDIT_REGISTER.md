@@ -772,3 +772,16 @@ Run #724: https://github.com/Xhdkxnnd/exam-editor-pro/actions/runs/45056275413
 - This verifies the input mismatch in the actual widget path, not the causal contribution of each input. The test logs `measurementDiffs` but does not assert it is nonzero; interpret these as observed diagnostics, with exact-mirror assertions providing the harness validity check.
 - **Next action:** isolate actual production-path width, TextStyle, and locale independently with the exact RenderParagraph positive control; then re-run the minimal `letterSpacing + leadingDistribution` pair in the production-mirroring test. No production patch yet.
 - Root cause remains **UNCONFIRMED**. No production source changes; no merge to `main`; PR #27 remains open and unmerged.
+
+
+## تحديث تسليم — Production Mirror TextStyle property isolation (2026-11-22)
+
+- أضيف `test/engine_poc/question_layout_textstyle_property_isolation_test.dart` على `phase-2/textpainter-parity-isolation`.
+- Commits: `f65901d0a8338497bf0264d3b1e96675944b5974` ثم `c890333ccd60c0d522e8ae3bb3ef3a1e2048f4a2`.
+- جميع الحالات تستخدم عرض 437px وLocale الفعلي من RenderParagraph؛ الإعدادات الأخرى ثابتة.
+- الاختبارات المنفردة: fontFamily وletterSpacing وtextBaseline وleadingDistribution وheight وfontWeight وfontStyle.
+- تُقاس الفروق عن baseline وعن exact positive control. لا تُختبر تفاعلات إلا للخصائص التي تُظهر أثراً منفرداً في الحالة نفسها؛ ثم تُختبر الأزواج بينها.
+- أربع حالات T05-02/T05-03 × font 15/18، مع repeatability checks وpositive-control tolerance 0.02.
+- Run #744: https://github.com/Xhdkxnnd/exam-editor-pro/actions/runs/45071153969 — CI بدأ على head `c890333ccd60c0d522e8ae3bb3ef3a1e2048f4a2`، وكان قيد التنفيذ عند آخر تحقق. لا توجد نتائج تشخيصية معتمدة بعد.
+- الخطوة التالية: مراجعة Analyze/Test ثم سجلات كل خاصية منفردة؛ مراجعة تفاعلات الأزواج فقط بعد إثبات الأثر المنفرد. لا استنتاج من نجاح CI العام وحده.
+- لا تعديل إنتاجي، لا دمج إلى main، PR #27 مفتوح وغير مدموج، والسبب الجذري UNCONFIRMED.
