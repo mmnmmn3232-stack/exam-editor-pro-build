@@ -1175,3 +1175,17 @@ The following foundational capabilities must be addressed in Phase 2 contracts a
 - **PoC/validation planning:** identify minimum schema/round-trip and rendering/export checks, structural edits, selection targeting, multi-page behavior, and RTL content cases. Record evidence as pending until tests are actually run.
 
 These are architecture prerequisites, not a claim that the table feature is implemented or that any engine contract has been finalized. Detailed controls and behaviors remain Phase 3 scope.
+
+### 48.1 Source 02 — shared editing foundation across every question type
+
+**User requirement:** The same editing method must apply to every supported question type, not only tables or matching questions. The shared interaction model and underlying editing contracts are common; question-specific tools may specialize the content operations but must not create inconsistent editing modes.
+
+Phase 2 foundation/contracts to establish:
+- shared edit-state and mutation lifecycle (select → explicit edit affordance → edit → confirm/cancel) reusable by text, images, tables, question objects and all question types;
+- consistent object targeting, selection identity, independent property editing, and separation of transient selection/edit state from canonical document content;
+- common contracts for insertion relative to surrounding content (above/below/left/right), add/remove, copy/replace, structural changes and clipboard handling;
+- reusable styling/property model for background/no-color, border thickness/color, corner radius, text direction, font family/size/weight/color and dimensions, plus inside/outside spacing with per-side values;
+- save/reopen, command/history, validation, preview/render and PDF/print contracts that preserve content, formatting and object relationships;
+- shared editing behavior is to be designed across E1 Page & Canvas, E2 Text, E7 Exam & Question and relevant shared systems, without collapsing E1 and Geometry ownership.
+
+Phase 2 does not implement these controls or approve a production schema by this addition. Define contracts, cross-engine impacts and PoC/acceptance coverage; retain the Phase 2 gates and evidence requirements.
