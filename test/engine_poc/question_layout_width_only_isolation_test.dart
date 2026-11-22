@@ -1,3 +1,7 @@
+// ignore_for_file: prefer_interpolation_to_compose_strings
+// Diagnostic output is assembled from labeled fragments to keep measurement
+// fields readable and stable in CI logs.
+
 // Diagnostic-only width isolation.
 // All TextPainter configuration is copied from one live RenderParagraph.
 // Only maxWidth changes between candidates. No production code is modified.
