@@ -449,3 +449,20 @@ Dispatch Flutter CI for the current PR head `a90101c52a38dbce5f29a1ead0919e41157
 - CI has **not yet validated** this new test. Await a pull-request CI run for the corrected test head, then inspect Analyze/Test logs and every `letter-spacing-baseline` and `letter-spacing-candidate` record.
 - Interpretation remains pending. Even if horizontal diffs reach zero again, that establishes only repeatable horizontal parity in these production-mirroring fixtures; vertical and probe residuals must be assessed separately. No root cause is declared.
 - Restrictions: no production source changes, no merge to `main`; PR #27 remains open and unmerged.
+
+
+## 22. Input-provenance experiment prepared before letterSpacing confirmation (2026-11-22)
+
+The next experiment was deliberately redirected to answer the prior question first: are the inputs used by `QuestionLayout.measureHeight` the same as the effective inputs used by the live `RenderParagraph`, or do equal inputs still produce different layout?
+
+- Added `test/engine_poc/question_layout_input_provenance_test.dart` on the investigation branch. Diagnostic commit: `e780627f87d0f001a04240878457b600c2d69bc9`.
+- The test covers T05-02 and T05-03 at font sizes 15 and 18. It recreates the measured production-like render width from the width chain (475 - 10 - 28 = 437) and calls the actual `QuestionLayout.measureHeight` helper with that width.
+- It records exact source/render text equality, UTF-16 lengths and Unicode code points; compares the production TextStyle against the effective root TextStyle exposed by `RenderParagraph`; records render constraints, direction, alignment, scaler, maxLines, locale, strut, text width basis and text-height behavior.
+- It constructs a baseline painter using the current `QuestionLayout.measureHeight` configuration and a positive-control painter from the live RenderParagraph inputs. It reports line counts, height values and per-word/punctuation geometry deltas (horizontal and vertical separately).
+- The RenderParagraph-derived painter must match the live render geometry before the production-vs-render comparison is interpreted. Text/style input mismatches are recorded, not force-corrected or treated as proof of causality.
+- No candidate style mutation is made: specifically, this experiment does **not** add or vary `letterSpacing`, `leadingDistribution`, font family, or any other text property.
+- **CI validation is pending.** No workflow run is currently associated with commit `e780627f87d0f001a04240878457b600c2d69bc9`. The test has been authored and committed, but has not yet been executed in CI.
+- Decision gate: if text/style/configuration/width inputs differ, isolate the differing input(s) before investigating Flutter layout behavior. If the observable inputs match and the positive control still reproduces RenderParagraph, investigate differences in the TextPainter/RenderParagraph layout paths and any unobserved configuration. If the positive control fails, the comparison harness is invalid and no inference is allowed.
+- The separate `letterSpacing=0.25` confirmation test remains on hold until this provenance test has passed and its logs have been reviewed.
+
+Stage status is unchanged: Stage 1 closed; Stages 2 and 3 remain open; Stage 4 is active but open; Stage 7 remains open with root cause **UNCONFIRMED**. No production source changes. No merge to `main`. PR #27 remains open and unmerged.
