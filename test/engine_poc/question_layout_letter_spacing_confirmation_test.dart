@@ -1,3 +1,4 @@
+// ignore_for_file: prefer_interpolation_to_compose_strings
 // Diagnostic-only confirmation of inherited letterSpacing in the production-like path.
 // Width is fixed at 437. Horizontal and vertical residuals are reported separately.
 import 'package:material_ui/material_ui.dart';
