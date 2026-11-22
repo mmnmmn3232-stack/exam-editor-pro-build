@@ -942,7 +942,7 @@ Inspect the per-probe coordinate output from run #705, classify the displacement
 
 The diagnostic branch phase-2/textpainter-parity-isolation, PR #27, remains open and draft. No production code was changed and no merge was performed.
 
-Run #705 / Job #137218250005 was re-parsed at the individual offset-record level. The matrix contains 57 unique probes (T05-02: 28; T05-03: 29), repeated over eight combinations (font sizes 15/18 and widths 441/437), yielding 456 probe-results.
+Run #705 / Job #137218250005 was re-parsed at the individual offset-record level. The matrix contains 57 unique probes (T05-02: 28; T05-03: 29), repeated over eight combinations (font sizes 15/18 and widths 441/437), yielding 228 probe-results.
 
 | Fixture | Font | Width | Results | Vertical diffs | Horizontal diffs | Candidate line shifts (>10pt) | Multi-box selections | Box-count mismatches |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
