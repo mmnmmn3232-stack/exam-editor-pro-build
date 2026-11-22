@@ -39,8 +39,8 @@ TextPainter matchedPainter(RenderParagraph p) => TextPainter(
 
 List<(String, int, int)> probes(String value) {
   final out = <(String, int, int)>[];
-  for (final m in RegExp(r'\S+').allMatches(value)) {
-    out.add(('word:' + m.group(0)!, m.start, m.end));
+  for (final m in RegExp(r'\\S+').allMatches(value)) {
+    out.add(('word:${m.group(0)!}', m.start, m.end));
   }
   for (final mark in ['.', ',', ':', ';', '!', '?', '،', '؛', '؟',
     '(', ')', '[', ']', '{', '}', '"', '%']) {
@@ -48,7 +48,7 @@ List<(String, int, int)> probes(String value) {
     while (true) {
       final i = value.indexOf(mark, from);
       if (i < 0) break;
-      out.add(('punct:' + mark, i, i + mark.length));
+      out.add(('punct:$mark', i, i + mark.length));
       from = i + mark.length;
     }
   }
@@ -56,8 +56,7 @@ List<(String, int, int)> probes(String value) {
 }
 
 String boxText(List<TextBox> boxes) => boxes.isEmpty ? 'no-box' : boxes.map((b) =>
-  'y' + b.top.toStringAsFixed(1) + '-' + b.bottom.toStringAsFixed(1) +
-  '/x' + b.left.toStringAsFixed(1) + '-' + b.right.toStringAsFixed(1)).join('|');
+  'y${b.top.toStringAsFixed(1)}-${b.bottom.toStringAsFixed(1)}/x${b.left.toStringAsFixed(1)}-${b.right.toStringAsFixed(1)}').join('|');
 
 String painterGeometry(TextPainter p, int a, int b) =>
   boxText(p.getBoxesForSelection(TextSelection(baseOffset: a, extentOffset: b)));
@@ -69,8 +68,7 @@ void main() {
   for (final fixture in fixtures) {
     for (final size in <double>[15, 18]) {
       for (final width in <double>[441, 437]) {
-        testWidgets('word punctuation offsets ' + fixture.$1 +
-          ' size=' + size.toString() + ' width=' + width.toString(), (tester) async {
+        testWidgets('word punctuation offsets ${fixture.$1} size=$size width=$width', (tester) async {
           final value = fixture.$2;
           await tester.pumpWidget(app(value, size, width));
           final render = tester.renderObject<RenderParagraph>(find.byKey(paragraphKey));
@@ -85,16 +83,9 @@ void main() {
             final c = painterGeometry(exact, probe.$2, probe.$3);
             if (a != b) currentDiffs++;
             if (c != b) exactDiffs++;
-            debugPrint('[offset ' + fixture.$1 + '] ' + probe.$1 +
-              ' @' + probe.$2.toString() + ' current=' +
-              (a == b ? 'MATCH' : a) + ' render=' + b +
-              ' exact=' + (c == b ? 'MATCH' : c));
+            debugPrint('[offset ${fixture.$1}] ${probe.$1} @${probe.$2} current=${a == b ? 'MATCH' : a} render=$b exact=${c == b ? 'MATCH' : c}');
           }
-          debugPrint('[offset-summary ' + fixture.$1 + ' size=' +
-            size.toString() + ' width=' + width.toString() +
-            '] probes=' + all.length.toString() +
-            ' currentDiffs=' + currentDiffs.toString() +
-            ' exactDiffs=' + exactDiffs.toString());
+          debugPrint('[offset-summary ${fixture.$1} size=$size width=$width] probes=${all.length} currentDiffs=$currentDiffs exactDiffs=$exactDiffs');
 
           // Exact-config painter must agree with RenderParagraph for every
           // word and punctuation range, including bidi multi-box selections.
