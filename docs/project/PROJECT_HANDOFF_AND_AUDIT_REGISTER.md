@@ -575,3 +575,39 @@ Phase 3 planning is consolidated in **docs/architecture/PHASE-3_EXECUTION_ROADMA
 - Phase 3 entry gates, incremental/dependency-driven execution, bounded WebView scope (E3/E5 only), acceptance evidence, protected template, and approved multi-page overall-total behavior.
 
 Phase 2 continues to track architectural preparation and the mandatory E3/E5 WebView gate in its own Phase 2 documents. Flutter remains canonical. This consolidation changes documentation organization only; it does not open Phase 3 or authorize feature implementation.
+
+## Update — Video feature extraction: universal editing rule and Phase 2/3 split (2026-11-22)
+
+### Cross-question editing rule (user-stated requirement)
+**The same editing method and interaction model must apply consistently to ALL question types; it is not a table-only behavior.** The editing approach established in the shared editor foundation must be reusable across question types, with question-specific content/controls only where the content genuinely differs. Do not create a separate, inconsistent editing method for each question type. Phase 2 must define the common architecture/contracts and Phase 3 must implement and acceptance-test this consistency across every supported question type.
+
+
+### Video features — Phase 2: foundation and architecture (place in the appropriate engine/shared-contract section, not as a random appendix)
+- Shared editing/interaction architecture and edit-state contract that can be reused by all question types.
+- Common element/table data model: rows, columns, cells/element identities and their relationships; stable selection/targeting of a row, column or element.
+- Shared commands/contracts for creating and inserting table-like objects, adding/removing rows and columns, editing, deleting, copying and replacing content, and extending content with add controls.
+- Shared style model and persistence contracts for backgrounds, borders, corners, fonts, text direction, dimensions and spacing (inner/outer and per-side values).
+- Common selection, clipboard/structural-copy, independent element-property editing, validation, save/reload, and preview/output contracts as relevant to the seven-engine/shared-system design.
+- Contract for applying the same editing interaction/mode across question types, while allowing content-specific tools to be specialized behind shared interfaces.
+- Table/matching-question representation: two-column A/B matching structure, configurable row/column counts, per-column/row styling/spacing and extensibility; architecture foundation only, not UI implementation.
+
+### Video features — Phase 3: user-facing feature implementation and acceptance (place within relevant execution feature/workflow sections)
+- Create a matching question («صل») and insert a table within a question.
+- Configure column and row counts; create a two-column, multi-row table.
+- Add rows below; add elements/objects above, below, left or right where supported by the question workflow.
+- Select and edit individual rows/columns/elements; insert a column before a selected column; delete a column; copy a column and replace from clipboard.
+- Set text or numeric input mode for a column; implement any aggregation option shown in the source UI, after its semantics are confirmed.
+- Independent per-element/row/column spacing: inside/outside and left/right/top/bottom/all; numeric entry and slider control; visually separate matching columns using spacing.
+- Format backgrounds using a color palette (including no-color/clear); border thickness/color; corner rounding; text direction; font length/size/type/color/weight as exposed by the UI.
+- Table-editor screen/workflow: title entry, help/back, numeric keypad/entry, add control, confirm and cancel.
+- Question content workflow: create/add objects, remove objects, confirm/cancel changes, add further paragraphs/elements.
+- Paper preview, first/second page tabs, final-layout preview and zoom control; ensure the editor changes are reflected consistently in preview and output.
+- Acceptance must verify that the common editing method behaves consistently across **all question types**, not only the matching-table question shown in this video; also verify no data/style/assets/relationships are lost during edit, copy, replace, save/reopen or question reordering as applicable.
+
+
+### Placement / document synchronization status
+- **Phase 2 target:** the canonical engine-map/architecture document on branch `phase-2-engine-map`, in the shared editing contracts/data model/engine responsibilities sections.
+- **Phase 3 target:** the canonical `docs/architecture/PHASE-3_EXECUTION_ROADMAP.md` on branch `phase-2-engine-map`, in the matching feature workflow and acceptance criteria, and the shared editor consistency/parity section.
+- **Continuity:** this handoff on `main` now records the universal editing rule and both classified feature lists to prevent loss.
+- The branch documents could not be fetched through the connected GitHub file-fetch operation in this session (the branch is visible, but branch-path reads returned 404). Therefore the Phase 2 and Phase 3 target files themselves have **not yet been modified or verified**. Do not claim the split is uploaded to those documents; resume by obtaining readable contents/branch access and inserting the above in the exact existing sections, preserving the rest of those documents.
+- This feature extraction is documentation/planning only; it does not authorize Phase 3 start, application source changes, template changes, or feature implementation. Phase 2 remains active and Phase 3 deferred until Phase 2 is explicitly closed.
