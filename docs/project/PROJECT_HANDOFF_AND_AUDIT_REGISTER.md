@@ -629,3 +629,7 @@ The confirmed Run #583 (CI passed; 39 tests) revealed a limitation in the origin
 **Next experiment, intentionally diagnostic only:** record actual RenderParagraph.computeLineMetrics(), reconstruct a TextPainter with RenderParagraph's exposed text, direction, alignment, scaler, locale, strut, width basis, height behavior and width constraint, and retain the existing manual TextPainter as the third path. Compare line geometry and punctuation boxes in T05-02/T05-03; note API properties that cannot be replicated. Do not modify production engine or template.
 
 Branch created: `phase-2/textpainter-parity-isolation`. Investigation not yet completed; no fix made.
+
+
+## Progress update — diagnostic parity test submitted for CI (2026-11-22)
+Added a diagnostic-only test on branch `phase-2/textpainter-parity-isolation` to compare T05-02/T05-03 across direct `RenderParagraph.computeLineMetrics()`, a TextPainter reconstructed from exposed paragraph settings, and the original manually configured TextPainter. It logs punctuation selection boxes for the direct render object and reconstructed painter. Draft PR #27 targets `main` to run the CI workflow. **CI has not yet been verified; the test may still require adjustment.** No production code/template fix has been made.
