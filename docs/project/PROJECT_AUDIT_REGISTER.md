@@ -1075,3 +1075,14 @@ The native text-engine starter test file is on PR branch `phase-2/native-flutter
 - The failure in #678 is a test-source/import/path issue, not evidence of a production Bidi/Text Engine defect. The suspected letter-spacing contribution remains a candidate only; the corrected confirmatory experiment has not yet produced accepted results.
 - No production fix, merge, PR closure, Phase 2 closure or Phase 3 start is authorized or performed.
 - Local Flutter/Dart executables were unavailable in the current execution environment. CI is the executable validation path; do not imply local Flutter checks were run.
+
+
+## 18. Run #687 evidence and assertion-backed confirmatory gate (2026-11-22)
+
+- Run #687 (ID 45017393071) completed SUCCESS for head dd087cc31368571eca78ac5b5e684abffb91506b. Analyze, Test, Release APK build and artifact upload all passed. Artifact ID 14752880966, name professional-exam-editor-apk, size 33,640,929 bytes, uploaded ZIP SHA-256 c0da66a963118834cccb80acda160f6f569c8247291bf95930f72bed853b8725.
+- Review of the test source showed that the first confirmatory probe was diagnostic-only and had no assertions for effective style values or the punctuation line assignment. Its successful execution proves the test ran, not that the hypothesis was asserted.
+- Preliminary log observations: T05-02 remained six lines across baseline, letterSpacing-only and combined variants. T05-03 remained five lines; the period at offset 55 moved to another wrapped line with letterSpacing 0.3, while the height-only control remained on the baseline line and the combined variant followed letterSpacing-only. Treat as measured observations only pending the stronger test.
+- Added effective-style assertions, expected line-count assertions, a period line-assignment comparison, and a distinct height-only control (height 1.4, letterSpacing 0.0).
+- Latest PR #27 head e93cb7ddf85a0ee327861b3d99b77a7d3e7e643d; Run #690 (ID 45018702030) is in progress for this exact commit. Run #689 (ID 45018684676) for superseded head 762eebefcfdb4505d087c26407be532b492d7eef was cancelled.
+- PR #27 remains draft/open/unmerged; only diagnostic test files changed. No production source, template, schema, or approved geometry changes. No root-cause conclusion or production repair authorized.
+- Next: inspect Run #690 Analyze/Test and logs; require APK build and artifact upload before accepting the full CI gate. A failed assertion means stop and correct the probe before interpreting causality.
