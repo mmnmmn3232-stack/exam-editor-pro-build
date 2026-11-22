@@ -708,3 +708,8 @@ Added a diagnostic-only test on branch `phase-2/textpainter-parity-isolation` to
 - Run #666 `45013397099` / job `137180421725` failed in Analyze; tests and APK build were skipped. Failure was diagnostic test syntax: nested quote/string interpolation in selection box debug print and span-tree child count.
 - Fixed only `test/engine_poc/production_bidi_wrap_reproduction_test.dart` in commit `7883f274d21c0ab10cf00c4d19098ddaf66dddcb`; no production edits. PR #27 remains open/draft/unmerged, verified head at this commit.
 - Workflow run for the fix commit not yet surfaced by commit-run lookup; find the new run and verify CI. No matrix geometry results can be concluded until tests pass.
+
+
+## Handoff — CI #669 located for diagnostic fix (2026-11-22)
+- Follow-up Flutter CI #669 (`45013735020`) is running for commit `7883f274d21c0ab10cf00c4d19098ddaf66dddcb`. Latest verified status: in progress.
+- PR #27 remains draft/open/unmerged. Test diagnostics have not yet executed to completion; matrix findings pending.
