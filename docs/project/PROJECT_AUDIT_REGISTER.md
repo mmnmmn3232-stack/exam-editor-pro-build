@@ -936,3 +936,8 @@ The native text-engine starter test file is on PR branch `phase-2/native-flutter
 - Next diagnostic (no production fix): add three distinct measurements—actual `RenderParagraph.computeLineMetrics()`, a TextPainter reconstructed from the RenderParagraph's exposed text/configuration/constraints as closely as possible, and the existing manually-configured TextPainter. Compare line geometry and punctuation selection boxes for T05-02 and T05-03. Record unavailable/non-exposed properties and avoid claiming perfect equivalence if the API does not expose them.
 - Experimental branch created: `phase-2/textpainter-parity-isolation`. No production source or approved template changes.
 - Status: diagnostic isolation is underway; no root cause has been finalized and no repair has been attempted.
+
+
+## Update — parity-isolation test authored; CI pending (2026-11-22)
+- Diagnostic branch `phase-2/textpainter-parity-isolation` now adds a test path for T05-02 and T05-03 to log: (1) direct `RenderParagraph.computeLineMetrics()`, (2) TextPainter rebuilt from exposed RenderParagraph properties/constraints, and (3) the existing manually configured TextPainter path; punctuation selection boxes are also logged for direct RenderParagraph and the matched painter.
+- Draft PR #27 opened against main solely to trigger/observe CI. No production engine code or template changes. The test is authored but not yet validated by CI; results and root-cause conclusion remain pending.
