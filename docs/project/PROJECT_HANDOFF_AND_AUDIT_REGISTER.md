@@ -739,3 +739,6 @@ Run #724: https://github.com/Xhdkxnnd/exam-editor-pro/actions/runs/45056275413
 - لا تغيير في كود الإنتاج ولا دمج إلى main. تجربة letterSpacing التأكيدية ما زالت مؤجلة. CI لم يُشغّل بعد على هذا head؛ لا توجد نتائج بعد، والسبب الجذري UNCONFIRMED.
 
 الخطوة المطلوبة: تشغيل Flutter CI يدوياً على أحدث head من `phase-2/textpainter-parity-isolation`، ثم مراجعة Analyze وTest والسجلات الثلاثة قبل أي استنتاج.
+
+
+تدقيق إضافي: في commit `f9bc5c4ff50ac89ce6443ddcef88a297a3dab5dc` أصبح positive control يستخدم `render.text` مباشرةً مع إعدادات RenderParagraph، لا TextSpan معاد إنشاؤه. هذا هو آخر head الحالي؛ CI لم يُشغّل بعد.
