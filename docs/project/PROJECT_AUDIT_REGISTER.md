@@ -1086,3 +1086,50 @@ The native text-engine starter test file is on PR branch `phase-2/native-flutter
 - Latest PR #27 head e93cb7ddf85a0ee327861b3d99b77a7d3e7e643d; Run #690 (ID 45018702030) is in progress for this exact commit. Run #689 (ID 45018684676) for superseded head 762eebefcfdb4505d087c26407be532b492d7eef was cancelled.
 - PR #27 remains draft/open/unmerged; only diagnostic test files changed. No production source, template, schema, or approved geometry changes. No root-cause conclusion or production repair authorized.
 - Next: inspect Run #690 Analyze/Test and logs; require APK build and artifact upload before accepting the full CI gate. A failed assertion means stop and correct the probe before interpreting causality.
+
+
+## 30. Live root-cause investigation — CI #697 and document-first control (2026-11-22)
+
+**Repository:** `Xhdkxnnd/exam-editor-pro`  
+**PR:** [#27 — Diagnostic: isolate direct RenderParagraph and TextPainter parity](https://github.com/Xhdkxnnd/exam-editor-pro/pull/27)  
+**Branch:** `phase-2/textpainter-parity-isolation`  
+**Commit tested:** `ba4658d6df62769d3a9fcf50015f075537410524`  
+**Workflow:** [Flutter CI Run #697 / ID 45023427308](https://github.com/Xhdkxnnd/exam-editor-pro/actions/runs/45023427308)
+
+### 30.1 Primary CI evidence
+- Commit message: `Fix missing closing parenthesis in diagnostic parity test`.
+- The commit diff changes only the closing syntax in `test/engine_poc/question_layout_word_punctuation_offset_parity_test.dart`; no production source is changed by this commit.
+- Run #697 completed with conclusion **failure**. The sole `verify` job completed setup, checkout, Flutter setup, Android scaffold, SDK/name configuration, and dependency resolution successfully.
+- `Analyze` reported **21 info-level** `prefer_interpolation_to_compose_strings` diagnostics, all in `test/engine_poc/question_layout_word_punctuation_offset_parity_test.dart`. The command ended with `21 issues found` and process exit code 1.
+- `Test`, `Build APK`, and `Upload APK` were skipped. Consequently, this run provides no executed diagnostic-test result, no `currentDiffs`/`exactDiffs` summary, and no word/punctuation coordinate evidence.
+- PR #27 was checked through GitHub and remains **open, draft, and unmerged**.
+- This is a diagnostic-test lint/CI gate failure, not evidence of a production text-rendering defect and not a result for or against the suspected letter-spacing/style hypotheses.
+
+### 30.2 Eight-stage investigation status
+| Stage | Current disposition |
+|---|---|
+| 1. Diagnostic test and CI integrity | **OPEN** — syntax correction committed; Run #697 Analyze failed; Test did not execute |
+| 2. Measurement/render parity analysis | Comparison harness prepared; no new results from Run #697; analysis pending |
+| 3. Word-wrap and punctuation analysis | Probe targets defined; no new geometry results from Run #697 |
+| 4. Fonts and text-style configuration | Not started |
+| 5. Dimensions, available width, and constraints | Not started |
+| 6. Arabic/mixed-direction behavior | Not started |
+| 7. Root-cause isolation and proof | Not started |
+| 8. Repair validation and regression testing | Not started |
+
+**Fully closed investigation stages: 0/8.** Preparation in Stages 2 and 3 is recorded separately and is not counted as stage closure. The current blocker remains Stage 1.
+
+### 30.3 Mandatory document-first law
+- Before every continuation, fetch and read both `docs/project/PROJECT_HANDOFF_AND_AUDIT_REGISTER.md` and `docs/project/PROJECT_AUDIT_REGISTER.md` at the current relevant ref. These are the continuity and detailed audit authorities.
+- Do not derive current progress, stage, commit, CI status, or next action from model memory or conversation summaries. Verify the documents and then verify live GitHub evidence where applicable.
+- If the documents conflict, stop; inspect the repository history and primary CI/PR evidence; reconcile the discrepancy before proceeding.
+- After each material action, synchronize both documents where needed and fetch them back to verify the recorded content.
+- Distinguish authored, prepared, executed, passed, failed, skipped, and invalid diagnostic evidence. A skipped Test step is zero geometry evidence.
+
+### 30.4 Open-ended but controlled search boundary
+The eight stages are the initial investigation structure, not an exhaustive catalogue of causes. There is no fixed maximum number of stages. Add a stage/sub-stage only when evidence reveals an uncovered factor or a gap in the diagnostic method; document its rationale, falsifiable question, controlled experiment, and closure criterion. Keep the investigation bounded by evidence, avoid duplicate probes, and do not stop at the original eight if they do not explain the observations. Root cause must be reproducibly demonstrated before production changes; final closure requires successful repair and regression validation.
+
+### 30.5 Next action / restrictions
+- Correct the 21 lint findings in the diagnostic test only, inspect the complete diff, and trigger/verify a new CI run.
+- Do not modify production code or merge PR #27 while Stage 1 is open.
+- Close Stage 1 only after Analyze and the diagnostic Test step pass and the test captures the intended RenderParagraph/TextPainter measurements correctly.
