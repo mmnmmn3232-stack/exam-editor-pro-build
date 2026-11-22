@@ -51,12 +51,19 @@ TextStyle _candidateStyle(
 
 TextPainter _painter(
   String value,
+  RenderParagraph render,
   TextStyle style,
 ) => TextPainter(
   text: TextSpan(text: value, style: style),
-  textDirection: TextDirection.rtl,
-  textAlign: TextAlign.right,
-)..layout(maxWidth: _fixedWidth);
+  textDirection: render.textDirection,
+  textAlign: render.textAlign,
+  textScaler: render.textScaler,
+  maxLines: render.maxLines,
+  locale: render.locale,
+  strutStyle: render.strutStyle,
+  textWidthBasis: render.textWidthBasis,
+  textHeightBehavior: render.textHeightBehavior,
+)..layout(maxWidth: render.constraints.maxWidth);
 
 TextPainter _exactPainter(RenderParagraph paragraph) => TextPainter(
   text: paragraph.text,
@@ -273,8 +280,8 @@ void main() {
           // and every pair/higher-order interaction is represented.
           for (var mask = 0; mask < 16; mask++) {
             final style = _candidateStyle(baseline, effective, mask);
-            final first = _painter(value, style);
-            final second = _painter(value, style);
+            final first = _painter(value, render, style);
+            final second = _painter(value, render, style);
             final label =
                 'family=${(mask & 1) != 0},'
                 'letterSpacing=${(mask & 2) != 0},'
