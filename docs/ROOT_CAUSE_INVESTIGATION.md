@@ -345,3 +345,24 @@ Production source remains unchanged. PR #27 remains draft/open/unmerged.
 انتظار اكتمال Run #720، ثم فحص Analyze وTest وسجلات `production-width-candidate` لكل من T05-02 وT05-03 وحجمي الخط 15 و18. يجب التحقق من positive control، وقيود العرض الفعلية 437، ومدخل القياس 441، وثبات التكرار، ومقارنة فروق 441 مقابل 437. إذا أزال 437 الفروق في الاختبار الإنتاجي المحاكى، يعاد اختبار العامل منفرداً قبل أي استنتاج سببي. إذا بقيت فروق، يستمر التحقيق في العوامل الأخرى.
 
 **القيود لا تزال نافذة:** لا تعديل لكود الإنتاج، لا دمج إلى `main`، ولا إعلان سبب جذري قبل إعادة الاختبار المنفرد والحصول على دليل قابل للتكرار. PR #27 يبقى مفتوحاً وغير مدموج.
+
+
+## Run #720 completed — 2026-11-22
+
+- CI [Run #720](https://github.com/Xhdkxnnd/exam-editor-pro/actions/runs/45050333340) completed with conclusion **success** on `phase-2/textpainter-parity-isolation`, head `032cdc5bf33ec43e722494bdd68a955d7ff9f4ee`.
+- Analyze, Test, Build APK and Upload APK all passed; test log reports **75 tests passed**.
+- The production-width provenance test passed its assertions, including the RenderParagraph-derived positive control and repeatability of the two candidate Painter runs. It confirms `renderConstraint=437`, `measurementArgument=441`, `gap=4` for all four fixture/font-size combinations.
+- Candidate comparison (441 -> 437) in the production-mirroring test:
+  - T05-02 / 15: horizontal diffs 29 -> 14; vertical diffs remain 29; maxDx 10.250 -> 6.250; maxDy 1.688 unchanged.
+  - T05-02 / 18: horizontal diffs 29 -> 13; vertical diffs remain 29; maxDx 9.500 -> 5.500; maxDy 2.025 unchanged.
+  - T05-03 / 15: horizontal diffs 36 -> 32; vertical diffs remain 36; maxDx 416.250 -> 420.250; maxDy 20.313 unchanged. This large horizontal maximum is associated with a mixed-direction/reflow probe and should not be interpreted as a simple 4-unit shift.
+  - T05-03 / 18: horizontal diffs 37 -> 32; vertical diffs remain 37; maxDx 7.000 -> 3.000; maxDy 2.025 unchanged.
+  - Line counts and measured height deltas remained unchanged for all four cases; shapeDiffs=0.
+- **Interpretation:** reducing the candidate width to 437 improves some horizontal measurements, but does not produce parity in this production-mirroring test. The remaining vertical differences and residual horizontal differences mean width mismatch alone is not sufficient to explain the observed discrepancy.
+- Inspection of the same test's RenderParagraph log shows effective inherited style attributes including Arial and letterSpacing 0.3, while the production-like TextPainter is constructed from a standalone TextSpan style that explicitly sets fontSize, height 1.45, weight and style but does not explicitly reproduce all inherited Theme/Text defaults. This is a concrete next isolation lead, not a proven cause. Do not assume that adding Arial alone resolves it; prior factorial evidence did not show a clear independent Arial effect.
+
+### Revised next experiment
+
+Keep the width fixed at 437 and use the effective RenderParagraph TextStyle as the reference. Add one-factor-at-a-time comparisons for inherited text attributes (beginning with letterSpacing and any other effective style fields confirmed by the RenderParagraph log), preserving direction, alignment, scaler, locale, strut, width basis and height behavior. Validate a positive control against RenderParagraph, then change one style factor per candidate and repeat each candidate to confirm deterministic output. Do not modify production code or declare a root cause until an isolated factor removes the residual differences and that factor passes a separate repeat test.
+
+The root cause remains **UNCONFIRMED**. No production files changed and no merge to `main` occurred.
