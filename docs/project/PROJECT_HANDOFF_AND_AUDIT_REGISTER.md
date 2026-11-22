@@ -761,3 +761,14 @@ Run #724: https://github.com/Xhdkxnnd/exam-editor-pro/actions/runs/45056275413
 - No production source changes. No merge to main. PR #27 remains open and unmerged.
 
 **Next:** build a controlled production-mirroring confirmation of the minimal pair, without changing production code.
+
+## Run #737 — Production Mirror completed (2026-11-22)
+
+- [GitHub Actions Run #737](https://github.com/Xhdkxnnd/exam-editor-pro/actions/runs/45066025695), tested commit `92649d5a28832f1a514f91e5bd3b085dfc73382c`.
+- Analyze, Test, Build APK and Upload APK all passed; **99 tests passed**. Release APK: 69.1 MB; artifact uploaded successfully.
+- The production-mirroring test now mounts the actual `ExamEditorPage` and captures its live `RenderParagraph`. The earlier MaterialLocalizations and constrained-height harness assumptions were corrected without touching production code.
+- Across T05-02/T05-03 × font 15/18, the actual render width was 437px and the measurement helper width was 441px. Effective RenderParagraph style was Arial, letterSpacing 0.3, alphabetic baseline, leadingDistribution even, height 1.4, locale en_US. The production measurement TextPainter does not explicitly carry those effective fields and uses null locale; its style uses `QuestionLayout.lineHeight=1.45`.
+- Measurement-vs-render box differences: 25/25, 25/25, 18/18, 18/18 word ranges. Exact TextPainter rebuilt from RenderParagraph inputs: **0 differences in all four cases**. Line counts and reported paragraph heights matched in these fixtures despite all measured word-range boxes differing.
+- This verifies the input mismatch in the actual widget path, not the causal contribution of each input. The test logs `measurementDiffs` but does not assert it is nonzero; interpret these as observed diagnostics, with exact-mirror assertions providing the harness validity check.
+- **Next action:** isolate actual production-path width, TextStyle, and locale independently with the exact RenderParagraph positive control; then re-run the minimal `letterSpacing + leadingDistribution` pair in the production-mirroring test. No production patch yet.
+- Root cause remains **UNCONFIRMED**. No production source changes; no merge to `main`; PR #27 remains open and unmerged.
