@@ -1158,3 +1158,20 @@ This decision adds no dependency and changes no production code during Phase 2. 
 See `PHASE-2_COORDINATE_UNIT_ANGLE_CONTRACT_REVIEW.md` for the consolidated draft across Document Core, Page & Canvas, Geometry, Text and PDF & Print. It separates page, local mathematical, workspace, viewport and device frames; proposes explicit conversion boundaries; and records the legacy 595×842 compatibility requirement.
 
 This is a review artifact, not an approval. P1–P8 remain open; no production schema migration or implementation is authorized.
+
+## 48. YouTube Source 02 — table structure architectural foundation (2026-11-22)
+
+**Source:** Unified visual + audio feature list, Source 02, Section 1 (table creation and structure).
+**Status:** Phase 2 architectural foundation/contract requirements only. No table-editor implementation is authorized or implied; Phase 2 remains open.
+
+The following foundational capabilities must be addressed in Phase 2 contracts and cross-engine impact review so the Phase 3 table editor can be implemented without redesigning core systems:
+- **Canonical typed table object:** represent a table as a first-class, editable document object rather than flattening it into text or a screenshot. Define its semantic structure (rows, columns, cells and cell content) and compatibility/serialization approach.
+- **Stable identity and relationships:** define stable IDs for table, rows, columns and cells as needed; define ownership/relationships and how selections and mutations target the correct structures without relying on transient indices alone.
+- **Structural mutation contract:** establish supported mutation intents for adding/removing rows and columns and changing table dimensions, with validation and command/history integration; leave the user-facing controls and full feature behavior for Phase 3.
+- **Selection/edit-state boundary:** define how table/row/column/cell selection is represented separately from persisted content and how selection/highlight state is communicated across engine boundaries.
+- **Document Core and persistence:** address typed payload serialization, schema/version migration, save/reopen integrity, stable identity and legacy compatibility without prematurely migrating production data.
+- **Engine/shared-system boundaries:** review E1 Page & Canvas selection/placement/coordinates, E2 Text and RTL cell-content handling, E7 semantic table/content ownership, shared command/history and persistence, and PDF & Print consumption. Establish contract interfaces; do not implement the editor UI in Phase 2.
+- **Rendering/output contract:** ensure screen rendering and PDF/print can consume the same canonical table data while keeping their renderers independent; define required fidelity and pagination test coverage.
+- **PoC/validation planning:** identify minimum schema/round-trip and rendering/export checks, structural edits, selection targeting, multi-page behavior, and RTL content cases. Record evidence as pending until tests are actually run.
+
+These are architecture prerequisites, not a claim that the table feature is implemented or that any engine contract has been finalized. Detailed controls and behaviors remain Phase 3 scope.
