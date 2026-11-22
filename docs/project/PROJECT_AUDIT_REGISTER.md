@@ -974,3 +974,8 @@ The native text-engine starter test file is on PR branch `phase-2/native-flutter
 - Interpretation: these six properties are not individually sufficient to explain the observed mismatch under this experiment. This does not rule out interactions, another setting, or a different text-span/constraint/constructor detail. Continue isolating the manual-vs-matched differences with controlled combinations and explicit comparisons. Do not claim root cause yet.
 - Diagnostic-only; no production code touched, PR #27 still unmerged.
 - Run #650: https://github.com/Xhdkxnnd/exam-editor-pro/actions/runs/45008621641
+
+
+## Update — Next constructor-source diagnostic added after CI #650 (2026-11-22)
+- With the six individual property probes neutral, added a diagnostic test on PR #27 branch commit `fb870271a307bb004ce21ecdc4d7c9f1082d941b` to print the actual RenderParagraph TextSpan tree/styles and paragraph configuration, and compare two new probes: (a) manual TextSpan with all exposed RenderParagraph settings, (b) the original RenderParagraph TextSpan used in a manual-settings TextPainter. This specifically screens span/style-tree and constructor-source differences, rather than repeating neutral property probes.
+- This commit is diagnostic only; CI result pending. Next retrieve run, check test/analyzer/build, then compare line geometry outputs. No production edits or merge.
