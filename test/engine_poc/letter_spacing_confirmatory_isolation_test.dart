@@ -54,6 +54,7 @@ void main() {
     );
 
     for (final fixture in _fixtures.entries) {
+      final punctuationTopByVariant = <String, double>{};
       final variants = <String, TextStyle>{
         'baseline': baseline,
         'letterSpacing-0.3-only': letterSpacingOnly,
@@ -64,6 +65,16 @@ void main() {
         await tester.pumpWidget(_buildFixture(fixture.value, variant.value));
         final paragraph = tester.renderObject<RenderParagraph>(
           find.byKey(const Key('confirmatory-text')),
+        );
+        expect(
+          paragraph.text.style?.letterSpacing,
+          variant.value.letterSpacing,
+          reason: '${fixture.key}/${variant.key}: effective letterSpacing',
+        );
+        expect(
+          paragraph.text.style?.height,
+          variant.value.height,
+          reason: '${fixture.key}/${variant.key}: effective line height',
         );
         final boxes = paragraph.getBoxesForSelection(
           TextSelection(baseOffset: 0, extentOffset: fixture.value.length),
@@ -84,6 +95,18 @@ void main() {
           }
         }
         lines.sort((a, b) => a.top.compareTo(b.top));
+        expect(
+          lines.length,
+          fixture.key == 'T05-02' ? 6 : 5,
+          reason: '${fixture.key}/${variant.key}: expected wrapped line count',
+        );
+        if (fixture.key == 'T05-03') {
+          final periodBoxes = paragraph.getBoxesForSelection(
+            const TextSelection(baseOffset: 55, extentOffset: 56),
+          );
+          expect(periodBoxes, isNotEmpty, reason: 'T05-03 period must be measurable');
+          punctuationTopByVariant[variant.key] = periodBoxes.first.top;
+        }
 
         debugPrint('[${fixture.key}/${variant.key}] lineCount=${lines.length}');
         for (var i = 0; i < lines.length; i++) {
@@ -128,6 +151,27 @@ void main() {
             offset = position + punctuation.length;
           }
         }
+      }
+      if (fixture.key == 'T05-03') {
+        final baselineTop = punctuationTopByVariant['baseline']!;
+        final letterSpacingTop = punctuationTopByVariant['letterSpacing-0.3-only']!;
+        final heightOnlyTop = punctuationTopByVariant['height-1.4-only'];
+        final combinedTop = punctuationTopByVariant['letterSpacing-0.3-height-1.4']!;
+        expect(
+          (baselineTop - letterSpacingTop).abs(),
+          greaterThan(10.0),
+          reason: 'letterSpacing alone should move the period to a different wrapped line',
+        );
+        expect(
+          (baselineTop - heightOnlyTop!).abs(),
+          lessThan(5.0),
+          reason: 'height-only change should not move the period to another wrapped line',
+        );
+        expect(
+          (letterSpacingTop - combinedTop).abs(),
+          lessThan(5.0),
+          reason: 'adding line height to letterSpacing should preserve the changed line assignment',
+        );
       }
     }
   });
