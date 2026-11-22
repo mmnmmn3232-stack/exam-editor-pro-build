@@ -687,3 +687,11 @@ Added a diagnostic-only test on branch `phase-2/textpainter-parity-isolation` to
 - CI #658 (45011687197) failed at Analyze, with Tests/Build skipped. It still reported `unnecessary_brace_in_string_interps` at the span-tree helper line 382. Reviewing the exact merge-commit source identified the remaining unnecessary braces around `own` in the nested interpolation; the earlier fix had removed braces around `span.children` but not `own`.
 - Removed the remaining `${own}` braces on the diagnostic branch in commit 576146173f5b83a6bbd92ab142a001c38dd8574f. This is a test-source lint fix only. No production code changed. Await a fresh CI run before drawing diagnostic conclusions.
 - Run #658: https://github.com/Xhdkxnnd/exam-editor-pro/actions/runs/45011687197
+
+
+## Handoff — CI #662 green; span-tree probe exposes style candidates (2026-11-22)
+- Run #662 (45011923456) confirmed successful: Analyze passed, 42 tests passed, release APK built (69.1 MB), artifact uploaded. Link: https://github.com/Xhdkxnnd/exam-editor-pro/actions/runs/45011923456
+- The original RenderParagraph TextSpan (`p.text`) passed through a TextPainter configured for RTL/right alignment reproduces the live/matched geometry and punctuation boxes for both T05-02 and T05-03. The manually authored span remains divergent.
+- The span/style dump reveals a concrete candidate mismatch to isolate: actual paragraph style reports Arial 15, letterSpacing 0.3, height 1.4, while the manual style uses Arial 15, height 1.45, and no explicit letterSpacing. Span-tree/inheritance details also differ. Candidate, not yet causal proof.
+- Next diagnostic: controlled style/span construction probes toggle letter spacing, line-height, and span tree individually and as interactions; retain numerical line and punctuation outputs for both fixtures. Require an on/off replication before assigning cause.
+- No production changes; PR #27 stays draft/unmerged.
