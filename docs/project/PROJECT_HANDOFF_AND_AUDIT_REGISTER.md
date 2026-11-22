@@ -724,3 +724,18 @@ Run #724: https://github.com/Xhdkxnnd/exam-editor-pro/actions/runs/45056275413
 ### توضيح إضافي لنتيجة Run #724 — عزل العرض وحده
 
 في اختبار `width-only` ضمن السجلات نفسها، ومع تثبيت بقية المدخلات على إعدادات RenderParagraph، أدى تغيير maxWidth وحده إلى مطابقة كاملة عند 437px في الحالات الأربع (0 horizontal/vertical/shape diffs وmaxDx/maxDy=0). عند 441px بقيت فروق أفقية. هذا يثبت أثر فرق العرض في ذلك السياق المضبوط، لكنه لا يحسم أنه العامل الوحيد في الإنتاج؛ إذ بقي اختلاف TextStyle وlocale مثبتاً في اختبار provenance. يلزم عزل هذين العاملين قبل إعلان السبب الجذري.
+
+
+## تحضير التجربة التالية — عزل TextStyle وLocale (2026-11-22)
+
+- الاختبار الجديد: `test/engine_poc/question_layout_style_locale_isolation_test.dart`.
+- Commits: إنشاء `ce6132a7699323505ab8fc50d61006c7f67eee85`، وتصحيح Regex `62eb74984942289354442f7e65e0b498d549732e`.
+- العرض ثابت 437px في كل الحالات الأربع (T05-02/T05-03 × font 15/18).
+- A: TextStyle وحده مع تثبيت Locale على قيمة RenderParagraph.
+- B: Locale وحده مع تثبيت TextStyle على نمط القياس.
+- C: مصفوفة تفاعل 2×2 بعد تسجيل A وB منفصلتين.
+- positive control يعاد بناؤه من RenderParagraph inputs ويجب أن يطابق الهندسة ضمن 0.02؛ كل candidate مكرر للتحقق من الثبات ضمن 0.001.
+- السجلات المطلوبة: probe/horizontal/vertical/shape diffs، maxDx/maxDy، line count، height delta.
+- لا تغيير في كود الإنتاج ولا دمج إلى main. تجربة letterSpacing التأكيدية ما زالت مؤجلة. CI لم يُشغّل بعد على هذا head؛ لا توجد نتائج بعد، والسبب الجذري UNCONFIRMED.
+
+الخطوة المطلوبة: تشغيل Flutter CI يدوياً على أحدث head من `phase-2/textpainter-parity-isolation`، ثم مراجعة Analyze وTest والسجلات الثلاثة قبل أي استنتاج.
