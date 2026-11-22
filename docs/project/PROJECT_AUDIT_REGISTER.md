@@ -979,3 +979,9 @@ The native text-engine starter test file is on PR branch `phase-2/native-flutter
 ## Update — Next constructor-source diagnostic added after CI #650 (2026-11-22)
 - With the six individual property probes neutral, added a diagnostic test on PR #27 branch commit `fb870271a307bb004ce21ecdc4d7c9f1082d941b` to print the actual RenderParagraph TextSpan tree/styles and paragraph configuration, and compare two new probes: (a) manual TextSpan with all exposed RenderParagraph settings, (b) the original RenderParagraph TextSpan used in a manual-settings TextPainter. This specifically screens span/style-tree and constructor-source differences, rather than repeating neutral property probes.
 - This commit is diagnostic only; CI result pending. Next retrieve run, check test/analyzer/build, then compare line geometry outputs. No production edits or merge.
+
+
+## Update — CI #655 failed on one diagnostic-only lint; corrected (2026-11-22)
+- Run #655 (`45010664120`) reached `flutter analyze` and failed before tests/build because one lint `unnecessary_brace_in_string_interps` was reported in `_describeSpanTree` (line 382). Later workflow steps were skipped, so it provided no test or build result.
+- Corrected the string interpolation on the diagnostic branch; fix commit `9da1e1071c356fc3bc6a6d41353d041fdd2caa21`. Await the rerun CI for full validation before interpreting span-tree/constructor probes. Production remains untouched; PR #27 is draft/unmerged.
+- Run #655: https://github.com/Xhdkxnnd/exam-editor-pro/actions/runs/45010664120
