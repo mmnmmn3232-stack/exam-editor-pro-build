@@ -111,67 +111,87 @@ Map<String, double> _lineMetric(LineMetrics line) => {
   'baseline': line.baseline,
   'ascent': line.ascent,
   'descent': line.descent,
-  'unscaledAscent': line.unscaledAscent,
   'height': line.height,
-  'width': line.width,
   'left': line.left,
+  'width': line.width,
 };
 
-double _maxMetricDelta(List<LineMetrics> a, List<LineMetrics> b) {
-  if (a.length != b.length) return double.infinity;
-  var maxDelta = 0.0;
-  for (var i = 0; i < a.length; i++) {
-    final left = _lineMetric(a[i]);
-    final right = _lineMetric(b[i]);
-    for (final key in left.keys) {
-      final delta = (left[key]! - right[key]!).abs();
-      if (delta > maxDelta) maxDelta = delta;
-    }
-  }
-  return maxDelta;
+const _verticalMetricKeys = <String>['baseline', 'ascent', 'descent', 'height'];
+const _horizontalMetricKeys = <String>['left', 'width'];
+
+Map<String, double> _metricDeltas(
+  LineMetrics candidate,
+  LineMetrics exact,
+  List<String> keys,
+) {
+  final a = _lineMetric(candidate);
+  final b = _lineMetric(exact);
+  return {for (final key in keys) key: (a[key]! - b[key]!).abs()};
 }
 
-({int probes, int boxes, int verticalBoxes, double maxDy}) _verticalBoxDelta(
+List<(int, int)> _wordRanges(String value) => [
+  for (final match in RegExp(r'\\S+').allMatches(value))
+    (match.start, match.end),
+];
+
+({int boxes, int differingWords, String firstDifference, double maxDelta})
+    _wordBoxComparison(
   TextPainter candidate,
   TextPainter exact,
   String value,
 ) {
-  var probes = 0;
   var boxes = 0;
-  var verticalBoxes = 0;
-  var maxDy = 0.0;
-  for (final range in _ranges(value)) {
-    if (range.$1 == range.$2) continue;
+  var differingWords = 0;
+  var maxDelta = 0.0;
+  var firstDifference = 'none';
+  for (final range in _wordRanges(value)) {
     final selection = TextSelection(
       baseOffset: range.$1,
       extentOffset: range.$2,
     );
     final a = candidate.getBoxesForSelection(selection);
     final b = exact.getBoxesForSelection(selection);
+    final word = value.substring(range.$1, range.$2);
     if (a.length != b.length) {
-      probes++;
+      differingWords++;
+      if (firstDifference == 'none') {
+        firstDifference = 'word="$word" range=${range.$1}:${range.$2} '
+            'boxCount candidate=${a.length} exact=${b.length}';
+      }
       continue;
     }
-    var changed = false;
+    var wordDiffers = false;
     for (var i = 0; i < a.length; i++) {
       boxes++;
-      final dy = [
-        (a[i].top - b[i].top).abs(),
-        (a[i].bottom - b[i].bottom).abs(),
-      ].reduce((x, y) => x > y ? x : y);
-      if (dy > maxDy) maxDy = dy;
-      if (dy > _tolerance) {
-        verticalBoxes++;
-        changed = true;
+      final deltas = <String, double>{
+        'left': (a[i].left - b[i].left).abs(),
+        'top': (a[i].top - b[i].top).abs(),
+        'right': (a[i].right - b[i].right).abs(),
+        'bottom': (a[i].bottom - b[i].bottom).abs(),
+        'width': (a[i].width - b[i].width).abs(),
+        'height': (a[i].height - b[i].height).abs(),
+      };
+      for (final delta in deltas.values) {
+        if (delta > maxDelta) maxDelta = delta;
+      }
+      final changed = deltas.entries
+          .where((entry) => entry.value > _tolerance)
+          .toList();
+      if (changed.isNotEmpty) {
+        wordDiffers = true;
+        if (firstDifference == 'none') {
+          firstDifference = 'word="$word" range=${range.$1}:${range.$2} '
+              'deltas=${{for (final entry in changed) entry.key: entry.value.toStringAsFixed(4)}}';
+        }
       }
     }
-    if (changed) probes++;
+    if (wordDiffers) differingWords++;
   }
   return (
-    probes: probes,
     boxes: boxes,
-    verticalBoxes: verticalBoxes,
-    maxDy: maxDy,
+    differingWords: differingWords,
+    firstDifference: firstDifference,
+    maxDelta: maxDelta,
   );
 }
 
@@ -219,8 +239,8 @@ void main() {
           // TextPainter mirror uses RenderParagraph's live text and layout
           // configuration, so it is the supported reference for its metrics.
 
-          final baselineBoxes = _verticalBoxDelta(baseline, exact, value);
-          final letterSpacingBoxes = _verticalBoxDelta(
+          final baselineBoxes = _wordBoxComparison(baseline, exact, value);
+          final letterSpacingBoxes = _wordBoxComparison(
             letterSpacingCandidate,
             exact,
             value,
@@ -232,23 +252,36 @@ void main() {
             'style=$actualStyle',
           );
           debugPrint(
-            '[vertical-line-metrics ${fixture.$1} font=$fontSize] '
-            'lineCounts baseline=${baselineLines.length} '
+            '[line-counts ${fixture.$1} font=$fontSize] '
+            'baseline=${baselineLines.length} '
             'letterSpacing=${letterSpacingLines.length} '
-            'exactRenderMirror=${exactLines.length} '
-            'maxDelta baselineToExact=${_maxMetricDelta(baselineLines, exactLines).toStringAsFixed(4)} '
-            'letterSpacingToExact=${_maxMetricDelta(letterSpacingLines, exactLines).toStringAsFixed(4)} '
+            'exactRenderMirror=${exactLines.length}',
           );
+
           for (var i = 0; i < exactLines.length; i++) {
+            final baselineVertical = _metricDeltas(
+              baselineLines[i], exactLines[i], _verticalMetricKeys,
+            );
+            final baselineHorizontal = _metricDeltas(
+              baselineLines[i], exactLines[i], _horizontalMetricKeys,
+            );
+            final letterVertical = _metricDeltas(
+              letterSpacingLines[i], exactLines[i], _verticalMetricKeys,
+            );
+            final letterHorizontal = _metricDeltas(
+              letterSpacingLines[i], exactLines[i], _horizontalMetricKeys,
+            );
             debugPrint(
-              '[vertical-line ${fixture.$1} font=$fontSize index=$i] '
-              'baseline=${_lineMetric(baselineLines[i])} '
-              'letterSpacing=${_lineMetric(letterSpacingLines[i])} '
-              'exact=${_lineMetric(exactLines[i])}',
+              '[line-delta ${fixture.$1} font=$fontSize index=$i] '
+              'baseline.vertical=$baselineVertical '
+              'baseline.horizontal=$baselineHorizontal '
+              'letterSpacing.vertical=$letterVertical '
+              'letterSpacing.horizontal=$letterHorizontal',
             );
           }
+
           debugPrint(
-            '[vertical-selection-boxes ${fixture.$1} font=$fontSize] '
+            '[word-box-delta ${fixture.$1} font=$fontSize] '
             'baselineToExact=$baselineBoxes '
             'letterSpacingToExact=$letterSpacingBoxes',
           );
