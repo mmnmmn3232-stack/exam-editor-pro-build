@@ -188,6 +188,13 @@ void main() {
               ' maxDy=' + maxVerticalDelta.toStringAsFixed(3),
             );
 
+            if (width == _referenceWidth) {
+              expect(candidateLines, renderLineCount);
+              expect(horizontalDiffs, 0);
+              expect(verticalDiffs, 0);
+              expect(shapeDiffs, 0);
+            }
+
             first.dispose();
             second.dispose();
           }
