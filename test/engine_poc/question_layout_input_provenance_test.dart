@@ -203,7 +203,11 @@ void main() {
           final productionPainter = measurementPainter(value, fontSize);
           final actualInputPainter = renderInputPainter(render);
 
-          final measurementMetrics = compareMeasurement(\n            productionPainter, render, probes,\n          );\n\n          final productionHeight = QuestionLayout.measureHeight(
+          final measurementMetrics = compareMeasurement(
+            productionPainter, render, probes,
+          );
+
+          final productionHeight = QuestionLayout.measureHeight(
             value,
             fontSize,
             maxWidth: renderWidth,
@@ -248,7 +252,15 @@ void main() {
             'helperMinusPainter='
             '${(productionHeight - productionPainter.height).toStringAsFixed(3)} '
             'renderInputPainterHeight='
-            '${actualInputPainter.height.toStringAsFixed(3)}',
+            '${actualInputPainter.height.toStringAsFixed(3)} '
+            'measurementLines=${productionPainter.computeLineMetrics().length} '
+            'renderInputLines=${actualInputPainter.computeLineMetrics().length} '
+            'probeDiffs=${measurementMetrics.probes}/${probes.length} '
+            'horizontalDiffs=${measurementMetrics.horizontal} '
+            'verticalDiffs=${measurementMetrics.vertical} '
+            'shapeDiffs=${measurementMetrics.shape} '
+            'maxDx=${measurementMetrics.maxDx.toStringAsFixed(3)} '
+            'maxDy=${measurementMetrics.maxDy.toStringAsFixed(3)}',
           );
 
           // The exact RenderParagraph input reconstruction is the positive
