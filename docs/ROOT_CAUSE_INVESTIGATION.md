@@ -577,3 +577,35 @@ C. **التفاعل:** مصفوفة 2×2 تجمع (measurement/render TextStyle)
 
 
 بعد إضافة الاستيراد الصريح لـ`Locale` من `dart:ui` في commit `0ba5f4e3c235e140d3b4ae4fc4ec30dc60749da0`، أصبح هذا هو آخر head للاختبار والفرع. لم يُشغّل CI على هذا الـhead بعد.
+
+
+## Run #729 — TextStyle factorial interaction isolation (2026-11-22)
+
+- Run: [#729 / 45060919920](https://github.com/Xhdkxnnd/exam-editor-pro/actions/runs/45060919920)
+- Branch: `phase-2/textpainter-parity-isolation`
+- Tested commit: `990194d7ee04933e4571b8f3b411b669a94d68ba`.
+- Analyze, Test, Build APK, and Upload APK all completed successfully.
+- Diagnostic test: `test/engine_poc/question_layout_style_factorial_interaction_test.dart`.
+- Matrix: all 16 combinations of `fontFamily`, `letterSpacing`, `textBaseline`, and `leadingDistribution`, across T05-02/T05-03 and font sizes 15/18; width fixed at 437. This is 64 candidate combinations in total.
+- The exact RenderParagraph positive control was asserted for each case. Every candidate was created twice and checked for repeatability at 0.001 tolerance. CI Test passed, so these assertions passed.
+- Metrics reviewed for every mask: probe, horizontal, vertical, and shape differences; maxDx/maxDy; line count; and height delta.
+
+### Factorial results
+
+The pair `letterSpacing + leadingDistribution` (mask 10) achieved complete measured parity in all four fixture/font cases:
+`probeDiffs=0`, `horizontalDiffs=0`, `verticalDiffs=0`, `shapeDiffs=0`, `maxDx=0`, `maxDy=0`, and `heightDelta=0`. Line counts matched the RenderParagraph reference (T05-02: 6/7 lines at font 15/18; T05-03: 5/5).
+
+Neither property alone achieved complete parity:
+- `letterSpacing` alone (mask 2) removed horizontal differences in all four cases but retained vertical differences (29, 29, 36, 37).
+- `leadingDistribution` alone (mask 8) removed vertical differences in three cases fully and one partially, but retained horizontal differences in all four.
+- `fontFamily` alone (mask 1) and `textBaseline` alone (mask 4) did not change the baseline metrics.
+- `fontFamily + letterSpacing` (mask 3) reached zero differences in T05-02 at font 15/18 and T05-03 at font 15, but not T05-03 at font 18. It is therefore not a stable substitute for mask 10.
+- Masks 11, 14, and 15 (mask 10 plus fontFamily and/or textBaseline) also reached zero differences. Adding those properties did not improve on mask 10. Across all 16 masks, no other smaller tested combination achieved parity in all four cases.
+
+### Interpretation and limits
+
+Within this fixed-width diagnostic harness and the four tested cases, `letterSpacing` and `leadingDistribution` together are the smallest tested property set that consistently restores all measured probe geometry. Their effects are complementary: letter spacing resolves the horizontal component, while leading distribution resolves the remaining vertical component. The factorial matrix also shows that adding fontFamily or textBaseline is not required for this observed parity.
+
+This is strong causal isolation evidence for these two TextStyle fields in the diagnostic reconstruction; it is **not yet a declaration of the complete production root cause**. The experiment does not itself prove that applying these fields in the production measurement path is sufficient across all layouts, locales, text styles, and widths, nor does it establish that no other upstream input contributes. Stage 4 remains active/open; Stage 7 root-cause proof remains **UNCONFIRMED** pending a production-mirroring confirmation and review of any remaining input differences.
+
+No production source was changed. No merge to `main`. PR #27 remains open and unmerged. The next diagnostic should confirm the minimal pair in a production-mirroring measurement path while keeping all other inputs controlled, then re-check T05-02/T05-03 at both font sizes.
