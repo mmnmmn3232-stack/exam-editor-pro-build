@@ -548,7 +548,7 @@ The work-package timing examples and constraints are captured in the implementat
 - Official docs: Phase 2 audit `docs/architecture/PHASE-2_ROADMAP_PROGRESS_AUDIT.md`; closed Phase 3 roadmap `docs/architecture/PHASE-3_EXECUTION_ROADMAP.md`. Phase 3 roadmap stays closed until the user opens Phase 3 or explicitly requests opening it. Future requirements/decisions may be appended without opening it.
 
 
-## Update — Approved table editor, edit-confirmation interaction, and creation-entry requirements (2026-11-22)
+## Update — YouTube Source 02 features — table editor, edit-confirmation interaction, and creation-entry requirements (2026-11-22)
 
 These requirements are approved for the plan and are **not implemented**. They belong to Phase 3 functional implementation; Phase 2 must not be disrupted or closed prematurely.
 
