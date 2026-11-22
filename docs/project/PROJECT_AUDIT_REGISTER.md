@@ -1133,3 +1133,16 @@ The eight stages are the initial investigation structure, not an exhaustive cata
 - Correct the 21 lint findings in the diagnostic test only, inspect the complete diff, and trigger/verify a new CI run.
 - Do not modify production code or merge PR #27 while Stage 1 is open.
 - Close Stage 1 only after Analyze and the diagnostic Test step pass and the test captures the intended RenderParagraph/TextPainter measurements correctly.
+
+
+## 31. Latest PR CI checkpoint — Run #698 (2026-11-22)
+
+- A fresh query of the PR-triggered workflow list identified Run #698 / ID `45024282370` as newer than Run #697.
+- Run #698 checked out merge commit `4af197b6f2ddc2b960f2e97e901913605dfb4f27`, combining PR head `2d87d29d72911d944a949aac1e98a85deae1aa66` with base `131ca1e80910ec78d8a775ef5f0f4afafc8dee9e` (as reported by the workflow checkout log: `131ca1e80910ec78d9b758d7cfc7c0a934a0a1ef`; use the checkout log SHA as authoritative).
+- The `verify` job again failed at `Analyze`. The analyzer reported the same **21 info-level** `prefer_interpolation_to_compose_strings` findings in `test/engine_poc/question_layout_word_punctuation_offset_parity_test.dart`, then exited with code 1.
+- `Test`, `Build APK`, and `Upload APK` were skipped. Run #698 contributes no diagnostic geometry output and cannot be used to infer the cause of the rendering mismatch.
+- Run #698 is the latest PR-triggered CI checkpoint found at this review. Run #697 remains the separately verified run associated with commit `ba4658d6df62769d3a9fcf50015f075537410524`; Run #698 is associated with PR head `2d87d29d72911d944a949aac1e98a85deae1aa66`. Keep these distinct.
+- **Stage 1 remains OPEN; 0/8 investigation stages are fully closed.** PR #27 remains open, draft, and unmerged. Production code remains outside the diagnostic change scope.
+
+### Required next action
+Fix the 21 lint findings in the diagnostic test file only, inspect the complete diff, then verify the next PR CI run. Do not analyze geometry until Analyze and Test both execute successfully and the intended comparison output is captured.
