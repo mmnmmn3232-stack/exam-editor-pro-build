@@ -713,3 +713,11 @@ Added a diagnostic-only test on branch `phase-2/textpainter-parity-isolation` to
 ## Handoff — CI #669 located for diagnostic fix (2026-11-22)
 - Follow-up Flutter CI #669 (`45013735020`) is running for commit `7883f274d21c0ab10cf00c4d19098ddaf66dddcb`. Latest verified status: in progress.
 - PR #27 remains draft/open/unmerged. Test diagnostics have not yet executed to completion; matrix findings pending.
+
+ 
+## Handoff — Confirmatory letter-spacing/height probe added; CI #675 pending (2026-11-22)
+- Diagnostic-only file added: `test/engine_poc/letter_spacing_confirmatory_isolation_test.dart`. It tests the same two fixtures T05-02 and T05-03 with three variants: baseline (no letter spacing), letterSpacing 0.3 only, and letterSpacing 0.3 paired with height 1.4. It captures live RenderParagraph selection-box line rectangles and punctuation selection boxes. Goal: check whether horizontal wrapping/box placement shifts with letterSpacing independently from height.
+- First commit `3b2ca3208f754062db42b18d627603b95177b205` triggered CI #674 (`45015513096`), which failed in Analyze; Test and APK build were skipped. The diagnostic file had a syntax issue and lints. It was corrected in commit `98e8f807cbb3ca0dda0254180d941c11b891766d`.
+- Latest verified CI #675 run ID `45015663377` was `in_progress`; await completion and inspect logs before extracting findings.
+- No production files changed; PR #27 remains draft/open/unmerged. The existing #669 style-matrix evidence remains preliminary: letterSpacing 0.3 is a promising horizontal-wrap candidate, but causality/root cause is not confirmed. No repair/merge authorized.
+- Next action: read #675 status/logs. If it passes, evaluate geometry and punctuation-box deltas for the three variants; otherwise make only a test-only correction and retry. Keep Phase 2 open.
