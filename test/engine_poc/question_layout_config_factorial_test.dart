@@ -68,7 +68,7 @@ TextPainter exactPainter(RenderParagraph paragraph) => TextPainter(
 
 List<(String, int, int)> probes(String value) {
   final out = <(String, int, int)>[];
-  for (final match in RegExp(r'\\S+').allMatches(value)) {
+  for (final match in RegExp(r'\S+').allMatches(value)) {
     out.add(('word:${match.group(0)!}', match.start, match.end));
   }
   for (final mark in [
