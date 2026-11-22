@@ -563,3 +563,21 @@ The first creation screen requires only a PDF filename. Subject and grade are se
 
 ### Phase 3 timing
 Start these work packages in Phase 3 after Phase 2 closure and the mandatory Phase 2.5 exit gate, dependency-driven as the E1 Page & Canvas, E2 Arabic Text, E7 Exam & Question and PDF & Print contracts stabilize. The table editor is an early native Flutter work package across those boundaries; do not wait for specialist WebView editors unless a real dependency is identified. The edit-pencil interaction is a shared interaction contract and should be established before individual editing work packages are built. “صل” detailed implementation is scheduled only after its reference video is reviewed.
+
+
+## Continuity update — Source 02 table structure foundation and column-operation work package (2026-11-22)
+
+This update separates the unified YouTube Source 02 list's first two sections into their proper phase locations, without losing either scope or opening Phase 3.
+
+### Phase 2 — architectural foundation (Source 02, Section 1: table structure)
+Added **Section 48** to `PHASE-2_ENGINE_MAP_RESEARCH.md`. Phase 2 must address the canonical typed table object; stable table/row/column/cell identity and relationships; structural-mutation contracts; selection-state boundaries; Document Core serialization/schema-versioning/persistence and legacy compatibility; E1/E2/E7 plus shared command/history/PDF & Print ownership boundaries; independent screen/PDF rendering from canonical table data; and PoC/validation planning. This is architectural preparation only—not UI implementation, production migration, or Phase 2 closure.
+
+### Phase 3 — functional column operations (Source 02, Section 2)
+Added **Section 10.5** to `PHASE-3_EXECUTION_ROADMAP.md`, under the existing Source 02 table-editor work package. It explicitly tracks independent column selection/identification, insert-before-selected, delete, structured copy to clipboard, replace from clipboard, reusable column data, text/numeric contents and only confirmed/tested aggregation behavior. Acceptance includes target/alignment/data integrity, clipboard edge cases, save/reopen, RTL, recovery/undo where supported, pagination and PDF/print. It clarifies the existing 10.1 scope rather than duplicating the table editor or replacing it.
+
+### Status and sequencing
+- Source 02's unified list remains the preserved reference list; these phase documents record the proper architectural foundation and functional work placement.
+- No table feature is implemented by this documentation update.
+- Phase 2 remains open; Phase 3 remains closed as a planning document and has not been opened.
+- Continue respecting Phase 2 contracts/gates, the Phase 2.5 consolidation/exit gate, and Phase 3 dependency-driven implementation timing.
+- The separate edit-pencil confirmation and exam-creation-entry requirements from Source 02 remain in the Phase 3 roadmap; this update does not alter them.
