@@ -138,3 +138,17 @@ The first screen requires only the PDF filename (required). Subject and grade ar
 
 ### 10.4 Implementation timing and dependency order
 After Phase 2 closure and the Phase 2.5 consolidation/exit gate, start these as early Phase 3 native Flutter work as their contracts stabilize. Establish the shared edit-pencil interaction before building individual edit flows. The table editor is early Phase 3 across E1/E2/E7 and PDF & Print; it does not depend on Math/Chemistry WebView unless a verified dependency arises. Detailed “صل” implementation remains gated on reviewing the user's later video. These additions must be tracked in this single Phase 3 roadmap, not separate documents.
+
+
+### 10.5 Source 02 Section 2 — explicit column operations work package
+
+The unified Source 02 list's Section 2 is tracked here as a distinct set of Phase 3 column-level interactions within the table-editor package. This clarifies and expands the column actions already listed in 10.1; it does not duplicate or replace the overall table-editor package:
+- independently select a specific column and visibly identify its position/index (the exact display convention remains a design detail to validate);
+- insert a new column before the selected column;
+- delete the selected column;
+- copy the complete selected column to the clipboard as a reusable structured unit, not text-only content;
+- replace a target column with structured column content from the clipboard;
+- preserve/reuse copied column data without manually re-entering it;
+- support text and numeric cell values within the column and numeric aggregation only when its behavior is confirmed against the source and tested.
+
+Acceptance must verify correct target-column identity, row/cell alignment, data preservation on copy/replace, invalid/empty clipboard handling, save/reopen, RTL/content fidelity, undo/recovery if supported, and pagination/PDF/print integrity. Do not infer an aggregation rule from ambiguous footage or implement an unverified numeric behavior. Phase 3 remains a closed planning document; this addition does not open the phase.
