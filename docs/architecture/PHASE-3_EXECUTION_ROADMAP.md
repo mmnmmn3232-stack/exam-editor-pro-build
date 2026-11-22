@@ -167,3 +167,22 @@ Acceptance must verify correct target-column identity, row/cell alignment, data 
 
 **Acceptance and evidence:** Test creation, selection/edit/confirm/cancel, table sizing, add-row, independent column/row/element targeting, formatting and spacing, copy/replace and deletion as applicable; save/reopen and recovery; consistent edit-mode interaction across every supported question type; RTL; pagination; preview; PDF/print fidelity; and preservation of data/style/assets/relationships. Track test evidence, not just UI presence. Any unclear option (including numeric aggregation) remains unimplemented until its semantics are confirmed.
 
+
+
+### 10.7 Source 03 — common exam editor controls and page workflow (2026-11-22)
+
+**Source:** Video visual inspection and audio transcript. These are Phase 3 functional implementation items; the universal editing-interface rule above applies to every question type.
+
+Implement and acceptance-test the following:
+- Add a new independent question from the bottom floating action button and save it; distinguish this from adding a paragraph/element to the current question.
+- Add a paragraph/element to an existing question using long-press on the preceding paragraph/element and relative insertion below/right/left (support above/below/left/right where the shared insertion contract and verified workflow allow).
+- PDF viewing: open the exam PDF, select a page for viewing, open it in another supported app including Drive, and offer direct print and system share actions.
+- Share the exam through WhatsApp and other supported share targets.
+- Adjust page/display scale to fit different phone screens using the display-size control; keep display scale distinct from document/page dimensions. Test awkward values and layout readability (video examples include 1000, 1250, 1550, 1600 and values above 2200; treat these as examples, not mandatory preset values).
+- Zoom in the editor and preview the written exam inside the app.
+- Provide predefined backgrounds and a blank/white background option; white is the preferred official-exam presentation in the source.
+- Navigate between pages with controls and swipe gestures.
+- Page settings: show/hide header, question box, seat number, decorative frame, header decoration and background decoration; optionally apply light page ruling. The source specifies these settings affect all pages, not just the current page.
+- Edit the header by tapping it; support header text entry (example: school name), font-family selection and font-size changes, including reducing the size. Confirm exact editable header fields/markers against the reference before treating them as broader functionality.
+
+**Acceptance/evidence:** verify selection and explicit edit-entry behavior is consistent across all question types; insertion target and placement; settings propagation across every page; display scale and zoom; swipe/button navigation; PDF page selection, external open, print and sharing; background selection; header editing; persistence/reopen; preview and PDF/print fidelity. Do not infer undocumented settings from icons alone.
