@@ -1027,3 +1027,10 @@ The native text-engine starter test file is on PR branch `phase-2/native-flutter
 - Corrected formatting and test syntax in commit `98e8f807cbb3ca0dda0254180d941c11b891766d`. The PR head is now this commit. CI #675 (`45015663377`) was verified `in_progress` at the latest check; results pending.
 - This experiment is **not yet evidence** until CI completes and logs are examined. No production repair is proposed, no merge, no Phase 2 closure, and no root-cause claim.
 - Next: inspect #675; if green, compare line count/geometry and punctuation-box changes across the three controlled variants on both fixtures. If Analyze fails, correct only the test file and repeat CI.
+
+ 
+## Update — diagnostic syntax correction and CI #678 pending (2026-11-22)
+- CI #675 (`45015663377`) failed at Analyze; the remaining error was an unterminated string in punctuation-box logging, with cascading Flutter test URI/type errors. Test and APK build did not run. This remains isolated to the new diagnostic probe.
+- Simplified the punctuation logger to output selection boxes via `toString()` and committed `617ca20cce681e720f0e1e07db9f7f288b3ae302`; no application code was changed.
+- CI #678 (`45015823373`) for that commit was located and verified `in_progress`. Wait for completion and inspect the actual test logs before interpreting geometry.
+- Confirmatory comparison remains pending; no production changes, no merge, and no root-cause claim.
