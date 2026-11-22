@@ -249,3 +249,25 @@
 هذا تصنيف هندسي للسجلات، وليس إثباتاً للسبب الجذري. لا يثبت وحده أن الخط أو letterSpacing أو اتجاه النص هو السبب. كما أن تعدد TextBoxes لا يعني وجود خلل في bidi. الخطوة التالية هي بناء جدول فروق كمي أدق لكل probe (Δtop/Δbottom/Δleft/Δright) ومقارنة النمط بين الكلمات العربية واللاتينية وعلامات الترقيم، ثم فحص سجلات إعدادات RenderParagraph وTextPainter وربط الانحراف بالمتغيرات المرشحة. لا تعديل على كود الإنتاج ولا دمج للـPR.
 
 المصدر: CI Run #705، Job #137218250005، commit الاختبار 529af572ab0bbeb043c5c61ec556f3ec4768ea15.
+## Detailed per-probe coordinate delta table — Run #705 (2026-11-22)
+
+The raw CI offset records were parsed into a machine-readable table: [offset_probe_deltas_run705.csv](offset_probe_deltas_run705.csv). It contains **228 probe-results** across the eight fixture/font/width combinations and **262 box-level rows** because multi-box selections are retained as separate ordered rows (box_index 1..N). No multi-box range was collapsed into a bounding rectangle.
+
+For each corresponding box, deltas are calculated as current measurement painter minus RenderParagraph:
+- Δtop = current.top − render.top
+- Δbottom = current.bottom − render.bottom
+- Δleft = current.left − render.left
+- Δright = current.right − render.right
+
+| Script class | Probe-results |
+|---|---:|
+| Arabic | 108 |
+| Latin | 56 |
+| punctuation | 56 |
+| other | 8 |
+
+The parser found 228/228 probe records and 262/262 corresponding box pairs; no parse failures or box-count mismatches. The six previously flagged candidate line reassignments remain confined to T05-03, font 15, width 437. Their large horizontal deltas are retained literally in the CSV; they must be interpreted as changed line/visual-position assignment, not as ordinary small glyph-boundary drift. Logged coordinates are rounded to one decimal place, so the deltas cannot support precision finer than the source log.
+
+**Interpretation limit:** this table quantifies the displacement but does not identify its cause. The current-vs-render delta is not itself evidence that a particular font, spacing, directionality, or constraint setting is responsible. PR #27 remains draft/open/unmerged; no production code was changed.
+
+Source: Run #705 / Job #137218250005, test commit `529af572ab0bbeb043c5c61ec556f3ec4768ea15`.
