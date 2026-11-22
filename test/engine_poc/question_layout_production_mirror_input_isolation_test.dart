@@ -87,16 +87,25 @@ TextPainter _exactMirror(RenderParagraph render) => TextPainter(
   textHeightBehavior: render.textHeightBehavior,
 )..layout(maxWidth: render.constraints.maxWidth);
 
-List<(int, int)> _ranges(String value) => [
-  for (final match in RegExp(r'\\S+').allMatches(value))
-    (match.start, match.end),
-  for (final mark in <String>['.', ',', ':', ';', '!', '?', '،', '؛', '؟', '(', ')', '[', ']', '"', '%'])
-    for (var from = 0; from < value.length;)
-      if (value.indexOf(mark, from) >= 0)
-        (value.indexOf(mark, from), value.indexOf(mark, from) + mark.length)
-      else
-        (value.length, value.length),
-];
+List<(int, int)> _ranges(String value) {
+  final result = <(int, int)>[
+    for (final match in RegExp(r'\\S+').allMatches(value))
+      (match.start, match.end),
+  ];
+  for (final mark in <String>[
+    '.', ',', ':', ';', '!', '?', '،', '؛', '؟',
+    '(', ')', '[', ']', '"', '%',
+  ]) {
+    var from = 0;
+    while (true) {
+      final index = value.indexOf(mark, from);
+      if (index < 0) break;
+      result.add((index, index + mark.length));
+      from = index + mark.length;
+    }
+  }
+  return result;
+}
 
 class _Delta {
   const _Delta(this.probes, this.horizontal, this.vertical, this.shape, this.maxDx, this.maxDy);
