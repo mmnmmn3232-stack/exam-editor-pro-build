@@ -670,3 +670,8 @@ Added a diagnostic-only test on branch `phase-2/textpainter-parity-isolation` to
 - Therefore these six properties individually are not the cause. Still possible: combinations, a different omitted/configured property, TextSpan differences, constraint/layout inputs, or constructor/path differences. Do not overclaim.
 - Next investigation: compare the manual painter's full construction inputs (TextSpan style tree, font resolution/fallback, direction/alignment, width constraints, height/strut and paragraph settings) against the matched painter, then design controlled interaction probes. Preserve both fixtures and numeric output. No production edits; PR #27 remains draft/unmerged.
 - Run link: https://github.com/Xhdkxnnd/exam-editor-pro/actions/runs/45008621641
+
+
+## Handoff — TextSpan tree / constructor-source probes added (2026-11-22)
+- After CI #650 showed all six individually added settings neutral, added diagnostic test commit `fb870271a307bb004ce21ecdc4d7c9f1082d941b` on PR #27 branch. It logs RenderParagraph's TextSpan tree and effective exposed configuration, then tests two comparison paths: manual span + full exposed settings, and RenderParagraph's original span + manual constructor settings.
+- Purpose: isolate whether divergence follows span/style-tree/source or constructor-setting pathway. Await CI; analyze numerical output after confirming green. Diagnostic-only, production untouched, PR still unmerged.
