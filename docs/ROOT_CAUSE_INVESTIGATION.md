@@ -385,3 +385,12 @@ The root cause remains **UNCONFIRMED**. No production files changed and no merge
 ### Next action
 
 Dispatch Flutter CI for the current PR head `a90101c52a38dbce5f29a1ead0919e4115737043`. After completion, inspect Analyze and Test logs, then compare the five candidates across all four fixture/font combinations. If a single property reduces or removes the residual differences, run a separate confirmatory test with that property alone and repeat it before drawing any causal conclusion. If none does, continue to the next inherited style property found in the effective RenderParagraph style. Root cause remains **UNCONFIRMED**.
+
+
+### Run #721 — analyzer caught a test-harness invocation error
+
+- [Run #721](https://github.com/Xhdkxnnd/exam-editor-pro/actions/runs/45052277021) ran on the expected branch head `71db853d1fc4977023c6ae982b1962612b062868` and failed at **Analyze**.
+- The analyzer reported two related argument errors at line 256 of the new diagnostic test: the second `_painter` call still passed the removed `fontSize` positional argument.
+- This is a diagnostic-test source error, not evidence about text layout. Test execution, Build APK and artifact upload were skipped; no candidate geometry was measured.
+- Corrected the duplicate invocation so both repeatability instances use the same `_painter(value, entry.value)` signature. Fix commit: `17bce727473815dfbf71cc7bb7899e8bf79e6c24`.
+- Next: rerun Flutter CI on the corrected head. Do not interpret Run #721 as a style-isolation result. Root cause remains **UNCONFIRMED**; production remains untouched and no merge to `main`.
