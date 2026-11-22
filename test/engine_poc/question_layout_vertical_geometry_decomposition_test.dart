@@ -1,6 +1,7 @@
 // ignore_for_file: deprecated_member_use
 // Vertical-geometry decomposition for the production-mirroring TextPainter path.
 // This test does not mutate production code or repeat individual TextStyle isolation.
+import 'dart:ui' show LineMetrics;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -88,18 +89,24 @@ TextPainter _exactMirror(RenderParagraph render) => TextPainter(
   textHeightBehavior: render.textHeightBehavior,
 )..layout(maxWidth: render.constraints.maxWidth);
 
-List<(int, int)> _ranges(String value) => [
-  for (final match in RegExp(r'\\S+').allMatches(value))
-    (match.start, match.end),
+List<(int, int)> _ranges(String value) {
+  final result = <(int, int)>[
+    for (final match in RegExp(r'\\S+').allMatches(value))
+      (match.start, match.end),
+  ];
   for (final mark in <String>[
     '.', ',', ':', ';', '!', '?', '،', '؛', '؟', '(', ')', '[', ']', '"', '%',
-  ])
-    for (var from = 0; from < value.length;)
-      if (value.indexOf(mark, from) >= 0)
-        (value.indexOf(mark, from), value.indexOf(mark, from) + mark.length)
-        else
-          (from = value.length, value.length),
-];
+  ]) {
+    var from = 0;
+    while (true) {
+      final index = value.indexOf(mark, from);
+      if (index < 0) break;
+      result.add((index, index + mark.length));
+      from = index + mark.length;
+    }
+  }
+  return result;
+}
 
 Map<String, double> _lineMetric(LineMetrics line) => {
   'baseline': line.baseline,
