@@ -3,7 +3,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:exam_editor_pro/features/editor/question_layout.dart';
+import 'package:professional_exam_editor/features/editor/question_layout.dart';
 
 const _fixtureT0502 =
     'هذا نص عربي للاختبار يتضمن English phrase that wraps across the line, '
