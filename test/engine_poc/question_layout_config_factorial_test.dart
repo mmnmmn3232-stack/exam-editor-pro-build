@@ -1,7 +1,6 @@
 // Diagnostic-only factorial screen for the two verified measurement/render
 // configuration differences. No production code is changed by this test.
-// A/B isolate font-family inheritance; A/C isolate width; D is the matched
-// Arial + 437-width case. The RenderParagraph-derived painter is the control.
+// A/B isolate font-family inheritance; A/C isolate width; D tests both factors.
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -68,78 +67,149 @@ TextPainter exactPainter(RenderParagraph paragraph) => TextPainter(
   textHeightBehavior: paragraph.textHeightBehavior,
 )..layout(maxWidth: paragraph.constraints.maxWidth);
 
-List<Rect> boxesFor(TextPainter painter, int offset) =>
-    painter.getBoxesForSelection(TextSelection(baseOffset: offset, extentOffset: offset + 1))
-        .map((box) => box.toRect())
-        .toList();
-
-List<Rect> renderBoxesFor(RenderParagraph paragraph, int offset) =>
-    paragraph.getBoxesForSelection(TextSelection(baseOffset: offset, extentOffset: offset + 1))
-        .map((box) => box.toRect())
-        .toList();
-
-String tokenAt(String value, int offset) {
-  final match = RegExp(r'\\S+').allMatches(value).firstWhere(
-    (match) => match.start <= offset && offset < match.end,
-  );
-  return match.group(0)!;
+List<(String, int, int)> probes(String value) {
+  final out = <(String, int, int)>[];
+  for (final match in RegExp(r'\S+').allMatches(value)) {
+    out.add(('word:${match.group(0)!}', match.start, match.end));
+  }
+  for (final mark in [
+    '.', ',', ':', ';', '!', '?', '،', '؛', '؟',
+    '(', ')', '[', ']', '{', '}', '"', '%',
+  ]) {
+    var from = 0;
+    while (true) {
+      final index = value.indexOf(mark, from);
+      if (index < 0) break;
+      out.add(('punct:$mark', index, index + mark.length));
+      from = index + mark.length;
+    }
+  }
+  return out;
 }
+
+String geometry(List<TextBox> boxes) => boxes.map((box) =>
+  'y${box.top.toStringAsFixed(2)}-${box.bottom.toStringAsFixed(2)}/'
+  'x${box.left.toStringAsFixed(2)}-${box.right.toStringAsFixed(2)}').join('|');
+
+String painterBoxes(TextPainter painter, int start, int end) =>
+  geometry(painter.getBoxesForSelection(
+    TextSelection(baseOffset: start, extentOffset: end),
+  ));
+
+String renderBoxes(RenderParagraph paragraph, int start, int end) =>
+  geometry(paragraph.getBoxesForSelection(
+    TextSelection(baseOffset: start, extentOffset: end),
+  ));
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   for (final fixture in fixtures) {
-    for (final fontSize in [15.0, 18.0]) {
-      testWidgets('${fixture.$1} / font $fontSize / config factorial', (tester) async {
-        final value = fixture.$2;
-        await tester.view.setPhysicalSize(const Size(900, 1200));
-        await tester.view.setDevicePixelRatio(1);
-        await tester.pumpWidget(testApp(value, fontSize, 437));
-        final paragraph = tester.renderObject<RenderParagraph>(find.byKey(paragraphKey));
-        final exact = exactPainter(paragraph);
+    for (final fontSize in <double>[15, 18]) {
+      testWidgets(
+        'production config factorial ${fixture.$1} font=$fontSize renderWidth=437',
+        (tester) async {
+          const renderWidth = 437.0;
+          const measurementWidth = 441.0;
+          final value = fixture.$2;
+          await tester.pumpWidget(testApp(value, fontSize, renderWidth));
+          final render = tester.renderObject<RenderParagraph>(
+            find.byKey(paragraphKey),
+          );
+          final exact = exactPainter(render);
 
-        final configs = <String, TextPainter>{
-          'A_omitted_441': candidatePainter(value, fontSize, 441),
-          'B_Arial_441': candidatePainter(value, fontSize, 441, fontFamily: 'Arial'),
-          'C_omitted_437': candidatePainter(value, fontSize, 437),
-          'D_Arial_437': candidatePainter(value, fontSize, 437, fontFamily: 'Arial'),
-        };
+          // The four cells isolate the font-family and width factors:
+          // A = production measurement baseline (no Arial, width 441)
+          // B = Arial only (width 441)
+          // C = render width only (no Arial, width 437)
+          // D = Arial + render width (width 437)
+          final variants = <String, TextPainter>{
+            'A_baseline_noFont_441': candidatePainter(
+              value, fontSize, measurementWidth,
+            ),
+            'B_Arial_441': candidatePainter(
+              value, fontSize, measurementWidth, fontFamily: 'Arial',
+            ),
+            'C_noFont_437': candidatePainter(
+              value, fontSize, renderWidth,
+            ),
+            'D_Arial_437': candidatePainter(
+              value, fontSize, renderWidth, fontFamily: 'Arial',
+            ),
+          };
 
-        for (final entry in configs.entries) {
-          final painter = entry.value;
-          final lineCount = painter.computeLineMetrics().length;
-          final height = painter.height;
-          final renderLineCount = exact.computeLineMetrics().length;
-          final renderHeight = paragraph.size.height;
-          final diffs = <String>[];
-          for (final match in RegExp(r'\\S+').allMatches(value)) {
-            final offset = match.start;
-            final candidateBoxes = boxesFor(painter, offset);
-            final renderBoxes = renderBoxesFor(paragraph, offset);
-            if (candidateBoxes.length != renderBoxes.length) {
-              diffs.add('${tokenAt(value, offset)}:boxCount ${candidateBoxes.length}/${renderBoxes.length}');
-              continue;
-            }
-            for (var i = 0; i < candidateBoxes.length; i++) {
-              final a = candidateBoxes[i];
-              final b = renderBoxes[i];
-              if ((a.top - b.top).abs() > 0.1 ||
-                  (a.bottom - b.bottom).abs() > 0.1 ||
-                  (a.left - b.left).abs() > 0.1 ||
-                  (a.right - b.right).abs() > 0.1) {
-                diffs.add('${tokenAt(value, offset)}#$i');
+          final allProbes = probes(value);
+          final renderLines = exact.computeLineMetrics();
+          final renderHeight = render.size.height;
+          debugPrint(
+            '[factorial-render ${fixture.$1} font=$fontSize] '
+            'width=${render.constraints.maxWidth} '
+            'height=${renderHeight.toStringAsFixed(3)} '
+            'lines=${renderLines.length}',
+          );
+
+          for (final entry in variants.entries) {
+            var differingProbes = 0;
+            var verticalProbeDiffs = 0;
+            var horizontalProbeDiffs = 0;
+            final shifted = <String>[];
+            for (final probe in allProbes) {
+              final candidate = painterBoxes(
+                entry.value, probe.$2, probe.$3,
+              );
+              final actual = renderBoxes(render, probe.$2, probe.$3);
+              if (candidate != actual) {
+                differingProbes++;
+                if (candidate != actual) shifted.add('${probe.$1}@${probe.$2}');
+                final cBoxes = entry.value.getBoxesForSelection(
+                  TextSelection(baseOffset: probe.$2, extentOffset: probe.$3),
+                );
+                final rBoxes = render.getBoxesForSelection(
+                  TextSelection(baseOffset: probe.$2, extentOffset: probe.$3),
+                );
+                if (cBoxes.length == rBoxes.length && cBoxes.isNotEmpty) {
+                  if (cBoxes.asMap().entries.any((e) =>
+                    (e.value.top - rBoxes[e.key].top).abs() > 0.02 ||
+                    (e.value.bottom - rBoxes[e.key].bottom).abs() > 0.02)) {
+                    verticalProbeDiffs++;
+                  }
+                  if (cBoxes.asMap().entries.any((e) =>
+                    (e.value.left - rBoxes[e.key].left).abs() > 0.02 ||
+                    (e.value.right - rBoxes[e.key].right).abs() > 0.02)) {
+                    horizontalProbeDiffs++;
+                  }
+                }
               }
             }
+            final candidateLines = entry.value.computeLineMetrics();
+            debugPrint(
+              '[factorial ${fixture.$1} font=$fontSize ${entry.key}] '
+              'width=${entry.value.width.toStringAsFixed(3)} '
+              'height=${entry.value.height.toStringAsFixed(3)} '
+              'lines=${candidateLines.length} '
+              'lineDiff=${candidateLines.length - renderLines.length} '
+              'heightDelta=${(entry.value.height - renderHeight).toStringAsFixed(3)} '
+              'probeDiffs=$differingProbes/${allProbes.length} '
+              'vertical=$verticalProbeDiffs horizontal=$horizontalProbeDiffs '
+              'tokens=${shifted.join(';')}',
+            );
           }
-          // ignore: avoid_print
-          print('FACTORIAL ${fixture.$1} font=$fontSize config=${entry.key} '
-              'lines=$lineCount/$renderLineCount height=$height/$renderHeight '
-              'diffs=${diffs.length} details=${diffs.join(',')}');
-        }
 
-        expect(exact.computeLineMetrics().length, greaterThan(0));
-        expect(exact.height, closeTo(paragraph.size.height, 0.1));
-      });
+          // The exact reconstruction remains the positive control.
+          for (final probe in allProbes) {
+            expect(
+              painterBoxes(exact, probe.$2, probe.$3),
+              renderBoxes(render, probe.$2, probe.$3),
+              reason: '${fixture.$1} ${probe.$1} @${probe.$2}',
+            );
+          }
+
+          for (final painter in variants.values) {
+            painter.dispose();
+          }
+          exact.dispose();
+        },
+      );
     }
   }
 }
