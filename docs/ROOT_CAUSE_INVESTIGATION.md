@@ -366,3 +366,22 @@ Production source remains unchanged. PR #27 remains draft/open/unmerged.
 Keep the width fixed at 437 and use the effective RenderParagraph TextStyle as the reference. Add one-factor-at-a-time comparisons for inherited text attributes (beginning with letterSpacing and any other effective style fields confirmed by the RenderParagraph log), preserving direction, alignment, scaler, locale, strut, width basis and height behavior. Validate a positive control against RenderParagraph, then change one style factor per candidate and repeat each candidate to confirm deterministic output. Do not modify production code or declare a root cause until an isolated factor removes the residual differences and that factor passes a separate repeat test.
 
 The root cause remains **UNCONFIRMED**. No production files changed and no merge to `main` occurred.
+
+
+## Fixed-width inherited TextStyle isolation prepared — 2026-11-22
+
+- Diagnostic test added: `test/engine_poc/question_layout_inherited_style_isolation_test.dart`.
+- Test commit chain: `bd36ad72ad67e3962f4ac90ad27b6fa86b14f80d` (test added), followed by `03ad85f1af852eefac2767032d16b2a8cb3f14a1` and `a90101c52a38dbce5f29a1ead0919e4115737043` (probe-regex correction).
+- Fixed candidate width: **437** for every style candidate; no 441-width candidate is included in this next style-isolation experiment.
+- Fixtures/font sizes: T05-02 and T05-03, at 15 and 18.
+- One-factor candidates: baseline with no inherited style field; `fontFamily` only; `letterSpacing` only; `textBaseline` only; `leadingDistribution` only.
+- The test logs the effective RenderParagraph style, checks an exact-config positive control against RenderParagraph, compares word/punctuation selection boxes and line/height deltas, and repeats each candidate twice to verify deterministic geometry.
+- Production source remains unchanged. PR #27 remains open and unmerged; `main` is untouched.
+
+### Execution status
+
+**Prepared, not yet executed in CI.** Run #720 tested commit `032cdc5bf33ec43e722494bdd68a955d7ff9f4ee`, which predates this diagnostic file; its 75 passing tests do not validate the new style-isolation test. No newer workflow run is currently available for commit `a90101c52a38dbce5f29a1ead0919e4115737043`. The new test must be run through Flutter CI before interpreting any candidate metrics.
+
+### Next action
+
+Dispatch Flutter CI for the current PR head `a90101c52a38dbce5f29a1ead0919e4115737043`. After completion, inspect Analyze and Test logs, then compare the five candidates across all four fixture/font combinations. If a single property reduces or removes the residual differences, run a separate confirmatory test with that property alone and repeat it before drawing any causal conclusion. If none does, continue to the next inherited style property found in the effective RenderParagraph style. Root cause remains **UNCONFIRMED**.
