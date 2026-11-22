@@ -721,3 +721,10 @@ Added a diagnostic-only test on branch `phase-2/textpainter-parity-isolation` to
 - Latest verified CI #675 run ID `45015663377` was `in_progress`; await completion and inspect logs before extracting findings.
 - No production files changed; PR #27 remains draft/open/unmerged. The existing #669 style-matrix evidence remains preliminary: letterSpacing 0.3 is a promising horizontal-wrap candidate, but causality/root cause is not confirmed. No repair/merge authorized.
 - Next action: read #675 status/logs. If it passes, evaluate geometry and punctuation-box deltas for the three variants; otherwise make only a test-only correction and retry. Keep Phase 2 open.
+
+ 
+## Handoff — CI #675 failed on test-only punctuation logger; CI #678 pending (2026-11-22)
+- CI #675 (`45015663377`) failed at Analyze due an unterminated string in punctuation-box output; subsequent Flutter test URI/type diagnostics were cascading. Test and build steps were skipped.
+- Corrected the diagnostic logger (prints selection boxes with `toString()`) in commit `617ca20cce681e720f0e1e07db9f7f288b3ae302`. No production code touched.
+- CI #678 (`45015823373`) is for the corrected head and was verified in progress. Next step: inspect Analyze/Test and retrieve logs if green, then compare the three style variants on both fixtures.
+- No production repair, PR merge, or Phase 2 closure. Root cause remains unconfirmed.
