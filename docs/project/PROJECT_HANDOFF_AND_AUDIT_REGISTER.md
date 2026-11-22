@@ -742,3 +742,6 @@ Run #724: https://github.com/Xhdkxnnd/exam-editor-pro/actions/runs/45056275413
 
 
 تدقيق إضافي: في commit `f9bc5c4ff50ac89ce6443ddcef88a297a3dab5dc` أصبح positive control يستخدم `render.text` مباشرةً مع إعدادات RenderParagraph، لا TextSpan معاد إنشاؤه. هذا هو آخر head الحالي؛ CI لم يُشغّل بعد.
+
+
+آخر تحديث للاختبار: commit `0ba5f4e3c235e140d3b4ae4fc4ec30dc60749da0` (استيراد `Locale` صراحةً من `dart:ui`). هذا هو head المطلوب اختباره في CI؛ لا توجد نتائج CI لهذا الـhead حتى الآن.
