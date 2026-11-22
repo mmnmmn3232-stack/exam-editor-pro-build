@@ -112,7 +112,7 @@ Map<String, double> _metricDeltas(
 }
 
 List<(int, int)> _wordRanges(String value) => [
-  for (final match in RegExp(r'\\S+').allMatches(value))
+  for (final match in RegExp(r'\S+').allMatches(value))
     (match.start, match.end),
 ];
 
