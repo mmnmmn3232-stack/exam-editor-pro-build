@@ -400,7 +400,10 @@ void _dumpStyleMatrix(String fixtureId, String text, RenderParagraph p) {
     final indices = fixtureId == 'T05-03' ? [23, 44, 55, 56, 90, 94, 112, 113] : [68, 86, 149];
     for (final index in indices) {
       final boxes = painter.getBoxesForSelection(TextSelection(baseOffset: index, extentOffset: index + 1));
-      debugPrint('[$fixtureId-styleMatrix-${entry.key}] selection@$index boxes=${boxes.map((b) => '(${b.left.toStringAsFixed(2)},${b.top.toStringAsFixed(2)}-${b.right.toStringAsFixed(2)},${b.bottom.toStringAsFixed(2)})').join(';'));
+      final boxSummary = boxes.map((b) =>
+          '(${b.left.toStringAsFixed(2)},${b.top.toStringAsFixed(2)}-'
+          '${b.right.toStringAsFixed(2)},${b.bottom.toStringAsFixed(2)})').join(';');
+      debugPrint('[$fixtureId-styleMatrix-${entry.key}] selection@$index boxes=$boxSummary');
     }
     painter.dispose();
   }
@@ -408,7 +411,7 @@ void _dumpStyleMatrix(String fixtureId, String text, RenderParagraph p) {
 String _describeSpanTree(InlineSpan span) {
   if (span is TextSpan) {
     final style = span.style;
-    final own = 'TextSpan(textLength=${span.text?.length ?? 0},style=$style,children=$span.children?.length)';
+    final own = 'TextSpan(textLength=${span.text?.length ?? 0},style=$style,children=${span.children?.length})';
     return span.children == null || span.children!.isEmpty
         ? own
         : '$own[${span.children!.map(_describeSpanTree).join(' | ')}]';
