@@ -609,3 +609,25 @@ Within this fixed-width diagnostic harness and the four tested cases, `letterSpa
 This is strong causal isolation evidence for these two TextStyle fields in the diagnostic reconstruction; it is **not yet a declaration of the complete production root cause**. The experiment does not itself prove that applying these fields in the production measurement path is sufficient across all layouts, locales, text styles, and widths, nor does it establish that no other upstream input contributes. Stage 4 remains active/open; Stage 7 root-cause proof remains **UNCONFIRMED** pending a production-mirroring confirmation and review of any remaining input differences.
 
 No production source was changed. No merge to `main`. PR #27 remains open and unmerged. The next diagnostic should confirm the minimal pair in a production-mirroring measurement path while keeping all other inputs controlled, then re-check T05-02/T05-03 at both font sizes.
+
+
+## Run #737 — Production Mirror: مقارنة مسار القياس الفعلي بـ RenderParagraph (2026-11-22)
+
+- Run: [#737 / 45066025695](https://github.com/Xhdkxnnd/exam-editor-pro/actions/runs/45066025695)
+- Tested head: `92649d5a28832f1a514f91e5bd3b085dfc73382c`.
+- Analyze, Test, Build APK, and Upload APK: **success**؛ Test reported **99 tests passed**. APK release built (69.1 MB) and artifact upload completed.
+- The corrected production-mirror harness mounted the real `ExamEditorPage` in Flutter `MaterialApp`, captured its live `RenderParagraph`, and ran all four cases: T05-02/T05-03 × font sizes 15/18.
+- The previous harness issues were resolved: no `No MaterialLocalizations` error; the fixture height is derived from `QuestionLayout.measureHeight`; and the invalid assumption that constrained `RenderParagraph.size.height` must equal intrinsic paragraph height was removed. The test compares line geometry and the exact mirror instead.
+- Actual RenderParagraph width was **437px**, while the production measurement helper was called with **441px** in all four cases.
+- The live RenderParagraph effective style in these fixtures was Arial, `letterSpacing=0.3`, alphabetic baseline, `leadingDistribution=even`, `height=1.4`, and `locale=en_US`. The production measurement TextPainter is built from a TextSpan style containing font size, `QuestionLayout.lineHeight` (1.45), weight and italic state, but it does not explicitly supply those inherited RenderParagraph style fields or a locale; its locale remains null.
+- The four production-mirror box comparisons reported:
+  - T05-02 / 15: 25 word ranges; `measurementDiffs=25`; `exactRenderMirrorDiffs=0`.
+  - T05-02 / 18: 25 word ranges; `measurementDiffs=25`; `exactRenderMirrorDiffs=0`.
+  - T05-03 / 15: 18 word ranges; `measurementDiffs=18`; `exactRenderMirrorDiffs=0`.
+  - T05-03 / 18: 18 word ranges; `measurementDiffs=18`; `exactRenderMirrorDiffs=0`.
+- In all four cases, the measurement painter, live RenderParagraph, and exact mirror had the same reported line count and paragraph height in this fixture; nevertheless, **every tested word-range box selection from the current measurement painter differed from RenderParagraph**, while rebuilding TextPainter from the actual RenderParagraph inputs produced zero box differences. Thus matching line count/height does not imply matching word geometry.
+- This is the first successful comparison through the real `ExamEditorPage` widget path, and it confirms that the input mismatch persists in the production-mirroring context. It identifies several simultaneous mismatches (width, effective TextStyle fields, and locale); it does **not** yet determine which one causes which component of the geometry difference.
+- Harness caveat: `measurementDiffs` is logged but not asserted as a nonzero test expectation. The run validates the harness and exact positive control; the logged nonzero values are observed evidence, not a dedicated regression assertion.
+- **Next:** extend the production-mirroring experiment to change one actual input dimension at a time (width, effective TextStyle, locale), keeping the others fixed and retaining the exact RenderParagraph positive control. Then re-test the previously identified `letterSpacing + leadingDistribution` pair in that same production-mirroring path. Do not infer sufficiency from the earlier synthetic factorial test.
+- Stage 1 remains closed (99 tests and CI pipeline passed). Stages 2/3/4/5 remain open pending causal isolation and full geometry analysis; Stage 7 remains open. Root cause is **UNCONFIRMED**.
+- No production source changes. No merge to `main`. PR #27 remains open and unmerged.
