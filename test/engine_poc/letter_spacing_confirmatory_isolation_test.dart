@@ -80,15 +80,15 @@ void main() {
         }
         lines.sort((a, b) => a.top.compareTo(b.top));
 
-        debugPrint('[\${fixture.key}/\${variant.key}] lineCount=\${lines.length}');
+        debugPrint('[${fixture.key}/${variant.key}] lineCount=${lines.length}');
         for (var i = 0; i < lines.length; i++) {
           final line = lines[i];
           debugPrint(
-            '[\${fixture.key}/\${variant.key}] line \${i + 1}: '
-            'left=\${line.left.toStringAsFixed(2)} '
-            'width=\${line.width.toStringAsFixed(2)} '
-            'top=\${line.top.toStringAsFixed(2)} '
-            'height=\${line.height.toStringAsFixed(2)}',
+            '[${fixture.key}/${variant.key}] line ${i + 1}: '
+            'left=${line.left.toStringAsFixed(2)} '
+            'width=${line.width.toStringAsFixed(2)} '
+            'top=${line.top.toStringAsFixed(2)} '
+            'height=${line.height.toStringAsFixed(2)}',
           );
         }
 
@@ -117,8 +117,8 @@ void main() {
               ),
             );
             debugPrint(
-              '[\${fixture.key}/\${variant.key}] punctuation=\$punctuation '
-              'index=\$position boxes=\${selected.map((box) => box.toString()).join(";")}',
+              '[${fixture.key}/${variant.key}] punctuation=$punctuation '
+              'index=$position boxes=${selected.map((box) => box.toString()).join(";")}',
             );
             offset = position + punctuation.length;
           }
