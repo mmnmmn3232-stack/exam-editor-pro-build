@@ -567,3 +567,10 @@ C. **التفاعل:** مصفوفة 2×2 تجمع (measurement/render TextStyle)
 - لا يتضمن الاختبار تغيير letterSpacing منفرداً، ولا يعدّل أي ملف إنتاجي.
 
 **الحالة: أُعد الاختبار وصُحح Regex الخاص بتقسيم الكلمات؛ CI لم يُشغّل بعد على head الجديد.** لا توجد نتائج تجريبية حتى الآن. لا تعديل إنتاجي، لا دمج إلى main، والسبب الجذري UNCONFIRMED. بعد نجاح Analyze وTest، تُراجع سجلات style-only وlocale-only أولاً، ثم interaction matrix. لا تُشغّل تجربة letterSpacing التأكيدية قبل هذه المراجعة.
+
+
+### تدقيق الـpositive control قبل CI
+
+في commit `f9bc5c4ff50ac89ce6443ddcef88a297a3dab5dc` تم تشديد المرجع الإيجابي: أصبح TextPainter المرجعي يستخدم `render.text` نفسه مباشرةً، مع خصائص RenderParagraph المكشوفة، بدلاً من إعادة إنشاء TextSpan مماثل يدوياً. بذلك يكون اختبار المرجع أقرب إلى إعادة بناء مدخلات العرض الفعلية، ويظل شرط مطابقته لصناديق RenderParagraph قائماً قبل تفسير أي candidate.
+
+**آخر head للاختبار والفرع قبل تشغيل CI:** `f9bc5c4ff50ac89ce6443ddcef88a297a3dab5dc`. لم يُشغّل CI بعد على هذا الـhead.
