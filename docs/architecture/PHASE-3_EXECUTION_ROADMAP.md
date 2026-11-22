@@ -104,3 +104,37 @@ Evidence and status must be recorded per package. Do not claim completion withou
 ## 9. Document control
 
 This is the single closed planning document for Phase 3. Decisions and requirements may be appended without opening the phase or authorizing implementation. Phase 3 begins only when the user explicitly starts it or requests this document to be opened.
+
+
+## 10. Approved additional native work packages — table editor and edit confirmation (2026-11-22)
+
+These are planning additions only; they do not open Phase 3 or authorize implementation before the phase gates.
+
+
+### 10.1 Dedicated table object/editor
+Build an editable table object inside an exam. Scope includes:
+- choose rows and columns on creation; add/remove rows or columns after creation;
+- column actions: insert before a selected column, delete, copy to clipboard, replace from clipboard;
+- individual-cell editing with explicit confirm/cancel;
+- numeric aggregation only where its behavior is confirmed and tested;
+- table borders (color/thickness), corner rounding, background, cell typography (family/size/weight/color), alignment, spacing/padding;
+- insert/place the table or selected content relative to surrounding content (top/right/left/bottom);
+- dedicated table/object tool panel;
+- page preview, zoom, and first/second-page preview;
+- preserve RTL, document coordinates, editability, save/reopen, pagination and PDF/print output.
+
+Engine/system ownership: E1 Page & Canvas (object positioning, selection, placement, viewport/preview), E2 Arabic Text (cell text, RTL/Bidi and typography), E7 Exam & Question (table semantic object and content integration), and shared PDF & Print (deterministic page/output fidelity). E6 Assets only if table cells later support media. Exact interaction/API boundaries are finalized through Phase 2 contracts and Phase 3 design review. Do not infer unverified details from video frames.
+
+
+### 10.2 Shared edit-pencil confirmation interaction
+Do not open edit mode from a single tap on an object. Selection shows a pencil/edit affordance; pressing that affordance is the explicit confirmation that opens edit mode. Apply consistently to text, images, tables and question objects. For “صل”, retain the same confirmation interaction, while its detailed editing controls and behavior remain pending the user's future reference video.
+
+This shared interaction is an early Phase 3 prerequisite for editing work packages, after E1/E2/E7 interaction contracts stabilize.
+
+
+### 10.3 First exam-creation screen
+The first screen requires only the PDF filename (required). Subject and grade are chosen later from within the app. Do not treat PDF filename as an exam-name field or require subject/grade on the first screen.
+
+
+### 10.4 Implementation timing and dependency order
+After Phase 2 closure and the Phase 2.5 consolidation/exit gate, start these as early Phase 3 native Flutter work as their contracts stabilize. Establish the shared edit-pencil interaction before building individual edit flows. The table editor is early Phase 3 across E1/E2/E7 and PDF & Print; it does not depend on Math/Chemistry WebView unless a verified dependency arises. Detailed “صل” implementation remains gated on reviewing the user's later video. These additions must be tracked in this single Phase 3 roadmap, not separate documents.
