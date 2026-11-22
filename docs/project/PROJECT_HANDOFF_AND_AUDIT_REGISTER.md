@@ -728,3 +728,14 @@ Added a diagnostic-only test on branch `phase-2/textpainter-parity-isolation` to
 - Corrected the diagnostic logger (prints selection boxes with `toString()`) in commit `617ca20cce681e720f0e1e07db9f7f288b3ae302`. No production code touched.
 - CI #678 (`45015823373`) is for the corrected head and was verified in progress. Next step: inspect Analyze/Test and retrieve logs if green, then compare the three style variants on both fixtures.
 - No production repair, PR merge, or Phase 2 closure. Root cause remains unconfirmed.
+
+
+## New mandatory operating standard — diagnostic error prevention (2026-11-22)
+The user requires that investigation itself be error-free to the greatest practical extent; we must seek causes without introducing careless diagnostic errors.
+- Treat every probe/test/logger as production-quality engineering: verify APIs, syntax, types, lint and fixture assumptions before committing.
+- Review full diff and scope; use local validation when available and state accurately which checks were run. CI should confirm prepared work, not uncover avoidable syntax mistakes.
+- If a check fails, halt interpretation, inspect logs, fix only the diagnostic scope, review the fix, and rerun. Do not treat failed/incomplete output as evidence.
+- Sanity-check outputs for complete fixture/variant coverage, correct labels, units and plausible values before analysis.
+- Use controlled variable isolation plus confirmation/reversal replication before concluding causality; no diagnostic result authorizes production edits on its own.
+- Aim for zero avoidable errors, but do not promise impossibility. Any detected mistake must be transparently reported, contained, corrected and documented before continuing.
+- Current text-engine probe remains pending CI #678 verification. No production code edits, merge, or root-cause conclusion.
