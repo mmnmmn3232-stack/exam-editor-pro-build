@@ -478,3 +478,47 @@ Stage status is unchanged: Stage 1 closed; Stages 2 and 3 remain open; Stage 4 i
 - The letterSpacing confirmation remains on hold. First run and review the input-provenance test, with measurement width 441 and render width 437 kept distinct.
 
 Root cause remains **UNCONFIRMED**. No production source changes. No merge to `main`. PR #27 remains open and unmerged.
+
+
+## نتائج Input Provenance — CI Run #724 (2026-11-22)
+
+- Run: [#724 / 45056275413](https://github.com/Xhdkxnnd/exam-editor-pro/actions/runs/45056275413)
+- Branch: `phase-2/textpainter-parity-isolation`
+- Tested head: `e57fb006a4fdf649bb99b8ad28b3c1d8ba48d1f0` (المطلوب تماماً).
+- Analyze وTest وBuild APK وUpload APK: جميعها ناجحة؛ `87 tests passed`.
+
+### صلاحية المقارنة المرجعية
+
+اختبار `question_layout_input_provenance_test.dart` اجتاز الحالات الأربع T05-02/T05-03 عند fontSize 15 و18. لم يفشل أي assertion للـpositive control:
+- النص المصدر والنص في RenderParagraph متطابقان حرفياً في الحالات الأربع.
+- إعادة بناء TextPainter من مدخلات RenderParagraph الفعلية أعطت الارتفاع نفسه تماماً، وطابقت صناديق الكلمات/الترقيم هندسياً ضمن tolerance الاختبار (0.02).
+- لذلك المقارنة صالحة في هذه الحالات، وليست نتيجة مقارنة بين مرجع غير مطابق.
+
+### اختلافات المدخلات المرصودة
+
+1. **العرض مختلف فعلياً:** القياس الإنتاجي يمرر 441px (`_questionWidth - 34`)، بينما RenderParagraph يستقبل 437px من شجرة العرض (475 - 10 - 28). لا يجوز افتراض أن القياس والرسم يستخدمان 437px معاً.
+2. **TextStyle مختلف:** نمط القياس هو `TextStyle(inherit: true, size, weight, style, height: 1.4)`، بينما النمط الفعلي في RenderParagraph محسوم بالثيم ويتضمن `fontFamily=Arial` و`letterSpacing=0.3` و`textBaseline=alphabetic` و`leadingDistribution=even` وخصائص اللون/الزخرفة. قيمة `styleMatches=false` في الحالات الأربع.
+3. **Locale مختلف:** سجل RenderParagraph `locale=en_US`، بينما TextPainter الخاص بالقياس لا يمرر locale (null). ظهر `differentInputFields=TextStyle,locale` في الحالات الأربع.
+4. النص، الاتجاه RTL، والمحاذاة right متطابقة. إعدادات RenderParagraph المسجلة الأخرى: لا text scaling، maxLines=null، strutStyle=null، textWidthBasis=parent، textHeightBehavior=null.
+
+### نتائج القياس مقابل العرض
+
+| Fixture | Font | Measurement / Render width | Lines (measurement / render-input painter) | Helper / production painter / render height | Probe diffs | Horizontal / vertical box diffs | maxDx / maxDy |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| T05-02 | 15 | 441 / 437 | 6 / 6 | 144 / 132 / 132 | 28/28 | 29 / 29 | 10.250 / 1.688 |
+| T05-02 | 18 | 441 / 437 | 7 / 7 | 194 / 182 / 182 | 28/28 | 29 / 29 | 9.500 / 2.025 |
+| T05-03 | 15 | 441 / 437 | 5 / 5 | 122 / 110 / 110 | 29/29 | 36 / 36 | 416.250 / 20.313 |
+| T05-03 | 18 | 441 / 437 | 5 / 5 | 142 / 130 / 130 | 29/29 | 37 / 37 | 7.000 / 2.025 |
+
+- لم يظهر اختلاف في عدد صناديق TextBox (`shapeDiffs=0`).
+- helper `QuestionLayout.measureHeight` أعلى من ارتفاع TextPainter الإنتاجي بمقدار ثابت 12px في الحالات الأربع؛ لا يُفسّر هذا وحده فروق الإحداثيات.
+- تطابق عدد الأسطر لا يعني تطابق مواضع الكلمات أو الصناديق.
+- فرق T05-03/font15 الكبير (maxDx 416.25 وmaxDy 20.313) يستلزم تفسيراً على مستوى المقاطع/الأسطر، ولا يجوز اعتباره انجرافاً عادياً في حدود الحروف.
+
+### الاستنتاج وحدود الدليل
+
+**ثبت أن القياس والرسم لا يستقبلان المدخلات نفسها** (العرض، TextStyle المحسوم، وlocale)، كما ثبتت صلاحية positive control. هذا يحسم سؤال مصدر المدخلات الذي طلبه المستخدم، ويمنع القفز مباشرة إلى تفسير أن Flutter يوزع المدخلات المتطابقة بطريقة مختلفة.
+
+لكن هذه الاختلافات لم تُختبر سببياً كلٌ على حدة بعد؛ لذلك لا نعلن أيّاً منها سبباً جذرياً منفرداً أو مشتركاً. لا تعديل إنتاجي، لا دمج إلى main، وسبب المشكلة الجذري ما زال **UNCONFIRMED**. تجربة letterSpacing التأكيدية تبقى مؤجلة حتى وضع خطة عزل للمدخلات المرصودة.
+
+الخطوة التالية: تصميم تجارب تشخيصية مستقلة لعوامل اختلاف المدخلات (عرض القياس 441/437، TextStyle الفعلي مقابل نمط القياس، locale null مقابل en_US)، مع تثبيت بقية العوامل والتحقق من positive control في كل حالة. لا تغيير إنتاجي قبل نتائج العزل.
