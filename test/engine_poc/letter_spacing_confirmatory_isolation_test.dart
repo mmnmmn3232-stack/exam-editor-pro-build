@@ -1,5 +1,7 @@
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
-import 'package:flutter_test/flutter.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter_test/flutter_test.dart';
 
 const _fixtures = <String, String>{
   'T05-02': 'هذا نص عربي للاختبار يتضمن English phrase that wraps across the line, then punctuation. ونكمل بالعربية بعد ذلك حتى تظهر علامات الترقيم عند حدود السطر.',
@@ -78,19 +80,30 @@ void main() {
         }
         lines.sort((a, b) => a.top.compareTo(b.top));
 
-        debugPrint('[${fixture.key}/${variant.key}] lineCount=${lines.length}');
+        debugPrint('[\${fixture.key}/\${variant.key}] lineCount=\${lines.length}');
         for (var i = 0; i < lines.length; i++) {
           final line = lines[i];
           debugPrint(
-            '[${fixture.key}/${variant.key}] line ${i + 1}: '
-            'left=${line.left.toStringAsFixed(2)} '
-            'width=${line.width.toStringAsFixed(2)} '
-            'top=${line.top.toStringAsFixed(2)} '
-            'height=${line.height.toStringAsFixed(2)}',
+            '[\${fixture.key}/\${variant.key}] line \${i + 1}: '
+            'left=\${line.left.toStringAsFixed(2)} '
+            'width=\${line.width.toStringAsFixed(2)} '
+            'top=\${line.top.toStringAsFixed(2)} '
+            'height=\${line.height.toStringAsFixed(2)}',
           );
         }
 
-        for (final punctuation in ['.', ',', ':', ';', '(', ')', '[', ']', '"', '%']) {
+        for (final punctuation in [
+          '.',
+          ',',
+          ':',
+          ';',
+          '(',
+          ')',
+          '[',
+          ']',
+          '"',
+          '%',
+        ]) {
           var offset = 0;
           while (true) {
             final position = fixture.value.indexOf(punctuation, offset);
@@ -104,8 +117,8 @@ void main() {
               ),
             );
             debugPrint(
-              '[${fixture.key}/${variant.key}] punctuation=$punctuation '
-              'index=$position boxes=${selected.map((box) => box.toString()).join(";")}',
+              '[\${fixture.key}/\${variant.key}] punctuation=\$punctuation '
+              'index=\$position boxes=\${selected.map((box) => box.toString()).join(";")}',
             );
             offset = position + punctuation.length;
           }
