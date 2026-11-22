@@ -1052,3 +1052,26 @@ The native text-engine starter test file is on PR branch `phase-2/native-flutter
 - No tests or geometry measurements ran in #678; this run contributes **zero diagnostic evidence**. No production files changed, no PR merge, no root-cause conclusion.
 - Containment: do not interpret any output from #678. Before correcting, inspect and verify the exact diagnostic file and compare imports with established test sources; make only these minimal test-source corrections, then review the full diff and run available pre-CI checks. Avoid unrelated cleanup or style changes.
 - PR #27 remains draft/open/unmerged; branch `phase-2/textpainter-parity-isolation`. CI link: https://github.com/Xhdkxnnd/exam-editor-pro/actions/runs/45015823373
+
+
+## 17. Live continuation update — CI #678 diagnostic repair (2026-11-22)
+
+**Scope:** PR #27 only; diagnostic-test source/path correction. No application or template implementation.
+
+### 17.1 Failure evidence
+- Run #678 / ID 45015823373, head 617ca20cce681e720f0e1e07db9f7f288b3ae302, failed in flutter analyze.
+- Test, APK build and artifact upload were skipped. The log reports an invalid package:flutter_test/flutter.dart URI, undefined testWidgets/find, and unresolved RenderParagraph. This run contributes no executed test or geometry evidence.
+- The diagnostic file was stored under the nested branch-name directory rather than the root Flutter test/ directory. It was moved to test/engine_poc/letter_spacing_confirmatory_isolation_test.dart, with imports corrected to package:flutter_test/flutter_test.dart and package:flutter/rendering.dart.
+
+### 17.2 Correction and validation chain
+- Intermediate commit cfa5dcea6fae60d49e1af437a7a61441c0434630 was superseded immediately after source read-back identified escaped Dart interpolation. Run #685 was cancelled; do not count it as validation.
+- Commit 5f135cde35a9f37bd08c45670ecb09023ae5ff59 corrected interpolation and passed Analyze and Test in Run #686. Its APK build was still in progress when the next source review found that the baseline's unspecified letterSpacing could inherit the Material theme's 0.3 value. Thus Run #686 is not accepted as final evidence for the confirmatory hypothesis, and no APK artifact from it is used.
+- Commit dd087cc31368571eca78ac5b5e684abffb91506b explicitly sets baseline letterSpacing: 0.0, preserving the 0.3 and 0.3+height-1.4 comparison variants.
+- Run #687 / ID 45017393071 is pending for the exact latest head dd087cc31368571eca78ac5b5e684abffb91506b. Await Analyze, Test, Release APK build and artifact upload; only extract geometry after the final test run succeeds.
+
+### 17.3 Current disposition
+- PR #27 remains open, draft and unmerged.
+- Current changed files: test/engine_poc/production_bidi_wrap_reproduction_test.dart and test/engine_poc/letter_spacing_confirmatory_isolation_test.dart. No production source or template asset is changed.
+- The failure in #678 is a test-source/import/path issue, not evidence of a production Bidi/Text Engine defect. The suspected letter-spacing contribution remains a candidate only; the corrected confirmatory experiment has not yet produced accepted results.
+- No production fix, merge, PR closure, Phase 2 closure or Phase 3 start is authorized or performed.
+- Local Flutter/Dart executables were unavailable in the current execution environment. CI is the executable validation path; do not imply local Flutter checks were run.
