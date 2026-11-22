@@ -138,8 +138,8 @@ void main() {
           };
 
           final allProbes = probes(value);
-          final renderLines = render.computeLineMetrics();
-          final renderHeight = render.height;
+          final renderLines = exact.computeLineMetrics();
+          final renderHeight = render.size.height;
           debugPrint(
             '[factorial-render ${fixture.$1} font=$fontSize] '
             'width=${render.constraints.maxWidth} '
