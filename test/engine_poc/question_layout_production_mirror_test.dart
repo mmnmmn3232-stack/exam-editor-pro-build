@@ -1,6 +1,6 @@
 // Integration diagnostic: exercise the actual ExamEditorPage question widget.
 // Production sources are imported but not modified.
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:professional_exam_editor/features/editor/exam_editor_page.dart';
@@ -118,7 +118,9 @@ void main() {
               if ((x[i].left-y[i].left).abs() > 0.02 ||
                   (x[i].right-y[i].right).abs() > 0.02 ||
                   (x[i].top-y[i].top).abs() > 0.02 ||
-                  (x[i].bottom-y[i].bottom).abs() > 0.02) return true;
+                  (x[i].bottom-y[i].bottom).abs() > 0.02) {
+                return true;
+              }
             }
             return false;
           }
