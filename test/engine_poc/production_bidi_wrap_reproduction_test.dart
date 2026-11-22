@@ -216,6 +216,39 @@ void main() {
       expect(directBoxes, isNotEmpty);
     }
   });
+  testWidgets('diagnostic: compare TextSpan tree and constructor source', (tester) async {
+    for (final fixture in [
+      ('T05-02', _rtlFixtureT0502),
+      ('T05-03', _rtlFixtureT0503),
+    ]) {
+      await tester.pumpWidget(_productionQuestion(text: fixture.$2));
+      final p = tester.renderObject<RenderParagraph>(find.byKey(const Key('production-question-text')));
+      debugPrint('[${fixture.$1}-spanTree] ${_describeSpanTree(p.text)}');
+      debugPrint('[${fixture.$1}-paragraph] style=${p.text.style} direction=${p.textDirection} align=${p.textAlign} maxLines=${p.maxLines} constraints=${p.constraints} textScaler=${p.textScaler} locale=${p.locale} strut=${p.strutStyle} widthBasis=${p.textWidthBasis} heightBehavior=${p.textHeightBehavior}');
+      final manualStyle = const TextStyle(fontFamily: 'Arial', fontSize: 15, height: 1.45);
+      final probes = <String, TextPainter Function()>{
+        'manual-span-matched-settings': () => TextPainter(
+          text: TextSpan(text: fixture.$2, style: manualStyle),
+          textDirection: TextDirection.rtl, textAlign: TextAlign.right,
+          textScaler: p.textScaler, maxLines: p.maxLines, locale: p.locale,
+          strutStyle: p.strutStyle, textWidthBasis: p.textWidthBasis,
+          textHeightBehavior: p.textHeightBehavior),
+        'paragraph-span-manual-settings': () => TextPainter(
+          text: p.text, textDirection: TextDirection.rtl, textAlign: TextAlign.right),
+      };
+      for (final probe in probes.entries) {
+        final painter = probe.value()..layout(maxWidth: p.constraints.maxWidth);
+        final metrics = painter.computeLineMetrics();
+        debugPrint('[${fixture.$1}-${probe.key}] lineCount=${metrics.length}');
+        for (var i=0; i<metrics.length; i++) {
+          final m=metrics[i];
+          debugPrint('[${fixture.$1}-${probe.key}] line ${i+1}: left=${m.left.toStringAsFixed(2)} width=${m.width.toStringAsFixed(2)} baseline=${m.baseline.toStringAsFixed(2)}');
+        }
+        painter.dispose();
+      }
+    }
+  });
+
 
 }
 
@@ -339,3 +372,14 @@ void _dumpManualSettingVariants(String fixtureId, String text, RenderParagraph p
   }
 }
 
+
+String _describeSpanTree(InlineSpan span) {
+  if (span is TextSpan) {
+    final style = span.style;
+    final own = 'TextSpan(textLength=${span.text?.length ?? 0},style=$style,children=${span.children?.length ?? 0})';
+    return span.children == null || span.children!.isEmpty
+        ? own
+        : '${own}[${span.children!.map(_describeSpanTree).join(' | ')}]';
+  }
+  return span.runtimeType.toString();
+}
