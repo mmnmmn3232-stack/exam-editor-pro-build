@@ -197,7 +197,10 @@ void main() {
       final paragraph = tester.renderObject<RenderParagraph>(
         find.byKey(const Key('production-question-text')),
       );
-      expect(paragraph.computeLineMetrics(), isNotEmpty);
+      final directBoxes = paragraph.getBoxesForSelection(
+        TextSelection(baseOffset: 0, extentOffset: fixture.$2.length),
+      );
+      expect(directBoxes, isNotEmpty);
     }
   });
 
@@ -210,14 +213,33 @@ void _dumpParityIsolation(WidgetTester tester, String fixtureId, String text) {
   final paragraph = tester.renderObject<RenderParagraph>(
     find.byKey(const Key('production-question-text')),
   );
-  final direct = paragraph.computeLineMetrics();
-  debugPrint('[$fixtureId-RenderParagraph-direct] lineCount=${direct.length}');
-  for (var i = 0; i < direct.length; i++) {
-    final line = direct[i];
-    debugPrint('[$fixtureId-RenderParagraph-direct] line ${i + 1}: '
+  // RenderParagraph exposes selection boxes but not direct LineMetrics. Group
+  // those boxes by vertical extent to obtain live-rendered line rectangles.
+  final directBoxes = paragraph.getBoxesForSelection(
+    TextSelection(baseOffset: 0, extentOffset: text.length),
+  );
+  final directLines = <Rect>[];
+  for (final box in directBoxes) {
+    final rect = Rect.fromLTRB(box.left, box.top, box.right, box.bottom);
+    final match = directLines.indexWhere(
+      (line) => (line.top - rect.top).abs() < 0.5 &&
+          (line.bottom - rect.bottom).abs() < 0.5,
+    );
+    if (match < 0) {
+      directLines.add(rect);
+    } else {
+      directLines[match] = directLines[match].expandToInclude(rect);
+    }
+  }
+  directLines.sort((a, b) => a.top.compareTo(b.top));
+  debugPrint('[$fixtureId-RenderParagraph-selection-boxes] '
+      'lineCount=${directLines.length}');
+  for (var i = 0; i < directLines.length; i++) {
+    final line = directLines[i];
+    debugPrint('[$fixtureId-RenderParagraph-selection-boxes] line ${i + 1}: '
         'left=${line.left.toStringAsFixed(2)} '
         'width=${line.width.toStringAsFixed(2)} '
-        'baseline=${line.baseline.toStringAsFixed(2)} '
+        'top=${line.top.toStringAsFixed(2)} '
         'height=${line.height.toStringAsFixed(2)}');
   }
 
