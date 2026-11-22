@@ -21,7 +21,7 @@ Widget app(String value, double size, double width) => MaterialApp(
         style: TextStyle(color: Colors.black, fontSize: size,
           fontWeight: FontWeight.normal, fontStyle: FontStyle.normal,
           height: QuestionLayout.lineHeight)))))),
-);
+));
 
 TextPainter currentPainter(String value, double size, double width) => TextPainter(
   text: TextSpan(text: value, style: TextStyle(fontSize: size,
