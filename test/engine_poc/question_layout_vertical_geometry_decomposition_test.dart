@@ -171,8 +171,8 @@ int _lineIndexForBox(TextBox box, List<LineMetrics> lines) {
       differingWords++;
       crossLineWords++;
       if (firstDifference == 'none') {
-        firstDifference = 'word="$word" range=\${range.$1}:\${range.$2} '
-            'boxCount candidate=\${a.length} exact=\${b.length}';
+        firstDifference = 'word="$word" range=${range.$1}:${range.$2} '
+            'boxCount candidate=${a.length} exact=${b.length}';
       }
       continue;
     }
@@ -208,10 +208,10 @@ int _lineIndexForBox(TextBox box, List<LineMetrics> lines) {
       if (verticalChanged || horizontalChanged || shapeChanged || lineChanged) {
         wordDiffers = true;
         if (firstDifference == 'none') {
-          firstDifference = 'word="$word" range=\${range.$1}:\${range.$2} '
-              'dx=(\${dxLeft.toStringAsFixed(4)},\${dxRight.toStringAsFixed(4)}) '
-              'dy=(\${dyTop.toStringAsFixed(4)},\${dyBottom.toStringAsFixed(4)}) '
-              'dSize=(\${dWidth.toStringAsFixed(4)},\${dHeight.toStringAsFixed(4)}) '
+          firstDifference = 'word="$word" range=${range.$1}:${range.$2} '
+              'dx=(${dxLeft.toStringAsFixed(4)},${dxRight.toStringAsFixed(4)}) '
+              'dy=(${dyTop.toStringAsFixed(4)},${dyBottom.toStringAsFixed(4)}) '
+              'dSize=(${dWidth.toStringAsFixed(4)},${dHeight.toStringAsFixed(4)}) '
               'lineChanged=$lineChanged';
         }
       }
