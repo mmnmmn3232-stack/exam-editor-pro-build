@@ -695,3 +695,10 @@ Added a diagnostic-only test on branch `phase-2/textpainter-parity-isolation` to
 - The span/style dump reveals a concrete candidate mismatch to isolate: actual paragraph style reports Arial 15, letterSpacing 0.3, height 1.4, while the manual style uses Arial 15, height 1.45, and no explicit letterSpacing. Span-tree/inheritance details also differ. Candidate, not yet causal proof.
 - Next diagnostic: controlled style/span construction probes toggle letter spacing, line-height, and span tree individually and as interactions; retain numerical line and punctuation outputs for both fixtures. Require an on/off replication before assigning cause.
 - No production changes; PR #27 stays draft/unmerged.
+
+
+## Handoff — Style matrix commit and CI pending (2026-11-22)
+- Added diagnostic style matrix in commit `aa6dc39d5ca076f4198bf9b7d36550b40f5555f6`: manual baseline, letterSpacing 0.3 alone, height 1.4 alone, both combined, and paragraph root style applied to a plain manual span. Logs line metrics and punctuation selection boxes on T05-02/T05-03.
+- CI #666 run `45013397099` was still in progress at latest check (Analyze running; test/build/upload pending). Recheck before interpreting data.
+- Matrix must still be extended/confirmed with original TextSpan tree compared to manually flattened span; do not claim a cause until controlled toggles and replication show it.
+- Diagnostic-only, no production changes, PR #27 draft/open/unmerged.
