@@ -290,13 +290,11 @@ void main() {
 
           expect(exactLines, isNotEmpty);
           final renderPaintOffset = _renderParagraphPaintOffset(render);
-          final renderBaselineBeforePaint =
-              render.getDistanceToBaseline(TextBaseline.alphabetic);
+          // RenderParagraph exposes no idle-phase baseline/line-metrics
+          // accessor. Its exact live-configuration TextPainter mirror supplies
+          // the local baseline before the paint offset is applied.
           final exactBaselineBeforePaint = exactLines.first.baseline;
           final candidateBaselineBeforePaint = letterSpacingLines.first.baseline;
-          final renderBaselineAfterPaint = renderBaselineBeforePaint == null
-              ? null
-              : renderBaselineBeforePaint + renderPaintOffset.dy;
           final exactBaselineAfterPaint =
               exactBaselineBeforePaint + renderPaintOffset.dy;
           final candidateBaselineAfterPaint =
@@ -305,10 +303,8 @@ void main() {
             '[paint-dy ${fixture.$1} font=$fontSize] '
             'renderParagraphLocalOrigin=$renderPaintOffset '
             'TextPainter.paint.dy=${renderPaintOffset.dy.toStringAsFixed(4)} '
-            'renderBaseline.before=$renderBaselineBeforePaint '
             'exactBaseline.before=${exactBaselineBeforePaint.toStringAsFixed(4)} '
             'candidateBaseline.before=${candidateBaselineBeforePaint.toStringAsFixed(4)} '
-            'renderBaseline.after=$renderBaselineAfterPaint '
             'exactBaseline.after=${exactBaselineAfterPaint.toStringAsFixed(4)} '
             'candidateBaseline.after=${candidateBaselineAfterPaint.toStringAsFixed(4)} '
             'candidateExactDelta.before='
