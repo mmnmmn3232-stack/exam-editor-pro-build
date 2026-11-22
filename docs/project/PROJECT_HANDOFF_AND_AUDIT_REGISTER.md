@@ -797,3 +797,13 @@ The eight investigation stages are the initial structured route, not a closed li
 
 ### Next action
 Correct only the 21 diagnostic-test lint findings, review the complete test-only diff, then obtain a new CI run. Keep production code untouched and PR #27 unmerged. Stage 1 closes only after Analyze and the diagnostic tests pass and the measurement capture is verified.
+
+
+## Handoff — latest PR CI #698 reconfirmed the Analyze blocker (2026-11-22)
+
+- After recording Run #697, checked the latest pull-request workflow list again. A newer run exists: [Run #698 / ID 45024282370](https://github.com/Xhdkxnnd/exam-editor-pro/actions/runs/45024282370).
+- Run #698 is the latest PR-triggered run found for branch `phase-2/textpainter-parity-isolation`. It checked out merge commit `4af197b6f2ddc2b960f2e97e901913605dfb4f27`, merging PR head `2d87d29d72911d944a949aac1e98a85deae1aa66` into base `131ca1e80910ec78d9b758d7cfc7c0a934a0a1ef`.
+- Run #698 again failed at `Analyze` with the same 21 info-level `prefer_interpolation_to_compose_strings` findings in `test/engine_poc/question_layout_word_punctuation_offset_parity_test.dart`; `flutter analyze` exited 1. Test, Build APK and Upload APK were skipped.
+- Therefore Run #698 supersedes #697 as the latest PR CI checkpoint, but does not close Stage 1. No geometry output exists from either failed run.
+- Keep the exact tested commit/run relationship explicit: Run #697 was associated with `ba4658d6df62769d3a9fcf50015f075537410524`; Run #698 is associated with PR head `2d87d29d72911d944a949aac1e98a85deae1aa66`. Do not conflate these SHAs.
+- Stage 1 remains OPEN; fully closed stages remain 0/8. The next action is still to remove the diagnostic-file lint findings, review the test-only diff, and rerun CI.
