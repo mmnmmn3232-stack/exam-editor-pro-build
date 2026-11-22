@@ -2,7 +2,7 @@
 // inherited font family (absent in QuestionLayout.measureHeight) and width
 // (441 measurement units vs 437 rendered inner width).
 // No production source, template, schema, or dependency is changed.
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
