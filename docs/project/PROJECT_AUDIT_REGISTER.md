@@ -949,3 +949,9 @@ The native text-engine starter test file is on PR branch `phase-2/native-flutter
 - Corrected the diagnostic branch only: replace the unavailable direct line-metrics call with live RenderParagraph selection boxes, grouped by vertical extent to estimate rendered line rectangles. This records left/width/top/height; it does **not** claim direct baseline metrics. The matched TextPainter retains computeLineMetrics for baselines; the manually-configured painter remains the third comparison.
 - Commit on diagnostic branch: `ad1305a6d674e7b11ebd9caa52134aab2389b8f2`. Await the rerun CI to verify compile/analyze and collect results.
 - Still diagnostic-only: no production engine/template changes, no root-cause conclusion, no PR merge.
+
+
+## Update — corrected PR description and rerun status (2026-11-22)
+- PR #27 description corrected to accurately distinguish live RenderParagraph selection-box line rectangles (no baselines) from matched TextPainter line metrics. The earlier PR wording incorrectly claimed direct RenderParagraph line metrics.
+- New CI Run #643 (`45007601433`) is active after commit `ad1305a6d674e7b11ebd9caa52134aab2389b8f2`; at last check, job `verify` was in progress at Flutter setup. No analysis/tests/build results yet.
+- Diagnostic branch remains separate; production untouched.
