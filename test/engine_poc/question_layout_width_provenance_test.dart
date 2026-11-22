@@ -13,8 +13,8 @@ const _paragraphKey = Key('production-width-provenance');
 const _elementWidth = 475.0;
 const _outerHorizontalPadding = 10.0; // Container EdgeInsets.all(5).
 const _questionHorizontalPadding = 28.0; // Padding EdgeInsets.symmetric(14).
-const _measurementWidth =
-    _elementWidth - _outerHorizontalPadding - 2 * 17.0; // Production: 475 - 34.
+const _measurementHorizontalInset = 34.0; // QuestionLayout: _questionWidth - 34.
+const _measurementWidth = _elementWidth - _measurementHorizontalInset;
 const _renderWidth = _elementWidth -
     _outerHorizontalPadding -
     _questionHorizontalPadding;
@@ -85,7 +85,7 @@ TextPainter _exactPainter(RenderParagraph paragraph) => TextPainter(
 
 List<(String, int, int)> _probes(String value) {
   final result = <(String, int, int)>[];
-  for (final match in RegExp(r'\\S+').allMatches(value)) {
+  for (final match in RegExp(r'\S+').allMatches(value)) {
     result.add(('word:${match.group(0)!}', match.start, match.end));
   }
   for (final mark in <String>[
@@ -135,6 +135,7 @@ void main() {
             'outerPadding=$_outerHorizontalPadding '
             'questionPadding=$_questionHorizontalPadding '
             'renderConstraint=${render.constraints.maxWidth} '
+            'measurementInset=$_measurementHorizontalInset '
             'measurementArgument=$_measurementWidth '
             'gap=${_measurementWidth - render.constraints.maxWidth}',
           );
