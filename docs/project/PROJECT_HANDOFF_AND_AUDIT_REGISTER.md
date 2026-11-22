@@ -618,3 +618,22 @@ Line counts and height deltas did not change; shapeDiffs was zero. The very larg
 **Next:** hold width at 437; obtain the effective RenderParagraph style and isolate inherited text-style fields one at a time (start with letterSpacing and other fields confirmed by logs). Keep a positive control, repeat each candidate, and do not change production code. Root cause remains UNCONFIRMED.
 
 The eight-stage statuses are unchanged except that the provenance CI evidence for Stages 2/3/5 is now complete: those stages remain open because parity was not achieved. Stages 4 (text style) is now the next active isolation target. No production source change and no merge to `main`.
+
+
+## 19. Fixed-width inherited TextStyle isolation — handoff update (2026-11-22)
+
+The next diagnostic is prepared on `phase-2/textpainter-parity-isolation`:
+
+- Test: `test/engine_poc/question_layout_inherited_style_isolation_test.dart`.
+- Current test head before this documentation update: `a90101c52a38dbce5f29a1ead0919e4115737043`.
+- Width is held constant at **437** across every candidate.
+- Test matrix: T05-02 and T05-03 × font sizes 15 and 18.
+- Candidate variables are changed one at a time: fontFamily, letterSpacing, textBaseline, and leadingDistribution, against the unaugmented production-like TextStyle baseline.
+- A RenderParagraph-derived exact-config positive control is checked for every word/punctuation probe. Each candidate is executed twice and its box geometry is compared for repeatability. Logs report probe, horizontal, vertical, shape, line-count, and height deltas.
+- Prior factorial evidence showed that adding Arial alone did not change the candidate geometry at widths 441 or 437. The new fixed-width test rechecks fontFamily as a control while giving first-class isolation to letterSpacing and the other effective style fields.
+
+**CI status: pending.** Run #720 (75 tests passed) is on older commit `032cdc5bf33ec43e722494bdd68a955d7ff9f4ee`; it does not include or validate this newly added test. No workflow run for head `a90101c52a38dbce5f29a1ead0919e4115737043` is present yet. Dispatch Flutter CI for the current PR head, then inspect Analyze/Test and the `style-isolation-result` records before any interpretation.
+
+Eight-stage status: Stage 4 (text-style isolation) is the active investigation target. Stages 2 and 3 remain open; width 437 did not achieve parity in the production-mirroring test. Stage 7 remains open and root cause is **UNCONFIRMED**.
+
+No production source changes. No merge to `main`. PR #27 remains open and unmerged.
