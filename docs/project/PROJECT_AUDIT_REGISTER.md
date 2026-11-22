@@ -1146,3 +1146,14 @@ The eight stages are the initial investigation structure, not an exhaustive cata
 
 ### Required next action
 Fix the 21 lint findings in the diagnostic test file only, inspect the complete diff, then verify the next PR CI run. Do not analyze geometry until Analyze and Test both execute successfully and the intended comparison output is captured.
+
+
+## Update — 21 diagnostic lint findings corrected; CI pending (2026-11-22)
+
+- Resumed only after fetching both continuity/audit documents from `main`; the latest recorded checkpoint was Run #698 (ID `45024282370`), which failed at Analyze with 21 `prefer_interpolation_to_compose_strings` findings in `test/engine_poc/question_layout_word_punctuation_offset_parity_test.dart`. Test/build/upload were skipped.
+- Updated only that diagnostic test file on `phase-2/textpainter-parity-isolation`. Replaced string concatenation used for dynamic diagnostic labels, geometry formatting, test names, offset logs, and summary logs with Dart interpolation. No production source, template, or runtime behavior was intentionally changed.
+- First lint-cleanup commit: `ce51e8b483aa8f32425947cc257c090e6f9870db`. Source read-back caught an unintended extra escape in the raw word-token regex before any CI interpretation; it was corrected in a follow-up commit.
+- Corrected final commit: `529af572ab0bbeb043c5c61ec556f3ec4768ea15`. Read-back verified the regex is exactly `RegExp(r'\\S+')` in Dart source (one regex escape), and the file blob is `e9bb37829ca64237fc89de8515d0069da8223f2f`.
+- Commit comparison from previous PR head `2d87d29d72911d944a949aac1e98a85deae1aa66` to final commit reports exactly one changed file: the diagnostic test file (6 additions, 15 deletions). No production files changed.
+- The commit-associated PR workflow lookup returned no run for final commit `529af572ab0bbeb043c5c61ec556f3ec4768ea15` at the time of this update. This is **not** a CI pass and does not establish that Analyze/Test ran; locate and inspect the actual PR run before interpreting anything.
+- Stage 1 remains **OPEN**; fully closed stages remain **0/8**. No geometry output is accepted, no root cause is identified, no production edit or merge is authorized. Next: verify the workflow run for the exact final head, then inspect Analyze and Test logs. If no run appears, diagnose the CI trigger/status without changing production code.
