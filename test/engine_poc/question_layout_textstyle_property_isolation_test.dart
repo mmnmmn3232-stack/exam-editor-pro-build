@@ -13,6 +13,7 @@ const _fixtures = <(String, String)>[
   ('T05-03', 'راجع العبارة (Version 1.0) ثم اكتب "Français: très bien." وبعدها تابع بالعربية مع الأقواس [A/B] وعلامة النسبة 25%.'),
 ];
 const _paragraphWidth = 475.0;
+const _measurementWidth = 441.0;
 const _renderWidth = 437.0;
 const _tolerance = 0.02;
 
