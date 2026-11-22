@@ -937,3 +937,27 @@ Thus the current measurement painter's geometry differs from the live `RenderPar
 ### Next action
 
 Inspect the per-probe coordinate output from run #705, classify the displacement by token type and line position, and relate it to the current measurement painter's effective text configuration. Continue with diagnostic-only changes; do not patch production code or merge PR #27 before the evidence establishes a reproducible root cause.
+
+## Diagnostic investigation update — Run #705 coordinate classification (2026-11-22)
+
+The diagnostic branch phase-2/textpainter-parity-isolation, PR #27, remains open and draft. No production code was changed and no merge was performed.
+
+Run #705 / Job #137218250005 was re-parsed at the individual offset-record level. The matrix contains 57 unique probes (T05-02: 28; T05-03: 29), repeated over eight combinations (font sizes 15/18 and widths 441/437), yielding 456 probe-results.
+
+| Fixture | Font | Width | Results | Vertical diffs | Horizontal diffs | Candidate line shifts (>10pt) | Multi-box selections | Box-count mismatches |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| T05-02 | 15 | 441 | 28 | 28 | 12 | 0 | 1 | 0 |
+| T05-02 | 15 | 437 | 28 | 28 | 12 | 0 | 1 | 0 |
+| T05-02 | 18 | 441 | 28 | 28 | 11 | 0 | 1 | 0 |
+| T05-02 | 18 | 437 | 28 | 28 | 11 | 0 | 1 | 0 |
+| T05-03 | 15 | 441 | 29 | 29 | 12 | 0 | 6 | 0 |
+| T05-03 | 15 | 437 | 29 | 29 | 20 | 6 | 6 | 0 |
+| T05-03 | 18 | 441 | 29 | 29 | 19 | 0 | 6 | 0 |
+| T05-03 | 18 | 437 | 29 | 29 | 19 | 0 | 6 | 0 |
+| **Total** | — | — | **228** | **228** | **116** | **6** | **28** | **0** |
+
+Counts overlap: vertical and horizontal differences are independent measurements, not mutually exclusive categories. Six candidate line reassignments occur only for T05-03 at font size 15 and width 437: word «ثم», segment bien.", word «مع», word «النسبة», and punctuation at offsets 55 and 56. A multi-box selection is expected for some bidi ranges and is not itself an error; no box-count mismatch was observed. Across the 56 punctuation probe-results, vertical differences occurred in all 56 and horizontal differences in 46.
+
+All eight cases continue to report exactDiffs=0. This is a coordinate classification, not root-cause proof. Next: compute per-probe Δtop/Δbottom/Δleft/Δright and correlate by script/punctuation, then isolate candidate configuration variables. Production code remains untouched; PR #27 is not merged.
+
+Source: Run #705, Job ID 137218250005, test commit 529af572ab0bbeb043c5c61ec556f3ec4768ea15.
