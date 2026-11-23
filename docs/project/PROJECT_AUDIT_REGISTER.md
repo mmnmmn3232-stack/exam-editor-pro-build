@@ -993,3 +993,26 @@ Run #705 tested equal render/painter widths within each case, so it did not isol
 - Verified CI #747 (45071654352, job 137359720727) passed 107 tests. The inherited-style isolation and letterSpacing-confirmation tests executed; letterSpacing alone eliminated horizontal differences but left vertical differences (maxDy 1.688 px at 15 px and 2.025 px at 18 px).
 - Current branch head 3c5b922c6624ec5413cafdfe05a4558a07e9b147 contains the newer A-B-A and original-span/flattened/inheritance probes in production_bidi_wrap_reproduction_test.dart. They were not present at the tested #747 commit 8fb06e81cd4ceca27e78a2516f6c0d3bce3d7070; this exact expansion remains unverified. The connector exposed no PR-triggered run or combined status for the current head, so no run is claimed.
 - **Next:** verify CI for the exact current branch head and inspect A-B-A plus original-span/flattened/parent-inheritance outputs. Keep root cause unconfirmed; no production edits and PR #27 remains open/draft/unmerged.
+
+
+## Handset comparison + CI checkpoint — 2026-11-23 (Run 45158549016)
+
+**Scope:** record the user's latest handset comparison for the original text-measurement investigation. This is observational evidence; it does not close any investigation stage or establish a root cause.
+
+### Handset evidence (user-confirmed)
+- The same newly authored Arabic measurement-focused test text was entered in the question editor and inspected in the saved paper preview.
+- The user explicitly confirmed that the selected font size is **18 in both** the editor and the paper preview.
+- The text appears slightly smaller in the editor than in the paper preview, despite the same selected size. Treat this as a visual observation only; display scale, available width, and actual text metrics have not been measured, so no cause is assigned.
+- In the supplied screenshots, the paragraphs and lines are visibly rendered; no obvious overlap or clipping is apparent. The line wrapping/layout differs between editor and preview, but the screenshots alone cannot determine whether this is expected from differing viewport geometry or a true TextPainter/RenderParagraph metric discrepancy.
+- This handset pass did **not** visually reproduce an obvious failure. It does not falsify the earlier numeric measurement/render mismatch findings.
+
+### CI evidence
+- GitHub Actions run [45158549016](https://github.com/Xhdkxnnd/exam-editor-pro/actions/runs/45158549016) completed successfully on branch `phase-2/textpainter-parity-isolation`, tested commit `cd95f185fd65f1694c179c2fdb9e20e5d8e41e44`.
+- Job `verify`: Analyze **success**, Test **success**, Build APK **success**. Upload APK was **skipped** (not failed).
+- This confirms the workflow's analyze/test/build gates for that commit; it does not by itself confirm the diagnostic root cause or prove handset visual acceptance.
+
+### Disposition and next action
+- Keep the original TextPainter/RenderParagraph measurement investigation open; root cause remains **UNCONFIRMED**.
+- Preserve the user's fixed comparison: font size 18 in both views. Do not interpret the slightly smaller editor appearance as a font-size-setting mismatch.
+- Continue with numeric comparison of the actual measurement and render inputs/metrics (including effective TextStyle, width, line metrics and word-box geometry) in the existing diagnostic harness. No production change is authorized by this evidence.
+- The separate newly observed BiDi punctuation behavior and the intermittent `A+B=C` visibility at font sizes 18 and 21 remain separate handset observations pending controlled reproduction; do not merge them into the original root-cause conclusion without evidence.
