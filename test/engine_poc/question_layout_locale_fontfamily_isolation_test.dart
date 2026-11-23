@@ -1,5 +1,7 @@
 // Focused production-path isolation: locale and fontFamily, T05-02/15px only.
 // Test-only diagnostic. No production source changes.
+// MaterialApp/ThemeData remain required by this widget-test harness on Flutter 3.50+.
+// ignore_for_file: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
