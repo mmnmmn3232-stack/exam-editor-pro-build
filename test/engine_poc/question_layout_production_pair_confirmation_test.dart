@@ -61,7 +61,7 @@ TextPainter _renderConfigMirror(RenderParagraph render, double width) => TextPai
   textAlign: render.textAlign,
   textScaler: render.textScaler,
   maxLines: render.maxLines,
-  ellipsis: render.ellipsis,
+  ellipsis: render.overflow == TextOverflow.ellipsis ? '\u2026' : null,
   locale: render.locale,
   strutStyle: render.strutStyle,
   textWidthBasis: render.textWidthBasis,
