@@ -603,3 +603,18 @@ The implementation feature list has been placed in Section 10.7 of the Phase 3 e
 - Phase 2 remains open; this addition does not approve architecture or close gates.
 - Phase 3 remains closed as a roadmap/planning document; no implementation is started or authorized by this update.
 - Continue following the Phase 2.5 consolidation/exit checkpoint and existing Phase 3 entry gates.
+
+
+## Owner decision update — permanent release invariant and free pilot (2026-11-24)
+
+**This update supersedes any earlier conflicting release, schedule, or phase-placement statement in this handoff.**
+
+- No version may be released without a reliable, tested owner-controlled remote release/update path.
+- Phase 2 must deliver the minimum Remote Release & Update Gate before the first public APK. See `ADR-002-PERMANENT-RELEASE-CONTROL-AND-IN-APP-UPDATES.md` for contracts, Android constraints, security, failure behavior, and acceptance gates.
+- After the gate passes, the app may be distributed directly as a free APK pilot outside Google Play, with full editing and no subscription/activation-code requirement.
+- The pilot target is approximately 30 days, extendable by the owner; it has no automatic shutdown or fixed expiry.
+- The complete mobile-first Arabic RTL dashboard and License Center are built during the free pilot as Phase 3 work. The former 7–10-working-day target is withdrawn.
+- Paid activation is blocked until licensing, dashboard, security, data protection, release management, legacy parity, and teacher-workflow acceptance pass and the owner authorizes it.
+- Android update flow downloads and verifies the APK in-app, then invokes the official Android installer. Silent installation is not promised. Package name and signing identity must remain stable; versionCode must increase.
+- The owner must retain provider-account, stable endpoint, artifact-hosting, and signing-key control. Offline devices cannot receive new commands until they reconnect. Update/service failure must not delete or corrupt exams.
+- Phase 1 remains CLOSED; Phase 2 remains OPEN; Phase 2.5 remains a required exit/consolidation gate; Phase 3 remains NOT STARTED / DEFERRED. This is a documentation decision, not implementation evidence.
