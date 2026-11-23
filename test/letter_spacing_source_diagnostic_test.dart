@@ -12,24 +12,6 @@ void main() {
       const fontSize = 15.0;
 
       TextStyle? capturedDefaultStyle;
-      await tester.pumpWidget(
-        MaterialApp(
-          locale: const Locale('en', 'US'),
-          theme: ThemeData(fontFamily: 'Arial'),
-          home: Scaffold(
-            body: Builder(
-              builder: (context) {
-                capturedDefaultStyle = DefaultTextStyle.of(context).style;
-
-                // Keep this TextStyle construction aligned with the question
-                // branch in ExamEditorPage._elementContent (production source).
-                return const SizedBox.shrink();
-              },
-            ),
-          ),
-        ),
-      );
-
       // Mount the production-equivalent Text under the same inherited context.
       await tester.pumpWidget(
         MaterialApp(
