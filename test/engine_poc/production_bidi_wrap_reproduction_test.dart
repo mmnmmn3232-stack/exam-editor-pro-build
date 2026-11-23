@@ -423,7 +423,7 @@ void _dumpConfirmatoryStyleProbes(String fixtureId, String text, RenderParagraph
         color: effective.color,
         inherit: effective.inherit,
         height: height,
-        leadingDistribution: effective.leadingDistribution ?? LeadingDistribution.even,
+        leadingDistribution: effective.leadingDistribution ?? TextLeadingDistribution.even,
         letterSpacing: letterSpacing,
       );
 
