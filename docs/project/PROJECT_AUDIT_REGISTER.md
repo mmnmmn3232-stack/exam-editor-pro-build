@@ -1224,3 +1224,45 @@ Fix the 21 lint findings in the diagnostic test file only, inspect the complete 
 ### 32.7 Immediate continuation
 - The next distinct unresolved measurement input is the width constraint: `_measureQuestionHeight()` passes 441 page units, while the render tree applies 5 units of horizontal Container padding on each side and 14 units of question Padding on each side inside a 475-unit Positioned width, leaving 437 units for the Text. The same page scale multiplies both widths, so the relative 4-unit gap remains.
 - Do not repeat letterSpacing probes or the 37-test suite. Continue by resolving the width/constraint discrepancy from the existing layout tree and the already captured geometry; if an additional experiment is necessary, isolate width alone in a narrowly scoped diagnostic and do not alter production behavior.
+
+
+---
+
+## 33. Investigation evidence checkpoint — source parity and width constraints (2026-11-23)
+
+**Scope:** documentation-only evidence update. No production source, runtime behavior, test source, template, or schema changed in this section.
+
+### 33.1 TextPainter construction — source-level proof
+- Re-read `lib/features/editor/question_layout.dart` on the diagnostic branch. `QuestionLayout.measureHeight()` creates a standalone `TextPainter` and passes a `TextSpan` whose `TextStyle` explicitly sets `fontSize`, `height` (`lineHeight`), `fontWeight`, and `fontStyle`.
+- That constructor does not set `letterSpacing` or `fontFamily`, and does not read or merge an ambient `DefaultTextStyle`.
+- The diagnostic test's `QuestionLayout TextPainter source mirror` uses the same `TextStyle` construction. Its `letterSpacing=null` and `fontFamily=null` values therefore match the source-defined style configuration. This is source-level proof of the constructor inputs, not direct runtime inspection of the private local `TextPainter` instance.
+- The diagnostic `RenderParagraph` sample logged `letterSpacing=0.25` and `fontFamily=Arial` for the production-equivalent `Text` mounted under `MaterialApp`/`Scaffold`. It did not instantiate the complete `ExamEditorPage`; preserve that qualification.
+- Combined finding: the measurement path does not explicitly carry the two inherited typography values observed in the render-context sample. This establishes a measurement/render configuration mismatch; it does not establish that either property alone is the unique cause of all observed height, wrapping, or punctuation symptoms.
+
+### 33.2 Width constraint — source trace
+- `exam_editor_page.dart` declares `_questionWidth = 475.0`.
+- `_measureQuestionHeight()` calls `QuestionLayout.measureHeight()` with `maxWidth: _questionWidth - 34`, i.e. **441 page units**.
+- The question render path places the element in a `Positioned` of `element.width * scale` (the question element width is `_questionWidth`), then applies `Container(padding: EdgeInsets.all(5 * scale))`, followed by `_elementContent()`'s question `Padding(horizontal: 14 * scale)`.
+- The resulting Text content width is `(475 - 10 - 28) * scale = 437 * scale` page units, while measurement uses `441 * scale` page units. The render content is therefore **4 page units narrower** under the same scale.
+- This is a source-verified width/constraint discrepancy. Its independent effect on line breaks, height, or the user's observed punctuation placement has not yet been isolated. Do not infer that it explains the BiDi punctuation issue.
+
+### 33.3 Eight-stage disposition — current
+| Stage | Current disposition |
+|---|---|
+| 1. Diagnostic test and CI integrity | **CLOSED** — Run #817 Analyze and Test passed; the diagnostic output and source mirror were reconciled. APK artifact upload failure was storage-only. |
+| 2. Measurement/render parity analysis | **IN PROGRESS** — typography configuration mismatch is source-verified; width mismatch is now source-verified; remaining effective constraints and metric consequences are not fully reconciled. |
+| 3. Word-wrap and punctuation analysis | **PARTIALLY ESTABLISHED** — retain prior controlled letterSpacing findings only for their tested fixtures; do not repeat those experiments. General punctuation behavior is not closed. |
+| 4. Fonts and text-style configuration | **IN PROGRESS** — Arial/letterSpacing discrepancy is established between the render-context sample and measurement constructor; independent causal contribution of fontFamily is not isolated. |
+| 5. Dimensions, available width, and constraints | **PARTIALLY ESTABLISHED** — exact 441-versus-437 source geometry is traced; its isolated effect on wrapping/height remains untested. |
+| 6. Arabic/mixed-direction behavior | **OPEN** — the handset BiDi punctuation/neutral-resolution observations remain a separate unresolved track. |
+| 7. Root-cause isolation and proof | **OPEN** — no reproducible unique root cause has been demonstrated across the observed symptoms. |
+| 8. Repair validation and regression testing | **NOT STARTED** — no production repair has been authorized or made. |
+
+**Fully closed stages: 1/8.** Partially established stages are not counted as closed.
+
+### 33.4 Constraints and next action
+- Do not rerun the 37-test suite or the prior letterSpacing experiments.
+- Do not modify production code or merge PR #28 on the strength of these findings.
+- The next distinct measurement task is to resolve the 441/437 width effect from existing evidence first. If evidence is insufficient, use one narrowly scoped, test-only width comparison with all other inputs fixed; do not change production behavior.
+- Keep the BiDi punctuation track separate. Continue only with evidence that distinguishes paragraph direction/neutral resolution from typography and width effects.
+- APK artifact upload remains disabled on `main` by commit `3a9e3c7f81c9b5bd959000db6bdf7f39c9807058`; do not re-enable it unless an APK artifact is explicitly needed.
