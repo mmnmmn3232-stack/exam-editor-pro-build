@@ -78,7 +78,7 @@ TextPainter _reference(RenderParagraph render, double width) => TextPainter(
 )..layout(maxWidth: width);
 
 List<(int, int)> _ranges() => [
-  for (final m in RegExp(r'\\S+').allMatches(_value)) (m.start, m.end),
+  for (final m in RegExp(r'\S+').allMatches(_value)) (m.start, m.end),
   for (final mark in <String>['.', ',', ':', ';', '!', '?', '،', '؛', '؟', '(', ')', '[', ']', '"', '%'])
     for (var i = 0; i < _value.length; i++)
       if (_value[i] == mark) (i, i + 1),
