@@ -838,3 +838,12 @@ Run #724: https://github.com/Xhdkxnnd/exam-editor-pro/actions/runs/45056275413
 - Run `45122700913` failed in `Analyze` because Flutter 3.50.1 reports the diagnostic test's `package:flutter/material.dart` import as `deprecated_member_use`. Test/build steps were skipped; no isolation results exist yet.
 - Corrected only the diagnostic test in commit `e022681367bce318df269c0a26af73d7c36f30ee` using a documented file-scoped deprecation suppression for its MaterialApp/ThemeData harness. No production edits and no merge to `main`.
 - Next: inspect the new CI run; only then evaluate locale/fontFamily isolation. Root cause remains **UNCONFIRMED**.
+
+
+## CI #669 — TextPainter style screening findings (2026-11-23)
+
+- CI run 45013735020 (#669), commit 7883f274d21c0ab10cf00c4d19098ddaf66dddcb, job 137181458381 is verified green through Analyze, Test, APK build, and upload. The corrected diagnostics now execute.
+- T05-02: matched widths 390 / 381.25 / 320.25 / 407.75 / 345 / 345 (6 lines). Manual baseline: 390 / 375 / 315 / 405 / 345 / 345. letterSpacing 0.3 brings lines 2–4 close to the matched widths, but baseline vertical offsets remain.
+- T05-03: matched widths 392.75 / 348.5 / 406 / 345.75 / 166 (5 lines); manual baseline wraps incorrectly (435 / 405 / 345 / 405 / 60). With letterSpacing 0.3, screening widths become 393.3 / 349.2 / 406.2 / 345.9 / 166.2 and punctuation indices 55/56 shift from baseline's second line to the live third line. This strongly indicates letterSpacing is a geometry-sensitive variable, but screening alone is not causal proof.
+- Flattened TextSpan carrying the RenderParagraph effective style matches live/matched line and selection geometry for both fixtures. Effective style dump: Arial 15, letterSpacing 0.3, height 1.4, leadingDistribution even; the hand-built baseline omitted letterSpacing and used height 1.45. Height-only screening adjusts vertical metrics but leaves the T05-03 wrapping mismatch.
+- Next controlled test-only experiment: A-B-A letterSpacing OFF/ON/OFF with fixed height 1.4 and leadingDistribution even; also compare the actual paragraph span tree to flattened effective-style text and a parent-style/child-text inheritance probe. No production code changed; PR #27 remains draft/open/unmerged; root cause not yet confirmed.
