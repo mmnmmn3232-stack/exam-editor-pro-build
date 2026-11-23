@@ -203,7 +203,7 @@ void main() {
       ),
     ));
 
-    await tester.tap(find.byType(ColoredBox));
+    await tester.tapAt(tester.getCenter(find.byType(PageCanvas)));
     await tester.pump();
 
     expect(childTapped, isTrue);
