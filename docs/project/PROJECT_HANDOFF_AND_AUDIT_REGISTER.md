@@ -541,7 +541,7 @@ The combined evidence points to a mixed bidirectional-text handling defect, espe
 - **Implementation placement:** actual dashboard/API/database/activation/Flutter integration is a distinct Phase 3 commercialization work package after core contracts and data-protection behavior stabilize and before paid public launch; it must not displace legacy parity or teacher-workflow acceptance.
 - **Initial delivery target:** 7–10 working days for a usable MVP after prerequisites/accounts are ready; estimate only, excluding Phase 2/2.5 and external service delays.
 - **Zero-cost target:** GitHub + Cloudflare Pages + Cloudflare Workers + Supabase Free; no billing method, paid upgrade, custom domain or automatic charge. Verify free-tier limits/inactivity rules at provisioning; permanent free production hosting is not guaranteed.
-- **Canonical ADR:** `docs/architecture/ADR-001-LICENSE-CENTER-AND-MONETIZATION.md` on `phase-2-engine-map`; Phase 2 and Phase 3 roadmaps are updated on that branch.
+- **Canonical ADR:** `docs/architecture/ADR-001-LICENSE-CENTER-AND-MONETIZATION.md` is published on `main` and mirrored on `phase-2-engine-map`; detailed Phase 2 and Phase 3 roadmap updates are on `phase-2-engine-map`.
 - **Deferred in the architecture gate:** no ad SDK, payment processor, live subscription UI, backend, license issuance, or monetization implementation.
 - **Status:** product decisions approved; checkpoint remains OPEN until Phase 2 and Phase 2.5 gates are complete and the architecture review is signed off. No licensing/payment/dashboard code is implemented.
 
