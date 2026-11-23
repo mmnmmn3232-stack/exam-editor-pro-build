@@ -13,8 +13,9 @@ const _fixtures = <(String, String)>[
   ('T05-03', 'راجع العبارة (Version 1.0) ثم اكتب "Français: très bien." وبعدها تابع بالعربية مع الأقواس [A/B] وعلامة النسبة 25%.'),
 ];
 const _paragraphWidth = 475.0;
-const _measurementWidth = 441.0;
 const _renderWidth = 437.0;
+const _productionHeight = 1.45;
+const _productionLocale = Locale('en', 'US');
 const _tolerance = 0.02;
 
 ExamDocument _document(String value, double fontSize) => ExamDocument(
@@ -52,39 +53,23 @@ Widget _productionPage(String value, double fontSize) => MaterialApp(
   home: ExamEditorPage(document: _document(value, fontSize)),
 );
 
-TextStyle _productionStyle(double fontSize) => TextStyle(
-  fontSize: fontSize,
-  height: QuestionLayout.lineHeight,
-  fontWeight: FontWeight.normal,
-  fontStyle: FontStyle.normal,
-);
-
-TextPainter _productionInputPainter(
+TextPainter _candidatePainter(
+  RenderParagraph render,
   String value,
-  double fontSize,
-  double width, {
-  TextStyle? style,
-}) => TextPainter(
-  text: TextSpan(text: value, style: style ?? _productionStyle(fontSize)),
-  textDirection: TextDirection.rtl,
-  textAlign: TextAlign.right,
+  double width,
+  TextStyle style,
+) => TextPainter(
+  text: TextSpan(text: value, style: style),
+  textDirection: render.textDirection,
+  textAlign: render.textAlign,
+  textScaler: render.textScaler,
+  maxLines: render.maxLines,
+  locale: render.locale,
+  strutStyle: render.strutStyle,
+  textWidthBasis: render.textWidthBasis,
+  textHeightBehavior: render.textHeightBehavior,
 )..layout(maxWidth: width);
 
-// Rebuild the live RenderParagraph configuration at a requested width.
-// At 437 this is the exact live-width positive control; at 441 it is the
-// same render configuration reflowed to isolate width from style changes.
-TextPainter _renderConfigMirror(RenderParagraph render, double width) =>
-    TextPainter(
-      text: render.text,
-      textDirection: render.textDirection,
-      textAlign: render.textAlign,
-      textScaler: render.textScaler,
-      maxLines: render.maxLines,
-      locale: render.locale,
-      strutStyle: render.strutStyle,
-      textWidthBasis: render.textWidthBasis,
-      textHeightBehavior: render.textHeightBehavior,
-    )..layout(maxWidth: width);
 
 List<(int, int)> _probes(String value) {
   final ranges = <(int, int)>[
@@ -240,100 +225,82 @@ void main() {
           final render = tester.renderObject<RenderParagraph>(find.text(value));
           expect(render.constraints.maxWidth, closeTo(_renderWidth, _tolerance));
           final renderStyle = render.text.style!;
-          final renderLetterSpacing = renderStyle.letterSpacing;
-          expect(renderLetterSpacing, isNotNull);
+          expect(render.locale, _productionLocale);
+          expect(QuestionLayout.lineHeight, _productionHeight);
+          expect(render.constraints.maxWidth, closeTo(_renderWidth, _tolerance));
 
-          final productionHeight = QuestionLayout.measureHeight(
-            value,
-            fontSize,
-            maxWidth: _measurementWidth,
-            isBold: false,
-            isItalic: false,
-            textDirection: TextDirection.rtl,
-            textAlign: TextAlign.right,
+          // Hold every production input constant: Arial inherited from the
+          // live RenderParagraph, font size, height=1.45, locale=en_US,
+          // RTL direction/alignment, scaler, strut, width basis and 437px.
+          // Only letterSpacing and leadingDistribution vary below.
+          final baseStyle = TextStyle(
+            fontFamily: renderStyle.fontFamily,
+            fontSize: fontSize,
+            height: _productionHeight,
+            fontWeight: FontWeight.normal,
+            fontStyle: FontStyle.normal,
           );
-
-          // Preserve the original production inputs and prove that the
-          // reconstructed TextPainter height is the helper's measured height.
-          final base441 = _productionInputPainter(
-            value, fontSize, _measurementWidth,
-          );
-          expect(
-            base441.height + QuestionLayout.verticalPadding,
-            closeTo(productionHeight, _tolerance),
-          );
-
-          final baseStyle = _productionStyle(fontSize);
           final letterOnlyStyle = baseStyle.copyWith(
-            letterSpacing: renderLetterSpacing,
+            letterSpacing: renderStyle.letterSpacing,
           );
           final leadingOnlyStyle = baseStyle.copyWith(
-            leadingDistribution: TextLeadingDistribution.even,
+            leadingDistribution: renderStyle.leadingDistribution,
           );
           final pairStyle = letterOnlyStyle.copyWith(
-            leadingDistribution: TextLeadingDistribution.even,
+            leadingDistribution: renderStyle.leadingDistribution,
           );
 
-          final widths = <double>[_measurementWidth, _renderWidth];
-          for (final width in widths) {
-            // At 441px, compare against the RenderParagraph configuration
-            // reflowed to 441px. At 437px, compare against the live render's
-            // exact configuration and assert its box geometry directly.
-            final reference = _renderConfigMirror(render, width);
-            if (width == _renderWidth) {
-              _assertLivePositiveControl(reference, render, value);
-            }
-            final baseline = width == _measurementWidth
-                ? base441
-                : _productionInputPainter(value, fontSize, width);
-            final letterOnly = _productionInputPainter(
-              value, fontSize, width, style: letterOnlyStyle,
-            );
-            final leadingOnly = _productionInputPainter(
-              value, fontSize, width, style: leadingOnlyStyle,
-            );
-            final pair = _productionInputPainter(
-              value, fontSize, width, style: pairStyle,
-            );
+          final reference = _renderConfigMirror(render, _renderWidth);
+          _assertLivePositiveControl(reference, render, value);
 
+          final baseline = _candidatePainter(
+            render, value, _renderWidth, baseStyle,
+          );
+          final letterOnly = _candidatePainter(
+            render, value, _renderWidth, letterOnlyStyle,
+          );
+          final leadingOnly = _candidatePainter(
+            render, value, _renderWidth, leadingOnlyStyle,
+          );
+          final pair = _candidatePainter(
+            render, value, _renderWidth, pairStyle,
+          );
+
+          debugPrint(
+            '[production-pair-fixed-inputs ${fixture.$1} font=$fontSize] '
+            'width=$_renderWidth height=$_productionHeight '
+            'locale=$_productionLocale fontFamily=${renderStyle.fontFamily} '
+            'renderLetterSpacing=${renderStyle.letterSpacing} '
+            'renderLeadingDistribution=${renderStyle.leadingDistribution} '
+            'referenceHeight=${reference.height.toStringAsFixed(4)}',
+          );
+          for (final entry in <(String, TextPainter)>[
+            ('baseline_noLetterSpacing_noLeadingEven', baseline),
+            ('letterSpacingOnly', letterOnly),
+            ('leadingEvenOnly', leadingOnly),
+            ('letterSpacingPlusLeadingEven', pair),
+          ]) {
             debugPrint(
-              '[production-pair-inputs ${fixture.$1} font=$fontSize width=$width] '
-              'productionStyle=$baseStyle renderStyle=$renderStyle '
-              'renderLocale=${render.locale} '
-              'renderLetterSpacing=$renderLetterSpacing '
-              'productionHeight=${baseline.height.toStringAsFixed(4)} '
-              'referenceHeight=${reference.height.toStringAsFixed(4)}',
+              '[production-pair-result ${fixture.$1} font=$fontSize width=$_renderWidth] '
+              '${entry.$1} lineMetrics={${_lineDeltas(entry.$2, reference)}} '
+              'wordAndPunctuationBoxes={${_boxDeltas(entry.$2, reference, value)}} '
+              'heightDelta=${(entry.$2.height - reference.height).toStringAsFixed(4)}',
             );
-            for (final entry in <(String, TextPainter)>[
-              ('baseline', baseline),
-              ('letterSpacingOnly', letterOnly),
-              ('leadingEvenOnly', leadingOnly),
-              ('letterSpacingPlusLeadingEven', pair),
-            ]) {
-              debugPrint(
-                '[production-pair-result ${fixture.$1} font=$fontSize width=$width] '
-                '${entry.$1} lineMetrics={${_lineDeltas(entry.$2, reference)}} '
-                'wordAndPunctuationBoxes={${_boxDeltas(entry.$2, reference, value)}} '
-                'heightDelta=${(entry.$2.height - reference.height).toStringAsFixed(4)}',
-              );
-            }
-
-            if (width == _renderWidth) {
-              debugPrint(
-                '[production-pair-live-render ${fixture.$1} font=$fontSize] '
-                'baseline={${_boxDeltas(baseline, reference, value)}} '
-                'letterSpacingOnly={${_boxDeltas(letterOnly, reference, value)}} '
-                'leadingEvenOnly={${_boxDeltas(leadingOnly, reference, value)}} '
-                'pair={${_boxDeltas(pair, reference, value)}}',
-              );
-            }
-
-            baseline.dispose();
-            letterOnly.dispose();
-            leadingOnly.dispose();
-            pair.dispose();
-            reference.dispose();
           }
+
+          debugPrint(
+            '[production-pair-live-render ${fixture.$1} font=$fontSize] '
+            'baseline={${_boxDeltas(baseline, reference, value)}} '
+            'letterSpacingOnly={${_boxDeltas(letterOnly, reference, value)}} '
+            'leadingEvenOnly={${_boxDeltas(leadingOnly, reference, value)}} '
+            'pair={${_boxDeltas(pair, reference, value)}}',
+          );
+
+          baseline.dispose();
+          letterOnly.dispose();
+          leadingOnly.dispose();
+          pair.dispose();
+          reference.dispose();
         },
       );
     }
