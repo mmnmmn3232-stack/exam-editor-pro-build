@@ -1,6 +1,6 @@
 // Production Mirror: isolate the effective production TextStyle for T05-02/15px.
 // Test-only diagnostic. No production source changes.
- // ignore_for_file: deprecated_member_use
+// ignore_for_file: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -10,7 +10,7 @@ const _widths = <double>[441.0, 437.0];
 const _tol = 0.02;
 
 List<(int, int)> _ranges() => [
-  for (final m in RegExp(r'\\S+').allMatches(_value)) (m.start, m.end),
+  for (final m in RegExp(r'\S+').allMatches(_value)) (m.start, m.end),
   for (final mark in <String>['.', ',', ':', ';', '!', '?', '،', '؛', '؟', '(', ')', '[', ']', '"', '%'])
     for (var i = 0; i < _value.length; i++)
       if (_value[i] == mark) (i, i + 1),
