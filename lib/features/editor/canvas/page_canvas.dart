@@ -174,7 +174,7 @@ class _PageCanvasState extends State<PageCanvas> {
   void _handleScaleStart(ScaleStartDetails details) {
     if (widget.interactionMode == CanvasInteractionMode.textEditing) return;
     _gestureActive = true;
-    _lastPointerCount = math.max(1, _pointerIds.length);
+    _lastPointerCount = math.max(1, _pointerIds.length).toInt();
     _lastScaleFactor = 1;
     _activeElementId = null;
     _startRect = null;
@@ -241,7 +241,7 @@ class _PageCanvasState extends State<PageCanvas> {
       return;
     }
 
-    final pointerCount = math.max(1, details.pointerCount);
+    final pointerCount = math.max(1, details.pointerCount).toInt();
     if (pointerCount != _lastPointerCount) {
       if (pointerCount >= 2) {
         _switchToZoomMode();
