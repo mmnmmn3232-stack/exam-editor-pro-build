@@ -691,3 +691,12 @@ No production source was changed. No merge to `main`. PR #27 remains open and un
 - The width=437 exact RenderParagraph mirror remains a positive control. No production source changed; no main merge.
 - CI is configured for push to `phase-2/textpainter-parity-isolation`; the GitHub connector did not expose a run ID for this push at the time of this note. Results remain pending; do not infer a locale/fontFamily effect until the diagnostic logs are reviewed.
 - Root cause remains **UNCONFIRMED**.
+
+
+## CI run 45122700913 — analyzer blocker and test-only correction (2026-11-23)
+
+- Run: https://github.com/Xhdkxnnd/exam-editor-pro/actions/runs/45122700913
+- Flutter setup, Android scaffold/SDK configuration, and dependency resolution succeeded.
+- `flutter analyze` failed solely on `deprecated_member_use` at line 3 of the new diagnostic test: importing `package:flutter/material.dart` is deprecated under the Flutter 3.50.1 SDK used by CI. The workflow consequently skipped `Test`, `Build APK`, and artifact upload. No locale/fontFamily diagnostic measurements were produced.
+- Test-only correction committed as `e022681367bce318df269c0a26af73d7c36f30ee`: add a file-scoped `deprecated_member_use` suppression with a comment explaining that MaterialApp/ThemeData are required by this widget-test harness. No production files changed.
+- Await the CI run for this correction before interpreting locale/fontFamily effects. Root cause remains **UNCONFIRMED**; no merge to `main`.
