@@ -49,6 +49,8 @@ ExamDocument _document(String value, double fontSize) => ExamDocument(
 );
 
 Widget _productionPage(String value, double fontSize) => MaterialApp(
+  locale: _productionLocale,
+  supportedLocales: const [_productionLocale],
   theme: ThemeData(useMaterial3: true, fontFamily: 'Arial'),
   home: ExamEditorPage(document: _document(value, fontSize)),
 );
