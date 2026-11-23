@@ -73,7 +73,6 @@ class _PageCanvasState extends State<PageCanvas> {
   ui.Offset? _lastSinglePointerPosition;
   bool _gestureActive = false;
   int _lastPointerCount = 1;
-  double _lastScaleFactor = 1;
   double _zoomStartScale = 1;
   ui.Offset _zoomStartTranslation = ui.Offset.zero;
   ui.Offset _zoomStartFocalPoint = ui.Offset.zero;
@@ -176,7 +175,6 @@ class _PageCanvasState extends State<PageCanvas> {
     if (widget.interactionMode == CanvasInteractionMode.textEditing) return;
     _gestureActive = true;
     _lastPointerCount = math.max(1, _pointerIds.length).toInt();
-    _lastScaleFactor = 1;
     _zoomStartScale = _controller.scale;
     _zoomStartTranslation = _controller.translation;
     _zoomStartFocalPoint = details.localFocalPoint;
@@ -234,7 +232,6 @@ class _PageCanvasState extends State<PageCanvas> {
     _zoomStartScale = _controller.scale;
     _zoomStartTranslation = _controller.translation;
     _zoomStartFocalPoint = focalPoint;
-    _lastScaleFactor = 1;
     _activeElementId = null;
     _startRect = null;
     _previewRect = null;
@@ -256,7 +253,6 @@ class _PageCanvasState extends State<PageCanvas> {
         _gestureMode = _CanvasGestureMode.pan;
       }
       _lastPointerCount = pointerCount;
-      _lastScaleFactor = details.scale;
       _lastSinglePointerPosition = details.localFocalPoint;
       return;
     }
@@ -274,7 +270,6 @@ class _PageCanvasState extends State<PageCanvas> {
         viewportSize: _viewportSize,
         pageSize: widget.pageSize,
       );
-      _lastScaleFactor = details.scale;
       return;
     }
 
