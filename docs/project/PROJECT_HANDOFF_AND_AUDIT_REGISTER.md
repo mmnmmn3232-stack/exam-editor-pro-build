@@ -940,3 +940,21 @@ No application code, tests, dependencies, backend, dashboard, payment integratio
 - The GRADING_AND_MULTI_PAGE_TOTAL / Issue #22 package retains its previously recorded owner-notification trigger; it is not automatically scheduled by this roadmap.
 - The minimum Remote Release & Update Gate remains a Phase 2 prerequisite before the first public APK under ADR-002. The free pilot remains full-access and free, approximately 30 days as a planning target and extendable by the owner; paid activation remains separately gated and requires explicit owner approval.
 - These are documentation changes only. No application source, template asset, dependency, CI workflow, branch ref, PR, or issue was changed. No CI or runtime test was run.
+
+
+## Owner-approved Phase 2 baseline and formal scope amendment (2026-11-24)
+
+**Status: APPROVED — controlling project decision.** The detailed Phase 2 execution roadmap on branch `phase-2-engine-map`, `docs/architecture/PHASE-2_ROADMAP_PROGRESS_AUDIT.md`, is the binding reference for Phase 2 execution. The owner has explicitly directed that the project must remain on that roadmap through Phase 2 closure. No departure, reordering, scope expansion/reduction, replacement, or acceptance-criteria change is permitted without the owner's explicit prior authorization. Newly discovered developments may be recorded as proposals, but must not alter execution until approved.
+
+### Formal Phase 2 scope amendment
+
+- **E1 — Page & Canvas:** Phase 2 must implement, integrate, test, and accept the minimum real E1 foundation defined in the controlling roadmap. E1 is not research-only in Phase 2. This minimum is not full E1 completion.
+- **E2 — Text; E3 — Mathematics & Matrix; E4 — Geometry; E5 — Chemistry; E6 — Assets; E7 — Exam & Question:** Phase 2 covers only the roadmap-defined research, architecture/contracts, bounded PoCs, test specifications and evidence. Their **full production implementations remain assigned to Phase 3**.
+- **PDF & Print and shared systems:** retain their Phase 2 research, contracts, integration preparation and evidence requirements as explicitly stated in the roadmap; PDF & Print is not an eighth engine.
+- **Remote Release & Update Gate:** remains a separate early Phase 2 shared-system workstream and a hard prerequisite before the first public APK. It does not replace E1 acceptance or establish public-release readiness by itself.
+
+The detailed minimum E1 acceptance criteria, fixed work sequence, evidence requirements, change-control rule and Phase 2 closure gate are defined by the controlling roadmap. This handoff entry records the approved boundary; it does not claim that E1 implementation, tests, release infrastructure, or Phase 2 closure have occurred.
+
+### Phase status
+
+Phase 1 remains CLOSED. Phase 2 remains OPEN / ACTIVE and must be executed strictly against the approved roadmap. Phase 3 remains NOT STARTED; its full E1–E7 implementation roadmap must treat the accepted Phase 2 minimum E1 as a foundation, not as completed production E1. This amendment is documentation and governance only; it does not authorize code changes, CI runs, merges, releases, or feature implementation beyond the separately approved work instructions.
