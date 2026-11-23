@@ -831,3 +831,10 @@ Run #724: https://github.com/Xhdkxnnd/exam-editor-pro/actions/runs/45056275413
 - The width=437 exact RenderParagraph mirror remains a positive control. No production source changed; no main merge.
 - CI is configured for push to `phase-2/textpainter-parity-isolation`; the GitHub connector did not expose a run ID for this push at the time of this note. Results remain pending; do not infer a locale/fontFamily effect until the diagnostic logs are reviewed.
 - Root cause remains **UNCONFIRMED**.
+
+
+## CI run 45122700913 — analyzer blocker and test-only correction (2026-11-23)
+
+- Run `45122700913` failed in `Analyze` because Flutter 3.50.1 reports the diagnostic test's `package:flutter/material.dart` import as `deprecated_member_use`. Test/build steps were skipped; no isolation results exist yet.
+- Corrected only the diagnostic test in commit `e022681367bce318df269c0a26af73d7c36f30ee` using a documented file-scoped deprecation suppression for its MaterialApp/ThemeData harness. No production edits and no merge to `main`.
+- Next: inspect the new CI run; only then evaluate locale/fontFamily isolation. Root cause remains **UNCONFIRMED**.
