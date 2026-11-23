@@ -304,3 +304,12 @@ Add this as a Phase 2 shared-system deliverable and a hard gate before the first
 - Owner can operate the policy through provider consoles/restricted server-side controls before the dashboard exists; no administrative secret is embedded in the APK.
 
 This is not the full License Center. No subscriptions or activation-code requirement apply during the free pilot. The full dashboard is Phase 3 work built during the pilot.
+
+
+## Owner-approved Phase 2 scope amendment — 2026-11-24
+
+The project owner formally approved the Phase 2 roadmap as the binding execution baseline. Phase 2 must deliver the **minimum real E1 Page & Canvas implementation**, integrated and accepted against the minimum E1 criteria in `PHASE-2_ROADMAP_PROGRESS_AUDIT.md`. E1 is not research-only in Phase 2, but this minimum does not constitute full E1 completion.
+
+E2 Text, E3 Mathematics & Matrix, E4 Geometry, E5 Chemistry, E6 Assets, and E7 Exam & Question remain limited in Phase 2 to their specified research, contracts, architectural preparation, bounded PoCs, and evidence. Their **full production implementations are assigned to Phase 3**. PDF & Print and shared systems retain their explicitly stated Phase 2 research/contract/integration responsibilities. The minimum Remote Release & Update Gate remains a separate Phase 2 release prerequisite.
+
+The approved roadmap is not to be departed from, reordered, expanded, or re-scoped without the owner's explicit prior authorization. A newly discovered issue may be documented as a proposed change, but the approved baseline remains in force unless and until the owner approves that change. This approval changes scope and governance only; it does not mark E1, any other engine, any test, or Phase 2 as complete.
