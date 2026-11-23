@@ -856,3 +856,17 @@ Run #724: https://github.com/Xhdkxnnd/exam-editor-pro/actions/runs/45056275413
 - #747 (45071654352, job 137359720727): 107 tests passed; inherited-style and letterSpacing confirmation tests ran. letterSpacing alone removes horizontal diffs but leaves vertical differences.
 - Exact A-B-A and original TextSpan/flattened/inheritance probes now exist at branch head 3c5b922c6624ec5413cafdfe05a4558a07e9b147 but were not included in the #747 tested commit (8fb06e81cd4ceca27e78a2516f6c0d3bce3d7070). Current-head run is not exposed by the available connector; keep this probe pending and root cause unconfirmed.
 - Scope unchanged: test/docs only; no production edits, no merge of PR #27.
+
+
+## تحديث تسليم — مقارنة الهاتف وتشغيل CI رقم 45158549016 (2026-11-23)
+
+- أُعيد اختبار نص عربي جديد مخصص للملاحظة البصرية لقياس النص، في محرر السؤال ومعاينة الورقة.
+- أكد المستخدم صراحةً أن حجم الخط المحدد **18 في المحرر والورقة معاً**. يظهر النص أصغر قليلاً بصرياً في المحرر، لكن هذا لا يثبت اختلاف حجم الخط أو اختلاف المقاييس؛ لم تُقَس scale أو الأبعاد أو TextMetrics بعد.
+- في اللقطتين لا يظهر قص أو تداخل واضح. يختلف التفاف الأسطر وتوزيعها بين الواجهتين؛ ولا تكفي الصور لتحديد ما إذا كان ذلك ناتجاً عن اختلاف مساحة العرض أم اختلاف حقيقي بين TextPainter وRenderParagraph.
+- لم تُعِد هذه الجولة إنتاج عطل بصري واضح. ولا تنفي نتائج القياس العددية السابقة، ولا تغلق التحقيق.
+- تشغيل [CI 45158549016](https://github.com/Xhdkxnnd/exam-editor-pro/actions/runs/45158549016) نجح على الفرع `phase-2/textpainter-parity-isolation` والالتزام `cd95f185fd65f1694c179c2fdb9e20e5d8e41e44`: Analyze وTest وBuild APK = success؛ Upload APK = skipped، وليس failure.
+- تفسير النتيجة: نجاح بوابات التحليل والاختبار والبناء لهذا الالتزام فقط؛ ليس إثباتاً للسبب الجذري ولا قبولاً بصرياً على الهاتف.
+- القرار: يبقى تحقيق اختلاف القياس بين `QuestionLayout.measureHeight`/TextPainter وRenderParagraph مفتوحاً، والسبب الجذري **UNCONFIRMED**. لا تعديل في الإنتاج.
+- الخطوة التالية: مواصلة المقارنة العددية داخل الاختبار التشخيصي القائم، مع تثبيت حجم الخط 18 في الواجهتين، وقياس TextStyle الفعلي والعرض ومقاييس الأسطر وصناديق الكلمات. لا نستنتج سبباً من الانطباع البصري وحده.
+- تُسجّل ملاحظات BiDi واختفاء `A+B=C` عند 18 و21 كظواهر جهاز منفصلة قيد إعادة الإنتاج؛ لا تُدمج في استنتاج السبب الجذري الأصلي دون دليل.
+
