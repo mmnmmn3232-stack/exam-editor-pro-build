@@ -88,7 +88,7 @@ TextPainter _renderConfigMirror(RenderParagraph render, double width) =>
 
 List<(int, int)> _probes(String value) {
   final ranges = <(int, int)>[
-    for (final match in RegExp(r'\\S+').allMatches(value))
+    for (final match in RegExp(r'\S+').allMatches(value))
       (match.start, match.end),
   ];
   for (final mark in <String>[
