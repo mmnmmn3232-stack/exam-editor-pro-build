@@ -1,3 +1,5 @@
+// ignore_for_file: deprecated_member_use
+
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
@@ -178,6 +180,33 @@ void main() {
     expect(committed!.top, original.top);
     expect(committed!.right, 200);
     expect(committed!.bottom, 200);
+  });
+
+  testWidgets('text-editing mode delegates taps to the child engine', (tester) async {
+    var childTapped = false;
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(
+        body: SizedBox(
+          width: 300,
+          height: 300,
+          child: PageCanvas(
+            pageSize: const ui.Size(200, 200),
+            elements: const [],
+            fitToViewport: false,
+            interactionMode: CanvasInteractionMode.textEditing,
+            child: GestureDetector(
+              onTap: () => childTapped = true,
+              child: const ColoredBox(color: Colors.white),
+            ),
+          ),
+        ),
+      ),
+    ));
+
+    await tester.tap(find.byType(ColoredBox));
+    await tester.pump();
+
+    expect(childTapped, isTrue);
   });
 
   testWidgets('two-finger pinch changes camera without mutating element geometry', (tester) async {
