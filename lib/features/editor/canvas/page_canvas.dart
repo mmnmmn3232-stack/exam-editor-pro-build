@@ -69,7 +69,7 @@ class _PageCanvasState extends State<PageCanvas> {
 
   final Set<int> _pointerIds = <int>{};
   ui.Offset? _pointerDownLocal;
-  ui.Offset _preStartDelta = ui.Offset.zero;
+  ui.Offset? _lastSinglePointerPosition;
   bool _gestureActive = false;
   int _lastPointerCount = 1;
   double _lastScaleFactor = 1;
@@ -160,15 +160,8 @@ class _PageCanvasState extends State<PageCanvas> {
   void _handlePointerDown(PointerDownEvent event) {
     if (_pointerIds.isEmpty) {
       _pointerDownLocal = event.localPosition;
-      _preStartDelta = ui.Offset.zero;
     }
     _pointerIds.add(event.pointer);
-  }
-
-  void _handlePointerMove(PointerMoveEvent event) {
-    if (!_gestureActive && _pointerIds.length == 1) {
-      _preStartDelta += event.delta;
-    }
   }
 
   void _handlePointerUp(PointerEvent event) {
@@ -180,6 +173,7 @@ class _PageCanvasState extends State<PageCanvas> {
     _gestureActive = true;
     _lastPointerCount = math.max(1, _pointerIds.length).toInt();
     _lastScaleFactor = 1;
+    _lastSinglePointerPosition = _pointerDownLocal ?? details.localFocalPoint;
     _activeElementId = null;
     _startRect = null;
     _previewRect = null;
@@ -217,11 +211,6 @@ class _PageCanvasState extends State<PageCanvas> {
       }
     }
 
-    final initialDelta = _preStartDelta;
-    _preStartDelta = ui.Offset.zero;
-    if (_lastPointerCount == 1 && initialDelta != ui.Offset.zero) {
-      _applySinglePointerDelta(initialDelta);
-    }
   }
 
   void _switchToZoomMode() {
@@ -256,6 +245,7 @@ class _PageCanvasState extends State<PageCanvas> {
       }
       _lastPointerCount = pointerCount;
       _lastScaleFactor = details.scale;
+      _lastSinglePointerPosition = details.localFocalPoint;
       return;
     }
 
@@ -281,7 +271,10 @@ class _PageCanvasState extends State<PageCanvas> {
       return;
     }
 
-    _applySinglePointerDelta(details.focalPointDelta);
+    final previous = _lastSinglePointerPosition ?? details.localFocalPoint;
+    final singlePointerDelta = details.localFocalPoint - previous;
+    _lastSinglePointerPosition = details.localFocalPoint;
+    _applySinglePointerDelta(singlePointerDelta);
   }
 
   void _applySinglePointerDelta(ui.Offset viewportDelta) {
@@ -348,7 +341,7 @@ class _PageCanvasState extends State<PageCanvas> {
     _startRect = null;
     _previewRect = null;
     _pointerDownLocal = null;
-    _preStartDelta = ui.Offset.zero;
+    _lastSinglePointerPosition = null;
     _lastPointerCount = 1;
     _lastScaleFactor = 1;
     if (mounted) setState(() {});
@@ -370,7 +363,6 @@ class _PageCanvasState extends State<PageCanvas> {
         return Listener(
           behavior: HitTestBehavior.opaque,
           onPointerDown: _handlePointerDown,
-          onPointerMove: _handlePointerMove,
           onPointerUp: _handlePointerUp,
           onPointerCancel: _handlePointerUp,
           child: GestureDetector(
