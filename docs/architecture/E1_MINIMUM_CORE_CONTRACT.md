@@ -80,12 +80,12 @@ This is intentionally a minimum single-selection implementation. Multi-selection
 
 ## 5. Stable E2 integration surface
 
-E2 and other engines integrate through `PageCanvas` and `CanvasElementGeometry`:
+E2 and other engines integrate through `PageCanvas`, the host-owned `CanvasViewportController`, and `CanvasElementGeometry`:
 
-- The host supplies the finite `pageSize`.
+- The host owns and supplies a `CanvasViewportController`; it can subscribe to camera changes and use `toPage` / `toViewport` for transform-aware editor overlays.\n- The host supplies the finite `pageSize`.
 - The host supplies element IDs and page-space rectangles through `CanvasElementGeometry`.
 - The host renders the actual page scene as the `PageCanvas.child`, in page-local units.
-- `onSelectionChanged` reports stable element identity.
+- `interactionMode: CanvasInteractionMode.textEditing` temporarily delegates pointer input to E2 while its editing surface owns focus.\n- `onSelectionChanged` reports stable element identity.
 - `onTransformPreview` reports transient page-space geometry only.
 - `onTransformCommit` reports the final page-space rectangle once, after the gesture completes.
 - The host maps the final rectangle to its canonical typed model and persistence/command boundary.
@@ -103,7 +103,7 @@ E1 must not inspect or mutate text internals.
 
 - `lib/features/editor/canvas/page_coordinate_system.dart`
 - `lib/features/editor/canvas/canvas_viewport_controller.dart`
-- `lib/features/editor/canvas/page_canvas.dart`
+- `lib/features/editor/canvas/page_canvas.dart`\n- `lib/features/editor/canvas/canvas_viewport_controller.dart`
 - `lib/features/editor/exam_editor_page.dart` — host adapter and current editor integration.
 
 ## 7. Minimum automated test evidence
