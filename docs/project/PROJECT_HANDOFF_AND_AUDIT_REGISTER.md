@@ -851,3 +851,10 @@ Correct only the 21 diagnostic-test lint findings, review the complete test-only
 8. **Repair validation and regression testing — NOT STARTED.** No production repair authorized or made.
 
 **Closed stages: 1/8.** Continue from the remaining independent inputs and width/constraint audit. Do not rerun the 37-test suite or prior letterSpacing experiments. Do not modify production code, merge PR #28, or re-enable artifact upload without an explicit need/request.
+
+
+### Repository-wide branch check and next distinct input (2026-11-23)
+- Enumerated all 32 repository branches and inspected the relevant `question_layout.dart` and `exam_editor_page.dart` files where present. No inspected QuestionLayout variant explicitly supplies `letterSpacing` or `fontFamily`; the active main, diagnostic and Phase-2 branches share the same current source blobs. Older variants use hard-coded RTL/right alignment; several legacy/template branches do not contain this measurement module and are not the active path.
+- This is a focused cross-branch audit of the two relevant production files, not a line-by-line audit of every unrelated historical file.
+- The next unresolved independent input is width: measurement receives 441 page units; rendering has 475 Positioned width less 10 units of outer Container padding and 28 units of inner question Padding, leaving 437 page units. The 4-unit difference is multiplied by the same page scale in both paths.
+- Next: resolve width/constraint parity using the current layout tree and existing evidence. Do not repeat letterSpacing probes or the 37-test suite. If a new experiment is necessary, isolate width alone in a narrowly scoped diagnostic; no production behavior changes.
