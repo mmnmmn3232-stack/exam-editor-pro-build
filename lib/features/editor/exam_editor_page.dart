@@ -863,6 +863,8 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     final source = existingParts.isEmpty ? element : existingParts.first;
     final initialText = existingParts.isEmpty
         ? element.content : existingParts.map((part) => part.content).join();
+    final previousCanvasMode = _canvasInteractionMode;
+    setState(() => _canvasInteractionMode = CanvasInteractionMode.textEditing);
     final result = await Navigator.of(context).push<_QuestionEditResult>(
       MaterialPageRoute(builder: (_) => _QuestionEditorPage(
         initialText: initialText,
@@ -875,7 +877,9 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
         title: 'تحرير السؤال',
       )),
     );
-    if (result == null || !mounted) return;
+    if (!mounted) return;
+    setState(() => _canvasInteractionMode = previousCanvasMode);
+    if (result == null) return;
 
     final allGroups = _logicalQuestions();
     final orderedGroups = <ExamElement>[];
