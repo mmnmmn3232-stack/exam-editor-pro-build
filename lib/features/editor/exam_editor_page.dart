@@ -27,6 +27,7 @@ import 'question_layout.dart';
 import 'question_side_panels.dart';
 import 'math_symbol_picker.dart';
 import 'question_template_picker.dart';
+import 'canvas/page_canvas.dart';
 
 class ExamEditorPage extends StatefulWidget {
   const ExamEditorPage({super.key, required this.document, this.startWithPdfImport = false});
@@ -51,6 +52,44 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
   bool _saveQueued = false;
   bool _dirty = false;
   final GlobalKey _paperKey = GlobalKey();
+  String? _canvasSelectedElementId;
+  final Map<String, Rect> _canvasPreviewRects = <String, Rect>{};
+
+  Rect _canvasRect(ExamElement element) =>
+      _canvasPreviewRects[element.id] ??
+      Rect.fromLTWH(element.x, element.y, element.width, element.height);
+
+  void _previewCanvasTransform(String id, Rect rect) {
+    if (!mounted) return;
+    setState(() => _canvasPreviewRects[id] = rect);
+  }
+
+  void _commitCanvasTransform(String id, Rect rect) {
+    final updated = _page.elements.map((element) {
+      if (element.id != id) return element;
+      return ExamElement(
+        id: element.id,
+        type: element.type,
+        x: rect.left,
+        y: rect.top,
+        width: rect.width,
+        height: rect.height,
+        content: element.content,
+        fontSize: element.fontSize,
+        isBold: element.isBold,
+        isItalic: element.isItalic,
+        textAlignment: element.textAlignment,
+        sideLabelRight: element.sideLabelRight,
+        sideLabelLeft: element.sideLabelLeft,
+        questionGroupId: element.questionGroupId,
+        segmentIndex: element.segmentIndex,
+        segmentCount: element.segmentCount,
+      );
+    }).toList();
+    _canvasPreviewRects.remove(id);
+    _setElements(updated);
+  }
+
 
   @override
   void initState() {
@@ -402,6 +441,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     setState(() {
       final page = _page;
       _pages[_pageIndex] = ExamPage(width: page.width, height: page.height, isImportedPdf: page.isImportedPdf, elements: elements);
+      _canvasPreviewRects.clear();
       _dirty = true;
     });
     _save(quiet: true);
@@ -1065,72 +1105,114 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
               ),
             )),
         ])),
-        Expanded(child: LayoutBuilder(builder: (context, constraints) {
-          final scale = ((constraints.maxWidth - 24) / 595).clamp(0.45, 1.0);
-          return SingleChildScrollView(padding: const EdgeInsets.all(12),
-            child: Center(child: SizedBox(width: 595 * scale, height: 842 * scale,
-              child: RepaintBoundary(
-                key: _paperKey,
+        Expanded(
+          child: PageCanvas(
+            pageSize: Size(_page.width, _page.height),
+            elements: _page.elements.map((element) => CanvasElementGeometry(
+              id: element.id,
+              rect: Rect.fromLTWH(element.x, element.y, element.width, element.height),
+            )).toList(),
+            selectedElementId: _canvasSelectedElementId,
+            onSelectionChanged: (id) => setState(() => _canvasSelectedElementId = id),
+            onTransformPreview: _previewCanvasTransform,
+            onTransformCommit: _commitCanvasTransform,
+            child: RepaintBoundary(
+              key: _paperKey,
+              child: SizedBox(
+                width: _page.width,
+                height: _page.height,
                 child: DecoratedBox(
-                decoration: BoxDecoration(color: Colors.white, border: Border.all(color: Colors.black87, width: 1.2),
-                  boxShadow: const [BoxShadow(color: Color(0x22000000), blurRadius: 9, offset: Offset(0, 3))]),
-                child: Stack(children: [
-                  if (!_page.isImportedPdf && _sheetSettings.showWatermark)
-                    Positioned.fill(child: IgnorePointer(child: Center(
-                      child: Opacity(
-                        opacity: _sheetSettings.watermarkOpacity.clamp(0.015, 0.18),
-                        child: _sheetSettings.logoPath != null && File(_sheetSettings.logoPath!).existsSync()
-                          ? Image.file(File(_sheetSettings.logoPath!),
-                              width: 205 * scale * _sheetSettings.watermarkScale.clamp(0.4, 1.2),
-                              height: 205 * scale * _sheetSettings.watermarkScale.clamp(0.4, 1.2), fit: BoxFit.contain)
-                          : const SizedBox.shrink())))),
-                  if (!_page.isImportedPdf)
-                    Positioned.fill(child: ExamPaperTemplate(
-                      settings: _sheetSettings,
-                      subject: _subject.text,
-                      pageNumber: _pageIndex + 1,
-                      totalPages: _pages.length,
-                      page: _page,
-                      isEnglish: _examLanguage == 'en',
-                    )),
-                  if (!_page.isImportedPdf)
-                    Positioned.fill(
-                      child: IgnorePointer(
-                        child: QuestionSidePanels(
-                          questions: _page.elements
-                              .where((element) => element.type == 'question')
-                              .toList(),
-                          isEnglish: _examLanguage == 'en',
-                          questionLabels:
-                              QuestionSidePanelsPainter.questionLabelsForPage(
-                            _pages,
-                            _pageIndex,
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    border: Border.all(color: Colors.black87, width: 1.2),
+                    boxShadow: const [
+                      BoxShadow(
+                        color: Color(0x22000000),
+                        blurRadius: 9,
+                        offset: Offset(0, 3),
+                      ),
+                    ],
+                  ),
+                  child: Stack(
+                    children: [
+                      if (!_page.isImportedPdf && _sheetSettings.showWatermark)
+                        Positioned.fill(
+                          child: IgnorePointer(
+                            child: Center(
+                              child: Opacity(
+                                opacity: _sheetSettings.watermarkOpacity.clamp(0.015, 0.18),
+                                child: _sheetSettings.logoPath != null &&
+                                        File(_sheetSettings.logoPath!).existsSync()
+                                    ? Image.file(
+                                        File(_sheetSettings.logoPath!),
+                                        width: 205 * _sheetSettings.watermarkScale.clamp(0.4, 1.2),
+                                        height: 205 * _sheetSettings.watermarkScale.clamp(0.4, 1.2),
+                                        fit: BoxFit.contain,
+                                      )
+                                    : const SizedBox.shrink(),
+                              ),
+                            ),
+                          ),
+                        ),
+                      if (!_page.isImportedPdf)
+                        Positioned.fill(
+                          child: ExamPaperTemplate(
+                            settings: _sheetSettings,
+                            subject: _subject.text,
+                            pageNumber: _pageIndex + 1,
+                            totalPages: _pages.length,
+                            page: _page,
                             isEnglish: _examLanguage == 'en',
                           ),
                         ),
-                      ),
-                    ),
-                  for (final element in _page.elements)
-                    Positioned(left: element.x * scale, top: element.y * scale,
-                      width: element.width * scale, height: element.height * scale,
-                      child: GestureDetector(
-                        child: Container(
-                          alignment: element.type == 'question' && _examLanguage == 'en'
-                              ? Alignment.centerLeft : Alignment.centerRight,
-                          padding: EdgeInsets.all(5 * scale),
-                          decoration: const BoxDecoration(),
-                          child: element.type == 'image'
-                            ? Image.file(File(element.content), fit: BoxFit.contain,
-                              errorBuilder: (_, __, ___) => const Icon(Icons.broken_image_outlined, color: Colors.red))
-                            : _elementContent(element, scale),
+                      if (!_page.isImportedPdf)
+                        Positioned.fill(
+                          child: IgnorePointer(
+                            child: QuestionSidePanels(
+                              questions: _page.elements
+                                  .where((element) => element.type == 'question')
+                                  .toList(),
+                              isEnglish: _examLanguage == 'en',
+                              questionLabels:
+                                  QuestionSidePanelsPainter.questionLabelsForPage(
+                                _pages,
+                                _pageIndex,
+                                isEnglish: _examLanguage == 'en',
+                              ),
+                            ),
+                          ),
                         ),
-                      )),
-                ]),
+                      for (final element in _page.elements)
+                        Positioned(
+                          left: _canvasRect(element).left,
+                          top: _canvasRect(element).top,
+                          width: _canvasRect(element).width,
+                          height: _canvasRect(element).height,
+                          child: Container(
+                            alignment: element.type == 'question' && _examLanguage == 'en'
+                                ? Alignment.centerLeft
+                                : Alignment.centerRight,
+                            padding: const EdgeInsets.all(5),
+                            decoration: const BoxDecoration(),
+                            child: element.type == 'image'
+                                ? Image.file(
+                                    File(element.content),
+                                    fit: BoxFit.contain,
+                                    errorBuilder: (_, __, ___) => const Icon(
+                                      Icons.broken_image_outlined,
+                                      color: Colors.red,
+                                    ),
+                                  )
+                                : _elementContent(element, 1.0),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
               ),
-              ),
-            )),
-          );
-        })),
+            ),
+          ),
+        ),
         Container(color: Colors.white, padding: const EdgeInsets.fromLTRB(8, 7, 8, 10),
           child: Row(children: [
             Expanded(child: _tool(Icons.quiz_outlined, 'إدارة الأسئلة', _manageQuestions)),
