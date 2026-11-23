@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
 import 'canvas_viewport_controller.dart';
@@ -367,10 +368,18 @@ class _PageCanvasState extends State<PageCanvas> {
           onPointerCancel: _handlePointerUp,
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
-            onScaleStart: _handleScaleStart,
-            onScaleUpdate: _handleScaleUpdate,
-            onScaleEnd: _handleScaleEnd,
-            onTapUp: _handleTapUp,
+            onScaleStart: widget.interactionMode == CanvasInteractionMode.textEditing
+                ? null
+                : _handleScaleStart,
+            onScaleUpdate: widget.interactionMode == CanvasInteractionMode.textEditing
+                ? null
+                : _handleScaleUpdate,
+            onScaleEnd: widget.interactionMode == CanvasInteractionMode.textEditing
+                ? null
+                : _handleScaleEnd,
+            onTapUp: widget.interactionMode == CanvasInteractionMode.select
+                ? _handleTapUp
+                : null,
             child: ClipRect(
               child: Stack(
                 clipBehavior: Clip.hardEdge,
