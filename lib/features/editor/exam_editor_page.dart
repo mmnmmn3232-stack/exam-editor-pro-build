@@ -27,6 +27,7 @@ import 'question_layout.dart';
 import 'question_side_panels.dart';
 import 'math_symbol_picker.dart';
 import 'question_template_picker.dart';
+import 'canvas/canvas_viewport_controller.dart';
 import 'canvas/page_canvas.dart';
 
 class ExamEditorPage extends StatefulWidget {
@@ -53,6 +54,8 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
   bool _dirty = false;
   final GlobalKey _paperKey = GlobalKey();
   String? _canvasSelectedElementId;
+  late final CanvasViewportController _canvasViewportController;
+  CanvasInteractionMode _canvasInteractionMode = CanvasInteractionMode.select;
   final Map<String, Rect> _canvasPreviewRects = <String, Rect>{};
 
   Rect _canvasRect(ExamElement element) =>
@@ -94,6 +97,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
   @override
   void initState() {
     super.initState();
+    _canvasViewportController = CanvasViewportController();
     _title = TextEditingController(text: widget.document.title)..addListener(_changed);
     _subject = TextEditingController(text: widget.document.subject)..addListener(_changed);
     _titleFocus = FocusNode()..addListener(_saveMetadataOnBlur);
@@ -124,6 +128,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     _subject.dispose();
     _titleFocus.dispose();
     _subjectFocus.dispose();
+    _canvasViewportController.dispose();
     super.dispose();
   }
 
@@ -1113,6 +1118,8 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
               rect: Rect.fromLTWH(element.x, element.y, element.width, element.height),
             )).toList(),
             selectedElementId: _canvasSelectedElementId,
+            controller: _canvasViewportController,
+            interactionMode: _canvasInteractionMode,
             onSelectionChanged: (id) => setState(() => _canvasSelectedElementId = id),
             onTransformPreview: _previewCanvasTransform,
             onTransformCommit: _commitCanvasTransform,
