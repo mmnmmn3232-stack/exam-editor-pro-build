@@ -319,3 +319,17 @@ The user-approved commercial model and architecture are recorded in [ADR-001 —
 Actual License Center implementation is a distinct Phase 3 commercialization work package, after core editor contracts and data-protection behavior are stable and before paid public launch. It must not displace legacy parity or teacher-workflow acceptance. The first usable MVP target is 7–10 working days after prerequisites are ready; this is an estimate, not a guaranteed deadline.
 
 The zero-cost implementation target is GitHub + Cloudflare Pages + Cloudflare Workers + Supabase Free. Do not add a billing method or enable paid upgrades. Verify free-tier quotas and inactivity policies at provisioning; a free-tier pilot is targeted, not permanent production availability guaranteed. No payment processor, ad SDK, paid hosting or live licensing implementation is part of Phase 2/2.5.
+
+
+## Owner decision update — remote release gate and free public pilot (2026-11-24)
+
+This decision supersedes earlier Phase 2/Phase 3 placement and dashboard-schedule statements in this roadmap.
+
+- Add the minimum Remote Release & Update Gate as an early Phase 2 shared-system deliverable and a hard prerequisite for public APK distribution.
+- The gate must include a stable owner-controlled HTTPS endpoint, latest/minimum supported version policy, mandatory/optional update mode, in-app APK download, digest and package/signature validation, Android installer handoff, and offline/failure recovery tests.
+- Do not build the full License Center or enable subscriptions in Phase 2.
+- After the gate and public-release acceptance pass, launch a direct APK free pilot with full editing access and no activation-code requirement. Target approximately 30 days; owner may extend it. No automatic expiry is authorized.
+- Build the complete mobile-first Arabic RTL administration dashboard and License Center during the free pilot as Phase 3 work, alongside legacy parity and teacher-workflow acceptance.
+- The previous 7–10-working-day dashboard target is withdrawn. Paid launch is governed by readiness, not a fixed deadline.
+- The paid launch remains blocked until commercial-readiness acceptance and explicit owner authorization.
+- This update is documentation/roadmap only. Phase 2 remains OPEN; no release-control service or updater is claimed implemented.
