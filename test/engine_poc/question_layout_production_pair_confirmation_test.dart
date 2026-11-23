@@ -223,6 +223,89 @@ void _assertLivePositiveControl(
   }
 }
 
+
+void _expectLineMetricsParity(TextPainter candidate, TextPainter reference) {
+  final actual = candidate.computeLineMetrics();
+  final expected = reference.computeLineMetrics();
+  expect(actual.length, expected.length, reason: 'line count');
+  for (var i = 0; i < actual.length; i++) {
+    expect(actual[i].baseline, closeTo(expected[i].baseline, _tolerance),
+        reason: 'line $i baseline');
+    expect(actual[i].ascent, closeTo(expected[i].ascent, _tolerance),
+        reason: 'line $i ascent');
+    expect(actual[i].descent, closeTo(expected[i].descent, _tolerance),
+        reason: 'line $i descent');
+    expect(actual[i].height, closeTo(expected[i].height, _tolerance),
+        reason: 'line $i height');
+    expect(actual[i].left, closeTo(expected[i].left, _tolerance),
+        reason: 'line $i left');
+    expect(actual[i].width, closeTo(expected[i].width, _tolerance),
+        reason: 'line $i width');
+  }
+}
+
+void _expectWordAndPunctuationBoxesParity(
+  TextPainter candidate,
+  TextPainter reference,
+  String value,
+) {
+  for (final range in _probes(value)) {
+    final selection = TextSelection(
+      baseOffset: range.$1,
+      extentOffset: range.$2,
+    );
+    final actual = candidate.getBoxesForSelection(selection);
+    final expected = reference.getBoxesForSelection(selection);
+    expect(actual.length, expected.length,
+        reason: 'selection $range box count');
+    for (var i = 0; i < actual.length; i++) {
+      expect(actual[i].left, closeTo(expected[i].left, _tolerance),
+          reason: 'selection $range box $i left');
+      expect(actual[i].right, closeTo(expected[i].right, _tolerance),
+          reason: 'selection $range box $i right');
+      expect(actual[i].top, closeTo(expected[i].top, _tolerance),
+          reason: 'selection $range box $i top');
+      expect(actual[i].bottom, closeTo(expected[i].bottom, _tolerance),
+          reason: 'selection $range box $i bottom');
+    }
+  }
+}
+
+bool _hasAnyMeasurementDifference(
+  TextPainter candidate,
+  TextPainter reference,
+  String value,
+) {
+  final actualLines = candidate.computeLineMetrics();
+  final expectedLines = reference.computeLineMetrics();
+  if (actualLines.length != expectedLines.length) return true;
+  for (var i = 0; i < actualLines.length; i++) {
+    final a = _line(actualLines[i]);
+    final b = _line(expectedLines[i]);
+    for (final key in a.keys) {
+      if ((a[key]! - b[key]!).abs() > _tolerance) return true;
+    }
+  }
+  for (final range in _probes(value)) {
+    final selection = TextSelection(
+      baseOffset: range.$1,
+      extentOffset: range.$2,
+    );
+    final a = candidate.getBoxesForSelection(selection);
+    final b = reference.getBoxesForSelection(selection);
+    if (a.length != b.length) return true;
+    for (var i = 0; i < a.length; i++) {
+      if ((a[i].left - b[i].left).abs() > _tolerance ||
+          (a[i].right - b[i].right).abs() > _tolerance ||
+          (a[i].top - b[i].top).abs() > _tolerance ||
+          (a[i].bottom - b[i].bottom).abs() > _tolerance) {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   for (final fixture in _fixtures) {
@@ -255,14 +338,10 @@ void main() {
             fontWeight: FontWeight.normal,
             fontStyle: FontStyle.normal,
           );
+          expect(renderStyle.letterSpacing, closeTo(0.25, _tolerance),
+              reason: 'production letterSpacing must remain fixed at 0.25');
           final letterOnlyStyle = baseStyle.copyWith(
-            letterSpacing: renderStyle.letterSpacing,
-          );
-          final leadingOnlyStyle = baseStyle.copyWith(
-            leadingDistribution: renderStyle.leadingDistribution,
-          );
-          final pairStyle = letterOnlyStyle.copyWith(
-            leadingDistribution: renderStyle.leadingDistribution,
+            letterSpacing: 0.25,
           );
 
           final reference = _renderConfigMirror(render, _renderWidth);
@@ -274,12 +353,9 @@ void main() {
           final letterOnly = _candidatePainter(
             render, value, _renderWidth, letterOnlyStyle,
           );
-          final leadingOnly = _candidatePainter(
-            render, value, _renderWidth, leadingOnlyStyle,
-          );
-          final pair = _candidatePainter(
-            render, value, _renderWidth, pairStyle,
-          );
+          // Negative control: identical inputs, but letterSpacing omitted.
+          expect(baseStyle.letterSpacing, isNull,
+              reason: 'negative control must omit letterSpacing');
 
           debugPrint(
             '[production-pair-fixed-inputs ${fixture.$1} font=$fontSize] '
@@ -289,32 +365,25 @@ void main() {
             'renderLeadingDistribution=${renderStyle.leadingDistribution} '
             'referenceHeight=${reference.height.toStringAsFixed(4)}',
           );
-          for (final entry in <(String, TextPainter)>[
-            ('baseline_noLetterSpacing_noLeadingEven', baseline),
-            ('letterSpacingOnly', letterOnly),
-            ('leadingEvenOnly', leadingOnly),
-            ('letterSpacingPlusLeadingEven', pair),
-          ]) {
-            debugPrint(
-              '[production-pair-result ${fixture.$1} font=$fontSize width=$_renderWidth] '
-              '${entry.$1} lineMetrics={${_lineDeltas(entry.$2, reference)}} '
-              'wordAndPunctuationBoxes={${_boxDeltas(entry.$2, reference, value)}} '
-              'heightDelta=${(entry.$2.height - reference.height).toStringAsFixed(4)}',
-            );
-          }
+          _expectLineMetricsParity(letterOnly, reference);
+          _expectWordAndPunctuationBoxesParity(letterOnly, reference, value);
+          expect(letterOnly.height, closeTo(reference.height, _tolerance),
+              reason: 'paragraph height with letterSpacing=0.25');
+
+          expect(
+            _hasAnyMeasurementDifference(baseline, reference, value),
+            isTrue,
+            reason: 'negative control without letterSpacing must diverge',
+          );
 
           debugPrint(
-            '[production-pair-live-render ${fixture.$1} font=$fontSize] '
-            'baseline={${_boxDeltas(baseline, reference, value)}} '
-            'letterSpacingOnly={${_boxDeltas(letterOnly, reference, value)}} '
-            'leadingEvenOnly={${_boxDeltas(leadingOnly, reference, value)}} '
-            'pair={${_boxDeltas(pair, reference, value)}}',
+            '[letter-spacing-confirmed ${fixture.$1} font=$fontSize] '
+            'positive=lineMetrics+word/punctuation boxes match within '
+            '$_tolerance; negativeControl=${_boxDeltas(baseline, reference, value)}',
           );
 
           baseline.dispose();
           letterOnly.dispose();
-          leadingOnly.dispose();
-          pair.dispose();
           reference.dispose();
         },
       );
