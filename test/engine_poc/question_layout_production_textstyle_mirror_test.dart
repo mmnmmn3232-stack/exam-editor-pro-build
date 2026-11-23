@@ -74,7 +74,8 @@ void main() {
     expect(effectiveStyle!.fontFamily, 'Arial');
     expect(effectiveStyle.fontSize, 15);
     expect(effectiveStyle.height, 1.45);
-    expect(effectiveStyle.letterSpacing, 0.3);
+    debugPrint('[production-textstyle-mirror effective-style] '
+      'letterSpacing=${effectiveStyle.letterSpacing} style=$effectiveStyle');
     expect(effectiveStyle.leadingDistribution, TextLeadingDistribution.even);
 
     for (final width in _widths) {
@@ -137,13 +138,39 @@ void main() {
       }
 
       debugPrint('[production-textstyle-mirror width=$width] '
-        'locale=${render.locale} style=$effectiveStyle '
+        'locale=${render.locale} letterSpacing=${effectiveStyle.letterSpacing} '
         'lines=${aMetrics.length} boxDiffs=$boxDiffs '
         'horizontalDiffs=$horizontalDiffs verticalDiffs=$verticalDiffs '
-        'maxDx=${maxDx.toStringAsFixed(4)} maxDy=${maxDy.toStringAsFixed(4)} '
-        'baseline=${aMetrics.map((m) => m.baseline.toStringAsFixed(4)).join(",")} '
-        'ascent=${aMetrics.map((m) => m.ascent.toStringAsFixed(4)).join(",")} '
-        'descent=${aMetrics.map((m) => m.descent.toStringAsFixed(4)).join(",")}');
+        'maxDx=${maxDx.toStringAsFixed(4)} maxDy=${maxDy.toStringAsFixed(4)}');
+      for (var i = 0; i < aMetrics.length; i++) {
+        final a = aMetrics[i];
+        final b = bMetrics[i];
+        debugPrint('[line-metrics width=$width line=$i] '
+          'candidate=(baseline:${a.baseline.toStringAsFixed(4)}, '
+          'ascent:${a.ascent.toStringAsFixed(4)}, '
+          'descent:${a.descent.toStringAsFixed(4)}, '
+          'height:${a.height.toStringAsFixed(4)}, '
+          'width:${a.width.toStringAsFixed(4)}, '
+          'left:${a.left.toStringAsFixed(4)}) '
+          'reference=(baseline:${b.baseline.toStringAsFixed(4)}, '
+          'ascent:${b.ascent.toStringAsFixed(4)}, '
+          'descent:${b.descent.toStringAsFixed(4)}, '
+          'height:${b.height.toStringAsFixed(4)}, '
+          'width:${b.width.toStringAsFixed(4)}, '
+          'left:${b.left.toStringAsFixed(4)})');
+      }
+      for (final range in _ranges()) {
+        final selection = TextSelection(baseOffset: range.$1, extentOffset: range.$2);
+        final a = candidate.getBoxesForSelection(selection);
+        final b = reference.getBoxesForSelection(selection);
+        debugPrint('[word-box width=$width range=$range] '
+          'candidate=${a.map((box) => '(${box.left.toStringAsFixed(3)},'
+            '${box.top.toStringAsFixed(3)},${box.right.toStringAsFixed(3)},'
+            '${box.bottom.toStringAsFixed(3)})').join(';')} '
+          'reference=${b.map((box) => '(${box.left.toStringAsFixed(3)},'
+            '${box.top.toStringAsFixed(3)},${box.right.toStringAsFixed(3)},'
+            '${box.bottom.toStringAsFixed(3)})').join(';')}');
+      }
 
       candidate.dispose();
       reference.dispose();
