@@ -1,6 +1,6 @@
 # Project Handoff & Audit Register — Exam Editor Pro
 
-**Snapshot date:** 2026-11-20  
+**Snapshot date:** 2026-11-24  
 **Repository:** `Xhdkxnnd/exam-editor-pro`  
 **Default branch:** `main`  
 **Document status:** Living handoff and audit register  
@@ -49,8 +49,8 @@ Source of requirements: `REQUIREMENTS_SPEC_v1.2.md` on `main`.
 ### Phase 1 — Requirements
 Closed. Requirements 1.2 are approved. Do not reopen approved decisions without an explicit change request.
 
-### Phase 2 — Seven engines and ten review steps
-This is the current project phase. The authoritative research and review materials were found on branch `phase-2-engine-map`, not on `main`.
+### Phase 2 — Seven engines, shared systems, and ten review steps
+This is the current project phase. In addition to the seven-engine/shared-system scope, the minimum Remote Release & Update Gate is now an early shared-system workstream and a hard prerequisite for the first public APK. This is a bounded release-control capability, not the full License Center or administration dashboard. The authoritative research and review materials were found on branch `phase-2-engine-map`, not on `main`.
 
 The seven engines are:
 1. E1 — Page & Canvas Engine.
@@ -89,8 +89,8 @@ The branch's closure review also records:
 
 These are architecture findings/decisions in the research branch; they are not proof that adapters, schema v2, migration, or acceptance tests have been implemented on `main`.
 
-### Phase 3 — Legacy feature parity
-Not started. Branch `rebuild/feature-parity-audit` relates to this later phase. Do not repeat the legacy feature inventory or implement Phase 3 work while closing Phase 2.
+### Phase 3 — Functional completion, legacy parity, teacher acceptance, and commercialization
+Not started. Branch `rebuild/feature-parity-audit` relates to later feature-parity work. During the free pilot, Phase 3 includes building the complete mobile-first Arabic RTL administration dashboard and License Center, integrating release management into that dashboard, completing legacy parity and teacher-workflow acceptance, and passing the commercial-readiness gate. Do not begin Phase 3 implementation before the required Phase 2 and Phase 2.5 gates are formally closed; the free pilot itself begins only after the Phase 2 release-control and public-release gates pass.
 
 ## 5. Branch inventory and relationship to main (historical snapshot; see audit register Section 16.2 for the closed inventory)
 
@@ -908,3 +908,24 @@ The monetization checkpoint is architecture-only and is the final gate immediate
 5. Open Phase 3 and schedule the License Center work package alongside, but not instead of, core feature/parity acceptance.
 
 No application code, tests, dependencies, backend, dashboard, payment integration, or hosting deployment was changed by this documentation update.
+
+
+## Decision update — permanent release control and extendable free pilot (2026-11-24)
+
+**Owner-approved decisions; this update supersedes any earlier conflicting schedule or phase-placement note in this handoff.**
+
+1. **Permanent release invariant:** No Exam Editor Pro version may be distributed unless it contains a reliable, tested mechanism for the owner to retain remote release control and direct users to a valid update. This applies to every release, not only the first pilot.
+2. **Phase 2 prerequisite:** Deliver the minimum Remote Release & Update Gate before the first public APK: stable owner-controlled HTTPS policy endpoint, remotely managed latest/minimum version, optional/mandatory policy, in-app download flow, APK digest/signature/package validation, Android installer handoff, and offline/failure recovery tests. This is not the full License Center.
+3. **Free pilot:** After the release gate and applicable release acceptance pass, distribute the APK directly outside Google Play as a free pilot with full editing access and no subscription or activation-code requirement. Target approximately 30 days; the owner may extend it. There is no automatic expiry or mandatory 30-day shutdown.
+4. **Dashboard timing:** The former 7–10-working-day target is withdrawn. It is not a deadline or release condition. Build the complete mobile-first Arabic RTL administration dashboard and License Center during the free pilot.
+5. **Commercial activation:** Do not enable paid access until the dashboard, licensing, security, data protection, release management, legacy parity, and teacher-workflow acceptance pass a separate commercial-readiness gate and the owner authorizes activation.
+6. **Control ownership:** Cloudflare/Supabase accounts, domain/control endpoint, APK hosting, Android package identity, and signing-key backup must remain under the owner's control. Temporary provider-console operation is acceptable before the dashboard exists; never embed administrative secrets in the APK.
+7. **Android limitation:** In-app update means the app discovers and downloads the APK, verifies it, then invokes Android's official installer. Silent installation or bypassing Android consent is not promised. Keep package name and signing identity stable and increment versionCode.
+8. **Offline limitation:** A disconnected device cannot receive a new remote command. Use the last trusted cached policy with a defined freshness/grace rule; a network failure alone must not corrupt data or arbitrarily lock the editor.
+9. **Data invariant:** Release-control failure, update failure, cancellation, or license state must never delete or corrupt local exam data.
+
+**Authoritative architecture records:**
+- `docs/architecture/ADR-002-PERMANENT-RELEASE-CONTROL-AND-IN-APP-UPDATES.md` — permanent release invariant and detailed release/update requirements.
+- `docs/architecture/ADR-001-LICENSE-CENTER-AND-MONETIZATION.md` — updated free-pilot/commercialization timing and License Center placement.
+
+**Phase status remains unchanged:** Phase 1 CLOSED; Phase 2 OPEN / ACTIVE; Phase 2.5 remains a required scope/exit gate; Phase 3 NOT STARTED / DEFERRED. This documentation update does not claim that the release-control service, updater, dashboard, or licensing system has been implemented. No application source, tests, dependencies, deployment, billing, branch, PR, or issue was changed.
