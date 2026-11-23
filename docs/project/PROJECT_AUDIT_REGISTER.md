@@ -1016,3 +1016,24 @@ Run #705 tested equal render/painter widths within each case, so it did not isol
 - Preserve the user's fixed comparison: font size 18 in both views. Do not interpret the slightly smaller editor appearance as a font-size-setting mismatch.
 - Continue with numeric comparison of the actual measurement and render inputs/metrics (including effective TextStyle, width, line metrics and word-box geometry) in the existing diagnostic harness. No production change is authorized by this evidence.
 - The separate newly observed BiDi punctuation behavior and the intermittent `A+B=C` visibility at font sizes 18 and 21 remain separate handset observations pending controlled reproduction; do not merge them into the original root-cause conclusion without evidence.
+
+
+## Separate handset findings retained — BiDi and equation visibility (2026-11-23)
+
+These are **two separate observed symptoms**, not established causes of the original eight-stage TextPainter/RenderParagraph measurement investigation:
+
+1. **BiDi punctuation/order disturbance**
+   - A period appears visually before the English and French words/labels where it is not expected.
+   - Parentheses, brackets, quotation marks, and punctuation exhibit incorrect visual ordering in mixed RTL/LTR text.
+   - Keep this as a distinct BiDi reproduction track; do not infer that the measurement mismatch caused it.
+
+2. **Equation visibility at selected font sizes**
+   - The Latin-only expression `A+B=C` is reported by the user to disappear at font sizes **18 and 21**.
+   - It is reported to reappear at smaller and larger font sizes (including the tested ranges outside 18 and 21).
+   - This is a handset observation from the current test text and must be reproduced under controlled conditions before assigning a mechanism or root cause.
+
+### Investigation separation / next step
+- Resume the original eight-stage measurement investigation from its last documented checkpoint, retaining the latest handset comparison (font size 18 confirmed in both editor and paper; editor appears slightly smaller; no obvious visual clipping/overlap in the submitted screenshots).
+- Continue the existing numeric TextPainter/RenderParagraph comparison. Do not substitute visual inspection for line metrics or word-box measurements.
+- Track BiDi ordering and equation visibility independently. Do not combine the three symptoms into one root cause without experimental evidence.
+- No production changes are authorized by these observations.
