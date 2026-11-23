@@ -808,3 +808,17 @@ Run #724: https://github.com/Xhdkxnnd/exam-editor-pro/actions/runs/45056275413
 - The two widths are evaluated separately; no candidate is asserted to achieve parity, so the diagnostic will not hide partial results or encode an unproven root-cause assumption.
 - **CI validation and diagnostic output pending.** The commit was pushed to `phase-2/textpainter-parity-isolation`; workflow file has a push trigger for this branch. No result is claimed until Analyze and Test pass and all eight fixture/width combinations are reviewed.
 - No production source changes. No merge to `main`. PR #27 remains open/unmerged. Root cause remains **UNCONFIRMED**.
+
+
+## Run #45118461257 — production pair confirmation results and harness correction (2026-11-23)
+
+- Run: https://github.com/Xhdkxnnd/exam-editor-pro/actions/runs/45118461257
+- Analyze passed. Test step failed; Build APK and Upload APK were skipped. The test process reported 111 passed and 4 failed. All four diagnostic test cases reached their measurements and then failed on a harness cleanup assertion: `base441` was disposed once through the width=441 `baseline` alias and a second time after the width loop. This is a test-only double-dispose defect, not a production failure.
+- Corrected by removing the redundant second `base441.dispose()`; commit: `8abfc2efeaf40a8739d192098d246b63618eeee7`. CI rerun/result for this correction is pending.
+- Positive control: the width=437 exact-input mirror passed direct word/punctuation box comparisons against the live `RenderParagraph` in all four fixture/font combinations; no positive-control assertion failure appears in the logs.
+- Key result: at width 441, the `letterSpacing + leadingDistribution.even` candidate achieved zero reported line/box deltas for T05-02/font18 and T05-03/fonts15/18. It did **not** eliminate the vertical delta for T05-02/font15 (max baseline/ascent/descent delta 1.6875px; word-box vertical differences remained). Therefore the pair is not yet a universal explanation and cannot be declared the root cause.
+- At width 437, the same pair achieved zero reported line/box deltas for T05-02/font18 and T05-03/fonts15/18, but retained the 1.6875px vertical delta for T05-02/font15. For T05-03/font15, baseline-only maxDx reached 420.25px, indicating a substantial word-box/line-placement discrepancy; the combined pair removed it.
+- `leadingDistribution.even` alone did not remove the vertical delta in any logged case. `letterSpacing` alone removed horizontal/shape deltas but left vertical deltas (1.6875px at 15px; 2.025px at 18px).
+- The test read `render.style.letterSpacing` as **0.25**; the debug string rounds/displays it as 0.3. Candidate construction used the actual property value 0.25, not the rounded debug text. Future reports must use the typed property value.
+- Height deltas were 0.0000 in all reported comparisons, despite baseline/ascent/descent and word-box vertical differences. This distinction must be retained in interpretation.
+- Next: await CI on cleanup-only commit; if the four diagnostic cases complete, analyze the remaining T05-02/font15 vertical delta separately, preserving locale and other live RenderParagraph inputs as controlled variables. Do not modify production. Root cause remains **UNCONFIRMED**; no merge to `main`.
