@@ -76,6 +76,38 @@ TextPainter _painter(
   textHeightBehavior: render.textHeightBehavior,
 )..layout(maxWidth: _renderWidth);
 
+TextPainter _productionMeasurementPainter(
+  RenderParagraph render, {
+  required String value,
+  required double fontSize,
+}) => TextPainter(
+  text: TextSpan(
+    text: value,
+    style: TextStyle(
+      fontSize: fontSize,
+      height: QuestionLayout.lineHeight,
+      fontWeight: FontWeight.normal,
+      fontStyle: FontStyle.normal,
+    ),
+  ),
+  textDirection: render.textDirection,
+  textAlign: render.textAlign,
+)..layout(maxWidth: _measurementWidth);
+
+String _painterInputSnapshot(TextPainter painter, double layoutWidth) {
+  final span = painter.text as TextSpan;
+  return 'width=$layoutWidth textStyle=${span.style} '
+      'textDirection=${painter.textDirection} '
+      'textAlign=${painter.textAlign} '
+      'textScaler=${painter.textScaler} '
+      'maxLines=${painter.maxLines} '
+      'ellipsis=${painter.ellipsis} '
+      'locale=${painter.locale} '
+      'strutStyle=${painter.strutStyle} '
+      'textWidthBasis=${painter.textWidthBasis} '
+      'textHeightBehavior=${painter.textHeightBehavior}';
+}
+
 TextPainter _exactMirror(RenderParagraph render) => TextPainter(
   text: render.text,
   textDirection: render.textDirection,
@@ -283,6 +315,27 @@ void main() {
             locale: locale,
           );
           final exact = _exactMirror(render);
+          final productionMeasurement = _productionMeasurementPainter(
+            render,
+            value: value,
+            fontSize: fontSize,
+          );
+
+          debugPrint(
+            '[textpainter-inputs ${fixture.$1} font=$fontSize] '
+            'productionMeasurement={${_painterInputSnapshot(productionMeasurement, _measurementWidth)}} '
+            'letterSpacingCandidate={${_painterInputSnapshot(letterSpacingCandidate, _renderWidth)}} '
+            'exactRenderMirror={${_painterInputSnapshot(exact, render.constraints.maxWidth)}}',
+          );
+          debugPrint(
+            '[textpainter-measurement-metrics ${fixture.$1} font=$fontSize] '
+            'productionPreferredLineHeight=${productionMeasurement.preferredLineHeight.toStringAsFixed(4)} '
+            'candidatePreferredLineHeight=${letterSpacingCandidate.preferredLineHeight.toStringAsFixed(4)} '
+            'exactPreferredLineHeight=${exact.preferredLineHeight.toStringAsFixed(4)} '
+            'productionHeight=${productionMeasurement.height.toStringAsFixed(4)} '
+            'candidateHeight=${letterSpacingCandidate.height.toStringAsFixed(4)} '
+            'exactHeight=${exact.height.toStringAsFixed(4)}',
+          );
 
           final baselineLines = baseline.computeLineMetrics();
           final letterSpacingLines = letterSpacingCandidate.computeLineMetrics();
@@ -366,6 +419,7 @@ void main() {
           baseline.dispose();
           letterSpacingCandidate.dispose();
           exact.dispose();
+          productionMeasurement.dispose();
         },
       );
     }
