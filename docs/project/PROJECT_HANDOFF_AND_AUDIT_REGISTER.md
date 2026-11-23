@@ -862,3 +862,16 @@ Correct only the 21 diagnostic-test lint findings, review the complete test-only
 
 ### Evidence qualification (2026-11-23)
 The PR #28 diagnostic RenderParagraph was mounted under a production-equivalent `MaterialApp(locale: en_US, ThemeData(fontFamily: Arial)` and `Scaffold`; it did not instantiate the complete `ExamEditorPage` or read that page's actual RenderParagraph. Therefore the captured `letterSpacing=0.25` / `fontFamily=Arial` is an equivalent-context runtime sample. The exact `QuestionLayout.measureHeight()` TextStyle configuration is established by reading its constructor source and matching the source mirror; the private local TextPainter instance itself was not read at runtime. Preserve these evidence boundaries in all conclusions.
+
+
+---
+
+## Handoff — source-level parity proof and width discrepancy recorded (2026-11-23)
+
+- The detailed audit register now records the source-level proof that `QuestionLayout.measureHeight()` constructs its `TextPainter` with a `TextStyle` that omits `letterSpacing` and `fontFamily`. The source-level mirror matches that constructor. The private local painter was not directly inspected at runtime.
+- The diagnostic `RenderParagraph` value `letterSpacing=0.25` / `fontFamily=Arial` came from a production-equivalent `MaterialApp`/ `Scaffold` sample, not the full `ExamEditorPage`. Keep this qualification explicit.
+- The source trace also establishes the width discrepancy: measurement receives 441 page units; the rendered Text content receives 437 page units after 5-unit outer padding on both sides and 14-unit inner padding on both sides within a 475-unit question element. This is a verified source geometry difference; its independent effect on wrapping/height is not yet demonstrated.
+- Current stage disposition: **1 closed / 8**; Stage 2 in progress; Stage 3 partially established; Stage 4 in progress; Stage 5 partially established; Stage 6 open; Stage 7 open; Stage 8 not started. See Section 33 of `PROJECT_AUDIT_REGISTER.md` for the evidence and exact boundaries.
+- No production code or rendering behavior changed. Do not repeat the 37-test suite or prior letterSpacing experiments. Do not merge PR #28 or make a production repair based on these findings alone.
+- APK artifact upload remains disabled on `main` (commit `3a9e3c7f81c9b5bd959000db6bdf7f39c9807058`). Keep it disabled until an APK artifact is explicitly requested.
+- Next: resolve the 441/437 width effect from existing source/layout evidence; only if necessary, run a width-only diagnostic in test code with every other input held constant. Continue the Arabic/mixed-direction punctuation investigation as a separate track. Root cause remains unconfirmed.
