@@ -117,7 +117,7 @@ class _PageCanvasState extends State<PageCanvas> {
   }
 
   void _fitIfNeeded(ui.Size viewportSize) {
-    if (_didInitialFit || !widget.fitToViewport || !_ownsController) return;
+    if (_didInitialFit || !widget.fitToViewport) return;
     final availableWidth = math.max(1.0, viewportSize.width - 48);
     final availableHeight = math.max(1.0, viewportSize.height - 48);
     final fitted = math.min(
