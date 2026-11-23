@@ -345,7 +345,6 @@ class _PageCanvasState extends State<PageCanvas> {
     _pointerDownLocal = null;
     _lastSinglePointerPosition = null;
     _lastPointerCount = 1;
-    _lastScaleFactor = 1;
     if (mounted) setState(() {});
   }
 
