@@ -1309,3 +1309,20 @@ Fix the 21 lint findings in the diagnostic test file only, inspect the complete 
 - Phase 2 engine-map architecture boundary and Phase 2 roadmap placement updated.
 - Canonical Phase 3 roadmap updated with the License Center commercialization work package.
 - These are documentation changes only; no app source, test, dependency, backend, dashboard, or deployment was changed.
+
+
+## 20. Owner decision — permanent release control and free pilot (2026-11-24)
+
+This section records the approved release/commercial strategy. It supersedes older roadmap notes that defer all release-control work until Phase 3 or impose a 7–10-working-day dashboard target.
+
+- **Permanent release invariant:** no distributable Exam Editor Pro release may ship without a tested owner-controlled remote release/update path.
+- **Phase 2:** add the minimum Remote Release & Update Gate as an early shared-system deliverable and a hard precondition for the first public APK. It includes stable HTTPS policy endpoint, latest/minimum supported version, mandatory/optional update policy, in-app APK download, digest and package/signature validation, Android installer handoff, and failure/offline recovery tests.
+- **Free public pilot:** after the gate and release acceptance pass, distribute directly as APK outside Google Play. Pilot users receive full editing access without subscription or activation-code requirement. Target about 30 days, extendable at the owner's discretion; no automatic shutdown is authorized.
+- **Phase 3 during pilot:** build the full mobile-first Arabic RTL administration dashboard and License Center, integrate release management into the dashboard, complete legacy parity and teacher-workflow acceptance, and prepare commercial operations.
+- **Dashboard schedule:** the former 7–10-working-day target is withdrawn. Readiness, not a calendar deadline, governs paid launch.
+- **Paid launch:** remains disabled until the dashboard, license lifecycle, device controls, audit, security, data protection, update control, legacy parity, and teacher acceptance pass a distinct commercial-readiness gate and the owner authorizes activation.
+- **Android distribution:** Google Play and Telegram are not required. The app can download and verify its APK internally, then invoke Android's official installer; silent installation or bypassing OS consent is not promised. Keep applicationId and signing identity stable; increment versionCode.
+- **Ownership and resilience:** owner controls provider accounts, stable endpoint, artifact hosting, and signing-key backup. Do not embed admin secrets in APK. Offline clients cannot receive new commands until reconnecting; cached policy must have bounded freshness. A network/update failure must not delete or corrupt exam data.
+- **Reference ADRs:** `docs/architecture/ADR-001-LICENSE-CENTER-AND-MONETIZATION.md` and `docs/architecture/ADR-002-PERMANENT-RELEASE-CONTROL-AND-IN-APP-UPDATES.md`.
+- **Status:** Phase 1 CLOSED; Phase 2 OPEN / ACTIVE; Phase 2.5 required; Phase 3 NOT STARTED / DEFERRED. This is a documentation/roadmap decision only; no implementation or deployment is claimed.
+
