@@ -918,7 +918,7 @@ The native text-engine starter test file is on PR branch `phase-2/native-flutter
 
 **Zero-cost implementation target:** GitHub + Cloudflare Pages + Cloudflare Workers + Supabase Free. No billing method, paid upgrade, custom domain or automatic charge is to be enabled. Free-tier quotas, inactivity rules and availability must be checked at provisioning; a zero-cost pilot is the target, not a guarantee of permanently free production hosting.
 
-**Canonical decision record:** `docs/architecture/ADR-001-LICENSE-CENTER-AND-MONETIZATION.md` on branch `phase-2-engine-map`; corresponding Phase 2 and Phase 3 roadmap updates are on that branch. These are planning documents, not implementation evidence.
+**Canonical decision record:** `docs/architecture/ADR-001-LICENSE-CENTER-AND-MONETIZATION.md` is published on `main` and mirrored on `phase-2-engine-map`; the detailed Phase 2 and Phase 3 roadmap updates are on `phase-2-engine-map`. These are planning documents, not implementation evidence.
 
 **Status:** User-approved product decisions and target architecture; mandatory checkpoint remains OPEN until Phase 2 and Phase 2.5 are complete and the cross-system review is formally signed off. No licensing/payment/dashboard code has been implemented.
 
