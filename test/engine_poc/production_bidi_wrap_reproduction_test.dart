@@ -226,6 +226,7 @@ void main() {
       debugPrint('[${fixture.$1}-spanTree] ${_describeSpanTree(p.text)}');
       debugPrint('[${fixture.$1}-paragraph] style=${p.text.style} direction=${p.textDirection} align=${p.textAlign} maxLines=${p.maxLines} constraints=${p.constraints} textScaler=${p.textScaler} locale=${p.locale} strut=${p.strutStyle} widthBasis=${p.textWidthBasis} heightBehavior=${p.textHeightBehavior}');
       _dumpStyleMatrix(fixture.$1, fixture.$2, p);
+      _dumpConfirmatoryStyleProbes(fixture.$1, fixture.$2, p);
       final manualStyle = const TextStyle(fontFamily: 'Arial', fontSize: 15, height: 1.45);
       final probes = <String, TextPainter Function()>{
         'manual-span-matched-settings': () => TextPainter(
@@ -408,6 +409,94 @@ void _dumpStyleMatrix(String fixtureId, String text, RenderParagraph p) {
     painter.dispose();
   }
 }
+
+// Confirmatory diagnostic: letterSpacing A-B-A while height and leading
+// distribution are fixed, then compare original span, flattening, and inheritance.
+void _dumpConfirmatoryStyleProbes(String fixtureId, String text, RenderParagraph p) {
+  final effective = p.text.style ?? const TextStyle(fontFamily: 'Arial', fontSize: 15);
+  TextStyle controlledStyle({required double height, double? letterSpacing}) =>
+      TextStyle(
+        fontFamily: effective.fontFamily ?? 'Arial',
+        fontSize: effective.fontSize ?? 15,
+        fontWeight: effective.fontWeight ?? FontWeight.normal,
+        fontStyle: effective.fontStyle ?? FontStyle.normal,
+        color: effective.color,
+        inherit: effective.inherit,
+        height: height,
+        leadingDistribution: effective.leadingDistribution ?? LeadingDistribution.even,
+        letterSpacing: letterSpacing,
+      );
+
+  final indices = fixtureId == 'T05-03'
+      ? [23, 44, 55, 56, 90, 94, 112, 113]
+      : [68, 86, 149];
+
+  String probe(String label, InlineSpan span) {
+    final painter = TextPainter(
+      text: span,
+      textDirection: p.textDirection,
+      textAlign: p.textAlign,
+      textScaler: p.textScaler,
+      maxLines: p.maxLines,
+      locale: p.locale,
+      strutStyle: p.strutStyle,
+      textWidthBasis: p.textWidthBasis,
+      textHeightBehavior: p.textHeightBehavior,
+    )..layout(maxWidth: p.constraints.maxWidth);
+    final metrics = painter.computeLineMetrics();
+    final signatureParts = <String>[];
+    debugPrint('[' + fixtureId + '-confirm-' + label + '] lineCount=' + metrics.length.toString());
+    for (var i = 0; i < metrics.length; i++) {
+      final m = metrics[i];
+      final part = m.left.toStringAsFixed(2) + ',' + m.width.toStringAsFixed(2) + ',' +
+          m.baseline.toStringAsFixed(2) + ',' + m.height.toStringAsFixed(2);
+      signatureParts.add(part);
+      debugPrint('[' + fixtureId + '-confirm-' + label + '] line ' + (i+1).toString() +
+          ': left=' + m.left.toStringAsFixed(2) + ' width=' + m.width.toStringAsFixed(2) +
+          ' baseline=' + m.baseline.toStringAsFixed(2) + ' height=' + m.height.toStringAsFixed(2));
+    }
+    for (final index in indices) {
+      final boxes = painter.getBoxesForSelection(
+        TextSelection(baseOffset: index, extentOffset: index + 1),
+      );
+      final summary = boxes.map((b) =>
+          '(' + b.left.toStringAsFixed(2) + ',' + b.top.toStringAsFixed(2) + '-' +
+          b.right.toStringAsFixed(2) + ',' + b.bottom.toStringAsFixed(2) + ')').join(';');
+      signatureParts.add('sel' + index.toString() + '=' + summary);
+      debugPrint('[' + fixtureId + '-confirm-' + label + '] selection@' +
+          index.toString() + ' boxes=' + summary);
+    }
+    painter.dispose();
+    return signatureParts.join('|');
+  }
+
+  // A-B-A: only letterSpacing toggles; height=1.4 and leading distribution
+  // remain fixed. The repeated OFF should reproduce exactly.
+  final offA = probe('letterSpacing-OFF-A', TextSpan(
+    text: text, style: controlledStyle(height: 1.4)));
+  final on = probe('letterSpacing-ON-0.3', TextSpan(
+    text: text, style: controlledStyle(height: 1.4, letterSpacing: 0.3)));
+  final offB = probe('letterSpacing-OFF-B', TextSpan(
+    text: text, style: controlledStyle(height: 1.4)));
+  expect(offB, equals(offA), reason: 'A-B-A OFF replications must be stable');
+  expect(on, isNot(equals(offA)), reason: 'letterSpacing toggle must change geometry');
+
+  // Height control with letterSpacing ON and leading distribution fixed.
+  final heightAlt = probe('height-1.45-letterSpacing-ON',
+      TextSpan(text: text, style: controlledStyle(height: 1.45, letterSpacing: 0.3)));
+  expect(heightAlt, isNot(equals(on)), reason: 'height control should change vertical geometry');
+
+  // Original span tree versus flattened effective-style text versus a child
+  // inheriting the same root style. The original paragraph has no child spans.
+  final original = probe('original-tree-matched-settings', p.text);
+  final flattened = probe('flattened-effective-style-matched-settings',
+      TextSpan(text: text, style: p.text.style));
+  final inherited = probe('parent-style-child-inheritance-matched-settings',
+      TextSpan(style: p.text.style, children: [TextSpan(text: text)]));
+  expect(flattened, equals(original), reason: 'flattening should preserve span geometry');
+  expect(inherited, equals(original), reason: 'style inheritance should preserve geometry');
+}
+
 String _describeSpanTree(InlineSpan span) {
   if (span is TextSpan) {
     final style = span.style;
