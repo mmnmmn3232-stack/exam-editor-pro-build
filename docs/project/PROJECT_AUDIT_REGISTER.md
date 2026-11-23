@@ -885,23 +885,42 @@ The native text-engine starter test file is on PR branch `phase-2/native-flutter
 
 
 
-## Monetization-Ready Architecture checkpoint — scheduled mandatory gate (2026-11-21)
+## Monetization-Ready Architecture checkpoint — mandatory pre-Phase-3 gate
 
-**Timing decision:** Execute immediately after Phase 2 is formally closed and before Phase 3 work begins. This is a mandatory pre-Phase-3 gate, not work to defer until release or monetization. Phase 2 must continue on its current track; this checkpoint does not interrupt or expand the current Text Engine/Bidi investigation.
+**Original scheduling:** 2026-11-21.  
+**Product decisions approved:** 2026-11-23.  
+**Timing:** After formal Phase 2 closure and completion of the Phase 2.5 Application Feature Consolidation & Scope Review exit gate; execute immediately before Phase 3. Phase 2 continues on its current track and must not be interrupted by implementation work for monetization.
 
-**Gate:** Phase 3 must not start until this checkpoint is reviewed, documented, and its architectural requirements are integrated into the project plan.
+**Gate:** Phase 3 must not start until this checkpoint is reviewed, documented, integrated into the roadmap, and formally signed off.
 
-**Scope at checkpoint (architecture only; no monetization implementation):**
-- Central entitlement/feature-access model with free/base, Pro, license, and time-limited rewarded access sources.
-- License architecture for one-time codes, duration/expiry, device binding, revocation/replacement, secure validation, and offline grace behavior; acknowledge that device binding is deterrence, not absolute anti-tamper protection.
-- Provider-independent Ads integration boundary for rewarded ads, no-ad-available handling, reward grants, and avoiding ad dependencies in core editing/save flows.
-- Subscription/renewal/payment integration boundaries; local/manual-payment workflow and future admin issuance/management are considered, not built now.
-- Expiry behavior must preserve base functionality and all user data; Pro-only access may expire, but exams/data cannot be deleted or held hostage.
-- Cross-check the design against all seven engines, identity/permissions, hybrid storage, backups/restore, offline operation, migration, and future school-suite expansion.
+**Approved product model:**
+- Trial is available only through a unique, one-time code issued by the administrator. The administrator sets duration and device limit; the trial starts on successful redemption using server time.
+- Trial expiry changes the app to read-only: existing exams remain readable, editing/writing is disabled, and export/recovery access is retained.
+- Base is purchased once through a one-time activation code and creates a permanent, non-expiring use license.
+- Pro is optional and initially monthly or annual; Pro expiry returns the user to Base.
+- The administrator configures the maximum active devices per license; controlled device transfer is supported.
+- Initial distribution is direct APK. Initial payment is local/manual, confirmed by the administrator before issuing a Base code or granting Pro.
+- Administration is through one mobile-first Arabic RTL web dashboard; no separate Android admin application is required.
 
-**Deliverables/exit criteria:** a decision record and updated architecture/roadmap specifying contracts, data boundaries, security/privacy considerations, offline policy, migration implications, and integration points; identify what is intentionally deferred. No SDK, ad network, payment processor, backend, subscription UI, activation-code issuing system, or paid feature implementation is added during this checkpoint unless separately approved and scoped.
+**Architecture scope (checkpoint only):**
+- Central Entitlements model consumed by all seven engines and shared systems.
+- Versioned license/certificate contracts, one-time code redemption, secure validation and audit.
+- Device-key binding, configurable device caps, transfer/revocation and signing-key rotation.
+- Provider-independent Ads boundary only; core editing and saving must not depend on ads.
+- Manual payment and future payment-provider integration boundaries.
+- Offline verification and grace policy; 30 days is proposed, not yet finalized.
+- Preserve user exams and data after trial expiry and Pro expiry.
+- Compatibility review across all seven engines, identity/permissions, storage, backup/restore, migration, offline operation and future school-suite expansion.
 
-**Status:** SCHEDULED — BLOCKS PHASE 3 START until completed and signed off. Not started; no code changes for monetization.
+**Implementation placement:** The actual License Center (dashboard, API, database, code issuance/redemption, device management, Flutter integration and security testing) is a distinct Phase 3 commercialization work package after core editor contracts/data protection are stable and before paid public launch. It must not displace legacy parity or teacher-workflow acceptance.
+
+**Initial delivery target:** 7–10 working days for the first usable MVP after prerequisites and accounts are ready. This is a planning estimate, not a guarantee; it excludes Phase 2/2.5 completion and external service delays.
+
+**Zero-cost implementation target:** GitHub + Cloudflare Pages + Cloudflare Workers + Supabase Free. No billing method, paid upgrade, custom domain or automatic charge is to be enabled. Free-tier quotas, inactivity rules and availability must be checked at provisioning; a zero-cost pilot is the target, not a guarantee of permanently free production hosting.
+
+**Canonical decision record:** `docs/architecture/ADR-001-LICENSE-CENTER-AND-MONETIZATION.md` on branch `phase-2-engine-map`; corresponding Phase 2 and Phase 3 roadmap updates are on that branch. These are planning documents, not implementation evidence.
+
+**Status:** User-approved product decisions and target architecture; mandatory checkpoint remains OPEN until Phase 2 and Phase 2.5 are complete and the cross-system review is formally signed off. No licensing/payment/dashboard code has been implemented.
 
 
 ## Update — legacy review levels and Phase 3 name (2026-11-21)
@@ -1266,3 +1285,27 @@ Fix the 21 lint findings in the diagnostic test file only, inspect the complete 
 - The next distinct measurement task is to resolve the 441/437 width effect from existing evidence first. If evidence is insufficient, use one narrowly scoped, test-only width comparison with all other inputs fixed; do not change production behavior.
 - Keep the BiDi punctuation track separate. Continue only with evidence that distinguishes paragraph direction/neutral resolution from typography and width effects.
 - APK artifact upload remains disabled on `main` by commit `3a9e3c7f81c9b5bd959000db6bdf7f39c9807058`; do not re-enable it unless an APK artifact is explicitly needed.
+
+
+## 34. License Center planning update — approved product model and phase placement (2026-11-23)
+
+**User approval:** Trial by administrator-issued one-time code; expiry to read-only; permanent Base license purchased once; optional Pro monthly/annual; administrator-configurable device count and controlled transfer; direct APK distribution.
+
+**Roadmap placement:**
+- Phase 1 remains closed.
+- Phase 2 remains the active engineering phase; no licensing implementation is introduced there.
+- Phase 2.5 — Application Feature Consolidation & Scope Review remains a mandatory post-Phase-2 gate.
+- The Monetization-Ready Architecture checkpoint follows Phase 2.5 and is the final mandatory gate immediately before Phase 3.
+- The actual License Center implementation is a distinct Phase 3 commercialization work package, after core editor contracts/data protection are stable and before paid public launch.
+
+**Initial MVP target:** 7–10 working days after prerequisites/accounts are ready. This is a planning estimate, not a guaranteed delivery date.
+
+**Mobile-only / zero-cost target:** GitHub source control, Cloudflare Pages admin UI, Cloudflare Workers API, and Supabase Free PostgreSQL/Auth. No separate Android admin app. No billing method, paid upgrade, custom domain, or automatic charge. Free-tier quotas, inactivity behavior and availability must be verified before provisioning; a zero-cost pilot is targeted, not permanently free production availability.
+
+**Security/data constraints:** signed certificates, server-held Ed25519 private key, Android Keystore installation keys, one-time atomic code redemption, audit trail, configurable device transfer, offline verification, Trial read-only fallback, Pro-to-Base fallback, and no deletion/withholding of exam data due to expiry.
+
+**Documentation branch commits:**
+- ADR-001 created on `phase-2-engine-map`.
+- Phase 2 engine-map architecture boundary and Phase 2 roadmap placement updated.
+- Canonical Phase 3 roadmap updated with the License Center commercialization work package.
+- These are documentation changes only; no app source, test, dependency, backend, dashboard, or deployment was changed.
