@@ -682,3 +682,12 @@ No production source was changed. No merge to `main`. PR #27 remains open and un
 - The test read `render.style.letterSpacing` as **0.25**; the debug string rounds/displays it as 0.3. Candidate construction used the actual property value 0.25, not the rounded debug text. Future reports must use the typed property value.
 - Height deltas were 0.0000 in all reported comparisons, despite baseline/ascent/descent and word-box vertical differences. This distinction must be retained in interpretation.
 - Next: await CI on cleanup-only commit; if the four diagnostic cases complete, analyze the remaining T05-02/font15 vertical delta separately, preserving locale and other live RenderParagraph inputs as controlled variables. Do not modify production. Root cause remains **UNCONFIRMED**; no merge to `main`.
+
+
+## T05-02/15px — locale and fontFamily isolation prepared (2026-11-23)
+
+- Diagnostic-only test: `test/engine_poc/question_layout_locale_fontfamily_isolation_test.dart`; commit `eae520d39a61003311c7e424208607a1cfadfaa8`.
+- Isolates the remaining Production Pair exception (T05-02, 15px) at widths 441 and 437. The `letterSpacing=0.25 + leadingDistribution.even` pair is held fixed; candidates vary only `locale` (`null` vs live RenderParagraph locale), `fontFamily` (`null` vs live effective family), then both together.
+- The width=437 exact RenderParagraph mirror remains a positive control. No production source changed; no main merge.
+- CI is configured for push to `phase-2/textpainter-parity-isolation`; the GitHub connector did not expose a run ID for this push at the time of this note. Results remain pending; do not infer a locale/fontFamily effect until the diagnostic logs are reviewed.
+- Root cause remains **UNCONFIRMED**.
