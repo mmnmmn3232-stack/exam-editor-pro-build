@@ -35,7 +35,7 @@ ExamDocument _document(String value, double fontSize) => ExamDocument(
         height: QuestionLayout.measureHeight(
           value,
           fontSize,
-          maxWidth: _measurementWidth,
+          maxWidth: _renderWidth,
           isBold: false,
           isItalic: false,
           textDirection: TextDirection.rtl,
@@ -54,6 +54,19 @@ Widget _productionPage(String value, double fontSize) => MaterialApp(
   theme: ThemeData(useMaterial3: true, fontFamily: 'Arial'),
   home: ExamEditorPage(document: _document(value, fontSize)),
 );
+
+TextPainter _renderConfigMirror(RenderParagraph render, double width) => TextPainter(
+  text: render.text,
+  textDirection: render.textDirection,
+  textAlign: render.textAlign,
+  textScaler: render.textScaler,
+  maxLines: render.maxLines,
+  ellipsis: render.ellipsis,
+  locale: render.locale,
+  strutStyle: render.strutStyle,
+  textWidthBasis: render.textWidthBasis,
+  textHeightBehavior: render.textHeightBehavior,
+)..layout(maxWidth: width);
 
 TextPainter _candidatePainter(
   RenderParagraph render,
