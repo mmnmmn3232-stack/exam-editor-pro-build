@@ -135,23 +135,17 @@ Minimum capabilities:
 ## 8. Delivery placement in the three project phases
 
 - **Phase 1 — Requirements:** closed; no reopening.
-- **Phase 2 — Seven engines and shared systems:** continue current work. No License Center implementation in this phase.
+- **Phase 2 — Seven engines and shared systems:** continue current work. Add the minimum Remote Release & Update Gate as an early shared-system workstream and hard prerequisite for the first public APK. This is not the full License Center and does not activate subscriptions.
 - **Phase 2.5 — Application Feature Consolidation & Scope Review:** after Phase 2 closure, complete the scope/exit gate and incorporate this ADR into the consolidated roadmap.
 - **Mandatory Monetization-Ready Architecture checkpoint:** immediately before Phase 3, after Phase 2 and Phase 2.5 gates are complete. Review this ADR against all seven engines, identity/permissions, storage, backup/restore, migration, offline operation, ads boundary, and data protection. Phase 3 cannot open until this checkpoint is signed off.
-- **Phase 3 — Functional Implementation, Legacy Parity & Teacher Workflow Acceptance:** implement the actual License Center as a distinct commercialization work package after the core editor contracts and data-protection path are stable, and before paid public launch. This work package must not displace legacy parity and teacher-workflow acceptance.
+- **Phase 3 — Functional Implementation, Legacy Parity & Teacher Workflow Acceptance:** build the complete mobile-first Arabic RTL administration dashboard and License Center during the free pilot, after the minimum release-control gate is operational. Complete licensing, user/device administration, Base/Pro/trial entitlements, audit, and reporting before paid public launch. This work package must not displace legacy parity and teacher-workflow acceptance.
 
-### Initial implementation schedule target
-Target **7–10 working days** for the first usable MVP after the implementation prerequisites and accounts are ready:
-1. Service/repository setup.
-2. Mobile-first admin dashboard.
-3. Trial and Base code issuance/redemption.
-4. Device registration and transfer controls.
-5. Monthly/annual Pro entitlement administration.
-6. Flutter integration.
-7. Security, offline, recovery, and regression tests.
-8. Initial deployment and handover.
-
-This is a planning estimate, not a delivery guarantee. It excludes Phase 2/2.5 completion, unresolved app integration work, external account verification, and unexpected service limitations.
+### Delivery timing and free-pilot operating model
+- The former 7–10-working-day target is withdrawn; it is not a deadline or launch condition.
+- The first public APK may be released only after the minimum Remote Release & Update Gate and applicable release acceptance checks pass.
+- The public pilot is free, with full editing access and no subscription or activation-code requirement. It is planned for approximately 30 days but may be extended by the owner; there is no automatic expiry.
+- Public-pilot access is distinct from the later administrator-issued Trial license entitlement.
+- Build the full administration dashboard and License Center during the pilot. Paid launch is readiness-driven and requires the commercial-readiness gate.
 
 ## 9. Explicitly deferred
 
