@@ -858,3 +858,7 @@ Correct only the 21 diagnostic-test lint findings, review the complete test-only
 - This is a focused cross-branch audit of the two relevant production files, not a line-by-line audit of every unrelated historical file.
 - The next unresolved independent input is width: measurement receives 441 page units; rendering has 475 Positioned width less 10 units of outer Container padding and 28 units of inner question Padding, leaving 437 page units. The 4-unit difference is multiplied by the same page scale in both paths.
 - Next: resolve width/constraint parity using the current layout tree and existing evidence. Do not repeat letterSpacing probes or the 37-test suite. If a new experiment is necessary, isolate width alone in a narrowly scoped diagnostic; no production behavior changes.
+
+
+### Evidence qualification (2026-11-23)
+The PR #28 diagnostic RenderParagraph was mounted under a production-equivalent `MaterialApp(locale: en_US, ThemeData(fontFamily: Arial)` and `Scaffold`; it did not instantiate the complete `ExamEditorPage` or read that page's actual RenderParagraph. Therefore the captured `letterSpacing=0.25` / `fontFamily=Arial` is an equivalent-context runtime sample. The exact `QuestionLayout.measureHeight()` TextStyle configuration is established by reading its constructor source and matching the source mirror; the private local TextPainter instance itself was not read at runtime. Preserve these evidence boundaries in all conclusions.
