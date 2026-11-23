@@ -2,7 +2,7 @@
 
 **Project:** Exam Editor Pro  
 **Decision date:** 2026-11-23  
-**Status:** User-approved product decisions; architecture checkpoint pending formal gate review  
+**Status:** User-approved product decisions; architecture baseline approved for planning. Formal pre-Phase-3 gate sign-off remains required.  
 **Applies to:** Phase 2.5 exit / mandatory pre-Phase-3 checkpoint; implementation work package in Phase 3  
 **Scope:** Documentation and architecture only. No application, backend, dashboard, payment, or licensing code is authorized by this ADR.
 
@@ -135,23 +135,18 @@ Minimum capabilities:
 ## 8. Delivery placement in the three project phases
 
 - **Phase 1 — Requirements:** closed; no reopening.
-- **Phase 2 — Seven engines and shared systems:** continue current work. No License Center implementation in this phase.
+- **Phase 2 — Seven engines and shared systems:** continue current work. Add the minimum viable Remote Release & Update Gate as an early shared-system workstream, before any public APK release. This includes a stable control endpoint, remotely managed version policy, mandatory/optional update decision, in-app APK download handoff to Android's installer, integrity checks, and safe offline behavior. This is not the full License Center and does not activate subscriptions. The full admin dashboard, licensing, and commercial operations remain deferred to Phase 3.
 - **Phase 2.5 — Application Feature Consolidation & Scope Review:** after Phase 2 closure, complete the scope/exit gate and incorporate this ADR into the consolidated roadmap.
 - **Mandatory Monetization-Ready Architecture checkpoint:** immediately before Phase 3, after Phase 2 and Phase 2.5 gates are complete. Review this ADR against all seven engines, identity/permissions, storage, backup/restore, migration, offline operation, ads boundary, and data protection. Phase 3 cannot open until this checkpoint is signed off.
-- **Phase 3 — Functional Implementation, Legacy Parity & Teacher Workflow Acceptance:** implement the actual License Center as a distinct commercialization work package after the core editor contracts and data-protection path are stable, and before paid public launch. This work package must not displace legacy parity and teacher-workflow acceptance.
+- **Phase 3 — Functional Implementation, Legacy Parity & Teacher Workflow Acceptance:** build the complete mobile-first administration dashboard and License Center alongside the free pilot period, after the minimum release-control gate is operational. Complete licensing, user/device administration, Base/Pro/trial entitlements, audit, and operational reporting before paid public launch. This work package must not displace legacy parity and teacher-workflow acceptance.
 
-### Initial implementation schedule target
-Target **7–10 working days** for the first usable MVP after the implementation prerequisites and accounts are ready:
-1. Service/repository setup.
-2. Mobile-first admin dashboard.
-3. Trial and Base code issuance/redemption.
-4. Device registration and transfer controls.
-5. Monthly/annual Pro entitlement administration.
-6. Flutter integration.
-7. Security, offline, recovery, and regression tests.
-8. Initial deployment and handover.
-
-This is a planning estimate, not a delivery guarantee. It excludes Phase 2/2.5 completion, unresolved app integration work, external account verification, and unexpected service limitations.
+### Delivery timing and free-pilot operating model
+- The former 7–10-working-day target is withdrawn. It is not a deadline or launch condition.
+- The first public APK may be released as a free pilot only after the minimum Remote Release & Update Gate and the applicable app-release acceptance checks are implemented and verified.
+- The free pilot is planned for approximately 30 days, with no fixed expiry date; the owner may extend it based on adoption, feedback, stability, and dashboard readiness.
+- During the free pilot, editing remains available without subscription or activation-code requirements. This public-pilot access is distinct from the later administrator-issued Trial entitlement described in Section 2.1.
+- The full administration dashboard and License Center are developed during the pilot. Paid access is not enabled until the complete commercial-readiness gate is passed.
+- The schedule is readiness-driven, not calendar-driven. A delayed dashboard does not force premature commercialization, and a pilot extension does not require a new APK solely to remain free.
 
 ## 9. Explicitly deferred
 
@@ -178,4 +173,4 @@ Until separately authorized and scheduled:
 - [ ] Update Phase 3 roadmap and project handoff.
 - [ ] Record formal checkpoint sign-off before opening Phase 3.
 
-**Decision summary:** Exam Editor Pro sells a permanent Base license once, offers admin-issued limited trials, and sells optional monthly/annual Pro. The License Center is a mobile-first web dashboard plus a server API, not a second Android app. The initial target is a zero-cost pilot stack, with no billing method or paid upgrade enabled. Architecture is prepared at the pre-Phase-3 gate; implementation is a Phase 3 commercialization work package.
+**Decision summary:** Exam Editor Pro sells a permanent Base license once, offers admin-issued limited trials, and sells optional monthly/annual Pro. The License Center is a mobile-first web dashboard plus a server API, not a second Android app. Before any public APK release, Phase 2 must deliver the minimum remote release/update control so the owner can manage versions without the dashboard. The app may then run a free, approximately 30-day pilot (extendable at the owner's discretion) while the full dashboard and License Center are built in Phase 3. No subscriptions or activation-code gate apply during the public pilot. The 7–10-working-day dashboard target is withdrawn; paid launch is governed by readiness gates, not a fixed date.
