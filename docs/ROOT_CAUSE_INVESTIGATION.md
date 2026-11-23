@@ -655,3 +655,16 @@ No production source was changed. No merge to `main`. PR #27 remains open and un
 - لأن `letterSpacing` كان الحقل الفعال الوحيد في كل حالة، لم تتوفر أزواج مؤثرة لاختبارها في هذه الجولة؛ لم تُنفذ pairwise combinations. هذا لا يثبت أو ينفي التفاعل الاصطناعي السابق `letterSpacing + leadingDistribution`، لكنه يعني أن أثر `leadingDistribution` المنفرد لم يتكرر في Production Mirror الحالي.
 - الاستنتاج المحدود: `letterSpacing` يفسر المكوّن الأفقي من اختلاف صناديق الكلمات، لكنه لا يفسر المكوّن الرأسي. لا يزال هناك فرق رأسي غير محسوم، ويجب التحقيق في مصدره ومدى صلاحية baseline/قياس TextPainter قبل أي استنتاج سببي نهائي.
 - Stage 4 لا يُغلق؛ Stage 7 مفتوح؛ السبب الجذري **UNCONFIRMED**. لا تعديل إنتاجي، لا دمج إلى `main`، وPR #27 يبقى مفتوحاً وغير مدموج.
+
+
+## Production-input pair confirmation — test prepared (2026-11-23)
+
+- Diagnostic test: `test/engine_poc/question_layout_production_pair_confirmation_test.dart`.
+- Commits: initial test `6462b6cc78c1ec191264fe50fa928919f05cecd9`; probe-tokenization correction `171aab680bffde89836a76aaa4887bfced2a2331`.
+- Uses the actual `ExamEditorPage` and captures its live `RenderParagraph`; the production helper is called with its original inputs (width 441, RTL/right, normal weight/style, `height=1.45`). The reconstructed baseline height is asserted against `QuestionLayout.measureHeight()+12` within 0.02.
+- Four fixtures remain unchanged: T05-02/T05-03 × font sizes 15/18.
+- At width 441, candidates are compared with the live RenderParagraph configuration reflowed to 441 (an exact-input mirror, not the live 437px paragraph). At width 437, the same candidates are compared with the exact live-width mirror, whose word/punctuation boxes are asserted against `RenderParagraph.getBoxesForSelection`.
+- At each width the test logs baseline, `letterSpacing` alone, `leadingDistribution.even` alone, and the combined pair. It records line count, baseline/ascent/descent/height, left/line width, word and punctuation box deltas, box-count differences, maxDx/maxDy, and paragraph-height delta.
+- The two widths are evaluated separately; no candidate is asserted to achieve parity, so the diagnostic will not hide partial results or encode an unproven root-cause assumption.
+- **CI validation and diagnostic output pending.** The commit was pushed to `phase-2/textpainter-parity-isolation`; workflow file has a push trigger for this branch. No result is claimed until Analyze and Test pass and all eight fixture/width combinations are reviewed.
+- No production source changes. No merge to `main`. PR #27 remains open/unmerged. Root cause remains **UNCONFIRMED**.
