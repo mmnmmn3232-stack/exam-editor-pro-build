@@ -108,6 +108,78 @@ void main() {
     expect(committed!.height, closeTo(75, 1));
   });
 
+  testWidgets('empty-page drag pans only the viewport camera', (tester) async {
+    final controller = CanvasViewportController();
+    await tester.pumpWidget(buildCanvas(
+      controller: controller,
+      onSelection: (_) {},
+      onPreview: (_, __) {},
+      onCommit: (_, __) {},
+    ));
+
+    final origin = tester.getTopLeft(find.byType(PageCanvas));
+    final gesture = await tester.startGesture(origin + const ui.Offset(180, 180));
+    await gesture.moveBy(const ui.Offset(30, 20));
+    await tester.pump();
+    await gesture.up();
+    await tester.pump();
+
+    expect(controller.translation, const ui.Offset(30, 20));
+  });
+
+  testWidgets('move is clamped to the finite page without changing element size', (tester) async {
+    final controller = CanvasViewportController();
+    ui.Rect? committed;
+    const original = ui.Rect.fromLTWH(150, 150, 40, 40);
+    await tester.pumpWidget(buildCanvas(
+      controller: controller,
+      selectedId: 'text-1',
+      onSelection: (_) {},
+      onPreview: (_, __) {},
+      onCommit: (_, rect) => committed = rect,
+      element: original,
+    ));
+
+    final origin = tester.getTopLeft(find.byType(PageCanvas));
+    final gesture = await tester.startGesture(origin + const ui.Offset(160, 160));
+    await gesture.moveBy(const ui.Offset(100, 100));
+    await tester.pump();
+    await gesture.up();
+    await tester.pump();
+
+    expect(committed, isNotNull);
+    expect(committed!.right, 200);
+    expect(committed!.bottom, 200);
+    expect(committed!.size, original.size);
+  });
+
+  testWidgets('resize is clamped to page edges and keeps its top-left anchor', (tester) async {
+    final controller = CanvasViewportController();
+    ui.Rect? committed;
+    const original = ui.Rect.fromLTWH(100, 100, 80, 80);
+    await tester.pumpWidget(buildCanvas(
+      controller: controller,
+      selectedId: 'text-1',
+      onSelection: (_) {},
+      onPreview: (_, __) {},
+      onCommit: (_, rect) => committed = rect,
+      element: original,
+    ));
+
+    final origin = tester.getTopLeft(find.byType(PageCanvas));
+    final gesture = await tester.startGesture(origin + const ui.Offset(180, 180));
+    await gesture.moveBy(const ui.Offset(100, 100));
+    await tester.pump();
+    await gesture.up();
+    await tester.pump();
+
+    expect(committed, isNotNull);
+    expect(committed!.left, original.left);
+    expect(committed!.top, original.top);
+    expect(committed!.right, 200);
+    expect(committed!.bottom, 200);
+  });
+
   testWidgets('two-finger pinch changes camera without mutating element geometry', (tester) async {
     final controller = CanvasViewportController();
     final original = const ui.Rect.fromLTWH(20, 30, 80, 60);
