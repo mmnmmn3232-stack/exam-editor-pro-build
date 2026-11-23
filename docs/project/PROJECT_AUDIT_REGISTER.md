@@ -1165,3 +1165,49 @@ Fix the 21 lint findings in the diagnostic test file only, inspect the complete 
 - The `verify` job is still in progress. Setup and checkout succeeded; Flutter SDK setup is in progress. Android scaffold, dependency resolution, Analyze, Test, APK build and upload have not yet run at this checkpoint.
 - Do not classify the 21 lint findings as resolved until Analyze completes successfully. Do not interpret geometry until Test executes and emits the intended offset summary.
 - Stage 1 remains OPEN; no stage closure, production change, root-cause claim or merge.
+
+
+## 32. Live investigation update — source-level TextPainter parity evidence (2026-11-23)
+
+**Repository:** `Xhdkxnnd/exam-editor-pro`  
+**Diagnostic PR:** [#28 — Diagnostic: trace inherited letterSpacing in question rendering](https://github.com/Xhdkxnnd/exam-editor-pro/pull/28)  
+**Diagnostic head:** `712a1d8cc81817abcfd5b5f457e49cd8ee4af680`  
+**CI:** [Run #817 / ID 45193839027](https://github.com/Xhdkxnnd/exam-editor-pro/actions/runs/45193839027)
+
+### 32.1 Executed evidence
+- Run #817 completed Analyze **success**, Test **success** (37 tests), and Build APK **success**. Only Upload APK failed because GitHub Actions artifact storage quota was exhausted. The overall run failure is an artifact-storage failure, not an Analyze/Test/build failure.
+- The diagnostic output recorded:
+  - DefaultTextStyle: `letterSpacing=0.25`, `fontFamily=Arial`, `fontSize=14`, `height=1.43`.
+  - RenderParagraph TextSpan: `letterSpacing=0.25`, `fontFamily=Arial`, `fontSize=15`, `height=1.45`.
+  - QuestionLayout TextPainter source mirror: `letterSpacing=null`, `fontFamily=null`, `fontSize=15`, `height=1.45`.
+- The test invokes the production `QuestionLayout.measureHeight()` path with the same fixture and parameters. The private local TextPainter instance is not exposed, so the test does not claim to inspect that exact runtime object.
+
+### 32.2 Source-level proof and boundary
+- Read-back of `lib/features/editor/question_layout.dart` confirms that `measureHeight()` constructs its TextPainter with a TextSpan whose TextStyle specifies fontSize, lineHeight, fontWeight and fontStyle, but does not specify `letterSpacing` or `fontFamily`. It does not obtain an ambient DefaultTextStyle.
+- Read-back of `lib/features/editor/exam_editor_page.dart` confirms that the question body uses Flutter `Text` with a style that omits `letterSpacing` and `fontFamily`; it is rendered under the app's inherited style context. `lib/app/exam_editor_app.dart` declares Arial in ThemeData.
+- Therefore the diagnostic's TextPainter source mirror matches the actual style construction in `QuestionLayout.measureHeight()`. Combined with the runtime RenderParagraph capture, this establishes a real configuration mismatch: rendered question text inherits Arial and letterSpacing 0.25, while the measurement TextStyle does not explicitly carry either property.
+- Evidence boundary: the private TextPainter object was not instrumented or directly read at runtime. The conclusion is established by source inspection of the exact constructor plus a mirror of that constructor, not by direct reflection of the local instance. No claim is made that either property alone is the unique root cause.
+- This is a measurement/render configuration finding. It does not prove or explain the separately observed BiDi punctuation-order issue.
+
+### 32.3 Scope and repository actions
+- No production source or rendering behavior was modified for this finding. PR #28 remains open/draft pending review; no merge is authorized by this evidence.
+- APK artifact upload was explicitly disabled in `.github/workflows/flutter-ci.yml` on `main` by commit `3a9e3c7f81c9b5bd959000db6bdf7f39c9807058` (`if: false` on the Upload APK step). Analyze, Test and APK build remain in the workflow. Keep upload disabled until explicitly requested.
+
+### 32.4 Eight-stage status — supersedes the stale Stage 1 blocker recorded in sections 30–31
+| Stage | Current disposition |
+|---|---|
+| 1. Diagnostic test and CI integrity | **CLOSED** — Run #817 Analyze/Test passed; output was reviewed and reconciled with the exact production source. Upload-only failure is non-blocking for diagnostic validity. |
+| 2. Measurement/render parity analysis | **IN PROGRESS** — inherited-style mismatch is established (Arial and letterSpacing 0.25 versus unspecified in the measurement TextStyle); remaining parity dimensions still require review. |
+| 3. Word-wrap and punctuation analysis | **PARTIALLY ESTABLISHED** — prior controlled letterSpacing probes remain accepted for their exact fixtures; do not rerun them. Broader wrap/punctuation behavior is not globally closed. |
+| 4. Fonts and text-style configuration | **IN PROGRESS** — fontFamily and letterSpacing discrepancy now source- and runtime-supported; causal contribution of fontFamily is not independently isolated. |
+| 5. Dimensions, available width, and constraints | **OPEN** — previously recorded 441 measurement versus approximately 437 rendered content width remains to be reconciled against actual constraints. |
+| 6. Arabic/mixed-direction behavior | **OPEN** — BiDi punctuation/neutral resolution remains a separate track; do not infer it from this style mismatch. |
+| 7. Root-cause isolation and proof | **OPEN** — no unique root cause has been demonstrated across all observed symptoms. |
+| 8. Repair validation and regression testing | **NOT STARTED** — no production repair has been authorized or made. |
+
+**Fully closed stages: 1/8.** Do not count a partially established stage as closed. The investigation remains open-ended if evidence exposes additional factors.
+
+### 32.5 Next action and restrictions
+- Continue with Stage 2/4/5 source and evidence reconciliation, beginning with the remaining measurement/render inputs and exact width constraints; do not repeat the 37-test suite or prior letterSpacing experiments.
+- Keep production code untouched. No production fix, merge, or root-cause declaration until the remaining independent factors and symptom tracks are resolved.
+- Keep APK artifact upload disabled until the user explicitly requests an APK artifact.
