@@ -11,9 +11,18 @@ import 'dart:ui' as ui;
 /// coordinate convention (typically 595 x 842 for the A4 page). This class
 /// formalizes that convention; it does not migrate or rewrite stored data.
 class PageCoordinateSystem {
-  const PageCoordinateSystem({required this.pageSize})
-      : assert(pageSize.width > 0),
-        assert(pageSize.height > 0);
+  PageCoordinateSystem({required this.pageSize}) {
+    if (!pageSize.width.isFinite ||
+        !pageSize.height.isFinite ||
+        pageSize.width <= 0 ||
+        pageSize.height <= 0) {
+      throw ArgumentError.value(
+        pageSize,
+        'pageSize',
+        'Page dimensions must be finite and greater than zero.',
+      );
+    }
+  }
 
   static const double a4Width = 595.0;
   static const double a4Height = 842.0;
