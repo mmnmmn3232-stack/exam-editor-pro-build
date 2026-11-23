@@ -1326,3 +1326,14 @@ This section records the approved release/commercial strategy. It supersedes old
 - **Reference ADRs:** `docs/architecture/ADR-001-LICENSE-CENTER-AND-MONETIZATION.md` and `docs/architecture/ADR-002-PERMANENT-RELEASE-CONTROL-AND-IN-APP-UPDATES.md`.
 - **Status:** Phase 1 CLOSED; Phase 2 OPEN / ACTIVE; Phase 2.5 required; Phase 3 NOT STARTED / DEFERRED. This is a documentation/roadmap decision only; no implementation or deployment is claimed.
 
+
+
+## Update — Phase 2 roadmap reviewed; Phase 2.5 and Phase 3 roadmaps separated (2026-11-24)
+
+- The user supplied the detailed proposed Phase 2 execution map. The working chat roadmap is being revised to distinguish minimum production E1 from research/contracts/PoCs for E2–E7, while retaining shared-system, PDF/Print, WebView, Level 1, future-feature preparation, evidence, and release-gate requirements.
+- Confirmed engine naming from the research map: E1 = Page & Canvas; E2 = Text; E3 = Mathematics & Matrix; E4 = Geometry; E5 = Chemistry; E6 = Assets; E7 = Exam & Question. Do not label E1 as Text.
+- Created docs/architecture/PHASE-2_5_SCOPE_AND_EXIT_GATE.md on main. It defines Phase 2.5 as a post-Phase-2 consolidation/exit review and mandatory pre-Phase-3 Monetization-Ready Architecture checkpoint; it does not authorize feature implementation.
+- Created docs/architecture/PHASE-3_EXECUTION_ROADMAP.md on main. It consolidates production E1–E7, shared systems, independent PDF/Print, teacher features, YouTube Source 01/02/03 implementation, Level 2 legacy parity, and the full administration dashboard/License Center during the free pilot.
+- The GRADING_AND_MULTI_PAGE_TOTAL / Issue #22 package retains its previously recorded owner-notification trigger; it is not automatically scheduled by this roadmap.
+- The minimum Remote Release & Update Gate remains a Phase 2 prerequisite before the first public APK under ADR-002. The free pilot remains full-access and free, approximately 30 days as a planning target and extendable by the owner; paid activation remains separately gated and requires explicit owner approval.
+- These are documentation changes only. No application source, template asset, dependency, CI workflow, branch ref, PR, or issue was changed. No CI or runtime test was run.
