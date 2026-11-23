@@ -1209,3 +1209,38 @@ Phase 2 must establish/review:
 - Cross-question PoC and acceptance coverage demonstrating the same interface/edit entry pattern on every supported question type, plus global-setting propagation across all pages.
 
 No production UI controls, model migration, or implementation is implied by this Phase 2 addition; this is foundation/contracts and validation planning only.
+
+
+## 50. License Center — approved architecture boundary (2026-11-23)
+
+**Decision record:** [ADR-001 — License Center, Entitlements & Monetization-Ready Architecture](ADR-001-LICENSE-CENTER-AND-MONETIZATION.md).  
+**Status:** Product decisions approved by the user; architecture checkpoint remains a mandatory pre-Phase-3 gate. This section is planning only and does not authorize implementation.
+
+### Approved product model
+- Trial is granted only through a unique, one-time code issued by the administrator. The administrator sets the duration and device limit; the clock starts on successful redemption using server time.
+- Trial expiry switches the app to read-only: existing exams remain readable and export/recovery access remains available; editing/writing is disabled.
+- Base is purchased once and creates a permanent, non-expiring use license. It is not a subscription.
+- Pro is optional, initially monthly or annual, and is layered on top of Base. Pro expiry returns the user to Base.
+- Maximum active devices are configurable per license by the administrator. Device transfer is supported under administrator-defined controls.
+- Distribution is direct APK. Initial payment is local/manual, confirmed by the administrator before code issuance or Pro grant.
+- The owner operates one mobile-first Arabic RTL web dashboard; no separate Android admin app is planned.
+
+### Architecture preparation required at the checkpoint
+- Central Entitlements contract consumed by all seven engines and shared systems.
+- Versioned license and signed-certificate data contracts.
+- One-time code redemption, atomicity, rate limiting, audit and admin permission boundaries.
+- Device-key binding, transfer/revocation and signing-key rotation.
+- Offline verification and bounded grace policy; 30 days remains proposed, not finalized.
+- Trial read-only behavior, permanent Base semantics, Pro expiry fallback, and user-data preservation.
+- Backup/restore, migration, identity, storage and PDF/print compatibility.
+- Provider-independent advertising boundary only; no ad SDK or ad-dependent save/edit flow.
+
+### Phase placement
+The overall sequence is: **Phase 2 closure → Phase 2.5 Application Feature Consolidation & Scope Review → mandatory Monetization-Ready Architecture checkpoint → Phase 3**. The checkpoint is the final architecture gate immediately before Phase 3. No licensing backend, admin dashboard, payment processor, subscription UI, SDK or activation implementation is added in Phase 2 or Phase 2.5.
+
+The actual License Center implementation is assigned to a distinct Phase 3 commercialization work package, after core editor contracts and data-protection behavior are stable and before paid public launch. It must not replace or silently reduce legacy parity and teacher-workflow acceptance.
+
+### Delivery estimate and zero-cost target
+The initial usable License Center MVP has a planning target of **7–10 working days**, excluding Phase 2/2.5, account verification, and unexpected integration/service issues. The mobile-only workflow targets GitHub for source control, Cloudflare Pages for the admin UI, Cloudflare Workers for the license API, and Supabase PostgreSQL/Auth for data/admin identity. Free tiers only; no billing method, paid upgrade, custom domain or automatic charge. Free-tier quotas, inactivity rules and availability must be checked at provisioning; zero-cost pilot is the target, not a guarantee of permanent free production hosting.
+
+See ADR-001 for the full security, offline, admin, delivery and acceptance requirements.
