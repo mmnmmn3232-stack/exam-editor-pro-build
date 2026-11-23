@@ -141,7 +141,11 @@ class _PageCanvasState extends State<PageCanvas> {
   }
 
   CanvasElementGeometry? _hitTest(ui.Offset viewportPoint) {
-    final pagePoint = _controller.toPage(viewportPoint);
+    final pagePoint = PageCoordinateSystem(pageSize: widget.pageSize).viewportToPage(
+      viewportPoint,
+      scale: _controller.scale,
+      translation: _controller.translation,
+    );
     for (final element in widget.elements.reversed) {
       if (element.rect.contains(pagePoint)) return element;
     }
@@ -358,7 +362,6 @@ class _PageCanvasState extends State<PageCanvas> {
 
   @override
   Widget build(BuildContext context) {
-    final coordinateSystem = PageCoordinateSystem(pageSize: widget.pageSize);
     return LayoutBuilder(
       builder: (context, constraints) {
         _viewportSize = ui.Size(constraints.maxWidth, constraints.maxHeight);
