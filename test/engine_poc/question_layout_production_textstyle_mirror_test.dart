@@ -119,7 +119,7 @@ void main() {
       }
 
       debugPrint('[production-textstyle-mirror width=$width] '
-        'locale=${render.locale} style=${effectiveStyle} '
+        'locale=${render.locale} style=$effectiveStyle '
         'lines=${aMetrics.length} boxDiffs=$boxDiffs '
         'horizontalDiffs=$horizontalDiffs verticalDiffs=$verticalDiffs '
         'maxDx=${maxDx.toStringAsFixed(4)} maxDy=${maxDy.toStringAsFixed(4)} '
