@@ -532,14 +532,18 @@ The combined evidence points to a mixed bidirectional-text handling defect, espe
 - No application code, template, schema v1, dependency, branch or PR was changed. Documentation-only audit updates are recorded separately.
 
 
-## Mandatory checkpoint scheduled: Monetization-Ready Architecture
-- **When:** After Phase 2 closure, immediately before Phase 3 begins.
-- **Blocker:** Phase 3 cannot begin until this checkpoint is completed, documented, and incorporated into the roadmap.
-- **Purpose:** Prepare the architecture for future subscriptions, digital licenses/one-time activation codes, device-bound validity, expiry/revocation/replacement, rewarded ads, centralized entitlements, and payment/admin integration without implementing monetization now.
-- **Must protect:** free/base editing and user data remain intact after Pro/license expiry; editing and saving must not depend on ads; offline behavior, backups, storage, migration, and the seven engines are reviewed for compatibility.
-- **Checkpoint deliverables:** architecture decision record + updated roadmap + defined interfaces/data boundaries/security and offline policy + explicit deferred implementation list.
-- **Not in this checkpoint:** ad SDK, payment provider, subscription UI, backend, license issuance/admin dashboard, or monetized feature implementation.
-- **Status:** SCHEDULED / MANDATORY GATE. Phase 2 continues as planned; do not start Phase 3 before this checkpoint is closed.
+## Mandatory checkpoint: Monetization-Ready Architecture
+- **When:** After Phase 2 closure and Phase 2.5 scope/exit completion, immediately before Phase 3.
+- **Blocker:** Phase 3 cannot start until this checkpoint is reviewed, documented, integrated into the roadmap and formally signed off.
+- **Approved model (2026-11-23):** admin-issued one-time Trial code; Trial expiry → read-only; one-time paid Base code → permanent non-expiring Base license; optional Pro Monthly/Annual layered on Base; configurable per-license device cap and controlled device transfer; direct APK; local/manual payment confirmation.
+- **Administration:** one mobile-first Arabic RTL web dashboard usable from the owner's phone; no separate Android admin app.
+- **Architecture:** central Entitlements service, signed license certificates, device-key binding, audit, offline verification, data protection, and provider-independent Ads boundary.
+- **Implementation placement:** actual dashboard/API/database/activation/Flutter integration is a distinct Phase 3 commercialization work package after core contracts and data-protection behavior stabilize and before paid public launch; it must not displace legacy parity or teacher-workflow acceptance.
+- **Initial delivery target:** 7–10 working days for a usable MVP after prerequisites/accounts are ready; estimate only, excluding Phase 2/2.5 and external service delays.
+- **Zero-cost target:** GitHub + Cloudflare Pages + Cloudflare Workers + Supabase Free; no billing method, paid upgrade, custom domain or automatic charge. Verify free-tier limits/inactivity rules at provisioning; permanent free production hosting is not guaranteed.
+- **Canonical ADR:** `docs/architecture/ADR-001-LICENSE-CENTER-AND-MONETIZATION.md` on `phase-2-engine-map`; Phase 2 and Phase 3 roadmaps are updated on that branch.
+- **Deferred in the architecture gate:** no ad SDK, payment processor, live subscription UI, backend, license issuance, or monetization implementation.
+- **Status:** product decisions approved; checkpoint remains OPEN until Phase 2 and Phase 2.5 gates are complete and the architecture review is signed off. No licensing/payment/dashboard code is implemented.
 
 
 ## Update — Legacy requirements split into two levels (2026-11-21)
@@ -875,3 +879,32 @@ The PR #28 diagnostic RenderParagraph was mounted under a production-equivalent 
 - No production code or rendering behavior changed. Do not repeat the 37-test suite or prior letterSpacing experiments. Do not merge PR #28 or make a production repair based on these findings alone.
 - APK artifact upload remains disabled on `main` (commit `3a9e3c7f81c9b5bd959000db6bdf7f39c9807058`). Keep it disabled until an APK artifact is explicitly requested.
 - Next: resolve the 441/437 width effect from existing source/layout evidence; only if necessary, run a width-only diagnostic in test code with every other input held constant. Continue the Arabic/mixed-direction punctuation investigation as a separate track. Root cause remains unconfirmed.
+
+
+## Project plan update — License Center (2026-11-23)
+
+The user's approved model and the planned implementation route are now recorded in ADR-001 and the Phase 2/Phase 3 architecture roadmaps on branch `phase-2-engine-map`.
+
+### Exact phase sequence
+**Phase 1 closed → Phase 2 seven engines/shared systems → Phase 2.5 scope consolidation/exit → Monetization-Ready Architecture checkpoint → Phase 3.**
+
+The monetization checkpoint is architecture-only and is the final gate immediately before Phase 3. The License Center's actual implementation belongs to a distinct Phase 3 commercialization work package; it does not become a fourth phase and does not replace legacy parity/teacher acceptance.
+
+### Approved model
+- Trial only by administrator-issued one-time code; configurable duration; expiry enters read-only mode.
+- Base purchased once, permanent and non-expiring.
+- Pro optional monthly/annual; expiry returns to Base.
+- Device maximum configured per license; controlled transfer.
+- Direct APK; local/manual payment confirmed by administration.
+- One mobile-first Arabic RTL web dashboard; no second Android admin app.
+- Initial MVP estimate: 7–10 working days after prerequisites; not a guarantee.
+- Zero-cost pilot target: GitHub + Cloudflare Pages + Workers + Supabase Free. No billing method or paid upgrade. Verify current free-tier limits and inactivity behavior; no permanent-free guarantee.
+
+### Current continuation
+1. Continue the active Phase 2 work and its open evidence gates; do not begin License Center implementation.
+2. Close Phase 2 formally.
+3. Complete Phase 2.5 scope/exit review.
+4. Review and sign off ADR-001 at the mandatory pre-Phase-3 checkpoint.
+5. Open Phase 3 and schedule the License Center work package alongside, but not instead of, core feature/parity acceptance.
+
+No application code, tests, dependencies, backend, dashboard, payment integration, or hosting deployment was changed by this documentation update.
