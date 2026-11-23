@@ -1116,6 +1116,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
             elements: _page.elements.map((element) => CanvasElementGeometry(
               id: element.id,
               rect: Rect.fromLTWH(element.x, element.y, element.width, element.height),
+              locked: element.type == 'pdf_background',
             )).toList(),
             selectedElementId: _canvasSelectedElementId,
             controller: _canvasViewportController,
