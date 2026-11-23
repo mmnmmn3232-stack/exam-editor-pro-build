@@ -4,6 +4,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:professional_exam_editor/features/editor/exam_editor_page.dart';
+import 'package:professional_exam_editor/features/editor/question_layout.dart';
+import 'package:professional_exam_editor/models/exam_document.dart';
 
 const _value = 'هذا نص عربي للاختبار يتضمن English phrase that wraps across the line, then punctuation. ونكمل بالعربية بعد ذلك حتى تظهر علامات الترقيم عند حدود السطر.';
 const _widths = <double>[441.0, 437.0];
@@ -16,50 +19,65 @@ List<(int, int)> _ranges() => [
       if (_value[i] == mark) (i, i + 1),
 ];
 
-Widget _mirror(double width) => MaterialApp(
-  locale: const Locale('en', 'US'),
-  supportedLocales: const [Locale('en', 'US')],
-  theme: ThemeData(useMaterial3: true, fontFamily: 'Arial'),
-  home: Directionality(
-    textDirection: TextDirection.rtl,
-    child: Center(
-      child: SizedBox(
-        width: width,
-        child: Text(
+ExamDocument _fixtureDocument() => ExamDocument(
+  id: 'production-textstyle-mirror',
+  title: 'Diagnostic',
+  subject: '',
+  createdAt: DateTime(2026),
+  examLanguage: 'ar',
+  pages: [
+    ExamPage(elements: [
+      ExamElement(
+        id: 'question-1',
+        type: 'question',
+        x: 58,
+        y: 265.5,
+        width: 475,
+        height: QuestionLayout.measureHeight(
           _value,
+          15,
+          maxWidth: 441,
+          isBold: false,
+          isItalic: false,
           textDirection: TextDirection.rtl,
           textAlign: TextAlign.right,
-          style: const TextStyle(
-            color: Colors.black,
-            fontSize: 15,
-            height: 1.45,
-            fontWeight: FontWeight.normal,
-            fontStyle: FontStyle.normal,
-          ),
         ),
+        content: _value,
+        fontSize: 15,
       ),
-    ),
-  ),
+    ]),
+  ],
 );
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   testWidgets('T05-02/15px effective production TextStyle parity at 441 and 437', (tester) async {
-    tester.view.physicalSize = const Size(1000, 1200);
+    tester.view.physicalSize = const Size(900, 1200);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
+    // Build the same ExamEditorPage question widget used by the passing
+    // production mirror test. This preserves its actual Theme/DefaultTextStyle
+    // resolution instead of reconstructing a standalone Text widget.
+    await tester.pumpWidget(MaterialApp(
+      locale: const Locale('en', 'US'),
+      supportedLocales: const [Locale('en', 'US')],
+      theme: ThemeData(useMaterial3: true, fontFamily: 'Arial'),
+      home: ExamEditorPage(document: _fixtureDocument()),
+    ));
+    final render = tester.renderObject<RenderParagraph>(find.text(_value));
+    final effectiveStyle = render.text.style;
+    expect(effectiveStyle, isNotNull);
+    expect(render.locale, const Locale('en', 'US'));
+    expect(effectiveStyle!.fontFamily, 'Arial');
+    expect(effectiveStyle.fontSize, 15);
+    expect(effectiveStyle.height, 1.45);
+    expect(effectiveStyle.letterSpacing, 0.3);
+    expect(effectiveStyle.leadingDistribution, TextLeadingDistribution.even);
+
     for (final width in _widths) {
-      await tester.pumpWidget(_mirror(width));
-      final render = tester.renderObject<RenderParagraph>(find.text(_value));
-      final effectiveStyle = render.text.style;
-      expect(effectiveStyle, isNotNull);
-      expect(render.locale, const Locale('en', 'US'));
-      expect(effectiveStyle!.fontFamily, 'Arial');
-      expect(effectiveStyle.fontSize, 15);
-      expect(effectiveStyle.height, 1.45);
 
       // Candidate measurement receives the effective TextStyle produced by
       // the real Text/Theme resolution, rather than a hand-reconstructed style.
