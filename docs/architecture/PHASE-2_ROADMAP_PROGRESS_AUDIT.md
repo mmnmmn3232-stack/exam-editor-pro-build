@@ -296,3 +296,26 @@ Phase 3 is **incremental and dependency-driven**, not a single serial wait. Star
 Work-package tests and integration checks run continuously through Phase 3. The final gate performs comprehensive cross-engine regression, Arabic/mixed scripts, math/chemistry, geometry, pagination, persistence/recovery, offline operation, PDF A4 and print/device fidelity.
 
 **Sequence:** Phase 2 foundation/contracts → Phase 2.5 feature consolidation and implementation planning → Phase 3 incremental parallel implementation → final integration/acceptance.
+
+## Update — License Center placement and monetization gate (2026-11-23)
+
+The user-approved commercial model and architecture are recorded in [ADR-001 — License Center, Entitlements & Monetization-Ready Architecture](ADR-001-LICENSE-CENTER-AND-MONETIZATION.md).
+
+### Corrected pre-Phase-3 sequence
+1. Close Phase 2 against its engine/shared-system evidence and acceptance gates.
+2. Complete Phase 2.5 — Application Feature Consolidation & Scope Review, including its exit criteria.
+3. Complete the mandatory Monetization-Ready Architecture checkpoint immediately before Phase 3. Review ADR-001 against all seven engines, shared storage, identity, permissions, migration, backup/restore, offline behavior, ads boundary and data protection.
+4. Open Phase 3 only after both pre-Phase-3 gates are documented and signed off.
+
+### Approved License Center model
+- Administrator-issued, one-time Trial code; administrator sets duration and device cap; expiry results in read-only access.
+- One-time paid Base activation code creates a permanent, non-expiring Base license.
+- Optional Pro Monthly and Pro Annual entitlements sit above Base; Pro expiry falls back to Base.
+- Per-license device cap is administrator-configurable; controlled device transfer is supported.
+- Direct APK distribution and manual/local payment confirmation are the initial operating model.
+- Administration is through one mobile-first Arabic RTL web dashboard; no separate Android admin app.
+
+### Implementation assignment
+Actual License Center implementation is a distinct Phase 3 commercialization work package, after core editor contracts and data-protection behavior are stable and before paid public launch. It must not displace legacy parity or teacher-workflow acceptance. The first usable MVP target is 7–10 working days after prerequisites are ready; this is an estimate, not a guaranteed deadline.
+
+The zero-cost implementation target is GitHub + Cloudflare Pages + Cloudflare Workers + Supabase Free. Do not add a billing method or enable paid upgrades. Verify free-tier quotas and inactivity policies at provisioning; a free-tier pilot is targeted, not permanent production availability guaranteed. No payment processor, ad SDK, paid hosting or live licensing implementation is part of Phase 2/2.5.
