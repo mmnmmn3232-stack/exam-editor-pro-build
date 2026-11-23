@@ -21,8 +21,8 @@
 
 ### A1. E1 — Page & Canvas Engine
 
-Build on the accepted Phase 2 minimum:
-- production page workspace and multi-page scene management;
+Build on the accepted Phase 2 minimum real E1 implementation. Phase 2 acceptance is a minimum usable foundation only; it does not close E1 or replace the complete production work below.
+- complete production page workspace and multi-page scene management;
 - robust camera, zoom, pan, and viewport transforms;
 - selection, hit testing, gesture routing, drag, resize, snapping/alignment, and layer ordering;
 - stable interaction with text and other engine-owned elements;
@@ -273,3 +273,10 @@ Phase 3 completion does not automatically authorize paid launch.
 ---
 
 **Controlling references:** REQUIREMENTS_SPEC_v1.2.md, ADR-001, ADR-002, the formally closed Phase 2 outputs, and the Phase 2.5 consolidated scope/exit report.
+
+
+## Phase 2 boundary carried into Phase 3 — owner-approved amendment (2026-11-24)
+
+Phase 2 is responsible for the minimum real E1 Page & Canvas implementation, integration and acceptance defined in the controlling Phase 2 roadmap. Phase 3 must begin E1 work from that accepted baseline and complete the remaining production E1 scope; do not restart or misrepresent the minimum as full E1 completion.
+
+The full production implementations of E2 Text, E3 Mathematics & Matrix, E4 Geometry, E5 Chemistry, E6 Assets and E7 Exam & Question remain assigned to Phase 3. Phase 2 does not implement these engines fully; it establishes their approved research, architecture/contracts, bounded PoCs and evidence. This assignment is a formal scope boundary and must be preserved when Phase 3 work is sequenced.
