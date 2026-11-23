@@ -71,6 +71,53 @@ void main() {
     final effectiveStyle = render.text.style;
     expect(effectiveStyle, isNotNull);
     expect(render.locale, const Locale('en', 'US'));
+
+    // Compare the typed values from the actual RenderParagraph style with
+    // the inherited DefaultTextStyle/Material theme and the style declared
+    // by ExamEditorPage._elementContent(). Do not use TextStyle.toString()
+    // as a numeric source: its diagnostic formatting is rounded.
+    final textContext = tester.element(find.text(_value));
+    final inheritedStyle = DefaultTextStyle.of(textContext).style;
+    final themeBodyStyle = Theme.of(textContext).textTheme.bodyMedium!;
+    final declaredProductionStyle = TextStyle(
+      color: Colors.black,
+      fontSize: 15,
+      height: QuestionLayout.lineHeight,
+      fontWeight: FontWeight.normal,
+      fontStyle: FontStyle.normal,
+    );
+    final expectedMergedStyle = inheritedStyle.merge(declaredProductionStyle);
+    String preciseStyle(String label, TextStyle style) =>
+        '[style-provenance $label] '
+        'fontFamily=${style.fontFamily} '
+        'fontSize=${style.fontSize?.toStringAsFixed(3)} '
+        'letterSpacing=${style.letterSpacing?.toStringAsFixed(3)} '
+        'wordSpacing=${style.wordSpacing?.toStringAsFixed(3)} '
+        'height=${style.height?.toStringAsFixed(3)} '
+        'baseline=${style.textBaseline} '
+        'leadingDistribution=${style.leadingDistribution} '
+        'weight=${style.fontWeight?.value} '
+        'fontStyle=${style.fontStyle} '
+        'inherit=${style.inherit}';
+    debugPrint(preciseStyle('theme.bodyMedium', themeBodyStyle));
+    debugPrint(preciseStyle('DefaultTextStyle', inheritedStyle));
+    debugPrint(preciseStyle('production-declared', declaredProductionStyle));
+    debugPrint(preciseStyle('expected-merged', expectedMergedStyle));
+    debugPrint(preciseStyle('RenderParagraph.text.style', effectiveStyle!));
+    debugPrint(
+      '[style-provenance render-inputs] locale=${render.locale} '
+      'direction=${render.textDirection} align=${render.textAlign} '
+      'textScaler=${render.textScaler} maxLines=${render.maxLines} '
+      'softWrap=${render.softWrap} widthBasis=${render.textWidthBasis} '
+      'strutStyle=${render.strutStyle} '
+      'heightBehavior=${render.textHeightBehavior}',
+    );
+    expect(effectiveStyle.letterSpacing, inheritedStyle.letterSpacing);
+    expect(effectiveStyle.fontFamily, inheritedStyle.fontFamily);
+    expect(effectiveStyle.letterSpacing, expectedMergedStyle.letterSpacing);
+    expect(effectiveStyle.fontFamily, expectedMergedStyle.fontFamily);
+    expect(effectiveStyle.fontSize, 15);
+    expect(effectiveStyle.height, QuestionLayout.lineHeight);
     expect(effectiveStyle!.fontFamily, 'Arial');
     expect(effectiveStyle.fontSize, 15);
     expect(effectiveStyle.height, 1.45);
