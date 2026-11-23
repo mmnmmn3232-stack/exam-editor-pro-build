@@ -314,6 +314,15 @@ void main() {
             ),
             locale: locale,
           );
+          final leadingEvenCandidate = _painter(
+            render,
+            value: value,
+            style: _measurementStyle(fontSize).copyWith(
+              letterSpacing: actualStyle.letterSpacing,
+              leadingDistribution: TextLeadingDistribution.even,
+            ),
+            locale: locale,
+          );
           final exact = _exactMirror(render);
           final productionMeasurement = _productionMeasurementPainter(
             render,
@@ -339,9 +348,11 @@ void main() {
 
           final baselineLines = baseline.computeLineMetrics();
           final letterSpacingLines = letterSpacingCandidate.computeLineMetrics();
+          final leadingEvenLines = leadingEvenCandidate.computeLineMetrics();
           final exactLines = exact.computeLineMetrics();
 
           expect(exactLines, isNotEmpty);
+          expect(leadingEvenLines, hasLength(exactLines.length));
           final renderPaintOffset = _renderParagraphPaintOffset(render);
           // RenderParagraph exposes no idle-phase baseline/line-metrics
           // accessor. Its exact live-configuration TextPainter mirror supplies
@@ -369,9 +380,35 @@ void main() {
           // TextPainter mirror uses RenderParagraph's live text and layout
           // configuration, so it is the supported reference for its metrics.
 
+          final leadingEvenBaselineDelta =
+              leadingEvenLines.first.baseline - exactLines.first.baseline;
+          debugPrint(
+            '[leading-even-baseline ${fixture.$1} font=$fontSize] '
+            'before=${(letterSpacingLines.first.baseline - exactLines.first.baseline).toStringAsFixed(4)} '
+            'after=${leadingEvenBaselineDelta.toStringAsFixed(4)} '
+            'target=${fontSize == 15 ? "1.6875" : "2.0250"}',
+          );
+          for (var i = 0; i < exactLines.length; i++) {
+            final evenVertical = _metricDeltas(
+              leadingEvenLines[i], exactLines[i], _verticalMetricKeys,
+            );
+            final evenHorizontal = _metricDeltas(
+              leadingEvenLines[i], exactLines[i], _horizontalMetricKeys,
+            );
+            debugPrint(
+              '[leading-even-line-delta ${fixture.$1} font=$fontSize index=$i] '
+              'vertical=$evenVertical horizontal=$evenHorizontal',
+            );
+          }
+
           final baselineBoxes = _wordBoxComparison(baseline, exact, value);
           final letterSpacingBoxes = _wordBoxComparison(
             letterSpacingCandidate,
+            exact,
+            value,
+          );
+          final leadingEvenBoxes = _wordBoxComparison(
+            leadingEvenCandidate,
             exact,
             value,
           );
@@ -413,11 +450,13 @@ void main() {
           debugPrint(
             '[word-box-delta ${fixture.$1} font=$fontSize] '
             'baselineToExact=$baselineBoxes '
-            'letterSpacingToExact=$letterSpacingBoxes',
+            'letterSpacingToExact=$letterSpacingBoxes '
+            'leadingEvenToExact=$leadingEvenBoxes',
           );
 
           baseline.dispose();
           letterSpacingCandidate.dispose();
+          leadingEvenCandidate.dispose();
           exact.dispose();
           productionMeasurement.dispose();
         },
