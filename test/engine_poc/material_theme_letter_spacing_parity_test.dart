@@ -1,3 +1,5 @@
+// ignore_for_file: deprecated_member_use
+
 // Test-only comparison of legacy Flutter Material and standalone material_ui
 // typography defaults. No production source changes.
 import 'package:flutter/material.dart' as legacy;
