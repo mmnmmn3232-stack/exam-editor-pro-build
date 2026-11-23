@@ -413,6 +413,28 @@ void main() {
             value,
           );
 
+          expect(
+            leadingEvenBaselineDelta.abs(),
+            lessThanOrEqualTo(_tolerance),
+            reason: 'leadingDistribution.even must remove the baseline delta',
+          );
+          for (var i = 0; i < exactLines.length; i++) {
+            final deltas = _metricDeltas(
+              leadingEvenLines[i], exactLines[i], _verticalMetricKeys,
+            );
+            for (final entry in deltas.entries) {
+              expect(
+                entry.value,
+                lessThanOrEqualTo(_tolerance),
+                reason: 'leadingDistribution.even line $i ${entry.key} '
+                    'must match Exact RenderParagraph',
+              );
+            }
+          }
+          expect(leadingEvenBoxes.differingWords, 0);
+          expect(leadingEvenBoxes.crossLineWords, 0);
+          expect(leadingEvenBoxes.sizeOrShapeChange, 0);
+
           debugPrint(
             '[vertical-geometry ${fixture.$1} font=$fontSize] '
             'width=${render.constraints.maxWidth} locale=$locale '
