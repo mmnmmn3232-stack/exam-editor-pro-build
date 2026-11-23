@@ -286,3 +286,21 @@ The current Text PoC tests Arabic RTL wrapping, styled spans and basic TextField
 Complete the Text Engine contract/corpus and renderer comparison before package adoption or production schema changes. The detailed task is in the updated `PHASE-2_TEXT_ENGINE_RESEARCH.md`. No production implementation is approved by this checkpoint.
 
 **Decision:** Phase 2 remains **NOT CLOSED**; Phase 3 remains **NOT STARTED / DEFERRED**.
+
+
+## Additional mandatory pre-public-release gate — Remote Release & Update Control (2026-11-24)
+
+The owner has approved a permanent invariant: no version of Exam Editor Pro may be publicly distributed without a reliable, tested owner-controlled remote release/update mechanism.
+
+Add this as a Phase 2 shared-system deliverable and a hard gate before the first public APK. Minimum acceptance:
+- Stable owner-controlled HTTPS version-policy endpoint.
+- Server-managed latest version, minimum supported version, mandatory/optional mode, release message, APK URI and trusted digest.
+- Mandatory blocking screen and optional deferral behavior.
+- In-app APK download with progress and retry/error handling.
+- Artifact digest plus package identity and signing-certificate verification before Android installer handoff.
+- Android's official installer is used; silent installation or bypassing user consent is not promised.
+- Stable applicationId/package name, same signing identity, versionCode increment, and securely backed-up signing key.
+- Tests for offline, timeout, invalid policy, failed/cancelled download, digest mismatch, installer cancellation, and preservation of local exam data.
+- Owner can operate the policy through provider consoles/restricted server-side controls before the dashboard exists; no administrative secret is embedded in the APK.
+
+This is not the full License Center. No subscriptions or activation-code requirement apply during the free pilot. The full dashboard is Phase 3 work built during the pilot.
