@@ -826,3 +826,28 @@ Correct only the 21 diagnostic-test lint findings, review the complete test-only
 - The `verify` job is still in progress. Setup and checkout succeeded; Flutter SDK setup is in progress. Android scaffold, dependency resolution, Analyze, Test, APK build and upload have not yet run at this checkpoint.
 - Do not classify the 21 lint findings as resolved until Analyze completes successfully. Do not interpret geometry until Test executes and emits the intended offset summary.
 - Stage 1 remains OPEN; no stage closure, production change, root-cause claim or merge.
+
+
+## Handoff — Source-level TextPainter configuration mismatch established; continue remaining stages (2026-11-23)
+
+**Current diagnostic reference:** PR #28, branch `diagnostic/letter-spacing-source-capture`, head `712a1d8cc81817abcfd5b5f457e49cd8ee4af680`.  
+**CI:** [Run #817 / 45193839027](https://github.com/Xhdkxnnd/exam-editor-pro/actions/runs/45193839027).
+
+- Analyze passed; Test passed (37 tests); APK build passed. Upload APK alone failed because the GitHub Actions artifact storage quota was exhausted. Do not describe this as a code/test/build failure.
+- Logged values: DefaultTextStyle `letterSpacing=0.25`, `fontFamily=Arial`, `fontSize=14`, `height=1.43`; RenderParagraph TextSpan `letterSpacing=0.25`, `fontFamily=Arial`, `fontSize=15`, `height=1.45`; QuestionLayout TextPainter source mirror `letterSpacing=null`, `fontFamily=null`, `fontSize=15`, `height=1.45`.
+- Source read-back confirms `QuestionLayout.measureHeight()` passes a TextStyle specifying fontSize, lineHeight, fontWeight and fontStyle, with no explicit letterSpacing or fontFamily. The function creates an independent TextPainter; it does not inherit DefaultTextStyle. The question's production Text widget omits those two properties and is rendered under ThemeData that declares Arial; the runtime RenderParagraph capture exposes inherited letterSpacing 0.25 and Arial.
+- This proves a measurement/render style-configuration mismatch at source level. The diagnostic mirror is not a direct read of the private TextPainter instance; the constructor source is the proof of its configuration. Do not overstate it as direct runtime inspection or as proof that either property alone is the unique root cause.
+- No production source or rendering behavior changed. PR #28 remains open/draft/unmerged.
+- APK upload was disabled on main in commit `3a9e3c7f81c9b5bd959000db6bdf7f39c9807058` by adding `if: false` to the Upload APK step in `.github/workflows/flutter-ci.yml`. Keep it disabled until explicitly requested; Analyze, Test and Build APK remain unchanged.
+
+### Eight-stage status
+1. **Diagnostic test and CI integrity — CLOSED.** Analyze/Test passed and the intended capture was reconciled with the exact constructor source. Artifact upload failure is storage-only.
+2. **Measurement/render parity analysis — IN PROGRESS.** Style mismatch established; remaining parity inputs still need review.
+3. **Word-wrap and punctuation analysis — PARTIALLY ESTABLISHED.** Preserve the prior controlled letterSpacing results for their exact fixtures; do not rerun those probes. General punctuation behavior remains open.
+4. **Fonts and text-style configuration — IN PROGRESS.** Arial/letterSpacing mismatch established; fontFamily's independent causal contribution is not isolated.
+5. **Dimensions, available width, and constraints — OPEN.** Reconcile the previously recorded 441 measurement width against approximately 437 rendered content width.
+6. **Arabic/mixed-direction behavior — OPEN.** Keep BiDi punctuation/neutral resolution separate from the measurement-style finding.
+7. **Root-cause isolation and proof — OPEN.** No unique root cause has been demonstrated for all symptoms.
+8. **Repair validation and regression testing — NOT STARTED.** No production repair authorized or made.
+
+**Closed stages: 1/8.** Continue from the remaining independent inputs and width/constraint audit. Do not rerun the 37-test suite or prior letterSpacing experiments. Do not modify production code, merge PR #28, or re-enable artifact upload without an explicit need/request.
