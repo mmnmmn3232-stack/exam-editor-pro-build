@@ -115,43 +115,6 @@ Map<String, double> _line(LineMetrics metric) => {
   'width': metric.width,
 };
 
-String _lineDeltas(TextPainter candidate, TextPainter reference) {
-  final a = candidate.computeLineMetrics();
-  final b = reference.computeLineMetrics();
-  if (a.length != b.length) {
-    return 'lineCount candidate=${a.length} reference=${b.length}';
-  }
-  var maxBaseline = 0.0;
-  var maxAscent = 0.0;
-  var maxDescent = 0.0;
-  var maxHeight = 0.0;
-  var maxLeft = 0.0;
-  var maxWidth = 0.0;
-  for (var i = 0; i < a.length; i++) {
-    final x = _line(a[i]);
-    final y = _line(b[i]);
-    maxBaseline = maxBaseline > (x['baseline']! - y['baseline']!).abs()
-        ? maxBaseline : (x['baseline']! - y['baseline']!).abs();
-    maxAscent = maxAscent > (x['ascent']! - y['ascent']!).abs()
-        ? maxAscent : (x['ascent']! - y['ascent']!).abs();
-    maxDescent = maxDescent > (x['descent']! - y['descent']!).abs()
-        ? maxDescent : (x['descent']! - y['descent']!).abs();
-    maxHeight = maxHeight > (x['height']! - y['height']!).abs()
-        ? maxHeight : (x['height']! - y['height']!).abs();
-    maxLeft = maxLeft > (x['left']! - y['left']!).abs()
-        ? maxLeft : (x['left']! - y['left']!).abs();
-    maxWidth = maxWidth > (x['width']! - y['width']!).abs()
-        ? maxWidth : (x['width']! - y['width']!).abs();
-  }
-  return 'lines=${a.length}/${b.length} '
-      'maxBaseline=${maxBaseline.toStringAsFixed(4)} '
-      'maxAscent=${maxAscent.toStringAsFixed(4)} '
-      'maxDescent=${maxDescent.toStringAsFixed(4)} '
-      'maxHeight=${maxHeight.toStringAsFixed(4)} '
-      'maxLeft=${maxLeft.toStringAsFixed(4)} '
-      'maxLineWidth=${maxWidth.toStringAsFixed(4)}';
-}
-
 String _boxDeltas(TextPainter candidate, TextPainter reference, String value) {
   var probeDiffs = 0;
   var horizontalDiffs = 0;
