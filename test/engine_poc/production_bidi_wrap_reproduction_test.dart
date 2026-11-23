@@ -445,13 +445,13 @@ void _dumpConfirmatoryStyleProbes(String fixtureId, String text, RenderParagraph
     )..layout(maxWidth: p.constraints.maxWidth);
     final metrics = painter.computeLineMetrics();
     final signatureParts = <String>[];
-    debugPrint('[${fixtureId}-confirm-${label}] lineCount=${metrics.length}');
+    debugPrint('[$fixtureId-confirm-$label] lineCount=${metrics.length}');
     for (var i = 0; i < metrics.length; i++) {
       final m = metrics[i];
       final part = '${m.left.toStringAsFixed(2)},${m.width.toStringAsFixed(2)},'
           '${m.baseline.toStringAsFixed(2)},${m.height.toStringAsFixed(2)}';
       signatureParts.add(part);
-      debugPrint('[${fixtureId}-confirm-${label}] line ${i+1}: left=${m.left.toStringAsFixed(2)} '
+      debugPrint('[$fixtureId-confirm-$label] line ${i+1}: left=${m.left.toStringAsFixed(2)} '
           'width=${m.width.toStringAsFixed(2)} baseline=${m.baseline.toStringAsFixed(2)} '
           'height=${m.height.toStringAsFixed(2)}');
     }
@@ -463,7 +463,7 @@ void _dumpConfirmatoryStyleProbes(String fixtureId, String text, RenderParagraph
           '(${b.left.toStringAsFixed(2)},${b.top.toStringAsFixed(2)}-'
           '${b.right.toStringAsFixed(2)},${b.bottom.toStringAsFixed(2)})').join(';');
       signatureParts.add('sel$index=$summary');
-      debugPrint('[${fixtureId}-confirm-${label}] selection@$index boxes=$summary');
+      debugPrint('[$fixtureId-confirm-$label] selection@$index boxes=$summary');
     }
     painter.dispose();
     return signatureParts.join('|');
