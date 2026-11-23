@@ -9,7 +9,7 @@
 
 Phase 3 is the functional implementation, legacy parity, and teacher-workflow acceptance phase. Level 1 was moved into Phase 2 as a Legacy Architectural Impact Review; Level 2 consumes Level 1 findings and must not repeat the architectural review from scratch unless new findings materially change architecture.
 
-Phase 3 opens only after Phase 2 is closed and the mandatory pre-Phase-3 checkpoint(s), including the monetization-ready architecture checkpoint and the agreed Phase 2.5 scope/exit gate, are completed and documented. The schedule and gate documents remain authoritative for gate details.
+Phase 3 opens only after the following sequence is complete and documented: (1) Phase 2 closure, (2) Phase 2.5 Application Feature Consolidation & Scope Review and its exit gate, and (3) the mandatory Monetization-Ready Architecture checkpoint immediately before Phase 3. The schedule and ADR-001 remain authoritative for gate details.
 
 Implementation is incremental and dependency-driven; it does not wait for all seven engines or both specialist editors to finish:
 - Flutter-native work proceeds as its responsible contracts stabilize.
@@ -186,3 +186,44 @@ Implement and acceptance-test the following:
 - Edit the header by tapping it; support header text entry (example: school name), font-family selection and font-size changes, including reducing the size. Confirm exact editable header fields/markers against the reference before treating them as broader functionality.
 
 **Acceptance/evidence:** verify selection and explicit edit-entry behavior is consistent across all question types; insertion target and placement; settings propagation across every page; display scale and zoom; swipe/button navigation; PDF page selection, external open, print and sharing; background selection; header editing; persistence/reopen; preview and PDF/print fidelity. Do not infer undocumented settings from icons alone.
+
+
+## 11. Commercialization work package — License Center
+
+**Source of truth:** [ADR-001 — License Center, Entitlements & Monetization-Ready Architecture](ADR-001-LICENSE-CENTER-AND-MONETIZATION.md).  
+**Placement:** Phase 3 implementation work package, after core editor contracts and data-protection behavior are stable, and before paid public launch. This does not create a fourth phase and does not replace legacy parity or teacher-workflow acceptance.
+
+### 11.1 Deliverables
+1. Mobile-first Arabic RTL web administration dashboard usable from the owner's phone.
+2. License API and database for trial codes, permanent Base licenses, Pro monthly/annual entitlements, customers, devices and audit events.
+3. Admin-issued one-time Trial codes with configurable duration/device limit and server-started expiry.
+4. One-time paid Base activation codes that create permanent, non-expiring Base licenses.
+5. Pro grant/renewal/expiry controls; expiry returns the customer to Base.
+6. Per-license configurable device limits and controlled device transfer/revocation.
+7. Flutter integration for first activation, local certificate verification, entitlement checks and trial-expired read-only behavior.
+8. Direct APK distribution support and documented release/update integrity.
+9. Security, offline, backup/restore, data recovery and regression acceptance evidence.
+
+### 11.2 Initial implementation target
+Target 7–10 working days for a usable MVP after Phase 3 prerequisites, repository access and service accounts are ready. This is a planning estimate, not a guaranteed delivery date. It excludes Phase 2/2.5 work and external service delays.
+
+Initial no-cost pilot stack target:
+- GitHub for source control.
+- Cloudflare Pages for the dashboard.
+- Cloudflare Workers for the license API.
+- Supabase PostgreSQL/Auth for relational data and administrator identity.
+- Ed25519 signed license certificates and Android Keystore device keys.
+
+No billing method, paid upgrade, custom domain, or automatic charge is to be enabled. Free-tier quotas, inactivity behavior and current availability must be verified before provisioning. A zero-cost pilot is the target; permanent free production availability is not guaranteed.
+
+### 11.3 Commercial and data rules
+- Initial payment is manual/local; an administrator confirms receipt before issuing a Base code or granting Pro.
+- Base is paid once and does not expire by time.
+- Pro is optional and initially monthly or annual.
+- Trial is by administrator-issued code only; expiry switches to read-only, preserving exam reading and export/recovery access.
+- Pro expiry removes Pro-only entitlements only.
+- User exam data is never deleted because Trial or Pro expires.
+- No payment gateway, in-app checkout, advertising SDK, or separate Android admin app is required for the first MVP.
+
+### 11.4 Acceptance gates
+Test one-time redemption, code replay/concurrency, trial expiry, permanent Base behavior, Pro expiry fallback, configurable device caps, transfer/revocation, signed-certificate tampering, offline grace, administrator authorization/audit, backup/restore, and preservation of user data. Verify that all seven engines consult the central Entitlements service rather than duplicating license/payment logic.
