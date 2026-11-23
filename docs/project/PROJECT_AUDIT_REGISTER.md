@@ -1176,6 +1176,7 @@ Fix the 21 lint findings in the diagnostic test file only, inspect the complete 
 
 ### 32.1 Executed evidence
 - Run #817 completed Analyze **success**, Test **success** (37 tests), and Build APK **success**. Only Upload APK failed because GitHub Actions artifact storage quota was exhausted. The overall run failure is an artifact-storage failure, not an Analyze/Test/build failure.
+- The diagnostic test mounts a production-equivalent `Text` under `MaterialApp(locale: en_US, ThemeData(fontFamily: Arial)` and `Scaffold`; it does **not** instantiate the full `ExamEditorPage` or capture that page's actual RenderParagraph. The captured RenderParagraph is therefore a controlled equivalent-context sample, not a direct runtime capture from the user's full production screen.
 - The diagnostic output recorded:
   - DefaultTextStyle: `letterSpacing=0.25`, `fontFamily=Arial`, `fontSize=14`, `height=1.43`.
   - RenderParagraph TextSpan: `letterSpacing=0.25`, `fontFamily=Arial`, `fontSize=15`, `height=1.45`.
@@ -1186,7 +1187,7 @@ Fix the 21 lint findings in the diagnostic test file only, inspect the complete 
 - Read-back of `lib/features/editor/question_layout.dart` confirms that `measureHeight()` constructs its TextPainter with a TextSpan whose TextStyle specifies fontSize, lineHeight, fontWeight and fontStyle, but does not specify `letterSpacing` or `fontFamily`. It does not obtain an ambient DefaultTextStyle.
 - Read-back of `lib/features/editor/exam_editor_page.dart` confirms that the question body uses Flutter `Text` with a style that omits `letterSpacing` and `fontFamily`; it is rendered under the app's inherited style context. `lib/app/exam_editor_app.dart` declares Arial in ThemeData.
 - Therefore the diagnostic's TextPainter source mirror matches the actual style construction in `QuestionLayout.measureHeight()`. Combined with the runtime RenderParagraph capture, this establishes a real configuration mismatch: rendered question text inherits Arial and letterSpacing 0.25, while the measurement TextStyle does not explicitly carry either property.
-- Evidence boundary: the private TextPainter object was not instrumented or directly read at runtime. The conclusion is established by source inspection of the exact constructor plus a mirror of that constructor, not by direct reflection of the local instance. No claim is made that either property alone is the unique root cause.
+- Evidence boundary: the private TextPainter object was not instrumented or directly read at runtime; its exact configuration is established by source inspection of the constructor plus a mirror. Likewise, the RenderParagraph value 0.25/Arial comes from the production-equivalent MaterialApp/Scaffold test, not the full ExamEditorPage widget tree. No claim is made that either property alone is the unique root cause.
 - This is a measurement/render configuration finding. It does not prove or explain the separately observed BiDi punctuation-order issue.
 
 ### 32.3 Scope and repository actions
