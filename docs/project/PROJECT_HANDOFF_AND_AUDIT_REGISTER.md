@@ -847,3 +847,12 @@ Run #724: https://github.com/Xhdkxnnd/exam-editor-pro/actions/runs/45056275413
 - T05-03: matched widths 392.75 / 348.5 / 406 / 345.75 / 166 (5 lines); manual baseline wraps incorrectly (435 / 405 / 345 / 405 / 60). With letterSpacing 0.3, screening widths become 393.3 / 349.2 / 406.2 / 345.9 / 166.2 and punctuation indices 55/56 shift from baseline's second line to the live third line. This strongly indicates letterSpacing is a geometry-sensitive variable, but screening alone is not causal proof.
 - Flattened TextSpan carrying the RenderParagraph effective style matches live/matched line and selection geometry for both fixtures. Effective style dump: Arial 15, letterSpacing 0.3, height 1.4, leadingDistribution even; the hand-built baseline omitted letterSpacing and used height 1.45. Height-only screening adjusts vertical metrics but leaves the T05-03 wrapping mismatch.
 - Next controlled test-only experiment: A-B-A letterSpacing OFF/ON/OFF with fixed height 1.4 and leadingDistribution even; also compare the actual paragraph span tree to flattened effective-style text and a parent-style/child-text inheritance probe. No production code changed; PR #27 remains draft/open/unmerged; root cause not yet confirmed.
+
+
+## Verification checkpoint — CI #666/#669 and later confirmatory runs (2026-11-23)
+
+- Rechecked: #666 (45013397099) failed Analyze; #669 (45013735020, job 137181458381) is green and its style-matrix results are already captured above.
+- #729 (45060919920, job 137326442359): 95 tests passed; factorial mask 10 (letterSpacing + leadingDistribution.even) achieved full geometry parity in all four T05 fixture/font combinations.
+- #747 (45071654352, job 137359720727): 107 tests passed; inherited-style and letterSpacing confirmation tests ran. letterSpacing alone removes horizontal diffs but leaves vertical differences.
+- Exact A-B-A and original TextSpan/flattened/inheritance probes now exist at branch head 3c5b922c6624ec5413cafdfe05a4558a07e9b147 but were not included in the #747 tested commit (8fb06e81cd4ceca27e78a2516f6c0d3bce3d7070). Current-head run is not exposed by the available connector; keep this probe pending and root cause unconfirmed.
+- Scope unchanged: test/docs only; no production edits, no merge of PR #27.
