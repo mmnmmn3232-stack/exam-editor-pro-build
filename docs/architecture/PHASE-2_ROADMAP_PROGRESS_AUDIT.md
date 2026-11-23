@@ -333,3 +333,63 @@ This decision supersedes earlier Phase 2/Phase 3 placement and dashboard-schedul
 - The previous 7–10-working-day dashboard target is withdrawn. Paid launch is governed by readiness, not a fixed deadline.
 - The paid launch remains blocked until commercial-readiness acceptance and explicit owner authorization.
 - This update is documentation/roadmap only. Phase 2 remains OPEN; no release-control service or updater is claimed implemented.
+
+
+---
+
+## Owner-approved baseline — Phase 2 scope, minimum E1 delivery, and change control (2026-11-24)
+
+**Decision status:** FORMALLY APPROVED BY THE PROJECT OWNER. This section is controlling for Phase 2 and supersedes any earlier conflicting wording in this roadmap about the Phase 2 implementation boundary or the implementation placement of E1–E7.
+
+### 1. Phase 2 objective and binding scope
+
+Phase 2 is executed against this roadmap as its sole working baseline. Its scope is the ordered completion of the foundation, the minimum real E1 implementation, the defined research/contracts/PoCs for E2–E7, the shared systems, PDF & Print, required architectural preparation, evidence collection, and all Phase 2 closure gates recorded here.
+
+The seven engines retain their approved identities:
+1. **E1 — Page & Canvas Engine.** Deliver the minimum real, integrated, testable implementation defined below during Phase 2.
+2. **E2 — Text Engine.** Complete Phase 2 research, architecture/contracts, bounded PoCs and evidence; complete production implementation is assigned to Phase 3.
+3. **E3 — Mathematics & Matrix Engine.** Complete Phase 2 research, architecture/contracts, bounded PoCs and evidence; complete production implementation is assigned to Phase 3.
+4. **E4 — Geometry Engine.** Complete Phase 2 research, architecture/contracts, test specifications and required evidence; complete production implementation is assigned to Phase 3.
+5. **E5 — Chemistry Engine.** Complete Phase 2 research, architecture/contracts, bounded PoCs and evidence; complete production implementation is assigned to Phase 3.
+6. **E6 — Assets Engine.** Complete Phase 2 research, lifecycle/data contracts, bounded PoCs and evidence; complete production implementation is assigned to Phase 3.
+7. **E7 — Exam & Question Engine.** Complete Phase 2 research, typed domain/ownership contracts, bounded PoCs and evidence; complete production implementation is assigned to Phase 3.
+
+PDF & Print remains a critical shared output/integration system, not an eighth engine. Its Phase 2 contracts, research and required PoCs remain in scope. Shared Document Core/schema, IDs, command/history, persistence, migrations, backup/restore, offline/recovery, font/assets resolution, diagnostics, integration and test infrastructure remain in scope as specified in this roadmap.
+
+### 2. Minimum real E1 implementation required in Phase 2
+
+E1 must not be treated as research-only. Phase 2 must implement and verify a minimum usable Page & Canvas foundation that includes:
+- a finite page workspace with the approved page frame and page-space coordinate contract;
+- viewport/camera behavior with stable zoom and pan, including focal-point and bounds behavior;
+- page rendering and multi-page presentation at the minimum scope required by the document model;
+- selection and hit testing in canonical page coordinates;
+- core pointer/gesture routing with clear ownership and lifecycle;
+- minimum element transform interaction needed for the supported E1 scope (move and resize where defined by the accepted contract), with correct screen/page transform conversion;
+- baseline snapping/alignment behavior only to the extent specified by the approved Phase 2 contract;
+- integration with the shared document/state boundary without undocumented direct mutation;
+- persistence/reopen behavior for the minimum supported page/canvas state;
+- regression tests for transform round trips, hit testing, viewport invariants, gesture ownership, bounds and failure cases.
+
+**E1 Phase 2 acceptance:** the above minimum must be implemented in source, integrated with the project architecture, covered by relevant executed automated tests, and demonstrated in an Android build/device workflow where the criterion requires device interaction. Record exact commit, CI run, test names/results, device/environment and observed behavior. A research document, authored test, successful compile, or unexecuted PoC alone does not satisfy this gate.
+
+This is **minimum E1**, not full E1 completion. Advanced canvas/design-surface capabilities and the complete production lifecycle remain within the full E1 implementation in Phase 3.
+
+### 3. Full implementation assignment for E2–E7
+
+No full production implementation of E2–E7 is required to close Phase 2. Their Phase 2 obligations are the research, architectural decisions/contracts, bounded PoCs, dependency/license/SDK reviews, test corpora, integration boundaries and evidence expressly listed in this roadmap. Their complete production implementations remain assigned to Phase 3. Do not silently expand Phase 2 into full E2–E7 implementation, and do not misclassify a Phase 2 PoC as a completed production engine.
+
+### 4. Fixed execution path and owner-only change control
+
+- This approved roadmap is the controlling execution path for Phase 2. Work proceeds in its stated order and through its stated gates; do not skip, reorder, substitute, broaden, or quietly defer a required item.
+- No scope change, sequence change, acceptance-criterion change, engine reassignment, or new workstream may be introduced without the owner's explicit prior authorization.
+- If new evidence or a technical development appears to require a change, record the evidence and the exact proposed delta as a **change proposal** only. Continue following the current approved baseline; do not apply the proposal until the owner explicitly approves it.
+- Routine implementation details that satisfy an already-approved requirement do not constitute a scope change. Any ambiguity that could alter scope or acceptance must be raised for owner decision before proceeding.
+- Maintain traceability from every work item to this roadmap, its acceptance criteria, and its evidence. Report deviations immediately; do not normalize them as an updated plan without approval.
+
+### 5. Phase 2 closure and release separation
+
+Phase 2 remains **OPEN** until every applicable Phase 2 closure criterion in this roadmap has passed with evidence and the owner accepts the closure record. Minimum E1 acceptance is a mandatory Phase 2 gate. The minimum Remote Release & Update Gate remains a separate early shared-system workstream and a hard prerequisite for the first public APK; it is not a substitute for engine acceptance and it does not claim that any public release is already ready.
+
+The free public pilot rules remain: direct APK distribution only after the release and public-release gates pass; full editing access; no subscription or activation code; approximately 30 days as a planning target, extendable by the owner; no automatic expiry or fixed shutdown. The former 7–10-working-day dashboard estimate remains withdrawn.
+
+**No implementation or test result is implied by this approval or by this documentation update.** Record each item using the evidence vocabulary already defined in this roadmap.
