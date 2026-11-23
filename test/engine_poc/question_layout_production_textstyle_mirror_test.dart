@@ -118,7 +118,7 @@ void main() {
     expect(effectiveStyle.fontFamily, expectedMergedStyle.fontFamily);
     expect(effectiveStyle.fontSize, 15);
     expect(effectiveStyle.height, QuestionLayout.lineHeight);
-    expect(effectiveStyle!.fontFamily, 'Arial');
+    expect(effectiveStyle.fontFamily, 'Arial');
     expect(effectiveStyle.fontSize, 15);
     expect(effectiveStyle.height, 1.45);
     debugPrint('[production-textstyle-mirror effective-style] '
