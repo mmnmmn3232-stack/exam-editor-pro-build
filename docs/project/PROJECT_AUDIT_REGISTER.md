@@ -1211,3 +1211,15 @@ Fix the 21 lint findings in the diagnostic test file only, inspect the complete 
 - Continue with Stage 2/4/5 source and evidence reconciliation, beginning with the remaining measurement/render inputs and exact width constraints; do not repeat the 37-test suite or prior letterSpacing experiments.
 - Keep production code untouched. No production fix, merge, or root-cause declaration until the remaining independent factors and symptom tracks are resolved.
 - Keep APK artifact upload disabled until the user explicitly requests an APK artifact.
+
+
+### 32.6 Repository-wide branch cross-check (2026-11-23)
+- Enumerated all **32 branches** returned by GitHub for this repository and fetched `lib/features/editor/question_layout.dart` plus `lib/features/editor/exam_editor_page.dart` where present.
+- Across the branches containing `QuestionLayout`, no inspected version explicitly sets `letterSpacing` or `fontFamily` in the question measurement TextStyle. The active main/diagnostic/Phase-2 branches share the same current `question_layout.dart` blob (`e99aa2f3d90f2556bcd69f4720fd48674fbdbf29`) and editor-page blob (`a88a8bc4c8b53c22fdd5c90bf4592d1c5cea96c5`).
+- Older relevant branches use the same basic TextPainter style construction but hard-code RTL/right alignment instead of accepting the current direction/alignment arguments; this is a historical implementation difference, not evidence that the active main path inherits theme styles.
+- Several legacy/template branches do not contain `question_layout.dart` or do not call `QuestionLayout.measureHeight()`; they are not the active current measurement path. No alternate branch inspected provides a hidden implementation that explicitly supplies the missing font family or letter spacing.
+- This is a targeted cross-branch audit of the two relevant production files, not a claim that every unrelated file in every historical branch has been line-by-line reviewed.
+
+### 32.7 Immediate continuation
+- The next distinct unresolved measurement input is the width constraint: `_measureQuestionHeight()` passes 441 page units, while the render tree applies 5 units of horizontal Container padding on each side and 14 units of question Padding on each side inside a 475-unit Positioned width, leaving 437 units for the Text. The same page scale multiplies both widths, so the relative 4-unit gap remains.
+- Do not repeat letterSpacing probes or the 37-test suite. Continue by resolving the width/constraint discrepancy from the existing layout tree and the already captured geometry; if an additional experiment is necessary, isolate width alone in a narrowly scoped diagnostic and do not alter production behavior.
