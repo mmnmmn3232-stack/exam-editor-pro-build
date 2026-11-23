@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:professional_exam_editor/features/editor/canvas/page_coordinate_system.dart';
 
 void main() {
-  const coordinates = PageCoordinateSystem(
+  final coordinates = PageCoordinateSystem(
     pageSize: ui.Size(PageCoordinateSystem.a4Width, PageCoordinateSystem.a4Height),
   );
 
