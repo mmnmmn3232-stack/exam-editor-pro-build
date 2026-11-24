@@ -21,7 +21,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           REPOSITORY: ${{ github.repository }}
-          SUMMARY_FILE: ${{ github.step_summary }}
         run: |
           python3 <<'PY'
           import json
@@ -33,7 +32,7 @@ jobs:
 
           repository = os.environ["REPOSITORY"]
           token = os.environ["GH_TOKEN"]
-          summary_path = os.environ["SUMMARY_FILE"]
+          summary_path = os.environ["GITHUB_STEP_SUMMARY"]
           protected_artifact_ids = {14427243844}
           test_markers = (
               "test", "coverage", "junit", "test-result", "test_report",
