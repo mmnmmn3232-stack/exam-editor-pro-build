@@ -75,6 +75,7 @@ class _PageCanvasState extends State<PageCanvas> {
   bool _gestureActive = false;
   int _lastPointerCount = 1;
   double _zoomStartScale = 1;
+  double _zoomStartGestureScale = 1;
   ui.Offset _zoomStartTranslation = ui.Offset.zero;
   ui.Offset _zoomStartFocalPoint = ui.Offset.zero;
 
@@ -184,6 +185,7 @@ class _PageCanvasState extends State<PageCanvas> {
     _gestureActive = true;
     _lastPointerCount = math.max(1, _pointerIds.length).toInt();
     _zoomStartScale = _controller.scale;
+    _zoomStartGestureScale = details.scale;
     _zoomStartTranslation = _controller.translation;
     _zoomStartFocalPoint = details.localFocalPoint;
     _lastSinglePointerPosition = _pointerDownLocal ?? details.localFocalPoint;
@@ -198,6 +200,7 @@ class _PageCanvasState extends State<PageCanvas> {
     } else {
       final down = _pointerDownLocal ?? details.localFocalPoint;
       final selected = _elementById(widget.selectedElementId);
+      debugPrint('E1_RESIZE_DIAG down=$down focal=${details.localFocalPoint} pointerDown=$_pointerDownLocal pointerCount=$_lastPointerCount selected=${selected?.id} rect=${selected?.rect}');
       if (selected != null &&
           !selected.locked &&
           (_isResizeHandleHit(down, selected.rect) ||
@@ -227,7 +230,7 @@ class _PageCanvasState extends State<PageCanvas> {
 
   }
 
-  void _switchToZoomMode(ui.Offset focalPoint) {
+  void _switchToZoomMode(ui.Offset focalPoint, double gestureScale) {
     if (_gestureMode == _CanvasGestureMode.move ||
         _gestureMode == _CanvasGestureMode.resize) {
       final id = _activeElementId;
@@ -238,6 +241,7 @@ class _PageCanvasState extends State<PageCanvas> {
     }
     _gestureMode = _CanvasGestureMode.zoom;
     _zoomStartScale = _controller.scale;
+    _zoomStartGestureScale = gestureScale;
     _zoomStartTranslation = _controller.translation;
     _zoomStartFocalPoint = focalPoint;
     _activeElementId = null;
@@ -254,7 +258,7 @@ class _PageCanvasState extends State<PageCanvas> {
     final pointerCount = math.max(1, details.pointerCount).toInt();
     if (pointerCount != _lastPointerCount) {
       if (pointerCount >= 2) {
-        _switchToZoomMode(details.localFocalPoint);
+        _switchToZoomMode(details.localFocalPoint, details.scale);
       } else if (_gestureMode == _CanvasGestureMode.zoom) {
         // After a pinch ends, the remaining finger pans the camera rather
         // than unexpectedly grabbing an element.
@@ -274,7 +278,7 @@ class _PageCanvasState extends State<PageCanvas> {
         startTranslation: _zoomStartTranslation,
         startFocalPoint: _zoomStartFocalPoint,
         currentFocalPoint: details.localFocalPoint,
-        gestureScale: details.scale,
+        gestureScale: details.scale / _zoomStartGestureScale,
         viewportSize: _viewportSize,
         pageSize: widget.pageSize,
       );
