@@ -1,4 +1,4 @@
-undefinedundefinedimport 'dart:math' as math;
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 // ignore: deprecated_member_use
