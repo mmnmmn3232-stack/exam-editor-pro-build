@@ -1,0 +1,143 @@
+name: Artifact Audit (Read Only)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: artifact-audit-readonly
+  cancel-in-progress: false
+
+jobs:
+  inventory:
+    name: Inventory all workflow artifacts
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Enumerate artifacts and publish a read-only inventory
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          SUMMARY_FILE: ${{ github.step_summary }}
+        run: |
+          python3 <<'PY'
+          import json
+          import os
+          import urllib.error
+          import urllib.parse
+          import urllib.request
+          from datetime import datetime, timezone
+
+          repository = os.environ["REPOSITORY"]
+          token = os.environ["GH_TOKEN"]
+          summary_path = os.environ["SUMMARY_FILE"]
+          protected_artifact_ids = {14427243844}
+          test_markers = (
+              "test", "coverage", "junit", "test-result", "test_report",
+              "instrumentation", "benchmark", "screenshot", "analysis-report",
+              "lint", "poc"
+          )
+
+          def get_page(page):
+              query = urllib.parse.urlencode({"per_page": 100, "page": page})
+              url = f"https://api.github.com/repos/{repository}/actions/artifacts?{query}"
+              request = urllib.request.Request(
+                  url,
+                  headers={
+                      "Accept": "application/vnd.github+json",
+                      "Authorization": f"Bearer {token}",
+                      "X-GitHub-Api-Version": "2022-11-28",
+                      "User-Agent": "exam-editor-pro-artifact-audit"
+                  }
+              )
+              with urllib.request.urlopen(request, timeout=30) as response:
+                  return json.load(response)
+
+          artifacts = []
+          page = 1
+          while True:
+              payload = get_page(page)
+              batch = payload.get("artifacts", [])
+              artifacts.extend(batch)
+              if len(batch) < 100:
+                  break
+              page += 1
+
+          def classify(item):
+              name = (item.get("name") or "").lower()
+              artifact_id = item.get("id")
+              run = item.get("workflow_run") or {}
+              if artifact_id in protected_artifact_ids:
+                  return "PROTECTED — reference artifact"
+              if any(marker in name for marker in test_markers):
+                  return "PROTECTED — possible test/evidence artifact"
+              if "apk" in name or name.endswith(".apk"):
+                  return "REVIEW — APK-named artifact; not approved for deletion"
+              return "REVIEW — retain pending manual classification"
+
+          def cell(value):
+              return str(value if value is not None else "").replace("|", "\\|").replace("\n", " ")
+
+          total_bytes = sum(int(item.get("size_in_bytes") or 0) for item in artifacts)
+          active = [item for item in artifacts if not item.get("expired", False)]
+          apk_named = [item for item in artifacts if "apk" in (item.get("name") or "").lower()]
+          protected = [item for item in artifacts if classify(item).startswith("PROTECTED")]
+
+          lines = [
+              "# GitHub Actions artifact inventory — READ ONLY",
+              "",
+              f"- Repository: `{repository}`",
+              f"- Generated (UTC): `{datetime.now(timezone.utc).isoformat()}`",
+              f"- Total artifacts returned by GitHub: **{len(artifacts)}**",
+              f"- Non-expired artifacts: **{len(active)}**",
+              f"- APK-named artifacts requiring review: **{len(apk_named)}**",
+              f"- Explicitly/pattern-protected artifacts: **{len(protected)}**",
+              f"- Total size of returned artifacts: **{total_bytes / (1024 * 1024):.2f} MiB**",
+              "",
+              "> SAFETY: This workflow only reads GitHub metadata. It has no delete permission and contains no deletion operation. No artifact is deleted or modified.",
+              "> Pattern-based test classification is deliberately conservative and is not a substitute for reviewing the originating workflow and run.",
+              "",
+              "| Artifact ID | Name | Size (MiB) | Expired | Created | Expires | Workflow run ID | Classification |",
+              "|---:|---|---:|:---:|---|---|---:|---|"
+          ]
+
+          for item in sorted(artifacts, key=lambda x: (x.get("created_at") or "", x.get("id") or 0), reverse=True):
+              run = item.get("workflow_run") or {}
+              size = int(item.get("size_in_bytes") or 0) / (1024 * 1024)
+              lines.append(
+                  f"| {item.get('id', '')} | {cell(item.get('name'))} | {size:.2f} | "
+                  f"{'yes' if item.get('expired') else 'no'} | {cell(item.get('created_at'))} | "
+                  f"{cell(item.get('expires_at'))} | {run.get('id', '')} | {classify(item)} |"
+              )
+
+          lines.extend([
+              "",
+              "## Deletion decision",
+              "",
+              "**No deletion candidates are authorized by this report.** Review the full inventory, confirm the reference APK and every test/evidence artifact, and approve a separate deletion plan before any destructive action."
+          ])
+
+          with open(summary_path, "a", encoding="utf-8") as summary:
+              summary.write("\n".join(lines) + "\n")
+
+          print(json.dumps({
+              "repository": repository,
+              "total_count_reported_by_api": payload.get("total_count"),
+              "artifacts_enumerated": len(artifacts),
+              "pages_read": page,
+              "active_artifacts": len(active),
+              "apk_named_artifacts": len(apk_named),
+              "protected_by_rule": len(protected),
+              "total_size_bytes": total_bytes,
+              "deletions_performed": 0
+          }, ensure_ascii=False, indent=2))
+
+          if payload.get("total_count") is not None and len(artifacts) != payload["total_count"]:
+              raise SystemExit(
+                  f"Incomplete inventory: API reports {payload['total_count']} artifacts, "
+                  f"but only {len(artifacts)} were enumerated."
+              )
+          PY
