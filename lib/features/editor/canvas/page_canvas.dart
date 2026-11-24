@@ -60,7 +60,7 @@ class PageCanvas extends StatefulWidget {
 }
 
 class _PageCanvasState extends State<PageCanvas> {
-  static const double _handleHitRadius = 19;
+  static const double _handleHitRadius = 28;
   static const double _minimumElementSize = 24;
 
   late CanvasViewportController _controller;
@@ -69,6 +69,8 @@ class _PageCanvasState extends State<PageCanvas> {
   ui.Size _viewportSize = ui.Size.zero;
 
   final Set<int> _pointerIds = <int>{};
+  final Map<int, ui.Offset> _pointerPositions = <int, ui.Offset>{};
+  double _zoomStartPointerDistance = 0;
   ui.Offset? _pointerDownLocal;
   ui.Offset? _lastSinglePointerPosition;
   bool _gestureActive = false;
@@ -165,10 +167,33 @@ class _PageCanvasState extends State<PageCanvas> {
       _pointerDownLocal = event.localPosition;
     }
     _pointerIds.add(event.pointer);
+    _pointerPositions[event.pointer] = event.localPosition;
+  }
+
+  void _handlePointerMove(PointerMoveEvent event) {
+    if (_pointerIds.contains(event.pointer)) {
+      _pointerPositions[event.pointer] = event.localPosition;
+    }
   }
 
   void _handlePointerUp(PointerEvent event) {
     _pointerIds.remove(event.pointer);
+    _pointerPositions.remove(event.pointer);
+  }
+
+  ui.Offset _currentPointerFocalPoint(ui.Offset fallback) {
+    if (_pointerPositions.length < 2) return fallback;
+    var total = ui.Offset.zero;
+    for (final position in _pointerPositions.values) {
+      total += position;
+    }
+    return total / _pointerPositions.length;
+  }
+
+  double _currentPointerDistance() {
+    if (_pointerPositions.length < 2) return 0;
+    final positions = _pointerPositions.values.toList(growable: false);
+    return (positions[0] - positions[1]).distance;
   }
 
   void _handleScaleStart(ScaleStartDetails details) {
@@ -177,7 +202,8 @@ class _PageCanvasState extends State<PageCanvas> {
     _lastPointerCount = math.max(1, _pointerIds.length).toInt();
     _zoomStartScale = _controller.scale;
     _zoomStartTranslation = _controller.translation;
-    _zoomStartFocalPoint = details.localFocalPoint;
+    _zoomStartFocalPoint = _currentPointerFocalPoint(details.localFocalPoint);
+    _zoomStartPointerDistance = _currentPointerDistance();
     _lastSinglePointerPosition = _pointerDownLocal ?? details.localFocalPoint;
     _activeElementId = null;
     _startRect = null;
@@ -231,7 +257,8 @@ class _PageCanvasState extends State<PageCanvas> {
     _gestureMode = _CanvasGestureMode.zoom;
     _zoomStartScale = _controller.scale;
     _zoomStartTranslation = _controller.translation;
-    _zoomStartFocalPoint = focalPoint;
+    _zoomStartFocalPoint = _currentPointerFocalPoint(focalPoint);
+    _zoomStartPointerDistance = _currentPointerDistance();
     _activeElementId = null;
     _startRect = null;
     _previewRect = null;
@@ -265,8 +292,10 @@ class _PageCanvasState extends State<PageCanvas> {
         startScale: _zoomStartScale,
         startTranslation: _zoomStartTranslation,
         startFocalPoint: _zoomStartFocalPoint,
-        currentFocalPoint: details.localFocalPoint,
-        gestureScale: details.scale,
+        currentFocalPoint: _currentPointerFocalPoint(details.localFocalPoint),
+        gestureScale: _zoomStartPointerDistance > 0 && _currentPointerDistance() > 0
+            ? _currentPointerDistance() / _zoomStartPointerDistance
+            : details.scale,
         viewportSize: _viewportSize,
         pageSize: widget.pageSize,
       );
@@ -364,6 +393,7 @@ class _PageCanvasState extends State<PageCanvas> {
         return Listener(
           behavior: HitTestBehavior.opaque,
           onPointerDown: _handlePointerDown,
+          onPointerMove: _handlePointerMove,
           onPointerUp: _handlePointerUp,
           onPointerCancel: _handlePointerUp,
           child: GestureDetector(
