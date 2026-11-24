@@ -187,7 +187,7 @@ class _PageCanvasState extends State<PageCanvas> {
     for (final position in _pointerPositions.values) {
       total += position;
     }
-    return total / _pointerPositions.length;
+    return total / _pointerPositions.length.toDouble();
   }
 
   double _currentPointerDistance() {
