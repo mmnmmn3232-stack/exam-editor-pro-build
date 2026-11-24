@@ -34,6 +34,7 @@ jobs:
           token = os.environ["GH_TOKEN"]
           summary_path = os.environ["GITHUB_STEP_SUMMARY"]
           protected_artifact_ids = {14427243844}
+          protected_run_numbers = {318, 492, 881}
           test_markers = (
               "test", "coverage", "junit", "test-result", "test_report",
               "instrumentation", "benchmark", "screenshot", "analysis-report",
@@ -92,8 +93,11 @@ jobs:
               run = item.get("_run_details") or {}
               workflow = (run.get("name") or "").lower()
               workflow_path = (run.get("path") or "").lower()
+              run_number = run.get("run_number")
               if artifact_id in protected_artifact_ids:
-                  return "PROTECTED — reference artifact"
+                  return "PROTECTED — reference artifact ID"
+              if run_number in protected_run_numbers:
+                  return "PROTECTED — explicitly protected run"
               if any(marker in name or marker in workflow or marker in workflow_path for marker in test_markers):
                   return "PROTECTED — test/evidence workflow"
               if "apk" in name or name.endswith(".apk"):
@@ -146,7 +150,7 @@ jobs:
           with open(summary_path, "a", encoding="utf-8") as summary:
               summary.write("\n".join(lines) + "\n")
 
-          print("\\n".join(lines))
+          print("\n".join(lines))
           print(json.dumps({
               "repository": repository,
               "total_count_reported_by_api": payload.get("total_count"),
