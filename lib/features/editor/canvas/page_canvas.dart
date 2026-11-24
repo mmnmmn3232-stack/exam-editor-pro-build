@@ -60,7 +60,7 @@ class PageCanvas extends StatefulWidget {
 }
 
 class _PageCanvasState extends State<PageCanvas> {
-  static const double _handleHitRadius = 28;
+  static const double _handleHitRadius = 40;
   static const double _minimumElementSize = 24;
 
   late CanvasViewportController _controller;
@@ -69,6 +69,9 @@ class _PageCanvasState extends State<PageCanvas> {
   ui.Size _viewportSize = ui.Size.zero;
 
   final Set<int> _pointerIds = <int>{};
+  final Map<int, ui.Offset> _pointerPositions = <int, ui.Offset>{};
+  double _zoomStartPointerDistance = 0;
+  ui.Offset? _pointerDownLocal;
   ui.Offset? _lastSinglePointerPosition;
   bool _gestureActive = false;
   int _lastPointerCount = 1;
@@ -160,11 +163,37 @@ class _PageCanvasState extends State<PageCanvas> {
   }
 
   void _handlePointerDown(PointerDownEvent event) {
+    if (_pointerIds.isEmpty) {
+      _pointerDownLocal = event.localPosition;
+    }
     _pointerIds.add(event.pointer);
+    _pointerPositions[event.pointer] = event.localPosition;
+  }
+
+  void _handlePointerMove(PointerMoveEvent event) {
+    if (_pointerIds.contains(event.pointer)) {
+      _pointerPositions[event.pointer] = event.localPosition;
+    }
   }
 
   void _handlePointerUp(PointerEvent event) {
     _pointerIds.remove(event.pointer);
+    _pointerPositions.remove(event.pointer);
+  }
+
+  ui.Offset _currentPointerFocalPoint(ui.Offset fallback) {
+    if (_pointerPositions.length < 2) return fallback;
+    var total = ui.Offset.zero;
+    for (final position in _pointerPositions.values) {
+      total += position;
+    }
+    return total / _pointerPositions.length.toDouble();
+  }
+
+  double _currentPointerDistance() {
+    if (_pointerPositions.length < 2) return 0;
+    final positions = _pointerPositions.values.toList(growable: false);
+    return (positions[0] - positions[1]).distance;
   }
 
   void _handleScaleStart(ScaleStartDetails details) {
@@ -173,10 +202,9 @@ class _PageCanvasState extends State<PageCanvas> {
     _lastPointerCount = math.max(1, _pointerIds.length).toInt();
     _zoomStartScale = _controller.scale;
     _zoomStartTranslation = _controller.translation;
-    // Keep gesture focal points in GestureDetector's coordinate space.
-    // Listener-local positions may diverge under transformed ancestors.
     _zoomStartFocalPoint = details.localFocalPoint;
-    _lastSinglePointerPosition = details.localFocalPoint;
+    _zoomStartPointerDistance = 0;
+    _lastSinglePointerPosition = _pointerDownLocal ?? details.localFocalPoint;
     _activeElementId = null;
     _startRect = null;
     _previewRect = null;
@@ -186,11 +214,12 @@ class _PageCanvasState extends State<PageCanvas> {
           ? _CanvasGestureMode.zoom
           : _CanvasGestureMode.pan;
     } else {
-      final down = details.localFocalPoint;
+      final down = _pointerDownLocal ?? details.localFocalPoint;
       final selected = _elementById(widget.selectedElementId);
       if (selected != null &&
           !selected.locked &&
-          _isResizeHandleHit(down, selected.rect)) {
+          (_isResizeHandleHit(down, selected.rect) ||
+              _isResizeHandleHit(details.localFocalPoint, selected.rect))) {
         _gestureMode = _CanvasGestureMode.resize;
         _activeElementId = selected.id;
         _startRect = selected.rect;
@@ -229,6 +258,7 @@ class _PageCanvasState extends State<PageCanvas> {
     _zoomStartScale = _controller.scale;
     _zoomStartTranslation = _controller.translation;
     _zoomStartFocalPoint = focalPoint;
+    _zoomStartPointerDistance = 0;
     _activeElementId = null;
     _startRect = null;
     _previewRect = null;
@@ -339,6 +369,7 @@ class _PageCanvasState extends State<PageCanvas> {
     _activeElementId = null;
     _startRect = null;
     _previewRect = null;
+    _pointerDownLocal = null;
     _lastSinglePointerPosition = null;
     _lastPointerCount = 1;
     if (mounted) setState(() {});
@@ -360,6 +391,7 @@ class _PageCanvasState extends State<PageCanvas> {
         return Listener(
           behavior: HitTestBehavior.opaque,
           onPointerDown: _handlePointerDown,
+          onPointerMove: _handlePointerMove,
           onPointerUp: _handlePointerUp,
           onPointerCancel: _handlePointerUp,
           child: GestureDetector(
