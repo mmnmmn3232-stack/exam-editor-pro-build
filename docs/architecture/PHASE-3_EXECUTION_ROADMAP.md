@@ -211,9 +211,9 @@ This workstream is built during the extendable free public pilot, after the mini
 
 ## 9. Separately controlled package — GRADING_AND_MULTI_PAGE_TOTAL / Issue #22
 
-This package must retain its previously recorded trigger: it is held for the first upcoming build intended for installation on the owner's handset, and the owner will explicitly notify when that timing arrives. Do not implement, schedule, or move it into a build before that trigger.
+**Owner trigger satisfied — 2026-11-24.** The owner explicitly authorized this package for the upcoming handset-installation APK and directed that the active build be stopped, the package added, and CI restarted. Implementation is tracked on PR #29; it remains unaccepted until the exact final commit passes CI and handset/PDF verification.
 
-When authorized, preserve the approved score-grid geometry and implement only the agreed behavior, including integer-only grade values and the approved multi-page total rules. Do not infer student grade management or change the protected template.
+Preserve the approved score-grid geometry and implement only the agreed behavior: integer-only per-question values, persistence/reload, automatic whole-exam total with Arabic degree wording, Q14 omitted from the two-page final score-grid row, and Q21 omitted from the three-page final score-grid row. The final multi-page row reserves its penultimate value cell for «المجموع» and its last value cell for the whole-exam total. A single-page exam retains all seven question slots and the existing total position. Do not add student grade management or change the protected template artwork.
 
 ## 10. Phase 3 execution order and dependency logic
 
