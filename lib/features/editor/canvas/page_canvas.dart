@@ -185,7 +185,7 @@ class _PageCanvasState extends State<PageCanvas> {
     _gestureActive = true;
     _lastPointerCount = math.max(1, _pointerIds.length).toInt();
     _zoomStartScale = _controller.scale;
-    _zoomStartGestureScale = details.scale;
+    _zoomStartGestureScale = 1;
     _zoomStartTranslation = _controller.translation;
     _zoomStartFocalPoint = details.localFocalPoint;
     _lastSinglePointerPosition = _pointerDownLocal ?? details.localFocalPoint;
@@ -200,7 +200,6 @@ class _PageCanvasState extends State<PageCanvas> {
     } else {
       final down = _pointerDownLocal ?? details.localFocalPoint;
       final selected = _elementById(widget.selectedElementId);
-      debugPrint('E1_RESIZE_DIAG down=$down focal=${details.localFocalPoint} pointerDown=$_pointerDownLocal pointerCount=$_lastPointerCount selected=${selected?.id} rect=${selected?.rect}');
       if (selected != null &&
           !selected.locked &&
           (_isResizeHandleHit(down, selected.rect) ||
@@ -228,6 +227,17 @@ class _PageCanvasState extends State<PageCanvas> {
       }
     }
 
+    // ScaleGestureRecognizer may accept the gesture only after touch slop has
+    // already been crossed. Consume that initial displacement here so a short
+    // drag (one move event followed by pointer-up) is not lost.
+    if (_lastPointerCount == 1) {
+      final down = _pointerDownLocal ?? details.localFocalPoint;
+      final initialDelta = details.localFocalPoint - down;
+      if (initialDelta != ui.Offset.zero) {
+        _applySinglePointerDelta(initialDelta);
+      }
+      _lastSinglePointerPosition = details.localFocalPoint;
+    }
   }
 
   void _switchToZoomMode(ui.Offset focalPoint, double gestureScale) {
