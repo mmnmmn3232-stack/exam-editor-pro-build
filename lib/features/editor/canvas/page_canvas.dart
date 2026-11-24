@@ -199,7 +199,9 @@ class _PageCanvasState extends State<PageCanvas> {
     _zoomStartScale = _controller.scale;
     _zoomStartGestureScale = 1;
     _zoomStartTranslation = _controller.translation;
-    _zoomStartFocalPoint = details.localFocalPoint;
+    _zoomStartFocalPoint = _lastPointerCount >= 2
+        ? (_twoPointerStartFocalPoint ?? details.localFocalPoint)
+        : details.localFocalPoint;
     _lastSinglePointerPosition = _pointerDownLocal ?? details.localFocalPoint;
     _activeElementId = null;
     _startRect = null;
