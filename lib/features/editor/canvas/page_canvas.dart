@@ -202,9 +202,11 @@ class _PageCanvasState extends State<PageCanvas> {
     _lastPointerCount = math.max(1, _pointerIds.length).toInt();
     _zoomStartScale = _controller.scale;
     _zoomStartTranslation = _controller.translation;
-    _zoomStartFocalPoint = _currentPointerFocalPoint(details.localFocalPoint);
-    _zoomStartPointerDistance = _currentPointerDistance();
-    _lastSinglePointerPosition = _pointerDownLocal ?? details.localFocalPoint;
+    // Keep gesture focal points in GestureDetector's coordinate space.
+    // Listener-local positions may diverge under transformed ancestors.
+    _zoomStartFocalPoint = details.localFocalPoint;
+    _zoomStartPointerDistance = 0;
+    _lastSinglePointerPosition = details.localFocalPoint;
     _activeElementId = null;
     _startRect = null;
     _previewRect = null;
@@ -214,12 +216,11 @@ class _PageCanvasState extends State<PageCanvas> {
           ? _CanvasGestureMode.zoom
           : _CanvasGestureMode.pan;
     } else {
-      final down = _pointerDownLocal ?? details.localFocalPoint;
+      final down = details.localFocalPoint;
       final selected = _elementById(widget.selectedElementId);
       if (selected != null &&
           !selected.locked &&
-          (_isResizeHandleHit(down, selected.rect) ||
-              _isResizeHandleHit(details.localFocalPoint, selected.rect))) {
+          _isResizeHandleHit(down, selected.rect)) {
         _gestureMode = _CanvasGestureMode.resize;
         _activeElementId = selected.id;
         _startRect = selected.rect;
@@ -257,8 +258,8 @@ class _PageCanvasState extends State<PageCanvas> {
     _gestureMode = _CanvasGestureMode.zoom;
     _zoomStartScale = _controller.scale;
     _zoomStartTranslation = _controller.translation;
-    _zoomStartFocalPoint = _currentPointerFocalPoint(focalPoint);
-    _zoomStartPointerDistance = _currentPointerDistance();
+    _zoomStartFocalPoint = focalPoint;
+    _zoomStartPointerDistance = 0;
     _activeElementId = null;
     _startRect = null;
     _previewRect = null;
@@ -292,10 +293,8 @@ class _PageCanvasState extends State<PageCanvas> {
         startScale: _zoomStartScale,
         startTranslation: _zoomStartTranslation,
         startFocalPoint: _zoomStartFocalPoint,
-        currentFocalPoint: _currentPointerFocalPoint(details.localFocalPoint),
-        gestureScale: _zoomStartPointerDistance > 0 && _currentPointerDistance() > 0
-            ? _currentPointerDistance() / _zoomStartPointerDistance
-            : details.scale,
+        currentFocalPoint: details.localFocalPoint,
+        gestureScale: details.scale,
         viewportSize: _viewportSize,
         pageSize: widget.pageSize,
       );
