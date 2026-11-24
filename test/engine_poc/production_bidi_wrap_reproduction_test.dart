@@ -417,14 +417,21 @@ void _dumpConfirmatoryStyleProbes(String fixtureId, String text, RenderParagraph
   TextStyle controlledStyle({required double height, double? letterSpacing}) =>
       TextStyle(
         fontFamily: effective.fontFamily ?? 'Arial',
+        fontFamilyFallback: effective.fontFamilyFallback,
+        package: effective.package,
         fontSize: effective.fontSize ?? 15,
         fontWeight: effective.fontWeight ?? FontWeight.normal,
         fontStyle: effective.fontStyle ?? FontStyle.normal,
+        fontFeatures: effective.fontFeatures,
+        fontVariations: effective.fontVariations,
+        textBaseline: effective.textBaseline,
         color: effective.color,
         inherit: effective.inherit,
         height: height,
         leadingDistribution: effective.leadingDistribution ?? TextLeadingDistribution.even,
         letterSpacing: letterSpacing,
+        wordSpacing: effective.wordSpacing,
+        locale: effective.locale,
       );
 
   final indices = fixtureId == 'T05-03'
@@ -488,6 +495,16 @@ void _dumpConfirmatoryStyleProbes(String fixtureId, String text, RenderParagraph
   // Original span tree versus flattened effective-style text versus a child
   // inheriting the same root style. The original paragraph has no child spans.
   final original = probe('original-tree-matched-settings', p.text);
+  expect(
+    on,
+    equals(original),
+    reason: 'letterSpacing ON with fixed height/leading distribution must match the original paragraph span',
+  );
+  expect(
+    offA,
+    isNot(equals(original)),
+    reason: 'letterSpacing OFF must remain distinguishable from the paragraph span',
+  );
   final flattened = probe('flattened-effective-style-matched-settings',
       TextSpan(text: text, style: p.text.style));
   final inherited = probe('parent-style-child-inheritance-matched-settings',
