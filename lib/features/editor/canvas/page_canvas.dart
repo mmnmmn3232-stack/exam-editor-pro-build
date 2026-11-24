@@ -1,4 +1,4 @@
-import 'dart:math' as math;
+undefinedundefinedimport 'dart:math' as math;
 import 'dart:ui' as ui;
 
 // ignore: deprecated_member_use
@@ -69,8 +69,6 @@ class _PageCanvasState extends State<PageCanvas> {
   ui.Size _viewportSize = ui.Size.zero;
 
   final Set<int> _pointerIds = <int>{};
-  final Map<int, ui.Offset> _pointerPositions = <int, ui.Offset>{};
-  double _zoomStartPointerDistance = 0;
   ui.Offset? _pointerDownLocal;
   ui.Offset? _lastSinglePointerPosition;
   bool _gestureActive = false;
@@ -167,7 +165,6 @@ class _PageCanvasState extends State<PageCanvas> {
       _pointerDownLocal = event.localPosition;
     }
     _pointerIds.add(event.pointer);
-    _pointerPositions[event.pointer] = event.localPosition;
   }
 
   void _handlePointerMove(PointerMoveEvent event) {
@@ -205,7 +202,6 @@ class _PageCanvasState extends State<PageCanvas> {
     // Keep gesture focal points in GestureDetector's coordinate space.
     // Listener-local positions may diverge under transformed ancestors.
     _zoomStartFocalPoint = details.localFocalPoint;
-    _zoomStartPointerDistance = 0;
     _lastSinglePointerPosition = details.localFocalPoint;
     _activeElementId = null;
     _startRect = null;
