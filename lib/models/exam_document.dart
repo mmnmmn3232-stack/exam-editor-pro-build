@@ -83,6 +83,7 @@ class ExamSheetSettings {
     this.gradeTotalTitle = 'المجموع',
     this.gradeQuestionMarkTitle = 'درجة السؤال',
     this.gradeObtainedMarkTitle = 'الدرجة المستحقة',
+    this.questionGrades = const [],
     this.studentNameLabel = 'اسم الطالب:',
     this.managerName = 'محسن هيثم العمري',
     this.teacherName = '',
@@ -105,6 +106,8 @@ class ExamSheetSettings {
   final String gradeTotalTitle;
   final String gradeQuestionMarkTitle;
   final String gradeObtainedMarkTitle;
+  /// Integer-only marks keyed by visible question order; null means not entered.
+  final List<int?> questionGrades;
   final String studentNameLabel;
   final String managerName;
   final String teacherName;
@@ -127,6 +130,7 @@ class ExamSheetSettings {
     'grade_total_title': gradeTotalTitle,
     'grade_question_mark_title': gradeQuestionMarkTitle,
     'grade_obtained_mark_title': gradeObtainedMarkTitle,
+    'question_grades': questionGrades,
     'student_name_label': studentNameLabel,
     'manager_name': managerName,
     'teacher_name': teacherName,
@@ -178,6 +182,13 @@ class ExamSheetSettings {
       gradeTotalTitle: map['grade_total_title'] as String? ?? 'المجموع',
       gradeQuestionMarkTitle: map['grade_question_mark_title'] as String? ?? 'درجة السؤال',
       gradeObtainedMarkTitle: map['grade_obtained_mark_title'] as String? ?? 'الدرجة المستحقة',
+      questionGrades: (map['question_grades'] as List<dynamic>? ?? const [])
+          .map((value) => value is int
+              ? value
+              : value is num && value == value.roundToDouble()
+                  ? value.toInt()
+                  : int.tryParse(value?.toString() ?? ''))
+          .toList(),
       studentNameLabel: map['student_name_label'] as String? ?? 'اسم الطالب:',
       managerName: map['manager_name'] as String? ?? 'محسن هيثم العمري',
       teacherName: map['teacher_name'] as String? ?? '',

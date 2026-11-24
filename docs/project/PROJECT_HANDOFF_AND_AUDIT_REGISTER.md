@@ -158,9 +158,9 @@ Recheck PR states before relying on these counts in a later session; GitHub stat
 ### Issue #3 — template layout/coordinates
 Still administratively open in GitHub. The issue body describes the historical coordinate/text placement problems. The user has since confirmed that the reference build installed on their handset has the positions corrected and has been practically tested. Treat the technical fix as user-confirmed complete for the baseline. Do not reopen the geometry work merely because Issue #3 remains open. An administrative closure/comment may be proposed later, but do not change the issue without permission.
 
-### Issue #22 — question grade inputs
-Still open and explicitly planned for a later build. Do not claim it is implemented.
-The code on `main` includes `lib/widgets/exam_grade_grid.dart` and `test/exam_grade_grid_test.dart`. These establish fixed cell rectangles, label positions/ordinal continuation, and geometry/label tests. They do **not** establish independent editable grade fields, integer-only validation, automatic sum, Arabic singular/plural wording, or persistence/reload of seven values. Preserve the row 3 blank cells and the approved grid geometry. This is not student grade management.
+### Issue #22 — GRADING_AND_MULTI_PAGE_TOTAL
+The owner explicitly activated the reserved handset-build trigger on 2026-11-24 and authorized implementation in the next APK build on PR #29. The package is in implementation/CI validation; do not describe it as accepted until the exact commit passes CI and the installed APK passes handset/PDF checks.
+Scope remains limited to the exam formatting page: one integer-only input per effective question slot, persisted and restored with the exam; automatic overall sum with Arabic degree wording; Q14 excluded on the final page of a two-page exam and Q21 excluded on the final page of a three-page exam; the penultimate final-page value cell carries «المجموع» and the last cell carries the whole-exam total. Single-page exams retain all seven question slots and existing total placement. Keep approved grid geometry, all row-three cells blank, and do not add student grade management or alter protected template artwork.
 
 ### README
 `README.md` on `main` is stale relative to approved requirements 1.2. It still contains the old instruction phrase using «عن» and outdated school/template identity text. This is a documentation inconsistency only; no template change is authorized by it. Do not edit README without explicit permission.

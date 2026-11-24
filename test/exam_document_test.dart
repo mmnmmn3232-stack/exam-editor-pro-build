@@ -57,6 +57,7 @@ void main() {
         logoPath: '/temporary/school-logo.png',
         managerName: 'مدير تجريبي',
         teacherName: 'معلم تجريبي',
+        questionGrades: [1, 2, null, 4, 5, 6, 7],
         showWatermark: false,
       ),
     );
@@ -76,6 +77,7 @@ void main() {
     expect(restored.sheetSettings.logoPath, original.sheetSettings.logoPath);
     expect(restored.sheetSettings.managerName, 'مدير تجريبي');
     expect(restored.sheetSettings.teacherName, 'معلم تجريبي');
+    expect(restored.sheetSettings.questionGrades, [1, 2, null, 4, 5, 6, 7]);
     expect(restored.sheetSettings.showWatermark, isFalse);
   });
 

@@ -1,7 +1,10 @@
+import 'dart:math' as math;
+
 import 'package:flutter/painting.dart';
 
 /// Logical score-grid layout in 595 x 842 A4 points.
 /// Logical cell order is right-to-left, then top-to-bottom.
+/// Geometry is the approved template geometry and must not be altered.
 class ExamGradeGridLayout {
   ExamGradeGridLayout._();
 
@@ -28,36 +31,79 @@ class ExamGradeGridLayout {
     final columnFromRight = logicalCellIndex % 9;
     final physicalColumn = 8 - columnFromRight;
     final bounds = _physicalColumns[physicalColumn];
-    return Rect.fromLTRB(
-      bounds[0],
-      _rowTops[row],
-      bounds[1],
-      _rowBottoms[row],
-    );
+    return Rect.fromLTRB(bounds[0], _rowTops[row], bounds[1], _rowBottoms[row]);
+  }
+
+  static int effectiveGradeCount(int questionCount, int pageCount) {
+    if (questionCount <= 0 || pageCount <= 0) return 0;
+    final capacity = pageCount == 1 ? 7 : math.min(21, pageCount * 7 - 1).toInt();
+    return math.min(questionCount, capacity).toInt();
   }
 
   static List<String> labelsForPage(
     int pageNumber, {
+    int totalPages = 1,
+    int questionCount = 7,
     bool isEnglish = false,
     String questionTitle = 'السؤال',
     String totalTitle = 'المجموع',
     String questionMarkTitle = 'درجة السؤال',
     String obtainedMarkTitle = 'الدرجة المستحقة',
   }) {
-    if (pageNumber < 1) {
+    if (pageNumber < 1) throw ArgumentError.value(pageNumber, 'pageNumber');
+    if (totalPages < pageNumber) throw ArgumentError.value(totalPages, 'totalPages');
+    final firstOrdinal = (pageNumber - 1) * 7 + 1;
+    final isFinalMultiPage = totalPages > 1 && pageNumber == totalPages;
+    final questionSlots = isFinalMultiPage ? 6 : 7;
+    final labels = List<String>.filled(27, '');
+    labels[0] = questionTitle;
+    for (var slot = 0; slot < questionSlots; slot++) {
+      final ordinal = firstOrdinal + slot;
+      if (ordinal <= questionCount) labels[slot + 1] = ordinalWord(ordinal);
+    }
+    labels[8] = totalTitle;
+    labels[9] = questionMarkTitle;
+    labels[18] = obtainedMarkTitle;
+    return labels;
+  }
+
+  static List<String> valuesForPage(
+    int pageNumber, {
+    required int totalPages,
+    required List<int?> questionGrades,
+    String totalTitle = 'المجموع',
+  }) {
+    if (pageNumber < 1 || pageNumber > totalPages) {
       throw ArgumentError.value(pageNumber, 'pageNumber');
     }
-    final firstOrdinal = (pageNumber - 1) * 7 + 1;
-    return [
-      questionTitle,
-      for (var ordinal = firstOrdinal; ordinal < firstOrdinal + 7; ordinal++)
-        ordinalWord(ordinal, isEnglish: false),
-      totalTitle,
-      questionMarkTitle,
-      '', '', '', '', '', '', '', '',
-      obtainedMarkTitle,
-      '', '', '', '', '', '', '', '',
-    ];
+    final values = List<String>.filled(27, '');
+    final firstGradeIndex = (pageNumber - 1) * 7;
+    final isFinalMultiPage = totalPages > 1 && pageNumber == totalPages;
+    final visibleQuestionSlots = isFinalMultiPage ? 6 : 7;
+    for (var slot = 0; slot < visibleQuestionSlots; slot++) {
+      final gradeIndex = firstGradeIndex + slot;
+      if (gradeIndex < questionGrades.length) {
+        final value = questionGrades[gradeIndex];
+        if (value != null) values[10 + slot] = value.toString();
+      }
+    }
+    if (totalPages == 1 || isFinalMultiPage) {
+      final total = questionGrades.whereType<int>().fold<int>(0, (sum, value) => sum + value);
+      final hasAnyGrade = questionGrades.any((value) => value != null);
+      if (isFinalMultiPage) values[16] = totalTitle;
+      if (hasAnyGrade) values[17] = formatTotal(total);
+    }
+    return values;
+  }
+
+  static String formatTotal(int total) => '$total ${gradeUnit(total)}';
+
+  static String gradeUnit(int value) {
+    final lastTwo = value.abs() % 100;
+    if (lastTwo == 1) return 'درجة واحدة';
+    if (lastTwo == 2) return 'درجتان';
+    if (lastTwo >= 3 && lastTwo <= 10) return 'درجات';
+    return 'درجة';
   }
 
   static String ordinalWord(int number, {bool isEnglish = false}) {
