@@ -1037,3 +1037,41 @@ These are **two separate observed symptoms**, not established causes of the orig
 - Continue the existing numeric TextPainter/RenderParagraph comparison. Do not substitute visual inspection for line metrics or word-box measurements.
 - Track BiDi ordering and equation visibility independently. Do not combine the three symptoms into one root cause without experimental evidence.
 - No production changes are authorized by these observations.
+
+
+## CI #666 completion and TextPainter style-matrix evidence — 2026-11-24
+
+### Run status and repair
+- CI #666, run `45013397099`, associated with `aa6dc39d5ca076f4198bf9b7d36550f5555f6`, completed **failure** at Analyze. The diagnostic-only Dart logging/interpolation syntax prevented Test and Build from running; no production failure was exercised.
+- Test-only syntax repair: commit `7883f274d21c0ab10cf00c4d19098ddaf66dddcb`. CI #669, run `45013735020`, job `137181458381`, completed **success**: Analyze, Test (42 passed), Build APK, and upload all succeeded.
+- PR #27 remains **open/draft/unmerged**. No production files changed.
+
+### CI #669 style matrix (width 437, Arial 15)
+The live RenderParagraph and matched TextPainter line metrics were identical. The arrays below are `left/width` by line; baseline is the first line baseline with the per-line increment, and height is per line.
+
+| Fixture / variant | Lines | left/width by line | Baseline / height |
+|---|---:|---|---|
+| T05-02 live / matched / paragraph-style plain span | 6 | 47/390; 55.75/381.25; 116.75/320.25; 29.25/407.75; 92/345; 92/345 | 14.88 + 22/line; h=22 |
+| T05-02 manual baseline | 6 | 47/390; 62/375; 122/315; 32/405; 92/345; 92/345 | 16.56 + 22/line; h=22 |
+| T05-02 letterSpacing 0.3 only | 6 | 47/390; 54.50/382.50; 115.70/321.30; 28.70/408.30; 92/345; 92/345 | 16.56 + 22/line; h=22 |
+| T05-02 height 1.4 only | 6 | same as manual baseline | 15.75 + 21/line; h=21 |
+| T05-02 letterSpacing 0.3 + height 1.4 | 6 | same as letterSpacing-only | 15.75 + 21/line; h=21 |
+| T05-03 live / matched / paragraph-style plain span | 5 | 44.25/392.75; 88.50/348.50; 31/406; 91.25/345.75; 271/166 | 14.88 + 22/line; h=22 |
+| T05-03 manual baseline | 5 | 2/435; 32/405; 92/345; 32/405; 377/60 | 16.56 + 22/line; h=22 |
+| T05-03 letterSpacing 0.3 only | 5 | 43.70/393.30; 87.80/349.20; 30.80/406.20; 91.10/345.90; 270.80/166.20 | 16.56 + 22/line; h=22 |
+| T05-03 height 1.4 only | 5 | same as manual baseline | 15.75 + 21/line; h=21 |
+| T05-03 letterSpacing 0.3 + height 1.4 | 5 | same as letterSpacing-only | 15.75 + 21/line; h=21 |
+
+### Representative punctuation selection boxes
+Coordinates are `(left,top-right,bottom)`; the plain-span paragraph-style variant matched the live boxes exactly.
+
+- T05-02 comma index 68: live `(345.50,47.63-360.75,62.63)`; manual `(347.00,49.31-362.00,64.31)`; letterSpacing-only `(345.20,49.31-360.50,64.31)`; height-only `(347.00,46.50-362.00,61.50)`; combined `(345.20,46.50-360.50,61.50)`.
+- T05-03 period index 55 / quote index 56: live `(361.00,47.63-376.00,62.63)` / `(346.00,47.63-361.00,62.63)`; manual `(47.00,27.31-62.00,42.31)` / `(32.00,27.31-47.00,42.31)`; letterSpacing-only `(360.80,49.31-375.80,64.31)` / `(345.80,49.31-360.80,64.31)`; height-only `(47.00,25.50-62.00,40.50)` / `(32.00,25.50-47.00,40.50)`; combined `(360.80,46.50-375.80,61.50)` / `(345.80,46.50-360.80,61.50)`.
+
+### Interpretation and later factorial evidence
+- The #669 screening shows letterSpacing 0.3 corrects the major horizontal wrapping/position differences, especially T05-03, but does not by itself reproduce the live vertical placement. Height 1.4 alone changes vertical metrics but leaves the manual wrapping pattern. Combining the two still leaves a vertical offset. Applying the paragraph's effective style to a plain span reproduces the live/matched metrics and punctuation boxes exactly.
+- CI #747, run `45071654352`, job `137359720727`, completed successfully with **107 tests passed**. Its 2^4 style-factorial screen (font sizes 15 and 18) recorded mask 10 (`letterSpacing + leadingDistribution.even`) with zero probe, horizontal, vertical, and shape differences for both T05 fixtures at both sizes. LetterSpacing-only removed horizontal differences but left vertical differences. Treat this as a controlled screening result, not a complete production-path causal proof.
+- The same run logged the RenderParagraph source span as one root TextSpan (150 chars for T05-02, 114 for T05-03), `children=null`, with effective Arial 15, letterSpacing 0.3, alphabetic baseline, height 1.4, and even leading distribution. This is direct evidence about that diagnostic widget's span tree; it does not establish every production widget tree.
+- The branch now contains explicit A-B-A letterSpacing probes and original-tree / flattened-span / parent-style-child-inheritance comparisons. These were not present in the #747 tested commit `8fb06e81cd4ceca27e78a2516f6c0d3bce3d7070`, so #747 is not evidence that those confirmatory assertions passed.
+- Strengthened the test-only A-B-A control in commit `8ef414bb84c77da199b0cc534a0d219db56577c0`: it now copies the effective metric-affecting TextStyle properties and asserts ON matches the original paragraph signature while OFF differs, with OFF-A/OFF-B repeatability and flattened/inherited parity retained. At the last check, no CI run/status had yet appeared for this new commit; keep this verification pending.
+- Root cause remains **UNCONFIRMED**. No production edits; no PR merge. Next step: verify CI for `8ef414bb84c77da199b0cc534a0d219db56577c0`, inspect A-B-A and span/inheritance logs, and correct only test diagnostics if needed.
