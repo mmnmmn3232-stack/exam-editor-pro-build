@@ -893,3 +893,14 @@ Run #724: https://github.com/Xhdkxnnd/exam-editor-pro/actions/runs/45056275413
 - يبقى اضطراب BiDi واختفاء `A+B=C` مسارين مستقلين لإعادة الإنتاج والتحقيق.
 - لا دمج بين هذه الأعراض ولا إعلان عن سبب جذري مشترك دون دليل تجريبي.
 - لا تعديل على كود الإنتاج بناءً على هذه الملاحظات وحدها.
+
+
+## Handoff checkpoint — CI #666 matrix resolved; A-B-A verification pending (2026-11-24)
+
+- #666 (`45013397099`, commit `aa6dc39d5ca076f4198bf9b7d36550f5555f6)) failed only at Analyze due to test-log syntax. Test-only fix `7883f274d21c0ab10cf00c4d19098ddaf66dddcb`; #669 (`45013735020`, job `137181458381`) passed Analyze, 42 tests, APK build, and upload.
+- #669 matrix (T05-02/T05-03, width 437): manual baseline uses line baselines 16.56 + 22/line (h=22); height 1.4 changes this to 15.75 + 21/line (h=21) but does not fix widths. LetterSpacing 0.3 fixes the horizontal line widths, especially T05-03, but keeps baseline 16.56 + 22/line. Combining letterSpacing + height fixes widths but leaves a vertical offset. Applying the paragraph's effective style to a plain span exactly matches live/matched RenderParagraph.
+- Key punctuation: T05-02 comma @68 is live `(345.50,47.63-360.75,62.63)`; manual `(347,49.31-362,64.31)`; letterSpacing-only `(345.20,49.31-360.50,64.31)`; height-only `(347,46.50-362,61.50)`; combined `(345.20,46.50-360.50,61.50)`. T05-03 period @55 and quote @56 move from manual line 2 at y=27.31 to the live line 3 at y=47.63 with letterSpacing; letterSpacing-only remains 1.68 px lower than live, while combined height moves them to y=46.50 (1.13 px above live).
+- #747 (`45071654352`, job `137359720727`) passed 107 tests. The 2^4 factorial screen found `letterSpacing + leadingDistribution.even` with zero measured diffs for T05-02/T05-03 at font sizes 15 and 18. LetterSpacing alone removed horizontal diffs but not vertical diffs. This is screening evidence, not final causal proof.
+- #747 logged the original paragraph span as a single TextSpan with no children and effective style Arial 15 / letterSpacing 0.3 / alphabetic baseline / height 1.4 / even leading. Its test printed the span tree, but did not execute the later A-B-A/flattened/inherited assertions.
+- Test-only commit `8ef414bb84c77da199b0cc534a0d219db56577c0` strengthens the A-B-A probe: OFF-A/ON/OFF-B, fixed height and leading, copies metric-affecting style properties, asserts ON equals the original paragraph signature and OFF differs, then checks flattened and inherited-span signatures against the original. No CI run/status was visible at the last check. Verify this commit's CI and inspect its confirmatory logs before closing the investigation.
+- PR #27 remains open/draft/unmerged. No production code changes. Root cause remains **UNCONFIRMED**.
