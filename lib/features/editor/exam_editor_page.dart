@@ -23,6 +23,7 @@ import '../../data/exam_database.dart';
 import '../../models/exam_document.dart';
 import 'exam_management_pages.dart';
 import '../../widgets/exam_paper_template.dart';
+import '../../widgets/exam_grade_grid.dart';
 import 'question_layout.dart';
 import 'question_side_panels.dart';
 import 'math_symbol_picker.dart';
@@ -1071,7 +1072,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
         // The score grid has seven question slots plus the overall-total slot.
         // Seven is a page capacity ceiling, not a fixed allocation: shorter
         // pages keep their unused slots blank.
-        if ((questionsOnPage >= 7 ||
+        if ((questionsOnPage >= ExamGradeGridLayout.maxQuestionSlotsPerPage ||
              cursorY + segment.height > _questionBottomY) &&
             cursorY > _questionStartY) {
           pageIndex++;
