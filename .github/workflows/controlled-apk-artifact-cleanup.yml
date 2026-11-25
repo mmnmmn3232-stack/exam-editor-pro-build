@@ -1,0 +1,306 @@
+name: Controlled APK Artifact Cleanup
+
+on:
+  workflow_dispatch:
+    inputs:
+      execute_deletion:
+        description: "False = validate only; true = perform deletion after all safeguards pass"
+        required: true
+        type: boolean
+        default: false
+      confirmation:
+        description: 'Required only for deletion: type DELETE-162-APK-ARTIFACTS'
+        required: false
+        type: string
+
+permissions:
+  actions: write
+
+concurrency:
+  group: controlled-apk-artifact-cleanup
+  cancel-in-progress: false
+
+jobs:
+  validate-and-optionally-delete:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Revalidate exact allowlist and optionally delete APK artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          EXECUTE_DELETION: ${{ inputs.execute_deletion }}
+          CONFIRMATION: ${{ inputs.confirmation }}
+        run: |
+          python3 <<'PY'
+          import json
+          import os
+          import sys
+          import time
+          import urllib.error
+          import urllib.request
+
+          REPO = os.environ["REPOSITORY"]
+          TOKEN = os.environ["GH_TOKEN"]
+          EXECUTE = os.environ["EXECUTE_DELETION"].lower() == "true"
+          CONFIRMATION = os.environ.get("CONFIRMATION", "")
+
+          # Immutable allowlist captured from the complete, successful audit run 45420841986.
+          EXPECTED_IDS = {
+          14278712995,
+          14283450766,
+          14286111387,
+          14289021760,
+          14291765665,
+          14293293726,
+          14293924706,
+          14296961137,
+          14311477042,
+          14311749576,
+          14313677530,
+          14314294063,
+          14316862717,
+          14318338108,
+          14322870709,
+          14324549900,
+          14328482455,
+          14329587751,
+          14332358102,
+          14334791448,
+          14337194397,
+          14340772300,
+          14342287446,
+          14343484441,
+          14346492610,
+          14357763661,
+          14359505992,
+          14359719403,
+          14371839186,
+          14378952823,
+          14379738764,
+          14380792402,
+          14381542379,
+          14381619387,
+          14381830889,
+          14382864772,
+          14383196406,
+          14415586113,
+          14417852657,
+          14417880660,
+          14421308417,
+          14423863793,
+          14424301458,
+          14430008318,
+          14433313127,
+          14435588001,
+          14436589290,
+          14438129882,
+          14449130065,
+          14453491391,
+          14454367843,
+          14454792504,
+          14459163714,
+          14459201565,
+          14554240463,
+          14556212904,
+          14565177735,
+          14566847744,
+          14568641083,
+          14569650702,
+          14579586553,
+          14581889167,
+          14597615671,
+          14599808452,
+          14602484200,
+          14602525215,
+          14604909777,
+          14607375132,
+          14608717893,
+          14610331356,
+          14612550371,
+          14617519128,
+          14617817793,
+          14619473748,
+          14621855959,
+          14624840573,
+          14626544297,
+          14628743988,
+          14630932179,
+          14633145471,
+          14640159076,
+          14650056125,
+          14651031875,
+          14652485993,
+          14652601565,
+          14653208341,
+          14655179702,
+          14656074765,
+          14656581525,
+          14658045577,
+          14659210013,
+          14661563944,
+          14662927938,
+          14663304205,
+          14668726716,
+          14704234702,
+          14707415294,
+          14707494821,
+          14708862030,
+          14709797899,
+          14712717752,
+          14715494998,
+          14716110450,
+          14716569815,
+          14716862141,
+          14717083124,
+          14717098521,
+          14720090534,
+          14723386073,
+          14730240243,
+          14730398158,
+          14730542240,
+          14733302673,
+          14745883427,
+          14747023056,
+          14747523991,
+          14747630263,
+          14749040629,
+          14749138091,
+          14749275448,
+          14749381104,
+          14749923053,
+          14750531037,
+          14750536877,
+          14750763167,
+          14750834403,
+          14751819169,
+          14752264694,
+          14752562143,
+          14752758679,
+          14752880966,
+          14754318838,
+          14754874583,
+          14756565230,
+          14763261531,
+          14763708228,
+          14764166077,
+          14765096963,
+          14765856295,
+          14766967089,
+          14767832742,
+          14768154468,
+          14769800851,
+          14770850057,
+          14771981523,
+          14772840278,
+          14773680265,
+          14773798524,
+          14775060229,
+          14775209360,
+          14776243463,
+          14777325610,
+          14777464239,
+          14777792190,
+          14785122786,
+          14792625530,
+          14792927574,
+          14793999825,
+          14797285378,
+          14798001974,
+          14798982412,
+          14799757685,
+          }
+          PROTECTED_IDS = {14427243844, 14633443858}
+          PROTECTED_RUN_NUMBERS = {318, 492, 881}
+          EXPECTED_NAME = "professional-exam-editor-apk"
+          EXPECTED_WORKFLOW_NAME = "Flutter CI"
+          EXPECTED_WORKFLOW_PATH = ".github/workflows/flutter-ci.yml"
+
+          if len(EXPECTED_IDS) != 162 or EXPECTED_IDS & PROTECTED_IDS:
+              raise SystemExit("SAFETY STOP: embedded allowlist is invalid.")
+
+          API = "https://api.github.com"
+          headers = {
+              "Accept": "application/vnd.github+json",
+              "Authorization": f"Bearer {TOKEN}",
+              "X-GitHub-Api-Version": "2022-11-28",
+              "User-Agent": "Exam-Editor-Pro-controlled-cleanup"
+          }
+
+          def request(path, method="GET"):
+              req = urllib.request.Request(API + path, headers=headers, method=method)
+              try:
+                  with urllib.request.urlopen(req, timeout=30) as response:
+                      body = response.read()
+                      return response.status, json.loads(body) if body else None
+              except urllib.error.HTTPError as exc:
+                  detail = exc.read().decode("utf-8", "replace")
+                  raise RuntimeError(f"GitHub API {exc.code} for {path}: {detail}") from exc
+
+          # Enumerate all currently visible artifacts. Do not rely on the audit snapshot alone.
+          current = {}
+          page = 1
+          while True:
+              _, payload = request(f"/repos/{REPO}/actions/artifacts?per_page=100&page={page}")
+              batch = payload.get("artifacts", [])
+              for artifact in batch:
+                  current[int(artifact["id"])] = artifact
+              if len(batch) < 100:
+                  break
+              page += 1
+
+          missing = sorted(EXPECTED_IDS - current.keys())
+          if missing:
+              raise SystemExit(f"SAFETY STOP: {len(missing)} allowlisted artifacts are missing; inventory changed.")
+
+          # Validate every candidate before deleting any of them.
+          validated = []
+          for artifact_id in sorted(EXPECTED_IDS):
+              artifact = current[artifact_id]
+              if artifact_id in PROTECTED_IDS:
+                  raise SystemExit(f"SAFETY STOP: protected artifact {artifact_id} entered deletion allowlist.")
+              if artifact.get("name") != EXPECTED_NAME:
+                  raise SystemExit(f"SAFETY STOP: artifact {artifact_id} name mismatch.")
+              if artifact.get("expired") is True:
+                  raise SystemExit(f"SAFETY STOP: artifact {artifact_id} is already expired.")
+              workflow_run = artifact.get("workflow_run") or {}
+              run_id = workflow_run.get("id")
+              if not run_id:
+                  raise SystemExit(f"SAFETY STOP: artifact {artifact_id} has no originating run ID.")
+
+              _, run = request(f"/repos/{REPO}/actions/runs/{run_id}")
+              run_number = int(run.get("run_number", -1))
+              if run_number in PROTECTED_RUN_NUMBERS:
+                  raise SystemExit(f"SAFETY STOP: artifact {artifact_id} belongs to protected run #{run_number}.")
+              if run.get("name") != EXPECTED_WORKFLOW_NAME:
+                  raise SystemExit(f"SAFETY STOP: artifact {artifact_id} workflow name mismatch.")
+              if run.get("path") != EXPECTED_WORKFLOW_PATH:
+                  raise SystemExit(f"SAFETY STOP: artifact {artifact_id} workflow path mismatch.")
+              if run.get("conclusion") != "success":
+                  raise SystemExit(f"SAFETY STOP: artifact {artifact_id} originating run is not successful.")
+              validated.append((artifact_id, run_number, int(artifact.get("size_in_bytes", 0))))
+
+          if len(validated) != 162:
+              raise SystemExit("SAFETY STOP: validated count is not exactly 162.")
+
+          total_bytes = sum(item[2] for item in validated)
+          print(f"VALIDATION PASSED: {len(validated)} exact APK artifacts.")
+          print(f"Validated size: {total_bytes} bytes ({total_bytes / 1024 / 1024:.2f} MiB).")
+          print("Protected artifacts remain excluded: 14427243844 and 14633443858.")
+          print("Only artifact archives are in scope; workflow runs, test steps, logs, source code, and repository files are untouched.")
+
+          if not EXECUTE:
+              print("DRY RUN ONLY: no artifacts were deleted. Set execute_deletion=true and provide the exact confirmation phrase to execute.")
+              sys.exit(0)
+
+          if CONFIRMATION != "DELETE-162-APK-ARTIFACTS":
+              raise SystemExit("SAFETY STOP: exact deletion confirmation phrase was not supplied.")
+
+          deleted = []
+          for artifact_id, run_number, size in validated:
+              request(f"/repos/{REPO}/actions/artifacts/{artifact_id}", method="DELETE")
+              deleted.append(artifact_id)
+              print(f"DELETED artifact_id={artifact_id} run_number={run_number} size_bytes={size}")
+
+          print(f"DELETION COMPLETE: {len(deleted)} of 162 allowlisted APK artifacts deleted.")
+          PY
