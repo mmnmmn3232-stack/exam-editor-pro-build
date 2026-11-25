@@ -1,8 +1,8 @@
 /// Pure pagination planner for logical exam questions.
 ///
 /// A question is an indivisible unit. Its complete measured height is checked
-/// against the remaining page space; if it does not fit, it starts at the top
-/// of the next page. Question count is never a pagination constraint.
+/// against the remaining page space; if it does not fit, or the page already
+/// has seven questions, it starts at the top of the next page.
 class QuestionPagePlacement {
   const QuestionPagePlacement({required this.pageIndex, required this.y});
   final int pageIndex;
@@ -18,8 +18,9 @@ class QuestionPageFlow {
     required double bottomY,
     required double gap,
     int maxPages = 3,
+    int maxQuestionsPerPage = 7,
   }) {
-    if (startY < 0 || bottomY <= startY || gap < 0 || maxPages < 1) {
+    if (startY < 0 || bottomY <= startY || gap < 0 || maxPages < 1 || maxQuestionsPerPage < 1) {
       throw ArgumentError('Invalid question page layout constraints.');
     }
 
@@ -32,22 +33,23 @@ class QuestionPageFlow {
     final placements = <QuestionPagePlacement>[];
     var pageIndex = 0;
     var cursorY = startY;
-    var hasQuestionOnPage = false;
+    var questionsOnPage = 0;
 
     for (final height in questionHeights) {
       // Reserve the complete question before placement. Never split it.
-      if (hasQuestionOnPage && cursorY + height > bottomY) {
+      if (questionsOnPage > 0 &&
+          (questionsOnPage >= maxQuestionsPerPage || cursorY + height > bottomY)) {
         pageIndex++;
         if (pageIndex >= maxPages) {
           throw StateError('Questions exceed the available page count.');
         }
         cursorY = startY;
-        hasQuestionOnPage = false;
+        questionsOnPage = 0;
       }
 
       placements.add(QuestionPagePlacement(pageIndex: pageIndex, y: cursorY));
       cursorY += height + gap;
-      hasQuestionOnPage = true;
+      questionsOnPage++;
     }
 
     return placements;
