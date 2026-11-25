@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:path/path.dart' as p;
 import 'package:sqflite/sqflite.dart' show databaseFactory, getDatabasesPath;
 import 'package:sqflite_common/sqlite_api.dart' show ConflictAlgorithm, Database, DatabaseFactory, OpenDatabaseOptions;
