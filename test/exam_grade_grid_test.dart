@@ -159,6 +159,82 @@ void main() {
     expect(single[17], '10 درجات');
   });
 
+  test('three-page numbering remains continuous and includes questions 14 and 21', () {
+    final pageTwo = ExamGradeGridLayout.labelsForPage(
+      2,
+      totalPages: 3,
+      questionOrdinals: [6, 7, 8, 9, 10, 11, 12],
+      totalTitle: 'المجموع',
+    );
+    final finalPage = ExamGradeGridLayout.labelsForPage(
+      3,
+      totalPages: 3,
+      questionOrdinals: [15, 16, 17, 18, 19, 20, 21],
+      totalTitle: 'المجموع',
+    );
+    expect(pageTwo.skip(1).take(7), [
+      'السادس', 'السابع', 'الثامن', 'التاسع', 'العاشر',
+      'الحادي عشر', 'الثاني عشر',
+    ]);
+    expect(pageTwo[8], isEmpty);
+    expect(finalPage[7], 'الحادي والعشرون');
+    expect(finalPage[8], 'المجموع');
+  });
+
+  test('a moved question keeps its mark and a newly added ID has no inherited mark', () {
+    const grades = <String, int?>{
+      'existing-question': 8,
+      'deleted-question': 4,
+      'new-question': null,
+    };
+    final moved = ExamGradeGridLayout.valuesForPage(
+      2,
+      totalPages: 2,
+      questionIds: ['existing-question', 'new-question'],
+      questionGradesById: grades,
+    );
+    expect(moved[10], '8');
+    expect(moved[11], isEmpty);
+    expect(moved[17], '12 درجة');
+  });
+
+  test('legacy positional grades accept integers and can be retired after migration', () {
+    final legacy = ExamSheetSettings.fromMap({
+      'question_grades': [4, 2.5, '7', null],
+    });
+    expect(legacy.questionGrades, [4, null, 7, null]);
+    expect(legacy.copyWithQuestionGrades(const []).questionGrades, isEmpty);
+  });
+
+  test('question ID and its grade survive document save and reload', () {
+    final document = ExamDocument(
+      id: 'exam-identity-test',
+      title: 'اختبار الهوية',
+      subject: 'الرياضيات',
+      createdAt: DateTime(2026, 11, 25),
+      pages: const [
+        ExamPage(elements: [
+          ExamElement(
+            id: 'segment-q1',
+            type: 'question',
+            x: 58,
+            y: 185,
+            width: 475,
+            height: 54,
+            content: 'السؤال الأول',
+            sideLabelLeft: '6',
+            questionGroupId: 'logical-question-1',
+          ),
+        ]),
+      ],
+    );
+
+    final restored = ExamDocument.fromMap(document.toMap());
+    final question = restored.pages.single.elements.single;
+    expect(question.questionGroupId, 'logical-question-1');
+    expect(question.sideLabelLeft, '6');
+  });
+
   test('Arabic degree wording handles singular, dual, plural and compound totals', () {
     expect(ExamGradeGridLayout.formatTotal(1), '1 درجة واحدة');
     expect(ExamGradeGridLayout.formatTotal(2), '2 درجتان');
