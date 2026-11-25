@@ -418,7 +418,6 @@ void _dumpConfirmatoryStyleProbes(String fixtureId, String text, RenderParagraph
       TextStyle(
         fontFamily: effective.fontFamily ?? 'Arial',
         fontFamilyFallback: effective.fontFamilyFallback,
-        package: effective.package,
         fontSize: effective.fontSize ?? 15,
         fontWeight: effective.fontWeight ?? FontWeight.normal,
         fontStyle: effective.fontStyle ?? FontStyle.normal,
