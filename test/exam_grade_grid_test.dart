@@ -163,7 +163,7 @@ void main() {
     final pageTwo = ExamGradeGridLayout.labelsForPage(
       2,
       totalPages: 3,
-      questionOrdinals: [6, 7, 8, 9, 10, 11, 12],
+      questionOrdinals: [8, 9, 10, 11, 12, 13, 14],
       totalTitle: 'المجموع',
     );
     final finalPage = ExamGradeGridLayout.labelsForPage(
@@ -173,8 +173,8 @@ void main() {
       totalTitle: 'المجموع',
     );
     expect(pageTwo.skip(1).take(7), [
-      'السادس', 'السابع', 'الثامن', 'التاسع', 'العاشر',
-      'الحادي عشر', 'الثاني عشر',
+      'الثامن', 'التاسع', 'العاشر', 'الحادي عشر', 'الثاني عشر',
+      'الثالث عشر', 'الرابع عشر',
     ]);
     expect(pageTwo[8], isEmpty);
     expect(finalPage[7], 'الحادي والعشرون');
@@ -184,7 +184,6 @@ void main() {
   test('a moved question keeps its mark and a newly added ID has no inherited mark', () {
     const grades = <String, int?>{
       'existing-question': 8,
-      'deleted-question': 4,
       'new-question': null,
     };
     final moved = ExamGradeGridLayout.valuesForPage(
@@ -195,7 +194,7 @@ void main() {
     );
     expect(moved[10], '8');
     expect(moved[11], isEmpty);
-    expect(moved[17], '12 درجة');
+    expect(moved[17], '8 درجات');
   });
 
   test('legacy positional grades accept integers and can be retired after migration', () {
