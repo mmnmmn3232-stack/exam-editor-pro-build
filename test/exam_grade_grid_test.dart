@@ -160,7 +160,7 @@ void main() {
     expect(single[17], '10 درجات');
   });
 
-  test('three-page numbering remains continuous and includes questions 14 and 21', () {
+  test('three-page numbering remains continuous and includes questions 14 and 20', () {
     final pageTwo = ExamGradeGridLayout.labelsForPage(
       2,
       totalPages: 3,
@@ -170,7 +170,7 @@ void main() {
       3,
       totalPages: 3,
       questionOrdinals: [15, 16, 17, 18, 19, 20],
-          );
+    );
     expect(pageTwo.skip(1).take(7), [
       'الثامن', 'التاسع', 'العاشر', 'الحادي عشر', 'الثاني عشر',
       'الثالث عشر', 'الرابع عشر',
@@ -244,7 +244,6 @@ void main() {
     expect(ExamGradeGridLayout.maxQuestionSlotsPerPage, 7);
     expect(ExamGradeGridLayout.effectiveGradeCount(12, 1), 7);
     expect(ExamGradeGridLayout.effectiveGradeCount(12, 2), 12);
-    expect(ExamGradeGridLayout.effectiveGradeCount(12, 1), 12);
     final labels = ExamGradeGridLayout.labelsForPage(
       1,
       totalPages: 2,
