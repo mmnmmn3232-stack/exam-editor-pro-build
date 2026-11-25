@@ -1071,7 +1071,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
       segments.fold<double>(0, (total, segment) => total + segment.height) +
       _questionGap * (segments.length - 1),
     ).toList();
-    late final placements;
+    late final List<QuestionPagePlacement> placements;
     try {
       placements = QuestionPageFlow.layout(
         questionHeights: requiredHeights,
