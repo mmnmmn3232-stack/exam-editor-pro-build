@@ -80,7 +80,7 @@ class ExamSheetSettings {
     this.instruction = 'أجب مستعينًا بالله على جميع الأسئلة الآتية:',
     this.examTime = '',
     this.gradeQuestionTitle = 'السؤال',
-    this.gradeTotalTitle = 'المجموع',
+    this.gradeTotalTitle = 'الدرجة الكلية',
     this.gradeQuestionMarkTitle = 'درجة السؤال',
     this.gradeObtainedMarkTitle = 'الدرجة المستحقة',
     this.questionGrades = const [],
@@ -203,7 +203,9 @@ class ExamSheetSettings {
           'أجب مستعيناً بالله عن جميع الأسئلة الآتية:',
       examTime: (map['exam_time'] as String? ?? '') == 'ساعتان' ? '' : map['exam_time'] as String? ?? '',
       gradeQuestionTitle: map['grade_question_title'] as String? ?? 'السؤال',
-      gradeTotalTitle: map['grade_total_title'] as String? ?? 'المجموع',
+      gradeTotalTitle: (map['grade_total_title'] as String? ?? 'الدرجة الكلية') == 'المجموع'
+          ? 'الدرجة الكلية'
+          : map['grade_total_title'] as String? ?? 'الدرجة الكلية',
       gradeQuestionMarkTitle: map['grade_question_mark_title'] as String? ?? 'درجة السؤال',
       gradeObtainedMarkTitle: map['grade_obtained_mark_title'] as String? ?? 'الدرجة المستحقة',
       questionGrades: (map['question_grades'] as List<dynamic>? ?? const [])
