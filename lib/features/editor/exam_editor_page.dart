@@ -24,6 +24,7 @@ import '../../models/exam_document.dart';
 import 'exam_management_pages.dart';
 import '../../widgets/exam_paper_template.dart';
 import 'question_layout.dart';
+import 'question_page_flow.dart';
 import 'question_side_panels.dart';
 import 'math_symbol_picker.dart';
 import 'question_template_picker.dart';
@@ -1041,16 +1042,15 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     final rebuilt = List<List<ExamElement>>.generate(
       _pages.length, (index) => _pages[index].elements
           .where((item) => item.type != 'question').toList());
-    var pageIndex = 0;
-    var cursorY = _questionStartY;
-    var questionsOnPage = 0;
-    for (var questionIndex = 0; questionIndex < orderedGroups.length; questionIndex++) {
-      final question = orderedGroups[questionIndex];
-      final ordinalLabel = QuestionSidePanelsPainter.questionNumberLabel(
-        questionIndex + 1, isEnglish: _examLanguage == 'en');
-      List<ExamElement> segments;
-      try {
-        segments = _buildQuestionSegments(
+    final segmentsByQuestion = <List<ExamElement>>[];
+    try {
+      for (var questionIndex = 0;
+          questionIndex < orderedGroups.length;
+          questionIndex++) {
+        final question = orderedGroups[questionIndex];
+        final ordinalLabel = QuestionSidePanelsPainter.questionNumberLabel(
+          questionIndex + 1, isEnglish: _examLanguage == 'en');
+        segmentsByQuestion.add(_buildQuestionSegments(
           groupId: question.questionGroupId ?? question.id,
           content: question.content,
           fontSize: question.fontSize ?? 15,
@@ -1058,37 +1058,48 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
           alignment: question.textAlignment,
           questionNumberLabel: ordinalLabel,
           sideLabelLeft: question.sideLabelLeft,
-        );
-      } on StateError catch (error) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(error.message)),
-        );
-        return;
+        ));
       }
-      // Place each logical question atomically: reserve its complete height
-      // before adding any part. If it does not fit, move the whole question.
-      final requiredHeight = segments.fold<double>(
-        0, (total, segment) => total + segment.height,
-      ) + _questionGap * (segments.length - 1);
-      if ((questionsOnPage >= 7 ||
-           cursorY + requiredHeight > _questionBottomY) &&
-          cursorY > _questionStartY) {
-        pageIndex++;
-        cursorY = _questionStartY;
-        questionsOnPage = 0;
-      }
-      if (pageIndex >= rebuilt.length) {
-        if (pageIndex >= 3) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('تجاوزت الأسئلة مساحة الصفحات الثلاث؛ لم يُحفظ التعديل ولم يُحذف أي محتوى.')),
-          );
-          return;
-        }
+    } on StateError catch (error) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(error.message)),
+      );
+      return;
+    }
+
+    final requiredHeights = segmentsByQuestion.map((segments) =>
+      segments.fold<double>(0, (total, segment) => total + segment.height) +
+      _questionGap * (segments.length - 1),
+    ).toList();
+    late final placements;
+    try {
+      placements = QuestionPageFlow.layout(
+        questionHeights: requiredHeights,
+        startY: _questionStartY,
+        bottomY: _questionBottomY,
+        gap: _questionGap,
+        maxQuestionsPerPage: 7,
+        maxPages: 3,
+      );
+    } on StateError catch (error) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(error.message)),
+      );
+      return;
+    }
+
+    for (var questionIndex = 0;
+        questionIndex < segmentsByQuestion.length;
+        questionIndex++) {
+      final segments = segmentsByQuestion[questionIndex];
+      final placement = placements[questionIndex];
+      var cursorY = placement.y;
+      while (placement.pageIndex >= rebuilt.length) {
         rebuilt.add(<ExamElement>[]);
       }
-      // Keep all segments (currently one complete element) on the same page.
+      // Every segment of one logical question is committed to one page.
       for (final segment in segments) {
-        rebuilt[pageIndex].add(ExamElement(
+        rebuilt[placement.pageIndex].add(ExamElement(
           id: segment.id, type: segment.type, x: segment.x, y: cursorY,
           width: segment.width, height: segment.height, content: segment.content,
           fontSize: segment.fontSize, isBold: segment.isBold,
@@ -1100,8 +1111,6 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
         ));
         cursorY += segment.height + _questionGap;
       }
-      // The score grid counts logical questions, not visual segments.
-      questionsOnPage++;
     }
     setState(() {
       _pages = List.generate(rebuilt.length, (index) {
