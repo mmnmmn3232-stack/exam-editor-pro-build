@@ -45,6 +45,14 @@ void main() {
     questionGroupId: id,
   );
 
+  Future<void> reopenDatabase() async {
+    await database.close();
+    database = ExamDatabase.forTesting(
+      factory: databaseFactoryFfi,
+      databasePath: p.join(directory.path, 'editor.db'),
+    );
+  }
+
   Future<void> openEditor(
     WidgetTester tester,
     ExamDocument document,
@@ -105,6 +113,7 @@ void main() {
       await tester.tap(find.byTooltip('حذف السؤال').first);
       await tester.pumpAndSettle();
 
+      await reopenDatabase();
       saved = (await database.all()).single;
       final remaining = saved.pages
           .expand((page) => page.elements)
@@ -168,6 +177,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
+      await reopenDatabase();
       final saved = (await database.all()).single;
       expect(saved.pages, hasLength(1),
           reason: 'The now-empty trailing page must be compacted after reflow.');
@@ -255,6 +265,7 @@ void main() {
       await tester.tap(find.text('حفظ السؤال'));
       await tester.pumpAndSettle();
 
+      await reopenDatabase();
       final saved = (await database.all()).single;
       expect(saved.pages, hasLength(2));
       final firstPageQuestions = saved.pages[0].elements
