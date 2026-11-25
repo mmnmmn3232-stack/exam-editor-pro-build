@@ -969,7 +969,11 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     }).toList();
 
     if (legacyGrades.isNotEmpty) {
-      _sheetSettings = _sheetSettings.copyWithQuestionGrades(const []);
+      // Retain any legacy tail that has no corresponding logical question yet.
+      // Never discard an old grade merely because the current document has
+      // fewer questions than the legacy positional array.
+      final remainingLegacy = legacyGrades.skip(questions.length).toList();
+      _sheetSettings = _sheetSettings.copyWithQuestionGrades(remainingLegacy);
       changed = true;
     }
     if (!changed) return;
@@ -1041,6 +1045,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
           .where((item) => item.type != 'question').toList());
     var pageIndex = 0;
     var cursorY = _questionStartY;
+    var questionsOnPage = 0;
     for (var questionIndex = 0; questionIndex < orderedGroups.length; questionIndex++) {
       final question = orderedGroups[questionIndex];
       final ordinalLabel = QuestionSidePanelsPainter.questionNumberLabel(
@@ -1063,9 +1068,15 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
         return;
       }
       for (final segment in segments) {
-        if (cursorY + segment.height > _questionBottomY && cursorY > _questionStartY) {
+        // The score grid has seven question slots plus the overall-total slot.
+        // Seven is a page capacity ceiling, not a fixed allocation: shorter
+        // pages keep their unused slots blank.
+        if ((questionsOnPage >= 7 ||
+             cursorY + segment.height > _questionBottomY) &&
+            cursorY > _questionStartY) {
           pageIndex++;
           cursorY = _questionStartY;
+          questionsOnPage = 0;
         }
         if (pageIndex >= rebuilt.length) {
           if (pageIndex >= 3) {
@@ -1087,6 +1098,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
           segmentIndex: segment.segmentIndex, segmentCount: segment.segmentCount,
         ));
         cursorY += segment.height + _questionGap;
+        questionsOnPage++;
       }
     }
     setState(() {
