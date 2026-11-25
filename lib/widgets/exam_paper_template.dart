@@ -581,7 +581,9 @@ class _TemplateTextLayer extends CustomPainter {
   @override
   bool shouldRepaint(covariant _TemplateTextLayer oldDelegate) =>
       oldDelegate.settings != settings ||
-      oldDelegate.questionCount != questionCount ||
+      oldDelegate.questionOrdinals != questionOrdinals ||
+      oldDelegate.questionIds != questionIds ||
+      oldDelegate.questionGradesById != questionGradesById ||
       oldDelegate.subject != subject ||
       oldDelegate.pageNumber != pageNumber ||
       oldDelegate.totalPages != totalPages ||
