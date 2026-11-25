@@ -47,6 +47,8 @@ void main() {
   );
 
   Future<void> reopenDatabase() async {
+    // Drain any UI-triggered quiet save before closing the SQLite connection.
+    await database.all();
     await database.close();
     database = ExamDatabase.forTesting(
       factory: databaseFactoryFfi,
@@ -173,7 +175,7 @@ void main() {
 
       await tester.drag(
         find.byIcon(Icons.drag_handle).last,
-        const Offset(0, -900),
+        const Offset(0, -550),
       );
       await tester.pumpAndSettle();
 
