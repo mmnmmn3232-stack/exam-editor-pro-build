@@ -1,5 +1,6 @@
 import 'dart:io';
 
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
@@ -173,7 +174,6 @@ void main() {
       await tester.drag(
         find.byIcon(Icons.drag_handle).last,
         const Offset(0, -900),
-        duration: const Duration(milliseconds: 600),
       );
       await tester.pumpAndSettle();
 
