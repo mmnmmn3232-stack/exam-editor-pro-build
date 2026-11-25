@@ -1075,3 +1075,12 @@ Coordinates are `(left,top-right,bottom)`; the plain-span paragraph-style varian
 - The branch now contains explicit A-B-A letterSpacing probes and original-tree / flattened-span / parent-style-child-inheritance comparisons. These were not present in the #747 tested commit `8fb06e81cd4ceca27e78a2516f6c0d3bce3d7070`, so #747 is not evidence that those confirmatory assertions passed.
 - Strengthened the test-only A-B-A control in commit `8ef414bb84c77da199b0cc534a0d219db56577c0`: it now copies the effective metric-affecting TextStyle properties and asserts ON matches the original paragraph signature while OFF differs, with OFF-A/OFF-B repeatability and flattened/inherited parity retained. At the last check, no CI run/status had yet appeared for this new commit; keep this verification pending.
 - Root cause remains **UNCONFIRMED**. No production edits; no PR merge. Next step: verify CI for `8ef414bb84c77da199b0cc534a0d219db56577c0`, inspect A-B-A and span/inheritance logs, and correct only test diagnostics if needed.
+
+
+### A-B-A confirmation CI repair checkpoint (2026-11-25)
+
+- The first CI for strengthened A-B-A/span-inheritance probe, run `45368443099` on test-only commit `8ef414bb84c77da199b0cc534a0d219db56577c0`, failed at Analyze before tests: `TextStyle.package` is not a supported getter in this Flutter SDK. No production code was touched; Test and Build were skipped.
+- Diagnostic-only correction: removed the unsupported `effective.package` copy from `test/engine_poc/production_bidi_wrap_reproduction_test.dart`; commit `6ad4407a717d1767dbd4d4d149eac8f213102516`. The commit diff confirms one deletion in that test file only.
+- Follow-up CI run `45586838220`, job `139110480985`, is **in progress** on the corrected commit. A-B-A and original/flattened/inherited span assertions remain unverified until that job completes.
+- CI #666 remains resolved (failure was diagnostic syntax only; #669 passed 42 tests and APK build). Screening and #747 evidence remain non-causal; root cause stays **UNCONFIRMED**. No production edits; PR #27 remains open/draft/unmerged.
+- Next: inspect run `45586838220` logs. If Analyze fails, fix test-only diagnostics and rerun; if green, verify OFF-A/ON/OFF-B repeatability and span-tree/inheritance signatures for both fixtures, then record measured results.
