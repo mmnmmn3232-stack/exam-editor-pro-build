@@ -904,3 +904,12 @@ Run #724: https://github.com/Xhdkxnnd/exam-editor-pro/actions/runs/45056275413
 - #747 logged the original paragraph span as a single TextSpan with no children and effective style Arial 15 / letterSpacing 0.3 / alphabetic baseline / height 1.4 / even leading. Its test printed the span tree, but did not execute the later A-B-A/flattened/inherited assertions.
 - Test-only commit `8ef414bb84c77da199b0cc534a0d219db56577c0` strengthens the A-B-A probe: OFF-A/ON/OFF-B, fixed height and leading, copies metric-affecting style properties, asserts ON equals the original paragraph signature and OFF differs, then checks flattened and inherited-span signatures against the original. No CI run/status was visible at the last check. Verify this commit's CI and inspect its confirmatory logs before closing the investigation.
 - PR #27 remains open/draft/unmerged. No production code changes. Root cause remains **UNCONFIRMED**.
+
+
+### A-B-A confirmation CI repair checkpoint (2026-11-25)
+
+- The first CI for strengthened A-B-A/span-inheritance probe, run `45368443099` on test-only commit `8ef414bb84c77da199b0cc534a0d219db56577c0`, failed at Analyze before tests: `TextStyle.package` is not a supported getter in this Flutter SDK. No production code was touched; Test and Build were skipped.
+- Diagnostic-only correction: removed the unsupported `effective.package` copy from `test/engine_poc/production_bidi_wrap_reproduction_test.dart`; commit `6ad4407a717d1767dbd4d4d149eac8f213102516`. The commit diff confirms one deletion in that test file only.
+- Follow-up CI run `45586838220`, job `139110480985`, is **in progress** on the corrected commit. A-B-A and original/flattened/inherited span assertions remain unverified until that job completes.
+- CI #666 remains resolved (failure was diagnostic syntax only; #669 passed 42 tests and APK build). Screening and #747 evidence remain non-causal; root cause stays **UNCONFIRMED**. No production edits; PR #27 remains open/draft/unmerged.
+- Next: inspect run `45586838220` logs. If Analyze fails, fix test-only diagnostics and rerun; if green, verify OFF-A/ON/OFF-B repeatability and span-tree/inheritance signatures for both fixtures, then record measured results.
