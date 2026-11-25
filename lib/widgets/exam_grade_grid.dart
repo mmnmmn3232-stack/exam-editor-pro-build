@@ -38,7 +38,7 @@ class ExamGradeGridLayout {
 
   static int effectiveGradeCount(int questionCount, int pageCount) {
     if (questionCount <= 0 || pageCount <= 0) return 0;
-    return questionCount;
+    return math.min(questionCount, pageCount * maxQuestionSlotsPerPage).toInt();
   }
 
   /// Labels only the logical questions that actually begin on this page.
