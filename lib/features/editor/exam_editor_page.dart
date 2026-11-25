@@ -969,7 +969,9 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     }).toList();
 
     if (legacyGrades.isNotEmpty) {
-      _sheetSettings = _sheetSettings.copyWithQuestionGrades(const []);
+      // Preserve legacy entries that do not yet have a matching question.
+      final remainingLegacy = legacyGrades.skip(questions.length).toList();
+      _sheetSettings = _sheetSettings.copyWithQuestionGrades(remainingLegacy);
       changed = true;
     }
     if (!changed) return;
@@ -1041,6 +1043,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
           .where((item) => item.type != 'question').toList());
     var pageIndex = 0;
     var cursorY = _questionStartY;
+    var questionsOnPage = 0;
     for (var questionIndex = 0; questionIndex < orderedGroups.length; questionIndex++) {
       final question = orderedGroups[questionIndex];
       final ordinalLabel = QuestionSidePanelsPainter.questionNumberLabel(
@@ -1063,9 +1066,13 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
         return;
       }
       for (final segment in segments) {
-        if (cursorY + segment.height > _questionBottomY && cursorY > _questionStartY) {
+        // Seven is the score-grid capacity ceiling, not a fixed allocation.
+        if ((questionsOnPage >= 7 ||
+             cursorY + segment.height > _questionBottomY) &&
+            cursorY > _questionStartY) {
           pageIndex++;
           cursorY = _questionStartY;
+          questionsOnPage = 0;
         }
         if (pageIndex >= rebuilt.length) {
           if (pageIndex >= 3) {
@@ -1087,6 +1094,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
           segmentIndex: segment.segmentIndex, segmentCount: segment.segmentCount,
         ));
         cursorY += segment.height + _questionGap;
+        questionsOnPage++;
       }
     }
     setState(() {
