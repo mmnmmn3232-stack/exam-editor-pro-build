@@ -5,6 +5,7 @@ import 'dart:ui' as ui;
 
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:pdfx/pdfx.dart' as pdfx;
@@ -105,6 +106,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     _pages = List<ExamPage>.of(widget.document.pages);
     _sheetSettings = widget.document.sheetSettings;
     _examLanguage = widget.document.examLanguage;
+    _migrateLegacyQuestionGrades();
     if (widget.startWithPdfImport) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) _importPdf(replaceCurrentPage: true);
@@ -856,6 +858,111 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     return QuestionSidePanelsPainter.logicalQuestions(questions);
   }
 
+  String _logicalQuestionId(ExamElement question) =>
+      question.questionGroupId ?? question.id;
+
+  List<ExamElement> _logicalQuestionsOnPage(int pageIndex) =>
+      QuestionSidePanelsPainter.logicalGroupsOnPage(
+        _pages[pageIndex].elements
+            .where((element) => element.type == 'question')
+            .toList(),
+      );
+
+  List<String> _questionIdsForPage(int pageIndex) {
+    final seen = <String>{};
+    for (var index = 0; index < pageIndex; index++) {
+      for (final question in _logicalQuestionsOnPage(index)) {
+        seen.add(_logicalQuestionId(question));
+      }
+    }
+    return _logicalQuestionsOnPage(pageIndex)
+        .map(_logicalQuestionId)
+        .where((id) => seen.add(id))
+        .toList();
+  }
+
+  List<int> _questionOrdinalsForPage(int pageIndex) {
+    var precedingCount = 0;
+    final seen = <String>{};
+    for (var index = 0; index < pageIndex; index++) {
+      for (final question in _logicalQuestionsOnPage(index)) {
+        seen.add(_logicalQuestionId(question));
+      }
+    }
+    precedingCount = seen.length;
+    return List<int>.generate(
+      _questionIdsForPage(pageIndex).length,
+      (index) => precedingCount + index + 1,
+    );
+  }
+
+  Map<String, int?> get _questionGradesById => {
+    for (final question in _logicalQuestions())
+      _logicalQuestionId(question): int.tryParse(question.sideLabelLeft.trim()),
+  };
+
+  void _migrateLegacyQuestionGrades() {
+    final legacyGrades = _sheetSettings.questionGrades;
+    if (legacyGrades.isEmpty) return;
+
+    final questions = _logicalQuestions();
+    final gradesById = <String, int>{};
+    for (var index = 0;
+        index < questions.length && index < legacyGrades.length;
+        index++) {
+      final grade = legacyGrades[index];
+      if (grade != null) {
+        gradesById[_logicalQuestionId(questions[index])] = grade;
+      }
+    }
+
+    final firstSegmentSeen = <String>{};
+    _pages = _pages.map((page) {
+      final elements = page.elements.map((element) {
+        if (element.type != 'question') return element;
+        final id = element.questionGroupId ?? element.id;
+        final isFirstSegment = firstSegmentSeen.add(id);
+        final legacyGrade = gradesById[id];
+        final nextGrade = isFirstSegment
+            ? (element.sideLabelLeft.trim().isNotEmpty
+                ? element.sideLabelLeft
+                : legacyGrade?.toString() ?? '')
+            : '';
+        if (nextGrade == element.sideLabelLeft) return element;
+        return ExamElement(
+          id: element.id,
+          type: element.type,
+          x: element.x,
+          y: element.y,
+          width: element.width,
+          height: element.height,
+          content: element.content,
+          fontSize: element.fontSize,
+          isBold: element.isBold,
+          isItalic: element.isItalic,
+          textAlignment: element.textAlignment,
+          sideLabelRight: element.sideLabelRight,
+          sideLabelLeft: nextGrade,
+          questionGroupId: element.questionGroupId,
+          segmentIndex: element.segmentIndex,
+          segmentCount: element.segmentCount,
+        );
+      }).toList();
+      return ExamPage(
+        width: page.width,
+        height: page.height,
+        isImportedPdf: page.isImportedPdf,
+        elements: elements,
+      );
+    }).toList();
+
+    _sheetSettings = _sheetSettings.copyWithQuestionGrades(const []);
+    _dirty = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _save(quiet: true);
+    });
+  }
+
   Future<void> _edit(ExamElement element) async {
     final groupId = element.questionGroupId ?? element.id;
     final existingParts = _pages.expand((page) => page.elements)
@@ -957,7 +1064,8 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
           width: segment.width, height: segment.height, content: segment.content,
           fontSize: segment.fontSize, isBold: segment.isBold,
           isItalic: segment.isItalic, textAlignment: segment.textAlignment,
-          sideLabelRight: segment.sideLabelRight, sideLabelLeft: segment.sideLabelLeft,
+          sideLabelRight: segment.sideLabelRight,
+          sideLabelLeft: segment.segmentIndex == 0 ? segment.sideLabelLeft : '',
           questionGroupId: segment.questionGroupId,
           segmentIndex: segment.segmentIndex, segmentCount: segment.segmentCount,
         ));
@@ -1177,7 +1285,9 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
                             totalPages: _pages.length,
                             page: _page,
                             isEnglish: _examLanguage == 'en',
-                            questionCount: _logicalQuestions().length,
+                            questionOrdinals: _questionOrdinalsForPage(_pageIndex),
+                            questionIds: _questionIdsForPage(_pageIndex),
+                            questionGradesById: _questionGradesById,
                           ),
                         ),
                       if (!_page.isImportedPdf)
@@ -1245,8 +1355,6 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
           initial: _sheetSettings,
           onPickLogo: _pickExamLogo,
           onRemoveLogo: _restoreDefaultLogo,
-          questionCount: _logicalQuestions().length,
-          pageCount: _pages.length,
         ),
       ),
     );
