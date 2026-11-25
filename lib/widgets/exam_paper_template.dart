@@ -16,7 +16,9 @@ class ExamPaperTemplate extends StatelessWidget {
     required this.totalPages,
     this.page = const ExamPage(),
     this.isEnglish = false,
-    this.questionCount = 21,
+    this.questionOrdinals = const [],
+    this.questionIds = const [],
+    this.questionGradesById = const {},
   });
 
   final ExamSheetSettings settings;
@@ -25,7 +27,9 @@ class ExamPaperTemplate extends StatelessWidget {
   final int totalPages;
   final ExamPage page;
   final bool isEnglish;
-  final int questionCount;
+  final List<int> questionOrdinals;
+  final List<String> questionIds;
+  final Map<String, int?> questionGradesById;
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
@@ -74,7 +78,9 @@ class ExamPaperTemplate extends StatelessWidget {
               totalPages: totalPages,
               page: page,
               isEnglish: isEnglish,
-              questionCount: questionCount,
+              questionOrdinals: questionOrdinals,
+              questionIds: questionIds,
+              questionGradesById: questionGradesById,
             ),
           ),
         ),
@@ -141,7 +147,9 @@ class _TemplateTextLayer extends CustomPainter {
     required this.totalPages,
     required this.page,
     required this.isEnglish,
-    required this.questionCount,
+    required this.questionOrdinals,
+    required this.questionIds,
+    required this.questionGradesById,
   });
 
   final ExamSheetSettings settings;
@@ -150,7 +158,9 @@ class _TemplateTextLayer extends CustomPainter {
   final int totalPages;
   final ExamPage page;
   final bool isEnglish;
-  final int questionCount;
+  final List<int> questionOrdinals;
+  final List<String> questionIds;
+  final Map<String, int?> questionGradesById;
 
   static const _ink = Color(0xFF30245E);
 
@@ -335,7 +345,7 @@ class _TemplateTextLayer extends CustomPainter {
     final gradeGridLabels = ExamGradeGridLayout.labelsForPage(
       pageNumber,
       totalPages: totalPages,
-      questionCount: questionCount,
+      questionOrdinals: questionOrdinals,
       isEnglish: isEnglish,
       questionTitle: settings.gradeQuestionTitle,
       totalTitle: settings.gradeTotalTitle,
@@ -345,7 +355,8 @@ class _TemplateTextLayer extends CustomPainter {
     final gradeGridValues = ExamGradeGridLayout.valuesForPage(
       pageNumber,
       totalPages: totalPages,
-      questionGrades: settings.questionGrades,
+      questionIds: questionIds,
+      questionGradesById: questionGradesById,
       totalTitle: settings.gradeTotalTitle,
     );
 
