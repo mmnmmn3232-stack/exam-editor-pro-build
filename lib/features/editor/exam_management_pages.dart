@@ -460,7 +460,7 @@ class _ExamSheetSettingsPageState extends State<ExamSheetSettingsPage> {
         const Text('عناوين جدول الدرجات', style: TextStyle(fontWeight: FontWeight.w700)),
         const SizedBox(height: 8),
         field('scoreQuestion', 'عنوان عمود الأسئلة'),
-        field('scoreTotal', 'عنوان عمود المجموع'),
+        field('scoreTotal', 'عنوان الدرجة الكلية'),
         field('scorePerQuestion', 'عنوان خانة درجة السؤال'),
         field('scoreObtained', 'عنوان خانة الدرجة المستحقة'),
         const Padding(
