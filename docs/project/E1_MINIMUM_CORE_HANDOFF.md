@@ -34,13 +34,27 @@ Before E2 integration, verify with evidence against the exact commit:
 
 Authored tests are not passing evidence. Passing this minimum gate does not mean all future E1 capabilities are complete.
 
+## Owner-approved E1-to-E2 transition decision
+
+After branch CI succeeds, the owner requires this sequence:
+
+1. **Freeze and record E1 core test results** against the exact tested commit, including coordinate/viewport unit tests and relevant widget tests. Authored tests alone are not evidence.
+2. **Verify PDF export regression safety** after the page presentation/rendering change. Check page geometry, content placement, pagination and exported output. APK build success does not prove PDF correctness.
+3. **Run physical Android interaction tests** for touch, pinch zoom, pan, element movement and resize. Record device/OS and results; verify pinch focal stability and that transient viewport transforms never mutate canonical document coordinates.
+4. **Approve and freeze the E1 integration interface**, including the host/document adapter and coordinate contract, so E2 can insert, display, select and edit text without inheriting coordinate or transform defects.
+5. **Begin E2 (Text Engine) integration only after steps 1–4 are evidenced and the interface is explicitly approved.**
+6. **Return later to E1 extended capabilities and expanded tests.** Track them as follow-up work; do not claim they are complete, and do not make them a blocker to E2 after the minimum acceptance gate passes.
+
+### Engineering acceptance principle
+
+E1 minimum-core is not ready merely because code has been added or static analysis, automated tests and APK compilation pass. It must demonstrate that downstream E2 can rely on stable page-space coordinates, viewport transforms, PDF output, Android interaction behavior and an approved integration contract.
+
 ## Next execution sequence
 
-1. Enable CI for this branch without modifying or merging into `main`.
-2. Run analyzer, tests and release APK build against the exact branch head.
-3. If CI fails, inspect logs, fix on this branch and rerun.
-4. Complete physical Android checks and record device/environment and observed behavior.
-5. Verify every E1 exit criterion. Do not start E2 before this gate is evidenced.
+1. Complete branch CI: analyzer, automated tests, release APK build and APK artifact upload. If CI fails, inspect logs, fix on this branch and rerun.
+2. After CI succeeds, execute and record the six owner-approved transition steps above in order.
+3. Do not start E2 before E1 test evidence, PDF regression checks, physical Android checks and integration-interface approval are complete.
+4. After E2 integration begins, track E1 extended capabilities and expanded tests as follow-up work.
 
 ## Controls
 
