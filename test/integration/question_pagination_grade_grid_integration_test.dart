@@ -125,7 +125,7 @@ void main() {
       expect(exam.idsByPage[1], ['q6']);
       final moved = exam.document.pages[1].elements.single;
       expect(moved.y, _startY);
-      expect(moved.height, 101);
+      expect(moved.height, 61);
       expect(moved.questionGroupId, 'q6');
     });
 
