@@ -882,14 +882,13 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
   }
 
   List<int> _questionOrdinalsForPage(int pageIndex) {
-    var precedingCount = 0;
     final seen = <String>{};
     for (var index = 0; index < pageIndex; index++) {
       for (final question in _logicalQuestionsOnPage(index)) {
         seen.add(_logicalQuestionId(question));
       }
     }
-    precedingCount = seen.length;
+    final precedingCount = seen.length;
     return List<int>.generate(
       _questionIdsForPage(pageIndex).length,
       (index) => precedingCount + index + 1,
@@ -921,7 +920,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
       final elements = page.elements.map((element) {
         if (element.type != 'question') return element;
         final id = element.questionGroupId ?? element.id;
-        final isFirstSegment = firstSegmentSeen.add(id);
+        final isFirstSegment = element.segmentIndex == 0 && firstSegmentSeen.add(id);
         final legacyGrade = gradesById[id];
         final nextGrade = isFirstSegment
             ? (element.sideLabelLeft.trim().isNotEmpty
@@ -1518,6 +1517,7 @@ class _QuestionEditorPageState extends State<_QuestionEditorPage> {
           padding: const EdgeInsets.fromLTRB(14, 8, 14, 0),
           child: Row(children: [
             Expanded(child: TextField(controller: _leftSideController,
+              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
               textAlign: TextAlign.center, textDirection: widget.isEnglish ? TextDirection.ltr : TextDirection.rtl,
               decoration: InputDecoration(labelText: widget.isEnglish ? 'Grade' : 'الدرجة',
                 isDense: true, border: const OutlineInputBorder()))),
