@@ -1,0 +1,395 @@
+# Phase 2 — Roadmap Correction & Progress Audit
+
+**Date:** 2026-11-19  
+**Branch:** `phase-2-engine-map`  
+**Status:** Working audit; Phase 2 remains open.
+
+## 1. Phase status
+
+- Phase 1 — Foundation: **closed** (existing approved Phase 1 document is authoritative).
+- Phase 2 — Engine Map & Technology Research: **in progress**.
+- Phase 3 — Implementation: **not started and must not begin until Phase 2 closure criteria are satisfied**.
+
+This audit corrects the sequence; it does not close any engine or claim that written PoC source has been executed.
+
+## 2. Seven-engine scope (confirmed)
+
+1. E1 — Page & Canvas Engine
+2. E2 — Text Engine
+3. E3 — Mathematics & Matrix Engine
+4. E4 — Geometry Engine
+5. E5 — Chemistry Engine
+6. E6 — Assets Engine
+7. E7 — Exam & Question Engine
+
+PDF & Print is a critical shared output/integration system and must be researched and contracted. It is not silently dropped because it is not one of the original seven engines.
+
+### Page & Canvas is not Geometry
+
+- Page & Canvas owns workspace, page-space, viewport/camera, zoom/pan, selection, interaction routing, hit testing, transform overlays, snapping/alignment orchestration, and multi-page scene presentation.
+- Geometry owns mathematical geometric objects, construction/measurement semantics, constraints, and geometry-specific editing.
+- They share rendering/coordinate infrastructure and interaction contracts but have distinct responsibilities. Neither should be merged into one engine.
+
+## 3. Current research inventory (not completion status)
+
+| Engine/system | Research artifacts / baseline | Current status |
+|---|---|---|
+| Text | Text research + RTL/PDF shaping addendum; native Flutter baseline; RTL PoC test authored | Research ongoing; runtime/manual tests pending |
+| Math & Matrix | Candidate comparison, corpus and decision criteria documented | Research ongoing; runtime PoC pending |
+| Chemistry | Candidate research and notation risks documented | Research ongoing; offline/render/edit/export PoC pending |
+| Page & Canvas | New dedicated research file; architecture direction, boundaries, candidate review, legacy source audit, test matrix | Research ongoing; camera/transform PoC pending |
+| Geometry | Preliminary engine-map baseline | Full research not completed |
+| Assets | Approved ID-based image lifecycle contract; in-memory portability PoC authored | Lifecycle/device/backup tests pending |
+| Exam & Question | Typed domain-model research and PoC test authored | Contracts and legacy migration tests pending |
+| PDF & Print | Existing-stack viability researched; vector/text output baseline | Arabic/font/vector/export PoC pending |
+
+The repository's Flutter/Dart runtime is not available in the assistant work session. Do not describe test files as passed. Code/source inspection and GitHub commits are verifiable, but runtime results and Android device evidence remain pending.
+
+## 4. Corrected working sequence
+
+This is a practical research sequence, not a statement that the original engine ordering is being discarded:
+
+1. **Text Engine:** complete source/RTL/font/measurement/PDF-shaping research and decision criteria.
+2. **Math & Matrix Engine:** close candidate and source-preservation research; document unresolved runtime gates.
+3. **Chemistry Engine:** finish notation/offline/editability/export candidate research.
+4. **Page & Canvas Engine:** establish coordinate/camera/interaction/selection/rendering contracts and legacy adapter needs.
+5. **Geometry Engine:** research only after the page-space and interaction foundation is clear; preserve separate semantic ownership.
+6. **Assets Engine:** complete registry, managed lifecycle, backup/restore, atomicity and reference cleanup contracts.
+7. **Exam & Question Engine:** finish typed domain model, question/fragment ownership, numbering, marks, page-flow and legacy adapters.
+8. **PDF & Print:** complete vector/text, Arabic shaping, fonts, image resolution, print fidelity and export contracts.
+9. **Cross-engine architecture:** finalize shared Document Core/schema, IDs, command/history, persistence, migration, offline/recovery, font/assets resolution, diagnostics and renderer adapters.
+10. **Dependency/license audit:** versions, SDK compatibility, licenses, transitive dependencies, Android release/build risk, APK/memory/performance cost, alternatives and reversibility.
+11. **PoC/test evidence matrix:** identify authored vs executed tests, expected vs observed results, unresolved risks and device evidence.
+12. **Phase 2 closure document:** final engine map, approved contracts/decisions, deferred decisions, migration/implementation sequence, risks, acceptance gates and a Phase 3 plan. Only after review/closure begin Phase 3.
+
+
+## Update — Legacy feature audit Level 1 moved into Phase 2; teacher-feature architecture groundwork (2026-11-22)
+
+### Level 1 — Legacy application audit: architectural impact (Phase 2)
+This is the architectural portion of the legacy application audit originally scoped under Phase 3. It is moved into Phase 2 because the legacy functions must be accounted for before engine contracts and shared architecture are finalized. It is **not** YouTube feature inventory, feature implementation, or acceptance testing.
+
+For each already-identified legacy feature, review and record:
+- mapping to the seven engines and shared systems;
+- impact on Document Core/schema, data ownership, persistence, storage, assets, text, page composition, PDF/print, and cross-engine contracts as applicable;
+- required architectural capabilities, dependencies, risks, gaps, and decisions;
+- what must be prepared now versus what remains implementation/functional verification for Phase 3.
+
+Do not repeat the audit from scratch. Preserve the existing feature inventory and its evidence, and continue from the recorded findings. Level 1 closes as an architectural-impact review; it does not claim implementation or functional parity.
+
+### Teacher's three features — architectural groundwork in Phase 2
+Prepare engine contracts, data/state behavior, interaction ownership, persistence, and acceptance implications for the three teacher requests, without implementing the features in Phase 2:
+1. **Image editing inside a question:** a dedicated image-edit mode for resizing/repositioning, confirm and return to text mode, then lock the image against accidental touch movement.
+2. **Move/swap questions:** preserve all question content and linked assets/formatting while moving or swapping; synchronize numbering, marks, and totals.
+3. **Enlarge a character or text span:** independently size a selected character/segment, preserving RTL/Bidi, wrapping, mixed content, persistence and reopen fidelity; model this as a text-run capability.
+
+Their implementation is scheduled for early Phase 3 after the relevant E1/E2/E6/E7 contracts stabilize. Phase 2 prepares the architecture only.
+
+### GRADING_AND_MULTI_PAGE_TOTAL — next handset build trigger
+The grading fields and multi-page total package is **not scheduled as Phase 2 research/implementation work**. It is held for the first upcoming build that will be installed on the user's handset. The user will explicitly notify when its timing arrives. Do not implement, schedule, or move this package before that trigger.
+
+
+
+## Update — YouTube Source 01 features: Phase 2 architectural preparation (2026-11-22)
+
+**Package name:** YouTube Source 01 features. Eight capabilities derived from YouTube/reference material. This package is separate from the three teacher-requested features and Level 1/Level 2 legacy audit checkpoints.
+
+### Phase 2 (preparation only; no feature implementation)
+Prepare the eight capabilities across their owning engines: research/feasibility, candidate libraries and licensing, engine ownership, data/model contracts, integration boundaries, persistence/restore, offline behavior, output requirements, dependencies, and acceptance-test requirements. Do not implement user-facing features in Phase 2 and do not defer this architectural preparation to Phase 2.5.
+
+1. Question Builder — question types, structure, options, subquestions, marks and components (Flutter/E7/shared contracts).
+2. RTL Math Editor — math notation/equation authoring (E3; bounded WebView evaluation).
+3. Matrix Generator — matrix construction/insertion (E3; canonical data and integration remain Flutter-owned).
+4. Chemistry Editor — chemical notation, formulas and molecular structures (E5; bounded WebView evaluation).
+5. Geometry Canvas — geometric objects, construction, measurement and editing (E4 coordinated with E1).
+6. Multi-Version Exams — controlled alternate forms/question variation and relationship preservation (E7/shared document model).
+7. Header & Layout — compatibility with protected approved template; no redesign or geometry changes (E1/E7).
+8. A4 PDF Export & Print — page/output contracts, A4 mapping and fidelity requirements (shared PDF & Print system).
+
+### Mandatory E3/E5 WebView gate within Phase 2
+After foundational contracts for E3/E5 are established, complete and document a bounded PoC/integration gate: evaluate MathLive/KaTeX for E3 and JSME or a verified alternative for E5; validate local/offline assets, lifecycle, structured-data round trip, recovery/error handling, Android performance/resource use and feasibility. Complete and disposition this gate before Phase 2 closes. WebView is forbidden outside E3 and E5.
+
+### Phase 2 tracking/exit
+Track this package explicitly. Architectural preparation is not implementation evidence. Do not close the package or Phase 2 without evidence or formal disposition of required gates.
+
+## 5. Phase 2 closure checklist
+
+- [ ] Responsibility boundaries for all seven engines and PDF & Print.
+- [ ] Canonical document model and page-coordinate contract.
+- [ ] Cross-engine dependency and mutation/command contracts.
+- [ ] Storage, backup/restore, offline recovery, schema migrations and stable ID strategy.
+- [ ] Technology decisions with alternatives, SDK/version compatibility and license audit.
+- [ ] Arabic RTL, text shaping, fonts, math, chemistry, geometry, assets and question composition test corpora.
+- [ ] PDF/print renderer independent from editor viewport and widget capture.
+- [ ] PoC evidence explicitly distinguishes test source, executed test, manual/device evidence and unverified claims.
+- [ ] Legacy compatibility and migration approach (without performing Phase 3 audit prematurely).
+- [ ] Performance/memory/APK and failure-recovery risks.
+- [ ] Final implementation order, dependency graph, acceptance criteria and deferred features.
+- [ ] Phase 2 completion document reviewed and committed.
+
+## 6. Current resume point
+
+Page & Canvas research is underway in:
+
+`docs/architecture/PHASE-2_PAGE_CANVAS_ENGINE_RESEARCH.md`
+
+It is a research draft. Its recommendation is a product-owned finite page workspace using Flutter native canvas/painting primitives with a separate camera/viewport and interaction overlays. Native InteractiveViewer is a baseline/challenger for camera behavior, not an approved production dependency. The document includes a source-based legacy audit of `ExamPage`/`ExamElement` coordinates and current raster PDF capture behavior.
+
+Next actions are to continue Page & Canvas research and refine its coordinate/transform and gesture contracts, then continue through the corrected sequence. Phase 2 remains open until all closure criteria are resolved or explicitly deferred with rationale.
+
+
+## Update — 2026-11-19 Canvas transform/gesture research expanded
+
+Page & Canvas research now includes a formal scale/translation transform contract, inverse hit-test conversion, round-trip tolerance criteria, focal-point zoom invariant, finite-camera bounds requirements, camera command list, explicit gesture ownership/lifecycle, viewport-stable snapping and touch thresholds, and a native InteractiveViewer vs camera-only challenger disposition. These are documented requirements/recommendations, not runtime validated. The engine remains open; no package approved and no Phase 3 work started.
+
+
+## Update — Page units and ISO paper preset research
+
+Page & Canvas research now documents ISO A3/A4/A5 preset dimensions, PDF point conversion, a recommendation to review PDF points as canonical page geometry across Document Core/Text/PDF, legacy A4 rounding compatibility, orientation/custom-size behavior, and future Phase 3 test requirements. This is a cross-engine recommendation, not yet a final approved unit decision.
+
+
+## Update — Geometry Engine research started
+
+Initial Geometry Engine candidate research is now documented in `docs/architecture/PHASE-2_GEOMETRY_ENGINE_RESEARCH.md`. It distinguishes semantic geometric objects and construction calculations from Canvas interactions and generic CAD/drawing packages, evaluates geometry_kit, Ramanujan, Jet CAD 2D, industrial_drawing_flutter, Mafs Flutter and regula2, and records a PoC corpus and licensing/SDK gates. This research is preliminary; no package adopted, no tests executed, and the engine remains open.
+
+
+## Update — Geometry Engine numerical and construction research expanded (2026-11-19)
+
+Geometry research now distinguishes topological predicates from coordinate constructions, records a scale-aware centralized tolerance policy, rejects fixed epsilon as sufficient robustness, defines intersection outcome categories and a degeneracy fixture list, and recommends staged semantic constructions with provenance before any live dependency graph. geometry_kit remains the first narrow utility audit candidate; Ramanujan is the analytical challenger; Jet CAD 2D is a spatial/editing reference. No package adopted, no tests executed, and Geometry remains open.
+
+
+## Update — Geometry source audit and integration contracts (2026-11-19)
+
+The Geometry candidate audit advanced from package documentation review to source inspection for geometry_kit 1.3.0. The current source and tests are visible in the upstream repository. The audit identified fixed absolute tolerances and exact comparisons in topology-related methods, a tangent-intersection boolean inconsistency, and unguarded degenerate-input paths. Its tests are authored and visible but were not executed in this session. Its Dart SDK floor (3.5.0) is above this app's declared lower bound (3.4.0).
+
+Ramanujan 1.0.0's published API, BSD-3-Clause metadata, Dart 3.12 minimum and two direct dependencies were checked. Its linked GitHub repository currently returns 404, preventing independent source/test/CI inspection; publisher is marked unverified and the documented generic point-on-segment operation remains unfinished. It is not approved as a dependency.
+
+Initial ownership contracts are now documented for Geometry↔Canvas, Geometry↔Text and Geometry↔PDF & Print, while the canonical page unit remains a cross-engine decision. Geometry remains open; no package is selected, no runtime tests are claimed, and Phase 3 remains not started.
+
+
+## Update — Focused geometry intersection audit and Canvas contract (2026-11-19)
+
+Direct inspection was expanded to current upstream source and tests for Line, Circle, Ray, Polygon, Ellipse, Arc and Point. The package manifest at repository HEAD declares 1.3.0 / Dart >=3.5, while the pub.dev index snapshot available to this review still displayed 1.2.2; publication of 1.3.0 is therefore not independently confirmed.
+
+Confirmed source-level limitations include: collinear segment overlap collapsed to null; exact-zero denominator checks; fixed absolute length/cross-product tolerances; zero-length segment division in circle intersection; strict circle-circle boolean excluding tangency while point construction returns a tangent point; concentric equal circles represented by empty points; zero-direction Ray unsafe in ray-circle quadratic; polygon validation limited to vertex count; ray-casting vertex-boundary ambiguity; and unvalidated zero/negative radii for circle/ellipse. Ellipse rotation rotates center only, not its axes.
+
+Existing upstream tests cover ordinary intersections and some tangent cases but do not demonstrate the degeneracy, overlap, near-tangent, scale-invariance, metamorphic, or randomized property corpus required by this product. Tests were not executed; findings are source inspection only.
+
+The Geometry↔Canvas boundary is refined: Canvas inverse-transforms screen pointers and owns camera/gesture/selection; Geometry operates only in canonical page coordinates and returns typed hit/intersection/snap/bounds/path/construction results. Screen-space hit/snap tolerances are converted to document-space query options and must not affect topology. Geometry previews are transient; Canvas commits one typed command on gesture completion.
+
+No dependency approved, no tests run, no implementation started. Geometry remains an open Phase 2 gate.
+
+
+## Update — Product-owned Geometry intersection matrix (2026-11-19)
+
+Created `docs/architecture/PHASE-2_GEOMETRY_INTERSECTION_TEST_MATRIX.md` as the product's independent correctness specification. It covers segment, circle, ray, polygon, ellipse and arc edge cases plus metamorphic, scale-invariance, symmetry, incidence, determinism and finite-output requirements. It defines typed classifications including none, point, twoPoints, overlap, invalidInput, degenerateInput and indeterminate.
+
+Progress classification: **specification authored; executable tests not authored or run**. No runtime/benchmark/fuzz/device evidence is claimed. The matrix is a prerequisite for candidate approval, not a Phase 2 closure by itself. Geometry remains open; no dependency approved; Phase 3 not started.
+
+
+## Update — Geometry coordinate-frame dependency identified (2026-11-19)
+
+Cross-review of Page & Canvas, Engine Map and Geometry research confirms that canonical page origin, axis direction, unit and precision remain unresolved. PDF points are a candidate recommendation only; legacy 595×842 page dimensions are rounded and require explicit compatibility handling against exact A4 dimensions. The Geometry PoC's Y-down positive arc sweep is a prototype convention, not a product-wide decision.
+
+The intersection matrix now records that unoriented classifications must be reflection-invariant, while signed angles, arc sweeps, winding and left/right semantics require explicit coordinate-frame rules and reflection fixtures. Freeze neither angle semantics nor numeric thresholds before the Page & Canvas / Document Core / Text / PDF cross-engine review. Geometry remains open; no package approved; Phase 3 not started.
+
+
+## Update — Geometry source audit expanded and Ramanujan disposition (2026-11-19)
+
+- Rechecked upstream geometry_kit repository main at commit d8a2def8d2c136be2572ad3c66c5e292acdf407f and expanded static review to Rectangle, Triangle, Quadrilateral, Ring, Capsule, Polyline, Bézier, Spline, Arc and unit helpers plus corresponding test files.
+- Newly documented risks include negative/non-finite dimensions and radii, collinear triangle circumcenter division, scale-dependent fixed epsilons, vacuous convexity for all-collinear quadrilaterals, unsupported concave/self-crossing containment assumptions, zero-length polyline division, fixed-step curve-length approximation, ignored Spline alpha parameter, and incomplete arc multi-turn/equal-angle semantics.
+- pub.dev currently lists geometry_kit 1.2.2 as the latest stable release, while the inspected repository main pubspec declares 1.3.0. Treat the source HEAD and published stable artifact as different versions; no 1.3.0 publication is inferred.
+- geometry_kit remains not approved as correctness authority. No dependency was added and no upstream or product test was executed.
+- Ramanujan 1.0.0 metadata confirms Dart >=3.12, BSD-3-Clause, dependencies fraction/polynomial and an unverified uploader. Its linked GitHub source repository returned 404 on recheck; no authenticated alternate source/tests/CI were established. Decision: exclude it from the adoption shortlist pending verifiable provenance.
+- Product-owned intersection/primitive matrix expanded with rectangle, triangle/quadrilateral, ring/capsule, polyline, Bézier/spline, arc/unit and transform/reflection cases. These remain authored specifications only.
+
+**Progress classification:** Source/test audit expanded (static only); candidate decision documented; matrix specification expanded. Runtime tests, fuzzing, benchmarks, PDF/device validation and cross-engine coordinate contract remain pending. Geometry remains open; Phase 2 remains open; Phase 3 not started.
+
+
+### Version provenance refinement — geometry_kit
+
+The upstream repository also exposes tag geometry_kit-v1.2.3 at 29024bec8bf39d2bf002da44a2401e418f9cda92, in addition to geometry_kit-v1.3.0 at d8a2def8d2c136be2572ad3c66c5e292acdf407f. pub.dev's published stable version listing remains at 1.2.2. The 1.2.3 tag is not proof of a pub.dev release. GitHub compare reports 19 commits from the 1.2.3 tag to 1.3.0; inspected package changes are mainly a new Geometry interface, API/equality adjustments and test relocation/addition, not a substantive correction of the reviewed robustness gaps. The exact published 1.2.2 archive has not been independently audited, so that remains a source-provenance gap.
+
+
+## Update — Matrix consistency audit and cross-engine contract review (2026-11-19)
+
+- Fixed a global test-ID collision: rectangle cases now use RECT-01…RECT-07; RC- remains reserved for Ray/Circle.
+- Removed duplicate section numbering by moving added primitive-family fixtures to section 12; section 11 remains coordinate-frame preconditions.
+- Expanded the execution ledger to include rectangle, triangle/quadrilateral, ring/capsule, polyline, Bézier/spline and arc/unit/reflection groups. All remain authored and unexecuted.
+- Added matrix maintenance rules: unresolved alternatives are decision prompts, not executable expected assertions.
+- Created `PHASE-2_COORDINATE_UNIT_ANGLE_CONTRACT_REVIEW.md` to reconcile Page & Canvas, Document Core, Geometry, Text and PDF & Print.
+- Review proposals: top-left/+X-right/+Y-down page frame; PDF-point page units/double precision; exact-mm presets; legacy 595×842 preservation; explicit Y-up local math reflection; radians internally; PDF MediaBox independent of viewport.
+- These are proposals only. P1–P8 remain open and unapproved; no migration, production implementation, or package adoption.
+- No tests were executed. Phase 2 remains open; Phase 3 has not started.
+
+### Document Core / PDF & Print cross-check (2026-11-19)
+
+- Confirmed the current ExamDocument is schema-versioned JSON stored in SQLite; ExamPage defaults to 595×842 logical units and ExamElement stores legacy x/y/width/height values.
+- Typed question/page-fragment modeling remains a research/PoC direction; legacy flat elements and grouped segments must be preserved.
+- Current PDF export is a raster image of the rendered page embedded in PDF with editable project payload; it is not vector/text PDF evidence and does not prove exact MediaBox, selectable text, Arabic shaping or print fidelity.
+- Therefore P2/P3/P7/P8 remain open: canonical unit, explicit legacy compatibility, Text-to-PDF metrics/shaping, and physical PDF page mapping require PoC evidence.
+
+
+## Source-backed P1–P8 disposition (2026-11-19)
+
+Direct source review of ExamDocument, ExamPage, ExamElement, editor PDF import/export, document tests, RTL Text PoC and SDK constraint was recorded in `PHASE-2_COORDINATE_UNIT_ANGLE_CONTRACT_REVIEW.md`.
+
+- P1 origin/axes: open; existing model does not encode origin or axis direction.
+- P2 canonical unit: open; PDF points are not approved. Current 595×842 legacy values are untyped doubles and generic PDF import normalizes to that frame.
+- P3 legacy preservation: approved as a non-destructive requirement only. No silent rescale/reinterpretation. No migration approved.
+- P4 math angle frame: open; no persisted geometry convention exists.
+- P5 arc serialization: deferred until typed geometry schema exists.
+- P6 precision/rounding: open; double storage exists, but no finite-value/range/rounding policy.
+- P7 text metrics/direction: open; RTL PoC sets explicit direction but ExamElement does not persist paragraph direction or text-run/font/line metrics; no PDF parity evidence.
+- P8 PDF mapping: blocked by current implementation. Export captures a widget PNG and places it on fixed A4; this is not canonical-dimension/vector/text output. Editable JSON attachment is a separate recovery payload.
+- Existing model tests cover basic round-trip, not broad legacy numeric precision/migration. No runtime tests were run in this review.
+
+No production changes, schema migration, package addition or PDF redesign occurred. P1/P2/P4/P6/P7 remain open; P5 deferred; P8 blocked. Phase 2 remains open.
+
+
+## Legacy document fixtures — implementation status (2026-11-19)
+
+- Added four synthetic source-shaped schema-v1 fixtures: omitted/default dimensions, custom fractional geometry, one imported-PDF page, and two imported-PDF pages.
+- Added tests for model restore, repeated JSON round-trip, legacy page dimensions, fractional geometry, imported background/text retention and page ordering.
+- Added PDF page-size baselines: A4 generated using the same pdf-package A4 page format as the current editor exporter, inspected after reopen through Syncfusion; custom PDF page dimensions are also saved/reopened and inspected.
+- Fixture provenance is synthetic/source-shaped, not copied from a real user SQLite database. No actual historical DB backup was available.
+- Map round-trip is not SQLite integration. PDF A4 test is not the actual private editor export widget capture path; physical printing, image comparison and import end-to-end remain open.
+- CI workflow branch filters now include phase-2-engine-map. No GitHub Actions run has appeared for the branch at audit time; no tests are claimed as passed.
+- No production source/schema changes. Phase 2 remains open.
+
+
+---
+
+## Resume checkpoint after repository inventory closure (2026-11-20)
+
+The repository inventory is now closed and documented on `main` in `docs/project/PROJECT_AUDIT_REGISTER.md`, Section 16. Phase 2 is now the active project stage; Phase 3 remains deferred.
+
+### Corrected Phase 2 evidence snapshot
+
+- Research branch head: `phase-2-engine-map` at `7b0be7bc406f83fd877bd1ae4941263f48fb625c`.
+- Relative to the repository-inventory comparison head `main` at `6a8120a04f243e2c0058fd4be2f00b481693534b`, the research branch is 167 commits ahead and 31 behind. It is a separate work/research branch and must not be merged wholesale.
+- Its local requirements copy remains v1.1. The authoritative requirements are v1.2 on main; use v1.2 for all new Phase 2 analysis.
+- CI run `44625494862` for exact branch head `7b0be7b` completed successfully: dependency resolution, Analyze, Test, release APK build and artifact upload. Artifact `professional-exam-editor-apk`, ID `14579586553`, size 31,393,195 bytes. This does not establish handset install/launch, visual PDF parity or physical print acceptance.
+- The ten-step ledger (steps 1–9 complete as review activities; step 10 in progress) is distinct from the twelve Phase 2 closure gates. Neither CI success nor completion of the review activities closes Phase 2.
+
+### Research resume correction
+
+The earlier Section 6 resume sentence that Page & Canvas research was the current next task is historical. Geometry source review, product-owned matrix authoring and Ramanujan exclusion are now documented; their test matrix remains unexecuted. The next research gate is **Text Engine alignment against requirements v1.2**, especially REQ-TEXT-006 Arabic kashida, persisted paragraph direction/runs, and preview/PDF shaping. See the updated Text Engine Research Note.
+
+No dependency adoption, production schema migration, merge to main, template change or Phase 3 work is authorized by this checkpoint. Phase 2 remains NOT CLOSED.
+
+
+## Update — Phase 2.5 inserted into the project sequence (2026-11-21)
+
+Phase 2 remains active and must close first. A new **Phase 2.5 — Application Feature Consolidation & Scope Review** is inserted after Phase 2 and before Phase 3. Additional application features collected from YouTube/reference material are assigned to this checkpoint rather than left ambiguously between Phase 2 and Phase 3. Their exact inventory must be recovered from source material; it is not available in the current continuity record and must not be guessed.
+
+Phase 2.5 will define feature-by-feature scope, engine/system ownership, dependencies and architectural impact, priority/implementation order, acceptance criteria, verification strategy, and updated Phase 3 plan. Phase 2 must also proactively validate compatibility for the approved deferred requirements: multi-page overall exam total (final question slot becomes total only on the final page; single-page exams unchanged) and E2 independent character/span enlargement for early-grade questions (RTL, wrapping, persistence/reopen). These are architecture requirements now, not implementation tasks now.
+
+Updated gate order: **Phase 2 closure → Phase 2.5 scope review/exit → Phase 3 implementation**.
+## Update — corrected Phase 2/2.5/3 implementation sequence (2026-11-21)
+
+Phase 2 remains the current foundation stage. Complete seven-engine specs and integration contracts, and define E3/E5 WebView integration boundaries/data/lifecycle/offline/persistence/output contracts now. Do not implement all application features in Phase 2.
+
+Phase 2.5 remains the YouTube/reference and additional approved feature consolidation gate. Recover the exact inventory from original sources; for each feature establish scope, engine/system owner, dependencies, architecture impact, priority, implementation order, acceptance criteria, and verification plan.
+
+Phase 3 is **incremental and dependency-driven**, not a single serial wait. Start implementation as each responsible engine contract stabilizes. Flutter-native work proceeds independently of Math/Chemistry editors. E3's MathLive/KaTeX PoC and WebView integration begin once E3 contracts are stable; E5's JSME/alternative evaluation and integration begin once E5 contracts are stable. Neither requires all seven engines to be finished first, and neither blocks unrelated native work. WebView remains limited to E3/E5.
+
+Work-package tests and integration checks run continuously through Phase 3. The final gate performs comprehensive cross-engine regression, Arabic/mixed scripts, math/chemistry, geometry, pagination, persistence/recovery, offline operation, PDF A4 and print/device fidelity.
+
+**Sequence:** Phase 2 foundation/contracts → Phase 2.5 feature consolidation and implementation planning → Phase 3 incremental parallel implementation → final integration/acceptance.
+
+## Update — License Center placement and monetization gate (2026-11-23)
+
+The user-approved commercial model and architecture are recorded in [ADR-001 — License Center, Entitlements & Monetization-Ready Architecture](ADR-001-LICENSE-CENTER-AND-MONETIZATION.md).
+
+### Corrected pre-Phase-3 sequence
+1. Close Phase 2 against its engine/shared-system evidence and acceptance gates.
+2. Complete Phase 2.5 — Application Feature Consolidation & Scope Review, including its exit criteria.
+3. Complete the mandatory Monetization-Ready Architecture checkpoint immediately before Phase 3. Review ADR-001 against all seven engines, shared storage, identity, permissions, migration, backup/restore, offline behavior, ads boundary and data protection.
+4. Open Phase 3 only after both pre-Phase-3 gates are documented and signed off.
+
+### Approved License Center model
+- Administrator-issued, one-time Trial code; administrator sets duration and device cap; expiry results in read-only access.
+- One-time paid Base activation code creates a permanent, non-expiring Base license.
+- Optional Pro Monthly and Pro Annual entitlements sit above Base; Pro expiry falls back to Base.
+- Per-license device cap is administrator-configurable; controlled device transfer is supported.
+- Direct APK distribution and manual/local payment confirmation are the initial operating model.
+- Administration is through one mobile-first Arabic RTL web dashboard; no separate Android admin app.
+
+### Implementation assignment
+Actual License Center implementation is a distinct Phase 3 commercialization work package, after core editor contracts and data-protection behavior are stable and before paid public launch. It must not displace legacy parity or teacher-workflow acceptance. The first usable MVP target is 7–10 working days after prerequisites are ready; this is an estimate, not a guaranteed deadline.
+
+The zero-cost implementation target is GitHub + Cloudflare Pages + Cloudflare Workers + Supabase Free. Do not add a billing method or enable paid upgrades. Verify free-tier quotas and inactivity policies at provisioning; a free-tier pilot is targeted, not permanent production availability guaranteed. No payment processor, ad SDK, paid hosting or live licensing implementation is part of Phase 2/2.5.
+
+
+## Owner decision update — remote release gate and free public pilot (2026-11-24)
+
+This decision supersedes earlier Phase 2/Phase 3 placement and dashboard-schedule statements in this roadmap.
+
+- Add the minimum Remote Release & Update Gate as an early Phase 2 shared-system deliverable and a hard prerequisite for public APK distribution.
+- The gate must include a stable owner-controlled HTTPS endpoint, latest/minimum supported version policy, mandatory/optional update mode, in-app APK download, digest and package/signature validation, Android installer handoff, and offline/failure recovery tests.
+- Do not build the full License Center or enable subscriptions in Phase 2.
+- After the gate and public-release acceptance pass, launch a direct APK free pilot with full editing access and no activation-code requirement. Target approximately 30 days; owner may extend it. No automatic expiry is authorized.
+- Build the complete mobile-first Arabic RTL administration dashboard and License Center during the free pilot as Phase 3 work, alongside legacy parity and teacher-workflow acceptance.
+- The previous 7–10-working-day dashboard target is withdrawn. Paid launch is governed by readiness, not a fixed deadline.
+- The paid launch remains blocked until commercial-readiness acceptance and explicit owner authorization.
+- This update is documentation/roadmap only. Phase 2 remains OPEN; no release-control service or updater is claimed implemented.
+
+
+---
+
+## Owner-approved baseline — Phase 2 scope, minimum E1 delivery, and change control (2026-11-24)
+
+**Decision status:** FORMALLY APPROVED BY THE PROJECT OWNER. This section is controlling for Phase 2 and supersedes any earlier conflicting wording in this roadmap about the Phase 2 implementation boundary or the implementation placement of E1–E7.
+
+### 1. Phase 2 objective and binding scope
+
+Phase 2 is executed against this roadmap as its sole working baseline. Its scope is the ordered completion of the foundation, the minimum real E1 implementation, the defined research/contracts/PoCs for E2–E7, the shared systems, PDF & Print, required architectural preparation, evidence collection, and all Phase 2 closure gates recorded here.
+
+The seven engines retain their approved identities:
+1. **E1 — Page & Canvas Engine.** Deliver the minimum real, integrated, testable implementation defined below during Phase 2.
+2. **E2 — Text Engine.** Complete Phase 2 research, architecture/contracts, bounded PoCs and evidence; complete production implementation is assigned to Phase 3.
+3. **E3 — Mathematics & Matrix Engine.** Complete Phase 2 research, architecture/contracts, bounded PoCs and evidence; complete production implementation is assigned to Phase 3.
+4. **E4 — Geometry Engine.** Complete Phase 2 research, architecture/contracts, test specifications and required evidence; complete production implementation is assigned to Phase 3.
+5. **E5 — Chemistry Engine.** Complete Phase 2 research, architecture/contracts, bounded PoCs and evidence; complete production implementation is assigned to Phase 3.
+6. **E6 — Assets Engine.** Complete Phase 2 research, lifecycle/data contracts, bounded PoCs and evidence; complete production implementation is assigned to Phase 3.
+7. **E7 — Exam & Question Engine.** Complete Phase 2 research, typed domain/ownership contracts, bounded PoCs and evidence; complete production implementation is assigned to Phase 3.
+
+PDF & Print remains a critical shared output/integration system, not an eighth engine. Its Phase 2 contracts, research and required PoCs remain in scope. Shared Document Core/schema, IDs, command/history, persistence, migrations, backup/restore, offline/recovery, font/assets resolution, diagnostics, integration and test infrastructure remain in scope as specified in this roadmap.
+
+### 2. Minimum real E1 implementation required in Phase 2
+
+E1 must not be treated as research-only. Phase 2 must implement and verify a minimum usable Page & Canvas foundation that includes:
+- a finite page workspace with the approved page frame and page-space coordinate contract;
+- viewport/camera behavior with stable zoom and pan, including focal-point and bounds behavior;
+- page rendering and multi-page presentation at the minimum scope required by the document model;
+- selection and hit testing in canonical page coordinates;
+- core pointer/gesture routing with clear ownership and lifecycle;
+- minimum element transform interaction needed for the supported E1 scope (move and resize where defined by the accepted contract), with correct screen/page transform conversion;
+- baseline snapping/alignment behavior only to the extent specified by the approved Phase 2 contract;
+- integration with the shared document/state boundary without undocumented direct mutation;
+- persistence/reopen behavior for the minimum supported page/canvas state;
+- regression tests for transform round trips, hit testing, viewport invariants, gesture ownership, bounds and failure cases.
+
+**E1 Phase 2 acceptance:** the above minimum must be implemented in source, integrated with the project architecture, covered by relevant executed automated tests, and demonstrated in an Android build/device workflow where the criterion requires device interaction. Record exact commit, CI run, test names/results, device/environment and observed behavior. A research document, authored test, successful compile, or unexecuted PoC alone does not satisfy this gate.
+
+This is **minimum E1**, not full E1 completion. Advanced canvas/design-surface capabilities and the complete production lifecycle remain within the full E1 implementation in Phase 3.
+
+### 3. Full implementation assignment for E2–E7
+
+No full production implementation of E2–E7 is required to close Phase 2. Their Phase 2 obligations are the research, architectural decisions/contracts, bounded PoCs, dependency/license/SDK reviews, test corpora, integration boundaries and evidence expressly listed in this roadmap. Their complete production implementations remain assigned to Phase 3. Do not silently expand Phase 2 into full E2–E7 implementation, and do not misclassify a Phase 2 PoC as a completed production engine.
+
+### 4. Fixed execution path and owner-only change control
+
+- This approved roadmap is the controlling execution path for Phase 2. Work proceeds in its stated order and through its stated gates; do not skip, reorder, substitute, broaden, or quietly defer a required item.
+- No scope change, sequence change, acceptance-criterion change, engine reassignment, or new workstream may be introduced without the owner's explicit prior authorization.
+- If new evidence or a technical development appears to require a change, record the evidence and the exact proposed delta as a **change proposal** only. Continue following the current approved baseline; do not apply the proposal until the owner explicitly approves it.
+- Routine implementation details that satisfy an already-approved requirement do not constitute a scope change. Any ambiguity that could alter scope or acceptance must be raised for owner decision before proceeding.
+- Maintain traceability from every work item to this roadmap, its acceptance criteria, and its evidence. Report deviations immediately; do not normalize them as an updated plan without approval.
+
+### 5. Phase 2 closure and release separation
+
+Phase 2 remains **OPEN** until every applicable Phase 2 closure criterion in this roadmap has passed with evidence and the owner accepts the closure record. Minimum E1 acceptance is a mandatory Phase 2 gate. The minimum Remote Release & Update Gate remains a separate early shared-system workstream and a hard prerequisite for the first public APK; it is not a substitute for engine acceptance and it does not claim that any public release is already ready.
+
+The free public pilot rules remain: direct APK distribution only after the release and public-release gates pass; full editing access; no subscription or activation code; approximately 30 days as a planning target, extendable by the owner; no automatic expiry or fixed shutdown. The former 7–10-working-day dashboard estimate remains withdrawn.
+
+**No implementation or test result is implied by this approval or by this documentation update.** Record each item using the evidence vocabulary already defined in this roadmap.
