@@ -1065,24 +1065,29 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
         );
         return;
       }
+      // Place each logical question atomically: reserve its complete height
+      // before adding any part. If it does not fit, move the whole question.
+      final requiredHeight = segments.fold<double>(
+        0, (total, segment) => total + segment.height,
+      ) + _questionGap * (segments.length - 1);
+      if ((questionsOnPage >= 7 ||
+           cursorY + requiredHeight > _questionBottomY) &&
+          cursorY > _questionStartY) {
+        pageIndex++;
+        cursorY = _questionStartY;
+        questionsOnPage = 0;
+      }
+      if (pageIndex >= rebuilt.length) {
+        if (pageIndex >= 3) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('تجاوزت الأسئلة مساحة الصفحات الثلاث؛ لم يُحفظ التعديل ولم يُحذف أي محتوى.')),
+          );
+          return;
+        }
+        rebuilt.add(<ExamElement>[]);
+      }
+      // Keep all segments (currently one complete element) on the same page.
       for (final segment in segments) {
-        // Seven is the score-grid capacity ceiling, not a fixed allocation.
-        if ((questionsOnPage >= 7 ||
-             cursorY + segment.height > _questionBottomY) &&
-            cursorY > _questionStartY) {
-          pageIndex++;
-          cursorY = _questionStartY;
-          questionsOnPage = 0;
-        }
-        if (pageIndex >= rebuilt.length) {
-          if (pageIndex >= 3) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('تجاوزت الأسئلة مساحة الصفحات الثلاث؛ لم يُحفظ التعديل ولم يُحذف أي محتوى.')),
-            );
-            return;
-          }
-          rebuilt.add(<ExamElement>[]);
-        }
         rebuilt[pageIndex].add(ExamElement(
           id: segment.id, type: segment.type, x: segment.x, y: cursorY,
           width: segment.width, height: segment.height, content: segment.content,
@@ -1094,8 +1099,9 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
           segmentIndex: segment.segmentIndex, segmentCount: segment.segmentCount,
         ));
         cursorY += segment.height + _questionGap;
-        questionsOnPage++;
       }
+      // The score grid counts logical questions, not visual segments.
+      questionsOnPage++;
     }
     setState(() {
       _pages = List.generate(rebuilt.length, (index) {
