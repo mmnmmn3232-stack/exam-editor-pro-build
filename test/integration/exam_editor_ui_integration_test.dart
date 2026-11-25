@@ -1,0 +1,299 @@
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:path/path.dart' as p;
+import 'package:professional_exam_editor/data/exam_database.dart';
+import 'package:professional_exam_editor/features/editor/exam_editor_page.dart';
+import 'package:professional_exam_editor/features/editor/question_layout.dart';
+import 'package:professional_exam_editor/models/exam_document.dart';
+import 'package:professional_exam_editor/widgets/exam_grade_grid.dart';
+import 'package:professional_exam_editor/widgets/exam_paper_template.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+
+void main() {
+  late Directory directory;
+  late ExamDatabase database;
+
+  setUpAll(() {
+    sqfliteFfiInit();
+  });
+
+  setUp(() async {
+    directory = await Directory.systemTemp.createTemp('exam-editor-ui-');
+    database = ExamDatabase.forTesting(
+      factory: databaseFactoryFfi,
+      databasePath: p.join(directory.path, 'editor.db'),
+    );
+  });
+
+  tearDown(() async {
+    await database.close();
+    await directory.delete(recursive: true);
+  });
+
+  ExamElement question(String id, int grade, double y) => ExamElement(
+    id: 'element-$id',
+    type: 'question',
+    x: 58,
+    y: y,
+    width: 475,
+    height: 54,
+    content: 'محتوى $id',
+    fontSize: 18,
+    sideLabelLeft: grade.toString(),
+    questionGroupId: id,
+  );
+
+  Future<void> openEditor(
+    WidgetTester tester,
+    ExamDocument document,
+  ) async {
+    await tester.pumpWidget(MaterialApp(
+      home: ExamEditorPage(document: document, database: database),
+    ));
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> addQuestion(
+    WidgetTester tester, {
+    required String text,
+    required String grade,
+  }) async {
+    await tester.tap(find.text('إدارة الأسئلة'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('إضافة سؤال'));
+    await tester.pumpAndSettle();
+
+    final fields = find.byType(TextField);
+    expect(fields, findsNWidgets(2));
+    await tester.enterText(fields.at(0), grade);
+    await tester.enterText(fields.at(1), text);
+    await tester.tap(find.text('حفظ السؤال'));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets(
+    'actual add and delete actions update question IDs, grade grid and persisted marks',
+    (tester) async {
+      final empty = ExamDocument(
+        id: 'ui-add-delete',
+        title: 'اختبار الإضافة والحذف',
+        subject: 'الرياضيات',
+        createdAt: DateTime.utc(2026, 11, 26),
+      );
+      await openEditor(tester, empty);
+
+      await addQuestion(tester, text: 'السؤال الأول المضاف', grade: '5');
+      var saved = (await database.all()).single;
+      expect(saved.pages.expand((page) => page.elements)
+          .where((element) => element.type == 'question'), hasLength(1));
+      expect(saved.pages.single.elements.single.sideLabelLeft, '5');
+
+      await addQuestion(tester, text: 'السؤال الثاني المضاف', grade: '7');
+      saved = (await database.all()).single;
+      final addedQuestions = saved.pages
+          .expand((page) => page.elements)
+          .where((element) => element.type == 'question')
+          .toList();
+      expect(addedQuestions, hasLength(2));
+      final secondId = addedQuestions.last.questionGroupId;
+      expect(addedQuestions.map((element) => element.sideLabelLeft), ['5', '7']);
+
+      await tester.tap(find.text('إدارة الأسئلة'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('حذف السؤال').first);
+      await tester.pumpAndSettle();
+
+      saved = (await database.all()).single;
+      final remaining = saved.pages
+          .expand((page) => page.elements)
+          .where((element) => element.type == 'question')
+          .toList();
+      expect(remaining, hasLength(1));
+      expect(remaining.single.questionGroupId, secondId);
+      expect(remaining.single.sideLabelLeft, '7');
+
+      final template = tester.widget<ExamPaperTemplate>(
+        find.byType(ExamPaperTemplate),
+      );
+      expect(template.questionIds, [secondId]);
+      expect(template.allQuestionIds, [secondId]);
+      expect(template.questionGradesById[secondId], 7);
+      final values = ExamGradeGridLayout.valuesForPage(
+        1,
+        totalPages: 1,
+        questionIds: template.questionIds,
+        allQuestionIds: template.allQuestionIds,
+        questionGradesById: template.questionGradesById,
+      );
+      expect(values[10], '7');
+      expect(values[17], '7 درجات');
+    },
+  );
+
+  testWidgets(
+    'reordering in the real question manager moves questions across pages and keeps marks by ID',
+    (tester) async {
+      tester.view.physicalSize = const Size(900, 1800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      final initial = ExamDocument(
+        id: 'ui-reorder-pages',
+        title: 'اختبار إعادة الترتيب',
+        subject: 'العلوم',
+        createdAt: DateTime.utc(2026, 11, 26),
+        pages: [
+          ExamPage(elements: [
+            question('q1', 2, 265.5),
+            question('q2', 3, 337.5),
+            question('q3', 4, 409.5),
+            question('q4', 5, 481.5),
+          ]),
+          ExamPage(elements: [question('q5', 6, 265.5)]),
+        ],
+      );
+      await openEditor(tester, initial);
+
+      await tester.tap(find.text('إدارة الأسئلة'));
+      await tester.pumpAndSettle();
+      expect(find.byIcon(Icons.drag_handle), findsNWidgets(5));
+
+      await tester.drag(
+        find.byIcon(Icons.drag_handle).last,
+        const Offset(0, -900),
+        duration: const Duration(milliseconds: 600),
+      );
+      await tester.pumpAndSettle();
+
+      final saved = (await database.all()).single;
+      expect(saved.pages, hasLength(1),
+          reason: 'The now-empty trailing page must be compacted after reflow.');
+      final ordered = saved.pages.single.elements
+          .where((element) => element.type == 'question')
+          .toList();
+      expect(ordered.map((element) => element.questionGroupId),
+          ['q5', 'q1', 'q2', 'q3', 'q4']);
+      expect(ordered.map((element) => element.sideLabelLeft),
+          ['6', '2', '3', '4', '5']);
+
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      final template = tester.widget<ExamPaperTemplate>(
+        find.byType(ExamPaperTemplate),
+      );
+      expect(template.questionIds, ['q5', 'q1', 'q2', 'q3', 'q4']);
+      expect(template.questionOrdinals, [1, 2, 3, 4, 5]);
+      expect(template.questionGradesById,
+          {'q5': 6, 'q1': 2, 'q2': 3, 'q3': 4, 'q4': 5});
+
+      final values = ExamGradeGridLayout.valuesForPage(
+        1,
+        totalPages: 1,
+        questionIds: template.questionIds,
+        allQuestionIds: template.allQuestionIds,
+        questionGradesById: template.questionGradesById,
+      );
+      expect(values.skip(10).take(5), ['6', '2', '3', '4', '5']);
+      expect(values[17], '20 درجة');
+    },
+  );
+
+  testWidgets(
+    'editing a question to exceed remaining space moves the complete next question and syncs page totals',
+    (tester) async {
+      final initial = ExamDocument(
+        id: 'ui-question-overflow',
+        title: 'اختبار انتقال السؤال',
+        subject: 'اللغة العربية',
+        createdAt: DateTime.utc(2026, 11, 26),
+        pages: [
+          ExamPage(elements: [
+            question('q1', 4, 265.5),
+            question('q2', 6, 337.5),
+          ]),
+        ],
+      );
+      await openEditor(tester, initial);
+
+      final shortHeight = QuestionLayout.measureHeight(
+        'محتوى q2',
+        18,
+        maxWidth: 441,
+        isBold: false,
+        isItalic: false,
+        textDirection: TextDirection.rtl,
+        textAlign: TextAlign.right,
+      );
+      String? longQuestion;
+      for (var wordCount = 20; wordCount <= 1200; wordCount += 5) {
+        final candidate = List.filled(wordCount, 'سؤال').join(' ');
+        final height = QuestionLayout.measureHeight(
+          candidate,
+          18,
+          maxWidth: 441,
+          isBold: false,
+          isItalic: false,
+          textDirection: TextDirection.rtl,
+          textAlign: TextAlign.right,
+        );
+        if (height < 497 && height + shortHeight + 18 > 505) {
+          longQuestion = candidate;
+          break;
+        }
+      }
+      expect(longQuestion, isNotNull,
+          reason: 'The fixture must create a valid question that fits alone but not beside q2.');
+
+      await tester.tap(find.text('إدارة الأسئلة'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('تعديل السؤال').first);
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField).at(1), longQuestion!);
+      await tester.tap(find.text('حفظ السؤال'));
+      await tester.pumpAndSettle();
+
+      final saved = (await database.all()).single;
+      expect(saved.pages, hasLength(2));
+      final firstPageQuestions = saved.pages[0].elements
+          .where((element) => element.type == 'question')
+          .toList();
+      final secondPageQuestions = saved.pages[1].elements
+          .where((element) => element.type == 'question')
+          .toList();
+      expect(firstPageQuestions.map((element) => element.questionGroupId), ['q1']);
+      expect(secondPageQuestions.map((element) => element.questionGroupId), ['q2']);
+      expect(secondPageQuestions.single.y, 265.5);
+      expect(saved.pages.expand((page) => page.elements)
+          .where((element) => element.questionGroupId == 'q2'), hasLength(1));
+      expect(secondPageQuestions.single.sideLabelLeft, '6');
+
+      final firstTemplate = tester.widget<ExamPaperTemplate>(
+        find.byType(ExamPaperTemplate),
+      );
+      expect(firstTemplate.questionIds, ['q1']);
+      expect(firstTemplate.questionGradesById['q1'], 4);
+      expect(firstTemplate.allQuestionIds, ['q1', 'q2']);
+
+      await tester.tap(find.text('الورقة 2'));
+      await tester.pumpAndSettle();
+      final secondTemplate = tester.widget<ExamPaperTemplate>(
+        find.byType(ExamPaperTemplate),
+      );
+      expect(secondTemplate.questionIds, ['q2']);
+      expect(secondTemplate.questionGradesById['q2'], 6);
+
+      final secondPageValues = ExamGradeGridLayout.valuesForPage(
+        2,
+        totalPages: 2,
+        questionIds: secondTemplate.questionIds,
+        allQuestionIds: secondTemplate.allQuestionIds,
+        questionGradesById: secondTemplate.questionGradesById,
+      );
+      expect(secondPageValues[10], '6');
+      expect(secondPageValues[17], '10 درجات');
+    },
+  );
+}
