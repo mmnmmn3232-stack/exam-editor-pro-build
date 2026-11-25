@@ -11,14 +11,14 @@ The owner supplied the following historical checkpoint: commit `4888ac8`; CI run
 
 ## Live state verified in this repository
 
-- Branch `feature/e1-minimum-core` exists at `0ee86efa8e65c2b3dc03b82e57d2605eec83536f`.
-- Commit `4888ac8daf88235bec0251e78ddba974ab9b9f89` exists and is an ancestor of the current branch head.
-- E1 source files, `E1_MINIMUM_CORE_CONTRACT.md`, and authored coordinate/viewport/canvas tests exist on the branch.
-- The latest commit after 4888ac8 records grading-package authorization in the Phase 3 roadmap; it is documentation-only.
-- Branch comparison: 42 commits ahead and 9 behind `main`; histories are diverged. This does not authorize a merge.
-- PR #29 is absent from this repository (404); the repository currently has no PRs.
-- No Actions run, commit status, or check run is associated with this E1 branch/head. The latest observed Actions run is on `main`, not this branch.
-- CI push trigger currently includes only `main`; pushes to this E1 branch do not trigger it.
+- Working branch: `feature/e1-minimum-core`.
+- E1 implementation checkpoint `4888ac8daf88235bec0251e78ddba974ab9b9f89` exists in this repository and is an ancestor of the E1 branch history.
+- The branch contains E1 source files, `E1_MINIMUM_CORE_CONTRACT.md`, and authored coordinate/viewport/canvas tests.
+- The latest implementation verification run inspected is Run #9, ID `45649054897`, testing code commit `30980988488c6592e9df8f68934a601ce4a1a4b7`.
+- In Run #9, dependency resolution, `flutter analyze`, and `flutter test` completed successfully. At the last live inspection, release APK build was still in progress and artifact upload was pending. Therefore the complete CI run is not yet confirmed successful.
+- CI was updated on this branch to trigger on pushes to `feature/e1-minimum-core`; `main` was not changed.
+- The prior repository's PR #29 is not a live pull request in this build repository. Do not infer PR status or merge state from the old repository.
+- The branch and `main` have diverged; no merge is authorized by this handoff.
 
 ## E1 minimum-core acceptance boundary
 
