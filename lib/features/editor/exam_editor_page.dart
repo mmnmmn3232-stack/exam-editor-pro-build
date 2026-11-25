@@ -1051,6 +1051,9 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     final rebuilt = List<List<ExamElement>>.generate(
       _pages.length, (index) => _pages[index].elements
           .where((item) => item.type != 'question').toList());
+    final nonQuestionPageCount = rebuilt.lastIndexWhere(
+      (elements) => elements.isNotEmpty,
+    ) + 1;
     final segmentsByQuestion = <List<ExamElement>>[];
     try {
       for (var questionIndex = 0;
@@ -1120,8 +1123,14 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
         cursorY += segment.height + _questionGap;
       }
     }
+    final requiredQuestionPageCount = placements.isEmpty
+        ? 1
+        : placements.last.pageIndex + 1;
+    final pageCount = requiredQuestionPageCount > nonQuestionPageCount
+        ? requiredQuestionPageCount
+        : nonQuestionPageCount;
     setState(() {
-      _pages = List.generate(rebuilt.length, (index) {
+      _pages = List.generate(pageCount, (index) {
         final old = index < _pages.length ? _pages[index] : const ExamPage();
         return ExamPage(width: old.width, height: old.height,
           isImportedPdf: old.isImportedPdf, elements: rebuilt[index]);
