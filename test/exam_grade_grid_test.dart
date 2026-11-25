@@ -15,18 +15,16 @@ void main() {
     ]);
     expect(firstPage[6], isEmpty);
     expect(firstPage[7], isEmpty);
-    expect(firstPage[8], isEmpty);
+    expect(firstPage[8], 'المجموع');
 
     final secondPage = ExamGradeGridLayout.labelsForPage(
       2,
       totalPages: 2,
       questionOrdinals: [6, 7, 8],
-      totalTitle: 'المجموع',
     );
     expect(secondPage.skip(1).take(3), ['السادس', 'السابع', 'الثامن']);
-    expect(secondPage[4], isEmpty);
+    expect(secondPage[4], 'المجموع');
     expect(secondPage[7], isEmpty);
-    expect(secondPage[7], 'المجموع');
     expect(secondPage[8], 'الدرجة الكلية');
   });
 
@@ -179,7 +177,7 @@ void main() {
       'الثامن', 'التاسع', 'العاشر', 'الحادي عشر', 'الثاني عشر',
       'الثالث عشر', 'الرابع عشر',
     ]);
-    expect(pageTwo[8], isEmpty);
+    expect(pageTwo[8], 'المجموع');
     expect(finalPage[7], 'المجموع');
     expect(finalPage[8], 'الدرجة الكلية');
   });
@@ -255,7 +253,7 @@ void main() {
     expect(labels[5], 'الخامس');
     expect(labels[6], isEmpty);
     expect(labels[7], isEmpty);
-    expect(labels[8], isEmpty);
+    expect(labels[8], 'المجموع');
   });
 
   test('approved grid geometry remains unchanged and RTL ordered', () {
