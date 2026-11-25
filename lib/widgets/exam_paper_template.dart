@@ -345,10 +345,11 @@ class _TemplateTextLayer extends CustomPainter {
     final gradeGridLabels = ExamGradeGridLayout.labelsForPage(
       pageNumber,
       totalPages: totalPages,
+      totalPages: totalPages,
       questionOrdinals: questionOrdinals,
       isEnglish: isEnglish,
       questionTitle: settings.gradeQuestionTitle,
-      totalTitle: settings.gradeTotalTitle,
+      totalTitle: totalPages == 1 ? settings.gradeTotalTitle : 'المجموع',
       questionMarkTitle: settings.gradeQuestionMarkTitle,
       obtainedMarkTitle: settings.gradeObtainedMarkTitle,
     );
@@ -357,7 +358,6 @@ class _TemplateTextLayer extends CustomPainter {
       totalPages: totalPages,
       questionIds: questionIds,
       questionGradesById: questionGradesById,
-      totalTitle: settings.gradeTotalTitle,
     );
 
     return [
