@@ -71,12 +71,5 @@ jobs:
         run: flutter analyze
       - name: Test
         run: flutter test
-      - name: Build APK
+      - name: Build APK (verification only; not uploaded)
         run: flutter build apk --release
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: professional-exam-editor-apk
-          path: build/app/outputs/flutter-apk/app-release.apk
-          if-no-files-found: error
-          retention-days: 7
