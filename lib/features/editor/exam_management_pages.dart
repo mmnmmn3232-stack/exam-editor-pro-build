@@ -540,7 +540,6 @@ class _ExamQuestionsPageState extends State<ExamQuestionsPage> {
   }
 
   void _reorder(int oldIndex, int newIndex) {
-    if (newIndex > oldIndex) newIndex--;
     if (oldIndex == newIndex) return;
     final reordered = List<ExamElement>.of(_questions);
     final question = reordered.removeAt(oldIndex);
@@ -574,7 +573,7 @@ class _ExamQuestionsPageState extends State<ExamQuestionsPage> {
           padding: const EdgeInsets.all(16),
           buildDefaultDragHandles: false,
           itemCount: _questions.length,
-          onReorder: _reorder,
+          onReorderItem: _reorder,
           proxyDecorator: (child, index, animation) => Material(
             elevation: 5,
             borderRadius: BorderRadius.circular(12),
