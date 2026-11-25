@@ -970,3 +970,16 @@ Phase 1 remains CLOSED. Phase 2 remains OPEN / ACTIVE and must be executed stric
 - Active copy: new repository, branch `main`; verified blob SHA: `97bf95cf1b88a28fbef06c2214145a348a54e0e3`. The source and destination contents were compared and match exactly (41,341 characters; 396 lines).
 - The copied roadmap remains the binding Phase 2 execution baseline. Its content, order, scope and acceptance criteria were not changed during migration.
 - This repository-authority update and roadmap copy do not authorize implementation, CI execution, merges, releases, or changes to the approved roadmap.
+
+
+---
+
+## Owner instruction — E1 camera system acceptance clarification (2026-11-25)
+
+The owner has explicitly approved the **complete Canvas Camera System** as part of minimum E1. Zoom alone is insufficient; separate Zoom and Pan controls without a coherent camera/viewport transform and gesture lifecycle are also insufficient.
+
+- Binding detailed contract: `docs/architecture/E1_CAMERA_SYSTEM_ACCEPTANCE.md`.
+- The approved minimum includes camera state; forward/inverse page-screen transforms; pan; pinch zoom; focal-point stability; zoom limits; finite workspace/page bounds; Fit to Page; Fit to Width; reset; viewport-resize handling; and deterministic gesture ownership/lifecycle.
+- Camera/view transforms must not mutate canonical document coordinates or persisted element geometry.
+- This is a requirement/acceptance-criteria update only. It does not claim that the camera is implemented or tested, does not close E1, and does not authorize merging this branch.
+- All work is isolated on `feature/e1-camera-system-acceptance`. The #492 reference remains unchanged and available as a rollback/reference point. Do not rewrite or replace it.
