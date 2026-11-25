@@ -915,18 +915,21 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
       }
     }
 
+    final existingGradeTextById = <String, String>{
+      for (final question in questions)
+        if (question.sideLabelLeft.trim().isNotEmpty)
+          _logicalQuestionId(question): question.sideLabelLeft.trim(),
+    };
+    for (final entry in gradesById.entries) {
+      existingGradeTextById.putIfAbsent(entry.key, () => entry.value.toString());
+    }
     final firstSegmentSeen = <String>{};
     _pages = _pages.map((page) {
       final elements = page.elements.map((element) {
         if (element.type != 'question') return element;
         final id = element.questionGroupId ?? element.id;
         final isFirstSegment = element.segmentIndex == 0 && firstSegmentSeen.add(id);
-        final legacyGrade = gradesById[id];
-        final nextGrade = isFirstSegment
-            ? (element.sideLabelLeft.trim().isNotEmpty
-                ? element.sideLabelLeft
-                : legacyGrade?.toString() ?? '')
-            : '';
+        final nextGrade = isFirstSegment ? existingGradeTextById[id] ?? '' : '';
         if (nextGrade == element.sideLabelLeft) return element;
         return ExamElement(
           id: element.id,
