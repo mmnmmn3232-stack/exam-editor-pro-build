@@ -59,6 +59,7 @@ void main() {
       1,
       totalPages: 2,
       questionIds: ['q1', 'q2', 'q3', 'q4', 'q5'],
+      allQuestionIds: ['q1', 'q2', 'q3', 'q4', 'q5', 'q6'],
       questionGradesById: grades,
     );
     expect(firstPage.skip(10).take(7), ['2', '', '0', '5', '1', '', '']);
@@ -68,6 +69,7 @@ void main() {
       2,
       totalPages: 2,
       questionIds: ['q6'],
+      allQuestionIds: ['q1', 'q2', 'q3', 'q4', 'q5', 'q6'],
       questionGradesById: grades,
     );
     expect(finalPage[10], '8');
@@ -140,12 +142,14 @@ void main() {
       1,
       totalPages: 2,
       questionIds: ['q1'],
+      allQuestionIds: ['q1', 'q2'],
       questionGradesById: grades,
     );
     final lastOfTwo = ExamGradeGridLayout.valuesForPage(
       2,
       totalPages: 2,
       questionIds: ['q2'],
+      allQuestionIds: ['q1', 'q2'],
       questionGradesById: grades,
     );
     final single = ExamGradeGridLayout.valuesForPage(
@@ -189,6 +193,7 @@ void main() {
       2,
       totalPages: 2,
       questionIds: ['existing-question', 'new-question'],
+      allQuestionIds: ['existing-question', 'new-question'],
       questionGradesById: grades,
     );
     expect(moved[10], '8');
@@ -231,6 +236,126 @@ void main() {
     final question = restored.pages.single.elements.single;
     expect(question.questionGroupId, 'logical-question-1');
     expect(question.sideLabelLeft, '6');
+  });
+
+
+  test('page subtotal and exam total use separate scopes across one, two, and three pages', () {
+    const grades = <String, int?>{
+      'q1': 4,
+      'q2': 6,
+      'q3': 3,
+      'q4': 7,
+      'q5': 2,
+      'q6': 8,
+      'deleted-q': 99,
+    };
+    const examIds = ['q1', 'q2', 'q3', 'q4', 'q5', 'q6'];
+
+    final singlePage = ExamGradeGridLayout.valuesForPage(
+      1,
+      totalPages: 1,
+      questionIds: examIds,
+      allQuestionIds: examIds,
+      questionGradesById: grades,
+    );
+    expect(singlePage[17], '30 درجة');
+
+    final firstOfTwo = ExamGradeGridLayout.valuesForPage(
+      1,
+      totalPages: 2,
+      questionIds: ['q1', 'q2'],
+      allQuestionIds: examIds,
+      questionGradesById: grades,
+    );
+    final finalOfTwo = ExamGradeGridLayout.valuesForPage(
+      2,
+      totalPages: 2,
+      questionIds: ['q3', 'q4', 'q5', 'q6'],
+      allQuestionIds: examIds,
+      questionGradesById: grades,
+    );
+    expect(firstOfTwo[17], '10 درجات');
+    expect(finalOfTwo[14], '20 درجة');
+    expect(finalOfTwo[17], '30 درجة');
+
+    final firstOfThree = ExamGradeGridLayout.valuesForPage(
+      1,
+      totalPages: 3,
+      questionIds: ['q1'],
+      allQuestionIds: examIds,
+      questionGradesById: grades,
+    );
+    final middleOfThree = ExamGradeGridLayout.valuesForPage(
+      2,
+      totalPages: 3,
+      questionIds: ['q2', 'q3'],
+      allQuestionIds: examIds,
+      questionGradesById: grades,
+    );
+    final finalOfThree = ExamGradeGridLayout.valuesForPage(
+      3,
+      totalPages: 3,
+      questionIds: ['q4', 'q5', 'q6'],
+      allQuestionIds: examIds,
+      questionGradesById: grades,
+    );
+    expect(firstOfThree[17], '4 درجات');
+    expect(middleOfThree[17], '9 درجات');
+    expect(finalOfThree[13], '17 درجة');
+    expect(finalOfThree[17], '30 درجة');
+  });
+
+  test('persisted question IDs and integer marks restore the same page and exam totals', () {
+    final document = ExamDocument(
+      id: 'totals-persistence',
+      title: 'اختبار إجماليات الدرجات',
+      subject: 'الرياضيات',
+      createdAt: DateTime.utc(2026, 11, 26),
+      pages: const [
+        ExamPage(elements: [
+          ExamElement(
+            id: 'q1', type: 'question', x: 10, y: 100,
+            width: 300, height: 40, content: 'السؤال الأول',
+            sideLabelLeft: '4', questionGroupId: 'q1',
+          ),
+          ExamElement(
+            id: 'q2', type: 'question', x: 10, y: 150,
+            width: 300, height: 40, content: 'السؤال الثاني',
+            sideLabelLeft: '6', questionGroupId: 'q2',
+          ),
+        ]),
+        ExamPage(elements: [
+          ExamElement(
+            id: 'q3', type: 'question', x: 10, y: 100,
+            width: 300, height: 40, content: 'السؤال الثالث',
+            sideLabelLeft: '3', questionGroupId: 'q3',
+          ),
+        ]),
+      ],
+    );
+    final reopened = ExamDocument.fromMap(document.toMap());
+    final restoredGrades = <String, int?>{
+      for (final page in reopened.pages)
+        for (final question in page.elements.where((e) => e.type == 'question'))
+          question.questionGroupId!: int.tryParse(question.sideLabelLeft),
+    };
+    final pageOne = ExamGradeGridLayout.valuesForPage(
+      1,
+      totalPages: 2,
+      questionIds: ['q1', 'q2'],
+      allQuestionIds: ['q1', 'q2', 'q3'],
+      questionGradesById: restoredGrades,
+    );
+    final pageTwo = ExamGradeGridLayout.valuesForPage(
+      2,
+      totalPages: 2,
+      questionIds: ['q3'],
+      allQuestionIds: ['q1', 'q2', 'q3'],
+      questionGradesById: restoredGrades,
+    );
+    expect(pageOne[17], '10 درجات');
+    expect(pageTwo[11], '3 درجات');
+    expect(pageTwo[17], '13 درجة');
   });
 
   test('Arabic degree wording handles singular, dual, plural and compound totals', () {
