@@ -26,7 +26,8 @@ void main() {
     expect(secondPage.skip(1).take(3), ['السادس', 'السابع', 'الثامن']);
     expect(secondPage[4], isEmpty);
     expect(secondPage[7], isEmpty);
-    expect(secondPage[8], 'المجموع');
+    expect(secondPage[7], 'المجموع');
+    expect(secondPage[8], 'الدرجة الكلية');
   });
 
   test('no questions means no question ordinals or entered grade placeholders', () {
@@ -63,7 +64,7 @@ void main() {
       questionGradesById: grades,
     );
     expect(firstPage.skip(10).take(7), ['2', '', '0', '5', '1', '', '']);
-    expect(firstPage[17], isEmpty);
+    expect(firstPage[17], '8 درجات');
 
     final finalPage = ExamGradeGridLayout.valuesForPage(
       2,
@@ -72,6 +73,7 @@ void main() {
       questionGradesById: grades,
     );
     expect(finalPage[10], '8');
+    expect(finalPage[11], '8 درجات');
     expect(finalPage[17], '16 درجة');
   });
 
@@ -154,7 +156,8 @@ void main() {
       questionIds: ['q1', 'q2'],
       questionGradesById: grades,
     );
-    expect(firstOfTwo[17], isEmpty);
+    expect(firstOfTwo[17], '4 درجات');
+    expect(lastOfTwo[11], '6 درجات');
     expect(lastOfTwo[17], '10 درجات');
     expect(single[17], '10 درجات');
   });
@@ -169,7 +172,7 @@ void main() {
     final finalPage = ExamGradeGridLayout.labelsForPage(
       3,
       totalPages: 3,
-      questionOrdinals: [15, 16, 17, 18, 19, 20, 21],
+      questionOrdinals: [15, 16, 17, 18, 19, 20],
       totalTitle: 'المجموع',
     );
     expect(pageTwo.skip(1).take(7), [
@@ -177,8 +180,8 @@ void main() {
       'الثالث عشر', 'الرابع عشر',
     ]);
     expect(pageTwo[8], isEmpty);
-    expect(finalPage[7], 'الحادي والعشرون');
-    expect(finalPage[8], 'المجموع');
+    expect(finalPage[7], 'المجموع');
+    expect(finalPage[8], 'الدرجة الكلية');
   });
 
   test('a moved question keeps its mark and a newly added ID has no inherited mark', () {
@@ -241,8 +244,9 @@ void main() {
     expect(ExamGradeGridLayout.formatTotal(11), '11 درجة');
   });
 
-  test('the score grid exposes seven question slots without inventing an eighth', () {
+  test('the approved score grid has seven physical question cells', () {
     expect(ExamGradeGridLayout.maxQuestionSlotsPerPage, 7);
+    expect(ExamGradeGridLayout.effectiveGradeCount(12, 1), 12);
     final labels = ExamGradeGridLayout.labelsForPage(
       1,
       totalPages: 2,
