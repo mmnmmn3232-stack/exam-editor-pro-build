@@ -901,35 +901,46 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
 
   void _migrateLegacyQuestionGrades() {
     final legacyGrades = _sheetSettings.questionGrades;
-    if (legacyGrades.isEmpty) return;
-
     final questions = _logicalQuestions();
-    final gradesById = <String, int>{};
+    final gradeTextById = <String, String>{
+      for (final question in questions)
+        if (question.sideLabelLeft.trim().isNotEmpty)
+          _logicalQuestionId(question): question.sideLabelLeft.trim(),
+    };
+
     for (var index = 0;
         index < questions.length && index < legacyGrades.length;
         index++) {
       final grade = legacyGrades[index];
       if (grade != null) {
-        gradesById[_logicalQuestionId(questions[index])] = grade;
+        gradeTextById.putIfAbsent(
+          _logicalQuestionId(questions[index]),
+          () => grade.toString(),
+        );
       }
     }
 
-    final existingGradeTextById = <String, String>{
-      for (final question in questions)
-        if (question.sideLabelLeft.trim().isNotEmpty)
-          _logicalQuestionId(question): question.sideLabelLeft.trim(),
-    };
-    for (final entry in gradesById.entries) {
-      existingGradeTextById.putIfAbsent(entry.key, () => entry.value.toString());
+    final firstElementById = <String, ExamElement>{};
+    for (final page in _pages) {
+      for (final element in page.elements) {
+        if (element.type != 'question') continue;
+        final id = element.questionGroupId ?? element.id;
+        final current = firstElementById[id];
+        if (current == null || element.segmentIndex < current.segmentIndex) {
+          firstElementById[id] = element;
+        }
+      }
     }
-    final firstSegmentSeen = <String>{};
+
+    var changed = false;
     _pages = _pages.map((page) {
       final elements = page.elements.map((element) {
         if (element.type != 'question') return element;
         final id = element.questionGroupId ?? element.id;
-        final isFirstSegment = element.segmentIndex == 0 && firstSegmentSeen.add(id);
-        final nextGrade = isFirstSegment ? existingGradeTextById[id] ?? '' : '';
+        final isFirstSegment = firstElementById[id]?.id == element.id;
+        final nextGrade = isFirstSegment ? gradeTextById[id] ?? '' : '';
         if (nextGrade == element.sideLabelLeft) return element;
+        changed = true;
         return ExamElement(
           id: element.id,
           type: element.type,
@@ -957,7 +968,12 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
       );
     }).toList();
 
-    _sheetSettings = _sheetSettings.copyWithQuestionGrades(const []);
+    if (legacyGrades.isNotEmpty) {
+      _sheetSettings = _sheetSettings.copyWithQuestionGrades(const []);
+      changed = true;
+    }
+    if (!changed) return;
+
     _dirty = true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _save(quiet: true);
