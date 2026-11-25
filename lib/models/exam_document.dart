@@ -140,6 +140,30 @@ class ExamSheetSettings {
     'watermark_scale': watermarkScale,
   };
 
+  ExamSheetSettings copyWithQuestionGrades(List<int?> grades) => ExamSheetSettings(
+    headerLines: headerLines,
+    gradeLabel: gradeLabel,
+    subjectLabel: subjectLabel,
+    dateLabel: dateLabel,
+    examTitle: examTitle,
+    semester: semester,
+    academicYear: academicYear,
+    instruction: instruction,
+    examTime: examTime,
+    gradeQuestionTitle: gradeQuestionTitle,
+    gradeTotalTitle: gradeTotalTitle,
+    gradeQuestionMarkTitle: gradeQuestionMarkTitle,
+    gradeObtainedMarkTitle: gradeObtainedMarkTitle,
+    questionGrades: grades,
+    studentNameLabel: studentNameLabel,
+    managerName: managerName,
+    teacherName: teacherName,
+    logoPath: logoPath,
+    showWatermark: showWatermark,
+    watermarkOpacity: watermarkOpacity,
+    watermarkScale: watermarkScale,
+  );
+
   factory ExamSheetSettings.fromMap(Map<String, dynamic>? map) {
     if (map == null) return const ExamSheetSettings();
     final lines = map['header_lines'] as List<dynamic>?;
