@@ -18,6 +18,7 @@ class ExamPaperTemplate extends StatelessWidget {
     this.isEnglish = false,
     this.questionOrdinals = const [],
     this.questionIds = const [],
+    this.allQuestionIds = const [],
     this.questionGradesById = const {},
   });
 
@@ -29,6 +30,8 @@ class ExamPaperTemplate extends StatelessWidget {
   final bool isEnglish;
   final List<int> questionOrdinals;
   final List<String> questionIds;
+  /// All active logical question IDs across every page of this exam.
+  final List<String> allQuestionIds;
   final Map<String, int?> questionGradesById;
 
   @override
@@ -356,6 +359,7 @@ class _TemplateTextLayer extends CustomPainter {
       pageNumber,
       totalPages: totalPages,
       questionIds: questionIds,
+      allQuestionIds: allQuestionIds.isEmpty ? null : allQuestionIds,
       questionGradesById: questionGradesById,
     );
 
