@@ -165,7 +165,6 @@ void main() {
       2,
       totalPages: 3,
       questionOrdinals: [8, 9, 10, 11, 12, 13, 14],
-      totalTitle: 'المجموع',
     );
     final finalPage = ExamGradeGridLayout.labelsForPage(
       3,
