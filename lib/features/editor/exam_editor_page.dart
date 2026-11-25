@@ -1078,7 +1078,6 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
         startY: _questionStartY,
         bottomY: _questionBottomY,
         gap: _questionGap,
-        maxQuestionsPerPage: 7,
         maxPages: 3,
       );
     } on StateError catch (error) {
