@@ -83,6 +83,7 @@ class ExamPaperTemplate extends StatelessWidget {
               isEnglish: isEnglish,
               questionOrdinals: questionOrdinals,
               questionIds: questionIds,
+              allQuestionIds: allQuestionIds,
               questionGradesById: questionGradesById,
             ),
           ),
@@ -152,6 +153,7 @@ class _TemplateTextLayer extends CustomPainter {
     required this.isEnglish,
     required this.questionOrdinals,
     required this.questionIds,
+    required this.allQuestionIds,
     required this.questionGradesById,
   });
 
@@ -163,6 +165,7 @@ class _TemplateTextLayer extends CustomPainter {
   final bool isEnglish;
   final List<int> questionOrdinals;
   final List<String> questionIds;
+  final List<String> allQuestionIds;
   final Map<String, int?> questionGradesById;
 
   static const _ink = Color(0xFF30245E);
