@@ -241,6 +241,19 @@ void main() {
     expect(ExamGradeGridLayout.formatTotal(11), '11 درجة');
   });
 
+  test('the score grid exposes seven question slots without inventing an eighth', () {
+    expect(ExamGradeGridLayout.maxQuestionSlotsPerPage, 7);
+    final labels = ExamGradeGridLayout.labelsForPage(
+      1,
+      totalPages: 2,
+      questionOrdinals: [1, 2, 3, 4, 5],
+    );
+    expect(labels[5], 'الخامس');
+    expect(labels[6], isEmpty);
+    expect(labels[7], isEmpty);
+    expect(labels[8], isEmpty);
+  });
+
   test('approved grid geometry remains unchanged and RTL ordered', () {
     final first = ExamGradeGridLayout.cellRect(0);
     final ninth = ExamGradeGridLayout.cellRect(8);
