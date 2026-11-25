@@ -1,7 +1,7 @@
 # Project Handoff & Audit Register — Exam Editor Pro
 
 **Snapshot date:** 2026-11-24  
-**Repository:** `Xhdkxnnd/exam-editor-pro`  
+**Repository:** `mmnmmn3232-stack/exam-editor-pro-build`  
 **Default branch:** `main`  
 **Document status:** Living handoff and audit register  
 **Update policy:** Update this document after every assistant response that advances or changes project work. Commit the updated document to GitHub `main`, verify the resulting file, and report only the upload status in chat unless the user asks to see its contents.
@@ -958,3 +958,15 @@ The detailed minimum E1 acceptance criteria, fixed work sequence, evidence requi
 ### Phase status
 
 Phase 1 remains CLOSED. Phase 2 remains OPEN / ACTIVE and must be executed strictly against the approved roadmap. Phase 3 remains NOT STARTED; its full E1–E7 implementation roadmap must treat the accepted Phase 2 minimum E1 as a foundation, not as completed production E1. This amendment is documentation and governance only; it does not authorize code changes, CI runs, merges, releases, or feature implementation beyond the separately approved work instructions.
+
+
+## Owner instruction — repository authority and Phase 2 roadmap migration (2026-11-25)
+
+**Effective operating authority:**
+- Active and sole working repository: `mmnmmn3232-stack/exam-editor-pro-build`, branch `main`.
+- Reference/backup repository only: `Xhdkxnnd/exam-editor-pro`. Do not perform ongoing project work there. Consult it only when a required file, decision, or historical evidence is missing from the active repository.
+- The approved Phase 2 roadmap has been copied verbatim into the active repository at `docs/architecture/PHASE-2_ROADMAP_PROGRESS_AUDIT.md`.
+- Source: old repository, branch `phase-2-engine-map`; source blob SHA: `97bf95cf1b88a28fbef06c2214145a348a54e0e3`.
+- Active copy: new repository, branch `main`; verified blob SHA: `97bf95cf1b88a28fbef06c2214145a348a54e0e3`. The source and destination contents were compared and match exactly (41,341 characters; 396 lines).
+- The copied roadmap remains the binding Phase 2 execution baseline. Its content, order, scope and acceptance criteria were not changed during migration.
+- This repository-authority update and roadmap copy do not authorize implementation, CI execution, merges, releases, or changes to the approved roadmap.
