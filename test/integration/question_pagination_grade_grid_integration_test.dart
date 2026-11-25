@@ -113,12 +113,12 @@ void main() {
 
     test('early overflow moves the complete next question before the seven-slot limit', () {
       final exam = _compose([
-        const _QuestionCase('q1', 100, 2),
-        const _QuestionCase('q2', 100, 3),
-        const _QuestionCase('q3', 100, 4),
-        const _QuestionCase('q4', 100, 5),
-        const _QuestionCase('q5', 100, 6),
-        const _QuestionCase('q6', 101, 7),
+        const _QuestionCase('q1', 80, 2),
+        const _QuestionCase('q2', 80, 3),
+        const _QuestionCase('q3', 80, 4),
+        const _QuestionCase('q4', 80, 5),
+        const _QuestionCase('q5', 80, 6),
+        const _QuestionCase('q6', 61, 7),
       ]);
 
       expect(exam.idsByPage[0], ['q1', 'q2', 'q3', 'q4', 'q5']);
@@ -172,8 +172,8 @@ void main() {
     });
 
     test('multi-segment logical question is planned as one indivisible height', () {
-      const firstSegmentHeight = 240.0;
-      const secondSegmentHeight = 270.0;
+      const firstSegmentHeight = 220.0;
+      const secondSegmentHeight = 250.0;
       const internalGap = 10.0;
       const logicalHeight =
           firstSegmentHeight + secondSegmentHeight + internalGap;
