@@ -8,6 +8,8 @@ import 'package:flutter/painting.dart';
 class ExamGradeGridLayout {
   ExamGradeGridLayout._();
 
+  static const int maxQuestionSlotsPerPage = 7;
+
   static const List<List<double>> _physicalColumns = [
     [43.710, 97.254],
     [100.533, 154.077],
@@ -54,7 +56,7 @@ class ExamGradeGridLayout {
     if (pageNumber < 1) throw ArgumentError.value(pageNumber, 'pageNumber');
     final labels = List<String>.filled(27, '');
     labels[0] = questionTitle;
-    for (var slot = 0; slot < math.min(7, questionOrdinals.length); slot++) {
+    for (var slot = 0; slot < math.min(maxQuestionSlotsPerPage, questionOrdinals.length); slot++) {
       labels[slot + 1] = ordinalWord(questionOrdinals[slot], isEnglish: isEnglish);
     }
     if (totalPages == 1 || pageNumber == totalPages) labels[8] = totalTitle;
@@ -74,7 +76,7 @@ class ExamGradeGridLayout {
       throw ArgumentError.value(pageNumber, 'pageNumber');
     }
     final values = List<String>.filled(27, '');
-    for (var slot = 0; slot < math.min(7, questionIds.length); slot++) {
+    for (var slot = 0; slot < math.min(maxQuestionSlotsPerPage, questionIds.length); slot++) {
       final mark = questionGradesById[questionIds[slot]];
       if (mark != null) values[10 + slot] = mark.toString();
     }
