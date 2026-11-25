@@ -360,7 +360,7 @@ PDF & Print remains a critical shared output/integration system, not an eighth e
 
 E1 must not be treated as research-only. Phase 2 must implement and verify a minimum usable Page & Canvas foundation that includes:
 - a finite page workspace with the approved page frame and page-space coordinate contract;
-- viewport/camera behavior with stable zoom and pan, including focal-point and bounds behavior;
+- a complete Canvas Camera System (not zoom alone): camera state, forward/inverse page-screen transforms, pan, pinch zoom, focal-point stability, zoom limits, finite-workspace/page bounds, Fit to Page, Fit to Width, camera reset, viewport-resize handling, and deterministic gesture ownership/lifecycle; camera transforms must never mutate canonical document coordinates. The detailed binding acceptance contract is `docs/architecture/E1_CAMERA_SYSTEM_ACCEPTANCE.md`;
 - page rendering and multi-page presentation at the minimum scope required by the document model;
 - selection and hit testing in canonical page coordinates;
 - core pointer/gesture routing with clear ownership and lifecycle;
@@ -393,3 +393,17 @@ Phase 2 remains **OPEN** until every applicable Phase 2 closure criterion in thi
 The free public pilot rules remain: direct APK distribution only after the release and public-release gates pass; full editing access; no subscription or activation code; approximately 30 days as a planning target, extendable by the owner; no automatic expiry or fixed shutdown. The former 7–10-working-day dashboard estimate remains withdrawn.
 
 **No implementation or test result is implied by this approval or by this documentation update.** Record each item using the evidence vocabulary already defined in this roadmap.
+
+
+---
+
+## Owner-approved clarification — complete E1 Canvas Camera System (2026-11-25)
+
+The owner explicitly approved that the minimum E1 camera requirement is a **complete Canvas Camera System**, not a standalone Zoom control or a loosely coupled Zoom/Pan pair.
+
+The camera acceptance details are binding through:
+`docs/architecture/E1_CAMERA_SYSTEM_ACCEPTANCE.md`
+
+The contract covers camera state and transforms, pan, pinch zoom with focal-point stability, zoom limits, finite workspace/page bounds, Fit to Page, Fit to Width, reset, viewport resizing, gesture ownership and lifecycle, and strict separation between camera state and canonical document data.
+
+This is an owner-approved clarification of the existing minimum-E1 camera/viewport criterion. It does not claim implementation, test execution, device acceptance, or E1 closure. All existing Phase 2 scope, sequence, evidence, and change-control requirements remain in force.
