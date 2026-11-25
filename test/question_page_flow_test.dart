@@ -18,7 +18,7 @@ void main() {
       expect(placements[5].y, startY);
     });
 
-    test('question count varies with measured heights, without a fixed seven-question cap', () {
+    test('question count varies with measured heights, with a maximum of seven per page', () {
       final shortQuestions = QuestionPageFlow.layout(
         questionHeights: List<double>.filled(12, 20),
         startY: startY, bottomY: bottomY, gap: gap,
@@ -28,8 +28,19 @@ void main() {
         startY: startY, bottomY: bottomY, gap: gap,
       );
       expect(shortQuestions, hasLength(12));
-      expect(shortQuestions.map((item) => item.pageIndex).toSet(), {0});
+      expect(shortQuestions.take(7).map((item) => item.pageIndex), everyElement(0));
+      expect(shortQuestions.skip(7).map((item) => item.pageIndex), everyElement(1));
       expect(tallQuestions.map((item) => item.pageIndex).toSet(), {0, 1});
+    });
+
+    test('the eighth question starts a new page even when space remains', () {
+      final placements = QuestionPageFlow.layout(
+        questionHeights: List<double>.filled(8, 20),
+        startY: startY, bottomY: bottomY, gap: gap,
+      );
+      expect(placements.take(7).map((item) => item.pageIndex), everyElement(0));
+      expect(placements[7].pageIndex, 1);
+      expect(placements[7].y, startY);
     });
 
     test('question exactly fitting the remaining page stays on the current page', () {
