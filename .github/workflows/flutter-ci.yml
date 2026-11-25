@@ -6,7 +6,7 @@ concurrency:
 
 on:
   push:
-    branches: [main, feature/e1-minimum-core]
+    branches: [main, feature/e1-minimum-core, 'fix/e1-grade-grid-12-requirements']
   pull_request:
     branches: [main]
   workflow_dispatch:
