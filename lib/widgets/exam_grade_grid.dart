@@ -64,7 +64,7 @@ class ExamGradeGridLayout {
     }
     return values;
   }
-  static String formatTotal(int total) => '$total \${gradeUnit(total)}';
+  static String formatTotal(int total) => '$total ${gradeUnit(total)}';
   static String gradeUnit(int value) {
     final lastTwo = value.abs() % 100;
     if (lastTwo == 1) return 'درجة واحدة';
@@ -81,6 +81,6 @@ class ExamGradeGridLayout {
     const words = ['الأول','الثاني','الثالث','الرابع','الخامس','السادس','السابع','الثامن','التاسع','العاشر','الحادي عشر','الثاني عشر','الثالث عشر','الرابع عشر','الخامس عشر','السادس عشر','السابع عشر','الثامن عشر','التاسع عشر','العشرون','الحادي والعشرون'];
     if (number <= words.length) return words[number - 1];
     const digits = '٠١٢٣٤٥٦٧٨٩';
-    return 'رقم \${number.toString().split('').map((d) => digits[int.parse(d)]).join()}';
+    return 'رقم ${number.toString().split('').map((d) => digits[int.parse(d)]).join()}';
   }
 }
