@@ -43,10 +43,11 @@ class ExamGradeGridLayout {
   /// The caller supplies ordinals derived from the real page composition.
   static List<String> labelsForPage(
     int pageNumber, {
+    required int totalPages,
     required List<int> questionOrdinals,
     bool isEnglish = false,
     String questionTitle = 'السؤال',
-    String totalTitle = 'المجموع',
+    String totalTitle = 'الدرجة الكلية',
     String questionMarkTitle = 'درجة السؤال',
     String obtainedMarkTitle = 'الدرجة المستحقة',
   }) {
@@ -56,7 +57,7 @@ class ExamGradeGridLayout {
     for (var slot = 0; slot < math.min(7, questionOrdinals.length); slot++) {
       labels[slot + 1] = ordinalWord(questionOrdinals[slot], isEnglish: isEnglish);
     }
-    labels[8] = totalTitle;
+    if (totalPages == 1 || pageNumber == totalPages) labels[8] = totalTitle;
     labels[9] = questionMarkTitle;
     labels[18] = obtainedMarkTitle;
     return labels;
@@ -68,7 +69,6 @@ class ExamGradeGridLayout {
     required int totalPages,
     required List<String> questionIds,
     required Map<String, int?> questionGradesById,
-    String totalTitle = 'المجموع',
   }) {
     if (pageNumber < 1 || pageNumber > totalPages) {
       throw ArgumentError.value(pageNumber, 'pageNumber');
