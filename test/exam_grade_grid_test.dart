@@ -7,6 +7,7 @@ void main() {
   test('page labels follow the actual number of questions on each page', () {
     final firstPage = ExamGradeGridLayout.labelsForPage(
       1,
+      totalPages: 2,
       questionOrdinals: [1, 2, 3, 4, 5],
     );
     expect(firstPage.skip(1).take(5), [
@@ -14,22 +15,28 @@ void main() {
     ]);
     expect(firstPage[6], isEmpty);
     expect(firstPage[7], isEmpty);
+    expect(firstPage[8], isEmpty);
 
     final secondPage = ExamGradeGridLayout.labelsForPage(
       2,
+      totalPages: 2,
       questionOrdinals: [6, 7, 8],
+      totalTitle: 'المجموع',
     );
     expect(secondPage.skip(1).take(3), ['السادس', 'السابع', 'الثامن']);
     expect(secondPage[4], isEmpty);
     expect(secondPage[7], isEmpty);
+    expect(secondPage[8], 'المجموع');
   });
 
   test('no questions means no question ordinals or entered grade placeholders', () {
     final labels = ExamGradeGridLayout.labelsForPage(
       1,
+      totalPages: 1,
       questionOrdinals: const [],
     );
     expect(labels.skip(1).take(7), everyElement(isEmpty));
+    expect(labels[8], 'الدرجة الكلية');
 
     final values = ExamGradeGridLayout.valuesForPage(
       1,
