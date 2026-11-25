@@ -895,9 +895,779 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     );
   }
 
+  String? _normalizeIntegerGrade(String raw) {
+    const arabicDigits = '٠١٢٣٤٥٦٧٨٩';
+    final normalized = raw.trim().replaceAllMapped(
+      RegExp('[٠-٩]'),
+      (match) => arabicDigits.indexOf(match.group(0)!).toString(),
+    );
+    return RegExp(r'^\d+
+
+  void _migrateLegacyQuestionGrades() {
+    final legacyGrades = _sheetSettings.questionGrades;
+    final questions = _logicalQuestions();
+    final gradeTextById = <String, String>{
+      for (final question in questions)
+        if (_normalizeIntegerGrade(question.sideLabelLeft) != null)
+          _logicalQuestionId(question):
+              _normalizeIntegerGrade(question.sideLabelLeft)!,
+    };
+
+    for (var index = 0;
+        index < questions.length && index < legacyGrades.length;
+        index++) {
+      final grade = legacyGrades[index];
+      if (grade != null) {
+        gradeTextById.putIfAbsent(
+          _logicalQuestionId(questions[index]),
+          () => grade.toString(),
+        );
+      }
+    }
+
+    final firstElementById = <String, ExamElement>{};
+    for (final page in _pages) {
+      for (final element in page.elements) {
+        if (element.type != 'question') continue;
+        final id = element.questionGroupId ?? element.id;
+        final current = firstElementById[id];
+        if (current == null || element.segmentIndex < current.segmentIndex) {
+          firstElementById[id] = element;
+        }
+      }
+    }
+
+    var changed = false;
+    _pages = _pages.map((page) {
+      final elements = page.elements.map((element) {
+        if (element.type != 'question') return element;
+        final id = element.questionGroupId ?? element.id;
+        final isFirstSegment = firstElementById[id]?.id == element.id;
+        final nextGrade = isFirstSegment ? gradeTextById[id] ?? '' : '';
+        if (nextGrade == element.sideLabelLeft) return element;
+        changed = true;
+        return ExamElement(
+          id: element.id,
+          type: element.type,
+          x: element.x,
+          y: element.y,
+          width: element.width,
+          height: element.height,
+          content: element.content,
+          fontSize: element.fontSize,
+          isBold: element.isBold,
+          isItalic: element.isItalic,
+          textAlignment: element.textAlignment,
+          sideLabelRight: element.sideLabelRight,
+          sideLabelLeft: nextGrade,
+          questionGroupId: element.questionGroupId,
+          segmentIndex: element.segmentIndex,
+          segmentCount: element.segmentCount,
+        );
+      }).toList();
+      return ExamPage(
+        width: page.width,
+        height: page.height,
+        isImportedPdf: page.isImportedPdf,
+        elements: elements,
+      );
+    }).toList();
+
+    if (legacyGrades.isNotEmpty) {
+      // Retain any legacy tail that has no corresponding logical question yet.
+      // Never discard an old grade merely because the current document has
+      // fewer questions than the legacy positional array.
+      final remainingLegacy = legacyGrades.skip(questions.length).toList();
+      _sheetSettings = _sheetSettings.copyWithQuestionGrades(remainingLegacy);
+      changed = true;
+    }
+    if (!changed) return;
+
+    _dirty = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _save(quiet: true);
+    });
+  }
+
+  Future<void> _edit(ExamElement element) async {
+    final groupId = element.questionGroupId ?? element.id;
+    final existingParts = _pages.expand((page) => page.elements)
+        .where((item) => item.type == 'question' &&
+          (item.questionGroupId ?? item.id) == groupId).toList()
+      ..sort((a, b) => a.segmentIndex.compareTo(b.segmentIndex));
+    final source = existingParts.isEmpty ? element : existingParts.first;
+    final initialText = existingParts.isEmpty
+        ? element.content : existingParts.map((part) => part.content).join();
+    final previousCanvasMode = _canvasInteractionMode;
+    setState(() => _canvasInteractionMode = CanvasInteractionMode.textEditing);
+    final result = await Navigator.of(context).push<_QuestionEditResult>(
+      MaterialPageRoute(builder: (_) => _QuestionEditorPage(
+        initialText: initialText,
+        initialFontSize: source.fontSize ?? 15,
+        initialBold: source.isBold,
+        initialItalic: source.isItalic,
+        initialAlignment: source.textAlignment,
+        initialSideLabelLeft: source.sideLabelLeft,
+        isEnglish: _examLanguage == 'en',
+        title: 'تحرير السؤال',
+      )),
+    );
+    if (!mounted) return;
+    setState(() => _canvasInteractionMode = previousCanvasMode);
+    if (result == null) return;
+
+    final allGroups = _logicalQuestions();
+    final orderedGroups = <ExamElement>[];
+    var inserted = false;
+    for (final question in allGroups) {
+      if ((question.questionGroupId ?? question.id) == groupId) {
+        orderedGroups.add(ExamElement(
+          id: groupId, type: 'question', x: 58, y: question.y,
+          width: _questionWidth, height: 0, content: result.text,
+          fontSize: result.fontSize, isBold: result.isBold,
+          isItalic: result.isItalic, textAlignment: result.textAlignment,
+          sideLabelLeft: result.sideLabelLeft,
+          questionGroupId: groupId,
+        ));
+        inserted = true;
+      } else {
+        orderedGroups.add(question);
+      }
+    }
+    if (!inserted) {
+      orderedGroups.add(ExamElement(
+        id: groupId, type: 'question', x: 58, y: _questionStartY,
+        width: _questionWidth, height: 0, content: result.text,
+        fontSize: result.fontSize, isBold: result.isBold,
+        isItalic: result.isItalic, textAlignment: result.textAlignment,
+        questionGroupId: groupId,
+      ));
+    }
+
+    // Reflow all logical questions in reading order across the three A4 pages.
+    final rebuilt = List<List<ExamElement>>.generate(
+      _pages.length, (index) => _pages[index].elements
+          .where((item) => item.type != 'question').toList());
+    var pageIndex = 0;
+    var cursorY = _questionStartY;
+    var questionsOnPage = 0;
+    for (var questionIndex = 0; questionIndex < orderedGroups.length; questionIndex++) {
+      final question = orderedGroups[questionIndex];
+      final ordinalLabel = QuestionSidePanelsPainter.questionNumberLabel(
+        questionIndex + 1, isEnglish: _examLanguage == 'en');
+      List<ExamElement> segments;
+      try {
+        segments = _buildQuestionSegments(
+          groupId: question.questionGroupId ?? question.id,
+          content: question.content,
+          fontSize: question.fontSize ?? 15,
+          isBold: question.isBold, isItalic: question.isItalic,
+          alignment: question.textAlignment,
+          questionNumberLabel: ordinalLabel,
+          sideLabelLeft: question.sideLabelLeft,
+        );
+      } on StateError catch (error) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(error.message)),
+        );
+        return;
+      }
+      for (final segment in segments) {
+        // The score grid has seven question slots plus the overall-total slot.
+        // Seven is a page capacity ceiling, not a fixed allocation: shorter
+        // pages keep their unused slots blank.
+        if ((questionsOnPage >= ExamGradeGridLayout.maxQuestionSlotsPerPage ||
+             cursorY + segment.height > _questionBottomY) &&
+            cursorY > _questionStartY) {
+          pageIndex++;
+          cursorY = _questionStartY;
+          questionsOnPage = 0;
+        }
+        if (pageIndex >= rebuilt.length) {
+          if (pageIndex >= 3) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text('تجاوزت الأسئلة مساحة الصفحات الثلاث؛ لم يُحفظ التعديل ولم يُحذف أي محتوى.')),
+            );
+            return;
+          }
+          rebuilt.add(<ExamElement>[]);
+        }
+        rebuilt[pageIndex].add(ExamElement(
+          id: segment.id, type: segment.type, x: segment.x, y: cursorY,
+          width: segment.width, height: segment.height, content: segment.content,
+          fontSize: segment.fontSize, isBold: segment.isBold,
+          isItalic: segment.isItalic, textAlignment: segment.textAlignment,
+          sideLabelRight: segment.sideLabelRight,
+          sideLabelLeft: segment.segmentIndex == 0 ? segment.sideLabelLeft : '',
+          questionGroupId: segment.questionGroupId,
+          segmentIndex: segment.segmentIndex, segmentCount: segment.segmentCount,
+        ));
+        cursorY += segment.height + _questionGap;
+        questionsOnPage++;
+      }
+    }
+    setState(() {
+      _pages = List.generate(rebuilt.length, (index) {
+        final old = index < _pages.length ? _pages[index] : const ExamPage();
+        return ExamPage(width: old.width, height: old.height,
+          isImportedPdf: old.isImportedPdf, elements: rebuilt[index]);
+      });
+      _pageIndex = _pageIndex.clamp(0, _pages.length - 1).toInt();
+      _dirty = true;
+    });
+    await _save(quiet: true);
+  }
+
+  Future<void> _manageQuestions() async {
+    await Navigator.of(context).push(MaterialPageRoute(
+      builder: (_) => ExamQuestionsPage(
+        questions: _logicalQuestions(),
+        onEdit: (question) => _edit(question),
+        onDelete: (question) {
+          final groupId = question.questionGroupId ?? question.id;
+          setState(() {
+            _pages = _pages.map((page) => ExamPage(
+              width: page.width, height: page.height,
+              isImportedPdf: page.isImportedPdf,
+              elements: page.elements.where((element) =>
+                element.type != 'question' ||
+                (element.questionGroupId ?? element.id) != groupId).toList(),
+            )).toList();
+            _dirty = true;
+          });
+          _save(quiet: true);
+        },
+        onAdd: () => _add('question'),
+      ),
+    ));
+    if (mounted) setState(() {});
+  }
+
+  void _addPage() {
+    if (_pages.length >= 3) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('الحد الأقصى للامتحان ثلاث صفحات.')),
+      );
+      return;
+    }
+    setState(() {
+      _pages.add(const ExamPage());
+      _pageIndex = _pages.length - 1;
+      
+      _dirty = true;
+    });
+    _save(quiet: true);
+  }
+
+
+  void _selectPage(int index) {
+    if (index < 0 || index >= _pages.length) return;
+    setState(() { _pageIndex = index; });
+  }
+
+  Future<void> _deleteCurrentPage() async {
+    if (_pages.length <= 1) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('يجب أن يحتوي الامتحان على ورقة واحدة على الأقل.')),
+      );
+      return;
+    }
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('حذف الصفحة'),
+        content: Text('هل تريد حذف الورقة ${_pageIndex + 1} وجميع محتوياتها؟'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('إلغاء')),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: Colors.red),
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('حذف'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    setState(() {
+      _pages.removeAt(_pageIndex);
+      _pageIndex = _pageIndex.clamp(0, _pages.length - 1).toInt();
+      _dirty = true;
+    });
+    await _save(quiet: true);
+  }
+
+
+  @override
+  Widget build(BuildContext context) => Directionality(
+    textDirection: AppLocale.languageCode.value == 'en' ? TextDirection.ltr : TextDirection.rtl,
+    child: Scaffold(
+      backgroundColor: const Color(0xFFF0F1F3),
+      appBar: AppBar(
+        backgroundColor: Colors.white, foregroundColor: Colors.black87, elevation: 1,
+        title: Text(_title.text.isEmpty ? AppLocale.text('امتحان', 'Exam') : _title.text,
+          style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 17)),
+        actions: [
+          PopupMenuButton<String>(
+            tooltip: 'تصدير أو طباعة',
+            icon: const Icon(Icons.ios_share_outlined),
+            onSelected: (action) {
+              if (action == 'pdf') _exportPdf();
+              if (action == 'print') _exportPdf(printAfter: true);
+            },
+            itemBuilder: (_) => const [
+              PopupMenuItem(value: 'pdf', child: ListTile(
+                leading: Icon(Icons.picture_as_pdf, color: Colors.red),
+                title: Text('تصدير PDF'), contentPadding: EdgeInsets.zero)),
+              PopupMenuItem(value: 'print', child: ListTile(
+                leading: Icon(Icons.print_outlined),
+                title: Text('طباعة'), contentPadding: EdgeInsets.zero)),
+            ],
+          ),
+          IconButton(tooltip: AppLocale.text('حفظ', 'Save'),
+            onPressed: _saving ? null : () => _save(), icon: const Icon(Icons.save_outlined)),
+        ],
+      ),
+      body: Column(children: [
+        Container(color: Colors.white, child: Row(children: [
+          const Spacer(),
+          IconButton(onPressed: _deleteCurrentPage, tooltip: 'حذف الصفحة الحالية',
+            icon: const Icon(Icons.delete_outline, color: Colors.red)),
+          IconButton(
+            onPressed: _pages.length >= 3 ? null : _addPage,
+            tooltip: _pages.length >= 3 ? 'وصلت إلى الحد الأقصى: ثلاث صفحات' : 'إضافة صفحة',
+            icon: const Icon(Icons.note_add_outlined),
+          ),
+          if (_dirty) const Padding(padding: EdgeInsets.symmetric(horizontal: 8),
+            child: Text('غير محفوظ', style: TextStyle(color: Colors.deepOrange, fontSize: 11))),
+        ])),
+        Container(height: 38, color: const Color(0xFFE00000), child: Row(children: [
+          for (var index = 0; index < _pages.length; index++)
+            Expanded(child: InkWell(
+              onTap: () => _selectPage(index),
+              child: Container(
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  border: Border(bottom: BorderSide(
+                    color: _pageIndex == index ? Colors.white : Colors.transparent,
+                    width: 3,
+                  )),
+                ),
+                child: Text('الورقة ${index + 1}',
+                  style: TextStyle(color: Colors.white,
+                    fontWeight: _pageIndex == index ? FontWeight.bold : FontWeight.normal)),
+              ),
+            )),
+        ])),
+        Expanded(
+          child: PageCanvas(
+            pageSize: Size(_page.width, _page.height),
+            elements: _page.elements.map((element) => CanvasElementGeometry(
+              id: element.id,
+              rect: Rect.fromLTWH(element.x, element.y, element.width, element.height),
+              locked: element.type == 'pdf_background',
+            )).toList(),
+            selectedElementId: _canvasSelectedElementId,
+            controller: _canvasViewportController,
+            interactionMode: _canvasInteractionMode,
+            onSelectionChanged: (id) => setState(() => _canvasSelectedElementId = id),
+            onTransformPreview: _previewCanvasTransform,
+            onTransformCommit: _commitCanvasTransform,
+            child: RepaintBoundary(
+              key: _paperKey,
+              child: SizedBox(
+                width: _page.width,
+                height: _page.height,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    border: Border.all(color: Colors.black87, width: 1.2),
+                    boxShadow: const [
+                      BoxShadow(
+                        color: Color(0x22000000),
+                        blurRadius: 9,
+                        offset: Offset(0, 3),
+                      ),
+                    ],
+                  ),
+                  child: Stack(
+                    children: [
+                      if (!_page.isImportedPdf && _sheetSettings.showWatermark)
+                        Positioned.fill(
+                          child: IgnorePointer(
+                            child: Center(
+                              child: Opacity(
+                                opacity: _sheetSettings.watermarkOpacity.clamp(0.015, 0.18),
+                                child: _sheetSettings.logoPath != null &&
+                                        File(_sheetSettings.logoPath!).existsSync()
+                                    ? Image.file(
+                                        File(_sheetSettings.logoPath!),
+                                        width: 205 * _sheetSettings.watermarkScale.clamp(0.4, 1.2),
+                                        height: 205 * _sheetSettings.watermarkScale.clamp(0.4, 1.2),
+                                        fit: BoxFit.contain,
+                                      )
+                                    : const SizedBox.shrink(),
+                              ),
+                            ),
+                          ),
+                        ),
+                      if (!_page.isImportedPdf)
+                        Positioned.fill(
+                          child: ExamPaperTemplate(
+                            settings: _sheetSettings,
+                            subject: _subject.text,
+                            pageNumber: _pageIndex + 1,
+                            totalPages: _pages.length,
+                            page: _page,
+                            isEnglish: _examLanguage == 'en',
+                            questionOrdinals: _questionOrdinalsForPage(_pageIndex),
+                            questionIds: _questionIdsForPage(_pageIndex),
+                            questionGradesById: _questionGradesById,
+                          ),
+                        ),
+                      if (!_page.isImportedPdf)
+                        Positioned.fill(
+                          child: IgnorePointer(
+                            child: QuestionSidePanels(
+                              questions: _page.elements
+                                  .where((element) => element.type == 'question')
+                                  .toList(),
+                              isEnglish: _examLanguage == 'en',
+                              questionLabels:
+                                  QuestionSidePanelsPainter.questionLabelsForPage(
+                                _pages,
+                                _pageIndex,
+                                isEnglish: _examLanguage == 'en',
+                              ),
+                            ),
+                          ),
+                        ),
+                      for (final element in _page.elements)
+                        Positioned(
+                          left: _canvasRect(element).left,
+                          top: _canvasRect(element).top,
+                          width: _canvasRect(element).width,
+                          height: _canvasRect(element).height,
+                          child: Container(
+                            alignment: element.type == 'question' && _examLanguage == 'en'
+                                ? Alignment.centerLeft
+                                : Alignment.centerRight,
+                            padding: const EdgeInsets.all(5),
+                            decoration: const BoxDecoration(),
+                            child: element.type == 'image'
+                                ? Image.file(
+                                    File(element.content),
+                                    fit: BoxFit.contain,
+                                    errorBuilder: (_, __, ___) => const Icon(
+                                      Icons.broken_image_outlined,
+                                      color: Colors.red,
+                                    ),
+                                  )
+                                : _elementContent(element, 1.0),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+        Container(color: Colors.white, padding: const EdgeInsets.fromLTRB(8, 7, 8, 10),
+          child: Row(children: [
+            Expanded(child: _tool(Icons.quiz_outlined, 'إدارة الأسئلة', _manageQuestions)),
+            const SizedBox(width: 8),
+            Expanded(child: _tool(Icons.tune, 'تنسيق الورقة', _editSheetSettings)),
+          ])),
+      ]),
+    ),
+  );
+
+  Future<void> _editSheetSettings() async {
+    final result = await Navigator.of(context).push<ExamSheetSettings>(
+      MaterialPageRoute(
+        builder: (_) => ExamSheetSettingsPage(
+          initial: _sheetSettings,
+          onPickLogo: _pickExamLogo,
+          onRemoveLogo: _restoreDefaultLogo,
+        ),
+      ),
+    );
+    if (result == null || !mounted) return;
+    setState(() {
+      _sheetSettings = ExamSheetSettings(
+        headerLines: result.headerLines,
+        gradeLabel: result.gradeLabel,
+        subjectLabel: result.subjectLabel,
+        dateLabel: result.dateLabel,
+        examTitle: result.examTitle,
+        semester: result.semester,
+        academicYear: result.academicYear,
+        instruction: result.instruction,
+        examTime: result.examTime,
+        gradeQuestionTitle: result.gradeQuestionTitle,
+        gradeTotalTitle: result.gradeTotalTitle,
+        gradeQuestionMarkTitle: result.gradeQuestionMarkTitle,
+        gradeObtainedMarkTitle: result.gradeObtainedMarkTitle,
+        questionGrades: result.questionGrades,
+        studentNameLabel: result.studentNameLabel,
+        managerName: result.managerName,
+        teacherName: result.teacherName,
+        logoPath: _sheetSettings.logoPath,
+        showWatermark: result.showWatermark,
+        watermarkOpacity: result.watermarkOpacity,
+        watermarkScale: result.watermarkScale,
+      );
+      _dirty = true;
+    });
+    await _save(quiet: true);
+  }
+
+  Widget _tool(IconData icon, String label, VoidCallback action) =>
+    OutlinedButton.icon(onPressed: action, icon: Icon(icon, size: 18), label: Text(label));
+}
+
+ 
+
+
+class _QuestionEditResult {
+  const _QuestionEditResult(
+    this.text,
+    this.fontSize,
+    this.isBold,
+    this.isItalic,
+    this.textAlignment,
+    this.sideLabelLeft,
+  );
+  final String text;
+  final double fontSize;
+  final bool isBold;
+  final bool isItalic;
+  final String textAlignment;
+  final String sideLabelLeft;
+}
+
+class _QuestionEditorPage extends StatefulWidget {
+  const _QuestionEditorPage({
+    required this.initialText,
+    required this.initialFontSize,
+    required this.initialBold,
+    required this.initialItalic,
+    required this.initialAlignment,
+    required this.initialSideLabelLeft,
+    required this.isEnglish,
+    required this.title,
+  });
+  final String initialText;
+  final double initialFontSize;
+  final bool initialBold;
+  final bool initialItalic;
+  final String initialAlignment;
+  final String initialSideLabelLeft;
+  final bool isEnglish;
+  final String title;
+  @override
+  State<_QuestionEditorPage> createState() => _QuestionEditorPageState();
+}
+
+class _QuestionEditorPageState extends State<_QuestionEditorPage> {
+  late final TextEditingController _controller;
+  late double _fontSize;
+  late bool _isBold;
+  late bool _isItalic;
+  late String _alignment;
+  late final TextEditingController _leftSideController;
+  TextAlign get _textAlign => _alignment == 'center' ? TextAlign.center
+      : _alignment == 'left' ? TextAlign.left : TextAlign.right;
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(text: widget.initialText);
+    _fontSize = widget.initialFontSize.clamp(12.0, 28.0).toDouble();
+    _isBold = widget.initialBold;
+    _isItalic = widget.initialItalic;
+    _alignment = widget.isEnglish && widget.initialAlignment == 'right'
+        ? 'left' : widget.initialAlignment;
+    _leftSideController = TextEditingController(text: widget.initialSideLabelLeft);
+  }
+  @override
+  void dispose() { _controller.dispose(); _leftSideController.dispose(); super.dispose(); }
+  void _save() {
+    Navigator.of(context).pop(_QuestionEditResult(
+      _controller.text, _fontSize, _isBold, _isItalic, _alignment,
+      _leftSideController.text));
+  }
+
+  Future<void> _insertMathSymbol() async {
+    final symbol = await showMathSymbolPicker(context);
+    if (symbol == null || !mounted) return;
+    final value = _controller.value;
+    final selection = value.selection;
+    final start = selection.isValid ? selection.start : value.text.length;
+    final end = selection.isValid ? selection.end : value.text.length;
+    final updated = value.text.replaceRange(start, end, symbol);
+    _controller.value = TextEditingValue(
+      text: updated,
+      selection: TextSelection.collapsed(offset: start + symbol.length),
+    );
+  }
+
+  Future<void> _insertQuestionTemplate() async {
+    final template = await showQuestionTemplatePicker(context);
+    if (template == null || !mounted) return;
+    final value = _controller.value;
+    final selection = value.selection;
+    final start = selection.isValid ? selection.start : value.text.length;
+    final end = selection.isValid ? selection.end : value.text.length;
+    final prefix = template.startsWith('أ') || template.startsWith('ب') ||
+        template.startsWith('ج') || template.startsWith('د') ||
+        template.startsWith('١') || template.startsWith('٢') ||
+        template.startsWith('٣') || template.startsWith('٤')
+        ? '' : (start > 0 && value.text.substring(0, start).endsWith('\n') ? '' : '\n');
+    final insertion = '$prefix$template';
+    final updated = value.text.replaceRange(start, end, insertion);
+    _controller.value = TextEditingValue(
+      text: updated,
+      selection: TextSelection.collapsed(offset: start + insertion.length),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) => Directionality(
+    textDirection: widget.isEnglish ? TextDirection.ltr : TextDirection.rtl,
+    child: Scaffold(
+      backgroundColor: const Color(0xFFF4F6FA),
+      appBar: AppBar(
+        title: Text(widget.title, style: const TextStyle(fontWeight: FontWeight.w700)),
+        actions: [
+          IconButton(tooltip: 'إلغاء', onPressed: () => Navigator.of(context).pop(),
+            icon: const Icon(Icons.close)),
+          Padding(
+            padding: const EdgeInsetsDirectional.only(end: 10),
+            child: FilledButton.icon(onPressed: _save, icon: const Icon(Icons.check), label: const Text('حفظ')),
+          ),
+        ],
+      ),
+      body: SafeArea(child: Column(children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(14, 8, 14, 0),
+          child: Row(children: [
+            Expanded(child: TextField(controller: _leftSideController,
+              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+              textAlign: TextAlign.center, textDirection: widget.isEnglish ? TextDirection.ltr : TextDirection.rtl,
+              decoration: InputDecoration(labelText: widget.isEnglish ? 'Grade' : 'الدرجة',
+                isDense: true, border: const OutlineInputBorder()))),
+          ]),
+        ),
+        Container(
+          margin: const EdgeInsets.fromLTRB(14, 12, 14, 8),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: const Color(0xFFE1E6EF))),
+          child: Row(children: [
+            const Icon(Icons.text_fields, color: Color(0xFF53657D)),
+            const SizedBox(width: 10), const Text('حجم الخط'), const Spacer(),
+            IconButton(onPressed: _fontSize <= 12 ? null : () => setState(() => _fontSize = (_fontSize - 1).clamp(12, 28).toDouble()),
+              icon: const Icon(Icons.remove)),
+            Text(_fontSize.toStringAsFixed(0), style: const TextStyle(fontWeight: FontWeight.bold)),
+            IconButton(onPressed: _fontSize >= 28 ? null : () => setState(() => _fontSize = (_fontSize + 1).clamp(12, 28).toDouble()),
+              icon: const Icon(Icons.add)),
+          ]),
+        ),
+        Container(
+          margin: const EdgeInsets.symmetric(horizontal: 14),
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: const Color(0xFFE1E6EF))),
+          child: Row(children: [
+            IconButton(tooltip: 'عريض', color: _isBold ? Colors.indigo : Colors.blueGrey,
+              onPressed: () => setState(() => _isBold = !_isBold), icon: const Icon(Icons.format_bold)),
+            IconButton(tooltip: 'مائل', color: _isItalic ? Colors.indigo : Colors.blueGrey,
+              onPressed: () => setState(() => _isItalic = !_isItalic), icon: const Icon(Icons.format_italic)),
+            IconButton(
+              tooltip: 'قوالب ونماذج الأسئلة',
+              onPressed: _insertQuestionTemplate,
+              icon: const Icon(Icons.playlist_add),
+            ),
+            IconButton(
+              tooltip: 'الرموز الرياضية',
+              onPressed: _insertMathSymbol,
+              icon: const Icon(Icons.functions),
+            ),
+            const VerticalDivider(width: 12),
+            IconButton(tooltip: 'محاذاة لليمين', color: _alignment == 'right' ? Colors.indigo : Colors.blueGrey,
+              onPressed: () => setState(() => _alignment = 'right'), icon: const Icon(Icons.format_align_right)),
+            IconButton(tooltip: 'توسيط', color: _alignment == 'center' ? Colors.indigo : Colors.blueGrey,
+              onPressed: () => setState(() => _alignment = 'center'), icon: const Icon(Icons.format_align_center)),
+            IconButton(tooltip: 'محاذاة لليسار', color: _alignment == 'left' ? Colors.indigo : Colors.blueGrey,
+              onPressed: () => setState(() => _alignment = 'left'), icon: const Icon(Icons.format_align_left)),
+          ]),
+        ),
+        Expanded(child: Container(
+          margin: const EdgeInsets.fromLTRB(14, 4, 14, 14), padding: const EdgeInsets.all(18),
+          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: const Color(0xFFD9E1EC)),
+            boxShadow: const [BoxShadow(color: Color(0x120D1B2A), blurRadius: 18, offset: Offset(0, 5))]),
+          child: TextField(
+            controller: _controller, autofocus: true, expands: true, minLines: null, maxLines: null,
+            keyboardType: TextInputType.multiline, textInputAction: TextInputAction.newline,
+            textDirection: widget.isEnglish ? TextDirection.ltr : TextDirection.rtl, textAlign: _textAlign,
+            textAlignVertical: TextAlignVertical.top, scrollPadding: const EdgeInsets.all(24),
+            style: TextStyle(fontSize: _fontSize, height: 1.55, color: const Color(0xFF172033),
+              fontWeight: _isBold ? FontWeight.w800 : FontWeight.normal,
+              fontStyle: _isItalic ? FontStyle.italic : FontStyle.normal),
+            decoration: InputDecoration(hintText: widget.isEnglish ? 'Enter question text...' : 'اكتب نص السؤال هنا...',
+              border: InputBorder.none, contentPadding: EdgeInsets.zero),
+          ),
+        )),
+        Padding(padding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
+          child: SizedBox(width: double.infinity,
+            child: FilledButton.icon(onPressed: _save, icon: const Icon(Icons.save_outlined),
+              label: const Text('حفظ السؤال')))),
+      ])),
+    ),
+  );
+}
+
+class _GeometryShape {
+  const _GeometryShape(this.kind, this.rect);
+  final String kind;
+  final Rect rect;
+}
+
+class _GeometryElementPainter extends CustomPainter {
+  const _GeometryElementPainter(this.shapes, this.sourceWidth, this.sourceHeight);
+  final List<_GeometryShape> shapes;
+  final double sourceWidth, sourceHeight;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.save();
+    canvas.scale(size.width / sourceWidth, size.height / sourceHeight);
+    final pen = Paint()..color = Colors.black..style = PaintingStyle.stroke..strokeWidth = 2.2;
+    for (final shape in shapes) {
+      final r = shape.rect;
+      switch (shape.kind) {
+        case 'line': canvas.drawLine(r.topLeft, r.bottomRight, pen); break;
+        case 'circle': canvas.drawOval(r, pen); break;
+        case 'triangle':
+          final path = Path()..moveTo(r.center.dx, r.top)..lineTo(r.right, r.bottom)..lineTo(r.left, r.bottom)..close();
+          canvas.drawPath(path, pen); break;
+        default: canvas.drawRect(r, pen);
+      }
+    }
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(covariant _GeometryElementPainter old) => true;
+}
+).hasMatch(normalized) ? normalized : null;
+  }
+
   Map<String, int?> get _questionGradesById => {
     for (final question in _logicalQuestions())
-      _logicalQuestionId(question): int.tryParse(question.sideLabelLeft.trim()),
+      _logicalQuestionId(question):
+          int.tryParse(_normalizeIntegerGrade(question.sideLabelLeft) ?? ''),
   };
 
   void _migrateLegacyQuestionGrades() {
