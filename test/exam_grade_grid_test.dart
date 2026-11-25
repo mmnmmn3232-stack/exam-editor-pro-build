@@ -1,64 +1,155 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:professional_exam_editor/models/exam_document.dart';
 import 'package:professional_exam_editor/widgets/exam_grade_grid.dart';
+import 'package:professional_exam_editor/features/editor/question_side_panels.dart';
 
 void main() {
-  test('single-page exam preserves all seven question slots and shows its total', () {
-    final labels = ExamGradeGridLayout.labelsForPage(1, totalPages: 1, questionCount: 7);
-    expect(labels.take(9), [
-      'السؤال', 'الأول', 'الثاني', 'الثالث', 'الرابع',
-      'الخامس', 'السادس', 'السابع', 'المجموع',
-    ]);
-    expect(labels[9], 'درجة السؤال');
-    expect(labels[18], 'الدرجة المستحقة');
-    final values = ExamGradeGridLayout.valuesForPage(
-      1, totalPages: 1, questionGrades: [1, 2, 3, 4, 5, 6, 7],
+  test('page labels follow the actual number of questions on each page', () {
+    final firstPage = ExamGradeGridLayout.labelsForPage(
+      1,
+      questionOrdinals: [1, 2, 3, 4, 5],
     );
-    expect(values.skip(10).take(7), ['1', '2', '3', '4', '5', '6', '7']);
-    expect(values[17], '28 درجة');
-    expect(values.skip(19), everyElement(isEmpty));
+    expect(firstPage.skip(1).take(5), [
+      'الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس',
+    ]);
+    expect(firstPage[6], isEmpty);
+    expect(firstPage[7], isEmpty);
+
+    final secondPage = ExamGradeGridLayout.labelsForPage(
+      2,
+      questionOrdinals: [6, 7, 8],
+    );
+    expect(secondPage.skip(1).take(3), ['السادس', 'السابع', 'الثامن']);
+    expect(secondPage[4], isEmpty);
+    expect(secondPage[7], isEmpty);
   });
 
-  test('two-page exam omits Q14 and reserves final two value cells for total', () {
-    final labels = ExamGradeGridLayout.labelsForPage(2, totalPages: 2, questionCount: 13);
-    expect(labels.take(9), [
-      'السؤال', 'الثامن', 'التاسع', 'العاشر', 'الحادي عشر',
-      'الثاني عشر', 'الثالث عشر', '', 'المجموع',
-    ]);
-    final grades = List<int?>.generate(13, (index) => index + 1);
-    final pageOne = ExamGradeGridLayout.valuesForPage(1, totalPages: 2, questionGrades: grades);
-    final lastPage = ExamGradeGridLayout.valuesForPage(2, totalPages: 2, questionGrades: grades);
-    expect(pageOne.skip(10).take(7), ['1', '2', '3', '4', '5', '6', '7']);
-    expect(pageOne[17], isEmpty);
-    expect(lastPage.skip(10).take(6), ['8', '9', '10', '11', '12', '13']);
-    expect(lastPage[16], 'المجموع');
-    expect(lastPage[17], '91 درجة');
-    expect(lastPage.skip(19), everyElement(isEmpty));
+  test('no questions means no question ordinals or entered grade placeholders', () {
+    final labels = ExamGradeGridLayout.labelsForPage(
+      1,
+      questionOrdinals: const [],
+    );
+    expect(labels.skip(1).take(7), everyElement(isEmpty));
+
+    final values = ExamGradeGridLayout.valuesForPage(
+      1,
+      totalPages: 1,
+      questionIds: const [],
+      questionGradesById: const {},
+    );
+    expect(values.skip(10).take(8), everyElement(isEmpty));
   });
 
-  test('three-page exam keeps Q8-Q14 on page two and omits Q21 on final page', () {
-    final pageTwo = ExamGradeGridLayout.labelsForPage(2, totalPages: 3, questionCount: 20);
-    expect(pageTwo.take(9), [
-      'السؤال', 'الثامن', 'التاسع', 'العاشر', 'الحادي عشر',
-      'الثاني عشر', 'الثالث عشر', 'الرابع عشر', 'المجموع',
-    ]);
-    final finalPage = ExamGradeGridLayout.labelsForPage(3, totalPages: 3, questionCount: 20);
-    expect(finalPage.take(9), [
-      'السؤال', 'الخامس عشر', 'السادس عشر', 'السابع عشر',
-      'الثامن عشر', 'التاسع عشر', 'العشرون', '', 'المجموع',
-    ]);
-    final grades = List<int?>.generate(20, (index) => index + 1);
-    final values = ExamGradeGridLayout.valuesForPage(3, totalPages: 3, questionGrades: grades);
-    expect(values.skip(10).take(6), ['15', '16', '17', '18', '19', '20']);
-    expect(values[16], 'المجموع');
-    expect(values[17], '210 درجات');
+  test('grades are rendered by stable question ID and null stays blank', () {
+    final grades = <String, int?>{
+      'q1': 2,
+      'q2': null,
+      'q3': 0,
+      'q4': 5,
+      'q5': 1,
+      'q6': 8,
+    };
+    final firstPage = ExamGradeGridLayout.valuesForPage(
+      1,
+      totalPages: 2,
+      questionIds: ['q1', 'q2', 'q3', 'q4', 'q5'],
+      questionGradesById: grades,
+    );
+    expect(firstPage.skip(10).take(7), ['2', '', '0', '5', '1', '', '']);
+    expect(firstPage[17], isEmpty);
+
+    final finalPage = ExamGradeGridLayout.valuesForPage(
+      2,
+      totalPages: 2,
+      questionIds: ['q6'],
+      questionGradesById: grades,
+    );
+    expect(finalPage[10], '8');
+    expect(finalPage[17], '16 درجة');
   });
 
-  test('field count follows actual questions and excludes only the final total slot', () {
-    expect(ExamGradeGridLayout.effectiveGradeCount(7, 1), 7);
-    expect(ExamGradeGridLayout.effectiveGradeCount(14, 2), 13);
-    expect(ExamGradeGridLayout.effectiveGradeCount(21, 3), 20);
-    expect(ExamGradeGridLayout.effectiveGradeCount(9, 2), 9);
-    expect(ExamGradeGridLayout.effectiveGradeCount(0, 1), 0);
+  test('reordering and deleting questions never moves a grade to another ID', () {
+    const grades = <String, int?>{
+      'question-a': 3,
+      'question-b': 7,
+      'question-c': 5,
+    };
+    final reordered = ExamGradeGridLayout.valuesForPage(
+      1,
+      totalPages: 1,
+      questionIds: ['question-b', 'question-a', 'question-c'],
+      questionGradesById: grades,
+    );
+    expect(reordered.skip(10).take(3), ['7', '3', '5']);
+
+    final afterDelete = ExamGradeGridLayout.valuesForPage(
+      1,
+      totalPages: 1,
+      questionIds: ['question-a', 'question-c'],
+      questionGradesById: grades,
+    );
+    expect(afterDelete.skip(10).take(2), ['3', '5']);
+    expect(afterDelete[12], isEmpty);
+  });
+
+  test('multi-segment question is represented once by its logical group ID', () {
+    final first = ExamElement(
+      id: 'segment-1',
+      type: 'question',
+      x: 58,
+      y: 300,
+      width: 480,
+      height: 60,
+      sideLabelLeft: '4',
+      questionGroupId: 'group-q1',
+      segmentIndex: 0,
+      segmentCount: 2,
+    );
+    final second = ExamElement(
+      id: 'segment-2',
+      type: 'question',
+      x: 58,
+      y: 370,
+      width: 480,
+      height: 60,
+      sideLabelLeft: '',
+      questionGroupId: 'group-q1',
+      segmentIndex: 1,
+      segmentCount: 2,
+    );
+
+    final logical = QuestionSidePanelsPainter.logicalGroupsOnPage([first, second]);
+    expect(logical, hasLength(1));
+    expect(logical.single.questionGroupId, 'group-q1');
+    expect(logical.single.sideLabelLeft, '4');
+  });
+
+  test('overall total appears only on the single page or final page', () {
+    const grades = <String, int?>{
+      'q1': 4,
+      'q2': 6,
+    };
+    final firstOfTwo = ExamGradeGridLayout.valuesForPage(
+      1,
+      totalPages: 2,
+      questionIds: ['q1'],
+      questionGradesById: grades,
+    );
+    final lastOfTwo = ExamGradeGridLayout.valuesForPage(
+      2,
+      totalPages: 2,
+      questionIds: ['q2'],
+      questionGradesById: grades,
+    );
+    final single = ExamGradeGridLayout.valuesForPage(
+      1,
+      totalPages: 1,
+      questionIds: ['q1', 'q2'],
+      questionGradesById: grades,
+    );
+    expect(firstOfTwo[17], isEmpty);
+    expect(lastOfTwo[17], '10 درجات');
+    expect(single[17], '10 درجات');
   });
 
   test('Arabic degree wording handles singular, dual, plural and compound totals', () {
