@@ -32,9 +32,11 @@ import 'canvas/canvas_viewport_controller.dart';
 import 'canvas/page_canvas.dart';
 
 class ExamEditorPage extends StatefulWidget {
-  const ExamEditorPage({super.key, required this.document, this.startWithPdfImport = false});
+  const ExamEditorPage({super.key, required this.document, this.startWithPdfImport = false, this.database});
   final ExamDocument document;
   final bool startWithPdfImport;
+  /// Optional database injection keeps editor integration tests on an isolated SQLite file.
+  final ExamDatabase? database;
   @override
   State<ExamEditorPage> createState() => _ExamEditorPageState();
 }
@@ -153,7 +155,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     _saveQueued = false;
     setState(() => _saving = true);
     try {
-      await ExamDatabase.instance.save(_document());
+      await (widget.database ?? ExamDatabase.instance).save(_document());
       if (!mounted) { return; }
       setState(() { _saving = false; _dirty = _saveQueued; });
       if (!quiet && !_saveQueued) {
@@ -1041,6 +1043,10 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
       ));
     }
 
+    await _reflowQuestions(orderedGroups);
+  }
+
+  Future<void> _reflowQuestions(List<ExamElement> orderedGroups) async {
     // Reflow all logical questions in reading order across the three A4 pages.
     final rebuilt = List<List<ExamElement>>.generate(
       _pages.length, (index) => _pages[index].elements
@@ -1133,18 +1139,11 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
         onEdit: (question) => _edit(question),
         onDelete: (question) {
           final groupId = question.questionGroupId ?? question.id;
-          setState(() {
-            _pages = _pages.map((page) => ExamPage(
-              width: page.width, height: page.height,
-              isImportedPdf: page.isImportedPdf,
-              elements: page.elements.where((element) =>
-                element.type != 'question' ||
-                (element.questionGroupId ?? element.id) != groupId).toList(),
-            )).toList();
-            _dirty = true;
-          });
-          _save(quiet: true);
+          final remaining = _logicalQuestions().where((item) =>
+            (item.questionGroupId ?? item.id) != groupId).toList();
+          _reflowQuestions(remaining);
         },
+        onReorder: _reflowQuestions,
         onAdd: () => _add('question'),
       ),
     ));
