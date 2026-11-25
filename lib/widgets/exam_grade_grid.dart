@@ -80,6 +80,7 @@ class ExamGradeGridLayout {
     int pageNumber, {
     required int totalPages,
     required List<String> questionIds,
+    List<String>? allQuestionIds,
     required Map<String, int?> questionGradesById,
   }) {
     if (pageNumber < 1 || pageNumber > totalPages) {
@@ -91,14 +92,18 @@ class ExamGradeGridLayout {
       if (mark != null) values[10 + slot] = mark.toString();
     }
 
-    final pageMarks = questionIds
-        .map((id) => questionGradesById[id])
-        .whereType<int>()
-        .toList();
-    final allMarks = questionGradesById.values.whereType<int>().toList();
+    // Keep the two aggregates deliberately separate:
+    // - pageTotal uses only IDs belonging to the page being rendered.
+    // - overallTotal uses only IDs belonging to the current exam, across pages.
+    // Explicit exam IDs also exclude stale/deleted grade-map entries.
+    final pageTotal = _sumGrades(questionIds, questionGradesById);
+    final examIds = allQuestionIds ?? questionGradesById.keys.toList();
+    final overallTotal = _sumGrades(examIds, questionGradesById);
 
-    if (pageMarks.isNotEmpty) {
-      final pageTotal = pageMarks.fold<int>(0, (sum, value) => sum + value);
+    final hasPageGrade = questionIds.any(
+      (id) => questionGradesById[id] != null,
+    );
+    if (hasPageGrade) {
       if (totalPages > 1 && pageNumber == totalPages &&
           questionIds.length < maxQuestionSlotsPerPage) {
         // On the final multi-page sheet, "المجموع" occupies the next
@@ -112,12 +117,22 @@ class ExamGradeGridLayout {
       }
     }
 
-    if (totalPages > 1 && pageNumber == totalPages && allMarks.isNotEmpty) {
-      final overallTotal = allMarks.fold<int>(0, (sum, value) => sum + value);
+    final hasExamGrade = examIds.any(
+      (id) => questionGradesById[id] != null,
+    );
+    if (totalPages > 1 && pageNumber == totalPages && hasExamGrade) {
       values[17] = formatTotal(overallTotal);
     }
     return values;
   }
+
+  static int _sumGrades(
+    Iterable<String> questionIds,
+    Map<String, int?> questionGradesById,
+  ) => questionIds
+      .map((id) => questionGradesById[id])
+      .whereType<int>()
+      .fold<int>(0, (sum, value) => sum + value);
 
   static String formatTotal(int total) => '$total ${gradeUnit(total)}';
 
