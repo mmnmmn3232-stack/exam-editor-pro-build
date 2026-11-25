@@ -170,8 +170,7 @@ void main() {
       3,
       totalPages: 3,
       questionOrdinals: [15, 16, 17, 18, 19, 20],
-      totalTitle: 'المجموع',
-    );
+          );
     expect(pageTwo.skip(1).take(7), [
       'الثامن', 'التاسع', 'العاشر', 'الحادي عشر', 'الثاني عشر',
       'الثالث عشر', 'الرابع عشر',
@@ -243,6 +242,8 @@ void main() {
 
   test('the approved score grid has seven physical question cells', () {
     expect(ExamGradeGridLayout.maxQuestionSlotsPerPage, 7);
+    expect(ExamGradeGridLayout.effectiveGradeCount(12, 1), 7);
+    expect(ExamGradeGridLayout.effectiveGradeCount(12, 2), 12);
     expect(ExamGradeGridLayout.effectiveGradeCount(12, 1), 12);
     final labels = ExamGradeGridLayout.labelsForPage(
       1,
