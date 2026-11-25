@@ -348,7 +348,7 @@ class _TemplateTextLayer extends CustomPainter {
       questionOrdinals: questionOrdinals,
       isEnglish: isEnglish,
       questionTitle: settings.gradeQuestionTitle,
-      totalTitle: totalPages == 1 ? settings.gradeTotalTitle : 'المجموع',
+      totalTitle: settings.gradeTotalTitle,
       questionMarkTitle: settings.gradeQuestionMarkTitle,
       obtainedMarkTitle: settings.gradeObtainedMarkTitle,
     );
