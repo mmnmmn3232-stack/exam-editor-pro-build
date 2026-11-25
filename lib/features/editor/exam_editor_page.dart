@@ -47,6 +47,17 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
   late String _examLanguage;
   int _pageIndex = 0;
   ExamPage get _page => _pages[_pageIndex];
+  int get _questionCount {
+    final groupIds = <String>{};
+    var ungroupedCount = 0;
+    for (final element in _pages.expand((page) => page.elements)) {
+      if (element.type != 'question') continue;
+      final groupId = element.questionGroupId;
+      if (groupId == null || groupId.isEmpty) ungroupedCount++;
+      else groupIds.add(groupId);
+    }
+    return groupIds.length + ungroupedCount;
+  }
   bool _saving = false;
   bool _saveQueued = false;
   bool _dirty = false;
@@ -158,6 +169,8 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
           gradeTotalTitle: _sheetSettings.gradeTotalTitle,
           gradeQuestionMarkTitle: _sheetSettings.gradeQuestionMarkTitle,
           gradeObtainedMarkTitle: _sheetSettings.gradeObtainedMarkTitle,
+
+          questionGrades: _sheetSettings.questionGrades,
           studentNameLabel: _sheetSettings.studentNameLabel,
           managerName: _sheetSettings.managerName,
           teacherName: _sheetSettings.teacherName,
@@ -193,6 +206,8 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
           gradeTotalTitle: _sheetSettings.gradeTotalTitle,
           gradeQuestionMarkTitle: _sheetSettings.gradeQuestionMarkTitle,
           gradeObtainedMarkTitle: _sheetSettings.gradeObtainedMarkTitle,
+
+          questionGrades: _sheetSettings.questionGrades,
         studentNameLabel: _sheetSettings.studentNameLabel,
         managerName: _sheetSettings.managerName,
         teacherName: _sheetSettings.teacherName,
@@ -1092,6 +1107,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
                       totalPages: _pages.length,
                       page: _page,
                       isEnglish: _examLanguage == 'en',
+                      questionCount: _questionCount,
                     )),
                   if (!_page.isImportedPdf)
                     Positioned.fill(
@@ -1131,12 +1147,15 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
             )),
           );
         })),
-        Container(color: Colors.white, padding: const EdgeInsets.fromLTRB(8, 7, 8, 10),
-          child: Row(children: [
-            Expanded(child: _tool(Icons.quiz_outlined, 'إدارة الأسئلة', _manageQuestions)),
-            const SizedBox(width: 8),
-            Expanded(child: _tool(Icons.tune, 'تنسيق الورقة', _editSheetSettings)),
-          ])),
+        SafeArea(
+          top: false,
+          child: Container(color: Colors.white, padding: const EdgeInsets.fromLTRB(8, 7, 8, 10),
+            child: Row(children: [
+              Expanded(child: _tool(Icons.quiz_outlined, 'إدارة الأسئلة', _manageQuestions)),
+              const SizedBox(width: 8),
+              Expanded(child: _tool(Icons.tune, 'تنسيق الورقة', _editSheetSettings)),
+            ])),
+        ),
       ]),
     ),
   );
@@ -1148,6 +1167,8 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
           initial: _sheetSettings,
           onPickLogo: _pickExamLogo,
           onRemoveLogo: _restoreDefaultLogo,
+          questionCount: _questionCount,
+          pageCount: _pages.length,
         ),
       ),
     );
@@ -1167,6 +1188,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
         gradeTotalTitle: result.gradeTotalTitle,
         gradeQuestionMarkTitle: result.gradeQuestionMarkTitle,
         gradeObtainedMarkTitle: result.gradeObtainedMarkTitle,
+        questionGrades: result.questionGrades,
         studentNameLabel: result.studentNameLabel,
         managerName: result.managerName,
         teacherName: result.teacherName,

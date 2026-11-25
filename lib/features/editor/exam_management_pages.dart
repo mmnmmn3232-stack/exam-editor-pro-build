@@ -1,12 +1,16 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../../models/exam_document.dart';
+import '../../widgets/exam_grade_grid.dart';
 
 class ExamSheetSettingsPage extends StatefulWidget {
-  const ExamSheetSettingsPage({super.key, required this.initial, required this.onPickLogo, required this.onRemoveLogo});
+  const ExamSheetSettingsPage({super.key, required this.initial, required this.onPickLogo, required this.onRemoveLogo, required this.questionCount, required this.pageCount});
   final ExamSheetSettings initial;
   final VoidCallback onPickLogo;
   final VoidCallback onRemoveLogo;
+  final int questionCount;
+  final int pageCount;
 
   @override
   State<ExamSheetSettingsPage> createState() => _ExamSheetSettingsPageState();
@@ -14,6 +18,7 @@ class ExamSheetSettingsPage extends StatefulWidget {
 
 class _ExamSheetSettingsPageState extends State<ExamSheetSettingsPage> {
   late final Map<String, TextEditingController> fields;
+  late final List<TextEditingController> gradeFields;
   late bool showWatermark;
   late double opacity;
   late double scale;
@@ -40,6 +45,10 @@ class _ExamSheetSettingsPageState extends State<ExamSheetSettingsPage> {
       'manager': TextEditingController(text: s.managerName),
       'teacher': TextEditingController(text: s.teacherName),
     };
+    final gradeCount = ExamGradeGridLayout.effectiveGradeCount(widget.questionCount, widget.pageCount);
+    gradeFields = List.generate(gradeCount, (index) => TextEditingController(
+      text: index < s.questionGrades.length ? s.questionGrades[index]?.toString() ?? '' : '',
+    ));
     showWatermark = s.showWatermark;
     opacity = s.watermarkOpacity;
     scale = s.watermarkScale;
@@ -48,6 +57,7 @@ class _ExamSheetSettingsPageState extends State<ExamSheetSettingsPage> {
   @override
   void dispose() {
     for (final controller in fields.values) { controller.dispose(); }
+    for (final controller in gradeFields) { controller.dispose(); }
     super.dispose();
   }
 
@@ -406,6 +416,7 @@ class _ExamSheetSettingsPageState extends State<ExamSheetSettingsPage> {
       gradeTotalTitle: fields['scoreTotal']!.text,
       gradeQuestionMarkTitle: fields['scorePerQuestion']!.text,
       gradeObtainedMarkTitle: fields['scoreObtained']!.text,
+      questionGrades: gradeFields.map((controller) => int.tryParse(controller.text)).toList(),
       studentNameLabel: fields['student']!.text,
       managerName: fields['manager']!.text,
       teacherName: fields['teacher']!.text,
@@ -462,10 +473,44 @@ class _ExamSheetSettingsPageState extends State<ExamSheetSettingsPage> {
         field('scoreTotal', 'عنوان عمود المجموع'),
         field('scorePerQuestion', 'عنوان خانة درجة السؤال'),
         field('scoreObtained', 'عنوان خانة الدرجة المستحقة'),
-        const Padding(
-          padding: EdgeInsets.only(bottom: 12),
-          child: Text('تبقى خلايا الدرجات الرقمية فارغة للكتابة اليدوية في ورقة الامتحان.'),
-        ),
+        const Text('درجات الأسئلة الفعلية', style: TextStyle(fontWeight: FontWeight.w700)),
+        const SizedBox(height: 8),
+        if (gradeFields.isEmpty)
+          const Padding(
+            padding: EdgeInsets.only(bottom: 12),
+            child: Text('أضف الأسئلة أولًا لتظهر حقول الدرجات هنا.'),
+          )
+        else ...[
+          for (var index = 0; index < gradeFields.length; index++)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 9),
+              child: TextField(
+                controller: gradeFields[index],
+                keyboardType: TextInputType.number,
+                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                textDirection: TextDirection.rtl,
+                textAlign: TextAlign.right,
+                onChanged: (_) => setState(() {}),
+                decoration: InputDecoration(
+                  labelText: 'درجة السؤال ${ExamGradeGridLayout.ordinalWord(index + 1)}',
+                  hintText: 'عدد صحيح فقط',
+                  border: const OutlineInputBorder(),
+                ),
+              ),
+            ),
+          Builder(builder: (_) {
+            final entered = gradeFields.map((field) => int.tryParse(field.text)).toList();
+            final total = entered.whereType<int>().fold<int>(0, (sum, value) => sum + value);
+            final hasAny = entered.any((value) => value != null);
+            return Padding(
+              padding: const EdgeInsets.only(top: 4, bottom: 12),
+              child: Text(
+                hasAny ? 'المجموع الكلي: ${ExamGradeGridLayout.formatTotal(total)}' : 'المجموع الكلي: —',
+                style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
+              ),
+            );
+          }),
+        ],
         const Divider(height: 24),
         const Text('بيانات التذييل والشعار', style: TextStyle(fontWeight: FontWeight.w700)),
         field('manager', 'مدير المدرسة'),

@@ -16,6 +16,7 @@ class ExamPaperTemplate extends StatelessWidget {
     required this.totalPages,
     this.page = const ExamPage(),
     this.isEnglish = false,
+    this.questionCount = 21,
   });
 
   final ExamSheetSettings settings;
@@ -24,6 +25,7 @@ class ExamPaperTemplate extends StatelessWidget {
   final int totalPages;
   final ExamPage page;
   final bool isEnglish;
+  final int questionCount;
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
@@ -72,6 +74,7 @@ class ExamPaperTemplate extends StatelessWidget {
               totalPages: totalPages,
               page: page,
               isEnglish: isEnglish,
+              questionCount: questionCount,
             ),
           ),
         ),
@@ -138,6 +141,7 @@ class _TemplateTextLayer extends CustomPainter {
     required this.totalPages,
     required this.page,
     required this.isEnglish,
+    required this.questionCount,
   });
 
   final ExamSheetSettings settings;
@@ -146,6 +150,7 @@ class _TemplateTextLayer extends CustomPainter {
   final int totalPages;
   final ExamPage page;
   final bool isEnglish;
+  final int questionCount;
 
   static const _ink = Color(0xFF30245E);
 
@@ -329,11 +334,19 @@ class _TemplateTextLayer extends CustomPainter {
         : settings.headerLines;
     final gradeGridLabels = ExamGradeGridLayout.labelsForPage(
       pageNumber,
+      totalPages: totalPages,
+      questionCount: questionCount,
       isEnglish: isEnglish,
       questionTitle: settings.gradeQuestionTitle,
       totalTitle: settings.gradeTotalTitle,
       questionMarkTitle: settings.gradeQuestionMarkTitle,
       obtainedMarkTitle: settings.gradeObtainedMarkTitle,
+    );
+    final gradeGridValues = ExamGradeGridLayout.valuesForPage(
+      pageNumber,
+      totalPages: totalPages,
+      questionGrades: settings.questionGrades,
+      totalTitle: settings.gradeTotalTitle,
     );
 
     return [
@@ -423,6 +436,20 @@ class _TemplateTextLayer extends CustomPainter {
             alignment: TextAlign.center,
             weight: FontWeight.w800,
             minimumFontSize: 6.0,
+            textDirection: TextDirection.rtl,
+          ),
+
+      // Entered marks and computed total occupy row two; row three stays blank.
+      for (var index = 10; index < 18; index++)
+        if (gradeGridValues[index].isNotEmpty)
+          _TemplateTextSlot(
+            rect: ExamGradeGridLayout.cellRect(index),
+            text: gradeGridValues[index],
+            fontSize: 7.8,
+            color: _ink,
+            alignment: TextAlign.center,
+            weight: FontWeight.w800,
+            minimumFontSize: 5.8,
             textDirection: TextDirection.rtl,
           ),
 
@@ -546,5 +573,6 @@ class _TemplateTextLayer extends CustomPainter {
       oldDelegate.pageNumber != pageNumber ||
       oldDelegate.totalPages != totalPages ||
       oldDelegate.page != page ||
-      oldDelegate.isEnglish != isEnglish;
+      oldDelegate.isEnglish != isEnglish ||
+      oldDelegate.questionCount != questionCount;
 }
