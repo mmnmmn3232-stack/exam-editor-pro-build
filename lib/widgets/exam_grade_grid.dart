@@ -36,14 +36,14 @@ class ExamGradeGridLayout {
 
   static int effectiveGradeCount(int questionCount, int pageCount) {
     if (questionCount <= 0 || pageCount <= 0) return 0;
-    final capacity = pageCount == 1 ? 7 : math.min(21, pageCount * 7 - 1).toInt();
-    return math.min(questionCount, capacity).toInt();
+    return math.min(questionCount, pageCount * 7).toInt();
   }
 
+  /// Labels only the logical questions that actually begin on this page.
+  /// The caller supplies ordinals derived from the real page composition.
   static List<String> labelsForPage(
     int pageNumber, {
-    int totalPages = 1,
-    int questionCount = 7,
+    required List<int> questionOrdinals,
     bool isEnglish = false,
     String questionTitle = 'السؤال',
     String totalTitle = 'المجموع',
@@ -51,15 +51,10 @@ class ExamGradeGridLayout {
     String obtainedMarkTitle = 'الدرجة المستحقة',
   }) {
     if (pageNumber < 1) throw ArgumentError.value(pageNumber, 'pageNumber');
-    if (totalPages < pageNumber) throw ArgumentError.value(totalPages, 'totalPages');
-    final firstOrdinal = (pageNumber - 1) * 7 + 1;
-    final isFinalMultiPage = totalPages > 1 && pageNumber == totalPages;
-    final questionSlots = isFinalMultiPage ? 6 : 7;
     final labels = List<String>.filled(27, '');
     labels[0] = questionTitle;
-    for (var slot = 0; slot < questionSlots; slot++) {
-      final ordinal = firstOrdinal + slot;
-      if (ordinal <= questionCount) labels[slot + 1] = ordinalWord(ordinal);
+    for (var slot = 0; slot < math.min(7, questionOrdinals.length); slot++) {
+      labels[slot + 1] = ordinalWord(questionOrdinals[slot], isEnglish: isEnglish);
     }
     labels[8] = totalTitle;
     labels[9] = questionMarkTitle;
@@ -67,30 +62,28 @@ class ExamGradeGridLayout {
     return labels;
   }
 
+  /// Resolves marks by stable logical-question ID, never by list position.
   static List<String> valuesForPage(
     int pageNumber, {
     required int totalPages,
-    required List<int?> questionGrades,
+    required List<String> questionIds,
+    required Map<String, int?> questionGradesById,
     String totalTitle = 'المجموع',
   }) {
     if (pageNumber < 1 || pageNumber > totalPages) {
       throw ArgumentError.value(pageNumber, 'pageNumber');
     }
     final values = List<String>.filled(27, '');
-    final firstGradeIndex = (pageNumber - 1) * 7;
-    final isFinalMultiPage = totalPages > 1 && pageNumber == totalPages;
-    final visibleQuestionSlots = isFinalMultiPage ? 6 : 7;
-    for (var slot = 0; slot < visibleQuestionSlots; slot++) {
-      final gradeIndex = firstGradeIndex + slot;
-      if (gradeIndex < questionGrades.length) {
-        final value = questionGrades[gradeIndex];
-        if (value != null) values[10 + slot] = value.toString();
-      }
+    for (var slot = 0; slot < math.min(7, questionIds.length); slot++) {
+      final mark = questionGradesById[questionIds[slot]];
+      if (mark != null) values[10 + slot] = mark.toString();
     }
-    if (totalPages == 1 || isFinalMultiPage) {
-      final total = questionGrades.whereType<int>().fold<int>(0, (sum, value) => sum + value);
-      final hasAnyGrade = questionGrades.any((value) => value != null);
-      if (isFinalMultiPage) values[16] = totalTitle;
+
+    final showTotal = totalPages == 1 || pageNumber == totalPages;
+    if (showTotal) {
+      final enteredMarks = questionGradesById.values.whereType<int>();
+      final hasAnyGrade = enteredMarks.isNotEmpty;
+      final total = enteredMarks.fold<int>(0, (sum, value) => sum + value);
       if (hasAnyGrade) values[17] = formatTotal(total);
     }
     return values;
