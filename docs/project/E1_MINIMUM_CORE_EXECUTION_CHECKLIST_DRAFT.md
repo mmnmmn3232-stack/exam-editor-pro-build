@@ -32,6 +32,8 @@
 | Phase 2.5 gate | `docs/architecture/PHASE-2_5_SCOPE_AND_EXIT_GATE.md` on `main` | Mandatory post-Phase-2 gate |
 | Phase 3 roadmap | `docs/architecture/PHASE-3_EXECUTION_ROADMAP.md` on `main` | Full E1–E7 implementation and later work |
 
+**Documentation conflict to keep visible:** the current `README.md` on `main` still contains an older feature roadmap and wording that conflicts with the approved requirements v1.2 (including the instruction phrase and some template/branding defaults). For Phase 2/E1 decisions, use the approved requirements and the later owner-approved Phase 2 documents listed above; do not treat the README roadmap as the controlling execution plan. Record the README conflict for a separate documentation reconciliation rather than silently changing product requirements during E1.
+
 The detailed Phase 2 documents are already present in this new repository on their named branches; there is no current need to consult the former repository to reconstruct the E1 plan.
 
 ## 3. Live Git and CI snapshot reviewed
