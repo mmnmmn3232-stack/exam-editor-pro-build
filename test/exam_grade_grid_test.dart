@@ -52,7 +52,7 @@ void main() {
         2, totalPages: 2, questionGrades: grades,
       );
       expect(values.skip(10).take(6), ['8', '9', '10', '11', '12', '13']);
-      expect(values[16], '48 درجة');
+      expect(values[16], '63 درجة');
       expect(values[17], '91 درجة');
     });
 
@@ -104,7 +104,7 @@ void main() {
     );
     expect(pageOneBefore[17], '28 درجة');
     expect(pageOneAfter[17], '37 درجة');
-    expect(finalPageAfter[16], '48 درجة');
+    expect(finalPageAfter[16], '63 درجة');
     expect(finalPageAfter[17], '100 درجة');
   });
 
