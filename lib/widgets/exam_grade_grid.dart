@@ -38,7 +38,7 @@ class ExamGradeGridLayout {
 
   static int effectiveGradeCount(int questionCount, int pageCount) {
     if (questionCount <= 0 || pageCount <= 0) return 0;
-    return math.min(questionCount, pageCount * 7).toInt();
+    return questionCount;
   }
 
   /// Labels only the logical questions that actually begin on this page.
@@ -50,6 +50,7 @@ class ExamGradeGridLayout {
     bool isEnglish = false,
     String questionTitle = 'السؤال',
     String totalTitle = 'الدرجة الكلية',
+    String pageTotalTitle = 'المجموع',
     String questionMarkTitle = 'درجة السؤال',
     String obtainedMarkTitle = 'الدرجة المستحقة',
   }) {
@@ -59,7 +60,16 @@ class ExamGradeGridLayout {
     for (var slot = 0; slot < math.min(maxQuestionSlotsPerPage, questionOrdinals.length); slot++) {
       labels[slot + 1] = ordinalWord(questionOrdinals[slot], isEnglish: isEnglish);
     }
-    if (totalPages == 1 || pageNumber == totalPages) labels[8] = totalTitle;
+    if (totalPages == 1) {
+      labels[8] = totalTitle;
+    } else if (pageNumber == totalPages) {
+      if (questionOrdinals.length < maxQuestionSlotsPerPage) {
+        labels[questionOrdinals.length + 1] = pageTotalTitle;
+      }
+      labels[8] = totalTitle;
+    } else {
+      labels[8] = pageTotalTitle;
+    }
     labels[9] = questionMarkTitle;
     labels[18] = obtainedMarkTitle;
     return labels;
@@ -81,12 +91,30 @@ class ExamGradeGridLayout {
       if (mark != null) values[10 + slot] = mark.toString();
     }
 
-    final showTotal = totalPages == 1 || pageNumber == totalPages;
-    if (showTotal) {
-      final enteredMarks = questionGradesById.values.whereType<int>();
-      final hasAnyGrade = enteredMarks.isNotEmpty;
-      final total = enteredMarks.fold<int>(0, (sum, value) => sum + value);
-      if (hasAnyGrade) values[17] = formatTotal(total);
+    final pageMarks = questionIds
+        .map((id) => questionGradesById[id])
+        .whereType<int>()
+        .toList();
+    final allMarks = questionGradesById.values.whereType<int>().toList();
+
+    if (pageMarks.isNotEmpty) {
+      final pageTotal = pageMarks.fold<int>(0, (sum, value) => sum + value);
+      if (totalPages > 1 && pageNumber == totalPages &&
+          questionIds.length < maxQuestionSlotsPerPage) {
+        // On the final multi-page sheet, "المجموع" occupies the next
+        // available question slot; the last column is reserved for the
+        // overall "الدرجة الكلية".
+        values[10 + questionIds.length] = formatTotal(pageTotal);
+      } else {
+        // Single-page exams show the overall total here; earlier pages
+        // show their own page subtotal.
+        values[17] = formatTotal(pageTotal);
+      }
+    }
+
+    if (totalPages > 1 && pageNumber == totalPages && allMarks.isNotEmpty) {
+      final overallTotal = allMarks.fold<int>(0, (sum, value) => sum + value);
+      values[17] = formatTotal(overallTotal);
     }
     return values;
   }
