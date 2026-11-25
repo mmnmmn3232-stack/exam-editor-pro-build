@@ -239,18 +239,39 @@ void main() {
         textDirection: TextDirection.rtl,
         textAlign: TextAlign.right,
       );
+      double measuredHeight(int wordCount) =>
+          QuestionLayout.measureHeight(
+            List.filled(wordCount, 'سؤال').join(' '),
+            18,
+            maxWidth: 441,
+            isBold: false,
+            isItalic: false,
+            textDirection: TextDirection.rtl,
+            textAlign: TextAlign.right,
+          );
+
+      // Binary-search the smallest content length that no longer fits beside
+      // q2, then inspect neighboring line-break boundaries for a valid
+      // single-page question height. This keeps the widget test deterministic
+      // and avoids repeatedly shaping hundreds of increasingly large strings.
+      var low = 1;
+      var high = 1200;
+      while (low < high) {
+        final middle = (low + high) ~/ 2;
+        if (measuredHeight(middle) + shortHeight + 18 > 505) {
+          high = middle;
+        } else {
+          low = middle + 1;
+        }
+      }
+
       String? longQuestion;
-      for (var wordCount = 20; wordCount <= 1200; wordCount += 5) {
+      for (final wordCount in {
+        for (var candidate = low - 2; candidate <= low + 2; candidate++)
+          if (candidate >= 1 && candidate <= 1200) candidate,
+      }) {
         final candidate = List.filled(wordCount, 'سؤال').join(' ');
-        final height = QuestionLayout.measureHeight(
-          candidate,
-          18,
-          maxWidth: 441,
-          isBold: false,
-          isItalic: false,
-          textDirection: TextDirection.rtl,
-          textAlign: TextAlign.right,
-        );
+        final height = measuredHeight(wordCount);
         if (height < 497 && height + shortHeight + 18 > 505) {
           longQuestion = candidate;
           break;
