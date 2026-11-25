@@ -51,10 +51,15 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     final groupIds = <String>{};
     var ungroupedCount = 0;
     for (final element in _pages.expand((page) => page.elements)) {
-      if (element.type != 'question') continue;
+      if (element.type != 'question') {
+        continue;
+      }
       final groupId = element.questionGroupId;
-      if (groupId == null || groupId.isEmpty) ungroupedCount++;
-      else groupIds.add(groupId);
+      if (groupId == null || groupId.isEmpty) {
+        ungroupedCount++;
+      } else {
+        groupIds.add(groupId);
+      }
     }
     return groupIds.length + ungroupedCount;
   }
