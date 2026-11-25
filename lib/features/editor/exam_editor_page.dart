@@ -895,6 +895,9 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     );
   }
 
+  List<String> get _allLogicalQuestionIds =>
+      _logicalQuestions().map(_logicalQuestionId).toList(growable: false);
+
   Map<String, int?> get _questionGradesById => {
     for (final question in _logicalQuestions())
       _logicalQuestionId(question): int.tryParse(question.sideLabelLeft.trim()),
@@ -1326,6 +1329,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
                             isEnglish: _examLanguage == 'en',
                             questionOrdinals: _questionOrdinalsForPage(_pageIndex),
                             questionIds: _questionIdsForPage(_pageIndex),
+                            allQuestionIds: _allLogicalQuestionIds,
                             questionGradesById: _questionGradesById,
                           ),
                         ),
