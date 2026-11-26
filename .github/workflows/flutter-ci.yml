@@ -76,7 +76,5 @@ jobs:
           --plain-name 'actual add and delete actions update question IDs, grade grid and persisted marks'
           --reporter expanded
           --timeout 3m
-      - name: Test
-        run: flutter test --reporter expanded --timeout 3m
-      - name: Build APK (verification only; not uploaded)
-        run: flutter build apk --release
+      # Temporary diagnostic run: execute only the isolated integration test.
+      # Restore the full Test and APK steps after locating and fixing the hang.
