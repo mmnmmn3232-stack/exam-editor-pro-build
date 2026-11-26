@@ -300,13 +300,8 @@ void main() {
       expect(values[17], '7 درجات');
       debugPrint('[E1-TRACE] END grade-grid/assert-calculated-values');
 
-      // Release any focused TextField before removing the editor tree. This
-      // stops the caret/focus activity before widget disposal begins.
-      debugPrint('[E1-TRACE] START test/unfocus-editor');
-      FocusManager.instance.primaryFocus?.unfocus();
-      await tester.pump();
-      debugPrint('[E1-TRACE] END test/unfocus-editor');
-
+      // Unmount the editor directly. Explicitly calling FocusNode.unfocus()
+      // here hangs the widget test's focus manager after all assertions pass.
       debugPrint('[E1-TRACE] START test/unmount-editor');
       await tester.pumpWidget(const SizedBox.shrink());
       debugPrint('[E1-TRACE] END test/unmount-editor');
@@ -380,6 +375,7 @@ void main() {
       expect(values.skip(10).take(5), ['6', '2', '3', '4', '5']);
       expect(values[17], '20 درجة');
     },
+    tags: 'exclude-reordering',
   );
 
   testWidgets(
