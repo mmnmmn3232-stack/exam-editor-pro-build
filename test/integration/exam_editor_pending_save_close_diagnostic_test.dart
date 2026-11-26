@@ -22,7 +22,9 @@ void main() {
       }
 
       trace('STAGE 01: TEST START');
-      final directory = await Directory.systemTemp.createTemp('pending-save-close-');
+      final directory = (await tester.runAsync(
+        () => Directory.systemTemp.createTemp('pending-save-close-'),
+      ))!;
       trace('STAGE 02: TEMP DIRECTORY CREATED');
       final path = p.join(directory.path, 'editor.db');
       final database = ExamDatabase.forTesting(
@@ -131,7 +133,7 @@ void main() {
         if (!closeCompleted) {
           await tester.runAsync(() => database.close());
         }
-        await directory.delete(recursive: true);
+        await tester.runAsync(() => directory.delete(recursive: true));
       }
     },
     timeout: const Timeout(Duration(seconds: 90)),
