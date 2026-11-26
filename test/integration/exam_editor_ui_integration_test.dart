@@ -150,6 +150,17 @@ void main() {
     await settle(tester, 'add-question/return-route/settle');
   }
 
+  test('concurrent database access shares one in-flight open', () async {
+    final firstOpen = database.database;
+    final secondOpen = database.database;
+    expect(identical(firstOpen, secondOpen), isTrue,
+        reason: 'Concurrent callers must share the same pending open Future.');
+    final connections = await Future.wait([firstOpen, secondOpen]);
+    expect(identical(connections[0], connections[1]), isTrue);
+    final rows = await connections.first.query('exams');
+    expect(rows, isEmpty);
+  });
+
   testWidgets(
     'actual add and delete actions update question IDs, grade grid and persisted marks',
     (tester) async {
