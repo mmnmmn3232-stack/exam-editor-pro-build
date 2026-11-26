@@ -351,6 +351,7 @@ void main() {
 
       await closeEditor(tester, 'test/cleanup');
     },
+    tags: 'acceptance-item-1',
   );
 
   testWidgets(
