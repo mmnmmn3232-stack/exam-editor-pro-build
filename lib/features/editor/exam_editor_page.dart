@@ -1047,7 +1047,27 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     await _reflowQuestions(orderedGroups);
   }
 
-  Future<void> _reflowQuestions(List<ExamElement> orderedGroups) async {
+  Future<void> _reflowQuestions(
+    List<ExamElement> orderedGroups, {
+    bool preserveExistingSegments = false,
+  }) async {
+    // Reordering must move the persisted fragments, not the coalesced logical
+    // representatives supplied by the question manager. Editing and adding
+    // still rebuild a question from its edited logical text.
+    final originalSegmentsByGroup = <String, List<ExamElement>>{};
+    if (preserveExistingSegments) {
+      for (final page in _pages) {
+        for (final element in page.elements) {
+          if (element.type != 'question') continue;
+          final groupId = element.questionGroupId ?? element.id;
+          (originalSegmentsByGroup[groupId] ??= <ExamElement>[]).add(element);
+        }
+      }
+      for (final segments in originalSegmentsByGroup.values) {
+        segments.sort((a, b) => a.segmentIndex.compareTo(b.segmentIndex));
+      }
+    }
+
     // Reflow all logical questions in reading order across the three A4 pages.
     final rebuilt = List<List<ExamElement>>.generate(
       _pages.length, (index) => _pages[index].elements
@@ -1063,15 +1083,25 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
         final question = orderedGroups[questionIndex];
         final ordinalLabel = QuestionSidePanelsPainter.questionNumberLabel(
           questionIndex + 1, isEnglish: _examLanguage == 'en');
-        segmentsByQuestion.add(_buildQuestionSegments(
-          groupId: question.questionGroupId ?? question.id,
-          content: question.content,
-          fontSize: question.fontSize ?? 15,
-          isBold: question.isBold, isItalic: question.isItalic,
-          alignment: question.textAlignment,
-          questionNumberLabel: ordinalLabel,
-          sideLabelLeft: question.sideLabelLeft,
-        ));
+        final groupId = question.questionGroupId ?? question.id;
+        final existingSegments = preserveExistingSegments
+            ? originalSegmentsByGroup[groupId]
+            : null;
+        if (existingSegments != null && existingSegments.isNotEmpty) {
+          // Keep every original fragment's ID, content, segment index/count,
+          // formatting and side labels while moving the complete group.
+          segmentsByQuestion.add(List<ExamElement>.of(existingSegments));
+        } else {
+          segmentsByQuestion.add(_buildQuestionSegments(
+            groupId: groupId,
+            content: question.content,
+            fontSize: question.fontSize ?? 15,
+            isBold: question.isBold, isItalic: question.isItalic,
+            alignment: question.textAlignment,
+            questionNumberLabel: ordinalLabel,
+            sideLabelLeft: question.sideLabelLeft,
+          ));
+        }
       }
     } on StateError catch (error) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -1153,7 +1183,10 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
             (item.questionGroupId ?? item.id) != groupId).toList();
           _reflowQuestions(remaining);
         },
-        onReorder: _reflowQuestions,
+        onReorder: (ordered) => _reflowQuestions(
+          ordered,
+          preserveExistingSegments: true,
+        ),
         onAdd: () => _add('question'),
       ),
     ));
