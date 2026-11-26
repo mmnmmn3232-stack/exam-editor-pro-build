@@ -44,7 +44,7 @@ jobs:
           )
           if count == 0:
               updated, count = re.subn(
-                  r"compileSdk[ \\t]*=[ \\t]*[0-9]+",
+                  r"compileSdk[ \t]*=[ \t]*[0-9]+",
                   "compileSdk = 36",
                   content,
                   count=1,
