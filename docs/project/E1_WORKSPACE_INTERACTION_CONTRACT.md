@@ -185,3 +185,19 @@ No source-code existence, successful build, or CI result alone constitutes featu
 - The current Phase 3 roadmap already assigns E1 production workspace/interaction and E6 gallery/camera import, asset lifecycle, and image-editing integration. This contract makes the cross-engine interaction boundary explicit; it does not change the approved phase sequence.
 - The old repository's documented image-edit mode/lock behavior is used only as a behavioral reference. No old UI or incomplete implementation is approved for direct port.
 - No production code, template, grade grid, schema, CI workflow, or main-branch file is changed by this contract.
+
+## 11. Companion engineering review and internal-element contract
+
+The final engineering review is recorded in:
+
+`docs/project/E1_WORKSPACE_INTERACTION_CONTRACT_REVIEW.md`
+
+The review found no blocking contradiction with the owner-approved scope amendment or the approved phase boundaries. It identified the need to specify the element-type allowlist, per-type generic capabilities, immutable identity/ownership rules, transaction lifecycle, and deterministic collision behavior before production implementation.
+
+Those details are governed by:
+
+`docs/project/E1_INTERNAL_ELEMENT_CONTRACT.md`
+
+The internal-element contract supplements this document; it does not replace or broaden it. If a future conflict is found, the owner-approved scope amendment remains controlling and the conflict must be resolved explicitly before implementation.
+
+The next independent design artifact is the coordinate-system and camera contract. Camera mathematics, canonical coordinate units, viewport transforms, focal zoom, fit, zoom bounds, and pan clamping are intentionally outside the internal-element contract.
