@@ -215,8 +215,20 @@ The controlling grade-grid acceptance matrix is `docs/qa/GRADE_GRID_12_ACCEPTANC
 - Item **8** is closed for the current product scope: inspection of the question manager found drag-reordering and deletion, but no separate move-to-page command; actual cross-page reorder and automatic reflow are covered by UI integration tests.
 - Item **9** remains closed by the real multi-segment editor integration test recorded in the acceptance matrix.
 - Item **10** is now closed by the end-to-end legacy `questionGrades` SQLite migration test: legacy data is seeded, the editor migration/save runs, the same database file is closed and reopened, stable IDs and grades are verified, fractional values are rejected, and unmatched trailing legacy data is preserved.
-- Items **11** and **12** remain open. Item 11 still needs a final-page test with seven actual questions proving all seven cells and the overall total remain intact. Item 12 still needs visual reference comparison at different viewport/zoom sizes and verification of preview, PDF export, and printing.
+- Item **11** is closed under the owner's clarified real-template scope: the writing area practically fits six question rows; the existing six-question final-page test verifies the six question cells and separate subtotal/overall-total cells. A seventh question is not guaranteed a writing row in this template; if handled exceptionally by the teacher, its mark may be entered manually in the upper area. No subtotal/overall-total label may displace an actual question. Item **12** remains open for visual reference comparison at different viewport/zoom sizes and verification of preview, PDF export, and printing.
 - No APK Artifact was uploaded. Artifact publication remains on hold until all twelve requirements are accepted and the owner explicitly authorizes it.
 - No merge or final acceptance is authorized by this checkpoint.
 
 **Package status: not fully accepted.** Continue with items 11 and 12, then run the full CI and reconcile the acceptance matrix again before any closure decision.
+
+
+## Handoff checkpoint — owner clarification closes acceptance item 11 (2026-11-26)
+
+The owner reviewed the actual exam-template screenshot and clarified the practical page-capacity rule:
+
+- The writing area fits six question rows in the approved template.
+- The existing final-page/six-question grade-grid test covers six question cells, the page subtotal, and the exam-wide total in separate cells.
+- The planner's theoretical maximum of seven does not mean the physical template guarantees seven writing rows. If a seventh question is exceptionally present, the teacher may enter its mark manually in the upper area; the application is not required to guarantee a seventh grade-grid cell for that exceptional case.
+- Aggregate labels/values must never displace or replace an actual question cell.
+
+**Disposition:** Item 11 is closed under the owner's clarified real-template scope. No synthetic seven-question final-page test is required. Item 12 remains open for visual comparison across viewport/zoom sizes and verification of preview, PDF export, and printing. This is an acceptance-scope clarification; it does not modify production code or weaken the existing six-question final-page test.
