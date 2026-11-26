@@ -70,3 +70,45 @@ E1 minimum-core is not ready merely because code has been added or static analys
 - [Imported commit 4888ac8](https://github.com/mmnmmn3232-stack/exam-editor-pro-build/commit/4888ac8daf88235bec0251e78ddba974ab9b9f89)
 - [Current branch head](https://github.com/mmnmmn3232-stack/exam-editor-pro-build/commit/0ee86efa8e65c2b3dc03b82e57d2605eec83536f)
 - [Actions](https://github.com/mmnmmn3232-stack/exam-editor-pro-build/actions)
+
+
+## Handoff checkpoint — grade-grid integration-test cleanup (2026-11-26)
+
+**Active working branch:** `fix/e1-grade-grid-12-requirements`  
+**Code/test commit at checkpoint:** `2b6b80ef12a69dc6f8f88d4ddbb18365a2536dac`  
+**Verified CI run:** [Run 45799729369](https://github.com/mmnmmn3232-stack/exam-editor-pro-build/actions/runs/45799729369)
+
+### Verified outcome
+
+- The `verify` job completed successfully.
+- Flutter analyze passed.
+- The executed test suite completed with **82 tests passed**.
+- Android debug APK compilation succeeded (`build/app/outputs/flutter-apk/app-debug.apk`).
+- The isolated SQLite diagnostic job succeeded.
+- The run's artifact listing returned **no uploaded artifacts**. The APK was built inside the runner, but a downloadable artifact was not published by this run.
+- The first acceptance item was excluded from the executed test group. Therefore this run does **not** establish completion of all twelve acceptance requirements.
+
+### Root cause established for the two UI-test cleanup failures
+
+The failing cleanup was waiting only 350 ms after `Navigator.pop()`, while the route's reverse transition duration is 450 ms. Runtime diagnostics recorded the route in `reverse` state after 350 ms and still mounted; after an additional pump/wait the animation reached `dismissed` and the editor route count became zero. The evidence identifies an insufficient test teardown wait, not a production persistence or editor-navigation defect.
+
+The source navigation flow also closes the question manager before pushing the question editor. After saving, navigation returns to `ExamEditorPage`; the extra `tester.pageBack()` in the affected test incorrectly backed out of the editor page and caused a later template lookup to fail. That redundant test navigation was removed.
+
+### Scope and integrity
+
+- Changes in this diagnostic sequence are confined to `test/integration/exam_editor_ui_integration_test.dart`.
+- No production source was changed.
+- No acceptance requirement was removed or rewritten.
+- The test suite's 82 passing tests and successful APK compilation are evidence for this run only; they are not proof that all twelve requirements have passed.
+- No merge or final acceptance approval is recorded.
+
+### Next actions
+
+1. Inspect the workflow and test selection to establish why acceptance item 1 is excluded, then ensure the required comprehensive acceptance coverage is executed without weakening or skipping requirements.
+2. Inspect the workflow's APK upload configuration and publish a downloadable APK artifact when the required CI run is repeated. Do not infer artifact publication from successful compilation.
+3. Run the complete required CI suite on the resulting commit and verify the exact run, test selection, build, and artifact listing.
+4. Only then assess final acceptance. Until those checks pass, status remains **partially verified — not fully accepted**.
+
+### Documentation integrity note
+
+The files `PROJECT_HANDOFF_AND_AUDIT_REGISTER.md` and `PROJECT_AUDIT_REGISTER.md` currently contain imported records identifying a different repository (`Xhdkxnnd/exam-editor-pro`). They were not edited as part of this checkpoint and must not be treated as the authoritative current-build handoff without a separate reconciliation. This file is the build-repository-specific E1 handoff; this checkpoint records the active grade-grid test investigation without changing the E1 acceptance boundary.
