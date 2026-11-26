@@ -234,25 +234,54 @@ void main() {
       expect(remaining.single.sideLabelLeft, '7');
       debugPrint('[E1-TRACE] CHECK persisted grade');
 
-      debugPrint('[E1-TRACE] START inspect-grade-grid-widget');
-      final template = tester.widget<ExamPaperTemplate>(
-        find.byType(ExamPaperTemplate),
+      final templateFinder = await traced(
+        'grade-grid/create-finder',
+        () async => find.byType(ExamPaperTemplate),
       );
-      debugPrint('[E1-TRACE] END inspect-grade-grid-widget');
-      expect(template.questionIds, [secondId]);
-      expect(template.allQuestionIds, [secondId]);
-      expect(template.questionGradesById[secondId], 7);
-      debugPrint('[E1-TRACE] CHECK grade-grid source');
-      final values = ExamGradeGridLayout.valuesForPage(
-        1,
-        totalPages: 1,
-        questionIds: template.questionIds,
-        allQuestionIds: template.allQuestionIds,
-        questionGradesById: template.questionGradesById,
+      final templateElements = await traced(
+        'grade-grid/enumerate-matches',
+        () async => templateFinder.evaluate().toList(),
       );
+      debugPrint('[E1-TRACE] CHECK grade-grid matching element count');
+      expect(templateElements, hasLength(1));
+
+      final template = await traced(
+        'grade-grid/extract-widget',
+        () async => templateElements.single.widget as ExamPaperTemplate,
+      );
+      final questionIds = await traced(
+        'grade-grid/extract-question-ids',
+        () async => template.questionIds,
+      );
+      final allQuestionIds = await traced(
+        'grade-grid/extract-all-question-ids',
+        () async => template.allQuestionIds,
+      );
+      final questionGradesById = await traced(
+        'grade-grid/extract-question-grades',
+        () async => template.questionGradesById,
+      );
+
+      debugPrint('[E1-TRACE] START grade-grid/assert-source-values');
+      expect(questionIds, [secondId]);
+      expect(allQuestionIds, [secondId]);
+      expect(questionGradesById[secondId], 7);
+      debugPrint('[E1-TRACE] END grade-grid/assert-source-values');
+
+      final values = await traced(
+        'grade-grid/calculate-page-values',
+        () async => ExamGradeGridLayout.valuesForPage(
+          1,
+          totalPages: 1,
+          questionIds: questionIds,
+          allQuestionIds: allQuestionIds,
+          questionGradesById: questionGradesById,
+        ),
+      );
+      debugPrint('[E1-TRACE] START grade-grid/assert-calculated-values');
       expect(values[10], '7');
       expect(values[17], '7 درجات');
-      debugPrint('[E1-TRACE] END final-grade-grid-assertions');
+      debugPrint('[E1-TRACE] END grade-grid/assert-calculated-values');
     },
   );
 
