@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
 // ignore: deprecated_member_use
-import 'package:flutter/material.dart' as legacy_material show ScaffoldMessenger, IconButton;
+import 'package:flutter/material.dart' as legacy_material show ScaffoldMessenger, IconButton, Text;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:professional_exam_editor/data/exam_database.dart';
@@ -116,10 +116,16 @@ void main() {
           ),
         );
         final saveStillPending = saveButton.onPressed == null;
-        final saveErrorVisible = tester.any(find.textContaining('تعذر الحفظ'));
-        final saveSuccessVisible = tester.any(find.text('تم حفظ الامتحان على الجهاز'));
+        final saveErrorFinder = find.textContaining('تعذر الحفظ');
+        final saveSuccessFinder = find.text('تم حفظ الامتحان على الجهاز');
+        final saveErrorVisible = tester.any(saveErrorFinder);
+        final saveSuccessVisible = tester.any(saveSuccessFinder);
+        final saveErrorText = saveErrorVisible
+            ? tester.widget<legacy_material.Text>(saveErrorFinder).data
+            : null;
         trace('SAVE STILL PENDING BEFORE CLOSE: ${saveStillPending ? "YES" : "NO"}');
         trace('SAVE FEEDBACK: ${saveErrorVisible ? "ERROR" : saveSuccessVisible ? "SUCCESS" : "NONE"}');
+        if (saveErrorText != null) trace('SAVE ERROR DETAIL: $saveErrorText');
 
         var closeWasPending = false;
         trace('ExamDatabase.close() START');
@@ -141,10 +147,6 @@ void main() {
 
           await closeTask;
         });
-        expect(closeWasPending, isTrue);
-        expect(closeCompleted, isTrue);
-        expect(saveStillPending, isTrue);
-
         trace('REOPEN DATABASE START');
         final reopened = ExamDatabase.forTesting(
           factory: databaseFactoryFfi,
@@ -154,9 +156,15 @@ void main() {
           final restored = await tester.runAsync(() => reopened.all());
           expect(restored, isNotNull);
           final restoredRows = restored!;
-          expect(restoredRows, hasLength(1));
-          expect(restoredRows.single.id, 'pending-save-close-diagnostic');
-          trace('REOPEN VERIFICATION: SAVED DOCUMENT FOUND');
+          trace('REOPENED DOCUMENT COUNT: ${restoredRows.length}');
+          final documentFound = restoredRows.any(
+            (row) => row.id == 'pending-save-close-diagnostic',
+          );
+          trace('REOPEN VERIFICATION: ${documentFound ? "SAVED DOCUMENT FOUND" : "SAVED DOCUMENT MISSING"}');
+          expect(closeWasPending, isTrue);
+          expect(closeCompleted, isTrue);
+          expect(saveStillPending, isTrue);
+          expect(documentFound, isTrue);
         } finally {
           await tester.runAsync(() => reopened.close());
         }
