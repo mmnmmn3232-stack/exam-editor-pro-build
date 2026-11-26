@@ -44,6 +44,8 @@ void main() {
   testWidgets('exam template applies every editable heading field', (tester) async {
     const settings = ExamSheetSettings(
       headerLines: ['الجمهورية اليمنية', 'وزارة الاختبار', 'مدرسة التحقق'],
+      lowerStripQuestionLabel: 'مربع السؤال المخصص',
+      lowerStripGradeLabel: 'مربع الدرجة المخصص',
       gradeLabel: 'الصف التجريبي:',
       subjectLabel: 'المقرر:',
       dateLabel: 'موعد الاختبار:',
@@ -96,6 +98,8 @@ void main() {
       '1449هـ',
       'سؤال تجريبي ديناميكي',
       'تعليمات مخصصة للاختبار',
+      'مربع السؤال المخصص',
+      'مربع الدرجة المخصص',
       'ثلاث ساعات',
       'مدير المدرسة:',
       'مدير تجريبي',
@@ -107,6 +111,8 @@ void main() {
     ]) {
       expect(semanticsWidget.properties.label, contains(expected), reason: 'Missing setting: $expected');
     }
+    expect(semanticsWidget.properties.label, contains('مربع السؤال المخصص'));
+    expect(semanticsWidget.properties.label, contains('مربع الدرجة المخصص'));
     expect(semanticsWidget.properties.label, isNot(contains('اسم الطالب')));
   });
 
