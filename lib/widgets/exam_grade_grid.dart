@@ -89,7 +89,6 @@ class ExamGradeGridLayout {
 
     final values = List<String>.filled(27, '');
     final firstGradeIndex = (pageNumber - 1) * 7;
-    final isSinglePage = totalPages == 1;
     final isFinalMultiPage = totalPages > 1 && pageNumber == totalPages;
     final questionSlots = isFinalMultiPage ? 6 : 7;
     final pageGrades = <int>[];
