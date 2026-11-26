@@ -133,6 +133,34 @@ void main() {
     expect(ExamGradeGridLayout.formatTotal(11), '11 درجة');
   });
 
+  test('score-grid values mirror capsule labels and sum numeric prefixes only', () {
+    final values = ExamGradeGridLayout.valuesForPage(
+      1,
+      totalPages: 1,
+      questionGrades: const [99, 99, 99],
+      questionGradeLabels: const [
+        '5 درجات',
+        'نصف درجة',
+        '٧ درجات',
+        'السؤال مؤجل',
+        '',
+        '2',
+        'درجة كاملة',
+      ],
+    );
+
+    expect(values.skip(10).take(7), [
+      '5 درجات',
+      'نصف درجة',
+      '٧ درجات',
+      'السؤال مؤجل',
+      '',
+      '2 درجات',
+      'درجة كاملة',
+    ]);
+    expect(values[17], '14 درجة');
+  });
+
   test('grades persist through settings serialization and reload', () {
     const settings = ExamSheetSettings(questionGrades: [3, null, 4, 0]);
     final restored = ExamSheetSettings.fromMap(
