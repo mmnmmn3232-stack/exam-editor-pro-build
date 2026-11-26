@@ -99,6 +99,34 @@ void main() {
             reason: 'Viewport scaling must not alter the canonical A4 page artwork or foreground render.',
           );
         }
+
+        // A deliberate zoom changes only the camera, never the canonical page.
+        final zoomScale = (expectedScale * 1.5)
+            .clamp(controller.minScale, 1.0)
+            .toDouble();
+        controller.setView(
+          scale: zoomScale,
+          translation: Offset(
+            (viewport.width - 595 * zoomScale) / 2,
+            (viewport.height - 842 * zoomScale) / 2,
+          ),
+        );
+        await tester.pump();
+        final zoomedImage = await boundary.toImage(pixelRatio: 0.25);
+        final zoomedData = await zoomedImage.toByteData(
+          format: ui.ImageByteFormat.rawRgba,
+        );
+        zoomedImage.dispose();
+        expect(zoomedData, isNotNull);
+        final zoomedPixels = zoomedData!.buffer.asUint8List(
+          zoomedData.offsetInBytes,
+          zoomedData.lengthInBytes,
+        );
+        expect(
+          zoomedPixels,
+          orderedEquals(referencePixels),
+          reason: 'Zoom must not alter the canonical A4 page artwork or foreground render.',
+        );
       }
     },
   );
