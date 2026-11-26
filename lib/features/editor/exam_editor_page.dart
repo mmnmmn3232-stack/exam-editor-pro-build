@@ -1111,6 +1111,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
                       pageNumber: _pageIndex + 1,
                       totalPages: _pages.length,
                       page: _page,
+                      allPages: _pages,
                       isEnglish: _examLanguage == 'en',
                       questionCount: _questionCount,
                     )),
