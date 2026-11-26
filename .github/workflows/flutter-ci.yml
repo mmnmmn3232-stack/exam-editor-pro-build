@@ -37,14 +37,14 @@ jobs:
 
           content = app_gradle.read_text()
           updated, count = re.subn(
-              r"compileSdk[ \t]*(?:=[ \t]*|Version[ \t]+)flutter[.]compileSdkVersion",
+              r"compileSdk[ \\t]*(?:=[ \\t]*|Version[ \\t]+)flutter[.]compileSdkVersion",
               "compileSdk = 36",
               content,
               count=1,
           )
           if count == 0:
               updated, count = re.subn(
-                  r"compileSdk[ \t]*=[ \t]*[0-9]+",
+                  r"compileSdk[ \\t]*=[ \\t]*[0-9]+",
                   "compileSdk = 36",
                   content,
                   count=1,
@@ -91,4 +91,4 @@ jobs:
         run: flutter pub get
       - name: Run isolated SQLite close-reopen diagnostic only
         run: |
-          timeout --signal=TERM --kill-after=20s 8m flutter test test/integration/exam_database_totals_integration_test.dart --reporter expanded --timeout 90s --concurrency=1
+          timeout --signal=TERM --kill-after=20s 8m flutter test test/integration/exam_editor_pending_save_close_diagnostic_test.dart --reporter expanded --timeout 90s --concurrency=1
