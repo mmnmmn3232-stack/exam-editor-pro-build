@@ -163,18 +163,36 @@ void main() {
   }
 
   Future<void> closeEditor(WidgetTester tester, String stage) async {
+    final editorContext = tester.element(find.byType(ExamEditorPage));
+    final editorRoute = ModalRoute.of(editorContext);
+    final navigator = Navigator.of(editorContext);
+    debugPrint(
+      '[E1-TRACE] ' + stage + '/route-before-pop '
+      'route=' + editorRoute.runtimeType.toString() + ' current=' +
+      editorRoute?.isCurrent.toString() + ' canPop=' +
+      navigator.canPop().toString() + ' questionManager=' +
+      find.text('إدارة أسئلة الامتحان').evaluate().length.toString(),
+    );
     await traced(
       '$stage/pop-editor-route',
-      () async {
-        Navigator.of(tester.element(find.byType(ExamEditorPage))).pop();
-      },
+      () async { navigator.pop(); },
     );
     // Use bounded frame advancement rather than pumpAndSettle: an active
     // TextField caret/IME can keep scheduling frames during route teardown.
     await traced('$stage/transition-frame-1', () => tester.pump());
+    debugPrint(
+      '[E1-TRACE] ' + stage + '/after-frame-1 routeCurrent=' +
+      editorRoute?.isCurrent.toString() + ' editorCount=' +
+      find.byType(ExamEditorPage).evaluate().length.toString(),
+    );
     await traced(
       '$stage/transition-350ms',
       () => tester.pump(const Duration(milliseconds: 350)),
+    );
+    debugPrint(
+      '[E1-TRACE] ' + stage + '/after-350ms routeCurrent=' +
+      editorRoute?.isCurrent.toString() + ' editorCount=' +
+      find.byType(ExamEditorPage).evaluate().length.toString(),
     );
     await traced('$stage/transition-frame-2', () => tester.pump());
     expect(find.byType(ExamEditorPage), findsNothing);
@@ -542,11 +560,8 @@ void main() {
           .where((element) => element.questionGroupId == 'q2'), hasLength(1));
       expect(secondPageQuestions.single.sideLabelLeft, '6');
 
-      // The edit route was opened from the question manager; return to the
-      // editor before inspecting its page canvas and page selector.
-      await tester.pageBack();
-      await tester.pumpAndSettle();
-
+      // The edit action already closed the question manager before pushing
+      // the question editor. Saving therefore returns directly to ExamEditorPage.
       final firstTemplate = tester.widget<ExamPaperTemplate>(
         find.byType(ExamPaperTemplate),
       );
