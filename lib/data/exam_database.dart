@@ -28,6 +28,10 @@ class ExamDatabase {
   // This prevents two callers from opening the same SQLite file before the
   // first open has completed and populated _database.
   Future<Database> get database {
+    final closing = _closingDatabase;
+    if (closing != null) {
+      return closing.then((_) => database);
+    }
     final current = _database;
     if (current != null) {
       debugPrint('[DB-TRACE] database getter: cached connection');
@@ -133,6 +137,9 @@ class ExamDatabase {
   }
 
   Future<void> _closeAfterWrites() async {
+    // Yield once so close() can publish the shared in-flight future before
+    // this method reaches its finally block, including when never opened.
+    await Future<void>.value();
     try {
       // A write may already be opening the connection. Wait for that open,
       // then wait for every registered write before closing the handle.
