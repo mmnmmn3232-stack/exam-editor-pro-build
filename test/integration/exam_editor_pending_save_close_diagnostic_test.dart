@@ -40,9 +40,7 @@ void main() {
         trace('STAGE 04: EDITOR DATABASE OPEN END');
 
         await tester.pumpWidget(MaterialApp(
-          localizationsDelegates: const [
-            GlobalMaterialLocalizations.delegate,
-          ],
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
           supportedLocales: const [Locale('ar'), Locale('en')],
           locale: const Locale('ar'),
           home: Builder(
