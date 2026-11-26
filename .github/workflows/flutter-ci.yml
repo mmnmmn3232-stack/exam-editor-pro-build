@@ -75,12 +75,12 @@ jobs:
         run: |
           timeout --signal=TERM --kill-after=20s 8m flutter test --reporter expanded --timeout 90s --concurrency=1
       - name: Build Android APK
-        run: flutter build apk --debug
-      - name: Upload Android debug APK Artifact
+        run: flutter build apk --release
+      - name: Upload Android Release APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: exam-editor-pro-debug-apk
-          path: build/app/outputs/flutter-apk/app-debug.apk
+          name: exam-editor-pro-release-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
           if-no-files-found: error
           retention-days: 14
 
