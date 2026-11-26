@@ -20,6 +20,9 @@ class ExamDatabase {
   final String? _databasePath;
   Database? _database;
   Future<Database>? _openingDatabase;
+  Future<void>? _closingDatabase;
+  int _activeWrites = 0;
+  Completer<void>? _writesDrained;
 
   // Share one in-flight open operation across concurrent readers and writers.
   // This prevents two callers from opening the same SQLite file before the
@@ -82,10 +85,36 @@ class ExamDatabase {
     }
   }
 
-  Future<void> save(ExamDocument document) async {
-    final db = await database;
-    await db.insert('exams', document.toMap(),
-        conflictAlgorithm: ConflictAlgorithm.replace);
+  Future<void> save(ExamDocument document) {
+    return _runWrite((db) async {
+      await db.insert('exams', document.toMap(),
+          conflictAlgorithm: ConflictAlgorithm.replace);
+    });
+  }
+
+  // Register writes synchronously, before the first await, so close() cannot
+  // slip between obtaining the connection and the actual SQLite operation.
+  Future<void> _runWrite(Future<void> Function(Database db) operation) {
+    if (_closingDatabase != null) {
+      return Future<void>.error(
+        StateError('Cannot write while the database is closing.'),
+      );
+    }
+    if (_activeWrites == 0) _writesDrained = Completer<void>();
+    _activeWrites++;
+    return () async {
+      try {
+        final db = await database;
+        await operation(db);
+      } finally {
+        _activeWrites--;
+        if (_activeWrites == 0) {
+          final drained = _writesDrained;
+          _writesDrained = null;
+          if (drained != null && !drained.isCompleted) drained.complete();
+        }
+      }
+    }();
   }
 
   Future<List<ExamDocument>> all() async {
@@ -94,17 +123,38 @@ class ExamDatabase {
     return rows.map(ExamDocument.fromMap).toList();
   }
 
-  Future<void> close() async {
-    // Do not race a close against an open that has not populated _database.
-    final pending = _openingDatabase;
-    if (pending != null) await pending;
-    final current = _database;
-    _database = null;
-    await current?.close();
+  Future<void> close() {
+    final existingClose = _closingDatabase;
+    if (existingClose != null) return existingClose;
+
+    final closing = _closeAfterWrites();
+    _closingDatabase = closing;
+    return closing;
   }
 
-  Future<void> delete(String id) async {
-    final db = await database;
-    await db.delete('exams', where: 'id = ?', whereArgs: [id]);
+  Future<void> _closeAfterWrites() async {
+    try {
+      // A write may already be opening the connection. Wait for that open,
+      // then wait for every registered write before closing the handle.
+      final pendingOpen = _openingDatabase;
+      if (pendingOpen != null) await pendingOpen;
+
+      final pendingWrites = _writesDrained;
+      if (_activeWrites > 0 && pendingWrites != null) {
+        await pendingWrites.future;
+      }
+
+      final current = _database;
+      _database = null;
+      await current?.close();
+    } finally {
+      _closingDatabase = null;
+    }
+  }
+
+  Future<void> delete(String id) {
+    return _runWrite((db) async {
+      await db.delete('exams', where: 'id = ?', whereArgs: [id]);
+    });
   }
 }
