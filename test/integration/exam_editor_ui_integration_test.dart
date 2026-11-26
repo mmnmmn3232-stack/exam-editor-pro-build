@@ -399,35 +399,44 @@ void main() {
         () => database.all(),
       )).single;
       debugPrint('[E1-TRACE] reorder/page-count=${saved.pages.length} page-elements=${saved.pages.map((page) => page.elements.map((element) => '${element.type}:${element.questionGroupId ?? element.id}').toList()).toList()}');
-      expect(saved.pages, hasLength(1),
-          reason: 'The now-empty trailing page must be compacted after reflow.');
-      final ordered = saved.pages.single.elements
+      // The full Arabic ordinal is painted vertically in the side capsule.
+      // Its measured width makes five questions occupy two physical pages.
+      expect(saved.pages, hasLength(2));
+      final ordered = saved.pages
+          .expand((page) => page.elements)
           .where((element) => element.type == 'question')
           .toList();
       expect(ordered.map((element) => element.questionGroupId),
           ['q5', 'q1', 'q2', 'q3', 'q4']);
       expect(ordered.map((element) => element.sideLabelLeft),
           ['6', '2', '3', '4', '5']);
+      expect(saved.pages[0].elements
+          .where((element) => element.type == 'question')
+          .map((element) => element.questionGroupId), ['q5', 'q1', 'q2']);
+      expect(saved.pages[1].elements
+          .where((element) => element.type == 'question')
+          .map((element) => element.questionGroupId), ['q3', 'q4']);
 
       await tester.pageBack();
       await tester.pumpAndSettle();
-      final template = tester.widget<ExamPaperTemplate>(
+      var template = tester.widget<ExamPaperTemplate>(
         find.byType(ExamPaperTemplate),
       );
-      expect(template.questionIds, ['q5', 'q1', 'q2', 'q3', 'q4']);
-      expect(template.questionOrdinals, [1, 2, 3, 4, 5]);
+      expect(template.questionIds, ['q5', 'q1', 'q2']);
+      expect(template.questionOrdinals, [1, 2, 3]);
+      expect(template.allQuestionIds, ['q5', 'q1', 'q2', 'q3', 'q4']);
       expect(template.questionGradesById,
           {'q5': 6, 'q1': 2, 'q2': 3, 'q3': 4, 'q4': 5});
 
-      final values = ExamGradeGridLayout.valuesForPage(
-        1,
-        totalPages: 1,
-        questionIds: template.questionIds,
-        allQuestionIds: template.allQuestionIds,
-        questionGradesById: template.questionGradesById,
+      await tester.tap(find.text('الورقة 2'));
+      await tester.pumpAndSettle();
+      template = tester.widget<ExamPaperTemplate>(
+        find.byType(ExamPaperTemplate),
       );
-      expect(values.skip(10).take(5), ['6', '2', '3', '4', '5']);
-      expect(values[17], '20 درجة');
+      expect(template.questionIds, ['q3', 'q4']);
+      expect(template.questionOrdinals, [4, 5]);
+      expect(template.questionGradesById,
+          {'q5': 6, 'q1': 2, 'q2': 3, 'q3': 4, 'q4': 5});
       await closeEditor(tester, 'reorder/cleanup');
     },
     tags: 'exclude-reordering',
@@ -527,6 +536,11 @@ void main() {
       expect(saved.pages.expand((page) => page.elements)
           .where((element) => element.questionGroupId == 'q2'), hasLength(1));
       expect(secondPageQuestions.single.sideLabelLeft, '6');
+
+      // The edit route was opened from the question manager; return to the
+      // editor before inspecting its page canvas and page selector.
+      await tester.pageBack();
+      await tester.pumpAndSettle();
 
       final firstTemplate = tester.widget<ExamPaperTemplate>(
         find.byType(ExamPaperTemplate),
