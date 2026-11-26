@@ -393,7 +393,11 @@ void main() {
       await tester.pumpAndSettle();
 
       await reopenDatabase(tester);
-      final saved = (await database.all()).single;
+      final saved = (await tracedReal(
+        tester,
+        'reorder/read-after-reopen',
+        () => database.all(),
+      )).single;
       expect(saved.pages, hasLength(1),
           reason: 'The now-empty trailing page must be compacted after reflow.');
       final ordered = saved.pages.single.elements
