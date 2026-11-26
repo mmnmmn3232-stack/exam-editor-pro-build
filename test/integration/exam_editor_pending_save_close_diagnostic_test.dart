@@ -201,12 +201,14 @@ void main() {
 
           trace('TEST DATABASE WRITE GATE RELEASE START');
           releaseInsert.complete();
-          await insertFinished.future;
-          trace('TEST DATABASE INSERT FUTURE END');
           await closeTask;
           trace('TEST DATABASE WRITE GATE RELEASE END');
         });
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 200)),
+        );
         await tester.pump();
+        trace('TEST DATABASE INSERT FUTURE FINISHED: ${insertFinished.isCompleted ? "YES" : "NO"}');
         final saveErrorFinder = find.textContaining('تعذر الحفظ');
         final saveSuccessFinder = find.text('تم حفظ الامتحان على الجهاز');
         final saveErrorVisible = tester.any(saveErrorFinder);
