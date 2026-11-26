@@ -14,7 +14,7 @@ on:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
@@ -71,6 +71,8 @@ jobs:
       - name: Analyze
         run: flutter analyze
       - name: Run full test suite (excluding question reordering)
-        run: flutter test --exclude-tags=exclude-reordering --reporter expanded --timeout 3m
+        run: |
+          timeout --signal=TERM --kill-after=20s 8m \\
+            flutter test --exclude-tags=exclude-reordering --reporter expanded --timeout 90s --concurrency=1
       - name: Build Android APK
         run: flutter build apk --debug
