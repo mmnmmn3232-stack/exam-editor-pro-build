@@ -74,13 +74,24 @@ void main() {
     await tester.tap(find.text('إدارة الأسئلة'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('إضافة سؤال'));
-    await tester.pumpAndSettle();
+    // The question editor requests autofocus, so the caret keeps scheduling
+    // frames. Do not use pumpAndSettle here: advance only through the route
+    // transition and the first stable layout frames.
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 350));
+    await tester.pump();
 
     final fields = find.byType(TextField);
     expect(fields, findsNWidgets(2));
     await tester.enterText(fields.at(0), grade);
     await tester.enterText(fields.at(1), text);
     await tester.tap(find.text('حفظ السؤال'));
+    // The editor is popped; bounded pumping also lets the queued persistence
+    // callback and the returning route complete without relying on global
+    // frame quiescence.
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 350));
+    await tester.pump();
     await tester.pumpAndSettle();
   }
 
