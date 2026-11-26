@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -109,8 +108,10 @@ void main() {
         );
         try {
           final restored = await tester.runAsync(() => reopened.all());
-          expect(restored, hasLength(1));
-          expect(restored.single.id, 'pending-save-close-diagnostic');
+          expect(restored, isNotNull);
+          final restoredRows = restored!;
+          expect(restoredRows, hasLength(1));
+          expect(restoredRows.single.id, 'pending-save-close-diagnostic');
           trace('REOPEN VERIFICATION: SAVED DOCUMENT FOUND');
         } finally {
           await tester.runAsync(() => reopened.close());
