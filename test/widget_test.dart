@@ -5,6 +5,7 @@ import 'package:professional_exam_editor/features/editor/exam_editor_page.dart';
 import 'package:professional_exam_editor/models/exam_document.dart';
 import 'package:professional_exam_editor/widgets/exam_paper_template.dart';
 import 'package:professional_exam_editor/features/editor/question_side_panels.dart';
+import 'package:professional_exam_editor/app/app_locale.dart';
 
 void main() {
   testWidgets('editor renders the supplied Yemen A4 exam background', (tester) async {
@@ -43,6 +44,8 @@ void main() {
   testWidgets('exam template applies every editable heading field', (tester) async {
     const settings = ExamSheetSettings(
       headerLines: ['الجمهورية اليمنية', 'وزارة الاختبار', 'مدرسة التحقق'],
+      lowerStripQuestionLabel: 'مربع السؤال المخصص',
+      lowerStripGradeLabel: 'مربع الدرجة المخصص',
       gradeLabel: 'الصف التجريبي:',
       subjectLabel: 'المقرر:',
       dateLabel: 'موعد الاختبار:',
@@ -95,6 +98,8 @@ void main() {
       '1449هـ',
       'سؤال تجريبي ديناميكي',
       'تعليمات مخصصة للاختبار',
+      'مربع السؤال المخصص',
+      'مربع الدرجة المخصص',
       'ثلاث ساعات',
       'مدير المدرسة:',
       'مدير تجريبي',
@@ -106,7 +111,67 @@ void main() {
     ]) {
       expect(semanticsWidget.properties.label, contains(expected), reason: 'Missing setting: $expected');
     }
+    expect(semanticsWidget.properties.label, contains('مربع السؤال المخصص'));
+    expect(semanticsWidget.properties.label, contains('مربع الدرجة المخصص'));
     expect(semanticsWidget.properties.label, isNot(contains('اسم الطالب')));
+  });
+
+
+  testWidgets('lower strip labels follow exam language, not application UI language', (tester) async {
+    addTearDown(() => AppLocale.languageCode.value = 'ar');
+
+    Future<String> renderLabel({required String uiLanguage, required bool englishExam}) async {
+      AppLocale.languageCode.value = uiLanguage;
+      await tester.pumpWidget(MaterialApp(
+        home: Scaffold(
+          body: SizedBox(
+            width: 595,
+            height: 842,
+            child: ExamPaperTemplate(
+              settings: const ExamSheetSettings(),
+              subject: 'الرياضيات',
+              pageNumber: 1,
+              totalPages: 1,
+              isEnglish: englishExam,
+            ),
+          ),
+        ),
+      ));
+      final semantics = tester.widget<Semantics>(
+        find.descendant(
+          of: find.byType(ExamPaperTemplate),
+          matching: find.byWidgetPredicate(
+            (widget) => widget is Semantics &&
+                widget.properties.label?.contains('أجب مستعينًا بالله') == true,
+          ),
+        ),
+      );
+      return semantics.properties.label ?? '';
+    }
+
+    // Arabic app UI must not force Arabic labels onto an English exam sheet.
+    final arabicUiEnglishExam = await renderLabel(
+      uiLanguage: 'ar',
+      englishExam: true,
+    );
+    expect(arabicUiEnglishExam, isNot(contains('السؤال')));
+    expect(arabicUiEnglishExam, isNot(contains('الدرجة')));
+    expect(
+      arabicUiEnglishExam,
+      contains('أجب مستعينًا بالله على جميع الأسئلة الآتية:'),
+    );
+
+    // English app UI must not hide Arabic labels from an Arabic exam sheet.
+    final englishUiArabicExam = await renderLabel(
+      uiLanguage: 'en',
+      englishExam: false,
+    );
+    expect(englishUiArabicExam, contains('السؤال'));
+    expect(englishUiArabicExam, contains('الدرجة'));
+    expect(
+      englishUiArabicExam,
+      contains('أجب مستعينًا بالله على جميع الأسئلة الآتية:'),
+    );
   });
 
   testWidgets('final page footer shows the success message', (tester) async {

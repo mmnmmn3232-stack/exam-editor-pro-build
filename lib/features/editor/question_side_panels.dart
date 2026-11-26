@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../models/exam_document.dart';
+import '../../widgets/exam_grade_grid.dart';
 import 'question_layout.dart';
 
 /// Paints the two independent, rounded side panels for each logical question.
@@ -211,6 +212,11 @@ class QuestionSidePanelsPainter extends CustomPainter {
     return 'السؤال رقم $digits';
   }
 
+  /// Formats the numeric grade capsule independently from the question-number capsule.
+  /// The stored value remains an integer string; wording is presentation-only.
+  static String formatGradeCapsule(String rawGrade, {bool isEnglish = false}) =>
+      ExamGradeGridLayout.formatGradeLabel(rawGrade, isEnglish: isEnglish);
+
   int get visibleGroupCount => logicalGroupsOnPage(questions).length;
 
   /// Returns the measured page-space rectangle for one side of a question.
@@ -251,6 +257,10 @@ class QuestionSidePanelsPainter extends CustomPainter {
 
     for (var index = 0; index < groups.length; index++) {
       final source = groups[index];
+      final gradeLabel = formatGradeCapsule(
+        source.sideLabelLeft,
+        isEnglish: isEnglish,
+      );
       final question = ExamElement(
         id: source.id,
         type: source.type,
@@ -264,13 +274,13 @@ class QuestionSidePanelsPainter extends CustomPainter {
         isItalic: source.isItalic,
         textAlignment: source.textAlignment,
         sideLabelRight: isEnglish
-            ? source.sideLabelLeft
+            ? gradeLabel
             : questionLabels[source.questionGroupId ?? source.id] ??
-                questionNumberLabel(index + 1, isEnglish: isEnglish),
+                questionNumberLabel(index + 1, isEnglish: false),
         sideLabelLeft: isEnglish
             ? questionLabels[source.questionGroupId ?? source.id] ??
                 questionNumberLabel(index + 1, isEnglish: true)
-            : source.sideLabelLeft,
+            : gradeLabel,
         questionGroupId: source.questionGroupId,
       );
 

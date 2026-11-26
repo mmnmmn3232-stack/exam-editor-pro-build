@@ -1,55 +1,207 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:professional_exam_editor/models/exam_document.dart';
 import 'package:professional_exam_editor/widgets/exam_grade_grid.dart';
 
 void main() {
-  test('page one keeps the approved first seven question headings', () {
-    final labels = ExamGradeGridLayout.labelsForPage(1);
-
-    expect(labels.take(9), [
-      'السؤال', 'الأول', 'الثاني', 'الثالث', 'الرابع',
-      'الخامس', 'السادس', 'السابع', 'المجموع',
-    ]);
-    expect(labels[9], 'درجة السؤال');
-    expect(labels[18], 'الدرجة المستحقة');
-    expect(labels.skip(10).take(8), everyElement(isEmpty));
-    expect(labels.skip(19), everyElement(isEmpty));
-  });
-
-  test('page two continues with questions eight through fourteen', () {
-    final labels = ExamGradeGridLayout.labelsForPage(2);
-    expect(labels.take(9), [
-      'السؤال', 'الثامن', 'التاسع', 'العاشر', 'الحادي عشر',
-      'الثاني عشر', 'الثالث عشر', 'الرابع عشر', 'المجموع',
-    ]);
-  });
-
-  test('page three continues with questions fifteen through twenty-one', () {
-    final labels = ExamGradeGridLayout.labelsForPage(3);
-    expect(labels.take(9), [
-      'السؤال', 'الخامس عشر', 'السادس عشر', 'السابع عشر',
-      'الثامن عشر', 'التاسع عشر', 'العشرون', 'الحادي والعشرون',
-      'المجموع',
-    ]);
-  });
-
-  test('score grid labels remain Arabic even in English exams', () {
-    for (var page = 1; page <= 3; page++) {
-      expect(
-        ExamGradeGridLayout.labelsForPage(page, isEnglish: true),
-        ExamGradeGridLayout.labelsForPage(page),
+  group('five approved score-grid layouts', () {
+    test('1. single page: seven questions and overall total heading', () {
+      final labels = ExamGradeGridLayout.labelsForPage(
+        1, totalPages: 1, questionCount: 7,
       );
-    }
-    expect(ExamGradeGridLayout.labelsForPage(1, isEnglish: true).take(9), [
-      'السؤال', 'الأول', 'الثاني', 'الثالث', 'الرابع',
-      'الخامس', 'السادس', 'السابع', 'المجموع',
-    ]);
+      expect(labels.take(9), [
+        'السؤال', 'الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس',
+        'السادس', 'السابع', 'الدرجة الكلية',
+      ]);
+      final values = ExamGradeGridLayout.valuesForPage(
+        1, totalPages: 1, questionGrades: [1, 2, 3, 4, 5, 6, 7],
+      );
+      expect(values.skip(10).take(7), ['1', '2', '3', '4', '5', '6', '7']);
+      expect(values[17], '28 درجة');
+      expect(values[16], '7');
+      expect(labels[18], 'الدرجة المستحقة');
+      expect(labels.skip(19).take(8), everyElement(''));
+    });
+
+    test('2. first page of a multi-page exam: seven questions and page subtotal', () {
+      final labels = ExamGradeGridLayout.labelsForPage(
+        1, totalPages: 2, questionCount: 13,
+      );
+      expect(labels.take(9), [
+        'السؤال', 'الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس',
+        'السادس', 'السابع', 'المجموع',
+      ]);
+      final grades = List<int?>.generate(13, (i) => i + 1);
+      final values = ExamGradeGridLayout.valuesForPage(
+        1, totalPages: 2, questionGrades: grades,
+      );
+      expect(values.skip(10).take(7), ['1', '2', '3', '4', '5', '6', '7']);
+      expect(values[17], '28 درجة');
+      expect(values[16], '7');
+    });
+
+    test('3. second and final page of a two-page exam: Q14 replaced by subtotal', () {
+      final grades = List<int?>.generate(13, (i) => i + 1);
+      final labels = ExamGradeGridLayout.labelsForPage(
+        2, totalPages: 2, questionCount: 13,
+      );
+      expect(labels.take(9), [
+        'السؤال', 'الثامن', 'التاسع', 'العاشر', 'الحادي عشر',
+        'الثاني عشر', 'الثالث عشر', 'المجموع', 'الدرجة الكلية',
+      ]);
+      final values = ExamGradeGridLayout.valuesForPage(
+        2, totalPages: 2, questionGrades: grades,
+      );
+      expect(values.skip(10).take(6), ['8', '9', '10', '11', '12', '13']);
+      expect(values[16], '63 درجة');
+      expect(values[17], '91 درجة');
+    });
+
+    test('4. second page of a three-page exam: Q14 remains and last cell is subtotal', () {
+      final grades = List<int?>.generate(20, (i) => i + 1);
+      final labels = ExamGradeGridLayout.labelsForPage(
+        2, totalPages: 3, questionCount: 20,
+      );
+      expect(labels.take(9), [
+        'السؤال', 'الثامن', 'التاسع', 'العاشر', 'الحادي عشر',
+        'الثاني عشر', 'الثالث عشر', 'الرابع عشر', 'المجموع',
+      ]);
+      final values = ExamGradeGridLayout.valuesForPage(
+        2, totalPages: 3, questionGrades: grades,
+      );
+      expect(values.skip(10).take(7), ['8', '9', '10', '11', '12', '13', '14']);
+      expect(values[17], '77 درجة');
+    });
+
+    test('5. third and final page: Q21 replaced by subtotal and overall total last', () {
+      final grades = List<int?>.generate(20, (i) => i + 1);
+      final labels = ExamGradeGridLayout.labelsForPage(
+        3, totalPages: 3, questionCount: 20,
+      );
+      expect(labels.take(9), [
+        'السؤال', 'الخامس عشر', 'السادس عشر', 'السابع عشر',
+        'الثامن عشر', 'التاسع عشر', 'العشرون', 'المجموع', 'الدرجة الكلية',
+      ]);
+      final values = ExamGradeGridLayout.valuesForPage(
+        3, totalPages: 3, questionGrades: grades,
+      );
+      expect(values.skip(10).take(6), ['15', '16', '17', '18', '19', '20']);
+      expect(values[16], '105 درجات');
+      expect(values[17], '210 درجات');
+    });
   });
 
-  test('logical grid cells are ordered right-to-left in each row', () {
+  test('page subtotal and overall total update when any question grade changes', () {
+    final before = List<int?>.generate(13, (i) => i + 1);
+    final after = List<int?>.from(before)..[0] = 10;
+    final pageOneBefore = ExamGradeGridLayout.valuesForPage(
+      1, totalPages: 2, questionGrades: before,
+    );
+    final pageOneAfter = ExamGradeGridLayout.valuesForPage(
+      1, totalPages: 2, questionGrades: after,
+    );
+    final finalPageAfter = ExamGradeGridLayout.valuesForPage(
+      2, totalPages: 2, questionGrades: after,
+    );
+    expect(pageOneBefore[17], '28 درجة');
+    expect(pageOneAfter[17], '37 درجة');
+    expect(finalPageAfter[16], '63 درجة');
+    expect(finalPageAfter[17], '100 درجة');
+  });
+
+  test('third row only labels the first cell and leaves all other cells empty', () {
+    for (var page = 1; page <= 3; page++) {
+      final labels = ExamGradeGridLayout.labelsForPage(
+        page, totalPages: 3, questionCount: 20,
+      );
+      expect(labels[18], 'الدرجة المستحقة');
+      expect(labels.skip(19).take(8), everyElement(''));
+    }
+  });
+
+  test('grade count respects the approved page capacities', () {
+    expect(ExamGradeGridLayout.effectiveGradeCount(7, 1), 7);
+    expect(ExamGradeGridLayout.effectiveGradeCount(13, 2), 13);
+    expect(ExamGradeGridLayout.effectiveGradeCount(20, 3), 20);
+    expect(ExamGradeGridLayout.effectiveGradeCount(9, 2), 9);
+    expect(ExamGradeGridLayout.effectiveGradeCount(0, 1), 0);
+  });
+
+  test('Arabic wording handles singular, dual and plural totals', () {
+    expect(ExamGradeGridLayout.formatTotal(1), '1 درجة واحدة');
+    expect(ExamGradeGridLayout.formatTotal(2), '2 درجتان');
+    expect(ExamGradeGridLayout.formatTotal(3), '3 درجات');
+    expect(ExamGradeGridLayout.formatTotal(11), '11 درجة');
+  });
+
+  test('score-grid values mirror capsule labels and sum numeric prefixes only', () {
+    final values = ExamGradeGridLayout.valuesForPage(
+      1,
+      totalPages: 1,
+      questionGrades: const [99, 99, 99],
+      questionGradeLabels: const [
+        '5 درجات',
+        'نصف درجة',
+        '٧ درجات',
+        'السؤال مؤجل',
+        '',
+        '2',
+        'درجة كاملة',
+      ],
+    );
+
+    expect(values.skip(10).take(7), [
+      '5 درجات',
+      'نصف درجة',
+      '٧ درجات',
+      'السؤال مؤجل',
+      '',
+      '2 درجتان',
+      'درجة كاملة',
+    ]);
+    expect(values[17], '14 درجة');
+  });
+
+  test('grades persist through settings serialization and reload', () {
+    const settings = ExamSheetSettings(questionGrades: [3, null, 4, 0]);
+    final restored = ExamSheetSettings.fromMap(
+      Map<String, dynamic>.from(settings.toMap()),
+    );
+    expect(restored.questionGrades, [3, null, 4, 0]);
+  });
+
+  test('score grid remains Arabic in English UI and final totals stay in fixed cells', () {
+    for (final questionCount in [8, 9, 11, 13]) {
+      final labels = ExamGradeGridLayout.labelsForPage(
+        2,
+        totalPages: 2,
+        questionCount: questionCount,
+        isEnglish: true,
+      );
+      expect(labels[1], 'الثامن');
+      expect(labels[7], 'المجموع');
+      expect(labels[8], 'الدرجة الكلية');
+      expect(labels[9], 'درجة السؤال');
+      expect(labels[18], 'الدرجة المستحقة');
+      expect(
+        ExamGradeGridLayout.cellRect(7).left,
+        greaterThan(ExamGradeGridLayout.cellRect(8).left),
+        reason: 'The subtotal cell must remain physically to the right of the overall-total cell.',
+      );
+      final grades = List<int?>.generate(questionCount, (index) => index + 1);
+      final values = ExamGradeGridLayout.valuesForPage(
+        2,
+        totalPages: 2,
+        questionGrades: grades,
+      );
+      expect(values[16], isNotEmpty, reason: 'Page subtotal remains in its fixed cell.');
+      expect(values[17], isNotEmpty, reason: 'Whole-exam total remains in its fixed cell.');
+    }
+  });
+
+  test('approved score-grid geometry is unchanged and RTL ordered', () {
     final first = ExamGradeGridLayout.cellRect(0);
     final ninth = ExamGradeGridLayout.cellRect(8);
     final tenth = ExamGradeGridLayout.cellRect(9);
-
     expect(first.left, greaterThan(ninth.left));
     expect(first.top, closeTo(ninth.top, 0.001));
     expect(tenth.top, greaterThan(first.top));

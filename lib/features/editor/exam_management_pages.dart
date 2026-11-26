@@ -3,10 +3,12 @@ import 'package:flutter/material.dart';
 import '../../models/exam_document.dart';
 
 class ExamSheetSettingsPage extends StatefulWidget {
-  const ExamSheetSettingsPage({super.key, required this.initial, required this.onPickLogo, required this.onRemoveLogo});
+  const ExamSheetSettingsPage({super.key, required this.initial, required this.onPickLogo, required this.onRemoveLogo, required this.questionCount, required this.pageCount});
   final ExamSheetSettings initial;
   final VoidCallback onPickLogo;
   final VoidCallback onRemoveLogo;
+  final int questionCount;
+  final int pageCount;
 
   @override
   State<ExamSheetSettingsPage> createState() => _ExamSheetSettingsPageState();
@@ -32,6 +34,8 @@ class _ExamSheetSettingsPageState extends State<ExamSheetSettingsPage> {
       'year': TextEditingController(text: s.academicYear),
       'instruction': TextEditingController(text: s.instruction),
       'time': TextEditingController(text: s.examTime),
+      'lowerStripQuestion': TextEditingController(text: s.lowerStripQuestionLabel),
+      'lowerStripGrade': TextEditingController(text: s.lowerStripGradeLabel),
       'scoreQuestion': TextEditingController(text: s.gradeQuestionTitle),
       'scoreTotal': TextEditingController(text: s.gradeTotalTitle),
       'scorePerQuestion': TextEditingController(text: s.gradeQuestionMarkTitle),
@@ -402,10 +406,13 @@ class _ExamSheetSettingsPageState extends State<ExamSheetSettingsPage> {
       academicYear: fields['year']!.text,
       instruction: fields['instruction']!.text,
       examTime: fields['time']!.text,
+      lowerStripQuestionLabel: fields['lowerStripQuestion']!.text,
+      lowerStripGradeLabel: fields['lowerStripGrade']!.text,
       gradeQuestionTitle: fields['scoreQuestion']!.text,
       gradeTotalTitle: fields['scoreTotal']!.text,
       gradeQuestionMarkTitle: fields['scorePerQuestion']!.text,
       gradeObtainedMarkTitle: fields['scoreObtained']!.text,
+      questionGrades: s.questionGrades, // Legacy data retained; capsule labels are authoritative.
       studentNameLabel: fields['student']!.text,
       managerName: fields['manager']!.text,
       teacherName: fields['teacher']!.text,
@@ -456,15 +463,20 @@ class _ExamSheetSettingsPageState extends State<ExamSheetSettingsPage> {
         const Divider(height: 28),
         const Text('الدرجات والتذييل', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
         const SizedBox(height: 12),
+        const Text('السؤال والدرجة', style: TextStyle(fontWeight: FontWeight.w700)),
+        const SizedBox(height: 8),
+        field('lowerStripQuestion', 'نص مربع السؤال'),
+        field('lowerStripGrade', 'نص مربع الدرجة'),
+        const SizedBox(height: 8),
         const Text('عناوين جدول الدرجات', style: TextStyle(fontWeight: FontWeight.w700)),
         const SizedBox(height: 8),
         field('scoreQuestion', 'عنوان عمود الأسئلة'),
         field('scoreTotal', 'عنوان عمود المجموع'),
         field('scorePerQuestion', 'عنوان خانة درجة السؤال'),
         field('scoreObtained', 'عنوان خانة الدرجة المستحقة'),
-        const Padding(
-          padding: EdgeInsets.only(bottom: 12),
-          child: Text('تبقى خلايا الدرجات الرقمية فارغة للكتابة اليدوية في ورقة الامتحان.'),
+        const Text(
+          'تُعرض درجات الأسئلة في الشبكة تلقائيًا من كبسولات الدرجات بجانب الأسئلة.',
+          style: TextStyle(color: Colors.black54),
         ),
         const Divider(height: 24),
         const Text('بيانات التذييل والشعار', style: TextStyle(fontWeight: FontWeight.w700)),

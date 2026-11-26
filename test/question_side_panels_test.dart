@@ -4,6 +4,17 @@ import 'package:professional_exam_editor/features/editor/question_side_panels.da
 import 'package:professional_exam_editor/models/exam_document.dart';
 
 void main() {
+  test('grade capsule wording follows the interface language', () {
+    expect(QuestionSidePanelsPainter.formatGradeCapsule('5'), '5 درجات');
+    expect(QuestionSidePanelsPainter.formatGradeCapsule('11'), '11 درجة');
+    expect(QuestionSidePanelsPainter.formatGradeCapsule('1'), '1 درجة واحدة');
+    expect(QuestionSidePanelsPainter.formatGradeCapsule('2'), '2 درجتان');
+    expect(QuestionSidePanelsPainter.formatGradeCapsule('5', isEnglish: true), '5 marks');
+    expect(QuestionSidePanelsPainter.formatGradeCapsule('11', isEnglish: true), '11 marks');
+    expect(QuestionSidePanelsPainter.formatGradeCapsule('1', isEnglish: true), '1 mark');
+    expect(QuestionSidePanelsPainter.formatGradeCapsule(''), '');
+  });
+
   test('right capsule question number is generated from reading order', () {
     expect(QuestionSidePanelsPainter.questionNumberLabel(1), 'السؤال الأول');
     expect(QuestionSidePanelsPainter.questionNumberLabel(2), 'السؤال الثاني');

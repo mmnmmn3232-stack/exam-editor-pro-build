@@ -1,7 +1,9 @@
 import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
+import '../app/app_locale.dart';
 import '../models/exam_document.dart';
+import '../features/editor/question_side_panels.dart';
 import 'exam_grade_grid.dart';
 
 /// Build verification: duplicated trailing source removed.
@@ -15,7 +17,9 @@ class ExamPaperTemplate extends StatelessWidget {
     required this.pageNumber,
     required this.totalPages,
     this.page = const ExamPage(),
+    this.allPages = const [],
     this.isEnglish = false,
+    this.questionCount = 21,
   });
 
   final ExamSheetSettings settings;
@@ -23,10 +27,14 @@ class ExamPaperTemplate extends StatelessWidget {
   final int pageNumber;
   final int totalPages;
   final ExamPage page;
+  final List<ExamPage> allPages;
   final bool isEnglish;
+  final int questionCount;
 
   @override
-  Widget build(BuildContext context) => LayoutBuilder(
+  Widget build(BuildContext context) {
+    final isEnglishUi = AppLocale.languageCode.value == 'en';
+    return LayoutBuilder(
     builder: (context, constraints) => Stack(
       fit: StackFit.expand,
       children: [
@@ -48,6 +56,8 @@ class ExamPaperTemplate extends StatelessWidget {
             settings.semester,
             settings.academicYear,
             settings.instruction,
+            if (!isEnglish) settings.lowerStripQuestionLabel,
+            if (!isEnglish) settings.lowerStripGradeLabel,
             settings.examTime,
             'مدير المدرسة: ${settings.managerName}',
             'معلم المادة: ${settings.teacherName}',
@@ -71,7 +81,10 @@ class ExamPaperTemplate extends StatelessWidget {
               pageNumber: pageNumber,
               totalPages: totalPages,
               page: page,
+              allPages: allPages,
               isEnglish: isEnglish,
+              isEnglishUi: isEnglishUi,
+              questionCount: questionCount,
             ),
           ),
         ),
@@ -85,6 +98,7 @@ class ExamPaperTemplate extends StatelessWidget {
       ],
     ),
   );
+  }
 
   Widget _buildLogo() {
     final path = settings.logoPath;
@@ -137,7 +151,10 @@ class _TemplateTextLayer extends CustomPainter {
     required this.pageNumber,
     required this.totalPages,
     required this.page,
+    required this.allPages,
     required this.isEnglish,
+    required this.isEnglishUi,
+    required this.questionCount,
   });
 
   final ExamSheetSettings settings;
@@ -145,7 +162,10 @@ class _TemplateTextLayer extends CustomPainter {
   final int pageNumber;
   final int totalPages;
   final ExamPage page;
+  final List<ExamPage> allPages;
   final bool isEnglish;
+  final bool isEnglishUi;
+  final int questionCount;
 
   static const _ink = Color(0xFF30245E);
 
@@ -329,11 +349,31 @@ class _TemplateTextLayer extends CustomPainter {
         : settings.headerLines;
     final gradeGridLabels = ExamGradeGridLayout.labelsForPage(
       pageNumber,
-      isEnglish: isEnglish,
-      questionTitle: settings.gradeQuestionTitle,
+      totalPages: totalPages,
+      questionCount: questionCount,
+      isEnglish: false,
+      questionTitle: 'السؤال',
+      totalTitle: 'المجموع',
+      overallTitle: 'الدرجة الكلية',
+      questionMarkTitle: 'درجة السؤال',
+      obtainedMarkTitle: 'الدرجة المستحقة',
+    );
+    final sourcePages = allPages.isEmpty ? [page] : allPages;
+    final logicalQuestions = QuestionSidePanelsPainter.logicalQuestions(
+      sourcePages.expand((sourcePage) => sourcePage.elements),
+    );
+    final capsuleGradeLabels = logicalQuestions
+        .map((question) => ExamGradeGridLayout.formatGradeLabel(
+              question.sideLabelLeft,
+              isEnglish: isEnglish,
+            ))
+        .toList(growable: false);
+    final gradeGridValues = ExamGradeGridLayout.valuesForPage(
+      pageNumber,
+      totalPages: totalPages,
+      questionGrades: settings.questionGrades,
+      questionGradeLabels: capsuleGradeLabels,
       totalTitle: settings.gradeTotalTitle,
-      questionMarkTitle: settings.gradeQuestionMarkTitle,
-      obtainedMarkTitle: settings.gradeObtainedMarkTitle,
     );
 
     return [
@@ -399,9 +439,33 @@ class _TemplateTextLayer extends CustomPainter {
           weight: FontWeight.w800,
         ),
 
-      // The second rectangle below the score grid is the three-part
-      // instruction strip. Only its center carries text; both side fields
-      // remain completely blank for handwritten question/grade notes.
+      // The existing lower-strip side boxes use the paired editable labels
+      // only for Arabic exam sheets. Their geometry and center instruction
+      // remain unchanged; English exam sheets leave both boxes empty.
+      if (!isEnglish) ...[
+        _TemplateTextSlot(
+          rect: const Rect.fromLTRB(492.828, 238.457, 551.837, 262.577),
+          text: settings.lowerStripQuestionLabel,
+          fontSize: 8.2,
+          color: _ink,
+          alignment: TextAlign.center,
+          weight: FontWeight.w800,
+          minimumFontSize: 6.0,
+          textDirection: TextDirection.rtl,
+        ),
+        _TemplateTextSlot(
+          rect: const Rect.fromLTRB(42.617, 237.909, 101.625, 262.577),
+          text: settings.lowerStripGradeLabel,
+          fontSize: 8.2,
+          color: _ink,
+          alignment: TextAlign.center,
+          weight: FontWeight.w800,
+          minimumFontSize: 6.0,
+          textDirection: TextDirection.rtl,
+        ),
+      ],
+
+      // Keep the official instruction phrase in the center box unchanged.
       _TemplateTextSlot(
         rect: const Rect.fromLTRB(104.904, 238.457, 490.096, 262.577),
         text: settings.instruction,
@@ -423,6 +487,20 @@ class _TemplateTextLayer extends CustomPainter {
             alignment: TextAlign.center,
             weight: FontWeight.w800,
             minimumFontSize: 6.0,
+            textDirection: TextDirection.rtl,
+          ),
+
+      // Entered marks and computed total occupy row two; row three stays blank.
+      for (var index = 10; index < 18; index++)
+        if (gradeGridValues[index].isNotEmpty)
+          _TemplateTextSlot(
+            rect: ExamGradeGridLayout.cellRect(index),
+            text: gradeGridValues[index],
+            fontSize: 7.8,
+            color: _ink,
+            alignment: TextAlign.center,
+            weight: FontWeight.w800,
+            minimumFontSize: 5.8,
             textDirection: TextDirection.rtl,
           ),
 
@@ -546,5 +624,7 @@ class _TemplateTextLayer extends CustomPainter {
       oldDelegate.pageNumber != pageNumber ||
       oldDelegate.totalPages != totalPages ||
       oldDelegate.page != page ||
-      oldDelegate.isEnglish != isEnglish;
+      oldDelegate.isEnglish != isEnglish ||
+      oldDelegate.isEnglishUi != isEnglishUi ||
+      oldDelegate.questionCount != questionCount;
 }
