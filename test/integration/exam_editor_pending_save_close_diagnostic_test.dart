@@ -1,6 +1,8 @@
 import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
+// ignore: deprecated_member_use
+import 'package:flutter/material.dart' show ScaffoldMessenger;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:professional_exam_editor/data/exam_database.dart';
@@ -43,7 +45,10 @@ void main() {
           localizationsDelegates: GlobalMaterialLocalizations.delegates,
           supportedLocales: const [Locale('ar'), Locale('en')],
           locale: const Locale('ar'),
-          builder: (context, child) => MaterialUiCompatibilityBridge(child: child!),
+          // ignore: deprecated_member_use
+          builder: (context, child) => MaterialUiCompatibilityBridge(
+            child: ScaffoldMessenger(child: child!),
+          ),
           home: Builder(
             builder: (context) {
               WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -88,26 +93,23 @@ void main() {
         trace('EDITOR SAVE ACTION END (UI REQUEST)');
 
         trace('ExamDatabase.close() START');
-        final closeTask = tester.runAsync(() async {
-          await database.close();
-          closeCompleted = true;
-          trace('ExamDatabase.close() END');
-        });
-
-        await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 300)),
-        );
-        trace('CLOSE STATUS WHILE EXCLUSIVE LOCK HELD: ${closeCompleted ? "COMPLETED" : "PENDING"}');
-
-        trace('SQLITE EXCLUSIVE LOCK RELEASE START');
         await tester.runAsync(() async {
+          final closeTask = database.close().then((_) {
+            closeCompleted = true;
+            trace('ExamDatabase.close() END');
+          });
+
+          await Future<void>.delayed(const Duration(milliseconds: 300));
+          trace('CLOSE STATUS WHILE EXCLUSIVE LOCK HELD: ${closeCompleted ? "COMPLETED" : "PENDING"}');
+
+          trace('SQLITE EXCLUSIVE LOCK RELEASE START');
           await blocker!.execute('ROLLBACK');
           await blocker!.close();
-        });
-        blocker = null;
-        trace('SQLITE EXCLUSIVE LOCK RELEASE END');
+          blocker = null;
+          trace('SQLITE EXCLUSIVE LOCK RELEASE END');
 
-        await closeTask;
+          await closeTask;
+        });
         expect(closeCompleted, isTrue);
 
         trace('REOPEN DATABASE START');
