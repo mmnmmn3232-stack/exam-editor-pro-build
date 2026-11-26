@@ -234,13 +234,15 @@ void main() {
       expect(remaining.single.sideLabelLeft, '7');
       debugPrint('[E1-TRACE] CHECK persisted grade');
 
-      final templateFinder = await traced(
-        'grade-grid/create-finder',
-        () async => find.byType(ExamPaperTemplate),
-      );
-      final templateElements = await traced(
-        'grade-grid/enumerate-matches',
-        () async => templateFinder.evaluate().toList(),
+      debugPrint('[E1-TRACE] START grade-grid/create-finder-sync');
+      final Finder templateFinder = find.byType(ExamPaperTemplate);
+      debugPrint('[E1-TRACE] END grade-grid/create-finder-sync');
+
+      debugPrint('[E1-TRACE] START grade-grid/enumerate-matches-sync');
+      final templateElements = templateFinder.evaluate().toList();
+      debugPrint(
+        '[E1-TRACE] END grade-grid/enumerate-matches-sync '
+        'count=${templateElements.length}',
       );
       debugPrint('[E1-TRACE] CHECK grade-grid matching element count');
       expect(templateElements, hasLength(1));
