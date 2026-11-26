@@ -43,6 +43,21 @@ void main() {
   );
 
   late Directory directory;
+
+  Future<List<ExamDocument>> tracedReadAll(String stage) async {
+    final connection = await traced(
+      '$stage/open-connection',
+      () => database.database,
+    );
+    final rows = await traced(
+      '$stage/sqlite-query',
+      () => connection.query('exams', orderBy: 'created_at DESC'),
+    );
+    return traced(
+      '$stage/decode-rows',
+      () async => rows.map(ExamDocument.fromMap).toList(),
+    );
+  }
   late ExamDatabase database;
 
   setUpAll(() {
@@ -148,7 +163,7 @@ void main() {
         'test/add-first-question',
         () => addQuestion(tester, text: 'السؤال الأول المضاف', grade: '5'),
       );
-      var saved = (await traced('persistence/read-after-first-add', () => database.all())).single;
+      var saved = (await tracedReadAll('persistence/read-after-first-add')).single;
       expect(saved.pages.expand((page) => page.elements)
           .where((element) => element.type == 'question'), hasLength(1));
       expect(saved.pages.single.elements.single.sideLabelLeft, '5');
@@ -157,7 +172,7 @@ void main() {
         'test/add-second-question',
         () => addQuestion(tester, text: 'السؤال الثاني المضاف', grade: '7'),
       );
-      saved = (await traced('persistence/read-after-second-add', () => database.all())).single;
+      saved = (await tracedReadAll('persistence/read-after-second-add')).single;
       final addedQuestions = saved.pages
           .expand((page) => page.elements)
           .where((element) => element.type == 'question')
@@ -172,7 +187,7 @@ void main() {
       await settle(tester, 'delete/confirm-and-settle');
 
       await traced('persistence/reopen', () => reopenDatabase());
-      saved = (await traced('persistence/read-after-reopen', () => database.all())).single;
+      saved = (await tracedReadAll('persistence/read-after-reopen')).single;
       final remaining = saved.pages
           .expand((page) => page.elements)
           .where((element) => element.type == 'question')
