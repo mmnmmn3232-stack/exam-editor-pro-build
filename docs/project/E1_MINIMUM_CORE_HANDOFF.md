@@ -203,3 +203,20 @@ The reorder path preserved the original question segments but bypassed remeasure
 - Item 12 remains open pending visual comparison across viewport/zoom sizes and preview, PDF export, and print verification.
 
 **Package status:** not fully accepted. No merge or APK Artifact publication is authorized by this checkpoint. Continue with items 10–12 (and resolve item 8's scope) against the acceptance matrix; do not weaken tests or requirements.
+
+
+## Handoff checkpoint — grade-grid acceptance reconciliation (2026-11-26)
+
+The controlling grade-grid acceptance matrix is `docs/qa/GRADE_GRID_12_ACCEPTANCE_MATRIX.md`. Its latest reconciliation is based on code/test commit `aa184b37ca120bec44f57cb8791918d9ea6f327e` and successful CI [Run 45815007921](https://github.com/mmnmmn3232-stack/exam-editor-pro-build/actions/runs/45815007921).
+
+- Full CI passed: Flutter analyze, all **86 tests** with all acceptance tags included, isolated SQLite close/reopen diagnostic, and Android debug APK compilation.
+- The test-only cleanup correction did not modify production code or acceptance requirements.
+- Acceptance items **1–7** have direct automated evidence in the current test suite.
+- Item **8** is closed for the current product scope: inspection of the question manager found drag-reordering and deletion, but no separate move-to-page command; actual cross-page reorder and automatic reflow are covered by UI integration tests.
+- Item **9** remains closed by the real multi-segment editor integration test recorded in the acceptance matrix.
+- Item **10** is now closed by the end-to-end legacy `questionGrades` SQLite migration test: legacy data is seeded, the editor migration/save runs, the same database file is closed and reopened, stable IDs and grades are verified, fractional values are rejected, and unmatched trailing legacy data is preserved.
+- Items **11** and **12** remain open. Item 11 still needs a final-page test with seven actual questions proving all seven cells and the overall total remain intact. Item 12 still needs visual reference comparison at different viewport/zoom sizes and verification of preview, PDF export, and printing.
+- No APK Artifact was uploaded. Artifact publication remains on hold until all twelve requirements are accepted and the owner explicitly authorizes it.
+- No merge or final acceptance is authorized by this checkpoint.
+
+**Package status: not fully accepted.** Continue with items 11 and 12, then run the full CI and reconcile the acceptance matrix again before any closure decision.
