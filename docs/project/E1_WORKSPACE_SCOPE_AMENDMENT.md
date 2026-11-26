@@ -33,6 +33,8 @@ The workspace camera is responsible only for presentation of the page in the vie
 - Reset Camera.
 - Stable focal-point zoom, subject to finite page bounds.
 - Consistent page-to-viewport and inverse viewport-to-page transforms.
+- Explicit minimum and maximum zoom limits; no gesture or command may exceed either limit.
+- Pan clamping that prevents the paper from being moved completely behind/outside the visible screen area. The clamp must remain valid for small viewports and page sizes.
 
 Camera state is transient UI state. Zooming or panning must never mutate canonical document geometry or persisted question content.
 
@@ -57,6 +59,7 @@ The workspace may select, move, and resize eligible **inner content elements** o
 - Spacing/arrangement controls must not change the question container's manually controlled size, because no such manual size control is allowed.
 - Hit testing and gesture ownership must distinguish the question container from its inner elements.
 - The question container is not draggable/resizable as a whole from the workspace.
+- Every movable/resizable inner element must have an immutable owning-question identity for the lifetime of the interaction and must be validated against that question's bounds on every preview and commit.
 
 The layout engine must define deterministic collision/constraint behavior. It must not silently discard content or allow an inner element to escape its owning question.
 
@@ -118,17 +121,18 @@ Question reordering is the explicit, approved exception to any earlier blanket e
 Before E1 workspace acceptance, tests and evidence must cover at least:
 
 1. Three equal-size home-page buttons, with Workspace centered between the existing actions and no outer-page redesign.
-2. Camera transforms, focal zoom, fit/reset behavior, finite page bounds, and rotation/viewport-size changes.
+2. Camera transforms, focal zoom, fit/reset behavior, enforced minimum/maximum zoom, finite page bounds, and rotation/viewport-size changes.
 3. Proof that camera-only operations do not mutate canonical document data.
 4. Inner-element selection, movement, and resize in page coordinates.
-5. Enforcement of owning-question bounds and non-overlap constraints.
-6. Image placement beside another image and spacing adjustment inside a question.
-7. Proof that question container dimensions are layout-derived and cannot be manually transformed from the workspace.
-8. Question reorder from first to fifth in Question Management, preserving all question content and mark associations.
-9. Immediate correct renumbering, page reflow, and totals after reorder.
-10. Save/close/reopen persistence of the reordered questions and inner-element geometry.
-11. Regression checks for the official template, grade grid, existing fixed total, legacy Schema v1 documents, and PDF export.
-12. Automated CI plus physical Android interaction checks. PDF and device acceptance must be recorded separately from CI.
+5. Enforcement of both the overall question-region boundary and the owning-question boundary, plus non-overlap constraints.
+6. Rejection/clamping of attempted inner-element movement or resizing toward the header, grade grid, footer, or outside the owning question.
+7. Image placement beside another image and spacing adjustment inside a question.
+8. Proof that question container dimensions are layout-derived and cannot be manually transformed from the workspace.
+9. Question reorder from first to fifth in Question Management, preserving all question content and mark associations.
+10. Immediate correct renumbering, page reflow, and totals after reorder.
+11. Save/close/reopen persistence of the reordered questions and inner-element geometry.
+12. Regression checks for the official template, grade grid, existing fixed total, legacy Schema v1 documents, and PDF export.
+13. Automated CI plus physical Android interaction checks. PDF and device acceptance must be recorded separately from CI.
 
 No feature is considered accepted solely because its source code exists or CI passes.
 
@@ -139,3 +143,32 @@ No feature is considered accepted solely because its source code exists or CI pa
 - Inspect the old E1 branch file-by-file and hunk-by-hunk. Port only reviewed, necessary E1 components; do not merge or cherry-pick the old branch wholesale.
 - Do not change production code, official template, grade grid, Schema v1, or CI workflow during this documentation-baseline step.
 - Keep `main` unchanged. No PR merge or E1 closure is authorized by this document.
+
+## 10. Strict interaction-region boundaries — owner clarification
+
+The workspace has a strict hierarchy of non-crossable boundaries. These boundaries are enforced by the interaction/command-validation layer, not merely by hiding handles or relying on visual feedback.
+
+### 10.1 Fixed paper regions
+
+The following regions are fixed and are never eligible for workspace movement or resizing:
+
+- Header elements / exam-paper header.
+- Grade grid.
+- Footer elements / exam-paper footer.
+
+These regions remain fixed in their approved positions and geometry. They are not selectable as movable/resizable workspace content.
+
+### 10.2 Movable inner-content region
+
+- Movable/resizable inner content is confined to the questions region only.
+- An inner element must never enter, overlap, or cross into the header, grade-grid, or footer regions.
+- The questions-region boundary is a hard outer constraint, even if a movement would still be inside the overall paper rectangle.
+- Each element is additionally constrained by the content bounds of its own owning question. Remaining inside the questions region does not authorize crossing into another question.
+- Therefore, the effective permitted area for an element is the intersection of the questions-region boundary and its owning-question content boundary, further restricted by collision/non-overlap rules.
+- A drag or resize that would cross any boundary must be rejected or clamped at the last valid position; it must never partially enter a prohibited region, switch ownership, disappear, or be silently committed.
+
+### 10.3 Required boundary validation
+
+The implementation must validate the proposed geometry for every preview and final commit, including pointer/gesture paths and programmatic commands. Tests must attempt to move and resize elements across each edge of the questions region toward the header, grade grid, and footer, and across each edge of the owning question. The resulting geometry must remain valid and the fixed regions must remain unchanged.
+
+This clarification is part of the owner-approved E1 scope and acceptance contract. It does not authorize changes to the fixed paper layout or template geometry.
