@@ -510,41 +510,125 @@ class _ExamTitleSectionHeading extends StatelessWidget {
   );
 }
 
-class ExamQuestionsPage extends StatelessWidget {
-  const ExamQuestionsPage({super.key, required this.questions, required this.onEdit, required this.onDelete, required this.onAdd});
+class ExamQuestionsPage extends StatefulWidget {
+  const ExamQuestionsPage({
+    super.key,
+    required this.questions,
+    required this.onEdit,
+    required this.onDelete,
+    required this.onReorder,
+    required this.onAdd,
+  });
+
   final List<ExamElement> questions;
   final ValueChanged<ExamElement> onEdit;
   final ValueChanged<ExamElement> onDelete;
+  final ValueChanged<List<ExamElement>> onReorder;
   final VoidCallback onAdd;
+
+  @override
+  State<ExamQuestionsPage> createState() => _ExamQuestionsPageState();
+}
+
+class _ExamQuestionsPageState extends State<ExamQuestionsPage> {
+  late List<ExamElement> _questions;
+
+  @override
+  void initState() {
+    super.initState();
+    _questions = List<ExamElement>.of(widget.questions);
+  }
+
+  void _reorder(int oldIndex, int newIndex) {
+    if (oldIndex == newIndex) return;
+    final reordered = List<ExamElement>.of(_questions);
+    final question = reordered.removeAt(oldIndex);
+    reordered.insert(newIndex, question);
+    setState(() => _questions = reordered);
+    widget.onReorder(reordered);
+  }
+
+  void _delete(ExamElement question) {
+    setState(() {
+      _questions.removeWhere((item) =>
+          (item.questionGroupId ?? item.id) ==
+          (question.questionGroupId ?? question.id));
+    });
+    widget.onDelete(question);
+  }
 
   @override
   Widget build(BuildContext context) => Directionality(
     textDirection: TextDirection.rtl,
     child: Scaffold(
       appBar: AppBar(title: const Text('إدارة أسئلة الامتحان')),
-      floatingActionButton: FloatingActionButton.extended(onPressed: () { Navigator.pop(context); onAdd(); }, icon: const Icon(Icons.add), label: const Text('إضافة سؤال')),
-      body: questions.isEmpty
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () { Navigator.pop(context); widget.onAdd(); },
+        icon: const Icon(Icons.add),
+        label: const Text('إضافة سؤال'),
+      ),
+      body: _questions.isEmpty
         ? const Center(child: Text('لا توجد أسئلة حتى الآن'))
-        : ListView.separated(
+        : ReorderableListView.builder(
           padding: const EdgeInsets.all(16),
-          itemCount: questions.length,
-          separatorBuilder: (_, __) => const SizedBox(height: 10),
+          buildDefaultDragHandles: false,
+          itemCount: _questions.length,
+          onReorderItem: _reorder,
+          proxyDecorator: (child, index, animation) => Material(
+            elevation: 5,
+            borderRadius: BorderRadius.circular(12),
+            child: child,
+          ),
           itemBuilder: (context, index) {
-            final q = questions[index];
-            return Card(child: Padding(
-              padding: const EdgeInsets.all(12),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                Row(children: [
-                  CircleAvatar(child: Text('${index + 1}')),
-                  const SizedBox(width: 10),
-                  const Expanded(child: Text('السؤال', style: TextStyle(fontWeight: FontWeight.bold))),
-                  IconButton(tooltip: 'حذف السؤال', onPressed: () => onDelete(q), icon: const Icon(Icons.delete_outline, color: Colors.red)),
-                ]),
-                Text(q.content.trim().isEmpty ? 'سؤال فارغ' : q.content, maxLines: 4, overflow: TextOverflow.ellipsis, textAlign: TextAlign.right, textDirection: TextDirection.rtl),
-                const SizedBox(height: 8),
-                FilledButton.tonalIcon(onPressed: () { Navigator.pop(context); onEdit(q); }, icon: const Icon(Icons.edit_outlined), label: const Text('تعديل السؤال')),
-              ]),
-            ));
+            final question = _questions[index];
+            final key = question.questionGroupId ?? question.id;
+            return Card(
+              key: ValueKey(key),
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Row(children: [
+                      CircleAvatar(child: Text('${index + 1}')),
+                      const SizedBox(width: 10),
+                      const Expanded(child: Text(
+                        'السؤال',
+                        style: TextStyle(fontWeight: FontWeight.bold),
+                      )),
+                      ReorderableDragStartListener(
+                        index: index,
+                        child: const Padding(
+                          padding: EdgeInsets.all(8),
+                          child: Icon(Icons.drag_handle),
+                        ),
+                      ),
+                      IconButton(
+                        tooltip: 'حذف السؤال',
+                        onPressed: () => _delete(question),
+                        icon: const Icon(Icons.delete_outline, color: Colors.red),
+                      ),
+                    ]),
+                    Text(
+                      question.content.trim().isEmpty ? 'سؤال فارغ' : question.content,
+                      maxLines: 4,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.right,
+                      textDirection: TextDirection.rtl,
+                    ),
+                    const SizedBox(height: 8),
+                    FilledButton.tonalIcon(
+                      onPressed: () {
+                        Navigator.pop(context);
+                        widget.onEdit(question);
+                      },
+                      icon: const Icon(Icons.edit_outlined),
+                      label: const Text('تعديل السؤال'),
+                    ),
+                  ],
+                ),
+              ),
+            );
           },
         ),
     ),

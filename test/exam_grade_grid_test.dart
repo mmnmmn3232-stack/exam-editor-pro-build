@@ -15,18 +15,17 @@ void main() {
     ]);
     expect(firstPage[6], isEmpty);
     expect(firstPage[7], isEmpty);
-    expect(firstPage[8], isEmpty);
+    expect(firstPage[8], 'المجموع');
 
     final secondPage = ExamGradeGridLayout.labelsForPage(
       2,
       totalPages: 2,
       questionOrdinals: [6, 7, 8],
-      totalTitle: 'المجموع',
     );
     expect(secondPage.skip(1).take(3), ['السادس', 'السابع', 'الثامن']);
-    expect(secondPage[4], isEmpty);
+    expect(secondPage[4], 'المجموع');
     expect(secondPage[7], isEmpty);
-    expect(secondPage[8], 'المجموع');
+    expect(secondPage[8], 'الدرجة الكلية');
   });
 
   test('no questions means no question ordinals or entered grade placeholders', () {
@@ -60,18 +59,21 @@ void main() {
       1,
       totalPages: 2,
       questionIds: ['q1', 'q2', 'q3', 'q4', 'q5'],
+      allQuestionIds: ['q1', 'q2', 'q3', 'q4', 'q5', 'q6'],
       questionGradesById: grades,
     );
     expect(firstPage.skip(10).take(7), ['2', '', '0', '5', '1', '', '']);
-    expect(firstPage[17], isEmpty);
+    expect(firstPage[17], '8 درجات');
 
     final finalPage = ExamGradeGridLayout.valuesForPage(
       2,
       totalPages: 2,
       questionIds: ['q6'],
+      allQuestionIds: ['q1', 'q2', 'q3', 'q4', 'q5', 'q6'],
       questionGradesById: grades,
     );
     expect(finalPage[10], '8');
+    expect(finalPage[11], '8 درجات');
     expect(finalPage[17], '16 درجة');
   });
 
@@ -140,12 +142,14 @@ void main() {
       1,
       totalPages: 2,
       questionIds: ['q1'],
+      allQuestionIds: ['q1', 'q2'],
       questionGradesById: grades,
     );
     final lastOfTwo = ExamGradeGridLayout.valuesForPage(
       2,
       totalPages: 2,
       questionIds: ['q2'],
+      allQuestionIds: ['q1', 'q2'],
       questionGradesById: grades,
     );
     final single = ExamGradeGridLayout.valuesForPage(
@@ -154,31 +158,30 @@ void main() {
       questionIds: ['q1', 'q2'],
       questionGradesById: grades,
     );
-    expect(firstOfTwo[17], isEmpty);
+    expect(firstOfTwo[17], '4 درجات');
+    expect(lastOfTwo[11], '6 درجات');
     expect(lastOfTwo[17], '10 درجات');
     expect(single[17], '10 درجات');
   });
 
-  test('three-page numbering remains continuous and includes questions 14 and 21', () {
+  test('three-page numbering remains continuous and includes questions 14 and 20', () {
     final pageTwo = ExamGradeGridLayout.labelsForPage(
       2,
       totalPages: 3,
       questionOrdinals: [8, 9, 10, 11, 12, 13, 14],
-      totalTitle: 'المجموع',
     );
     final finalPage = ExamGradeGridLayout.labelsForPage(
       3,
       totalPages: 3,
-      questionOrdinals: [15, 16, 17, 18, 19, 20, 21],
-      totalTitle: 'المجموع',
+      questionOrdinals: [15, 16, 17, 18, 19, 20],
     );
     expect(pageTwo.skip(1).take(7), [
       'الثامن', 'التاسع', 'العاشر', 'الحادي عشر', 'الثاني عشر',
       'الثالث عشر', 'الرابع عشر',
     ]);
-    expect(pageTwo[8], isEmpty);
-    expect(finalPage[7], 'الحادي والعشرون');
-    expect(finalPage[8], 'المجموع');
+    expect(pageTwo[8], 'المجموع');
+    expect(finalPage[7], 'المجموع');
+    expect(finalPage[8], 'الدرجة الكلية');
   });
 
   test('a moved question keeps its mark and a newly added ID has no inherited mark', () {
@@ -190,6 +193,7 @@ void main() {
       2,
       totalPages: 2,
       questionIds: ['existing-question', 'new-question'],
+      allQuestionIds: ['existing-question', 'new-question'],
       questionGradesById: grades,
     );
     expect(moved[10], '8');
@@ -234,11 +238,146 @@ void main() {
     expect(question.sideLabelLeft, '6');
   });
 
+
+  test('page subtotal and exam total use separate scopes across one, two, and three pages', () {
+    const grades = <String, int?>{
+      'q1': 4,
+      'q2': 6,
+      'q3': 3,
+      'q4': 7,
+      'q5': 2,
+      'q6': 8,
+      'deleted-q': 99,
+    };
+    const examIds = ['q1', 'q2', 'q3', 'q4', 'q5', 'q6'];
+
+    final singlePage = ExamGradeGridLayout.valuesForPage(
+      1,
+      totalPages: 1,
+      questionIds: examIds,
+      allQuestionIds: examIds,
+      questionGradesById: grades,
+    );
+    expect(singlePage[17], '30 درجة');
+
+    final firstOfTwo = ExamGradeGridLayout.valuesForPage(
+      1,
+      totalPages: 2,
+      questionIds: ['q1', 'q2'],
+      allQuestionIds: examIds,
+      questionGradesById: grades,
+    );
+    final finalOfTwo = ExamGradeGridLayout.valuesForPage(
+      2,
+      totalPages: 2,
+      questionIds: ['q3', 'q4', 'q5', 'q6'],
+      allQuestionIds: examIds,
+      questionGradesById: grades,
+    );
+    expect(firstOfTwo[17], '10 درجات');
+    expect(finalOfTwo[14], '20 درجة');
+    expect(finalOfTwo[17], '30 درجة');
+
+    final firstOfThree = ExamGradeGridLayout.valuesForPage(
+      1,
+      totalPages: 3,
+      questionIds: ['q1'],
+      allQuestionIds: examIds,
+      questionGradesById: grades,
+    );
+    final middleOfThree = ExamGradeGridLayout.valuesForPage(
+      2,
+      totalPages: 3,
+      questionIds: ['q2', 'q3'],
+      allQuestionIds: examIds,
+      questionGradesById: grades,
+    );
+    final finalOfThree = ExamGradeGridLayout.valuesForPage(
+      3,
+      totalPages: 3,
+      questionIds: ['q4', 'q5', 'q6'],
+      allQuestionIds: examIds,
+      questionGradesById: grades,
+    );
+    expect(firstOfThree[17], '4 درجات');
+    expect(middleOfThree[17], '9 درجات');
+    expect(finalOfThree[13], '17 درجة');
+    expect(finalOfThree[17], '30 درجة');
+  });
+
+  test('persisted question IDs and integer marks restore the same page and exam totals', () {
+    final document = ExamDocument(
+      id: 'totals-persistence',
+      title: 'اختبار إجماليات الدرجات',
+      subject: 'الرياضيات',
+      createdAt: DateTime.utc(2026, 11, 26),
+      pages: const [
+        ExamPage(elements: [
+          ExamElement(
+            id: 'q1', type: 'question', x: 10, y: 100,
+            width: 300, height: 40, content: 'السؤال الأول',
+            sideLabelLeft: '4', questionGroupId: 'q1',
+          ),
+          ExamElement(
+            id: 'q2', type: 'question', x: 10, y: 150,
+            width: 300, height: 40, content: 'السؤال الثاني',
+            sideLabelLeft: '6', questionGroupId: 'q2',
+          ),
+        ]),
+        ExamPage(elements: [
+          ExamElement(
+            id: 'q3', type: 'question', x: 10, y: 100,
+            width: 300, height: 40, content: 'السؤال الثالث',
+            sideLabelLeft: '3', questionGroupId: 'q3',
+          ),
+        ]),
+      ],
+    );
+    final reopened = ExamDocument.fromMap(document.toMap());
+    final restoredGrades = <String, int?>{
+      for (final page in reopened.pages)
+        for (final question in page.elements.where((e) => e.type == 'question'))
+          question.questionGroupId!: int.tryParse(question.sideLabelLeft),
+    };
+    final pageOne = ExamGradeGridLayout.valuesForPage(
+      1,
+      totalPages: 2,
+      questionIds: ['q1', 'q2'],
+      allQuestionIds: ['q1', 'q2', 'q3'],
+      questionGradesById: restoredGrades,
+    );
+    final pageTwo = ExamGradeGridLayout.valuesForPage(
+      2,
+      totalPages: 2,
+      questionIds: ['q3'],
+      allQuestionIds: ['q1', 'q2', 'q3'],
+      questionGradesById: restoredGrades,
+    );
+    expect(pageOne[17], '10 درجات');
+    expect(pageTwo[11], '3 درجات');
+    expect(pageTwo[17], '13 درجة');
+  });
+
   test('Arabic degree wording handles singular, dual, plural and compound totals', () {
     expect(ExamGradeGridLayout.formatTotal(1), '1 درجة واحدة');
     expect(ExamGradeGridLayout.formatTotal(2), '2 درجتان');
     expect(ExamGradeGridLayout.formatTotal(3), '3 درجات');
     expect(ExamGradeGridLayout.formatTotal(11), '11 درجة');
+  });
+
+  test('the approved score grid has seven physical question cells', () {
+    expect(ExamGradeGridLayout.maxQuestionSlotsPerPage, 7);
+    expect(ExamGradeGridLayout.effectiveGradeCount(12, 1), 7);
+    expect(ExamGradeGridLayout.effectiveGradeCount(12, 2), 12);
+    final labels = ExamGradeGridLayout.labelsForPage(
+      1,
+      totalPages: 2,
+      questionOrdinals: [1, 2, 3, 4, 5],
+    );
+    expect(labels[5], 'الخامس');
+    expect(labels[6], isEmpty);
+    expect(labels[7], isEmpty);
+    expect(labels[8], 'المجموع');
   });
 
   test('approved grid geometry remains unchanged and RTL ordered', () {
@@ -251,4 +390,41 @@ void main() {
     expect(first.left, closeTo(497.746, 0.001));
     expect(ninth.left, closeTo(43.710, 0.001));
   });
+
+  test('final page with six physical questions keeps the grid subtotal separate from the exam total', () {
+    const firstPageIds = ['q1', 'q2', 'q3', 'q4', 'q5', 'q6'];
+    const finalPageIds = ['q7', 'q8', 'q9', 'q10', 'q11', 'q12'];
+    const allIds = [...firstPageIds, ...finalPageIds];
+    const grades = <String, int?>{
+      'q1': 1, 'q2': 1, 'q3': 1, 'q4': 1, 'q5': 1, 'q6': 1,
+      'q7': 2, 'q8': 2, 'q9': 2, 'q10': 2, 'q11': 2, 'q12': 2,
+    };
+
+    // The paper's writing area has six physical question rows.
+    // The score-grid subtotal and exam-wide total are separate grid cells.
+    final labels = ExamGradeGridLayout.labelsForPage(
+      2,
+      totalPages: 2,
+      questionOrdinals: [7, 8, 9, 10, 11, 12],
+    );
+    expect(labels.skip(1).take(6), [
+      'السابع', 'الثامن', 'التاسع', 'العاشر', 'الحادي عشر', 'الثاني عشر',
+    ]);
+    expect(labels[7], 'المجموع');
+    expect(labels[8], 'الدرجة الكلية');
+
+    final values = ExamGradeGridLayout.valuesForPage(
+      2,
+      totalPages: 2,
+      questionIds: finalPageIds,
+      allQuestionIds: allIds,
+      questionGradesById: grades,
+    );
+    expect(values.skip(10).take(6), everyElement('2'));
+    expect(values[16], '12 درجة',
+        reason: 'The page subtotal belongs in the separate subtotal cell.');
+    expect(values[17], '18 درجة',
+        reason: 'The overall exam total belongs in its own final cell.');
+  });
+
 }

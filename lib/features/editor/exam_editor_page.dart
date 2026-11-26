@@ -24,6 +24,7 @@ import '../../models/exam_document.dart';
 import 'exam_management_pages.dart';
 import '../../widgets/exam_paper_template.dart';
 import 'question_layout.dart';
+import 'question_page_flow.dart';
 import 'question_side_panels.dart';
 import 'math_symbol_picker.dart';
 import 'question_template_picker.dart';
@@ -31,9 +32,11 @@ import 'canvas/canvas_viewport_controller.dart';
 import 'canvas/page_canvas.dart';
 
 class ExamEditorPage extends StatefulWidget {
-  const ExamEditorPage({super.key, required this.document, this.startWithPdfImport = false});
+  const ExamEditorPage({super.key, required this.document, this.startWithPdfImport = false, this.database});
   final ExamDocument document;
   final bool startWithPdfImport;
+  /// Optional database injection keeps editor integration tests on an isolated SQLite file.
+  final ExamDatabase? database;
   @override
   State<ExamEditorPage> createState() => _ExamEditorPageState();
 }
@@ -152,7 +155,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     _saveQueued = false;
     setState(() => _saving = true);
     try {
-      await ExamDatabase.instance.save(_document());
+      await (widget.database ?? ExamDatabase.instance).save(_document());
       if (!mounted) { return; }
       setState(() { _saving = false; _dirty = _saveQueued; });
       if (!quiet && !_saveQueued) {
@@ -894,6 +897,9 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     );
   }
 
+  List<String> get _allLogicalQuestionIds =>
+      _logicalQuestions().map(_logicalQuestionId).toList(growable: false);
+
   Map<String, int?> get _questionGradesById => {
     for (final question in _logicalQuestions())
       _logicalQuestionId(question): int.tryParse(question.sideLabelLeft.trim()),
@@ -969,7 +975,9 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     }).toList();
 
     if (legacyGrades.isNotEmpty) {
-      _sheetSettings = _sheetSettings.copyWithQuestionGrades(const []);
+      // Preserve legacy entries that do not yet have a matching question.
+      final remainingLegacy = legacyGrades.skip(questions.length).toList();
+      _sheetSettings = _sheetSettings.copyWithQuestionGrades(remainingLegacy);
       changed = true;
     }
     if (!changed) return;
@@ -1031,52 +1039,145 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
         width: _questionWidth, height: 0, content: result.text,
         fontSize: result.fontSize, isBold: result.isBold,
         isItalic: result.isItalic, textAlignment: result.textAlignment,
+        sideLabelLeft: result.sideLabelLeft,
         questionGroupId: groupId,
       ));
+    }
+
+    await _reflowQuestions(orderedGroups);
+  }
+
+  Future<void> _reflowQuestions(
+    List<ExamElement> orderedGroups, {
+    bool preserveExistingSegments = false,
+  }) async {
+    // Reordering must move the persisted fragments, not the coalesced logical
+    // representatives supplied by the question manager. Editing and adding
+    // still rebuild a question from its edited logical text.
+    final originalSegmentsByGroup = <String, List<ExamElement>>{};
+    if (preserveExistingSegments) {
+      for (final page in _pages) {
+        for (final element in page.elements) {
+          if (element.type != 'question') continue;
+          final groupId = element.questionGroupId ?? element.id;
+          (originalSegmentsByGroup[groupId] ??= <ExamElement>[]).add(element);
+        }
+      }
+      for (final segments in originalSegmentsByGroup.values) {
+        segments.sort((a, b) => a.segmentIndex.compareTo(b.segmentIndex));
+      }
     }
 
     // Reflow all logical questions in reading order across the three A4 pages.
     final rebuilt = List<List<ExamElement>>.generate(
       _pages.length, (index) => _pages[index].elements
           .where((item) => item.type != 'question').toList());
-    var pageIndex = 0;
-    var cursorY = _questionStartY;
-    for (var questionIndex = 0; questionIndex < orderedGroups.length; questionIndex++) {
-      final question = orderedGroups[questionIndex];
-      final ordinalLabel = QuestionSidePanelsPainter.questionNumberLabel(
-        questionIndex + 1, isEnglish: _examLanguage == 'en');
-      List<ExamElement> segments;
-      try {
-        segments = _buildQuestionSegments(
-          groupId: question.questionGroupId ?? question.id,
-          content: question.content,
-          fontSize: question.fontSize ?? 15,
-          isBold: question.isBold, isItalic: question.isItalic,
-          alignment: question.textAlignment,
-          questionNumberLabel: ordinalLabel,
-          sideLabelLeft: question.sideLabelLeft,
-        );
-      } on StateError catch (error) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(error.message)),
-        );
-        return;
-      }
-      for (final segment in segments) {
-        if (cursorY + segment.height > _questionBottomY && cursorY > _questionStartY) {
-          pageIndex++;
-          cursorY = _questionStartY;
-        }
-        if (pageIndex >= rebuilt.length) {
-          if (pageIndex >= 3) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('تجاوزت الأسئلة مساحة الصفحات الثلاث؛ لم يُحفظ التعديل ولم يُحذف أي محتوى.')),
+    final nonQuestionPageCount = rebuilt.lastIndexWhere(
+      (elements) => elements.isNotEmpty,
+    ) + 1;
+    final segmentsByQuestion = <List<ExamElement>>[];
+    try {
+      for (var questionIndex = 0;
+          questionIndex < orderedGroups.length;
+          questionIndex++) {
+        final question = orderedGroups[questionIndex];
+        final ordinalLabel = QuestionSidePanelsPainter.questionNumberLabel(
+          questionIndex + 1, isEnglish: _examLanguage == 'en');
+        final groupId = question.questionGroupId ?? question.id;
+        final existingSegments = preserveExistingSegments
+            ? originalSegmentsByGroup[groupId]
+            : null;
+        if (existingSegments != null && existingSegments.isNotEmpty) {
+          // Keep every persisted fragment, but remeasure its own text after
+          // reordering. The new ordinal applies only to the first fragment;
+          // subsequent fragments retain their content-only measured height.
+          final measuredSegments = <ExamElement>[];
+          for (var segmentPosition =  0;
+              segmentPosition < existingSegments.length;
+              segmentPosition++) {
+            final segment = existingSegments[segmentPosition];
+            final isFirstSegment = segmentPosition == 0;
+            final segmentFontSize = segment.fontSize ?? question.fontSize ?? 15;
+            final measuredHeight = _measureQuestionHeight(
+              segment.content,
+              segmentFontSize,
+              isBold: segment.isBold,
+              isItalic: segment.isItalic,
+              questionNumberLabel: isFirstSegment ? ordinalLabel : '',
+              sideLabelRight: segment.sideLabelRight,
+              sideLabelLeft: isFirstSegment ? segment.sideLabelLeft : '',
             );
-            return;
+            measuredSegments.add(ExamElement(
+              id: segment.id,
+              type: segment.type,
+              x: segment.x,
+              y: segment.y,
+              width: segment.width,
+              height: measuredHeight,
+              content: segment.content,
+              fontSize: segment.fontSize,
+              isBold: segment.isBold,
+              isItalic: segment.isItalic,
+              textAlignment: segment.textAlignment,
+              sideLabelRight: segment.sideLabelRight,
+              sideLabelLeft: segment.sideLabelLeft,
+              questionGroupId: segment.questionGroupId,
+              segmentIndex: segment.segmentIndex,
+              segmentCount: segment.segmentCount,
+            ));
           }
-          rebuilt.add(<ExamElement>[]);
+          segmentsByQuestion.add(measuredSegments);
+        } else {
+          segmentsByQuestion.add(_buildQuestionSegments(
+            groupId: groupId,
+            content: question.content,
+            fontSize: question.fontSize ?? 15,
+            isBold: question.isBold, isItalic: question.isItalic,
+            alignment: question.textAlignment,
+            questionNumberLabel: ordinalLabel,
+            sideLabelLeft: question.sideLabelLeft,
+          ));
         }
-        rebuilt[pageIndex].add(ExamElement(
+      }
+    } on StateError catch (error) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(error.message)),
+      );
+      return;
+    }
+
+    final requiredHeights = segmentsByQuestion.map((segments) =>
+      segments.fold<double>(0, (total, segment) => total + segment.height) +
+      _questionGap * (segments.length - 1),
+    ).toList();
+    late final List<QuestionPagePlacement> placements;
+    try {
+      placements = QuestionPageFlow.layout(
+        questionHeights: requiredHeights,
+        startY: _questionStartY,
+        bottomY: _questionBottomY,
+        gap: _questionGap,
+        maxPages: 3,
+      );
+    } on StateError catch (error) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(error.message)),
+      );
+      return;
+    }
+
+    for (var questionIndex = 0;
+        questionIndex < segmentsByQuestion.length;
+        questionIndex++) {
+      final segments = segmentsByQuestion[questionIndex];
+      final placement = placements[questionIndex];
+      var cursorY = placement.y;
+      while (placement.pageIndex >= rebuilt.length) {
+        rebuilt.add(<ExamElement>[]);
+      }
+      // Every segment of one logical question is committed to one page.
+      for (final segment in segments) {
+        rebuilt[placement.pageIndex].add(ExamElement(
           id: segment.id, type: segment.type, x: segment.x, y: cursorY,
           width: segment.width, height: segment.height, content: segment.content,
           fontSize: segment.fontSize, isBold: segment.isBold,
@@ -1089,8 +1190,14 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
         cursorY += segment.height + _questionGap;
       }
     }
+    final requiredQuestionPageCount = placements.isEmpty
+        ? 1
+        : placements.last.pageIndex + 1;
+    final pageCount = requiredQuestionPageCount > nonQuestionPageCount
+        ? requiredQuestionPageCount
+        : nonQuestionPageCount;
     setState(() {
-      _pages = List.generate(rebuilt.length, (index) {
+      _pages = List.generate(pageCount, (index) {
         final old = index < _pages.length ? _pages[index] : const ExamPage();
         return ExamPage(width: old.width, height: old.height,
           isImportedPdf: old.isImportedPdf, elements: rebuilt[index]);
@@ -1108,18 +1215,14 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
         onEdit: (question) => _edit(question),
         onDelete: (question) {
           final groupId = question.questionGroupId ?? question.id;
-          setState(() {
-            _pages = _pages.map((page) => ExamPage(
-              width: page.width, height: page.height,
-              isImportedPdf: page.isImportedPdf,
-              elements: page.elements.where((element) =>
-                element.type != 'question' ||
-                (element.questionGroupId ?? element.id) != groupId).toList(),
-            )).toList();
-            _dirty = true;
-          });
-          _save(quiet: true);
+          final remaining = _logicalQuestions().where((item) =>
+            (item.questionGroupId ?? item.id) != groupId).toList();
+          _reflowQuestions(remaining);
         },
+        onReorder: (ordered) => _reflowQuestions(
+          ordered,
+          preserveExistingSegments: true,
+        ),
         onAdd: () => _add('question'),
       ),
     ));
@@ -1304,6 +1407,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
                             isEnglish: _examLanguage == 'en',
                             questionOrdinals: _questionOrdinalsForPage(_pageIndex),
                             questionIds: _questionIdsForPage(_pageIndex),
+                            allQuestionIds: _allLogicalQuestionIds,
                             questionGradesById: _questionGradesById,
                           ),
                         ),

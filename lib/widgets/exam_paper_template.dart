@@ -18,6 +18,7 @@ class ExamPaperTemplate extends StatelessWidget {
     this.isEnglish = false,
     this.questionOrdinals = const [],
     this.questionIds = const [],
+    this.allQuestionIds = const [],
     this.questionGradesById = const {},
   });
 
@@ -29,6 +30,8 @@ class ExamPaperTemplate extends StatelessWidget {
   final bool isEnglish;
   final List<int> questionOrdinals;
   final List<String> questionIds;
+  /// All active logical question IDs across every page of this exam.
+  final List<String> allQuestionIds;
   final Map<String, int?> questionGradesById;
 
   @override
@@ -80,6 +83,7 @@ class ExamPaperTemplate extends StatelessWidget {
               isEnglish: isEnglish,
               questionOrdinals: questionOrdinals,
               questionIds: questionIds,
+              allQuestionIds: allQuestionIds,
               questionGradesById: questionGradesById,
             ),
           ),
@@ -149,6 +153,7 @@ class _TemplateTextLayer extends CustomPainter {
     required this.isEnglish,
     required this.questionOrdinals,
     required this.questionIds,
+    required this.allQuestionIds,
     required this.questionGradesById,
   });
 
@@ -160,6 +165,7 @@ class _TemplateTextLayer extends CustomPainter {
   final bool isEnglish;
   final List<int> questionOrdinals;
   final List<String> questionIds;
+  final List<String> allQuestionIds;
   final Map<String, int?> questionGradesById;
 
   static const _ink = Color(0xFF30245E);
@@ -348,7 +354,7 @@ class _TemplateTextLayer extends CustomPainter {
       questionOrdinals: questionOrdinals,
       isEnglish: isEnglish,
       questionTitle: settings.gradeQuestionTitle,
-      totalTitle: totalPages == 1 ? settings.gradeTotalTitle : 'المجموع',
+      totalTitle: settings.gradeTotalTitle,
       questionMarkTitle: settings.gradeQuestionMarkTitle,
       obtainedMarkTitle: settings.gradeObtainedMarkTitle,
     );
@@ -356,6 +362,7 @@ class _TemplateTextLayer extends CustomPainter {
       pageNumber,
       totalPages: totalPages,
       questionIds: questionIds,
+      allQuestionIds: allQuestionIds.isEmpty ? null : allQuestionIds,
       questionGradesById: questionGradesById,
     );
 

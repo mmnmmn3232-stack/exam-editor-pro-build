@@ -6,14 +6,16 @@ concurrency:
 
 on:
   push:
-    branches: [main, feature/e1-minimum-core]
+    branches: [main, feature/e1-minimum-core, 'fix/e1-grade-grid-12-requirements']
   pull_request:
     branches: [main]
   workflow_dispatch:
 
 jobs:
   verify:
+    if: ${{ github.event_name != 'workflow_dispatch' }}
     runs-on: ubuntu-latest
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
@@ -35,14 +37,14 @@ jobs:
 
           content = app_gradle.read_text()
           updated, count = re.subn(
-              r"compileSdk\s*(?:=\s*|Version\s+)flutter\.compileSdkVersion",
+              r"compileSdk[ \t]*(?:=[ \t]*|Version[ \t]+)flutter[.]compileSdkVersion",
               "compileSdk = 36",
               content,
               count=1,
           )
           if count == 0:
               updated, count = re.subn(
-                  r"compileSdk\s*=\s*\d+",
+                  r"compileSdk[ \t]*=[ \t]*[0-9]+",
                   "compileSdk = 36",
                   content,
                   count=1,
@@ -69,14 +71,33 @@ jobs:
         run: flutter pub get
       - name: Analyze
         run: flutter analyze
-      - name: Test
-        run: flutter test
-      - name: Build APK
+      - name: Run the complete test suite (all acceptance tags included)
+        run: |
+          timeout --signal=TERM --kill-after=20s 8m flutter test --reporter expanded --timeout 90s --concurrency=1
+      - name: Build Android APK
         run: flutter build apk --release
-      - name: Upload APK
+      - name: Upload Android Release APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: professional-exam-editor-apk
+          name: exam-editor-pro-release-apk
           path: build/app/outputs/flutter-apk/app-release.apk
           if-no-files-found: error
-          retention-days: 7
+          retention-days: 14
+
+  isolated-sqlite-diagnostic:
+    if: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/fix/e1-grade-grid-12-requirements') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Resolve dependencies
+        run: flutter pub get
+      - name: Run isolated SQLite close-reopen diagnostic only
+        run: |
+          timeout --signal=TERM --kill-after=20s 8m flutter test test/integration/exam_editor_pending_save_close_diagnostic_test.dart --reporter expanded --timeout 90s --concurrency=1
+
+# Keep the close/reopen regression verification enabled on the fix branch.

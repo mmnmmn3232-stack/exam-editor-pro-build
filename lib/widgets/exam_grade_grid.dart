@@ -8,6 +8,8 @@ import 'package:flutter/painting.dart';
 class ExamGradeGridLayout {
   ExamGradeGridLayout._();
 
+  static const int maxQuestionSlotsPerPage = 7;
+
   static const List<List<double>> _physicalColumns = [
     [43.710, 97.254],
     [100.533, 154.077],
@@ -36,7 +38,7 @@ class ExamGradeGridLayout {
 
   static int effectiveGradeCount(int questionCount, int pageCount) {
     if (questionCount <= 0 || pageCount <= 0) return 0;
-    return math.min(questionCount, pageCount * 7).toInt();
+    return math.min(questionCount, pageCount * maxQuestionSlotsPerPage).toInt();
   }
 
   /// Labels only the logical questions that actually begin on this page.
@@ -48,16 +50,26 @@ class ExamGradeGridLayout {
     bool isEnglish = false,
     String questionTitle = 'السؤال',
     String totalTitle = 'الدرجة الكلية',
+    String pageTotalTitle = 'المجموع',
     String questionMarkTitle = 'درجة السؤال',
     String obtainedMarkTitle = 'الدرجة المستحقة',
   }) {
     if (pageNumber < 1) throw ArgumentError.value(pageNumber, 'pageNumber');
     final labels = List<String>.filled(27, '');
     labels[0] = questionTitle;
-    for (var slot = 0; slot < math.min(7, questionOrdinals.length); slot++) {
+    for (var slot = 0; slot < math.min(maxQuestionSlotsPerPage, questionOrdinals.length); slot++) {
       labels[slot + 1] = ordinalWord(questionOrdinals[slot], isEnglish: isEnglish);
     }
-    if (totalPages == 1 || pageNumber == totalPages) labels[8] = totalTitle;
+    if (totalPages == 1) {
+      labels[8] = totalTitle;
+    } else if (pageNumber == totalPages) {
+      if (questionOrdinals.length < maxQuestionSlotsPerPage) {
+        labels[questionOrdinals.length + 1] = pageTotalTitle;
+      }
+      labels[8] = totalTitle;
+    } else {
+      labels[8] = pageTotalTitle;
+    }
     labels[9] = questionMarkTitle;
     labels[18] = obtainedMarkTitle;
     return labels;
@@ -68,26 +80,59 @@ class ExamGradeGridLayout {
     int pageNumber, {
     required int totalPages,
     required List<String> questionIds,
+    List<String>? allQuestionIds,
     required Map<String, int?> questionGradesById,
   }) {
     if (pageNumber < 1 || pageNumber > totalPages) {
       throw ArgumentError.value(pageNumber, 'pageNumber');
     }
     final values = List<String>.filled(27, '');
-    for (var slot = 0; slot < math.min(7, questionIds.length); slot++) {
+    for (var slot = 0; slot < math.min(maxQuestionSlotsPerPage, questionIds.length); slot++) {
       final mark = questionGradesById[questionIds[slot]];
       if (mark != null) values[10 + slot] = mark.toString();
     }
 
-    final showTotal = totalPages == 1 || pageNumber == totalPages;
-    if (showTotal) {
-      final enteredMarks = questionGradesById.values.whereType<int>();
-      final hasAnyGrade = enteredMarks.isNotEmpty;
-      final total = enteredMarks.fold<int>(0, (sum, value) => sum + value);
-      if (hasAnyGrade) values[17] = formatTotal(total);
+    // Keep the two aggregates deliberately separate:
+    // - pageTotal uses only IDs belonging to the page being rendered.
+    // - overallTotal uses only IDs belonging to the current exam, across pages.
+    // Explicit exam IDs also exclude stale/deleted grade-map entries.
+    final pageTotal = _sumGrades(questionIds, questionGradesById);
+    final examIds = allQuestionIds ?? questionGradesById.keys.toList();
+    final overallTotal = _sumGrades(examIds, questionGradesById);
+
+    final hasPageGrade = questionIds.any(
+      (id) => questionGradesById[id] != null,
+    );
+    if (hasPageGrade) {
+      if (totalPages > 1 && pageNumber == totalPages &&
+          questionIds.length < maxQuestionSlotsPerPage) {
+        // On the final multi-page sheet, "المجموع" occupies the next
+        // available question slot; the last column is reserved for the
+        // overall "الدرجة الكلية".
+        values[10 + questionIds.length] = formatTotal(pageTotal);
+      } else {
+        // Single-page exams show the overall total here; earlier pages
+        // show their own page subtotal.
+        values[17] = formatTotal(pageTotal);
+      }
+    }
+
+    final hasExamGrade = examIds.any(
+      (id) => questionGradesById[id] != null,
+    );
+    if (totalPages > 1 && pageNumber == totalPages && hasExamGrade) {
+      values[17] = formatTotal(overallTotal);
     }
     return values;
   }
+
+  static int _sumGrades(
+    Iterable<String> questionIds,
+    Map<String, int?> questionGradesById,
+  ) => questionIds
+      .map((id) => questionGradesById[id])
+      .whereType<int>()
+      .fold<int>(0, (sum, value) => sum + value);
 
   static String formatTotal(int total) => '$total ${gradeUnit(total)}';
 
