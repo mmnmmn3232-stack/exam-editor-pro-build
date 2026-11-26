@@ -1,4 +1,4 @@
-import 'package:flutter/foundation.dart' show visibleForTesting;
+import 'package:flutter/foundation.dart' show debugPrint, visibleForTesting;
 import 'package:path/path.dart' as p;
 import 'package:sqflite/sqflite.dart' show databaseFactory, getDatabasesPath, ConflictAlgorithm, Database, DatabaseFactory, OpenDatabaseOptions;
 import '../models/exam_document.dart';
@@ -27,15 +27,15 @@ class ExamDatabase {
   Future<Database> get database {
     final current = _database;
     if (current != null) {
-      print('[DB-TRACE] database getter: cached connection');
+      debugPrint('[DB-TRACE] database getter: cached connection');
       return Future<Database>.value(current);
     }
     final pending = _openingDatabase;
     if (pending != null) {
-      print('[DB-TRACE] database getter: reusing in-flight open');
+      debugPrint('[DB-TRACE] database getter: reusing in-flight open');
       return pending;
     }
-    print('[DB-TRACE] database getter: starting open');
+    debugPrint('[DB-TRACE] database getter: starting open');
     final opening = _openDatabase();
     _openingDatabase = opening;
     return opening;
@@ -45,7 +45,7 @@ class ExamDatabase {
     try {
       final root = _databasePath ??
           p.join(await getDatabasesPath(), 'professional_exam_editor_v1.db');
-      print('[DB-TRACE] openDatabase START path=$root');
+      debugPrint('[DB-TRACE] openDatabase START path=$root');
       final opened = await (_factory ?? databaseFactory).openDatabase(
         root,
         options: OpenDatabaseOptions(
@@ -72,10 +72,10 @@ class ExamDatabase {
         ),
       );
       _database = opened;
-      print('[DB-TRACE] openDatabase END');
+      debugPrint('[DB-TRACE] openDatabase END');
       return opened;
     } catch (error) {
-      print('[DB-TRACE] openDatabase FAIL: $error');
+      debugPrint('[DB-TRACE] openDatabase FAIL: $error');
       rethrow;
     } finally {
       _openingDatabase = null;
