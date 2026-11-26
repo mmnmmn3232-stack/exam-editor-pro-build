@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
 // ignore: deprecated_member_use
-import 'package:flutter/material.dart' show ScaffoldMessenger;
+import 'package:flutter/material.dart' as legacy_material show ScaffoldMessenger;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:professional_exam_editor/data/exam_database.dart';
@@ -47,7 +47,7 @@ void main() {
           locale: const Locale('ar'),
           // ignore: deprecated_member_use
           builder: (context, child) => MaterialUiCompatibilityBridge(
-            child: ScaffoldMessenger(child: child!),
+            child: legacy_material.ScaffoldMessenger(child: child!),
           ),
           home: Builder(
             builder: (context) {
