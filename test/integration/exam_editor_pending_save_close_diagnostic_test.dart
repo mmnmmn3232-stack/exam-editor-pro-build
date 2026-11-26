@@ -93,7 +93,7 @@ void main() {
   setUpAll(sqfliteFfiInit);
 
   testWidgets(
-    'diagnostic: UI save remains pending in a delayed test database while close is requested',
+    'diagnostic: confirms close does not await a pending save',
     (tester) async {
       void trace(String event) {
         // print() is intentional: flutter test retains stdout even when a
@@ -232,10 +232,16 @@ void main() {
             (row) => row.id == 'pending-save-close-diagnostic',
           );
           trace('REOPEN VERIFICATION: ${documentFound ? "SAVED DOCUMENT FOUND" : "SAVED DOCUMENT MISSING"}');
-          expect(closeWasPending, isTrue);
+          // Characterization test: these assertions intentionally capture
+          // the current race. After the production fix, invert them so close
+          // waits for the insert and the document survives reopening.
+          expect(closeWasPending, isFalse);
           expect(closeCompleted, isTrue);
           expect(saveStillPending, isTrue);
-          expect(documentFound, isTrue);
+          expect(insertFinished.isCompleted, isTrue);
+          expect(saveErrorVisible, isTrue);
+          expect(saveErrorText, contains('database_closed'));
+          expect(documentFound, isFalse);
         } finally {
           await tester.runAsync(() => reopened.close());
         }
