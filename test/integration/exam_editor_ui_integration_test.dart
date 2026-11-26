@@ -300,11 +300,8 @@ void main() {
       expect(values[17], '7 درجات');
       debugPrint('[E1-TRACE] END grade-grid/assert-calculated-values');
 
-      // Unmount the editor directly. Explicitly calling FocusNode.unfocus()
-      // here hangs the widget test's focus manager after all assertions pass.
-      debugPrint('[E1-TRACE] START test/unmount-editor');
-      await tester.pumpWidget(const SizedBox.shrink());
-      debugPrint('[E1-TRACE] END test/unmount-editor');
+      // Leave widget-tree cleanup to the test binding. Explicit unmounting
+      // here hangs after all assertions pass when an editor TextField had focus.
     },
   );
 
