@@ -19,37 +19,55 @@ class ExamDatabase {
   final DatabaseFactory? _factory;
   final String? _databasePath;
   Database? _database;
+  Future<Database>? _openingDatabase;
 
-  Future<Database> get database async {
-    if (_database != null) return _database!;
-    final root = _databasePath ??
-        p.join(await getDatabasesPath(), 'professional_exam_editor_v1.db');
-    _database = await (_factory ?? databaseFactory).openDatabase(
-      root,
-      options: OpenDatabaseOptions(
-      version: 2,
-      onCreate: (db, version) async {
-        await db.execute('''
-          CREATE TABLE exams (
-            id TEXT PRIMARY KEY,
-            title TEXT NOT NULL,
-            subject TEXT NOT NULL,
-            grade TEXT NOT NULL DEFAULT '',
-            created_at TEXT NOT NULL,
-            schema_version INTEGER NOT NULL,
-            document_json TEXT NOT NULL
-          )
-        ''');
-        await db.execute('CREATE INDEX exams_created_at_idx ON exams(created_at)');
-      },
-      onUpgrade: (db, oldVersion, newVersion) async {
-        if (oldVersion < 2) {
-          await db.execute("ALTER TABLE exams ADD COLUMN grade TEXT NOT NULL DEFAULT ''");
-        }
-      },
-      ),
-    );
-    return _database!;
+  // Share one in-flight open operation across concurrent readers and writers.
+  // This prevents two callers from opening the same SQLite file before the
+  // first open has completed and populated _database.
+  Future<Database> get database {
+    final current = _database;
+    if (current != null) return Future<Database>.value(current);
+    final pending = _openingDatabase;
+    if (pending != null) return pending;
+    final opening = _openDatabase();
+    _openingDatabase = opening;
+    return opening;
+  }
+
+  Future<Database> _openDatabase() async {
+    try {
+      final root = _databasePath ??
+          p.join(await getDatabasesPath(), 'professional_exam_editor_v1.db');
+      final opened = await (_factory ?? databaseFactory).openDatabase(
+        root,
+        options: OpenDatabaseOptions(
+          version: 2,
+          onCreate: (db, version) async {
+            await db.execute('''
+              CREATE TABLE exams (
+                id TEXT PRIMARY KEY,
+                title TEXT NOT NULL,
+                subject TEXT NOT NULL,
+                grade TEXT NOT NULL DEFAULT '',
+                created_at TEXT NOT NULL,
+                schema_version INTEGER NOT NULL,
+                document_json TEXT NOT NULL
+              )
+            ''');
+            await db.execute('CREATE INDEX exams_created_at_idx ON exams(created_at)');
+          },
+          onUpgrade: (db, oldVersion, newVersion) async {
+            if (oldVersion < 2) {
+              await db.execute("ALTER TABLE exams ADD COLUMN grade TEXT NOT NULL DEFAULT ''");
+            }
+          },
+        ),
+      );
+      _database = opened;
+      return opened;
+    } finally {
+      _openingDatabase = null;
+    }
   }
 
   Future<void> save(ExamDocument document) async {
@@ -65,6 +83,9 @@ class ExamDatabase {
   }
 
   Future<void> close() async {
+    // Do not race a close against an open that has not populated _database.
+    final pending = _openingDatabase;
+    if (pending != null) await pending;
     final current = _database;
     _database = null;
     await current?.close();
