@@ -122,6 +122,8 @@ void main() {
         databasePath: path,
       );
       var closeCompleted = false;
+      Object? closeError;
+      late Future<void> closeTask;
 
       try {
         trace('STAGE 03: EDITOR DATABASE OPEN START');
@@ -190,9 +192,12 @@ void main() {
         var closeWasPending = false;
         trace('ExamDatabase.close() START');
         await tester.runAsync(() async {
-          final closeTask = database.close().then((_) {
+          closeTask = database.close().then((_) {
             closeCompleted = true;
             trace('ExamDatabase.close() END');
+          }, onError: (Object error, StackTrace stackTrace) {
+            closeError = error;
+            trace('ExamDatabase.close() ERROR: $error');
           });
 
           await Future<void>.delayed(const Duration(milliseconds: 300));
@@ -201,9 +206,20 @@ void main() {
 
           trace('TEST DATABASE WRITE GATE RELEASE START');
           releaseInsert.complete();
-          await closeTask;
-          trace('TEST DATABASE WRITE GATE RELEASE END');
+          trace('TEST DATABASE WRITE GATE RELEASED');
         });
+        // Leave runAsync before awaiting close: the held SQLite Future resumes
+        // through the widget test's fake-async zone after the gate is released.
+        for (var attempt = 0; attempt < 10 && !closeCompleted && closeError == null; attempt++) {
+          await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 100)),
+          );
+          await tester.pump();
+        }
+        trace('TEST DATABASE WRITE GATE RELEASE END');
+        expect(closeError, isNull);
+        expect(closeCompleted, isTrue);
+        await closeTask;
         await tester.runAsync(
           () => Future<void>.delayed(const Duration(milliseconds: 200)),
         );
