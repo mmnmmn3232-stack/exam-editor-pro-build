@@ -255,21 +255,29 @@ void main() {
       debugPrint('[E1-TRACE] CHECK grade-grid matching element count');
       expect(templateElements, hasLength(1));
 
-      final template = await traced(
-        'grade-grid/extract-widget',
-        () async => templateElements.single.widget as ExamPaperTemplate,
+      debugPrint('[E1-TRACE] START grade-grid/extract-widget-sync');
+      final template =
+          templateElements.single.widget as ExamPaperTemplate;
+      debugPrint('[E1-TRACE] END grade-grid/extract-widget-sync');
+
+      debugPrint('[E1-TRACE] START grade-grid/extract-question-ids-sync');
+      final questionIds = template.questionIds;
+      debugPrint('[E1-TRACE] END grade-grid/extract-question-ids-sync');
+
+      debugPrint(
+        '[E1-TRACE] START grade-grid/extract-all-question-ids-sync',
       );
-      final questionIds = await traced(
-        'grade-grid/extract-question-ids',
-        () async => template.questionIds,
+      final allQuestionIds = template.allQuestionIds;
+      debugPrint(
+        '[E1-TRACE] END grade-grid/extract-all-question-ids-sync',
       );
-      final allQuestionIds = await traced(
-        'grade-grid/extract-all-question-ids',
-        () async => template.allQuestionIds,
+
+      debugPrint(
+        '[E1-TRACE] START grade-grid/extract-question-grades-sync',
       );
-      final questionGradesById = await traced(
-        'grade-grid/extract-question-grades',
-        () async => template.questionGradesById,
+      final questionGradesById = template.questionGradesById;
+      debugPrint(
+        '[E1-TRACE] END grade-grid/extract-question-grades-sync',
       );
 
       debugPrint('[E1-TRACE] START grade-grid/assert-source-values');
