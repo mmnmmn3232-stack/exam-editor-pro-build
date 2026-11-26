@@ -76,11 +76,40 @@ class ExamGradeGridLayout {
     return labels;
   }
 
-  /// Row two: editable question marks, followed by this page's subtotal and,
-  /// on a final multi-page sheet, the whole-exam total in the last cell.
+  /// Formats a grade exactly as it is shown in the question capsule.
+  static String formatGradeLabel(String rawGrade, {bool isEnglish = false}) {
+    final value = rawGrade.trim();
+    if (value.isEmpty) return '';
+    final grade = int.tryParse(value);
+    if (grade == null) return value;
+    if (isEnglish) return '$grade ${grade == 1 ? 'mark' : 'marks'}';
+    return formatTotal(grade);
+  }
+
+  /// Extracts a leading integer for totals while retaining the original
+  /// free-form label for display. Supports Arabic and Persian digits.
+  static int? numericGradeFromLabel(String label) {
+    final match = RegExp(r'^\\s*([0-9٠-٩۰-۹]+)(?:\\s|$)')
+        .firstMatch(label);
+    if (match == null) return null;
+    final normalized = match.group(1)!.runes.map((rune) {
+      if (rune >= 0x0660 && rune <= 0x0669) {
+        return String.fromCharCode(rune - 0x0660 + 0x30);
+      }
+      if (rune >= 0x06F0 && rune <= 0x06F9) {
+        return String.fromCharCode(rune - 0x06F0 + 0x30);
+      }
+      return String.fromCharCode(rune);
+    }).join();
+    return int.tryParse(normalized);
+  }
+
+  /// Row two mirrors capsule labels; the legacy integer list is used only
+  /// when no capsule labels are supplied by older callers.
   static List<String> valuesForPage(int pageNumber, {
     required int totalPages,
     required List<int?> questionGrades,
+    List<String>? questionGradeLabels,
     String totalTitle = 'المجموع',
   }) {
     if (pageNumber < 1 || pageNumber > totalPages) {
@@ -92,10 +121,23 @@ class ExamGradeGridLayout {
     final isFinalMultiPage = totalPages > 1 && pageNumber == totalPages;
     final questionSlots = isFinalMultiPage ? 6 : 7;
     final pageGrades = <int>[];
+    final allNumericGrades = questionGradeLabels == null
+        ? questionGrades.whereType<int>().toList()
+        : questionGradeLabels
+            .map(numericGradeFromLabel)
+            .whereType<int>()
+            .toList();
 
     for (var slot = 0; slot < questionSlots; slot++) {
       final gradeIndex = firstGradeIndex + slot;
-      if (gradeIndex < questionGrades.length) {
+      if (questionGradeLabels != null) {
+        if (gradeIndex < questionGradeLabels.length) {
+          final label = questionGradeLabels[gradeIndex].trim();
+          values[10 + slot] = formatGradeLabel(label);
+          final numericGrade = numericGradeFromLabel(label);
+          if (numericGrade != null) pageGrades.add(numericGrade);
+        }
+      } else if (gradeIndex < questionGrades.length) {
         final grade = questionGrades[gradeIndex];
         if (grade != null) {
           values[10 + slot] = grade.toString();
@@ -106,9 +148,8 @@ class ExamGradeGridLayout {
 
     final hasPageGrade = pageGrades.isNotEmpty;
     final pageSubtotal = pageGrades.fold<int>(0, (sum, grade) => sum + grade);
-    final hasAnyGrade = questionGrades.any((grade) => grade != null);
-    final overallTotal = questionGrades
-        .whereType<int>()
+    final hasAnyGrade = allNumericGrades.isNotEmpty;
+    final overallTotal = allNumericGrades
         .fold<int>(0, (sum, grade) => sum + grade);
 
     if (isFinalMultiPage) {
