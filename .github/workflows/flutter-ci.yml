@@ -13,6 +13,7 @@ on:
 
 jobs:
   verify:
+    if: ${{ github.event_name != 'workflow_dispatch' }}
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
@@ -36,14 +37,14 @@ jobs:
 
           content = app_gradle.read_text()
           updated, count = re.subn(
-              r"compileSdk\s*(?:=\s*|Version\s+)flutter\.compileSdkVersion",
+              r"compileSdk\\s*(?:=\\s*|Version\\s+)flutter\\.compileSdkVersion",
               "compileSdk = 36",
               content,
               count=1,
           )
           if count == 0:
               updated, count = re.subn(
-                  r"compileSdk\s*=\s*\d+",
+                  r"compileSdk\\s*=\\s*\\d+",
                   "compileSdk = 36",
                   content,
                   count=1,
@@ -75,3 +76,19 @@ jobs:
           timeout --signal=TERM --kill-after=20s 8m flutter test --exclude-tags=acceptance-item-1 --reporter expanded --timeout 90s --concurrency=1
       - name: Build Android APK
         run: flutter build apk --debug
+
+  isolated-sqlite-diagnostic:
+    if: ${{ github.event_name == 'workflow_dispatch' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Resolve dependencies
+        run: flutter pub get
+      - name: Run isolated SQLite close-reopen diagnostic only
+        run: |
+          timeout --signal=TERM --kill-after=20s 8m flutter test test/integration/exam_database_totals_integration_test.dart --reporter expanded --timeout 90s --concurrency=1
