@@ -223,10 +223,21 @@ void main() {
       );
       await traced('test/open-editor', () => openEditor(tester, empty));
 
+      // Acceptance item 1: no placeholder question cells in an empty exam.
+      var grid = tester.widget<ExamPaperTemplate>(
+        find.byType(ExamPaperTemplate),
+      );
+      expect(grid.questionIds, isEmpty);
+      expect(grid.allQuestionIds, isEmpty);
+
       await traced(
         'test/add-first-question',
         () => addQuestion(tester, text: 'السؤال الأول المضاف', grade: '5'),
       );
+      grid = tester.widget<ExamPaperTemplate>(find.byType(ExamPaperTemplate));
+      expect(grid.questionIds, hasLength(1));
+      expect(grid.allQuestionIds, hasLength(1));
+
       var saved = (await tracedReadAll(tester, 'persistence/read-after-first-add')).single;
       expect(saved.pages.expand((page) => page.elements)
           .where((element) => element.type == 'question'), hasLength(1));
@@ -236,6 +247,9 @@ void main() {
         'test/add-second-question',
         () => addQuestion(tester, text: 'السؤال الثاني المضاف', grade: '7'),
       );
+      grid = tester.widget<ExamPaperTemplate>(find.byType(ExamPaperTemplate));
+      expect(grid.questionIds, hasLength(2));
+      expect(grid.allQuestionIds, hasLength(2));
       saved = (await tracedReadAll(tester, 'persistence/read-after-second-add')).single;
       final addedQuestions = saved.pages
           .expand((page) => page.elements)
@@ -257,6 +271,11 @@ void main() {
       await tester.pump();
       await settle(tester, 'return-to-editor/settle');
       debugPrint('[E1-TRACE] END return-to-editor');
+
+      // Deleting one question must remove exactly its grade-grid cell.
+      grid = tester.widget<ExamPaperTemplate>(find.byType(ExamPaperTemplate));
+      expect(grid.questionIds, [secondId]);
+      expect(grid.allQuestionIds, [secondId]);
 
       await traced('persistence/reopen', () => reopenDatabase());
       saved = (await tracedReadAll(tester, 'persistence/read-after-reopen')).single;
