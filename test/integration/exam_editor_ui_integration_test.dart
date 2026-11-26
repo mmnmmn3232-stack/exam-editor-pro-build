@@ -286,16 +286,15 @@ void main() {
       expect(questionGradesById[secondId], 7);
       debugPrint('[E1-TRACE] END grade-grid/assert-source-values');
 
-      final values = await traced(
-        'grade-grid/calculate-page-values',
-        () async => ExamGradeGridLayout.valuesForPage(
-          1,
-          totalPages: 1,
-          questionIds: questionIds,
-          allQuestionIds: allQuestionIds,
-          questionGradesById: questionGradesById,
-        ),
+      debugPrint('[E1-TRACE] START grade-grid/calculate-page-values-sync');
+      final values = ExamGradeGridLayout.valuesForPage(
+        1,
+        totalPages: 1,
+        questionIds: questionIds,
+        allQuestionIds: allQuestionIds,
+        questionGradesById: questionGradesById,
       );
+      debugPrint('[E1-TRACE] END grade-grid/calculate-page-values-sync');
       debugPrint('[E1-TRACE] START grade-grid/assert-calculated-values');
       expect(values[10], '7');
       expect(values[17], '7 درجات');
