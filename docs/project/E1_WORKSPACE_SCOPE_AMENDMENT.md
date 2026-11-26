@@ -172,3 +172,35 @@ These regions remain fixed in their approved positions and geometry. They are no
 The implementation must validate the proposed geometry for every preview and final commit, including pointer/gesture paths and programmatic commands. Tests must attempt to move and resize elements across each edge of the questions region toward the header, grade grid, and footer, and across each edge of the owning question. The resulting geometry must remain valid and the fixed regions must remain unchanged.
 
 This clarification is part of the owner-approved E1 scope and acceptance contract. It does not authorize changes to the fixed paper layout or template geometry.
+
+## 11. Image import and image-edit interaction — owner-approved clarification
+
+Image import and image editing are part of the approved full E1 Workspace experience, integrated with the E6 Assets lifecycle. The detailed interaction contract is:
+
+`docs/project/E1_WORKSPACE_INTERACTION_CONTRACT.md`
+
+The following decisions are binding:
+
+- Gallery selection uses the Android system Photo Picker and supports selecting multiple images in one operation. Do not request broad storage/media access solely for this flow.
+- Camera capture is a separate entry point and flow from gallery selection. The final Android capture mechanism is selected during E6/platform implementation review, preferring a least-privilege system capture route where suitable.
+- Each imported or captured image becomes an independent question-owned image element. It has its own stable image-element identity, a reference to an E6-managed asset identity, and an immutable owning-question identity.
+- Selecting multiple images does not merge them into one composite or permanently grouped object. Each image remains independently selectable, movable, and proportionally resizable.
+- Images are inserted only into the explicitly targeted question. Initial placement is layout-managed, preserves aspect ratio, prevents overlap, and obeys the questions-region and owning-question boundaries.
+- Images are locked against accidental movement/resizing during ordinary editing. A deliberate image-edit action enters a dedicated edit mode; confirm commits and re-locks, while cancel restores the last committed geometry and re-locks.
+- Workspace move/resize changes image-element geometry only; it does not destructively edit the original image bytes. Crop, filters, drawing, annotation, and advanced pixel editing are excluded.
+- Temporary multi-selection/group operations may be designed later, but must not merge image elements or bypass each element's ownership and boundary validation.
+
+### 11.1 Engine and phase boundary
+
+- E1 owns workspace presentation, image-element selection, hit testing, gesture routing, lock/edit mode, and validated placement/move/resize interactions.
+- E6 owns image acquisition adapters, asset IDs, validation, durable storage, metadata, reference tracking, backup/restore, and safe cleanup.
+- E7/canonical document ownership supplies the stable target question and preserves image relationships when a complete question is reordered.
+- PDF & Print consumes the managed asset references through its shared output contract.
+- These are full production E1/E6 requirements. They do not expand the Phase 2 minimum E1 implementation or move E6 production implementation into Phase 2. Phase 2 remains governed by the approved minimum-E1 and E6 research/contract/PoC boundaries; full gallery/camera asset lifecycle and production image editing remain Phase 3 work.
+- The Phase 3 roadmap already assigns production workspace interaction to E1 and gallery/camera import, asset lifecycle, and image-editing integration to E6. This clarification makes their interface explicit and does not alter the approved phase order.
+
+### 11.2 Additional acceptance evidence
+
+In addition to Section 8, acceptance must demonstrate multi-image Photo Picker selection without broad storage permission; the separate camera capture/cancel/repeat flow; independent image and asset identities; stable question ownership; aspect-ratio-preserving layout; locked default and explicit edit mode; confirm/cancel/re-lock; no overlap or boundary crossing; save/reopen and question-reorder persistence; and correct asset recovery/reference cleanup. Device, PDF, print, CI, and owner evidence remain separate.
+
+No legacy image-editing UI or incomplete implementation is approved for direct port. The old repository's documented image-edit mode/lock behavior is a behavioral reference only.
