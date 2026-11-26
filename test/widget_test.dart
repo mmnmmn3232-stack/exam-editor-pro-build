@@ -5,6 +5,7 @@ import 'package:professional_exam_editor/features/editor/exam_editor_page.dart';
 import 'package:professional_exam_editor/models/exam_document.dart';
 import 'package:professional_exam_editor/widgets/exam_paper_template.dart';
 import 'package:professional_exam_editor/features/editor/question_side_panels.dart';
+import 'package:professional_exam_editor/app/app_locale.dart';
 
 void main() {
   testWidgets('editor renders the supplied Yemen A4 exam background', (tester) async {
@@ -107,6 +108,62 @@ void main() {
       expect(semanticsWidget.properties.label, contains(expected), reason: 'Missing setting: $expected');
     }
     expect(semanticsWidget.properties.label, isNot(contains('اسم الطالب')));
+  });
+
+
+  testWidgets('lower strip labels follow application UI language independently of exam language', (tester) async {
+    addTearDown(() => AppLocale.languageCode.value = 'ar');
+
+    Future<String> renderLabel({required String uiLanguage, required bool englishExam}) async {
+      AppLocale.languageCode.value = uiLanguage;
+      await tester.pumpWidget(MaterialApp(
+        home: Scaffold(
+          body: SizedBox(
+            width: 595,
+            height: 842,
+            child: ExamPaperTemplate(
+              settings: const ExamSheetSettings(),
+              subject: 'الرياضيات',
+              pageNumber: 1,
+              totalPages: 1,
+              isEnglish: englishExam,
+            ),
+          ),
+        ),
+      ));
+      final semantics = tester.widget<Semantics>(
+        find.descendant(
+          of: find.byType(ExamPaperTemplate),
+          matching: find.byWidgetPredicate(
+            (widget) => widget is Semantics &&
+                widget.properties.label?.contains('أجب مستعينًا بالله') == true,
+          ),
+        ),
+      );
+      return semantics.properties.label ?? '';
+    }
+
+    final arabicUiEnglishExam = await renderLabel(
+      uiLanguage: 'ar',
+      englishExam: true,
+    );
+    expect(arabicUiEnglishExam, contains('السؤال'));
+    expect(arabicUiEnglishExam, contains('الدرجة'));
+    expect(
+      arabicUiEnglishExam,
+      contains('أجب مستعينًا بالله على جميع الأسئلة الآتية:'),
+    );
+
+    final englishUiArabicExam = await renderLabel(
+      uiLanguage: 'en',
+      englishExam: false,
+    );
+    expect(englishUiArabicExam, isNot(contains('السؤال')));
+    expect(englishUiArabicExam, isNot(contains('الدرجة')));
+    expect(
+      englishUiArabicExam,
+      contains('أجب مستعينًا بالله على جميع الأسئلة الآتية:'),
+    );
   });
 
   testWidgets('final page footer shows the success message', (tester) async {
