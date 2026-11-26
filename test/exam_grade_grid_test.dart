@@ -17,7 +17,7 @@ void main() {
       );
       expect(values.skip(10).take(7), ['1', '2', '3', '4', '5', '6', '7']);
       expect(values[17], '28 درجة');
-      expect(values[16], isEmpty);
+      expect(values[16], '7');
       expect(labels[18], 'الدرجة المستحقة');
       expect(labels.skip(19).take(8), everyElement(''));
     });
@@ -85,7 +85,7 @@ void main() {
         3, totalPages: 3, questionGrades: grades,
       );
       expect(values.skip(10).take(6), ['15', '16', '17', '18', '19', '20']);
-      expect(values[16], '105 درجة');
+      expect(values[16], '105 درجات');
       expect(values[17], '210 درجات');
     });
   });
