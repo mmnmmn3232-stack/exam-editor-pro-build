@@ -26,9 +26,16 @@ class ExamDatabase {
   // first open has completed and populated _database.
   Future<Database> get database {
     final current = _database;
-    if (current != null) return Future<Database>.value(current);
+    if (current != null) {
+      print('[DB-TRACE] database getter: cached connection');
+      return Future<Database>.value(current);
+    }
     final pending = _openingDatabase;
-    if (pending != null) return pending;
+    if (pending != null) {
+      print('[DB-TRACE] database getter: reusing in-flight open');
+      return pending;
+    }
+    print('[DB-TRACE] database getter: starting open');
     final opening = _openDatabase();
     _openingDatabase = opening;
     return opening;
@@ -38,6 +45,7 @@ class ExamDatabase {
     try {
       final root = _databasePath ??
           p.join(await getDatabasesPath(), 'professional_exam_editor_v1.db');
+      print('[DB-TRACE] openDatabase START path=$root');
       final opened = await (_factory ?? databaseFactory).openDatabase(
         root,
         options: OpenDatabaseOptions(
@@ -64,7 +72,11 @@ class ExamDatabase {
         ),
       );
       _database = opened;
+      print('[DB-TRACE] openDatabase END');
       return opened;
+    } catch (error) {
+      print('[DB-TRACE] openDatabase FAIL: $error');
+      rethrow;
     } finally {
       _openingDatabase = null;
     }
