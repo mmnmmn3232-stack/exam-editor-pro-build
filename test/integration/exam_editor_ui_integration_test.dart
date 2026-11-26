@@ -299,6 +299,13 @@ void main() {
       expect(values[10], '7');
       expect(values[17], '7 درجات');
       debugPrint('[E1-TRACE] END grade-grid/assert-calculated-values');
+
+      // The editor contains an autofocus TextField whose caret keeps scheduling
+      // frames. Unmount it explicitly so the widget test can finish and run
+      // database/temp-directory teardown.
+      debugPrint('[E1-TRACE] START test/unmount-editor');
+      await tester.pumpWidget(const SizedBox.shrink());
+      debugPrint('[E1-TRACE] END test/unmount-editor');
     },
   );
 
