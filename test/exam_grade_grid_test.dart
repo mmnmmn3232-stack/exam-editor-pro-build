@@ -390,4 +390,39 @@ void main() {
     expect(first.left, closeTo(497.746, 0.001));
     expect(ninth.left, closeTo(43.710, 0.001));
   });
+
+  test('final page with seven questions preserves every question cell and the overall total', () {
+    const firstPageIds = ['q1', 'q2', 'q3', 'q4', 'q5', 'q6', 'q7'];
+    const finalPageIds = ['q8', 'q9', 'q10', 'q11', 'q12', 'q13', 'q14'];
+    const allIds = [...firstPageIds, ...finalPageIds];
+    const grades = <String, int?>{
+      'q1': 1, 'q2': 1, 'q3': 1, 'q4': 1, 'q5': 1, 'q6': 1, 'q7': 1,
+      'q8': 2, 'q9': 2, 'q10': 2, 'q11': 2, 'q12': 2, 'q13': 2, 'q14': 2,
+    };
+
+    final labels = ExamGradeGridLayout.labelsForPage(
+      2,
+      totalPages: 2,
+      questionOrdinals: [8, 9, 10, 11, 12, 13, 14],
+    );
+    expect(labels.skip(1).take(7), [
+      'الثامن', 'التاسع', 'العاشر', 'الحادي عشر',
+      'الثاني عشر', 'الثالث عشر', 'الرابع عشر',
+    ]);
+    expect(labels[8], 'الدرجة الكلية');
+
+    final values = ExamGradeGridLayout.valuesForPage(
+      2,
+      totalPages: 2,
+      questionIds: finalPageIds,
+      allQuestionIds: allIds,
+      questionGradesById: grades,
+    );
+    expect(values.skip(10).take(7), everyElement('2'));
+    expect(values[16], '2', reason: 'The seventh question mark must remain in its own cell.');
+    expect(values[17], '21 درجة');
+    expect(values[17], isNot('14 درجة'),
+        reason: 'The final-page total is exam-wide, not the local subtotal.');
+  });
+
 }
