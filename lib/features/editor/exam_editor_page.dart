@@ -1084,7 +1084,6 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
       segments.fold<double>(0, (total, segment) => total + segment.height) +
       _questionGap * (segments.length - 1),
     ).toList();
-    debugPrint('[QUESTION-REFLOW] count=${orderedGroups.length} heights=$requiredHeights start=$_questionStartY bottom=$_questionBottomY gap=$_questionGap');
     late final List<QuestionPagePlacement> placements;
     try {
       placements = QuestionPageFlow.layout(
@@ -1128,7 +1127,6 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     final requiredQuestionPageCount = placements.isEmpty
         ? 1
         : placements.last.pageIndex + 1;
-    debugPrint('[QUESTION-REFLOW] placements=${placements.map((item) => 'page:${item.pageIndex},y:${item.y}').toList()} nonQuestionPageCount=$nonQuestionPageCount');
     final pageCount = requiredQuestionPageCount > nonQuestionPageCount
         ? requiredQuestionPageCount
         : nonQuestionPageCount;
