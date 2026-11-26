@@ -92,3 +92,5 @@ jobs:
       - name: Run isolated SQLite close-reopen diagnostic only
         run: |
           timeout --signal=TERM --kill-after=20s 8m flutter test test/integration/exam_editor_pending_save_close_diagnostic_test.dart --reporter expanded --timeout 90s --concurrency=1
+
+# Keep the close/reopen regression verification enabled on the fix branch.
