@@ -141,3 +141,34 @@ This is strong evidence that the current full Flutter test suite, with all accep
 2. If a downloadable APK is required, add/verify an explicit artifact-upload step in CI and confirm a non-empty artifact listing on a subsequent run.
 3. Continue the acceptance investigation without modifying production code or weakening the twelve requirements unless separately authorized.
 4. Do not merge or declare all twelve requirements accepted solely on the basis of this successful CI run.
+
+
+## Handoff checkpoint — twelve-item evidence audit (2026-11-26)
+
+**Audited code commit:** `25fefc4fd1a806a165def03914c26c017b5feb64`  
+**Test evidence:** [Run 45801890154](https://github.com/mmnmmn3232-stack/exam-editor-pro-build/actions/runs/45801890154) — 83 tests passed with all acceptance tags included.  
+**Audit record:** `docs/qa/GRADE_GRID_12_ACCEPTANCE_MATRIX.md`
+
+### Audit disposition
+
+- Items 1–7: direct automated evidence is present in the successful run.
+- Item 8: real UI evidence covers deletion, reorder across pages, and reflow/movement caused by editing; determine whether a separate manual move action exists and needs its own test.
+- Items 9–12 remain open:
+  - Item 9: no real editor integration test yet proves every segment of a multi-segment logical question remains on one page after reflow while preserving content, ID and grade.
+  - Item 10: SQLite close/reopen is tested, and legacy value parsing is tested, but the full legacy `questionGrades` to stable-ID migration through editor save and database reopen is not.
+  - Item 11: totals are tested for one, two and three pages, but the final-page/seven-question boundary needs an explicit test proving all seven question cells and the overall-total cell remain intact. The absence of a local subtotal slot when all seven are occupied is not classified as a defect because the approved rule only places that subtotal in a next question slot when one is available.
+  - Item 12: coordinate/RTL geometry tests exist, but visual comparison across viewport/zoom sizes and checks of preview, PDF export and printing remain outstanding.
+- The audit did not modify production code or relax any requirement.
+- Do not declare all twelve requirements accepted or merge PR #2 on this evidence alone.
+
+### APK artifact control — owner instruction
+
+APK Artifact upload is **explicitly on hold** until all twelve acceptance requirements have completed their tests and the acceptance audit is closed. Keep the workflow without an upload step during this hold. APK compilation may remain as a CI build check, but do not publish an artifact or describe the APK as downloadable. Revisit artifact upload only after acceptance closure and explicit authorization.
+
+### Next execution
+
+1. Close item 9 with a real editor integration test for a multi-segment logical question across reflow.
+2. Close item 10 with an end-to-end legacy `questionGrades` migration, save, close, reopen and identity/value verification.
+3. Close item 11 with a seven-question final-page regression test that preserves all question cells and the overall total.
+4. Complete item 12 visual, preview, PDF and print verification; resolve item 8's separate-move scope if applicable.
+5. Run the required full CI on the resulting code commit and re-audit before acceptance.
