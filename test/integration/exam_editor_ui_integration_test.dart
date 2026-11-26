@@ -120,11 +120,11 @@ void main() {
     questionGroupId: id,
   );
 
-  Future<void> reopenDatabase() async {
+  Future<void> reopenDatabase(WidgetTester tester) async {
     debugPrint('[E1-TRACE] START persistence/reopen-database');
     // Drain any UI-triggered quiet save before closing the SQLite connection.
-    await traced('persistence/drain-pending-save', () => database.all());
-    await traced('persistence/close-before-reopen', () => database.close());
+    await tracedReal(tester, 'persistence/drain-pending-save', () => database.all());
+    await tracedReal(tester, 'persistence/close-before-reopen', () => database.close());
     database = ExamDatabase.forTesting(
       factory: databaseFactoryFfi,
       databasePath: p.join(directory.path, 'editor.db'),
@@ -277,7 +277,7 @@ void main() {
       expect(grid.questionIds, [secondId]);
       expect(grid.allQuestionIds, [secondId]);
 
-      await traced('persistence/reopen', () => reopenDatabase());
+      await traced('persistence/reopen', () => reopenDatabase(tester));
       saved = (await tracedReadAll(tester, 'persistence/read-after-reopen')).single;
       debugPrint('[E1-TRACE] CHECK read-after-reopen returned document');
       final remaining = saved.pages
@@ -389,7 +389,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await reopenDatabase();
+      await reopenDatabase(tester);
       final saved = (await database.all()).single;
       expect(saved.pages, hasLength(1),
           reason: 'The now-empty trailing page must be compacted after reflow.');
@@ -500,7 +500,7 @@ void main() {
       await tester.tap(find.text('حفظ السؤال'));
       await tester.pumpAndSettle();
 
-      await reopenDatabase();
+      await reopenDatabase(tester);
       final saved = (await database.all()).single;
       expect(saved.pages, hasLength(2));
       final firstPageQuestions = saved.pages[0].elements
