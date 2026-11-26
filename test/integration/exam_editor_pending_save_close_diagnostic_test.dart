@@ -43,6 +43,7 @@ void main() {
           localizationsDelegates: GlobalMaterialLocalizations.delegates,
           supportedLocales: const [Locale('ar'), Locale('en')],
           locale: const Locale('ar'),
+          builder: (context, child) => MaterialUiCompatibilityBridge(child: child!),
           home: Builder(
             builder: (context) {
               WidgetsBinding.instance.addPostFrameCallback((_) {
