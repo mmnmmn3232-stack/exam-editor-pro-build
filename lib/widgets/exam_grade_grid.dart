@@ -89,7 +89,7 @@ class ExamGradeGridLayout {
   /// Extracts a leading integer for totals while retaining the original
   /// free-form label for display. Supports Arabic and Persian digits.
   static int? numericGradeFromLabel(String label) {
-    final match = RegExp(r'^\\s*([0-9٠-٩۰-۹]+)(?:\\s|$)')
+    final match = RegExp(r'^\s*([0-9٠-٩۰-۹]+)(?:\s|$)')
         .firstMatch(label);
     if (match == null) return null;
     final normalized = match.group(1)!.runes.map((rune) {
