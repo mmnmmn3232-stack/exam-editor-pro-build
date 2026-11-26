@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:material_ui/material_ui.dart';
 import '../app/app_locale.dart';
 import '../models/exam_document.dart';
+import '../features/editor/question_side_panels.dart';
 import 'exam_grade_grid.dart';
 
 /// Build verification: duplicated trailing source removed.
@@ -16,6 +17,7 @@ class ExamPaperTemplate extends StatelessWidget {
     required this.pageNumber,
     required this.totalPages,
     this.page = const ExamPage(),
+    this.allPages = const [],
     this.isEnglish = false,
     this.questionCount = 21,
   });
@@ -25,6 +27,7 @@ class ExamPaperTemplate extends StatelessWidget {
   final int pageNumber;
   final int totalPages;
   final ExamPage page;
+  final List<ExamPage> allPages;
   final bool isEnglish;
   final int questionCount;
 
@@ -78,6 +81,7 @@ class ExamPaperTemplate extends StatelessWidget {
               pageNumber: pageNumber,
               totalPages: totalPages,
               page: page,
+              allPages: allPages,
               isEnglish: isEnglish,
               isEnglishUi: isEnglishUi,
               questionCount: questionCount,
@@ -147,6 +151,7 @@ class _TemplateTextLayer extends CustomPainter {
     required this.pageNumber,
     required this.totalPages,
     required this.page,
+    required this.allPages,
     required this.isEnglish,
     required this.isEnglishUi,
     required this.questionCount,
@@ -157,6 +162,7 @@ class _TemplateTextLayer extends CustomPainter {
   final int pageNumber;
   final int totalPages;
   final ExamPage page;
+  final List<ExamPage> allPages;
   final bool isEnglish;
   final bool isEnglishUi;
   final int questionCount;
@@ -352,10 +358,21 @@ class _TemplateTextLayer extends CustomPainter {
       questionMarkTitle: 'درجة السؤال',
       obtainedMarkTitle: 'الدرجة المستحقة',
     );
+    final sourcePages = allPages.isEmpty ? [page] : allPages;
+    final logicalQuestions = QuestionSidePanelsPainter.logicalQuestions(
+      sourcePages.expand((sourcePage) => sourcePage.elements),
+    );
+    final capsuleGradeLabels = logicalQuestions
+        .map((question) => ExamGradeGridLayout.formatGradeLabel(
+              question.sideLabelLeft,
+              isEnglish: isEnglish,
+            ))
+        .toList(growable: false);
     final gradeGridValues = ExamGradeGridLayout.valuesForPage(
       pageNumber,
       totalPages: totalPages,
       questionGrades: settings.questionGrades,
+      questionGradeLabels: capsuleGradeLabels,
       totalTitle: settings.gradeTotalTitle,
     );
 
