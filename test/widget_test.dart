@@ -6,8 +6,42 @@ import 'package:professional_exam_editor/models/exam_document.dart';
 import 'package:professional_exam_editor/widgets/exam_paper_template.dart';
 import 'package:professional_exam_editor/features/editor/question_side_panels.dart';
 import 'package:professional_exam_editor/app/app_locale.dart';
+import 'package:professional_exam_editor/widgets/exam_grade_grid.dart';
 
 void main() {
+  test('grade summary columns stay fixed after six question slots on every page', () {
+    for (var page = 1; page <= 3; page++) {
+      final labels = ExamGradeGridLayout.labelsForPage(
+        page,
+        totalPages: 3,
+        questionCount: 18,
+      );
+      expect(labels[7], 'المجموع');
+      expect(labels[8], 'الدرجة الكلية');
+      expect(labels[6], ExamGradeGridLayout.ordinalWord((page - 1) * 6 + 6));
+    }
+
+    final pageOneValues = ExamGradeGridLayout.valuesForPage(
+      1,
+      totalPages: 2,
+      questionGrades: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+    );
+    expect(pageOneValues[16], '21 درجات');
+    expect(pageOneValues[17], '78 درجات');
+
+    final pageTwoValues = ExamGradeGridLayout.valuesForPage(
+      2,
+      totalPages: 2,
+      questionGrades: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+    );
+    expect(pageTwoValues[16], '57 درجات');
+    expect(pageTwoValues[17], '78 درجات');
+    expect(ExamGradeGridLayout.effectiveGradeCount(21, 1), 6);
+    expect(ExamGradeGridLayout.effectiveGradeCount(21, 2), 12);
+    expect(ExamGradeGridLayout.effectiveGradeCount(21, 3), 18);
+  });
+
+
   testWidgets('editor renders the supplied Yemen A4 exam background', (tester) async {
     final document = ExamDocument(
       id: 'test-exam',
