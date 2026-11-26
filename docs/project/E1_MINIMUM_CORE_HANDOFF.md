@@ -232,3 +232,37 @@ The owner reviewed the actual exam-template screenshot and clarified the practic
 - Aggregate labels/values must never displace or replace an actual question cell.
 
 **Disposition:** Item 11 is closed under the owner's clarified real-template scope. No synthetic seven-question final-page test is required. Item 12 remains open for visual comparison across viewport/zoom sizes and verification of preview, PDF export, and printing. This is an acceptance-scope clarification; it does not modify production code or weaken the existing six-question final-page test.
+
+
+## Handoff checkpoint — grade-grid acceptance items 11 and 12 closed (2026-11-26)
+
+**Verified code/test commit:** `f1c2106db4546ff0d1ec817bcc549381cfd9e254`  
+**Production viewport-fit fix:** `9abcd78ba88583da6a237f0d28027d62455b6fb2`  
+**Successful full CI:** [Run 45819757231](https://github.com/mmnmmn3232-stack/exam-editor-pro-build/actions/runs/45819757231)
+
+### Item 12 evidence
+
+- The owner supplied a live editor screenshot showing the complete A4 exam page in the phone preview.
+- Existing geometry tests preserve the 595 × 842 A4 coordinate space, RTL grade-grid order, and measured grid cell coordinates.
+- New test `test/exam_paper_visual_consistency_test.dart` renders the actual exam template, six question rows, side panels, ordinal labels, IDs and grades at four viewport sizes: 320 × 640, 393 × 873, 800 × 1100, and 900 × 1600.
+- The test verifies viewport-specific scale and centering, unchanged 595 × 842 page bounds, and unchanged question/grid data after zoom.
+- The test exposed and drove a production correction in `PageCanvas`: the A4 page now recalculates fit when viewport dimensions change, and when fit-to-viewport is re-enabled. The template artwork and its cell geometry were not changed.
+- Preview and export use the same page `RepaintBoundary`. `_exportPdf` captures every page at approximately 2480 pixels wide, places it on `PdfPageFormat.a4`, and saves the resulting PDF.
+- The print action passes the exact same generated PDF byte sequence to `Printing.layoutPdf`; there is no separate print-only rendering path.
+
+### CI result
+
+- Run 45819757231 completed with conclusion `success`.
+- Flutter analyze passed.
+- The complete test suite passed: **87 tests**, ending with `All tests passed!`.
+- The isolated SQLite close/reopen diagnostic passed.
+- Android debug APK build passed.
+- No APK Artifact was uploaded; artifact publication remains disabled as previously instructed.
+
+### Acceptance disposition
+
+- Item 11 is closed under the owner's clarified six-row physical template capacity.
+- Item 12 is closed for the application's preview, A4 geometry, viewport/zoom behavior, PDF generation, and print-submission path.
+- **Physical paper output from a specific printer was not exercised**; that depends on the operating system's print dialog, selected driver, and printer hardware. The app submits the same verified PDF bytes used for export.
+- **All twelve acceptance items are now closed on this branch.** This does not merge the branch or authorize APK publication. No merge or Artifact upload has been performed.
+
