@@ -1088,9 +1088,45 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
             ? originalSegmentsByGroup[groupId]
             : null;
         if (existingSegments != null && existingSegments.isNotEmpty) {
-          // Keep every original fragment's ID, content, segment index/count,
-          // formatting and side labels while moving the complete group.
-          segmentsByQuestion.add(List<ExamElement>.of(existingSegments));
+          // Keep every persisted fragment, but remeasure its own text after
+          // reordering. The new ordinal applies only to the first fragment;
+          // subsequent fragments retain their content-only measured height.
+          final measuredSegments = <ExamElement>[];
+          for (var segmentPosition =  0;
+              segmentPosition < existingSegments.length;
+              segmentPosition++) {
+            final segment = existingSegments[segmentPosition];
+            final isFirstSegment = segmentPosition == 0;
+            final segmentFontSize = segment.fontSize ?? question.fontSize ?? 15;
+            final measuredHeight = _measureQuestionHeight(
+              segment.content,
+              segmentFontSize,
+              isBold: segment.isBold,
+              isItalic: segment.isItalic,
+              questionNumberLabel: isFirstSegment ? ordinalLabel : '',
+              sideLabelRight: segment.sideLabelRight,
+              sideLabelLeft: isFirstSegment ? segment.sideLabelLeft : '',
+            );
+            measuredSegments.add(ExamElement(
+              id: segment.id,
+              type: segment.type,
+              x: segment.x,
+              y: segment.y,
+              width: segment.width,
+              height: measuredHeight,
+              content: segment.content,
+              fontSize: segment.fontSize,
+              isBold: segment.isBold,
+              isItalic: segment.isItalic,
+              textAlignment: segment.textAlignment,
+              sideLabelRight: segment.sideLabelRight,
+              sideLabelLeft: segment.sideLabelLeft,
+              questionGroupId: segment.questionGroupId,
+              segmentIndex: segment.segmentIndex,
+              segmentCount: segment.segmentCount,
+            ));
+          }
+          segmentsByQuestion.add(measuredSegments);
         } else {
           segmentsByQuestion.add(_buildQuestionSegments(
             groupId: groupId,
