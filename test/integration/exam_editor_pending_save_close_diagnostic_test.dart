@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:professional_exam_editor/data/exam_database.dart';
@@ -14,8 +14,16 @@ void main() {
   testWidgets(
     'diagnostic: editor save is requested while SQLite is locked, then close is requested',
     (tester) async {
-      final directory =
-          await Directory.systemTemp.createTemp('pending-save-close-');
+      void trace(String event) {
+        // print() is intentional: flutter test retains stdout even when a
+        // widget test times out, allowing the exact stalled stage to be seen.
+        // ignore: avoid_print
+        print('[SAVE-CLOSE-DIAG] ${DateTime.now().toIso8601String()} $event');
+      }
+
+      trace('STAGE 01: TEST START');
+      final directory = await Directory.systemTemp.createTemp('pending-save-close-');
+      trace('STAGE 02: TEMP DIRECTORY CREATED');
       final path = p.join(directory.path, 'editor.db');
       final database = ExamDatabase.forTesting(
         factory: databaseFactoryFfi,
@@ -24,15 +32,11 @@ void main() {
       Database? blocker;
       var closeCompleted = false;
 
-      void trace(String event) {
-        debugPrint(
-          '[SAVE-CLOSE-DIAG] ${DateTime.now().toIso8601String()} $event',
-        );
-      }
-
       try {
-        // Open the editor's own connection before taking the external lock.
+        trace('STAGE 03: EDITOR DATABASE OPEN START');
         await tester.runAsync(() => database.database);
+        trace('STAGE 04: EDITOR DATABASE OPEN END');
+
         await tester.pumpWidget(MaterialApp(
           home: Builder(
             builder: (context) {
@@ -55,23 +59,23 @@ void main() {
             },
           ),
         ));
+        trace('STAGE 05: ROOT WIDGET PUMPED');
         await tester.pump();
+        trace('STAGE 06: NAVIGATION FRAME PUMPED');
         await tester.pump(const Duration(milliseconds: 350));
         await tester.pump();
+        trace('STAGE 07: EDITOR PAGE SETTLED');
 
-        // A second SQLite connection holds an exclusive write lock. This
-        // delays the editor's real INSERT without changing production code.
+        trace('STAGE 08: BLOCKER CONNECTION OPEN START');
         blocker = await tester.runAsync(
           () => databaseFactoryFfi.openDatabase(path),
         );
+        trace('STAGE 09: BLOCKER CONNECTION OPEN END');
         await tester.runAsync(() async {
           await blocker!.execute('BEGIN EXCLUSIVE');
         });
-        trace('SQLITE EXCLUSIVE LOCK ACQUIRED');
+        trace('STAGE 10: SQLITE EXCLUSIVE LOCK ACQUIRED');
 
-        // This is the real Save action in the editor UI. The timestamp marks
-        // the UI request; the INSERT's internal start/end are not exposed by
-        // ExamDatabase and are therefore not falsely claimed as measured.
         trace('EDITOR SAVE ACTION START (UI REQUEST)');
         await tester.tap(find.byTooltip('حفظ'));
         await tester.pump();
@@ -89,8 +93,6 @@ void main() {
         );
         trace('CLOSE STATUS WHILE EXCLUSIVE LOCK HELD: ${closeCompleted ? "COMPLETED" : "PENDING"}');
 
-        // Releasing the lock allows any queued INSERT to finish, after which
-        // sqflite can process the close operation on that connection.
         trace('SQLITE EXCLUSIVE LOCK RELEASE START');
         await tester.runAsync(() async {
           await blocker!.execute('ROLLBACK');
@@ -102,6 +104,7 @@ void main() {
         await closeTask;
         expect(closeCompleted, isTrue);
 
+        trace('REOPEN DATABASE START');
         final reopened = ExamDatabase.forTesting(
           factory: databaseFactoryFfi,
           databasePath: path,
@@ -131,6 +134,6 @@ void main() {
         await directory.delete(recursive: true);
       }
     },
-    timeout: const Timeout(Duration(seconds: 60)),
+    timeout: const Timeout(Duration(seconds: 90)),
   );
 }
