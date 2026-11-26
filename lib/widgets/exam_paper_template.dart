@@ -439,13 +439,13 @@ class _TemplateTextLayer extends CustomPainter {
           weight: FontWeight.w800,
         ),
 
-      // The existing lower-strip side boxes receive labels only in the
-      // Arabic application interface. Their measured bounds and artwork
-      // remain unchanged; English UI leaves both boxes empty.
+      // The existing lower-strip side boxes use the paired editable labels
+      // only for Arabic exam sheets. Their geometry and center instruction
+      // remain unchanged; English exam sheets leave both boxes empty.
       if (!isEnglish) ...[
         _TemplateTextSlot(
           rect: const Rect.fromLTRB(492.828, 238.457, 551.837, 262.577),
-          text: 'السؤال',
+          text: settings.lowerStripQuestionLabel,
           fontSize: 8.2,
           color: _ink,
           alignment: TextAlign.center,
@@ -455,7 +455,7 @@ class _TemplateTextLayer extends CustomPainter {
         ),
         _TemplateTextSlot(
           rect: const Rect.fromLTRB(42.617, 237.909, 101.625, 262.577),
-          text: 'الدرجة',
+          text: settings.lowerStripGradeLabel,
           fontSize: 8.2,
           color: _ink,
           alignment: TextAlign.center,
