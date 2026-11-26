@@ -71,6 +71,6 @@ jobs:
       - name: Analyze
         run: flutter analyze
       - name: Test
-        run: flutter test
+        run: flutter test --reporter expanded --timeout 3m
       - name: Build APK (verification only; not uploaded)
         run: flutter build apk --release
