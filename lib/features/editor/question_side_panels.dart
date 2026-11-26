@@ -214,14 +214,8 @@ class QuestionSidePanelsPainter extends CustomPainter {
 
   /// Formats the numeric grade capsule independently from the question-number capsule.
   /// The stored value remains an integer string; wording is presentation-only.
-  static String formatGradeCapsule(String rawGrade, {bool isEnglish = false}) {
-    final value = rawGrade.trim();
-    if (value.isEmpty) return '';
-    final grade = int.tryParse(value);
-    if (grade == null) return value;
-    if (isEnglish) return '$grade ${grade == 1 ? 'mark' : 'marks'}';
-    return ExamGradeGridLayout.formatTotal(grade);
-  }
+  static String formatGradeCapsule(String rawGrade, {bool isEnglish = false}) =>
+      ExamGradeGridLayout.formatGradeLabel(rawGrade, isEnglish: isEnglish);
 
   int get visibleGroupCount => logicalGroupsOnPage(questions).length;
 
