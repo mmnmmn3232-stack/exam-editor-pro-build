@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
 // ignore: deprecated_member_use
-import 'package:flutter/material.dart' as legacy_material show ScaffoldMessenger;
+import 'package:flutter/material.dart' as legacy_material show ScaffoldMessenger, IconButton;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:professional_exam_editor/data/exam_database.dart';
@@ -39,6 +39,10 @@ void main() {
       try {
         trace('STAGE 03: EDITOR DATABASE OPEN START');
         await tester.runAsync(() => database.database);
+        await tester.runAsync(() async {
+          final editorConnection = await database.database;
+          await editorConnection.execute('PRAGMA busy_timeout = 5000');
+        });
         trace('STAGE 04: EDITOR DATABASE OPEN END');
 
         await tester.pumpWidget(MaterialApp(
@@ -79,7 +83,10 @@ void main() {
 
         trace('STAGE 08: BLOCKER CONNECTION OPEN START');
         blocker = await tester.runAsync(
-          () => databaseFactoryFfi.openDatabase(path),
+          () => databaseFactoryFfi.openDatabase(
+            path,
+            options: OpenDatabaseOptions(singleInstance: false),
+          ),
         );
         trace('STAGE 09: BLOCKER CONNECTION OPEN END');
         await tester.runAsync(() async {
@@ -92,6 +99,18 @@ void main() {
         await tester.pump();
         trace('EDITOR SAVE ACTION END (UI REQUEST)');
 
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 300)),
+        );
+        await tester.pump();
+        final saveButton = tester.widget<legacy_material.IconButton>(
+          find.byTooltip('حفظ'),
+        );
+        final saveStillPending = saveButton.onPressed == null;
+        trace('SAVE STILL PENDING BEFORE CLOSE: ${saveStillPending ? "YES" : "NO"}');
+        expect(saveStillPending, isTrue);
+
+        var closeWasPending = false;
         trace('ExamDatabase.close() START');
         await tester.runAsync(() async {
           final closeTask = database.close().then((_) {
@@ -100,7 +119,8 @@ void main() {
           });
 
           await Future<void>.delayed(const Duration(milliseconds: 300));
-          trace('CLOSE STATUS WHILE EXCLUSIVE LOCK HELD: ${closeCompleted ? "COMPLETED" : "PENDING"}');
+          closeWasPending = !closeCompleted;
+          trace('CLOSE STATUS WHILE EXCLUSIVE LOCK HELD: ${closeWasPending ? "PENDING" : "COMPLETED"}');
 
           trace('SQLITE EXCLUSIVE LOCK RELEASE START');
           await blocker!.execute('ROLLBACK');
@@ -110,6 +130,7 @@ void main() {
 
           await closeTask;
         });
+        expect(closeWasPending, isTrue);
         expect(closeCompleted, isTrue);
 
         trace('REOPEN DATABASE START');
