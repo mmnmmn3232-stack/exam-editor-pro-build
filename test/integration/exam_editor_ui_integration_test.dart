@@ -136,10 +136,40 @@ void main() {
     WidgetTester tester,
     ExamDocument document,
   ) async {
+    // Keep a stable host route underneath the editor. Popping the editor as a
+    // normal Navigator route lets Flutter complete focus/IME teardown before
+    // the test binding disposes the root widget tree.
     await traced('editor/open/pump-widget', () => tester.pumpWidget(MaterialApp(
-      home: ExamEditorPage(document: document, database: database),
+      home: Builder(
+        builder: (context) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            Navigator.of(context).push<void>(
+              MaterialPageRoute<void>(
+                builder: (_) => ExamEditorPage(
+                  document: document,
+                  database: database,
+                ),
+              ),
+            );
+          });
+          return const Scaffold();
+        },
+      ),
     )));
     await settle(tester, 'editor/open/initial-settle');
+  }
+
+  Future<void> closeEditor(WidgetTester tester, String stage) async {
+    await traced('$stage/pop-editor-route', () => tester.pageBack());
+    // Use bounded frame advancement rather than pumpAndSettle: an active
+    // TextField caret/IME can keep scheduling frames during route teardown.
+    await traced('$stage/transition-frame-1', () => tester.pump());
+    await traced(
+      '$stage/transition-350ms',
+      () => tester.pump(const Duration(milliseconds: 350)),
+    );
+    await traced('$stage/transition-frame-2', () => tester.pump());
+    expect(find.byType(ExamEditorPage), findsNothing);
   }
 
   Future<void> addQuestion(
@@ -300,8 +330,7 @@ void main() {
       expect(values[17], '7 درجات');
       debugPrint('[E1-TRACE] END grade-grid/assert-calculated-values');
 
-      // Leave widget-tree cleanup to the test binding. Explicit unmounting
-      // here hangs after all assertions pass when an editor TextField had focus.
+      await closeEditor(tester, 'test/cleanup');
     },
   );
 
@@ -371,6 +400,7 @@ void main() {
       );
       expect(values.skip(10).take(5), ['6', '2', '3', '4', '5']);
       expect(values[17], '20 درجة');
+      await closeEditor(tester, 'reorder/cleanup');
     },
     tags: 'exclude-reordering',
   );
@@ -490,6 +520,7 @@ void main() {
       );
       expect(secondPageValues[10], '6');
       expect(secondPageValues[17], '10 درجات');
+      await closeEditor(tester, 'overflow/cleanup');
     },
   );
 }
