@@ -425,6 +425,6 @@ void main() {
         reason: 'The page subtotal belongs in the separate subtotal cell.');
     expect(values[17], '18 درجة',
         reason: 'The overall exam total belongs in its own final cell.');
-  });;
+  });
 
 }
