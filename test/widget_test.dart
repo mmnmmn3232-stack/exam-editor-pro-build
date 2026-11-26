@@ -111,7 +111,7 @@ void main() {
   });
 
 
-  testWidgets('lower strip labels follow application UI language independently of exam language', (tester) async {
+  testWidgets('lower strip labels follow exam language, not application UI language', (tester) async {
     addTearDown(() => AppLocale.languageCode.value = 'ar');
 
     Future<String> renderLabel({required String uiLanguage, required bool englishExam}) async {
@@ -143,23 +143,25 @@ void main() {
       return semantics.properties.label ?? '';
     }
 
+    // Arabic app UI must not force Arabic labels onto an English exam sheet.
     final arabicUiEnglishExam = await renderLabel(
       uiLanguage: 'ar',
       englishExam: true,
     );
-    expect(arabicUiEnglishExam, contains('السؤال'));
-    expect(arabicUiEnglishExam, contains('الدرجة'));
+    expect(arabicUiEnglishExam, isNot(contains('السؤال')));
+    expect(arabicUiEnglishExam, isNot(contains('الدرجة')));
     expect(
       arabicUiEnglishExam,
       contains('أجب مستعينًا بالله على جميع الأسئلة الآتية:'),
     );
 
+    // English app UI must not hide Arabic labels from an Arabic exam sheet.
     final englishUiArabicExam = await renderLabel(
       uiLanguage: 'en',
       englishExam: false,
     );
-    expect(englishUiArabicExam, isNot(contains('السؤال')));
-    expect(englishUiArabicExam, isNot(contains('الدرجة')));
+    expect(englishUiArabicExam, contains('السؤال'));
+    expect(englishUiArabicExam, contains('الدرجة'));
     expect(
       englishUiArabicExam,
       contains('أجب مستعينًا بالله على جميع الأسئلة الآتية:'),
