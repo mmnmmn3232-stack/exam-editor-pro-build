@@ -222,20 +222,27 @@ void main() {
 
       await traced('persistence/reopen', () => reopenDatabase());
       saved = (await tracedReadAll(tester, 'persistence/read-after-reopen')).single;
+      debugPrint('[E1-TRACE] CHECK read-after-reopen returned document');
       final remaining = saved.pages
           .expand((page) => page.elements)
           .where((element) => element.type == 'question')
           .toList();
       expect(remaining, hasLength(1));
+      debugPrint('[E1-TRACE] CHECK remaining question count');
       expect(remaining.single.questionGroupId, secondId);
+      debugPrint('[E1-TRACE] CHECK remaining question ID');
       expect(remaining.single.sideLabelLeft, '7');
+      debugPrint('[E1-TRACE] CHECK persisted grade');
 
+      debugPrint('[E1-TRACE] START inspect-grade-grid-widget');
       final template = tester.widget<ExamPaperTemplate>(
         find.byType(ExamPaperTemplate),
       );
+      debugPrint('[E1-TRACE] END inspect-grade-grid-widget');
       expect(template.questionIds, [secondId]);
       expect(template.allQuestionIds, [secondId]);
       expect(template.questionGradesById[secondId], 7);
+      debugPrint('[E1-TRACE] CHECK grade-grid source');
       final values = ExamGradeGridLayout.valuesForPage(
         1,
         totalPages: 1,
@@ -245,6 +252,7 @@ void main() {
       );
       expect(values[10], '7');
       expect(values[17], '7 درجات');
+      debugPrint('[E1-TRACE] END final-grade-grid-assertions');
     },
   );
 
