@@ -66,6 +66,7 @@ class _PageCanvasState extends State<PageCanvas> {
   late CanvasViewportController _controller;
   bool _ownsController = false;
   bool _didInitialFit = false;
+  ui.Size? _lastFitViewportSize;
   ui.Size _viewportSize = ui.Size.zero;
 
   final Set<int> _pointerIds = <int>{};
@@ -106,7 +107,8 @@ class _PageCanvasState extends State<PageCanvas> {
       _attachController(widget.controller);
       _didInitialFit = false;
     }
-    if (oldWidget.pageSize != widget.pageSize) {
+    if (oldWidget.pageSize != widget.pageSize ||
+        (!oldWidget.fitToViewport && widget.fitToViewport)) {
       _didInitialFit = false;
     }
   }
@@ -123,7 +125,12 @@ class _PageCanvasState extends State<PageCanvas> {
   }
 
   void _fitIfNeeded(ui.Size viewportSize) {
-    if (_didInitialFit || !widget.fitToViewport) return;
+    if (!widget.fitToViewport) return;
+    if (_lastFitViewportSize != viewportSize) {
+      _lastFitViewportSize = viewportSize;
+      _didInitialFit = false;
+    }
+    if (_didInitialFit) return;
     final availableWidth = math.max(1.0, viewportSize.width - 48);
     final availableHeight = math.max(1.0, viewportSize.height - 48);
     final fitted = math.min(
