@@ -47,7 +47,6 @@ void main() {
     // async zone so Future.timeout is backed by wall-clock time, not fake time.
     final result = await tester.runAsync<T>(
       () => traced(stage, action, timeout: timeout),
-      timeout: timeout + const Duration(seconds: 5),
     );
     if (result == null) {
       throw TimeoutException('E1 real-time watchdog expired: $stage', timeout);
