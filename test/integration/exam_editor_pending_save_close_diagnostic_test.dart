@@ -34,15 +34,18 @@ void main() {
         databasePath: path,
       );
       Database? blocker;
+      Database? editorConnection;
       var closeCompleted = false;
 
       try {
         trace('STAGE 03: EDITOR DATABASE OPEN START');
-        await tester.runAsync(() => database.database);
-        await tester.runAsync(() async {
-          final editorConnection = await database.database;
-          await editorConnection.execute('PRAGMA busy_timeout = 5000');
+        editorConnection = (await tester.runAsync(() => database.database))!;
+        final busyTimeout = await tester.runAsync(() async {
+          await editorConnection!.execute('PRAGMA busy_timeout = 5000');
+          final rows = await editorConnection!.rawQuery('PRAGMA busy_timeout');
+          return rows.single.values.first;
         });
+        trace('EDITOR SQLITE BUSY TIMEOUT: $busyTimeout ms');
         trace('STAGE 04: EDITOR DATABASE OPEN END');
 
         await tester.pumpWidget(MaterialApp(
@@ -89,6 +92,9 @@ void main() {
           ),
         );
         trace('STAGE 09: BLOCKER CONNECTION OPEN END');
+        final blockerIsIndependent = !identical(editorConnection, blocker);
+        trace('BLOCKER CONNECTION IS INDEPENDENT: ${blockerIsIndependent ? "YES" : "NO"}');
+        expect(blockerIsIndependent, isTrue);
         await tester.runAsync(() async {
           await blocker!.execute('BEGIN EXCLUSIVE');
         });
@@ -110,8 +116,10 @@ void main() {
           ),
         );
         final saveStillPending = saveButton.onPressed == null;
+        final saveErrorVisible = tester.any(find.textContaining('تعذر الحفظ'));
+        final saveSuccessVisible = tester.any(find.text('تم حفظ الامتحان على الجهاز'));
         trace('SAVE STILL PENDING BEFORE CLOSE: ${saveStillPending ? "YES" : "NO"}');
-        expect(saveStillPending, isTrue);
+        trace('SAVE FEEDBACK: ${saveErrorVisible ? "ERROR" : saveSuccessVisible ? "SUCCESS" : "NONE"}');
 
         var closeWasPending = false;
         trace('ExamDatabase.close() START');
@@ -135,6 +143,7 @@ void main() {
         });
         expect(closeWasPending, isTrue);
         expect(closeCompleted, isTrue);
+        expect(saveStillPending, isTrue);
 
         trace('REOPEN DATABASE START');
         final reopened = ExamDatabase.forTesting(
