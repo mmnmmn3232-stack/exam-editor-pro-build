@@ -165,7 +165,9 @@ void main() {
   Future<void> closeEditor(WidgetTester tester, String stage) async {
     await traced(
       '$stage/pop-editor-route',
-      () => Navigator.of(tester.element(find.byType(ExamEditorPage))).pop(),
+      () async {
+        Navigator.of(tester.element(find.byType(ExamEditorPage))).pop();
+      },
     );
     // Use bounded frame advancement rather than pumpAndSettle: an active
     // TextField caret/IME can keep scheduling frames during route teardown.
