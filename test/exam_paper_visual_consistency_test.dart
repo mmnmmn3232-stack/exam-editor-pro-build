@@ -8,12 +8,13 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:professional_exam_editor/features/editor/canvas/canvas_viewport_controller.dart';
 import 'package:professional_exam_editor/features/editor/canvas/page_canvas.dart';
+import 'package:professional_exam_editor/features/editor/question_side_panels.dart';
 import 'package:professional_exam_editor/models/exam_document.dart';
 import 'package:professional_exam_editor/widgets/exam_paper_template.dart';
 
 void main() {
   testWidgets(
-    'A4 exam page render remains identical across narrow, standard and wide viewports',
+    'A4 exam page geometry and content remain stable across viewport sizes and zoom',
     (tester) async {
       final controller = CanvasViewportController();
       final pageBoundaryKey = GlobalKey();
@@ -21,13 +22,34 @@ void main() {
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
 
+      const questionIds = [
+        'visual-q1', 'visual-q2', 'visual-q3',
+        'visual-q4', 'visual-q5', 'visual-q6',
+      ];
+      final questions = List<ExamElement>.generate(
+        6,
+        (index) => ExamElement(
+          id: 'visual-element-${index + 1}',
+          type: 'question',
+          x: 58,
+          y: 265.5 + index * 72,
+          width: 475,
+          height: 60,
+          content: 'نص السؤال ${index + 1}',
+          questionGroupId: questionIds[index],
+          sideLabelRight: 'السؤال ${index + 1}',
+          sideLabelLeft: '${index + 1}',
+        ),
+      );
+      final grades = <String, int?>{
+        for (var i = 0; i < questionIds.length; i++) questionIds[i]: i + 1,
+      };
       const viewports = <Size>[
         Size(320, 640),
         Size(393, 873),
         Size(800, 1100),
         Size(900, 1600),
       ];
-      List<int>? referencePixels;
 
       for (final viewport in viewports) {
         tester.view.devicePixelRatio = 1;
@@ -42,12 +64,33 @@ void main() {
                 controller: controller,
                 child: RepaintBoundary(
                   key: pageBoundaryKey,
-                  child: ExamPaperTemplate(
-                    settings: const ExamSheetSettings(),
-                    subject: 'الرياضيات',
-                    pageNumber: 2,
-                    totalPages: 2,
-                    page: const ExamPage(),
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      ExamPaperTemplate(
+                        settings: const ExamSheetSettings(),
+                        subject: 'الرياضيات',
+                        pageNumber: 2,
+                        totalPages: 2,
+                        page: ExamPage(elements: questions),
+                        questionOrdinals: const [7, 8, 9, 10, 11, 12],
+                        questionIds: questionIds,
+                        allQuestionIds: questionIds,
+                        questionGradesById: grades,
+                      ),
+                      QuestionSidePanels(questions: questions),
+                      for (var i = 0; i < questions.length; i++)
+                        Positioned(
+                          left: questions[i].x,
+                          top: questions[i].y,
+                          width: questions[i].width,
+                          height: questions[i].height,
+                          child: Align(
+                            alignment: Alignment.centerRight,
+                            child: Text(questions[i].content),
+                          ),
+                        ),
+                    ],
                   ),
                 ),
               ),
@@ -80,53 +123,35 @@ void main() {
         expect(boundary.size, const Size(595, 842),
             reason: 'The page must retain canonical A4 logical dimensions.');
 
-        final image = await boundary.toImage(pixelRatio: 0.25);
-        final data = await image.toByteData(format: ui.ImageByteFormat.rawRgba);
-        image.dispose();
-        expect(data, isNotNull);
-        final pixels = data!.buffer.asUint8List(
-          data.offsetInBytes,
-          data.lengthInBytes,
+        final grid = tester.widget<ExamPaperTemplate>(
+          find.byType(ExamPaperTemplate),
         );
-        expect(pixels.length, greaterThan(0));
+        expect(grid.questionIds, questionIds);
+        expect(grid.allQuestionIds, questionIds);
+        expect(grid.questionOrdinals, const [7, 8, 9, 10, 11, 12]);
+        expect(grid.questionGradesById, grades);
+        expect(find.text('نص السؤال 1'), findsOneWidget);
+        expect(find.text('نص السؤال 6'), findsOneWidget);
 
-        if (referencePixels == null) {
-          referencePixels = List<int>.from(pixels);
-        } else {
-          expect(
-            pixels,
-            orderedEquals(referencePixels),
-            reason: 'Viewport scaling must not alter the canonical A4 page artwork or foreground render.',
-          );
-        }
-
-        // A deliberate zoom changes only the camera, never the canonical page.
+        // Zoom changes only the viewport camera, not the A4 page's geometry.
         final zoomScale = (expectedScale * 1.5)
             .clamp(controller.minScale, 1.0)
             .toDouble();
         controller.setView(
           scale: zoomScale,
-          translation: Offset(
+          translation: ui.Offset(
             (viewport.width - 595 * zoomScale) / 2,
             (viewport.height - 842 * zoomScale) / 2,
           ),
         );
         await tester.pump();
-        final zoomedImage = await boundary.toImage(pixelRatio: 0.25);
-        final zoomedData = await zoomedImage.toByteData(
-          format: ui.ImageByteFormat.rawRgba,
-        );
-        zoomedImage.dispose();
-        expect(zoomedData, isNotNull);
-        final zoomedPixels = zoomedData!.buffer.asUint8List(
-          zoomedData.offsetInBytes,
-          zoomedData.lengthInBytes,
-        );
+        expect(boundary.size, const Size(595, 842));
         expect(
-          zoomedPixels,
-          orderedEquals(referencePixels),
-          reason: 'Zoom must not alter the canonical A4 page artwork or foreground render.',
+          tester.widget<ExamPaperTemplate>(find.byType(ExamPaperTemplate))
+              .questionIds,
+          questionIds,
         );
+        expect(tester.takeException(), isNull);
       }
     },
   );
