@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 // ignore: deprecated_member_use
@@ -13,6 +14,34 @@ import 'package:professional_exam_editor/widgets/exam_paper_template.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 void main() {
+  Future<T> traced<T>(
+    String stage,
+    Future<T> Function() action, {
+    Duration timeout = const Duration(seconds: 25),
+  }) async {
+    debugPrint('[E1-TRACE] START $stage');
+    try {
+      final result = await action().timeout(
+        timeout,
+        onTimeout: () => throw TimeoutException(
+          'E1 diagnostic stage timed out: $stage',
+          timeout,
+        ),
+      );
+      debugPrint('[E1-TRACE] END $stage');
+      return result;
+    } catch (error, stackTrace) {
+      debugPrint('[E1-TRACE] FAIL $stage: $error');
+      debugPrintStack(stackTrace: stackTrace);
+      rethrow;
+    }
+  }
+
+  Future<void> settle(WidgetTester tester, String stage) => traced(
+    stage,
+    () => tester.pumpAndSettle(timeout: const Duration(seconds: 15)),
+  );
+
   late Directory directory;
   late ExamDatabase database;
 
@@ -21,16 +50,23 @@ void main() {
   });
 
   setUp(() async {
-    directory = await Directory.systemTemp.createTemp('exam-editor-ui-');
+    directory = await traced(
+      'setup/create-temp-directory',
+      () => Directory.systemTemp.createTemp('exam-editor-ui-'),
+    );
     database = ExamDatabase.forTesting(
       factory: databaseFactoryFfi,
       databasePath: p.join(directory.path, 'editor.db'),
     );
+    debugPrint('[E1-TRACE] END setup/database-created');
   });
 
   tearDown(() async {
-    await database.close();
-    await directory.delete(recursive: true);
+    await traced('teardown/database-close', () => database.close());
+    await traced(
+      'teardown/delete-temp-directory',
+      () => directory.delete(recursive: true),
+    );
   });
 
   ExamElement question(String id, int grade, double y) => ExamElement(
@@ -47,23 +83,25 @@ void main() {
   );
 
   Future<void> reopenDatabase() async {
+    debugPrint('[E1-TRACE] START persistence/reopen-database');
     // Drain any UI-triggered quiet save before closing the SQLite connection.
-    await database.all();
-    await database.close();
+    await traced('persistence/drain-pending-save', () => database.all());
+    await traced('persistence/close-before-reopen', () => database.close());
     database = ExamDatabase.forTesting(
       factory: databaseFactoryFfi,
       databasePath: p.join(directory.path, 'editor.db'),
     );
+    debugPrint('[E1-TRACE] END persistence/reopen-database');
   }
 
   Future<void> openEditor(
     WidgetTester tester,
     ExamDocument document,
   ) async {
-    await tester.pumpWidget(MaterialApp(
+    await traced('editor/open/pump-widget', () => tester.pumpWidget(MaterialApp(
       home: ExamEditorPage(document: document, database: database),
-    ));
-    await tester.pumpAndSettle();
+    )));
+    await settle(tester, 'editor/open/initial-settle');
   }
 
   Future<void> addQuestion(
@@ -71,28 +109,28 @@ void main() {
     required String text,
     required String grade,
   }) async {
-    await tester.tap(find.text('إدارة الأسئلة'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('إضافة سؤال'));
+    await traced('add-question/open-manager/tap', () => tester.tap(find.text('إدارة الأسئلة')));
+    await settle(tester, 'add-question/open-manager/settle');
+    await traced('add-question/tap-add', () => tester.tap(find.text('إضافة سؤال')));
     // The question editor requests autofocus, so the caret keeps scheduling
     // frames. Do not use pumpAndSettle here: advance only through the route
     // transition and the first stable layout frames.
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 350));
-    await tester.pump();
+    await traced('add-question/editor-first-frame/pump', () => tester.pump());
+    await traced('add-question/editor-transition/350ms', () => tester.pump(const Duration(milliseconds: 350)));
+    await traced('add-question/editor-layout/pump', () => tester.pump());
 
     final fields = find.byType(TextField);
     expect(fields, findsNWidgets(2));
-    await tester.enterText(fields.at(0), grade);
-    await tester.enterText(fields.at(1), text);
-    await tester.tap(find.text('حفظ السؤال'));
+    await traced('add-question/enter-grade', () => tester.enterText(fields.at(0), grade));
+    await traced('add-question/enter-text', () => tester.enterText(fields.at(1), text));
+    await traced('add-question/tap-save', () => tester.tap(find.text('حفظ السؤال')));
     // The editor is popped; bounded pumping also lets the queued persistence
     // callback and the returning route complete without relying on global
     // frame quiescence.
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 350));
-    await tester.pump();
-    await tester.pumpAndSettle();
+    await traced('add-question/return-route/pump-1', () => tester.pump());
+    await traced('add-question/return-route/350ms', () => tester.pump(const Duration(milliseconds: 350)));
+    await traced('add-question/return-route/pump-2', () => tester.pump());
+    await settle(tester, 'add-question/return-route/settle');
   }
 
   testWidgets(
@@ -104,16 +142,22 @@ void main() {
         subject: 'الرياضيات',
         createdAt: DateTime.utc(2026, 11, 26),
       );
-      await openEditor(tester, empty);
+      await traced('test/open-editor', () => openEditor(tester, empty));
 
-      await addQuestion(tester, text: 'السؤال الأول المضاف', grade: '5');
-      var saved = (await database.all()).single;
+      await traced(
+        'test/add-first-question',
+        () => addQuestion(tester, text: 'السؤال الأول المضاف', grade: '5'),
+      );
+      var saved = (await traced('persistence/read-after-first-add', () => database.all())).single;
       expect(saved.pages.expand((page) => page.elements)
           .where((element) => element.type == 'question'), hasLength(1));
       expect(saved.pages.single.elements.single.sideLabelLeft, '5');
 
-      await addQuestion(tester, text: 'السؤال الثاني المضاف', grade: '7');
-      saved = (await database.all()).single;
+      await traced(
+        'test/add-second-question',
+        () => addQuestion(tester, text: 'السؤال الثاني المضاف', grade: '7'),
+      );
+      saved = (await traced('persistence/read-after-second-add', () => database.all())).single;
       final addedQuestions = saved.pages
           .expand((page) => page.elements)
           .where((element) => element.type == 'question')
@@ -122,13 +166,13 @@ void main() {
       final secondId = addedQuestions.last.questionGroupId;
       expect(addedQuestions.map((element) => element.sideLabelLeft), ['5', '7']);
 
-      await tester.tap(find.text('إدارة الأسئلة'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('حذف السؤال').first);
-      await tester.pumpAndSettle();
+      await traced('delete/open-manager/tap', () => tester.tap(find.text('إدارة الأسئلة')));
+      await settle(tester, 'delete/open-manager/settle');
+      await traced('delete/tap-delete', () => tester.tap(find.byTooltip('حذف السؤال').first));
+      await settle(tester, 'delete/confirm-and-settle');
 
-      await reopenDatabase();
-      saved = (await database.all()).single;
+      await traced('persistence/reopen', () => reopenDatabase());
+      saved = (await traced('persistence/read-after-reopen', () => database.all())).single;
       final remaining = saved.pages
           .expand((page) => page.elements)
           .where((element) => element.type == 'question')
