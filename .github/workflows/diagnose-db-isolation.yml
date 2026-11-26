@@ -1,0 +1,24 @@
+name: Isolated SQLite Close-Reopen Diagnostic
+
+on:
+  push:
+    branches:
+      - diagnostic/isolate-sqlite-close-reopen
+
+permissions:
+  contents: read
+
+jobs:
+  sqlite-isolation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Resolve dependencies
+        run: flutter pub get
+      - name: Run only the SQLite close-reopen integration test
+        run: timeout --signal=TERM --kill-after=10s 3m flutter test test/integration/exam_database_totals_integration_test.dart --reporter expanded --timeout 60s --concurrency=1
