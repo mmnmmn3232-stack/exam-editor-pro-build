@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/foundation.dart' show debugPrint, visibleForTesting;
 import 'package:path/path.dart' as p;
 import 'package:sqflite/sqflite.dart' show databaseFactory, getDatabasesPath, ConflictAlgorithm, Database, DatabaseFactory, OpenDatabaseOptions;
@@ -30,7 +31,7 @@ class ExamDatabase {
   Future<Database> get database {
     final closing = _closingDatabase;
     if (closing != null) {
-      return closing.then((_) => database);
+      return closing.then((_) => _databaseAfterClosing());
     }
     final current = _database;
     if (current != null) {
@@ -47,6 +48,8 @@ class ExamDatabase {
     _openingDatabase = opening;
     return opening;
   }
+
+  Future<Database> _databaseAfterClosing() => database;
 
   Future<Database> _openDatabase() async {
     try {
