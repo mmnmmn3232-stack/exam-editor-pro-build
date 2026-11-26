@@ -167,11 +167,10 @@ void main() {
     final editorRoute = ModalRoute.of(editorContext);
     final navigator = Navigator.of(editorContext);
     debugPrint(
-      '[E1-TRACE] ' + stage + '/route-before-pop '
-      'route=' + editorRoute.runtimeType.toString() + ' current=' +
-      editorRoute?.isCurrent.toString() + ' canPop=' +
-      navigator.canPop().toString() + ' questionManager=' +
-      find.text('إدارة أسئلة الامتحان').evaluate().length.toString(),
+      '[E1-TRACE] $stage/route-before-pop '
+      'route=${editorRoute.runtimeType} current=${editorRoute?.isCurrent} '
+      'canPop=${navigator.canPop()} '
+      'questionManager=${find.text('إدارة أسئلة الامتحان').evaluate().length}',
     );
     await traced(
       '$stage/pop-editor-route',
@@ -181,18 +180,18 @@ void main() {
     // TextField caret/IME can keep scheduling frames during route teardown.
     await traced('$stage/transition-frame-1', () => tester.pump());
     debugPrint(
-      '[E1-TRACE] ' + stage + '/after-frame-1 routeCurrent=' +
-      editorRoute?.isCurrent.toString() + ' editorCount=' +
-      find.byType(ExamEditorPage).evaluate().length.toString(),
+      '[E1-TRACE] $stage/after-frame-1 '
+      'routeCurrent=${editorRoute?.isCurrent} '
+      'editorCount=${find.byType(ExamEditorPage).evaluate().length}',
     );
     await traced(
       '$stage/transition-350ms',
       () => tester.pump(const Duration(milliseconds: 350)),
     );
     debugPrint(
-      '[E1-TRACE] ' + stage + '/after-350ms routeCurrent=' +
-      editorRoute?.isCurrent.toString() + ' editorCount=' +
-      find.byType(ExamEditorPage).evaluate().length.toString(),
+      '[E1-TRACE] $stage/after-350ms '
+      'routeCurrent=${editorRoute?.isCurrent} '
+      'editorCount=${find.byType(ExamEditorPage).evaluate().length}',
     );
     await traced('$stage/transition-frame-2', () => tester.pump());
     expect(find.byType(ExamEditorPage), findsNothing);
