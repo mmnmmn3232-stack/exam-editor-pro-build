@@ -26,16 +26,16 @@ void main() {
       totalPages: 2,
       questionGrades: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
     );
-    expect(pageOneValues[16], '21 درجات');
-    expect(pageOneValues[17], '78 درجات');
+    expect(pageOneValues[16], '21 درجة');
+    expect(pageOneValues[17], '78 درجة');
 
     final pageTwoValues = ExamGradeGridLayout.valuesForPage(
       2,
       totalPages: 2,
       questionGrades: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
     );
-    expect(pageTwoValues[16], '57 درجات');
-    expect(pageTwoValues[17], '78 درجات');
+    expect(pageTwoValues[16], '57 درجة');
+    expect(pageTwoValues[17], '78 درجة');
     expect(ExamGradeGridLayout.effectiveGradeCount(21, 1), 6);
     expect(ExamGradeGridLayout.effectiveGradeCount(21, 2), 12);
     expect(ExamGradeGridLayout.effectiveGradeCount(21, 3), 18);
