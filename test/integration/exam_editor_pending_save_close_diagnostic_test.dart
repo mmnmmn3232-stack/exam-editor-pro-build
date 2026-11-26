@@ -42,7 +42,6 @@ void main() {
         await tester.pumpWidget(MaterialApp(
           localizationsDelegates: const [
             GlobalMaterialLocalizations.delegate,
-            GlobalWidgetsLocalizations.delegate,
           ],
           supportedLocales: const [Locale('ar'), Locale('en')],
           locale: const Locale('ar'),
