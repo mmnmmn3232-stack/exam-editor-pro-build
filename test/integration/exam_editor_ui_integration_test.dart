@@ -839,8 +839,7 @@ void main() {
       expect(template.allQuestionIds, ['legacy-q1', 'legacy-q2']);
       expect(template.questionGradesById, {'legacy-q1': 4, 'legacy-q2': null});
 
-      await tester.pageBack();
-      await tester.pumpAndSettle();
+      // closeEditor owns the route pop and bounded transition cleanup.
       await closeEditor(tester, 'legacy-migration/cleanup');
     },
     tags: 'acceptance-item-10',
