@@ -44,6 +44,8 @@ void main() {
 
   late Directory directory;
 
+  late ExamDatabase database;
+
   Future<List<ExamDocument>> tracedReadAll(String stage) async {
     final connection = await traced(
       '$stage/open-connection',
@@ -58,7 +60,7 @@ void main() {
       () async => rows.map(ExamDocument.fromMap).toList(),
     );
   }
-  late ExamDatabase database;
+
 
   setUpAll(() {
     sqfliteFfiInit();
