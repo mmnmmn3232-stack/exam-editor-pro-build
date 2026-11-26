@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
@@ -9,6 +10,84 @@ import 'package:professional_exam_editor/data/exam_database.dart';
 import 'package:professional_exam_editor/features/editor/exam_editor_page.dart';
 import 'package:professional_exam_editor/models/exam_document.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+
+class _DelayedInsertDatabaseFactory implements DatabaseFactory {
+  _DelayedInsertDatabaseFactory({
+    required this.delegate,
+    required this.insertStarted,
+    required this.releaseInsert,
+    required this.insertFinished,
+  });
+
+  final DatabaseFactory delegate;
+  final Completer<void> insertStarted;
+  final Completer<void> releaseInsert;
+  final Completer<void> insertFinished;
+
+  @override
+  Future<Database> openDatabase(String path, {OpenDatabaseOptions? options}) async {
+    final opened = await delegate.openDatabase(path, options: options);
+    return _DelayedInsertDatabase(
+      delegate: opened,
+      insertStarted: insertStarted,
+      releaseInsert: releaseInsert,
+      insertFinished: insertFinished,
+    );
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _DelayedInsertDatabase extends Database {
+  _DelayedInsertDatabase({
+    required this.delegate,
+    required this.insertStarted,
+    required this.releaseInsert,
+    required this.insertFinished,
+  });
+
+  final Database delegate;
+  final Completer<void> insertStarted;
+  final Completer<void> releaseInsert;
+  final Completer<void> insertFinished;
+
+  @override
+  String get path => delegate.path;
+
+  @override
+  bool get isOpen => delegate.isOpen;
+
+  @override
+  Database get database => this;
+
+  @override
+  Future<void> close() => delegate.close();
+
+  @override
+  Future<int> insert(
+    String table,
+    Map<String, Object?> values, {
+    String? nullColumnHack,
+    ConflictAlgorithm? conflictAlgorithm,
+  }) async {
+    if (!insertStarted.isCompleted) insertStarted.complete();
+    try {
+      await releaseInsert.future;
+      return await delegate.insert(
+        table,
+        values,
+        nullColumnHack: nullColumnHack,
+        conflictAlgorithm: conflictAlgorithm,
+      );
+    } finally {
+      if (!insertFinished.isCompleted) insertFinished.complete();
+    }
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
 
 void main() {
   setUpAll(sqfliteFfiInit);
@@ -29,23 +108,24 @@ void main() {
       ))!;
       trace('STAGE 02: TEMP DIRECTORY CREATED');
       final path = p.join(directory.path, 'editor.db');
+      final insertStarted = Completer<void>();
+      final releaseInsert = Completer<void>();
+      final insertFinished = Completer<void>();
+      final delayedFactory = _DelayedInsertDatabaseFactory(
+        delegate: databaseFactoryFfi,
+        insertStarted: insertStarted,
+        releaseInsert: releaseInsert,
+        insertFinished: insertFinished,
+      );
       final database = ExamDatabase.forTesting(
-        factory: databaseFactoryFfi,
+        factory: delayedFactory,
         databasePath: path,
       );
-      Database? blocker;
-      Database? editorConnection;
       var closeCompleted = false;
 
       try {
         trace('STAGE 03: EDITOR DATABASE OPEN START');
-        editorConnection = (await tester.runAsync(() => database.database))!;
-        final busyTimeout = await tester.runAsync(() async {
-          await editorConnection!.execute('PRAGMA busy_timeout = 5000');
-          final rows = await editorConnection!.rawQuery('PRAGMA busy_timeout');
-          return rows.single.values.first;
-        });
-        trace('EDITOR SQLITE BUSY TIMEOUT: $busyTimeout ms');
+        await tester.runAsync(() => database.database);
         trace('STAGE 04: EDITOR DATABASE OPEN END');
 
         await tester.pumpWidget(MaterialApp(
@@ -84,30 +164,14 @@ void main() {
         await tester.pump();
         trace('STAGE 07: EDITOR PAGE SETTLED');
 
-        trace('STAGE 08: BLOCKER CONNECTION OPEN START');
-        blocker = await tester.runAsync(
-          () => databaseFactoryFfi.openDatabase(
-            path,
-            options: OpenDatabaseOptions(singleInstance: false),
-          ),
-        );
-        trace('STAGE 09: BLOCKER CONNECTION OPEN END');
-        final blockerIsIndependent = !identical(editorConnection, blocker);
-        trace('BLOCKER CONNECTION IS INDEPENDENT: ${blockerIsIndependent ? "YES" : "NO"}');
-        expect(blockerIsIndependent, isTrue);
-        await tester.runAsync(() async {
-          await blocker!.execute('BEGIN EXCLUSIVE');
-        });
-        trace('STAGE 10: SQLITE EXCLUSIVE LOCK ACQUIRED');
-
+        trace('STAGE 08: TEST DATABASE WRITE GATE READY');
         trace('EDITOR SAVE ACTION START (UI REQUEST)');
         await tester.tap(find.byTooltip('حفظ'));
         await tester.pump();
         trace('EDITOR SAVE ACTION END (UI REQUEST)');
 
-        await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 300)),
-        );
+        await tester.runAsync(() => insertStarted.future);
+        trace('TEST DATABASE INSERT ENTERED AND IS HELD BY TEST GATE');
         await tester.pump();
         final saveButton = tester.widget<legacy_material.IconButton>(
           find.ancestor(
@@ -116,16 +180,8 @@ void main() {
           ),
         );
         final saveStillPending = saveButton.onPressed == null;
-        final saveErrorFinder = find.textContaining('تعذر الحفظ');
-        final saveSuccessFinder = find.text('تم حفظ الامتحان على الجهاز');
-        final saveErrorVisible = tester.any(saveErrorFinder);
-        final saveSuccessVisible = tester.any(saveSuccessFinder);
-        final saveErrorText = saveErrorVisible
-            ? tester.widget<legacy_material.Text>(saveErrorFinder).data
-            : null;
         trace('SAVE STILL PENDING BEFORE CLOSE: ${saveStillPending ? "YES" : "NO"}');
-        trace('SAVE FEEDBACK: ${saveErrorVisible ? "ERROR" : saveSuccessVisible ? "SUCCESS" : "NONE"}');
-        if (saveErrorText != null) trace('SAVE ERROR DETAIL: $saveErrorText');
+        expect(saveStillPending, isTrue);
 
         var closeWasPending = false;
         trace('ExamDatabase.close() START');
@@ -137,16 +193,25 @@ void main() {
 
           await Future<void>.delayed(const Duration(milliseconds: 300));
           closeWasPending = !closeCompleted;
-          trace('CLOSE STATUS WHILE EXCLUSIVE LOCK HELD: ${closeWasPending ? "PENDING" : "COMPLETED"}');
+          trace('CLOSE STATUS WHILE TEST DATABASE INSERT IS HELD: ${closeWasPending ? "PENDING" : "COMPLETED"}');
 
-          trace('SQLITE EXCLUSIVE LOCK RELEASE START');
-          await blocker!.execute('ROLLBACK');
-          await blocker!.close();
-          blocker = null;
-          trace('SQLITE EXCLUSIVE LOCK RELEASE END');
-
+          trace('TEST DATABASE WRITE GATE RELEASE START');
+          releaseInsert.complete();
+          await insertFinished.future;
+          trace('TEST DATABASE INSERT FUTURE END');
           await closeTask;
+          trace('TEST DATABASE WRITE GATE RELEASE END');
         });
+        await tester.pump();
+        final saveErrorFinder = find.textContaining('تعذر الحفظ');
+        final saveSuccessFinder = find.text('تم حفظ الامتحان على الجهاز');
+        final saveErrorVisible = tester.any(saveErrorFinder);
+        final saveSuccessVisible = tester.any(saveSuccessFinder);
+        final saveErrorText = saveErrorVisible
+            ? tester.widget<legacy_material.Text>(saveErrorFinder).data
+            : null;
+        trace('SAVE FEEDBACK AFTER RELEASE: ${saveErrorVisible ? "ERROR" : saveSuccessVisible ? "SUCCESS" : "NONE"}');
+        if (saveErrorText != null) trace('SAVE ERROR DETAIL: $saveErrorText');
         trace('REOPEN DATABASE START');
         final reopened = ExamDatabase.forTesting(
           factory: databaseFactoryFfi,
@@ -169,14 +234,7 @@ void main() {
           await tester.runAsync(() => reopened.close());
         }
       } finally {
-        if (blocker != null) {
-          await tester.runAsync(() async {
-            try {
-              await blocker!.execute('ROLLBACK');
-            } catch (_) {}
-            await blocker!.close();
-          });
-        }
+        if (!releaseInsert.isCompleted) releaseInsert.complete();
         if (!closeCompleted) {
           await tester.runAsync(() => database.close());
         }
