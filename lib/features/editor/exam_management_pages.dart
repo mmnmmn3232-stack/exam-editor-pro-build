@@ -1,7 +1,6 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import '../../models/exam_document.dart';
-import '../../widgets/exam_grade_grid.dart';
 
 class ExamSheetSettingsPage extends StatefulWidget {
   const ExamSheetSettingsPage({super.key, required this.initial, required this.onPickLogo, required this.onRemoveLogo, required this.questionCount, required this.pageCount});
