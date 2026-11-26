@@ -300,9 +300,13 @@ void main() {
       expect(values[17], '7 درجات');
       debugPrint('[E1-TRACE] END grade-grid/assert-calculated-values');
 
-      // The editor contains an autofocus TextField whose caret keeps scheduling
-      // frames. Unmount it explicitly so the widget test can finish and run
-      // database/temp-directory teardown.
+      // Release any focused TextField before removing the editor tree. This
+      // stops the caret/focus activity before widget disposal begins.
+      debugPrint('[E1-TRACE] START test/unfocus-editor');
+      FocusManager.instance.primaryFocus?.unfocus();
+      await tester.pump();
+      debugPrint('[E1-TRACE] END test/unfocus-editor');
+
       debugPrint('[E1-TRACE] START test/unmount-editor');
       await tester.pumpWidget(const SizedBox.shrink());
       debugPrint('[E1-TRACE] END test/unmount-editor');
