@@ -747,4 +747,101 @@ void main() {
     },
   );
 
+
+  testWidgets(
+    'legacy positional questionGrades migrate through editor save and SQLite reopen by stable question ID',
+    (tester) async {
+      final legacySettings = ExamSheetSettings.fromMap({
+        'question_grades': [4, 2.5, 7],
+      });
+      expect(legacySettings.questionGrades, [4, null, 7]);
+
+      final legacyDocument = ExamDocument(
+        id: 'legacy-question-grades-migration',
+        title: 'اختبار ترحيل الدرجات القديمة',
+        subject: 'الرياضيات',
+        createdAt: DateTime.utc(2026, 11, 26),
+        sheetSettings: legacySettings,
+        pages: const [
+          ExamPage(elements: [
+            ExamElement(
+              id: 'legacy-q1-element',
+              type: 'question',
+              x: 58,
+              y: 265.5,
+              width: 475,
+              height: 54,
+              content: 'السؤال القديم الأول',
+              questionGroupId: 'legacy-q1',
+            ),
+            ExamElement(
+              id: 'legacy-q2-element',
+              type: 'question',
+              x: 58,
+              y: 337.5,
+              width: 475,
+              height: 54,
+              content: 'السؤال القديم الثاني',
+              questionGroupId: 'legacy-q2',
+            ),
+          ]),
+        ],
+      );
+
+      // Seed the actual SQLite file with a legacy positional-grade document.
+      await tracedReal(
+        tester,
+        'legacy-migration/seed-legacy-document',
+        () => database.save(legacyDocument),
+      );
+      final legacyRead = (await tracedReal(
+        tester,
+        'legacy-migration/read-legacy-document',
+        () => database.all(),
+      )).single;
+      expect(legacyRead.sheetSettings.questionGrades, [4, null, 7]);
+
+      // Opening the real editor invokes _migrateLegacyQuestionGrades().
+      await openEditor(tester, legacyRead);
+      await tester.pumpAndSettle();
+
+      // Drain the editor's migration-triggered save, close SQLite, and reopen
+      // the same file before asserting the persisted result.
+      await reopenDatabase(tester);
+      final migrated = (await tracedReal(
+        tester,
+        'legacy-migration/read-after-reopen',
+        () => database.all(),
+      )).single;
+
+      final migratedQuestions = migrated.pages
+          .expand((page) => page.elements)
+          .where((element) => element.type == 'question')
+          .toList();
+      expect(
+        migratedQuestions.map((element) => element.questionGroupId),
+        ['legacy-q1', 'legacy-q2'],
+      );
+      expect(migratedQuestions.map((element) => element.sideLabelLeft), ['4', '']);
+      expect(
+        migratedQuestions.map((element) => element.content),
+        ['السؤال القديم الأول', 'السؤال القديم الثاني'],
+      );
+
+      // The fractional legacy value is rejected as a mark; the unmatched
+      // trailing legacy entry is retained rather than silently discarded.
+      expect(migrated.sheetSettings.questionGrades, [7]);
+
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      final template = tester.widget<ExamPaperTemplate>(
+        find.byType(ExamPaperTemplate),
+      );
+      expect(template.allQuestionIds, ['legacy-q1', 'legacy-q2']);
+      expect(template.questionGradesById, {'legacy-q1': 4, 'legacy-q2': null});
+      await closeEditor(tester, 'legacy-migration/cleanup');
+    },
+    tags: 'acceptance-item-10',
+  );
+
 }
