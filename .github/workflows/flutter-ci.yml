@@ -37,7 +37,7 @@ jobs:
 
           content = app_gradle.read_text()
           updated, count = re.subn(
-              r"compileSdk[ \\t]*(?:=[ \\t]*|Version[ \\t]+)flutter[.]compileSdkVersion",
+              r"compileSdk[ \t]*(?:=[ \t]*|Version[ \t]+)flutter[.]compileSdkVersion",
               "compileSdk = 36",
               content,
               count=1,
