@@ -37,6 +37,24 @@ void main() {
     }
   }
 
+  Future<T> tracedReal<T>(
+    WidgetTester tester,
+    String stage,
+    Future<T> Function() action, {
+    Duration timeout = const Duration(seconds: 25),
+  }) async {
+    // Widget tests use FakeAsync by default. Run database I/O in the real
+    // async zone so Future.timeout is backed by wall-clock time, not fake time.
+    final result = await tester.runAsync<T>(
+      () => traced(stage, action, timeout: timeout),
+      timeout: timeout + const Duration(seconds: 5),
+    );
+    if (result == null) {
+      throw TimeoutException('E1 real-time watchdog expired: $stage', timeout);
+    }
+    return result;
+  }
+
   Future<void> settle(WidgetTester tester, String stage) => traced(
     stage,
     () => tester.pumpAndSettle(),
@@ -46,16 +64,20 @@ void main() {
 
   late ExamDatabase database;
 
-  Future<List<ExamDocument>> tracedReadAll(String stage) async {
-    final connection = await traced(
+  Future<List<ExamDocument>> tracedReadAll(
+    WidgetTester tester, String stage) async {
+    final connection = await tracedReal(
+      tester,
       '$stage/open-connection',
       () => database.database,
     );
-    final rows = await traced(
+    final rows = await tracedReal(
+      tester,
       '$stage/sqlite-query',
       () => connection.query('exams', orderBy: 'created_at DESC'),
     );
-    return traced(
+    return tracedReal(
+      tester,
       '$stage/decode-rows',
       () async => rows.map(ExamDocument.fromMap).toList(),
     );
@@ -176,7 +198,7 @@ void main() {
         'test/add-first-question',
         () => addQuestion(tester, text: 'السؤال الأول المضاف', grade: '5'),
       );
-      var saved = (await tracedReadAll('persistence/read-after-first-add')).single;
+      var saved = (await tracedReadAll(tester, 'persistence/read-after-first-add')).single;
       expect(saved.pages.expand((page) => page.elements)
           .where((element) => element.type == 'question'), hasLength(1));
       expect(saved.pages.single.elements.single.sideLabelLeft, '5');
@@ -185,7 +207,7 @@ void main() {
         'test/add-second-question',
         () => addQuestion(tester, text: 'السؤال الثاني المضاف', grade: '7'),
       );
-      saved = (await tracedReadAll('persistence/read-after-second-add')).single;
+      saved = (await tracedReadAll(tester, 'persistence/read-after-second-add')).single;
       final addedQuestions = saved.pages
           .expand((page) => page.elements)
           .where((element) => element.type == 'question')
@@ -200,7 +222,7 @@ void main() {
       await settle(tester, 'delete/confirm-and-settle');
 
       await traced('persistence/reopen', () => reopenDatabase());
-      saved = (await tracedReadAll('persistence/read-after-reopen')).single;
+      saved = (await tracedReadAll(tester, 'persistence/read-after-reopen')).single;
       final remaining = saved.pages
           .expand((page) => page.elements)
           .where((element) => element.type == 'question')
