@@ -610,4 +610,142 @@ void main() {
       await closeEditor(tester, 'overflow/cleanup');
     },
   );
+
+  testWidgets(
+    'a multi-segment logical question is kept indivisible through editor reflow and persistence',
+    (tester) async {
+      const logicalId = 'logical-multi-segment';
+      final initial = ExamDocument(
+        id: 'ui-multi-segment-reflow',
+        title: 'اختبار السؤال متعدد المقاطع',
+        subject: 'اللغة العربية',
+        createdAt: DateTime.utc(2026, 11, 26),
+        pages: [
+          ExamPage(elements: [
+            question('before', 4, 265.5),
+            const ExamElement(
+              id: 'logical-part-0',
+              type: 'question',
+              x: 58,
+              y: 337.5,
+              width: 475,
+              height: 100,
+              content: 'بداية السؤال متعدد المقاطع ',
+              fontSize: 18,
+              sideLabelRight: 'السؤال الثاني',
+              sideLabelLeft: '8',
+              questionGroupId: logicalId,
+              segmentIndex: 0,
+              segmentCount: 2,
+            ),
+          ]),
+          ExamPage(elements: [
+            const ExamElement(
+              id: 'logical-part-1',
+              type: 'question',
+              x: 58,
+              y: 265.5,
+              width: 475,
+              height: 100,
+              content: 'وتكملة السؤال متعدد المقاطع',
+              fontSize: 18,
+              questionGroupId: logicalId,
+              segmentIndex: 1,
+              segmentCount: 2,
+            ),
+            question('after', 3, 337.5),
+          ]),
+        ],
+      );
+      await openEditor(tester, initial);
+
+      // The source document contains two persisted fragments on two pages,
+      // but the question manager must expose one logical question for them.
+      await tester.tap(find.text('إدارة الأسئلة'));
+      await tester.pumpAndSettle();
+      expect(find.text('تعديل السؤال'), findsNWidgets(3));
+      await tester.tap(find.text('تعديل السؤال').at(1));
+      await tester.pumpAndSettle();
+
+      double measuredHeight(int wordCount) => QuestionLayout.measureHeight(
+        List.filled(wordCount, 'سؤال').join(' '),
+        18,
+        maxWidth: 441,
+        isBold: false,
+        isItalic: false,
+        textDirection: TextDirection.rtl,
+        textAlign: TextAlign.right,
+      );
+      var low = 1;
+      var high = 1200;
+      while (low < high) {
+        final middle = (low + high) ~/ 2;
+        if (measuredHeight(middle) > 450) {
+          high = middle;
+        } else {
+          low = middle + 1;
+        }
+      }
+      String? expandedText;
+      for (var count = low - 2; count <= low + 2; count++) {
+        if (count < 1 || count > 1200) continue;
+        final candidate = List.filled(count, 'سؤال').join(' ');
+        final height = measuredHeight(count);
+        if (height > 433 && height < 497) {
+          expandedText = candidate;
+          break;
+        }
+      }
+      expect(expandedText, isNotNull,
+          reason: 'The edited logical question must exceed page-one remaining space but fit on a full page.');
+
+      // The editor is initialized with the concatenation of both source
+      // fragments. Replacing it with a long body forces the logical question
+      // to move as a whole to page two.
+      await tester.enterText(find.byType(TextField).at(1), expandedText!);
+      await tester.tap(find.text('حفظ السؤال'));
+      await tester.pumpAndSettle();
+
+      await reopenDatabase(tester);
+      final saved = (await tracedReal(
+        tester,
+        'multi-segment/read-after-reopen',
+        () => database.all(),
+      )).single;
+      expect(saved.pages, hasLength(3));
+      final allQuestionElements = saved.pages
+          .expand((page) => page.elements)
+          .where((element) => element.type == 'question')
+          .toList();
+      final logicalParts = allQuestionElements
+          .where((element) => element.questionGroupId == logicalId)
+          .toList();
+
+      // Reflow must not leave a continuation on another page. The current
+      // editor normalizes the edited logical question to one complete segment.
+      expect(logicalParts, hasLength(1));
+      expect(logicalParts.single.segmentIndex, 0);
+      expect(logicalParts.single.segmentCount, 1);
+      expect(logicalParts.single.content, expandedText);
+      expect(logicalParts.single.sideLabelLeft, '8');
+      expect(saved.pages[1].elements, contains(logicalParts.single));
+      expect(saved.pages[0].elements
+          .where((element) => element.questionGroupId == logicalId), isEmpty);
+      expect(saved.pages[2].elements
+          .where((element) => element.questionGroupId == logicalId), isEmpty);
+
+      // The question is represented once in the logical question/grade grid.
+      await tester.tap(find.text('الورقة 2'));
+      await tester.pumpAndSettle();
+      final pageTwoTemplate = tester.widget<ExamPaperTemplate>(
+        find.byType(ExamPaperTemplate),
+      );
+      expect(pageTwoTemplate.questionIds, [logicalId]);
+      expect(pageTwoTemplate.allQuestionIds, ['before', logicalId, 'after']);
+      expect(pageTwoTemplate.questionGradesById[logicalId], 8);
+
+      await closeEditor(tester, 'multi-segment/cleanup');
+    },
+  );
+
 }
