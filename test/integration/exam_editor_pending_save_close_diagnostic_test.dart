@@ -104,7 +104,10 @@ void main() {
         );
         await tester.pump();
         final saveButton = tester.widget<legacy_material.IconButton>(
-          find.byTooltip('حفظ'),
+          find.ancestor(
+            of: find.byTooltip('حفظ'),
+            matching: find.byType(legacy_material.IconButton),
+          ),
         );
         final saveStillPending = saveButton.onPressed == null;
         trace('SAVE STILL PENDING BEFORE CLOSE: ${saveStillPending ? "YES" : "NO"}');
