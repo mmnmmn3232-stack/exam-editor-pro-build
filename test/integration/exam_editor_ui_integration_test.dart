@@ -45,13 +45,16 @@ void main() {
   }) async {
     // Widget tests use FakeAsync by default. Run database I/O in the real
     // async zone so Future.timeout is backed by wall-clock time, not fake time.
-    final result = await tester.runAsync<T>(
-      () => traced(stage, action, timeout: timeout),
+    // Wrap the value in a non-null record: a successful Future<void> has a
+    // null value, which must not be confused with runAsync returning null
+    // because its callback failed.
+    final result = await tester.runAsync<(T value,)>(
+      () async => (await traced(stage, action, timeout: timeout),),
     );
     if (result == null) {
       throw TimeoutException('E1 real-time watchdog expired: $stage', timeout);
     }
-    return result;
+    return result.$1;
   }
 
   Future<void> settle(WidgetTester tester, String stage) => traced(
