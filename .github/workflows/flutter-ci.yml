@@ -73,7 +73,7 @@ jobs:
       - name: Isolate suspected autofocus integration test
         run: >-
           flutter test test/integration/exam_editor_ui_integration_test.dart
-          --plain-name "actual add and delete actions update question IDs, grade grid and persisted marks"
+          --plain-name 'actual add and delete actions update question IDs, grade grid and persisted marks'
           --reporter expanded
           --timeout 3m
       - name: Test
