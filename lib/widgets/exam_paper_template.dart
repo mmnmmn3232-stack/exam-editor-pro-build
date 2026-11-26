@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
+import '../app/app_locale.dart';
 import '../models/exam_document.dart';
 import 'exam_grade_grid.dart';
 
@@ -28,7 +29,9 @@ class ExamPaperTemplate extends StatelessWidget {
   final int questionCount;
 
   @override
-  Widget build(BuildContext context) => LayoutBuilder(
+  Widget build(BuildContext context) {
+    final isEnglishUi = AppLocale.languageCode.value == 'en';
+    return LayoutBuilder(
     builder: (context, constraints) => Stack(
       fit: StackFit.expand,
       children: [
@@ -50,6 +53,8 @@ class ExamPaperTemplate extends StatelessWidget {
             settings.semester,
             settings.academicYear,
             settings.instruction,
+            if (!isEnglishUi) 'السؤال',
+            if (!isEnglishUi) 'الدرجة',
             settings.examTime,
             'مدير المدرسة: ${settings.managerName}',
             'معلم المادة: ${settings.teacherName}',
@@ -74,6 +79,7 @@ class ExamPaperTemplate extends StatelessWidget {
               totalPages: totalPages,
               page: page,
               isEnglish: isEnglish,
+              isEnglishUi: isEnglishUi,
               questionCount: questionCount,
             ),
           ),
@@ -88,6 +94,7 @@ class ExamPaperTemplate extends StatelessWidget {
       ],
     ),
   );
+  }
 
   Widget _buildLogo() {
     final path = settings.logoPath;
@@ -141,6 +148,7 @@ class _TemplateTextLayer extends CustomPainter {
     required this.totalPages,
     required this.page,
     required this.isEnglish,
+    required this.isEnglishUi,
     required this.questionCount,
   });
 
@@ -150,6 +158,7 @@ class _TemplateTextLayer extends CustomPainter {
   final int totalPages;
   final ExamPage page;
   final bool isEnglish;
+  final bool isEnglishUi;
   final int questionCount;
 
   static const _ink = Color(0xFF30245E);
@@ -413,9 +422,33 @@ class _TemplateTextLayer extends CustomPainter {
           weight: FontWeight.w800,
         ),
 
-      // The second rectangle below the score grid is the three-part
-      // instruction strip. Only its center carries text; both side fields
-      // remain completely blank for handwritten question/grade notes.
+      // The existing lower-strip side boxes receive labels only in the
+      // Arabic application interface. Their measured bounds and artwork
+      // remain unchanged; English UI leaves both boxes empty.
+      if (!isEnglishUi) ...[
+        _TemplateTextSlot(
+          rect: const Rect.fromLTRB(492.828, 238.457, 551.837, 262.577),
+          text: 'السؤال',
+          fontSize: 8.2,
+          color: _ink,
+          alignment: TextAlign.center,
+          weight: FontWeight.w800,
+          minimumFontSize: 6.0,
+          textDirection: TextDirection.rtl,
+        ),
+        _TemplateTextSlot(
+          rect: const Rect.fromLTRB(42.617, 237.909, 101.625, 262.577),
+          text: 'الدرجة',
+          fontSize: 8.2,
+          color: _ink,
+          alignment: TextAlign.center,
+          weight: FontWeight.w800,
+          minimumFontSize: 6.0,
+          textDirection: TextDirection.rtl,
+        ),
+      ],
+
+      // Keep the official instruction phrase in the center box unchanged.
       _TemplateTextSlot(
         rect: const Rect.fromLTRB(104.904, 238.457, 490.096, 262.577),
         text: settings.instruction,
@@ -575,5 +608,6 @@ class _TemplateTextLayer extends CustomPainter {
       oldDelegate.totalPages != totalPages ||
       oldDelegate.page != page ||
       oldDelegate.isEnglish != isEnglish ||
+      oldDelegate.isEnglishUi != isEnglishUi ||
       oldDelegate.questionCount != questionCount;
 }
