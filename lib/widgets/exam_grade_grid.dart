@@ -25,7 +25,7 @@ class ExamGradeGridLayout {
 
   static int effectiveGradeCount(int questionCount, int pageCount) {
     if (questionCount <= 0 || pageCount <= 0) return 0;
-    final capacity = pageCount == 1 ? 7 : math.min(21, pageCount * 7 - 1).toInt();
+    final capacity = math.min(18, pageCount * 6).toInt();
     return math.min(questionCount, capacity).toInt();
   }
 
@@ -46,10 +46,8 @@ class ExamGradeGridLayout {
     if (pageNumber < 1) throw ArgumentError.value(pageNumber, 'pageNumber');
     if (totalPages < pageNumber) throw ArgumentError.value(totalPages, 'totalPages');
 
-    final firstOrdinal = (pageNumber - 1) * 7 + 1;
-    final isSinglePage = totalPages == 1;
-    final isFinalMultiPage = totalPages > 1 && pageNumber == totalPages;
-    final questionSlots = isFinalMultiPage ? 6 : 7;
+    final firstOrdinal = (pageNumber - 1) * 6 + 1;
+    const questionSlots = 6;
     final labels = List<String>.filled(27, '');
 
     labels[0] = questionTitle;
@@ -60,24 +58,17 @@ class ExamGradeGridLayout {
       }
     }
 
-    if (isFinalMultiPage) {
-      // The 7th question position becomes the page subtotal; the last
-      // position becomes the whole-exam total.
-      labels[7] = totalTitle;
-      labels[8] = overallTitle;
-    } else {
-      // Single page: the final cell is the whole-exam total.
-      // Non-final pages: the final cell is this page's subtotal.
-      labels[8] = isSinglePage ? overallTitle : totalTitle;
-    }
+    // Keep both summary columns fixed on every page. The sixth question
+    // slot is followed by page subtotal, then whole-exam total.
+    labels[7] = totalTitle;
+    labels[8] = overallTitle;
 
     labels[9] = questionMarkTitle;
     labels[18] = obtainedMarkTitle;
     return labels;
   }
 
-  /// Row two: editable question marks, followed by this page's subtotal and,
-  /// on a final multi-page sheet, the whole-exam total in the last cell.
+  /// Row two: six editable question marks, page subtotal, and whole-exam total.
   static List<String> valuesForPage(int pageNumber, {
     required int totalPages,
     required List<int?> questionGrades,
@@ -88,9 +79,8 @@ class ExamGradeGridLayout {
     }
 
     final values = List<String>.filled(27, '');
-    final firstGradeIndex = (pageNumber - 1) * 7;
-    final isFinalMultiPage = totalPages > 1 && pageNumber == totalPages;
-    final questionSlots = isFinalMultiPage ? 6 : 7;
+    final firstGradeIndex = (pageNumber - 1) * 6;
+    const questionSlots = 6;
     final pageGrades = <int>[];
 
     for (var slot = 0; slot < questionSlots; slot++) {
@@ -111,14 +101,8 @@ class ExamGradeGridLayout {
         .whereType<int>()
         .fold<int>(0, (sum, grade) => sum + grade);
 
-    if (isFinalMultiPage) {
-      if (hasPageGrade) values[16] = formatTotal(pageSubtotal);
-      if (hasAnyGrade) values[17] = formatTotal(overallTotal);
-    } else {
-      // On a single page this value is simultaneously the page subtotal and
-      // whole-exam total, but its heading is "الدرجة الكلية".
-      if (hasPageGrade) values[17] = formatTotal(pageSubtotal);
-    }
+    if (hasPageGrade) values[16] = formatTotal(pageSubtotal);
+    if (hasAnyGrade) values[17] = formatTotal(overallTotal);
 
     return values;
   }
