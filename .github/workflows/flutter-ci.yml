@@ -76,6 +76,13 @@ jobs:
           timeout --signal=TERM --kill-after=20s 8m flutter test --reporter expanded --timeout 90s --concurrency=1
       - name: Build Android APK
         run: flutter build apk --debug
+      - name: Upload Android debug APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: exam-editor-pro-debug-apk
+          path: build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
 
   isolated-sqlite-diagnostic:
     if: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/fix/e1-grade-grid-12-requirements') }}
