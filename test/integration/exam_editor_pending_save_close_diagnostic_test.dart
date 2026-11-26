@@ -93,7 +93,7 @@ void main() {
   setUpAll(sqfliteFfiInit);
 
   testWidgets(
-    'diagnostic: editor save is requested while SQLite is locked, then close is requested',
+    'diagnostic: UI save remains pending in a delayed test database while close is requested',
     (tester) async {
       void trace(String event) {
         // print() is intentional: flutter test retains stdout even when a
@@ -170,7 +170,11 @@ void main() {
         await tester.pump();
         trace('EDITOR SAVE ACTION END (UI REQUEST)');
 
-        await tester.runAsync(() => insertStarted.future);
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 150)),
+        );
+        trace('TEST DATABASE INSERT STARTED: ${insertStarted.isCompleted ? "YES" : "NO"}');
+        expect(insertStarted.isCompleted, isTrue);
         trace('TEST DATABASE INSERT ENTERED AND IS HELD BY TEST GATE');
         await tester.pump();
         final saveButton = tester.widget<legacy_material.IconButton>(
