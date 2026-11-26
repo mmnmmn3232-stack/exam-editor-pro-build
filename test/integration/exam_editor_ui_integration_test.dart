@@ -832,13 +832,15 @@ void main() {
       // trailing legacy entry is retained rather than silently discarded.
       expect(migrated.sheetSettings.questionGrades, [7]);
 
-      await tester.pageBack();
-      await tester.pumpAndSettle();
+      // Inspect the editor template while its route is still mounted.
       final template = tester.widget<ExamPaperTemplate>(
         find.byType(ExamPaperTemplate),
       );
       expect(template.allQuestionIds, ['legacy-q1', 'legacy-q2']);
       expect(template.questionGradesById, {'legacy-q1': 4, 'legacy-q2': null});
+
+      await tester.pageBack();
+      await tester.pumpAndSettle();
       await closeEditor(tester, 'legacy-migration/cleanup');
     },
     tags: 'acceptance-item-10',
