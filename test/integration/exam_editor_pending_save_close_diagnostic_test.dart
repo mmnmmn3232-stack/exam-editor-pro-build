@@ -3,7 +3,7 @@ import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
 // ignore: deprecated_member_use
-import 'package:flutter/material.dart' as legacy_material show ScaffoldMessenger, IconButton, Text;
+import 'package:flutter/material.dart' as legacy_material show ScaffoldMessenger, IconButton;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:professional_exam_editor/data/exam_database.dart';
