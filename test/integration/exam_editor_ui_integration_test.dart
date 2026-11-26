@@ -220,6 +220,14 @@ void main() {
       await traced('delete/tap-delete', () => tester.tap(find.byTooltip('حذف السؤال').first));
       await settle(tester, 'delete/confirm-and-settle');
 
+      debugPrint('[E1-TRACE] START return-to-editor');
+      await tester.pageBack();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 350));
+      await tester.pump();
+      await settle(tester, 'return-to-editor/settle');
+      debugPrint('[E1-TRACE] END return-to-editor');
+
       await traced('persistence/reopen', () => reopenDatabase());
       saved = (await tracedReadAll(tester, 'persistence/read-after-reopen')).single;
       debugPrint('[E1-TRACE] CHECK read-after-reopen returned document');
