@@ -172,3 +172,34 @@ APK Artifact upload is **explicitly on hold** until all twelve acceptance requir
 3. Close item 11 with a seven-question final-page regression test that preserves all question cells and the overall total.
 4. Complete item 12 visual, preview, PDF and print verification; resolve item 8's separate-move scope if applicable.
 5. Run the required full CI on the resulting code commit and re-audit before acceptance.
+
+
+## Handoff checkpoint — acceptance item 9 closed by editor integration evidence (2026-11-26)
+
+**Active branch:** `fix/e1-grade-grid-12-requirements`  
+**Production fix commit:** [`344533aeda9e9ff189b11cd985c809a9af68bf3b`](https://github.com/mmnmmn3232-stack/exam-editor-pro-build/commit/344533aeda9e9ff189b11cd985c809a9af68bf3b)  
+**Verified CI:** [Run 45810285576](https://github.com/mmnmmn3232-stack/exam-editor-pro-build/actions/runs/45810285576)
+
+### Root cause and correction
+
+The reorder path preserved the original question segments but bypassed remeasurement after the ordinal label changed. The page-flow planner therefore received stale segment heights. The production fix remeasures each segment after reorder, applies the new ordinal label to the first segment only, and passes the updated measurements into page flow while retaining segment identity, content, formatting, and grade metadata.
+
+### Verified evidence
+
+- The editor integration test exercises a multi-segment logical question through reflow, save, database close, and reopen.
+- It verifies both original segments remain on one physical page, with original IDs and content, `segmentIndex=[0,1]`, `segmentCount=[2,2]`, and grade 8 retained on the first segment only.
+- The grade grid exposes the logical question once with grade 8.
+- Reorder diagnostics record two pages: `[q5,q1,q2]` and `[q3,q4]`.
+- Run 45810285576 succeeded: Flutter analyze, **84 tests**, isolated SQLite close/reopen diagnostic, and Android APK build.
+- No APK Artifact was uploaded, in accordance with the owner's hold instruction.
+
+### Acceptance disposition
+
+**Item 9 is closed for its defined automated acceptance scope** on the direct editor integration evidence above. This does not close the twelve-item package.
+
+- Item 8 remains conditional on determining whether a separate manual move action exists and testing it if present.
+- Item 10 remains open pending end-to-end legacy `questionGrades` migration through editor save and database reopen.
+- Item 11 remains open pending the seven-question final-page regression proving all seven question cells and the overall total remain intact.
+- Item 12 remains open pending visual comparison across viewport/zoom sizes and preview, PDF export, and print verification.
+
+**Package status:** not fully accepted. No merge or APK Artifact publication is authorized by this checkpoint. Continue with items 10–12 (and resolve item 8's scope) against the acceptance matrix; do not weaken tests or requirements.
