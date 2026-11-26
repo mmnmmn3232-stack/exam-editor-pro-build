@@ -112,3 +112,32 @@ The source navigation flow also closes the question manager before pushing the q
 ### Documentation integrity note
 
 The files `PROJECT_HANDOFF_AND_AUDIT_REGISTER.md` and `PROJECT_AUDIT_REGISTER.md` currently contain imported records identifying a different repository (`Xhdkxnnd/exam-editor-pro`). They were not edited as part of this checkpoint and must not be treated as the authoritative current-build handoff without a separate reconciliation. This file is the build-repository-specific E1 handoff; this checkpoint records the active grade-grid test investigation without changing the E1 acceptance boundary.
+
+
+## Handoff checkpoint — complete test selection enabled (2026-11-26)
+
+**Active working branch:** `fix/e1-grade-grid-12-requirements`  
+**CI configuration commit:** `25fefc4fd1a806a165def03914c26c017b5feb64`  
+**Verified CI run:** [Run 45801890154](https://github.com/mmnmmn3232-stack/exam-editor-pro-build/actions/runs/45801890154)
+
+### Verified outcome
+
+- The workflow run completed with overall conclusion **success**.
+- The `verify` job succeeded: dependency resolution, Flutter analyze, the complete test-suite step, and Android debug APK build all passed.
+- The test step is explicitly named **Run the complete test suite (all acceptance tags included)**. The previous `--exclude-tags=acceptance-item-1` argument was removed; the command now runs `flutter test --reporter expanded --timeout 90s --concurrency=1` under an 8-minute process timeout.
+- The test log ends with **`00:48 +83: All tests passed!`** — 83 tests passed in this run.
+- The isolated SQLite diagnostic job also succeeded. Its log confirms the pending database write was released, close completed, the database reopened, and the saved document was found.
+- Android debug APK compilation succeeded; the log confirms `Built build/app/outputs/flutter-apk/app-debug.apk`.
+- The run's artifact listing is empty (**no uploaded APK artifact**). Successful compilation does not make the APK downloadable from the Actions run.
+- The earlier 82-test run excluded acceptance item 1; this new run does not exclude that tag.
+
+### Acceptance boundary — not yet closed
+
+This is strong evidence that the current full Flutter test suite, with all acceptance tags included, passes. It is **not by itself proof that all twelve acceptance requirements are fully implemented and adequately covered**. The count of 83 passing tests does not establish a one-to-one mapping to the twelve requirements. Keep final acceptance status open until the requirements-to-tests coverage is checked against the controlling acceptance document and any required manual/device checks are completed.
+
+### Next actions
+
+1. Reconcile each of the twelve acceptance requirements against the actual tests executed; identify any requirement without direct, meaningful coverage.
+2. If a downloadable APK is required, add/verify an explicit artifact-upload step in CI and confirm a non-empty artifact listing on a subsequent run.
+3. Continue the acceptance investigation without modifying production code or weakening the twelve requirements unless separately authorized.
+4. Do not merge or declare all twelve requirements accepted solely on the basis of this successful CI run.
