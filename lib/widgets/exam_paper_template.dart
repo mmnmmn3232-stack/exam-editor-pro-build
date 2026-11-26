@@ -56,8 +56,8 @@ class ExamPaperTemplate extends StatelessWidget {
             settings.semester,
             settings.academicYear,
             settings.instruction,
-            if (!isEnglishUi) 'السؤال',
-            if (!isEnglishUi) 'الدرجة',
+            if (!isEnglish) 'السؤال',
+            if (!isEnglish) 'الدرجة',
             settings.examTime,
             'مدير المدرسة: ${settings.managerName}',
             'معلم المادة: ${settings.teacherName}',
@@ -442,7 +442,7 @@ class _TemplateTextLayer extends CustomPainter {
       // The existing lower-strip side boxes receive labels only in the
       // Arabic application interface. Their measured bounds and artwork
       // remain unchanged; English UI leaves both boxes empty.
-      if (!isEnglishUi) ...[
+      if (!isEnglish) ...[
         _TemplateTextSlot(
           rect: const Rect.fromLTRB(492.828, 238.457, 551.837, 262.577),
           text: 'السؤال',
