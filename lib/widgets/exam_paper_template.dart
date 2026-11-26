@@ -336,12 +336,12 @@ class _TemplateTextLayer extends CustomPainter {
       pageNumber,
       totalPages: totalPages,
       questionCount: questionCount,
-      isEnglish: isEnglish,
-      questionTitle: settings.gradeQuestionTitle,
-      totalTitle: settings.gradeTotalTitle,
+      isEnglish: false,
+      questionTitle: 'السؤال',
+      totalTitle: 'المجموع',
       overallTitle: 'الدرجة الكلية',
-      questionMarkTitle: settings.gradeQuestionMarkTitle,
-      obtainedMarkTitle: settings.gradeObtainedMarkTitle,
+      questionMarkTitle: 'درجة السؤال',
+      obtainedMarkTitle: 'الدرجة المستحقة',
     );
     final gradeGridValues = ExamGradeGridLayout.valuesForPage(
       pageNumber,

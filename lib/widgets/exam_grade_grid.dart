@@ -29,7 +29,8 @@ class ExamGradeGridLayout {
     return math.min(questionCount, capacity).toInt();
   }
 
-  /// Row one: question ordinals, page subtotal, and (on the final page)
+  /// Row one is always Arabic, regardless of the surrounding UI language.
+  /// It contains question ordinals, page subtotal, and (on the final page)
   /// the whole-exam total. The five supported layouts are handled explicitly
   /// by the same page/finality rules.
   static List<String> labelsForPage(int pageNumber, {
@@ -55,7 +56,7 @@ class ExamGradeGridLayout {
     for (var slot = 0; slot < questionSlots; slot++) {
       final ordinal = firstOrdinal + slot;
       if (ordinal <= questionCount) {
-        labels[slot + 1] = ordinalWord(ordinal, isEnglish: isEnglish);
+        labels[slot + 1] = ordinalWord(ordinal, isEnglish: false);
       }
     }
 

@@ -141,6 +141,35 @@ void main() {
     expect(restored.questionGrades, [3, null, 4, 0]);
   });
 
+  test('score grid remains Arabic in English UI and final totals stay in fixed cells', () {
+    for (final questionCount in [8, 9, 11, 13]) {
+      final labels = ExamGradeGridLayout.labelsForPage(
+        2,
+        totalPages: 2,
+        questionCount: questionCount,
+        isEnglish: true,
+      );
+      expect(labels[1], 'الثامن');
+      expect(labels[7], 'المجموع');
+      expect(labels[8], 'الدرجة الكلية');
+      expect(labels[9], 'درجة السؤال');
+      expect(labels[18], 'الدرجة المستحقة');
+      expect(
+        ExamGradeGridLayout.cellRect(7).left,
+        greaterThan(ExamGradeGridLayout.cellRect(8).left),
+        reason: 'The subtotal cell must remain physically to the right of the overall-total cell.',
+      );
+      final grades = List<int?>.generate(questionCount, (index) => index + 1);
+      final values = ExamGradeGridLayout.valuesForPage(
+        2,
+        totalPages: 2,
+        questionGrades: grades,
+      );
+      expect(values[16], isNotEmpty, reason: 'Page subtotal remains in its fixed cell.');
+      expect(values[17], isNotEmpty, reason: 'Whole-exam total remains in its fixed cell.');
+    }
+  });
+
   test('approved score-grid geometry is unchanged and RTL ordered', () {
     final first = ExamGradeGridLayout.cellRect(0);
     final ninth = ExamGradeGridLayout.cellRect(8);
