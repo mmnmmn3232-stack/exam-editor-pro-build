@@ -1,5 +1,6 @@
 // ignore_for_file: deprecated_member_use
 
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
@@ -57,8 +58,20 @@ void main() {
 
         expect(tester.takeException(), isNull,
             reason: 'No render/layout exception at viewport $viewport.');
-        expect(controller.scale, greaterThan(0));
-        expect(controller.scale, lessThanOrEqualTo(1));
+        final expectedScale = math.min(
+          (viewport.width - 48) / 595,
+          (viewport.height - 48) / 842,
+        ).clamp(controller.minScale, 1.0).toDouble();
+        expect(controller.scale, closeTo(expectedScale, 0.0001),
+            reason: 'The A4 page must be refitted for viewport $viewport.');
+        expect(
+          controller.translation.dx,
+          closeTo((viewport.width - 595 * expectedScale) / 2, 0.001),
+        );
+        expect(
+          controller.translation.dy,
+          closeTo((viewport.height - 842 * expectedScale) / 2, 0.001),
+        );
 
         final renderObject =
             pageBoundaryKey.currentContext!.findRenderObject();
