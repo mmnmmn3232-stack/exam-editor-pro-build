@@ -169,9 +169,15 @@ void main() {
     debugPrint(
       '[E1-TRACE] $stage/route-before-pop '
       'route=${editorRoute.runtimeType} current=${editorRoute?.isCurrent} '
+      'transition=${editorRoute?.transitionDuration} '
+      'reverse=${editorRoute?.reverseTransitionDuration} '
+      'animation=${editorRoute?.animation?.status} '
       'canPop=${navigator.canPop()} '
       'questionManager=${find.text('إدارة أسئلة الامتحان').evaluate().length}',
     );
+    // Remove any active text caret so it cannot keep scheduling frames while
+    // the route's reverse transition is being observed.
+    FocusManager.instance.primaryFocus?.unfocus();
     await traced(
       '$stage/pop-editor-route',
       () async { navigator.pop(); },
@@ -182,6 +188,8 @@ void main() {
     debugPrint(
       '[E1-TRACE] $stage/after-frame-1 '
       'routeCurrent=${editorRoute?.isCurrent} '
+      'animation=${editorRoute?.animation?.status} '
+      'value=${editorRoute?.animation?.value} '
       'editorCount=${find.byType(ExamEditorPage).evaluate().length}',
     );
     await traced(
@@ -194,6 +202,20 @@ void main() {
       'editorCount=${find.byType(ExamEditorPage).evaluate().length}',
     );
     await traced('$stage/transition-frame-2', () => tester.pump());
+    debugPrint(
+      '[E1-TRACE] $stage/after-frame-2 '
+      'animation=${editorRoute?.animation?.status} '
+      'value=${editorRoute?.animation?.value} '
+      'editorCount=${find.byType(ExamEditorPage).evaluate().length}',
+    );
+    await traced('$stage/transition-extra-1000ms',
+        () => tester.pump(const Duration(milliseconds: 1000)));
+    debugPrint(
+      '[E1-TRACE] $stage/after-extra-1000ms '
+      'animation=${editorRoute?.animation?.status} '
+      'value=${editorRoute?.animation?.value} '
+      'editorCount=${find.byType(ExamEditorPage).evaluate().length}',
+    );
     expect(find.byType(ExamEditorPage), findsNothing);
   }
 
