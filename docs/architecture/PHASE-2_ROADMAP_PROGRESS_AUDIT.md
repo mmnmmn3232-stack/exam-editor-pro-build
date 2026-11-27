@@ -703,9 +703,9 @@ The editor's PDF export builds a visual PDF and adds `exam_editor_project.json` 
 | Two editor instances save same DocumentId | Last writer silently replaces earlier row | Base-revision compare-and-swap and conflict outcome |
 | Reopen after app restart | Model reloads from current row; no proof of asset integrity or last committed revision | Snapshot validation and asset-integrity reconciliation on load |
 
-### H. Revision, Snapshot and ReadHandle — proposed contract, not yet owner-approved
+### H. Revision, Snapshot and ReadHandle — owner-approved Document Core contract
 
-The following is a design direction for review; it is not an implementation finding or an already-approved decision:
+**Decision status:** Approved by the project owner on 2026-11-27. The nine directions below are normative architectural foundations for Document Core. Implementation details, concrete data structures, storage mechanisms, transaction boundaries, journal format, APIs and migration sequencing remain open to investigation and design. This approval does not authorize production-code or schema changes by itself.
 
 1. **DocumentRevision:** A monotonic per-document commit revision, independent of SQLite user_version and document schema_version. Every successful commit advances it exactly once; failed/conflicted commits do not.
 2. **Immutable DocumentSnapshot:** A deep-immutable value containing DocumentId, Revision, schema version, document metadata, ordered PageIds and element data, plus an immutable asset manifest. It must not expose mutable persistence lists.
@@ -717,7 +717,7 @@ The following is a design direction for review; it is not an implementation find
 8. **Backup consistency:** Backup export must capture a single committed document revision and the exact asset bytes named by its manifest. Restore must preflight all records/assets and resolve DocumentId conflicts before publishing any imported state; retries must be idempotent.
 9. **Recovery:** A durable operation journal or equivalent state machine must distinguish staged, committed, published and cleanup-pending work so interrupted operations can resume without duplicating IDs or assets.
 
-These proposed rules must be reconciled with the five owner-approved identity/migration guardrails above. No proposal here may weaken those guardrails without a documented and approved architectural exception.
+These nine approved rules operate together with, and do not supersede or weaken, the five owner-approved identity/migration guardrails above. All nine are normative constraints for subsequent Document Core design. Any later proposal or implementation that conflicts with any approved guardrail or any of these nine directions must record an explicit, justified architectural exception, identify affected invariants and data-loss/compatibility implications, and receive owner approval before adoption. Implementation details remain deliberately undecided until investigated and designed.
 
 ### I. Existing tests and CI evidence — all-branch focused review
 
@@ -750,8 +750,29 @@ The branch API returned 44 branches. Their recursive trees were inspected for st
 - [x] Trace Legacy import's sequential commit and reimport behavior.
 - [x] Inspect relevant storage/asset test files and historical CI runs across all 44 branches.
 - [ ] Owner review of the JSON compatibility policy and instruction-default discrepancy.
-- [ ] Owner review/approval of the proposed DocumentRevision, DocumentSnapshot, ReadHandle and Persist-Then-Publish contract.
+- [x] Owner review/approval of the nine-direction DocumentRevision, DocumentSnapshot, ReadHandle, commit/publication, asset, backup and recovery contract.
 - [ ] Reconcile the accepted contract with the remaining Part 1 requirements and complete final review.
 - [ ] Formal Part 1/10 closure.
 
-**Next action:** Review and decide the proposed Revision/Snapshot/ReadHandle contract and the required close/commit/asset-publication barriers. Do not implement, add tests, or run new tests until the existing-test and CI-history search rule is satisfied for the exact proposed coverage. Part 1/10 remains open.
+**Next action:** Complete the remaining Part 1 owner review of JSON compatibility policy and the instruction-default discrepancy, then reconcile the approved Document Core contract with all Part 1 requirements and perform the final review. Do not implement, add tests, or run new tests until the existing-test and CI-history search rule is satisfied for the exact proposed coverage. Part 1/10 remains open.
+
+
+## Owner Decision — Document Core Revision, Snapshot and ReadHandle Contract Approved (2026-11-27)
+
+The project owner explicitly approved the nine architectural directions in Section H as the normative foundation of Document Core:
+
+1. Monotonic per-document `DocumentRevision`, independent of database and document schema versions.
+2. Deep-immutable `DocumentSnapshot` carrying document identity, revision, schema version, metadata, ordered stable page identities/elements and an immutable asset manifest.
+3. Revision-bound `ReadHandle` shared by Preview, PDF, Backup and other readers.
+4. Base-revision compare-and-swap; stale writes return a conflict rather than silently replacing newer state.
+5. Persist-Then-Publish: validate and stage the candidate and assets, durably commit document/revision/manifest, then publish the snapshot.
+6. Publication barriers for close, export, backup and navigation so accepted writes are either committed and represented by a snapshot or explicitly reported as not committed.
+7. Stable asset identities, content hashes, explicit references, staged verification and safe post-commit reclamation.
+8. Backup consistency against one committed revision and its exact manifest bytes; whole-input preflight, conflict resolution before publication and idempotent restore retries.
+9. Durable recovery journal/state machine distinguishing staged, committed, published and cleanup-pending operations.
+
+**Scope of approval:** These are binding architectural directions. Concrete implementation details remain open to investigation and design; this decision does not select a database schema, API, journal representation, transaction implementation or migration sequence, and does not authorize production implementation.
+
+**Compatibility and enforcement:** This approval supplements the five previously approved identity/migration guardrails. Neither set may be weakened implicitly. Any conflict requires a documented architectural exception with rationale, affected invariants, data-loss and compatibility analysis, and explicit owner approval before adoption.
+
+**Evidence boundary:** Documentation/decision only. No production code, schema, tests or test runs are included in this change. Part 1/10 remains open pending the outstanding JSON compatibility and instruction-default owner reviews and final closure review.
