@@ -749,12 +749,12 @@ The branch API returned 44 branches. Their recursive trees were inspected for st
 - [x] Trace embedded PDF project and generic PDF asset restoration.
 - [x] Trace Legacy import's sequential commit and reimport behavior.
 - [x] Inspect relevant storage/asset test files and historical CI runs across all 44 branches.
-- [ ] Owner review of the JSON compatibility policy and instruction-default discrepancy.
+- [x] Owner review/approval of the JSON compatibility policy and instruction-default discrepancy.
 - [x] Owner review/approval of the nine-direction DocumentRevision, DocumentSnapshot, ReadHandle, commit/publication, asset, backup and recovery contract.
 - [ ] Reconcile the accepted contract with the remaining Part 1 requirements and complete final review.
 - [ ] Formal Part 1/10 closure.
 
-**Next action:** Complete the remaining Part 1 owner review of JSON compatibility policy and the instruction-default discrepancy, then reconcile the approved Document Core contract with all Part 1 requirements and perform the final review. Do not implement, add tests, or run new tests until the existing-test and CI-history search rule is satisfied for the exact proposed coverage. Part 1/10 remains open.
+**Next action:** Reconcile the approved JSON compatibility and instruction-default policies, the Document Core contract, and all Part 1 requirements during the final review. Do not implement, add tests, or run new tests until the existing-test and CI-history search rule is satisfied for the exact proposed coverage. Part 1/10 remains open.
 
 
 ## Owner Decision — Document Core Revision, Snapshot and ReadHandle Contract Approved (2026-11-27)
@@ -776,3 +776,34 @@ The project owner explicitly approved the nine architectural directions in Secti
 **Compatibility and enforcement:** This approval supplements the five previously approved identity/migration guardrails. Neither set may be weakened implicitly. Any conflict requires a documented architectural exception with rationale, affected invariants, data-loss and compatibility analysis, and explicit owner approval before adoption.
 
 **Evidence boundary:** Documentation/decision only. No production code, schema, tests or test runs are included in this change. Part 1/10 remains open pending the outstanding JSON compatibility and instruction-default owner reviews and final closure review.
+
+
+## Owner Decision — JSON Compatibility and Instruction Defaults Approved (2026-11-27)
+
+The project owner explicitly approved the JSON compatibility policy and the handling of the existing instruction-default discrepancy. These decisions are normative constraints for subsequent Document Core design and migration work.
+
+### A. JSON compatibility policy
+
+1. **Preserve unknown fields:** Unknown JSON keys must survive read/write round-trips at document, page, element and sheet-settings levels. A model read/write cycle must not silently discard data introduced by a newer or external producer.
+2. **Explicit backward migrations:** Every supported older document schema must pass through explicit, deterministic and repeatable migration steps. Migrations must preserve document meaning, identity and historical values.
+3. **Reject writes for future schemas:** If a document's `schema_version` is newer than the maximum version supported by the running application, the application must not deserialize it into the current model and then save it. It must report the unsupported-version condition and preserve the original serialized bytes unchanged.
+4. **Missing versus malformed values:** A missing optional field may receive its documented compatibility default. A present field with an invalid type or value must not silently receive that default; it must follow a defined validation/error or quarantine policy.
+5. **No silent reinterpretation of Schema v1:** Existing Schema v1 normalization and compatibility behavior must be retained as explicit historical rules. It must not be removed or reinterpreted implicitly by a later model refactor.
+6. **Independent version domains:** SQLite `user_version`, document `schema_version`, and the PDF embedded-attachment format version are separate version domains. None substitutes for, or implicitly advances, another.
+
+### B. Instruction default compatibility
+
+The current source has two distinct defaults, and the approved policy preserves their scope:
+
+- **New document construction:** use `أجب مستعينًا بالله على جميع الأسئلة الآتية:` (the constructor default).
+- **Schema v1 deserialization when `instruction` is absent or null:** retain the historical fallback `أجب مستعيناً بالله عن جميع الأسئلة الآتية:`.
+- **Explicit stored values:** preserve the stored value exactly, including an explicitly empty string; apply the fallback only when the field is absent or null.
+- **Future migration:** if a future schema changes this behavior, the migration must first materialize/preserve the applicable historical value so that migration does not silently rewrite existing documents.
+- **Implementation clarity:** when implementation work is authorized, represent these as separately named constants or equivalent explicit compatibility rules. Do not collapse them into one default merely to remove the textual discrepancy.
+
+### C. Evidence and scope
+
+These are owner-approved architectural and compatibility policies, not implementation approval. They do not authorize production-code changes, schema changes, test creation or test execution. Concrete unknown-field storage representation, validation error taxonomy, quarantine behavior and migration mechanics remain open for design. The existing source findings and test/CI evidence remain as recorded in the storage and all-branch review above.
+
+**Owner approval:** Explicitly granted on 2026-11-27 in the project conversation. Both policies are approved as written.
+
