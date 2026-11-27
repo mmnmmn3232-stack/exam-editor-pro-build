@@ -393,3 +393,70 @@ Phase 2 remains **OPEN** until every applicable Phase 2 closure criterion in thi
 The free public pilot rules remain: direct APK distribution only after the release and public-release gates pass; full editing access; no subscription or activation code; approximately 30 days as a planning target, extendable by the owner; no automatic expiry or fixed shutdown. The former 7–10-working-day dashboard estimate remains withdrawn.
 
 **No implementation or test result is implied by this approval or by this documentation update.** Record each item using the evidence vocabulary already defined in this roadmap.
+
+
+## Update — Document Identity & Import/Copy Decision Matrix (2026-11-27)
+
+**Workstream:** 3.13 — Document Core Contract  
+**Active gate:** Part 1/10 — Document Identity & Snapshot Contract  
+**Record status:** Source-audited decision baseline; owner approval and implementation are still pending. This record changes architecture documentation only. No production code, schema, tests, or CI runs were changed or created.
+
+### A. Identity invariants
+
+1. `DocumentId` is the stable identity of one logical document. Existing IDs must be preserved during migration, including existing `legacy-*` IDs. Do not silently mint a replacement ID for an existing document.
+2. `PageId` is a persisted identity independent of page position, content, or ordering. Reorder/move retains the PageId; deleting and recreating a page creates a new PageId.
+3. `ElementId` remains stable when an element is edited or moved within its owning document. A duplicated element receives a new ElementId.
+4. Page and element identity is scoped to the owning document. The durable composite identity is therefore (DocumentId, PageId) and (DocumentId, PageId, ElementId), unless a later approved contract explicitly requires globally unique IDs.
+5. `schemaVersion` describes serialized data shape; it is not a document revision. A separate monotonic `DocumentRevision` is required for committed document state and snapshot consistency.
+6. A migration must be idempotent: once an ID is assigned and persisted, later reads or retries must not generate another ID. Migration interruption must be safely retryable without partially publishing a document.
+
+### B. Import and copy decision matrix
+
+| Operation / condition | DocumentId decision | PageId / ElementId decision | Local-data policy |
+|---|---|---|---|
+| Backup import; same DocumentId and identical canonical snapshot plus asset manifest | Keep existing ID; treat as idempotent no-op | Preserve existing IDs | Do not rewrite the document or duplicate assets; verify/deduplicate assets by stable asset identity/checksum |
+| Backup import; same DocumentId but different snapshot | Do not silently replace | Incoming IDs remain attached to the incoming snapshot; remap only if importing as a copy | Default: keep local document and report conflict. Allow replace only after explicit confirmation. Allow import-as-copy with a new DocumentId and fresh PageId/ElementId values |
+| Backup import; DocumentId not present locally | Preserve incoming DocumentId | Preserve incoming PageId/ElementId if valid and unique within the document; assign missing IDs once during migration | Import as a new document; asset installation and document publication must be atomic or safely recoverable |
+| Legacy import; first import of a source identity | Preserve current compatibility form `legacy-<legacyId>` | Assign and persist PageIds once; preserve existing ElementIds where present, assign missing IDs once | Import as a new document. Record source identity and import fingerprint/migration state so retries do not create duplicates |
+| Legacy reimport; same source identity and unchanged source fingerprint | Keep existing DocumentId | Keep all already persisted PageIds and ElementIds | No-op; do not rewrite local content or duplicate assets |
+| Legacy reimport; same source identity but source changed or local document was edited | Keep existing DocumentId for the existing local document | Keep existing local IDs; do not rebuild identities in place | Default: preserve local document and report a conflict/update candidate. Replace only by explicit confirmation; alternatively import as a new copy with a new DocumentId and newly assigned PageIds/ElementIds |
+| Copy an entire document | Generate a new DocumentId | Generate fresh PageIds and ElementIds for the copy; remap all internal references | Original remains unchanged. Immutable assets may be shared by AssetId; mutable/derived assets require explicit copy-on-write semantics |
+| Copy/duplicate a page within a document | Keep DocumentId | Generate a new PageId and fresh ElementIds for every copied element; remap page-local references | Original page remains unchanged; preserve content, formatting and valid asset references |
+| Move/reorder a page within a document | Keep DocumentId | Preserve PageId and all ElementIds | Change ordering only; identity and content do not change |
+
+**Fingerprint definition:** The canonical snapshot fingerprint must cover normalized document data and the referenced asset manifest, not transient file paths, timestamps, or serialization key order. The exact canonicalization/hash algorithm remains an implementation-level decision for the later Commit/Assets contracts.
+
+**Legacy mapping constraint:** Do not derive a PageId from the current list index or assume one legacy page maps to one new ExamPage. The current importer can redistribute questions and create pages. Persist a migration mapping keyed by stable legacy source identity and a stable source-page/partition identity; if the source does not expose a stable page identity, persist the generated mapping on first import and reuse it on retries. Never infer page identity from page number alone.
+
+### C. Conflict and recovery rules
+
+- Conflict detection must occur before destructive replacement and before publishing the imported document.
+- The default conflict outcome is non-destructive: keep local data and surface the incoming snapshot as a conflict.
+- Explicit replace must be transactional across the document record and asset references; orphan cleanup must not delete assets still referenced by another document.
+- Import-as-copy must remap DocumentId, PageId, ElementId, and every internal reference consistently.
+- A failed/interrupted import must either leave the prior committed document intact or be resumable from a durable import journal. It must not expose a half-restored document.
+- Repeated import of the same backup/legacy source must not create duplicate assets or reset local edits silently.
+
+### D. Evidence and current implementation gap
+
+Source inspection established the following current behavior:
+- Backup import reconstructs the incoming document and saves it using SQLite `ConflictAlgorithm.replace`; a matching DocumentId therefore replaces the local row.
+- Backup assets are written before the document save, so failure/duplicate-import cleanup and atomicity are not established by the current path.
+- Legacy import uses `legacy-<legacyId>`, and the importer explicitly documents same-ID reimport as replacement. It rebuilds pages from legacy content and sets `createdAt` to the current import time.
+- `ExamPage` currently has no persisted PageId field and its map serialization does not read/write `page_id`.
+- Existing tests cover model serialization, legacy fixtures and SQLite reopen behavior, but do not establish Backup conflict policy, safe Legacy reimport after local edits, PageId migration stability, or import atomicity.
+
+Repository review covered the 44 branches enumerated in the current branch inventory for the relevant model/data/test paths. The source variants reviewed did not establish an implemented PageId contract or an import-conflict protection contract. No test was created or run as part of this audit.
+
+### E. Part 1/10 status and next gate
+
+- [x] Trace the five requested import/copy scenarios against current source behavior.
+- [x] Record a non-destructive default conflict policy and identity rules for copies.
+- [x] Record legacy migration constraints, including page repartitioning and retry stability.
+- [ ] Owner review/approval of this decision baseline.
+- [ ] Complete the JSON/model compatibility matrix: Document, Page, Element, SheetSettings, schema versions, defaults, unknown fields, round-trip and deep immutability.
+- [ ] Complete storage/restore and revision/snapshot/read-handle contracts.
+- [ ] Reconcile test/CI evidence across branches and resolve architecture-document terminology.
+- [ ] Final Part 1 review and formal closure.
+
+**Next action:** Continue with the JSON/model compatibility matrix. Do not modify production code, add tests, or run tests until the all-branch existing-test and CI-history search required by the project rule is complete.
