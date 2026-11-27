@@ -845,3 +845,40 @@ The following remain open for later design and do not constitute evidence of imp
 
 **Part 1/10 is not closed.** The approved foundations are internally aligned at the contract level, but the detailed identity/import/copy matrix still needs owner approval. No production code, database schema, tests or test runs were changed or performed in this final review. Formal closure must wait for the remaining owner decision and a final confirmation that the approved matrix is the authoritative Part 1 contract.
 
+
+
+## Owner Decision — Identity, Import, Migration, Copy and Conflict Matrix Approved; Part 1/10 Closed (2026-11-27)
+
+**Workstream:** 3.13 — Document Core Contract  
+**Gate:** Part 1/10 — Document Identity & Snapshot Contract  
+**Decision:** The project owner explicitly approved all five remaining identity/import/copy semantics in the final contract review. The approval is recorded below as the authoritative completion of the outstanding owner decision.
+
+### A. Approved identity and import/copy semantics
+
+1. **Element identity:** An element retains its `ElementId` through editing and movement. Duplicating an element creates a new `ElementId`. The durable composite identity is `(DocumentId, PageId, ElementId)`.
+2. **Backup identity outcomes:** If `DocumentId`, canonical snapshot content and asset-manifest fingerprint match, importing is an idempotent no-op. If the document is not present locally, preserve valid incoming IDs and assign any missing IDs exactly once.
+3. **Legacy migration:** Preserve existing `ElementId` values where present. Persist a stable mapping from legacy source identity to generated pages/partitions. Distinguish unchanged reimport from changed source and locally edited content; do not silently overwrite local edits.
+4. **Copy semantics:** Copying a document generates new `DocumentId`, `PageId` and `ElementId` values and remaps internal references. Copying a page retains `DocumentId` but generates a new `PageId` and new IDs for its elements. Immutable assets may be shared; mutable or derived assets require copy-on-write.
+5. **Conflict resolution:** Keep the local document by default. Replacement requires explicit confirmation. Importing as a separate copy is allowed with a new identity and consistently remapped references.
+
+These five decisions supplement and do not weaken the five previously approved identity/migration guardrails, the nine approved Document Core revision/snapshot/read-handle directions, or the approved JSON and instruction-default compatibility policy. All are normative architectural constraints. Any proposed deviation requires a documented exception, impact analysis and explicit owner approval before adoption.
+
+### B. Formal Part 1/10 closure review
+
+The final review record and the evidence inventory above establish that the Part 1 investigation has covered:
+
+- document, page and element identity, import/reimport, migration, copy and conflict semantics;
+- JSON/schema compatibility, unknown-field preservation, malformed-versus-missing values and historical instruction defaults;
+- save/open/close, backup/restore, asset lifecycle, interruption and recovery windows;
+- DocumentRevision, immutable DocumentSnapshot, ReadHandle, compare-and-swap and publication barriers;
+- relevant existing tests and CI evidence across the 44 branches inspected, with branch-specific evidence kept separate from current-main implementation status.
+
+**Disposition: Part 1/10 — Document Identity & Snapshot Contract is formally CLOSED at the architecture/research and owner-decision level.**
+
+Closure does **not** mean the current production implementation conforms, nor does it authorize implementation. The following remain deliberately deferred to their relevant design/implementation gates: concrete ID-generation and canonical-fingerprint algorithms; extension-data representation and validation/quarantine mechanics; migration mapping/journal representation; persistence schema and transaction boundaries; asset registry/reference accounting and copy-on-write mechanics; recovery-journal format; APIs; and executable acceptance tests.
+
+**Evidence boundary:** Documentation and owner decisions only. No production code, database schema or tests were modified or created, and no tests or CI workflows were run for this closure. Historical test/CI results remain attributed only to the branches and commits where they ran. The standing rule remains in force: before creating or running any test, search all repository branches and inspect existing test/CI evidence.
+
+### C. Next gate
+
+Proceed to the next Part 2/10 investigation in the approved roadmap sequence. Keep Phase 2 open; closing Part 1/10 does not close Phase 2, authorize Phase 3, or imply that any engine or production implementation is complete.
