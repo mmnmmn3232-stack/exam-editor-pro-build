@@ -575,3 +575,29 @@ Repository review covered the 44 branches enumerated in the current branch inven
 - [ ] Formal Part 1 review and closure.
 
 **Next action:** Complete the storage/restore and snapshot consistency matrix, then reconcile the architecture contract language. No production changes, new tests, or test execution are authorized by this research record.
+
+
+## Owner Decision — Identity & Migration Guardrails Approved (2026-11-27)
+
+**Workstream:** 3.13 — Document Core Contract  
+**Gate:** Part 1/10 — Document Identity & Snapshot Contract  
+**Decision status:** Owner-approved architectural guardrails. This approval establishes the design constraints; it does not claim that the current implementation conforms.
+
+The owner approved the following five rules as fixed reference constraints for the remaining Part 1 investigation and subsequent Document Core decisions:
+
+1. **Backup import conflict safety:** A backup import must never silently replace a locally existing document when the same DocumentId carries different content. The import flow must make an explicit choice among retaining the local document, replacing it only with informed owner approval, or importing the incoming document as a separate copy with new identity.
+2. **Legacy reimport protection:** First import must be distinguished from reimport of a source previously imported and subsequently edited locally. Reimport is not authorization to erase local changes; source identity/fingerprint and local-change state must inform conflict handling.
+3. **Stable PageId:** Every page must have a persistent identity stored with its page data. PageId must not be derived from page position or regenerated during reorder, read, retry, or migration. A copied page receives a new PageId; a moved/reordered page retains its existing PageId.
+4. **Copy and asset lifecycle safety:** Document/page copy operations must apply the agreed identity rules, and asset writes must be coordinated with document persistence. Failed or repeated imports must not accumulate unreferenced/orphaned assets; cleanup must not delete assets still referenced by another document or page.
+5. **Idempotent migration:** Migration must be safely repeatable and resumable. Once an identity has been assigned and persisted, subsequent migration attempts must preserve it rather than generate a replacement.
+
+### Enforcement rule
+
+These five guardrails are normative constraints for the Document Core design. Any later proposal or implementation that conflicts with one of them must record an explicit, justified architectural exception, including the affected invariant, reason, data-loss/compatibility implications, and approval before adoption. An undocumented deviation is not acceptable.
+
+### Evidence boundary and current status
+
+- This is an approved architectural decision, not evidence of implementation.
+- The previously recorded source findings remain unchanged: current Backup persistence can replace a same-ID row; Legacy reimport currently follows a replacement path; ExamPage has no persisted PageId; and asset writes precede document persistence without established atomic cleanup.
+- No production code, database schema, or tests were changed or executed as part of this decision record.
+- The storage/restore and revision/snapshot/read-handle investigation remains open. Part 1/10 is not closed.
