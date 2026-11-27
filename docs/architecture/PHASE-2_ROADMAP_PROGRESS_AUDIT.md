@@ -752,10 +752,11 @@ The branch API returned 44 branches. Their recursive trees were inspected for st
 - [x] Inspect relevant storage/asset test files and historical CI runs across all 44 branches.
 - [x] Owner review/approval of the JSON compatibility policy and instruction-default discrepancy.
 - [x] Owner review/approval of the nine-direction DocumentRevision, DocumentSnapshot, ReadHandle, commit/publication, asset, backup and recovery contract.
-- [ ] Reconcile the accepted contract with the remaining Part 1 requirements and complete final review.
+- [x] Complete the final cross-review of the approved identity guardrails, JSON policy, storage/restore findings, snapshot contract and all-branch evidence.
+- [ ] Owner review/approval of the remaining detailed identity/copy semantics in the decision matrix.
 - [ ] Formal Part 1/10 closure.
 
-**Next action:** Reconcile the approved JSON compatibility and instruction-default policies, the Document Core contract, and all Part 1 requirements during the final review. Do not implement, add tests, or run new tests until the existing-test and CI-history search rule is satisfied for the exact proposed coverage. Part 1/10 remains open.
+**Next action:** Obtain owner review of the remaining detailed identity/copy semantics listed in the final review below. Part 1/10 remains open until that approval and formal closure.
 
 
 ## Owner Decision — Document Core Revision, Snapshot and ReadHandle Contract Approved (2026-11-27)
@@ -807,4 +808,40 @@ The current source has two distinct defaults, and the approved policy preserves 
 These are owner-approved architectural and compatibility policies, not implementation approval. They do not authorize production-code changes, schema changes, test creation or test execution. Concrete unknown-field storage representation, validation error taxonomy, quarantine behavior and migration mechanics remain open for design. The existing source findings and test/CI evidence remain as recorded in the storage and all-branch review above.
 
 **Owner approval:** Explicitly granted on 2026-11-27 in the project conversation. Both policies are approved as written.
+
+
+
+## Part 1/10 — Final Contract Review (2026-11-27)
+
+### Review coverage
+
+The final review cross-checked the identity/import/copy decision matrix, the five approved identity and migration guardrails, the JSON/model compatibility inventory, the approved JSON and instruction-default policies, the save/restore/asset failure analysis, the nine approved Document Core snapshot directions, and the relevant existing test/CI evidence found across the 44 inspected branches.
+
+### Confirmed and owner-approved foundations
+
+- The five identity/migration guardrails are approved and normative.
+- The nine DocumentRevision, immutable DocumentSnapshot, ReadHandle, compare-and-swap, Persist-Then-Publish, publication barrier, asset lifecycle, backup consistency and recovery directions are approved and normative.
+- The JSON compatibility policy is approved: preserve unknown fields; use explicit repeatable backward migrations; do not write future unsupported schemas; distinguish missing from malformed values; retain Schema v1 historical interpretation; and keep database, document and PDF attachment version domains independent.
+- The constructor instruction default and the Schema v1 missing/null-field fallback are explicitly distinct and approved. Explicit stored values, including an empty string, remain unchanged.
+- Current-main implementation gaps and historical branch-specific test/CI evidence are recorded separately from approved target architecture. No test is claimed to have been run on the basis of another branch's CI.
+
+### Remaining owner decision blocking closure
+
+The five guardrails do not by themselves approve every detailed rule in the broader identity/import/copy matrix. The following remaining matrix semantics still require explicit owner review:
+
+1. **Element identity:** retain ElementId across edits and moves; mint a new ElementId for a duplicated element; define the durable identity scope as (DocumentId, PageId, ElementId).
+2. **Backup identity outcomes:** identical DocumentId plus identical canonical snapshot and asset manifest is an idempotent no-op; a previously unseen DocumentId is imported with valid incoming IDs preserved and missing IDs assigned once.
+3. **Legacy mapping:** preserve existing ElementIds where present; persist a stable source-to-page/partition mapping where the legacy source lacks stable page identity; use source identity/fingerprint to distinguish unchanged reimport from changed source or locally edited content.
+4. **Copy semantics:** copying a whole document creates new DocumentId, PageIds and ElementIds and remaps internal references; copying a page keeps DocumentId but creates a new PageId and new ElementIds; immutable assets may be shared by AssetId while mutable/derived assets require explicit copy-on-write behavior.
+5. **Conflict alternatives:** where an incoming backup or legacy source conflicts with a local document, retain local state by default; replace only after explicit confirmation; or import as a separate copy with remapped identity.
+
+These are architectural identity and data-preservation decisions, not merely implementation details. They remain unapproved as a complete matrix even though overlapping safety principles are already covered by the five approved guardrails.
+
+### Deliberately deferred implementation design
+
+The following remain open for later design and do not constitute evidence of implementation: extension-data storage representation; exact malformed-value error/quarantine taxonomy; canonical fingerprint/hash algorithm; concrete PageId/ElementId generation; migration journal and mapping representation; revision persistence schema; immutable collection implementation; asset registry/reference accounting; transaction boundaries; recovery-journal format; and public APIs. Any implementation or test work remains subject to the all-branch existing-test and CI-history search rule.
+
+### Final disposition
+
+**Part 1/10 is not closed.** The approved foundations are internally aligned at the contract level, but the detailed identity/import/copy matrix still needs owner approval. No production code, database schema, tests or test runs were changed or performed in this final review. Formal closure must wait for the remaining owner decision and a final confirmation that the approved matrix is the authoritative Part 1 contract.
 
