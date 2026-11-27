@@ -399,7 +399,7 @@ The free public pilot rules remain: direct APK distribution only after the relea
 
 **Workstream:** 3.13 — Document Core Contract  
 **Active gate:** Part 1/10 — Document Identity & Snapshot Contract  
-**Record status:** Source-audited decision baseline; owner approval and implementation are still pending. This record changes architecture documentation only. No production code, schema, tests, or CI runs were changed or created.
+**Record status:** Source-audited identity decision baseline. The five identity/migration guardrails have separate explicit owner approval; the remaining detailed identity/copy semantics in this matrix still require owner review. This record changes architecture documentation only. No production code, schema, tests, or CI runs were changed or created.
 
 ### A. Identity invariants
 
@@ -453,13 +453,14 @@ Repository review covered the 44 branches enumerated in the current branch inven
 - [x] Trace the five requested import/copy scenarios against current source behavior.
 - [x] Record a non-destructive default conflict policy and identity rules for copies.
 - [x] Record legacy migration constraints, including page repartitioning and retry stability.
-- [ ] Owner review/approval of this decision baseline.
-- [ ] Complete the JSON/model compatibility matrix: Document, Page, Element, SheetSettings, schema versions, defaults, unknown fields, round-trip and deep immutability.
-- [ ] Complete storage/restore and revision/snapshot/read-handle contracts.
-- [ ] Reconcile test/CI evidence across branches and resolve architecture-document terminology.
-- [ ] Final Part 1 review and formal closure.
+- [ ] Owner review/approval of the remaining identity/copy semantics in this decision baseline (beyond the five already-approved guardrails).
+- [x] Complete the JSON/model compatibility inventory and obtain owner approval of the compatibility and instruction-default policies.
+- [x] Complete storage/restore and revision/snapshot/read-handle contract investigation and obtain owner approval of the nine Document Core directions.
+- [x] Reconcile relevant existing test/CI evidence across all 44 inspected branches; no new tests were created or run.
+- [ ] Resolve the remaining identity-matrix approval and perform final Part 1 review.
+- [ ] Formal Part 1/10 closure.
 
-**Next action:** Continue with the JSON/model compatibility matrix. Do not modify production code, add tests, or run tests until the all-branch existing-test and CI-history search required by the project rule is complete.
+**Next action:** Obtain owner review of the remaining identity/copy semantics, then complete the final Part 1 review. No production changes, new tests, or test execution are authorized by this research record.
 
 
 ## Update — JSON and Model Compatibility Matrix (2026-11-27)
@@ -467,7 +468,7 @@ Repository review covered the 44 branches enumerated in the current branch inven
 **Workstream:** 3.13 — Document Core Contract  
 **Gate:** Part 1/10 — Document Identity & Snapshot Contract  
 **Baseline inspected:** `main`, `lib/models/exam_document.dart`, `lib/data/exam_database.dart`, and the existing model/legacy fixture tests.  
-**Record status:** Source-derived compatibility inventory. Proposed contract rules below require owner review; no application code or schema was changed.
+**Record status:** Source-derived compatibility inventory. The JSON compatibility and instruction-default policies are owner-approved in the decision section below; implementation mechanics remain open. No application code or schema was changed.
 
 ### A. Storage layers — do not conflate versions
 
@@ -569,12 +570,12 @@ Repository review covered the 44 branches enumerated in the current branch inven
 - [x] Inventory row-level and nested JSON fields in the current main model.
 - [x] Record defaults, required values, legacy normalization and decimal geometry behavior.
 - [x] Record unknown-field loss and deep-mutability gaps.
-- [ ] Owner review of the proposed compatibility policy and the instruction-default discrepancy.
-- [ ] Complete storage/restore, asset, revision, snapshot and read-handle matrix.
-- [ ] Complete all-branch test/CI evidence reconciliation before any new test or execution.
-- [ ] Formal Part 1 review and closure.
+- [x] Owner review/approval of the JSON compatibility policy and instruction-default discrepancy.
+- [x] Complete storage/restore, asset, revision, snapshot and read-handle investigation.
+- [x] Complete all-branch test/CI evidence reconciliation; no new test or execution was performed.
+- [ ] Final Part 1 review and closure.
 
-**Next action:** Complete the storage/restore and snapshot consistency matrix, then reconcile the architecture contract language. No production changes, new tests, or test execution are authorized by this research record.
+**Next action:** Resolve remaining identity/copy semantics approval and complete the final Part 1 review. No production changes, new tests, or test execution are authorized by this research record.
 
 
 ## Owner Decision — Identity & Migration Guardrails Approved (2026-11-27)
@@ -775,7 +776,7 @@ The project owner explicitly approved the nine architectural directions in Secti
 
 **Compatibility and enforcement:** This approval supplements the five previously approved identity/migration guardrails. Neither set may be weakened implicitly. Any conflict requires a documented architectural exception with rationale, affected invariants, data-loss and compatibility analysis, and explicit owner approval before adoption.
 
-**Evidence boundary:** Documentation/decision only. No production code, schema, tests or test runs are included in this change. Part 1/10 remains open pending the outstanding JSON compatibility and instruction-default owner reviews and final closure review.
+**Evidence boundary:** Documentation/decision only. No production code, schema, tests or test runs are included in this change. The JSON compatibility and instruction-default owner reviews are now complete. Part 1/10 remains open pending owner review of the remaining identity/copy semantics matrix and final closure review.
 
 
 ## Owner Decision — JSON Compatibility and Instruction Defaults Approved (2026-11-27)
