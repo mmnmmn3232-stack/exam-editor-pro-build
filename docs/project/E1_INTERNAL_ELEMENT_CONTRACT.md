@@ -252,3 +252,13 @@ Full production E1 interaction and E6 image lifecycle remain Phase 3 responsibil
 ---
 
 **Next design artifact:** `E1_COORDINATE_SYSTEM_AND_CAMERA_CONTRACT.md` — define canonical page-space units, viewport transforms, inverse transforms, focal zoom, fit behavior, zoom limits, pan clamping, and isolated mathematical acceptance tests. Do not start that work by changing production code.
+
+## 13. Coordinate conversion dependency
+
+The independent mathematical camera contract is:
+
+`docs/project/E1_COORDINATE_SYSTEM_AND_CAMERA_CONTRACT.md`
+
+This element contract does not define page units, viewport transforms, zoom, pan, fit, or pan clamping. Element adapters and interaction code must consume one shared, approved page-to-viewport/inverse-transform implementation. They must not duplicate or approximate camera mathematics.
+
+No element hit-testing/gesture integration may proceed on assumed coordinate conventions. The canonical-unit/axis decisions and isolated transform/camera tests must first pass their explicit approval and verification gates.
