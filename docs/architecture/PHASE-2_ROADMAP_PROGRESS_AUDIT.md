@@ -601,3 +601,157 @@ These five guardrails are normative constraints for the Document Core design. An
 - The previously recorded source findings remain unchanged: current Backup persistence can replace a same-ID row; Legacy reimport currently follows a replacement path; ExamPage has no persisted PageId; and asset writes precede document persistence without established atomic cleanup.
 - No production code, database schema, or tests were changed or executed as part of this decision record.
 - The storage/restore and revision/snapshot/read-handle investigation remains open. Part 1/10 is not closed.
+
+
+## Update — Storage, Restore, Asset and Snapshot-Consistency Matrix (2026-11-27)
+
+**Workstream:** 3.13 — Document Core Contract  
+**Gate:** Part 1/10 — Document Identity & Snapshot Contract  
+**Source baseline:** `main` at `b6891bcc6a170054e3eb06b58f01e95f0078a299` before this documentation update.  
+**Scope:** Save/open/close/reopen, Backup export/import, PDF project attachment restore, Legacy import, assets, interruption windows, revision/snapshot consistency, and existing test/CI evidence.  
+**Change boundary:** Investigation and documentation only. No production code, database schema, tests, or manual test execution.
+
+### A. Current document lifecycle — source-derived findings
+
+| Lifecycle stage | Current main behavior | Consistency / failure finding |
+|---|---|---|
+| Create | Home creates a UUID DocumentId, saves the new document, then opens the editor | The initial empty document is persisted before editing begins |
+| Open | Home loads all rows through `ExamDatabase.all()`; the selected in-memory model is passed to the editor | No revision token or read handle is attached to the opened model; the editor starts from the list snapshot |
+| Edit | Editor copies the page list into mutable state and retains settings/language separately | There is no immutable DocumentSnapshot boundary or revision binding |
+| Save | Editor serializes the complete current document and calls SQLite `insert` with `ConflictAlgorithm.replace` | Same-ID writes replace the row; no compare-and-swap, stale-base detection, revision increment, or conflict result exists |
+| Overlapping save requests | Editor uses `_saving` and `_saveQueued`; a request arriving during a save sets a flag and returns | The first save is not a revision-bound commit. If the editor is disposed before the first save returns, the `!mounted` return occurs before the queued follow-up save, so queued edits can be lost |
+| Editor disposal / app close | Main editor `dispose()` disposes controllers/focus nodes; no save barrier or navigation-pop guard is present | Disposal does not await a pending or queued save. Main `ExamDatabase` has no public close/drain method |
+| Reopen | A later `all()` query reconstructs models from SQLite rows | Existing serialization tests establish model/row round-trip, not a formal crash-recovery or revision-consistency contract |
+
+**Relevant source:** `lib/data/exam_database.dart`, `lib/models/exam_document.dart`, `lib/features/editor/exam_editor_page.dart`, `lib/features/exams/exam_home_page.dart`.
+
+### B. SQLite persistence and atomicity boundary
+
+- Main uses database file `professional_exam_editor_v1.db`, SQLite user_version 2, and the `exams` table. Document `schema_version` remains a separate field; neither is a document revision.
+- `ExamDatabase.save()` performs one row insert with `ConflictAlgorithm.replace`. This is not a multi-resource transaction covering external asset files.
+- `all()` queries the rows ordered by `created_at DESC`; there is no explicit read transaction spanning the later asset reads performed by Backup export.
+- Main has no `close()`, active-write counter, in-flight-open coordination, or drain barrier.
+- No `revision`, `updated_at`, base-revision, commit token, or per-document write history is stored.
+- The SQLite v2 migration only adds the `grade` column. It does not add PageId, revision metadata, asset references, or import journals.
+
+**Conclusion:** SQLite row replacement is the current persistence mechanism, not a Document Core commit protocol. A single row write does not make the row and filesystem assets atomic as one unit.
+
+### C. Backup export matrix
+
+| Step | Current behavior | Risk / gap |
+|---|---|---|
+| Select documents | Calls `ExamDatabase.instance.all()` and materializes every document | No explicit revision/snapshot token is captured |
+| Collect page assets | Reads `image` and `pdf_background` file paths and embeds bytes as Base64 | A missing page asset throws; assets may change between row read and file read |
+| Collect logo | Embeds logo bytes only if the referenced file exists | A missing logo is silently left as its original absolute path, so the backup may not be portable |
+| Build payload | Writes backup format version 1, export timestamp and document rows | No per-document revision, asset manifest, content hash, or source fingerprint |
+| Write file | Writes one timestamp-named JSON file with `flush: true` | No staged/atomic rename protocol or export journal is evidenced |
+| Share | Calls the platform share sheet after file creation | Share cancellation/failure does not remove the generated backup file |
+
+**Consistency finding:** The document rows are read first, then referenced assets are read asynchronously. There is no guarantee that the asset bytes correspond to the exact document revision represented by the rows if an asset is replaced or removed during export.
+
+### D. Backup import / restore matrix
+
+| Step | Current behavior | Interruption or repeat-import consequence |
+|---|---|---|
+| Validate envelope | Checks format, version 1, and that documents is a list | Per-document validation is performed incrementally, not as a complete preflight of the entire backup |
+| Prepare directories | Creates Images, ImportedPdf/PageImages and Branding directories | Directories remain even if import later fails |
+| Restore page assets | Decodes and writes each asset to a new timestamp/import-index-based path before saving its document | A later parse/write/save failure can leave files that no committed document references |
+| Restore logo | Writes a new logo file when the backup value has the backup-image marker | Repeated import creates new copies; no content-hash deduplication or reference tracking |
+| Save document | Rewrites `document_json` with local paths, parses the model, and saves one document at a time | A same-ID different-content row is silently replaced; there is no all-backup transaction |
+| Continue / return | Increments imported count only after each document save | If a later document fails, earlier documents remain committed while the caller receives an error; the restore is partially applied |
+| Retry | Starts a fresh import and generates fresh asset names | Retrying the same backup can duplicate assets even where the document content is identical |
+
+Additional observations:
+- The importer sanitizes the original filename with `basename`, but asset identity is still represented by a local path embedded in document JSON.
+- No asset registry, reference count, checksum verification, deduplication key, restore journal, staging directory cleanup, or orphan collector is present in this main path.
+- A malformed later document can fail after assets and earlier documents have already been written.
+- No conflict check compares the incoming DocumentId and content against the local row before saving.
+
+### E. PDF project attachment and generic PDF import
+
+The editor's PDF export builds a visual PDF and adds `exam_editor_project.json` as an embedded attachment. The payload contains the document row map and a map of asset paths to Base64 bytes.
+
+- During export, page image/PDF-background assets and the custom logo are embedded only when their files exist. Missing files are omitted from the asset map while their original paths remain in the document payload.
+- During embedded-project restore, a unique `RestoredAssets/<UUID>` directory is created and decoded assets are written before the restored document is returned to the editor and saved.
+- If asset decoding, model parsing, or the later SQLite save fails, the created directory/files are not cleaned up by a compensating action.
+- If an expected asset key is absent from the attachment, the old path is left in the document instead of failing restore with a missing-asset error.
+- Generic PDF import copies the original PDF to `ImportedPdf/Originals`, renders page backgrounds into `ImportedPdf/PageImages`, and saves the model only after extraction completes. A rendering/extraction failure after earlier page images were written leaves those files behind.
+- The imported PDF original is retained independently of whether the document save eventually succeeds; no reference/deletion policy is evidenced.
+
+**Important boundary:** The existing `PDF embedded project attachment survives save and reopen` test checks the PDF library's attachment round-trip, not end-to-end app restore, asset completeness, or transactional persistence.
+
+### F. Legacy import and partial-commit behavior
+
+- Legacy import writes the selected old database bytes to a temporary file, reads legacy rows and preferences, constructs each current document, and saves each row sequentially.
+- Each generated document uses `legacy-<legacyId>`; the code comment explicitly describes same-ID reimport as replacement.
+- If a later legacy row contains malformed question JSON or a later save fails, previously saved documents remain committed. The temporary legacy database is removed in `finally`, but there is no transaction spanning all imported documents.
+- Legacy import does not currently persist a source fingerprint, import mapping ledger, last-import state, or local-edit marker.
+- Reimport regenerates the page collection from the source and resets `createdAt` to the current time. This can overwrite local edits and change the apparent ordering in the home list.
+- Legacy source pages may be repartitioned based on generated content height; therefore old page position cannot serve as stable page identity.
+
+### G. Failure-window matrix
+
+| Failure point | Current observable outcome / risk | Required contract direction |
+|---|---|---|
+| Process stops during editor save | SQLite may contain the previous committed row or the new row; no revision/history distinguishes the user's latest intended edit | Durable commit result and explicit pending-save barrier |
+| Editor is popped while save is active | No main navigation guard; disposal can prevent a queued follow-up save | Close/navigation must await all accepted writes and queued edits |
+| Asset write succeeds, DB save fails | Orphan file remains | Stage assets; publish only after document commit; compensating cleanup/recovery journal |
+| DB row commits, asset missing or deleted | Document points to an unavailable path | Validate asset manifest before commit and retain assets by stable identity/reference |
+| Restore fails on document N | Earlier documents may already be committed; assets for current/earlier docs may remain | Whole-backup preflight and an explicit atomic or resumable batch protocol |
+| Same backup imported twice | New asset files are created; same-ID rows replaced | Idempotency key/content hash and reuse of existing asset identities |
+| Two exports overlap with edits | Row snapshot and asset bytes may represent different moments | Capture immutable document+asset snapshot at one revision |
+| Two editor instances save same DocumentId | Last writer silently replaces earlier row | Base-revision compare-and-swap and conflict outcome |
+| Reopen after app restart | Model reloads from current row; no proof of asset integrity or last committed revision | Snapshot validation and asset-integrity reconciliation on load |
+
+### H. Revision, Snapshot and ReadHandle — proposed contract, not yet owner-approved
+
+The following is a design direction for review; it is not an implementation finding or an already-approved decision:
+
+1. **DocumentRevision:** A monotonic per-document commit revision, independent of SQLite user_version and document schema_version. Every successful commit advances it exactly once; failed/conflicted commits do not.
+2. **Immutable DocumentSnapshot:** A deep-immutable value containing DocumentId, Revision, schema version, document metadata, ordered PageIds and element data, plus an immutable asset manifest. It must not expose mutable persistence lists.
+3. **ReadHandle:** A handle bound to one immutable snapshot/revision. Preview, PDF export, backup export and downstream consumers must read from that same handle rather than re-reading mutable editor state during a multi-step operation.
+4. **Base revision on write:** A modification is committed only against the revision it read. If the persisted revision has advanced, return a conflict instead of silently replacing newer data.
+5. **Persist-Then-Publish:** Validate and stage the candidate document and all referenced assets; durably commit the document/revision and asset manifest; only then publish the new snapshot to readers.
+6. **Publication barrier:** A close, export, backup or navigation boundary must either await accepted writes and obtain a committed snapshot or report that the operation was not committed. It must not treat a queued request as persisted.
+7. **Asset lifecycle:** Assets need stable IDs, content hashes, explicit references and safe reclamation. Stage/write/verify first; publish references with the document commit; garbage-collect only assets proven unreferenced after commit.
+8. **Backup consistency:** Backup export must capture a single committed document revision and the exact asset bytes named by its manifest. Restore must preflight all records/assets and resolve DocumentId conflicts before publishing any imported state; retries must be idempotent.
+9. **Recovery:** A durable operation journal or equivalent state machine must distinguish staged, committed, published and cleanup-pending work so interrupted operations can resume without duplicating IDs or assets.
+
+These proposed rules must be reconciled with the five owner-approved identity/migration guardrails above. No proposal here may weaken those guardrails without a documented and approved architectural exception.
+
+### I. Existing tests and CI evidence — all-branch focused review
+
+The branch API returned 44 branches. Their recursive trees were inspected for storage, backup, restore, database, asset, revision and legacy-test paths. The relevant existing evidence is:
+
+| Branch / ref | Existing test or evidence | What it establishes | What it does not establish |
+|---|---|---|---|
+| `main` | `test/exam_document_test.dart`, `test/models/exam_document_test.dart` | Model/JSON round-trip and embedded PDF attachment library round-trip | SQLite lifecycle, backup/restore, asset integrity, conflict safety or crash recovery |
+| `phase-2-engine-map` | `test/exam_database_test.dart` | SQLite create/save/reopen/update/delete; same-ID update intentionally replaces the row | Revision checks, safe conflict handling or asset atomicity |
+| `phase-2-engine-map` | `test/legacy_document_fixtures_test.dart` | Legacy-shaped model fixtures and repeated JSON round-trips | Execution of the production LegacyImportService against real legacy source databases |
+| `phase-2-engine-map` | `test/engine_poc/assets_registry_poc_test.dart` | Research-only asset registry round-trip, duplicate stable-ID rejection and missing-reference behavior | Production asset registry integration or file lifecycle guarantees |
+| `phase-2-engine-map` | `test/exam_pdf_export_integration_test.dart` | Research-branch PDF export service packages document and asset bytes into a project attachment | Current main editor's end-to-end restore atomicity |
+| `diagnostic/isolate-sqlite-close-reopen` | `test/integration/exam_database_totals_integration_test.dart` | SQLite close/reopen preserves document content used by grade totals | Editor navigation/disposal behavior or asset lifecycle |
+| `fix/e1-grade-grid-12-requirements` | `test/integration/exam_editor_pending_save_close_diagnostic_test.dart` | A pending SQLite insert is held while `ExamDatabase.close()` waits; after release, close completes and the document is found after reopen | Actual Android process death/navigation-pop handling or production behavior on current main |
+
+**CI records reviewed:**
+- `45607980857` — `phase-2-engine-map`, full Flutter CI, success; logs include the database and legacy fixture tests.
+- `45775519415` — `diagnostic/isolate-sqlite-close-reopen`, targeted SQLite close/reopen job, success; log confirms the integration test passed.
+- `45824714280` — `fix/e1-grade-grid-12-requirements`, full CI and isolated pending-save/close diagnostic, both jobs success; logs confirm the diagnostic test passed.
+- These successful runs belong to their respective branch commits. They do not establish that their code or tests are present on `main`.
+- The current `main` source still lacks the `ExamDatabase.close()`/write-drain implementation and injected database constructor present on the diagnostic branch. The main test tree does not contain the database/asset/backup integration tests listed above.
+- Main's last inspected Actions history also contained successful runs on earlier commits, cancelled runs for the two recent documentation commits, and a push-triggered run for commit `b6891bcc` that was still in progress when inspected. No manual test command was run during this audit.
+
+### J. Part 1/10 status after this matrix
+
+- [x] Owner-approved five identity and migration guardrails recorded as normative constraints.
+- [x] Trace main editor save/open/disposal and SQLite row persistence.
+- [x] Trace Backup export/import and identify asset/document interruption windows.
+- [x] Trace embedded PDF project and generic PDF asset restoration.
+- [x] Trace Legacy import's sequential commit and reimport behavior.
+- [x] Inspect relevant storage/asset test files and historical CI runs across all 44 branches.
+- [ ] Owner review of the JSON compatibility policy and instruction-default discrepancy.
+- [ ] Owner review/approval of the proposed DocumentRevision, DocumentSnapshot, ReadHandle and Persist-Then-Publish contract.
+- [ ] Reconcile the accepted contract with the remaining Part 1 requirements and complete final review.
+- [ ] Formal Part 1/10 closure.
+
+**Next action:** Review and decide the proposed Revision/Snapshot/ReadHandle contract and the required close/commit/asset-publication barriers. Do not implement, add tests, or run new tests until the existing-test and CI-history search rule is satisfied for the exact proposed coverage. Part 1/10 remains open.
