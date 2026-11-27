@@ -460,3 +460,118 @@ Repository review covered the 44 branches enumerated in the current branch inven
 - [ ] Final Part 1 review and formal closure.
 
 **Next action:** Continue with the JSON/model compatibility matrix. Do not modify production code, add tests, or run tests until the all-branch existing-test and CI-history search required by the project rule is complete.
+
+
+## Update — JSON and Model Compatibility Matrix (2026-11-27)
+
+**Workstream:** 3.13 — Document Core Contract  
+**Gate:** Part 1/10 — Document Identity & Snapshot Contract  
+**Baseline inspected:** `main`, `lib/models/exam_document.dart`, `lib/data/exam_database.dart`, and the existing model/legacy fixture tests.  
+**Record status:** Source-derived compatibility inventory. Proposed contract rules below require owner review; no application code or schema was changed.
+
+### A. Storage layers — do not conflate versions
+
+| Layer | Current representation | Version / meaning | Compatibility consequence |
+|---|---|---|---|
+| SQLite database | `exams` table; document columns plus `document_json` | SQLite user_version = 2 | Database migrations are separate from document JSON evolution |
+| Document row | `id`, `title`, `subject`, `created_at`, `schema_version`, `grade`, `document_json` | `schema_version` defaults to 1 | The current schema version is stored outside the JSON payload |
+| `document_json` | JSON object containing `pages`, `sheet_settings`, `exam_language` | No independent revision field | It is the serialized content payload, not a commit/revision identifier |
+| PDF embedded project | Attachment envelope with its own `format` / `version` metadata | Separate transport/container version | Must not be treated as SQLite version or DocumentRevision |
+
+### B. ExamDocument row contract
+
+| Field | Current type / source | Current default or requirement | Compatibility finding |
+|---|---|---|---|
+| `id` | String, row column | Required | Stable document identity; existing values must be preserved |
+| `title` | String, row column | Required | Missing value currently fails parsing |
+| `subject` | String, row column | Required | Missing value currently fails parsing |
+| `created_at` | ISO-8601 String, row column | Required and parsed by DateTime.parse | Invalid/missing values fail parsing; current Legacy importer resets it on reimport |
+| `schema_version` | int, row column | Defaults to 1 when absent | Describes data shape only; not a revision counter |
+| `grade` | String, row column | Defaults to empty string | Legacy metadata retained outside document_json |
+| `document_json` | JSON-encoded String | Required | Contains pages, sheet settings and exam language; missing/invalid JSON fails parsing |
+
+### C. document_json root contract
+
+| Field | Current type | Current default / behavior | Gap or constraint |
+|---|---|---|---|
+| `pages` | Array of page objects | Missing/null becomes empty list | The constructor default is one blank page, but fromMap with missing pages produces an empty list; these two construction paths are not equivalent |
+| `sheet_settings` | Object | Missing/null uses ExamSheetSettings defaults | Nested fields are independently defaulted |
+| `exam_language` | String | Only exact `en` remains `en`; all other/missing values normalize to `ar` | Unknown future language values are silently collapsed to Arabic |
+| Unknown root keys | Any | Ignored by current model | Unknown fields are not retained on round-trip; forward read compatibility is not lossless |
+
+### D. ExamPage contract
+
+| Field | Current type | Current default | Compatibility finding |
+|---|---|---|---|
+| `width` | Number converted to double | 595.0 | Historical default page width; decimal values are preserved |
+| `height` | Number converted to double | 842.0 | Historical default page height; decimal values are preserved |
+| `is_imported_pdf` | bool | false | Missing value is backward-compatible |
+| `elements` | Array of element objects | Missing/null becomes empty list | Array order is the current element order |
+| `page_id` | Not implemented | None | Must be added by a versioned migration; current parser discards it and current serializer never writes it |
+
+### E. ExamElement contract
+
+| Field | Current type | Current default / requirement | Compatibility finding |
+|---|---|---|---|
+| `id` | String | Required | Existing element identity is preserved by round-trip |
+| `type` | String | Required | No typed enum validation at model boundary |
+| `x`, `y`, `width`, `height` | Number converted to double | Required | Missing/non-numeric values fail parsing; decimal geometry is preserved |
+| `content` | String | Empty string | Backward-compatible default |
+| `font_size` | Number? converted to double? | null | Optional |
+| `is_bold`, `is_italic` | bool | false | Backward-compatible defaults |
+| `text_alignment` | String | `right` | No supported-value validation at model boundary |
+| `side_label_right`, `side_label_left` | String | Empty strings | Legacy side fields are preserved |
+| `question_group_id` | String? | null | Groups visual fragments of one logical question |
+| `segment_index` | int | 0 | Parser currently requires an integer-shaped value |
+| `segment_count` | int | 1 | Parser currently requires an integer-shaped value |
+| Unknown element keys | Any | Ignored | Lost on round-trip; no extension-data bag exists |
+
+### F. ExamSheetSettings contract
+
+| Field group | Current keys | Current behavior |
+|---|---|---|
+| Header / identity | `header_lines`, `grade_label`, `subject_label`, `date_label`, `exam_title` | Defaults supplied when absent; old four-line default and placeholder-dot headers are replaced by the current five-line header |
+| Session metadata | `semester`, `academic_year`, `exam_time`, `instruction` | Missing values default; specific old values (`الأول`, `1448هـ`, `ساعتان`) are normalized to empty strings |
+| Lower strip / grading labels | `lower_strip_question_label`, `lower_strip_grade_label`, `grade_question_title`, `grade_total_title`, `grade_question_mark_title`, `grade_obtained_mark_title` | Each field has a string default |
+| Grade values | `question_grades` | Missing/null becomes empty list; integer values, integral numeric values and parseable integer strings are accepted; invalid values can become null |
+| Student / staff | `student_name_label`, `manager_name`, `teacher_name` | String defaults supplied |
+| Logo | `logo_path` | Nullable string; path portability is not guaranteed by JSON round-trip |
+| Watermark | `show_watermark`, `watermark_opacity`, `watermark_scale` | Defaults false, 0.08 and 0.55; numeric opacity/scale converted to double |
+
+**Observed default inconsistency:** The ExamSheetSettings constructor default for `instruction` is not text-identical to the fallback used by `fromMap()`. The constructor uses “أجب مستعينًا بالله على جميع الأسئلة الآتية:” while the parser fallback uses “أجب مستعيناً بالله عن جميع الأسئلة الآتية:”. This must be resolved as an explicit compatibility decision, not silently normalized during unrelated migration.
+
+**Historical normalization risk:** The header replacement and the three legacy session-value rewrites are semantic transformations, not neutral parsing defaults. Their intended historical scope must be documented and frozen by fixtures before any schema migration changes them.
+
+### G. Serialization, mutability and round-trip findings
+
+- `ExamDocument.toMap()` emits row fields and JSON-encodes the nested payload into `document_json`; it does not emit one flat JSON object containing every model field.
+- `ExamPage.toMap()` writes width, height, imported-PDF flag and elements, but no page identity.
+- `ExamElement.toMap()` writes all currently modeled fields listed above.
+- Current tests demonstrate document/map round-trip, question fragment grouping, PDF embedded attachment survival, legacy defaults, imported PDF page order, and preservation of fractional page/element geometry.
+- The fixture tests explicitly preserve decimal dimensions and coordinates over repeated round-trips; no unit conversion is evidenced in those cases.
+- Unknown keys are not retained because the model has no extension-data storage.
+- Required row fields and required element geometry/identity are strict; malformed or missing required values can throw during parsing.
+- The model's `final` fields do not provide deep immutability. Lists supplied to constructors can remain externally mutable; `fromMap()` builds mutable lists; `ExamDocument.pages`, `ExamPage.elements`, `ExamSheetSettings.headerLines`, and `questionGrades` are not defensively frozen/copied at the model boundary.
+- The current test suite does not establish deep immutability, unknown-field retention, malformed-input validation, PageId round-trip, or compatibility across future schema versions.
+
+### H. Compatibility policy proposed for the Document Core contract
+
+1. Treat the existing Schema v1 interpretation as frozen: do not silently change units, field meaning, page order, legacy defaults, or historical normalization.
+2. Add PageId only through an explicit versioned migration. Preserve every already-migrated PageId; never derive it from list index or regenerate it during reads.
+3. Keep DocumentRevision separate from `schema_version` and SQLite user_version.
+4. Define explicit behavior for unknown fields: either preserve extension data for forward-compatible round-trip, or reject unsupported future schema versions with a clear error. Silently dropping unknown fields must not be represented as lossless compatibility.
+5. Define parser validation and error reporting for required fields, numeric ranges, element types, language values and grade values before Document Core publication.
+6. Establish deep immutable snapshots at the Document Core boundary, even if mutable DTOs remain as persistence adapters.
+7. Keep filesystem asset resolution and asset existence outside the claim of JSON round-trip fidelity; a preserved `logo_path` or element path does not prove that the referenced file exists after backup/restore.
+
+### I. Part 1/10 progress
+
+- [x] Inventory row-level and nested JSON fields in the current main model.
+- [x] Record defaults, required values, legacy normalization and decimal geometry behavior.
+- [x] Record unknown-field loss and deep-mutability gaps.
+- [ ] Owner review of the proposed compatibility policy and the instruction-default discrepancy.
+- [ ] Complete storage/restore, asset, revision, snapshot and read-handle matrix.
+- [ ] Complete all-branch test/CI evidence reconciliation before any new test or execution.
+- [ ] Formal Part 1 review and closure.
+
+**Next action:** Complete the storage/restore and snapshot consistency matrix, then reconcile the architecture contract language. No production changes, new tests, or test execution are authorized by this research record.
