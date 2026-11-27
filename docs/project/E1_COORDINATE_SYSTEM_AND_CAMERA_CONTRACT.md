@@ -237,7 +237,7 @@ translateX = viewportLeft + (viewportWidth - fitScale * pageWidth) / 2
 translateY = viewportTop + (viewportHeight - fitScale * pageHeight) / 2
 ```
 
-The result displays the entire page inside the usable viewport and centers it on both axes. Fit scale must be reconciled with the approved zoom policy; the fit mode must not crop the page merely to satisfy a minimum interactive zoom.
+The result displays the entire page inside the usable viewport and centers it on both axes. Fit modes are deterministic layout commands and use their exact computed fit scale, even if that scale is below the interactive minimum or above the interactive maximum. The interactive zoom limits apply to subsequent user-initiated zoom operations; they must not cause Fit to Page or Fit to Width to crop the page or fail to fit the requested dimension.
 
 ### 8.2 Fit to Width
 
