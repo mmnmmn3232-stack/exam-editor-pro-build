@@ -201,3 +201,13 @@ Those details are governed by:
 The internal-element contract supplements this document; it does not replace or broaden it. If a future conflict is found, the owner-approved scope amendment remains controlling and the conflict must be resolved explicitly before implementation.
 
 The next independent design artifact is the coordinate-system and camera contract. Camera mathematics, canonical coordinate units, viewport transforms, focal zoom, fit, zoom bounds, and pan clamping are intentionally outside the internal-element contract.
+
+## 12. Coordinate-system and camera contract
+
+The coordinate and camera mathematics are specified separately in:
+
+`docs/project/E1_COORDINATE_SYSTEM_AND_CAMERA_CONTRACT.md`
+
+That contract is subordinate to the approved scope and roadmap. It records unresolved canonical-unit and axis decisions instead of treating prior research recommendations as approved. It defines the page/viewport transform, inverse transform, focal zoom, fit modes, reset, zoom bounds, pan clamping, and isolated mathematical verification plan.
+
+Element interaction must consume the approved camera conversion functions; it must not implement its own coordinate conversion. Production camera implementation and element-interaction integration remain gated on explicit resolution of the coordinate decisions and successful execution of the isolated mathematical tests.
