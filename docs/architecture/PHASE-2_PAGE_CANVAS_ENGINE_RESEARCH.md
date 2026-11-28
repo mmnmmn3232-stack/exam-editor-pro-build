@@ -1334,3 +1334,152 @@ Before treating the current implementation as satisfying the approved lifecycle 
 12. Performance, memory, decode-size bounds, and visual clarity for representative school diagrams, scanned page backgrounds, and large multi-page documents on target Android devices.
 
 **Gate:** the ID-based lifecycle architecture is approved as the target. Current production implementation remains partial and path-based. Device lifecycle, file validation, atomicity, portability, missing/corrupt recovery, reference tracking, and cleanup remain unverified; E6 cannot be considered implementation-complete.
+
+
+# Phase 2 — Exam & Question Engine (E7) Research
+
+**Updated:** 2026-11-28  
+**Status:** Research findings recorded; architectural direction only. No production implementation or execution-order approval.  
+**Scope:** E7 investigation using the same five questions applied to E1–E6. The reference baseline is `phase-2-engine-map`; later `main` findings are explicitly distinguished where they differ.
+
+## 1. Current implementation — what exists in source
+
+E7 functionality currently exists as editor workflows and generic document elements, not as a complete independent production question/exam domain model.
+
+The inspected production source establishes:
+
+- Question creation, editing, deletion, and insertion into page content through the editor workflow.
+- Question text stored in the generic `ExamElement.content` field, with styling fields such as font size, bold/italic state, and alignment.
+- Two side-label fields, `sideLabelRight` and `sideLabelLeft`, stored on `ExamElement`.
+- Logical multi-page question fragments represented through `questionGroupId`, `segmentIndex`, and `segmentCount`.
+- Question templates supplied by a picker as predefined text snippets; these are not typed question schemas.
+- Text measurement and page redistribution through the question-layout workflow.
+- Logical question grouping and numbering behavior in the editor.
+
+The production model inspected on `phase-2-engine-map` does not define a dedicated typed `Question` aggregate with independently modeled prompt, options, answer key, subparts, marks, validation rules, or exam composition. Questions remain generic `ExamElement` records. No independent production exam/question repository or domain service was established by the inspected files.
+
+A separate experimental model exists in `test/engine_poc/question_model_poc_test.dart`. Its tests describe typed multiple-choice question data, separately modeled subpart marks, JSON round-trip, validation of invalid multiple-choice shape, duplicate option IDs, and negative marks. This is a test PoC, not a production model. Its numeric mark representation uses `double`, which does not meet the currently stated product rule that marks are whole integers only.
+
+## 2. Responsibility boundaries and relationships
+
+Target E7 responsibility:
+
+- Stable logical question identity and question structure.
+- Question types and type-specific data (for example options, subparts, and answer relationships).
+- Marks and mark allocation at question/subpart level.
+- Question ordering, numbering semantics, grouping, and exam-level rules.
+- Validation of question structure and exam composition.
+- References from question content to assets or content owned by other engines.
+
+E7 does not own:
+
+- Page coordinates, selection, viewport, transforms, or visual page placement (E1).
+- Text shaping, caret behavior, or text editing primitives (E2).
+- Mathematical expression and matrix semantics (E3).
+- Geometry semantics (E4).
+- Chemistry semantics (E5).
+- Asset byte storage, identity, or lifecycle (E6).
+- Canonical document state, schema/revision authority, or persistence (Document Core/shared persistence).
+- PDF composition and print orchestration (shared PDF & Print).
+
+E7 composes and references content from E2–E6; it must not reimplement those engines. E1 lays out and presents question elements, but must not become the authority for logical question identity, marks, or exam rules. Page redistribution must preserve E7 identity and relationships.
+
+## 3. Document Core, question data, marks, and persistence
+
+The current implementation is not yet separated by a central Document Core command/commit boundary:
+
+- `ExamDocument` contains document metadata, pages, and settings.
+- `ExamPage` contains generic elements.
+- `ExamElement` carries question data through a generic type/content record and side-label fields.
+- The editor maintains page state locally and constructs updated document snapshots.
+- `ExamDatabase` serializes the document into SQLite; the inspected database integration test verifies save, close/reopen, update, and delete of the document record.
+
+The database is persistence, not the semantic owner of questions or marks. The editor currently participates directly in question mutation and save orchestration. The target boundary is: E7 defines typed question/exam mutations; Document Core validates and accepts canonical document changes; persistence stores accepted document state. Neither a page widget nor a layout helper should be the source of truth for marks.
+
+### Preserved marks investigations — not fixed in this phase
+
+Two previously identified marks issues remain open and are intentionally carried into the Document Core investigation. This E7 research does not authorize separate fixes.
+
+1. **Mark lost on new-question insertion:** in `lib/features/editor/exam_editor_page.dart`, inside `_edit()`, the `!inserted` branch creates an `ExamElement` without copying `result.sideLabelLeft`. The existing-question update path does copy it. A mark entered while creating a new question can therefore be lost at insertion. This is a source-level finding; no production change was made.
+
+2. **Positional mark mapping versus logical question identity:** the later grade-grid work retains a legacy `questionGrades` representation and derives visible grade placement from positional question ordering, while question pagination/redistribution is height-driven. In the later `main` implementation, the grade grid uses a fixed seven-question page allocation, which can diverge from the actual page distribution produced by question layout. This leaves a mismatch between positional grade slots and the logical question/page arrangement. It must be resolved as part of the canonical question/document model, not by an isolated index adjustment.
+
+The accepted product constraints remain:
+
+- An empty grade cell does not imply a zero mark.
+- A mark remains absent until a question exists and a mark is explicitly assigned.
+- Marks are whole integers only; fractional marks are not accepted.
+- Mark identity and persistence must follow the logical question, not a transient list index or page position.
+
+These issues remain recorded for the Document Core source-of-truth contract and its later implementation plan. They are not closed by this research.
+
+## 4. Actual dependencies and data flow
+
+No dedicated third-party question-engine dependency was established in the inspected production source. The current implementation is based on Flutter editor/UI code and project-owned helpers, including:
+
+- `ExamEditorPage` for question editing and page mutation workflows.
+- `ExamElement` / `ExamDocument` for generic persisted representation.
+- `QuestionLayout` for text measurement and layout sizing.
+- Question-template picker code for predefined prompt snippets.
+- `ExamDatabase` for SQLite document persistence.
+- Later `main` additions include grade-grid and side-panel presentation helpers; these are presentation/layout helpers, not a canonical question model.
+
+Observed current flow:
+
+1. The editor opens a question editing workflow.
+2. The editor receives a question-edit result.
+3. The editor groups logical question fragments and redistributes page elements.
+4. It converts the result into generic `ExamElement` instances.
+5. It updates local page/document state.
+6. The document snapshot is serialized and saved through `ExamDatabase`.
+
+This flow mixes question semantics, page redistribution, UI state, and persistence orchestration in the editor. The target flow should separate E7 question mutations from E1 layout/presentation and route accepted changes through Document Core before persistence.
+
+## 5. Source, test, and CI evidence
+
+### Production and test evidence on `phase-2-engine-map`
+
+- `lib/features/editor/exam_editor_page.dart` — question edit/insert/update workflows, logical grouping, page redistribution, and generic element creation.
+- `lib/models/exam_document.dart` — generic `ExamElement` fields, including question type/content, side labels, and continuation metadata.
+- `lib/data/exam_database.dart` — SQLite persistence of serialized document records.
+- `test/question_layout_test.dart` — explicit line and natural wrapping height measurement; verifies style inputs produce positive measurements.
+- `test/question_template_picker_test.dart` — verifies that a legacy question template can be selected.
+- `test/exam_document_test.dart` — verifies question continuation identity/segment metadata and side-field round-trip through document serialization.
+- `test/exam_database_test.dart` — verifies document create/save/reopen/update/delete against SQLite.
+- `test/engine_poc/question_model_poc_test.dart` — experimental typed question tests, not production integration.
+
+These tests do not establish correctness of mark propagation during new-question insertion, mark stability through reorder/delete/redistribution, grade-grid alignment with actual page layout, integer-only mark validation, production question-type lifecycle, or full exam-level validation.
+
+### CI evidence
+
+- Research-branch CI run `46162165849` on the new build repository, for commit `9c0f4f57bc3a26e116442a307955a5ce0ed72b34`, completed successfully. Its log records 89 passing tests, including the question layout, template picker, question side-field round-trip, and four question-model PoC cases. Analyze and Release APK build also completed successfully.
+- The earlier baseline CI run `44600789278` on the old repository completed successfully with 89 tests, Analyze, and Release APK build.
+- New-repository `main` CI run `46128767598` completed successfully with 46 tests, Analyze, and Release APK build. This is a different branch state and must not be conflated with the research-branch baseline.
+- CI success is not device-level acceptance and does not cover the marks defects or the unimplemented typed question lifecycle described above.
+
+No new tests were run for this investigation.
+
+## 6. Branch distinction and later grade-grid work
+
+The research baseline is `phase-2-engine-map`. Later `main` contains additional grade-grid/side-panel work that is not part of the inspected research-branch implementation. In particular, later main uses a dedicated logical-side-panel presentation helper and a grade-grid layout helper, while retaining legacy grade data and positional page allocation. These additions improve presentation but do not establish a complete typed E7 model or resolve the canonical mark-identity problem.
+
+Do not attribute later-main behavior to the research branch. The research branch and main CI results are reported separately above.
+
+## 7. E7 conclusion and remaining validation gaps
+
+E7 is present as a set of editor workflows for question text, templates, grouping, continuation, numbering, and layout coordination. It is not yet a complete independent Exam & Question Engine: the production question model remains generic, and question semantics, marks, page layout, editor state, and persistence orchestration are not yet cleanly separated.
+
+Outstanding gaps include:
+
+1. A production typed question/exam model with stable logical IDs and type-specific payloads.
+2. Explicit modeling and validation of options, answers, subparts, mark allocation, and question relationships.
+3. A single canonical mark representation, using whole integers and preserving the distinction between absent and zero.
+4. Stable mark association through insert, edit, reorder, delete, pagination, continuation, duplication, backup/restore, and migration.
+5. Alignment between actual question pagination and any page-level grade presentation; no hard-coded positional allocation may override logical question/page relationships.
+6. Document Core-mediated mutations and persistence, with the editor and layout helpers acting as clients rather than authorities.
+7. Integration tests for mark propagation and invariants, including the two preserved defects.
+8. Exam-level validation and consistency checks across pages and question types.
+9. PDF/print verification for question numbering, subparts, marks, grade cells, and page breaks.
+10. Device-level verification for editing, keyboard/focus, Arabic RTL, long questions, and multi-page redistribution.
+
+**Disposition:** E7 research findings are recorded. This does not approve an execution order, close the Document Core contract, authorize production changes, or close the two marks issues. The seven-engine investigation remains the prerequisite before any execution-order decision.
