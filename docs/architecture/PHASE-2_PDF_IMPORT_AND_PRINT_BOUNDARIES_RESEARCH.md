@@ -591,3 +591,61 @@ The following updates clarify the strength of evidence and narrow the open quest
 7. Keep the corpus unexecuted until the repository-wide branch/test/CI inventory rule is satisfied. No test has been created or run as part of this update.
 
 **Current disposition remains unchanged:** this document is an open research draft. No architecture decision is approved, no package is selected, the older roadmap and other existing documents are untouched, and no implementation, schema or test work is authorized by this update.
+
+
+---
+
+## 20. Source-code spot inspection — implementation evidence beyond package summaries
+
+This section inspects actual public source files, but it is deliberately version-qualified. The pdfx source is pinned to the repository commit shown below. The Syncfusion source snapshot inspected reports package version 35.1.37, whereas this project declares the constraint `^35.1.46`; therefore its internal algorithm is evidence of implementation shape, not proof of the exact resolved 35.1.46 implementation. Exact pinned-source parity remains an open gate.
+
+### 20.1 pdfx public renderer contract
+
+In pdfx's `renderer/interfaces/page.dart`, the abstract `PdfPage` exposes:
+- `pageNumber`, `width`, `height`, `isClosed`;
+- `render(width, height, format, backgroundColor, cropRect, quality, forPrint)`;
+- `createTexture()` and `close()`.
+
+The same source explicitly describes width and height as page source dimensions in pixels. It does not expose MediaBox, CropBox, Rotate, UserUnit, text objects, glyphs, or extraction bounds in this renderer interface.
+
+In `renderer/interfaces/document.dart`, `PdfDocument` exposes open-from-file/data/asset, page count, getPage and close. Its API comment states that the password parameter is supported only for web. The Android-specific page lifecycle note says another page must be closed before opening another because Android does not allow parallel rendering.
+
+**Source-backed conclusion:** pdfx's exposed renderer abstraction is intentionally narrow. It is suitable as a page rasterization component, but the inspected public interface is insufficient to serve as the only source of page-tree metadata and editable-text extraction. The page lifecycle and platform-specific password behavior also need to be represented in any adapter contract.
+
+Source files (commit `18a01678c41d4befb59c960cef3b1235ead29509`):
+- [pdfx page renderer interface](https://github.com/ScerIO/packages.flutter/blob/18a01678c41d4befb59c960cef3b1235ead29509/packages/pdfx/lib/src/renderer/interfaces/page.dart)
+- [pdfx document interface](https://github.com/ScerIO/packages.flutter/blob/18a01678c41d4befb59c960cef3b1235ead29509/packages/pdfx/lib/src/renderer/interfaces/document.dart)
+
+### 20.2 Syncfusion text-extractor implementation shape
+
+The inspected Syncfusion `pdf_text_extractor.dart` source confirms that extraction is not simply a direct read of a pre-existing paragraph tree:
+- `PdfTextExtractor` initializes page resources and maintains text matrices, the current transformation matrix, font state, character/word spacing, and Bidi-related state.
+- `extractTextLines()` calls an internal line-extraction path.
+- The line-extraction path constructs an `ImageRenderer`, requests its glyph list, reads each glyph's Unicode and bounding rectangle, and groups text into lines using positional changes (including an integer Y-position comparison in the inspected implementation).
+- It builds `TextGlyph` objects from per-glyph Unicode, font metadata and calculated bounds.
+- The implementation imports Bidi and Arabic-shaping helpers and has RTL-aware search handling.
+
+This is meaningful positive evidence: Syncfusion does work with glyph-level geometry and has explicit RTL-related logic. It is not proof of lossless Arabic reconstruction. In particular, the inspected line grouping is a reconstruction heuristic based on rendered glyph positions; it must be evaluated on the project's mixed Arabic/Latin, diacritics, ligatures, rotated text, multi-column and table corpus. The exact algorithm and coordinate transform must be checked against the exact dependency version resolved by the app before package selection.
+
+Source (repository snapshot commit `9be0f4d23da5fc4bd5413b8babd9bc29cffe90af`; package pubspec at that commit says 35.1.37):
+- [Syncfusion PDF text extractor source](https://github.com/syncfusion/flutter-widgets/blob/9be0f4d23da5fc4bd5413b8babd9bc29cffe90af/packages/syncfusion_flutter_pdf/lib/src/pdf/implementation/exporting/pdf_text_extractor/pdf_text_extractor.dart)
+- [Syncfusion package pubspec at inspected commit](https://github.com/syncfusion/flutter-widgets/blob/9be0f4d23da5fc4bd5413b8babd9bc29cffe90af/packages/syncfusion_flutter_pdf/pubspec.yaml)
+
+### 20.3 PDFium API shape
+
+The published PDFium FFI binding exposes functions for page count, page rotation, page dimensions, page bounding boxes and text-page rectangles. The API documentation describes page bounding box as the intersection of MediaBox and CropBox, and the width/height APIs return points with rotation affecting the reported dimensions. Text APIs expose character/text-page operations and rectangle extraction.
+
+This is promising for a single-engine geometry/render/text adapter, but the current evidence is an API surface, not a completed Dart integration. A direct implementation would need to normalize PDFium's page and text coordinate conventions, handle every native handle's lifetime, manage password/error states, and decide how PDFium is distributed and updated. The package's current published toolchain requirements must be compared with the project's actual Flutter/Dart SDK before it can be shortlisted.
+
+References:
+- [pdfium_flutter package](https://pub.dev/packages/pdfium_flutter)
+- [PDFium FFI API — page and text functions](https://pub.dev/documentation/pdfium_flutter/latest/pdfium_flutter/PDFium-class.html)
+
+### 20.4 Source-review status correction
+
+The source inspection supports the following narrower conclusions:
+- pdfx is a renderer abstraction with deliberately limited page metadata and no extraction API in its public page/document interfaces.
+- Syncfusion is the strongest currently inspected high-level extraction candidate, but line formation and Arabic handling require empirical verification; source-version mismatch prevents treating the inspected internals as the project's exact resolved binary.
+- PDFium has broad low-level API coverage but requires substantially more integration engineering.
+
+No candidate has passed the page-box/rotation/UserUnit, extraction, visual parity, platform, resource, license or security gates. The library decision remains **Open**.
