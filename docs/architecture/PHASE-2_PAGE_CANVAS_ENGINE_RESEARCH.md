@@ -1624,3 +1624,102 @@ No production code, tests, database schema, or engine-specific research sections
 
 **Next:** inspect the Document Core request/commit/revision contract in greater detail and trace the page-dimension mutation path (if present) before deciding whether the compound request can be expressed without violating E1/E2/E7 ownership. Then examine how marks and question identity survive that same reflow and what a single logical Undo/Redo unit would have to preserve.
 
+## Review entry 02 — detailed compatibility with the approved Document Core contract
+
+**Purpose:** resolve the three questions raised for the compound scenario: one coherent page-resize/reflow request, persistence of Page Flow with logical identities and Revision, and Undo/Redo without loss of question identity or marks.
+
+**Source baselines**
+- Approved Core principles and open contract details: `docs/architecture/ARCHITECTURE_PROGRESS.md`, branch `architecture/modular-editor-foundation`, blob `50a85b1e2d5be92d716a83df777babb883b94307`.
+- Production model, editor, and database: branch `phase-2-engine-map`; model blob `3c66573780d71ad7ac8b9b61fceddb81a7534cd1`, editor blob `fa121a1df84291e5c92ce5b176aa2c25bf3540f5`, database blob `5f30513263c4ba2f590436e06f084b65e43f0e5c`.
+- E7 mark and identity findings: the E7 section in this same research document. Later-`main` grade-grid behavior remains separately labelled and is not attributed to `phase-2-engine-map`.
+
+### A. Can page resize and question redistribution be represented by one coherent request?
+
+**Compatibility answer: yes at the level of the already-approved atomic-commit principle; not yet defined at the request-contract level.**
+
+The Core record explicitly approves:
+- all-or-nothing acceptance of a permanent document modification;
+- a single owner of accepted document state;
+- candidate-state validation before acceptance;
+- atomic persistence before publication;
+- a Revision for every accepted document state;
+- one Commit Coordinator, a Publication Barrier, and a stable Request ID for a logical operation.
+
+Therefore, the natural transaction boundary for this scenario is the *whole resulting document candidate*, not a page-size command followed by independent page-placement writes. The candidate must contain the new page dimensions and every affected page/element placement produced by the corresponding Page Flow calculation. If any validation, measurement, layout constraint, or persistence step fails, none of that candidate becomes the accepted document state.
+
+However, the Core contract does **not** yet specify a concrete request DTO or command schema for this operation. In particular:
+- Section 5's proposed request fields (Document ID, Request ID, Base Revision, modification data) are design proposals; they are not all independently approved as a finalized wire/API contract.
+- The six approved principles in Section 6 approve the guarantees, not the request payload, fingerprint, storage schema, or internal coordinator protocol.
+- The Core record still lists the read/request/result contract as open.
+
+The inspection of `phase-2-engine-map` also did not establish a production page-dimension editing workflow. `ExamPage` stores width and height, and the current question reflow preserves those values when rebuilding pages, but the inspected editor path uses fixed A4-oriented layout constants. This branch therefore demonstrates persisted page dimensions as data, not a completed user-driven page-resize operation.
+
+**Conclusion A:** one atomic compound modification is consistent with the approved Core principles and is the strongest fit for them. Its request shape, validation boundary, and Page Flow invocation protocol remain to be designed and explicitly approved.
+
+### B. How should the Page Flow result be preserved with Question ID, Page ID, and Revision?
+
+The approved Core decision on page identity is explicit: every page must have a stable identity independent of its order or index. The ID must not change merely because the page is reordered. The migration mechanism for existing pages remains open.
+
+The inspected production model does not yet meet that target:
+- `ExamPage` serializes width, height, imported-PDF status, and elements, but has no Page ID.
+- `ExamElement` has an element ID and optional `questionGroupId`, plus `segmentIndex`/`segmentCount`; this provides partial logical-question grouping, not a complete typed Question aggregate.
+- The production `ExamDocument` has `schemaVersion`, but no accepted-state Revision field.
+- The database persists the serialized document snapshot. The inspected `ExamDatabase.save()` uses `insert(... ConflictAlgorithm.replace)`; no revision check, commit coordinator, request ledger, or history transaction is implemented there.
+
+The E7 findings further establish that the canonical mark/question model is not yet implemented. In the research branch, the left side label is a generic string on `ExamElement`, rather than a typed mark owned by a logical question. The E7 record separately identifies a later-`main` positional grade-grid mismatch; that finding must remain labelled as later-main evidence.
+
+**Required consistency model to carry into the contract (proposal, not an approved schema):**
+1. A stable logical Question ID is owned by E7 and survives page movement, continuation, and reflow.
+2. A stable Page ID is owned by the document/page model and survives page reordering; page index is only a current ordering attribute.
+3. Page Flow produces a complete placement result mapping each affected logical question/element identity to a Page ID and page-space geometry. It must not mint a new logical question identity just because the page changes.
+4. The resulting placements and page dimensions are included in the same candidate document snapshot submitted to Core. Core assigns/commits one new Revision only after the whole candidate is persisted successfully.
+5. The accepted Revision identifies the complete document state containing both dimensions and placements. A layout result computed against an older Base Revision must be rejected or recomputed, not silently applied to a newer document.
+6. Measurement inputs that can change the result (available width, typography, text content, side-label content, and the E2 measurement contract/version) must be available to validation/recomputation. Whether measured height is canonical persisted geometry or derived/cacheable data remains unresolved.
+
+This approach avoids treating Page Flow as a separate partially committed record. It also preserves the Core Publication Barrier: consumers see either the prior accepted revision or the complete new revision, never a mixture of old dimensions and new placements.
+
+### C. How should Undo/Redo behave when a question moves across pages?
+
+**Current state:** no production Core-mediated Undo/Redo mechanism was established in the inspected source. The Core progress record leaves the need for durable edit history open and explicitly says Event Sourcing must not be introduced without a demonstrated requirement.
+
+For this operation, the consistency requirement is nevertheless clear: page resize and its dependent reflow form one logical user operation. Undo must not reverse the dimensions while leaving the redistributed question positions behind, nor restore positions while retaining the new dimensions.
+
+**Proposed behavior for later contract review (not yet approved):**
+- Treat the resize-plus-reflow as one logical history entry, even if the calculation internally touches many pages and elements.
+- Undo creates a new modification request that restores the prior coherent document state (dimensions, page identities/order, question placements/continuation structure, and mark associations) and is committed as a *new* Revision through Document Core. It does not decrement or overwrite Revision history.
+- Redo similarly reapplies the logical operation as a new request against the current Base Revision; it must validate or recompute if intervening accepted changes make the stored placement result stale.
+- History records must retain stable IDs and the logical before/after operation data needed to reconstruct the state. They must not rely on transient page indices or widget-local object references.
+- A failed Undo/Redo commit leaves the currently accepted document and its Revision unchanged.
+
+This does not require Event Sourcing by itself. A bounded command/history representation or retained before/after snapshots may be evaluated later; the choice depends on recovery, storage, and product requirements and is not decided here.
+
+### D. Mark invariants that must survive the same operation
+
+The E7 investigation already establishes the product constraints:
+- marks are whole integers;
+- absent mark and explicit zero are distinct states;
+- mark association follows logical question identity, not list index or page position;
+- the two previously recorded marks defects remain open and must not be fixed separately in this review.
+
+For the compound operation, the invariant is that moving a question to another page, changing its segment/continuation representation, or undoing/redoing the reflow must not detach, duplicate, reset, or convert its mark. The mark must remain attached to the same logical Question ID. Page-level grade presentation must be derived from the current logical question-to-page mapping, not from a fixed positional slot assumption.
+
+The existing generic `sideLabelLeft` string does not prove this invariant: it is presentation data on an element, not a typed canonical mark allocation. The separate later-`main` positional grade-grid issue is additional evidence that a page/index-based mark representation is unsafe. No repair is made or proposed as an isolated patch here.
+
+### E. Compatibility matrix and disposition
+
+| Concern | Existing approved Core guarantee | Current source evidence | Status |
+|---|---|---|---|
+| Atomic resize + reflow | Whole modification accepted/rejected; persist before publish | Editor reflows locally and saves a document snapshot; no Core request boundary | Principle-compatible; request contract open |
+| Stable Page ID | Explicitly accepted | `ExamPage` has no ID in inspected model | Target accepted; production gap |
+| Stable Question ID | E7 owns logical identity | `questionGroupId` is partial grouping metadata | Partial representation |
+| Revision binding | Revision Control accepted | No Revision in inspected `ExamDocument` or DB save path | Production gap |
+| Page Flow result | Publication Barrier and atomic commit principles | placements are embedded in page elements; no versioned Page Flow result contract | Contract open |
+| Undo/Redo | History need/retention still open | No production Core-mediated history path found | Not implemented / architecture open |
+| Mark stability | E7 says mark follows logical question identity | generic side-label field; known defects and later-main positional mismatch retained | Not satisfied/proven |
+
+**Overall conclusion:** the approved Core guarantees are sufficient to *accommodate* a single atomic page-resize-plus-reflow operation, but they do not yet define the concrete command, layout-result, identity-migration, or history contracts needed to implement it safely. The most important missing link is a revision-bound candidate document containing stable Page IDs, stable logical Question IDs, the complete Page Flow placements, and canonical mark associations.
+
+**Not approved by this entry:** a request DTO/API, a Page Flow service design, a Revision storage schema, a history implementation, Event Sourcing, or any production change. This is a compatibility finding and a set of contract questions for the owner to decide later.
+
+**Next investigation:** inspect the exact ownership and lifecycle of mark data across E7 and the later-`main` grade-grid path, then trace any page dimension mutation or import/resize path on the relevant branches. This is required to determine how stable Page IDs and logical question/mark associations can be migrated without reinterpreting existing documents.
+
