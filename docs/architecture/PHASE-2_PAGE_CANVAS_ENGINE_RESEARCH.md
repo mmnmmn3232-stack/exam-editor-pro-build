@@ -478,7 +478,7 @@ Therefore Canvas must not unilaterally adopt PDF points or rescale existing geom
 # Phase 2 — Text Engine (E2) Research
 
 **Updated:** 2026-11-28  
-**Status:** Architectural responsibility and boundary findings recorded; implementation direction is research only, not implementation approval.  
+**Status:** Architectural responsibility, boundary findings, and preliminary technology direction recorded; implementation and final library selection are not approved.  
 **Reference implementation:** `main` at the repository's verified project baseline.  
 **Phase boundary:** Identify E2's role, ownership, boundaries, and relationships. Detailed typography/library selection and implementation planning are outside this section unless they change those boundaries.
 
@@ -579,7 +579,7 @@ No production files were changed and no new tests were run as part of this resea
 **Updated:** 2026-11-28  
 **Status:** Architectural responsibility and boundary findings recorded; implementation direction is research only, not implementation approval.  
 **Reference implementation:** `main` at the repository's verified project baseline.  
-**Phase boundary:** Identify E3's role, ownership, boundaries, and relationships. Mathematical algorithms, solver capabilities, detailed data contracts, and library selection are outside this section unless they change those boundaries.
+**Phase boundary:** Identify E3's role, ownership, boundaries, relationships, and research-level technology direction. Mathematical algorithms, solver capabilities, detailed data contracts, final library selection, and implementation approval remain outside this section.
 
 ## 1. Engine identity and responsibility
 
@@ -674,6 +674,81 @@ Production source on `main`:
 - `lib/features/exams/exam_home_page.dart` and `lib/app/exam_editor_app.dart` — production navigation path into the editor.
 
 No production files were changed and no new tests were run as part of this research.
+
+
+## 7. Technology direction and candidate evaluation
+
+### Web technology hosting direction
+
+**Research direction:** use a WebView-hosted web layer for the specialized mathematics authoring/presentation experience, consistent with the shared web-technology direction also investigated for Chemistry (E5).
+
+This is a technology-hosting direction, not a change to engine ownership:
+- E3 remains the owner of mathematical-expression and matrix content behavior.
+- The WebView is an implementation/runtime surface for the specialized web experience; it is not the canonical document model or source of truth.
+- Flutter remains the host application and page/editor integration layer.
+- Document Core remains authoritative for accepted document state, schema/revisions, and persistence.
+- The E3 web layer must exchange content and editing results across the Flutter boundary; it must not independently own document persistence or write SQLite.
+
+The WebView direction does not transfer page coordinates, page-level selection, camera/viewport behavior, question semantics, or export orchestration into E3.
+
+### Editing and rendering roles
+
+The candidate roles must be evaluated by capability rather than treated as interchangeable libraries:
+
+- **MathLive — primary interactive-editing candidate:** provides a specialized mathematical input/editing experience. Its role is authoring and expression interaction, not the canonical document store.
+- **KaTeX — primary web-rendering candidate:** provides mathematical typesetting/rendering. It complements an interactive editor; it is not a substitute for MathLive's editing interaction.
+- **flutter_math_fork — Flutter-native rendering baseline/challenger:** retain it as a comparison point for rendering and integration where a native Flutter path may be useful.
+- **val_latex — additional rendering challenger:** retain it in the comparison, including relevant rendering and RTL behavior, rather than treating its presence as an approved dependency.
+
+The current research direction is therefore a role-separated web path centered on MathLive for editing and KaTeX for rendering, with flutter_math_fork and val_latex retained as comparison candidates. This is a preliminary technology direction, not final dependency approval or proof that all runtime requirements have passed.
+
+### Matrix-specific qualification
+
+Matrices remain first-class E3 content with row/column structure and cell content. The existence of a mathematical editor or LaTeX renderer does not, by itself, prove that the complete matrix authoring lifecycle is covered.
+
+The research record must distinguish:
+- structured matrix editing and cell navigation;
+- representation/serialization of rows, columns, and cell values;
+- preview and rendering of matrix notation;
+- round-trip preservation when content is transferred between the web layer, Flutter, and Document Core.
+
+No assumption is made here that MathLive alone resolves every matrix workflow or that matrix payloads should be reduced to unstructured prose.
+
+### Validation gaps and evidence boundary
+
+The following remain validation items rather than closed implementation facts:
+
+- **RTL and Arabic context:** verify mathematical directionality, mixed Arabic/Latin content, cursor movement, selection, and bracket/operator behavior in realistic right-to-left UI contexts.
+- **Offline operation:** verify that all required scripts, styles, fonts, and rendering resources are locally available and that editing/rendering work without network access.
+- **Flutter–WebView bridge:** verify message ordering, payload validation, error propagation, lifecycle/recreation behavior, and recovery from WebView reloads or disposal.
+- **Persistence round trip:** verify that accepted expression and matrix payloads survive save, close/reopen, migration, and restore without loss or normalization surprises.
+- **PDF/export fidelity:** verify that exported mathematical and matrix output is visually consistent with the editor preview and remains suitable for print; theoretical vector-output capability is not a substitute for an end-to-end test.
+- **WebView lifecycle and performance:** verify Android device behavior, memory use, initialization cost, keyboard/focus handling, and repeated editor open/close cycles.
+- **Accessibility and input ergonomics:** verify keyboard navigation, screen-reader behavior where applicable, touch interaction, and mathematical input on target Android devices.
+
+These gaps do not reverse the WebView research direction. They prevent treating the direction as a fully validated implementation or declaring the E3 technology choice closed.
+
+### Technology disposition
+
+- WebView is the recorded hosting direction for the specialized web-based mathematics experience.
+- MathLive is the primary interactive-editing candidate; KaTeX is the primary web-rendering candidate.
+- flutter_math_fork and val_latex remain comparison candidates, not approved dependencies.
+- Matrix support must be validated as a complete structured-content workflow, not inferred from expression rendering.
+- No production dependency, implementation, or final library selection is approved by this research entry.
+
+## 8. E3 technology validation gate
+
+Before closing the technology decision or approving implementation, evidence is required for:
+1. MathLive authoring and KaTeX rendering across the supported expression set.
+2. Structured matrix editing, preview, serialization, and round-trip restoration.
+3. Arabic/RTL mixed-content behavior and cursor/selection correctness.
+4. Fully offline operation with packaged resources.
+5. Robust Flutter–WebView communication and WebView lifecycle recovery.
+6. Stable persistence through Document Core without web-layer ownership of canonical state.
+7. Editor-preview versus PDF/print output fidelity.
+8. Performance, memory, keyboard/focus, and accessibility behavior on representative Android devices.
+
+**Gate:** the technology direction is documented, but final library/dependency approval and implementation remain blocked until the required validation evidence is reviewed and explicitly accepted.
 
 
 ---
