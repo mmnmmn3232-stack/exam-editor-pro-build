@@ -1073,9 +1073,9 @@ At that commit, `packages/syncfusion_flutter_pdf/pubspec.yaml` declares version 
 
 | File | 35.1.37 GitHub blob SHA | 35.1.37 lines | Comparison result |
 |---|---|---:|---|
-| `pdf_page.dart` | `8d72c1fd66533d8e5b7bbf1f7cfdf10b232c32a4` | 1,127 | Different file bytes; inspected page geometry/rotation paths retain the same behavior |
-| `pdf_text_extractor.dart` | `96ffc6e61ac5f52afdd1c78ae96bd7b0b274d533` | 2,398 | Different file bytes; inspected crop/media offset, rotated text-bound and XObject-dispatch paths retain the same behavior |
-| `xobject_element.dart` | `2180a2e54196b18c5422eac6b0b57e76b1a68447` | 280 | Different file bytes; inspected Form-XObject parsing, resource, matrix and glyph-collection logic is materially the same |
+| `pdf_page.dart` | `8d72c1fd66533d8e5b7bbf1f7cfdf10b232c32a4` | 1,126 | Different file bytes; inspected page geometry/rotation paths retain the same behavior |
+| `pdf_text_extractor.dart` | `96ffc6e61ac5f52afdd1c78ae96bd7b0b274d533` | 2,397 | Different file bytes; inspected crop/media offset, rotated text-bound and XObject-dispatch paths retain the same behavior |
+| `xobject_element.dart` | `2180a2e54196b18c5422eac6b0b57e76b1a68447` | 279 | Different file bytes; inspected Form-XObject parsing, resource, matrix and glyph-collection logic is materially the same |
 
 The different blob hashes and line counts prove that these are not byte-identical files. The focused source review did not establish that every difference is formatting-only, and no claim of full-file semantic identity is made. The findings below are limited to the inspected code paths.
 
@@ -1143,3 +1143,102 @@ These are identifiable exception-sensitive operations, but static inspection alo
 | Is exact 35.1.46 provenance cryptographically matched to a publisher digest? | No publisher checksum independently obtained | Open |
 
 **Disposition:** The exact archive acquisition blocker from Section 24 is resolved for the file supplied by the user, and its received-byte SHA-256 is now recorded. The source investigation is partially advanced, but the Syncfusion 35.1.46 source gap is **not fully closed**: the embedded changelog discrepancy, lack of an independent publisher digest, incomplete full-file semantic diff, and unlocated XObject fix remain open. Do not infer that 35.1.46 is byte-identical to 35.1.37, and do not attribute uninspected 35.1.37 behavior to 35.1.46. No package selection or architecture approval follows. No production code, tests, CI workflows or dependencies were changed or run.
+
+
+---
+
+## 27. Syncfusion 35.1.46 — continued XObject-fix trace through extraction/resource pipeline — 2026-11-28
+
+### 27.1 Scope of this round
+
+This round continued from the received 35.1.46 archive. No re-download or re-upload was performed. The investigation followed the Form-XObject text-extraction path beyond the three originally named files, concentrating on:
+- `image_renderer.dart`
+- `page_resource_loader.dart`
+- `text_element.dart`
+- `parser/content_parser.dart`
+- `parser/content_lexer.dart`
+- the XObject-related call sites in `pdf_text_extractor.dart`
+- supporting font and stream/decompression code.
+
+The archive remains the same 924,624-byte file with SHA-256:
+`8cf8b990ad2ffc1e590c2ce4f0b3ef8f425213abd53d4c14cc2587d178d1fd87`.
+
+### 27.2 Corrected line-count note in Section 26
+
+The earlier comparison table counted the trailing empty element produced by splitting GitHub text on newline as a source line. This has been corrected. The actual line counts for the three corresponding files are equal in the inspected archive and 35.1.37 baseline:
+- `pdf_page.dart`: 1,126 lines in each.
+- `pdf_text_extractor.dart`: 2,397 lines in each.
+- `xobject_element.dart`: 279 lines in each.
+
+Their Git blob hashes remain different, so the files are not byte-identical. The prior statement that their line counts differed was incorrect and is withdrawn.
+
+### 27.3 35.1.46 Form-XObject path, reconstructed from archive source
+
+The inspected path is:
+
+1. `PageResourceLoader.getPageResources` loads page fonts and Form XObject resources.
+2. `getFormResources` resolves the XObject resource dictionary and constructs `XObjectElement` instances for Form resources.
+3. In layout/text extraction, `PdfTextExtractor._getXObject` resolves the `Do` operand, calls `element.render(pageResources)!`, obtains the Form stream records, builds child resources, and recursively invokes `_renderTextAsLayout` or `_renderText`.
+4. In glyph/layout rendering, `ImageRenderer.renderAsImage` dispatches the `Do` operator to `_getXObject`.
+5. `ImageRenderer._getXObject` calls `XObjectElement.renderTextElement`, receives the returned graphics state/object stack and glyph list, and appends the glyphs.
+6. `XObjectElement.renderTextElement` decompresses and parses the Form stream, builds child font/Form resources, applies the Form Matrix, constructs a nested `ImageRenderer`, renders the records, and restores the parent transformation matrix.
+
+### 27.4 Exception-sensitive operations still present in the inspected 35.1.46 path
+
+The archive source still contains the following operations without a local catch at the call site:
+
+- `element.render(pageResources)!` in `PdfTextExtractor._getXObject`.
+- `xobjects!` in `PageResourceLoader.getPageResources`.
+- `xobjects.items!` while iterating XObject resources.
+- `resourceReference.reference!` and `objNum!` while following resource references.
+- `g!` while applying Form XObject translation, scaling and rotation.
+- `isExtractTextLine!` and `objects!.last.currentTransformationMatrix!` in `XObjectElement.renderTextElement`.
+- `objects.last` after the nested renderer has run.
+- `xObjectGlyphs!` in `ImageRenderer._getXObject`.
+
+The Form stream is decompressed and parsed in both `XObjectElement.render` and `renderTextElement`. Those operations are not wrapped by a Form-XObject-specific recovery boundary in the inspected methods.
+
+These are static exception-risk observations only. They do not prove that any specific valid PDF crashes, and they do not identify the reported regression trigger.
+
+### 27.5 Comparison with public 35.1.37 source
+
+The corresponding public 35.1.37 implementations were checked for the Form-XObject resource-loading and rendering dispatch paths:
+- `page_resource_loader.dart`
+- `image_renderer.dart`
+- `xobject_element.dart`
+- `pdf_text_extractor.dart`
+
+The inspected Form-XObject dispatch, resource construction, matrix application, nested rendering, and glyph collection code is materially the same in the paths reviewed. No new Form-XObject-specific catch/recovery guard was found in these paths in the 35.1.46 archive.
+
+The GitHub source snapshot at commit `9be0f4d23da5fc4bd5413b8babd9bc29cffe90af` has the XObject-crash statement under **Unreleased** in its `CHANGELOG.md`. Its `image_renderer.dart` blob is the same as the 35.1.37 comparison snapshot. A commit comparison from `a84a529594d65613e91231778199d0d1c5de3bed` to `9be0f4d23da5fc4bd5413b8babd9bc29cffe90af` reports only `README.md` modified in the 12-commit range. Thus that public source interval does not expose the implementation of the changelog item; the changelog text alone is not implementation evidence.
+
+### 27.6 Additional archive search: parser, font and stream paths
+
+The archive contains 251 Dart files. The text-extraction subtree includes separate parser, font, glyph, matrix, resource-loader and renderer components. The Form-XObject stream path invokes `PdfStream.decompress` and `ContentParser.readContent`; font decoding is performed by `FontStructure` and the glyph/text rendering path.
+
+No XObject-specific recovery boundary or obvious one-line fix was identified by the focused source search in:
+- `parser/content_parser.dart`
+- `parser/content_lexer.dart`
+- `text_element.dart`
+- the inspected Form-XObject methods in `font_structure.dart` and `font_file2.dart`
+- the stream decompression entry points used by Form streams.
+
+This is not an exhaustive semantic diff of those large files against 35.1.37. Their archive bytes differ from the public source blobs, and the remaining changes have not yet been localized to exact changed hunks. In particular, the large font source files contain extensive mapping tables, so file-size differences alone cannot be attributed to the XObject fix.
+
+### 27.7 Current finding
+
+The reported fix has **not yet been located in executable source**.
+
+What is established:
+- the archive changelog claims a 35.1.46 fix for crashes during extraction from certain PDF XObjects;
+- the public repository snapshot places that same item under Unreleased;
+- the reviewed Form-XObject dispatch/resource/render methods in the archive retain the same exception-sensitive structure seen in 35.1.37;
+- no specific changed statement or regression condition has yet been tied to the fix.
+
+What remains open:
+1. Localize the semantic differences in `pdf_text_extractor.dart`, `image_renderer.dart`, `text_element.dart`, parser files, and font decoding files against the 35.1.37 blobs.
+2. Identify whether the fix is in a changed font-decoding branch, parser behavior, stream decoding, or another package file.
+3. Obtain the publisher's issue description or regression PDF/test case, if available, to tie the code change to the claimed crash.
+4. Reconcile the embedded archive changelog and the current pub.dev changelog.
+
+**Disposition:** This round extends the negative evidence but does not close the XObject-fix investigation. Do not claim the fix is absent from the entire archive; only that it has not been located in the paths and source regions reviewed. No production code, dependencies, tests, CI workflows or APK artifacts were changed or run.
