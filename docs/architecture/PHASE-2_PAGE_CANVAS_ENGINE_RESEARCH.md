@@ -1795,3 +1795,65 @@ This is a boundary/consistency requirement, not an approved transaction protocol
 **Cross-engine review effect:** G3 (Document Core ↔ E6) and the E6 portions of the shared Backup/Restore and PDF & Print boundaries are now classified. The remaining work is to verify the unresolved coordination boundary only if it changes ownership or the dependency map; otherwise it belongs to later contract/implementation planning.
 
 **Next:** review the remaining shared-system boundaries—especially coordinate ownership between E1, Geometry, Text, and PDF & Print—at the same responsibility/dependency level, without reopening their already-recorded detailed investigations.
+
+
+## Review entry 04 — coordinate, unit, and output ownership across engines
+
+**Purpose:** reconcile the cross-engine responsibility map with the existing coordinate/unit decision record. This entry records decision status and documentation consistency; it does not reopen the detailed coordinate investigation.
+
+**Sources and baselines**
+- `docs/architecture/PHASE-2_COORDINATE_UNIT_ANGLE_CONTRACT_REVIEW.md`, branch `phase-2-engine-map`, especially its source-backed disposition and Engineering Decisions sections 15.
+- E1, E2, and E4 research sections in this document.
+- The coordinate review's implementation observations are source-audit findings, not proof that all current production paths comply with the approved target.
+
+### 1. Decision status: distinguish decided contract from implementation readiness
+
+The coordinate review contains a later, explicit Engineering Decision Record that supersedes its earlier proposal-only wording:
+
+- **P1 — decided:** canonical page-local frame is top-left origin, +X right, +Y down.
+- **P2 — decided for new versioned documents:** PDF points, represented as finite doubles, with an explicit unit/profile in the future schema.
+- **Legacy schema v1 — frozen:** existing dimensions, element geometry, font sizes, imported-PDF normalized values, and defaults must retain their existing interpretation. No implicit conversion or automatic migration.
+- **P3 — mandatory preservation invariant:** legacy values must not be silently reinterpreted or rescaled.
+- **P4 — P8:** remaining angle/arc, precision, text-metric, and PDF-output decisions retain their recorded open/deferred/blocked statuses; in particular P8 remains blocked by the current raster/fixed-A4 export design.
+
+**Documentation inconsistency:** E1 section 26 in this research document still says P1/P2 remain open. That statement predates or fails to incorporate the explicit Engineering Decision Record in the coordinate review. The authoritative cross-engine decision is therefore recorded as decided for the target contract, while E1 section 26 remains a stale status statement requiring later documentation reconciliation. This is a documentation conflict, not evidence that the implementation has changed.
+
+### 2. Responsibility boundaries
+
+| Concern | Architectural owner | Boundary |
+|---|---|---|
+| Canonical page frame and versioned unit profile | Document Core, reviewed with E1 and PDF & Print | Defines persisted page-space meaning and schema compatibility |
+| Viewport/camera and pointer conversion | E1 | Converts between page/workspace/viewport frames; never changes canonical geometry |
+| Mathematical local frame and geometric angle semantics | E4 | Owns geometry algorithms and explicit frame conversion; no camera or page-workspace ownership |
+| Text direction, shaping, and metrics | E2 | Receives page-space constraints and explicit paragraph direction; does not own page coordinates |
+| Physical PDF page mapping and output | PDF & Print | Consumes canonical page geometry through an output adapter; must not depend on viewport/device transforms |
+| Legacy schema interpretation and accepted document migration | Document Core | Preserves v1 and controls any future explicit, versioned migration |
+
+This confirms that coordinate semantics are a shared contract, not an eighth engine. E1 owns viewport conversion; it does not unilaterally choose persisted units. E4 owns geometry-local conventions; it does not redefine the page frame. E2 owns text metrics/direction; it does not own page geometry. PDF & Print consumes the canonical contract rather than defining editor camera behavior.
+
+### 3. Cross-engine incompatibilities and evidence gaps
+
+- **Geometry:** the recorded Geometry PoC uses a +Y-down screen-oriented positive arc sweep, while the referenced geometry library defines mathematical counter-clockwise sweep in a Y-up frame. An explicit reflection/frame adapter is required; local sign fixes in renderers would create inconsistent semantics.
+- **Text:** RTL direction is demonstrated in PoC widgets, but the current document model does not persist a complete paragraph/run/shaping contract. Flutter TextPainter measurements do not prove parity with PDF text metrics.
+- **PDF:** the current visual export captures the rendered widget as a PNG and places it on a fixed A4 PDF page. This does not establish page-specific MediaBox mapping, vector/text fidelity, or independence from viewport rendering.
+- **Legacy data:** schema v1 values are untyped doubles and include 595×842 defaults/import normalization. The new-schema point unit must not be retroactively applied to those values.
+
+### 4. Cross-engine disposition
+
+| Topic | Status for the architecture map |
+|---|---|
+| Page origin and axes (P1) | Target contract decided; implementation conformance not established |
+| New-schema page unit (P2) | PDF points decided for explicitly versioned new schema; implementation not established |
+| Legacy preservation (P3) | Mandatory invariant; automatic migration prohibited |
+| Geometry angle/frame adapter (P4/P5) | Open/deferred; do not infer from current PoC |
+| Precision/rounding (P6) | Open; double representation alone is not a precision policy |
+| Text metrics/direction mapping (P7) | Open; RTL PoC is partial evidence only |
+| PDF page/output mapping (P8) | Blocked pending independent canonical renderer and output evidence |
+
+**Overall finding:** ownership is sufficiently clear for the cross-engine map. The remaining issues are not evidence of missing engine boundaries; they are contract-conformance and output-validation gaps. The immediate documentation task is to reconcile the stale P1/P2 status in E1 section 26 with the explicit decision record, without changing the underlying E1 research findings or treating implementation as complete.
+
+**Not undertaken:** coordinate migration, geometry angle redesign, text model design, PDF renderer design, schema changes, or production implementation.
+
+**Cross-engine review effect:** G5 (coordinate/unit ownership) and the E1/E2/E4/PDF & Print dependency boundaries are now classified. No execution order is proposed.
+
+**Next:** consolidate the cross-engine matrix into a concise status register: confirmed ownership, confirmed dependency, documented implementation gap, unresolved contract, and baseline/provenance. Do not reopen already-settled engine investigations unless a contradiction changes the map.
