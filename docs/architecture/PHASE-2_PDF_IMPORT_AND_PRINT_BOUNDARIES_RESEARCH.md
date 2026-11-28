@@ -1526,3 +1526,58 @@ The unchanged implementation has static exception-sensitive assumptions: nullabl
 **Still open:** stream decoding and the caller that supplies decoded Form content to this lexer, plus downstream interpretation of `Do` and `cm`. These are distinct from lexical tokenization and must be examined separately.
 
 No production code, dependency, test, CI workflow or APK artifact was changed or run.
+
+---
+
+## 34. Syncfusion 35.1.46 — exact PdfStream comparison against 35.1.37 — 2026-11-28
+
+### 34.1 Scope
+
+This round compared the PDF stream primitive:
+
+`lib/src/pdf/implementation/primitives/pdf_stream.dart`
+
+The review focused on filter resolution and application, Flate/ASCII85/ASCIIHex/RunLength handling, DecodeParms and predictors, decryption, stream data access, and error recovery. This is relevant to Form XObjects because a Form is represented by a stream whose encoded bytes must be made available to the content parser. This class is generic stream infrastructure; it does not by itself establish the complete Form-XObject loading path.
+
+### 34.2 Source identity and exact comparison
+
+- 35.1.46 source: extracted from the supplied `syncfusion_flutter_pdf-35.1.46.tar.gz` archive, previously verified with SHA-256 `8cf8b990ad2ffc1e590c2ce4f0b3ef8f425213abd53d4c14cc2587d178d1fd87`.
+- Raw extracted file size: 19,201 bytes.
+- Raw extracted file SHA-256: `35d8464fc0d1d7fb8df6de4f6f3457a9f27163aa02c5956158754965b59978c6`.
+- After CRLF-to-LF normalization, the computed Git blob SHA-1 is `6338cc4f9af1a809bcc221b70e7fc966c9858d9a`.
+- 35.1.37 baseline: Syncfusion Flutter Widgets repository, commit `a84a529594d65613e91231778199d0d1c5de3bed`, path `packages/syncfusion_flutter_pdf/lib/src/pdf/implementation/primitives/pdf_stream.dart`. Its Git blob SHA-1 is also `6338cc4f9af1a809bcc221b70e7fc966c9858d9a`.
+
+**Result:** exact Git blob match after line-ending normalization; no source delta exists in `pdf_stream.dart` between the inspected versions.
+
+### 34.3 Functional classification
+
+| Stream area | Observed implementation | Version difference | Form-XObject relevance |
+|---|---|---|---|
+| Stream bytes and decryption | `dataStream` may decrypt the stored bytes through the cross-table encryptor; `decrypt` replaces data with decrypted bytes | None | No new encrypted Form-stream handling |
+| Filter resolution | `getDecompressedData` resolves a reference holder for the Filter entry and handles a single PdfName or a PdfArray of filters | None | No new filter-chain resolution |
+| FlateDecode | Calls `PdfZlibCompressor.decompress`; catches any exception and continues with the current data, then applies post-processing | None | No new Flate failure policy or recovery |
+| ASCII85Decode | Calls `PdfAscii85Compressor.decompress` and post-processes the result | None | No new ASCII85 behavior |
+| ASCIIHexDecode and RunLengthDecode | `_decode` and the RunLength branch return the input data unchanged in this implementation | None | No new decoding implementation |
+| DecodeParms/predictors | Handles Flate DecodeParms and PNG predictors; explicitly rejects TIFF predictor 2 and invalid predictor formats | None | No new predictor support or error handling |
+| Crypt filter | The decompression path returns data unchanged for the Crypt filter | None | No new Crypt-filter behavior |
+| Error handling | Flate decompression exceptions are swallowed; other paths can throw argument errors; no new Form-specific recovery boundary exists | None | No new Form-stream exception containment |
+
+### 34.4 Evidence interpretation and risk notes
+
+The generic stream class does not distinguish a Form XObject from other stream-bearing objects. It returns decoded bytes for downstream consumers; the resource lookup, Form subtype validation, resource inheritance, Form Matrix application and content-parser invocation must be traced in the caller path.
+
+The unchanged implementation exposes several behaviors that warrant caller/format-path review but are not proof of the reported crash:
+- Flate decompression exceptions are caught without reporting failure, and the current byte list is returned through the remaining path.
+- The ASCIIHex helper and RunLength branch return their input unchanged in this file; this is a source observation, not a conclusion about all filter support elsewhere in the package.
+- The predictor branch can reach a non-null assertion on `decodeParams` after predictor information was obtained from an array-form DecodeParms path. This is a static risk requiring call/data-shape verification.
+- ASCII85 and predictor paths may throw without a local catch in this class.
+
+None of these behaviors changed between the two inspected versions.
+
+### 34.5 Evidence disposition
+
+**Closed:** `pdf_stream.dart` is content-identical between 35.1.46 and 35.1.37 after line-ending normalization. This file contains no intervening stream-filter or error-handling change that explains the reported Form-XObject fix.
+
+**Still open:** the exact stream-decoding path used by the PDF text extractor when it resolves a Form XObject, including which decompression API is called, how DecodeParms and filter arrays are represented, and how decoding failures propagate to the content parser. The next comparison must follow that caller path rather than assume every Form stream passes through this primitive in the same way.
+
+No production code, dependency, test, CI workflow or APK artifact was changed or run.
