@@ -1713,3 +1713,54 @@ The direct Matrix array reads, null assertions, renderer cleanup sequence, and m
 **Still open:** the actual fix location remains unidentified. The current comparisons have now excluded the Glyph model, matrix helper, content parser, content lexer, generic `PdfStream`, extractor orchestration, and direct `XObjectElement` implementation as locations of a 35.1.37-to-35.1.46 code delta. The next step is to inspect the caller/resource-loading/page-content path and compare the remaining candidate files, especially `page_resource_loader.dart`, `pdf_page.dart`, and any stream-decoding helper actually used by Form XObjects.
 
 No production code, dependency, test, CI workflow or APK artifact was changed or run.
+
+---
+
+## 37. Syncfusion 35.1.46 — exact PageResourceLoader comparison against 35.1.37 — 2026-11-28
+
+### 37.1 Scope
+
+This round compared the page/Form resource resolver:
+
+`lib/src/pdf/implementation/exporting/pdf_text_extractor/page_resource_loader.dart`
+
+The review focused on page resource acquisition, nested XObject resource traversal, Form XObject registration, font resource construction, inherited parent-page fonts, reference-holder resolution, and resource-map merging. This file is directly relevant because the extractor's `Do` dispatch and the XObject renderer both depend on the resource objects it creates.
+
+### 37.2 Source identity and exact comparison
+
+- 35.1.46 source: extracted from the supplied `syncfusion_flutter_pdf-35.1.46.tar.gz` archive, previously verified with SHA-256 `8cf8b990ad2ffc1e590c2ce4f0b3ef8f425213abd53d4c14cc2587d178d1fd87`.
+- Raw extracted file size: 12,060 bytes.
+- Raw extracted file SHA-256: `a39b89f97852bcddeba65b5efd70dca126dc81dd2c5e94ca9b6f8f445009c0a9`.
+- After CRLF-to-LF normalization, the computed Git blob SHA-1 is `fdb118a08756880e43a41cec1a1d6334166bf9a4`.
+- 35.1.37 baseline: Syncfusion Flutter Widgets repository, commit `a84a529594d65613e91231778199d0d1c5de3bed`, path `packages/syncfusion_flutter_pdf/lib/src/pdf/implementation/exporting/pdf_text_extractor/page_resource_loader.dart`. Its Git blob SHA-1 is also `fdb118a08756880e43a41cec1a1d6334166bf9a4`.
+
+**Result:** exact Git blob match after line-ending normalization. There is no source delta in `page_resource_loader.dart` between the inspected versions.
+
+### 37.3 Functional classification
+
+| Resource area | Observed implementation | Version difference | Form-XObject significance |
+|---|---|---|---|
+| Page resources | Loads page fonts and Form/XObject resources, then traverses nested XObject resource dictionaries | None | No new page resource resolution |
+| Nested XObject resources | Iterates XObject entries and follows nested `Resources` dictionaries, using a reference-number guard to avoid repeated traversal | None | No new nested-resource traversal behavior |
+| Form registration | `getFormResources` resolves the XObject dictionary and registers Form entries as `XObjectElement` instances | None | No new Form detection or registration |
+| Font resources | Builds `FontStructure` values from direct dictionaries and reference holders | None | No new font resource normalization |
+| Parent-page font inheritance | When a page is supplied, separately inspects the parent page's resources and adds parent font entries | None | No new inherited-font behavior |
+| Reference-holder handling | Several paths resolve `PdfReferenceHolder.object`; other paths use direct casts and non-null assertions | None | No new defensive reference resolution |
+| Resource merging | `updatePageResources` delegates to `PdfPageResources.add`, which keeps the first entry for a resource key and ignores `ProcSet` | None | No new collision/override policy |
+| Unexpected resource shapes | Direct casts and assertions remain in traversal and font collection; no local `try/catch` recovery is added | None | No new malformed-resource recovery |
+
+### 37.4 Evidence interpretation and risk notes
+
+The loader confirms that Form resources are registered as `XObjectElement` values and that nested XObject resource dictionaries are traversed. It also confirms that the page-level loader and the Form renderer have distinct resource-building paths: `getPageResources` traverses nested resources, while the Form-specific paths in `PdfTextExtractor` and `XObjectElement` construct child resource maps separately.
+
+The unchanged code contains direct casts and non-null assertions when reading nested resource dictionaries, font dictionaries, reference holders, cross-table entries and parent-page structures. These are static assumptions that warrant shape-specific review. They are not evidence that a valid PDF resource structure necessarily causes a failure.
+
+The `PdfPageResources.add` implementation preserves the first value for a key rather than overwriting an existing resource. This behavior is present in both versions; whether it produces the intended precedence for nested Form resources depends on the order in which the caller merges resource maps.
+
+### 37.5 Evidence disposition
+
+**Closed:** `page_resource_loader.dart` is content-identical between 35.1.46 and 35.1.37 after line-ending normalization. The page/Form resource lookup and registration layer contains no intervening code change that explains the reported XObject fix.
+
+**Still open:** the page-content acquisition path and page dictionary/resource resolution, including inherited page attributes and the actual stream source passed into the parser. The next comparison target is `pdf_page.dart`, followed by any remaining stream-reader/decompression helper that the Form path demonstrably invokes.
+
+No production code, dependency, test, CI workflow or APK artifact was changed or run.
