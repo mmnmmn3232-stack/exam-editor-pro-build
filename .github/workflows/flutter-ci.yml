@@ -73,9 +73,5 @@ jobs:
         run: flutter test
       - name: Build APK
         run: flutter build apk --release
-      # Temporarily disabled: re-enable this step only when an APK artifact is requested.
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: professional-exam-editor-apk
-          path: build/app/outputs/flutter-apk/app-release.apk
+      # APK artifact upload is intentionally disabled to prevent Actions storage growth.
+      # Re-enable only after explicit approval for a release APK.
