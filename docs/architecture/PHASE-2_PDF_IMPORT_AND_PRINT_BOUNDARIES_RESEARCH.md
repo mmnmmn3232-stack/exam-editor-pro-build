@@ -1287,3 +1287,60 @@ Accordingly, this file contains no 35.1.46 change that can be identified as the 
 **Still open:** the executable location of the reported XObject crash fix. The investigation must continue through other source files; no package adoption or architecture approval follows from this result.
 
 No production code, dependencies, tests, CI workflows or APK artifacts were changed or run.
+
+---
+
+## 29. Syncfusion 35.1.46 — exact text-element comparison against 35.1.37 — 2026-11-28
+
+### 29.1 Scope
+
+This round completed the file-level comparison of:
+
+`lib/src/pdf/implementation/exporting/pdf_text_extractor/text_element.dart`
+
+The review was restricted to the five requested areas:
+1. creation of text elements and association with fonts;
+2. handling of text extracted from Form XObjects;
+3. conversion of glyphs into text;
+4. transformation matrices and text/glyph positions;
+5. unexpected values and exception handling.
+
+No parser files were examined as part of this round. No production source, dependency, test, CI workflow or APK was changed or run.
+
+### 29.2 Source identity and exact comparison
+
+- 35.1.46 source: extracted from the previously supplied `syncfusion_flutter_pdf-35.1.46.tar.gz` archive. The archive SHA-256 remains `8cf8b990ad2ffc1e590c2ce4f0b3ef8f425213abd53d4c14cc2587d178d1fd87`.
+- 35.1.37 baseline: Syncfusion Flutter Widgets repository, commit `a84a529594d65613e91231778199d0d1c5de3bed`, path `packages/syncfusion_flutter_pdf/lib/src/pdf/implementation/exporting/pdf_text_extractor/text_element.dart`.
+- The extracted 35.1.46 file is 1,214 lines and uses CRLF line endings. Its raw-file SHA-256 is `14d45ee05471a4c3008007117a69081bc55145fe373cade7012fbe006f9672c7`.
+- After normalizing CRLF to LF, its Git blob SHA-1 is `3a0008f69d376810cab5bde70a18f0ff7c726f7d`, exactly matching the 35.1.37 source blob returned for the baseline commit.
+- As an independent content check, the normalized files were divided into thirteen consecutive 100-line blocks (the final block contains the remaining 14 lines). All 13/13 block hashes matched.
+
+**Result:** the complete `text_element.dart` content is identical between 35.1.46 and 35.1.37 after line-ending normalization. There are no code differences in this file between the two versions.
+
+### 29.3 Findings by requested area
+
+| Area | Observed implementation | Version difference | Form-XObject significance |
+|---|---|---|---|
+| Text-element creation and font association | `TextElement` initializes its glyph list, font state, mapping tables, spacing and transformation state; rendering uses the associated `FontStructure` and font metadata. | None | No new font association, initialization or resource-binding behavior |
+| Text extracted from Form XObjects | The class receives text, graphics state, font/mapping state and matrices from its caller; it does not resolve Form XObject resources or parse Form streams itself. | None | No new Form-XObject-specific handling in this file |
+| Glyph-to-text conversion | `drawGlyphs` and `drawSystemFontGlyphShape` map character codes through the existing character/CID/GID/Differences and MacRoman paths, then populate glyph Unicode text and the rendered-text accumulator. | None | No new glyph mapping, Unicode conversion or fallback path |
+| Transformation matrices and positions | `_getTextRenderingMatrix`, glyph bounding-rectangle calculations, rotation handling, `_updateTextMatrix` and `_calculateTextMatrix` retain the same operations. | None | No new Form-matrix composition, coordinate conversion or glyph-position correction |
+| Unexpected values and exceptions | The same nullable assertions and assumptions remain in the rendering/mapping path; no new local `try/catch`, recovery branch or Form-XObject-specific guard appears. | None | No new defensive handling that could account for the reported XObject crash |
+
+### 29.4 Existing exception-sensitive operations — not version changes
+
+The unchanged source still contains non-null assertions in paths that depend on caller-provided graphics, font, mapping and geometry state. Examples include:
+- `g!` and `g.transformMatrix!` in text rendering;
+- `structure.font!` and `structure.fontType!.name` in font-specific branches;
+- `glyphChar!`, `glyphwidth!` and `structure.macEncodeTable![b]!` in glyph mapping;
+- `zoomFactor!`, `textHorizontalScaling!`, `characterSpacing!`, `wordSpacing!` and `textLineMatrix!` in glyph geometry and text advancement.
+
+The file uses `double.tryParse` and `int.tryParse` for parsing values, but the inspected file contains no `try/catch` exception boundary. These are static observations about the unchanged code, not proof that a particular PDF causes a crash.
+
+### 29.5 Evidence disposition
+
+**Closed:** the exact 35.1.37/35.1.46 comparison for `text_element.dart`. All five requested areas have no source delta. This file does not contain the intervening code change responsible for the reported XObject fix.
+
+**Still open:** the location of the reported fix elsewhere in the package. The result does not prove that the fix is absent from the archive; it excludes this file as the location of a version-to-version implementation change. The next investigation may proceed to the parser files only after this recorded comparison.
+
+No package selection or architecture approval follows from this result. No production code, dependencies, tests, CI workflows or APK artifacts were changed or run.
