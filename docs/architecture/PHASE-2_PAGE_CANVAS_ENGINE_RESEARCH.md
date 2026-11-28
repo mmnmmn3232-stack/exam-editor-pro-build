@@ -2228,3 +2228,81 @@ No test files specifically exercising `BackupService.importBackup` or `LegacyImp
 
 **Conclusion:** the current architecture has a shared persistence endpoint but no demonstrated shared change-acceptance boundary between Document Core and Command & History. The editor, backup restore, legacy import, and PDF import/restore paths are therefore not proven consistent at the acceptance/history layer. This is a confirmed architectural boundary gap; its contract and implementation remain deferred.
 
+## Review entry 11 — semantic validity ownership: Document Core versus E1–E7
+
+**Purpose:** establish where semantic content validity ends and document-wide acceptance begins. This is an ownership-boundary review based on the current production source and the adopted seven-engine map. It records responsibility allocation and implementation gaps; it does not write contracts or prescribe implementation order.
+
+### 1. Governing distinction
+
+Two different questions must not be collapsed into one validator:
+
+- **Domain-semantic validity:** Is this content meaningful and acceptable according to the rules of its domain (text, mathematics, geometry, chemistry, assets, or exam/question structure)? The corresponding engine owns this decision.
+- **Document-state validity and acceptance:** Can the proposed result exist as a coherent part of this document—valid document/page/element structure, identity and references, schema/profile compatibility, shared coordinate/unit constraints, and preservation of document-wide invariants? Document Core owns this decision and the canonical accepted state.
+
+Document Core must not reinterpret mathematical expressions, balance chemical equations, decide whether a geometry construction is meaningful, or define exam-question semantics. Conversely, an engine must not unilaterally commit a document revision, bypass document-wide invariants, or decide the validity of unrelated elements and pages.
+
+A successful domain check is necessary for content that requires it, but it is not by itself document acceptance. A structurally acceptable document envelope is likewise not proof that every element's domain payload is semantically valid.
+
+### 2. Responsibility boundary by engine
+
+| Area | Domain-semantic authority (target) | What remains with Document Core | Source evidence in the inspected branch |
+|---|---|---|---|
+| E1 — Page & Canvas | Page/canvas rules: page-local placement semantics, page geometry, spatial constraints, and transformations within the adopted coordinate frame | Document-wide page collection integrity, canonical page/element identity and references, schema/profile compatibility, and acceptance of the resulting document state | PDF import clamps extracted text bounds and scales source pages into the A4 canvas in `exam_editor_page.dart`. Page insertion/deletion and element placement are editor-owned. The model's `ExamPage` constructor/fromMap does not enforce finite positive dimensions or general element bounds. |
+| E2 — Text | Text payload semantics and text-specific layout/measurement rules, including whether a text representation can be rendered under the supported text profile | Generic element envelope, identity, page membership, and document-wide consistency; Core does not own typography or text meaning | Question measurement uses `TextPainter` in the editor and rejects a question exceeding the available single-page height. No independent E2 validation/acceptance service is present in the inspected production tree; rendering and measurement are embedded in editor/widget code. |
+| E3 — Mathematics & Matrix | Mathematical expression validity under the supported math syntax/rendering profile; matrix dimensional consistency and cell structure | Element identity/type envelope, page placement, schema compatibility, and acceptance of the containing document | Math tool rejects empty input, but `Math.tex` preview can show an error fallback and the editor renderer also falls back to raw text. Matrix dimension inputs are constrained to 1–8 in the tool's resize path; the persisted JSON is not independently validated by the model/Core. |
+| E4 — Geometry | Shape-kind semantics, geometric primitive validity, and geometry payload coordinate consistency relative to its declared canvas | Generic element/document envelope, page membership, shared coordinate profile, and document acceptance | Geometry tool serializes canvas dimensions and shapes. It prevents finishing an empty shape list, but no domain validator is visible for finite coordinates, positive canvas dimensions, shape bounds, or allowed shape kinds. The editor renderer parses and scales the payload. |
+| E5 — Chemistry | Chemical notation and equation-structure validity under the supported chemistry representation; any stronger chemical correctness rule must be explicitly part of the product's chemistry scope | Generic element/document envelope, schema/profile compatibility, and containing-document acceptance | Tool captures formulas, coefficients, and an allowed arrow choice, but no formula parser, coefficient validation, atom-balance validation, or chemistry domain validator is visible. The editor renders decoded values as ordinary text. |
+| E6 — Assets | Asset type/content validation, decodability, integrity, and resolution of asset references under the asset policy | Document-level reference consistency and acceptance of the document's asset references; Core should not become a binary image/PDF codec | Backup export checks that referenced image/PDF files exist before embedding them. Backup/PDF restore writes decoded bytes to files and rewrites paths. No standalone production asset registry or shared asset-validation boundary is established. |
+| E7 — Exam & Question | Exam/question semantics: logical question identity/grouping, question content structure, side labels, question ordering, and exam-specific composition rules | Canonical document state, cross-page consistency, document-wide invariants, and acceptance of the final page arrangement | The editor contains question grouping, measurement, reflow, and page-capacity checks. These rules are implemented inside `ExamEditorPage`, not in a separate E7 domain service; the same page owns mutation and persistence initiation. |
+
+### 3. What the source currently does—and does not—establish
+
+**Established in production source:**
+- Some domain checks exist locally: non-empty math input; matrix dimensions limited to 1–8 in the tool; non-empty geometry shape list; question height and three-page capacity checks; imported PDF text bounds clamped to the target page; backup export checks existence of referenced assets.
+- These checks are scattered across `ExamToolsPage`, `ExamEditorPage`, and import/export services.
+- The document model primarily performs typed construction and map serialization/deserialization. It does not expose a common semantic validation or document acceptance operation.
+- The database persists `ExamDocument.toMap()` and does not invoke engine-specific validation or a Document Core acceptance step.
+
+**Not established:**
+- A complete validator for any engine as a distinct production boundary.
+- A common way for an engine to report domain validity independently of UI widgets.
+- A Core-level acceptance step that verifies document-wide invariants after an engine has prepared a change.
+- A rule that all ingress paths (interactive editing, backup restore, legacy import, PDF import/restore) must pass the same Core acceptance boundary.
+- A guarantee that a document loaded from storage or an external payload has already passed the current domain rules of every engine.
+
+Parsing/casting during `fromMap`, JSON decoding, preview rendering, and successful SQLite persistence are not equivalent to domain validation or document acceptance.
+
+### 4. Boundary cases and authority limits
+
+1. **Engine rejects its own invalid payload:** the owning engine determines whether its domain content is valid. The editor may present the result, but UI presentation is not the authority itself.
+2. **Engine output violates shared document constraints:** Document Core may reject the proposed state even if the domain payload is valid—for example, an element with an invalid identity/reference or a placement incompatible with the document's shared coordinate/profile rules.
+3. **Change affects several pages or engines:** the relevant domain owner(s) determine their respective semantic constraints; Document Core decides whether the combined resulting document state is coherent and acceptable. No single content engine may silently override another engine's domain rules.
+4. **Import or restore:** the source format/importer is responsible for decoding and mapping its source data; the relevant engine semantics remain applicable to the resulting content, and Document Core remains the final document-state acceptance authority. Import provenance does not grant a bypass.
+5. **Persistence:** Command & History coordinates the change lifecycle/history role, while Document Core owns canonical state acceptance. `ExamDatabase` remains storage, not a substitute for either authority.
+
+### 5. Relationship to Command & History
+
+This review does not reclassify Command & History as the semantic validator or document owner.
+
+- The engine's domain decision answers whether its proposed content is semantically admissible.
+- Document Core's decision answers whether the proposed resulting document state is admissible and can become canonical.
+- Command & History is the shared change orchestration/history system around accepted changes; it must not invent domain semantics or replace Core's acceptance decision.
+- Persistence stores the accepted state; a database write alone does not create semantic validity, canonical acceptance, or history.
+
+The production source inspected in Review entries 09–10 still does not demonstrate this separation as an implemented pipeline. This entry therefore records the intended authority boundary, not a claim that it already exists.
+
+### 6. Decisions and preserved limits
+
+- **Decision:** E1–E7 own domain-specific semantic validity within their respective scopes. Domain validity must not be centralized indiscriminately inside Document Core.
+- **Decision:** Document Core owns document-wide structural integrity, shared invariants, canonical state, and final acceptance of the complete proposed document state. It does not own the internal meaning of E1–E7 payloads.
+- **Decision:** where a change spans multiple engines/pages, each affected domain retains its semantic authority, while Core alone determines whether the combined document state is acceptable.
+- **Decision:** import, restore, and reload do not receive a validation/acceptance exemption based on their source. They must be included in the future common boundary analysis.
+- **Decision:** Command & History remains orchestration/history, not the owner of domain semantics or the final canonical document state.
+- **Decision:** record the implementation gap: current local checks are scattered and partial; no common engine-validation-to-Core-acceptance path is established in production.
+- No API, validation schema, error model, command payload, event protocol, transaction algorithm, or contract is authored or approved here.
+- No execution order, priority ranking, or implementation sequence is approved.
+- No production code, tests, dependencies, or runtime behavior are changed by this review.
+- The two previously preserved marks/grades issues remain untouched and outside this investigation.
+
+**Conclusion:** semantic authority belongs to the relevant engine; document-wide integrity and final state acceptance belong to Document Core; Command & History coordinates the accepted change/history lifecycle; persistence stores the result. This separation is the adopted responsibility boundary. The inspected implementation does not yet realize it as a common pipeline, and that gap remains open for later contract analysis.
+
