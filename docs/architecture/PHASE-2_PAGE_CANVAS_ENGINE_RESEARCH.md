@@ -1938,3 +1938,67 @@ Only map-changing evidence should reopen this disposition. Examples include disc
 Otherwise, remaining work belongs to later contract, implementation, integration, or acceptance planning. No further broad source audit is justified solely to resolve the already-classified G1–G8 details.
 
 **Next:** perform a final consistency pass over the seven engine responsibility summaries and shared-system list, looking only for contradictions with this disposition. Do not reopen implementation details or rank execution work.
+
+
+## Review entry 07 — final consistency pass across E1–E7 and shared systems
+
+**Purpose:** verify that the individual E1–E7 responsibility summaries and the shared-system list agree with the adopted cross-engine disposition in Review entry 06. This is a bounded documentation/ownership consistency pass. It does not reopen implementation audits, alter individual engine findings, approve contracts, or rank execution work.
+
+### 1. Responsibility consistency
+
+The individual engine summaries are mutually consistent with the seven-engine classification:
+
+- **E1 — Page & Canvas:** owns page-workspace interaction, viewport/camera transforms, page-level selection and placement/presentation. It delegates question semantics to E7, text behavior/measurement to E2, domain content to E3–E5, and asset lifecycle to E6.
+- **E2 — Text:** owns textual representation, editing, direction, shaping, measurement, and text render output; it does not own question identity, page geometry, or document acceptance.
+- **E3 — Mathematics & Matrix:** owns mathematical-expression and matrix content and their internal editing/layout; ordinary prose symbols remain E2, while geometry and chemistry remain E4/E5.
+- **E4 — Geometry:** owns geometry-specific content, representation, manipulation, and render output; it does not own the page workspace or mathematical/chemical/question semantics.
+- **E5 — Chemistry:** owns chemical source and semantics, notation, reaction content, and chemistry-specific authoring/rendering; it does not own ordinary text, general mathematics, page placement, questions, or persistence.
+- **E6 — Assets:** owns asset identity and resource lifecycle; content engines and E7 own the meaning of content that references those assets.
+- **E7 — Exam & Question:** owns logical question identity/structure, marks, ordering, numbering, and exam rules; it composes content from E2–E6 and delegates page placement to E1.
+
+No individual summary establishes a second owner for another engine's canonical domain, and no unassigned content-domain responsibility was found in this pass.
+
+### 2. Two wording reconciliations
+
+**A. E1 page dimensions versus Document Core persisted page state**
+
+E1 section 1 describes ownership of page-space definitions and page boundaries, including format, orientation, and dimensions. Review entries 05–06 assign durable page/document settings and the persisted coordinate profile to Document Core, with E1 responsible for workspace and viewport behavior.
+
+These statements are compatible only when the terms are read at different layers:
+- Document Core owns the authoritative persisted page settings/profile and their schema/version meaning.
+- E1 consumes those settings to define the page workspace, page bounds used for interaction/presentation, and viewport mapping; it does not independently author or persist a competing canonical page profile.
+
+**Finding:** this is an over-broad wording in E1's responsibility bullet, not evidence requiring an engine move. The intended ownership is the Core/E1 split above. The E1 individual research text is left unchanged to preserve its historical findings; this clarification governs the cross-engine map.
+
+**B. E5 WebView hosting direction versus G7 WebView status**
+
+E5 section 7 records a target hosting direction: a locally bundled WebView experience for specialized chemistry authoring/rendering, with Flutter hosting/integration and Document Core retaining accepted-state authority. It explicitly does not approve a package or production implementation.
+
+G7 records that no production WebView subsystem was found on the inspected branch and that the WebView-based TeXView route in the flutter_tex research is an optional integration candidate. These statements address different questions:
+- The E5 WebView statement is the recorded **target hosting direction** for the specialized E5 experience.
+- G7 is a **current implementation/provenance finding**: no production WebView implementation is present; selecting flutter_tex/TeXView or another concrete integration and validating its lifecycle remains open. Math2SVG is a separate non-WebView path and must not be conflated with TeXView.
+
+**Finding:** no ownership conflict exists. G7 must not be read as cancelling E5's recorded target hosting direction, and E5's target direction must not be read as proof of an adopted package or an existing production WebView.
+
+### 3. Shared-system consistency
+
+The shared-system list remains consistent with the seven-engine boundaries:
+
+- **Document Core:** canonical accepted document state, persisted schema/profile, revision and commit authority.
+- **Command & History:** shared mutation/history infrastructure operating through Core; not an additional content engine.
+- **Page Flow:** coordination of E7 question identity/rules, E2 measurement, and E1 page placement; not a separate content engine.
+- **Backup/Restore:** package portability and recovery orchestration, coordinating document state and E6 resources.
+- **PDF & Print:** shared output/import/assembly/print integration consuming canonical document content and resolved assets; not an additional page or content engine.
+- **Coordinate/unit contract:** a cross-system contract defining persisted page-space meaning and adapters; not a standalone engine.
+
+The ownership split is coherent: content meaning remains with E2–E7, page workspace/presentation with E1, accepted document state with Core, resource lifecycle with E6, and cross-document recovery/output with the named shared systems.
+
+### 4. Final disposition
+
+**No substantive responsibility contradiction was found that changes the placement of E1–E7, requires moving an engine, or justifies an eighth engine.** Two documentation ambiguities were identified and reconciled at the cross-engine level: E1 page-dimension wording versus Core persisted-state ownership, and E5 target WebView hosting direction versus G7's current-implementation status.
+
+The individual E1–E7 research sections are not modified. The G1–G8 disposition in Review entry 06 remains valid, subject to the clarifications above. The two marks issues remain preserved and untouched.
+
+**Scope limitation:** this pass compares documented responsibility statements and shared-system classifications. It does not prove implementation conformance, complete contracts, runtime behavior, export correctness, or Phase 2 readiness.
+
+**Conclusion:** the seven-engine responsibility/ownership map and its shared-system boundaries are complete at the classification level. No execution order is proposed or approved.
