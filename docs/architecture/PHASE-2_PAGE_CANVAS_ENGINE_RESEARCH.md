@@ -2034,3 +2034,84 @@ The following are adopted as the Phase 2 architectural responsibility baseline:
 This is an architecture-baseline decision only. It is not implementation approval, technical acceptance, proof of production conformance, or Phase 2 readiness. The next permitted activity is to inventory and analyze interactions, ownership, exchanged information, change-acceptance authority, and prohibited dependencies between the already-classified owners. Detailed contracts are not written or approved by this entry.
 
 **Conclusion:** the architecture classification baseline is closed and adopted. Contract-boundary analysis may proceed without repeating the E1–E7 classification investigations. Execution ordering remains explicitly deferred.
+
+## Review entry 09 — source-verified element mutation and restoration boundaries
+
+**Purpose:** identify who currently creates, edits, deletes, reloads, and restores document elements, then compare those production paths with the adopted E1–E7 and shared-system ownership map. This entry records source findings and boundary dispositions only. It does not define APIs, approve contracts, or rank implementation work.
+
+### 1. Source baseline and inspected paths
+
+- Repository: `mmnmmn3232-stack/exam-editor-pro-build`
+- Branch: `phase-2-engine-map`
+- Branch head at inspection: `f42d24c44f80bf3311b05496b882b836a4be2683`
+- Main editor and local mutation state: `lib/features/editor/exam_editor_page.dart`
+- Document representation and serialization: `lib/models/exam_document.dart`
+- SQLite persistence: `lib/data/exam_database.dart`
+- Document list/reload: `lib/features/exams/exam_home_page.dart`
+- Backup import/export: `lib/data/backup_service.dart`
+- Legacy import: `lib/data/legacy_import_service.dart`
+- Question management UI: `lib/features/editor/exam_management_pages.dart`
+
+The observations below describe the inspected production source on this branch. They are not inferred from the conceptual engine responsibilities.
+
+### 2. Confirmed production mutation paths
+
+| Operation | Observed implementation path | Actual mutation / persistence authority |
+|---|---|---|
+| Create a question | `ExamEditorPage._add('question')` constructs an `ExamElement`, calls `_setElements`, then opens `_edit`; `_edit` rebuilds logical questions and page segments | `ExamEditorPage` owns the mutable page lists, constructs replacement elements, calls `setState`, and invokes `_save` |
+| Edit a question | `ExamEditorPage._edit` opens the private `_QuestionEditorPage`, rebuilds the ordered logical question list, reflows page elements, replaces `_pages`, and saves | `ExamEditorPage`; the child editor returns field values but does not commit document state |
+| Delete a question | `_manageQuestions` supplies an `onDelete` callback that filters the matching logical question group from every page, then calls `_save` | `ExamEditorPage` |
+| Add/delete a page | `_addPage` and `_deleteCurrentPage` directly mutate `_pages` and persist through `_save` | `ExamEditorPage` |
+| Generic element mutation | `_setElements` replaces the current page's element list and saves. Its observed call path is question creation; it is not a shared command/acceptance service | `ExamEditorPage` |
+| Load/reload a document | `ExamHomePage._reload` calls `ExamDatabase.instance.all()`; `_open` passes the selected `ExamDocument` into `ExamEditorPage`. The editor initializes its local `_pages` from that document | Database supplies the loaded snapshot; editor owns subsequent in-memory mutations |
+| Persist accepted editor state | `ExamEditorPage._save` builds `_document()` and calls `ExamDatabase.instance.save` directly | Editor initiates persistence; `ExamDatabase` performs SQLite replacement |
+| Restore embedded project from PDF | `_restoreEmbeddedProject` reconstructs an `ExamDocument` and restores referenced asset files; the caller replaces editor page state and invokes `_save` | PDF import path in `ExamEditorPage`, followed by direct editor persistence |
+| Import ordinary PDF pages | The import path creates text/background `ExamElement` records, replaces or inserts pages in `_pages`, then saves | PDF import path in `ExamEditorPage` |
+| Import backup | `BackupService.importBackup` restores image/PDF/logo files, reconstructs each `ExamDocument`, and calls `ExamDatabase.instance.save` directly | Backup service writes directly to persistence; no editor mutation boundary is involved |
+| Import legacy data | `LegacyImportService.pickAndImport` maps legacy question records into `ExamPage`/`ExamElement` structures and calls `ExamDatabase.instance.save` | Legacy import service writes directly to persistence |
+
+### 3. Confirmed gaps in element-level interaction
+
+The inspected editor UI exposes question management and page management. The following generic element capabilities were not established in the inspected production path:
+
+- `_add(type)` is only called as `_add('question')`; it is not a functioning generic factory flow for math, matrix, geometry, chemistry, image, or arbitrary text elements.
+- `_edit` always opens `_QuestionEditorPage`; it is not a type-dispatched editor for E2–E6 content.
+- The `GestureDetector` wrapping rendered page elements has no element tap/edit/selection callback in the inspected build path.
+- No generic element-level delete action was found. The implemented content deletion callback is specifically for logical questions; page deletion is a separate page-level operation.
+- The existence of rendering branches for math, matrix, geometry, chemistry, image, and PDF-background types does not establish a complete authoring/edit/delete lifecycle for those types.
+- The previously recorded finding that `ExamToolsPage` is not wired into the editor remains applicable; this entry does not repeat or reopen its engine-specific investigation.
+
+These are bounded source findings, not a claim that no such behavior could exist outside the inspected branch or paths.
+
+### 4. Document Core and persistence boundary
+
+`ExamDocument`, `ExamPage`, and `ExamElement` provide data representation and `toMap`/`fromMap` serialization. The inspected model does not itself expose an acceptance/validation/commit operation for element mutations.
+
+`ExamDatabase.save` writes the serialized document using SQLite `ConflictAlgorithm.replace`; `all` reconstructs documents from stored rows; and `delete` removes a document by ID. The inspected editor and import services call this persistence API directly.
+
+No shared production command submission/result boundary or Command & History-mediated mutation path was established in these flows. In particular, the editor's local `setState` mutation followed by direct persistence is not evidence of a Document Core acceptance transaction. The backup and legacy import paths are additional direct persistence ingress paths rather than consumers of a common document mutation boundary.
+
+### 5. Architectural disposition
+
+The source findings do not change the adopted seven-engine map or justify an eighth engine. They establish the following boundary disposition:
+
+1. **Actual implementation authority:** document/page/element mutation is currently concentrated in `ExamEditorPage` for interactive editing, while backup and legacy import services can independently construct and persist documents. Persistence itself is centralized in `ExamDatabase`, but acceptance policy is not demonstrated as centralized there.
+2. **Document Core target ownership remains unchanged:** Document Core remains the intended authority for canonical accepted document state, schema/profile, revision, and commit acceptance. The current model/database combination demonstrates representation and storage, not the complete target Core boundary.
+3. **Content ownership remains unchanged:** E2–E7 retain their adopted domain responsibilities. The editor's generic `ExamElement` construction/rendering and question-specific workflows do not transfer those domain responsibilities to E1 or to the editor page.
+4. **E1 boundary remains unchanged:** E1 should own page workspace, interaction routing, placement, and presentation. The current editor page combines these concerns with document mutation and question reflow; this is an implementation concentration, not a reason to reclassify E1 as the owner of all element semantics.
+5. **Command & History remains a shared system:** the inspected paths do not demonstrate a common command/acceptance route for editor changes and import/restore writes. The cross-ingress mutation boundary is therefore a confirmed implementation/contract gap.
+6. **Backup/Restore remains orchestration:** it restores document payloads and asset bytes, but currently persists restored documents directly. It does not become a content engine or the canonical owner of element semantics.
+
+### 6. Decisions and preserved limits
+
+- **Decision:** retain the seven-engine and six-shared-system classification adopted in Review entry 08. No ownership-map change is warranted by these findings.
+- **Decision:** record the current editor-centric mutation authority and direct import/restore persistence paths as a cross-system boundary gap requiring later contract analysis.
+- **Decision:** treat generic non-question element authoring/edit/delete as not established in the inspected production flow. Do not infer a complete E3/E4/E5/E6 integration from render branches or data serialization alone.
+- **Decision:** any later mutation-boundary analysis must account for all ingress paths—interactive editing, backup restore, legacy import, and PDF project/page import—rather than defining a boundary only around the editor UI.
+- No APIs, command payloads, event protocols, schemas, validation rules, or transaction algorithms are defined or approved here.
+- No execution order, priority ranking, delivery sequence, or implementation plan is approved.
+- No production code, tests, dependencies, or runtime behavior are changed by this entry.
+- The two previously recorded marks/grades issues remain preserved and untouched; this review does not inspect, modify, or create repair work for them.
+
+**Conclusion:** the architectural ownership map remains stable, but the inspected production implementation has a centralized editor mutation path plus independent import/restore writers, without a demonstrated shared acceptance boundary. This is the next boundary-analysis subject; it is not implementation approval or an execution-order decision.
+
