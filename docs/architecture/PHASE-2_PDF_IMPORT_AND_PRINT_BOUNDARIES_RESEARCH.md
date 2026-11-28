@@ -1476,3 +1476,53 @@ The noted `ArgumentError.value` calls are observations of the source text. Since
 **Still open:** tokenization details in `content_lexer.dart`, stream decoding, downstream interpretation of the `Do`/`cm` records, and the caller path that loads and processes Form XObjects. These remain separate investigation targets.
 
 No production code, dependency, test, CI workflow or APK artifact was changed or run.
+
+---
+
+## 33. Syncfusion 35.1.46 — exact ContentLexer comparison against 35.1.37 — 2026-11-28
+
+### 33.1 Scope
+
+This round compared the content-stream lexer:
+
+`lib/src/pdf/implementation/exporting/pdf_text_extractor/parser/content_lexer.dart`
+
+The review covered token dispatch, byte-pointer advancement, whitespace and delimiter handling, names, numbers, literal and hexadecimal strings, operators, inline-image byte traversal, EOF behavior, disposal, and exception-sensitive conversions. The purpose was to determine whether the lexical layer changed between 35.1.37 and 35.1.46 in a way that could affect parsing of a Form XObject content stream.
+
+### 33.2 Source identity and exact comparison
+
+- 35.1.46 source: extracted from the supplied `syncfusion_flutter_pdf-35.1.46.tar.gz` archive, previously verified with SHA-256 `8cf8b990ad2ffc1e590c2ce4f0b3ef8f425213abd53d4c14cc2587d178d1fd87`.
+- Raw extracted file size: 11,073 bytes.
+- Raw extracted file SHA-256: `46bc56ec89f77549081d4f50402deff10e2ae45b0dedc6b4c6b858436265c57b`.
+- After CRLF-to-LF normalization, the computed Git blob SHA-1 is `14f639543115f429ece8720b084a3a8a89a3c462`.
+- 35.1.37 baseline: Syncfusion Flutter Widgets repository, commit `a84a529594d65613e91231778199d0d1c5de3bed`, path `packages/syncfusion_flutter_pdf/lib/src/pdf/implementation/exporting/pdf_text_extractor/parser/content_lexer.dart`. Its Git blob SHA-1 is also `14f639543115f429ece8720b084a3a8a89a3c462`.
+
+**Result:** exact Git blob match after line-ending normalization; no source delta exists in `content_lexer.dart` between the inspected versions.
+
+### 33.3 Functional classification
+
+| Lexer area | Observed implementation | Version difference | Form-XObject relevance |
+|---|---|---|---|
+| Token dispatch | Converts the next byte to a character and dispatches comments, names, numbers, strings, hex strings, operators and EOF | None | No new tokenization behavior |
+| Byte advancement | Maintains current/next character state and a byte pointer; handles CR/LF transitions | None | No new stream-boundary or nested-stream behavior |
+| Names and operands | Reads names until whitespace/delimiters; parses numeric and operator tokens | None | No new operand boundary validation |
+| Literal strings | Tracks nested parentheses and escaped characters | None | No new handling of malformed or unterminated literal strings |
+| Hexadecimal strings | Tracks nested angle-bracket levels and has special handling for ActualText/artifact content | None | No new handling of text strings inside Form content streams |
+| Inline image scanning | Provides separate byte-reading methods and pointer reset for inline-image processing | None | No new inline-image byte-boundary logic |
+| EOF and null input | Uses the `65535` sentinel for EOF; byte access relies on `_contentStream!` | None | No new null-stream or truncated-stream recovery |
+| Conversion and exceptions | Repeated `int.parse` calls convert byte strings; no local `try/catch` boundary is present | None | No new containment of malformed-byte conversion failures |
+| Disposal | `dispose` nulls the retained content-stream reference | None | No new nested Form-stream lifecycle behavior |
+
+### 33.4 Evidence interpretation
+
+The lexer consumes a byte list and produces tokens for the parser. It does not identify or resolve an XObject resource, decode a Form stream, inherit a Form resource dictionary, or apply a Form Matrix. Those operations must be located in callers and downstream processing.
+
+The unchanged implementation has static exception-sensitive assumptions: nullable stream access through `_contentStream!`, and byte-to-string conversions through `int.parse`. The EOF sentinel and the loops that consume names/strings/hex strings are also part of the malformed/truncated-input review surface. These are observations of the source, not proof that a particular valid Form XObject triggers an exception or non-terminating path.
+
+### 33.5 Evidence disposition
+
+**Closed:** `content_lexer.dart` is content-identical between 35.1.46 and 35.1.37 after line-ending normalization. No lexer-layer change in this file accounts for the reported Form-XObject fix.
+
+**Still open:** stream decoding and the caller that supplies decoded Form content to this lexer, plus downstream interpretation of `Do` and `cm`. These are distinct from lexical tokenization and must be examined separately.
+
+No production code, dependency, test, CI workflow or APK artifact was changed or run.
