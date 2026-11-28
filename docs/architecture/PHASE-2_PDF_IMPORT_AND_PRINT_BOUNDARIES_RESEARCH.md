@@ -703,7 +703,7 @@ The project main pubspec declares:
 - pdf: ^3.11.3
 - printing: ^5.14.2
 
-GitHub returned 404 for pubspec.lock on main, phase-2-engine-map and architecture/modular-editor-foundation. Thus the checked-in exact resolved dependency graph cannot be established from those refs.
+A repository-wide sweep of all 44 branches on 2026-11-28 found no pubspec.lock in any branch, including main, phase-2-engine-map, architecture/modular-editor-foundation and the dependency-resolution/diagnostic branches. Thus no branch contains a checked-in exact resolved dependency graph.
 
 The caret constraints permit later compatible versions within the same major version. On the date of this review, pub.dev lists pdfx 2.11.1 and syncfusion_flutter_pdf 35.2.13. A fresh dependency resolution could select those newer compatible releases, subject to the SDK constraints and solver; this does not prove what any earlier CI run or APK actually used.
 
@@ -817,7 +817,7 @@ The job log establishes:
 - The workflow executed `flutter pub get`, and the log reported `Got dependencies!`.
 - The visible package-resolution summary listed 14 packages with newer versions incompatible with the current constraints. It did **not** print the selected versions for `pdfx` or `syncfusion_flutter_pdf`.
 - The workflow did not run `flutter pub deps`, did not print a complete resolved package graph, and did not upload `pubspec.lock`, `.dart_tool/package_config.json`, or a dependency report.
-- The run's artifact listing was empty when inspected.
+- The run's artifact listing was empty when inspected. A separate read-only sweep of all 44 repository branches also found no pubspec.lock anywhere in the repository.
 
 The workflow's Flutter/pub cache restore is not immutable dependency-resolution evidence. The cache key shown in the log identifies the Flutter toolchain and cache path; it does not provide a checked-in, run-specific lockfile or a package-version manifest. A successful `pub get` proves that dependency solving completed, not which exact versions were selected for the two PDF packages.
 
