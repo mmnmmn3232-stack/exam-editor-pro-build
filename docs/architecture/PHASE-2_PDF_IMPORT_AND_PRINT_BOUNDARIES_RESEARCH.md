@@ -1820,3 +1820,50 @@ The geometry observations do not establish conformance to every ISO 32000 page-b
 **Still open:** the precise caller and conditions under which the page-resource recovery branch runs, and the remaining stream-reader/decompression helper used by Form streams. The investigation must now follow the actual resource and stream call chain rather than infer a fix from unchanged page-level code.
 
 No production code, dependency, test, CI workflow or APK artifact was changed or run.
+
+---
+
+## 39. Syncfusion 35.1.46 — exact PdfZlibCompressor comparison against 35.1.37 — 2026-11-28
+
+### 39.1 Scope
+
+This round compared the decompression helpers used by `PdfStream`:
+
+`lib/src/pdf/implementation/compression/pdf_zlib_compressor.dart`
+
+The review focused on Flate/Zlib decompression, checksum-failure fallback to raw Deflate, exception handling, partial/empty output behavior, and the adjacent ASCII85 decoder contained in the same file.
+
+### 39.2 Source identity and exact comparison
+
+- 35.1.46 source: extracted from the supplied `syncfusion_flutter_pdf-35.1.46.tar.gz` archive, previously verified with SHA-256 `8cf8b990ad2ffc1e590c2ce4f0b3ef8f425213abd53d4c14cc2587d178d1fd87`.
+- Raw extracted file size: 4,302 bytes.
+- Raw extracted file SHA-256: `0461a7b09d1d2a7adfe8c707b490b59d48382ed13327869ae494b7a3ee518773`.
+- After CRLF-to-LF normalization, the computed Git blob SHA-1 is `ab2dc822c2c0c3ef90e007ca0295ee68267b1686`.
+- 35.1.37 baseline: Syncfusion Flutter Widgets repository, commit `a84a529594d65613e91231778199d0d1c5de3bed`, path `packages/syncfusion_flutter_pdf/lib/src/pdf/implementation/compression/pdf_zlib_compressor.dart`. Its Git blob SHA-1 is also `ab2dc822c2c0c3ef90e007ca0295ee68267b1686`.
+
+**Result:** exact Git blob match after line-ending normalization. There is no source delta in `pdf_zlib_compressor.dart` between the inspected versions.
+
+### 39.3 Functional classification
+
+| Decoder area | Observed implementation | Version difference | Form-XObject relevance |
+|---|---|---|---|
+| Zlib/Flate path | Reads through `CompressedStreamReader` into a growable output list until the reported read length is zero | None | No new Flate decoding behavior |
+| Checksum fallback | On a `FormatException` whose message contains `Checksum check failed.`, retries using `DeflateStream(data, 2, true)` | None | No new checksum recovery behavior |
+| Other exceptions | A broad catch silently suppresses other exceptions and returns the output accumulated so far | None | No new failure reporting or recovery semantics |
+| Empty/partial output | The output list begins empty; if a failure occurs before output is appended, the method returns an empty list | None | No new distinction between invalid data and valid empty content |
+| ASCII85 | Decodes blocks of five input characters into four bytes, handles whitespace and the `z` shorthand, and throws for `z` inside a partial block | None | No new ASCII85 behavior |
+| Decoder state | ASCII85 tuple/block state is held on the compressor instance while the per-call character count is local | None | No new state-isolation behavior |
+
+### 39.4 Evidence interpretation
+
+The Form stream path identified in `XObjectElement.render` calls `PdfStream.decompress()`; for FlateDecode, `PdfStream._decompressData` calls `PdfZlibCompressor.decompress`. The helper therefore sits on the concrete Flate path used by Form streams when their filter resolves to FlateDecode.
+
+The decoder's broad catch can suppress failures and return partial or empty output. The surrounding `PdfStream` implementation also catches exceptions around Flate decompression. This establishes the error-propagation behavior of the inspected code, but it does not prove that the reported crash is caused here; a swallowed decode failure may instead surface later as malformed or empty content.
+
+### 39.5 Evidence disposition
+
+**Closed:** `pdf_zlib_compressor.dart` is content-identical between 35.1.46 and 35.1.37 after line-ending normalization. The Flate/Zlib decoder and its checksum fallback contain no intervening code change that explains the reported fix.
+
+**Still open:** the lower-level `CompressedStreamReader` and Deflate implementation used by this helper, plus the exact filter/DecodeParms combinations of the failing Form stream. Those components must be compared independently before drawing conclusions about decoder correctness or failure propagation.
+
+No production code, dependency, test, CI workflow or APK artifact was changed or run.
