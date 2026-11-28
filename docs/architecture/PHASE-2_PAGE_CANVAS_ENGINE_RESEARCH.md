@@ -470,7 +470,9 @@ P1–P8 remain open. In particular, no canonical origin, unit, precision, arc se
 
 The earlier PDF-point recommendation is not approved. Direct source inspection shows that current document geometry is stored as untyped doubles in schema v1 with 595×842 defaults, while generic PDF import explicitly normalizes extracted text bounds into 595×842. Current PDF export captures the rendered widget to PNG and places it on a fixed A4 page; it does not render directly from canonical page dimensions.
 
-Therefore Canvas must not unilaterally adopt PDF points or rescale existing geometry. P1/P2/P6 remain open; P3 is approved only as a non-destructive preservation invariant; P4/P5 remain open/deferred; P8 is blocked pending a canonical PDF renderer. See `PHASE-2_COORDINATE_UNIT_ANGLE_CONTRACT_REVIEW.md` for the source-backed P1–P8 disposition and required acceptance fixtures.
+**Historical status note (2026-11-19):** the preceding recommendation and its statement that P1/P2 remained open reflect the evidence/status at the time this section was written. They are superseded for target-architecture decision status by the later, explicit Engineering Decision Record in `PHASE-2_COORDINATE_UNIT_ANGLE_CONTRACT_REVIEW.md`, reconciled in Cross-engine Review entry 04.
+
+**Current target-contract disposition:** P1 is decided: the canonical page-local frame uses a top-left origin, +X right, and +Y down. P2 is decided for explicitly versioned new documents: page dimensions use PDF points represented as finite doubles, with an explicit unit/profile in the future schema. P3 remains a non-destructive preservation invariant; P4/P5/P6/P7 remain open or deferred as recorded in the coordinate contract review; P8 remains blocked pending a canonical PDF renderer. These are target-contract decisions, not evidence of production conformance, authorization to migrate legacy data, or implementation approval. See `PHASE-2_COORDINATE_UNIT_ANGLE_CONTRACT_REVIEW.md` for the authoritative P1–P8 disposition and required acceptance fixtures.
 
 
 ---
@@ -1540,7 +1542,7 @@ Outstanding gaps include:
 
 # Cross-engine architecture review — incremental findings
 
-**Review status:** in progress. This section records cross-engine findings as they are verified. It does not alter the individual E1–E7 research conclusions, approve an execution order, or authorize implementation.
+**Review status:** completed for the bounded architecture-map and ownership-consistency scope in Review entries 01–07. The findings do not alter the individual E1–E7 research conclusions, approve an execution order, or authorize implementation.
 
 ## Review entry 01 — compound page-resize and question-reflow transaction
 
@@ -2002,3 +2004,33 @@ The individual E1–E7 research sections are not modified. The G1–G8 dispositi
 **Scope limitation:** this pass compares documented responsibility statements and shared-system classifications. It does not prove implementation conformance, complete contracts, runtime behavior, export correctness, or Phase 2 readiness.
 
 **Conclusion:** the seven-engine responsibility/ownership map and its shared-system boundaries are complete at the classification level. No execution order is proposed or approved.
+
+## Review entry 08 — architectural baseline adoption
+
+**Purpose:** formally adopt the completed seven-engine responsibility map and its shared-system boundaries as the architectural baseline for the next contract-boundary phase. This entry consolidates the outcomes already established in E1–E7, G1–G8, and Review entries 01–07; it does not reopen their investigations or create implementation approval.
+
+### 1. Adopted baseline
+
+The following are adopted as the Phase 2 architectural responsibility baseline:
+
+- **Engines:** E1 Page & Canvas; E2 Text; E3 Mathematics & Matrix; E4 Geometry; E5 Chemistry; E6 Assets; and E7 Exam & Question. Their documented responsibility boundaries and ownership distinctions remain as recorded in their individual research sections and reconciled by Review entries 01–07.
+- **Shared systems and cross-cutting contracts:** Document Core; Command & History; Page Flow; Backup/Restore; PDF & Print; and Coordinate/Unit Contract. These remain shared infrastructure/contracts, not additional content engines. Page Flow remains a coordinating responsibility across E7, E1, and E2.
+- **Cross-engine findings:** G1–G8 and Review entries 01–07 are accepted as the current architecture-level disposition, including their stated evidence provenance, unresolved contract details, and implementation/validation limitations.
+- **Coordinate decisions:** the current target-contract status of P1 and P2 is the status reconciled in Review entry 04 and the coordinate contract's Engineering Decision Record. The historical wording in E1 section 26 is superseded as clarified above; no production-conformance claim is implied.
+- **Chemistry hosting:** E5's recorded WebView hosting direction remains a target direction only. It does not establish a selected production package or an existing production WebView implementation; G7 remains a conditional research/integration risk as documented.
+
+### 2. Preserved constraints and exclusions
+
+- The two previously identified marks/grades defects remain open and preserved. This adoption does not authorize separate fixes, edits to their affected paths, or expansion of their investigation.
+- No execution order, priority ranking, delivery sequence, schedule, or implementation plan is approved.
+- No detailed engine API, data schema, command shape, event protocol, or cross-system contract is approved by this entry.
+- No production code, tests, dependencies, or runtime behavior are changed or certified by this documentation decision.
+- Research findings remain tied to their explicitly named repository branches and baselines; evidence from different branches is not interchangeable.
+
+### 3. Meaning of adoption
+
+**Decision:** the seven-engine responsibility map, six shared-system classifications, and the reconciled G1–G8 / Review 01–07 findings are adopted as the architectural baseline for subsequent boundary-and-contract analysis.
+
+This is an architecture-baseline decision only. It is not implementation approval, technical acceptance, proof of production conformance, or Phase 2 readiness. The next permitted activity is to inventory and analyze interactions, ownership, exchanged information, change-acceptance authority, and prohibited dependencies between the already-classified owners. Detailed contracts are not written or approved by this entry.
+
+**Conclusion:** the architecture classification baseline is closed and adopted. Contract-boundary analysis may proceed without repeating the E1–E7 classification investigations. Execution ordering remains explicitly deferred.
