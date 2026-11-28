@@ -859,3 +859,241 @@ Production source on `main`:
 - `lib/features/exams/exam_home_page.dart` and `lib/app/exam_editor_app.dart` — production navigation path into the editor.
 
 No production files were changed and no new tests were run as part of this research.
+
+
+---
+
+# Phase 2 — Chemistry Engine (E5) Research
+
+**Updated:** 2026-11-28  
+**Status:** Current source and architectural findings recorded; WebView hosting direction retained; component selection and validation remain open. Research only, not implementation approval.  
+**Reference implementation:** Production source on main in mmnmmn3232-stack/exam-editor-pro-build, cross-checked against Xhdkxnnd/exam-editor-pro and its phase-2-engine-map research records.  
+**Phase boundary:** Identify E5's actual current behavior, ownership, Document Core relationship, dependency direction, technology roles, and evidence gaps. No production code, dependency, or test was added or changed.
+
+## 1. Engine identity and responsibility
+
+Chemistry Engine is a **content engine** responsible for chemical notation and chemistry-specific content representation, editing, and rendering. Its target scope includes:
+
+- Chemical formula representation and composition.
+- Element symbols, subscripts, superscripts, ionic charges, and state symbols.
+- Reaction notation: reactants, products, coefficients, arrows, and reaction conditions.
+- School-level chemical equations, including balanced-equation presentation.
+- Molecular and structural diagrams where included in the approved chemistry scope.
+- Preservation of editable chemical source/model independently of its rendered appearance.
+- Chemistry-specific diagnostics and recoverable handling of incomplete or unsupported input.
+
+The current implementation does not establish a chemistry parser, balancing solver, chemical knowledge engine, or general molecular simulation service. Equation composition and equation balancing are separate capabilities; no balancing algorithm or validation authority was found in the inspected production source.
+
+E5 does not own generic text editing, general mathematical semantics, page placement, question semantics, document persistence, or PDF generation.
+
+## 2. Current implementation findings
+
+### 2.1 Chemistry authoring in ExamToolsPage
+
+lib/features/editor/exam_tools_page.dart contains a Chemistry tab inside the combined ExamToolsPage:
+
+1. Each reactant and product is represented locally by a private _Part containing two TextEditingController values: formula and coefficient.
+2. Reactants and products are separate mutable lists. The UI can add or remove entries, while preventing removal of the last entry in either list.
+3. The reaction arrow is selected from three values: \rightarrow, \rightleftharpoons, and \longrightarrow.
+4. finishChemistry() serializes only reactants, products, and arrow to JSON, then returns ExamToolResult(kind: 'chemistry', content: payload) through Navigator.pop.
+5. initState() can read an initial chemistry payload and reconstruct the formula/coefficient controllers and arrow. This is local editor-state restoration, not proof of persistence through the production document lifecycle.
+
+The present payload does not represent molecular structures, atom/bond graphs, state symbols, reaction conditions, reaction mechanisms, or balancing validation.
+
+### 2.2 Current formula preview limitations
+
+The current formula() helper converts every digit in the supplied string to a Unicode subscript and converts only a final + or - character to a superscript sign.
+
+This is character substitution, not chemical tokenization. In particular:
+
+- The coefficient is concatenated with the formula before formatting, so a leading coefficient such as 2 is also converted to a subscript.
+- Superscript charge magnitude is not parsed as a charge expression; digits in input such as SO4^2- are not interpreted according to chemical notation.
+- State symbols and reaction conditions have no dedicated representation.
+- The equation preview uses Text for formula strings and Math.tex only for the selected arrow.
+
+This behavior is insufficient to establish correct general chemical notation.
+
+### 2.3 Production editor integration and rendering
+
+The inspected production editor source, lib/features/editor/exam_editor_page.dart, contains an _elementContent() branch for elements whose type is chemistry. It:
+
+- Decodes the JSON payload.
+- Reads reactants, products, coefficients, and the arrow.
+- Converts the arrow token to a visible Unicode arrow.
+- Joins the formulas and coefficients into one left-to-right Text widget.
+- Falls back to displaying the raw payload if decoding fails.
+
+This page renderer does not use the formula() subscript/superscript helper. Therefore the authoring preview and page rendering do not share one chemistry renderer and can display the same source differently.
+
+The production editor file does not import or invoke ExamToolsPage; the repository search found the ExamToolsPage declaration but no production call site. Accordingly, the inspected source establishes a chemistry authoring tool and a separate renderer for pre-existing chemistry elements, but not a connected authoring-to-document insertion workflow.
+
+### 2.4 Current finding
+
+E5 exists as scattered partial functionality:
+
+- A local chemistry equation form inside a general tools page.
+- A JSON result format returned by navigation.
+- A separate chemistry display branch in the production editor.
+- A generic document element representation.
+
+This is not yet an independently integrated Chemistry Engine boundary.
+
+## 3. Boundaries and relationships
+
+### E5 ↔ E1 — chemical content versus page workspace
+
+- E1 owns page-space placement, page-level element bounds, viewport/camera transforms, page selection, and workspace interaction.
+- E5 owns chemical source, chemical structure, and chemistry-specific editing/rendering behavior.
+- E1 positions and presents the E5 content as a page element; it must not parse or reinterpret chemical notation.
+- E5 must not own page coordinates, viewport state, page navigation, or page-level transforms.
+
+### E5 ↔ E2 — chemical notation versus ordinary text
+
+- E2 owns ordinary prose, Arabic text, text runs, caret/selection, and text layout.
+- E5 owns the chemical notation and structures themselves.
+- A question's explanatory Arabic or English sentence remains E2 content; a formula or reaction embedded in that question remains E5 content.
+- A shared visual line or adjacent text does not transfer chemical semantics to E2.
+
+### E5 ↔ E3 — distinct content domains
+
+- E3 owns general mathematical expressions and matrices.
+- E5 owns chemical formula and reaction semantics.
+- A shared TeX/MathJax rendering runtime does not merge these domains or make E3 the owner of chemical parsing.
+- E5 may use a shared mathematical typesetting runtime for chemical notation, but the mhchem grammar and chemical source remain E5 concerns.
+- E5 must not rely on E3 to own molecular structures or chemistry-specific meaning.
+
+### E5 ↔ E4 — distinct content domains
+
+- E4 owns geometric objects and geometry-specific construction/manipulation.
+- E5 owns molecular structures, chemical formulas, and reaction content.
+- A molecular diagram may be geometrically rendered, but its atom/bond semantics and chemical identity remain E5 responsibilities. It is not an E4 geometry object merely because it contains lines and vertices.
+
+### E5 ↔ E7 — chemical content versus exam/question semantics
+
+- E7 owns logical question identity, grouping, ordering, numbering, marks, answer structures, and exam rules.
+- E5 owns chemical content embedded in or associated with a question.
+- E7 may request the placement or layout of E5 content within a question's available area, but must not implement chemical parsing or molecular editing.
+- E5 must not determine question numbering, marks, grouping, ordering, or exam validation.
+
+### E5 ↔ Document Core
+
+- Document Core remains the sole authority for accepted document state, schema/revisions, stable identity, and commit acceptance.
+- E5 reads the relevant document snapshot and emits chemistry-edit results/intents through the shared mutation boundary.
+- The WebView/editor surface is transient authoring and rendering infrastructure; it is not the canonical document store.
+- Flutter remains the host and integration layer. The accepted chemistry source/model must be returned to and persisted through Document Core.
+- E5 and its WebView must not write SQLite or independently own document save/recovery.
+- The current ExamDocument / ExamPage / ExamElement implementation stores content in a generic ExamElement.type and ExamElement.content pair. It does not yet define a dedicated typed chemistry payload.
+
+### E5 ↔ Export / Print
+
+- Export / Print owns output-document assembly, PDF generation, and print orchestration.
+- E5 supplies chemical source/model and chemistry rendering capability to output consumers.
+- E5 does not own PDF file creation or print lifecycle.
+- The current PDF path captures the rendered page as a PNG and embeds it in an A4 PDF. This can reproduce the current screen appearance as raster output, but it does not establish an independent vector/text chemistry renderer or print-quality acceptance.
+
+## 4. Architectural placement
+
+E5 is a **content engine** alongside E2, E3, E4, and E6. It is neither the page/workspace engine (E1), nor the exam/question authority (E7), nor the canonical document authority (Document Core).
+
+Its position is between chemistry content requested by question/document composition, canonical state governed by Document Core, and visual presentation performed by E1 or shared output consumers. E5 owns the chemical content and its semantics, not the containing question, page, document, or output file.
+
+A shared WebView runtime may host both E3 and E5 experiences, but the two engines must retain separate domain responsibilities, source models, editing modules, and validation corpora.
+
+## 5. E5 conclusion
+
+**Target responsibility:** a reusable Chemistry Engine for editable chemical formulas, ionic notation, reaction equations, and (where included in scope) molecular/structural diagrams, with deterministic rendering and preserved editable source.
+
+**Current state:** a partial Flutter chemistry form exists in ExamToolsPage; it creates a simple JSON payload for reactants, products, coefficients, and an arrow. The production editor can display a pre-existing chemistry element, but the inspected production navigation does not connect the authoring page to the editor insertion path. The display path renders formula strings as ordinary text rather than using the authoring preview's formatting helper.
+
+**Document state:** chemistry is represented through the generic ExamElement.type/content fields. The existing model and SQLite save path can serialize generic element content, but no dedicated typed chemistry model or integrated chemistry commit path was established.
+
+**Architectural gap:** E5 currently lacks a connected author/edit/commit/reopen/render lifecycle, a chemistry-aware source model, consistent preview/page rendering, structural diagram support, and validated PDF output. The current formatter also has a coefficient/subscript correctness limitation.
+
+**Disposition:** E5's architectural role and principal boundaries are identified for the engine map. WebView is the recorded hosting direction for the specialized web-based E5 experience. This does not approve JSME, MathJax, flutter_tex, val_latex, a final chemistry data schema, a balancing solver, implementation sequence, or production code changes.
+
+## 6. Source and test evidence reviewed
+
+### Production source in mmnmmn3232-stack/exam-editor-pro-build (main)
+
+- lib/features/editor/exam_tools_page.dart — _Part, Chemistry tab, initState() chemistry restoration, formula(), equation(), finishChemistry().
+- lib/features/editor/exam_editor_page.dart — _elementContent() chemistry rendering branch and _exportPdf() page capture path.
+- lib/models/exam_document.dart — generic ExamDocument, ExamPage, and ExamElement.type/content serialization.
+- lib/data/exam_database.dart — ExamDatabase.save() persists document.toMap() to SQLite.
+- pubspec.yaml — flutter_math_fork is present; no WebView, flutter_tex, val_latex, or JSME integration is declared.
+- .github/workflows/flutter-ci.yml — CI runs dependency resolution, analysis, Flutter tests, and release APK build; automatic APK artifact upload is disabled.
+
+### Cross-check in Xhdkxnnd/exam-editor-pro
+
+- docs/architecture/PHASE-2_CHEMISTRY_ENGINE_RESEARCH.md — chemistry candidate shortlist; no renderer package selected.
+- docs/architecture/PHASE-2_ENGINE_MAP_RESEARCH.md, sections 31 and 33 — chemistry notation corpus, mhchem candidate review, and WebView/MathJax path questions.
+- test/engine_poc/math_renderer_poc_test.dart — includes chemical \ce{} examples for sulfuric acid, calcium hydroxide, ionic neutralization, gas-state water formation, and iron redox notation.
+- docs/architecture/PHASE-2_FINAL_CLOSURE_REVIEW.md and CI run 44600789278 — the phase-2-engine-map workflow run passed its test step; the run log records 89 tests passed, including the chemistry examples in the math-renderer smoke test.
+
+### Evidence qualification
+
+The chemistry cases in math_renderer_poc_test.dart are smoke tests. Each test mounts Math.tex, pumps the widget, checks that the widget exists, and checks that no exception was thrown. They do not assert correct chemical typography, rendered pixels, chemical semantics, balancing, source editing, source round-trip, offline behavior, WebView integration, or PDF output.
+
+The cited CI pass proves that those smoke tests passed on the cited old-repository commit. It does not prove E5 acceptance. In the new build repository, the corresponding chemistry/math PoC test file was not present at the inspected main path; its latest inspected main CI run (46128767598, head b0cc0ca85a3c3b888bbf57278ae0df702be22f6a) succeeded, but that run is not chemistry-specific evidence and does not establish the E5 research-branch tests.
+
+No production files were changed and no new tests were run as part of this E5 research.
+
+## 7. Web technology direction and candidate evaluation
+
+### WebView hosting direction
+
+**Recorded direction:** use a locally hosted WebView-based web experience for the specialized E5 editor, consistent with the E3 web-technology direction. This is a hosting/runtime decision, not a final selection of the chemistry components.
+
+Required boundary conditions:
+
+- Bundle HTML, JavaScript, styles, fonts, and required libraries locally with the application; no CDN or runtime network dependency.
+- Flutter hosts the WebView and owns page/editor integration.
+- The WebView owns only transient chemistry interaction and rendering.
+- Chemical source/model is exchanged through a narrow, validated Flutter–WebView bridge.
+- Document Core remains authoritative for accepted state and persistence.
+- The WebView must not own page coordinates, question semantics, SQLite, or PDF generation.
+
+### Chemical formula and reaction notation — MathJax with mhchem
+
+MathJax's official mhchem extension implements \ce and \pu notation, including chemical formulas, charges, reaction arrows, and related chemical expressions. This is a strong web-typesetting candidate for formula and equation notation.
+
+The extension is a notation/typesetting layer, not a complete chemical editor or molecular structure editor. It does not by itself provide a canonical chemistry model, source-editing workflow, equation-balancing solver, or persistence.
+
+### Molecular and structural editing — JSME
+
+JSME is a JavaScript molecule editor. Its official documentation states that it supports molecule and reaction drawing/editing on desktop and handheld devices including Android, and can export SMILES, MDL Molfile, reaction SMILES/SMIRKS, and its own compact textual representation with 2D coordinates. The official homepage identifies a BSD license; the exact distributed license text must still be reviewed before adoption.
+
+JSME is a candidate for molecular/structural diagrams and reaction drawings. It is not a replacement for mhchem-style formula/equation typesetting. Its mobile interaction, local bundling, source round-trip, and PDF/export integration remain to be validated in the project.
+
+### Flutter integration candidates
+
+- **flutter_tex:** the existing chemistry research note records it as a MathJax-based candidate. Its documentation distinguishes Math2SVG rendering from the WebView-based TeXView path and advertises offline setup. Verify the exact path, local-resource behavior, Android release behavior, chemistry corpus coverage, and export before considering adoption.
+- **flutter_math_fork:** existing project dependency and current baseline. The old-repository smoke test includes \ce{} examples, but the production Chemistry tab does not use it to typeset formula strings; the current page renderer uses ordinary text. Chemistry support is not accepted based on the current dependency alone.
+- **val_latex / val_latex_flutter:** pure-Dart alternative whose documentation advertises mhchem, RTL math, source spans, and diagnostics. It is a useful comparison point, but it does not follow the selected WebView hosting direction and is not an approved dependency.
+- **JSME + MathJax/mhchem:** complementary roles, not interchangeable candidates. A structural editor and a formula/reaction typesetter may both be needed if both content classes are within the approved E5 scope.
+
+### Technology disposition
+
+- WebView is the recorded hosting direction for E5.
+- MathJax with mhchem is the primary web-typesetting candidate for chemical formulas and reaction notation.
+- JSME is the primary candidate for molecular/structural editing, subject to project PoC and license review.
+- flutter_tex remains an integration candidate for MathJax rendering; its WebView and SVG paths must be evaluated separately.
+- flutter_math_fork remains the existing baseline, not a verified chemistry solution.
+- val_latex remains a comparison alternative, not an approved dependency.
+- No package, production dependency, chemistry model, or implementation is approved by this research entry.
+
+## 8. E5 technology validation gate
+
+Before closing the technology decision or approving implementation, evidence is required for:
+
+1. A shared chemistry corpus covering simple and nested formulas, subscripts, superscript charges, ionic equations, state symbols, forward/reversible arrows, reaction conditions, coefficients, balanced equations, and malformed/incomplete input.
+2. Correct separation of stoichiometric coefficients from formula subscripts and correct parsing of charge magnitude/sign.
+3. Arabic/RTL surrounding text, mixed Arabic/Latin notation, Arabic-Indic digits, punctuation, formula direction, and cursor/selection behavior.
+4. JSME molecular and reaction editing on target Android devices, including preservation and restoration from its exported source formats.
+5. MathJax/mhchem and JSME resources packaged locally and verified in airplane mode, with no CDN or remote runtime requirement.
+6. A validated Flutter–WebView bridge, including message ordering, payload validation, error propagation, focus/keyboard behavior, lifecycle/recreation, reload recovery, and disposal.
+7. Chemistry source/model save, close/reopen, migration, backup/restore, and round-trip preservation through Document Core.
+8. Stable layout measurement, width constraints, line wrapping, zoom behavior, and performance/memory on representative Android devices.
+9. A deterministic export path that consumes canonical chemistry data; compare editor preview, PDF output, and physical print. Do not treat a WebView screenshot as proof of vector or print fidelity.
+10. Package and asset licensing, bundled-font licensing, dependency graph, Android release compatibility, startup cost, and security review of local WebView navigation and JavaScript bridge exposure.
+
+**Gate:** the WebView hosting direction and candidate roles are recorded, but component adoption, full E5 integration, and technology closure remain blocked until the shared corpus, offline/device, source round-trip, bridge, and PDF/print evidence are reviewed and explicitly accepted.
