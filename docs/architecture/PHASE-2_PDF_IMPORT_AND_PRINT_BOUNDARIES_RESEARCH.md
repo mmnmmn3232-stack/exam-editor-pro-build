@@ -377,7 +377,7 @@ The PDF import contract depends on Document Core and page-coordinate decisions. 
 - No PDF library is selected.
 - No canonical page unit/origin/axis decision is made here.
 - No engine count or Phase 2 roadmap scope is changed.
-- No production files, schema, tests, workflows, branches or application behavior are changed by this document's content.
+- No production files, schema, tests, workflows or application behavior are changed. No branch was created, deleted or renamed; the commit on the existing research branch adds this document only.
 - Phase 2 and PDF & Print remain open.
 - The document must not be marked closed or treated as the final Phase 2 basis until the owner reviews the evidence, resolves the decision ledger and explicitly authorizes closure.
 
