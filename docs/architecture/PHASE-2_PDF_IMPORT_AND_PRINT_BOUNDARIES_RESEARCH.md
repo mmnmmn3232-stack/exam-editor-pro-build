@@ -1646,3 +1646,70 @@ The null assertions and absence of a local catch in `_getXObject` are static obs
 **Next target:** `xobject_element.dart`, because the extractor delegates Form stream decoding and Matrix/render behavior to `XObjectElement.render`. This is the next file required to trace the reported fix to its implementation.
 
 No production code, dependency, test, CI workflow or APK artifact was changed or run.
+
+---
+
+## 36. Syncfusion 35.1.46 — exact XObjectElement comparison against 35.1.37 — 2026-11-28
+
+### 36.1 Scope
+
+This round compared the Form-XObject implementation:
+
+`lib/src/pdf/implementation/exporting/pdf_text_extractor/xobject_element.dart`
+
+The review focused on Form stream decoding and parsing, resource loading, Form Matrix parsing/application, composition with the parent CTM, renderer invocation, graphics-object stack cleanup, and exception safety. This is the first direct comparison of the class that owns the Form-XObject stream/render path.
+
+### 36.2 Source identity and exact comparison
+
+- 35.1.46 source: extracted from the supplied `syncfusion_flutter_pdf-35.1.46.tar.gz` archive, previously verified with SHA-256 `8cf8b990ad2ffc1e590c2ce4f0b3ef8f425213abd53d4c14cc2587d178d1fd87`.
+- Raw extracted file size: 9,237 bytes.
+- Raw extracted file SHA-256: `8777e6ec8b55dfaed8c1bceaf3806ef4f92b937661aa8dfa50c8fdd23a7356bd`.
+- After CRLF-to-LF normalization, the computed Git blob SHA-1 is `2180a2e54196b18c5422eac6b0b57e76b1a68447`.
+- 35.1.37 baseline: Syncfusion Flutter Widgets repository, commit `a84a529594d65613e91231778199d0d1c5de3bed`, path `packages/syncfusion_flutter_pdf/lib/src/pdf/implementation/exporting/pdf_text_extractor/xobject_element.dart`. Its Git blob SHA-1 is also `2180a2e54196b18c5422eac6b0b57e76b1a68447`.
+
+**Result:** exact Git blob match after line-ending normalization. The complete `xobject_element.dart` file is identical between the inspected versions. There is no implementation delta in this direct Form-XObject class.
+
+### 36.3 Confirmed Form stream and rendering behavior
+
+The unchanged source contains two distinct paths:
+
+**A. `render(PdfPageResources? resources)` — used by `PdfTextExtractor._getXObject`:**
+1. Checks that the object subtype is `Form` and that the dictionary is a `PdfStream`.
+2. Calls `stream.decompress()`.
+3. Constructs `ContentParser(stream.dataStream)` and returns `parser.readContent()`.
+4. The `resources` argument is not used in this method.
+5. It does not set `parser.isTextExtractionProcess = true`; therefore the parser's conditional lexer-disposal path is not enabled by this call.
+
+**B. `renderTextElement(...)` — used by the graphics renderer path:**
+1. Decompresses the Form stream and parses it into a content record collection.
+2. Creates a child resource set. If the Form dictionary contains `Resources`, it resolves a direct dictionary or reference holder and loads font and Form resources. This method does not copy parent resources when the Form has no `Resources` entry.
+3. If the Form dictionary contains `Matrix` as a `PdfArray`, it reads six entries as `PdfNumber` values and constructs `xFormsMatrix`.
+4. It applies translation, scaling and a rotation heuristic to the graphics object, then composes `xFormsMatrix * parentMatrix` and assigns the result to the current graphics object.
+5. It creates an `ImageRenderer`, renders the Form records, pops entries according to `xobjectGraphicsCount`, and restores `objects.last.currentTransformationMatrix` to the saved parent matrix after rendering.
+
+### 36.4 Classification of the requested risk areas
+
+| Area | Observed implementation | Version difference | Form-XObject significance |
+|---|---|---|---|
+| Form stream decoding | Calls `PdfStream.decompress()` before parsing | None | No new stream-decode behavior |
+| Form content parsing | Passes decompressed bytes to `ContentParser` | None | No new parser setup or error recovery |
+| Form resource loading | Loads Form/font resources only when a Form `Resources` entry is present in this renderer path | None | No new resource fallback/inheritance |
+| Form Matrix parsing | Reads six array elements using non-null assertions and direct `PdfNumber` casts | None | No new validation for missing, short, or wrongly typed Matrix arrays |
+| Matrix composition | Builds `xFormsMatrix` and composes it with the parent CTM in `renderTextElement` | None | No new composition-order or coordinate behavior |
+| Graphics-state mutation | Applies translation, scaling and a rotation heuristic to `g` before rendering | None | No new transform handling |
+| Stack cleanup and restoration | Pops XObject graphics entries and restores the parent CTM after `renderAsImage()` returns | None | No new guaranteed cleanup if rendering throws before the cleanup statements |
+| Exception handling | No local `try/finally` or Form-specific catch surrounds decompression, parsing, Matrix reads, renderer invocation, or stack restoration | None | No new XObject exception containment |
+
+### 36.5 Important path distinction
+
+The extractor-side text path calls `XObjectElement.render()`, which decompresses and parses the Form stream but does not apply the Form Matrix in that method. The graphics-rendering path applies the Form Matrix in `renderTextElement()`. This is a confirmed distinction between two methods in the same unchanged file; it is not yet a conclusion that text extraction is required to use the same transform path or that this distinction caused the reported crash.
+
+The direct Matrix array reads, null assertions, renderer cleanup sequence, and missing local `try/finally` are static risk observations. They do not establish that a valid Form causes an exception. Any causal claim requires tracing the actual failing PDF's dictionary/resource shape and the caller's state.
+
+### 36.6 Evidence disposition
+
+**Closed:** `xobject_element.dart` is content-identical between 35.1.46 and 35.1.37 after line-ending normalization. The Form stream decoding, parser invocation, Matrix handling, and renderer cleanup in this class contain no intervening version change.
+
+**Still open:** the actual fix location remains unidentified. The current comparisons have now excluded the Glyph model, matrix helper, content parser, content lexer, generic `PdfStream`, extractor orchestration, and direct `XObjectElement` implementation as locations of a 35.1.37-to-35.1.46 code delta. The next step is to inspect the caller/resource-loading/page-content path and compare the remaining candidate files, especially `page_resource_loader.dart`, `pdf_page.dart`, and any stream-decoding helper actually used by Form XObjects.
+
+No production code, dependency, test, CI workflow or APK artifact was changed or run.
