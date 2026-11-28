@@ -1385,3 +1385,45 @@ The purpose was to determine whether the Glyph representation, Unicode payload, 
 **Still open:** changes in callers and adjacent transformation logic may alter how these unchanged Glyph fields are populated or consumed. The next file must be compared independently; this result does not establish package-wide absence of the fix.
 
 No production code, dependency, test, CI workflow or APK artifact was changed or run.
+
+---
+
+## 31. Syncfusion 35.1.46 — exact text-extraction matrix helper comparison against 35.1.37 — 2026-11-28
+
+### 31.1 Scope
+
+This round compared the matrix implementation used by the text-extraction Glyph path:
+
+`lib/src/pdf/implementation/exporting/pdf_text_extractor/matrix_helper.dart`
+
+The review focused on matrix composition, translation, scaling, rotation, point transformation, cloning, matrix-type classification, and invalid-value/error behavior. This file is relevant to Form XObjects because their transformation matrix must be composed with the current graphics/text transforms before glyph positions and bounds can be interpreted. This comparison does not by itself establish where Form XObject matrices are loaded or applied.
+
+### 31.2 Source identity and exact comparison
+
+- 35.1.46 source: extracted from the supplied `syncfusion_flutter_pdf-35.1.46.tar.gz` archive, whose SHA-256 was previously verified as `8cf8b990ad2ffc1e590c2ce4f0b3ef8f425213abd53d4c14cc2587d178d1fd87`.
+- Raw extracted file size: 5,319 bytes.
+- Raw extracted file SHA-256: `8cd8af686dc37066f1d63687e5da75c9dcd5429748f86050017d861bf492a42d`.
+- The archive file uses CRLF line endings. After CRLF-to-LF normalization, the computed Git blob SHA-1 is `00a3816c1e89dee541527603ca1720235f609a24`.
+- 35.1.37 baseline: Syncfusion Flutter Widgets repository, commit `a84a529594d65613e91231778199d0d1c5de3bed`, path `packages/syncfusion_flutter_pdf/lib/src/pdf/implementation/exporting/pdf_text_extractor/matrix_helper.dart`. Its Git blob SHA-1 is also `00a3816c1e89dee541527603ca1720235f609a24`.
+
+**Result:** exact Git blob match after line-ending normalization. The complete file content is identical between the inspected versions.
+
+### 31.3 Functional classification
+
+| Matrix area | Observed implementation | Version difference | Form-XObject relevance |
+|---|---|---|---|
+| Matrix composition | `operator *` composes the six affine components and returns a new `MatrixHelper` | None | No changed composition order or arithmetic |
+| Translation | `translate` updates offsets and matrix type | None | No new translation handling |
+| Scaling | `scale` builds a scale matrix, composes it with the current matrix, and copies the result back | None | No new scaling or origin handling |
+| Rotation | `rotate` calculates sine/cosine, builds a rotation matrix around a center, composes it, and updates the instance | None | No new rotation handling |
+| Point mapping | `transform` maps an `Offset` through the affine components | None | No new coordinate mapping behavior |
+| Cloning and type state | `clone` copies all six components and the matrix type; `_checkMatrixType` classifies identity/scaling/translation/unknown | None | No new transform-state preservation |
+| Invalid values and errors | `_getType` throws `ArgumentError.value` for an unsupported type index; the file has no local `try/catch` or finite-number validation | None | No new defensive recovery for malformed matrix state |
+
+### 31.4 Evidence disposition
+
+**Closed:** `matrix_helper.dart` is content-identical between 35.1.46 and 35.1.37 after line-ending normalization. No matrix arithmetic, transformation, cloning, classification or error-handling change in this file explains the reported Form-XObject fix.
+
+**Still open:** the caller-side matrix acquisition and composition path, including how a Form XObject's Matrix is combined with the invoking graphics state and how that result reaches text extraction and glyph geometry. This file-level match excludes only a version delta in the matrix helper itself.
+
+No production code, dependency, test, CI workflow or APK artifact was changed or run.
