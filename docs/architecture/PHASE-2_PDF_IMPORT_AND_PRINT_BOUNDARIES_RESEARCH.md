@@ -612,9 +612,9 @@ In `renderer/interfaces/document.dart`, `PdfDocument` exposes open-from-file/dat
 
 **Source-backed conclusion:** pdfx's exposed renderer abstraction is intentionally narrow. It is suitable as a page rasterization component, but the inspected public interface is insufficient to serve as the only source of page-tree metadata and editable-text extraction. The page lifecycle and platform-specific password behavior also need to be represented in any adapter contract.
 
-Source files (commit `18a01678c41d4befb59c960cef3b1235ead29509`):
-- [pdfx page renderer interface](https://github.com/ScerIO/packages.flutter/blob/18a01678c41d4befb59c960cef3b1235ead29509/packages/pdfx/lib/src/renderer/interfaces/page.dart)
-- [pdfx document interface](https://github.com/ScerIO/packages.flutter/blob/18a01678c41d4befb59c960cef3b1235ead29509/packages/pdfx/lib/src/renderer/interfaces/document.dart)
+Source files (commit `4ae71bf3edb13e376228d91a0a7c2d9598fd05d6`):
+- [pdfx page renderer interface](https://github.com/ScerIO/packages.flutter/blob/4ae71bf3edb13e376228d91a0a7c2d9598fd05d6/packages/pdfx/lib/src/renderer/interfaces/page.dart)
+- [pdfx document interface](https://github.com/ScerIO/packages.flutter/blob/4ae71bf3edb13e376228d91a0a7c2d9598fd05d6/packages/pdfx/lib/src/renderer/interfaces/document.dart)
 
 ### 20.2 Syncfusion text-extractor implementation shape
 
@@ -649,3 +649,147 @@ The source inspection supports the following narrower conclusions:
 - PDFium has broad low-level API coverage but requires substantially more integration engineering.
 
 No candidate has passed the page-box/rotation/UserUnit, extraction, visual parity, platform, resource, license or security gates. The library decision remains **Open**.
+
+
+---
+
+## 21. ISO 32000-2, current errata, and processor geometry parity — 2026-11-28
+
+This is a targeted review of the relevant normative clauses in the full ISO 32000-2:2020 text and the PDF Association's current errata index. It is not a claim that every clause of the 986-page standard has undergone a complete conformance audit. No package or architecture decision is approved by this update.
+
+### 21.1 Normative findings
+
+**Page tree and inheritance — Clause 7.7.3.** Page objects are leaves of a page tree. Only attributes explicitly marked inheritable in the page-object table may be inherited; inheritance must not be assumed for every page key. Resources, MediaBox, CropBox and Rotate are marked inheritable. A processor that reads only the leaf page dictionary can therefore miss effective page properties.
+
+**Page boundaries — Table 31 and Clause 14.11.2.**
+- MediaBox is required and describes the physical medium.
+- CropBox defines the visible region and defaults to MediaBox.
+- BleedBox, TrimBox and ArtBox have separate production meanings and default to CropBox.
+- These rectangles are not interchangeable; preserving only width and height loses their origins and their differing roles.
+
+**Rotation.** Rotate is inheritable, clockwise, and must be a multiple of 90 degrees; default is zero. It affects display/print orientation and the mapping of page user space. It must participate in text and page-coordinate transforms, not be treated as a cosmetic viewer flag.
+
+**UserUnit.** UserUnit is a positive page-dictionary number defining the physical size of default user-space units in multiples of 1/72 inch. Default is 1.0. The supported range is implementation-dependent, so import needs an explicit support limit and an unsupported/limited outcome for out-of-range values.
+
+**Coordinate systems — Clause 8.3.** PDF user space is device-independent, X increases rightward and Y upward, and CropBox defines the visible region. Text space, glyph space, image space, form space and device space are distinct. Their mapping is a composition of matrices, and matrix multiplication order matters. A width/height ratio alone cannot encode crop-origin translation, rotation, UserUnit, text matrices, glyph transforms and viewport conversion.
+
+References:
+- [ISO 32000-2:2020 — official edition and status](https://www.iso.org/standard/75839.html)
+- [Full ISO 32000-2 text consulted](https://previewnorm.com/iso/ISO%2032000-2-2020%20PDF.pdf)
+- [PDF Association current PDF 2.0 errata index](https://pdf-issues.pdfa.org/32000-2-2020/)
+- [Errata Clause 7 — Syntax](https://pdf-issues.pdfa.org/32000-2-2020/clause07.html)
+- [Errata Clause 8 — Graphics](https://pdf-issues.pdfa.org/32000-2-2020/clause08.html)
+- [Errata Clause 9 — Text](https://pdf-issues.pdfa.org/32000-2-2020/clause09.html)
+- [Errata Clause 12 — Interactive features](https://pdf-issues.pdfa.org/32000-2-2020/clause12.html)
+- [Errata Clause 14 — Document interchange](https://pdf-issues.pdfa.org/32000-2-2020/clause14.html)
+
+### 21.2 Errata findings relevant to import
+
+The current errata pages list approved corrections across syntax, graphics, text, rendering, interactive features and document interchange.
+
+- Clause 7 corrections include page-object and file-structure topics. The inspected correction text did not surface a replacement for the MediaBox, CropBox, Rotate or UserUnit definitions relied on above.
+- Clause 8 corrections affect graphics state, operators, images, colour and Form XObjects. Visual fidelity therefore depends on more than page dimensions and text geometry.
+- Clause 9 corrections clarify text state/rendering matrices and ToUnicode CMap rules. ToUnicode is an optional character-code-to-Unicode mapping; its presence does not guarantee recovery of original paragraph structure or reading order.
+- Clause 12 corrections clarify annotation appearance requirements, including widget annotations. Annotation/form appearance is part of visual parity, while preserving editable form semantics is a separate requirement.
+- Clause 14 was checked for CropBox and UserUnit references; neither term was surfaced in that errata page. This is a bounded search result, not proof that all page-boundary edge cases have been ruled out.
+
+The PDF Association errata index is a moving resource. Future reviews must record the collection version/date used, rather than cite an unpinned current page as though it were immutable.
+
+### 21.3 Declared dependency constraints versus exact resolved versions
+
+The project main pubspec declares:
+- pdfx: ^2.9.2
+- syncfusion_flutter_pdf: ^35.1.46
+- pdf: ^3.11.3
+- printing: ^5.14.2
+
+GitHub returned 404 for pubspec.lock on main, phase-2-engine-map and architecture/modular-editor-foundation. Thus the checked-in exact resolved dependency graph cannot be established from those refs.
+
+The caret constraints permit later compatible versions within the same major version. On the date of this review, pub.dev lists pdfx 2.11.1 and syncfusion_flutter_pdf 35.2.13. A fresh dependency resolution could select those newer compatible releases, subject to the SDK constraints and solver; this does not prove what any earlier CI run or APK actually used.
+
+Version-qualified source facts:
+- pdfx 2.9.2 is verified from its package pubspec at source commit 4ae71bf3edb13e376228d91a0a7c2d9598fd05d6.
+- Syncfusion 35.1.46 is listed by pub.dev as published 2026-11-11 with no changelog entry describing code changes. The inspected public GitHub source snapshot declares 35.1.37, not 35.1.46. It is evidence of implementation shape only, not exact source proof for 35.1.46.
+- Syncfusion 35.2.12 later advertises complex-script text-rendering support; 35.2.13 includes a form-field save fix. Those notes do not establish changes to extraction geometry.
+
+**Disposition:** exact resolved versions remain unverified. Do not claim that the repository actually used pdfx 2.9.2 or Syncfusion 35.1.46 in a given build without immutable package-resolution evidence. Do not treat latest GitHub master as the source for a previously resolved package.
+
+References:
+- [Project pubspec.yaml](https://github.com/mmnmmn3232-stack/exam-editor-pro-build/blob/main/pubspec.yaml)
+- [pdfx 2.9.2 package pubspec at verified commit](https://github.com/ScerIO/packages.flutter/blob/4ae71bf3edb13e376228d91a0a7c2d9598fd05d6/packages/pdfx/pubspec.yaml)
+- [pdfx 2.9.2 versions](https://pub.dev/packages/pdfx/versions)
+- [Syncfusion package versions](https://pub.dev/packages/syncfusion_flutter_pdf/versions)
+- [Syncfusion changelog](https://pub.dev/packages/syncfusion_flutter_pdf/changelog)
+- [Inspected Syncfusion source pubspec — version 35.1.37](https://github.com/syncfusion/flutter-widgets/blob/master/packages/syncfusion_flutter_pdf/pubspec.yaml)
+
+### 21.4 Actual source-level geometry findings
+
+**pdfx 2.9.2 — verified source commit 4ae71bf3edb13e376228d91a0a7c2d9598fd05d6.**
+
+The public PdfPage interface exposes page number, width and height, render dimensions, optional cropRect, format, quality and forPrint. Width and height are documented as source dimensions in pixels. PdfDocument exposes open-from-file/data/asset, page count, getPage and close. The interfaces do not expose raw page boxes, effective inherited attributes, Rotate, UserUnit, text matrices or text extraction/glyph bounds. The cropRect is a renderer image crop, not a typed PDF CropBox. Android page lifecycle also requires serial page handling/closing in this plugin implementation.
+
+**Consequence:** pdfx can be a raster-rendering adapter, but its public API does not provide the page metadata contract needed to explain or preserve the exact source rectangle being rendered. A separate parser/metadata adapter is required if it is used.
+
+Sources:
+- [pdfx 2.9.2 page interface](https://github.com/ScerIO/packages.flutter/blob/4ae71bf3edb13e376228d91a0a7c2d9598fd05d6/packages/pdfx/lib/src/renderer/interfaces/page.dart)
+- [pdfx 2.9.2 document interface](https://github.com/ScerIO/packages.flutter/blob/4ae71bf3edb13e376228d91a0a7c2d9598fd05d6/packages/pdfx/lib/src/renderer/interfaces/document.dart)
+
+**Syncfusion source snapshot — version 35.1.37, not 35.1.46.**
+
+The inspected PdfPage.size implementation for loaded pages resolves MediaBox and CropBox through the page dictionary with parent lookup; it uses CropBox extents when present and otherwise MediaBox extents. It returns the rectangle's width and height differences. No UserUnit multiplier is visible in this getter. A separate rotation getter obtains the page rotation.
+
+The inspected text extractor:
+- builds glyph geometry using text matrices and a current transformation matrix;
+- groups glyphs into lines using positional comparisons;
+- has separate handling for some 90/270-degree rotated glyphs;
+- adjusts bounds for a non-default CropBox by subtracting its left coordinate and adding its top coordinate;
+- has a fallback offset adjustment for non-zero MediaBox origins;
+- exposes line, word and glyph bounds after these calculations.
+
+This is concrete source evidence, but it does not establish correctness or defect. The exact 35.1.46 archive/source remains unverified. The apparent lack of UserUnit multiplication in PdfPage.size may be handled elsewhere in parser/rendering internals. Likewise, the crop-origin adjustment must be compared against the same page's rendered pixel frame before concluding it is correct.
+
+Sources:
+- [Syncfusion PdfPage implementation](https://github.com/syncfusion/flutter-widgets/blob/master/packages/syncfusion_flutter_pdf/lib/src/pdf/implementation/pages/pdf_page.dart)
+- [Syncfusion text extractor implementation](https://github.com/syncfusion/flutter-widgets/blob/master/packages/syncfusion_flutter_pdf/lib/src/pdf/implementation/exporting/pdf_text_extractor/pdf_text_extractor.dart)
+- [Syncfusion TextGlyph API](https://pub.dev/documentation/syncfusion_flutter_pdf/latest/pdf/TextGlyph-class.html)
+- [Syncfusion extraction guide](https://help.syncfusion.com/document-processing/pdf/pdf-library/flutter/working-with-text-extraction)
+
+### 21.5 Renderer/parser/text coordinate parity matrix
+
+| Processor | Publicly visible geometry | Text geometry | Unresolved parity risk |
+|---|---|---|---|
+| pdfx 2.9.2 | Pixel width/height and render crop rectangle | No public text extraction | Cannot independently report source page boxes or transform provenance |
+| Syncfusion inspected source 35.1.37 | Page size, parent-resolved CropBox/MediaBox, rotation | Line/word/glyph bounds with internal matrix/crop/rotation logic | Exact 35.1.46 source, UserUnit scaling and alignment with renderer |
+| PDFium C API | Bounding box is MediaBox ∩ CropBox; dimensions in points and affected by rotation | Character boxes and text matrices in PDF user space | Bounding box is not all raw boxes; explicit source-to-canonical transform and native lifecycle still required |
+
+The key finding is that renderer page size, raw MediaBox/CropBox, and text glyph bounds may describe different coordinate frames. Numerically equal widths/heights do not prove shared origin, crop, rotation, unit or axis direction.
+
+PDFium documents FPDF_GetPageBoundingBox as the intersection of MediaBox and CropBox. Its width/height APIs return points and are affected by rotation. Its text character boxes are expressed in PDF user space. These primitives are useful but do not remove the need to preserve raw page boxes and compose a documented transform.
+
+References:
+- [PDFium page geometry APIs](https://pdfium.googlesource.com/pdfium/+/refs/heads/main/public/fpdfview.h)
+- [PDFium text character bounds and matrix APIs](https://pdfium.googlesource.com/pdfium/+/refs/heads/main/public/fpdf_text.h)
+- [ISO coordinate transforms, page boxes and UserUnit](https://previewnorm.com/iso/ISO%2032000-2-2020%20PDF.pdf)
+
+### 21.6 Evidence-driven decision ledger update — no approvals
+
+| Decision IDs | New evidence | Status |
+|---|---|---|
+| PDF-D03 | pdfx does not expose page-tree metadata or text extraction in its public renderer interface; Syncfusion has richer extraction APIs but exact version parity is incomplete; PDFium exposes lower-level primitives. A dedicated parser boundary remains technically justified as a proposal. | Proposed — owner decision pending |
+| PDF-D05 / D08 | Effective page attributes, visible crop and rotation must be resolved; raw source boxes must remain distinct from canonical display bounds. | Proposed / Open |
+| PDF-D06 | Syncfusion builds glyph records and line groups heuristically; ToUnicode is optional. Editable text remains an E2 candidate, not guaranteed reconstruction. | Proposed — owner decision pending |
+| PDF-D07 | Annotation appearance dictionaries, including widgets, affect visual fidelity. Flattened appearance and interactive form semantics are distinct outcomes. | Proposed — owner decision pending |
+| PDF-D09 | UserUnit affects physical scale; canonical unit and transform cannot be frozen before E1/Document Core reconciliation. | Open |
+| PDF-D10 | Exact package resolution and exact Syncfusion 35.1.46 source are not established. No package selection is justified. | Open |
+| PDF-D12 | Further evidence has been added, but parity, exact versions and corpus gates remain open. | Not approved / document open |
+
+### 21.7 Remaining research gates
+
+1. Recover immutable dependency-resolution evidence from an existing CI run/build record. Do not generate a lockfile or run dependency resolution just to fill the gap without authorization.
+2. Obtain the exact Syncfusion 35.1.46 archive/source and compare it with 35.1.37, especially PdfPage.size, inherited boxes, UserUnit, rotation, text matrices, CropBox offset and line/glyph bounds.
+3. Inspect pdfx 2.9.2 Android native implementation to determine the actual page box and rotation used by its renderer.
+4. Inspect the exact PDFium binding and native binary provenance/version, not only the upstream C header.
+5. Define the deterministic synthetic geometry corpus, but do not create or execute tests until the all-branches test/CI inventory rule is satisfied and the owner authorizes it.
+6. Keep the decision ledger unapproved until renderer/parser/text parity is demonstrated and Document Core/E1/E2/E6 contracts are reconciled.
+
+**Disposition:** the research document remains OPEN. No package is selected; no architecture item is approved; no canonical page unit or transform contract is frozen; the original Phase 2 roadmap remains untouched; no production code, schema, tests, CI workflow, dependency file or lockfile was modified.
