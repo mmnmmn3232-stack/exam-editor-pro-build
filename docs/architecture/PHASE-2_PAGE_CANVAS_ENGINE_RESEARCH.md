@@ -1857,3 +1857,35 @@ This confirms that coordinate semantics are a shared contract, not an eighth eng
 **Cross-engine review effect:** G5 (coordinate/unit ownership) and the E1/E2/E4/PDF & Print dependency boundaries are now classified. No execution order is proposed.
 
 **Next:** consolidate the cross-engine matrix into a concise status register: confirmed ownership, confirmed dependency, documented implementation gap, unresolved contract, and baseline/provenance. Do not reopen already-settled engine investigations unless a contradiction changes the map.
+
+
+## Review entry 05 — consolidated cross-engine status register
+
+**Purpose:** provide one architecture-level status view of the shared findings accumulated in Review entries 01–04. This register does not replace E1–E7 research, approve an execution order, or convert open contracts into implementation tasks.
+
+### 1. Cross-engine review matrix
+
+| ID | Concern / relationship | Confirmed ownership or dependency | Evidence-backed gap / unresolved point | Status |
+|---|---|---|---|---|
+| G1 | Page dimensions, settings, and workspace | Document Core owns persisted page state/profile; E1 owns page workspace and viewport behavior | No production page-resize workflow established on `phase-2-engine-map`; separation of persistent page settings from transient view state still needs a clear boundary | Partially classified; implementation gap |
+| G2 | Document Core and Command & History | Core owns accepted document state and commit authority; command/history is shared infrastructure | Atomic acceptance principles are approved, but the concrete request/result boundary and durable Undo/Redo policy remain open | Ownership clear; contract open |
+| G3 | Document Core and E6 Assets | Core owns document references and accepted mutations; E6 owns asset identity, bytes, metadata, and resolution | Coordination must prevent accepted/restored documents from referencing unavailable or unvalidated required assets; current implementation evidence cited in E6 audit is from `main` | Boundary clear; coordination open |
+| G4 | Page Flow across E7, E1, and E2 | E7 owns logical question semantics/identity; E1 owns page geometry/placement; E2 supplies text measurement | Page Flow is a coordinating responsibility, not an eighth engine; stable Page ID, revision-bound placement result, and measurement invalidation are not established in the inspected production model | Ownership clear; contract and implementation gaps |
+| G5 | Coordinate frames, units, and angles | Core owns persisted coordinate meaning/profile; E1 owns viewport transforms; E4 owns geometry-local frame semantics; E2 owns text metrics/direction; PDF & Print owns output mapping | P1/P2 target decisions are recorded, v1 is frozen, but P4–P7 remain open/deferred and P8 is blocked; E1 section 26 has a stale P1/P2 status statement | Target partly decided; conformance open |
+| G6 | PDF & Print independence from editor viewport | PDF & Print is shared output/integration infrastructure; it consumes canonical document content and resolved assets | Current visual export captures the editor widget as a PNG on fixed A4; canonical page-specific rendering independent of zoom/pan is not established | Target boundary clear; current implementation gap |
+| G7 | WebView lifecycle and source of truth | WebView is a temporary editing/rendering surface; canonical content belongs to the relevant engine and Document Core | Lifecycle, interruption/recreation recovery, and content round-trip must be verified before treating WebView state as durable | Boundary direction identified; source/lifecycle evidence still open |
+| G8 | Source-baseline provenance | Each finding must remain attached to the branch/version actually inspected | Findings from `main`, `phase-2-engine-map`, and `architecture/modular-editor-foundation` are not interchangeable; earlier entries preserve these distinctions | Evidence discipline established; continue tagging every new finding |
+
+### 2. What this register establishes
+
+1. The seven-engine map remains sufficient. Page Flow, Document Core, Command & History, Backup/Restore, PDF & Print, and coordinate contracts are cross-cutting responsibilities or shared systems, not reasons to create additional engines.
+2. Several boundaries are already clear even where implementation is incomplete. An implementation gap does not automatically imply an unclear ownership boundary.
+3. The highest-value unresolved architecture questions are the coordination guarantees at boundaries: Core↔History, Core↔Assets, E7/E1/E2↔Page Flow, and canonical document state↔PDF output.
+4. G5 has a decided target for P1/P2, but this must not be confused with production conformance or permission to migrate legacy data.
+5. G7 remains the least evidenced row in this consolidated register. It should receive a bounded source/lifecycle check before the cross-engine review is declared complete.
+
+### 3. Review boundary and next action
+
+The matrix is a status register, not a priority list. It does not rank implementation work, estimate effort, choose technologies, define APIs, or authorize production changes. Existing individual engine conclusions and the two marks issues remain unchanged.
+
+**Next:** perform a bounded G7 verification of WebView ownership and lifecycle only—creation, content handoff, disposal/recreation, and recovery boundaries. Stop once it is clear whether WebView is merely a transient surface or is currently acting as an unintended source of truth; do not expand into a WebView technology comparison.
