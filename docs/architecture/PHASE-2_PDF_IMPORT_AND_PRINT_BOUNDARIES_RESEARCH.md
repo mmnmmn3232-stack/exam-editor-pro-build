@@ -1344,3 +1344,44 @@ The file uses `double.tryParse` and `int.tryParse` for parsing values, but the i
 **Still open:** the location of the reported fix elsewhere in the package. The result does not prove that the fix is absent from the archive; it excludes this file as the location of a version-to-version implementation change. The next investigation may proceed to the parser files only after this recorded comparison.
 
 No package selection or architecture approval follows from this result. No production code, dependencies, tests, CI workflows or APK artifacts were changed or run.
+
+---
+
+## 30. Syncfusion 35.1.46 — exact Glyph model comparison against 35.1.37 — 2026-11-28
+
+### 30.1 Scope
+
+This round compared the Glyph data model used by the PDF text-extraction path:
+
+`lib/src/pdf/implementation/exporting/pdf_text_extractor/glyph.dart`
+
+The purpose was to determine whether the Glyph representation, Unicode payload, font metrics, or per-glyph transform/rotation state changed between the supplied 35.1.46 archive and the 35.1.37 baseline. This is the first file in the Glyph/model stage after closing `font_structure.dart` and `text_element.dart`.
+
+### 30.2 Source identity and exact comparison
+
+- 35.1.46 source: extracted from `syncfusion_flutter_pdf-35.1.46.tar.gz`, previously verified archive SHA-256 `8cf8b990ad2ffc1e590c2ce4f0b3ef8f425213abd53d4c14cc2587d178d1fd87`.
+- Raw extracted file size: 1,497 bytes.
+- Raw extracted file SHA-256: `9dd1b088fc73e04a3b594bae20a0f57ccded4dc4aaefc8e0c271904a343fc899`.
+- The archive file has CRLF line endings (84 line endings). After normalizing CRLF to LF, the computed Git blob SHA-1 is `77963726153572134698f5fce72a7079875aba55`.
+- 35.1.37 baseline: Syncfusion Flutter Widgets repository, commit `a84a529594d65613e91231778199d0d1c5de3bed`, path `packages/syncfusion_flutter_pdf/lib/src/pdf/implementation/exporting/pdf_text_extractor/glyph.dart`. Its Git blob SHA-1 is also `77963726153572134698f5fce72a7079875aba55`.
+
+**Result:** the normalized 35.1.46 file Git blob exactly matches the 35.1.37 baseline blob. The complete file content is identical; there is no source delta.
+
+### 30.3 Functional classification
+
+| Glyph-model area | Observed behavior | Version difference | Form-XObject relevance |
+|---|---|---|---|
+| Glyph construction and initialization | Initializes rotation, ascent/descent, transform matrix, spacing, horizontal scaling, font size and width | None | No new glyph initialization behavior |
+| Font association | Stores font family and font style | None | No new font metadata propagation |
+| Character identity and Unicode | Stores glyph name, character ID and `toUnicode` | None | No new character/Glyph-to-Unicode representation |
+| Metrics | Stores width, ascent and normalized descent | None | No new metric fallback or glyph geometry input |
+| Transform and position | Stores the glyph transform matrix and bounding rectangle | None | No new matrix or bounding-box representation |
+| Rotation | Stores `isRotated` and `rotationAngle`, initialized to false and zero | None | No new rotation-state behavior |
+
+### 30.4 Evidence disposition
+
+**Closed:** `glyph.dart` is content-identical between 35.1.46 and 35.1.37 after line-ending normalization. The Glyph model itself contains no intervening change that explains the reported Form-XObject text-extraction fix.
+
+**Still open:** changes in callers and adjacent transformation logic may alter how these unchanged Glyph fields are populated or consumed. The next file must be compared independently; this result does not establish package-wide absence of the fix.
+
+No production code, dependency, test, CI workflow or APK artifact was changed or run.
