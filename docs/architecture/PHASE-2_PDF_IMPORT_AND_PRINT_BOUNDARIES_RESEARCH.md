@@ -785,11 +785,141 @@ References:
 
 ### 21.7 Remaining research gates
 
-1. Recover immutable dependency-resolution evidence from an existing CI run/build record. Do not generate a lockfile or run dependency resolution just to fill the gap without authorization.
-2. Obtain the exact Syncfusion 35.1.46 archive/source and compare it with 35.1.37, especially PdfPage.size, inherited boxes, UserUnit, rotation, text matrices, CropBox offset and line/glyph bounds.
-3. Inspect pdfx 2.9.2 Android native implementation to determine the actual page box and rotation used by its renderer.
+1. Existing CI logs have now been inspected. They confirm dependency resolution succeeded, but do not expose the selected versions of pdfx or Syncfusion. No lockfile or package-resolution artifact was recovered; this gate remains open.
+2. Obtain the exact Syncfusion 35.1.46 archive/source and compare it with 35.1.37, especially PdfPage.size, inherited boxes, UserUnit, rotation, text matrices, CropBox offset and line/glyph bounds. The published version/changelog is verified, but its exact source archive is not.
+3. **Completed at source-review level:** inspect pdfx 2.9.2 Android native implementation. Findings are recorded in Section 23. This does not establish Android framework renderer parity across OS versions or resolve raw page-box metadata.
 4. Inspect the exact PDFium binding and native binary provenance/version, not only the upstream C header.
 5. Define the deterministic synthetic geometry corpus, but do not create or execute tests until the all-branches test/CI inventory rule is satisfied and the owner authorizes it.
 6. Keep the decision ledger unapproved until renderer/parser/text parity is demonstrated and Document Core/E1/E2/E6 contracts are reconciled.
 
 **Disposition:** the research document remains OPEN. No package is selected; no architecture item is approved; no canonical page unit or transform contract is frozen; the original Phase 2 roadmap remains untouched; no production code, schema, tests, CI workflow, dependency file or lockfile was modified.
+
+---
+
+## 22. Existing CI dependency-resolution evidence — 2026-11-28
+
+This section records inspection of existing CI only. No workflow was rerun, no dependency resolution was started manually, and no lockfile was generated.
+
+### 22.1 Existing successful run inspected
+
+Run:
+- Repository: `mmnmmn3232-stack/exam-editor-pro-build`
+- Run ID: `46128767598`
+- Branch: `main`
+- Commit: `b0cc0ca8`
+- Created: 2026-11-28 09:04 UTC
+- Workflow: `.github/workflows/flutter-ci.yml`
+- Job: `verify`, job ID `140929124201`
+- Result: successful; dependency resolution, analysis, tests and APK build all completed successfully.
+
+The job log establishes:
+- Flutter stable resolved to Flutter **3.50.1** on the GitHub runner.
+- The workflow executed `flutter pub get`, and the log reported `Got dependencies!`.
+- The visible package-resolution summary listed 14 packages with newer versions incompatible with the current constraints. It did **not** print the selected versions for `pdfx` or `syncfusion_flutter_pdf`.
+- The workflow did not run `flutter pub deps`, did not print a complete resolved package graph, and did not upload `pubspec.lock`, `.dart_tool/package_config.json`, or a dependency report.
+- The run's artifact listing was empty when inspected.
+
+The workflow's Flutter/pub cache restore is not immutable dependency-resolution evidence. The cache key shown in the log identifies the Flutter toolchain and cache path; it does not provide a checked-in, run-specific lockfile or a package-version manifest. A successful `pub get` proves that dependency solving completed, not which exact versions were selected for the two PDF packages.
+
+### 22.2 CI result for the version-resolution gate
+
+| Evidence item | Result |
+|---|---|
+| Flutter SDK used by inspected successful run | Verified: 3.50.1 stable |
+| `flutter pub get` completed | Verified |
+| Exact selected `pdfx` version | Not exposed by log |
+| Exact selected `syncfusion_flutter_pdf` version | Not exposed by log |
+| Complete resolved dependency graph | Not retained in the inspected run |
+| Lockfile or package-config artifact | Not present in repository refs previously checked; not uploaded by this run |
+| Immutable evidence sufficient to attribute package versions to this build | **Not recovered** |
+
+**Conclusion:** the prior CI record closes the question of whether dependency resolution succeeded, but it does not close the exact-version provenance gap. The project must not describe the inspected APK/build as using pdfx 2.9.2 or Syncfusion 35.1.46 solely because those are the declared lower bounds in `pubspec.yaml`.
+
+### 22.3 Branch-specific APK artifact workflow discrepancy
+
+A separate operational discrepancy was found while validating the CI evidence:
+
+- The `main` workflow file now contains an explicit comment that APK artifact upload is intentionally disabled, and it has no `actions/upload-artifact` step.
+- The `phase-2-engine-map` workflow file still contains both `Build APK` and an active `Upload APK` step using `actions/upload-artifact@v4`.
+- Run `46133117428`, created from commit `1d2e99b4` on `phase-2-engine-map`, was still in progress at inspection. Its `Build APK` step was in progress and `Upload APK` was pending. The artifact list was empty at that observation time.
+
+This is a branch-level CI configuration mismatch, not a PDF architecture decision. No workflow was edited in this research update. The in-progress run must not be assumed safe from artifact upload merely because `main` has the upload step disabled. If the run remains active, it can reach the upload step. The research branch workflow needs to be reconciled with the already-established no-APK-upload rule, without triggering new tests unless separately authorized.
+
+References:
+- [Inspected successful main CI run](https://github.com/mmnmmn3232-stack/exam-editor-pro-build/actions/runs/46128767598)
+- [Main workflow — APK upload disabled](https://github.com/mmnmmn3232-stack/exam-editor-pro-build/blob/main/.github/workflows/flutter-ci.yml)
+- [Research-branch workflow — upload step still present](https://github.com/mmnmmn3232-stack/exam-editor-pro-build/blob/phase-2-engine-map/.github/workflows/flutter-ci.yml)
+- [In-progress research-branch CI run](https://github.com/mmnmmn3232-stack/exam-editor-pro-build/actions/runs/46133117428)
+
+---
+
+## 23. pdfx 2.9.2 Android native renderer inspection — 2026-11-28
+
+This inspection uses the exact pdfx package source commit previously verified for version 2.9.2: `4ae71bf3edb13e376228d91a0a7c2d9598fd05d6`. It examines the Android plugin implementation, not merely the Dart public interface.
+
+### 23.1 Native backend identity
+
+On Android, pdfx 2.9.2 wraps the platform class `android.graphics.pdf.PdfRenderer`:
+- `Document.kt` stores a `PdfRenderer` and its `ParcelFileDescriptor`, exposes page count, opens pages by one-based page number, and closes the renderer and descriptor.
+- `Page.kt` wraps `PdfRenderer.Page`.
+- `Messages.kt` creates the platform `PdfRenderer` for file/data/asset inputs, obtains page dimensions from the native page object, and invokes its render method.
+- The inspected Android plugin code does not bundle or directly invoke a PDFium library. Rendering is delegated to the Android framework implementation available on the device.
+
+This means the Android rendering backend is the Android platform `PdfRenderer`, not a single pdfx-owned native renderer binary whose version is pinned by the Dart package. Behavior can therefore depend on the Android framework/API implementation on the device.
+
+Sources:
+- [pdfx 2.9.2 Android Document.kt](https://github.com/ScerIO/packages.flutter/blob/4ae71bf3edb13e376228d91a0a7c2d9598fd05d6/packages/pdfx/android/src/main/kotlin/io/scer/pdfx/document/Document.kt)
+- [pdfx 2.9.2 Android Page.kt](https://github.com/ScerIO/packages.flutter/blob/4ae71bf3edb13e376228d91a0a7c2d9598fd05d6/packages/pdfx/android/src/main/kotlin/io/scer/pdfx/document/Page.kt)
+- [pdfx 2.9.2 Android Messages.kt](https://github.com/ScerIO/packages.flutter/blob/4ae71bf3edb13e376228d91a0a7c2d9598fd05d6/packages/pdfx/android/src/main/kotlin/io/scer/pdfx/Messages.kt)
+
+### 23.2 Confirmed dimension-unit mismatch in the public contract
+
+The Dart `PdfPage` interface documents `width` and `height` as source dimensions in **pixels**.
+
+However, the Android plugin forwards `PdfRenderer.Page.width` and `PdfRenderer.Page.height` directly to Dart. The official Android API reference specifies that these native getters return dimensions in **points (1/72 inch)**.
+
+Therefore, for the inspected Android backend, the public Dart comments and the native API unit do not agree. The Android implementation returns point-valued dimensions through fields documented as pixels. This is a confirmed source/API contract inconsistency; it is not evidence by itself that the current editor misplaces content, because the consuming code may apply additional scaling.
+
+This finding requires platform-specific unit verification before treating pdfx `width`/`height` as canonical pixel geometry. Do not use those values as a universal cross-platform coordinate contract without an explicit conversion and platform parity check.
+
+Sources:
+- [pdfx 2.9.2 Dart PdfPage interface](https://github.com/ScerIO/packages.flutter/blob/4ae71bf3edb13e376228d91a0a7c2d9598fd05d6/packages/pdfx/lib/src/renderer/interfaces/page.dart)
+- [Android PdfRenderer.Page.getWidth/getHeight API contract](https://developer.android.com/reference/android/graphics/pdf/PdfRenderer.Page)
+
+### 23.3 Render and crop semantics
+
+The inspected Android `Page.render` implementation:
+1. Allocates an ARGB_8888 bitmap using the requested output width and height.
+2. Calls `pageRenderer.render(bitmap, null, null, mode)`, with no explicit transform matrix or source clip.
+3. If the Dart caller supplied a crop rectangle, crops the already-rendered bitmap using `Bitmap.createBitmap`.
+4. Writes the resulting bitmap to a temporary image file.
+
+The Android framework API documents that, with no explicit transform, rendering fits the whole page to the destination bitmap. The plugin's `cropRect` is consequently implemented as a post-render bitmap crop in this Android path. It is not an exposed or preserved PDF `CropBox`, and it does not provide the raw source CropBox coordinates or source-to-canonical transform.
+
+The inspected code does not retrieve or expose MediaBox, CropBox, BleedBox, TrimBox, ArtBox, Rotate or UserUnit. It therefore cannot, by itself, satisfy the proposed PDF import metadata/provenance contract.
+
+Sources:
+- [pdfx Android Page.render implementation](https://github.com/ScerIO/packages.flutter/blob/4ae71bf3edb13e376228d91a0a7c2d9598fd05d6/packages/pdfx/android/src/main/kotlin/io/scer/pdfx/document/Page.kt)
+- [Android PdfRenderer.Page.render API contract](https://developer.android.com/reference/android/graphics/pdf/PdfRenderer.Page)
+
+### 23.4 Lifecycle and serialization
+
+The Android implementation stores open pages in a page repository and closes each native page through `PdfRenderer.Page.close()`. The Dart method-channel implementation wraps page/document operations in a synchronization lock. This aligns with the Android `PdfRenderer` contract that pages are rendered one at a time and that an opened page must be closed before another page is opened.
+
+This supports the earlier lifecycle warning: the importer must own explicit page/document cleanup and serialize Android page operations. It does not establish the complete resource behavior of every other platform backend.
+
+References:
+- [pdfx Android PageRepository](https://github.com/ScerIO/packages.flutter/blob/4ae71bf3edb13e376228d91a0a7c2d9598fd05d6/packages/pdfx/android/src/main/kotlin/io/scer/pdfx/resources/PageRepository.kt)
+- [pdfx method-channel serialization and page close](https://github.com/ScerIO/packages.flutter/blob/4ae71bf3edb13e376228d91a0a7c2d9598fd05d6/packages/pdfx/lib/src/renderer/io/platform_method_channel.dart)
+- [Android PdfRenderer page lifecycle documentation](https://developer.android.com/reference/android/graphics/pdf/PdfRenderer)
+
+### 23.5 Architectural consequences
+
+The Android source inspection strengthens the following conclusions:
+- pdfx 2.9.2 can be considered an Android raster-rendering adapter, not a source-page metadata parser.
+- The Android backend's dimension values are points despite the Dart interface comments describing pixels. This platform-level unit mismatch must be resolved or isolated by an adapter.
+- The Android crop rectangle is an output-bitmap crop, not preservation of the PDF CropBox.
+- pdfx does not expose the raw page-box/rotation/UserUnit data needed to create a provenance-preserving import package.
+- The Android framework renderer's exact behavior across OS releases remains a separate parity question; this source inspection does not prove identical output across Android versions or equality with Syncfusion/PDFium output.
+
+**Decision status:** no package is selected. The evidence supports retaining a separate PDF metadata/parser boundary if pdfx is considered for raster rendering. Exact Syncfusion 35.1.46 source, package-resolution provenance, PDFium binding/native provenance and cross-processor geometry parity remain open. No architecture decision is approved by this section.
