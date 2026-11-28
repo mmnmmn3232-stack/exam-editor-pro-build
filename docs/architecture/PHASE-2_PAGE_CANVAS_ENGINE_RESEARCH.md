@@ -2306,3 +2306,148 @@ The production source inspected in Review entries 09–10 still does not demonst
 
 **Conclusion:** semantic authority belongs to the relevant engine; document-wide integrity and final state acceptance belong to Document Core; Command & History coordinates the accepted change/history lifecycle; persistence stores the result. This separation is the adopted responsibility boundary. The inspected implementation does not yet realize it as a common pipeline, and that gap remains open for later contract analysis.
 
+## Review entry 12 — cross-engine changes, shared decisions, and authority conflicts
+
+**Purpose:** test the E1–E7 / Document Core ownership boundary against changes that span multiple content domains, pages, or shared systems. This review identifies decision ownership and conflict-prevention principles from production-source paths. It does not define APIs, contracts, or an implementation sequence.
+
+### 1. Governing rule for a cross-engine change
+
+A change may involve multiple engines without creating multiple owners of the resulting document state.
+
+- Each affected engine retains exclusive semantic authority over its own domain. It can validate or reject the part of the proposed change that belongs to its domain.
+- A change coordinator (the intended Command & History role) coordinates the lifecycle and gathers the affected domain decisions; it does not replace them or make semantic decisions itself.
+- Document Core evaluates the complete proposed document state against shared structural, identity, reference, page, schema/profile, and cross-document invariants. It alone decides whether that resulting state becomes canonical.
+- Persistence stores the accepted result; it is not an additional acceptance authority.
+- Importers, renderers, PDF tooling, and UI widgets may decode, transform, measure, or present data, but those activities do not confer ownership of the underlying domain or permission to commit document state.
+
+The unit of acceptance is the complete resulting document state for the change, not each intermediate mutation in isolation. Domain validation remains partitioned by ownership; final document acceptance remains singular.
+
+### 2. Source-grounded cross-boundary scenarios
+
+#### A. Question reflow across pages — E7 + E2 + E1
+
+In `ExamEditorPage._edit()`, the editor reconstructs logical question groups, measures question height, repaginates the questions across existing/new pages, checks the three-page limit, and replaces the editor's page list before saving.
+
+Ownership split:
+- E7 owns question semantics: logical grouping, question identity, reading order, and exam-specific composition.
+- E2 owns text measurement/layout semantics used to determine the rendered content's spatial requirement.
+- E1 owns page-local placement and page/canvas constraints.
+- Document Core owns the integrity of the complete multi-page result, including coherent page membership, element identities/references, and shared page/document constraints.
+
+No one of E7, E2, or E1 may unilaterally accept the whole document. A valid question that cannot fit the document's page constraints is still not an acceptable resulting document state. Conversely, Core must not rewrite the question's semantic content to make it fit.
+
+**Current implementation gap:** these responsibilities are implemented together in the editor flow; there is no demonstrated independent engine validation followed by a Core acceptance of the complete reflow result.
+
+#### B. Geometry content placed on a page — E4 + E1
+
+The geometry tool stores a local canvas size and shape rectangles. The editor later reconstructs the shapes and scales their local coordinate space to the element's rendered box.
+
+Ownership split:
+- E4 owns shape meaning, allowed primitive semantics, and validity within the geometry-local coordinate frame.
+- E1 owns the containing element's page position, dimensions, and relationship to the page coordinate frame.
+- The shared Coordinate/Unit Contract constrains the relationship between coordinate frames; Document Core checks the resulting document-level consistency.
+
+E4 must not take ownership of the page coordinate system. E1 must not interpret or redefine the internal meaning of geometry primitives. Core must not become a geometry parser.
+
+**Current implementation gap:** the tool and renderer exchange JSON and dimensions, but a complete geometry-domain validator and a common cross-frame acceptance check are not demonstrated.
+
+#### C. PDF import — PDF & Print + E1 + E2 + E6, then Core
+
+The inspected import path extracts text lines, scales their bounds into the target page dimensions, renders the original page, masks extracted text, stores the resulting page image, and creates a page containing background and text elements.
+
+Ownership split:
+- PDF & Print owns PDF decoding, extraction/rendering mechanics, and source-format interpretation.
+- E2 owns semantic validity of the resulting text content.
+- E1 owns page construction and placement in the document's page frame.
+- E6 owns the stored image/background asset and its integrity/reference lifecycle.
+- Document Core owns acceptance of the complete set of resulting pages/elements and their references.
+
+The importer coordinates transformation but does not become the semantic owner of extracted text, page geometry, or binary assets. Successful PDF rendering alone does not prove that the generated document state is valid.
+
+**Current implementation gap:** the import path creates and installs pages directly in the editor and saves them; a shared engine-validation/Core-acceptance pipeline is not demonstrated.
+
+#### D. Backup restore and embedded-project restore — multiple engines + E6 + Core
+
+Backup restore rewrites image/PDF-background paths and the logo path, reconstructs an `ExamDocument`, and saves it. Embedded PDF-project restore similarly reconstructs asset files, rewrites document references, and returns a reconstructed document to the editor.
+
+Ownership split:
+- E6 validates asset payloads and the integrity of the restored asset objects.
+- The relevant content engine retains semantic authority over each restored element type.
+- Document Core checks that every document reference resolves under the asset/reference policy and that the complete restored state satisfies document-wide invariants.
+- The importer/restore service owns decoding and source-to-target mapping, not final acceptance.
+
+A syntactically decodable backup is not necessarily a semantically valid document. A successfully written asset file is not necessarily a valid or correctly referenced asset.
+
+**Current implementation gap:** restore paths reconstruct and persist documents directly; they do not demonstrate a common final acceptance gate across all affected domains.
+
+#### E. Legacy import — importer + E7/E2 + Core
+
+The legacy importer maps legacy question records into current question elements and pages, estimates text height, paginates, and saves the resulting document.
+
+Ownership split:
+- The legacy importer owns source decoding and migration mapping.
+- E7 owns question semantics and grouping/order rules.
+- E2 owns text-related content/layout semantics.
+- E1 owns the resulting page placement.
+- Document Core owns acceptance of the complete migrated document state.
+
+The source format's historical conventions must not become a bypass around current domain or document invariants. Migration may require an explicit compatibility policy, but that policy does not transfer final acceptance authority to the importer.
+
+**Current implementation gap:** migration builds and saves documents directly, without a demonstrated shared engine/Core acceptance path.
+
+### 3. Cross-engine data dependencies do not transfer ownership
+
+A consumer engine may need information produced or owned by another engine. That dependency does not grant it authority to mutate or reinterpret the provider's domain.
+
+The ownership boundary is:
+
+- The provider remains authoritative for the meaning and validity of its domain data.
+- A dependent engine may consume only the information needed for its own operation, under the shared data/coordinate rules.
+- A consumer may report that a dependency prevents its own operation, but it may not silently repair or redefine the provider's content.
+- If a change requires coordinated updates in several domains, each affected engine validates its own proposed part; Document Core evaluates the combined state.
+
+Examples include E2 text measurement consumed by E7 question pagination, E4 geometry-local coordinates embedded in an E1 page element, and E6 asset references embedded in elements owned by other engines.
+
+No generic peer-engine write authority is established by these dependencies.
+
+### 4. Preventing conflicting decisions
+
+The following ownership principles prevent overlapping authorities:
+
+1. **One semantic owner per domain datum:** a datum is validated by its owning engine, not independently redefined by every consumer.
+2. **No peer-engine commit:** an engine may prepare and validate its domain contribution, but it cannot commit the document or overwrite another engine's domain state.
+3. **One final document decision:** Document Core evaluates the combined candidate state once the relevant domain decisions are available.
+4. **No semantic duplication in Core:** Core checks shared structure and invariants; it does not reproduce domain-specific parsers or rules.
+5. **No importer exemption:** import, migration, backup restore, and embedded-project restore are change sources, not alternate acceptance authorities.
+6. **No persistence-as-validation:** database success, JSON decoding, file existence, and successful rendering are not substitutes for domain validation or Core acceptance.
+7. **Reject the combined change coherently:** if one required domain decision or a shared Core invariant fails, the proposed combined state is not accepted as a partial canonical update. The existing accepted state remains authoritative.
+8. **Preserve provenance and compatibility distinctions:** source-format mapping and legacy compatibility may be recorded as migration concerns, but must not silently weaken current invariants.
+
+These are ownership and consistency rules only. They do not prescribe a transaction algorithm, rollback mechanism, command payload, or error protocol.
+
+### 5. Current implementation versus target boundary
+
+The production source shows cross-domain work concentrated in `ExamEditorPage` and direct reconstruction/persistence in import and restore services. The document model serializes the combined state, while `ExamDatabase.save()` persists it. The inspected paths do not establish:
+- independent domain-validation results from multiple engines for one change;
+- a shared coordinator collecting those results;
+- one Core decision over the complete candidate document;
+- atomic rejection of a multi-page or multi-domain candidate;
+- a common acceptance path shared by editor, PDF import, backup restore, embedded-project restore, and legacy migration.
+
+Accordingly, the target authority boundary is conceptually consistent, but its cross-engine orchestration and final acceptance pipeline are not implemented as a demonstrated shared production boundary.
+
+### 6. Decisions and preserved limits
+
+- **Decision:** a cross-engine change remains one logical document change even when several engines participate.
+- **Decision:** each affected engine owns semantic validation only for its own domain contribution; no engine gains authority over peer-engine semantics through dependency or orchestration.
+- **Decision:** Document Core is the sole final authority for accepting the combined resulting document state and its shared invariants.
+- **Decision:** Command & History coordinates the change lifecycle/history around that single acceptance decision; it does not arbitrate domain semantics or independently accept document state.
+- **Decision:** PDF import, backup/embedded-project restore, and legacy migration are not privileged paths and remain subject to the same domain ownership and Core acceptance boundary.
+- **Decision:** record the implementation gap: current cross-engine changes are assembled and persisted through editor/import service code without a demonstrated common multi-engine validation and Core acceptance path.
+- No API, command schema, event protocol, validator interface, dependency graph format, transaction algorithm, rollback design, or contract is authored or approved here.
+- No execution order, priority ranking, or implementation sequence is approved.
+- No production code, tests, dependencies, or runtime behavior are changed by this review.
+- The two previously preserved marks/grades issues remain untouched and outside this investigation.
+
+**Conclusion:** cross-engine participation does not dilute domain ownership or create competing document authorities. Each engine validates its own domain; the change coordinator orchestrates; Document Core alone accepts the combined document state; persistence stores the accepted result. The source demonstrates several real cross-engine workflows but not this shared acceptance pipeline.
+
