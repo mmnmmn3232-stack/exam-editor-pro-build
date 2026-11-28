@@ -570,3 +570,107 @@ Production source on `main`:
 - `lib/data/exam_database.dart` — SQLite persistence of the serialized document.
 
 No production files were changed and no new tests were run as part of this research.
+
+
+---
+
+# Phase 2 — Mathematics & Matrix Engine (E3) Research
+
+**Updated:** 2026-11-28  
+**Status:** Architectural responsibility and boundary findings recorded; implementation direction is research only, not implementation approval.  
+**Reference implementation:** `main` at the repository's verified project baseline.  
+**Phase boundary:** Identify E3's role, ownership, boundaries, and relationships. Mathematical algorithms, solver capabilities, detailed data contracts, and library selection are outside this section unless they change those boundaries.
+
+## 1. Engine identity and responsibility
+
+Mathematics & Matrix Engine is the content engine for mathematical expressions and matrix objects. Its target responsibility is to own:
+
+- Mathematical expression content and its mathematical representation, distinct from ordinary prose containing mathematical symbols.
+- Authoring and editing mathematical expressions, including the expression-specific input and preview behavior.
+- Matrix structure and cell content, including matrix-specific editing.
+- Mathematical expression and matrix layout/render output that other parts of the editor can place and display.
+
+The evidence reviewed establishes expression authoring/presentation and matrix authoring/presentation as the current scope. It does **not** establish a symbolic algebra system, numerical solver, equation-solving service, or general-purpose computation engine; those capabilities are not assigned to E3 by this finding.
+
+## 2. Current implementation finding
+
+The production source contains partial E3 capabilities, but not an independently integrated Mathematics & Matrix Engine boundary:
+
+1. `lib/features/editor/exam_tools_page.dart` contains a combined tools page with separate Mathematics, Chemistry, Geometry, and Matrix tabs. Its mathematics tab edits a LaTeX string, previews it with `Math.tex`, and returns an `ExamToolResult(kind: 'math', content: ...)`. Its matrix tab edits row/column counts and cell controllers, previews a bracketed table, and returns a JSON payload containing `rows`, `columns`, and `cells`.
+2. `ExamToolsPage` is not connected to the inspected production navigation path: `exam_editor_page.dart` does not import or invoke it, and the application entry path opens `ExamEditorPage` from `ExamHomePage`. The editor's `_add` call found in the production page is for `question`; no call was found that opens the math/matrix tool page or inserts its returned result. The existence of this widget therefore does not establish a usable math/matrix insertion or editing workflow in the current editor.
+3. `lib/features/editor/exam_editor_page.dart` does contain display branches for existing elements with `type == 'math'` and `type == 'matrix'`. Math content is passed to `Math.tex` with a text fallback. Matrix content is decoded from JSON and displayed as a table of cell strings between square brackets. This proves a rendering path for those element types, not an integrated authoring lifecycle.
+4. `lib/models/exam_document.dart` represents both through the generic `ExamElement`: `type` is a string and `content` is a string. There is no dedicated math-expression or matrix model in the inspected document schema. Serialization preserves the generic element payload.
+5. `lib/features/editor/math_symbol_picker.dart` is used by the ordinary question text editor to insert Unicode characters at the text caret. That is text insertion through E2's editing context; it is not the structured mathematical-expression editor and must not be treated as proof that E3 owns all mathematical symbols appearing in prose.
+
+**Finding:** The codebase has mathematical expression and matrix editing/rendering implementations in a combined, currently unconnected tools page, plus rendering support for pre-existing math/matrix elements in the editor. The canonical model remains generic, and the current production navigation path does not expose the tools page as an integrated E3 workflow.
+
+## 3. Boundaries and relationships
+
+### E3 ↔ E2 — mathematical content versus ordinary text
+
+- E2 owns ordinary textual content and text-local editing, including Unicode mathematical symbols when they are simply characters within a text passage.
+- E3 owns mathematical expressions represented and edited as mathematical content, and matrix objects with their row/column/cell structure.
+- A mathematical symbol typed into a prose sentence remains part of E2's text. A structured expression or matrix is E3 content; the two must not be conflated merely because both can display mathematical glyphs.
+- E2 must not duplicate mathematical expression parsing/layout, and E3 must not become a general-purpose prose editor.
+
+### E3 ↔ E1 — content rendering versus page workspace
+
+- E1 owns page bounds, page-space placement, viewport/camera transforms, page-level selection, and canvas interaction.
+- E3 owns expression/matrix content and their internal layout/render output.
+- E1 positions and presents E3 output; it does not own mathematical expression semantics or matrix cell editing.
+- E3 does not own page coordinates, camera state, page navigation, or page-level transforms.
+
+### E3 ↔ E7 — mathematical objects versus exam/question semantics
+
+- E7 owns logical question identity, grouping, ordering, numbering, question metadata, and exam rules.
+- E3 owns the mathematical expression or matrix payload embedded in or associated with question content.
+- E7 may request placement or layout of E3 content within a question's available area, but it must not reimplement expression or matrix editing.
+- E3 must not determine question numbering, marks, grouping, ordering, or exam validation.
+
+### E3 ↔ E4 / E5 — distinct content domains
+
+- E3 owns mathematical expressions and matrices.
+- E4 owns geometric objects and their geometric semantics.
+- E5 owns chemical expressions/reaction semantics.
+- The current `ExamToolsPage` groups these tools under one UI shell, but a shared tab container does not make them one engine or transfer their domain ownership to E3.
+
+### E3 ↔ Document Core
+
+- Document Core remains the sole authority for accepted document state, schema/revisions, and commit acceptance.
+- E3 reads the relevant document snapshot and emits typed math/matrix editing intents or results through the Core boundary.
+- E3 must not directly mutate canonical document state or write SQLite.
+- Expression/matrix editing previews may be transient; accepted content becomes part of the document only through the shared commit path.
+
+### E3 ↔ Export / Print
+
+- Export / Print owns output-document assembly and print orchestration.
+- E3 supplies the mathematical and matrix content/layout/render capability needed by output consumers.
+- E3 does not own PDF creation, export lifecycle, or print orchestration.
+
+## 4. Architectural placement
+
+E3 is a **content engine** alongside E2 and E4–E6. It is neither a page/workspace engine (E1) nor the owner of exam/question semantics (E7), nor the canonical document authority (Document Core).
+
+Its position is between the mathematical/matrix content requested by question or document composition, the canonical state governed by Document Core, and the visual presentation performed by E1 or shared output consumers. Its scope is mathematical expression and matrix content; it does not own the containing question, page, document, or output file.
+
+## 5. E3 conclusion
+
+**Target responsibility:** a reusable Mathematics & Matrix Engine responsible for mathematical-expression and matrix representation, editing, internal layout, and render output.
+
+**Current state:** partial math/matrix authoring and preview code exists in `ExamToolsPage`, but that page is not connected to the inspected production editor navigation path. The editor can render existing `math` and `matrix` element payloads. Both are stored through the generic `ExamElement.type/content` fields rather than dedicated domain models. The ordinary text symbol picker belongs to text editing and is not E3.
+
+**Architectural gap:** the implementation has scattered and incomplete E3 capabilities rather than an integrated, independently owned engine boundary. In particular, the authoring page is disconnected from the editor's production insertion/editing path, and the document model does not express math/matrix payloads as distinct typed content.
+
+**Disposition:** E3's architectural role and principal boundaries are identified for the engine map. This does not approve a detailed math/matrix contract, solver scope, library choice, implementation sequence, or code changes.
+
+## 6. Source evidence reviewed
+
+Production source on `main`:
+
+- `lib/features/editor/exam_tools_page.dart` — `ExamToolsPage`, `finishMath()`, `finishMatrix()`, `mathView()`, `matrixView()`, and the shared tool tabs for Chemistry and Geometry.
+- `lib/features/editor/exam_editor_page.dart` — `_elementContent()` math/matrix rendering branches, editor imports, and the current `_add()` call path.
+- `lib/features/editor/math_symbol_picker.dart` — Unicode symbol palette used within ordinary question text editing.
+- `lib/models/exam_document.dart` — generic `ExamElement.type/content` representation and document serialization.
+- `lib/features/exams/exam_home_page.dart` and `lib/app/exam_editor_app.dart` — production navigation path into the editor.
+
+No production files were changed and no new tests were run as part of this research.
