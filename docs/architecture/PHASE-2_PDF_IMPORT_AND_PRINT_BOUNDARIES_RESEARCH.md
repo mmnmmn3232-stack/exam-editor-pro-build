@@ -1427,3 +1427,52 @@ The review focused on matrix composition, translation, scaling, rotation, point 
 **Still open:** the caller-side matrix acquisition and composition path, including how a Form XObject's Matrix is combined with the invoking graphics state and how that result reaches text extraction and glyph geometry. This file-level match excludes only a version delta in the matrix helper itself.
 
 No production code, dependency, test, CI workflow or APK artifact was changed or run.
+
+---
+
+## 32. Syncfusion 35.1.46 — exact ContentParser comparison against 35.1.37 — 2026-11-28
+
+### 32.1 Scope
+
+This round compared the content-stream parser:
+
+`lib/src/pdf/implementation/exporting/pdf_text_extractor/parser/content_parser.dart`
+
+The review covered operator recognition and record creation, operand collection, array handling, inline-image `BI/ID/EI` handling, the `Do` and `cm` operator records, text-extraction disposal, and unexpected-input/error behavior. The purpose was to determine whether the parser's content-token-to-record layer changed in a way that could explain the Form-XObject issue.
+
+### 32.2 Source identity and exact comparison
+
+- 35.1.46 source: extracted from the supplied `syncfusion_flutter_pdf-35.1.46.tar.gz` archive, previously verified with SHA-256 `8cf8b990ad2ffc1e590c2ce4f0b3ef8f425213abd53d4c14cc2587d178d1fd87`.
+- Raw extracted file size: 11,688 bytes.
+- Raw extracted file SHA-256: `88b109e396793928a69013f867a00847ad7650c2aa7dc7c487c1f8743daf2306`.
+- After CRLF-to-LF normalization, the computed Git blob SHA-1 is `324f1468a4cd11d27d32d583cd2dc86fec373829`.
+- 35.1.37 baseline: Syncfusion Flutter Widgets repository, commit `a84a529594d65613e91231778199d0d1c5de3bed`, path `packages/syncfusion_flutter_pdf/lib/src/pdf/implementation/exporting/pdf_text_extractor/parser/content_parser.dart`. Its Git blob SHA-1 is also `324f1468a4cd11d27d32d583cd2dc86fec373829`.
+
+**Result:** exact Git blob match after line-ending normalization; no source delta exists in `content_parser.dart` between the inspected versions.
+
+### 32.3 Functional classification
+
+| Parser area | Observed implementation | Version difference | Form-XObject relevance |
+|---|---|---|---|
+| Operator recognition | The operator table includes `Do`, `cm`, graphics-state `q/Q`, text operators, and inline-image operators | None | No new recognition or dispatch semantics |
+| Operand collection | `_parseObject` accumulates numeric, string, name and selected operator operands before creating records | None | No new operand validation or Form-resource resolution |
+| Form invocation | `Do` is recognized as an operator and represented as a `PdfRecord`; this parser does not resolve the named XObject resource or execute the Form stream | None | No Form-XObject resource lookup or nested Form processing added here |
+| Matrix operators | `cm` is recognized and recorded; matrix application is left to downstream consumers | None | No new Form Matrix composition in this parser |
+| Inline images | `BI`, `ID` and `EI` paths collect inline-image bytes and create image records | None | No change to inline-image termination or byte capture |
+| Arrays and malformed operators | Array delimiters are handled separately; unsupported operator and end-array paths construct `ArgumentError.value` objects without an explicit `throw` in these branches | None | No new malformed-content recovery behavior |
+| Lifecycle and disposal | `readContent` disposes the lexer only when `isTextExtractionProcess` is true | None | No new resource-lifecycle behavior for nested Form streams |
+| Exceptions and conversion | Inline-image scanning uses `int.parse`; no local `try/catch` boundary is present in this file | None | No new exception containment for malformed inline-image data |
+
+### 32.4 Evidence interpretation
+
+The parser's responsibility at this layer is lexical-token collection and conversion into operator records. In particular, it records `Do` and `cm`; the inspected implementation does not itself load the XObject named by `Do`, decode a Form XObject stream, inherit the Form's resource dictionary, or apply the Form Matrix to the invoking graphics state.
+
+The noted `ArgumentError.value` calls are observations of the source text. Since these branches do not explicitly throw the constructed object, they must not be described as active exception handling or as a confirmed crash cause. Likewise, the presence of `int.parse` is a static exception-surface observation, not proof that a valid input reaches a failing conversion.
+
+### 32.5 Evidence disposition
+
+**Closed:** `content_parser.dart` is content-identical between 35.1.46 and 35.1.37 after line-ending normalization. No parser-layer code delta in this file accounts for the reported Form-XObject fix.
+
+**Still open:** tokenization details in `content_lexer.dart`, stream decoding, downstream interpretation of the `Do`/`cm` records, and the caller path that loads and processes Form XObjects. These remain separate investigation targets.
+
+No production code, dependency, test, CI workflow or APK artifact was changed or run.
