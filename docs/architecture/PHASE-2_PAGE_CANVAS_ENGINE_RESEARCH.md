@@ -471,3 +471,102 @@ P1–P8 remain open. In particular, no canonical origin, unit, precision, arc se
 The earlier PDF-point recommendation is not approved. Direct source inspection shows that current document geometry is stored as untyped doubles in schema v1 with 595×842 defaults, while generic PDF import explicitly normalizes extracted text bounds into 595×842. Current PDF export captures the rendered widget to PNG and places it on a fixed A4 page; it does not render directly from canonical page dimensions.
 
 Therefore Canvas must not unilaterally adopt PDF points or rescale existing geometry. P1/P2/P6 remain open; P3 is approved only as a non-destructive preservation invariant; P4/P5 remain open/deferred; P8 is blocked pending a canonical PDF renderer. See `PHASE-2_COORDINATE_UNIT_ANGLE_CONTRACT_REVIEW.md` for the source-backed P1–P8 disposition and required acceptance fixtures.
+
+
+---
+
+# Phase 2 — Text Engine (E2) Research
+
+**Updated:** 2026-11-28  
+**Status:** Architectural responsibility and boundary findings recorded; implementation direction is research only, not implementation approval.  
+**Reference implementation:** `main` at the repository's verified project baseline.  
+**Phase boundary:** Identify E2's role, ownership, boundaries, and relationships. Detailed typography/library selection and implementation planning are outside this section unless they change those boundaries.
+
+## 1. Engine responsibility and boundaries
+
+Text Engine owns the representation and behavior of textual content inside document elements, including:
+
+- Text content and paragraph-level properties required to represent and edit it.
+- Text editing interaction: caret, range selection, insertion, replacement, deletion, and input-method integration.
+- Text direction and bidirectional paragraph behavior.
+- Text styling and formatting semantics.
+- Text shaping, line breaking, layout measurement, and text render output.
+- A consistent text-layout result that the page workspace and output systems can consume.
+
+It does **not** own:
+
+- Question identity, question grouping, numbering, marks, question order, or exam-specific validation (Exam & Question Engine).
+- Page dimensions, page-space coordinates, viewport/camera, page navigation, canvas selection, or element transforms (Page & Canvas Engine).
+- Canonical document revision/state, commit acceptance, undo/redo policy, or persistence (Document Core and shared services).
+- Formula, matrix, geometry, chemistry, or asset semantics owned by their respective engines.
+- PDF document assembly or print orchestration (shared Export / Print system).
+
+## 2. Current implementation finding
+
+The production implementation does not currently contain a distinct Text Engine boundary:
+
+1. `_QuestionEditorPage` in `lib/features/editor/exam_editor_page.dart` owns a Flutter `TextEditingController` and local formatting state while the question editor is open.
+2. The editor returns a transient `_QuestionEditResult`; `_edit()` rebuilds question elements and writes the returned text into `ExamElement.content`.
+3. `ExamElement` in `lib/models/exam_document.dart` stores the text as a plain `String`, with whole-element properties such as font size, bold, italic, and alignment. It does not represent an independent text object or text-run model.
+4. `QuestionLayout` in `lib/features/editor/question_layout.dart` measures text with `TextPainter`, but it is a local question-layout helper rather than a reusable Text Engine service.
+5. The editor page constructs an `ExamDocument`; `ExamDocument.toMap()` serializes page elements into `document_json`, and `ExamDatabase.save()` persists that document. Text editing and persistence therefore have no intervening engine/core command boundary in the current production path.
+
+**Finding:** Text behavior is currently distributed across the question-editing UI, the legacy `ExamElement` model, and local layout/rendering code. The existence of Flutter text widgets and `TextPainter` does not amount to an independently owned Text Engine.
+
+## 3. Relationship to the other engines and shared core
+
+### E2 ↔ E7 — Text versus question semantics
+
+- E7 owns the logical question: identity, grouping, ordering, numbering, question-specific metadata, and exam rules.
+- E2 owns the textual payload and its editing, formatting, direction, shaping, and measurement behavior.
+- E7 may request text layout for a question's available content area, but it must not implement a second text editor or duplicate text shaping/measurement rules.
+- E2 must not decide question numbering, marks, grouping, or exam pagination policy.
+
+The current `ExamElement` combines question identity and question-specific fields with the text string and its formatting properties. This is a model-boundary overlap to resolve architecturally; it is not a reason to expand this investigation into question-grade behavior.
+
+### E2 ↔ E1 — Text layout versus page workspace
+
+- E1 owns page-space placement, viewport transforms, hit-test routing at page level, and canvas interaction.
+- E2 owns text-local editing and text layout. It receives the available text constraints and returns layout/render information in document-space terms.
+- E1 positions and presents E2 output; it does not calculate glyph shaping, line wrapping, caret geometry, or text selection.
+- Text editing gestures and caret/range selection are delegated to E2 rather than treated as canvas element transforms.
+
+### E2 ↔ Document Core
+
+- Document Core remains the sole authority for accepted document state and revisions.
+- E2 reads the relevant document snapshot and emits text-edit intents/results through the Core boundary.
+- E2 must not directly mutate the canonical document or write SQLite.
+- Text layout and editing preview may be transient; only accepted changes become document revisions through the shared commit path.
+
+### E2 ↔ Export / Print
+
+- Export / Print consumes an agreed document snapshot and E2's text-layout/rendering capability.
+- PDF output must not depend on a screenshot of the current E1 viewport.
+- Export / Print owns PDF assembly and print orchestration; E2 owns text semantics and text layout, not the PDF file lifecycle.
+
+## 4. Architectural placement
+
+E2 is a **content engine** alongside E3–E6, not a page/workspace engine and not a document authority.
+
+Its position is between the textual content requested by E7 (and other engines where applicable), the canonical state governed by Document Core, and the visual presentation performed by E1 or shared output consumers. E2 supplies text-specific editing and layout capabilities; it does not own the containing question, page, document, or output file.
+
+## 5. E2 conclusion
+
+**Target responsibility:** a reusable Text Engine responsible for text representation, editing, direction, formatting, shaping, measurement, and render output.
+
+**Current state:** no independent production E2 boundary is present. Text editing is implemented in the question editor UI, text is stored as a string and whole-element style fields on `ExamElement`, and measurement is performed by a local helper.
+
+**Architectural gap:** the current model and call path conflate question ownership (E7) with text ownership (E2), while bypassing the intended Document Core boundary. The target architecture must separate these responsibilities without transferring question semantics into E2.
+
+**Disposition:** E2's architectural role and principal boundaries are identified for the engine map. This does not approve a detailed text contract, library choice, implementation sequence, or code changes.
+
+## 6. Source evidence reviewed
+
+Production source on `main`:
+
+- `lib/features/editor/exam_editor_page.dart` — `_QuestionEditorPageState`, `_QuestionEditResult`, `_edit()`, `_buildQuestionSegments()`, `_elementContent()`, document construction and save path.
+- `lib/features/editor/question_layout.dart` — local `TextPainter` measurement helper.
+- `lib/models/exam_document.dart` — `ExamDocument`, `ExamPage`, and `ExamElement` serialization.
+- `lib/data/exam_database.dart` — SQLite persistence of the serialized document.
+
+No production files were changed and no new tests were run as part of this research.
