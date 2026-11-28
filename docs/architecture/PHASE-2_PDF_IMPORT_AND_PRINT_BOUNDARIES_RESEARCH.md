@@ -1581,3 +1581,68 @@ None of these behaviors changed between the two inspected versions.
 **Still open:** the exact stream-decoding path used by the PDF text extractor when it resolves a Form XObject, including which decompression API is called, how DecodeParms and filter arrays are represented, and how decoding failures propagate to the content parser. The next comparison must follow that caller path rather than assume every Form stream passes through this primitive in the same way.
 
 No production code, dependency, test, CI workflow or APK artifact was changed or run.
+
+---
+
+## 35. Syncfusion 35.1.46 — exact PdfTextExtractor orchestration comparison against 35.1.37 — 2026-11-28
+
+### 35.1 Scope
+
+This round compared the main text-extraction orchestrator:
+
+`lib/src/pdf/implementation/exporting/pdf_text_extractor/pdf_text_extractor.dart`
+
+The review focused on:
+1. conversion of page/layer content streams into parser records;
+2. dispatch of the `Do` operator into Form-XObject processing;
+3. Form resource loading and fallback/inheritance behavior;
+4. recursive rendering of records returned by a Form;
+5. transformation-matrix flow and error containment around the XObject path.
+
+### 35.2 Source identity and exact comparison
+
+- 35.1.46 source: extracted from the supplied `syncfusion_flutter_pdf-35.1.46.tar.gz` archive, previously verified with SHA-256 `8cf8b990ad2ffc1e590c2ce4f0b3ef8f425213abd53d4c14cc2587d178d1fd87`.
+- Raw extracted file size: 87,933 bytes.
+- Raw extracted file SHA-256: `2f6a63951300d07d44acebb6359cb6809f9ca44a8e91ed236d3e07552d198865`.
+- After CRLF-to-LF normalization, the computed Git blob SHA-1 is `96ffc6e61ac5f52afdd1c78ae96bd7b0b274d533`.
+- 35.1.37 baseline: Syncfusion Flutter Widgets repository, commit `a84a529594d65613e91231778199d0d1c5de3bed`, path `packages/syncfusion_flutter_pdf/lib/src/pdf/implementation/exporting/pdf_text_extractor/pdf_text_extractor.dart`. Its Git blob SHA-1 is also `96ffc6e61ac5f52afdd1c78ae96bd7b0b274d533`.
+
+**Result:** exact Git blob match after line-ending normalization. The complete extractor file is identical between the inspected versions; there is no version delta in this orchestration layer.
+
+### 35.3 Confirmed Form-XObject execution path in the unchanged source
+
+The following behavior is present in both versions:
+
+1. `_getRecordCollection` combines page-layer content with `combineContent(true)`, constructs `ContentParser`, marks it as a text-extraction process, reads the records, then clears the combined byte list.
+2. Both `_renderText` and `_renderTextAsLayout` dispatch a `Do` record to `_getXObject`.
+3. `_getXObject` takes the first operand as the resource key, removes the leading slash, looks it up in `pageResources`, and proceeds only when the resolved object is an `XObjectElement` whose `objectType` is `Form`.
+4. It calls `element.render(pageResources)!` to obtain the Form's `PdfRecordCollection`, then reads `element.dictionary!`.
+5. If the Form dictionary contains `Resources`, it resolves a direct dictionary or a `PdfReferenceHolder` whose object is a dictionary, then loads Form resources and font resources through `PageResourceLoader`.
+6. If the Form has no `Resources` entry, `_updateFontResources` copies only parent entries whose values are `FontStructure`; it does not copy all parent resource categories.
+7. It recursively passes the Form records and child resources to `_renderText` or `_renderTextAsLayout`, then clears the returned record collection.
+
+### 35.4 Classification of the requested risk areas
+
+| Area | Observed implementation | Version difference | Form-XObject significance |
+|---|---|---|---|
+| Page content to parser | Combines layer content and parses it into `PdfRecord` objects | None | No changed page-content/parser handoff |
+| `Do` operator dispatch | Both render paths call the same `_getXObject` routine | None | No new XObject dispatch logic |
+| Form stream execution | Delegates stream handling and record creation to `XObjectElement.render` | None | No change in the extractor's call contract |
+| Form resources | Loads Form resources/font resources when the Form dictionary contains `Resources`; otherwise copies only parent font structures | None | No new resource inheritance or fallback behavior |
+| Recursive extraction | Recursively renders the Form record collection with the child resource set | None | No new nested Form handling in this file |
+| Matrix flow | This file does not itself compose the Form Matrix in `_getXObject`; that behavior is delegated to the XObject element/render path | None | No new matrix application at this orchestration boundary |
+| Error handling | `_getXObject` contains no local `try/catch` around `element.render(pageResources)!`, `element.dictionary!`, resource loading, or recursive rendering | None | No new XObject-specific exception containment |
+
+### 35.5 Evidence interpretation
+
+This comparison establishes that the principal extractor-side Form dispatch and recursive extraction code is unchanged between 35.1.37 and 35.1.46. It also narrows the next source target: the implementation behind `XObjectElement.render`, including Form stream decoding, Form dictionary validation, and Matrix/graphics-state handling.
+
+The null assertions and absence of a local catch in `_getXObject` are static observations. They do not prove that the reported crash occurs on a valid Form XObject. Likewise, the parent-resource fallback copying only `FontStructure` objects is a confirmed behavior in both versions; whether that is correct depends on the PDF resource-inheritance rules and the caller's resource model, which must be assessed separately.
+
+### 35.6 Evidence disposition
+
+**Closed:** `pdf_text_extractor.dart` is content-identical between 35.1.46 and 35.1.37 after line-ending normalization. The extractor's page-to-record handoff, `Do` dispatch, Form resource fallback, and recursive text extraction do not contain the intervening code change.
+
+**Next target:** `xobject_element.dart`, because the extractor delegates Form stream decoding and Matrix/render behavior to `XObjectElement.render`. This is the next file required to trace the reported fix to its implementation.
+
+No production code, dependency, test, CI workflow or APK artifact was changed or run.
