@@ -2243,3 +2243,73 @@ This is a research-derived boundary proposal only. It does not freeze an API, as
 5. Only after the actual failing chain is known, inspect any additional decoder implementation that is demonstrably selected by that chain.
 
 No production code, dependency, test, CI workflow or APK artifact was changed or run.
+
+---
+
+## 47. ISO 32000-2:2020 filter requirements versus the observed Form-XObject stream path — 2026-11-28
+
+### 47.1 Normative source basis
+
+This comparison uses ISO 32000-2:2020:
+- 7.3.8.2, Table 5 — common stream dictionary entries (`Length`, `Filter`, `DecodeParms`);
+- 7.4.1 — general filter processing and cascaded filters;
+- Table 6 — standard filter set.
+
+The PDF Association's published ISO 32000-2 errata for clause 7 was also consulted for the revised wording in 7.4.1. This is a specification comparison, not a claim that every Table 6 filter is appropriate for every kind of stream.
+
+### 47.2 Requirements relevant to this call chain
+
+The inspected normative text establishes these requirements:
+
+1. When a stream is filtered, `Length` denotes the number of encoded bytes, not the decoded output length.
+2. `Filter` may be one name or an array of filter names. Multiple filters are applied in the order specified by that array.
+3. `DecodeParms` corresponds to the filter or filters. When multiple filters have non-default parameters, the array has one entry for each filter in the same order as `Filter`; a filter with no non-default parameters is represented by `null`.
+4. A PDF reader shall invoke the corresponding decoding filter or filters to recover the original stream data.
+5. Table 6 identifies the standard filters: `ASCIIHexDecode`, `ASCII85Decode`, `LZWDecode`, `FlateDecode`, `RunLengthDecode`, `CCITTFaxDecode`, `JBIG2Decode`, `DCTDecode`, `JPXDecode`, and `Crypt`.
+
+### 47.3 Direct comparison with PdfStream 35.1.46
+
+| ISO requirement/standard filter | Observed PdfStream behavior | Assessment for the generic stream path |
+|---|---|---|
+| Apply ASCIIHexDecode to recover binary bytes | `_decode` returns the input unchanged | Does not implement the required transformation |
+| Apply ASCII85Decode | Uses `PdfAscii85Compressor` | A decoding implementation exists |
+| Apply LZWDecode | No dedicated branch; falls through and returns input unchanged | No LZW decoder is selected by this path |
+| Apply FlateDecode | Uses `PdfZlibCompressor` | A decoding implementation exists, with the failure behavior documented in sections 34 and 39–45 |
+| Apply RunLengthDecode | Explicit branch returns input unchanged | Does not implement the required transformation |
+| Apply CCITTFaxDecode | No dedicated branch; falls through | No CCITT decoder is selected by this path |
+| Apply JBIG2Decode | No dedicated branch; falls through | No JBIG2 decoder is selected by this path |
+| Apply DCTDecode | No dedicated branch in PdfStream; a separate JPEG image decoder exists elsewhere | No DCT decoding is selected by this Form content-stream path |
+| Apply JPXDecode | No dedicated branch in PdfStream | No JPX decoding is selected by this Form content-stream path |
+| Apply Crypt | The filter dispatcher returns input unchanged; object decryption is handled separately through `dataStream` and the cross-table encryptor | This branch is not a general implementation of the Crypt filter and its parameters |
+
+The distinction between a filter's existence elsewhere in the package and its reachability from this exact Form content-stream call path is material. A separate image decoder does not automatically satisfy the generic `PdfStream.decompress()` contract used before `ContentParser`.
+
+### 47.4 Filter-chain and DecodeParms conformance observations
+
+The source's iteration order for a `Filter` array is consistent with the specified application order when each array entry is a valid name and the selected decoder actually performs the required transformation.
+
+The following source behaviors do not implement the full Table 5 parameter association:
+- The Flate post-processor always reads the first entry of an array-form `DecodeParms`; it is not passed the index of the currently processed filter.
+- Predictor processing is gated on the full `FlateDecode` name, although the dispatch also recognizes the `Fl` abbreviation.
+- The array loop does not validate every filter entry as a name before dispatch; a non-name entry can leave the prior `filterName` in place.
+
+Consequently, the implementation does not establish correct per-filter DecodeParms pairing for a multi-filter chain. The impact must still be tested against a concrete stream dictionary, but the mismatch between the source algorithm and the normative array association is directly observable.
+
+### 47.5 Architectural consequence — evidence, not implementation approval
+
+This comparison strengthens the separation required by the seven-engine architecture:
+
+- **PDF engine / stream-import boundary:** owns generic PDF stream semantics, including filter-chain parsing, ordered decoding, DecodeParms association, unsupported-filter reporting, and preserving the distinction between decoded bytes and undecoded bytes.
+- **Content parser:** accepts a content stream only after the stream layer has produced decoded bytes or an explicit unsupported/error result. It must not be used as a fallback parser for still-encoded bytes.
+- **Form-XObject interpreter:** handles Form subtype, resources, Matrix, invocation context and graphics semantics after the generic stream layer has delivered the decoded Form program.
+- **Other engines:** must not depend on Syncfusion's internal filter classes or be forced to duplicate PDF stream decoding.
+
+The current library's silent pass-through behavior is particularly important architecturally: `XObjectElement.render` calls `decompress()`, and `decompress()` removes `Filter` after `getDecompressedData` returns, even where the selected filter branch returned the original bytes unchanged. The downstream parser therefore receives bytes without an explicit indication that the filter was not decoded. This is a concrete source-level boundary leak; it is not yet evidence that this was the particular reported XObject failure.
+
+### 47.6 Evidence disposition and next gate
+
+**Confirmed:** the current `PdfStream` path is not a complete implementation of the ISO standard filter set, and its array-form DecodeParms handling does not maintain per-filter index association. The relevant source files are unchanged between 35.1.37 and 35.1.46, so these findings do not explain a version-to-version fix by themselves.
+
+**Still required:** inspect the exact failing Form XObject's stream dictionary and bytes. Until that evidence is available, do not attribute the incident to ASCIIHex, RunLength, LZW, a predictor, or any other particular filter. The next investigation must bind the source-level gaps to the actual Form stream and then determine whether the fix is in another layer or whether the reported change was documentation/release-note-only.
+
+No production code, dependency, test, CI workflow or APK artifact was changed or run.
