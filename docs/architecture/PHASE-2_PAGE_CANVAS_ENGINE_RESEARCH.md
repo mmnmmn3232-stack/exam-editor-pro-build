@@ -2655,3 +2655,78 @@ However, the map should not yet be declared fully closed until Closure items A a
 - This entry records an architecture-map review and its remaining closure decisions; it does not claim implementation readiness or runtime validation.
 
 **Conclusion:** the seven-engine architecture and the principal shared authority model are internally consistent. Final map closure depends only on explicitly fixing Page Flow as a cross-engine workflow and transaction consistency as a cross-cutting responsibility with split ownership—not on adding engines or designing new implementation mechanisms.
+
+
+## Review entry 15 — Closure decisions: Page Flow and Transaction Consistency
+
+**Purpose:** resolve the two outstanding architecture-map closure items from Review entry 14, then re-test the five closure questions. This entry fixes architectural classification and responsibility ownership only. It does not define APIs, schemas, transaction algorithms, implementation components, or execution order.
+
+### 1. Closure decision A — Page Flow
+
+**Decision: Page Flow is a cross-engine document-layout capability/workflow, not an independent content engine or standalone semantic authority.**
+
+Its responsibility is coordination of pagination and layout across the existing domain owners:
+
+- **E7 — Exam & Question** owns logical question identity, grouping, order, question continuity, and the semantic rules governing how questions may flow.
+- **E2 — Text** owns text shaping, measurement, and text-layout results consumed by pagination.
+- **E1 — Page & Canvas** owns page-space definitions, page boundaries, page constraints, and placement in page coordinates.
+- **Document Core** owns document-wide invariants and the sole final acceptance decision for the resulting combined document state.
+
+Page Flow coordinates these contributions; it does not take ownership of question semantics from E7, text measurement from E2, or page geometry and placement from E1. A dependency on another engine's output does not transfer ownership or grant write authority.
+
+No eighth engine, separate Page Flow semantic model, or new standalone runtime system is justified by the evidence in this investigation.
+
+### 2. Closure decision B — Transaction Consistency
+
+**Decision: Transaction Consistency is a cross-cutting end-to-end responsibility. Command & History owns coordination of the logical change/consistency lifecycle; the participating systems retain ownership of their respective domains and operations.**
+
+The responsibility is divided as follows:
+
+- **Command & History — coordination owner:** coordinates the logical change lifecycle and its history boundary across participating document and resource operations. It is the architectural owner of orchestration for consistency, but it does not become the sole owner of storage, asset semantics, or document acceptance.
+- **E6 — asset-domain owner:** owns asset identity, payload integrity, asset lifecycle operations, and the correctness of asset-domain changes.
+- **Persistence — storage owner:** owns storage operations and their storage-level guarantees. Successful storage alone does not establish document validity or end-to-end consistency.
+- **Document Core — document acceptance authority:** enforces document-wide structure and shared invariants, including the validity/coherence of the accepted document state and its references. It does not become the owner of storage or asset operations, nor does acceptance alone prescribe an atomic transaction mechanism.
+
+The end-to-end obligation spans the coordinated change, document state, and associated asset resources. Command & History coordinates that lifecycle while E6, Persistence, and Document Core remain authoritative within their stated boundaries. No one of these components is assigned all transaction-consistency mechanisms or responsibilities.
+
+This is a clear coordination ownership decision, not approval of a standalone Transaction Coordinator. Atomicity strategy, rollback, crash recovery, commit protocol, and cross-store transaction mechanics remain deferred to later contract/design work after architecture-map closure.
+
+### 3. Re-test of the five architecture-map closure questions
+
+**Question 1 — Is the classification of E1–E7 and shared systems complete?**
+
+**Result: PASS.** The seven-engine classification remains complete. Page Flow is now explicitly classified as a cross-engine capability/workflow. Transaction Consistency is explicitly classified as a cross-cutting responsibility with a coordination owner and participating domain/infrastructure owners. Neither requires an eighth engine or a new standalone shared system.
+
+**Question 2 — Does every architectural responsibility have one clear owner, without conflicting or duplicated authority?**
+
+**Result: PASS, with explicitly partitioned ownership for cross-cutting responsibilities.** Each content domain retains one semantic owner. Page Flow has no competing semantic owner: its constituent responsibilities remain with E7, E2, and E1, while Document Core owns final acceptance. Transaction Consistency has one coordination owner in Command & History; E6, Persistence, and Document Core retain their respective asset, storage, and document-acceptance authority. Coordination ownership is not confused with ownership of those underlying domains.
+
+**Question 3 — Are relationships and dependencies between engines and shared systems clear and directionally consistent?**
+
+**Result: PASS.** Page Flow consumes question semantics from E7, measurement/layout information from E2, and page constraints from E1; the resulting combined state is subject to Document Core acceptance. Transaction coordination spans Command & History, E6, Persistence, and Document Core without transferring domain ownership. Consumption and orchestration do not grant peer write authority or independent acceptance authority.
+
+**Question 4 — Are required responsibilities missing, or are shared systems misplaced or unnecessary?**
+
+**Result: PASS.** The review identifies no missing content engine and no justification for a new standalone component. Page Flow is correctly retained as a workflow/capability. Transaction Consistency is retained as a cross-cutting obligation with explicit coordination ownership. Coordinate/Unit Contract remains a cross-cutting agreement; Backup/Restore remains a portability workflow; PDF & Print remains shared I/O/output; Persistence remains infrastructure; derived data remains non-canonical. No additional standalone system is approved.
+
+**Question 5 — Is the map sufficiently coherent and stable to become the basis for later implementation planning without reopening foundational decisions?**
+
+**Result: PASS at the architecture-map level.** The two outstanding classification/ownership items from Review entry 14 are resolved. The seven-engine boundaries, shared-system placements, authority model, and cross-engine responsibility splits are coherent enough to serve as the baseline for a later, separately authorized planning phase. This does not mean that detailed contracts, transaction mechanisms, runtime behavior, or implementation readiness have been validated.
+
+### 4. Final architecture-map closure verdict
+
+**Status: CLOSED — architecture map accepted as the Phase 2 architectural baseline.**
+
+The five closure questions pass after the explicit decisions above. No eighth engine, competing document authority, or new standalone transaction/page-flow system is required by the recorded evidence.
+
+Closure means the architecture map's engine classification, shared-system placement, responsibility ownership, and principal dependency/authority relationships are sufficiently settled. It does not approve APIs, schemas, detailed contracts, transaction algorithms, production implementation, tests, dependencies, or execution order.
+
+### 5. Scope preservation
+
+- No APIs, schemas, command payloads, event protocols, or detailed contracts are authored or approved.
+- No production code, tests, dependencies, or runtime behavior are changed.
+- No implementation sequence or execution priority is approved.
+- The two previously preserved marks/grades issues remain untouched and outside this review.
+- Previously settled E1–E7 investigations are not reopened.
+
+**Conclusion:** Page Flow is a coordinated cross-engine capability with semantic ownership retained by E7, E2, and E1. Transaction Consistency is a cross-cutting responsibility coordinated by Command & History, with E6, Persistence, and Document Core retaining their respective authorities. With these placements fixed, all five architecture-map closure questions pass and the Phase 2 architecture map is closed.
