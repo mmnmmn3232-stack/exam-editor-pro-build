@@ -1962,3 +1962,52 @@ The absence of local exception handling means errors from `Inflater.inflate` can
 **Still open:** the `Inflater` implementation in `in_flatter.dart`, which owns the actual fallback decompression algorithm. That file is the next required comparison in this stream-decoding branch.
 
 No production code, dependency, test, CI workflow or APK artifact was changed or run.
+
+---
+
+## 42. Syncfusion 35.1.46 — exact Inflater comparison against 35.1.37 — 2026-11-28
+
+### 42.1 Scope
+
+This round compared the raw-Deflate fallback algorithm:
+
+`lib/src/pdf/implementation/compression/deflate/in_flatter.dart`
+
+The review focused on block-state transitions, stored/fixed/dynamic block decoding, dynamic Huffman code construction, literal/length/distance decoding, output buffering, invalid/truncated input, and exception propagation. This is the algorithm used by `DeflateStream` when the Zlib checksum fallback is entered.
+
+### 42.2 Source identity and exact comparison
+
+- 35.1.46 source: extracted from the supplied `syncfusion_flutter_pdf-35.1.46.tar.gz` archive, previously verified with SHA-256 `8cf8b990ad2ffc1e590c2ce4f0b3ef8f425213abd53d4c14cc2587d178d1fd87`.
+- Raw extracted file size: 21,745 bytes.
+- Raw extracted file SHA-256: `823bbade3c50e307d1e877ceafd28d4e5a6aafc42fe4f98ac7cd3fb637b71b3e`.
+- After CRLF-to-LF normalization, the computed Git blob SHA-1 is `db85496287c841e5bc09c8e3f0528eff599186b3`.
+- 35.1.37 baseline: Syncfusion Flutter Widgets repository, commit `a84a529594d65613e91231778199d0d1c5de3bed`, path `packages/syncfusion_flutter_pdf/lib/src/pdf/implementation/compression/deflate/in_flatter.dart`. Its Git blob SHA-1 is also `db85496287c841e5bc09c8e3f0528eff599186b3`.
+
+**Result:** exact Git blob match after line-ending normalization. No raw-Deflate algorithm change exists in this file between the inspected versions.
+
+### 42.3 Functional classification
+
+| Decoder area | Observed implementation | Version difference | Form-XObject relevance |
+|---|---|---|---|
+| State machine | Tracks final-block, block type, dynamic-header, decode and uncompressed-block states | None | No new state-transition behavior |
+| Block types | Decodes stored, fixed-Huffman and dynamic-Huffman blocks | None | No new block-format support |
+| Dynamic Huffman tables | Reads literal/length, distance and code-length counts; expands repeat codes and builds Huffman trees | None | No new dynamic-table handling |
+| Literal/length decoding | Emits literal bytes, recognizes end-of-block and derives repeat lengths/extra bits | None | No new literal/length behavior |
+| Distance decoding | Resolves distance codes and copies prior output through `DecompressedOutput.writeLD` | None | No new back-reference behavior |
+| Stored blocks | Aligns to byte boundaries, reads LEN/NLEN and validates the complement before copying bytes | None | No new stored-block validation |
+| Truncated input | Returns incomplete/false progress when required bits or input bytes are unavailable; invalid structures throw argument errors | None | No new truncated-input recovery |
+| Exception containment | No local `try/catch` exists in `Inflater`; exceptions propagate to `DeflateStream` and then the outer compressor catch | None | No new fallback exception boundary |
+
+### 42.4 Evidence interpretation and risk notes
+
+This file implements the raw-Deflate fallback only; it is not the primary Zlib-wrapped reader. The inspected code has a block-type mapping in which stored and fixed values are selected explicitly and other values map to the dynamic type. That mapping, along with the Huffman-table/index operations and output back-reference handling, is unchanged between versions.
+
+The code contains bounds-sensitive array lookups and state-dependent non-null assumptions. Those are static review points for invalid or truncated compressed data; they do not prove that a valid Form stream reaches an invalid state. Exceptions from this implementation may be suppressed by the broad catch in `PdfZlibCompressor.decompress` when the fallback is invoked.
+
+### 42.5 Evidence disposition
+
+**Closed:** `in_flatter.dart` is content-identical between 35.1.46 and 35.1.37 after line-ending normalization. The raw-Deflate fallback algorithm contains no intervening code change that explains the reported Form-XObject fix.
+
+**Still open:** the Huffman tree and input/output buffer primitives used by the fallback algorithm, as well as any non-Flate filter decoder that a Form stream may select. The next comparison should inspect `huffman_tree.dart` and the directly used input/output helpers before closing the fallback branch.
+
+No production code, dependency, test, CI workflow or APK artifact was changed or run.
