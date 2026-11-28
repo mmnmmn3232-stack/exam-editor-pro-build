@@ -1723,3 +1723,75 @@ The existing generic `sideLabelLeft` string does not prove this invariant: it is
 
 **Next investigation:** inspect the exact ownership and lifecycle of mark data across E7 and the later-`main` grade-grid path, then trace any page dimension mutation or import/resize path on the relevant branches. This is required to determine how stable Page IDs and logical question/mark associations can be migrated without reinterpreting existing documents.
 
+
+
+## Review entry 03 — asset ownership across engines and shared infrastructure
+
+**Purpose:** consolidate the E6 relationships into the cross-engine map, without reopening the approved E6 target architecture or descending into implementation design.
+
+**Evidence boundary**
+- E6's target responsibility and approved lifecycle decision are recorded in the E6 research section and the earlier engine-map decision dated 2026-11-19.
+- The implementation observations cited below are explicitly from the E6 source audit on `main`; they are not evidence about `phase-2-engine-map`.
+- This entry is an architectural synthesis of those recorded findings, not a new production-source audit.
+
+### 1. Boundary confirmed
+
+E6 is a content-resource engine. Its responsibility is the lifecycle of externally or independently stored resources: identity, validation, managed bytes, metadata, resolution, and reference-aware cleanup.
+
+It is not:
+- the page/workspace owner (E1);
+- the semantic owner of text, mathematics, geometry, chemistry, or questions (E2–E5 and E7);
+- the authority for accepted document state or document commits (Document Core);
+- the owner of PDF parsing, page extraction, PDF composition, or print orchestration (PDF & Print).
+
+This boundary is consistent across the E6 relationship map. It does not create an eighth engine.
+
+### 2. Cross-engine dependency map
+
+| Relationship | Resource ownership | Consumer / coordinating responsibility | Architectural status |
+|---|---|---|---|
+| E6 ↔ E1 | E6 owns asset identity and resolution | E1 owns placement, page geometry, selection, and presentation | Boundary clear |
+| E6 ↔ E2–E5 | E6 owns referenced resource bytes/lifecycle | Each content engine owns its own semantic content | Boundary clear |
+| E6 ↔ E7 | E6 resolves and preserves referenced assets | E7 owns question identity, structure, marks, and exam rules | Boundary clear |
+| E6 ↔ Document Core | E6 owns asset registry and bytes | Core owns canonical document references and accepted mutations | Coordination contract remains open |
+| E6 ↔ Backup/Restore | E6 supplies referenced assets and metadata | Backup/Restore owns package orchestration and recovery policy | Shared-system boundary clear |
+| E6 ↔ PDF & Print | E6 supplies resolved resources and manages generated raster asset lifecycle | PDF & Print owns PDF import/output and print workflows | Shared-system boundary clear |
+
+### 3. What the current implementation evidence says
+
+The E6 source audit on `main` records distributed, path-based asset handling rather than a dedicated registry: page-image paths are stored in generic element content, the custom logo uses a path in sheet settings, and SQLite stores document JSON rather than an asset catalog and byte registry.
+
+The same audit records:
+- no production stable asset ID or centralized resolver;
+- no transaction coordinating asset registration with the accepted document mutation;
+- backup and embedded-project packaging that include image bytes but have differing missing-file behavior;
+- a fixed app-wide custom-logo destination basename, creating a cross-document overwrite risk.
+
+These are source-level findings from `main`. Runtime recovery behavior was not established, and these findings must not be silently projected onto `phase-2-engine-map`.
+
+### 4. Architectural consequence
+
+The document and its assets are related but are not the same persistence object:
+- the document stores durable asset references;
+- E6 owns the referenced resources and their metadata;
+- Document Core decides whether a document mutation containing those references is accepted;
+- Backup/Restore and PDF & Print consume resolved resources through their respective workflows.
+
+Therefore, the key cross-system consistency question is not whether E6 should own document commits. It should not. The open question is how asset availability and integrity are guaranteed around a document commit and around restore: a committed document must not be published with unresolved required references, and a restore must not publish document references before the corresponding resources have been validated and restored.
+
+This is a boundary/consistency requirement, not an approved transaction protocol or storage design.
+
+### 5. Disposition and remaining gap
+
+**Established:** E6 is correctly classified as one of the seven content/resource engines; Document Core, Backup/Restore, and PDF & Print remain shared systems with separate responsibilities. The E6 target lifecycle decision already exists and is not being reopened.
+
+**Still open at the architecture-map level:**
+1. The exact coordination guarantee between asset readiness and Core acceptance of a document reference.
+2. The consistency boundary for restore when a package contains multiple documents and shared assets.
+3. The source-baseline-specific extent of the implementation gap; the cited path-based findings are from `main`, not `phase-2-engine-map`.
+
+**Not undertaken:** asset registry schema design, file-copy algorithms, reference-counting implementation, backup format redesign, or production fixes.
+
+**Cross-engine review effect:** G3 (Document Core ↔ E6) and the E6 portions of the shared Backup/Restore and PDF & Print boundaries are now classified. The remaining work is to verify the unresolved coordination boundary only if it changes ownership or the dependency map; otherwise it belongs to later contract/implementation planning.
+
+**Next:** review the remaining shared-system boundaries—especially coordinate ownership between E1, Geometry, Text, and PDF & Print—at the same responsibility/dependency level, without reopening their already-recorded detailed investigations.
