@@ -2108,3 +2108,51 @@ The implementation has caller-dependent assumptions: the supplied buffer and off
 **Still open:** `DecompressedOutput`, which owns the output buffer and Deflate back-reference copying. It is the remaining directly coupled helper identified by the current Huffman/Inflater call chain and should be compared next.
 
 No production code, dependency, test, CI workflow or APK artifact was changed or run.
+
+---
+
+## 45. Syncfusion 35.1.46 — exact DecompressedOutput comparison against 35.1.37 — 2026-11-28
+
+### 45.1 Scope
+
+This round compared the 32 KiB Deflate sliding-window output buffer:
+
+`lib/src/pdf/implementation/compression/deflate/decompressed_output.dart`
+
+The review covered literal-byte writes, length/distance back-reference copying, ring-buffer wraparound, copying raw input into the output window, draining decoded bytes to the caller, and output-capacity handling.
+
+### 45.2 Source identity and exact comparison
+
+- 35.1.46 source: extracted from the supplied `syncfusion_flutter_pdf-35.1.46.tar.gz` archive, previously verified with SHA-256 `8cf8b990ad2ffc1e590c2ce4f0b3ef8f425213abd53d4c14cc2587d178d1fd87`.
+- Raw extracted file size: 3,170 bytes.
+- Raw extracted file SHA-256: `f8a34a8024ba4a945609e255c58287ac0d3177a58fda822fa48b1d509006f004`.
+- After CRLF-to-LF normalization, the computed Git blob SHA-1 is `d7b4a90704410baa2d88a15dcf294a2d76ccccb6`.
+- 35.1.37 baseline: Syncfusion Flutter Widgets repository, commit `a84a529594d65613e91231778199d0d1c5de3bed`, path `packages/syncfusion_flutter_pdf/lib/src/pdf/implementation/compression/deflate/decompressed_output.dart`. Its Git blob SHA-1 is also `d7b4a90704410baa2d88a15dcf294a2d76ccccb6`.
+
+**Result:** exact Git blob match after line-ending normalization. No source delta exists in `decompressed_output.dart` between the inspected versions.
+
+### 45.3 Functional classification
+
+| Output-buffer area | Observed implementation | Version difference | Form-XObject relevance |
+|---|---|---|---|
+| Window allocation | Allocates a 32,768-byte circular output window and tracks the write end and used-byte count | None | No new output-window sizing or state behavior |
+| Literal writes | Writes one byte at the current end, wraps the index with the 32 KiB mask, and increments used bytes | None | No new literal-output behavior |
+| Back-references | `writeLD` copies prior output using a distance-derived source index; it handles non-wrapping and wrapping cases, including overlapping copies | None | No new LZ77 length/distance reconstruction |
+| Raw input copy | `copyFrom` limits the transfer by requested length, remaining window capacity and available input bytes, then handles ring-buffer wraparound | None | No new stored-block/input-copy behavior |
+| Output drain | `copyTo` calculates the readable tail and copies the requested available bytes into the caller's output list | None | No new decoded-output delivery behavior |
+| Capacity accounting | Tracks `_usedBytes` and exposes remaining window capacity through `unusedBytes` | None | No new output-capacity policy |
+| Boundary assumptions | Uses non-null assertions and `List.copyRange`; caller-provided output offset/capacity and valid length/distance values are assumed at several operations | None | No new local validation or recovery boundary |
+
+### 45.4 Evidence interpretation and risk notes
+
+`DecompressedOutput` is the Deflate sliding-window/output materialization layer. It reconstructs bytes from literals, stored input and LZ77 back-references. It has no PDF-level knowledge and cannot itself identify whether the decoded bytes belong to a page content stream or a Form XObject.
+
+The source includes ring-buffer index arithmetic and copy operations whose safety depends on valid Deflate length/distance values and sufficient destination capacity. In `copyTo`, a bounded element-copy loop is followed by a `List.copyRange` for the same tail segment; this is the observed implementation in both versions. These are static code observations, not proof of an invalid access for valid compressed input or of causation for the reported XObject issue.
+
+### 45.5 Evidence disposition
+
+**Closed:** `decompressed_output.dart` is content-identical between 35.1.46 and 35.1.37 after line-ending normalization. The Deflate output window and back-reference reconstruction contain no intervening change that explains the reported Form-XObject fix.
+
+**Still open:** the core Deflate helper files compared in sections 42–45 show no version delta. The next step is to inspect the remaining stream-filter path actually reachable from Form XObject streams—especially non-Flate filters and DecodeParms handling—rather than continue expanding the unchanged Deflate branch without a caller-level reason.
+
+No production code, dependency, test, CI workflow or APK artifact was changed or run.
