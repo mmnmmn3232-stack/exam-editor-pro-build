@@ -2511,3 +2511,147 @@ The two previously preserved marks/grades issues remain recorded and explicitly 
 This entry records the agreed direction and scope for the next review. It does **not** declare the architecture map closed, does not claim that all five closure questions have been passed, and does not approve contracts, APIs, implementation, or execution order.
 
 **Conclusion:** return the work to its governing objective: validate and complete the Phase 2 architecture map first. Detailed contracts and implementation planning follow only after that map is accepted.
+
+
+## Review entry 14 — Phase 2 Architecture Map Closure Review
+
+**Purpose:** assess the completeness and internal consistency of the E1–E7 architecture map and its shared responsibilities against the five agreed closure questions. This is an architecture-classification review, not contract design or implementation approval. It relies on the findings already recorded in this investigation; it does not reopen settled engine research without new contradictory evidence.
+
+### 1. Review method and classification rule
+
+The review distinguishes five architectural kinds that must not be conflated:
+
+1. **Content/workspace engines:** own a coherent product domain or editing workspace responsibility.
+2. **Shared systems:** provide cross-engine or document-wide capabilities with an identifiable responsibility owner.
+3. **Cross-cutting agreements:** define common rules used by multiple owners; they are not automatically runtime systems.
+4. **Workflows/pipelines:** coordinate a sequence across owners but do not thereby acquire the domain data or semantic authority.
+5. **Infrastructure and derived data:** provide storage/runtime capabilities or represent reproducible outputs; neither is an additional content engine.
+
+### 2. Question 1 — Is the classification of engines and shared systems complete?
+
+**Finding: the seven-engine content/workspace classification is complete; the shared-system inventory is substantially complete but requires clearer classification of several entries.**
+
+The seven engines remain:
+
+| Engine | Architectural identity and ownership |
+|---|---|
+| E1 — Page & Canvas | Page workspace, page-space placement, viewport, selection, interaction routing, and page-scene presentation |
+| E2 — Text | Text content semantics, editing, shaping, and text layout/measurement |
+| E3 — Mathematics & Matrix | Mathematical expressions and matrix content semantics, editing, and rendering |
+| E4 — Geometry | Geometry content semantics, local geometry, editing, and rendering |
+| E5 — Chemistry | Chemical notation/content semantics, editing, and rendering |
+| E6 — Assets | Asset identity, payload integrity, resolution, references/lifecycle operations, and asset portability concerns |
+| E7 — Exam & Question | Exam/question semantics, logical question identity/grouping/order, marks, and exam composition |
+
+No evidence in this investigation justifies an eighth content engine.
+
+The shared and cross-cutting entries should be classified as follows:
+
+| Entry | Correct architectural classification | Disposition |
+|---|---|---|
+| Document Core | Shared document authority/system | Retain. Owns document-wide structure, shared invariants, canonical state, and final acceptance of the complete candidate document |
+| Command & History | Shared change-lifecycle and history system | Retain. Coordinates changes/history around domain validation and Core acceptance; does not own domain semantics or final acceptance |
+| Persistence | Infrastructure capability/system | Retain. Stores accepted state; storage success is not validation or acceptance |
+| PDF & Print | Shared document I/O, rendering, and output subsystem | Retain. Owns PDF decoding/import/export/print mechanics, not the semantics of imported content |
+| Backup/Restore | Cross-system portability workflow/capability | Retain as a shared workflow, but do not automatically model it as a peer content engine or independent semantic authority |
+| Page Flow | Cross-engine document-layout workflow/capability, primarily governed by E7 question semantics and constrained by E1 page rules and E2 measurement | Retain the responsibility; classify it as a coordinated capability, not a new engine. Its precise architectural placement must be explicit in the map |
+| Coordinate/Unit Contract | Cross-cutting technical agreement | Retain the agreement; do not count it as a runtime system or owner of page/geometry/content data |
+| Transaction coordination | Cross-cutting change-consistency responsibility | Required responsibility, but not evidence for a separate engine or standalone system. Its placement must be resolved as described in Question 4 |
+
+This classification avoids treating every shared concern as a separate subsystem while preserving the responsibilities that must exist in the architecture.
+
+### 3. Question 2 — Does every responsibility have one architectural owner?
+
+**Finding: domain and document authority ownership is coherent; two cross-cutting responsibility boundaries need explicit map-level placement before full closure.**
+
+The following ownership rules are internally consistent:
+
+- Each E1–E7 engine owns the meaning and domain validity of its own data.
+- Document Core owns document-wide structure, shared invariants, canonical state, and the sole final acceptance decision for the complete resulting document.
+- Command & History owns coordination of the change/history lifecycle, but does not make domain decisions or replace Core acceptance.
+- E6 owns asset-domain identity, payload integrity, and asset lifecycle concerns; other engines may own references embedded in their domain data without taking ownership of the asset itself.
+- Persistence owns storage operations, not document correctness.
+- PDF & Print owns source/output format mechanics, not the semantics of the resulting content.
+- Import and restore workflows transform source material into candidate document data; they do not gain acceptance authority.
+
+Two qualifications remain:
+
+**A. Page Flow ownership:** question pagination and logical question continuity belong to E7; text measurement belongs to E2; page-space constraints and placement belong to E1; final document coherence belongs to Document Core. Page Flow must remain a coordinated workflow across these owners, not a competing owner of question semantics or page geometry.
+
+**B. Transaction consistency ownership:** Command & History can own logical change orchestration, E6 owns asset operations, and Persistence owns storage. However, the architecture map must explicitly recognize the cross-resource consistency responsibility spanning document state and asset resources. The current evidence does not justify assigning this entire responsibility to E6, Persistence, or Document Core alone. This is a map-level ownership clarification, not a request to create a Transaction Coordinator component or design a transaction algorithm.
+
+### 4. Question 3 — Are relationships and dependencies clear and directionally consistent?
+
+**Finding: the principal dependency directions are clear and consistent, subject to preserving the distinction between consuming information and owning it.**
+
+The map's governing relationships are:
+
+- E1 provides page-space and workspace constraints to content placement; content engines do not redefine the page coordinate system.
+- E2 provides text layout/measurement information to workflows such as E7 pagination; E7 does not take ownership of text shaping or measurement.
+- E3, E4, and E5 retain separate content-domain ownership. Their content may be hosted/placed by E1 and included in questions by E7 without transferring semantic ownership.
+- E6 provides asset identity, resolution, and lifecycle capabilities to elements and workflows that reference assets; a referencing engine does not own the binary asset.
+- The Coordinate/Unit Contract constrains conversions and relationships between coordinate frames; it does not own either frame's domain data.
+- Page Flow coordinates E7 question semantics, E2 measurement, and E1 page constraints; Document Core accepts the complete resulting document state.
+- PDF & Print and Backup/Restore interact with the relevant engines and E6 to construct or emit document representations; neither bypasses engine ownership or Core acceptance.
+- Command & History coordinates the change lifecycle; Document Core makes the final document-state decision; Persistence stores the accepted result.
+
+The direction rule is therefore: **domain owner → required domain information/validation → shared change coordination → Document Core acceptance → Persistence**, with E6 and external I/O workflows participating where assets or import/export resources are involved. This is a conceptual authority/dependency direction, not an API call graph or prescribed implementation pipeline.
+
+A consumer dependency never grants peer-engine write authority. No engine, importer, renderer, or persistence service may independently accept the complete document.
+
+### 5. Question 4 — Are responsibilities missing or shared systems misplaced?
+
+**Finding: no missing content engine is demonstrated. The main risk is classification/ownership ambiguity in cross-cutting capabilities, not a missing content domain.**
+
+The following map-level dispositions are required:
+
+1. **Page Flow:** retain as a named cross-engine capability/workflow. Do not promote it to E8 or treat it as a separate content engine. Its semantic ownership remains partitioned across E7, E2, E1, with Document Core acceptance.
+2. **Coordinate/Unit Contract:** classify as a normative cross-cutting agreement, not a service or data owner. E1 owns page-space; E4 owns geometry-local space; the agreement governs their relationship.
+3. **Backup/Restore:** classify as a shared portability workflow that coordinates Document Core, E6, relevant engines, and Persistence. It is not an alternate document authority.
+4. **Transaction consistency:** retain it as a necessary cross-cutting responsibility in the map. Do not create a standalone Transaction Coordinator merely to give the concern a name. The map must distinguish logical change orchestration (Command & History), asset lifecycle operations (E6), storage (Persistence), and the end-to-end consistency obligation across them. The exact mechanism is deferred.
+5. **Derived data:** keep measurements, layout results, previews, and exported page images classified as derived outputs with their relevant producers/dependencies, not as competing canonical content or new engines.
+6. **PDF & Print:** keep as a shared I/O/output subsystem, separate from E1 page workspace and from content semantics.
+7. **Document Core:** keep as the sole document-wide acceptance authority; do not expand it into a generic owner of every domain validator, renderer, asset codec, or transaction mechanism.
+
+No additional standalone shared system is approved by this closure review. If later contract work exposes a genuinely independent responsibility that cannot be placed within these owners, it must be justified with new evidence rather than added pre-emptively.
+
+### 6. Question 5 — Can the map become an implementation plan without reopening foundational decisions?
+
+**Finding: the engine boundaries and principal authority model are stable enough to serve as the architectural baseline. The map is not yet fully closed until the two cross-cutting placements below are explicitly accepted.**
+
+The stable baseline includes:
+- seven engines only, E1–E7;
+- one semantic owner per content domain;
+- Document Core as the sole final document acceptance authority;
+- Command & History as change/history orchestration;
+- Persistence as storage only;
+- E6 as asset-domain owner;
+- PDF & Print as shared I/O/output;
+- Page Flow as a coordinated capability rather than an additional engine;
+- Coordinate/Unit Contract as a cross-cutting agreement rather than a runtime system;
+- import, restore, and export as workflows that do not bypass domain ownership or Core acceptance.
+
+The remaining map-level closure items are:
+
+- **Closure item A — Page Flow placement:** explicitly adopt its classification as a cross-engine workflow/capability with E7/E2/E1 domain ownership and Core final acceptance.
+- **Closure item B — transaction consistency placement:** explicitly adopt the responsibility split between Command & History, E6, Persistence, and the end-to-end consistency obligation, without creating a standalone component or prescribing its mechanism.
+
+These are classification and ownership clarifications. They do not require API design, schema work, transaction algorithm design, or implementation.
+
+### 7. Overall closure verdict
+
+**Status: conditionally coherent; architecture map not yet declared closed.**
+
+The review finds no evidence for an eighth engine and no fundamental contradiction in the seven-engine domain map or the Document Core authority model. The principal shared systems are correctly identified when workflows, infrastructure, and cross-cutting agreements are distinguished from runtime systems.
+
+However, the map should not yet be declared fully closed until Closure items A and B are explicitly accepted. Once those two placements are recorded, the five closure questions can be marked complete without reopening the established E1–E7 findings.
+
+### 8. Preserved scope restrictions
+
+- No APIs, schemas, command payloads, event protocols, or detailed contracts are authored or approved by this review.
+- No production implementation, tests, dependencies, or execution order are approved.
+- No eighth engine or new standalone shared system is introduced.
+- The two previously preserved marks/grades issues remain untouched and outside this review.
+- This entry records an architecture-map review and its remaining closure decisions; it does not claim implementation readiness or runtime validation.
+
+**Conclusion:** the seven-engine architecture and the principal shared authority model are internally consistent. Final map closure depends only on explicitly fixing Page Flow as a cross-engine workflow and transaction consistency as a cross-cutting responsibility with split ownership—not on adding engines or designing new implementation mechanisms.
