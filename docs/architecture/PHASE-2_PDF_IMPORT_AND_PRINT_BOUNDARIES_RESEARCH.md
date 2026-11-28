@@ -1916,3 +1916,49 @@ The unchanged implementation contains bounds-sensitive table/index operations an
 **Still open:** the raw-Deflate fallback path (`DeflateStream`) and its Huffman implementation, plus any alternate stream decoder used by non-Flate filters. The next comparison should follow the fallback dependency actually invoked by `PdfZlibCompressor`.
 
 No production code, dependency, test, CI workflow or APK artifact was changed or run.
+
+---
+
+## 41. Syncfusion 35.1.46 — exact DeflateStream fallback comparison against 35.1.37 — 2026-11-28
+
+### 41.1 Scope
+
+This round compared the raw-Deflate fallback stream wrapper:
+
+`lib/src/pdf/implementation/compression/deflate/deflate_stream.dart`
+
+This wrapper is invoked by `PdfZlibCompressor` when the Zlib reader reports the specific checksum-failure condition. The review covered the starting offset, input buffering, Inflater interaction, read termination, and exception propagation.
+
+### 41.2 Source identity and exact comparison
+
+- 35.1.46 source: extracted from the supplied `syncfusion_flutter_pdf-35.1.46.tar.gz` archive, previously verified with SHA-256 `8cf8b990ad2ffc1e590c2ce4f0b3ef8f425213abd53d4c14cc2587d178d1fd87`.
+- Raw extracted file size: 1,824 bytes.
+- Raw extracted file SHA-256: `cc8de55c0893a9d03ac01bd54bec18e5758b9467343fb488a1894ee9c5ff175f`.
+- After CRLF-to-LF normalization, the computed Git blob SHA-1 is `55f58bf4ae03fdd5cc394b29be5bee1e0a6b4ad7`.
+- 35.1.37 baseline: Syncfusion Flutter Widgets repository, commit `a84a529594d65613e91231778199d0d1c5de3bed`, path `packages/syncfusion_flutter_pdf/lib/src/pdf/implementation/compression/deflate/deflate_stream.dart`. Its Git blob SHA-1 is also `55f58bf4ae03fdd5cc394b29be5bee1e0a6b4ad7`.
+
+**Result:** exact Git blob match after line-ending normalization. No source delta exists in `deflate_stream.dart` between the inspected versions.
+
+### 41.3 Functional classification
+
+| Area | Observed implementation | Version difference | Form-XObject relevance |
+|---|---|---|---|
+| Fallback input offset | Constructor stores the supplied offset; the caller passes offset 2 to skip the two-byte Zlib header | None | No new raw-Deflate fallback offset behavior |
+| Inflater setup | Creates an `Inflater` and an 8,192-byte input buffer | None | No new fallback decoder configuration |
+| Read loop | Calls `inflate`, advances output offsets, and stops when the requested output is filled, the inflater is finished, or no more input bytes are available | None | No new completion/truncation policy |
+| Input buffering | Copies input bytes from the stored stream into the reusable buffer and calls `setInput` | None | No new stream-buffering behavior |
+| Exception handling | No local `try/catch` exists in this wrapper | None | No new fallback exception containment |
+
+### 41.4 Evidence interpretation
+
+This class is a thin input/output wrapper around `Inflater`; the decompression algorithm itself resides in `in_flatter.dart`. The fallback path is entered only after the Zlib reader reports the checksum-failure message checked by `PdfZlibCompressor`. The wrapper does not independently validate that the supplied bytes form a complete raw-Deflate stream.
+
+The absence of local exception handling means errors from `Inflater.inflate` can propagate to the caller, where the broad catch in `PdfZlibCompressor.decompress` may suppress them. This behavior is unchanged between the inspected versions.
+
+### 41.5 Evidence disposition
+
+**Closed:** `deflate_stream.dart` is content-identical between 35.1.46 and 35.1.37 after line-ending normalization. The raw-Deflate fallback wrapper contains no intervening change.
+
+**Still open:** the `Inflater` implementation in `in_flatter.dart`, which owns the actual fallback decompression algorithm. That file is the next required comparison in this stream-decoding branch.
+
+No production code, dependency, test, CI workflow or APK artifact was changed or run.
