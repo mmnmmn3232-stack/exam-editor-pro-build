@@ -404,3 +404,190 @@ The PDF import contract depends on Document Core and page-coordinate decisions. 
 - [pdfx package documentation](https://pub.dev/packages/pdfx)
 - [Syncfusion Flutter PDF — text extraction API](https://help.syncfusion.com/document-processing/pdf/pdf-library/flutter/working-with-text-extraction)
 - [Syncfusion Flutter PDF package documentation](https://pub.dev/packages/syncfusion_flutter_pdf)
+
+
+---
+
+## 16. Extended ISO 32000-2 investigation — source-backed findings
+
+**Research status:** This section records specification-level findings and their architectural consequences. It does not approve the proposed product contract. ISO's official record confirms that ISO 32000-2:2020 was reviewed and confirmed in 2026 and remains current. The PDF Association provides the standard text at no charge together with the current errata collection; its errata pages are corrections to the standard, not a substitute for reading the complete normative clauses.
+
+### 16.1 Document structure and page-tree traversal — Clause 7.7.3
+
+The page collection is not safely modeled as a flat array of page dictionaries. A PDF document catalog points to a page-tree root; page-tree nodes contain child references and descendant counts; leaf page objects carry page content and page attributes. The page tree also supports inherited page attributes (Clause 7.7.3.4).
+
+**Import consequence:** the processor must resolve each leaf page's *effective* attributes by walking the page tree and applying inheritance rules. A reader that inspects only direct keys on each leaf page can miss inherited Resources and page geometry attributes. The importer should retain both the effective value and provenance (direct page value versus inherited ancestor value) for attributes that affect geometry or interpretation. Page order comes from traversal of the tree, not object-number ordering.
+
+The PDF 2.0 errata page for Clause 7 confirms the page-tree and page-object structure and specifically warns that resource inheritance exists, while advising writers not to use it because it complicates readers. That warning is a useful indication of real-world parser complexity, not permission for readers to ignore inheritance.
+
+References:
+- [PDF 2.0 Clause 7 errata — page tree, page objects and inheritance](https://pdf-issues.pdfa.org/32000-2-2020/clause07.html)
+- [PDF 2.0 page-object table mined from the ISO specification (secondary index)](https://github.com/pdf-raku/PDF-ISO_32000_2-raku)
+
+### 16.2 Page boxes and physical geometry — Clauses 7.7.3.3 and 14.11.2
+
+The page object defines MediaBox, CropBox, BleedBox, TrimBox and ArtBox. MediaBox is required and inheritable; CropBox is optional, inheritable, and defaults to MediaBox. BleedBox defaults to CropBox; the other production boxes have their own defaulting and containment rules in the standard. These rectangles are expressed in default user-space units and may have non-zero origins; the importer must not assume a rectangle starts at (0,0).
+
+The effective displayed/printed region is not necessarily the same as the physical medium. A page renderer commonly clips to the effective CropBox (and may intersect it with MediaBox). Print-production use may need BleedBox/TrimBox/ArtBox even when an editor's visual canvas only displays CropBox.
+
+**Import consequence:** retain raw/effective box rectangles separately. Define an explicit display policy (normally effective CropBox clipped to MediaBox) and a separate print/prepress preservation policy. Do not collapse all boxes into one width/height pair. The canonical product page rectangle is a derived representation, not a replacement for source geometry.
+
+### 16.3 Rotate, UserUnit and coordinate transforms
+
+Page rotation is a page attribute and can be inherited; its effect is a clockwise display/print rotation in multiples of 90 degrees. UserUnit scales default user-space units and is distinct from a UI zoom or output raster scale. PDF default user space uses a bottom-left-oriented Cartesian convention (+X right, +Y up); display raster coordinates usually use a top-left origin. The current PDF.js Page API exposes page view, userUnit, rotation and a viewport transform, demonstrating that mature readers surface these as distinct pieces of page state.
+
+**Import consequence:** the source frame must include box origin, unit scale, rotation and axis orientation. Build one affine transform from source user space to the selected product page frame, and use it for page corners, extracted text bounds, annotation rectangles and raster placement. Do not separately scale extracted text and rendered images using ad hoc width/height ratios. Whether the product stores pre-rotation or post-rotation canonical dimensions remains an open cross-contract decision with E1 and Document Core.
+
+References:
+- [PDF.js Page API — view, userUnit, rotation and viewport transforms](https://mozilla.github.io/pdf.js/api/draft/api.js.html)
+- [PDFium page API — page bounding box, width/height in points and rotation](https://pub.dev/documentation/pdfium_flutter/latest/pdfium_flutter/PDFium-class.html)
+- [PDF 2.0 Clause 7 errata](https://pdf-issues.pdfa.org/32000-2-2020/clause07.html)
+
+### 16.4 Text operators, fonts and Unicode extraction — Clause 9
+
+PDF text is expressed through text objects, text state, text-positioning and text-showing operators, font encodings/CMaps, glyph metrics and transformation state. A Unicode result is not guaranteed merely because a page visibly contains glyphs. The font's ToUnicode CMap is one important mapping mechanism; embedded/subset fonts and composite fonts introduce additional mapping and metric cases. PDF 2.0's Clause 9.10.3 errata clarifies ToUnicode CMap requirements and mapping details.
+
+A parser's extracted string is therefore a reconstruction from PDF character codes and font mappings, not a guaranteed source paragraph or application-level text object. Glyph positions also depend on text matrices, character/word spacing, horizontal scaling, writing mode and the current transformation matrix.
+
+**Import consequence:** the PDF Import layer should preserve extraction provenance and geometric evidence (glyph/word/line bounds where available), while E2 decides whether and how to construct editable product text. No extractor should be treated as proof of correct Arabic shaping, Unicode order, Bidi paragraph semantics, or original line/paragraph boundaries. Text extraction should be assessed separately for ToUnicode availability, glyph mapping failures, ligatures, vertical writing, rotated text and mixed-direction content.
+
+References:
+- [PDF 2.0 Clause 9 — text and ToUnicode errata](https://pdf-issues.pdfa.org/32000-2-2020/clause09.html)
+- [Library of Congress — PDF/A-4 discussion of ToUnicode and glyph-level rendering fidelity](https://www.loc.gov/preservation/digital/formats/fdd/fdd000532.shtml)
+- [Apache PDFBox — extraction order caveat](https://github.com/apache/pdfbox/blob/trunk/pdfbox/src/main/java/org/apache/pdfbox/text/PDFTextStripper.java)
+
+### 16.5 Annotations, widgets and forms — Clause 12
+
+Page annotations are not interchangeable with page content-stream graphics. They are referenced from the page's Annots collection and may have appearance streams, geometry rectangles, flags, actions or widget/form semantics. AcroForm fields can have values and widget appearances; flattening or ignoring them changes what a user sees or can interact with.
+
+**Import consequence:** define an explicit annotation/form policy. At minimum the importer must report whether annotations and widget appearances are included in the visual derivative, and whether form values are preserved, flattened, omitted or unsupported. A raster-only visual derivative may preserve appearance but loses interactivity and semantic field data. Extracting annotation rectangles into editable product objects is a separate conversion contract and must not be assumed from ordinary text extraction. JavaScript actions and external actions must not be executed as part of import.
+
+Reference: [PDF 2.0 Clause 12 — interactive features and errata](https://pdf-issues.pdfa.org/32000-2-2020/clause12.html).
+
+### 16.6 Specification limits relevant to product architecture
+
+ISO 32000-2 specifies the PDF file format and processor-facing behavior; it does not prescribe the application's UI, the product's editable document model, a specific rendering pipeline, or a lossless conversion from PDF to a word-processing model. This confirms that the product must define its own fidelity modes, unsupported-feature reporting, and conversion semantics above the standard.
+
+---
+
+## 17. Library comparison — actual documented APIs and implementation shape
+
+This comparison is based on public package metadata and documented API surfaces available during this research. It is not a benchmark, compatibility certification, security audit, or package-selection decision.
+
+### 17.1 pdfx — renderer/viewer, not a demonstrated extraction API
+
+The project currently declares `pdfx: ^2.9.2`. The public API exposes `PdfDocument.openFile/openData/openAsset`, page count, page opening and `PdfPage.render(width, height, ...)`. The documented `PdfPage` exposes width and height as source dimensions in pixels. The package documentation does not present a text/glyph extraction API or a complete page-box inspection API comparable to a PDF parser.
+
+The important implementation detail is platform divergence:
+- Android: Android native PdfRenderer.
+- iOS/macOS: Core Graphics CGPDFPage.
+- Web: PDF.js.
+- Windows: PDFium.
+
+Therefore a single Dart API does not mean one PDF engine or identical interpretation across platforms. This is a material risk for exact crop, rotation, annotation appearance and pixel parity. It is a plausible rendering adapter, but it cannot be selected as the sole complete PDF Import processor based on its documented public API.
+
+Current published package metadata has moved beyond the project's declared range (pub.dev currently lists 2.11.1); this does not establish the version actually resolved by this repository. The repository's `pubspec.lock` was not found on the inspected `main` ref, so the exact resolved dependency graph could not be verified from that ref.
+
+References:
+- [pdfx package API and platform backends](https://pub.dev/packages/pdfx)
+- [pdfx PdfPage API](https://pub.dev/documentation/pdfx/latest/pdfx/PdfPage-class.html)
+- [pdfx source pubspec](https://github.com/ScerIO/packages.flutter/blob/main/packages/pdfx/pubspec.yaml)
+- [pdfx MIT license](https://pub.dev/packages/pdfx/license)
+
+### 17.2 syncfusion_flutter_pdf — strongest documented all-in-one Dart candidate so far, subject to validation
+
+The project currently declares `syncfusion_flutter_pdf: ^35.1.46`. Its documented API can load an existing document from bytes, inspect pages, modify/save it, access page size and rotation, handle annotations/forms, extract text lines, words and glyphs, and expose bounds, font name, font size and style. It also documents encryption/decryption and PDF 2.0-related support. This is a broader import-processing surface than pdfx.
+
+The API evidence is concrete:
+- `PdfDocument(inputBytes: ...)` opens existing bytes and must be disposed.
+- `PdfTextExtractor(document).extractTextLines(...)` returns line-level records and bounds.
+- `TextLine` exposes bounds, font name, font size, style, text and word collection.
+- `TextWord` exposes bounds and glyph collection.
+- `TextGlyph` exposes character text, bounds, font name, font size and style.
+- `PdfPage` exposes size and rotation.
+- The package supports loading/modifying existing PDFs and reading annotations/forms.
+
+Limitations still requiring source-level proof and corpus testing:
+- The public API pages inspected do not establish a complete raw/effective MediaBox/CropBox/BleedBox/TrimBox/ArtBox + inherited-attribute inspection contract.
+- Documentation of RTL text generation is not proof of correct extraction of arbitrary Arabic source PDFs, Bidi ordering or ligature reconstruction.
+- A `Rect` from the extractor must be mapped and validated against the same effective page frame used by the renderer; no parity guarantee is assumed.
+- Published package license is Syncfusion Community or Commercial under Syncfusion terms; eligibility and obligations must be reviewed against the product's actual distribution/commercial model.
+- The public metadata lists Android, iOS and web for the package; confirm current support and behavior for every actual target before adoption.
+
+References:
+- [Syncfusion Flutter PDF API overview](https://pub.dev/documentation/syncfusion_flutter_pdf/latest/)
+- [Text, line, word and glyph extraction API](https://help.syncfusion.com/document-processing/pdf/pdf-library/flutter/working-with-text-extraction)
+- [PdfPage API — size and rotation](https://pub.dev/documentation/syncfusion_flutter_pdf/latest/pdf/PdfPage-class.html)
+- [Package license and eligibility](https://pub.dev/packages/syncfusion_flutter_pdf/license)
+
+### 17.3 PDFium FFI bindings — broad low-level capability, higher integration ownership
+
+The currently published `pdfium_flutter` package exposes low-level PDFium C API bindings. The documented API surface includes page count, page rotation, page bounding box, page dimensions in points, page boxes, text-page APIs and text rectangles. This gives access to a coherent underlying PDF engine for rendering and geometry/text inspection, and may reduce the cross-library coordinate mismatch risk.
+
+However, this is a low-level FFI binding rather than a high-level Flutter import abstraction. The app would own resource handles, lifecycle/disposal, error mapping, memory safety, native packaging, supported ABI coverage, version pinning, security updates and conversion of C API structures into typed Dart models. The current package documentation also lists a newer Flutter/Dart toolchain requirement than the repository's declared Dart lower bound; compatibility must be verified before it can be considered.
+
+The package is MIT-licensed according to pub.dev metadata, but its native PDFium binaries and distribution/build provenance must be reviewed independently. Web is not supported by this FFI package.
+
+References:
+- [pdfium_flutter package, platform matrix and native build model](https://pub.dev/packages/pdfium_flutter)
+- [PDFium Dart binding API](https://pub.dev/documentation/pdfium_flutter/latest/pdfium_flutter/PDFium-class.html)
+- [Page bounds, dimensions and rotation API examples](https://pub.dev/documentation/pdfium_flutter/latest/pdfium_flutter/PDFium-class.html)
+
+### 17.4 Comparative summary
+
+| Capability | pdfx | Syncfusion Flutter PDF | pdfium_flutter |
+|---|---|---|---|
+| Primary role | Rendering/viewer | Parse, read/edit, extract, generate | Low-level PDFium FFI |
+| Page rendering | Yes | Package-level PDF processing; renderer behavior needs separate review | Available through native PDFium APIs |
+| Text extraction | No documented extractor API in inspected public surface | Lines, words, glyphs and bounds documented | Low-level text APIs available |
+| Page geometry | Width/height/render API; full page-box API not established | Page size/rotation documented; full raw/effective box access not established | Page bounding box, page dimensions, rotation and box APIs documented |
+| Cross-platform engine | Different backend per platform | Dart implementation; mobile/web package support documented | PDFium on native platforms; no web |
+| License | MIT | Syncfusion Community or Commercial terms | MIT package metadata; native binary provenance still reviewable |
+| Integration burden | Moderate; platform-specific behavior to validate | Lower-level PDF logic already wrapped in Dart API; license gate material | Highest: FFI/native lifecycle and packaging ownership |
+| Current project declared | `^2.9.2` | `^35.1.46` | Not declared |
+
+**Preliminary technical conclusion (not a selection):** Syncfusion currently has the richest documented high-level Dart extraction API among the packages already declared by the project. pdfx has a clear role as a renderer/viewer but is not shown to be a complete import parser. PDFium FFI exposes promising low-level geometry/text primitives but would transfer substantial native integration and lifecycle responsibility to the application. None is proven to meet the full import contract until the same test corpus demonstrates page-box, rotation, UserUnit, annotation, rendering and text-bound parity.
+
+---
+
+## 18. Repository dependency baseline — verified on inspected ref
+
+The inspected `main` `pubspec.yaml` declares:
+- `pdf: ^3.11.3`
+- `pdfx: ^2.9.2`
+- `syncfusion_flutter_pdf: ^35.1.46`
+- `printing: ^5.14.2`
+
+The fetch of `pubspec.lock` from the inspected `main` ref returned 404. Therefore this review records declared version constraints only; it does not claim the exact resolved package versions, transitive native versions, or current build graph. No dependency was added, upgraded or resolved during this research.
+
+Relevant source: [project pubspec.yaml on main](https://github.com/mmnmmn3232-stack/exam-editor-pro-build/blob/main/pubspec.yaml).
+
+---
+
+## 19. Evidence-driven decision-ledger update — still not approved
+
+The following updates clarify the strength of evidence and narrow the open questions. They do not change any decision status to Approved.
+
+| ID | Evidence update | Current status |
+|---|---|---|
+| PDF-D01 / D02 | Seven-engine roadmap explicitly classifies PDF & Print as shared system; PDF Import and output are technically distinct workflows. No new engine is required to express a separate ingestion boundary. | Proposed — owner decision pending |
+| PDF-D03 | Clause 7 page-tree parsing, Clause 9 text interpretation and renderer-specific processing are distinct technical concerns. Public APIs show no reason to assign parsing to E1, E2 or E6; the editor widget is not a suitable parser owner. | Proposed — owner decision pending |
+| PDF-D04 | E6 owns durable AssetId/manifest/storage lifecycle per project map; source PDF and derived page images are distinct byte assets with provenance. | Proposed — owner decision pending |
+| PDF-D05 / D08 / D09 | ISO page geometry includes inherited page attributes, multiple page boxes, rotation and UserUnit. The existing cross-engine coordinate review leaves P1/P2 open and records legacy 595×842 values. PDF source metadata must be preserved independently of canonical product geometry. Canonical unit/origin/rotation storage remains open. | Proposed / Open |
+| PDF-D06 | Clause 9 ToUnicode/font mapping and extractor APIs show extraction is a candidate-generation step, not a product text model. E2 remains owner of editable text semantics. | Proposed — owner decision pending |
+| PDF-D07 | Annotation appearances, form widgets and text extraction are distinct; visual preservation and editable reconstruction can diverge. The default mode requires explicit owner choice. | Proposed — owner decision pending |
+| PDF-D10 | API comparison narrows candidates: Syncfusion for high-level text/glyph extraction; pdfx for rendering only; PDFium FFI for low-level unified native processing. License/platform/version evidence is incomplete; no package selected. | Open |
+| PDF-D11 | OCR is not implied by PDF text operators or text extraction APIs; scanned/image-only pages require a separate OCR capability. | Proposed — owner decision pending |
+| PDF-D12 | The research has expanded but key parity, license, runtime and cross-contract evidence remains open. | Not approved / document remains open |
+
+### 19.1 New evidence gaps before presenting final architecture choices
+
+1. Obtain and inspect the full freely available ISO 32000-2 text and current errata collection, especially complete normative text for page attribute inheritance, page boundaries, UserUnit, graphics coordinate transforms, annotations and AcroForms. The errata pages alone do not reproduce every normative requirement.
+2. Inspect the exact current source code for the pinned/resolved versions of pdfx and Syncfusion, not just latest package docs; identify exact handling of inherited boxes, CropBox clipping, rotation, UserUnit, text order and disposal.
+3. Establish whether Syncfusion exposes enough raw page dictionary/box metadata. If not, compare a PDFium adapter for geometry inspection against Syncfusion extraction and quantify the cross-engine transform risk.
+4. Inspect project `pubspec.lock` availability in the actual authoritative branch/build workflow and record exact resolved versions before any package decision.
+5. Confirm the app's actual target platforms, Flutter/Dart SDK, offline requirements, release-size constraints and license eligibility before scoring package choices.
+6. Specify annotation/widget/form appearance behavior and whether imported form values need to remain editable or may be flattened.
+7. Keep the corpus unexecuted until the repository-wide branch/test/CI inventory rule is satisfied. No test has been created or run as part of this update.
+
+**Current disposition remains unchanged:** this document is an open research draft. No architecture decision is approved, no package is selected, the older roadmap and other existing documents are untouched, and no implementation, schema or test work is authorized by this update.
