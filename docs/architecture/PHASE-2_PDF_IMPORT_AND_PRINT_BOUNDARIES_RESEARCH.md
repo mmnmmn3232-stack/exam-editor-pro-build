@@ -1867,3 +1867,52 @@ The decoder's broad catch can suppress failures and return partial or empty outp
 **Still open:** the lower-level `CompressedStreamReader` and Deflate implementation used by this helper, plus the exact filter/DecodeParms combinations of the failing Form stream. Those components must be compared independently before drawing conclusions about decoder correctness or failure propagation.
 
 No production code, dependency, test, CI workflow or APK artifact was changed or run.
+
+---
+
+## 40. Syncfusion 35.1.46 — exact CompressedStreamReader comparison against 35.1.37 — 2026-11-28
+
+### 40.1 Scope
+
+This round compared the lower-level Zlib/Deflate reader:
+
+`lib/src/pdf/implementation/compression/compressed_stream_reader.dart`
+
+The review focused on Zlib header validation, block-type dispatch, stored/fixed/dynamic Deflate blocks, Huffman decoding, output buffering, Adler/checksum verification, truncated-input handling, and exception propagation. This is the lower-level reader used by `PdfZlibCompressor` on the FlateDecode path.
+
+### 40.2 Source identity and exact comparison
+
+- 35.1.46 source: extracted from the supplied `syncfusion_flutter_pdf-35.1.46.tar.gz` archive, previously verified with SHA-256 `8cf8b990ad2ffc1e590c2ce4f0b3ef8f425213abd53d4c14cc2587d178d1fd87`.
+- Raw extracted file size: 19,885 bytes.
+- Raw extracted file SHA-256: `af08351a3f4f761b1c9a2cbb2ec9c6cbf5c4d658c88b36bd1258a050ec0e44ff`.
+- After CRLF-to-LF normalization, the computed Git blob SHA-1 is `48c9f5b550c5a5e5b5b55c329232b1e3375aae2f`.
+- 35.1.37 baseline: Syncfusion Flutter Widgets repository, commit `a84a529594d65613e91231778199d0d1c5de3bed`, path `packages/syncfusion_flutter_pdf/lib/src/pdf/implementation/compression/compressed_stream_reader.dart`. Its Git blob SHA-1 is also `48c9f5b550c5a5e5b5b55c329232b1e3375aae2f`.
+
+**Result:** exact Git blob match after line-ending normalization. No lower-level reader code changed between the inspected versions.
+
+### 40.3 Functional classification
+
+| Decoder area | Observed implementation | Version difference | Form-XObject relevance |
+|---|---|---|---|
+| Zlib header | Validates header availability, modulo-31 checksum, Deflate method, window size and preset-dictionary flag | None | No new header validation or compatibility behavior |
+| Block dispatch | Supports stored, fixed-Huffman and dynamic-Huffman blocks; rejects the reserved block type | None | No new Deflate block support |
+| Dynamic Huffman tables | Reads code-length counts, repeat symbols and builds length/distance trees | None | No new dynamic-tree handling |
+| Huffman output | Decodes literals, end-of-block markers and length/distance repetitions into a circular block buffer | None | No new output reconstruction behavior |
+| Stored blocks | Validates stored length/complement and requires the requested bytes to be present | None | No new truncated stored-block recovery |
+| Checksum | Updates the checksum as decoded bytes are produced and verifies the trailing checksum when wrapped mode reaches stream end | None | No new checksum behavior |
+| Truncated/invalid input | Uses `-1` from bit/byte reads and throws argument/format errors in several invalid states | None | No new malformed-stream recovery |
+| Exception containment | No local `try/catch` is present in the reader; exceptions propagate to `PdfZlibCompressor` | None | No new exception boundary |
+
+### 40.4 Evidence interpretation and risk notes
+
+The reader is a general-purpose Zlib/Deflate implementation, not a Form-XObject-specific decoder. The inspected source validates Zlib headers and block structure, then exposes decoded bytes through its `read` method. Form-specific behavior remains in the caller that selects filters and supplies the stream bytes.
+
+The unchanged implementation contains bounds-sensitive table/index operations and non-null assertions for the active Huffman trees. For example, distance-code values are checked before indexing the distance base/extension arrays; the exact upper-bound condition should be treated as part of static review. These observations do not demonstrate that a valid compressed stream reaches an invalid index. Truncated or invalid stream exceptions propagate from this reader and are subsequently subject to the broad catch in `PdfZlibCompressor.decompress`.
+
+### 40.5 Evidence disposition
+
+**Closed:** `compressed_stream_reader.dart` is content-identical between 35.1.46 and 35.1.37 after line-ending normalization. No change in Zlib header handling, Deflate block parsing, Huffman decoding, output buffering or checksum verification explains the reported Form-XObject fix.
+
+**Still open:** the raw-Deflate fallback path (`DeflateStream`) and its Huffman implementation, plus any alternate stream decoder used by non-Flate filters. The next comparison should follow the fallback dependency actually invoked by `PdfZlibCompressor`.
+
+No production code, dependency, test, CI workflow or APK artifact was changed or run.
