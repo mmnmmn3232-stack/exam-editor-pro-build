@@ -923,3 +923,90 @@ The Android source inspection strengthens the following conclusions:
 - The Android framework renderer's exact behavior across OS releases remains a separate parity question; this source inspection does not prove identical output across Android versions or equality with Syncfusion/PDFium output.
 
 **Decision status:** no package is selected. The evidence supports retaining a separate PDF metadata/parser boundary if pdfx is considered for raster rendering. Exact Syncfusion 35.1.46 source, package-resolution provenance, PDFium binding/native provenance and cross-processor geometry parity remain open. No architecture decision is approved by this section.
+
+
+---
+
+## 24. Syncfusion Flutter PDF 35.1.46 — exact archive/source verification attempt — 2026-11-28
+
+### 24.1 What is verified from the publisher's version page
+
+The exact version page on pub.dev identifies `syncfusion_flutter_pdf 35.1.46` as a published package version. The version is listed with minimum Dart SDK 3.7 and the package page's metadata describes the package as a native-Dart PDF library for Android, iOS and web. The publisher changelog entry for **35.1.46 (2026-11-11)** says **“No changes”**.
+
+These facts establish publication metadata and the publisher's changelog statement only. “No changes” is not a cryptographic statement that the 35.1.46 archive is byte-identical to 35.1.37, nor does it identify the source tree or prove that no source file changed.
+
+References:
+- [Exact pub.dev version page — 35.1.46](https://pub.dev/packages/syncfusion_flutter_pdf/versions/35.1.46)
+- [Publisher changelog](https://pub.dev/packages/syncfusion_flutter_pdf/changelog)
+- [All published package versions](https://pub.dev/packages/syncfusion_flutter_pdf/versions)
+
+### 24.2 Archive acquisition and integrity status
+
+The intended package archive is the pub.dev version archive for `syncfusion_flutter_pdf-35.1.46`. Attempts in this research session to retrieve the archive through the pub.dev archive/API endpoint and the available runtime network path did not return archive bytes. The runtime also could not resolve the external host. No local archive file was obtained.
+
+Consequently:
+- Archive byte length: **not obtained**.
+- SHA-256 of the exact archive: **not calculated**.
+- Archive manifest/file list: **not inspected**.
+- Archive `pubspec.yaml`: **not inspected directly**.
+- Any source-file checksum from the published archive: **not obtained**.
+
+No SHA-256 value is inferred from the version number, changelog, repository source, or package metadata. The archive-integrity gate remains **OPEN**.
+
+### 24.3 Repository-source cross-check — scope limitation
+
+The previously inspected public GitHub repository `syncfusion/flutter-widgets` exposed a package source snapshot whose `packages/syncfusion_flutter_pdf/pubspec.yaml` declared version **35.1.37**, not 35.1.46. A search of the repository's visible commit and branch metadata for the literal version `35.1.46` returned no matching commit or branch in this inspection.
+
+This does not prove that the publisher's 35.1.46 archive is unavailable elsewhere, nor that its source is identical to or different from 35.1.37. It means the inspected GitHub snapshot cannot be used as a substitute for the exact published archive.
+
+Reference:
+- [Syncfusion Flutter Widgets repository](https://github.com/syncfusion/flutter-widgets)
+
+### 24.4 Required exact-source comparison — still pending
+
+The following comparisons have **not** been performed against 35.1.46 archive bytes and must remain open:
+
+| Target | Required verification against exact 35.1.46 archive | Status |
+|---|---|---|
+| `pdf_page.dart` | Source hash and implementation diff against 35.1.37; effective/inherited MediaBox and CropBox; page-size calculation | Open |
+| `pdf_text_extractor.dart` | Source hash and implementation diff; text/glyph matrices; line grouping; bounds and origin adjustments | Open |
+| Related page-dictionary code | Parent inheritance and effective page attributes | Open |
+| `MediaBox` | Exact getter and fallback/normalization behavior | Open |
+| `CropBox` | Exact getter, clipping/intersection and coordinate-origin behavior | Open |
+| `Rotate` | Inheritance, normalization and interaction with page dimensions/text bounds | Open |
+| `UserUnit` | Parsing, defaulting, scaling, and whether applied in page size, rendering, and text bounds | Open |
+| Extracted text bounds | Coordinate frame, origin, axis direction, crop offset, rotation and scaling | Open |
+
+The 35.1.37 findings in Section 21 remain evidence about **35.1.37 only**. They must not be attributed to 35.1.46 until the exact archive has been acquired and compared.
+
+### 24.5 Evidence disposition
+
+| Claim | Evidence level | Disposition |
+|---|---|---|
+| Version 35.1.46 was published | Exact pub.dev version page | Verified |
+| Publisher changelog says “No changes” | Exact changelog entry | Verified as a publisher statement |
+| Exact 35.1.46 archive was obtained | No archive bytes | Not verified |
+| Exact archive SHA-256 | No archive bytes | Not verified |
+| 35.1.46 source equals 35.1.37 | No archive/source comparison | Not established |
+| MediaBox/CropBox/Rotate/UserUnit behavior in 35.1.46 | No exact source inspection | Open |
+| Text/glyph bounds behavior in 35.1.46 | No exact source inspection | Open |
+
+**Disposition:** This is a documented acquisition blocker, not a closure of the Syncfusion version/source gap. No package selection or architecture approval follows from this section. Continue with exact archive acquisition from a networked environment or a publisher-provided archive/checksum; then calculate SHA-256 before extracting and inspecting source.
+
+---
+
+## 25. CI artifact-upload evidence correction — 2026-11-28
+
+Section 22.3 records the state observed while run 233 was still in progress. Subsequent read-only inspection of the same research branch found a later run that completed the build and artifact upload:
+
+- Run: [235 / 46133737254](https://github.com/mmnmmn3232-stack/exam-editor-pro-build/actions/runs/46133737254)
+- Branch: `phase-2-engine-map`
+- Commit: `ab32212b1eb6554e8a59351d71c1c7d2626a8a18`
+- Result: successful
+- Steps: `Resolve dependencies`, `Analyze`, `Test`, `Build APK`, and `Upload APK` all succeeded.
+- Artifact: `professional-exam-editor-apk`, 31,397,785 bytes.
+- Artifact SHA-256: `0abaf7be34616f3e10249ee642f1bfef4cebdacf300c77e403c369c383774c73`.
+
+The workflow file at that commit still contained active `Build APK` and `Upload APK` steps. This later run supersedes the earlier “upload pending / no artifact yet” observation in Section 22.3. It confirms that the no-APK-upload restriction was not implemented in the research-branch workflow at that commit.
+
+The run log still does not print the selected `pdfx` or `syncfusion_flutter_pdf` versions. The APK artifact therefore does not close package-version provenance. This correction is historical evidence only; no artifact was downloaded, no workflow was rerun, and no CI file was modified during this research update.
