@@ -2115,3 +2115,116 @@ The source findings do not change the adopted seven-engine map or justify an eig
 
 **Conclusion:** the architectural ownership map remains stable, but the inspected production implementation has a centralized editor mutation path plus independent import/restore writers, without a demonstrated shared acceptance boundary. This is the next boundary-analysis subject; it is not implementation approval or an execution-order decision.
 
+## Review entry 10 — change acceptance boundary: Document Core and Command & History
+
+**Purpose:** test whether the current interactive editor, backup restore, legacy import, and PDF import paths converge on a common change-acceptance boundary between Document Core and Command & History. This entry records source and test evidence only. It does not define contracts, APIs, commands, event formats, or implementation order.
+
+### 1. Inspected implementation and test evidence
+
+Branch head before this review: `d94b431e6839da269c085fd3913d415e822cbb29`.
+
+Production files inspected:
+- `lib/models/exam_document.dart`
+- `lib/data/exam_database.dart`
+- `lib/features/editor/exam_editor_page.dart`
+- `lib/data/backup_service.dart`
+- `lib/data/legacy_import_service.dart`
+- `lib/features/exams/exam_home_page.dart`
+
+Test files inspected:
+- `test/exam_database_test.dart`
+- `test/exam_document_test.dart`
+- `test/models/exam_document_test.dart`
+
+The test files were read as source; no test command or CI run was executed as part of this review.
+
+### 2. Document Core: what is actually present
+
+The production `ExamDocument`, `ExamPage`, and `ExamElement` classes provide:
+- in-memory document/page/element data structures;
+- `toMap` and `fromMap` serialization/deserialization;
+- schema-version and metadata fields;
+- preservation of page and element data through the serialization path.
+
+The inspected model does not provide a document mutation acceptance API, validation result, revision/optimistic-concurrency check, canonical change application operation, or commit boundary. Deserialization performs typed decoding and defaults; that is not equivalent to a domain validation/acceptance policy.
+
+**Finding:** the current model is a document representation and serialization layer. The intended Document Core authority for canonical accepted state is not yet demonstrated by the production model API.
+
+### 3. Command & History: what is actually present
+
+A source-tree and production-file review did not establish a production command/history subsystem mediating document changes:
+- no shared command dispatcher or command execution boundary was found in the inspected production paths;
+- no shared undo/redo/history manager was found in the inspected production paths;
+- editor mutations update local page state using `setState` and then invoke persistence;
+- backup and legacy import construct documents and persist them without passing through an editor command path.
+
+This is a bounded source finding for the inspected branch, not a claim about uninspected external code.
+
+**Finding:** Command & History remains a classified shared system in the architecture map, but a production acceptance/history path is not evidenced by the current implementation.
+
+### 4. Persistence is not the acceptance boundary
+
+`ExamDatabase.save(document)` obtains the SQLite connection and performs one `insert` with `ConflictAlgorithm.replace`. `all()` reads rows and reconstructs documents; `delete(id)` deletes by identifier.
+
+This provides a persistence API and SQLite row replacement. It does not:
+- identify the source or semantic intent of a change;
+- validate a domain mutation against a common policy;
+- mediate commands or create undo/redo history;
+- coordinate document acceptance across all import and editor ingress paths;
+- expose a shared acceptance result to callers.
+
+The single-row SQLite statement is a database write operation; it must not be described as a cross-path Document Core transaction. No explicit multi-document transaction is present in the inspected backup/legacy import loops.
+
+### 5. Cross-path consistency matrix
+
+| Ingress path | State construction / mutation | Acceptance path actually observed | Persistence path | Consistency result |
+|---|---|---|---|---|
+| Interactive editor | `ExamEditorPage` mutates local `_pages`, rebuilds question groups, and marks the editor dirty | No shared Document Core or Command & History acceptance boundary; editor invokes `_save` | `_save` builds `_document()` and calls `ExamDatabase.save` | Editor-local mutation and persistence are connected, but acceptance is editor-owned |
+| PDF project restore | `_restoreEmbeddedProject` reconstructs a document and restores referenced assets; caller replaces editor state | No shared acceptance operation; imported document is assigned to editor state | Editor `_save` calls `ExamDatabase.save` | Reuses editor persistence, but bypasses a distinct command/acceptance boundary |
+| Generic PDF page import | Importer constructs text/background elements and replaces/inserts pages in editor state | No common validation/acceptance boundary demonstrated | Editor `_save` calls `ExamDatabase.save` | Same editor persistence endpoint, but import-specific construction and acceptance remain embedded in editor |
+| Backup restore | `BackupService.importBackup` decodes document payload and restores asset files | No editor or shared command acceptance path | Calls `ExamDatabase.save` once per document | Direct persistence ingress; batch is not shown as one atomic transaction |
+| Legacy import | `LegacyImportService` maps old DB/preferences/XML data to new document/page/element objects | No editor or shared command acceptance path | Calls `ExamDatabase.save` once per imported document | Direct persistence ingress; batch is not shown as one atomic transaction |
+| Document reload | `ExamHomePage._reload` reads stored rows and opens an editor with a reconstructed document | Read/reconstruction only; no change acceptance occurs on reload | `ExamDatabase.all` | Reload is a storage-to-model path, not a mutation acceptance path |
+
+### 6. What existing tests prove—and do not prove
+
+**Evidence present:**
+- `test/exam_database_test.dart` exercises SQLite create/save/read, close/reopen persistence, replacement of the same document ID, and delete.
+- `test/exam_document_test.dart` exercises document serialization round-trip, imported-page and element preservation, question-fragment identity, side-field preservation, and the PDF attachment payload round-trip at the PDF-library level.
+- `test/models/exam_document_test.dart` exercises map serialization round-trip, legacy defaults, and preservation of imported text/page data.
+
+**Evidence not established by those tests:**
+- editor mutation followed by reload through the home-page flow;
+- backup export/import round-trip through actual file and asset restoration;
+- legacy import followed by reload and comparison of the reconstructed document;
+- PDF embedded-project restoration followed by database save and reload as one integrated path;
+- failure injection midway through a multi-document backup or legacy import;
+- rollback/cleanup behavior for restored assets when a later document save or import step fails;
+- common acceptance/command/history behavior across any of the ingress paths;
+- undo/redo or revision conflict handling.
+
+No test files specifically exercising `BackupService.importBackup` or `LegacyImportService.pickAndImport` were present in the inspected test-path inventory. This is a test-coverage observation, not proof that every possible integration scenario is broken.
+
+### 7. Cross-path consistency findings
+
+1. **Common persistence, not common acceptance:** editor saves, backup restore, and legacy import ultimately use `ExamDatabase.save`, but they do not converge on a shared Document Core acceptance operation.
+2. **Different ingress ownership:** interactive changes are editor-owned; backup and legacy imports independently construct documents and write them. PDF restore is routed through editor state but its reconstruction is implemented inside the editor.
+3. **No demonstrated command/history capture:** none of these paths is shown producing a common command/history record. Persistence success therefore cannot be equated with undoable or auditable accepted change.
+4. **Batch atomicity is unestablished:** backup and legacy import save documents sequentially. A failure after one or more successful saves can leave a partially imported batch; no enclosing database transaction or compensating rollback is shown in these loops.
+5. **Asset lifecycle is not part of a common commit:** backup/PDF restoration writes asset files before the corresponding document save. The inspected paths do not demonstrate a shared commit/rollback boundary that atomically coordinates document rows and asset files. This establishes an orchestration gap, not proof of a specific runtime leak in every failure case.
+6. **Round-trip tests are narrower than workflow tests:** model and database tests validate serialization and persistence primitives, not end-to-end equivalence across all mutation ingress paths.
+
+### 8. Architectural disposition and decisions
+
+- **Decision:** retain Document Core as the intended canonical document-state and change-acceptance authority. Current model serialization and SQLite persistence are not sufficient evidence that this target boundary exists in production.
+- **Decision:** retain Command & History as a shared system responsible for the cross-cutting command/history role. Its production mediation of editor, import, and restore mutations is currently unestablished.
+- **Decision:** record a confirmed cross-path acceptance-boundary gap: all mutation ingress paths must be accounted for by the eventual shared acceptance model, even though their current write paths differ.
+- **Decision:** distinguish persistence atomicity from architectural acceptance. A successful `ExamDatabase.save` proves that a row write completed; it does not prove command acceptance, history capture, cross-document batch atomicity, or asset/document atomicity.
+- **Decision:** record integration-test gaps for backup restore, legacy import, PDF project restore, and cross-ingress equivalence. The inspected tests must not be cited as proof of those workflows.
+- No API, command schema, event protocol, validation policy, revision scheme, transaction algorithm, or rollback design is authored or approved here.
+- No implementation order, priority, or delivery sequence is approved.
+- No production source, tests, dependencies, or runtime behavior are changed by this review.
+- The two previously preserved marks/grades issues remain untouched and outside this investigation.
+
+**Conclusion:** the current architecture has a shared persistence endpoint but no demonstrated shared change-acceptance boundary between Document Core and Command & History. The editor, backup restore, legacy import, and PDF import/restore paths are therefore not proven consistent at the acceptance/history layer. This is a confirmed architectural boundary gap; its contract and implementation remain deferred.
+
