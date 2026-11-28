@@ -1889,3 +1889,52 @@ This confirms that coordinate semantics are a shared contract, not an eighth eng
 The matrix is a status register, not a priority list. It does not rank implementation work, estimate effort, choose technologies, define APIs, or authorize production changes. Existing individual engine conclusions and the two marks issues remain unchanged.
 
 **G7 verification:** the bounded check is complete. The inspected branch has no current WebView implementation; the only identified WebView path is an optional, unselected research candidate. No lifecycle contract is required for the current architecture map unless that candidate is selected later.
+
+
+## Review entry 06 — disposition of open gaps against the engine map
+
+**Purpose:** decide whether each remaining G1–G8 gap changes engine ownership, introduces a missing engine/system boundary, or is a contract/implementation matter that can be deferred. This is an architecture-map disposition only; it does not close technical acceptance gates or approve execution order.
+
+### 1. Gap-by-gap disposition
+
+| Gap | Does it change engine placement or ownership? | Classification | Disposition for the map |
+|---|---|---|---|
+| G1 — persisted page settings versus transient workspace/view state | No. Document Core owns durable page/document settings; E1 owns workspace, viewport, and presentation state. The distinction reinforces the existing boundary. | Boundary is clear; detailed state classification and resize behavior are contract/implementation work. | **No map change.** Preserve the Core↔E1 dependency; defer the exact persistent/transient field inventory and resize workflow. |
+| G2 — Document Core ↔ Command & History | No. Core remains the authority for accepted document state; Command & History remains shared infrastructure that submits/replays logical changes through Core. | Request/result shape, durable history representation, and Undo/Redo mechanics are contract/design work. | **No map change.** Keep Command & History outside E1–E7; defer API and history-storage decisions. |
+| G3 — Document Core ↔ E6 Assets | No. Core owns document references and acceptance; E6 owns asset identity, bytes, metadata, and resolution. Backup/Restore coordinates package recovery. | Asset-readiness/commit and restore consistency guarantees are cross-system contracts. The recorded source-level implementation gaps are baseline-specific (`main`) and must not be projected onto `phase-2-engine-map`. | **No map change.** Keep the three boundaries distinct; defer transaction/order/recovery protocol design. |
+| G4 — Page Flow across E7, E1, and E2 | No. E7 owns logical question identity and semantics; E1 owns page placement and geometry; E2 supplies text measurement/layout. Page Flow coordinates these outputs and is not a new content engine. | Stable Page ID, revision binding, measurement invalidation, and the complete Page Flow result contract are contract/implementation gaps. | **No map change.** Keep Page Flow as a coordinating responsibility; defer its detailed contract. |
+| G5 — coordinate frames, units, geometry angles, text metrics | No. The owners remain Core (persisted profile), E1 (viewport transforms), E4 (geometry semantics), E2 (text metrics), and PDF & Print (output mapping). | P1/P2 target decisions exist; P3 is a preservation invariant; P4/P5/P6/P7 remain open/deferred and P8 remains blocked. Production conformance is separate from ownership. | **No map change.** Retain the shared coordinate contract and its existing gates. Reconcile the stale P1/P2 wording in E1 section 26 during documentation maintenance; do not reinterpret the decision record or alter E1's historical evidence. |
+| G6 — PDF & Print independence from editor viewport | No. PDF & Print remains shared output infrastructure, not a page/canvas engine or an eighth engine. | The current raster/fixed-A4 path is an implementation limitation; independent canonical rendering and output validation are future acceptance work. | **No map change.** Preserve the PDF & Print boundary and defer renderer redesign/evidence. |
+| G7 — WebView lifecycle | No current production boundary exists on the inspected branch. The WebView-based TeXView route is an optional research candidate; the Math2SVG route is not WebView. | Conditional technology/lifecycle risk only if TeXView is selected later. | **No current map item.** Reopen only if a future technology decision adopts a WebView path. |
+| G8 — source-baseline provenance | No engine ownership impact. It is an evidence-quality rule governing how findings are attributed. | Research traceability/documentation discipline. | **No map change.** Keep branch/version provenance attached to every source claim. |
+
+### 2. Cross-cutting grade findings
+
+The two previously recorded grade defects do not change engine placement:
+- Grade meaning, question association, and exam rules remain E7 responsibilities.
+- Page placement/reflow remains coordinated across E7, E1, and E2.
+- The two defects remain recorded implementation findings, including their distinct source baselines; they are not opened as separate repair tasks in this architecture review.
+
+The grade invariant remains: an unset mark is not zero, marks are integers, and a mark follows the logical question identity rather than its page or index.
+
+### 3. Overall architectural conclusion
+
+**No remaining G1–G8 gap currently demonstrates a missing engine, a wrongly placed engine, or a need to add an eighth engine.** The open items concern contracts between already identified owners, production conformance, renderer capability, recovery guarantees, or evidence provenance.
+
+The seven-engine map is therefore **architecturally stable at the responsibility/placement level**, subject to preserving the explicit shared-system boundaries:
+- Document Core;
+- Command & History;
+- Page Flow coordination;
+- Backup/Restore;
+- PDF & Print;
+- the shared coordinate/unit contract.
+
+This is not a claim that all contracts are complete, that implementation is compliant, or that Phase 2 is ready for execution. Those are separate decisions.
+
+### 4. What remains before closing the architecture review
+
+Only map-changing evidence should reopen this disposition. Examples include discovering that an engine owns data outside its stated boundary, that two engines both mutate the same canonical state independently, that a supposedly shared system is actually a distinct domain engine, or that an unassigned responsibility exists.
+
+Otherwise, remaining work belongs to later contract, implementation, integration, or acceptance planning. No further broad source audit is justified solely to resolve the already-classified G1–G8 details.
+
+**Next:** perform a final consistency pass over the seven engine responsibility summaries and shared-system list, looking only for contradictions with this disposition. Do not reopen implementation details or rank execution work.
