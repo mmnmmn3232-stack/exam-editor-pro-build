@@ -1097,3 +1097,240 @@ Before closing the technology decision or approving implementation, evidence is 
 10. Package and asset licensing, bundled-font licensing, dependency graph, Android release compatibility, startup cost, and security review of local WebView navigation and JavaScript bridge exposure.
 
 **Gate:** the WebView hosting direction and candidate roles are recorded, but component adoption, full E5 integration, and technology closure remain blocked until the shared corpus, offline/device, source round-trip, bridge, and PDF/print evidence are reviewed and explicitly accepted.
+
+
+---
+
+# Phase 2 — Assets Engine (E6) Research
+
+**Updated:** 2026-11-28  
+**Status:** Current source and prior approved lifecycle decision reconciled. Product-owned ID-based asset registry remains the target architecture; production implementation and device/lifecycle acceptance are not established.  
+**Reference implementation:** Production source on main in mmnmmn3232-stack/exam-editor-pro-build; cross-checked against the prior phase-2-engine-map research branch in Xhdkxnnd/exam-editor-pro.  
+**Phase boundary:** Identify actual asset source behavior, engine ownership, Document Core relationship, dependency/data flow, and evidence gaps. Research only; no production code, dependency, schema, or test was changed.
+
+## 1. Engine identity and responsibility
+
+E6 is a **content-resource lifecycle engine**. Its responsibility is the identity, acquisition, validation, storage, metadata, resolution, portability, recovery, and reference lifecycle of external or generated assets used by document content.
+
+Its target scope includes:
+
+- Stable asset identity independent of source filename, temporary picker path, or managed storage path.
+- Import from gallery, camera, and supported files.
+- Interrupted Android picker recovery.
+- Validation of readability, type/MIME, file size, and pixel dimensions.
+- Durable app-private storage and asset metadata.
+- Original/derived variants and optional crop/scale/rotate operations where required.
+- Resolution of asset references into available, missing, or corrupt states.
+- Reference tracking, safe deletion, orphan cleanup, and recovery.
+- Backup/export and restore portability across devices.
+
+E6 does **not** own page layout, page coordinates, image drawing/rendering, question semantics, chemical/math/geometry semantics, PDF composition, or canonical document persistence.
+
+## 2. Current implementation findings
+
+### 2.1 Application-bundled resources
+
+pubspec.yaml declares two bundled image resources:
+
+- assets/images/official_exam_template_v2.png
+- assets/images/school_logoV2.jpg
+
+lib/widgets/exam_paper_template.dart renders the template through Image.asset and uses the bundled school logo as the default. These are application-package resources, not user-imported assets in a document registry. Their lifecycle is controlled by the Flutter asset bundle/build, not by a document-level E6 registry.
+
+### 2.2 Custom school logo
+
+lib/features/editor/exam_editor_page.dart contains _pickExamLogo():
+
+1. Uses ImagePicker().pickImage(source: ImageSource.gallery, imageQuality: 95).
+2. Copies the selected file into the app documents directory under ProfessionalExamEditor/Branding.
+3. Uses a fixed destination basename school_logo plus the selected extension.
+4. Stores the resulting absolute path in ExamSheetSettings.logoPath.
+5. Marks the document dirty and saves it through the existing document save path.
+
+ExamSheetSettings serializes logo_path as a string. ExamPaperTemplate._buildLogo() resolves that path with Image.file, falling back to the bundled default if the path is absent or the file cannot be loaded. The editor can also use the same selected logo as a watermark.
+
+**Confirmed path-identity risk:** the destination is shared under one app-wide Branding folder and uses the same basename for every document with the same extension. Since each exam stores its own logoPath, selecting a replacement logo in one exam can overwrite the file referenced by another exam. This is a cross-document aliasing hazard, not an asset-isolated-per-document lifecycle.
+
+The inspected source uses gallery selection only for the school logo. No ImageSource.camera, retrieveLostData(), generic image-import workflow, crop/rotate editor, or image metadata extraction was found.
+
+### 2.3 Page image elements and imported PDF backgrounds
+
+The production editor contains a rendering branch for ExamElement.type == image, using Image.file(File(element.content)). However, the inspected production source does not establish a connected image-picker-to-page-element creation workflow. The render branch alone is not proof that users can currently insert arbitrary images into pages through the production UI.
+
+The implemented page-image path found is PDF import:
+
+1. FilePicker selects a PDF.
+2. The original PDF is copied into ProfessionalExamEditor/ImportedPdf/Originals.
+3. pdfx renders each imported page to PNG.
+4. The page image is written under ProfessionalExamEditor/ImportedPdf/PageImages.
+5. An ExamElement of type pdf_background stores the generated image's absolute path in its generic content field.
+6. For text-bearing pages, extracted text is re-created as editable text elements above the raster background; pages without extractable text remain visual backgrounds, and no OCR is attempted in this path.
+
+The current generic PDF import path enforces a three-page limit. This is legacy PDF-import behavior, not an E6 asset-engine limit to carry forward automatically.
+
+### 2.4 Backup and embedded-project portability
+
+lib/data/backup_service.dart is a shared backup service with asset-handling behavior:
+
+- During export, it walks document elements of type image and pdf_background, reads their files, and replaces the path in the exported document payload with a backup-image|filename|base64 value.
+- It separately attempts to embed a custom school logo from sheet_settings.logo_path.
+- During import, it decodes these payloads, writes image and PDF-background bytes into app-private folders, rewrites the document paths, and saves each imported ExamDocument through ExamDatabase.
+
+The current PDF export path also builds an exam-editor-project JSON attachment. _buildEmbeddedProjectPayload() embeds bytes for page elements of type image and pdf_background, and separately embeds the custom school logo. _restoreEmbeddedProject() writes those bytes into a per-import RestoredAssets/<uuid> folder and rewrites the corresponding paths before returning the restored document.
+
+These are meaningful portability mechanisms, but both remain path-based. They do not constitute a stable-ID asset registry.
+
+### 2.5 Current implementation conclusion
+
+The current implementation has several asset-related mechanisms distributed across the editor, document model, template renderer, backup service, and PDF import/export path:
+
+- Bundled template and default-logo resources.
+- Gallery replacement of the school logo.
+- Raster page images generated from imported PDFs.
+- A generic image-element rendering branch without a verified production creation path.
+- Backup and embedded-PDF packaging/restoration that include image bytes.
+
+There is no dedicated production Assets Engine module, asset catalog, stable asset ID, or centralized asset resolver in the inspected source.
+
+## 3. Boundaries and relationships
+
+### E6 ↔ E1 — asset lifecycle versus page presentation
+
+- E6 owns asset identity, bytes, storage, validation, metadata, resolution, and reference lifecycle.
+- E1 owns page-space placement, bounds, selection, transforms, viewport, and presentation chrome.
+- E1 requests an asset by stable reference and renders the resolved resource; it must not own file import, permanent storage, or asset cleanup.
+- E6 must not own page coordinates, layout, hit testing, or image drawing semantics.
+
+### E6 ↔ E2/E3/E4/E5 — resource versus content semantics
+
+- E2 owns text content and text editing; E3 owns mathematical/matrix semantics; E4 owns geometric semantics; E5 owns chemical semantics.
+- These engines may reference images or other assets as content resources, but do not own the referenced file lifecycle.
+- A geometry diagram drawn as editable primitives remains E4 content; a raster illustration referenced by that content is an E6 asset.
+- A chemistry or mathematics image/diagram reference does not transfer its domain semantics to E6.
+
+### E6 ↔ E7 — assets versus question/exam semantics
+
+- E7 owns question identity, structure, grouping, ordering, marks, answer relationships, and exam rules.
+- E7 may hold references to E6 assets within question content or reusable templates.
+- E6 resolves and preserves those references but must not determine question ownership, numbering, marks, or page flow.
+- Asset deletion must account for references from questions, documents, reusable content, and in-progress operations; it cannot be based only on the currently visible page.
+
+### E6 ↔ Document Core
+
+- Document Core remains the authority for canonical document state, schema/revisions, stable document and element identity, and accepted mutations.
+- The canonical document stores references to assets; the asset subsystem owns the actual bytes and asset metadata.
+- Document Core must not embed mutable absolute storage paths as the only durable asset identity.
+- E6 must not become a second document database or directly decide document commits.
+- The current ExamDocument stores page images through generic ExamElement.content path strings and stores the custom logo through ExamSheetSettings.logoPath. SQLite stores the document JSON, not a normalized asset catalog or image-byte registry.
+- The existing ExamDatabase.save() persists the document snapshot. It does not coordinate an asset registry transaction with the document write.
+
+### E6 ↔ Backup / Restore
+
+- Backup/Restore is shared infrastructure, not an additional engine.
+- E6 supplies the referenced asset manifest and bytes and resolves restored stable IDs into managed storage.
+- Backup/Restore owns package orchestration and document recovery policy.
+- Restore must validate the full manifest and assets before committing document references; partial import must not leave documents pointing to absent or partially written files.
+
+### E6 ↔ PDF & Print
+
+- PDF & Print is a shared output/integration system, not an eighth engine.
+- E6 supplies resolved image bytes/resources and manages the lifecycle of generated raster page assets where applicable.
+- PDF import/rendering, page extraction, PDF attachment handling, final PDF composition, and print orchestration remain PDF & Print responsibilities.
+- E6 does not own PDF page geometry, text extraction, rasterization policy, PDF creation, or print output.
+
+## 4. Architectural placement and dependency flow
+
+E6 is a **content-resource engine** alongside E2, E3, E4, and E5. It is distinct from E1 (page/workspace), E7 (exam/question authority), Document Core (canonical document state), and PDF & Print (shared output/integration).
+
+Expected dependency flow:
+
+1. An acquisition adapter obtains a candidate file from a platform picker or another supported source.
+2. E6 validates the candidate and copies accepted bytes into app-private managed storage.
+3. E6 creates a stable asset ID and registers metadata only after the managed file is safely written.
+4. Content engines and E7 store references to the stable asset ID in their typed content models.
+5. Document Core accepts and persists the document mutation containing that reference.
+6. E1 and output consumers resolve the reference through E6 and render the resource.
+7. Backup/Restore packages referenced asset bytes and metadata, validates them on import, restores assets, then commits documents with the same stable IDs.
+8. Reference-aware cleanup removes only confirmed orphans.
+
+This keeps document identity and asset identity separate, avoids direct engine-to-editor-page dependencies, and prevents temporary picker paths from becoming canonical data.
+
+## 5. Prior approved E6 lifecycle decision
+
+The earlier PHASE-2_ENGINE_MAP_RESEARCH.md contains an explicitly approved E6 architecture decision dated **2026-11-19**, titled **“Assets Engine — approved image lifecycle decision”**. It remains the target architecture and is not superseded by the path-based implementation found on main.
+
+The approved decision requires:
+
+1. Gallery/camera acquisition using the picker baseline.
+2. Android interrupted-picker recovery through retrieveLostData() at startup, routed through the same validation/import pipeline.
+3. Validation of readability, supported type/MIME, file size, and pixel dimensions.
+4. Copying accepted bytes into app-owned permanent storage; temporary picker/cache paths must never be canonical.
+5. A generated stable asset ID independent of filename and absolute path.
+6. A metadata catalog containing at least ID, relative managed path, MIME/type, dimensions, byte size, checksum, creation/import source, and optional original/optimized variant information.
+7. Document elements referencing stable asset IDs, with centralized resolution and explicit missing/corrupt states.
+8. Backup/export including bytes and metadata for assets actually referenced by the package; restore resolving IDs without dependence on the originating device's paths.
+9. Reference-aware deletion only after confirming that no document, reusable content, or in-progress operation depends on the asset.
+
+The decision also requires failure-safe import/restore, integrity checks, conservative cleanup, retention of image clarity, and recovery placeholders for missing/corrupt resources. It adds no production dependency or implementation by itself.
+
+## 6. E6 conclusion
+
+**Target responsibility:** a product-owned, ID-based asset registry and lifecycle service for images and other approved external/generated resources.
+
+**Current state:** partial asset handling exists, but it is path-based and distributed. Bundled template resources are package assets; custom logo selection is implemented; imported PDF pages become raster pdf_background elements; generic image rendering exists without a verified production insertion path; backup and embedded-PDF packaging include image bytes.
+
+**Document state:** the current document model stores absolute paths in ExamElement.content and ExamSheetSettings.logoPath. SQLite persists the JSON document, while files live separately in app-private directories. There is no production stable asset ID or asset catalog.
+
+**Confirmed risk:** the custom logo uses an app-wide fixed destination basename, which can cause different exams to reference and overwrite the same physical file. Backup export also treats missing page image files as an error, while a missing custom logo is silently omitted from the portable payload. Embedded-project creation similarly skips absent files, potentially leaving an unportable original path in the serialized document. These are source-level behaviors; runtime impact and recovery behavior have not been tested on devices.
+
+**Disposition:** E6's target architecture is already approved in the earlier research record. The current source does not satisfy that lifecycle decision. This investigation records the gap; it does not reopen or replace the approved decision, approve implementation order, or authorize production changes.
+
+## 7. Source and test evidence reviewed
+
+### Production source in mmnmmn3232-stack/exam-editor-pro-build (main)
+
+- lib/features/editor/exam_editor_page.dart — _pickExamLogo(), _restoreDefaultLogo(), _importPdf(), _buildEmbeddedProjectPayload(), _restoreEmbeddedProject(), _exportPdf(), pdf_background rendering, and generic image rendering.
+- lib/models/exam_document.dart — ExamSheetSettings.logoPath, ExamPage.isImportedPdf, and generic ExamElement.type/content.
+- lib/widgets/exam_paper_template.dart — bundled template and default logo rendering; custom logo path resolution.
+- lib/data/backup_service.dart — image/PDF-background/logo byte packaging and restore.
+- lib/data/exam_database.dart — document JSON persistence; no asset catalog table.
+- lib/features/editor/exam_management_pages.dart — custom-logo selection and watermark controls.
+- pubspec.yaml — image_picker, file_picker, path_provider, image, pdfx, syncfusion_flutter_pdf, pdf, printing, and share_plus dependencies; bundled template/logo resources.
+
+### Cross-check and prior research in Xhdkxnnd/exam-editor-pro
+
+- docs/architecture/PHASE-2_ENGINE_MAP_RESEARCH.md, section 46 — approved ID-based Assets Engine lifecycle decision dated 2026-11-19.
+- docs/architecture/PHASE-3_EXECUTION_ROADMAP.md — later implementation scope reiterates stable IDs, gallery/camera/files, interrupted-picker recovery, validation, durable storage, metadata/checksums, reference tracking, safe deletion, backup/restore, portability, and image editing integration.
+- test/engine_poc/assets_registry_poc_test.dart — in-memory PoC for stable ID + bytes serialization, duplicate-ID rejection, and missing-reference resolution.
+- test/exam_document_test.dart — document JSON round-trip preserves path strings for imported PDF backgrounds and logo settings; the PDF attachment test uses an empty assets object and tests attachment survival, not image-byte portability.
+- test/widget_test.dart — verifies the bundled template and default logo are selected in the template widget; it does not exercise gallery selection or file lifecycle.
+- lib/data/backup_service.dart — current backup/export and restore implementation described above.
+
+### CI evidence and qualification
+
+- Historical research-branch CI run 44600789278, for exact commit 91af349445c7f8912650d41ceaba52b4d400ad8d, completed successfully. Its test log explicitly records all three assets_registry_poc_test.dart cases passing, within a total of 89 passing tests. This proves the in-memory PoC assertions passed on that exact research-branch commit.
+- The same run's Analyze, Test, Release APK build, and artifact-upload steps completed successfully. It does not prove Android gallery/camera behavior, interrupted-picker recovery, filesystem durability, backup/restore correctness, atomicity, cross-device portability, or reference-aware cleanup.
+- The corresponding test/engine_poc/assets_registry_poc_test.dart is not present at the inspected path on the new build repository's main.
+- New build repository CI run 46128767598 completed successfully through Analyze, Test, and Release APK build. It is general project CI evidence, not E6 lifecycle acceptance.
+- No asset-specific device/gallery, backup/restore, filesystem atomicity, corruption, or cleanup tests were found in the inspected new-build test inventory.
+
+No production files were changed and no new tests were run as part of this E6 research.
+
+## 8. E6 validation gate
+
+Before treating the current implementation as satisfying the approved lifecycle decision, evidence is required for:
+
+1. Gallery and camera acquisition, supported file selection, permission denial/cancellation, and Android retrieveLostData() recovery after activity/process recreation.
+2. Validation of MIME/type, actual file signature, decodability, byte size, dimensions, malformed files, and oversized images.
+3. Durable private storage after picker-cache cleanup, app restart, app upgrade, and device restart.
+4. Stable asset IDs independent of path/filename; metadata catalog integrity; duplicate-content behavior and checksum verification.
+5. Original/derived variant behavior and any required crop/scale/rotate operations without destructive loss of source quality.
+6. Multi-document isolation, including a regression test for the shared Branding/school_logo filename collision.
+7. Centralized resolution for available, missing, and corrupt assets, with recoverable UI placeholders and actionable diagnostics.
+8. Backup/export of only referenced assets; complete manifest validation; restore on a different device/path; missing/corrupt asset handling; and preservation of stable IDs.
+9. Atomicity across file write, registry registration, and document commit. Failure injection must prove no dangling references, partial documents, or leaked temporary files.
+10. Reference-aware deletion, orphan detection, in-progress-operation protection, and safe cleanup after document deletion/replacement.
+11. PDF embedded-project portability for actual image bytes and logo bytes, including absent-file behavior and path rewriting; inspect the resulting PDF attachment rather than relying only on a JSON or attachment-existence test.
+12. Performance, memory, decode-size bounds, and visual clarity for representative school diagrams, scanned page backgrounds, and large multi-page documents on target Android devices.
+
+**Gate:** the ID-based lifecycle architecture is approved as the target. Current production implementation remains partial and path-based. Device lifecycle, file validation, atomicity, portability, missing/corrupt recovery, reference tracking, and cleanup remain unverified; E6 cannot be considered implementation-complete.
