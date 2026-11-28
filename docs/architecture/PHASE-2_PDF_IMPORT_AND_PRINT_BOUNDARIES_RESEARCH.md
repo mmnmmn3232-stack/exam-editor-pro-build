@@ -2011,3 +2011,51 @@ The code contains bounds-sensitive array lookups and state-dependent non-null as
 **Still open:** the Huffman tree and input/output buffer primitives used by the fallback algorithm, as well as any non-Flate filter decoder that a Form stream may select. The next comparison should inspect `huffman_tree.dart` and the directly used input/output helpers before closing the fallback branch.
 
 No production code, dependency, test, CI workflow or APK artifact was changed or run.
+
+---
+
+## 43. Syncfusion 35.1.46 — exact HuffmanTree comparison against 35.1.37 — 2026-11-28
+
+### 43.1 Scope
+
+This round compared the Huffman decoding-table implementation used by the raw-Deflate fallback and the lower-level Zlib/Deflate reader:
+
+`lib/src/pdf/implementation/compression/deflate/huffman_tree.dart`
+
+The review covered fixed literal/length and distance trees, canonical-code generation and bit reversal, lookup-table construction, secondary left/right tables for longer codes, symbol lookup, incomplete-bit handling, and invalid-code behavior.
+
+### 43.2 Source identity and exact comparison
+
+- 35.1.46 source: extracted from the supplied `syncfusion_flutter_pdf-35.1.46.tar.gz` archive, previously verified with SHA-256 `8cf8b990ad2ffc1e590c2ce4f0b3ef8f425213abd53d4c14cc2587d178d1fd87`.
+- Raw extracted file size: 4,722 bytes.
+- Raw extracted file SHA-256: `1540ffd97b7c5c6bcf960950da075a697b2fbe0e2dc7cf39c2ee0ae00bd3a556`.
+- After CRLF-to-LF normalization, the computed Git blob SHA-1 is `1e31f91e717eeeb471eee631c49571bafd9cedf6`.
+- 35.1.37 baseline: Syncfusion Flutter Widgets repository, commit `a84a529594d65613e91231778199d0d1c5de3bed`, path `packages/syncfusion_flutter_pdf/lib/src/pdf/implementation/compression/deflate/huffman_tree.dart`. Its Git blob SHA-1 is also `1e31f91e717eeeb471eee631c49571bafd9cedf6`.
+
+**Result:** exact Git blob match after line-ending normalization. No source delta exists in `huffman_tree.dart` between the inspected versions.
+
+### 43.3 Functional classification
+
+| Huffman area | Observed implementation | Version difference | Form-XObject relevance |
+|---|---|---|---|
+| Fixed trees | Builds the fixed literal/length and distance code-length arrays using the Deflate-defined ranges | None | No new fixed-tree behavior |
+| Canonical codes | Counts code lengths, computes next canonical codes, then reverses code bits for Deflate bit order | None | No new code-generation behavior |
+| Primary lookup table | Allocates a table sized by the selected root-bit width and fills entries for codes no longer than that width | None | No new primary lookup behavior |
+| Long-code lookup | Builds secondary left/right lookup arrays for codes longer than the root width | None | No new long-code traversal behavior |
+| Symbol decoding | Loads up to 16 bits, resolves a primary or secondary table entry, checks the decoded code length, then skips the consumed bits | None | No new symbol-decoding behavior |
+| Incomplete input | Returns `-1` when no bits are available or when the decoded code length exceeds the available bit count | None | No new incomplete-input policy |
+| Invalid code/table state | Throws `ArgumentError.value('Invalid Data.')` for selected invalid table/code conditions; uses non-null assertions while traversing secondary tables | None | No new invalid-data recovery or exception containment |
+
+### 43.4 Evidence interpretation and risk notes
+
+`HuffmanTree` constructs and traverses Deflate Huffman lookup tables. It is a lower-level decoding primitive, not a PDF object or Form-XObject interpreter. Its relevance is indirect but concrete: it participates in decoding compressed streams when the selected stream filter reaches the Zlib/Deflate implementation.
+
+The source contains bounds- and state-sensitive operations, including indexing the code-length count array using values from `_clArray`, indexing the primary and secondary lookup tables, and non-null assertions for the secondary tables. The inspected implementation also relies on its callers to interpret a `-1` symbol result as incomplete input. These are static review observations; they do not establish that a valid compressed Form stream triggers an out-of-range access or that this code caused the reported failure.
+
+### 43.5 Evidence disposition
+
+**Closed:** `huffman_tree.dart` is content-identical between 35.1.46 and 35.1.37 after line-ending normalization. The Huffman code construction and symbol lookup implementation contains no intervening change that explains the reported Form-XObject fix.
+
+**Still open:** the directly used `InBuffer` input-bit reader and `DecompressedOutput` output/back-reference buffer. These helpers determine how compressed input bits are supplied and how decoded literals/back-references are materialized; they should be compared independently before closing the Deflate helper branch.
+
+No production code, dependency, test, CI workflow or APK artifact was changed or run.
