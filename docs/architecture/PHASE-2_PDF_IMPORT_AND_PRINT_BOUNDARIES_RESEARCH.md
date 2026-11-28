@@ -2156,3 +2156,90 @@ The source includes ring-buffer index arithmetic and copy operations whose safet
 **Still open:** the core Deflate helper files compared in sections 42–45 show no version delta. The next step is to inspect the remaining stream-filter path actually reachable from Form XObject streams—especially non-Flate filters and DecodeParms handling—rather than continue expanding the unchanged Deflate branch without a caller-level reason.
 
 No production code, dependency, test, CI workflow or APK artifact was changed or run.
+
+---
+
+## 46. Syncfusion 35.1.46 — PdfStream filter-dispatch inventory and Form-XObject call-chain trace — 2026-11-28
+
+### 46.1 Architectural scope
+
+This round does not treat filter enumeration as an independent library feature audit. It follows the concrete Form-XObject path to establish the boundary between:
+- PDF stream dictionary interpretation (`Filter` and `DecodeParms`);
+- byte-stream filter decoding and predictor reversal;
+- Form content parsing after decoding; and
+- higher-level Form resource, Matrix and graphics-state processing.
+
+The target architectural question remains: which of these responsibilities belong inside the PDF engine's stream/import boundary, and which must be exposed through a stable contract rather than leaking into the other engine modules?
+
+### 46.2 Confirmed Form-XObject call chain
+
+The inspected 35.1.46 source establishes this path:
+
+1. `XObjectElement.render` verifies that the XObject subtype is `Form` and that the object is a `PdfStream`.
+2. It calls `stream.decompress()`.
+3. `PdfStream.decompress()` calls `getDecompressedData(true)`.
+4. `getDecompressedData` reads the stream dictionary's `Filter` entry, resolves a top-level `PdfReferenceHolder` when present, and dispatches a single `PdfName` or iterates a `PdfArray`.
+5. The resulting byte list is assigned back to the stream; `decompress()` then removes the `Filter` entry and sets `_compress = true`.
+6. `XObjectElement.render` passes `stream.dataStream` to `ContentParser`.
+
+This proves that Form content parsing is downstream of the generic `PdfStream` filter path. It does not prove which filter a particular Form stream uses: that requires inspecting the actual Form stream dictionary and encoded bytes in the PDF fixture being investigated. No failing PDF or extracted Form stream was part of this comparison, so the concrete filter chain for the reported failure remains unknown.
+
+### 46.3 Source-level filter dispatch inventory
+
+The dispatch below is taken from `PdfStream.getDecompressedData`, `_decode`, `_decompressData` and `_postProcess` in the inspected archive.
+
+| Filter name/path | Selected implementation | Actual behavior observed in source | Form-stream consequence |
+|---|---|---|---|
+| `ASCIIHexDecode` | Special branch to `_decode` | `_decode` returns the input list unchanged | The filter marker is later removed although this branch does not decode ASCII-hex bytes |
+| `FlateDecode` | `PdfZlibCompressor.decompress`, then `_postProcess` | Zlib/Deflate decode; post-processes supported predictor parameters | Concrete decoded bytes are passed onward when decoding succeeds; decoder exceptions may be swallowed and partial/empty output may result |
+| `Fl` | Same Flate decoder branch | Zlib/Deflate decode; `_postProcess` only enters its predictor logic when the filter string equals the full `FlateDecode` name | The abbreviation is decoded, but its `DecodeParms` predictor is not processed by the current full-name-only condition |
+| `ASCII85Decode` / `A85` | `PdfAscii85Compressor.decompress` | ASCII85 block decoding; then `_postProcess`, which has no ASCII85-specific operation | ASCII85 bytes are decoded before content parsing |
+| `RunLengthDecode` | Explicit branch in `_decompressData` | Returns the input list unchanged | RunLength-encoded bytes remain encoded while the outer `decompress()` path removes `Filter` |
+| `Crypt` | Explicit pass-through branch | Returns the input list unchanged in this filter dispatcher; `dataStream` has a separate object-decryption path tied to the cross-table encryptor | This branch does not itself implement a Crypt filter stage or inspect its DecodeParms |
+| Any other filter name | Default fall-through | Returns the input list unchanged | Unsupported/unknown encoded bytes can reach `ContentParser` after the filter marker is removed |
+| Any filter with input length 0 or 1 | Early return before dispatch | Returns the input list unchanged for every filter name | No filter decoding is attempted for these lengths |
+
+**Important distinction:** this table describes the behavior of this `PdfStream` decoder, not the entire package's image-decoding subsystem. For example, the package contains a JPEG/DCT image decoder elsewhere; that does not establish DCT support in this Form content-stream path.
+
+### 46.4 Filter-array and DecodeParms observations
+
+The source also establishes the following dispatch semantics and limitations:
+
+- For a `Filter` array, the implementation iterates entries in array order and applies each selected operation to the output of the preceding operation.
+- The local `filterName` starts as an empty string and is updated only when the current array entry is a `PdfName`. A null or non-name entry does not produce a dedicated validation error in that loop; the previous name can remain in effect.
+- `DecodeParms` post-processing is entered only for the full `FlateDecode` name, not the `Fl` abbreviation.
+- When `DecodeParms` is an array, the Flate post-processor reads element zero. It does not receive the current filter-array index, so the code shown does not pair each filter stage with its corresponding DecodeParms entry.
+- For PNG predictors, `PdfPngFilter` is invoked for predictor values greater than 2 and less than 16. Predictor 2 (TIFF) is explicitly rejected in this path. Other predictor values outside the handled ranges are rejected as invalid format.
+- The `PdfPngFilter` source in 35.1.46 is 6,855 bytes, raw SHA-256 `c8d693fd8dfa9c6112bf1c7ffa3af8290cefc720440ed2b0dc1086d9b671121f`; its normalized Git blob is `e1a5ebe4bca4c19dbccbe8afebcacc6ec155f9d2`, matching the 35.1.37 baseline at commit `a84a529594d65613e91231778199d0d1c5de3bed` exactly.
+
+These are source-level behavior findings. Their impact on a particular Form XObject depends on its actual `Filter` and `DecodeParms` objects and must not be inferred without the fixture.
+
+### 46.5 Version-difference disposition
+
+- `pdf_stream.dart` was already compared in section 34. The archive's normalized Git blob is `6338cc4f9af1a809bcc221b70e7fc966c9858d9a`, matching the 35.1.37 baseline exactly.
+- `pdf_zlib_compressor.dart` and its adjacent ASCII85 implementation were compared in section 39 and are content-identical.
+- The Deflate reader, fallback, Huffman and input/output helpers were compared in sections 40–45 and are content-identical.
+- `pdf_png_filter.dart` is content-identical as recorded above.
+
+**Result:** the inspected filter-dispatch and decoder files provide no code delta between 35.1.46 and 35.1.37 that explains the Form-XObject fix. The source does, however, show that the current `PdfStream` Form path has incomplete/pass-through handling for several filter names and important DecodeParms edge cases. This is an implementation capability finding, not proof that one of those paths caused the reported incident.
+
+### 46.6 Architectural interpretation — not yet an approved design decision
+
+The Form-XObject call chain supports a clear candidate boundary for the PDF engine:
+
+- The PDF import/stream layer owns reading the stream dictionary, resolving `Filter` and `DecodeParms`, applying the declared filter chain in the required order, and reporting decode success, unsupported filters, malformed parameters and decode failure distinctly.
+- The content parser should receive decoded content bytes plus an explicit outcome/diagnostic context; it should not be expected to recognize or repair compressed stream encodings.
+- Form-specific interpretation remains above generic stream decoding: subtype validation, Form `Resources`, Form `Matrix`, invocation context and graphics-state composition are not responsibilities of the generic `PdfStream` filter dispatcher.
+- The seven-engine architecture should consume a stable PDF-engine result/contract rather than depend directly on Syncfusion's `PdfStream`, compression classes, or mutable dictionary internals.
+
+This is a research-derived boundary proposal only. It does not freeze an API, assign final ownership among the seven engines, or authorize implementation. Those decisions remain subject to the Document Core/source-of-truth contract and the broader PDF engine responsibility matrix.
+
+### 46.7 Evidence still required
+
+1. Obtain or identify the exact failing PDF and inspect the failing Form XObject's `Filter`, `DecodeParms`, `Length`, stream bytes and resource dictionary.
+2. Record the actual filter chain for that Form stream; do not infer it from the list of possible filters.
+3. Trace whether each filter stage is selected, decoded, passed through or fails, and capture the exact bytes delivered to `ContentParser`.
+4. Compare the observed behavior against ISO 32000 filter-chain and DecodeParms requirements, including array alignment and filter ordering.
+5. Only after the actual failing chain is known, inspect any additional decoder implementation that is demonstrably selected by that chain.
+
+No production code, dependency, test, CI workflow or APK artifact was changed or run.
