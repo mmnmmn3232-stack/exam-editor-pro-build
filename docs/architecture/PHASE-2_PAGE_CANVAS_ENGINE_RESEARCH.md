@@ -1336,6 +1336,58 @@ Before treating the current implementation as satisfying the approved lifecycle 
 **Gate:** the ID-based lifecycle architecture is approved as the target. Current production implementation remains partial and path-based. Device lifecycle, file validation, atomicity, portability, missing/corrupt recovery, reference tracking, and cleanup remain unverified; E6 cannot be considered implementation-complete.
 
 
+
+## 9. Supplemental source investigation — multi-document asset lifecycle
+
+**Investigation baseline:** `mmnmmn3232-stack/exam-editor-pro-build`, branch `phase-2-engine-map`, commit `237635b46bbdcbaa2c3428a43a4517e77d1e5c4b`. This is a branch-pinned supplement to the earlier E6 findings above; it must not be conflated with the separately labelled `main` source evidence. Read-only source inspection; no production files or tests were changed.
+
+### 9.1 Copying a document and editing a shared image
+
+The inspected `lib/features/exams/exam_home_page.dart` exposes create, PDF import, legacy import, and open flows. No production document-duplication action or document-delete action was found in that page. Therefore, a production copy-document flow could not be traced, and the behavior of copied documents' asset references is not established.
+
+In `lib/features/editor/exam_editor_page.dart`, image elements render from `ExamElement.content` as a file path. The inspected production picker/storage path is the custom school-logo flow, which copies to the fixed app-wide `Branding/school_logo.<extension>` destination. No general production image-element replacement workflow was established in this branch. Consequently, independent editing of an image in a duplicated document is not guaranteed by the inspected implementation. The shared fixed logo destination is a concrete cross-document overwrite risk when documents use the same extension.
+
+### 9.2 Backup export and restore
+
+`lib/data/backup_service.dart` exports the bytes of referenced `image` and `pdf_background` files into the backup payload and separately attempts to include the custom logo. Restore writes decoded bytes into app-private asset folders and rewrites the restored document's paths.
+
+This is a real file-portability path, but it is path-based rather than registry-based. It does not preserve a stable asset ID or a canonical shared-reference graph. Restore creates destination files for restored image entries; it does not establish a centralized reference count or safe-deletion policy.
+
+### 9.3 Embedded PDF project restore
+
+The embedded-project restore path in `lib/features/editor/exam_editor_page.dart` writes restored image/background bytes under a per-import `RestoredAssets` directory and rewrites element paths. The inspected loop creates a new UUID-named file for each encountered element. If multiple elements in the source document referenced the same original path, this restore path does not reuse one restored file for those references; it duplicates the bytes and loses the original shared-reference relationship.
+
+### 9.4 PDF import and partial failure
+
+The PDF import path copies the source PDF into `ImportedPdf/Originals`, rasterizes pages into `ImportedPdf/PageImages`, and creates `pdf_background` elements referring to the generated PNG paths. The inspected path does not establish a complete compensating cleanup transaction for files already created if a later import step fails. Such a failure can therefore leave files that are not referenced by a successfully saved document; runtime occurrence has not been tested.
+
+### 9.5 Logo removal, document deletion, and physical file deletion
+
+The custom-logo removal flow clears the document's `logoPath` setting; it does not delete the physical logo file. `ExamDatabase.delete(id)` deletes the document record, but no corresponding asset-reference scan or physical-file cleanup was found. Across the inspected Dart source tree at this commit, no general reference-aware asset deletion or orphan-collection service was found. This confirms the distinction between removing a document/element reference and deleting the underlying file.
+
+### 9.6 Test and CI qualification
+
+The inspected `test/engine_poc/assets_registry_poc_test.dart` covers stable-ID/byte round-trip, duplicate-ID rejection, and missing-reference resolution in an experimental in-memory PoC. It does not cover document duplication, cross-document isolation, shared-reference preservation during restore, reference-aware deletion, orphan cleanup, or interrupted/failed import cleanup. The PoC is not the production asset schema.
+
+GitHub Actions run `46165986413` for commit `237635b46bbdcbaa2c3428a43a4517e77d1e5c4b` completed successfully, including its Test step. This confirms that the CI test suite executed for that commit passed; it does not establish the unrepresented asset lifecycle scenarios above.
+
+### 9.7 Consolidated E6 finding
+
+The supplemental investigation does not overturn the earlier E6 conclusion; it sharpens it:
+
+- Production mechanisms exist for packaging, restoring, and generating image files in specific workflows.
+- Those mechanisms use filesystem paths and workflow-local logic, not a shared asset identity/registry and reference graph.
+- A production document-copy flow and a general image-element edit/replace flow were not established in this branch.
+- Shared logo storage can alias documents; embedded-project restore can split one shared source into multiple files.
+- Removing a reference or deleting a document does not trigger demonstrated reference-aware physical cleanup.
+- Failed PDF import cleanup and full asset lifecycle behavior are not covered by the inspected tests.
+
+**E6 closure for this investigation:** the source investigation of the multi-document image scenario is closed and its result is recorded. E6 remains architecturally responsible for asset identity, bytes, storage, resolution, portability, and reference lifecycle. E1 remains responsible for image placement/presentation; E7 for exam/question semantics; Document Core for canonical document state and coordinating accepted document mutations with asset references; Backup/Restore and PDF remain shared workflows, not additional engines.
+
+**Outstanding gaps retained (not solved here):** stable asset IDs and catalog; shared-reference preservation; per-document isolation; centralized resolution; transactional import/restore; missing/corrupt asset recovery; reference-aware deletion and orphan cleanup; and lifecycle regression tests.
+
+**Disposition:** this closes the detailed investigation of the stated multi-document image scenario and records its findings in E6. It does not mark E6 implementation-complete, reopen the prior approved ID-based lifecycle target, define a Document Core contract, authorize code changes, or establish an execution order. The cross-engine synthesis of E1–E7 remains a separate next step.
+
 # Phase 2 — Exam & Question Engine (E7) Research
 
 **Updated:** 2026-11-28  
