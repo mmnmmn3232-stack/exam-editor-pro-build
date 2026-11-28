@@ -674,3 +674,113 @@ Production source on `main`:
 - `lib/features/exams/exam_home_page.dart` and `lib/app/exam_editor_app.dart` — production navigation path into the editor.
 
 No production files were changed and no new tests were run as part of this research.
+
+
+---
+
+# Phase 2 — Geometry Engine (E4) Research
+
+**Updated:** 2026-11-28  
+**Status:** Architectural responsibility and boundary findings recorded; research only, not implementation approval.  
+**Reference implementation:** `main` at the verified project baseline.  
+**Phase boundary:** Identify E4's role, ownership, boundaries, and relationships. Advanced geometry algorithms, construction solvers, detailed data contracts, and library selection are outside this section unless they change those boundaries.
+
+## 1. Engine identity and responsibility
+
+Geometry Engine is the content engine for geometric objects and their geometry-specific representation and manipulation. Its target responsibility is to own:
+
+- Geometric object content and its internal geometric representation.
+- Geometry-specific authoring and editing operations on those objects.
+- Geometry-specific layout and render output, independent of the page workspace that hosts the objects.
+
+The current source demonstrates only a narrow primitive-shape editor: line, rectangle, circle, and triangle, with creation, selection, movement, resizing, and deletion. This evidence does not establish a general geometric construction system, constraint solver, measurement/proof engine, or computational geometry service. Those capabilities are not assigned to E4 by this finding.
+
+## 2. Current implementation finding
+
+The production source contains partial geometry authoring and rendering code, but not an independently integrated Geometry Engine boundary:
+
+1. `lib/features/editor/exam_tools_page.dart` contains a Geometry tab inside the combined `ExamToolsPage`. It keeps a local list of `_Shape` values, each represented by a kind and a Flutter `Rect`. The supported kinds are line, rectangle, circle, and triangle.
+2. The same page implements local pointer interaction: drag to create a shape, hit detection against inflated rectangles, move the selected shape, and resize it through a bottom-right handle. It also supports clearing all shapes and deleting the selected shape. The local `_Painter` draws a visual grid, the primitive shapes, and selection decoration.
+3. `finishGeometry()` serializes the drawing area's width and height plus each shape's kind and left/top/width/height into JSON, then returns `ExamToolResult(kind: 'geometry', content: payload)`.
+4. The inspected production editor path does not import or invoke `ExamToolsPage`, and no geometry-tool invocation or consumption of its returned `ExamToolResult` was found in `exam_editor_page.dart`. Therefore the geometry authoring page is not established as an integrated insertion/editing workflow in the current editor.
+5. `lib/features/editor/exam_editor_page.dart` does contain a rendering branch for existing elements with `type == 'geometry'`. It decodes the JSON payload, reads `canvas_width` and `canvas_height` (with fallback dimensions), rebuilds the primitive shape list, and renders it through `_GeometryElementPainter`. That painter scales the source drawing coordinates to the available element size.
+6. `lib/models/exam_document.dart` stores geometry through the generic `ExamElement` fields: string `type` and string `content`, alongside generic element bounds. There is no dedicated geometry object/model in the inspected document schema.
+
+**Finding:** Primitive geometry authoring and display code exists, but authoring is located in an unconnected tools page, while the editor separately knows how to display previously stored geometry payloads. This is partial functionality, not an integrated or independently owned E4 engine.
+
+## 3. Boundaries and relationships
+
+### E4 ↔ E1 — geometric content versus page workspace
+
+- E1 owns page bounds, page-space placement, camera/viewport transforms, page-level selection, and canvas interaction with document elements.
+- E4 owns the internal geometric objects and geometry-specific editing/manipulation within the geometric content.
+- E1 positions and presents E4 output as a document element; it must not reimplement geometric object semantics.
+- E4 does not own page coordinates, camera state, page navigation, or the containing document element's page-level transform.
+- The current implementation has not yet established this clean separation: its geometry authoring gesture handling is embedded in the tools page, while the editor's display painter is separately embedded in the editor source.
+
+### E4 ↔ E2 — geometric objects versus ordinary text
+
+- E2 owns ordinary textual content, including text labels or explanatory prose.
+- E4 owns geometric objects and their internal geometric representation.
+- A textual description of a shape remains E2 content; the geometric object itself belongs to E4.
+- E4 must not become a general-purpose text editor.
+
+### E4 ↔ E3 — distinct content domains
+
+- E3 owns mathematical expressions and matrix objects.
+- E4 owns geometric objects and geometry-specific manipulation.
+- Mathematical notation appearing in explanatory prose or attached as an expression remains within the relevant E2/E3 responsibility; it does not transfer ownership of the geometric object to E3.
+- A shared visual location or a mathematical relationship between a figure and an expression does not merge the two engine responsibilities.
+
+### E4 ↔ E5 — distinct content domains
+
+- E4 owns geometric objects.
+- E5 owns chemical expressions and reaction content.
+- Their placement in the same current tools page is only a UI grouping and does not create shared domain ownership.
+
+### E4 ↔ E7 — geometric content versus exam/question semantics
+
+- E7 owns logical question identity, grouping, ordering, numbering, question metadata, and exam rules.
+- E4 owns the geometric object content embedded in or associated with a question.
+- E7 may request geometric content layout within a question's available area, but must not reimplement geometry-specific editing.
+- E4 must not determine question numbering, marks, grouping, ordering, or exam validation.
+
+### E4 ↔ Document Core
+
+- Document Core remains the sole authority for accepted document state, schema/revisions, and commit acceptance.
+- E4 reads the relevant document snapshot and emits geometry-edit intents or results through the Core boundary.
+- E4 must not directly mutate canonical document state or write SQLite.
+- Geometry editing previews may be transient; accepted geometry becomes part of the document only through the shared commit path.
+
+### E4 ↔ Export / Print
+
+- Export / Print owns output-document assembly and print orchestration.
+- E4 supplies geometry content and its render capability to output consumers.
+- E4 does not own PDF creation, export lifecycle, or print orchestration.
+
+## 4. Architectural placement
+
+E4 is a **content engine** alongside E2, E3, E5, and E6. It is neither the page/workspace engine (E1), nor the owner of exam/question semantics (E7), nor the canonical document authority (Document Core).
+
+Its position is between geometric content requested by question/document composition, canonical state governed by Document Core, and visual presentation performed by E1 or shared output consumers. E4 owns the geometric object, not the containing question, page, document, or output file.
+
+## 5. E4 conclusion
+
+**Target responsibility:** a reusable Geometry Engine responsible for geometric object representation, geometry-specific editing/manipulation, and render output.
+
+**Current state:** a primitive-shape authoring implementation exists in `ExamToolsPage`, but that page is not connected to the inspected production editor path. The editor can render previously stored `geometry` element payloads by scaling their source drawing coordinates to the element's display size. Geometry is stored through generic `ExamElement.type/content` fields rather than a dedicated geometry model.
+
+**Architectural gap:** current geometry capabilities are split between an unconnected authoring tool and a separate editor-side display painter. There is no integrated E4 boundary governing the full authoring-to-document lifecycle, and the document model does not express geometric content as a dedicated typed domain object.
+
+**Disposition:** E4's architectural role and principal boundaries are identified for the engine map. This does not approve advanced geometry scope, a detailed geometry contract, library choice, implementation sequence, or code changes.
+
+## 6. Source evidence reviewed
+
+Production source on `main`:
+
+- `lib/features/editor/exam_tools_page.dart` — `_Shape`, `geoStart()`, `geoUpdate()`, `geometryView()`, `finishGeometry()`, and `_Painter`.
+- `lib/features/editor/exam_editor_page.dart` — `_elementContent()` geometry rendering branch and `_GeometryElementPainter`.
+- `lib/models/exam_document.dart` — generic `ExamElement.type/content` representation and document serialization.
+- `lib/features/exams/exam_home_page.dart` and `lib/app/exam_editor_app.dart` — production navigation path into the editor.
+
+No production files were changed and no new tests were run as part of this research.
