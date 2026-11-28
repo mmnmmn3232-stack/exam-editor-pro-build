@@ -1242,3 +1242,48 @@ What remains open:
 4. Reconcile the embedded archive changelog and the current pub.dev changelog.
 
 **Disposition:** This round extends the negative evidence but does not close the XObject-fix investigation. Do not claim the fix is absent from the entire archive; only that it has not been located in the paths and source regions reviewed. No production code, dependencies, tests, CI workflows or APK artifacts were changed or run.
+
+---
+
+## 28. Syncfusion 35.1.46 — exact font-structure comparison against 35.1.37 — 2026-11-28
+
+### 28.1 Scope
+
+This round closed the comparison of:
+
+`lib/src/pdf/implementation/exporting/pdf_text_extractor/font_structure.dart`
+
+The purpose was to determine whether changes in font decoding or character mapping could explain the reported Form-XObject text-extraction crash. No production source, dependency, test, CI workflow or APK was changed or run.
+
+### 28.2 Source identity and comparison method
+
+- 35.1.46 source: extracted directly from the previously supplied `syncfusion_flutter_pdf-35.1.46.tar.gz` archive. The archive SHA-256 remains `8cf8b990ad2ffc1e590c2ce4f0b3ef8f425213abd53d4c14cc2587d178d1fd87`.
+- 35.1.37 baseline: Syncfusion Flutter Widgets repository, commit `a84a529594d65613e91231778199d0d1c5de3bed`, path `packages/syncfusion_flutter_pdf/lib/src/pdf/implementation/exporting/pdf_text_extractor/font_structure.dart`.
+- The archive file uses CRLF line endings. After normalizing line endings, its Git blob SHA-1 is `cdcc21f5bbf1362d9f924c667c49c7210541de90`, exactly matching the 35.1.37 source blob.
+- A second content check compared 21 consecutive 250-line blocks after newline normalization; all 21 blocks matched.
+
+### 28.3 Result
+
+The two versions of `font_structure.dart` are content-identical after line-ending normalization. There are no source changes in this file between the inspected 35.1.37 baseline and the supplied 35.1.46 archive.
+
+Accordingly, this file contains no 35.1.46 change that can be identified as the reported Form-XObject fix. This closes only the hypothesis that the fix was introduced in `font_structure.dart`; it does not establish that the fix is absent from other files or from the package as a whole.
+
+### 28.4 Impact classification
+
+| Investigated area | Difference between versions | Form-XObject relevance |
+|---|---|---|
+| Font object/descriptor structure and initialization | None | No new font-object handling attributable to Form XObjects |
+| Encoding and Differences mapping | None | No new encoding fallback or mapping behavior |
+| CMap and ToUnicode processing | None | No new character-code-to-Unicode behavior |
+| CID/GID mapping | None | No new CID/GID resolution behavior |
+| Glyph widths and default widths | None | No new glyph-width fallback behavior |
+| Hexadecimal/character decoding and mapping tables | None | No new decoding path |
+| Error handling and cleanup in this file | None | No new XObject-specific exception recovery or cleanup boundary |
+
+### 28.5 Evidence disposition
+
+**Closed:** the 35.1.37 and 35.1.46 `font_structure.dart` contents are identical after CRLF-to-LF normalization. The earlier hypothesis that this file contains the intervening font-structure change is rejected.
+
+**Still open:** the executable location of the reported XObject crash fix. The investigation must continue through other source files; no package adoption or architecture approval follows from this result.
+
+No production code, dependencies, tests, CI workflows or APK artifacts were changed or run.
