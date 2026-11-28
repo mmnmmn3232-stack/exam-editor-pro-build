@@ -1535,3 +1535,92 @@ Outstanding gaps include:
 10. Device-level verification for editing, keyboard/focus, Arabic RTL, long questions, and multi-page redistribution.
 
 **Disposition:** E7 research findings are recorded. This does not approve an execution order, close the Document Core contract, authorize production changes, or close the two marks issues. The seven-engine investigation remains the prerequisite before any execution-order decision.
+
+---
+
+# Cross-engine architecture review — incremental findings
+
+**Review status:** in progress. This section records cross-engine findings as they are verified. It does not alter the individual E1–E7 research conclusions, approve an execution order, or authorize implementation.
+
+## Review entry 01 — compound page-resize and question-reflow transaction
+
+**Inspected baselines**
+- E1–E7 research and production source: `phase-2-engine-map`.
+- Document Core progress/contract record: `architecture/modular-editor-foundation`.
+- The branches are intentionally kept distinct; findings from one are not silently attributed to the other.
+
+### 1. What the Document Core contract already guarantees
+
+The Core progress record states that Document Core is the sole owner of accepted document state; persistent mutations must pass through its contract; a modification is accepted in full or rejected in full; and temporary previews do not enter accepted state before successful commit.
+
+It also records the agreed Persist-Then-Publish principle: construct a candidate state, validate it, persist it atomically in SQLite, then publish the accepted revision. The six explicitly approved principles include Recovery on Startup, Revision Control, Revision Conflict, a single Commit Coordinator, Publication Barrier, and Request ID.
+
+**Implication:** the existing all-or-nothing guarantee is broad enough in principle to cover a candidate document containing both new page dimensions and the corresponding redistributed question layout. This is a compatibility inference from the approved guarantee, not evidence that a compound command payload or implementation already exists.
+
+### 2. What the current editor actually does
+
+On `phase-2-engine-map`, `ExamEditorPage._edit()`:
+1. collects fragments belonging to a logical question using `questionGroupId` (falling back to element ID);
+2. reconstructs the logical question and orders questions;
+3. measures the edited question and rebuilds the page allocations;
+4. replaces the local `_pages` state in `setState`;
+5. marks the editor dirty and calls `_save()`.
+
+The current reflow uses fixed layout values, including the question start position, available page end, question width/gap, and a three-page limit. The measured height is computed by `QuestionLayout.measureHeight()` using Flutter `TextPainter`, with side-label heights measured separately in the editor.
+
+The current production path therefore combines question editing, layout/reflow, local document mutation, and persistence orchestration inside the editor. It does not demonstrate a Core-mediated compound request or an atomic commit across a page-size change and the dependent reflow.
+
+### 3. Identity and persistence observations
+
+- `ExamDocument` serializes a list of `ExamPage` objects and sheet settings.
+- `ExamPage` stores width, height, imported-PDF status, and elements, but the inspected model has no stable page ID.
+- `ExamElement` stores an element ID, optional `questionGroupId`, and segment index/count. These fields can preserve logical question grouping across visual fragments, but they do not establish stable page identity.
+- The current `_buildQuestionSegments()` path keeps the logical question intact on one page and returns one segment; the presence of continuation fields in the model is not proof that production multi-page question segmentation is implemented.
+- The page reflow rebuilds the page element lists and serializes the resulting document. No explicit persisted Page Flow plan, source/target revision pair, or stable page-identity mapping is represented in the inspected model.
+
+**Finding:** logical question identity has a partial representation; stable page identity and a revision-bound layout result are not established by the inspected production model.
+
+### 4. E2 measurement dependency
+
+The inspected `QuestionLayout` is a local helper, not an independently owned Text Engine service. It measures the complete text at a supplied width and typography using `TextPainter`. The editor separately measures the right and left side labels and chooses the larger height.
+
+Consequently, Page Flow currently depends on E2-like measurement behavior, but the measurement contract is not yet a reusable E2 boundary. A future layout result must make clear which text/layout inputs and available width produced its measurements; otherwise a font, style, width, or measurement change can invalidate the pagination result.
+
+The stored element height is part of the serialized model, while the measurement procedure is currently recalculated by editor code. The contract has not yet specified whether height is authoritative persisted geometry or a derived/cacheable layout value.
+
+### 5. Architectural conclusion — supported versus unresolved
+
+**Supported by existing agreements**
+- A complete candidate document can be the unit of all-or-nothing Core acceptance.
+- The accepted result must be persisted before publication and assigned a new Revision.
+- E7 owns logical question identity and exam/question semantics; E1 owns page-space geometry and workspace behavior; E2 supplies text measurement/layout behavior.
+- Page Flow is a coordinating responsibility across these boundaries, not evidence for an eighth engine.
+
+**Not yet specified or proven**
+1. The shape of a compound modification request that includes page dimensions, affected question identities, and the resulting placements.
+2. Whether Page Flow is calculated by a dedicated coordinator/service and how it receives E2 measurements and E7 constraints.
+3. Stable Page ID and the mapping of question/element identities to pages after reflow.
+4. Whether the full reflow result is committed as one document candidate and one Revision, including the failure behavior if measurement or validation fails.
+5. Whether element height is canonical persisted geometry or derived layout data, and how measurement inputs/versioning invalidate it.
+6. How the request detects stale layout inputs or a changed Base Revision before commit.
+
+### 6. Undo/Redo implications — open, not approved
+
+The Core progress record does not establish an approved Undo/Redo contract. It explicitly leaves the need for durable edit history open and rejects assuming Event Sourcing without a demonstrated requirement. The inspected production path also does not provide a Core-mediated history mechanism.
+
+For the compound operation, the required invariant to investigate is that a user-visible page resize plus its dependent question reflow must not be undone as unrelated partial changes. Undo would need to restore a coherent prior document state—including page dimensions, page allocations, question identity, element geometry, and mark associations—and submit that restoration through the same Core acceptance path as a new revision. Redo would similarly reapply the coherent logical operation against a valid current revision.
+
+This is a derived consistency requirement for the future contract, not an assertion that Undo/Redo or a particular history architecture has been approved.
+
+### 7. Evidence boundary and next investigation
+
+Sources inspected:
+- `lib/features/editor/exam_editor_page.dart` — `_edit()`, logical-question reconstruction, measurement, segment creation, page reflow, and save path.
+- `lib/features/editor/question_layout.dart` — text-height measurement helper.
+- `lib/models/exam_document.dart` — `ExamDocument`, `ExamPage`, and `ExamElement` serialization.
+- `docs/architecture/ARCHITECTURE_PROGRESS.md` on `architecture/modular-editor-foundation` — accepted Core guarantees and open contract details.
+
+No production code, tests, database schema, or engine-specific research sections were changed. No tests were run.
+
+**Next:** inspect the Document Core request/commit/revision contract in greater detail and trace the page-dimension mutation path (if present) before deciding whether the compound request can be expressed without violating E1/E2/E7 ownership. Then examine how marks and question identity survive that same reflow and what a single logical Undo/Redo unit would have to preserve.
+
