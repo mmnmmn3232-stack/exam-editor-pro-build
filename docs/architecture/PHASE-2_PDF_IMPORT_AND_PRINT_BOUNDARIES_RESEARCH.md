@@ -1764,3 +1764,59 @@ The `PdfPageResources.add` implementation preserves the first value for a key ra
 **Still open:** the page-content acquisition path and page dictionary/resource resolution, including inherited page attributes and the actual stream source passed into the parser. The next comparison target is `pdf_page.dart`, followed by any remaining stream-reader/decompression helper that the Form path demonstrably invokes.
 
 No production code, dependency, test, CI workflow or APK artifact was changed or run.
+
+---
+
+## 38. Syncfusion 35.1.46 — exact PdfPage comparison against 35.1.37 — 2026-11-28
+
+### 38.1 Scope
+
+This round compared the page implementation and helper:
+
+`lib/src/pdf/implementation/pages/pdf_page.dart`
+
+The review focused on loaded-page MediaBox/CropBox sizing, inherited page attributes, Rotate resolution, page resource inheritance, content-stream decompression during resource recovery, and mutations of the page dictionary/resource state that may affect later extraction.
+
+### 38.2 Source identity and exact comparison
+
+- 35.1.46 source: extracted from the supplied `syncfusion_flutter_pdf-35.1.46.tar.gz` archive, previously verified with SHA-256 `8cf8b990ad2ffc1e590c2ce4f0b3ef8f425213abd53d4c14cc2587d178d1fd87`.
+- Raw extracted file size: 42,555 bytes.
+- Raw extracted file SHA-256: `19c5c517d6877b2aeee58cb8bdcb8e2e5beabf840f0ab21c50032ca5c14ee556`.
+- After CRLF-to-LF normalization, the computed Git blob SHA-1 is `8d72c1fd66533d8e5b7bbf1f7cfdf10b232c32a4`.
+- 35.1.37 baseline: Syncfusion Flutter Widgets repository, commit `a84a529594d65613e91231778199d0d1c5de3bed`, path `packages/syncfusion_flutter_pdf/lib/src/pdf/implementation/pages/pdf_page.dart`. Its Git blob SHA-1 is also `8d72c1fd66533d8e5b7bbf1f7cfdf10b232c32a4`.
+
+**Result:** exact Git blob match after line-ending normalization. No page implementation change exists in this file between the inspected versions.
+
+### 38.3 Relevant page geometry and inheritance behavior in both versions
+
+- For a loaded page, `PdfPage.size` obtains CropBox and MediaBox through `dictionary.getValue(property, parent)`; CropBox takes precedence when it is an array. It computes width/height from the first four array entries using direct index access and `PdfNumber` casts.
+- Page rotation is resolved separately by `_obtainRotation`, which walks the page dictionary and parent dictionaries for `/Rotate`, dereferences a reference holder when present, adjusts negative values by adding 360, then maps the integer quotient by 90 to the supported 0/90/180/270 enum values.
+- `PdfPageHelper.getResources` handles loaded-page resource dictionaries. When resources are missing or need rechecking, it constructs a `PdfResources` object and attempts to recover resources from the parent page dictionary.
+- In one parent-resource recovery branch, when an XObject resource dictionary is present, it dereferences the page Contents entry and calls `decompress()` on each content stream in a Contents array, or on the single Contents stream, before replacing the XObject entry with a new empty dictionary and calling `setResources`.
+- In another branch, the helper resolves the page resource dictionary through the cross table and checks whether its reference matches the parent resource reference before reusing it.
+
+### 38.4 Classification
+
+| Page area | Observed implementation | Version difference | Form-XObject significance |
+|---|---|---|---|
+| MediaBox/CropBox | CropBox is preferred when available; otherwise MediaBox is used; coordinates are read from array entries | None | No new page-box parsing or geometry behavior |
+| Rotate inheritance | Walks page/parent dictionaries and resolves Rotate references | None | No new inherited rotation behavior |
+| Rotation normalization | Negative angle adjustment and integer division by 90 map to supported quarter-turn values | None | No new handling of unusual rotation values |
+| Resource inheritance | Attempts to recover missing/empty page resources from the parent page | None | No new page-resource inheritance behavior |
+| Content stream decompression | In the specified parent-resource recovery branch, decompresses page Contents streams before resetting the XObject resource entry | None | No new content-stream recovery or decompression order |
+| Dictionary/resource mutation | Replaces or reuses resource dictionaries and calls `setResources` in the existing branches | None | No new mutation/restore behavior |
+| Unexpected values | Direct array indexing, casts and non-null assertions remain in page-box/resource paths; no new local recovery boundary | None | No new defensive handling of malformed page geometry/resources |
+
+### 38.5 Evidence interpretation
+
+This file does not contain a 35.1.46 change to page geometry, Rotate inheritance, or page-resource recovery. The resource-recovery branch that decompresses page Contents is present in both versions. Its effect on the Form-XObject failure must be evaluated only in the actual branch conditions and with the page/resource dictionary shape of the affected document.
+
+The geometry observations do not establish conformance to every ISO 32000 page-box/rotation case. They record the behavior of this implementation only. In particular, the use of direct array indices/casts and the integer division used for rotation mapping are unchanged source behaviors, not proof of a failure on valid input.
+
+### 38.6 Evidence disposition
+
+**Closed:** `pdf_page.dart` is content-identical between 35.1.46 and 35.1.37 after line-ending normalization. The page-box, rotation-inheritance and page-resource recovery implementation contains no intervening version delta.
+
+**Still open:** the precise caller and conditions under which the page-resource recovery branch runs, and the remaining stream-reader/decompression helper used by Form streams. The investigation must now follow the actual resource and stream call chain rather than infer a fix from unchanged page-level code.
+
+No production code, dependency, test, CI workflow or APK artifact was changed or run.
