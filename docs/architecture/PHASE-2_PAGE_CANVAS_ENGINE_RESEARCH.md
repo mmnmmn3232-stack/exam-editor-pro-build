@@ -2451,3 +2451,63 @@ Accordingly, the target authority boundary is conceptually consistent, but its c
 
 **Conclusion:** cross-engine participation does not dilute domain ownership or create competing document authorities. Each engine validates its own domain; the change coordinator orchestrates; Document Core alone accepts the combined document state; persistence stores the accepted result. The source demonstrates several real cross-engine workflows but not this shared acceptance pipeline.
 
+
+
+## Review entry 13 — Phase 2 investigation direction and architecture-map closure scope
+
+**Purpose:** preserve the latest project-level decisions and reset the immediate investigation path around the original Phase 2 objective: produce a correct, complete, internally consistent architecture map. This entry does not reopen settled E1–E7 findings and does not approve implementation.
+
+### 1. Governing objective
+
+The primary objective of this investigation remains the design and validation of a correct Phase 2 architecture map. The map must establish:
+- the required engines and shared systems, and their correct architectural placement;
+- ownership boundaries for responsibilities and data;
+- cross-engine relationships, dependencies, and authority limits;
+- missing, duplicated, misplaced, or ownerless responsibilities;
+- whether the resulting architecture is coherent enough to serve as the basis for later implementation planning.
+
+The objective is the architecture map itself—not the production of a large contract inventory.
+
+### 2. Immediate next step: Architecture Map Closure Review
+
+The next investigation step is **Phase 2 — Architecture Map Closure Review**. It must assess the existing map against five questions:
+
+1. Is the classification of E1–E7 and the shared systems complete?
+2. Does every architectural responsibility have one clear owner, without conflicting or duplicated authority?
+3. Are the relationships and dependencies between engines and shared systems clear and directionally consistent?
+4. Are any required responsibilities missing, or any shared systems incorrectly placed or unnecessary?
+5. Is the map sufficiently coherent and stable to be translated into implementation planning without reopening its foundational architectural decisions?
+
+This is a review of the architecture map against the evidence already recorded in this investigation. Previously settled findings should not be reopened without new source evidence or a demonstrated contradiction.
+
+### 3. Explicit sequencing boundary
+
+The following sequence is retained:
+
+1. Complete and validate the architecture map.
+2. Record and resolve any remaining map-level classification, ownership, or dependency gaps.
+3. Only after the map is accepted, derive the necessary detailed contracts and implementation plan.
+
+A proposed contract inventory is not itself an approved architecture map and must not drive the current investigation. The earlier proposed list of contracts and its dependency discussion remain exploratory material only; they are not approved deliverables, component decisions, or an implementation sequence.
+
+### 4. Scope restrictions during closure review
+
+Until the architecture map is accepted:
+- do not draft or approve APIs, schemas, command payloads, event protocols, or detailed contract specifications;
+- do not begin production implementation or select an execution order;
+- do not add an engine beyond E1–E7;
+- do not introduce a shared component merely because it could solve an implementation problem; first establish its architectural necessity, responsibility, and correct placement;
+- do not treat unresolved implementation mechanisms as proof that a new standalone system is required;
+- do not modify production code, tests, or dependencies as part of this architecture-map review.
+
+### 5. Preserved decisions and exclusions
+
+All previously recorded E1–E7 responsibility boundaries, Document Core authority, Command & History orchestration role, Persistence role, PDF & Print classification, and cross-engine ownership principles remain in force unless new evidence demonstrates a contradiction.
+
+The two previously preserved marks/grades issues remain recorded and explicitly outside this investigation step. They must not be reopened or repaired independently during the architecture-map closure review.
+
+### 6. Status
+
+This entry records the agreed direction and scope for the next review. It does **not** declare the architecture map closed, does not claim that all five closure questions have been passed, and does not approve contracts, APIs, implementation, or execution order.
+
+**Conclusion:** return the work to its governing objective: validate and complete the Phase 2 architecture map first. Detailed contracts and implementation planning follow only after that map is accepted.
