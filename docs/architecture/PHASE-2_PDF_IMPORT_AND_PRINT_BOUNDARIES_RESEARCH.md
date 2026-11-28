@@ -2059,3 +2059,52 @@ The source contains bounds- and state-sensitive operations, including indexing t
 **Still open:** the directly used `InBuffer` input-bit reader and `DecompressedOutput` output/back-reference buffer. These helpers determine how compressed input bits are supplied and how decoded literals/back-references are materialized; they should be compared independently before closing the Deflate helper branch.
 
 No production code, dependency, test, CI workflow or APK artifact was changed or run.
+
+---
+
+## 44. Syncfusion 35.1.46 — exact InBuffer comparison against 35.1.37 — 2026-11-28
+
+### 44.1 Scope
+
+This round compared the bit/byte input buffer consumed by `HuffmanTree` and the Deflate inflater:
+
+`lib/src/pdf/implementation/compression/deflate/in_buffer.dart`
+
+The review covered input-window setup, bit availability and loading, bit extraction, copying buffered bytes to output, input exhaustion, bit skipping, and byte-boundary alignment.
+
+### 44.2 Source identity and exact comparison
+
+- 35.1.46 source: extracted from the supplied `syncfusion_flutter_pdf-35.1.46.tar.gz` archive, previously verified with SHA-256 `8cf8b990ad2ffc1e590c2ce4f0b3ef8f425213abd53d4c14cc2587d178d1fd87`.
+- Raw extracted file size: 2,967 bytes.
+- Raw extracted file SHA-256: `2ae50c41f6e76a12d944071c5047c95d84992a1671f51e54e1505c4f1cc820e6`.
+- After CRLF-to-LF normalization, the computed Git blob SHA-1 is `1556447df8b38fd96f261f02bd260799b4f90f64`.
+- 35.1.37 baseline: Syncfusion Flutter Widgets repository, commit `a84a529594d65613e91231778199d0d1c5de3bed`, path `packages/syncfusion_flutter_pdf/lib/src/pdf/implementation/compression/deflate/in_buffer.dart`. Its Git blob SHA-1 is also `1556447df8b38fd96f261f02bd260799b4f90f64`.
+
+**Result:** exact Git blob match after line-ending normalization. No source delta exists in `in_buffer.dart` between the inspected versions.
+
+### 44.3 Functional classification
+
+| Buffer area | Observed implementation | Version difference | Form-XObject relevance |
+|---|---|---|---|
+| Input window | `setInput` stores the supplied list and sets the begin/end offsets from the caller's offset and length | None | No new input-window validation or ownership behavior |
+| Bit availability | `availableBits` loads up to two bytes when the current bit count is below the requested count, then reports whether enough bits are available | None | No new bit-refill behavior |
+| 16-bit lookahead | `load16Bits` fills the bit buffer up to 16 bits when input bytes remain and returns the current buffer | None | No new lookahead behavior |
+| Bit extraction | `getBits` applies a generated mask, shifts the bit buffer, and reduces the buffered-bit count; returns `-1` when refill cannot satisfy the request | None | No new incomplete-input result |
+| Output copy | `copyTo` first drains buffered bits as bytes, then copies directly from the remaining input window subject to loop bounds | None | No new copy or output-boundary behavior |
+| Input exhaustion | `_needsInput` compares begin and end offsets | None | No new end-of-input semantics |
+| Bit alignment | `skipBits` removes a requested number of bits; `skipByteBoundary` discards the remainder to the next byte boundary | None | No new alignment behavior |
+| Validation and exception surface | The class uses nullable-buffer non-null assertions and does not validate the supplied offset/length or every requested bit count locally | None | No new defensive checks or local exception boundary |
+
+### 44.4 Evidence interpretation and risk notes
+
+`InBuffer` is the bit-oriented input adapter used by the Deflate decoder. It supplies bytes to Huffman symbol decoding and exposes the available-bit count that determines whether a symbol can be completed. It does not inspect PDF dictionaries, select stream filters, or interpret Form XObject semantics.
+
+The implementation has caller-dependent assumptions: the supplied buffer and offsets must be coherent, bit requests must fit the refill strategy, and output capacity must be sufficient for the buffered-byte copy path. The first loop in `copyTo` writes through `output!` without the later direct-copy loop's explicit output-length condition. These are static boundary observations, not evidence that the Form-XObject failure is triggered by valid input. All observed behavior is unchanged between the inspected versions.
+
+### 44.5 Evidence disposition
+
+**Closed:** `in_buffer.dart` is content-identical between 35.1.46 and 35.1.37 after line-ending normalization. The Deflate input-bit buffer contains no intervening change that explains the reported Form-XObject fix.
+
+**Still open:** `DecompressedOutput`, which owns the output buffer and Deflate back-reference copying. It is the remaining directly coupled helper identified by the current Huffman/Inflater call chain and should be compared next.
+
+No production code, dependency, test, CI workflow or APK artifact was changed or run.
