@@ -1010,3 +1010,136 @@ Section 22.3 records the state observed while run 233 was still in progress. Sub
 The workflow file at that commit still contained active `Build APK` and `Upload APK` steps. This later run supersedes the earlier “upload pending / no artifact yet” observation in Section 22.3. It confirms that the no-APK-upload restriction was not implemented in the research-branch workflow at that commit.
 
 The run log still does not print the selected `pdfx` or `syncfusion_flutter_pdf` versions. The APK artifact therefore does not close package-version provenance. This correction is historical evidence only; no artifact was downloaded, no workflow was rerun, and no CI file was modified during this research update.
+
+
+---
+
+## 26. Syncfusion Flutter PDF 35.1.46 — uploaded archive inspection and 35.1.37 source comparison — 2026-11-28
+
+### 26.1 Archive receipt, identity and integrity
+
+The user supplied `syncfusion_flutter_pdf-35.1.46.tar.gz` after downloading it from the official pub.dev archive URL previously provided in this investigation, and explicitly confirmed that the file was sent without modification.
+
+The received file was readable as a gzip-compressed TAR archive:
+
+| Property | Observed value |
+|---|---|
+| Filename | `syncfusion_flutter_pdf-35.1.46.tar.gz` |
+| Size | 924,624 bytes |
+| SHA-256 | `8cf8b990ad2ffc1e590c2ce4f0b3ef8f425213abd53d4c14cc2587d178d1fd87` |
+| TAR members | 470 |
+| Top-level entries | `CHANGELOG.md`, `LICENSE`, `README.md`, `analysis_options.yaml`, `example/`, `lib/`, `pubspec.yaml`, `syncfusion_flutter_pdf.iml` |
+| Archive readability | Opened successfully; member list and target files extracted |
+
+The archive's `pubspec.yaml` declares:
+- package: `syncfusion_flutter_pdf`
+- version: `35.1.46`
+- Dart SDK: `^3.7.0`
+- Flutter SDK: `>=3.35.1`
+- dependency `syncfusion_flutter_core: ^35.1.46`
+
+The SHA-256 above is the hash of the exact file received and inspected. It is not represented as a publisher-published checksum; an independent comparison against a publisher-provided archive digest has not been obtained.
+
+### 26.2 Changelog discrepancy — corrected interpretation
+
+The archive's own `CHANGELOG.md` places the following bug statement under **35.1.46 (11/11/2026)**: text extraction could fail for certain PDF XObjects and cause `PdfTextExtractor` to crash.
+
+The current publisher changelog page instead states **“No changes”** for 35.1.46. The same XObject-crash statement appears on that publisher page under **34.2.4 (08/18/2026)**.
+
+This is a real discrepancy between the received archive's embedded changelog and the current publisher changelog page. It is not evidence that the user modified the file: the user confirmed direct download from the supplied official archive URL without modification. Nor does the discrepancy alone establish archive tampering or invalidate the package bytes. Record it as a publisher/archive metadata inconsistency requiring clarification, not as proof of non-authenticity.
+
+Publisher reference:
+- [Current pub.dev changelog](https://pub.dev/packages/syncfusion_flutter_pdf/changelog)
+
+### 26.3 Exact source files inspected
+
+The following files were extracted from the received archive and inspected:
+
+| File | Archive bytes | Archive lines | Local Git-blob SHA-1 |
+|---|---:|---:|---|
+| `lib/src/pdf/implementation/pages/pdf_page.dart` | 42,555 | 1,126 | `2b790d9ef91bf63c503103e4337b4aac8a20a519` |
+| `lib/src/pdf/implementation/exporting/pdf_text_extractor/pdf_text_extractor.dart` | 87,933 | 2,397 | `390736c92abc1ae28c868e32f4a45023827f7e5c` |
+| `lib/src/pdf/implementation/exporting/pdf_text_extractor/xobject_element.dart` | 9,237 | 279 | `e5add6e1465be06e1bde398eca72b58607228d43` |
+
+The local Git-blob hashes are content identifiers computed from the extracted file bytes using Git's blob hashing format. They are not publisher signatures.
+
+### 26.4 Comparison baseline: public GitHub snapshot declaring 35.1.37
+
+The corresponding files were fetched from the public `syncfusion/flutter-widgets` repository at commit:
+
+`a84a529594d65613e91231778199d0d1c5de3bed`
+
+At that commit, `packages/syncfusion_flutter_pdf/pubspec.yaml` declares version **35.1.37**. Therefore this is a source comparison baseline for 35.1.37, not a substitute for a 35.1.46 Git tag or publisher source snapshot.
+
+| File | 35.1.37 GitHub blob SHA | 35.1.37 lines | Comparison result |
+|---|---|---:|---|
+| `pdf_page.dart` | `8d72c1fd66533d8e5b7bbf1f7cfdf10b232c32a4` | 1,127 | Different file bytes; inspected page geometry/rotation paths retain the same behavior |
+| `pdf_text_extractor.dart` | `96ffc6e61ac5f52afdd1c78ae96bd7b0b274d533` | 2,398 | Different file bytes; inspected crop/media offset, rotated text-bound and XObject-dispatch paths retain the same behavior |
+| `xobject_element.dart` | `2180a2e54196b18c5422eac6b0b57e76b1a68447` | 280 | Different file bytes; inspected Form-XObject parsing, resource, matrix and glyph-collection logic is materially the same |
+
+The different blob hashes and line counts prove that these are not byte-identical files. The focused source review did not establish that every difference is formatting-only, and no claim of full-file semantic identity is made. The findings below are limited to the inspected code paths.
+
+Source references:
+- [35.1.37 pdf_page.dart at inspected commit](https://github.com/syncfusion/flutter-widgets/blob/a84a529594d65613e91231778199d0d1c5de3bed/packages/syncfusion_flutter_pdf/lib/src/pdf/implementation/pages/pdf_page.dart)
+- [35.1.37 pdf_text_extractor.dart at inspected commit](https://github.com/syncfusion/flutter-widgets/blob/a84a529594d65613e91231778199d0d1c5de3bed/packages/syncfusion_flutter_pdf/lib/src/pdf/implementation/exporting/pdf_text_extractor/pdf_text_extractor.dart)
+- [35.1.37 xobject_element.dart at inspected commit](https://github.com/syncfusion/flutter-widgets/blob/a84a529594d65613e91231778199d0d1c5de3bed/packages/syncfusion_flutter_pdf/lib/src/pdf/implementation/exporting/pdf_text_extractor/xobject_element.dart)
+- [35.1.37 pubspec.yaml at inspected commit](https://github.com/syncfusion/flutter-widgets/blob/a84a529594d65613e91231778199d0d1c5de3bed/packages/syncfusion_flutter_pdf/pubspec.yaml)
+
+### 26.5 Page geometry and inherited attributes in the 35.1.46 archive
+
+Direct inspection of the archive's `pdf_page.dart` established:
+
+- `mediaBox` calls `dictionary.getValue(MediaBox, Parent)`; it therefore uses the page-tree Parent lookup when the key is not on the page dictionary.
+- `cropBox` uses the same Parent-aware lookup.
+- `size` prefers CropBox when present, otherwise MediaBox, and computes width/height from the four box coordinates.
+- `_calculateBounds` converts the two coordinate endpoints into a Flutter `Rect` using `width - x` and, when non-equal, `height - y`.
+- `_obtainRotation` searches the page dictionary and successive Parent dictionaries for `Rotate`, dereferences a reference holder, and defaults to zero when no value is found.
+- The rotation mapping handles the four enum values through integer division by 90. The inspected getter does not apply a rotation transform to the returned `size`.
+- A search across all 251 Dart files in the archive found no `UserUnit` or `User Unit` token.
+
+The inspected geometry/rotation code paths match the behavior observed in the 35.1.37 comparison source. No direct implementation of UserUnit scaling was found in the archive's Dart source. This is a source-search finding, not proof about behavior hidden in external/native dependencies (none was identified in these inspected paths).
+
+### 26.6 Text extraction and bounds in the 35.1.46 archive
+
+Direct inspection of `pdf_text_extractor.dart` established:
+
+- Glyph bounds are obtained from the renderer's glyph list and then passed through `_calculateBounds` when constructing `TextGlyph` and word bounds.
+- When CropBox is non-empty and differs from MediaBox, `_calculateBounds` subtracts CropBox.left from the x coordinate and adds CropBox.top to the y coordinate.
+- Otherwise, when MediaBox has a non-zero left or top origin, it subtracts MediaBox.left and adds MediaBox.top.
+- The extractor has explicit branches for rotated glyph/text bounds at 90 and 270 degrees; line preparation also has dedicated 90/270 handling.
+- Page rotation is read through the page object and used in glyph grouping and bound calculations. The inspected code does not show UserUnit being applied to glyph coordinates, word bounds or line bounds.
+
+The corresponding inspected 35.1.37 methods contain the same CropBox/MediaBox offset strategy and the same rotation-specific branches. This establishes continuity of those inspected behaviors, not a complete semantic diff of the entire extractor file.
+
+### 26.7 Form XObject extraction path
+
+Direct inspection of `xobject_element.dart`, together with the archive's `image_renderer.dart` and `pdf_text_extractor.dart`, established the following path:
+
+1. `XObjectElement.render` accepts a Form XObject whose dictionary is a stream, decompresses the stream and parses its content records.
+2. `renderTextElement` parses the Form stream, obtains the Form's local resources, and loads font and nested Form resources.
+3. If a Form `Matrix` array is present, the code reads its six coefficients and applies translation, scaling and a rotation estimate to the graphics object.
+4. It composes the Form matrix with the parent current transformation matrix, runs an `ImageRenderer`, collects rendered glyphs and text elements, and restores the parent transformation matrix.
+5. The main text extractor dispatches the PDF `Do` operator to `_getXObject`, which resolves the named resource and recursively extracts text from Form content.
+
+The corresponding 35.1.37 source contains materially the same inspected flow. In particular, the inspected 35.1.46 methods do not show a new exception boundary around the Form-XObject extraction path. Examples of assumptions still visible in the code include:
+- `element.render(pageResources)!` in the extractor's Form-XObject path;
+- non-null assertions on graphics and the last graphics-object entry in `renderTextElement`;
+- non-null assertions when collecting the returned XObject glyph list.
+
+These are identifiable exception-sensitive operations, but static inspection alone does not establish that a particular valid or malformed PDF triggers them. More importantly, the three requested files do not reveal an obvious new defensive change that can be directly matched to the archive changelog's XObject-crash statement. The specific fix's implementation location and regression case therefore remain unresolved.
+
+### 26.8 Evidence disposition and remaining work
+
+| Question | Current evidence | Status |
+|---|---|---|
+| Was an archive supplied and readable? | User confirmed direct, unmodified download from the supplied pub.dev archive URL; 470 TAR members read | Verified as received |
+| Received archive SHA-256 | Calculated from the received bytes | Verified |
+| Does embedded pubspec identify 35.1.46? | `pubspec.yaml` says 35.1.46 | Verified |
+| Why does embedded changelog differ from publisher page? | Archive assigns XObject fix to 35.1.46; publisher page assigns it to 34.2.4 and says 35.1.46 has no changes | Discrepancy confirmed; cause unresolved |
+| Are the three 35.1.46 files byte-identical to 35.1.37? | Different content hashes and line counts | No |
+| Are the inspected page geometry and text-bounds paths behaviorally different? | Focused source review found the same logic in inspected paths | No difference identified in reviewed paths; full-file semantic diff remains open |
+| Is UserUnit implemented in Dart source? | No matches across 251 Dart files | No Dart implementation found |
+| Is the XObject crash fix visible in the three requested files? | Inspected extraction paths remain materially the same; no new obvious exception boundary | Not located |
+| Is exact 35.1.46 provenance cryptographically matched to a publisher digest? | No publisher checksum independently obtained | Open |
+
+**Disposition:** The exact archive acquisition blocker from Section 24 is resolved for the file supplied by the user, and its received-byte SHA-256 is now recorded. The source investigation is partially advanced, but the Syncfusion 35.1.46 source gap is **not fully closed**: the embedded changelog discrepancy, lack of an independent publisher digest, incomplete full-file semantic diff, and unlocated XObject fix remain open. Do not infer that 35.1.46 is byte-identical to 35.1.37, and do not attribute uninspected 35.1.37 behavior to 35.1.46. No package selection or architecture approval follows. No production code, tests, CI workflows or dependencies were changed or run.
