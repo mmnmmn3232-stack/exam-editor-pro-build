@@ -37,7 +37,7 @@ Each engine entry must contain:
 | Engine | Audit status | Level 1 | Level 2 | Level 3 | Evidence / open items |
 |---|---|---|---|---|---|
 | E1 — Page & Canvas | Initial functional audit drafted; owner review pending | Proposed | Proposed | Proposed for Phase 3 | Coordinate/unit/precision and PDF/text boundaries remain open; test execution evidence must be verified |
-| E2 — Text | Pending detailed audit | Pending | Pending | Pending | Research and RTL/PDF shaping addendum exist; contracts and evidence require reconciliation |
+| E2 — Text | Detailed audit and three owner decisions recorded; evidence closure pending | Proposed | Proposed | Proposed for Phase 3 | PoC execution, Android editing/IME, PDF parity and print evidence remain outstanding; technical choices remain open |
 | E3 — Mathematics & Matrix | Pending | Pending | Pending | Pending | Candidate research exists; runtime PoC gate remains |
 | E4 — Geometry | Pending | Pending | Pending | Pending | Research and intersection test matrix exist; robustness and SDK gates remain |
 | E5 — Chemistry | Pending | Pending | Pending | Pending | Research and bounded WebView PoC gate remain |
@@ -208,7 +208,7 @@ The Level 1/2 split, exact feature list, and closure criteria remain subject to 
 
 # 5. E2 — Text Engine
 
-**Audit status:** Detailed functional decomposition drafted; owner review and evidence closure pending.  
+**Audit status:** Detailed functional decomposition drafted; three specific owner decisions approved; full audit classification and evidence closure remain pending.  
 **Repository research baseline:** `PHASE-2_TEXT_ENGINE_RESEARCH.md` and `PHASE-2_TEXT_ENGINE_RTL_PDF_SHAPING_RESEARCH.md`.
 
 ## 5.1 Purpose and owned responsibilities
@@ -411,6 +411,97 @@ Open technical decisions:
 **Scope warning:** The existing Phase 2 roadmap records E2 as research, architectural contracts and PoC/evidence, with full production implementation assigned to Phase 3. This functional level classification does not silently amend that recorded scope. The relationship between Level 1/2 capability definitions and the approved Phase 2 implementation boundary must be reconciled explicitly before execution planning.
 
 
+
+## 5.8 Owner-approved decisions and PoC evidence register
+
+This section records the owner's decisions made during the E2 functional-audit review. These approvals settle the stated architectural direction and acceptance policy; they do not constitute a finalized serialized schema, production implementation authorization, package selection, or proof that any test has passed.
+
+### 5.8.1 Approved decision — TextBlock + TextRun model
+
+**Status: OWNER-APPROVED (conceptual contract; detailed schema remains open).**
+
+- Use **TextBlock** as the paragraph/content-block unit.
+- Use **TextRun** for contiguous inline text segments whose approved typographic properties differ.
+- Ordinary unformatted text should remain a single run where practical; do not split text per word or character without a functional need.
+- Keep the initial style/property set limited to approved product requirements.
+- The model must support the approved future requirement for character/span enlargement without requiring a fundamental model redesign.
+- Preserve Schema v1 read compatibility and use a versioned, non-destructive evolution/migration path.
+- Keep the canonical text model independent of Flutter widgets, Flutter Quill, Delta, and any particular renderer.
+
+**Important boundary:** This approves the TextBlock/TextRun architectural direction only. Exact field names, identifiers, run normalization, paragraph-direction storage/defaulting, style vocabulary, serialization shape and migration mechanics remain to be specified and reviewed. It does not approve REQ-TEXT-003 as a broader production rich-formatting feature.
+
+### 5.8.2 Approved decision — Minimum PoC editing acceptance set
+
+**Status: OWNER-APPROVED (11 mandatory PoC capabilities).**
+
+The PoC is not accepted on the basis of Arabic rendering alone. It must demonstrate an integrated editing and integrity path covering all eleven items:
+
+| # | Mandatory PoC capability | Required evidence |
+|---:|---|---|
+| 1 | Arabic and English text input | Insert and commit Arabic RTL and English LTR content |
+| 2 | Text editing and deletion | Insert, delete and replace without source corruption |
+| 3 | Caret navigation in mixed RTL/LTR text | Verify logical navigation and visible caret placement at script boundaries |
+| 4 | Selection, cut, copy and paste | Verify selected ranges and clipboard operations at mixed-script boundaries |
+| 5 | Diacritics handling | Preserve Arabic marks during input, editing, layout and serialization |
+| 6 | IME composition and keyboard switching | Verify composition, commit/cancel and language switching without loss or duplication |
+| 7 | Formatting a selected range | Apply an approved style to the intended range without changing adjacent/unselected text |
+| 8 | Undo and redo | Verify edit and supported formatting history across sequential operations |
+| 9 | Save and restore | Round-trip the structured text source, direction and supported styles |
+| 10 | Text measurement and line wrapping | Produce repeatable measurements and correct wrapping under constrained widths |
+| 11 | Document integrity across repeated editing | Prove no lost/duplicated characters, bidi corruption, diacritic loss, TextBlock/TextRun boundary corruption, or unexplained divergence between visible text and canonical source after repeated edit/save/restore cycles |
+
+**PoC acceptance rule:** all eleven capabilities are mandatory. A demonstration, source-code inspection, or test authored but not executed is not a pass. Results must identify the exact commit, device/runtime, test corpus, fonts and execution environment. Any failure or untested capability remains open; it must not be represented as accepted.
+
+### 5.8.3 Approved decision — Flutter/PDF measurement and output comparison
+
+**Status: OWNER-APPROVED (comparative method; numeric tolerances deliberately deferred).**
+
+- Flutter and PDF may use different internal rendering engines; a single shared renderer is not required.
+- Both paths must consume the same canonical text semantics and the same agreed reference corpus.
+- Compare text preservation, Arabic shaping and direction, diacritics, line count/wrapping, paragraph/line height, baselines, placement, clipping, font selection/fallback and relevant output behavior.
+- Record actual differences per corpus case and identify whether each difference affects visual fidelity, pagination, clipping, selectable/extractable text or physical print.
+- **Do not predefine numeric tolerance values before PoC measurements.** Establish proposed tolerances only after collecting repeatable measurements and analyzing their impact on exam layout and printing; then obtain owner approval.
+- Flutter preview success is not evidence of PDF correctness. PDF export success is not evidence of physical print fidelity.
+
+### 5.8.4 PoC and acceptance-test execution ledger
+
+The following status is the evidence state at the time these owner decisions were entered. It intentionally distinguishes test specification from execution.
+
+| Test/evidence group | Required status | Current register status | Result |
+|---|---|---|---|
+| Eleven mandatory PoC capabilities above | Must be implemented and executed against a shared corpus | Required; execution not established by this audit update | Not yet demonstrated |
+| Existing research-branch RTL PoC test | Verify exact commit and CI run before relying on it | Research note records CI run `44625494862` for commit `7b0be7bc406f83fd877bd1ae4941263f48fb625c` | Historical CI evidence only; does not establish all eleven capabilities or current-branch presence |
+| Physical Android editing, caret, selection and IME | Manual/device verification | No qualifying device evidence recorded | Not demonstrated |
+| Flutter/PDF corpus comparison | Execute after PoC; record per-case deltas | Required; no completed comparison evidence recorded | Not demonstrated |
+| PDF font embedding, extraction/selectability and shaping | PDF-level verification | No qualifying evidence recorded | Not demonstrated |
+| Physical printer output | Print verification where required by acceptance criteria | No qualifying printer evidence recorded | Not demonstrated |
+| Schema v1 compatibility and TextBlock/TextRun round-trip | Fixture-based automated tests and migration review | Required; no new execution result established here | Not demonstrated |
+
+**Evidence recording format for future runs:** test ID; test corpus/version; source commit SHA; CI run or device/runtime details; operating-system and Flutter/Dart versions; font files/versions; expected result; actual result; pass/fail; artifact/log reference; known limitations. Never overwrite an earlier result: append a dated run or link to its immutable evidence.
+
+### 5.8.5 Remaining open technical decisions
+
+The three owner decisions above are closed at the policy/direction level. The following implementation details remain open and must be resolved with evidence before the corresponding contract or PoC is considered complete:
+
+1. **TextBlock/TextRun schema:** exact fields, stable IDs, ordering, empty-run normalization, style vocabulary, block boundaries and serialization/version rules.
+2. **Paragraph direction:** whether direction is persisted per TextBlock/paragraph, deterministic defaulting for newly created paragraphs, and behavior when text is pasted or direction changes.
+3. **Editing implementation:** whether Flutter Native primitives meet all eleven PoC requirements; Flutter Quill remains a conditional challenger only if the native PoC exposes a justified gap. No editor package is approved by this register.
+4. **PDF shaping candidate:** `pdf_text_shaper` remains a PoC candidate only. SDK/FFI compatibility, licensing, font handling, bidi behavior, offline operation, file size and extraction/search behavior require verification. No PDF shaping dependency is approved.
+5. **Flutter/PDF tolerances:** numeric limits remain intentionally unset until measured PoC results and print-impact analysis are available.
+6. **Cross-renderer font policy:** exact bundled fonts, fallback order, metrics consistency and PDF embedding requirements remain to be specified and tested.
+7. **Phase boundary:** reconcile the functional Level 1/2 classification with the existing Phase 2 scope record (research, contracts and PoC/evidence; production implementation assigned to Phase 3). These decisions do not amend that scope.
+8. **Kashida behavior:** define the permitted behavior and verify source preservation, glyph joining and field-boundary safety in actual supported renderers.
+
+### 5.8.6 E2 disposition after owner review
+
+- TextBlock + TextRun conceptual model: **approved**.
+- Eleven mandatory PoC capabilities: **approved as acceptance requirements; execution not yet demonstrated**.
+- Flutter/PDF comparative validation method: **approved; numeric tolerances deferred pending measurements**.
+- Three-level functional decomposition: remains a proposed audit classification pending any separate approval.
+- Production engine/package/schema implementation: not authorized by these decisions alone.
+- E2 audit closure: **OPEN** until the required evidence is executed, reviewed and recorded, and the remaining scope/technical issues are resolved or explicitly dispositioned.
+
+
 ---
 
 # 6. E3 — Mathematics & Matrix Engine
@@ -469,3 +560,4 @@ Required audit dimensions: exam/question semantics, typed question model, questi
 |---|---|
 | Initial | Created the unified E1–E7 functional audit register; recorded the initial E1 three-level audit decomposition; reserved structured entries for E2–E7. |
 | E2 audit | Added E2 responsibilities, three proposed capability levels, acceptance tests, cross-engine boundaries, requirement statuses, evidence limitations and the Phase 2 scope warning. |
+| E2 owner decisions | Recorded owner approval of the conceptual TextBlock/TextRun model, eleven mandatory PoC capabilities, and Flutter/PDF comparison policy with tolerances deferred until measured evidence; added an execution ledger, explicit non-evidence status, remaining open decisions and E2 closure conditions. |
