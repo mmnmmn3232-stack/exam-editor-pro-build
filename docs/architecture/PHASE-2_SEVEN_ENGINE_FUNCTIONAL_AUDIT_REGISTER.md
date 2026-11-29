@@ -40,7 +40,7 @@ Each engine entry must contain:
 | E2 — Text | Detailed audit and three owner decisions recorded; evidence closure pending | Proposed | Proposed | Proposed for Phase 3 | PoC execution, Android editing/IME, PDF parity and print evidence remain outstanding; technical choices remain open |
 | E3 — Mathematics & Matrix | Detailed audit specification drafted; owner review/evidence closure pending | Defined | Defined | Defined for Phase 3 | CAS evaluation deferred; parser, matrix, editor, rendering, offline, persistence and PDF PoC evidence outstanding |
 | E4 — Geometry | Functional scope and L1/L2/L3 boundaries owner-approved; evidence closure pending | Defined | Defined | Defined | Dynamic 2D editor is the pre-launch target; 3D is architectural foundation only in L3; technology/PoC, contract and executed-test evidence remain open |
-| E5 — Chemistry | Redesign baseline and L1/L2/L3 approved; final specification audit review in progress | Approved | Approved | Approved | C2 detailed specification and acceptance elaboration remain outstanding; implementation and execution evidence are separate and unverified |
+| E5 — Chemistry | Redesign baseline, C1–C4 specifications and L1/L2/L3 approved; final traceability review in progress | Approved | Approved | Approved | C2 specification and C2-T01…T17 approved; final C1–C4/F1–F4/integration/level traceability reconciliation remains; implementation and execution evidence are separate and unverified |
 | E6 — Assets | Pending | Pending | Pending | Pending | ID-based lifecycle contract exists; device/backup/restore evidence remains |
 | E7 — Exam & Question | Pending | Pending | Pending | Pending | Typed domain model, legacy compatibility, question/page-flow contracts require audit |
 
@@ -1102,9 +1102,9 @@ The C1-T01…C1-T15 identifiers and their detailed expected outcomes below are o
 - Specialized redox balancing is included in the first release.- Input is unrestricted: teachers may enter equations outside the supported analytical scope. The editor must preserve them; C3/C4 must report unsupported, ambiguous or unprocessable cases clearly rather than fabricate a result.
 - Intentionally unbalanced or incorrect equations remain authorable as educational prompts.
  
-### C2 — Formula Processor — detailed functional specification (proposal for owner review) — 2026-11-29
+### C2 — Formula Processor — detailed functional specification (owner-approved) — 2026-11-29
 
-**Status:** Detailed proposal prepared for owner review following the E5 final specification-audit review. It expands the already-approved C2 responsibilities and ionic/subscript/superscript requirements, and elaborates the existing C2-T01…C2-T17 test identifiers. This text is **not yet owner-approved**. It does not claim implementation, executable test authorship, test execution, CI success or device/PDF/print verification. Formula notation beyond the evidenced Grades 1–9 Aden/Sana'a textbook corpus remains explicitly gated by curriculum mapping.
+**Status:** Owner-approved detailed C2 functional specification and C2-T01…C2-T17 acceptance-test elaboration. The owner explicitly approved this specification on 2026-11-29. Approval covers the specification and expected test outcomes only; it does not claim implementation, executable test authorship, test execution, CI success or device/PDF/print verification. Formula notation beyond the evidenced Grades 1–9 Aden/Sana'a textbook corpus remains explicitly gated by curriculum mapping.
 
 #### 1. Purpose and ownership
 
@@ -2551,7 +2551,7 @@ L2 closes only when: (1) all approved in-scope C1–C6 capabilities are implemen
 
 #### 8.14.2 C2 closure package and review status
 
-The detailed proposal is now recorded in the new C2 section immediately before C3. It covers the required model, parsing/editing contracts, charge/count semantics, cross-engine hand-offs, presentation, offline/versioning, and the 17 acceptance outcomes. The following checklist remains the approval/closure standard:
+The owner-approved detailed C2 specification is recorded in the C2 section immediately before C3. It covers the required model, parsing/editing contracts, charge/count semantics, cross-engine hand-offs, presentation, offline/versioning, and the 17 acceptance outcomes. The following checklist remains the specification traceability/closure standard:
 
 1. Canonical typed formula model: element identity/symbols, atom and group counts, nested groups/brackets, isotopes and state notation where in scope, subscripts, superscripts, ionic charge sign and magnitude, and coexistence of count and charge notation.
 2. Parsing/editing contracts: supported notation, whitespace/tokenization, malformed and ambiguous input, unsupported notation preservation, partial editing and source round-trip.
@@ -2562,7 +2562,7 @@ The detailed proposal is now recorded in the new C2 section immediately before C
 7. Detailed C2-T01…T17 expected outcomes, including valid, invalid, unsupported and ambiguous fixtures; ions/charges; nested/polyatomic groups; simultaneous subscript/superscript cases; round-trip/source preservation; C3 hand-off; and regression boundaries.
 8. Explicit ownership exclusions: no document acceptance, persistence, question semantics, page layout, general text shaping or general mathematics authority.
 
-The C2 specification and suite must be explicitly approved by the owner. Their existence or written test descriptions must not be reported as implementation or execution evidence.
+Owner approval of the C2 specification and suite was recorded on 2026-11-29. Their approval or written test descriptions must not be reported as implementation or execution evidence.
 
 #### 8.14.3 Reconciliation of superseded statements
 
@@ -2576,12 +2576,12 @@ The current controlling approvals are §8.0, the owner-approved outcome in §8.0
 #### 8.14.4 Closure gate
 
 E5 specification-audit closure is permitted only after:
-- The detailed C2 specification and C2-T01…T17 expected outcomes are added and explicitly owner-approved.
+- The owner-approved detailed C2 specification and C2-T01…T17 expected outcomes are checked for complete traceability to C1–C4, F1–F4, E5-I01…I20 and the L1/L2/L3 exit gates.
 - C1–C4 and E5-I01…I20 traceability is checked against the approved F1–F4 scope and L1/L2/L3 exit gates.
 - All remaining open technical decisions are classified as deliberate implementation/technology gates or genuine specification blockers.
 - The register's current status, historical sections and evidence ledger are reconciled without implying implementation or test success.
 
-**Current disposition:** E5 scope, dependency baseline and maturity classification are approved. C1, C3, C4 and cross-engine integration specifications are approved. The detailed C2 proposal and test elaboration are now present but await explicit owner approval. Therefore the E5 specification audit remains **OPEN — C2 owner approval pending**. Implementation and execution-evidence closure also remain **OPEN**, separately.
+**Current disposition (2026-11-29):** E5 scope, dependency baseline, maturity classification and detailed C1–C4 specifications are owner-approved; the C2 specification and C2-T01…T17 expected outcomes were explicitly approved by the owner on 2026-11-29. The former C2-approval blocker is closed. The E5 specification audit remains **OPEN — final traceability and status reconciliation pending** until C1–C4, F1–F4, E5-I01…I20 and L1/L2/L3 exit gates are cross-checked with no unresolved specification blocker. Implementation and execution-evidence closure also remain **OPEN**, separately.
 
 ---
 
@@ -2658,7 +2658,7 @@ Required audit dimensions: exam/question semantics, typed question model, questi
 | E5 release-one scope/dependency reconciliation approval | Owner approved the release-one F1–F4 scope within C1–C4, F5 shared-service boundary, mandatory/conditional/non-blocking dependency classifications, sequencing gates and non-destructive treatment of legacy C1–C6/L1-L2-L3 material on 2026-11-29. This is a specification/scope decision only; replacement maturity-level boundaries remain pending separate approval, and no implementation or execution evidence is claimed. |
 | E5 replacement maturity-level approval | Owner approved the replacement L1/L2/L3 definitions, capability allocation, dependency mapping and exit gates in §8.0-K on 2026-11-29. All approved F1–F4 release-one functions are assigned to L2; L1 is the minimum integrated foundation; L3 covers production maturity and separately approved extension candidates. Historical level material is retained but non-controlling where inconsistent. Approval is specification-level only; no implementation or execution evidence is claimed. |
 | E5 final redesign review | Reconciled current status labels and recorded the final review checklist. Confirmed approval of release-one scope/dependencies and L1/L2/L3; identified the missing detailed C2 Formula Processor specification and elaborated C2-T01…T17 suite as the sole remaining component-specification blocker. E5 specification audit remains open pending C2 owner approval; implementation/execution evidence remains separately open. |
-| E5 C2 detailed specification proposal | Added a detailed C2 Formula Processor proposal: canonical typed formula model; element/group/count/isotope/state/hydrate boundaries; positive/negative and multivalent charge semantics; parse/edit/serialization/projection contracts; C3/C4 hand-offs; offline/version/recovery rules; and elaborated C2-T01…C2-T17 expected outcomes. Updated §8.14 to reflect that the proposal is prepared but awaits explicit owner approval. No implementation or test execution evidence is claimed. |
+| E5 C2 detailed specification approval | Owner explicitly approved the detailed C2 Formula Processor specification and C2-T01…C2-T17 expected outcomes on 2026-11-29. Recorded approval of the canonical typed formula model; element/group/count/isotope/state/hydrate boundaries; positive/negative and multivalent charge semantics; parse/edit/serialization/projection contracts; C3/C4 hand-offs; offline/version/recovery rules; and the 17 acceptance outcomes. Updated §8.14 to close the C2 owner-approval blocker and retain the final traceability review as the remaining specification-audit gate. Approval is specification-level only; no implementation or test execution evidence is claimed. |
 | E5 replacement maturity-level approval | Owner approved the replacement L1/L2/L3 definitions, capability allocation, dependency mapping and exit gates in §8.0-K on 2026-11-29. All approved F1–F4 release-one functions are assigned to L2; L1 is the minimum integrated foundation; L3 covers production maturity and separately approved extension candidates. Historical level material is retained but non-controlling where inconsistent. Approval is specification-level only; no implementation or execution evidence is claimed. |
 | E5 C3 specification approval | Owner approved the detailed C3 Equation Processor specification and C3-T01…T20 acceptance-test suite on 2026-11-29. Approval is at specification level only; implementation, test authoring/execution, CI and device/PDF/print verification remain unclaimed and separately tracked. |
 | E5 C3 detailed specification proposal | Added a proposed C3 Equation Processor specification covering typed reaction structure, separate parse/check/balance operations, coefficient-only balancing, teacher approval, redox/curriculum boundaries, diagnostics, offline/source invariants and C3-T01…T20 acceptance cases. The previously approved C3 release-one direction is preserved; the detailed proposal and test suite are marked pending owner review. No implementation or test execution is claimed. |
