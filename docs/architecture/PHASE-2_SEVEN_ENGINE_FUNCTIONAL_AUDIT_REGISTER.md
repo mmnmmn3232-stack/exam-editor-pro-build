@@ -1101,6 +1101,136 @@ The C1-T01…C1-T15 identifiers and their detailed expected outcomes below are o
 - The proposed balanced result is shown to the teacher for review before acceptance.- The supported analytical scope is limited to equation types found in the Yemeni curriculum for Grades 1–9. Curriculum mapping is still required; do not infer a final type list without reviewing the actual curriculum.
 - Specialized redox balancing is included in the first release.- Input is unrestricted: teachers may enter equations outside the supported analytical scope. The editor must preserve them; C3/C4 must report unsupported, ambiguous or unprocessable cases clearly rather than fabricate a result.
 - Intentionally unbalanced or incorrect equations remain authorable as educational prompts.
+ 
+### C2 — Formula Processor — detailed functional specification (proposal for owner review) — 2026-11-29
+
+**Status:** Detailed proposal prepared for owner review following the E5 final specification-audit review. It expands the already-approved C2 responsibilities and ionic/subscript/superscript requirements, and elaborates the existing C2-T01…C2-T17 test identifiers. This text is **not yet owner-approved**. It does not claim implementation, executable test authorship, test execution, CI success or device/PDF/print verification. Formula notation beyond the evidenced Grades 1–9 Aden/Sana'a textbook corpus remains explicitly gated by curriculum mapping.
+
+#### 1. Purpose and ownership
+
+C2 owns the canonical typed representation and deterministic local parsing/editing of chemical formulae and formula-level notation used by C3 and C4.
+
+C2 owns:
+- Element identity and symbol recognition within the supported reference set.
+- Formula composition: element occurrences, atom counts, nested groups and group multipliers.
+- Formula-level isotope, state or hydrate notation only where explicitly included by the approved curriculum corpus and grammar.
+- Subscript/count semantics, superscript ionic-charge semantics, charge sign and magnitude, and polyatomic-ion structure.
+- Formula source parsing, structural diagnostics, typed formula snapshots and renderer-independent semantic projections.
+- Stable formula identity/revision and parser/schema/reference-data provenance needed by callers and persistence contracts.
+
+C2 does not own:
+- Equation participants, reaction arrows, equation coefficients, conservation checks or balancing (C3).
+- General text editing, Arabic shaping, bidi, typography, caret/selection or question layout (E2/C1).
+- Broad scientific correctness, chemical plausibility, curriculum applicability decisions or teacher-intent policy (C4).
+- Canonical document acceptance, question identity, page placement, history, persistence or PDF/print generation (Document Core, E7, Command & History, Persistence and PDF & Print).
+- General mathematics or a general-purpose algebra/CAS service (E3).
+
+#### 2. Canonical typed formula model
+
+The canonical model is semantic and renderer-independent. A proposed minimum model contains:
+
+- **FormulaDocument:** stable object ID, schema version, source revision, original authored source, parsed formula tree, parse status, diagnostics and provenance.
+- **FormulaSequence:** an ordered sequence of formula terms, preserving authored order and explicit grouping boundaries.
+- **ElementTerm:** a validated element symbol/element identity and an atom count. An omitted count has semantic value one; the source-preservation layer retains whether the count was explicitly written.
+- **GroupTerm:** a nested sequence with an independent positive integer multiplier and explicit delimiter kind. Nested parentheses/brackets must remain structurally nested, not flattened into a text approximation.
+- **IsotopeAnnotation:** a distinct mass-number/element annotation only if the target curriculum fixtures establish it as supported. It must never be confused with an atom-count subscript or ionic-charge superscript.
+- **ChargeAnnotation:** signed integer net charge, including positive, negative, magnitude greater than one and magnitude one. Charge is independent of all atom/group counts and is attached to the appropriate formula/ion scope.
+- **StateAnnotation / HydrateComponent:** separate typed annotations/components only for notation proven in the approved curriculum corpus. They must not be folded into an element symbol or confused with an equation participant coefficient.
+- **SourceSpan / SourceLexeme:** source ranges and original token forms sufficient to preserve teacher input, diagnose a precise location and support safe round-trip editing.
+
+The model must preserve semantic equivalence without requiring lexical normalization of the teacher's source. Presentation may omit conventional implicit values (such as count one) only in a derived projection; the typed model and source record remain unambiguous.
+
+#### 3. Structural invariants and notation rules
+
+1. Element symbols are case-sensitive and validated against the versioned local element-symbol reference set. Unknown symbols are not silently rewritten to a nearby valid symbol.
+2. A subscript/count belongs to the immediately preceding element or closed group according to the grammar. It represents multiplicity, never ionic charge.
+3. A superscript charge is a signed integer annotation at its defined formula/ion scope. It must not be stored as an atom count or group multiplier.
+4. Both count and charge may coexist on the same formula, group or ion where the notation and scope are valid. Parsing must preserve which value came from which source position and notation role.
+5. Positive and negative ions are first-release requirements. Charge magnitudes greater than one are first-release requirements; magnitude one must also be represented correctly.
+6. Parentheses and supported bracket types create nested group nodes. Group multipliers apply to the complete immediately preceding group, not to a neighboring term.
+7. Polyatomic groups/ions retain their internal atom composition and group identity. They must not be flattened into a bag of element counts in the editable canonical source.
+8. Formula-level charge is distinct from an equation coefficient. C2 never consumes or emits reaction coefficients as part of formula semantics.
+9. State, isotope and hydrate forms are supported only to the extent established by the approved target textbook fixtures. Unmapped or unsupported notation remains preserved as source and is classified as unsupported/ambiguous rather than guessed.
+10. Whitespace and typography variants may be normalized for token recognition only where this does not alter meaning; the original source is retained for editing and audit.
+
+#### 4. Parsing, editing and result contract
+
+C2 exposes separate deterministic local operations:
+
+- **Parse:** accepts authored formula source plus parser/reference-data versions; returns a typed formula snapshot, source spans, parse status and diagnostics. It does not mutate a document.
+- **Validate structure:** checks grammar and model invariants only. It does not pronounce a formula scientifically correct or curriculum-appropriate.
+- **Edit proposal:** accepts a formula revision and explicit structured edit intent; returns a proposed next typed snapshot and source mapping. The caller previews and routes accepted document changes through shared Command & History and Document Core.
+- **Serialize/restore:** serializes versioned semantic source and provenance; restore must either reconstruct faithfully or return a clear compatibility/unsupported-version result without destructive reinterpretation.
+- **Projection:** supplies semantic output and measurement hints to contracted renderers/E2/PDF & Print. A renderer projection is never the canonical source.
+
+Every response includes the source revision/schema/parser/reference-data identity that produced it. A result computed for an obsolete source revision must be rejected or reconciled by the caller; it must never overwrite newer teacher edits. Parse failure must preserve the original source. C2 must distinguish at least: valid supported structure, invalid structure, unsupported notation, ambiguous notation and unprocessable/internal failure. These states are not interchangeable.
+
+#### 5. C2-to-C3 and C2-to-C4 contracts
+
+- C3 references C2 formula models for reaction participants and coefficients remain independently owned by C3.
+- C3 must not implement a second formula parser, duplicate charge/count semantics or reinterpret a C2 diagnostic.
+- C2 exposes element identity/count data and formula net charge in a stable typed contract so C3 can perform atom and charge conservation checks.
+- C4 consumes C2 structure/readiness and diagnostics as evidence. A C2 parse failure or unsupported form limits validation; it is not by itself a confirmed scientific error.
+- Formula identity, schema/parser version, reference-set version and source revision travel with downstream results for reproducibility.
+- C2 does not decide whether an otherwise parseable formula is chemically plausible, commonly used, or taught in the selected curriculum.
+
+#### 6. Editing, source preservation and presentation
+
+- Editing one term/group/charge must preserve unrelated formula terms and their identities where the shared model contract permits.
+- Insert, replace, delete, copy and paste operations must have deterministic identity rules. A copied formula receives a new object identity while preserving semantic content; moving an existing formula preserves identity.
+- Cancelled previews do not mutate canonical state or enter history. An accepted formula edit is one logical change through shared commands/Core.
+- Original authored source and the typed model remain recoverable if parsing, rendering or a specialist editor fails.
+- C2 exposes semantic ordering and object bounds/measurement hints only. E2 owns surrounding text, shaping, bidi, typography and wrapping; E1 owns page placement.
+- Mixed Arabic/Latin layout must not reverse or reorder the internal chemical sequence, subscripts, superscripts, group nesting or charge signs.
+- Editor selection handles, preview decorations and specialist controls are not part of final PDF/print output.
+
+#### 7. Offline, determinism, versioning and recovery
+
+- Supported parsing, structural validation, editing proposals, preview data and serialization/restore operate locally without network access after installation.
+- The same source, grammar version and reference-data version produce deterministic parse structure and diagnostics.
+- Persisted formula source records schema, parser/grammar and reference-set versions. Updates must not silently reinterpret saved teacher content.
+- Unknown future schema versions, missing reference data and corrupt payloads return explicit recoverable errors; they do not replace or erase the source.
+- Renderer or specialist-surface failure affects only the derived presentation, never the canonical formula source.
+- C2 maintains no independent persistence store or competing undo/redo stack.
+
+#### 8. C2 acceptance suite — detailed expected outcomes for C2-T01…C2-T17
+
+The existing identifiers are retained and elaborated below. Fixtures must include source strings, expected typed trees, source spans, parse status and diagnostics. These are acceptance specifications, not evidence that executable tests have been written or run.
+
+| Test | Proposed verification and expected outcome |
+|---|---|
+| C2-T01 | Parse a simple formula with multiple element symbols and omitted/explicit count one; verify case-sensitive element identity, ordered terms and semantic count one while preserving the authored lexemes. |
+| C2-T02 | Parse single- and multi-digit atom-count subscripts; verify each count attaches to the correct preceding element and is not interpreted as a charge or coefficient. |
+| C2-T03 | Parse a simple parenthesized group with a multiplier; verify the multiplier applies to every term inside that group and the group remains a nested node. |
+| C2-T04 | Parse nested parentheses and supported bracket combinations; verify nesting, delimiter identity and multiplier scope are preserved without flattening or reassociation. |
+| C2-T05 | Parse a supported polyatomic ion/group; verify its internal composition and group boundary remain intact as an editable structure. |
+| C2-T06 | Parse positive monovalent and multivalent ions; verify positive sign and exact charge magnitude are stored in ChargeAnnotation, independently of counts. |
+| C2-T07 | Parse negative monovalent and multivalent ions; verify negative sign and exact magnitude are retained, including unambiguous magnitude-one representation. |
+| C2-T08 | Parse a formula containing both atom/group subscripts and a superscript ionic charge; verify distinct typed fields, source spans and correct attachment scope. |
+| C2-T09 | Parse a charged polyatomic group with an outside group multiplier where supported; verify group multiplicity and group charge are not conflated and the model preserves their respective scopes. |
+| C2-T10 | Parse curriculum-evidenced state notation; verify it is a separate state annotation and not part of the element symbol, count or charge. If the fixture corpus does not establish a state form, record it as unsupported rather than inventing support. |
+| C2-T11 | Parse curriculum-evidenced isotope notation; verify mass number is a distinct isotope annotation, not a subscript count or ionic charge. If not evidenced in scope, preserve as unsupported source. |
+| C2-T12 | Parse curriculum-evidenced hydrate notation; verify component boundaries and any supported separator/count semantics are represented independently. If not evidenced in scope, preserve as unsupported source. |
+| C2-T13 | Exercise malformed syntax: unmatched delimiters, misplaced/missing counts, malformed charge and invalid token sequences; verify precise structural diagnostics and unchanged original source. |
+| C2-T14 | Exercise unknown symbols and notation outside the approved grammar; verify unsupported/unknown status without silent correction, deletion or a false scientific-error verdict. |
+| C2-T15 | Edit one element, count, group or charge in a formula; verify explicit proposed diff, stable unaffected identities, correct source mapping, cancel non-mutation and accepted logical-change behavior. |
+| C2-T16 | Serialize, restore, copy and paste representative nested/ionic formulae; verify semantic round-trip, provenance/version retention, new identity on copy, and explicit compatibility errors without destructive migration. |
+| C2-T17 | Hand off formula models to C3 and C4 and exercise mixed Arabic/Latin projection; verify C3 receives element counts/net charge without a duplicate parser, C4 distinguishes parse readiness from scientific validity, and chemical internal order survives RTL/LTR layout. |
+
+**Acceptance rule:** Each test must be backed by a frozen fixture corpus derived from the approved Aden/Sana'a Grades 1–9 textbook editions, expected typed-model snapshots, source-preservation assertions and explicit parser/reference-data versions. T10–T12 must not be treated as supported release-one notation until curriculum evidence is recorded. Any additional notation discovered in curriculum mapping must be added through a traceable scope/fixture update. Approval of this suite will remain specification-level; executable tests and results require separate evidence.
+
+#### 9. Open decisions and evidence gates
+
+- Freeze the authoritative element-symbol/reference-set version and its update policy.
+- Complete the actual textbook notation inventory for Aden and Sana'a tracks, editions, grades and school years; use it to decide whether isotope, state and hydrate forms are in release-one scope.
+- Confirm exact grammar for typography variants, charge placement, delimiter variants and any notation whose textbook rendering is ambiguous.
+- Define concrete serialization schema/API field names and stable identity/copy semantics with Document Core, E7 and Command & History.
+- Define shared units/tolerances for inline measurement with E2/E1 and semantic formula output with PDF & Print.
+- Collect measured Android reference-device baselines before freezing performance thresholds.
+- Evaluate renderer/editor technology separately; this specification selects no package, library or WebView.
+
+**C2 approval gate:** Owner review must confirm the typed model, charge/count distinctions, scope limits, cross-engine contracts and C2-T01…T17 expected outcomes. Until that approval is recorded, C2 remains the outstanding specification-audit blocker for E5. Implementation, executable test authoring/execution, CI and device/PDF/print evidence remain unverified and separately governed.
+
 
 ### C3 — detailed functional specification (owner-approved) — 2026-11-29
 
@@ -2399,7 +2529,7 @@ L2 closes only when: (1) all approved in-scope C1–C6 capabilities are implemen
 
 ### 8.14 Final redesign specification-audit review — 2026-11-29
 
-**Review disposition: NOT YET CLOSED.** The final review confirms that the release-one scope/dependency baseline and replacement L1/L2/L3 classification have been explicitly owner-approved and recorded. It also identifies a remaining component-level specification gap: C2 — Formula Processor has only a short decision summary and a reference to the C2-T01…C2-T17 baseline; it does not yet have a detailed typed formula model/contract specification or an elaborated acceptance suite comparable to the approved C1, C3 and C4 specifications. Because C2 owns the canonical formula semantics consumed by C3 and C4, this is a material gap and blocks final E5 specification-audit closure.
+**Review disposition: NOT YET CLOSED.** The final review confirms that the release-one scope/dependency baseline and replacement L1/L2/L3 classification have been explicitly owner-approved and recorded. It also identifies a remaining component-level specification gap: C2 — Formula Processor now has a detailed typed formula model/contract proposal and elaborated C2-T01…C2-T17 expected outcomes in §8.14.5. The proposal is awaiting explicit owner approval. Because C2 owns the canonical formula semantics consumed by C3 and C4, the approval gate remains a material blocker to final E5 specification-audit closure.
 
 #### 8.14.1 Review checklist
 
@@ -2409,7 +2539,7 @@ L2 closes only when: (1) all approved in-scope C1–C6 capabilities are implemen
 | Release-one functions | F1–F4 assigned to C1–C4; F5 reassigned to shared feedback service | Owner-approved baseline |
 | Internal architecture | C1 editor orchestration, C2 formula processing, C3 equation/reaction processing, C4 validation | Owner-approved direction; C2 detailed contract remains outstanding |
 | C1 specification/tests | Detailed C1 specification and C1-T01…T15 suite | Owner-approved specification; execution unverified |
-| C2 specification/tests | C2 responsibilities and ionic/subscript/superscript rules are recorded; C2-T01…T17 are named, but detailed model, operation contracts, diagnostics, serialization/source invariants and individual expected test outcomes are not elaborated here | **Open blocker — prepare detailed C2 specification and test elaboration for owner review** |
+| C2 specification/tests | Detailed typed formula model, parse/edit/serialize/projection contracts, ionic/count invariants, source/version/recovery rules and C2-T01…T17 expected outcomes are now proposed in §8.14.5 | **Owner approval pending — specification proposal prepared; no implementation/test execution evidence** |
 | C3 specification/tests | Detailed typed reaction model, parse/check/balance separation, coefficient-only balancing, teacher approval, redox/curriculum limits and C3-T01…T20 | Owner-approved specification; execution unverified |
 | C4 specification/tests | Detailed validation, findings, provenance, status/severity, teacher intent, corrections and C4-T01…T20 | Owner-approved specification; execution unverified |
 | Cross-engine integration | E5-I01…I20 contracts and end-to-end workflows | Owner-approved specification; execution unverified |
@@ -2419,9 +2549,9 @@ L2 closes only when: (1) all approved in-scope C1–C6 capabilities are implemen
 | Technology and performance | No renderer/library/WebView selection; numeric performance budgets and reference devices await measured baselines | Deliberately open; not a blocker to specification closure if clearly tracked |
 | Implementation and execution evidence | No implementation, test authoring/execution, CI, Android, PDF or print pass established by these approvals | Separate engineering/release gates; not claimed |
 
-#### 8.14.2 Required C2 closure package
+#### 8.14.2 C2 closure package and review status
 
-Before the E5 specification audit can close, C2 must receive a detailed owner-reviewable specification covering at minimum:
+The detailed proposal is now recorded in the new C2 section immediately before C3. It covers the required model, parsing/editing contracts, charge/count semantics, cross-engine hand-offs, presentation, offline/versioning, and the 17 acceptance outcomes. The following checklist remains the approval/closure standard:
 
 1. Canonical typed formula model: element identity/symbols, atom and group counts, nested groups/brackets, isotopes and state notation where in scope, subscripts, superscripts, ionic charge sign and magnitude, and coexistence of count and charge notation.
 2. Parsing/editing contracts: supported notation, whitespace/tokenization, malformed and ambiguous input, unsupported notation preservation, partial editing and source round-trip.
@@ -2451,7 +2581,7 @@ E5 specification-audit closure is permitted only after:
 - All remaining open technical decisions are classified as deliberate implementation/technology gates or genuine specification blockers.
 - The register's current status, historical sections and evidence ledger are reconciled without implying implementation or test success.
 
-**Current disposition:** E5 scope, dependency baseline and maturity classification are approved. C1, C3, C4 and cross-engine integration specifications are approved. C2 detailed specification is outstanding. Therefore the E5 specification audit remains **OPEN — one identified component-specification blocker**. Implementation and execution-evidence closure also remain **OPEN**, separately.
+**Current disposition:** E5 scope, dependency baseline and maturity classification are approved. C1, C3, C4 and cross-engine integration specifications are approved. The detailed C2 proposal and test elaboration are now present but await explicit owner approval. Therefore the E5 specification audit remains **OPEN — C2 owner approval pending**. Implementation and execution-evidence closure also remain **OPEN**, separately.
 
 ---
 
@@ -2528,6 +2658,7 @@ Required audit dimensions: exam/question semantics, typed question model, questi
 | E5 release-one scope/dependency reconciliation approval | Owner approved the release-one F1–F4 scope within C1–C4, F5 shared-service boundary, mandatory/conditional/non-blocking dependency classifications, sequencing gates and non-destructive treatment of legacy C1–C6/L1-L2-L3 material on 2026-11-29. This is a specification/scope decision only; replacement maturity-level boundaries remain pending separate approval, and no implementation or execution evidence is claimed. |
 | E5 replacement maturity-level approval | Owner approved the replacement L1/L2/L3 definitions, capability allocation, dependency mapping and exit gates in §8.0-K on 2026-11-29. All approved F1–F4 release-one functions are assigned to L2; L1 is the minimum integrated foundation; L3 covers production maturity and separately approved extension candidates. Historical level material is retained but non-controlling where inconsistent. Approval is specification-level only; no implementation or execution evidence is claimed. |
 | E5 final redesign review | Reconciled current status labels and recorded the final review checklist. Confirmed approval of release-one scope/dependencies and L1/L2/L3; identified the missing detailed C2 Formula Processor specification and elaborated C2-T01…T17 suite as the sole remaining component-specification blocker. E5 specification audit remains open pending C2 owner approval; implementation/execution evidence remains separately open. |
+| E5 C2 detailed specification proposal | Added a detailed C2 Formula Processor proposal: canonical typed formula model; element/group/count/isotope/state/hydrate boundaries; positive/negative and multivalent charge semantics; parse/edit/serialization/projection contracts; C3/C4 hand-offs; offline/version/recovery rules; and elaborated C2-T01…C2-T17 expected outcomes. Updated §8.14 to reflect that the proposal is prepared but awaits explicit owner approval. No implementation or test execution evidence is claimed. |
 | E5 replacement maturity-level approval | Owner approved the replacement L1/L2/L3 definitions, capability allocation, dependency mapping and exit gates in §8.0-K on 2026-11-29. All approved F1–F4 release-one functions are assigned to L2; L1 is the minimum integrated foundation; L3 covers production maturity and separately approved extension candidates. Historical level material is retained but non-controlling where inconsistent. Approval is specification-level only; no implementation or execution evidence is claimed. |
 | E5 C3 specification approval | Owner approved the detailed C3 Equation Processor specification and C3-T01…T20 acceptance-test suite on 2026-11-29. Approval is at specification level only; implementation, test authoring/execution, CI and device/PDF/print verification remain unclaimed and separately tracked. |
 | E5 C3 detailed specification proposal | Added a proposed C3 Equation Processor specification covering typed reaction structure, separate parse/check/balance operations, coefficient-only balancing, teacher approval, redox/curriculum boundaries, diagnostics, offline/source invariants and C3-T01…T20 acceptance cases. The previously approved C3 release-one direction is preserved; the detailed proposal and test suite are marked pending owner review. No implementation or test execution is claimed. |
