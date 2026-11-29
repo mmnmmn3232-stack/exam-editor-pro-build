@@ -1292,6 +1292,21 @@ The three levels are intentionally cumulative and non-overlapping:
 
 **Current E5 disposition:** Detailed L1/L2/L3 audit content is now recorded. L1 specification has prior owner approval; L2 detailed scope and L3 proposal remain subject to explicit final owner acceptance. No E5 implementation, technology adoption, test execution or runtime pass is claimed. E5 remains OPEN pending final document review/owner acceptance and later evidence closure.
 
+### 8.9 Final document review — 2026-11-29
+
+**Review result:** The E5 section is structurally integrated in the correct location; the E6/E7 sections and the register's global governing rules remain present. The three levels are directionally consistent, ownership boundaries are coherent, L3-P is separated from optional L3-A, and the Phase 2 specification / Phase 3 implementation boundary is preserved. The review does **not** close the E5 audit.
+
+**Findings requiring resolution before declaring the functional audit closed:**
+
+1. **L1 test detail is incomplete in this register.** T01–T33 are referenced as retained original tests, but their individual procedures and expected outcomes are not reproduced here and no controlling worksheet path is linked in this entry. T34–T39 are individually described. The original 33 cases must be located and linked or incorporated, then mapped to L1-C01…C08 and C1–C6.
+2. **L2 test detail is incomplete in this register.** T01–T66 are currently represented by grouped coverage ranges, not 66 individually specified test procedures. T67–T70 have explicit descriptions. Before audit closure, enumerate each L2 test with inputs/fixtures, expected semantic and validation result, lifecycle behavior, applicable persistence/integration evidence, and pass/fail conditions.
+3. **Traceability matrices are still required.** Add explicit criterion-to-test and C1–C6-to-test mappings for L1 and L2. A range-level coverage summary is not sufficient evidence that every criterion is tested. L3 also requires a final criterion-to-test mapping, even though all 48 procedures are individually described.
+4. **L3 performance evidence remains a later implementation gate.** The absence of fabricated numeric thresholds is intentional. Establish target devices, representative fixtures, measurement method and numeric budgets from baseline/PoC evidence before Phase 3 release acceptance; do not mark performance tests passed before measurement.
+5. **Owner acceptance is not inferred.** L1 specification has prior owner approval. The detailed L2 closure definition and L3 proposal remain pending explicit final owner acceptance. The general engineering delegation does not convert a recorded proposal into a specific approval unless the owner confirms that disposition.
+6. **Execution evidence remains unclaimed.** No test is marked authored, executed, CI-passed, manually verified, device-verified or passed by this audit update. Those states require their own evidence records.
+
+**Disposition:** E5 audit content has been added, but the E5 functional audit remains **OPEN — documentation traceability and owner acceptance outstanding**. This is not an implementation blocker for independent engineering work that is otherwise authorized; it is a blocker to declaring the E5 audit file closed. No change to E1–E4, E6, E7, the global phase rules or the overall Phase 2 scope is made by this review.
+
 # 9. E6 — Assets Engine
 
 **Audit status:** Pending detailed functional audit.
