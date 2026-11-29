@@ -1482,7 +1482,7 @@ The following C4-T01…T20 cases are owner-approved specification tests, not imp
 
 ### E5 — cross-component and cross-engine integration specification (owner-approved) — 2026-11-29
 
-**Status:** Owner approved this cross-component and cross-engine integration specification, including its contracts, end-to-end workflows and E5-I01…I20 acceptance suite, on 2026-11-29. This is approval at specification level only. Implementation, executable test authoring, test execution, CI success, Android/device verification and PDF/print verification are not established by this approval and remain separately tracked. The release-one scope and dependency reconciliation proposal below was subsequently owner-approved on 2026-11-29; replacement L1/L2/L3 boundaries remain pending a separate review and explicit owner decision.
+**Status:** Owner approved this cross-component and cross-engine integration specification, including its contracts, end-to-end workflows and E5-I01…I20 acceptance suite, on 2026-11-29. The release-one scope/dependency baseline and replacement L1/L2/L3 boundaries were subsequently owner-approved in this redesign authority (§8.0-H and §8.0-K). This integration section must be read together with those later controlling decisions. Approval is specification-level only; implementation, executable test authoring, test execution, CI success, Android/device verification and PDF/print verification remain separately tracked and unverified.
 
 #### 1. Integration objective and governing rules
 
@@ -2359,7 +2359,7 @@ Coverage labels: **D** = direct domain test; **C** = shared contract/cross-cutti
 | D38 | C | C | C | C | C | C |
 | D39 | C | C | C | C | C | C |
 
-**Interpretation constraint:** C coverage demonstrates a shared architectural contract, not completion of the domain's functional behavior. L2 must independently prove each approved C1–C6 workflow. The broad C labels in cross-cutting tests must be narrowed to the exact domain instances included in each fixture when the test data is authored.
+**Historical taxonomy constraint:** The C1–C6 columns in this D-series matrix preserve the original six-domain taxonomy used when the owner-supplied T01–T33 baseline was authored; they are not the current C1–C4 component identifiers. Their legacy meanings are: formula domain, equation/reaction domain, molecular structures, apparatus/diagrams, quantitative chemistry and authoring/integration. Under the approved redesign, formula processing maps to current C2, equation/reaction processing maps to current C3, and authoring orchestration maps to current C1; legacy molecular-structure, apparatus and quantitative domains are separately governed L3-A candidates, not current release-one engines. Current L1 evidence must be read against §8.0-K.2 and the current component/integration suites, not inferred from a legacy C1–C6 column. **Interpretation constraint:** C coverage demonstrates a shared architectural contract, not completion of domain behavior. Broad cross-cutting labels must be narrowed to exact in-scope fixture instances when executable tests are authored.
 
 #### D. Evidence status and closure controls
 
@@ -2373,13 +2373,13 @@ Coverage labels: **D** = direct domain test; **C** = shared contract/cross-cutti
 | Domain-to-test matrix | Specified | Verify each C1–C6 has a direct foundational model test |
 | Execution evidence | Not supplied by this audit | Run/build, commit, environment, actual result, artifact, reviewer and date |
 
-**L1 audit disposition after source reconciliation:** The owner-supplied original T01–T33 test text is preserved in §8.3; T34–T39 remain separately identified additions. The distinct D01–D39 series provides individually reviewable engineering procedures and criterion/domain traceability, with its mapping to the original tests recorded above. This resolves the missing in-register source-text and elaboration records, but it does not establish that a separate external worksheet file was located, that any test was executed, or that L1 implementation has passed. The L1 specification review and source-reconciliation work are complete. L1 implementation and execution evidence remain open and must be closed through their own evidence gates. No technology choice or implementation authorization is implied. No technology choice or implementation authorization is implied.
+**D-series disposition (historical source/elaboration scope only):** The owner-supplied original T01–T33 test text is preserved in §8.3; T34–T39 remain separately identified additions. D01–D39 provides individually reviewable procedures and traceability against the former six-domain taxonomy. This resolves the in-register source-text and elaboration record for that historical baseline; it does not establish that an external worksheet was located, any test was executed, or the current redesigned L1 gate in §8.0-K.2 has passed. The current L1 exit gate must be evaluated against the new C1–C4 contracts and the crosswalk added in §8.14.5. Implementation and execution evidence remain open. No technology choice or implementation authorization is implied.
 
 
 
 ### 8.11 E5-L2 — Individual test elaboration and traceability
 
-**Classification and provenance:** This subsection is an owner-approved (2026-11-29) engineering elaboration of the existing L2 domain scope and E5-L2-T01…T70 range map. The prior register described T01–T66 by grouped coverage ranges, not individual procedures. The individual descriptions below are a working specification, not recovered historical worksheet wording. Owner approval applies to the specification and closure definition; it does not mark L2 implemented or tests passed.
+**Classification and provenance:** This subsection preserves the pre-redesign E5-L2-T01…T70 engineering elaboration and its original six-domain allocation. The tests were authored against the former C1–C6 taxonomy, which included molecular structures, apparatus/diagrams and quantitative chemistry. The owner-approved redesign later narrowed the current release-one engine architecture to C1–C4 and classified those specialist domains as separately governed L3-A candidates (§8.0-K.4). Therefore, the presence of a case in this legacy T-series does **not** automatically make it a current L2 requirement. The scope classification in §8.14.5 is controlling for current L2; original IDs and descriptions are retained for traceability. The individual descriptions are a working specification, not recovered historical worksheet wording. Approval is specification-level only; no implementation or test pass is implied.
 
 **ID namespace:** All IDs in this section are E5-L2-Txx and are distinct from L1/L3 test IDs.
 
@@ -2454,7 +2454,7 @@ Coverage labels: **D** = direct domain test; **C** = shared contract/cross-cutti
 | T62-A | Cross | Exercise E5 host lifecycle inside Flutter. | Flutter remains application foundation and lifecycle owner. |
 | T62-B | Cross | Disable network and run local create/edit/validate/preview/save/restore. | Core authoring workflows do not require live network. |
 | T62-C | Cross | Select curriculum/edition/year/track and filter topics. | Metadata changes availability; no engine forks or destructive deletion. |
-| T62-D | Cross | Map Aden curriculum through Grade 9 to capabilities and fixtures. | Every in-scope topic has a capability/test; exclusions are explicit. |
+| T62-D | Cross | Map the Aden and Sana'a curriculum tracks through Grades 1–9 to capabilities and named textbook-edition/year fixtures. | Every in-scope topic in each approved track/edition has a capability/test; exclusions and unresolved edition evidence are explicit. |
 | T63 | Cross | Open content created against older chemical reference data. | Provenance retained; no silent reinterpretation. |
 | T64 | Cross | Use same substance across formula/reaction/structure/quantitative models. | Shared chemical meaning is consistent or conflicts are diagnosed. |
 | T65 | Cross | Run calculation corpus across units/precision/significant figures. | Results match independent references and rounding policy. |
@@ -2466,16 +2466,19 @@ Coverage labels: **D** = direct domain test; **C** = shared contract/cross-cutti
 
 **T62 subcase rule:** T62-A…T62-D are subcases of the existing T62 family, not new top-level test IDs. T62-D is required because track selection alone does not prove coverage of the actual target textbook content.
 
-#### B. L2 criterion-to-test traceability
+#### B. L2 criterion-to-test traceability — current C1–C4 architecture
 
-| L2 criterion/domain | Direct tests | Supporting/cross-cutting tests |
-|---|---|---|
-| C1 — Chemical Formula Engine | T01–T08 | T43, T50, T53–T54, T63–T64, T67–T70 |
-| C2 — Equation & Reaction Engine | T09–T16 | T44, T57, T61, T64–T70 |
-| C3 — Molecular Structure Engine | T17–T24 | T45, T50, T53–T54, T61, T64, T67–T70 |
-| C4 — Diagrams & Apparatus Engine | T25–T32 | T46, T50–T54, T59, T61, T67–T70 |
-| C5 — Chemical Quantitative Engine | T33–T42 | T47, T57, T62-D, T63–T67, T69 |
-| C6 — Chemical Authoring & Integration | T43–T54 | T55–T62, T67–T70 |
+The matrix below is the controlling current-release traceability view. The legacy T-series references are usable only within the L2 scope classification in §8.14.5; the current detailed component suites and E5 integration suite provide the primary specification-level coverage.
+
+| Approved function / owner | Primary current specification tests | Supporting legacy L2 cases | Integration coverage |
+|---|---|---|---|
+| F1 — Chemistry question authoring / C1 | C1-T01…T15 | T43, T48–T54, T60, applicable T67/T69/T70 | E5-I01, I03–I05, I09, I12–I14 |
+| F2 — Formula and symbol authoring / C2 | C2-T01…T17 | T01–T08, formula portions of T43, T49–T54, applicable T67/T69/T70 | E5-I01, I03, I06, I13–I14, I18–I20 |
+| F3 — Equation and reaction authoring / C3 | C3-T01…T20 | T09–T16, T44, reaction portions of T49–T54, applicable T67/T69/T70 | E5-I02–I03, I06–I14, I18–I20 |
+| F4 — Scientific validation / C4 | C4-T01…T20 | T07, T16, T63, T66 and in-scope formula/reaction portions of T64 | E5-I06–I09, I17–I19 |
+| Cross-cutting integration and lifecycle | C1–C4 applicable component cases plus E5-I01…I20 | T55–T66 and applicable formula/reaction subsets of T67–T70 | E5-I01…I20; I15 and I16 are conditional on separately approved E6/E3 use cases |
+
+No legacy T-series item substitutes for the detailed C1-T/C2-T/C3-T/C4-T suites. The old C1–C6 domain names are not current component IDs.
 
 #### C. L2 cross-cutting traceability
 
@@ -2492,7 +2495,7 @@ Coverage labels: **D** = direct domain test; **C** = shared contract/cross-cutti
 | X09 — Output integrity | T54, T61 | Use semantic and visual reference fixtures. |
 | X10 — Cross-domain consistency | T57, T64–T65, T67 | Verify shared chemical meaning without merging specialized domain models. |
 
-**Coverage interpretation:** Direct tests establish domain behavior. Supporting tests establish shared lifecycle/integration contracts and cannot replace direct domain tests. T01–T66 require applicable selection, edit, delete, copy/paste, undo/redo, save/restore and domain-correctness subcases. A single happy-path fixture is insufficient to close a domain.
+**Coverage interpretation:** Direct component tests establish current domain behavior. Supporting legacy cases establish only the explicitly retained in-scope behavior or shared contracts; they cannot replace direct C1–C4 tests. For the T-series, lifecycle subcases apply only to current L2 formula/equation objects and their embedded question workflows. Structure, apparatus and typed quantitative object cases are excluded from current L2 unless a separate scope decision is recorded. A single happy-path fixture is insufficient to close a domain.
 
 #### D. L2 exit gate — operational interpretation
 
@@ -2539,7 +2542,7 @@ L2 closes only when: (1) all approved in-scope C1–C6 capabilities are implemen
 | Release-one functions | F1–F4 assigned to C1–C4; F5 reassigned to shared feedback service | Owner-approved baseline |
 | Internal architecture | C1 editor orchestration, C2 formula processing, C3 equation/reaction processing, C4 validation | Owner-approved direction and detailed component specifications |
 | C1 specification/tests | Detailed C1 specification and C1-T01…T15 suite | Owner-approved specification; execution unverified |
-| C2 specification/tests | Detailed typed formula model, parse/edit/serialize/projection contracts, ionic/count invariants, source/version/recovery rules and C2-T01…T17 expected outcomes are owner-approved in §8.14.5 | **Owner-approved specification; implementation/test execution evidence unverified** |
+| C2 specification/tests | Detailed typed formula model, parse/edit/serialize/projection contracts, ionic/count invariants, source/version/recovery rules and C2-T01…T17 expected outcomes are owner-approved in §8.0 under “C2 — Formula Processor” | **Owner-approved specification; implementation/test execution evidence unverified** |
 | C3 specification/tests | Detailed typed reaction model, parse/check/balance separation, coefficient-only balancing, teacher approval, redox/curriculum limits and C3-T01…T20 | Owner-approved specification; execution unverified |
 | C4 specification/tests | Detailed validation, findings, provenance, status/severity, teacher intent, corrections and C4-T01…T20 | Owner-approved specification; execution unverified |
 | Cross-engine integration | E5-I01…I20 contracts and end-to-end workflows | Owner-approved specification; execution unverified |
@@ -2583,18 +2586,79 @@ The current controlling approvals are §8.0, the owner-approved outcome in §8.0
 
 E5 specification-audit closure is permitted only after:
 - The owner-approved detailed C2 specification and C2-T01…T17 expected outcomes are checked for complete traceability to C1–C4, F1–F4, E5-I01…I20 and the L1/L2/L3 exit gates.
-- The §8.0-H/§8.0-K.3 F1–F4 allocation discrepancy has been corrected and verified; no function scope or identifier definition was changed. The remaining closure work is end-to-end traceability across C1–C4, E5-I01…I20 and L1/L2/L3 exit gates.
-- C1–C4 and E5-I01…I20 traceability is checked against the approved F1–F4 scope and L1/L2/L3 exit gates.
+- The §8.0-H/§8.0-K.3 F1–F4 allocation discrepancy has been corrected and verified; no function scope or identifier definition was changed.
+- The legacy L1 D-series and L2 T-series taxonomies are reconciled to the current C1–C4 architecture; specialist structure/apparatus/quantitative cases are not silently retained as L2 gates.
+- C1–C4 and E5-I01…I20 traceability is checked against the approved F1–F4 scope and L1/L2/L3 exit gates, including both Aden and Sana'a curriculum-track evidence.
 - All remaining open technical decisions are classified as deliberate implementation/technology gates or genuine specification blockers.
 - The register's current status, historical sections and evidence ledger are reconciled without implying implementation or test success.
 
-**Current disposition (2026-11-29):** E5 scope, dependency baseline, maturity classification and detailed C1–C4 specifications are owner-approved; the C2 specification and C2-T01…T17 expected outcomes were explicitly approved by the owner on 2026-11-29. The former C2-approval blocker and the F1–F4 allocation discrepancy are closed. The E5 specification audit remains **OPEN — final C1–C4/E5-I01…I20/L1–L2–L3 traceability and status reconciliation pending**. Implementation and execution-evidence closure also remain **OPEN**, separately.
+#### 8.14.5 Current L1/L2 test-taxonomy and scope reconciliation
+
+**Purpose:** Reconcile the retained legacy L1 D-series and L2 T-series with the owner-approved current C1–C4 architecture and L1/L2/L3 boundaries. Original test IDs and historical source descriptions are preserved; this section controls current scope interpretation and prevents old C1–C6 labels from being mistaken for current component ownership.
+
+**A. Current L1 traceability crosswalk**
+
+| Current L1 gate in §8.0-K.2 | Primary current specification coverage | Supporting integration / lifecycle evidence |
+|---|---|---|
+| Canonical chemical source and round-trip | C2-T01…T17; C3-T01…T20 | E5-I13, I19, I20; applicable D13–D17 historical recovery procedures |
+| C1 authoring orchestration | C1-T01…T15 | E5-I01, I03–I05, I09, I12 |
+| C2 formula domain | C2-T01…T17 | E5-I01, I03, I06, I13, I18–I20 |
+| C3 equation/reaction domain | C3-T01…T20 | E5-I02–I03, I06, I10, I13, I18–I20 |
+| C4 validation foundation | C4-T01…T20 | E5-I06–I09, I17–I18 |
+| Shared mutation lifecycle | Applicable C1–C4 component cases | E5-I09–I12; Document Core/Command & History acceptance evidence |
+| Persistence and recovery | C2/C3 serialization and recovery cases; C4 provenance/version cases | E5-I13, I19, I20; Persistence round-trip and interruption evidence |
+| Host, text and question integration | C1 inline workflow cases; C2/C3 semantic hand-off cases | E5-I01, I03–I05; E2/E7/Flutter contract evidence |
+| Output baseline | Renderer-independent semantic projections from C2/C3 | E5-I14 and PDF & Print semantic/visual fixtures |
+| Offline baseline | C1–C4 local deterministic behavior and missing-knowledge handling | E5-I18 plus airplane-mode workflow evidence |
+
+The D01–D39 series remains useful as a historical engineering elaboration of the former six-domain test baseline and as supporting generic contract evidence. It does not replace the current C1-T01…C1-T15, C2-T01…C2-T17, C3-T01…C3-T20, C4-T01…C4-T20 or E5-I01…I20 specifications. Legacy D-series direct-domain labels must not be read as current C1–C6 component assignments.
+
+**B. Current L2 legacy T-series scope classification**
+
+| Legacy test family | Current disposition | Rule for current L2 |
+|---|---|---|
+| T01–T08 — formula behavior | Retained in L2 as supporting formula cases | C2 owns formula semantics; detailed C2-T suite remains primary. |
+| T09–T16 — equation/reaction behavior | Retained in L2 as supporting reaction cases | C3 owns reaction semantics; detailed C3-T suite remains primary. |
+| T17–T24 — molecular structures | Excluded from current L2; L3-A candidate | No atom/bond editor, 2D structure editor or stereochemical workflow is implied by release one. |
+| T25–T32 — apparatus and experiment diagrams | Excluded from current L2; L3-A candidate | No native apparatus/diagram editor is implied by release one. |
+| T33–T42 — typed quantitative chemistry | Excluded from current L2; L3-A candidate | Advanced typed quantity/calculation workflows are not a release-one engine; ordinary textual questions remain supported under F1. |
+| T43–T44 — formula/reaction embedding in questions | Retained in L2 | Apply respectively to F1/C1 question orchestration and F2/C2 or F3/C3 typed content. |
+| T45–T47 — structure, apparatus and typed quantitative embedding | Excluded as typed-object L2 gates; L3-A candidates | Textual authoring of such question topics remains available under F1; specialized editors/models do not. |
+| T48–T54 — selection, lifecycle, text, save/restore and output | Retained with scope restriction | Exercise current formulas, equations and findings only; do not require structure/apparatus/typed-quantity objects. |
+| T55–T56 — E1/E2 cross-engine layout and bidi | Retained in L2 | Apply to current in-scope formula/equation objects and mixed question text. |
+| T57 — E3 general mathematics | Conditional, not a default L2 gate | Applies only if a separately approved release-one use case actually invokes E3; E3 remains conditional under §8.0-H/K. |
+| T58 — Document Core mutation | Retained in L2 | All canonical mutations follow Core acceptance; no direct Persistence write. |
+| T59 — E6 external assets | Conditional, not a default L2 gate | Applies only when an approved workflow uses external assets; E6 remains conditional. |
+| T60 — E7 question semantics | Retained in L2 | Verify question identity, marks, numbering, order and page-flow ownership remain with E7. |
+| T61 — output | Retained with scope restriction | L2 fixtures cover formulas, equations and mixed question text; specialist structure/apparatus/quantitative outputs are L3-A only. |
+| T62-A…T62-D — host, offline and curriculum | Retained in L2 | T62-D must cover both approved Aden and Sana'a tracks, Grades 1–9, named editions/years and explicit exclusions. |
+| T63 — reference-data provenance/versioning | Retained in L2 | Verify no silent reinterpretation of authored formula/reaction source or teacher decisions. |
+| T64 — cross-model chemical consistency | Retained with scope restriction | L2 compares formula and reaction meaning only; structure/quantitative model comparisons are outside current L2. |
+| T65 — quantitative calculation corpus | Excluded from current L2; L3-A candidate | No advanced quantitative engine or calculation suite is implied. |
+| T66 — unsupported/ambiguous handling | Retained in L2 | Applies to C2/C3/C4 and preserves editable source without false scientific certainty. |
+| T67 — full lifecycle | Retained with scope restriction | Separate fixtures for formula objects, reaction objects and their in-question lifecycle; do not require legacy C1–C5 object families. |
+| T68 — atom/bond/connector relationships | Excluded from current L2; L3-A candidate | Formula groups/brackets remain covered by C2; molecular atom/bond and apparatus connector graphs do not. |
+| T69–T70 — compound history and failure recovery | Retained with scope restriction | Exercise current formula/reaction objects, canonical snapshots, output failure and recovery only. |
+
+**C. E5-I01…I20 applicability**
+
+E5-I01…I14 and E5-I17…I20 are current release-one integration specifications, subject to the exact capability/fixture scope above. E5-I15 is conditional on an approved E6 asset use case; E5-I16 is conditional on an approved E3 mathematics use case. Neither conditional test is a default release-one blocker when its dependency/use case is absent. E5-I14 L2 output fixtures must cover current formula/reaction content; specialist output cases remain separately governed. All E5-I tests remain specification-level until executable fixtures and run evidence are recorded.
+
+**D. Curriculum-track completeness**
+
+The earlier T62-D wording named only Aden. It is corrected to require evidence for both approved Aden and Sana'a tracks across Grades 1–9, with named textbook editions, school-year applicability, topic-to-capability mapping, fixture references and explicit exclusions. Track selection metadata alone is not proof of curriculum coverage. If a named edition or source corpus is unavailable, record the exact gap; do not claim full coverage for that track/grade.
+
+**Disposition:** This reconciliation removes legacy taxonomy ambiguity and identifies which retained tests are current L2, conditional or separately governed L3-A. It does not approve any L3-A extension, establish actual textbook coverage, create executable tests or claim implementation/test success. The final E5 specification audit remains open until the evidence and remaining traceability gates in §8.14.4 are satisfied.
+
+**Current disposition (2026-11-29):** E5 scope, dependency baseline, maturity classification and detailed C1–C4 specifications are owner-approved; the C2 specification and C2-T01…T17 expected outcomes were explicitly approved by the owner on 2026-11-29. The former C2-approval blocker and the F1–F4 allocation discrepancy are closed. The legacy D/T-series scope reconciliation is now recorded in §8.14.5; actual curriculum fixture coverage for both Aden and Sana'a, remaining component/integration traceability, and final L1/L2 exit-gate evidence remain to be established. The E5 specification audit remains **OPEN — final traceability and evidence reconciliation pending**. Implementation and execution-evidence closure also remain **OPEN**, separately.
 
 ---
 
-### 8.13 E5 cross-level consistency and status reconciliation
+### 8.13 Historical E5 cross-level consistency snapshot — superseded by §8.0-K
 
-| Concern | L1 — Foundation | L2 — Complete current capabilities | L3-P — Production maturity |
+**Status:** This table preserves the former C1–C6 maturity allocation for audit history only. It is not a current architecture or release-one scope matrix. The owner-approved C1–C4 architecture and L1/L2/L3 boundaries in §8.0-K control wherever the old rows conflict; molecular structures, apparatus/diagrams and advanced quantitative chemistry remain separately governed L3-A candidates, not automatic L2 capabilities.
+
+| Historical concern | Historical L1 | Historical L2 | Historical L3-P |
 |---|---|---|---|
 | C1 formulas | Typed model and invariants | Complete curriculum formula authoring/validation | Large/compound formula robustness |
 | C2 reactions | Reaction model and validation boundaries | Editing, balancing and teacher-intent preservation | Complex reaction robustness |
