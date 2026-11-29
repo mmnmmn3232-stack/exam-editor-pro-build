@@ -202,7 +202,7 @@ No test has been executed. This corpus is a test plan for a later PoC.
 
 **Recommendation:** keep Geometry Engine's semantic model, validation, construction relationships, educational labels and export contracts product-owned. Do not select a geometry package at this stage. geometry_kit has completed a static source/test audit and is not approved as correctness authority. Ramanujan is excluded from the adoption shortlist because its published source repository cannot currently be verified. Any future package use must be isolated behind product-owned validation and tests. Do not import generic drawing or CAD document models as the canonical exam schema.
 
-The initial product should focus on precise static and editable diagrams and selected construction helpers. Full dynamic geometry, loci, theorem automation, projective/non-Euclidean systems and CAD are deferred unless a future requirement proves their value.
+The initial product scope is a complete dynamic 2D educational geometry editor with the approved construction, constraint, dependency, measurement, transformation, validation, interaction and vector-rendering capabilities. Loci, theorem/proof automation, projective/non-Euclidean systems, CAD and operational 3D are excluded from the pre-launch scope. The only pre-launch 3D work is the non-operational architectural foundation assigned to L3 in the owner-approved scope below.
 
 ## 12. Source references
 - geometry_kit: https://pub.dev/packages/geometry_kit
