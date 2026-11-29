@@ -208,10 +208,208 @@ The Level 1/2 split, exact feature list, and closure criteria remain subject to 
 
 # 5. E2 — Text Engine
 
-**Audit status:** Pending detailed functional audit.  
+**Audit status:** Detailed functional decomposition drafted; owner review and evidence closure pending.  
 **Repository research baseline:** `PHASE-2_TEXT_ENGINE_RESEARCH.md` and `PHASE-2_TEXT_ENGINE_RTL_PDF_SHAPING_RESEARCH.md`.
 
-This entry will be completed after the detailed E2 audit and owner review. It must cover text source/model ownership, paragraph and run semantics, Arabic/RTL and Unicode bidi behavior, editing/caret/selection/IME, formatting, layout and measurement, fonts, persistence/migration, pagination inputs, PDF shaping/output, and boundaries with E1, E7, Document Core and PDF & Print.
+## 5.1 Purpose and owned responsibilities
+
+E2 owns the editable text source and text-domain behavior:
+
+- Text source representation and structured text blocks/paragraphs.
+- Paragraph direction and Unicode bidirectional behavior.
+- Arabic shaping, diacritics, punctuation and kashida behavior.
+- Text runs and inline style semantics, within approved requirements.
+- Editing operations, caret, selection, clipboard and IME composition.
+- Typography, font resolution and fallback.
+- Constrained layout, line wrapping, line metrics and measurement.
+- Text serialization/version compatibility and renderer-facing output.
+- Text layout information consumed by E1 and Page Flow.
+- Canonical text source/metadata consumed by the PDF & Print output adapter.
+
+E2 does **not** own page coordinates or camera state, question identity/numbering/marks, math or chemistry semantics, final document acceptance, persistence, or PDF file generation.
+
+## 5.2 Level 1 — Minimum E2
+
+**Proposed audit classification:** minimum integrated text source, rendering, editing, measurement and round-trip capability. Its classification does not by itself authorize production implementation beyond the currently recorded Phase 2 scope.
+
+| Capability | Responsibility | Completion criterion |
+|---|---|---|
+| Text Source | Maintain editable source independent of widgets/images | Source is structured and recoverable; rendered pixels are never canonical text |
+| Arabic Rendering | Render Arabic with correct contextual shaping | Arabic letters connect and marks remain visually correct on the shared corpus |
+| English Rendering | Render LTR content | English content and paragraph direction remain correct |
+| Paragraph Direction | Carry explicit, stable direction metadata | Direction is not inferred from current keyboard state and does not silently change during editing |
+| Mixed-script Rendering | Handle Arabic, Latin, numerals, punctuation and symbols | Mixed content is displayed without unintended reordering |
+| Basic Editing | Insert, delete and replace text | Editing changes source predictably |
+| Caret Navigation | Navigate text in RTL/LTR content | Logical movement and visual caret placement are verified at script boundaries |
+| Basic Selection | Select text ranges | Selected source range matches the intended visible content |
+| IME Composition | Support keyboard composition | Composing text is not lost, duplicated or prematurely reordered |
+| Constrained Layout | Lay out text within a supplied width | Layout is deterministic for the same source, style, font and constraints |
+| Line Wrapping | Break lines under defined rules | No clipping or unexpected overflow in the validation corpus |
+| Text Metrics | Return layout bounds and line information | E1 receives stable dimensions/metrics in a declared unit |
+| Font Resolution | Resolve configured and fallback fonts | Missing glyphs follow a documented fallback policy |
+| Save / Restore | Serialize and restore text source | Round-trip preserves text, direction and supported styles |
+| Legacy Adapter | Read existing Schema v1 text elements | Legacy values and meaning remain unchanged; no implicit migration |
+| Rendering Contract | Expose renderable layout/source to E1 | E1 consumes text output without taking ownership of shaping or text semantics |
+
+### Level 1 acceptance tests
+
+- Arabic paragraph with punctuation and Arabic diacritics.
+- English-only paragraph within an Arabic exam.
+- Mixed Arabic/English terms, Latin equations, Arabic-Indic and Latin numerals.
+- Neutral-leading content such as brackets, quotation marks and numbers.
+- Narrow-column wrapping and long paragraphs.
+- Caret navigation, selection extension, delete/backspace and paste at RTL/LTR boundaries.
+- Keyboard language switching and IME composition.
+- Save/reopen with stable text and paragraph direction.
+- Repeated measurement of identical input produces stable line count, bounds and metrics.
+- Camera zoom/pan in E1 does not change text source or text layout constraints.
+- Legacy Schema v1 fixtures remain readable and are not silently reinterpreted.
+
+## 5.3 Level 2 — Full E2 Foundation
+
+**Proposed audit classification:** complete foundational text model, editing contracts, typography and cross-renderer handoff. This is not approval of a full rich-text product editor or a package selection.
+
+| Capability | Responsibility | Completion criterion |
+|---|---|---|
+| Structured Text Blocks | Represent paragraphs and their stable metadata | Block identity/order and paragraph attributes are explicit |
+| Text Run Contract | Define inline run boundaries and semantics | Runs can represent only approved styles/features without making a renderer the canonical model |
+| Inline Style Mapping | Map approved styles to ranges | A style change affects only its intended range |
+| Advanced Bidi | Handle nested/adjacent RTL and LTR runs | Ordering and caret/selection behavior pass the shared mixed-script corpus |
+| Diacritics | Preserve Arabic marks through edit/layout/serialization | Marks are not dropped or detached by supported operations |
+| Kashida | Define and verify approved kashida behavior | No broken joins, field-boundary corruption or unintended source mutation |
+| Font Fallback | Resolve Arabic/Latin glyph coverage | Fallback is deterministic and does not silently substitute incompatible metrics |
+| Line Metrics | Return line height, baseline and line bounds | Metrics are explicit and consistent for consumers |
+| Deterministic Measurement | Stabilize layout inputs and results | Same source/font/style/width/engine version yields repeatable layout within declared tolerance |
+| Editing Commands | Express changes as structured operations | Edits integrate with Command & History rather than ad hoc persistence writes |
+| Selection-aware Formatting | Apply formatting to selected ranges | Unselected source remains unchanged |
+| Clipboard & Paste | Define paste normalization and formatting policy | Mixed scripts and supported styles survive according to an explicit policy |
+| Composition Safety | Protect active IME composition | Composition, commit and cancellation do not corrupt source or selection |
+| Page-flow Inputs | Supply text dimensions and break information | E7/Page Flow can paginate without owning text measurement |
+| Versioned Text Contract | Evolve text data safely | New block/run representation is versioned and Schema v1 remains readable |
+| Renderer Separation | Separate canonical source from screen/PDF renderers | Renderer changes do not require replacing canonical text data |
+| PDF Source Contract | Supply the same source metadata to PDF output | Direction, runs, font choices and style semantics are not reconstructed from a screenshot |
+
+### Level 2 acceptance tests
+
+- Nested Arabic–Latin–Arabic runs with punctuation, brackets and operators.
+- Diacritics and kashida under editing, wrapping and round-trip.
+- Inline style range changes preserve adjacent and unselected content.
+- Undo/redo across insert, delete, replace and supported formatting operations.
+- Paste tests from plain text and rich-text sources under a documented normalization policy.
+- Actual bundled Arabic/Latin fonts and fallback paths.
+- Repeated layout tests across supported widths and font sizes.
+- Save/reopen and version-adapter tests for structured blocks/runs.
+- E1 consumes measured bounds without modifying text source.
+- E7/Page Flow consumes text measurements without duplicating text shaping logic.
+- PDF renderer consumes the canonical text source and metadata, not the editor viewport capture.
+- Preview/PDF comparison records line breaks, baselines, clipping and metric deltas.
+
+## 5.4 Level 3 — Advanced E2
+
+**Target phase:** Phase 3. Architectural groundwork and acceptance implications must be recorded during Phase 2.
+
+| Capability | Responsibility | Completion criterion |
+|---|---|---|
+| Character / Span Enlargement | Independently size a character or selected span | Selected range changes size without changing unrelated runs |
+| Advanced Rich Editing | Add advanced formatting supported by product requirements | Formatting model remains versioned and renderer-independent |
+| Contextual Formatting UI | Provide selection-aware editing controls | Toolbar actions target the exact selected range |
+| Rich Clipboard | Preserve supported rich content across copy/paste | Round-trip behavior is deterministic and documented |
+| Advanced Typography | Add extended typographic controls | Layout and output remain stable under supported combinations |
+| Complex Text Editing | Support complex mixed-script editing workflows | Cursor, selection, composition and serialization remain correct |
+| Long-document Optimization | Optimize large multi-paragraph content | Measured memory and latency targets are met |
+| Advanced Font Management | Expand font resolution/embedding behavior | Font licensing, fallback and PDF embedding are verified |
+
+### Level 3 acceptance tests
+
+- Enlarge a selected Arabic character/span inside mixed Arabic/Latin text.
+- Verify shaping, diacritics, wrapping and neighboring runs after enlargement.
+- Save/reopen with independent span sizing preserved.
+- Undo/redo and selection/caret behavior after range formatting.
+- Long-document stress tests and measured memory/latency.
+- PDF/print comparison for mixed sizes and font fallback.
+
+## 5.5 E2 cross-engine boundaries
+
+| Concern | Owner / boundary |
+|---|---|
+| Page frame, coordinates, camera, selection of page elements | E1 |
+| Question identity, grouping, order, marks and numbering | E7 |
+| Math and matrix semantics | E3 |
+| Geometry semantics | E4 |
+| Chemistry semantics | E5 |
+| Asset identity and lifecycle | E6 |
+| Canonical document state and final acceptance | Document Core |
+| Logical edit/history coordination | Command & History |
+| Durable storage | Persistence |
+| PDF file generation, page boxes and print | PDF & Print |
+
+### E2 ↔ E1
+
+- E2 owns text source, shaping, editing and measurement.
+- E1 owns placement in page-space, camera, pointer routing and page-scene presentation.
+- E2 returns measured layout/bounds under explicit constraints; E1 must not reshape text or infer text semantics.
+- Zoom and pan are transient E1 state and must not mutate E2 source or persisted typography.
+- E1 selection of a text element is distinct from E2 caret/range selection inside that text.
+
+### E2 ↔ Document Core
+
+- E2 owns text-domain validity and the meaning of text blocks/runs.
+- Document Core owns document-wide invariants and final acceptance of the candidate document state.
+- E2 must submit changes through the shared change lifecycle; it must not write directly to SQLite.
+- Schema v1 remains readable and its values are not silently reinterpreted.
+- Any richer text representation requires a versioned, non-destructive compatibility path.
+
+### E2 ↔ PDF & Print
+
+- E2 provides canonical source, paragraph direction, runs, style/font metadata and layout-relevant information.
+- PDF & Print owns PDF page construction, output mapping, font embedding, export and print mechanics.
+- Screen and PDF renderers may differ internally but must consume the same canonical text semantics.
+- A correct Flutter preview does not prove PDF shaping, extraction, selectable text, font embedding or print fidelity.
+- Raster capture is not evidence of vector/selectable text fidelity and must not become the default workaround for shaping problems.
+
+### E2 ↔ E7 / Page Flow
+
+- E7 owns question semantics and pagination rules.
+- E2 owns text measurement and break-relevant layout data.
+- E1 owns page constraints and page-space placement.
+- Page Flow coordinates these contributions; Document Core accepts the resulting document state.
+- E7 must not duplicate E2 shaping/measurement logic, and E2 must not decide question identity or marks.
+
+## 5.6 E2 requirements and open decisions
+
+The research note records the following alignment with Requirements v1.2:
+
+| Requirement | Recorded status | Audit implication |
+|---|---|---|
+| REQ-TEXT-001 Arabic | Approved | Arabic/RTL behavior must be validated |
+| REQ-TEXT-002 English | Approved | LTR support must be validated |
+| REQ-TEXT-003 independent formatting | Proposed | Do not treat as an approved production schema requirement without owner confirmation |
+| REQ-TEXT-004 Unicode Bidi/HarfBuzz study | Proposed | Research/PoC only; no dependency implied |
+| REQ-TEXT-005 partial text enlargement | Approved | Contract and acceptance implications must be prepared; feature implementation is Level 3 |
+| REQ-TEXT-006 Arabic kashida | Approved — verify | Define allowed behavior and prove glyph-connection/field-boundary safety |
+
+Open technical decisions:
+
+1. Define whether paragraph direction is persisted per paragraph/text block and how new paragraphs receive deterministic initial direction.
+2. Define the minimum versioned TextBlock/TextRun model required by approved features.
+3. Keep Flutter native `Text`, `TextSpan`/`RichText`, `TextPainter` and `EditableText` as the baseline candidate; no claim that these alone provide a complete rich-text editor.
+4. Keep Flutter Quill/Delta as a conditional challenger only if native editing requirements justify its cost. If evaluated or adopted, isolate it behind an adapter; Delta must not become the global canonical exam document.
+5. Evaluate `pdf_text_shaper` as a PDF shaping PoC candidate only. Verify Dart/Flutter SDK compatibility, native FFI lifecycle, license, font requirements, offline behavior, file size, bidi limits and extraction/search behavior.
+6. Do not adopt `arabic_pdf_fixer` or another wrapper without independent source, license, SDK, maintenance and output review.
+7. Define acceptable preview/PDF line-break and metric tolerances using the same corpus.
+8. Preserve Schema v1 and avoid implicit migration or reinterpretation.
+
+## 5.7 E2 evidence status and audit conclusion
+
+- The research branch contains `test/engine_poc/text_rtl_poc_test.dart` for Arabic/mixed-script wrapping, styled spans and editable text.
+- The research note records CI run `44625494862` passing for a specific branch commit `7b0be7bc406f83fd877bd1ae4941263f48fb625c`. This is evidence for that exact commit and CI workflow, not physical Android cursor/IME validation, PDF parity, print acceptance, or proof that the same PoC is present on the production/main branch.
+- No physical Android editing/IME acceptance, PDF shaping parity, font embedding/extraction or physical print evidence is established by the cited research.
+- No text editor dependency or PDF shaping dependency is approved by the research notes.
+
+**Proposed audit conclusion:** E2 requires four separately verified capabilities: canonical editable source, correct RTL/LTR editing and shaping, deterministic measurement/layout, and independent PDF output fidelity. Level 1 covers the minimum integrated path; Level 2 completes foundational text contracts and cross-engine behavior; Level 3 contains advanced range formatting and optimization. This decomposition is proposed and awaits owner review.
+
+**Scope warning:** The existing Phase 2 roadmap records E2 as research, architectural contracts and PoC/evidence, with full production implementation assigned to Phase 3. This functional level classification does not silently amend that recorded scope. The relationship between Level 1/2 capability definitions and the approved Phase 2 implementation boundary must be reconciled explicitly before execution planning.
+
 
 ---
 
@@ -270,3 +468,4 @@ Required audit dimensions: exam/question semantics, typed question model, questi
 | Entry | Change |
 |---|---|
 | Initial | Created the unified E1–E7 functional audit register; recorded the initial E1 three-level audit decomposition; reserved structured entries for E2–E7. |
+| E2 audit | Added E2 responsibilities, three proposed capability levels, acceptance tests, cross-engine boundaries, requirement statuses, evidence limitations and the Phase 2 scope warning. |
