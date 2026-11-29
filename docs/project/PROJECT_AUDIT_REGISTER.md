@@ -279,7 +279,7 @@ For the next session:
 |---|---|---|---|---|
 | E1 — Page & Canvas | Product-owned finite-page scene using Flutter native primitives is the preferred PoC direction; keep document coordinates separate from viewport/camera state. Formal transform, inverse hit-test, focal-point zoom, bounds, gesture ownership, selection/resize and snapping contracts are documented. Generic canvas/editor packages are not approved. | `docs/architecture/PHASE-2_PAGE_CANVAS_ENGINE_RESEARCH.md`; `test/engine_poc/canvas_transform_poc_test.dart`; `canvas_viewport_poc_test.dart`; `canvas_gesture_poc_test.dart`; `canvas_selection_resize_poc_test.dart`; `canvas_resize_handle_poc_test.dart`; `canvas_snap_move_poc_test.dart` | Research + authored PoC tests; Flutter CI run 44600789278 reports suite success for commit `91af349445c7f8912650d41ceaba52b4d400ad8d`. No physical-device interaction/performance evidence is recorded for that branch head. | **OPEN.** Need Android gesture/hit-test/zoom/multi-page and performance acceptance on the intended devices; prove integration against canonical document state. |
 | E2 — Text | Native Flutter text primitives are the baseline direction; Quill remains a challenger, not a selected dependency. RTL PoC explicitly exercises text direction/layout at widget-test level, but does not establish persisted paragraph direction/runs/font metrics or PDF parity. | `docs/architecture/PHASE-2_TEXT_ENGINE_RESEARCH.md`; `docs/architecture/PHASE-2_TEXT_ENGINE_RTL_PDF_SHAPING_RESEARCH.md`; `test/engine_poc/text_rtl_poc_test.dart` | Research + authored test; CI suite success recorded for the exact reviewed commit above. Manual Android cursor/IME and Arabic/mixed-script visual corpus are not evidenced. | **OPEN.** Define persisted text model, font resolution and line metrics; execute Android input/cursor/selection tests and same-corpus preview/PDF comparison. |
-| E3 — Mathematics & Matrix | Candidate research and a shared equation-renderer corpus are documented. Existing `flutter_math_fork` remains a baseline candidate; `val_latex` and other options require measured comparison. No renderer winner or production math model is approved. | `docs/architecture/PHASE-2_MATH_ENGINE_CANDIDATE_RESEARCH.md`; math section in `PHASE-2_ENGINE_MAP_RESEARCH.md`; `test/engine_poc/math_renderer_poc_test.dart` | Candidate research + authored PoC test; no separate runtime/device/PDF comparison result is recorded. CI suite pass for the cited commit is not renderer acceptance. | **OPEN.** Execute the corpus across fractions, matrices, nested expressions, RTL/mixed content, source round-trip, Android release and PDF export; record measured results and license/package decision. |
+| E3 — Mathematics & Matrix | Owner-confirmed scope: complete linear-algebra editor plus symbolic solving, simplification and factorization. Responsibility is separated into Mathematical Editor; Symbolic & Linear Algebra Core; Mathematical Rendering. The D levels (L1 Foundation & Architecture; L2 Complete Current Capabilities; L3 Engineering Maturity & Future Readiness) are now reconciled with the Phase 2/3 boundary; see Section 35. Calculus remains deferred. | `docs/architecture/PHASE-2_MATH_ENGINE_CANDIDATE_RESEARCH.md`; math section in `PHASE-2_ENGINE_MAP_RESEARCH.md`; `test/engine_poc/math_renderer_poc_test.dart`; Section 35 of this register. | Owner-confirmed scope and architecture decisions + candidate research + authored PoC test. No runtime/device/PDF comparison or production implementation is evidenced. | **AUDIT SPECIFICATION DEFINED; production implementation remains Phase 3.** Phase 2 technology evaluation, bounded PoC and evidence gates remain open; CAS selection is deferred. |
 | E4 — Geometry | Source review identified correctness risks in `geometry_kit`; it is not approved as correctness authority. Ramanujan is excluded pending verifiable source provenance. Product-owned intersection/degeneracy/metamorphic matrix exists, but is a specification, not executable passing evidence. | `docs/architecture/PHASE-2_GEOMETRY_ENGINE_RESEARCH.md`; `docs/architecture/PHASE-2_GEOMETRY_INTERSECTION_TEST_MATRIX.md`; `test/engine_poc/geometry_primitives_poc_test.dart` | Static upstream source/test inspection; product matrix authored only; geometry PoC test source exists. Upstream tests and product matrix were not executed in the recorded review. | **OPEN.** Define P4/P6 numerical and angle rules, implement product-owned kernel/adapter, convert matrix to executable tests, run degeneracy/property/metamorphic tests and record results. |
 | E5 — Chemistry | Research compares the existing `flutter_math_fork` baseline with `flutter_tex`/MathJax paths and `val_latex` challengers. No package is selected. Required corpus includes chemical notation/mhchem and offline/export checks. | `docs/architecture/PHASE-2_CHEMISTRY_ENGINE_RESEARCH.md`; chemistry sections in `PHASE-2_ENGINE_MAP_RESEARCH.md` | Research/shortlist only. No Chemistry PoC test file or executed runtime/offline result is evidenced in the reviewed inventory. | **OPEN.** Build and run shared chemistry corpus; verify editable source preservation, offline/airplane-mode behavior, Android release, PDF/print output and licensing. |
 | E6 — Assets | Product-owned ID-based asset registry/lifecycle is the proposed direction. A registry portability PoC test is present; image-processing candidates and lifecycle safeguards are researched. Gallery/device lifecycle, backup/restore, atomicity, portability and reference cleanup remain unproven. | Assets sections in `docs/architecture/PHASE-2_ENGINE_MAP_RESEARCH.md`; `test/engine_poc/assets_registry_poc_test.dart` | Research + authored PoC test; CI suite pass is recorded for the cited commit, but no separate device/gallery/backup-restore acceptance evidence is recorded. | **OPEN.** Execute lifecycle tests and Android gallery flows; test missing files, import/export, backup/restore, atomic writes, orphan cleanup and recovery. |
@@ -1337,3 +1337,180 @@ This section records the approved release/commercial strategy. It supersedes old
 - The GRADING_AND_MULTI_PAGE_TOTAL / Issue #22 package retains its previously recorded owner-notification trigger; it is not automatically scheduled by this roadmap.
 - The minimum Remote Release & Update Gate remains a Phase 2 prerequisite before the first public APK under ADR-002. The free pilot remains full-access and free, approximately 30 days as a planning target and extendable by the owner; paid activation remains separately gated and requires explicit owner approval.
 - These are documentation changes only. No application source, template asset, dependency, CI workflow, branch ref, PR, or issue was changed. No CI or runtime test was run.
+
+
+---
+
+## 35. E3 — Mathematics & Matrix Engine audit (2026-11-29)
+
+**Audit disposition:** The E3 responsibility boundaries and engineering levels are specified. The specification is consistent with the controlling Phase 2 roadmap when the D levels are treated as engine-level engineering maturity levels, not as project phases or permission to implement all capabilities during Phase 2. This section records the audit specification and its phase boundary; it does not claim production implementation, executed tests, or E3 production acceptance.
+
+### 35.1 Owner-confirmed product scope and responsibility separation
+
+**Approved E3 scope**
+- A complete linear-algebra editor.
+- Symbolic solving, simplification and factorization.
+- The mathematical editor, symbolic/linear-algebra processing and mathematical rendering are distinct responsibility domains.
+- Calculus/differentiation/integration is deferred; it is not silently included in the current E3 commitment.
+
+**Three architectural responsibility domains**
+1. **Mathematical Editor:** structured authoring and editing of mathematical expressions and matrix input.
+2. **Symbolic & Linear Algebra Core:** canonical mathematical representation, symbolic operations and linear-algebra semantics.
+3. **Mathematical Rendering:** conversion of canonical mathematical structures into a faithful visual representation.
+
+The three domains are responsibility boundaries, not three implementation phases. Flutter/Dart remains the application and canonical data authority. WebView remains restricted to the specialized mathematics and chemistry editors; it must not become the owner of E3 canonical data or leak into unrelated application functions. The selected CAS is deliberately deferred to technology evaluation and is not a blocker for completing the architecture audit.
+
+### 35.2 Adopted engine-level maturity method — D
+
+The final consistency review against the active Phase 2 roadmap, this unified audit register and the Phase 2 closure requirements found the D method compatible subject to the following binding interpretation:
+
+| Level | Name | E3 meaning |
+|---|---|---|
+| L1 | Foundation & Architecture | Define the stable expression/matrix models, parser/AST, core contracts, validation, editor/core/renderer separation and integration boundaries. |
+| L2 | Complete Current Capabilities | Define and ultimately deliver the complete approved current E3 functionality: structured editing, symbolic solving/simplification/factorization, the approved linear-algebra operation set and faithful rendering. |
+| L3 | Engineering Maturity & Future Readiness | Establish measurable performance, numerical/symbolic reliability, failure recovery, regression protection, extensibility and replaceable-CAS architecture. |
+
+**Consistency conditions**
+- D is an engine-level lifecycle and maturity model. It does not rename, reorder or replace project phases.
+- L2 describes the complete approved capability target; it does **not** move E3 production implementation into Phase 2.
+- L3 maturity work does not become a reason to defer any capability already committed to L2.
+- Completing an engine's L1/L2/L3 specification or audit does not close Phase 2 automatically.
+- D does not change the approved engine-wave order, dependencies or sequencing.
+- Phase 2 remains limited for E3 to research, architecture/contracts, technology evaluation, bounded PoCs, test specifications and evidence/disposition. Full production E3 implementation and functional acceptance remain in Phase 3, consistent with the owner-approved Phase 2 scope amendment recorded in the handoff register.
+- Phase 2.5 was canceled by the owner on 2026-11-29. Its contents are not redistributed by this E3 update; that work is deferred until the Phase 2 roadmap is completed and the owner authorizes the planned allocation.
+
+**Method decision:** D is accepted as the common engineering maturity method for E1–E7, subject to the above phase-boundary interpretation. This does not alter the order of engine audits or implementation waves.
+
+### 35.3 L1 — Foundation & Architecture
+
+**Objective:** establish a stable mathematical foundation that supports the approved current capabilities without coupling the editor, computation and rendering layers.
+
+**Required scope**
+- Mathematical expression model and canonical internal representation.
+- Parser and AST construction, including tokenization, parentheses and operator precedence.
+- Separation of editor state, canonical mathematical data, symbolic computation and rendering.
+- Symbolic-core interfaces and extension points, without prematurely selecting a CAS.
+- Matrix model supporting variable dimensions, element types and dimension validation.
+- Validation and typed error/reporting model for malformed expressions and invalid operations.
+- Rendering boundary and mapping from canonical expression/matrix structures to visual output.
+- Integration contracts with E1 and E2 and applicable shared document/persistence/PDF systems.
+- CAS-independent contracts so a later technology choice does not force editor or data-model reconstruction.
+
+**L1 completion evidence**
+- Expression and matrix models are documented and internally coherent.
+- Representative valid and invalid expressions parse to expected AST structures.
+- Operator precedence, grouping and parenthesis rules are unambiguous.
+- Matrix dimensions and invalid operations are validated consistently.
+- Editor, computation and renderer can be tested independently.
+- Integration contracts and error semantics are documented and contract-testable.
+- The architecture does not depend on a selected CAS package.
+
+**L1 acceptance-test groups**
+- AST construction and structure.
+- Operator precedence and associativity.
+- Nested/grouped parentheses.
+- Invalid syntax and error location/classification.
+- Matrix dimensions and incompatible-operation rejection.
+- Separation of editor, computation and renderer state.
+- E1/E2 integration-contract tests.
+
+### 35.4 L2 — Complete Current Capabilities
+
+**Objective:** define the complete functional target for the currently approved E3 scope. The following is the Phase 3 production capability target; Phase 2 may research, contract and PoC these capabilities but must not be reported as having implemented them.
+
+**Mathematical Editor**
+- Create and edit structured mathematical expressions.
+- Fractions, parentheses, exponents, roots, symbols, variables and functions.
+- Compound/nested expressions without loss of mathematical structure during editing.
+
+**Symbolic Core**
+- Simplification and algebraic equivalence.
+- Factorization, with reverse-expansion verification.
+- Symbolic equation solving, with substitution-based solution verification.
+- Constants, variables, rational/algebraic expressions, powers, roots and approved function scope.
+- Solution steps where the selected implementation can produce reliable and meaningful steps.
+
+**Matrix & Linear Algebra**
+- Matrix creation/editing and dimension-aware operations.
+- Addition, subtraction, multiplication and scalar multiplication.
+- Transpose, inverse, determinant and rank.
+- Linear-system solving, including no-solution and multiple-solution cases.
+- Linear independence/dependence.
+- Eigenvalues and eigenvectors.
+- Other basic and advanced linear-algebra operations included in the approved current scope; any expansion beyond that scope requires explicit review.
+
+**Mathematical Rendering**
+- Faithful rendering of expressions, fractions, roots, exponents and compound structures.
+- Rendering of matrices of supported dimensions.
+- Correct ordering and visual grouping of symbols and operators.
+- Consistent rendering of results and supported solution steps.
+- Preservation through editing, persistence/recovery and PDF/export integration.
+
+**L2 completion evidence and acceptance**
+- Every approved capability has a requirement-to-test trace.
+- Symbolic outputs are checked by substitution, equivalence or another independent mathematical oracle appropriate to the operation.
+- Factorization is checked by expansion; matrix operations against independent reference results; inverse by identity multiplication; determinants and eigenvalues by independent identities/characteristic-polynomial checks.
+- Linear-system tests cover unique, inconsistent and underdetermined systems.
+- Rendering is compared against a reviewed reference corpus.
+- Persistence/recovery and PDF/export tests demonstrate no loss or corruption of mathematical structure.
+- Invalid input, singular matrices, incompatible dimensions, undefined operations and boundary cases are explicitly tested.
+
+### 35.5 L3 — Engineering Maturity & Future Readiness
+
+**Objective:** make the implemented E3 capabilities reliable, efficient and extensible.
+
+**Required scope**
+- Performance and memory behavior for large expressions and matrices.
+- Numerical precision, stability and explicit handling of singular/undefined/ill-conditioned cases.
+- Symbolic consistency and deterministic behavior where required.
+- Cancellation, timeout/resource limits and safe recovery from expensive or failed operations.
+- Regression, property-based and broader mathematical reference-corpus coverage.
+- Stress and long-duration stability tests.
+- Extensible mathematical domains and linear-algebra capability growth.
+- CAS replacement/upgrade without rebuilding the editor or changing canonical document contracts.
+- Diagnostics and measurable detection of performance or correctness regressions.
+- Stable integration with the wider application.
+
+**L3 completion evidence**
+- Benchmarks and resource budgets are measured and documented.
+- Numerical tolerances and accuracy policy are justified by the selected technology and test corpus.
+- Stress, recovery, regression and compatibility tests pass on identified target environments.
+- Extension and CAS-substitution tests demonstrate that stable contracts remain intact.
+- No critical unresolved correctness or data-integrity defect remains.
+
+### 35.6 Cross-level non-overlap rules
+
+| Concern | Assigned level |
+|---|---|
+| Expression model, parser and AST foundation | L1 |
+| Symbolic simplification/factorization/solving capability | L2 |
+| Performance optimization of expensive symbolic operations | L3 |
+| Matrix data model and dimension validation | L1 |
+| Determinant, inverse, rank and linear-system capability | L2 |
+| Large-matrix performance and numerical stability | L3 |
+| Rendering architecture and canonical-to-visual boundary | L1 |
+| Correct rendering of all approved expression/matrix forms | L2 |
+| Advanced rendering performance and extensibility | L3 |
+
+Architecture existing on paper is not evidence that the corresponding functional capability is implemented. L3 must not be used to postpone a capability committed to L2.
+
+### 35.7 Technology decisions, thresholds and evidence integrity
+
+- No CAS package is selected by this audit. Selection belongs to the planned technology-evaluation work and must compare correctness, coverage, license, SDK compatibility, Android release behavior, offline operation, performance, memory, APK impact and reversibility.
+- Do not invent numeric latency, memory or precision thresholds. Define them during technology evaluation using representative workloads, target devices and measured baselines; record the rationale and acceptance limits before treating them as gates.
+- The existing math renderer PoC test is authored evidence only. It is not represented as executed or passed by this audit.
+- No runtime, Android-device, PDF-visual, performance or stress test was run as part of this documentation review.
+- No CAS, renderer or other package was installed or approved by this record.
+- No application source, dependency, template asset, workflow, branch ref, PR or issue was changed.
+
+### 35.8 E3 audit result and next action
+
+**E3 audit result:** the approved product scope, three responsibility domains, L1/L2/L3 boundaries, non-overlap rules, acceptance groups and technology deferrals are now specified. The D method has passed the consistency review and is adopted for E1–E7 under the phase-boundary conditions in Section 35.2.
+
+**Status distinction**
+- E3 audit specification: **READY FOR OWNER REVIEW / closure as an audit specification**, not production completion.
+- Phase 2 E3 work: **OPEN** for roadmap-defined research, technology evaluation, bounded PoC and evidence/disposition gates.
+- E3 production implementation: **NOT STARTED / Phase 3**.
+- E3 L1/L2/L3 implementation acceptance: **NOT CLAIMED**.
+
+The next engine audit is E4, preserving the approved engine order and dependency sequence. E3's remaining Phase 2 technology/PoC evidence is still tracked as Phase 2 work and must not be erased or silently marked complete by moving the audit focus to E4.
