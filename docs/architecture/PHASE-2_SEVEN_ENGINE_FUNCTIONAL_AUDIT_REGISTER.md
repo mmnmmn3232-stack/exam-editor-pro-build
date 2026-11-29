@@ -497,8 +497,7 @@ The three owner decisions above are closed at the policy/direction level. The fo
 - TextBlock + TextRun conceptual model: **approved**.
 - Eleven mandatory PoC capabilities: **approved as acceptance requirements; execution not yet demonstrated**.
 - Flutter/PDF comparative validation method: **approved; numeric tolerances deferred pending measurements**.
-- Three-level functional decomposition: remains a proposed audit classification pending any separate approval.
-- Production engine/package/schema implementation: not authorized by these decisions alone.
+- Three-level functional decomposition: remains a proposed audit classification pending any separate approval.- Production engine/package/schema implementation: not authorized by these decisions alone.
 - E2 audit closure: **OPEN** until the required evidence is executed, reviewed and recorded, and the remaining scope/technical issues are resolved or explicitly dispositioned.
 
 
@@ -997,8 +996,7 @@ These C1–C4 names and boundaries supersede the conflicting six-domain C1–C6 
 - The existing C2 test baseline C2-T01…C2-T17 is approved as the current specified suite; test execution is not claimed.
 
 **C3 — Equation Processor**
-- Automatic equation balancing is included in the first release, not deferred.
-- Balance checking and automatic balancing are separate operations.
+- Automatic equation balancing is included in the first release, not deferred.- Balance checking and automatic balancing are separate operations.
 - Both operations must run locally without internet.
 - Automatic balancing may change coefficients only; it must not alter chemical formulas, species, charges or the teacher-authored equation source.
 - The proposed balanced result is shown to the teacher for review before acceptance.
@@ -1006,6 +1004,121 @@ These C1–C4 names and boundaries supersede the conflicting six-domain C1–C6 
 - Specialized redox balancing is included in the first release.
 - Input is unrestricted: teachers may enter equations outside the supported analytical scope. The editor must preserve them; C3/C4 must report unsupported, ambiguous or unprocessable cases clearly rather than fabricate a result.
 - Intentionally unbalanced or incorrect equations remain authorable as educational prompts.
+
+### C3 — detailed functional specification (proposal for owner review) — 2026-11-29
+
+**Status:** Engineering proposal derived from the owner-approved C3 direction in §8.0-G. The scope decisions below that were already explicitly approved remain approved; the detailed contracts, diagnostic taxonomy and test cases in this subsection are **proposed for owner review**, not yet owner-approved. No E5 maturity level is assigned here.
+
+#### 1. Purpose and ownership
+
+C3 — Equation Processor owns the structured representation and domain operations for chemical equations and reactions. It accepts teacher-authored equation content, preserves its source, exposes a typed reaction model, checks conservation balance, and proposes coefficient-only balancing results.
+
+C3 does not own:
+- Formula semantics or formula parsing rules (C2).
+- General text editing, Arabic shaping, bidi ordering or question layout (C1 coordinates insertion; E2 owns general text).
+- Scientific interpretation beyond the defined equation/conservation checks, including whether a reaction is chemically plausible or appropriate (C4).
+- General-purpose algebra/CAS services (E3 owns general mathematics; C3 may use a bounded contracted numeric/linear-algebra capability).
+- Canonical document acceptance, persistence, question identity or PDF/print generation (Document Core, Persistence, E7 and PDF & Print retain those authorities).
+
+#### 2. Canonical equation model
+
+The proposed typed model contains:
+- An ordered list of reaction sides, each containing one or more participants.
+- Each participant references a C2 formula model and has a coefficient represented independently from the formula's subscripts, superscripts and charge.
+- A reaction operator with a typed direction: forward, reversible/equilibrium, or another explicitly supported arrow form.
+- Optional participant state/phase annotations and reaction-condition annotations (for example temperature, pressure, catalyst or heat) as typed annotations, not as part of a formula.
+- Source/provenance metadata sufficient to preserve the teacher-authored input, its parsed representation and the C2/reference-data versions used.
+- Stable participant identities so editing, reordering, copy/paste and history operations do not silently change participant meaning.
+
+The source text and typed model must remain recoverable. A parser or renderer failure must not discard the teacher's input. Unsupported syntax is retained as authored content and receives a diagnostic; it is not silently normalized into a different equation.
+
+#### 3. Separate operations
+
+**A. Parse / structure**
+- Recognize equation sides, participant boundaries, coefficients, reaction arrows and supported annotations.
+- Delegate each chemical formula to C2; C3 must not implement a second formula parser.
+- Preserve participant order and explicit coefficients.
+- Return structured diagnostics for malformed, ambiguous or unsupported input.
+
+**B. Balance check**
+- Determine whether the equation as currently authored conserves each supported element and, where applicable, net electrical charge.
+- Report the imbalance by element/charge and identify the affected side/participants where determinable.
+- Do not modify source, coefficients or formulas.
+- A balanced result means conservation is satisfied; it is not by itself a claim that the reaction is chemically plausible or scientifically correct. C4 owns broader scientific validation.
+
+**C. Automatic balancing**
+- Operate only on a structurally analyzable equation within the declared curriculum-supported balancing scope.
+- Change coefficients only. Formula identity, atom counts, groups, isotope/state annotations, charges, participant identities, arrow type and teacher-authored source remain unchanged.
+- Return the smallest positive integer coefficient ratio when a unique supported solution exists; omit coefficient 1 in presentation only if the canonical model still represents it unambiguously.
+- If no solution, multiple materially distinct solutions, insufficient information or unsupported chemistry prevents a defensible result, return an explicit status and explanation rather than guessing.
+- Present the proposed coefficient set as a preview/diff. The teacher must explicitly accept it before it becomes an authored change. Rejection leaves the original equation untouched.
+- Balance checking and automatic balancing are separate user actions and separate service operations.
+
+#### 4. Redox and curriculum boundary
+
+- Specialized oxidation-reduction balancing is included in release one, as already approved in §8.0-G.
+- The exact redox methods, media (acidic/basic/neutral), reaction forms and equation classes supported by the engine must be enumerated from the actual Aden/Sana'a target textbooks and approved curriculum editions before the analytical coverage list is frozen.
+- Do not assume that every theoretical redox form, every reaction family or all advanced electrochemistry is supported merely because redox balancing is in scope.
+- The curriculum mapping must record, for each in-scope class: textbook/edition/grade/unit/lesson reference, representative authored examples, required input notation, whether parsing/checking/balancing are supported, and the corresponding acceptance fixtures.
+- Until that map is approved, the final supported equation-type list remains open. The first release prioritizes common curriculum cases; uncommon/advanced cases remain text-authorable and are explicitly marked unsupported for analysis where appropriate.
+
+#### 5. Diagnostic and result states
+
+The proposed result taxonomy is:
+- **Balanced:** analyzable equation conserves supported elements and charge.
+- **Unbalanced:** analyzable equation has one or more identified conservation mismatches.
+- **Unsupported:** the equation is preserved but its structure or chemistry is outside the declared analytical scope.
+- **Ambiguous:** more than one interpretation or materially distinct balancing result cannot be resolved safely.
+- **Invalid input:** the expression cannot be interpreted as a valid equation structure under the parser contract.
+- **Analysis unavailable:** a bounded processing failure prevents a result; this is not a scientific-error verdict.
+
+C3 reports equation structure and conservation findings. C4 combines these with formula-level and broader chemical rules to classify scientific status as correct, needs review/uncertain, or confirmed scientific error. An unsupported or unavailable result must never be relabeled as a confirmed chemical error.
+
+#### 6. Offline, source and version invariants
+
+- Parsing, balance checking and supported automatic balancing run locally without internet after installation.
+- Any required rule/reference data is locally available, versioned and traceable.
+- Updating a parser, balancing algorithm or reference-data package must not silently reinterpret previously authored equations.
+- The canonical authored source, typed equation model and accepted coefficient edits must be recoverable through the shared Document Core/Command & History contracts.
+- C3 returns proposed domain mutations; Document Core remains the sole authority that accepts canonical document state.
+
+#### 7. Proposed C3 acceptance suite
+
+The following IDs are a new proposed C3 suite. They are not execution evidence and do not replace the broader cross-engine tests that will be reconciled later.
+
+| Test | Proposed verification |
+|---|---|
+| C3-T01 | Parse a simple equation into ordered reactants/products and a typed arrow without changing source. |
+| C3-T02 | Parse multiple participants on each side and preserve their order and identities. |
+| C3-T03 | Parse explicit coefficients independently from C2 formula subscripts, superscripts and charges. |
+| C3-T04 | Delegate participant formula parsing to C2 and preserve C2 structural errors/diagnostics. |
+| C3-T05 | Preserve reversible/equilibrium arrows and supported reaction-condition annotations. |
+| C3-T06 | Check a balanced equation and report conservation success without modifying the authored equation. |
+| C3-T07 | Check an unbalanced equation and identify element-count mismatches by side. |
+| C3-T08 | Check ionic equations for both element and net-charge conservation where applicable. |
+| C3-T09 | Balance a supported equation and return the smallest positive integer coefficient ratio. |
+| C3-T10 | Prove balancing changes coefficients only; formulas, charges, participant identities and source remain byte/semantically unchanged. |
+| C3-T11 | Preview a proposed balance, reject it, and verify the original equation remains unchanged. |
+| C3-T12 | Accept a proposed balance and record it as one reversible logical edit through shared history. |
+| C3-T13 | Balance a representative curriculum-supported redox equation using the approved redox procedure. |
+| C3-T14 | Submit an equation outside the supported analytical curriculum map; preserve it and return Unsupported without fabricating coefficients. |
+| C3-T15 | Submit ambiguous or under-specified input; return Ambiguous/Analysis unavailable as appropriate, with no silent mutation. |
+| C3-T16 | Author an intentionally unbalanced equation as an educational prompt; preserve teacher intent and allow C4 warning handling. |
+| C3-T17 | Run parsing, balance checking and supported balancing with network disabled. |
+| C3-T18 | Save/restore representative equations and verify source, typed structure, coefficient decisions and reference-data provenance. |
+| C3-T19 | Change the equation parser/balancer or reference-data version and verify old authored equations are not silently reinterpreted. |
+| C3-T20 | Exercise Arabic/Latin mixed question text and verify C3 preserves equation-internal order while E2 owns surrounding bidi/shaping. |
+
+**Acceptance rule:** Each test must eventually carry concrete fixtures, expected typed structure, expected diagnostic/result, expected source-preservation assertions and applicable history/persistence evidence. The suite remains proposed until the owner approves it; authored/executed/CI/device states must be recorded separately.
+
+#### 8. Open decisions deliberately not frozen
+
+- Final curriculum equation-class matrix and exact textbook edition coverage.
+- Exact redox sub-method coverage and supported reaction media, based on textbook evidence.
+- Detailed coefficient syntax and whether fractional intermediate coefficients are exposed (the proposed canonical output is positive integer ratios).
+- Exact parser grammar for state symbols, conditions and arrow variants, coordinated with C2.
+- Numeric/performance budgets and reference devices, which require measured baselines.
+- Implementation algorithm/library selection; no package, CAS, renderer or WebView is approved by this subsection.
 
 ### H. Shared feedback service
 
@@ -1497,8 +1610,7 @@ D23-D, D23-E, D23-G and D23-H add explicit E6, E7, Command & History and Persist
 | D01 — Formula model | C01 | Construct a formula containing element symbols, counts and optional charge/group metadata; inspect and serialize its typed model. | Element identity, count, grouping and charge are distinct typed data; the model is not merely a formatted string or rendered image. |
 | D02 — Equation/reaction model | C01 | Construct a reaction with reactants, products, coefficients, arrow and optional conditions. | Participants, coefficients, direction and conditions are separately represented and retain their relationships and order. |
 | D03 — Molecular structure model | C01 | Construct a small molecule from atoms and bonds, including bond order and connectivity. | Atoms and bonds have stable identities; connectivity and bond properties are explicit and serializable. |
-| D04 — Diagram/apparatus model | C01 | Construct an educational apparatus from vessels, connectors/tubes, labels and visual layers. | Components, connectors, relationships, labels and layer/group data are structured and editable; the model is not a flattened picture. |
-| D05 — Quantitative model | C01 | Construct a chemistry problem with quantities, values, units and a chemical relationship. | Value, unit, quantity kind, precision metadata and chemical meaning are separately represented. |
+| D04 — Diagram/apparatus model | C01 | Construct an educational apparatus from vessels, connectors/tubes, labels and visual layers. | Components, connectors, relationships, labels and layer/group data are structured and editable; the model is not a flattened picture. || D05 — Quantitative model | C01 | Construct a chemistry problem with quantities, values, units and a chemical relationship. | Value, unit, quantity kind, precision metadata and chemical meaning are separately represented. |
 | D06 — Authoring session model | C01, C02, C06 | Create an authoring session containing multiple chemical object types; enter and leave a transient edit state. | Session/editor state is separate from canonical chemical source; editing activation and transient state cannot silently mutate accepted source. |
 | D07 — Formula sub/superscripts | C01, C03 | Parse formula fixtures containing multi-digit subscripts and ionic superscript charges. | Subscripts and charges remain distinct semantic fields and render in the correct roles. |
 | D08 — Polyatomic groups | C01, C03 | Parse nested/grouped formula fixtures containing a polyatomic ion and charge. | Group boundaries, multiplicity and charge are preserved without flattening the group into ambiguous text. |
@@ -1838,4 +1950,5 @@ Required audit dimensions: exam/question semantics, typed question model, questi
 | E5 L2/L3 traceability elaboration | Added individual E5-L2-T01…T70 working procedures, L2 criterion/domain/cross-cutting traceability, T62 curriculum/offline subcases, an operational L2 exit gate and L3-C01…C16 to L3-T01…T48 mapping. Detailed L2 specification and L3-P proposal owner-approved 2026-11-29; no execution or pass is claimed. |
 | E5 L1 source reconciliation and D-series elaboration | Preserved the owner-supplied original E5-L1-T01…T33 cases in §8.3; kept T34–T39 as separate additions; assigned the distinct E5-L1-D01…D39 namespace to detailed engineering procedures; added T-to-D reconciliation and updated criterion/domain traceability. The separate external worksheet file/path remains unlinked. No execution or pass is claimed. |
 | E5 functional audit | Replaced the E5 placeholder with the detailed Chemistry Engine audit: C1–C6 responsibilities; canonical-source, offline, curriculum, Flutter/WebView and Document Core invariants; L1 foundation criteria and 39 tests; L2 complete functional scope and 70-test coverage; L3-P maturity criteria and 48 acceptance procedures; separately scoped L3-A extensions; dependency/integration matrix; L1/L2/L3 consistency review; phase boundaries and explicit evidence/closure ledger. No implementation, technology adoption, test execution or pass is claimed. |
+| E5 C3 detailed specification proposal | Added a proposed C3 Equation Processor specification covering typed reaction structure, separate parse/check/balance operations, coefficient-only balancing, teacher approval, redox/curriculum boundaries, diagnostics, offline/source invariants and C3-T01…T20 acceptance cases. The previously approved C3 release-one direction is preserved; the detailed proposal and test suite are marked pending owner review. No implementation or test execution is claimed. |
 | E5 redesign restart | Reopened E5 for a clean functional redesign; recorded the owner-approved identity, Yemeni Grades 1–9 scope, scientific-validation and teacher-intent rules, release-one F1–F5 scope, offline-first requirements, Flutter/WebView boundaries, current C1–C4 decomposition, C1 hybrid editor and test baseline, C2 ions/charges, and C3 local balance-checking/automatic balancing including redox. Reassigned feedback to the shared application service. Explicitly marked the previous E5 six-domain and L1/L2/L3 audit material as historical/non-controlling pending reconciliation; deferred new three-level classification until the functional audit is complete. No implementation or test pass is claimed. |
