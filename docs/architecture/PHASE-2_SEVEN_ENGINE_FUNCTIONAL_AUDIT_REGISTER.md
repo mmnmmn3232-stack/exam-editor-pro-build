@@ -38,7 +38,7 @@ Each engine entry must contain:
 |---|---|---|---|---|---|
 | E1 — Page & Canvas | Initial functional audit drafted; owner review pending | Proposed | Proposed | Proposed for Phase 3 | Coordinate/unit/precision and PDF/text boundaries remain open; test execution evidence must be verified |
 | E2 — Text | Detailed audit and three owner decisions recorded; evidence closure pending | Proposed | Proposed | Proposed for Phase 3 | PoC execution, Android editing/IME, PDF parity and print evidence remain outstanding; technical choices remain open |
-| E3 — Mathematics & Matrix | Pending | Pending | Pending | Pending | Candidate research exists; runtime PoC gate remains |
+| E3 — Mathematics & Matrix | Detailed audit specification drafted; owner review/evidence closure pending | Defined | Defined | Defined for Phase 3 | CAS evaluation deferred; parser, matrix, editor, rendering, offline, persistence and PDF PoC evidence outstanding |
 | E4 — Geometry | Pending | Pending | Pending | Pending | Research and intersection test matrix exist; robustness and SDK gates remain |
 | E5 — Chemistry | Pending | Pending | Pending | Pending | Research and bounded WebView PoC gate remain |
 | E6 — Assets | Pending | Pending | Pending | Pending | ID-based lifecycle contract exists; device/backup/restore evidence remains |
@@ -506,9 +506,283 @@ The three owner decisions above are closed at the policy/direction level. The fo
 
 # 6. E3 — Mathematics & Matrix Engine
 
-**Audit status:** Pending detailed functional audit.
+**Audit status:** Detailed functional audit specification drafted from owner-approved scope and architecture; audit evidence and closure remain open.
+**Audit method:** Method D — L1 Foundation & Architecture, L2 Complete Current Capabilities, and L3 Engineering Maturity & Future Readiness. These are engine-level maturity levels; they do not redefine project phases, reorder engine waves, or change the approved dependency sequence.
+**Owner-approved scope:** A full linear-algebra editor, together with symbolic mathematics capabilities for solving, simplification and factorization. Selection of a Computer Algebra System (CAS) is deferred to the Phase 2 technology-evaluation process and is not a blocker to completing this functional audit. Calculus (including differentiation and integration) is outside the current E3 scope and is deferred.
 
-Required audit dimensions: mathematical source representation, expression editing, matrix construction and operations, rendering/measurement, WebView boundary, offline operation, persistence/recovery, accessibility, PDF output, and E1/E2/E7/Document Core integration.
+## 6.1 Purpose and owned responsibilities
+
+E3 owns mathematical and matrix-domain source, operations, validation and mathematical rendering contracts:
+
+- Mathematical expression source representation, including a structured expression model and stable semantic meaning.
+- Expression parsing, syntax validation, normalization and construction of an internal abstract syntax tree (AST) or equivalent typed representation.
+- Mathematical expression editing and transformations, without making rendered glyphs the canonical source.
+- Symbolic operations required by the approved scope: simplification, factorization and symbolic solving within explicitly supported domains.
+- Matrix and linear-algebra entities, dimensions, element types and mathematical invariants.
+- Matrix construction, editing and the approved linear-algebra operation set.
+- Mathematical result/error representation, domain validation and explicit handling of undefined or unsupported operations.
+- Mathematical layout and rendering contracts, including expression structure, fractions, roots, scripts, operators, matrices and alignment.
+- Measurement information required by E1 and document/page-flow consumers, under declared constraints and units.
+- Versioned serialization and compatibility adapters for mathematical content.
+- A replaceable symbolic-computation boundary so that a CAS implementation is not embedded in the canonical document model.
+
+E3 does **not** own page coordinates, viewport/camera or generic scene interaction (E1); general-purpose prose text editing and Arabic/RTL text semantics (E2); question identity, marks, numbering or question/page-flow policy (E7); asset identity and lifecycle (E6); canonical document acceptance (Document Core); durable storage (Persistence); or final PDF page construction and printing (PDF & Print).
+
+## 6.2 Level 1 — Foundation & Architecture
+
+**Target phase:** Phase 2 architectural foundation and evidence planning. This level defines the minimum contracts and proves the feasibility of the critical technical boundaries; it does not authorize production implementation of the E3 editor or mathematical feature set during Phase 2.
+
+| Capability | Responsibility | Completion criterion |
+|---|---|---|
+| Canonical Math Source | Define a structured, renderer-independent mathematical source model | Source preserves mathematical structure and meaning independently of screen glyphs or WebView DOM |
+| Expression Model | Define typed nodes for the supported expression constructs | Node kinds, operands, arity, precedence and serialization rules are explicit and versionable |
+| Parser / AST Boundary | Define parsing and AST construction responsibilities | Valid input produces a deterministic structure; malformed and incomplete input has explicit diagnostics |
+| Expression Validation | Define syntax, type and domain validation | Invalid, incomplete, unsupported and mathematically undefined cases are distinguishable |
+| Matrix Model | Define matrix identity, dimensions, entries and supported scalar/element domains | Rectangular dimensions and entry structure are explicit; invalid dimensions cannot silently pass validation |
+| Linear-Algebra Contracts | Specify operation inputs, outputs, preconditions and failure states | Each in-scope operation has a documented mathematical contract |
+| Symbolic Core Boundary | Define an adapter between E3 source and symbolic computation | CAS-specific types do not leak into canonical source, persistence or public engine contracts |
+| Renderer Boundary | Separate mathematical source/layout from rendered output | Renderer consumes semantic source and returns measurable layout; pixels/HTML are not canonical data |
+| Rendering Architecture | Establish the three-part E3 architecture: Mathematical Editor, Symbolic & Linear Algebra Core, Mathematical Rendering | Responsibilities and data flow between the three parts are explicit and independently testable |
+| WebView Containment | Confine WebView to the specialized mathematics editor surface where required | WebView is not used as the application shell, document authority, persistence layer or general interaction framework |
+| Offline Contract | Define local operation and dependency behavior | Core editing, parsing, matrix operations and rendering do not require network access at runtime |
+| Persistence Contract | Define versioned save/restore and recovery behavior | Mathematical source survives round-trip without relying on renderer output or transient editor state |
+| Cross-engine Integration | Define E1/E2/E7/Document Core/PDF & Print interfaces | Inputs, outputs, ownership, mutation and measurement responsibilities are explicit |
+| Technology Evaluation Plan | Define CAS, parser, editor and renderer evaluation criteria | Candidates are compared against the same approved capability and evidence matrix; no candidate is selected by assumption |
+
+### Level 1 completion criteria
+
+- The three architectural components and their ownership boundaries are documented: **Mathematical Editor**, **Symbolic & Linear Algebra Core**, and **Mathematical Rendering**.
+- The canonical mathematical source is independent of HTML, CSS, JavaScript, WebView DOM, rendered glyphs and any specific CAS.
+- The expression AST/model and matrix model have documented node/entity types, invariants, validation rules and versioning strategy.
+- The symbolic adapter contract permits replacing a CAS without changing the canonical document schema.
+- The complete in-scope operation list and each operation's preconditions, outputs and error cases are specified.
+- WebView use is explicitly limited to the mathematics editor surface; it does not acquire authority over document state, storage, page layout or other engines.
+- Offline behavior, persistence/recovery, accessibility, PDF output and cross-engine contracts have explicit acceptance requirements.
+- Candidate technology decisions remain open until evaluated against the approved requirements and PoC evidence.
+
+### Level 1 acceptance tests / architecture evidence
+
+- Parse representative expressions containing nested grouping, fractions, powers, roots, unary/binary operators, symbols and constants; compare the produced structure with expected AST fixtures.
+- Reject or classify malformed, incomplete and unsupported expressions without crashing or silently changing their meaning.
+- Verify that mathematically equivalent formatting changes do not alter the canonical expression semantics.
+- Validate matrix shape, row/column indexing, rectangular dimensions and invalid-entry handling.
+- Contract-test every declared matrix operation for input requirements, output shape and failure semantics using reference examples.
+- Demonstrate that a mock symbolic adapter can be substituted without changing the canonical expression model or persistence representation.
+- Verify the rendering boundary using source-to-layout fixtures; ensure rendered HTML/DOM or pixels are never serialized as the sole mathematical source.
+- Inspect and test the WebView boundary to prove it cannot bypass the shared document/change lifecycle or directly write persistent document state.
+- Run an offline architecture/PoC scenario with network access unavailable and record any external runtime dependency.
+- Round-trip representative expression and matrix fixtures through the proposed persistence contract.
+- Verify that E1 receives placement/measurement data without owning mathematical semantics, and that E2 is not required to parse or edit mathematical structures as ordinary prose.
+- Record the exact source commit, runtime/toolchain, test corpus, execution status, logs and limitations for every PoC. A written test or source inspection alone is not a passing result.
+
+## 6.3 Level 2 — Complete Current Capabilities
+
+**Target phase:** Phase 3 production capability target. During Phase 2, this level is used to complete requirements, contracts, technology evaluation and PoC acceptance criteria; listing a capability here does not move its production implementation into Phase 2.
+
+| Capability | Responsibility | Completion criterion |
+|---|---|---|
+| Mathematical Editor | Provide a dedicated editing experience for mathematical expressions | User can construct, inspect and edit supported expressions without editing raw markup |
+| Structured Expression Editing | Insert, remove, replace and restructure expression nodes | Edits preserve tree validity and do not corrupt adjacent expression structure |
+| Expression Navigation | Navigate nested mathematical structures | Selection/caret targets the intended semantic node or editable position |
+| Expression Parsing | Parse supported notation into canonical structures | Parsing is deterministic and diagnostics identify invalid/incomplete input |
+| Symbolic Simplification | Simplify supported expressions | Results are mathematically valid and preserve exactness where the selected domain requires it |
+| Factorization | Factor supported polynomial/algebraic expressions | Factors and residual forms are equivalent to the input under the declared domain |
+| Symbolic Solving | Solve supported symbolic equations/expressions | Solutions include explicit conditions, multiplicity/domain limitations and unsupported-case reporting where applicable |
+| Matrix Construction | Create and edit matrices of supported dimensions | Row/column structure and entries remain valid through editing and serialization |
+| Matrix Addition / Subtraction | Perform dimension-compatible operations | Results are correct; incompatible dimensions return explicit validation errors |
+| Matrix Multiplication | Perform matrix multiplication | Dimension rules and output values are correct across rectangular and square cases |
+| Scalar Multiplication | Multiply a matrix by a supported scalar | Every entry is transformed correctly under the declared numeric domain |
+| Transpose | Transpose a matrix | Rows and columns are exchanged without loss or reordering |
+| Determinant | Compute determinants for supported square matrices | Correct result for reference fixtures; non-square input is rejected explicitly |
+| Inverse | Compute matrix inverse where it exists | Singular/non-square matrices are rejected; valid results satisfy the identity check within the declared numeric policy |
+| Rank | Determine matrix rank | Results match reference cases across full-rank and rank-deficient matrices |
+| Linear Systems | Represent and solve supported linear systems | Consistent, inconsistent and underdetermined cases are distinguished |
+| Linear Independence | Evaluate independence for supported vector sets | Result and any supporting basis/rank information are consistent with the declared domain |
+| Eigenvalues | Compute supported eigenvalue results | Supported matrix/domain limits are explicit and results are validated against reference cases |
+| Mathematical Rendering | Render all approved expression and matrix constructs | Fractions, roots, scripts, operators, delimiters, matrices and alignment remain legible and structurally faithful |
+| Layout / Measurement | Return bounds and layout metrics under constraints | Measurements are deterministic within empirically approved tolerances and declared units |
+| Save / Restore | Persist and recover mathematical source and supported editor state | Reopen preserves source semantics, matrix dimensions and supported formatting |
+| PDF Output Contract | Supply canonical math source/layout data to PDF & Print | PDF output is generated from mathematical semantics, not a screenshot of the editor surface |
+| Accessibility | Expose meaningful navigation and operation semantics | Core editing, selection, validation and matrix actions are not exclusively gesture-dependent |
+
+### Level 2 completion criteria
+
+- Every capability in the approved current scope is implemented and covered by automated tests appropriate to its domain.
+- Symbolic simplification, factorization and solving are validated against a versioned reference corpus, including exact, approximate, unsupported and domain-sensitive cases.
+- All listed linear-algebra operations have positive, negative, boundary and regression tests; numerical policy and tolerances are documented rather than assumed.
+- Matrix dimensions, indexing, shape invariants and serialization remain correct through repeated editing and save/restore.
+- Rendering covers the approved expression and matrix corpus at supported sizes and constraints without clipping, overlap or semantic loss.
+- Mathematical content remains independently editable and selectable; the editor does not reduce it to an opaque image or unstructured string.
+- PDF & Print consumes the canonical mathematical representation and has separately verified output fidelity.
+- Offline editing and computation, accessibility, error reporting and recovery are verified on supported runtime targets.
+- All production changes pass the shared document-state, command/history and persistence contracts.
+
+### Level 2 acceptance tests
+
+- Round-trip nested expression fixtures through edit, parse, serialize, restore and render cycles; compare canonical structure and semantic equivalence.
+- Edit nested fractions, roots, powers, subscripts, operators and grouped expressions; verify insertion, deletion, replacement and navigation.
+- Run simplification and factorization against hand-verified reference fixtures, including expressions that must remain unchanged.
+- Solve supported equations with unique, multiple, no-solution and parameter-dependent cases; verify conditions and domain restrictions.
+- Test matrix construction and each operation using square and rectangular matrices where mathematically valid.
+- Test incompatible addition/multiplication dimensions, non-square determinant/inverse, singular inverse, empty/invalid matrices and malformed entries.
+- Verify rank, linear-system classification, linear independence and supported eigenvalue cases against independent reference results.
+- Test exact and approximate numeric paths separately; verify precision, overflow/underflow and near-singular behavior under the declared policy.
+- Render a shared corpus containing nested expressions and matrices at multiple widths/scales; record clipping, baseline, spacing and measurement differences.
+- Save, close, reopen and recover documents containing mixed prose and mathematical content; verify no loss or semantic conversion.
+- Verify offline editing, parsing, symbolic operations and rendering with network access disabled.
+- Compare Flutter/editor preview with PDF output using the same canonical corpus; record per-case structural and visual differences. Physical print remains a separate verification where required.
+- Test keyboard, touch and accessible navigation for expression nodes, matrix cells, validation messages and operation controls.
+- Stress repeated edits, large expressions and representative matrix sizes; record latency, memory and failure/recovery behavior.
+
+## 6.4 Level 3 — Engineering Maturity & Future Readiness
+
+**Target phase:** Phase 3 advanced maturity. Phase 2 must identify architectural constraints and measurable acceptance methods without implementing this level prematurely.
+
+| Capability | Responsibility | Completion criterion |
+|---|---|---|
+| Advanced Symbolic Domains | Extend symbolic operations to additional supported domains | Domain extensions are explicit, validated and do not regress current capabilities |
+| Advanced Algebra | Add advanced algebraic transformations beyond the current baseline | Each operation has formal preconditions, correctness fixtures and bounded behavior |
+| Advanced Matrix Algorithms | Add optimized or specialized linear-algebra algorithms | Algorithm selection is justified by correctness and measured performance |
+| Large Expression Performance | Handle large/deep expression trees | Benchmarked latency and memory targets are met on representative devices |
+| Large Matrix Performance | Scale matrix computation and editing | Performance targets are measured for declared matrix-size profiles |
+| Numerical Robustness | Improve conditioning, stability and precision handling | Error bounds and near-singular behavior are characterized and tested |
+| CAS Replaceability | Support alternative symbolic engines behind the same adapter | A second implementation or test double can be substituted without canonical-schema changes |
+| Advanced Editor Workflows | Add advanced selection, transformation and editing tools | New workflows preserve AST invariants, history and accessibility |
+| Advanced Rendering | Improve complex layout, scalable output and renderer capabilities | Rendering remains deterministic and compatible with PDF output contracts |
+| Diagnostics / Recovery | Improve explainability of symbolic and parser failures | Errors are actionable, recoverable and do not corrupt canonical source |
+| Extensibility | Add future mathematical domains without rewriting the engine core | New node/operation families integrate through versioned extension points |
+
+### Level 3 completion criteria and acceptance tests
+
+- Establish benchmark profiles for deep/large expressions and representative matrix sizes; report latency, memory and failure rates on supported devices.
+- Validate numerical stability with ill-conditioned, near-singular and precision-sensitive fixtures; document error bounds and algorithm limitations.
+- Demonstrate CAS replacement through the stable adapter with no changes to canonical document representation.
+- Run property-based and differential tests against independent mathematical reference implementations where feasible.
+- Stress cancellation, interruption, recovery and repeated computation without leaving partial or corrupted document state.
+- Verify backward compatibility and versioned evolution when adding new expression-node or matrix capabilities.
+- Prove advanced rendering and editor modes do not regress Level 1/2 correctness, accessibility, persistence or PDF parity.
+- Record measurable performance and reliability improvements; optimization without reproducible evidence is not considered complete.
+
+## 6.5 E3 cross-engine boundaries and integration contracts
+
+| Concern | Owner / boundary |
+|---|---|
+| Page frame, coordinates, camera, generic selection and scene interaction | E1 |
+| Mathematical source, expression semantics, matrices and symbolic operations | E3 |
+| General prose text, Arabic/RTL shaping and ordinary text editing | E2 |
+| Question identity, grouping, marks, numbering and question-level organization | E7 |
+| Asset identity and lifecycle for externally referenced assets | E6 |
+| Canonical document invariants and final candidate-state acceptance | Document Core |
+| Logical mutation, undo/redo and command lifecycle | Command & History |
+| Durable storage and recovery mechanisms | Persistence |
+| Final PDF page construction, export and print mechanics | PDF & Print |
+
+### E3 ↔ E1
+
+- E3 owns mathematical meaning, expression structure and mathematical layout/measurement.
+- E1 owns page-space placement, viewport/camera, generic selection routing and scene presentation.
+- E3 supplies layout bounds and rendering data under explicit constraints; E1 must not parse expressions or infer mathematical semantics from rendered output.
+- Generic movement/placement may be coordinated by E1, but mathematical edits must be submitted to E3 through the shared mutation lifecycle.
+
+### E3 ↔ E2
+
+- E3 owns mathematical expressions and matrix semantics; E2 owns general text and prose semantics.
+- Mathematical content must not be flattened into ordinary text merely to reuse E2 editing.
+- Surrounding prose, labels and instructions remain E2 content; embedded math is a typed E3 object or node under the agreed document contract.
+- Shared typography/rendering conventions may be coordinated, but E2 does not become the mathematical parser or symbolic engine.
+
+### E3 ↔ E7 / Page Flow
+
+- E7 owns question structure, numbering, marks and pagination policy.
+- E3 supplies mathematical content and layout measurements needed by the document/page-flow system.
+- E3 must not decide question identity, marks or page-break policy; Page Flow coordinates measurements and placement, and Document Core accepts the resulting candidate state.
+
+### E3 ↔ Document Core / Command & History / Persistence
+
+- E3 validates mathematical-domain invariants and submits candidate changes through the shared change lifecycle.
+- Document Core remains the sole final authority for document-wide acceptance.
+- Command & History coordinates logical edits and undo/redo; E3 must not create an independent competing history system.
+- E3 must not write directly to SQLite or bypass Persistence contracts.
+- Serialization must preserve canonical source and version information; renderer output and transient WebView state are not substitutes for source data.
+
+### E3 ↔ PDF & Print
+
+- E3 provides canonical mathematical source and any required renderer-neutral layout information.
+- PDF & Print owns final page composition, PDF generation, export and print.
+- PDF output must preserve mathematical structure and visual fidelity according to the approved corpus and measured tolerances.
+- A WebView/editor screenshot is not an acceptable default substitute for semantic mathematical PDF output.
+- Preview success, PDF export success and physical print fidelity are separate evidence items.
+
+## 6.6 WebView, offline, persistence, accessibility and output constraints
+
+- **WebView boundary:** WebView is restricted to the specialized mathematics editor only. Flutter/Dart remains the application and document architecture. HTML/CSS/JavaScript may implement the specialized editor surface after evaluation and acceptance; they must not own global application state, persistence, other engines or final document acceptance. A native Flutter alternative remains eligible during technology evaluation.
+- **Offline operation:** The current-scope editor, parser, symbolic operations, matrix operations and rendering must work offline. Any runtime network dependency is a blocker unless explicitly approved as an exception.
+- **Persistence and recovery:** Persist versioned semantic source and required stable identifiers. Do not treat DOM, rendered markup, screenshots, cursor state or transient editor buffers as the canonical saved document. Interrupted edits must either commit atomically through the shared lifecycle or be discarded/recovered without partial corruption.
+- **Accessibility:** Provide keyboard and touch access to expression navigation, matrix-cell navigation, editing, validation and core operations. Expose meaningful labels and state; do not make essential actions drag-only.
+- **PDF and print:** Validate mathematical content through PDF & Print using canonical source. Keep preview/PDF comparison and physical printer checks distinct. Numeric tolerances must be established from repeatable measurements and owner review, not invented in advance.
+
+## 6.7 Dependencies, blockers and parallelizable work
+
+| Workstream | Required inputs / dependency | Blocking condition | Parallelizable work |
+|---|---|---|---|
+| Canonical expression and matrix contracts | Approved E3 scope; Document Core and Persistence interfaces | Unresolved ownership or non-versioned source model | Can proceed with candidate-independent contract drafting |
+| Symbolic core / CAS evaluation | Operation corpus, domain policy, adapter contract | Candidate selected without correctness, license, offline or compatibility evidence | Candidate research and benchmark design can proceed in parallel |
+| Mathematical editor | Expression model, editing and mutation contracts | Editor tied directly to a CAS or renderer-specific data | UX/prototype alternatives can be compared against shared fixtures |
+| Mathematical rendering | Canonical source and measurement contract; E1/PDF consumers | Renderer becomes canonical source or output units are undefined | Renderer candidate evaluation can run alongside core contract work |
+| Matrix and linear-algebra coverage | Matrix model and numeric policy | Undefined scalar domain, shape rules or error semantics | Reference corpus and independent expected results can be prepared in parallel |
+| Persistence / recovery | Versioned source schema and shared Persistence lifecycle | Serialization stores only rendered output or transient WebView state | Fixture and recovery test design can proceed with provisional schemas |
+| PDF integration | Canonical source, E3 layout contract, PDF & Print interfaces | Screenshot-only output or unverified semantic loss | Corpus preparation and output comparison harness design can proceed |
+| Device and performance validation | Candidate implementation, supported device profile and test corpus | No reproducible runtime/device details | Test-plan design and benchmark profile definition can proceed |
+
+## 6.8 Open technical decisions and risks
+
+1. **CAS selection:** deliberately deferred to Phase 2 technology evaluation. Compare candidates against the same symbolic-operation corpus, correctness, license, maintenance, SDK/FFI compatibility, offline behavior, performance, package size and replaceability criteria. No CAS is approved by this audit entry.
+2. **Editor implementation:** evaluate the specialized WebView editor against a Flutter-native alternative. WebView containment is fixed; the final editor technology is not selected solely by that boundary.
+3. **Expression schema:** exact node taxonomy, identifiers, normalization, domain/type metadata and version migration rules require a detailed contract review.
+4. **Numeric domains and precision:** define exact versus approximate arithmetic, scalar types, rounding, overflow, underflow and tolerance policy through technology evaluation and measured fixtures.
+5. **Symbolic solving limits:** define supported equation classes, variable/domain assumptions, solution representation and explicit unsupported cases.
+6. **Matrix limits:** define supported dimensions and practical limits from measured target-device behavior rather than arbitrary constants.
+7. **Rendering technology:** evaluate structure fidelity, font/glyph coverage, measurement stability, offline behavior, PDF interoperability and accessibility.
+8. **PDF parity:** establish comparison tolerances only after repeatable editor/PDF measurements and impact analysis.
+9. **Calculus:** differentiation, integration and related calculus capabilities are deferred and are not part of the current E3 acceptance baseline.
+10. **Phase boundary:** Phase 2 covers requirements, contracts, technology evaluation, PoC design/execution and evidence review; production implementation of the complete Level 2 capability set and Level 3 maturity work belongs to Phase 3.
+
+## 6.9 E3 evidence and audit closure register
+
+The following are acceptance requirements, not claims of execution. At the time of this update, this register does not establish that the E3 PoCs or runtime acceptance tests have been executed or passed.
+
+| Evidence group | Required evidence | Status at this audit update |
+|---|---|---|
+| L1 architecture | Approved component boundaries, source contracts, matrix model, adapter and integration contracts | Specified in this audit entry; detailed contract artifacts/review remain open |
+| Parser / AST PoC | Executed fixtures for valid, invalid, nested and incomplete expressions | Required; execution not established |
+| Matrix model / operation PoC | Executed shape validation and reference operation cases | Required; execution not established |
+| Symbolic core / CAS evaluation | Candidate comparison and executed correctness corpus | CAS choice deferred; evaluation evidence outstanding |
+| Editor PoC | Editing/navigation/validation demonstration against canonical source and mutation contracts | Required; execution not established |
+| Rendering / measurement PoC | Shared expression/matrix corpus, layout metrics and clipping/baseline results | Required; execution not established |
+| WebView containment | Evidence that WebView is isolated and cannot bypass shared document authority | Required; execution not established |
+| Offline operation | Runtime tests with network unavailable | Required; execution not established |
+| Persistence / recovery | Save/restore, interruption and corruption/recovery fixtures | Required; execution not established |
+| Accessibility | Keyboard, touch and semantic navigation verification | Required; execution not established |
+| PDF output | Canonical-source PDF comparison and documented per-case deltas | Required; execution not established |
+| Device/performance maturity | Reproducible device profiles, latency, memory and stress results | Phase 3 maturity evidence; baseline plan required in Phase 2 |
+
+### E3 audit closure criteria
+
+E3's functional audit may be considered closed when all of the following are satisfied:
+
+- The owner-approved scope and exclusions are explicit, including the deferred CAS decision and deferred calculus scope.
+- L1, L2 and L3 boundaries, completion criteria and acceptance tests are complete and internally consistent.
+- The three-part architecture and WebView containment rule are recorded without conflict with the Flutter/Dart application architecture.
+- Cross-engine ownership, dependencies, blockers and parallelizable work are recorded.
+- Phase 2 versus Phase 3 responsibilities are explicit; no production implementation is implied by capability classification.
+- Open technical decisions have an owner, evaluation method and evidence gate, or are explicitly deferred.
+- The evidence ledger distinguishes specified, authored, executed, CI-verified, manually verified and device/PDF/print-verified states.
+- Any PoC or test claimed as passed has an immutable commit/run/device reference and reproducible artifacts; unexecuted tests remain open.
+- The owner reviews and explicitly accepts the audit disposition.
+
+**Current disposition:** The E3 functional decomposition and acceptance specification are drafted from the approved scope and architecture. This is not evidence that L1/L2/L3 have been implemented or that their runtime tests have passed. E3 audit closure remains pending owner review and the required Phase 2 technology/PoC evidence gates. Production implementation remains assigned to Phase 3.
+
+---
 
 # 7. E4 — Geometry Engine
 
@@ -561,3 +835,4 @@ Required audit dimensions: exam/question semantics, typed question model, questi
 | Initial | Created the unified E1–E7 functional audit register; recorded the initial E1 three-level audit decomposition; reserved structured entries for E2–E7. |
 | E2 audit | Added E2 responsibilities, three proposed capability levels, acceptance tests, cross-engine boundaries, requirement statuses, evidence limitations and the Phase 2 scope warning. |
 | E2 owner decisions | Recorded owner approval of the conceptual TextBlock/TextRun model, eleven mandatory PoC capabilities, and Flutter/PDF comparison policy with tolerances deferred until measured evidence; added an execution ledger, explicit non-evidence status, remaining open decisions and E2 closure conditions. |
+| E3 functional audit | Added the E3 Mathematics & Matrix Engine audit specification: owner-approved scope, three-part architecture, Method D L1/L2/L3 boundaries, completion criteria, acceptance tests, cross-engine contracts, WebView/offline/persistence/accessibility/PDF constraints, dependencies, open decisions and evidence/closure ledger. CAS selection remains deferred to technology evaluation; calculus remains deferred. No PoC or runtime test is represented as executed or passed. |
