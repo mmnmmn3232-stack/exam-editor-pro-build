@@ -499,7 +499,6 @@ The three owner decisions above are closed at the policy/direction level. The fo
 - Flutter/PDF comparative validation method: **approved; numeric tolerances deferred pending measurements**.
 - Three-level functional decomposition: remains a proposed audit classification pending any separate approval.- Production engine/package/schema implementation: not authorized by these decisions alone.- E2 audit closure: **OPEN** until the required evidence is executed, reviewed and recorded, and the remaining scope/technical issues are resolved or explicitly dispositioned.
 
-
 ---
 
 # 6. E3 — Mathematics & Matrix Engine
@@ -997,15 +996,14 @@ These C1–C4 names and boundaries supersede the conflicting six-domain C1–C6 
 **C3 — Equation Processor**
 - Automatic equation balancing is included in the first release, not deferred.- Balance checking and automatic balancing are separate operations.
 - Both operations must run locally without internet.- Automatic balancing may change coefficients only; it must not alter chemical formulas, species, charges or the teacher-authored equation source.
-- The proposed balanced result is shown to the teacher for review before acceptance.
-- The supported analytical scope is limited to equation types found in the Yemeni curriculum for Grades 1–9. Curriculum mapping is still required; do not infer a final type list without reviewing the actual curriculum.
+- The proposed balanced result is shown to the teacher for review before acceptance.- The supported analytical scope is limited to equation types found in the Yemeni curriculum for Grades 1–9. Curriculum mapping is still required; do not infer a final type list without reviewing the actual curriculum.
 - Specialized redox balancing is included in the first release.
 - Input is unrestricted: teachers may enter equations outside the supported analytical scope. The editor must preserve them; C3/C4 must report unsupported, ambiguous or unprocessable cases clearly rather than fabricate a result.
 - Intentionally unbalanced or incorrect equations remain authorable as educational prompts.
 
-### C3 — detailed functional specification (proposal for owner review) — 2026-11-29
+### C3 — detailed functional specification (owner-approved) — 2026-11-29
 
-**Status:** Engineering proposal derived from the owner-approved C3 direction in §8.0-G. The scope decisions below that were already explicitly approved remain approved; the detailed contracts, diagnostic taxonomy and test cases in this subsection are **proposed for owner review**, not yet owner-approved. No E5 maturity level is assigned here.
+**Status:** **Owner-approved on 2026-11-29.** The detailed C3 contracts, typed equation model, separate parse/check/balance operations, coefficient-only balancing rules, teacher-acceptance gate, curriculum/redox boundaries, diagnostic taxonomy, offline/source invariants and C3-T01…T20 acceptance suite are approved at specification level. No E5 maturity level is assigned here. Implementation and execution evidence remain separate and unverified.
 
 #### 1. Purpose and ownership
 
@@ -1082,7 +1080,7 @@ C3 reports equation structure and conservation findings. C4 combines these with 
 
 #### 7. Proposed C3 acceptance suite
 
-The following IDs are a new proposed C3 suite. They are not execution evidence and do not replace the broader cross-engine tests that will be reconciled later.
+The following C3-T01…T20 suite is owner-approved as the component acceptance-test specification. Approval is not execution evidence and does not replace the broader cross-engine tests that will be reconciled later.
 
 | Test | Proposed verification |
 |---|---|
@@ -1107,7 +1105,7 @@ The following IDs are a new proposed C3 suite. They are not execution evidence a
 | C3-T19 | Change the equation parser/balancer or reference-data version and verify old authored equations are not silently reinterpreted. |
 | C3-T20 | Exercise Arabic/Latin mixed question text and verify C3 preserves equation-internal order while E2 owns surrounding bidi/shaping. |
 
-**Acceptance rule:** Each test must eventually carry concrete fixtures, expected typed structure, expected diagnostic/result, expected source-preservation assertions and applicable history/persistence evidence. The suite remains proposed until the owner approves it; authored/executed/CI/device states must be recorded separately.
+**Acceptance rule:** Each test must eventually carry concrete fixtures, expected typed structure, expected diagnostic/result, expected source-preservation assertions and applicable history/persistence evidence. The suite is approved as a specification; authored-in-repository, executed, CI and device states must be recorded separately.
 
 #### 8. Open decisions deliberately not frozen
 
@@ -1132,7 +1130,7 @@ The owner explicitly directed that E5's three maturity levels be adopted only af
 
 ### J. Evidence-state discipline
 
-The owner-approved decisions in §8.0-A…J remain approved at specification/decision level only. The detailed C3 subsection inserted under §8.0-G is a proposal pending owner review and is not included in that approval. Neither approved decisions nor proposals establish that code exists, a feature is implemented, a test has been authored in the repository, CI has executed, or any device/PDF/print test has passed. Record proposed, approved, implemented and verified states independently, with evidence references.
+The owner-approved decisions in §8.0-A…J and the detailed C3 specification and C3-T01…T20 suite under §8.0-G are approved at specification level only. This approval does not establish that code exists, a feature is implemented, tests have been authored in the repository, CI has executed, or any device/PDF/print test has passed. Record approved, implemented and verified states independently, with evidence references.
 
 ---
 
@@ -1498,7 +1496,6 @@ L3-P closes only after all approved maturity criteria are verified; applicable t
 | Persistence | Durable storage/retrieval of Core-accepted state | Versioned serializable E5 payloads | Persistence is not a second semantic acceptance authority || PDF & Print | Output/page mapping, font/glyph and vector/raster adapter contracts | Chemical render/output representation independent of viewport | PDF & Print owns document export and print generation |
 | Flutter | Host application lifecycle, interaction and platform services | E5 editor/view components and typed interaction intents | Flutter remains application foundation |
 | WebView (optional) | Only if an evaluated implementation is selected | Isolated specialist editor/presentation surface | Never canonical state, persistence owner, application authority or required network service |
-
 ### Dependency gates and parallel work
 
 - **Required before production mutation integration:** Document Core typed-content admission/final acceptance contract and Command & History mutation lifecycle.
@@ -1947,5 +1944,6 @@ Required audit dimensions: exam/question semantics, typed question model, questi
 | E5 L2/L3 traceability elaboration | Added individual E5-L2-T01…T70 working procedures, L2 criterion/domain/cross-cutting traceability, T62 curriculum/offline subcases, an operational L2 exit gate and L3-C01…C16 to L3-T01…T48 mapping. Detailed L2 specification and L3-P proposal owner-approved 2026-11-29; no execution or pass is claimed. |
 | E5 L1 source reconciliation and D-series elaboration | Preserved the owner-supplied original E5-L1-T01…T33 cases in §8.3; kept T34–T39 as separate additions; assigned the distinct E5-L1-D01…D39 namespace to detailed engineering procedures; added T-to-D reconciliation and updated criterion/domain traceability. The separate external worksheet file/path remains unlinked. No execution or pass is claimed. |
 | E5 functional audit | Replaced the E5 placeholder with the detailed Chemistry Engine audit: C1–C6 responsibilities; canonical-source, offline, curriculum, Flutter/WebView and Document Core invariants; L1 foundation criteria and 39 tests; L2 complete functional scope and 70-test coverage; L3-P maturity criteria and 48 acceptance procedures; separately scoped L3-A extensions; dependency/integration matrix; L1/L2/L3 consistency review; phase boundaries and explicit evidence/closure ledger. No implementation, technology adoption, test execution or pass is claimed. |
+| E5 C3 specification approval | Owner approved the detailed C3 Equation Processor specification and C3-T01…T20 acceptance-test suite on 2026-11-29. Approval is at specification level only; implementation, test authoring/execution, CI and device/PDF/print verification remain unclaimed and separately tracked. |
 | E5 C3 detailed specification proposal | Added a proposed C3 Equation Processor specification covering typed reaction structure, separate parse/check/balance operations, coefficient-only balancing, teacher approval, redox/curriculum boundaries, diagnostics, offline/source invariants and C3-T01…T20 acceptance cases. The previously approved C3 release-one direction is preserved; the detailed proposal and test suite are marked pending owner review. No implementation or test execution is claimed. |
 | E5 redesign restart | Reopened E5 for a clean functional redesign; recorded the owner-approved identity, Yemeni Grades 1–9 scope, scientific-validation and teacher-intent rules, release-one F1–F5 scope, offline-first requirements, Flutter/WebView boundaries, current C1–C4 decomposition, C1 hybrid editor and test baseline, C2 ions/charges, and C3 local balance-checking/automatic balancing including redox. Reassigned feedback to the shared application service. Explicitly marked the previous E5 six-domain and L1/L2/L3 audit material as historical/non-controlling pending reconciliation; deferred new three-level classification until the functional audit is complete. No implementation or test pass is claimed. |
