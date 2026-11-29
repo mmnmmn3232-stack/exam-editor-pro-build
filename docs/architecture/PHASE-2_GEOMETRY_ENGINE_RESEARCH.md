@@ -1,8 +1,8 @@
 # Phase 2 — Geometry Engine (E4) Candidate Research
 
-**Updated:** 2026-11-19  
-**Status:** Initial research; candidate evaluation open. No package selected or installed.  
-**Scope:** Exam diagrams, geometric objects, measurement/labels, editing and deterministic vector rendering. This is not a CAD product or a dynamic-geometry theorem solver.
+**Updated:** 2026-11-29  
+**Status:** Research retained; owner-approved functional scope and L1/L2/L3 boundaries appended below. Candidate evaluation remains open; no package selected or installed.  
+**Scope:** A product-owned, dynamic 2D educational Geometry Engine for exam diagrams, geometric construction, constraints, dependent objects, measurement, editing and deterministic vector rendering. This is not a CAD product or a theorem/proof automation system. 3D is architectural preparation only before launch; operational 3D capabilities are post-launch work.
 
 ## 1. Purpose and scope
 
@@ -35,14 +35,20 @@ Canvas routes interactions and applies user gestures. Geometry Engine receives s
 - Snap to existing points/edges and show guides through Canvas integration.
 - Render crisply at any zoom and in print/export.
 
-### Advanced candidates (must be evaluated, not automatically included)
+### Approved current 2D capabilities
 - Parallel/perpendicular construction tools.
-- Midpoint, perpendicular foot, angle bisector and triangle centers.
+- Midpoint, perpendicular foot, angle bisector, heights, medians and relevant triangle centers.
 - Constrained points (on line/circle), dependent constructions and relation graphs.
-- Dynamic diagrams where moving source points recomputes dependent objects.
-- Loci, conics, proof/theorem automation, 3D geometry.
+- Dynamic diagrams where moving source points recomputes dependent objects while preserving applicable constraints and branch identity.
+- Core 2D snapping, alignment, geometric validation, measurements, transformations, layers and groups.
 
-Do not turn the exam editor into a full GeoGebra/CAD clone. Include advanced construction capability only when it materially supports exam-question authoring and can be implemented without destabilizing the core.
+### Explicitly excluded from the pre-launch product scope
+- Loci and theorem/proof automation.
+- CAD workflows and CAD document semantics.
+- Projective/non-Euclidean geometry systems.
+- Operational 3D construction, rendering, measurement, transformation or interaction.
+
+Do not turn the exam editor into a full GeoGebra/CAD clone. The approved target is a complete dynamic 2D educational geometry editor for exam authoring, not a general-purpose mathematics or CAD suite.
 
 ## 3. Semantic model and contracts
 
@@ -239,16 +245,18 @@ The PoC test corpus must cover: coincident points; zero-length segments; paralle
 A fixed epsilon alone is not considered sufficient evidence of robustness. Adaptive or exact predicate techniques are an advanced kernel option, supported by established computational-geometry research. [Sources: Shewchuk robust predicates; filtered predicates research]
 
 
-## 10. Static vs. dependent construction decision
+## 10. Static vs. dependent construction decision — superseded by owner approval
 
-Adopt a staged semantic model rather than a full dynamic-geometry system in v1:
-- v1 objects are semantic and editable; points, segments, rays, circles, arcs, angles, triangles and polygons retain their types and parameters.
-- Construction commands may create results such as midpoint, perpendicular foot, bisector, intersection, centroid, incenter, circumcenter and orthocenter. Initially, each result may be materialized as an editable object with explicit provenance metadata rather than requiring a live dependency graph.
-- Reserve stable source IDs, typed construction parameters, and a versioned construction-operation vocabulary so a future dependency graph can be introduced without replacing the document format.
-- Dynamic recomputation, branch continuity, constraints and loci remain deferred until a validated educational use case and prototype justify their complexity.
-- When a source object changes, v1 must not imply that derived objects automatically update unless that behavior is explicitly implemented and surfaced.
+The earlier staged-static proposal is superseded. The approved current product scope requires a **dynamic 2D geometry model**:
+- Geometric objects retain semantic types, stable identities and explicit parameters.
+- Derived constructions retain typed operation provenance and stable references to their source objects.
+- The dependency graph is operational in the current 2D product scope; changing a source object recomputes affected dependent objects.
+- The 2D constraint system is operational, including conflict detection and clear representation of under-constrained, uniquely solved, multiply solved and unsatisfiable states where applicable.
+- Intersection branch identity must be preserved where dependent constructions would otherwise jump between valid branches during dragging.
+- The model must distinguish independent objects, constrained objects and derived objects; it must never imply live behavior for an object that is only a static snapshot.
+- Loci remain excluded from the pre-launch scope.
 
-This avoids misleading users about live dependencies while preserving a migration path toward dynamic constructions.
+This decision does not authorize theorem proving, CAD semantics or operational 3D. See the controlling owner-approved L1/L2/L3 scope below.
 
 
 ## 11. Candidate package audit — updated snapshot
@@ -272,15 +280,16 @@ The package describes a pure-Dart CAD model, spatial index, picking/snapping, co
 
 ## 12. Decision gates before closing Geometry research
 
-1. Define the required primitive/operation matrix for school exam diagrams.
-2. Inspect candidate source/tests and reproduce required cases in a controlled PoC.
-3. Compare geometry_kit vs Ramanujan for intersection semantics, degeneracies, transformations, API fit and performance—not just feature count.
-4. Audit license, transitive dependencies, SDK constraints, maintenance and package change history.
-5. Validate semantic model, construction provenance and future dependency migration path.
-6. Define Canvas interaction contracts for snapping/hit testing and PDF vector path contracts.
-7. Record tested evidence separately from authored test cases; runtime/device execution remains unavailable in this research session.
+The owner has now approved the functional direction and the dynamic-versus-static boundary. The remaining research/engineering gates are evidence-oriented rather than unresolved scope choices:
+1. Define and verify the complete 2D primitive/operation matrix against representative school exam diagrams.
+2. Inspect candidate source/tests and reproduce required cases in a controlled PoC before any dependency decision.
+3. Compare candidate utilities for intersection semantics, degeneracies, transformations, API fit and performance.
+4. Audit license, transitive dependencies, SDK constraints, maintenance and package provenance.
+5. Validate the semantic model, construction provenance, dependency graph and migration behavior.
+6. Verify Canvas interaction contracts for snapping/hit testing and PDF vector path contracts.
+7. Record specified, authored, executed and device-verified evidence separately.
 
-Geometry Engine research remains open; this update does not approve a package or close the engine.
+No package is approved by the owner scope decision. Geometry research and the Phase 2 E4 audit remain open until their applicable evidence and closure criteria are satisfied.
 
 
 
@@ -623,3 +632,147 @@ The previously linked GitHub repository URL, https://github.com/tejainece/ramanu
 The upstream repository exposes two relevant package tags: geometry_kit-v1.2.3 at commit 29024bec8bf39d2bf002da44a2401e418f9cda92 and geometry_kit-v1.3.0 at commit d8a2def8d2c136be2572ad3c66c5e292acdf407f. pub.dev's stable versions page still lists 1.2.2 as the latest published stable release; neither repository tag is evidence that 1.2.3 or 1.3.0 was published to pub.dev. The 1.2.3 tag is an upstream repository tag, not a published release in the package version listing.
 
 A GitHub compare of the 1.2.3 tag to 1.3.0 shows 19 commits ahead. For the inspected geometry_kit package, the principal source changes include introduction of a Geometry interface and implementation/equality/hashCode adjustments; the reviewed Spline interpolation change adds the interface/translate method but leaves the alpha parameter unused in the interpolation polynomial. The compare also moves/renames test files and adds a geometry smoke test. This does not establish that the published 1.2.2 archive is byte-for-byte equivalent to either tag. Therefore, the detailed audit is explicitly attributed to upstream 1.3.0 source, with 1.2.3 as a separate upstream tag; published 1.2.2 artifact-level audit remains a provenance gap.
+
+
+---
+
+# Owner-approved functional scope and L1/L2/L3 boundaries — 2026-11-29
+
+**Decision status:** Owner-approved functional direction and level boundaries. This section is the controlling E4 scope baseline and supersedes any earlier conflicting proposal in this research note, including the earlier static-first/dependent-construction deferral.
+
+## A. Binding product boundary
+
+E4 is a **dynamic 2D educational Geometry Engine** for authoring exam diagrams. It owns geometric meaning, construction semantics, constraints, dependency relationships, geometric validation, measurements, transformations, rendering semantics, and geometry-specific interaction behavior.
+
+The pre-launch target is a complete and reliable **2D** geometry editor. 3D is not a pre-launch product capability and must not be treated as an implementation deliverable in any pre-launch level.
+
+The 3D distinction is binding:
+- **Before launch:** architecture/foundation preparation only, assigned to L3 as future-readiness work.
+- **L1:** no separate 3D implementation task; general contracts must not unnecessarily prevent future extension, but no 3D-specific foundation deliverable is required here.
+- **L2:** no 3D operational capability or implementation.
+- **L3:** complete and verify only the 3D architectural foundation described in Section D. No operational 3D editor or geometry feature is built.
+- **After launch:** operational 3D construction, rendering, interaction, measurements and transformations may be considered as separate future-update work, subject to a new scope and acceptance decision. They are not part of this E4 pre-launch audit.
+
+## B. L1 — Foundation & Architecture
+
+**Purpose:** establish the complete architectural and semantic foundation for the approved 2D product. L1 defines and tests contracts; it does not claim that the complete production editor has already been implemented.
+
+### Scope
+1. **Geometry Data Model:** stable identities; typed 2D points, lines, segments, rays, circles, arcs, angles, triangles, polygons and supported composite entities; canonical parameters; references; independent/constrained/derived object distinctions; versioning and validation boundaries.
+2. **Construction Architecture:** typed construction operations, source references, parameters, provenance and deterministic result contracts.
+3. **Constraint Architecture:** constraint types, ownership, lifecycle, solver input/output contracts and explicit result states.
+4. **Dynamic Geometry Foundation:** dependency graph model, affected-node invalidation, recomputation ordering, cycle detection, failure isolation and branch-identity contract.
+5. **Measurement Architecture:** 2D measurement types, units, precision/tolerance policy and separation of computed values from their presentation.
+6. **Transformation Architecture:** 2D transformation model and composition contracts.
+7. **Rendering Architecture:** semantic-to-vector/path contracts; separation of geometry from screen decorations and viewport state.
+8. **Interaction Architecture:** geometry commands, hit-test/query contracts, selection/edit intents and the boundary with E1 gesture routing.
+9. **Snapping & Alignment Foundation:** snap target types, priority/conflict policy and separation of geometric snap semantics from E1 screen-space thresholds.
+10. **Validation Architecture:** validity states, degeneracy policy, constraint conflict reporting and diagnostic contracts.
+11. **Layer & Group Architecture:** 2D object membership, visibility, lock and draw-order contracts; basic group behavior and ownership boundaries.
+12. **Cross-engine contracts:** E1 page/canvas coordinates and gesture routing; E2 text content/layout; E3 mathematical computation where required; E6 external assets; E7 question embedding; Document Core persistence/source of truth; PDF & Print vector output.
+
+### L1 completion evidence
+- Each approved responsibility has a defined owner, input/output contract and explicit exclusions.
+- The canonical geometry model distinguishes independent, constrained and derived objects.
+- Dependency, constraint, validation and recomputation contracts are internally consistent.
+- Coordinate, unit, precision, tolerance and angle conventions are explicit and do not depend on viewport pixels.
+- Rendering is separated from semantic geometry; screen-only interaction chrome is excluded from document/PDF geometry.
+- Persistence, history, undo/redo and backup ownership remain with shared systems rather than being duplicated inside E4.
+- Cross-engine contracts contain no unresolved ownership collision.
+- Architecture and contract tests cover valid/invalid inputs, identity/reference integrity and versioning assumptions.
+
+## C. L2 — Complete Current Capabilities
+
+**Purpose:** deliver the complete, usable, production 2D geometry capability required by the first public release. Dynamic geometry is part of this level, not a deferred enhancement.
+
+### Scope
+1. **Geometry Data Model:** operational 2D primitives, composite objects, stable identity, object properties and semantic relationships.
+2. **Construction Engine:** points, lines, segments, rays, circles, arcs, angles, triangles and polygons; midpoints, perpendicular feet, bisectors, heights, medians, parallel/perpendicular constructions, intersections and applicable triangle centers; construction with ruler-and-compass workflows where defined by the approved educational scope.
+3. **Constraint Engine:** operational 2D constraints including parallelism, perpendicularity, equal lengths/angles, distance/angle constraints, point-on-object, tangency/intersection and applicable congruence/similarity relationships; solving and explicit conflict/unsatisfied-state handling.
+4. **Dynamic Geometry System:** operational dependency graph; automatic recomputation of affected dependent constructions after source edits; preservation of valid constraints and intersection branch identity; deterministic handling of invalid or unsatisfiable updates.
+5. **Measurement Engine:** 2D lengths, distances, angles, radii, diameters, perimeter, area and supported composite-area calculations; live updates after geometry changes.
+6. **Transformation Engine:** 2D translation, rotation, reflection, scaling and composed transformations with correct preservation of geometric properties.
+7. **Geometry Rendering:** deterministic 2D vector rendering of supported entities, dimensions, labels/anchors, axes/grid where required, styles, fills and selection-independent document appearance.
+8. **Interaction Engine:** create, select, move, edit, duplicate, delete and multi-select 2D entities; handles/control points and geometry-aware edit operations, integrated with E1 rather than duplicating page gestures.
+9. **Snapping & Alignment:** operational snapping to supported points, intersections, lines/edges and grid; horizontal/vertical alignment guides; deterministic target priority and stable behavior during construction/editing.
+10. **Geometric Validation:** operational checks for invalid/degenerate geometry, non-finite values, invalid references, impossible or conflicting constraints and unsupported intersections; meaningful diagnostic states without corrupting the document.
+11. **Layer & Group Management:** create/manage 2D layers; visibility, locking and draw order; create/ungroup and move basic groups while preserving internal object identity and relationships.
+12. **Exam Editor integration:** embed geometry in question content; persist/reopen through Document Core; use E1 page-space contracts, E2 text/label services, E3 math services when required and E6 asset references where relevant; produce deterministic vector output through PDF & Print.
+
+### L2 completion evidence
+- A user can create, edit and complete representative school-exam 2D diagrams using the approved construction tools.
+- Moving a source point updates its dependent constructions correctly and predictably.
+- Constraints remain satisfied when solvable; conflicts and unsatisfiable states are surfaced without silently corrupting geometry.
+- Measurements and dependent annotations update after edits.
+- Transformations, snapping, alignment, layers and groups behave according to their contracts.
+- Undo/redo, save, close and reopen preserve object identity, construction provenance, constraints and dependency relationships through the shared systems.
+- The same semantic diagram renders consistently in the editor and PDF/vector output, without viewport-dependent geometry.
+- Automated tests cover normal, boundary, degenerate, conflict, round-trip and regression cases; device verification is recorded where required by the project acceptance process.
+
+### Explicit L2 exclusions
+- All operational 3D features: no 3D construction, solids, surfaces, spatial constraints, 3D measurements, 3D transformations, 3D rendering, camera interaction or 3D editing.
+- Loci and theorem/proof automation.
+- CAD workflows, CAD document models and projective/non-Euclidean geometry systems.
+- Advanced capabilities not tied to the approved first-release educational 2D use cases.
+
+## D. L3 — Engineering Maturity & Future Readiness
+
+**Purpose:** harden the approved 2D engine for release and establish only the architectural foundation needed for future expansion. L3 must not become a back door for adding new product features to the first release.
+
+### Pre-launch scope
+1. **Numerical robustness:** strengthen predicates and constructions for near-degenerate cases; centralize tolerances; verify finite-value/range checks, branch continuity and deterministic outcomes.
+2. **Constraint and dynamic-system maturity:** improve solver stability, dependency invalidation/recomputation, cycle diagnostics and recovery from failed edits. This is hardening of the L2 capability, not a new solver product.
+3. **Performance:** profile representative and large 2D diagrams; optimize affected-subgraph recomputation, hit testing, rendering and memory use against explicit project thresholds.
+4. **Rendering/print fidelity:** verify deterministic vector output, scale-independent geometry, clipping/bounds, labels and consistency between preview and PDF.
+5. **Data integrity and compatibility:** test schema evolution, migrations, legacy preservation, save/reopen, undo/redo and backup/restore interactions through the owning shared systems.
+6. **Diagnostics and maintainability:** actionable error reporting, observability of failed constraints/constructions, documented invariants and regression fixtures.
+7. **Future 3D architectural foundation only:** define and verify non-operational extension contracts for 3D coordinates, points/vectors, primitive and solid/surface type extension, spatial transformation representation, and camera/projection interfaces at the architecture boundary. These are schemas/contracts/design proofs only; they must not introduce a user-facing 3D workflow or production 3D renderer.
+
+### L3 completion evidence
+- Robustness, stability, performance and data-integrity tests meet explicitly recorded thresholds for the approved 2D scope.
+- Stress and long-edit-sequence tests show stable dependency recomputation and constraint behavior.
+- Compatibility/migration tests preserve existing document data and geometry semantics.
+- The 3D foundation is documented and contract-checked without operational 3D code paths, UI, renderer or user workflows.
+- Any future 3D implementation is clearly recorded as post-launch scope requiring a separate owner-approved plan.
+
+### L3 exclusions
+L3 does not include implementing loci, theorem proving, CAD, projective/non-Euclidean systems or operational 3D. It does not introduce new first-release geometry features merely because they are technically possible.
+
+## E. Consolidated level boundary
+
+| Responsibility | L1 — Foundation | L2 — Current 2D product | L3 — Maturity/readiness |
+|---|---|---|---|
+| Semantic geometry model | Contracts/schema | Complete operational 2D model | Compatibility and integrity hardening |
+| Construction | Operation contracts | Approved 2D constructions | Robustness/performance hardening |
+| Constraints | Types and solver contracts | Operational 2D constraints/solving | Stability and diagnostics |
+| Dynamic geometry | Dependency architecture | Live 2D recomputation | Scale, stability and recovery |
+| Measurements | Units/precision contracts | Complete approved 2D measurements | Numerical verification |
+| Transformations | 2D contracts | Complete approved 2D transforms | Accuracy/performance hardening |
+| Rendering | Semantic/vector contracts | Complete 2D rendering and PDF integration | Fidelity/performance hardening |
+| Interaction | Command/query contracts | Complete 2D interaction | Responsiveness and stress testing |
+| Snapping/alignment | Target/priority contracts | Operational 2D snapping/alignment | Precision/stability hardening |
+| Validation | States/rules/contracts | Operational 2D validation | Edge-case and diagnostic maturity |
+| Layers/groups | Data/ownership contracts | Basic complete 2D management | Integrity/performance hardening |
+| 3D | No separate deliverable | Excluded | Architectural foundation only; no runtime implementation |
+
+## F. Scope-control rules
+
+- L1, L2 and L3 are the three engineering levels for E4; they do not change the project's approved phase sequence or engine wave/dependency order.
+- The first-release functional target is the complete dynamic 2D editor described in L2, with L1 foundations and L3 hardening/future-readiness evidence.
+- A feature is not moved into L3 merely because it is difficult. If it is necessary for the approved first-release 2D editor, it belongs in L2 and must be planned/tested accordingly.
+- L3 future-readiness means extension-safe architecture and verified contracts, not implementation of future product capabilities.
+- Operational 3D is post-launch scope only and requires a separate owner-approved decision.
+- The prior recommendation to defer live dependencies, constraints and dynamic recomputation is superseded by this owner-approved decision.
+- No library/package selection, dependency installation, production implementation or test pass is implied by this scope approval. Those require their own evidence and approval gates.
+
+## G. Review disposition
+
+The following scope-creep risks have been explicitly removed from pre-launch implementation:
+- Operational 3D features are excluded from L1/L2/L3.
+- Loci and theorem/proof automation are excluded.
+- CAD and projective/non-Euclidean systems are excluded.
+- 3D appears in L3 only as non-operational architectural foundation.
+- L2 remains focused on complete dynamic 2D exam-diagram authoring.
+- L3 is restricted to hardening, verification, compatibility and future-safe contracts; it is not a parking area for unapproved features.
+
+**Audit status:** Functional scope and level boundaries are owner-approved. E4 research/Phase 2 audit is still OPEN pending detailed dependency/technology evidence, contract/test specification completion and the applicable Phase 2 closure process.
