@@ -970,3 +970,15 @@ Phase 1 remains CLOSED. Phase 2 remains OPEN / ACTIVE and must be executed stric
 - Active copy: new repository, branch `main`; verified blob SHA: `97bf95cf1b88a28fbef06c2214145a348a54e0e3`. The source and destination contents were compared and match exactly (41,341 characters; 396 lines).
 - The copied roadmap remains the binding Phase 2 execution baseline. Its content, order, scope and acceptance criteria were not changed during migration.
 - This repository-authority update and roadmap copy do not authorize implementation, CI execution, merges, releases, or changes to the approved roadmap.
+
+
+## Owner update — E3 audit specification recorded (2026-11-29)
+
+- The canonical detailed audit source of truth remains `docs/project/PROJECT_AUDIT_REGISTER.md`; the E3 audit specification and consistency review are recorded in Section 35.
+- E3 scope is a complete linear-algebra editor plus symbolic solving, simplification and factorization. The architecture has three responsibility domains: Mathematical Editor; Symbolic & Linear Algebra Core; Mathematical Rendering. Calculus remains deferred.
+- The common D engineering maturity method is adopted for E1–E7: L1 Foundation & Architecture; L2 Complete Current Capabilities; L3 Engineering Maturity & Future Readiness. It is an engine-level model, not a renumbering or replacement of project phases and does not alter engine order or dependencies.
+- Phase 2 E3 remains research, architecture/contracts, technology evaluation, bounded PoCs and test/evidence disposition. Full production E3 implementation and functional acceptance remain Phase 3. L2 capability definitions must not be mistaken for Phase 2 implementation authorization.
+- CAS selection remains deferred to technology evaluation. No package has been selected or installed, and no runtime/device/PDF/performance test is claimed by the E3 audit update.
+- **Phase 2.5 is canceled** by the owner's 2026-11-29 decision. Its contents are not redistributed in this update; allocation remains deferred until the Phase 2 roadmap is completed and the owner authorizes it. Older statements in this document that describe Phase 2.5 as an active mandatory stage are superseded by this owner decision.
+- E3's audit specification is ready for owner review/closure as an audit artifact; this is not E3 production completion. The next audit focus is E4 in the approved engine order. E3's outstanding Phase 2 technology/PoC evidence remains open and tracked.
+- Documentation-only update. No application source, dependencies, template assets, workflows, branch refs, PRs or issues were changed.
