@@ -1563,7 +1563,7 @@ Required reconciliation:
 
 ### K. Replacement E5 L1/L2/L3 boundaries — owner review pending
 
-**Status:** Engineering proposal prepared against the owner-approved release-one scope and dependency baseline (2026-11-29). This proposal is not yet owner-approved. It replaces the historical level classification only if and when the owner explicitly approves it. The legacy sections remain preserved as historical evidence.
+**Status:** Owner-approved on 2026-11-29 against the approved release-one scope/dependency baseline. This is an approval of functional maturity boundaries and exit criteria at specification level only. It does not claim implementation, executable test authoring/execution, CI success, Android/device verification or PDF/print verification. The legacy sections remain preserved as historical evidence and are non-controlling where they conflict with this approved C1–C4 classification.
 
 #### K.1 Governing classification
 
@@ -1633,19 +1633,21 @@ L3 hardens the complete L2 capability rather than moving current-release require
 - **Non-gating:** shared feedback/F5 and network submission. WebView, chemistry libraries and renderers remain unselected until a bounded evidence-based technology decision.
 - **No ownership transfer:** E1 owns page/canvas; E2 text and shaping; E3 general mathematics; E6 external asset lifecycle; E7 question/exam semantics; Document Core canonical acceptance; Command & History change lifecycle; Persistence storage; PDF & Print output.
 
-#### K.6 Approval questions
+#### K.6 Owner decision — approved 2026-11-29
 
-The owner is asked to approve or revise: (1) the L1/L2/L3 definitions and exit gates; (2) the placement of all current F1–F4 requirements in L2, with only the minimum integrated foundation in L1; and (3) the treatment of specialized tools as separately approved L3-A candidates rather than automatic commitments. Until explicit approval, this section remains a proposal and the historical level material remains non-controlling for the redesigned release-one scope.
+The owner explicitly approved: (1) the L1/L2/L3 definitions and exit gates in this section; (2) placement of every approved F1–F4 release-one capability in L2, with L1 limited to the minimum integrated, safe and recoverable foundation; and (3) treatment of specialized tools as separately governed L3-A candidates, not automatic commitments. L2 therefore cannot defer any current-release chemistry function to L3. This decision supersedes the historical E5 level classification wherever it conflicts with the redesigned C1–C4 architecture. Historical material is retained for traceability, not as controlling scope.
+
+**Approval boundary:** This is specification-level approval. Implementation and all execution/CI/device/PDF/print evidence remain separately unverified.
 
 ---
 
-### I. Maturity-level decision
+### I. Maturity-level decision — superseded by owner approval
 
-The owner explicitly directed that E5's three maturity levels be adopted only after the functional redesign is complete, following the review method used for E1–E4. Therefore:
-- Do not assign, approve or infer E5 L1/L2/L3 boundaries at this stage.
-- Do not treat the historical E5 L1/L2/L3 sections below as current approved scope.
-- After C1–C4 responsibilities, contracts, dependencies and acceptance criteria are complete, reconcile the audit and then propose the three levels for explicit owner approval.
-- The three levels are not a reason to defer deciding current-release functionality; current-release scope is determined by the approved functional decisions above.
+The earlier instruction to defer E5 L1/L2/L3 classification was satisfied by completion of the redesigned C1–C4 functional scope, release-one dependency reconciliation, and the replacement-level review in §8.0-K. The owner approved the replacement L1/L2/L3 boundaries on 2026-11-29. Accordingly:
+- §8.0-K is the controlling E5 maturity classification.
+- The historical E5 L1/L2/L3 material below remains preserved for audit traceability only and must not override §8.0-K.
+- No implementation, test execution, CI, Android/device, PDF or print success is implied by the specification approval.
+- The three levels classify functional maturity and exit evidence; they do not independently dictate the detailed implementation sequence.
 
 ### J. Evidence-state discipline
 
@@ -2466,6 +2468,7 @@ Required audit dimensions: exam/question semantics, typed question model, questi
 | E5 C4 specification approval | Owner approved the detailed C4 Validation Engine specification and C4-T01…T20 acceptance-test suite on 2026-11-29. Approval is at specification level only; implementation, test authoring/execution, CI and device/PDF/print verification remain unclaimed and separately tracked. |
 | E5 cross-engine integration approval | Owner approved the E5 cross-component/cross-engine integration contracts, end-to-end workflows and E5-I01…I20 acceptance suite on 2026-11-29. Approval is specification-level only; implementation, executable test authoring/execution, CI, Android/device and PDF/print verification remain unverified and separately tracked. Release-one consistency, dependency reconciliation and replacement L1/L2/L3 boundaries remain subsequent audit decisions. |
 | E5 release-one scope/dependency reconciliation approval | Owner approved the release-one F1–F4 scope within C1–C4, F5 shared-service boundary, mandatory/conditional/non-blocking dependency classifications, sequencing gates and non-destructive treatment of legacy C1–C6/L1-L2-L3 material on 2026-11-29. This is a specification/scope decision only; replacement maturity-level boundaries remain pending separate approval, and no implementation or execution evidence is claimed. |
+| E5 replacement maturity-level approval | Owner approved the replacement L1/L2/L3 definitions, capability allocation, dependency mapping and exit gates in §8.0-K on 2026-11-29. All approved F1–F4 release-one functions are assigned to L2; L1 is the minimum integrated foundation; L3 covers production maturity and separately approved extension candidates. Historical level material is retained but non-controlling where inconsistent. Approval is specification-level only; no implementation or execution evidence is claimed. |
 | E5 C3 specification approval | Owner approved the detailed C3 Equation Processor specification and C3-T01…T20 acceptance-test suite on 2026-11-29. Approval is at specification level only; implementation, test authoring/execution, CI and device/PDF/print verification remain unclaimed and separately tracked. |
 | E5 C3 detailed specification proposal | Added a proposed C3 Equation Processor specification covering typed reaction structure, separate parse/check/balance operations, coefficient-only balancing, teacher approval, redox/curriculum boundaries, diagnostics, offline/source invariants and C3-T01…T20 acceptance cases. The previously approved C3 release-one direction is preserved; the detailed proposal and test suite are marked pending owner review. No implementation or test execution is claimed. |
 | E5 redesign restart | Reopened E5 for a clean functional redesign; recorded the owner-approved identity, Yemeni Grades 1–9 scope, scientific-validation and teacher-intent rules, release-one F1–F5 scope, offline-first requirements, Flutter/WebView boundaries, current C1–C4 decomposition, C1 hybrid editor and test baseline, C2 ions/charges, and C3 local balance-checking/automatic balancing including redox. Reassigned feedback to the shared application service. Explicitly marked the previous E5 six-domain and L1/L2/L3 audit material as historical/non-controlling pending reconciliation; deferred new three-level classification until the functional audit is complete. No implementation or test pass is claimed. |
