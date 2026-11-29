@@ -498,7 +498,6 @@ The three owner decisions above are closed at the policy/direction level. The fo
 - Eleven mandatory PoC capabilities: **approved as acceptance requirements; execution not yet demonstrated**.
 - Flutter/PDF comparative validation method: **approved; numeric tolerances deferred pending measurements**.
 - Three-level functional decomposition: remains a proposed audit classification pending any separate approval.- Production engine/package/schema implementation: not authorized by these decisions alone.- E2 audit closure: **OPEN** until the required evidence is executed, reviewed and recorded, and the remaining scope/technical issues are resolved or explicitly dispositioned.
-
 ---
 
 # 6. E3 — Mathematics & Matrix Engine
@@ -994,11 +993,13 @@ These C1–C4 names and boundaries supersede the conflicting six-domain C1–C6 
 - The existing C2 test baseline C2-T01…C2-T17 is approved as the current specified suite; test execution is not claimed.
 
 **C3 — Equation Processor**
-- Automatic equation balancing is included in the first release, not deferred.- Balance checking and automatic balancing are separate operations.
-- Both operations must run locally without internet.- Automatic balancing may change coefficients only; it must not alter chemical formulas, species, charges or the teacher-authored equation source.
-- The proposed balanced result is shown to the teacher for review before acceptance.- The supported analytical scope is limited to equation types found in the Yemeni curriculum for Grades 1–9. Curriculum mapping is still required; do not infer a final type list without reviewing the actual curriculum.
-- Specialized redox balancing is included in the first release.
-- Input is unrestricted: teachers may enter equations outside the supported analytical scope. The editor must preserve them; C3/C4 must report unsupported, ambiguous or unprocessable cases clearly rather than fabricate a result.
+- Automatic equation balancing is included in the first release, not deferred.
+- Balance checking and automatic balancing are separate operations.
+- Both operations must run locally without internet.
+- Automatic balancing may change coefficients only; it must not alter chemical formulas, species, charges or the teacher-authored equation source.
+- The proposed balanced result is shown to the teacher for review before acceptance.
+- The supported analytical scope is limited to equation types found in the Yemeni curriculum for Grades 1–9. Curriculum mapping is still required; do not infer a final type list without reviewing the actual curriculum.
+- Specialized redox balancing is included in the first release.- Input is unrestricted: teachers may enter equations outside the supported analytical scope. The editor must preserve them; C3/C4 must report unsupported, ambiguous or unprocessable cases clearly rather than fabricate a result.
 - Intentionally unbalanced or incorrect equations remain authorable as educational prompts.
 
 ### C3 — detailed functional specification (owner-approved) — 2026-11-29
@@ -1497,7 +1498,6 @@ L3-P closes only after all approved maturity criteria are verified; applicable t
 | Flutter | Host application lifecycle, interaction and platform services | E5 editor/view components and typed interaction intents | Flutter remains application foundation |
 | WebView (optional) | Only if an evaluated implementation is selected | Isolated specialist editor/presentation surface | Never canonical state, persistence owner, application authority or required network service |
 ### Dependency gates and parallel work
-
 - **Required before production mutation integration:** Document Core typed-content admission/final acceptance contract and Command & History mutation lifecycle.
 - **Required before final question embedding:** E7 question-content relationship contract.
 - **Required before final layout/text integration:** E1 measurement/placement and E2 mixed-text/bidi contracts.
