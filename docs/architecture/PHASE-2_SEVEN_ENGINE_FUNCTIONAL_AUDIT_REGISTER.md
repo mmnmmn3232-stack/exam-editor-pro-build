@@ -997,7 +997,7 @@ L1 specification is complete when the eight criteria, models, contracts and appl
 
 ## 8.4 Level 2 — Complete Functional Chemistry Engine
 
-**Classification:** Detailed functional scope and acceptance coverage were reviewed; this register records the engineering baseline. Explicit final owner acceptance of the detailed L2 closure definition remains pending.  
+**Classification:** Detailed functional scope and acceptance coverage were reviewed. On 2026-11-29, the owner explicitly approved the detailed L2 specification, including the individual working test procedures, traceability matrices and operational exit gate. This approval is specification-level only; implementation and execution evidence remain separate.  
 **Purpose:** Deliver the complete chemistry authoring capabilities required for the target educational scope, rather than a notation renderer alone.
 
 ### L2 functional scope and completion criteria
@@ -1278,7 +1278,7 @@ The three levels are intentionally cumulative and non-overlapping:
 | E5 responsibilities and C1–C6 domains | Specified | Audit specification; implementation not asserted |
 | L1 scope and eight criteria | Owner-approved in prior audit discussion | Specification approved; execution evidence pending |
 | L1 tests T01–T39 | Specified | No execution/pass implied |
-| L2 scope, C1–C6 completion requirements and T01–T70 | Reviewed engineering baseline; final detailed owner acceptance pending | Specification only |
+| L2 scope, C1–C6 completion requirements and T01–T70 | Owner-approved detailed specification (2026-11-29) | Specification only; implementation and execution evidence pending |
 | L3-P criteria C01–C16 and tests T01–T48 | Reviewed proposal recorded | Specification only |
 | L3-A extensions | Separately scoped future options | No implementation approval |
 | Cross-engine dependency matrix | Specified | Contract implementation/integration evidence pending |
@@ -1290,7 +1290,7 @@ The three levels are intentionally cumulative and non-overlapping:
 
 **E5 audit closure rule:** The functional audit may be marked closed only after the three-level scope, criteria, tests, dependency boundaries, open decisions and phase boundaries have been reviewed and accepted, and the evidence ledger accurately states what is and is not proven. Audit closure does not mean that E5 implementation is complete, that a library is selected, or that runtime tests have passed. Production L2/L3 implementation and release gates remain governed by their phase plans.
 
-**Current E5 disposition:** Detailed L1/L2/L3 audit content is now recorded. L1 specification has prior owner approval; L2 detailed scope and L3 proposal remain subject to explicit final owner acceptance. No E5 implementation, technology adoption, test execution or runtime pass is claimed. E5 remains OPEN pending final document review/owner acceptance and later evidence closure.
+**Current E5 disposition:** L1 specification was previously owner-approved. On 2026-11-29, the owner explicitly approved the detailed L2 specification and the L3-P maturity criteria/test-traceability proposal as recorded in §§8.11–8.12. This does not approve L3-A operational extensions, select technology, or establish implementation/test evidence. The overall E5 audit remains OPEN pending historical L1 worksheet reconciliation where available and later implementation/evidence closure.
 
 ### 8.9 Final document review — 2026-11-29
 
@@ -1299,13 +1299,13 @@ The three levels are intentionally cumulative and non-overlapping:
 **Findings requiring resolution before declaring the functional audit closed:**
 
 1. **L1 test detail — in-register elaboration added; historical worksheet remains unresolved.** Section §8.10 now provides individual procedures and expected results for T01–T39, plus criterion-to-test and domain-to-test traceability. T01–T33 are explicitly labeled engineering reconstruction/elaboration because the original worksheet remains unlocated and unlinked. This resolves the missing in-register working specification, but does not claim historical-source recovery; if the original worksheet is later found, reconcile it without silently substituting one source for the other.
-2. **L2 test detail — in-register engineering elaboration added; owner acceptance remains pending.** Section §8.11 expands the existing T01–T70 range map into individual working procedures, criterion/domain traceability, T62 subcases and an operational exit gate. The prior register contained grouped ranges for T01–T66; the new descriptions are an engineering elaboration, not recovered historical worksheet wording. The detailed L2 closure definition remains subject to explicit owner acceptance.
+2. **L2 test detail — owner-approved specification.** Section §8.11 expands the existing T01–T70 range map into individual working procedures, criterion/domain traceability, T62 subcases and an operational exit gate. The prior register contained grouped ranges for T01–T66; the individual descriptions are an engineering elaboration, not recovered historical worksheet wording. The owner approved this detailed specification on 2026-11-29. No execution is implied.
 3. **Traceability matrices — L1, L2 and L3 mappings are now recorded.** Section §8.10 contains L1 criterion/domain mappings; §8.11 contains L2 criterion/domain and cross-cutting mappings; §8.12 maps L3-C01…C16 to L3-T01…T48. These are specification-level matrices, not execution evidence.
 4. **L3 performance evidence remains a later implementation gate.** The absence of fabricated numeric thresholds is intentional. Establish target devices, representative fixtures, measurement method and numeric budgets from baseline/PoC evidence before Phase 3 release acceptance; do not mark performance tests passed before measurement.
-5. **Owner acceptance is not inferred.** L1 specification has prior owner approval. The detailed L2 closure definition and L3 proposal remain pending explicit final owner acceptance. The general engineering delegation does not convert a recorded proposal into a specific approval unless the owner confirms that disposition.
+5. **Owner acceptance recorded.** L1 specification had prior owner approval. The owner explicitly approved the detailed L2 closure specification and the L3-P maturity/traceability proposal on 2026-11-29. This specific approval is recorded separately from the general engineering delegation. L3-A operational extensions remain outside this approval.
 6. **Execution evidence remains unclaimed.** No test is marked authored, executed, CI-passed, manually verified, device-verified or passed by this audit update. Those states require their own evidence records.
 
-**Disposition:** The in-register L1 test-detail/traceability finding is resolved by §8.10; L2 individual working procedures and L1/L2/L3 traceability findings are addressed in §§8.11–8.12. The historical L1 T01–T33 worksheet remains unresolved and must be reconciled if located. L2 descriptions remain an engineering elaboration pending explicit owner acceptance; the L3 proposal also remains pending explicit owner acceptance. The overall E5 functional audit remains **OPEN** because owner acceptance and execution evidence are outstanding. This is not an implementation blocker for independent engineering work that is otherwise authorized; it is a blocker to declaring the E5 audit closed. No change to E1–E4, E6, E7, the global phase rules or the overall Phase 2 scope is made by this review.
+**Disposition:** The in-register L1 test-detail/traceability finding is resolved by §8.10; L2 individual working procedures and L1/L2/L3 traceability findings are addressed in §§8.11–8.12. The historical L1 T01–T33 worksheet remains unresolved and must be reconciled if located. L2 descriptions are an owner-approved engineering elaboration (2026-11-29); the L3-P proposal is owner-approved (2026-11-29). Neither approval constitutes implementation or test-execution evidence. The overall E5 functional audit remains **OPEN** because owner acceptance and execution evidence are outstanding. This is not an implementation blocker for independent engineering work that is otherwise authorized; it is a blocker to declaring the E5 audit closed. No change to E1–E4, E6, E7, the global phase rules or the overall Phase 2 scope is made by this review.
 
 
 ### 8.10 E5-L1 — Detailed test elaboration and traceability
@@ -1448,7 +1448,7 @@ Coverage labels: **D** = direct domain test; **C** = shared contract/cross-cutti
 
 ### 8.11 E5-L2 — Individual test elaboration and traceability
 
-**Classification and provenance:** This subsection is an engineering elaboration of the existing L2 domain scope and E5-L2-T01…T70 range map. The prior register described T01–T66 by grouped coverage ranges, not individual procedures. The individual descriptions below are a proposed working specification, not recovered historical worksheet wording. The detailed L2 closure definition remains pending explicit owner acceptance. This section does not mark L2 accepted, implemented or passed.
+**Classification and provenance:** This subsection is an owner-approved (2026-11-29) engineering elaboration of the existing L2 domain scope and E5-L2-T01…T70 range map. The prior register described T01–T66 by grouped coverage ranges, not individual procedures. The individual descriptions below are a working specification, not recovered historical worksheet wording. Owner approval applies to the specification and closure definition; it does not mark L2 implemented or tests passed.
 
 **ID namespace:** All IDs in this section are E5-L2-Txx and are distinct from L1/L3 test IDs.
 
@@ -1569,11 +1569,11 @@ L2 closes only when: (1) all approved in-scope C1–C6 capabilities are implemen
 
 **Explicit non-gates:** Operational advanced 3D, advanced chemical simulation and specialist analysis are not blanket L2 requirements. They remain separately scoped L3-A extensions. No chemical library, CAS or WebView is selected here. Performance budgets requiring target-device baselines remain governed by L3.
 
-**L2 status after this elaboration:** The 70-test working suite, traceability matrices and operational exit gate are specified as engineering elaboration pending explicit owner acceptance. No implementation or test pass is claimed.
+**L2 status after owner approval (2026-11-29):** The 70-test working suite, traceability matrices and operational exit gate are owner-approved as specification. No implementation or test pass is claimed.
 
 ### 8.12 E5-L3 — Criterion-to-test traceability
 
-**Classification:** This matrix maps the existing E5-L3-T01…T48 procedures to E5-L3-C01…C16. It is a traceability supplement, not owner approval or execution evidence.
+**Classification:** This matrix maps the existing E5-L3-T01…T48 procedures to E5-L3-C01…C16. The L3-P maturity/traceability proposal was explicitly owner-approved on 2026-11-29. Approval is specification-level only and is not execution evidence or approval of L3-A operational extensions.
 
 | L3 criterion | Primary tests | Supporting tests |
 |---|---|---|
@@ -1612,7 +1612,7 @@ L2 closes only when: (1) all approved in-scope C1–C6 capabilities are implemen
 
 **Consistency findings:** No current-curriculum function may be deferred from L2 to L3; L3-P hardens L2 rather than replacing it; operational 3D/simulation/specialist analysis remain separate L3-A options; L1 approval does not imply L2/L3 approval; specified tests are not execution evidence; and no renderer/library/CAS/WebView choice is made here. Flutter remains the application foundation and E5 does not acquire page, text, math, asset, question, document, persistence or PDF ownership.
 
-**Audit status after §§8.11–8.13:** The register now contains individual working procedures for L2-T01…T70, L2 criterion/domain/cross-cutting traceability, an operational L2 exit gate and L3-C01…C16 to L3-T01…T48 mapping. L2 descriptions are engineering elaboration of the previously grouped test ranges, not recovered historical worksheet text. L2 detailed owner acceptance and L3 proposal acceptance remain open. No implementation, execution, CI, device, PDF or print pass is claimed. The overall E5 functional audit remains OPEN.
+**Audit status after §§8.11–8.13 and owner approval (2026-11-29):** The register contains individual working procedures for L2-T01…T70, L2 criterion/domain/cross-cutting traceability, an operational L2 exit gate and L3-C01…C16 to L3-T01…T48 mapping. L2 descriptions are an owner-approved engineering elaboration of the previously grouped test ranges, not recovered historical worksheet text. The detailed L2 specification and L3-P proposal are owner-approved; no implementation, execution, CI, device, PDF or print pass is claimed. The overall E5 functional audit remains OPEN.
 
 
 # 9. E6 — Assets Engine
@@ -1658,5 +1658,6 @@ Required audit dimensions: exam/question semantics, typed question model, questi
 | E4 functional audit | Recorded the owner-approved ten-domain responsibility map, Dynamic Geometry and Geometric Validation cross-cutting systems, cross-engine ownership boundaries, and Method D L1/L2/L3 scope. L2 is the complete dynamic 2D editor; L3 includes hardening and a non-operational 3D architectural foundation only. Operational 3D, loci, theorem/proof automation, CAD and projective/non-Euclidean systems are excluded from pre-launch scope. Evidence closure remains open; no implementation, package adoption or test pass is claimed. |
 | E4 acceptance specification | Added detailed L1-C01…16 / E4-L1-01…15, L2-C01…18 / E4-L2-01…24, and L3-C01…13 / E4-L3-01…13 criteria and test procedures to the controlling E4 research specification; added level exit rules, evidence vocabulary, Phase 2/Phase 3 boundary and performance-threshold governance. Test procedures are specified only; no execution or pass is claimed. |
 | E4 dependency audit approval | Added the owner-approved E4 dependency/integration matrix for E1, E2, E3, E6, E7, Document Core and PDF & Print; clarified Command & History/Persistence boundaries, parallelizable work, contract gates and Phase 2/Phase 3 evidence limits. No implementation or test pass is implied. |
-| E5 L2/L3 traceability elaboration | Added proposed individual E5-L2-T01…T70 procedures, L2 criterion/domain/cross-cutting traceability, T62 curriculum/offline subcases, an operational L2 exit gate and L3-C01…C16 to L3-T01…T48 mapping. L2 owner acceptance and L3 proposal acceptance remain pending; no execution or pass is claimed. |
+| E5 L2/L3 owner approval | Recorded the owner's explicit approval (2026-11-29) of the detailed L2 specification and the L3-P maturity/traceability proposal. Approval is specification-level only; it does not imply implementation, test execution, technology selection or approval of L3-A operational extensions. |
+| E5 L2/L3 traceability elaboration | Added individual E5-L2-T01…T70 working procedures, L2 criterion/domain/cross-cutting traceability, T62 curriculum/offline subcases, an operational L2 exit gate and L3-C01…C16 to L3-T01…T48 mapping. Detailed L2 specification and L3-P proposal owner-approved 2026-11-29; no execution or pass is claimed. |
 | E5 L1 test elaboration | Added individually reviewable T01–T39 procedures, explicit T23-A…T23-J integration subcases, criterion-to-test and domain-to-test traceability, and evidence-state controls. T01–T33 are identified as engineering reconstruction/elaboration because the historical worksheet remains unlocated; no execution or pass is claimed. |\n| E5 functional audit | Replaced the E5 placeholder with the detailed Chemistry Engine audit: C1–C6 responsibilities; canonical-source, offline, curriculum, Flutter/WebView and Document Core invariants; L1 foundation criteria and 39 tests; L2 complete functional scope and 70-test coverage; L3-P maturity criteria and 48 acceptance procedures; separately scoped L3-A extensions; dependency/integration matrix; L1/L2/L3 consistency review; phase boundaries and explicit evidence/closure ledger. No implementation, technology adoption, test execution or pass is claimed. |
