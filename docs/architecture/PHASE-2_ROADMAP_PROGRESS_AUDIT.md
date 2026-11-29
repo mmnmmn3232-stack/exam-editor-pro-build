@@ -38,7 +38,7 @@ PDF & Print is a critical shared output/integration system and must be researche
 | Math & Matrix | Candidate comparison, corpus and decision criteria documented | Research ongoing; runtime PoC pending |
 | Chemistry | Candidate research and notation risks documented | Research ongoing; offline/render/edit/export PoC pending |
 | Page & Canvas | New dedicated research file; architecture direction, boundaries, candidate review, legacy source audit, test matrix | Research ongoing; camera/transform PoC pending |
-| Geometry | Preliminary engine-map baseline | Full research not completed |
+| Geometry | Dedicated research/specification; owner-approved responsibility map and L1/L2/L3 boundaries | Functional scope approved; technical/PoC/test evidence and Phase 2 closure remain open |
 | Assets | Approved ID-based image lifecycle contract; in-memory portability PoC authored | Lifecycle/device/backup tests pending |
 | Exam & Question | Typed domain-model research and PoC test authored | Contracts and legacy migration tests pending |
 | PDF & Print | Existing-stack viability researched; vector/text output baseline | Arabic/font/vector/export PoC pending |
@@ -53,7 +53,7 @@ This is a practical research sequence, not a statement that the original engine 
 2. **Math & Matrix Engine:** close candidate and source-preservation research; document unresolved runtime gates.
 3. **Chemistry Engine:** finish notation/offline/editability/export candidate research.
 4. **Page & Canvas Engine:** establish coordinate/camera/interaction/selection/rendering contracts and legacy adapter needs.
-5. **Geometry Engine:** research only after the page-space and interaction foundation is clear; preserve separate semantic ownership.
+5. **Geometry Engine:** preserve separate semantic ownership and use the Page & Canvas coordinate/interaction contracts; the dynamic 2D product scope and L1/L2/L3 boundaries are now owner-approved, while technical/PoC/test evidence remains open.
 6. **Assets Engine:** complete registry, managed lifecycle, backup/restore, atomicity and reference cleanup contracts.
 7. **Exam & Question Engine:** finish typed domain model, question/fragment ownership, numbering, marks, page-flow and legacy adapters.
 8. **PDF & Print:** complete vector/text, Arabic shaping, fonts, image resolution, print fidelity and export contracts.
@@ -393,3 +393,27 @@ Phase 2 remains **OPEN** until every applicable Phase 2 closure criterion in thi
 The free public pilot rules remain: direct APK distribution only after the release and public-release gates pass; full editing access; no subscription or activation code; approximately 30 days as a planning target, extendable by the owner; no automatic expiry or fixed shutdown. The former 7–10-working-day dashboard estimate remains withdrawn.
 
 **No implementation or test result is implied by this approval or by this documentation update.** Record each item using the evidence vocabulary already defined in this roadmap.
+
+
+## Update — E4 Geometry scope and level boundaries approved (2026-11-29)
+
+The owner approved the E4 functional responsibility map and its L1/L2/L3 boundaries. The controlling detailed specification is `docs/architecture/PHASE-2_GEOMETRY_ENGINE_RESEARCH.md`; the unified engine record is `docs/architecture/PHASE-2_SEVEN_ENGINE_FUNCTIONAL_AUDIT_REGISTER.md`.
+
+### Approved first-release target
+- E4 is a dynamic 2D educational Geometry Engine, not a static shape drawer.
+- L2 includes the complete approved 2D editor: semantic objects, educational constructions, constraints, live dependent-object recomputation, measurements, transformations, rendering, interaction, snapping/alignment, validation, layers/groups and integration with Document Core and PDF & Print.
+- L1 establishes the 2D architecture, data model and cross-engine contracts.
+- L3 hardens the 2D engine (numerical robustness, solver/dependency stability, performance, diagnostics, compatibility, persistence and print fidelity).
+
+### 3D boundary — explicit owner decision
+- No operational 3D feature is included in any pre-launch level.
+- L1 has no separate 3D deliverable.
+- L2 has no 3D implementation.
+- L3 may define and verify only a non-operational 3D architectural foundation and extension contracts.
+- Operational 3D is post-launch scope and requires a separate owner-approved plan.
+
+### Excluded from pre-launch scope
+Loci, theorem/proof automation, CAD workflows and projective/non-Euclidean systems are not part of the first-release E4 scope. L3 is not a parking area for unapproved features.
+
+### Progress classification
+Functional scope and level boundaries: **owner-approved and documented**. E4 research/Phase 2 closure: **OPEN**. No package adoption, production implementation, executed test pass, Android/device verification or PDF/print acceptance is claimed by this update. Remaining work is detailed contract/test evidence, technology/license/SDK evaluation, execution of required tests and owner acceptance under the existing Phase 2 gates.
