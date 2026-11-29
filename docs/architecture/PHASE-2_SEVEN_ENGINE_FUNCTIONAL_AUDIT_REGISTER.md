@@ -1055,7 +1055,7 @@ C1 does not own:
 - Save/restore must preserve question text, typed chemical objects, their order/anchors, stable identities, teacher-intent decisions and the necessary model/rule provenance.
 - Renderer or specialist-surface failure must not destroy canonical source. C1 must retain or restore the editable source and report the presentation failure clearly.
 
-#### 7. C1 acceptance suite — detailed expected outcomes proposed
+#### 7. C1 acceptance suite — owner-approved detailed expected outcomes
 
 The C1-T01…C1-T15 identifiers and their detailed expected outcomes below are owner-approved as the component acceptance-test specification. Measurable performance thresholds and reference devices remain open until a baseline is collected. Approval is not execution evidence.
 
