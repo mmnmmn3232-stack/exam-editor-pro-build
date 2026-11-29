@@ -995,3 +995,14 @@ Phase 1 remains CLOSED. Phase 2 remains OPEN / ACTIVE and must be executed stric
 - No chemistry library is selected and no PoC execution, runtime/offline test, Android release verification, PDF/print acceptance or production implementation is claimed.
 - Detailed E5 audit specification is recorded in Section 36 of `docs/project/PROJECT_AUDIT_REGISTER.md`.
 - Next: define E5 L1/L2/L3 boundaries, completion evidence and acceptance-test groups under the adopted D method, preserving the Phase 2 research/contract/PoC boundary and Phase 3 production implementation boundary.
+
+
+## Owner decision — E5 maturity-level allocation approved (2026-11-29)
+
+- The owner approved placing the architectural foundation for all E5 domains C1–C6 in L1, completing the current curriculum-required capabilities of all six domains in L2, and assigning engineering maturity/future readiness across all six domains to L3.
+- C1–C6 remain functional responsibility domains within one E5 engine, not separate editors.
+- This is an engine-level D allocation; it does not change project phases, engine order, implementation waves or dependencies.
+- Phase 2 remains limited to E5 research, architecture/contracts, curriculum verification, technology evaluation, bounded PoCs, test specifications and evidence. Production E5 implementation/acceptance remains Phase 3. Phase 2.5 remains canceled.
+- Exact L2 feature coverage remains subject to authoritative Yemeni textbook/curriculum traceability through Grade 9. Secondary curriculum remains deferred. No chemistry library is selected.
+- Detailed decision and constraints: Section 36.7 of `docs/project/PROJECT_AUDIT_REGISTER.md`.
+- Next E5 audit action: establish level-specific completion criteria and acceptance-test groups against the approved C1–C6 allocation, while keeping curriculum and technology evidence gates explicit.
