@@ -874,6 +874,47 @@ Phase 2 may complete E4's functional decomposition, detailed criteria/test speci
 
 **Current E4 disposition:** owner-approved scope and L1/L2/L3 boundaries; detailed completion criteria and expected acceptance outcomes specified; test execution and implementation not established; technology/PoC evidence and final owner audit acceptance remain open.
 
+## 7.5 E4 dependency and integration matrix — owner-approved (2026-11-29)
+
+**Disposition:** The owner approved the E4 dependency review and its seven cross-boundary recommendations. This approval establishes architectural direction and required contracts; it does not assert that peer engines are complete, that interfaces are implemented, or that integration tests have passed.
+
+### Approved ownership and dependency decisions
+
+| Party | E4 requires | E4 provides | Required contract / gate | Dependency classification |
+|---|---|---|---|---|
+| E1 — Page & Canvas | Canonical page-space coordinates; page bounds; page↔viewport transform contract; normalized interaction intents and routing/hit-test integration | Geometry bounds, semantic hit-test queries, anchors/handles, geometry-aware snap/alignment data and edit results | Agree origin, axis direction, canonical unit, precision/tolerance and conversion policy; keep viewport/camera state transient and outside canonical geometry | Foundational contract before freezing E4 spatial interfaces; E1 full implementation is not a prerequisite |
+| E2 — Text | Structured text source, shaping/RTL, typography and measured layout metrics for labels/annotations | Geometry-owned anchors, attachment semantics and placement/orientation constraints for labels | Text source and shaping remain E2-owned; geometry owns the anchor and relationship. A label is not duplicated as competing text content inside E4 | Integration contract; E2 completion does not block E4 core |
+| E3 — Mathematics & Matrix | Shared numerical, vector/matrix and transformation primitives where explicitly contracted; symbolic services only where a confirmed use case requires them | Typed geometry data, coordinates, measurements, predicates/results and geometric relations for mathematical use | Separate general math/linear algebra from geometry semantics; E4 owns geometric meaning and predicates, E3 owns shared mathematical services. CAS selection is not a start gate | Shared-service contract; E3 full completion/CAS is not a prerequisite |
+| E6 — Assets | Stable AssetId/reference resolution and missing/corrupt-reference diagnostics for any external resources actually used | Asset references and usage metadata for geometry-associated external resources, if any | Native geometry remains typed vector/domain data, not an image Asset. E6 owns asset identity, payload and lifecycle; Core validates document references | Limited dependency; does not block geometry core |
+| E7 — Exam & Question | Minimum logical question identity and the typed relationship between a question and its geometry content/page fragments | Typed geometry content, stable geometry IDs, bounds and geometry validation results | Geometry is embedded as question content without taking ownership of question identity, numbering, marks, order or page-flow semantics | Foundational embedding contract before freezing the final question-content adapter; full E7 implementation is not a prerequisite |
+| Document Core | Canonical document identity/revision, typed-content admission, document-wide validation and sole final acceptance/rejection boundary | Typed geometry state, proposed geometry mutations and geometry-domain validation/diagnostics | E4 validates geometric meaning; Document Core alone accepts/rejects the resulting canonical document state. E4 must not write persistence or create a competing document authority | Critical architectural contract before production mutation integration |
+| PDF & Print | Canonical page/output mapping, vector-output contract, style/measurement conventions and asset/font resolution interfaces | Semantic vector geometry, paths, dimensions, strokes/fills and supported annotation placement, independent of viewport/UI overlays | PDF & Print owns PDF/print generation and page mapping; E4 supplies renderable geometry. Export must not use screen pixels, camera state or editor overlays | Required for release integration and parity; renderer/library choice is not a prerequisite to E4 model design |
+
+### Shared mutation, history and persistence boundary
+
+- E4 emits typed geometry change intents/results through the shared mutation path.
+- Command & History coordinates command ordering, grouping/coalescing and undo/redo; it is not a second geometry or document acceptance authority.
+- Document Core performs final document-wide validation and accepts/rejects the proposed state.
+- Persistence stores and retrieves Core-accepted canonical state; it does not independently accept mutations.
+- Geometry and any related external asset operation must have explicit atomicity/recovery semantics at integration time.
+- Editor-only selection, handles, guides and transient previews must not enter canonical geometry or PDF output.
+
+### Parallelizable work and start gates
+
+**May proceed in parallel during Phase 2:** geometry schema and semantic object model; construction/dependency/constraint contracts; validation states and diagnostics; measurement/transformation specifications; candidate-independent fixtures; renderer and interaction adapter specifications; bounded technology/PoC evaluation. Parallel work must preserve the ownership decisions above and mark unresolved assumptions explicitly.
+
+**Must be resolved before the affected contract is frozen:** E1 canonical coordinate/unit/precision policy; E7 minimum logical-question/content relationship; Document Core typed-content and acceptance hand-off; E2 label attachment/measurement interface; E3 shared numeric/vector operation boundary; PDF & Print vector/page mapping interface; E6 stable AssetId semantics for any external resources.
+
+**Does not block E4 foundation:** completion of E2, E3, E6 or E7 as whole engines; selection of a CAS; selection of a PDF library; operational 3D; any unapproved CAD/proof/locus capability.
+
+### Phase and evidence boundary
+
+- Phase 2 owns contract definition, dependency resolution, research, bounded PoCs, technology/license review and evidence capture as specified by the roadmap.
+- Full operational L2 geometry implementation and L3 hardening remain Phase 3 deliverables.
+- Approval of this matrix is not authorization to start production implementation and is not evidence that a contract, PoC, test or integration has been executed.
+- No acceptance test status is upgraded by this decision. Each test remains at its actual evidence state.
+- The E4 dependency audit is approved as an architectural review output; cross-engine execution evidence and final E4 Phase 2 audit closure remain open.
+
 # 8. E5 — Chemistry Engine
 
 **Audit status:** Pending detailed functional audit.
@@ -922,3 +963,4 @@ Required audit dimensions: exam/question semantics, typed question model, questi
 | E3 functional audit | Added the E3 Mathematics & Matrix Engine audit specification: owner-approved scope, three-part architecture, Method D L1/L2/L3 boundaries, completion criteria, acceptance tests, cross-engine contracts, WebView/offline/persistence/accessibility/PDF constraints, dependencies, open decisions and evidence/closure ledger. CAS selection remains deferred to technology evaluation; calculus remains deferred. No PoC or runtime test is represented as executed or passed. |
 | E4 functional audit | Recorded the owner-approved ten-domain responsibility map, Dynamic Geometry and Geometric Validation cross-cutting systems, cross-engine ownership boundaries, and Method D L1/L2/L3 scope. L2 is the complete dynamic 2D editor; L3 includes hardening and a non-operational 3D architectural foundation only. Operational 3D, loci, theorem/proof automation, CAD and projective/non-Euclidean systems are excluded from pre-launch scope. Evidence closure remains open; no implementation, package adoption or test pass is claimed. |
 | E4 acceptance specification | Added detailed L1-C01…16 / E4-L1-01…15, L2-C01…18 / E4-L2-01…24, and L3-C01…13 / E4-L3-01…13 criteria and test procedures to the controlling E4 research specification; added level exit rules, evidence vocabulary, Phase 2/Phase 3 boundary and performance-threshold governance. Test procedures are specified only; no execution or pass is claimed. |
+| E4 dependency audit approval | Added the owner-approved E4 dependency/integration matrix for E1, E2, E3, E6, E7, Document Core and PDF & Print; clarified Command & History/Persistence boundaries, parallelizable work, contract gates and Phase 2/Phase 3 evidence limits. No implementation or test pass is implied. |
