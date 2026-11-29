@@ -2529,7 +2529,7 @@ L2 closes only when: (1) all approved in-scope C1–C6 capabilities are implemen
 
 ### 8.14 Final redesign specification-audit review — 2026-11-29
 
-**Review disposition: NOT YET CLOSED.** The final review confirms that the release-one scope/dependency baseline and replacement L1/L2/L3 classification have been explicitly owner-approved and recorded. It also identifies a remaining component-level specification gap: C2 — Formula Processor now has a detailed typed formula model/contract proposal and elaborated C2-T01…C2-T17 expected outcomes in §8.14.5. The proposal is awaiting explicit owner approval. Because C2 owns the canonical formula semantics consumed by C3 and C4, the approval gate remains a material blocker to final E5 specification-audit closure.
+**Review disposition: NOT YET CLOSED — final traceability reconciliation.** The release-one scope/dependency baseline, replacement L1/L2/L3 classification, and detailed C1–C4 specifications (including owner approval of C2 on 2026-11-29) are recorded as approved. The former C2 owner-approval blocker is closed. The remaining specification-audit task is a cross-check of C1–C4 contracts and tests against F1–F4, E5-I01…I20, and the L1/L2/L3 exit gates, followed by reconciliation of current and historical status statements. Implementation and execution evidence remain separate and unverified.
 
 #### 8.14.1 Review checklist
 
@@ -2537,9 +2537,9 @@ L2 closes only when: (1) all approved in-scope C1–C6 capabilities are implemen
 |---|---|---|
 | Product identity and educational scope | Chemistry authoring and scientific validation for Yemeni Grades 1–9; ordinary textual authoring remains available | Owner-approved baseline |
 | Release-one functions | F1–F4 assigned to C1–C4; F5 reassigned to shared feedback service | Owner-approved baseline |
-| Internal architecture | C1 editor orchestration, C2 formula processing, C3 equation/reaction processing, C4 validation | Owner-approved direction; C2 detailed contract remains outstanding |
+| Internal architecture | C1 editor orchestration, C2 formula processing, C3 equation/reaction processing, C4 validation | Owner-approved direction and detailed component specifications |
 | C1 specification/tests | Detailed C1 specification and C1-T01…T15 suite | Owner-approved specification; execution unverified |
-| C2 specification/tests | Detailed typed formula model, parse/edit/serialize/projection contracts, ionic/count invariants, source/version/recovery rules and C2-T01…T17 expected outcomes are now proposed in §8.14.5 | **Owner approval pending — specification proposal prepared; no implementation/test execution evidence** |
+| C2 specification/tests | Detailed typed formula model, parse/edit/serialize/projection contracts, ionic/count invariants, source/version/recovery rules and C2-T01…T17 expected outcomes are owner-approved in §8.14.5 | **Owner-approved specification; implementation/test execution evidence unverified** |
 | C3 specification/tests | Detailed typed reaction model, parse/check/balance separation, coefficient-only balancing, teacher approval, redox/curriculum limits and C3-T01…T20 | Owner-approved specification; execution unverified |
 | C4 specification/tests | Detailed validation, findings, provenance, status/severity, teacher intent, corrections and C4-T01…T20 | Owner-approved specification; execution unverified |
 | Cross-engine integration | E5-I01…I20 contracts and end-to-end workflows | Owner-approved specification; execution unverified |
