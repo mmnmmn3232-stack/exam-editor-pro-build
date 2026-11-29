@@ -644,6 +644,22 @@ A GitHub compare of the 1.2.3 tag to 1.3.0 shows 19 commits ahead. For the inspe
 
 E4 is a **dynamic 2D educational Geometry Engine** for authoring exam diagrams. It owns geometric meaning, construction semantics, constraints, dependency relationships, geometric validation, measurements, transformations, rendering semantics, and geometry-specific interaction behavior.
 
+The approved functional responsibility map contains ten domains:
+1. Geometry Data Model.
+2. Construction Engine.
+3. Constraint Engine.
+4. Measurement Engine.
+5. Transformation Engine.
+6. Geometry Rendering.
+7. Interaction Engine.
+8. 3D Spatial Core (architectural preparation only before launch).
+9. Snapping & Alignment.
+10. Layer & Group Management.
+
+Two cross-cutting capabilities are part of the E4 architecture:
+- **Dynamic Geometry System:** dependency graph, dependent construction updates and recomputation.
+- **Geometric Validation System:** validity, degeneracy, constraint conflict and diagnostic handling.
+
 The pre-launch target is a complete and reliable **2D** geometry editor. 3D is not a pre-launch product capability and must not be treated as an implementation deliverable in any pre-launch level.
 
 The 3D distinction is binding:
