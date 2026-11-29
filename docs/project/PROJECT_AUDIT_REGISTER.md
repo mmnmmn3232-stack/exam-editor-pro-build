@@ -1514,3 +1514,70 @@ Architecture existing on paper is not evidence that the corresponding functional
 - E3 L1/L2/L3 implementation acceptance: **NOT CLAIMED**.
 
 The next engine audit is E4, preserving the approved engine order and dependency sequence. E3's remaining Phase 2 technology/PoC evidence is still tracked as Phase 2 work and must not be erased or silently marked complete by moving the audit focus to E4.
+
+
+---
+
+## 36. E5 — Chemistry Engine audit (2026-11-29)
+
+**Audit disposition:** The six functional responsibility domains C1–C6 are defined as the stable scope taxonomy for E5. This is an engine audit specification, not production implementation, technology selection, or a claim that curriculum coverage has been verified against all official textbooks. The exact grade/topic/feature trace remains open pending authoritative curriculum evidence.
+
+### 36.1 Controlling scope and architecture
+
+- E5 is one Chemistry Engine serving the unified Yemeni curriculum taxonomy. Aden, Sana'a and teacher-customized curriculum paths are represented as curriculum metadata/filters; they do not create separate E5 implementations.
+- Current educational coverage is limited to the Yemeni curriculum through Grade 9. All approved Grade 9 chemistry requirements remain in current scope. Secondary-school requirements are deferred to later application updates and must not be silently added to the current L2 commitment.
+- The Phase 3 A5 scope is controlling for the existing project commitment: chemical formulas, subscripts, superscript charges, states of matter, reaction arrows, reaction conditions, balanced equations, and approved school-level organic structures where in scope; editable chemical source/model; stable persistence; Flutter integration; offline behavior; error recovery; and PDF output.
+- The chemistry research note is a candidate/PoC plan, not a package decision. No renderer, CAS, chemistry editor library, or WebView implementation is selected by this audit.
+- Flutter/Dart remains the application and canonical document-data authority. WebView is permitted only inside the specialized E3 mathematics and E5 chemistry editors, when justified; it must not own canonical chemical data, document persistence, or unrelated application behavior.
+- E5 owns chemical semantics and its editable chemical source/model. Document Core owns canonical document lifecycle, persistence, schema migration and recovery. E1 owns page/canvas placement and interaction primitives; E2 owns surrounding general text behavior; the shared PDF & Print system owns final document export. E5 supplies a stable rendering/export adapter and must not become a duplicate PDF engine.
+- The engine must operate offline after installation. Any technology choice must prove Android release behavior, source round-trip, error recovery, licensing, measurable layout, and PDF/print fidelity before adoption.
+
+### 36.2 Final functional responsibility domains C1–C6
+
+| Domain | Name | E5 responsibility boundary | Explicit exclusions / boundary |
+|---|---|---|---|
+| C1 | Chemical Notation & Formula Engine | Chemical symbols and notation; formulas; subscripts and superscripts; ionic charges; grouped ions and parentheses; isotope/atomic notation where taught; state labels; correct inline handling of Latin chemical notation within Arabic RTL text. | Does not own full reaction structure (C2), general Arabic paragraph editing (E2), or generic mathematical expressions (E3). |
+| C2 | Chemical Equations & Reaction Engine | Reactant/product structure; reaction arrows (forward/reversible as required); coefficients; reaction conditions; balanced-equation authoring and display; ionic equations and gas/precipitate markers where taught; editable equation gaps/blanks for exam questions. | “Balanced equations” requires reliable authoring/representation; automatic equation balancing is not assumed unless separately justified by curriculum and approved requirements. Formula token semantics remain C1. |
+| C3 | Molecular & Structural Representation Engine | Molecular representations at atom/bond level; simple molecular diagrams; condensed/structural formulas; school-level organic structures and common bonds/functional groups only to the extent required by the current curriculum. | Not the general educational-diagram domain (C4). The entire C3 domain is not deferred to secondary school; only specific structures not required through Grade 9 may be deferred. |
+| C4 | Chemical Models, Diagrams & Apparatus Engine | Educational visual representations such as particle arrangements, atomic/electron-shell models, bonding models, laboratory apparatus, separation setups, pH scales and other chemistry-specific diagrams when verified in the current curriculum. | Does not imply unrestricted 3D molecular simulation, scientific visualization software, or advanced laboratory simulation. Exact templates and grade coverage require textbook traceability. |
+| C5 | Chemical Quantitative Problems Engine | Chemistry-specific quantities, units, relationships and problem representations; curriculum-required concentration, mass/volume and percentage calculations; structured values and units; integration with mathematical expression services where needed. | E5 owns chemical meaning, units and problem semantics. E3 may provide general mathematical editing/processing/rendering. C5 is not a general-purpose calculator or replacement for E3. |
+| C6 | Chemical Authoring & Integration Engine | Chemistry-specific authoring/editing workflow; insertion and editing within exam questions; selection, validation, preview and recoverable error presentation; integration contracts with Flutter, E1/E2, Document Core and shared PDF & Print; stable chemical source/model round-trip. | Does not own the whole application UI, canonical document persistence, page composition, or the shared PDF renderer. |
+
+These six domains are functional responsibility boundaries, not six separate packages, widgets, or implementation phases. A single exam question may contain content from multiple domains.
+
+### 36.3 Domain status and evidence discipline
+
+| Domain | Scope status | Evidence / remaining verification |
+|---|---|---|
+| C1 | Required current E5 domain | Explicitly supported by A5 formulas, subscripts and superscript charges, and by the chemistry research corpus. Exact notation variants and grade mapping require curriculum trace. |
+| C2 | Required current E5 domain | Explicitly supported by A5 reaction arrows, conditions and balanced equations, and by the research corpus. Automatic balancing is not committed. |
+| C3 | Required bounded domain | A5 explicitly includes approved school-level organic structures where in scope. The Grade 1–9 curriculum must determine which structures are actually required; secondary-only content remains deferred. |
+| C4 | Domain established; feature inventory open | The supplied comparative study proposes models, apparatus and pH representations, but its claims are not treated as textbook-verified. Confirm each diagram/model against authoritative books and exercises before adding it to current L2. |
+| C5 | Domain established; feature inventory open | The supplied study identifies Grade 9 concentration and mass-percentage calculations. Confirm exact laws, units, examples and exercise forms against authoritative textbooks. Chemical calculation semantics remain E5; generic math services remain E3. |
+| C6 | Required platform/integration domain | A5 requires editable source/model, stable persistence, Flutter integration, offline operation, error recovery and PDF output. Ownership is split across E5 and the shared systems as defined in Section 36.1. |
+
+The Google-generated curriculum comparison is a discovery input only. Claims such as exact Aden/Sana'a textbook equivalence, “100%” or “95%” overlap, the exact grade at which a topic first appears, and the detailed lesson/page assignments remain unverified until checked against authoritative textbook editions and annual deletion/adaptation documents. Do not encode these claims as facts.
+
+### 36.4 Cross-domain ownership rules
+
+- C1 provides reusable notation primitives consumed by C2 and C3; C2 must not implement a second formula/charge parser.
+- C3 models molecule/structure topology; C4 models pedagogical diagrams, apparatus and schematic teaching aids. A particle diagram or Bohr-style model is C4; a chemically meaningful atom/bond structure is C3.
+- C5 references C1 notation and may use C2 reaction context. E5 retains chemical units, quantities and domain validation; E3 remains responsible for general mathematics.
+- C6 coordinates authoring and integration but does not absorb the responsibilities of E1, E2, Document Core or PDF & Print.
+- Chemical source/model is canonical within E5's domain. Rendered SVG/bitmap/HTML is a derived view/export representation and must never be the only persisted source.
+- The rendering technology must be replaceable without changing the canonical chemical data contract.
+
+### 36.5 Technology and evidence gates
+
+The existing research shortlist remains unchanged: `flutter_math_fork` as the current baseline, `flutter_tex`/MathJax as a candidate, and `val_latex`/`val_latex_flutter` as a challenger. None is selected. The shared PoC corpus and gates in `PHASE-2_CHEMISTRY_ENGINE_RESEARCH.md` remain mandatory, including formulas, charges, state symbols, reaction arrows/conditions, balanced equations, ionic/electron notation, approved organic notation, Arabic RTL/mixed LTR, wrapping, malformed-source diagnostics, offline/airplane-mode, Android release, exact source preservation, measurable layout, PDF/print comparison, license review and resource measurements.
+
+No chemistry PoC execution, offline runtime result, Android release verification, PDF/print visual acceptance, package installation, or production implementation is claimed by this audit.
+
+### 36.6 E5 audit result and next action
+
+- C1–C6 responsibility domains: **DEFINED / READY FOR OWNER REVIEW**.
+- Detailed Grade 1–9 curriculum-to-feature matrix: **OPEN / source verification required**.
+- L1/L2/L3 boundaries and level-specific completion/acceptance criteria: **NEXT AUDIT STEP**.
+- Technology selection and chemistry PoC: **DEFERRED to the planned technology-evaluation gate**.
+- E5 production implementation: **NOT STARTED / Phase 3**.
+- No application source, dependency, template, workflow, branch, PR or issue was changed by this audit update.
