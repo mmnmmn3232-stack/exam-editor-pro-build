@@ -40,7 +40,7 @@ Each engine entry must contain:
 | E2 — Text | Detailed audit and three owner decisions recorded; evidence closure pending | Proposed | Proposed | Proposed for Phase 3 | PoC execution, Android editing/IME, PDF parity and print evidence remain outstanding; technical choices remain open |
 | E3 — Mathematics & Matrix | Detailed audit specification drafted; owner review/evidence closure pending | Defined | Defined | Defined for Phase 3 | CAS evaluation deferred; parser, matrix, editor, rendering, offline, persistence and PDF PoC evidence outstanding |
 | E4 — Geometry | Functional scope and L1/L2/L3 boundaries owner-approved; evidence closure pending | Defined | Defined | Defined | Dynamic 2D editor is the pre-launch target; 3D is architectural foundation only in L3; technology/PoC, contract and executed-test evidence remain open |
-| E5 — Chemistry | Method D functional specification audit closed; implementation/evidence closure open | L1 specification approved | L2 specification approved | L3-P specification approved; L3-A separately scoped | No implementation, execution, device or PDF evidence is implied |
+| E5 — Chemistry | Functional redesign reopened; current owner decisions recorded; functional audit in progress | Deferred until E5 functional scope is complete | Deferred until E5 functional scope is complete | Deferred until E5 functional scope is complete | Previous E5 level classification is historical/non-controlling; no current three-level approval or implementation/evidence claim |
 | E6 — Assets | Pending | Pending | Pending | Pending | ID-based lifecycle contract exists; device/backup/restore evidence remains |
 | E7 — Exam & Question | Pending | Pending | Pending | Pending | Typed domain model, legacy compatibility, question/page-flow contracts require audit |
 
@@ -917,9 +917,113 @@ Phase 2 may complete E4's functional decomposition, detailed criteria/test speci
 
 # 8. E5 — Chemistry Engine
 
-**Audit status:** Method D functional specification audit CLOSED after review and reconciliation. L1, L2 and L3-P specifications are owner-approved; L3-A remains separately scoped. Implementation and execution-evidence closure remain OPEN and are tracked independently.  
-**Audit method:** Method D — L1 Foundation & Architecture, L2 Complete Current Capabilities, and L3 Engineering Maturity & Future Readiness. These are engine-level maturity levels; they do not redefine project phases, reorder engine waves, or change the approved dependency sequence.  
+**Audit status:** Functional redesign REOPENED. The owner-approved decisions recorded in §8.0 are the current authority for the redesign. Functional scope and component specifications are in progress; three-level classification is explicitly deferred until the functional audit is complete. Implementation and execution evidence are not implied.  
+**Audit method:** E5 is being redesigned from its functional identity and scope upward. The prior Method D / L1-L2-L3 material below is retained as historical audit evidence only; it is not controlling for the current redesign and must be reconciled after the functional scope, responsibilities, contracts and acceptance criteria are completed. No E5 maturity level is currently approved by this redesign.  
 **Scope rule:** This entry defines the chemistry engine's functional requirements and audit evidence. It does not authorize a package/library choice, production implementation, WebView adoption, phase reordering, or a claim that tests have passed.
+
+## 8.0 Current redesign authority and owner-approved decisions — 2026-11-29
+
+**Disposition:** The owner has explicitly reopened E5 for a clean functional redesign. Earlier E5 decisions and documents are historical references and evidence, not binding constraints. The decisions below are the current approved baseline. This section takes precedence over conflicting legacy E5 descriptions retained later in this entry until the audit is reconciled.
+
+### A. Product identity and educational scope
+
+- E5 is the Chemistry Engine inside Exam Editor Pro: a chemistry authoring engine with scientific/chemical validation, not merely a formula or equation editor.
+- Current curriculum scope: Yemeni curriculum, Grades 1–9. Secondary education is outside the current release; future expansion must be possible without requiring a foundational engine rewrite.
+- The target is to let teachers author any chemistry question appearing in the in-scope curriculum, regardless of question type or presentation method.
+- The engine should provide specialized authoring/validation tools for common, supported content, but lack of a specialized tool must never prevent ordinary textual authoring and insertion.
+- Curriculum knowledge/reference data is intended to be local and curriculum-aware. The exact textbook editions, tracks, content map and reference-data governance remain to be specified and verified.
+
+### B. Scientific validation and teacher intent
+
+- E5 is responsible for scientific/chemical validation of supported content, in addition to authoring.
+- Validation must distinguish at least: correct, needs review/uncertain, and confirmed scientific error.
+- Validation is advisory and must not silently rewrite teacher content or block authoring.
+- Teachers may intentionally author incorrect formulas, equations, statements or other content for error-detection questions.
+- E5 must explain detected errors and may suggest corrections, while preserving the teacher's original content and intent.
+- The teacher retains the final decision to accept content despite a warning. The system should record whether the error was marked intentional or the teacher explicitly continued despite the warning.
+
+### C. Release-one functional scope
+
+The following five functions are owner-approved for the first release:
+
+| ID | Function | Status |
+|---|---|---|
+| F1 | Write and edit chemistry questions | Approved |
+| F2 | Insert and edit chemical formulas and symbols | Approved |
+| F3 | Create and edit chemical equations | Approved |
+| F4 | Scientific validation and actionable warnings | Approved |
+| F5 | Feedback/reporting channel | Reassigned to a shared application service; not an E5-owned function |
+
+Specialized molecular-structure editors, apparatus/experiment drawing tools, advanced chemical calculations, a full chemistry question bank, AI question generation and secondary-stage curriculum support were previously proposed for deferral. Their exact disposition must be reconciled against the current functional scope before the audit is closed. Deferral of a specialized tool does not prohibit textual authoring of the corresponding question.
+
+### D. Offline-first and connected services
+
+- Core authoring, formula/equation processing, supported scientific validation, preview, save/restore and output workflows must work locally after installation.
+- Essential chemistry reference data for core validation must be available locally and versioned.
+- Feedback submission and optional attachments require connectivity; submissions should be retained locally while offline and sent when connectivity returns.
+- Update checks are periodic/configurable and downloads require user consent. Network loss must not disable the installed application or its core workflows.
+- No mandatory periodic online renewal or network-dependent runtime is permitted for core operation.
+
+### E. Application and presentation boundaries
+
+- Flutter/Dart remains the application foundation and owns application lifecycle, general UI, permissions, document orchestration and host responsibilities.
+- E5 owns chemical meaning, typed chemical models, domain processing and chemical validation; it does not own canonical document acceptance, persistence, general text shaping, page/canvas behavior, general mathematics, asset lifecycle, question identity or PDF/print orchestration.
+- WebView is a bounded, optional, replaceable specialist surface invoked only when needed. It has no independent application-wide authority, does not own canonical chemical data, document state, save/restore or persistence, and cannot control general application UI or other engines.
+- No specific WebView library, chemistry package, renderer or editor technology is approved by this decision record.
+
+### F. Current internal functional decomposition
+
+The current redesign uses the following working component boundaries. These are owner-approved as the current design direction; detailed contracts and acceptance criteria remain to be completed.
+
+| Component | Current responsibility |
+|---|---|
+| C1 — Chemical Editor | Hybrid authoring surface: edit the Arabic question in one primary editor; insert formulas/equations inline; open a specialist editor only when needed |
+| C2 — Formula Processor | Structured formulas, element symbols, subscripts, superscripts, brackets/groups, ions and electrical charges |
+| C3 — Equation Processor | Chemical equations/reactions, equation structure, balance checking and automatic balancing |
+| C4 — Validation Engine | Scientific/chemical validation, diagnostics, severity/status and teacher-intent handling |
+
+These C1–C4 names and boundaries supersede the conflicting six-domain C1–C6 decomposition in the historical material below for purposes of the current redesign. This does not authorize changing E1–E4 or E6–E7.
+
+### G. Component decisions already approved
+
+**C1 — Chemical Editor**
+- Hybrid editing is approved: one primary question editor with inline insertion of chemical content and optional specialist editing when required.
+- C1 owns text editing/insertion orchestration only; it delegates formula semantics to C2, equation semantics to C3 and scientific validation to C4.
+- C1 acceptance tests C1-T01…C1-T10 are approved, with C1-T11…C1-T15 added for performance, responsiveness and mobile usability. Their exact measurable thresholds and reference devices must be finalized before execution evidence can be judged.
+
+**C2 — Formula Processor**
+- Support for positive and negative ions and electrical charges is included from the first release, including charges with magnitude greater than one.
+- Preserve the structural distinction between subscripts (atom/group counts) and superscripts (ionic charge), including their coexistence, parentheses and polyatomic groups.
+- The existing C2 test baseline C2-T01…C2-T17 is approved as the current specified suite; test execution is not claimed.
+
+**C3 — Equation Processor**
+- Automatic equation balancing is included in the first release, not deferred.
+- Balance checking and automatic balancing are separate operations.
+- Both operations must run locally without internet.
+- Automatic balancing may change coefficients only; it must not alter chemical formulas, species, charges or the teacher-authored equation source.
+- The proposed balanced result is shown to the teacher for review before acceptance.
+- The supported analytical scope is limited to equation types found in the Yemeni curriculum for Grades 1–9. Curriculum mapping is still required; do not infer a final type list without reviewing the actual curriculum.
+- Specialized redox balancing is included in the first release.
+- Input is unrestricted: teachers may enter equations outside the supported analytical scope. The editor must preserve them; C3/C4 must report unsupported, ambiguous or unprocessable cases clearly rather than fabricate a result.
+- Intentionally unbalanced or incorrect equations remain authorable as educational prompts.
+
+### H. Shared feedback service
+
+F5 is not owned by E5. Feedback/reporting is a shared Exam Editor Pro application service available from application settings, covering problem reports, development requests and general feedback, with optional image attachment and offline queueing.
+
+### I. Maturity-level decision
+
+The owner explicitly directed that E5's three maturity levels be adopted only after the functional redesign is complete, following the review method used for E1–E4. Therefore:
+- Do not assign, approve or infer E5 L1/L2/L3 boundaries at this stage.
+- Do not treat the historical E5 L1/L2/L3 sections below as current approved scope.
+- After C1–C4 responsibilities, contracts, dependencies and acceptance criteria are complete, reconcile the audit and then propose the three levels for explicit owner approval.
+- The three levels are not a reason to defer deciding current-release functionality; current-release scope is determined by the approved functional decisions above.
+
+### J. Evidence-state discipline
+
+All decisions above are **approved at specification/decision level only**. They do not establish that code exists, a feature is implemented, a test has been authored in the repository, CI has executed, or any device/PDF/print test has passed. Record those states independently as: proposed, approved, implemented, and verified, with evidence references.
+
+---
 
 ## 8.1 Purpose and owned responsibilities
 
@@ -1734,3 +1838,4 @@ Required audit dimensions: exam/question semantics, typed question model, questi
 | E5 L2/L3 traceability elaboration | Added individual E5-L2-T01…T70 working procedures, L2 criterion/domain/cross-cutting traceability, T62 curriculum/offline subcases, an operational L2 exit gate and L3-C01…C16 to L3-T01…T48 mapping. Detailed L2 specification and L3-P proposal owner-approved 2026-11-29; no execution or pass is claimed. |
 | E5 L1 source reconciliation and D-series elaboration | Preserved the owner-supplied original E5-L1-T01…T33 cases in §8.3; kept T34–T39 as separate additions; assigned the distinct E5-L1-D01…D39 namespace to detailed engineering procedures; added T-to-D reconciliation and updated criterion/domain traceability. The separate external worksheet file/path remains unlinked. No execution or pass is claimed. |
 | E5 functional audit | Replaced the E5 placeholder with the detailed Chemistry Engine audit: C1–C6 responsibilities; canonical-source, offline, curriculum, Flutter/WebView and Document Core invariants; L1 foundation criteria and 39 tests; L2 complete functional scope and 70-test coverage; L3-P maturity criteria and 48 acceptance procedures; separately scoped L3-A extensions; dependency/integration matrix; L1/L2/L3 consistency review; phase boundaries and explicit evidence/closure ledger. No implementation, technology adoption, test execution or pass is claimed. |
+| E5 redesign restart | Reopened E5 for a clean functional redesign; recorded the owner-approved identity, Yemeni Grades 1–9 scope, scientific-validation and teacher-intent rules, release-one F1–F5 scope, offline-first requirements, Flutter/WebView boundaries, current C1–C4 decomposition, C1 hybrid editor and test baseline, C2 ions/charges, and C3 local balance-checking/automatic balancing including redox. Reassigned feedback to the shared application service. Explicitly marked the previous E5 six-domain and L1/L2/L3 audit material as historical/non-controlling pending reconciliation; deferred new three-level classification until the functional audit is complete. No implementation or test pass is claimed. |
