@@ -917,9 +917,380 @@ Phase 2 may complete E4's functional decomposition, detailed criteria/test speci
 
 # 8. E5 — Chemistry Engine
 
-**Audit status:** Pending detailed functional audit.
+**Audit status:** Detailed three-level functional audit specification assembled; final owner acceptance and evidence closure remain open.  
+**Scope rule:** This entry defines the chemistry engine's functional requirements and audit evidence. It does not authorize a package/library choice, production implementation, WebView adoption, phase reordering, or a claim that tests have passed.
 
-Required audit dimensions: chemical notation and structured representation, formula/molecular editing, rendering and measurement, WebView boundary, offline assets, persistence/recovery, validation, PDF output, and E1/E2/E7/Document Core integration.
+## 8.1 Purpose and owned responsibilities
+
+E5 owns the chemical meaning, structured representation, editing rules, validation and domain-specific presentation of chemistry content embedded in exams. Its six functional domains are:
+
+- **C1 — Chemical Formula Engine:** element symbols, formula structure, subscripts/superscripts, charges, brackets/groups, isotopes, states and hydrate notation.
+- **C2 — Chemical Equation & Reaction Engine:** reactants/products, coefficients, arrows, conditions, reaction structure, balancing and conservation checks.
+- **C3 — Molecular Structure Engine:** atoms, bonds, connectivity, valence, functional groups, rings, branches and 2D molecular structures.
+- **C4 — Chemical Diagrams & Apparatus Engine:** educational diagrams, laboratory apparatus, connected components, labels, layers and diagram-specific editing.
+- **C5 — Chemical Quantitative Engine:** chemical quantities, units, molar mass, moles, concentration, composition, stoichiometry, limiting reagent, yield and significant figures within the target curriculum.
+- **C6 — Chemical Authoring & Integration:** embedding and editing chemical objects within questions, mixed text, selection, preview, layout hand-off, save/restore and output integration.
+
+E5 owns chemical semantics and chemical-domain validation. It does not own:
+
+- General text, Arabic shaping, Unicode bidirectional behavior or general RTL/LTR text editing (E2).
+- General mathematics, symbolic algebra, matrix operations or generic numerical expression services (E3).
+- Page coordinates, viewport/camera, generic hit-testing or canvas gesture ownership (E1).
+- Asset identity, payload lifecycle, managed media storage or asset backup (E6).
+- Exam/question identity, marks, numbering, question order or page-flow semantics (E7).
+- Canonical document identity/revision or final document-wide acceptance (Document Core).
+- Command ordering/history coordination (Command & History), durable storage (Persistence), or PDF generation/print orchestration (PDF & Print).
+
+E5 may expose typed chemical content, dimensions, validation results and renderable representations to these owners through explicit contracts. It must not create competing authorities or write directly to Persistence.
+
+## 8.2 Governing E5 architecture and invariants
+
+1. **Structured source is canonical.** Chemical content must remain a typed, semantically meaningful model. SVG, HTML, Canvas output, WebView DOM or bitmap output may be derived presentation, never the sole source of truth.
+2. **Domain-specific models over shared foundations.** C1–C6 may share identity, metadata, validation, versioning and lifecycle primitives, but each domain retains the specialized model it needs. Do not flatten all chemical content into one generic object.
+3. **Source/presentation separation.** Editing, validation, serialization and recovery operate on structured chemical source. Renderers are replaceable projections of that source.
+4. **Teacher-authored intent is preserved.** An intentionally unbalanced or chemically incorrect equation may be authored as an exam prompt. Validation reports the condition; it must not silently rewrite or reject teacher intent.
+5. **Stable identity and relationships.** Atoms, bonds, formula groups, reaction participants, apparatus components and embedded objects require stable identities/references where needed. Copy, move, delete, undo and redo must preserve or deliberately regenerate identities according to documented rules.
+6. **Offline-first operation.** Core authoring, validation and rendering must work without a network connection after installation. Required reference data must be available locally and versioned.
+7. **Non-destructive compatibility.** Legacy content and prior model versions must not be silently reinterpreted, rescaled or destructively migrated.
+8. **Document Core authority.** E5 proposes typed changes and reports domain validation. Document Core alone makes the final document-state acceptance decision.
+9. **No premature technology lock-in.** A chemical library, renderer, CAS, WebView or native implementation is not selected by this audit. Technology and licensing decisions belong to the bounded technology-evaluation gate.
+10. **Flutter remains the application foundation.** WebView is optional and may only be a bounded specialist editing/presentation surface if a later evidence-based evaluation justifies it. It must not own canonical chemical data, persistence, application lifecycle, permissions or document acceptance.
+11. **No duplicate mathematics engine.** E5 owns chemical meaning and stoichiometric logic; E3 owns general mathematical operations. Their boundary is contractual.
+12. **Curriculum-aware, not curriculum-forked.** The model supports the unified Yemeni multi-track curriculum through metadata for curriculum, edition and year. Track exclusions affect availability within an exam scope; they do not delete shared reference content or require duplicated engine implementations.
+
+## 8.3 Level 1 — Engineering Foundation
+
+**Classification:** L1 specification was owner-approved in the audit discussion. Its execution and test evidence remain unverified.  
+**Purpose:** Establish the minimum semantic models, contracts, validation boundaries, serialization and integration foundations required before full functional implementation.
+
+### L1 completion criteria
+
+| Criterion | Required completion evidence |
+|---|---|
+| E5-L1-C01 — C1–C6 typed models | Reviewed schemas for formulas, reactions, molecular structures, diagrams/apparatus, quantitative problems and embedded authoring objects; each model has explicit required/optional fields and invariants |
+| E5-L1-C02 — Canonical source separation | Model-to-render separation demonstrated; no domain depends on a screenshot, flattened SVG or WebView DOM as canonical content |
+| E5-L1-C03 — Chemical parsing and validation boundaries | Parsing, structural validation, chemical validation, warnings and teacher-authored invalid examples are distinct and documented |
+| E5-L1-C04 — Mixed text and direction contract | Chemical inline objects coexist with E2-owned Arabic/Latin text, bidi runs and mathematical content without E5 taking over text shaping |
+| E5-L1-C05 — Serialization and recovery | Versioned serialization, stable IDs/references, round-trip rules, recovery and non-destructive migration contract defined |
+| E5-L1-C06 — Cross-system contracts | Typed hand-offs defined for E1, E2, E3, E6, E7, Document Core, Command & History, Persistence and PDF & Print |
+| E5-L1-C07 — Presentation technology boundary | Flutter is the host foundation; any WebView is optional, isolated, replaceable and unable to become canonical state or bypass Core |
+| E5-L1-C08 — Offline and curriculum extensibility | Required local reference-data strategy, versioning and curriculum/edition/year metadata defined without network dependency or engine forks |
+
+### L1 acceptance-test specification
+
+The L1 test set contains **E5-L1-T01…E5-L1-T39**. T01–T33 are the original L1 test cases retained from the detailed audit worksheet; they must remain individually traceable to the eight criteria above and to all applicable C1–C6 domains. T34–T39 add the following explicit cross-cutting cases:
+
+| Test | Required verification |
+|---|---|
+| E5-L1-T34 — C1–C6 model relationships | Cross-domain references and shared foundations remain consistent without flattening specialized models |
+| E5-L1-T35 — WebView isolation | If WebView is evaluated, it cannot own canonical data, persistence, document acceptance or application-wide authority; if not selected, record the alternative renderer boundary |
+| E5-L1-T36 — Flutter/WebView communication | If WebView is selected, messages are typed, validated, bounded and failure-safe; no arbitrary bridge can mutate canonical state |
+| E5-L1-T37 — Presentation lifecycle | Renderer creation, disposal, recreation, backgrounding and failure do not destroy or corrupt chemical source |
+| E5-L1-T38 — Curriculum multi-track model | Curriculum/edition/year tags and track exclusions work without duplicated engine models or destructive deletion |
+| E5-L1-T39 — Offline independence | Core models, authoring contracts and required local reference data do not require a live network connection |
+
+**L1 test status:** Specified in the audit; execution, CI status, manual verification and physical-device evidence must be recorded separately. WebView-specific cases are conditional on its eventual adoption; non-adoption must be recorded with the alternative presentation test evidence.
+
+### L1 exit rule
+
+L1 specification is complete when the eight criteria, models, contracts and applicable test procedures are reviewed and accepted. L1 execution closure is a separate later gate: foundational implementation must pass the applicable model, contract, round-trip, recovery and integration tests, with critical/high-severity foundation defects resolved. L1 does not require all L2 chemistry features to be implemented.
+
+## 8.4 Level 2 — Complete Functional Chemistry Engine
+
+**Classification:** Detailed functional scope and acceptance coverage were reviewed; this register records the engineering baseline. Explicit final owner acceptance of the detailed L2 closure definition remains pending.  
+**Purpose:** Deliver the complete chemistry authoring capabilities required for the target educational scope, rather than a notation renderer alone.
+
+### L2 functional scope and completion criteria
+
+#### C1 — Chemical Formula Engine
+
+- Create, select, edit, copy, paste, move and delete structured chemical formulas.
+- Support element symbols, multi-digit subscripts and superscripts, ionic charges, nested brackets/groups, polyatomic groups, state symbols, isotopes and hydrate notation within the target curriculum.
+- Preserve the distinction between coefficients, subscripts, charges, isotope notation and state symbols.
+- Validate structural syntax and report unsupported/invalid constructions without destroying teacher-authored content.
+- Embed formulas in Arabic/English text, equations and quantitative questions while retaining editable source.
+
+**Completion:** every in-scope formula type has a structured representation, editing lifecycle, validation behavior, stable serialization and preview/output mapping.
+
+#### C2 — Chemical Equation & Reaction Engine
+
+- Represent reactants, products, coefficients, separators, reaction arrows, reversible/equilibrium arrows, conditions, catalysts, heat/pressure annotations and physical states.
+- Support multi-participant and multi-step reactions, and ionic equations where required by the target curriculum.
+- Balance and validate equations within the supported scope, including atom and charge conservation where applicable.
+- Separate authoring from correctness enforcement: deliberately unbalanced or incorrect examples remain insertable as teacher-authored question content.
+- Never confuse coefficients with formula subscripts or change substance identity during balancing.
+
+**Completion:** reaction structure, editing, validation, balancing, teacher-intent preservation, serialization and integration all work for the approved curriculum cases.
+
+#### C3 — Molecular Structure Engine
+
+- Provide a genuine editable 2D structure model for atoms, bonds, bond orders, charges, valence, functional groups, rings and branches.
+- Create, delete and reconnect atoms/bonds; move atoms; edit bond types and supported stereochemical notation.
+- Validate connectivity and supported valence rules and report ambiguous/unsupported structures.
+- Establish extensible model contracts that do not require a later schema rebuild for 3D extensions; operational advanced 3D is not an L2 requirement.
+
+**Completion:** supported structures are semantically editable, validated, serializable and reproducibly rendered as 2D content.
+
+#### C4 — Chemical Diagrams & Apparatus Engine
+
+- Create and edit educational diagrams and laboratory apparatus from structured components.
+- Support apparatus parts, connectors, tubes, vessels, heat sources, measuring devices, labels, arrows, layers, grouping, size, spacing, fills, strokes and backgrounds as applicable.
+- Select, move, resize, connect, disconnect, reorder and delete components.
+- Distinguish structured editable apparatus from an external reference image supplied by the teacher.
+
+**Completion:** in-scope diagrams remain structured, editable, connected and serializable; external images use E6 asset references rather than becoming counterfeit native diagram data.
+
+#### C5 — Chemical Quantitative Engine
+
+- Represent quantities, values, units, conversions and chemical relationships.
+- Support curriculum-required molar mass, moles, molarity, percentage composition, stoichiometry, limiting reagent, yield and gas relationships.
+- Preserve dimensional correctness, significant figures, rounding policy, precision and calculation steps.
+- Use E3 for general mathematical operations; E5 owns chemical quantities, molar mass, reaction ratios and stoichiometric meaning. Unit/dimension services are shared only through an explicit contract.
+- Handle boundary values and undefined/ambiguous cases with explicit diagnostics.
+
+**Completion:** approved chemical problem classes produce reference-verified results and preserve units, precision policy and meaningful solution steps.
+
+#### C6 — Chemical Authoring & Integration
+
+- Insert formulas, equations, structures, diagrams and quantitative objects into questions.
+- Select, move, copy, paste, delete and reorder embedded chemical objects without taking ownership of question identity or ordering.
+- Provide direct preview and correct mixed Arabic/Latin/chemical layout, measurement and wrapping through E1/E2 contracts.
+- Follow the approved confirmation-to-edit interaction rule: clicking an object does not immediately enter edit mode; the teacher activates the edit affordance first.
+- Save and restore through Document Core and export through PDF & Print.
+- Preserve the canonical chemical source if preview, renderer or export fails.
+
+**Completion:** all in-scope C1–C5 objects can be authored and used inside real questions with correct lifecycle, preview, persistence and output integration.
+
+### L2 cross-cutting completion criteria
+
+Every applicable domain must support the complete lifecycle: create, select, confirm edit, modify, delete, copy/paste, move, undo/redo, preview, save, restore and output. RTL/LTR, offline operation, curriculum tags, stable identity, diagnostics and error recovery are mandatory where applicable. A domain is not complete merely because it can draw a static representation.
+
+### L2 acceptance-test specification
+
+The detailed suite contains **E5-L2-T01…E5-L2-T70**:
+
+| Test range | Coverage |
+|---|---|
+| T01–T08 | C1: formula construction, symbols, subscripts/superscripts, charges, groups, special notation, validation and embedding |
+| T09–T16 | C2: reaction structure, coefficients, arrows/conditions, multi-participant reactions, balancing, conservation and intentional incorrect examples |
+| T17–T24 | C3: atoms/bonds, bond order, valence, connectivity, functional groups/rings/branches, editing and 2D rendering |
+| T25–T32 | C4: apparatus components, connectors, layers, grouping, selection/transforms, editing and structured/reference-image distinction |
+| T33–T42 | C5: quantities/units, conversions, molar mass, mole/stoichiometric calculations, limiting reagent/yield, precision, significant figures and boundary cases |
+| T43–T54 | C6: question embedding, edit-confirmation affordance, selection, copy/move/delete/reorder, mixed text, preview, layout and output integration |
+| T55–T62 | Cross-engine integration: E1, E2, E3, Document Core, E6, E7, PDF & Print, Flutter/offline operation and curriculum path |
+| T63–T66 | Reference-data versioning, cross-domain chemical-rule consistency, calculation precision and explicit handling of unresolved/unsupported chemical cases |
+| T67 | Full edit lifecycle for formulas, equations, structures and diagrams |
+| T68 | Identity/reference integrity during copy, move and delete |
+| T69 | Undo/redo integrity across compound chemical operations |
+| T70 | Preview/render failure while unsaved changes exist; canonical source must remain recoverable |
+
+**Required test depth:** T01–T66 must contain applicable subcases for selection, editing, deletion, copy/paste, undo/redo, save/restore and domain correctness; the range labels are coverage groups, not permission to treat one happy-path example as proof of a whole domain. Each test must specify inputs, expected semantic model, expected validation result, expected presentation, and persistence/integration evidence where relevant.
+
+**L2 test status:** Specified/reviewed as an acceptance plan only. No test is represented as authored, executed, CI-passed, manually verified or device-verified unless a later evidence record proves that state.
+
+### L2 exit rule
+
+L2 may close only when all approved in-scope C1–C6 capabilities are implemented; all applicable tests pass; chemical and quantitative results match documented reference cases; full editing/history lifecycle works; Document Core save/restore and migration are verified; required E1/E2/E3/E6/E7 and PDF & Print integration is verified; mixed RTL/LTR and offline cases pass; no critical/high-severity defect prevents correct educational use; and deferred work is explicitly recorded. Unexecuted tests are not passes. Non-applicable tests require a documented rationale.
+
+### L2 curriculum boundary
+
+The initial functional target is the agreed Aden curriculum through Grade 9, while the architecture supports the unified Yemeni multi-track curriculum (including other tracks, editions and years) through metadata and curriculum data, not separate engine forks. The final feature/content matrix must be derived from the actual target textbook editions and curriculum mapping. L2 is not a requirement to implement all university chemistry.
+
+## 8.5 Level 3 — Advanced Capabilities & Production Maturity
+
+**Classification:** Detailed L3 proposal and review are recorded here; final owner acceptance and all execution evidence remain open.  
+**Target phase:** Phase 3 for planning and implementation, consistent with the register's governing phase rule. Architectural requirements must be considered during Phase 2.  
+**Purpose:** Harden the complete L2 engine for production use and provide controlled extension points. L3 must not become a parking area for missing L2 essentials.
+
+L3 is divided into two scopes:
+
+- **L3-P — Production Maturity:** mandatory L3 closure work: performance, scalability, numerical/chemical robustness, rendering fidelity, compatibility, diagnostics, data integrity, migration and regression.
+- **L3-A — Advanced Extensions:** separately scoped extensions such as operational 3D, advanced simulation and specialist analysis. These are not blanket prerequisites for L3-P closure; each requires its own approved scope, technology review, criteria and tests.
+
+### L3 ownership boundaries by domain
+
+| Domain | L3 responsibility | Exclusion / boundary |
+|---|---|---|
+| C1 — Formulas | Robust handling of large/compound formulas, parser edge cases and advanced supported notation | Does not rebuild the L2 formula editor |
+| C2 — Reactions | Complex multi-participant/multi-step reactions and stronger balancing/conservation diagnostics | Does not force correction of teacher-authored examples |
+| C3 — Structures | Robust editing/validation of complex 2D structures and extensible representation for future 3D | Advanced operational 3D is not a blanket L3-P gate |
+| C4 — Diagrams | Larger composite apparatus, richer component libraries and stable relationship/layer handling | E5 is not a general CAD platform |
+| C5 — Quantitative | Robust multi-step calculations, edge-case precision and versioned chemical reference data | Does not duplicate E3 or create a parallel general math engine |
+| C6 — Integration | Large-document performance, lifecycle integrity, preview/output fidelity and compatibility | Does not take ownership of Document Core, E1 layout or PDF generation |
+
+### L3 completion criteria
+
+| Criterion | Required completion evidence |
+|---|---|
+| E5-L3-C01 — Performance | Measured, approved budgets for core operations on named low/mid/high reference devices; no invented threshold without baseline evidence |
+| E5-L3-C02 — Scalability | Large formulas, reactions, structures, diagrams and mixed-content documents remain usable within defined fixture budgets |
+| E5-L3-C03 — Stability/resource discipline | Long-session, memory-pressure and repeated-edit tests show no critical crashes, persistent leaks or state corruption |
+| E5-L3-C04 — Chemical robustness | Complex supported notation/reactions/structures produce stable, reference-verified parsing and validation |
+| E5-L3-C05 — Numerical robustness | Chemical calculations preserve dimensions, precision, rounding and significant-figure rules across edge cases |
+| E5-L3-C06 — Rendering fidelity | Complex content remains legible and semantically consistent across editor, preview and output |
+| E5-L3-C07 — Advanced mixed-direction layout | Arabic/Latin text, chemical notation, numerals, punctuation and equations retain correct order and layout |
+| E5-L3-C08 — Lifecycle integrity | Copy/move/delete/undo/redo and failure recovery preserve chemical source, identity and relationships |
+| E5-L3-C09 — Persistence and migration | Large/complex content round-trips; older schemas and reference-data versions remain interpretable under explicit migration policy |
+| E5-L3-C10 — Compatibility | Supported Android versions, device classes, screen sizes and output contexts behave within documented support policy |
+| E5-L3-C11 — Offline production behavior | All required authoring, validation, rendering and reference-data workflows work without mandatory network access |
+| E5-L3-C12 — Extensibility and maintenance | New supported elements, rules, components and content types can be added without breaking canonical schemas or old documents |
+| E5-L3-C13 — Reference-data versioning | Chemical databases/rules are versioned; updates cannot silently reinterpret existing user-authored content |
+| E5-L3-C14 — Diagnostics and recovery | Failures are actionable and traceable; renderer/service failures cannot corrupt canonical source |
+| E5-L3-C15 — Output fidelity | PDF/print preserves chemical meaning, glyphs, bonds, layout and dimensions against approved reference fixtures |
+| E5-L3-C16 — Forward compatibility | Extension points support separately approved advanced capabilities without destabilizing L1/L2 contracts |
+
+### L3 acceptance-test specification
+
+The suite contains **E5-L3-T01…E5-L3-T48**:
+
+**A. Performance and scalability**
+- **T01:** Open a large chemistry-rich document; meet the approved open-time budget and preserve all content.
+- **T02:** Edit a document containing many formulas; interaction remains responsive within the approved budget.
+- **T03:** Parse/render long equations with multiple participants without crash or semantic loss.
+- **T04:** Select and edit large 2D molecular structures without identity/connectivity corruption.
+- **T05:** Edit composite apparatus diagrams without unacceptable latency or broken connectors.
+- **T06:** Execute long sequences of chemical edits; latency and resource use remain within approved bounds.
+- **T07:** Memory-pressure test; resources are released and no persistent leak or source corruption occurs.
+- **T08:** Long-session soak test; no progressive instability or document-state degradation.
+
+**B. Advanced chemical and quantitative correctness**
+- **T09:** Parse compound/nested formulas with groups, charges and supported special notation against a reference corpus.
+- **T10:** Validate supported isotope, hydrate and state notation and report unsupported forms explicitly.
+- **T11:** Validate multi-reactant/multi-product reaction structures.
+- **T12:** Verify balancing and atom/charge conservation for applicable supported reaction classes.
+- **T13:** Verify multi-step reactions and condition annotations without conflating annotation with substance identity.
+- **T14:** Validate atom/bond connectivity and supported valence in complex structures.
+- **T15:** Modify a complex molecule while preserving intended atom and bond identity/relationships.
+- **T16:** Validate relationships and component connectivity in composite apparatus diagrams.
+- **T17:** Verify multi-step stoichiometric calculations against independent reference results.
+- **T18:** Verify boundary values, units, precision, rounding and significant figures against the approved calculation policy.
+
+**C. Rendering and authoring integrity**
+- **T19:** Render compound formulas in Arabic paragraphs without bidi/subscript/superscript corruption.
+- **T20:** Render long equations inside constrained question layouts without clipping or semantic reordering.
+- **T21:** Render large molecular structures with readable atoms, bonds and labels.
+- **T22:** Render composite apparatus while preserving connectors, layers and component relationships.
+- **T23:** Change display scale; no chemical object or relationship is lost or distorted beyond approved tolerance.
+- **T24:** Change page/question constraints; layout recomputes without mutating chemical source.
+- **T25:** Switch mixed Arabic/English content; text and chemical symbol ordering remains correct.
+- **T26:** Compare editor and preview; chemical meaning and approved geometry remain consistent.
+
+**D. Persistence, identity and recovery**
+- **T27:** Save/reopen a large chemistry document and compare canonical semantic state.
+- **T28:** Save/restore a document containing all C1–C6 domains and verify every domain and cross-reference.
+- **T29:** Copy/move related chemical components and verify identity regeneration/reference integrity without collisions.
+- **T30:** Undo/redo compound operations and compare each restored state to its expected canonical snapshot.
+- **T31:** Interrupt the application during editing; recover the last valid accepted state under Document Core guarantees.
+- **T32:** Force preview/render failure with unsaved changes; canonical source remains intact and recoverable.
+- **T33:** Migrate an older E5 model version; preserve chemical meaning and record migration outcome.
+- **T34:** Open old documents after reference-data updates; no silent reinterpretation or destructive rewrite occurs.
+
+**E. Compatibility and production output**
+- **T35:** Exercise low-resource reference devices; no critical crash and performance meets the device-class budget.
+- **T36:** Exercise supported screen sizes/orientations; editing tools and content remain usable.
+- **T37:** Exercise supported Android versions; core behavior and serialization remain consistent.
+- **T38:** Execute required authoring/validation/rendering workflows offline.
+- **T39:** Export complex chemical documents to PDF and compare against approved semantic/visual fixtures.
+- **T40:** Print across supported page sizes; no clipping or missing chemical symbols/components.
+- **T41:** Repeat export of identical canonical input; output remains deterministic within documented renderer tolerances.
+- **T42:** Run full L1/L2 regression after an engine update; no previously accepted behavior regresses.
+
+**F. Maintenance, extension and fault isolation**
+- **T43:** Add a supported element/rule without unjustified changes to the core model.
+- **T44:** Update a chemical reference-data version and preserve old-document interpretation.
+- **T45:** Add a new chemical content subtype through declared contracts without breaking existing domains.
+- **T46:** Open/edit prior-version documents under the compatibility/migration policy.
+- **T47:** Fail an auxiliary renderer/service; isolate failure and preserve Document Core and canonical E5 source.
+- **T48:** Verify diagnostics contain sufficient technical context to reproduce and resolve the failure without exposing inappropriate user content.
+
+**L3 test status:** Procedures and expected outcomes are specified; no execution or pass is implied. Before release acceptance, define representative fixture sizes, target devices, measurement method and numeric budgets from baseline/PoC evidence. The thresholds must be frozen and traceable before the tests are used as a release gate.
+
+### L3-A advanced extensions — separate scope
+
+The following are optional separately approved extensions, not prerequisites for L3-P closure:
+
+- Operational 3D molecular visualization and interaction.
+- Chemical simulation of specifically defined phenomena/reactions.
+- Specialist chemical analysis tools.
+- Expanded compound/apparatus libraries with provenance and licensing.
+- Advanced scientific visualization.
+
+Each extension requires a defined educational use case, scientific reference corpus, model/technology/license evaluation, explicit ownership and independent completion/acceptance tests. Architectural preparation does not imply implementation approval.
+
+### L3 exit rule
+
+L3-P closes only after all approved maturity criteria are verified; applicable tests pass on named reference environments; performance budgets are evidence-based and frozen; chemical/numerical correctness, persistence, migration, compatibility, offline operation and PDF/print fidelity are demonstrated; no critical/high-severity production blocker remains; and all exceptions are explicitly accepted and recorded. L3-A work does not block L3-P unless separately approved as a release requirement.
+
+## 8.6 E5 dependency and integration matrix
+
+| System | E5 requires | E5 provides | Boundary / gate |
+|---|---|---|---|
+| E1 — Page & Canvas | Page-space/layout measurement and placement contracts | Chemical object bounds and content dimensions | E1 owns page/canvas transforms; E5 owns chemical geometry/meaning |
+| E2 — Text | Structured text, shaping, bidi and RTL/LTR services | Inline chemical objects and semantic spans | E2 owns text shaping and text editing; E5 does not implement a parallel text engine |
+| E3 — Mathematics & Matrix | General arithmetic, symbolic/numerical operations and contracted shared math services | Typed chemical expressions/quantities and domain-specific calculation inputs/results | E5 owns chemistry and stoichiometry; E3 owns general math; no duplicate CAS/math engine |
+| E6 — Assets | Asset references/lifecycle for teacher-supplied or external media | Chemical content's external asset references and usage metadata | Native chemical models remain typed content; E6 owns external asset identity/payload |
+| E7 — Exam & Question | Question-content insertion/relationship contract | Typed chemical objects embeddable in questions | E7 owns question identity/order/marks/page flow; E5 owns chemical objects |
+| Document Core | Document identity/revision, typed-content admission, validation and acceptance contract | Canonical E5 typed models, proposed mutations and domain diagnostics | Core alone accepts/rejects canonical document state |
+| Command & History | Shared change/history protocol | Typed chemical commands/intents and reversible domain changes | Shared history coordinator owns ordering/grouping/undo-redo coordination |
+| Persistence | Durable storage/retrieval of Core-accepted state | Versioned serializable E5 payloads | Persistence is not a second semantic acceptance authority |
+| PDF & Print | Output/page mapping, font/glyph and vector/raster adapter contracts | Chemical render/output representation independent of viewport | PDF & Print owns document export and print generation |
+| Flutter | Host application lifecycle, interaction and platform services | E5 editor/view components and typed interaction intents | Flutter remains application foundation |
+| WebView (optional) | Only if an evaluated implementation is selected | Isolated specialist editor/presentation surface | Never canonical state, persistence owner, application authority or required network service |
+
+### Dependency gates and parallel work
+
+- **Required before production mutation integration:** Document Core typed-content admission/final acceptance contract and Command & History mutation lifecycle.
+- **Required before final question embedding:** E7 question-content relationship contract.
+- **Required before final layout/text integration:** E1 measurement/placement and E2 mixed-text/bidi contracts.
+- **Required for quantitative integration:** E3 shared math boundary and a documented units/dimensions policy.
+- **Required when external media are used:** E6 AssetId/reference lifecycle.
+- **Required for release output acceptance:** PDF & Print output contract and reference fixtures.
+- **Not a prerequisite to begin independent E5 model/algorithm work:** completion of peer engines as whole products, a CAS selection, a chemical library selection, WebView adoption or PDF library selection.
+- **Parallelizable:** candidate-independent schemas, formula/reaction/structure models, reference corpora, validation rules, curriculum tagging, renderer-neutral fixtures, bounded technology evaluation and contract tests, provided unresolved assumptions are marked and no contract is falsely treated as frozen.
+
+## 8.7 L1/L2/L3 consistency review
+
+The three levels are intentionally cumulative and non-overlapping:
+
+| Concern | L1 — Foundation | L2 — Complete functional engine | L3 — Maturity/extension |
+|---|---|---|---|
+| Models | Define typed C1–C6 schemas and invariants | Use models in complete authoring workflows | Scale/version/extend models safely |
+| Chemistry rules | Define validation architecture and boundaries | Implement curriculum-required chemistry rules | Harden complex and edge-case behavior |
+| Editing | Define mutation/identity contracts | Complete create/edit/delete/copy/history lifecycle | Stress-test and harden lifecycle/recovery |
+| Presentation | Define source/render separation and renderer boundary | Correct interactive editing and preview | Fidelity, scale, large-content performance |
+| Persistence | Define versioned round-trip and Core contracts | Operational save/restore/migration integration | Large-document integrity and long-term compatibility |
+| Integration | Define cross-engine contracts | Complete required question/layout/output integration | Regression, fault isolation and production hardening |
+| Advanced science | Preserve extensibility | Deliver target curriculum requirements | Optional separately scoped advanced extensions |
+
+**Boundary checks:**
+- No L2-essential feature is deferred to L3: structured formula/equation/2D structure/diagram editing, required quantitative work, validation, undo/redo, copy/paste, preview, save/restore, offline behavior and PDF integration remain L2.
+- L3 does not require all chemistry at university/research level.
+- Operational 3D, simulation and specialist analysis are not silently made L3-P closure conditions.
+- L1 approval is a specification/architecture status, not proof of implementation.
+- L2/L3 test specifications are not execution evidence.
+- WebView and any chemical library remain undecided pending technology evaluation.
+- No E5 level changes Document Core, E1–E7 or PDF & Print ownership.
+
+## 8.8 E5 audit disposition and evidence ledger
+
+| Item | Audit disposition | Evidence state |
+|---|---|---|
+| E5 responsibilities and C1–C6 domains | Specified | Audit specification; implementation not asserted |
+| L1 scope and eight criteria | Owner-approved in prior audit discussion | Specification approved; execution evidence pending |
+| L1 tests T01–T39 | Specified | No execution/pass implied |
+| L2 scope, C1–C6 completion requirements and T01–T70 | Reviewed engineering baseline; final detailed owner acceptance pending | Specification only |
+| L3-P criteria C01–C16 and tests T01–T48 | Reviewed proposal recorded | Specification only |
+| L3-A extensions | Separately scoped future options | No implementation approval |
+| Cross-engine dependency matrix | Specified | Contract implementation/integration evidence pending |
+| Chemical library / renderer / WebView choice | Open; technology evaluation required | No package or WebView adoption approved |
+| Performance thresholds | Open pending measured baseline and target-device selection | No invented numeric threshold; no performance pass |
+| Runtime/device/PDF/print verification | Open | No execution evidence supplied by this audit entry |
+
+**Evidence vocabulary:** Specified → Test authored → Executed in CI → Manually verified → Verified on physical Android device / PDF / printer, as applicable. Record each state independently; never infer a later state from an earlier one. Every result must include test ID, commit SHA, run/build ID, environment/device, actual result, artifact/log, reviewer and date.
+
+**E5 audit closure rule:** The functional audit may be marked closed only after the three-level scope, criteria, tests, dependency boundaries, open decisions and phase boundaries have been reviewed and accepted, and the evidence ledger accurately states what is and is not proven. Audit closure does not mean that E5 implementation is complete, that a library is selected, or that runtime tests have passed. Production L2/L3 implementation and release gates remain governed by their phase plans.
+
+**Current E5 disposition:** Detailed L1/L2/L3 audit content is now recorded. L1 specification has prior owner approval; L2 detailed scope and L3 proposal remain subject to explicit final owner acceptance. No E5 implementation, technology adoption, test execution or runtime pass is claimed. E5 remains OPEN pending final document review/owner acceptance and later evidence closure.
 
 # 9. E6 — Assets Engine
 
@@ -964,3 +1335,4 @@ Required audit dimensions: exam/question semantics, typed question model, questi
 | E4 functional audit | Recorded the owner-approved ten-domain responsibility map, Dynamic Geometry and Geometric Validation cross-cutting systems, cross-engine ownership boundaries, and Method D L1/L2/L3 scope. L2 is the complete dynamic 2D editor; L3 includes hardening and a non-operational 3D architectural foundation only. Operational 3D, loci, theorem/proof automation, CAD and projective/non-Euclidean systems are excluded from pre-launch scope. Evidence closure remains open; no implementation, package adoption or test pass is claimed. |
 | E4 acceptance specification | Added detailed L1-C01…16 / E4-L1-01…15, L2-C01…18 / E4-L2-01…24, and L3-C01…13 / E4-L3-01…13 criteria and test procedures to the controlling E4 research specification; added level exit rules, evidence vocabulary, Phase 2/Phase 3 boundary and performance-threshold governance. Test procedures are specified only; no execution or pass is claimed. |
 | E4 dependency audit approval | Added the owner-approved E4 dependency/integration matrix for E1, E2, E3, E6, E7, Document Core and PDF & Print; clarified Command & History/Persistence boundaries, parallelizable work, contract gates and Phase 2/Phase 3 evidence limits. No implementation or test pass is implied. |
+| E5 functional audit | Replaced the E5 placeholder with the detailed Chemistry Engine audit: C1–C6 responsibilities; canonical-source, offline, curriculum, Flutter/WebView and Document Core invariants; L1 foundation criteria and 39 tests; L2 complete functional scope and 70-test coverage; L3-P maturity criteria and 48 acceptance procedures; separately scoped L3-A extensions; dependency/integration matrix; L1/L2/L3 consistency review; phase boundaries and explicit evidence/closure ledger. No implementation, technology adoption, test execution or pass is claimed. |
