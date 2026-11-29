@@ -497,8 +497,7 @@ The three owner decisions above are closed at the policy/direction level. The fo
 - TextBlock + TextRun conceptual model: **approved**.
 - Eleven mandatory PoC capabilities: **approved as acceptance requirements; execution not yet demonstrated**.
 - Flutter/PDF comparative validation method: **approved; numeric tolerances deferred pending measurements**.
-- Three-level functional decomposition: remains a proposed audit classification pending any separate approval.- Production engine/package/schema implementation: not authorized by these decisions alone.
-- E2 audit closure: **OPEN** until the required evidence is executed, reviewed and recorded, and the remaining scope/technical issues are resolved or explicitly dispositioned.
+- Three-level functional decomposition: remains a proposed audit classification pending any separate approval.- Production engine/package/schema implementation: not authorized by these decisions alone.- E2 audit closure: **OPEN** until the required evidence is executed, reviewed and recorded, and the remaining scope/technical issues are resolved or explicitly dispositioned.
 
 
 ---
@@ -997,8 +996,7 @@ These C1–C4 names and boundaries supersede the conflicting six-domain C1–C6 
 
 **C3 — Equation Processor**
 - Automatic equation balancing is included in the first release, not deferred.- Balance checking and automatic balancing are separate operations.
-- Both operations must run locally without internet.
-- Automatic balancing may change coefficients only; it must not alter chemical formulas, species, charges or the teacher-authored equation source.
+- Both operations must run locally without internet.- Automatic balancing may change coefficients only; it must not alter chemical formulas, species, charges or the teacher-authored equation source.
 - The proposed balanced result is shown to the teacher for review before acceptance.
 - The supported analytical scope is limited to equation types found in the Yemeni curriculum for Grades 1–9. Curriculum mapping is still required; do not infer a final type list without reviewing the actual curriculum.
 - Specialized redox balancing is included in the first release.
@@ -1134,7 +1132,7 @@ The owner explicitly directed that E5's three maturity levels be adopted only af
 
 ### J. Evidence-state discipline
 
-All decisions above are **approved at specification/decision level only**. They do not establish that code exists, a feature is implemented, a test has been authored in the repository, CI has executed, or any device/PDF/print test has passed. Record those states independently as: proposed, approved, implemented, and verified, with evidence references.
+The owner-approved decisions in §8.0-A…J remain approved at specification/decision level only. The detailed C3 subsection inserted under §8.0-G is a proposal pending owner review and is not included in that approval. Neither approved decisions nor proposals establish that code exists, a feature is implemented, a test has been authored in the repository, CI has executed, or any device/PDF/print test has passed. Record proposed, approved, implemented and verified states independently, with evidence references.
 
 ---
 
@@ -1497,8 +1495,7 @@ L3-P closes only after all approved maturity criteria are verified; applicable t
 | E7 — Exam & Question | Question-content insertion/relationship contract | Typed chemical objects embeddable in questions | E7 owns question identity/order/marks/page flow; E5 owns chemical objects |
 | Document Core | Document identity/revision, typed-content admission, validation and acceptance contract | Canonical E5 typed models, proposed mutations and domain diagnostics | Core alone accepts/rejects canonical document state |
 | Command & History | Shared change/history protocol | Typed chemical commands/intents and reversible domain changes | Shared history coordinator owns ordering/grouping/undo-redo coordination |
-| Persistence | Durable storage/retrieval of Core-accepted state | Versioned serializable E5 payloads | Persistence is not a second semantic acceptance authority |
-| PDF & Print | Output/page mapping, font/glyph and vector/raster adapter contracts | Chemical render/output representation independent of viewport | PDF & Print owns document export and print generation |
+| Persistence | Durable storage/retrieval of Core-accepted state | Versioned serializable E5 payloads | Persistence is not a second semantic acceptance authority || PDF & Print | Output/page mapping, font/glyph and vector/raster adapter contracts | Chemical render/output representation independent of viewport | PDF & Print owns document export and print generation |
 | Flutter | Host application lifecycle, interaction and platform services | E5 editor/view components and typed interaction intents | Flutter remains application foundation |
 | WebView (optional) | Only if an evaluated implementation is selected | Isolated specialist editor/presentation surface | Never canonical state, persistence owner, application authority or required network service |
 
