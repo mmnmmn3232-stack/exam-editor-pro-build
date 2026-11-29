@@ -792,3 +792,190 @@ The following scope-creep risks have been explicitly removed from pre-launch imp
 - L3 is restricted to hardening, verification, compatibility and future-safe contracts; it is not a parking area for unapproved features.
 
 **Audit status:** Functional scope and level boundaries are owner-approved. E4 research/Phase 2 audit is still OPEN pending detailed dependency/technology evidence, contract/test specification completion and the applicable Phase 2 closure process.
+
+
+---
+
+# E4 L1/L2/L3 completion criteria and acceptance-test specification — 2026-11-29
+
+**Purpose:** turn the owner-approved scope into auditable, reproducible pass/fail requirements. The tests below are specifications until their implementation and execution are separately evidenced. A test must never be marked passed because its expected result is merely documented.
+
+## 1. Evidence vocabulary and test record
+
+Every criterion/test is tracked using exactly one evidence state:
+- **Specified:** requirement and expected result are written.
+- **Authored:** executable test or review checklist exists in the repository.
+- **Executed:** test was run against a named commit/build and produced a retained result.
+- **CI-verified:** the named automated run passed and is linked.
+- **Manually verified:** a reviewer completed a reproducible manual procedure and retained evidence.
+- **Device/PDF/print verified:** verified on a named Android device/build or through an identified PDF/print artifact.
+- **Blocked / Failed:** execution is blocked or did not meet the expected result; include cause and owner.
+
+Each test record must include: test ID, requirement IDs, setup/fixture, exact operation, expected result, actual result, evidence state, commit SHA, test-run/build ID, environment/device when applicable, artifact/log link, reviewer and date. Missing fields prevent a pass claim.
+
+A test is **Pass** only when the actual result satisfies every stated assertion. Unsupported behavior must produce the documented explicit unsupported/error state; silent approximation, data loss or substitution is a failure.
+
+## 2. Shared normative rules applying to all levels
+
+1. **Canonical coordinates:** geometry is stored in a documented model coordinate system, independent of screen pixels, zoom, device density and viewport origin. Page placement is handled through E1 contracts.
+2. **Units and angles:** all length, area and angle units and conversion boundaries are explicit. Internal angle convention and serialization unit are fixed by contract; UI formatting must not change stored values.
+3. **Numerical policy:** tolerances are centralized, dimension-aware and documented. No scattered epsilon constants. Exact/topological predicates must not be replaced by visual proximity tests.
+4. **Identity and references:** IDs are stable across edits, save/reopen and supported migrations. References must resolve or produce an explicit validation failure; they must never silently bind to a different object.
+5. **Determinism:** the same canonical input, operation sequence and declared numerical policy produce the same semantic result and stable serialization, independent of viewport/rendering.
+6. **Failure atomicity:** a failed construction, constraint solve, recomputation, import or document mutation must not leave partially applied geometry.
+7. **Ownership:** E4 owns geometric meaning. E1 owns page/canvas and gesture routing; E2 owns text shaping/content; E3 supplies mathematical services without taking geometry ownership; Document Core owns document-state acceptance; shared Command & History owns logical undo/redo; Persistence owns storage lifecycle; PDF & Print owns final output.
+8. **No 3D execution:** L1/L2/L3 acceptance tests must not require a user-facing or operational 3D feature. L3's 3D checks are architecture/schema/interface checks only.
+
+## 3. L1 — Foundation & Architecture: detailed completion criteria
+
+L1 is complete only when each of the following is both specified and supported by reviewed contract artifacts and contract-level tests. L1 does not require a finished user-facing editor.
+
+| Criterion | Required proof |
+|---|---|
+| L1-C01 Canonical model | Versioned schema covers approved 2D primitives and composite types; required/optional fields, units, defaults, identity and invalid-state rules are explicit. |
+| L1-C02 Object semantics | Independent, constrained and derived objects are distinguishable without inferring type from renderer output. |
+| L1-C03 Identity/reference integrity | Stable IDs, reference resolution, deletion behavior, orphan detection and migration policy are defined. |
+| L1-C04 Construction provenance | Each derived construction records operation type/version, source IDs and canonical parameters; provenance survives serialization. |
+| L1-C05 Constraints contract | Supported constraint types, degrees-of-freedom/result states, conflict/unsatisfied semantics, solver boundary and failure behavior are explicit. |
+| L1-C06 Dependency graph | Dependency direction, invalidation, topological recomputation, cycle detection, branch identity and failure isolation are specified. |
+| L1-C07 Measurement contract | Units, precision, rounding/display separation, zero/undefined cases and dimensional behavior are explicit. |
+| L1-C08 Transformation contract | 2D transform semantics, composition order, coordinate frame, invertibility/singularity and property-preservation rules are defined. |
+| L1-C09 Rendering contract | Geometry-to-vector output is separated from viewport and selection chrome; bounds, clipping, stroke and label-anchor responsibilities are assigned. |
+| L1-C10 Interaction contract | Geometry commands and hit-test/query semantics are defined; E1 owns pointer/gesture routing and screen-space thresholds. |
+| L1-C11 Snapping contract | Candidate types, ranking/priority, tie-breaking, hysteresis and E1 pixel-threshold adapter boundary are specified. |
+| L1-C12 Validation contract | Valid, invalid, degenerate, under-constrained, over-constrained, conflicting and unsupported states have explicit definitions and diagnostics. |
+| L1-C13 Layers/groups contract | Membership, order, visibility, lock, group nesting policy and identity-preserving operations are defined. |
+| L1-C14 Cross-engine contract | E1/E2/E3/E6/E7, Document Core, Command & History, Persistence and PDF & Print inputs/outputs and non-ownership boundaries are reviewed. |
+| L1-C15 3D boundary | No L1 3D deliverable is created; the specification explicitly prevents 2D contracts from assuming screen-space coordinates are the canonical model. |
+| L1-C16 Testability/versioning | Contract fixtures, schema version rules, compatibility policy and deterministic test harness requirements are defined. |
+
+### L1 acceptance tests
+
+| Test ID | Procedure / fixture | Pass condition |
+|---|---|---|
+| E4-L1-01 | Validate schema fixtures for every approved 2D primitive and composite type. | Valid fixtures parse; missing, malformed and out-of-range required fields fail with typed diagnostics. |
+| E4-L1-02 | Create independent, constrained and derived fixture objects with identical visible shapes. | Semantic kinds remain distinct in the model; renderer output is not used to infer ownership/type. |
+| E4-L1-03 | Serialize/deserialize a model containing cross-object references. | IDs and references are preserved exactly; unresolved references are reported, never rebound silently. |
+| E4-L1-04 | Define representative midpoint, intersection and perpendicular-foot construction records. | Operation version, source IDs and parameters are sufficient to identify/replay the construction deterministically. |
+| E4-L1-05 | Submit valid, conflicting, under-constrained and unsatisfiable constraint fixtures to the contract boundary. | Each maps to a distinct documented result state; no state is collapsed into generic success. |
+| E4-L1-06 | Build a dependency DAG, a chain, a diamond and a deliberate cycle. | Valid graphs have deterministic recomputation order; cycles are rejected/reported; no partial state is committed. |
+| E4-L1-07 | Evaluate measurement fixtures with different units and display precision. | Canonical measurement value is independent of display formatting; dimensional conversions follow the declared policy. |
+| E4-L1-08 | Compose translation, rotation, reflection and scaling fixtures. | Composition order and coordinate-frame semantics match the written contract; singular cases are explicitly handled. |
+| E4-L1-09 | Render a semantic fixture at multiple viewport scales and origins. | Canonical geometry and vector output coordinates remain model/page based; viewport-only decorations are excluded. |
+| E4-L1-10 | Route geometry edit intents through the E1 interaction boundary. | E4 receives normalized semantic intents; it does not take ownership of raw page gestures or screen-pixel thresholds. |
+| E4-L1-11 | Supply equal-distance snapping candidates and candidates with different priorities. | Tie-breaking and priority are deterministic and match the documented policy. |
+| E4-L1-12 | Submit zero-length, coincident, collinear, non-finite and contradictory fixtures. | Validation returns the declared validity/diagnostic state without crashing or mutating canonical input. |
+| E4-L1-13 | Model layer visibility/lock and group membership changes. | Ownership, membership and draw-order semantics are unambiguous; object identity remains stable. |
+| E4-L1-14 | Review all cross-engine interface definitions against the ownership table. | No duplicate source of truth, storage, history, text layout, page layout or PDF orchestration is assigned to E4. |
+| E4-L1-15 | Review all L1 artifacts for 3D-specific runtime/UI/renderer requirements. | No L1 3D implementation task or user-facing behavior is present. |
+
+**L1 exit rule:** all L1-C01…L1-C16 are reviewed and accepted; E4-L1-01…15 are authored and executed as contract/schema tests where applicable; all failures are resolved or explicitly accepted as documented limitations by the owner. A prose description alone is insufficient.
+
+## 4. L2 — Complete Current Capabilities: detailed completion criteria
+
+L2 is the complete first-release 2D product capability. Every item below must be implemented and tested in Phase 3; Phase 2 may author specifications and candidate-independent fixtures but must not claim production completion.
+
+| Criterion | Required proof |
+|---|---|
+| L2-C01 Primitive lifecycle | Create, inspect, edit and delete every approved 2D primitive with semantic identity preserved. |
+| L2-C02 Construction coverage | Each construction operation in the approved educational operation matrix produces correct semantic geometry and provenance. |
+| L2-C03 Constraint solving | Supported constraints solve correctly; under/over-constrained and unsatisfiable cases are explicit and recoverable. |
+| L2-C04 Dynamic recomputation | Source edits recompute only affected dependent objects in deterministic order; unrelated objects remain unchanged. |
+| L2-C05 Branch continuity | Dragging through an intersection configuration preserves the selected valid branch or reports a documented singular transition. |
+| L2-C06 Measurement | Supported 2D measurements are mathematically correct and update when dependencies change. |
+| L2-C07 Transformation | All approved 2D transformations and compositions preserve the expected invariants and update dependencies. |
+| L2-C08 Rendering | All supported semantic objects render deterministically as vectors, independent of viewport state. |
+| L2-C09 Interaction | Required create/select/move/edit/duplicate/delete/multi-select operations work through E1 integration. |
+| L2-C10 Snapping/alignment | Approved snap targets and guides work with deterministic priority, tie-breaking and stable drag behavior. |
+| L2-C11 Validation | Invalid, degenerate, non-finite and conflicting geometry is detected and cannot corrupt accepted state. |
+| L2-C12 Layers/groups | Visibility, locking, ordering, grouping and ungrouping preserve semantic identity and relationships. |
+| L2-C13 Persistence/history | Save/reopen and undo/redo preserve geometry, constraints, dependency graph, provenance and ordering via shared systems. |
+| L2-C14 Exam integration | Geometry is embedded and edited within a question without violating E7 question structure or Document Core authority. |
+| L2-C15 PDF parity | PDF/vector output preserves geometry, scale, strokes, fills and supported labels; differences are measured and reviewed. |
+| L2-C16 Offline/recovery | Current-scope geometry creation/editing works offline; interrupted/failed operations are atomic and recoverable. |
+| L2-C17 Accessibility/input | Essential geometry commands are not drag-only; keyboard/touch alternatives and meaningful control labels are available where required by app interaction standards. |
+| L2-C18 No 3D scope creep | No operational 3D workflow or runtime capability is required or delivered as an L2 acceptance item. |
+
+### L2 acceptance tests
+
+| Test ID | Procedure / fixture | Pass condition |
+|---|---|---|
+| E4-L2-01 | Create, edit, save and delete each approved primitive type. | Correct type/parameters/identity are retained; deletion cleans or explicitly handles dependent references. |
+| E4-L2-02 | Construct midpoint, perpendicular foot, angle bisector, height, median, parallel/perpendicular line and intersection from known fixtures. | Each result matches independent expected geometry within the declared numerical policy and records provenance. |
+| E4-L2-03 | Construct representative triangle centers included in the approved matrix. | Each center is correct for ordinary and supported special triangles; unsupported/undefined cases are diagnosed. |
+| E4-L2-04 | Apply each supported constraint alone and in representative combinations. | Solver returns a valid solution and correct status; all constraints are satisfied within declared tolerance. |
+| E4-L2-05 | Apply contradictory constraints to a previously valid model. | Conflict is identified; accepted prior state remains intact or the edit is explicitly rejected atomically. |
+| E4-L2-06 | Move a source point in a chain and diamond dependency graph. | All and only affected dependents recompute; outputs are deterministic and unrelated entities retain their values/IDs. |
+| E4-L2-07 | Drag an intersection-dependent construction through a near-tangent and branch-switch configuration. | Branch identity is stable where mathematically continuous; singular/ambiguous transitions produce the documented outcome, not arbitrary jumps. |
+| E4-L2-08 | Measure known segment lengths, distances, angles, radii, diameters, perimeters and areas. | Results match independent reference values within the documented numerical tolerance and unit policy. |
+| E4-L2-09 | Change a measured source object after attaching dependent measurements/labels. | Measurements and anchored annotations update without stale values or detached references. |
+| E4-L2-10 | Apply translation, rotation, reflection, scaling and composed transformations to known fixtures. | Expected coordinates and preserved properties match independent references; transform order is correct. |
+| E4-L2-11 | Render the same geometry at different zoom levels, page positions and device densities. | Semantic geometry and page/vector output are invariant; only view transform changes on screen. |
+| E4-L2-12 | Perform create/select/move/edit/duplicate/delete/multi-select using supported pointer and non-drag alternatives. | Commands target the intended entities; selection state does not alter saved geometry. |
+| E4-L2-13 | Snap to a point, line, intersection and grid with overlapping candidates. | Selected target follows priority/tie-break contract; snap is stable and does not introduce invalid geometry. |
+| E4-L2-14 | Exercise alignment guides during construction and movement. | Guides appear/disappear at the specified thresholds; alignment is geometric and independent of persistent object geometry. |
+| E4-L2-15 | Submit zero-length, zero-area, coincident, collinear, non-finite and invalid-reference cases. | Invalid cases are rejected or represented with explicit diagnostics; no crash, NaN propagation or silent corruption occurs. |
+| E4-L2-16 | Hide, show, lock, reorder, group, ungroup and move grouped objects. | Visibility/lock/order behavior matches contract; internal identities and dependencies remain valid. |
+| E4-L2-17 | Save, close, reopen and compare a document containing constraints, dependencies, groups and layers. | Semantic graph, IDs, provenance, constraints and order are equivalent after round trip. |
+| E4-L2-18 | Undo/redo a multi-object construction, drag, constraint edit, grouping and deletion. | Each logical command reverses/reapplies atomically; no duplicate IDs or orphan dependencies are created. |
+| E4-L2-19 | Embed a diagram in representative question content and edit surrounding text/layout. | Geometry remains attached to the intended question and page; E4 does not mutate question semantics or text ownership. |
+| E4-L2-20 | Export representative diagrams to PDF at multiple page positions/scales. | Vector geometry is not rasterized as a screenshot; measured geometry, clipping, strokes and labels meet the approved comparison criteria. |
+| E4-L2-21 | Disable network access and perform the approved create/edit/measure/save workflow. | Current-scope geometry functions offline with no hidden runtime network dependency. |
+| E4-L2-22 | Force an operation failure/interruption during construction or constraint recomputation. | The document contains either the complete committed operation or the prior valid state; no partial mutation remains. |
+| E4-L2-23 | Verify essential commands with keyboard and touch workflows. | Core creation/editing/selection/validation actions remain operable without a pointer-only drag path. |
+| E4-L2-24 | Inspect release scope and runtime routes for 3D functionality. | No 3D editor, geometry renderer, camera workflow, spatial measurement or 3D interaction is present as a release requirement. |
+
+**L2 exit rule:** all L2-C01…L2-C18 are implemented; E4-L2-01…24 pass on the release candidate; required Android device and PDF evidence is retained; no unresolved critical/high-severity geometry defect remains; owner accepts any explicitly documented lower-severity limitations. A test that has only been authored is not an L2 pass.
+
+## 5. L3 — Engineering Maturity & Future Readiness: detailed completion criteria
+
+L3 hardens the L2 implementation and verifies the narrow future foundation. It must not introduce new pre-launch product capabilities.
+
+| Criterion | Required proof |
+|---|---|
+| L3-C01 Numerical robustness | Near-degenerate predicates/constructions have a documented behavior and stable results under the centralized tolerance policy. |
+| L3-C02 Solver stability | Repeated and incremental solves do not drift, oscillate or silently violate accepted constraints. |
+| L3-C03 Dependency resilience | Long chains, branching graphs, invalidation and recoverable failures remain consistent; cycles and stale caches are detected. |
+| L3-C04 Performance baseline | Representative and stress fixtures are profiled on named target devices; latency/memory thresholds are measured, approved and frozen before release verification. |
+| L3-C05 Rendering scalability | Large diagrams remain responsive and vector output remains faithful without viewport-dependent geometry. |
+| L3-C06 Persistence compatibility | Schema migration and legacy documents preserve semantics or produce explicit non-destructive migration diagnostics. |
+| L3-C07 Recovery/integrity | Save interruption, backup/restore and corruption scenarios do not silently lose or mutate geometry; shared ownership is respected. |
+| L3-C08 Diagnostics | Failures identify the relevant object/operation/constraint and are actionable without exposing internal implementation details to end users. |
+| L3-C09 Regression corpus | All previously accepted geometry fixtures are retained and run against changes; regressions are traceable. |
+| L3-C10 Print fidelity | PDF bounds, clipping, line styles, fills, dimensions and labels are checked against repeatable reference artifacts. |
+| L3-C11 Maintainability | Core invariants, module boundaries, supported operation matrix and known limitations are documented. |
+| L3-C12 3D architecture only | 3D extension contracts are documented and contract-checked without runtime editor, renderer, camera interaction or user-visible functionality. |
+| L3-C13 Release scope integrity | L3 changes are hardening or architecture readiness; any new product capability has a separate owner decision and post-launch or phase allocation. |
+
+### L3 acceptance tests
+
+| Test ID | Procedure / fixture | Pass condition |
+|---|---|---|
+| E4-L3-01 | Run the numerical corpus with nearly coincident points, near-parallel lines, near-tangent circles and near-zero dimensions. | Results are deterministic and conform to the declared exact/tolerance policy; no arbitrary epsilon-dependent flips. |
+| E4-L3-02 | Repeat identical constraint edits and incremental solves over long sequences. | No cumulative drift beyond approved tolerances, oscillation, stale solution or silent constraint violation. |
+| E4-L3-03 | Stress dependency graphs with long chains, wide fan-out and diamond dependencies; inject invalid source states. | Recompute order is stable; stale dependents are not displayed as valid; recovery is atomic. |
+| E4-L3-04 | Execute a dependency-cycle injection and cache invalidation scenario. | Cycle is diagnosed; caches are invalidated correctly; the last accepted document state remains recoverable. |
+| E4-L3-05 | Profile small, representative and stress 2D diagrams on named low/mid/high target Android devices. | Measured interaction latency, recompute time, memory and render time meet thresholds approved and frozen before release testing. |
+| E4-L3-06 | Repeat rendering and PDF export for large diagrams and varied viewport/page scales. | Rendering remains responsive and PDF output stays vector-based, deterministic and within approved fidelity criteria. |
+| E4-L3-07 | Open documents from each supported schema version and migrate them. | Geometry semantics, IDs and references are preserved; unsupported versions fail safely with actionable diagnostics. |
+| E4-L3-08 | Interrupt save, restore backup and exercise damaged/missing geometry references. | No silent data loss or mutation; recovery/diagnostics follow Document Core and Persistence contracts. |
+| E4-L3-09 | Trigger solver, construction, dependency and rendering failures. | Diagnostics identify the failing operation/object and recovery action; no unhandled crash or corrupt accepted state. |
+| E4-L3-10 | Run the full accepted regression corpus on the release candidate. | All required cases pass; every failure is triaged and linked to an issue or approved exception. |
+| E4-L3-11 | Compare reference PDF artifacts across repeated builds. | Output geometry is reproducible within the approved deterministic/fidelity policy; deltas are explained and reviewed. |
+| E4-L3-12 | Validate 3D coordinate/point/vector and type-extension schemas using non-operational fixtures. | Contracts are internally consistent and versioned; no 3D runtime execution path or user-facing workflow is introduced. |
+| E4-L3-13 | Inspect release changes and acceptance scope against the approved exclusions. | No loci, theorem proving, CAD, projective/non-Euclidean or operational 3D capability has entered the pre-launch deliverable without a new owner decision. |
+
+**Performance threshold rule:** this specification deliberately does not invent numeric latency or memory limits. Phase 2 must define the target-device profile, representative/stress fixture sizes, measurement method and proposed thresholds from PoC/baseline evidence; the owner must approve and freeze them before Phase 3 release acceptance. Once frozen, L3 tests are strict pass/fail against those values.
+
+**L3 exit rule:** all L3-C01…L3-C13 are verified; E4-L3-01…13 pass on the release candidate or have an owner-approved, documented exception; stress/performance, compatibility, recovery, regression and PDF evidence are linked; the 3D architecture check confirms no operational 3D implementation; owner accepts the maturity evidence.
+
+## 6. Overall E4 level and audit closure rules
+
+- L1, L2 and L3 have separate exit decisions. Passing L1 does not imply L2 implementation; passing L2 does not imply L3 maturity.
+- L1 contract specification and candidate-independent test design can be completed in Phase 2. Production implementation of the full L2 capability set and L3 hardening/testing remain Phase 3 work under the approved project phase plan.
+- Phase 2 E4 functional audit closure requires: approved responsibility/ownership map; complete L1/L2/L3 criteria and acceptance-test specifications; cross-engine dependency/blocker map; explicit phase boundary; open technical decisions with evaluation method/evidence gate; and a truthful evidence ledger.
+- Phase 2 audit closure does **not** require pretending L2/L3 implementation tests have already passed. Those tests remain future execution gates.
+- Technology/library selection is a separate evidence decision. No package is approved by the acceptance specification itself.
+- E4 may be marked functionally audited after the owner accepts this specification and the remaining Phase 2 evidence/technology gates are dispositioned. The engine itself must not be described as implemented or release-ready until its Phase 3 exit criteria are met.
+
+**Current state after this specification:** criteria and expected outcomes are specified in this document. Unless a separate authored test artifact, execution run and result reference is recorded, the corresponding test state remains **Specified**, not Authored, Executed or Passed.
