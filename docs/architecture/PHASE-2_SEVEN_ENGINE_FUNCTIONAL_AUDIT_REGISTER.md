@@ -2548,9 +2548,9 @@ L2 closes only when: (1) all approved F1–F4 capabilities across current C1–C
 | Cross-engine integration | E5-I01…I20 contracts and end-to-end workflows | Owner-approved specification; execution unverified |
 | Release-one scope/dependencies | F1–F4, F5 shared-service boundary, mandatory/conditional dependencies and sequencing gates | Owner-approved baseline |
 | Maturity levels | Replacement L1/L2/L3 definitions, allocation and exit gates | Owner-approved baseline; §8.0-K.3 corrected to match the controlling F1–F4 definitions in §8.0-H |
-| Legacy L1/L2 test taxonomy | Former D-series/T-series six-domain labels and test families | Reconciled in §8.14.5 to current C1–C4; structure/apparatus/typed-quantitative test families are not current L2 gates | Specification reconciliation complete; execution unverified |
-| Current L2 scope and dependencies | §8.0-K.3, §8.11 exit gate and §8.14.5 scope classification | F1–F4 aligned; E3/E6 conditional; specialist editors remain separately governed L3-A candidates | Specification reconciliation complete; implementation/evidence unverified |
-| Curriculum evidence boundary | Aden and Sana'a tracks, Grades 1–9, named editions and years | T62-D requires track-specific topic-to-capability/test mapping and explicit exclusions | Requirement specified; source-corpus and fixture coverage not yet evidenced |
+| Legacy L1/L2 test taxonomy | Former D-series/T-series six-domain labels reconciled in §8.14.5 to current C1–C4; structure/apparatus/typed-quantitative test families are not current L2 gates | Specification reconciliation complete; execution unverified |
+| Current L2 scope and dependencies | §8.0-K.3, §8.11 exit gate and §8.14.5 aligned: F1–F4 current, E3/E6 conditional, specialist editors separately governed L3-A candidates | Specification reconciliation complete; implementation/evidence unverified |
+| Curriculum evidence boundary | Aden and Sana'a tracks, Grades 1–9, named editions/years; T62-D requires track-specific topic-to-capability/test mapping and explicit exclusions | Requirement specified; source-corpus and fixture coverage not yet evidenced |
 | Historical material | Legacy C1–C6 and former maturity sections preserved; some old closure/status statements predate the redesign | Must be explicitly treated as historical/non-controlling |
 | Technology and performance | No renderer/library/WebView selection; numeric performance budgets and reference devices await measured baselines | Deliberately open; not a blocker to specification closure if clearly tracked |
 | Implementation and execution evidence | No implementation, test authoring/execution, CI, Android, PDF or print pass established by these approvals | Separate engineering/release gates; not claimed |
@@ -2627,7 +2627,7 @@ The D01–D39 series remains useful as a historical engineering elaboration of t
 | T17–T24 — molecular structures | Excluded from current L2; L3-A candidate | No atom/bond editor, 2D structure editor or stereochemical workflow is implied by release one. |
 | T25–T32 — apparatus and experiment diagrams | Excluded from current L2; L3-A candidate | No native apparatus/diagram editor is implied by release one. |
 | T33–T42 — typed quantitative chemistry | Excluded from current L2; L3-A candidate | Advanced typed quantity/calculation workflows are not a release-one engine; ordinary textual questions remain supported under F1. |
-| T43–T44 — formula/reaction embedding in questions | Retained in L2 | Apply respectively to F1/C1 question orchestration and F2/C2 or F3/C3 typed content. |
+| T43–T44 — formula/reaction embedding in questions | Retained in L2 | T43 covers F1/C1 question orchestration plus F2/C2 formula insertion; T44 covers F1/C1 question orchestration plus F3/C3 reaction insertion. |
 | T45–T47 — structure, apparatus and typed quantitative embedding | Excluded as typed-object L2 gates; L3-A candidates | Textual authoring of such question topics remains available under F1; specialized editors/models do not. |
 | T48–T54 — selection, lifecycle, text, save/restore and output | Retained with scope restriction | Exercise current formulas, equations and findings only; do not require structure/apparatus/typed-quantity objects. |
 | T55–T56 — E1/E2 cross-engine layout and bidi | Retained in L2 | Apply to current in-scope formula/equation objects and mixed question text. |
