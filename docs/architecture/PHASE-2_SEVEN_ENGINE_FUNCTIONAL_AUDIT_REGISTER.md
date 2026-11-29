@@ -2548,6 +2548,9 @@ L2 closes only when: (1) all approved F1–F4 capabilities across current C1–C
 | Cross-engine integration | E5-I01…I20 contracts and end-to-end workflows | Owner-approved specification; execution unverified |
 | Release-one scope/dependencies | F1–F4, F5 shared-service boundary, mandatory/conditional dependencies and sequencing gates | Owner-approved baseline |
 | Maturity levels | Replacement L1/L2/L3 definitions, allocation and exit gates | Owner-approved baseline; §8.0-K.3 corrected to match the controlling F1–F4 definitions in §8.0-H |
+| Legacy L1/L2 test taxonomy | Former D-series/T-series six-domain labels and test families | Reconciled in §8.14.5 to current C1–C4; structure/apparatus/typed-quantitative test families are not current L2 gates | Specification reconciliation complete; execution unverified |
+| Current L2 scope and dependencies | §8.0-K.3, §8.11 exit gate and §8.14.5 scope classification | F1–F4 aligned; E3/E6 conditional; specialist editors remain separately governed L3-A candidates | Specification reconciliation complete; implementation/evidence unverified |
+| Curriculum evidence boundary | Aden and Sana'a tracks, Grades 1–9, named editions and years | T62-D requires track-specific topic-to-capability/test mapping and explicit exclusions | Requirement specified; source-corpus and fixture coverage not yet evidenced |
 | Historical material | Legacy C1–C6 and former maturity sections preserved; some old closure/status statements predate the redesign | Must be explicitly treated as historical/non-controlling |
 | Technology and performance | No renderer/library/WebView selection; numeric performance budgets and reference devices await measured baselines | Deliberately open; not a blocker to specification closure if clearly tracked |
 | Implementation and execution evidence | No implementation, test authoring/execution, CI, Android, PDF or print pass established by these approvals | Separate engineering/release gates; not claimed |
@@ -2575,12 +2578,14 @@ Owner approval of the C2 specification and suite was recorded on 2026-11-29. The
 
 #### 8.14.3 Reconciliation of superseded statements
 
-The following earlier statements are historical and do not describe the current redesign status:
+The following earlier statements and sections are historical and do not describe the current redesign status:
 - The initial E5 heading and summary row that said the redesign was reopened and all levels were deferred.
+- The former six-domain L1/L2/L3 definitions and allocations in §§8.3–8.5; these are retained as source history, while §8.0-K and the current crosswalk in §8.14.5 control.
+- The old six-domain D-series and L2 T-series labels wherever they imply that molecular structures, apparatus/diagrams or typed quantitative chemistry are current L2 capabilities; §8.14.5 supplies the current scope classification.
 - The earlier §8.8/§8.9 closure conclusion and §8.13 consistency text insofar as they refer to the former C1–C6 scope and former L1/L2/L3 allocation.
 - The original “proposal” labels for the now owner-approved release-one dependency section, integration suite and replacement maturity-level section.
 
-The current controlling approvals are §8.0, the owner-approved outcome in §8.0-H, the approved integration suite and §8.0-K. Historical test sources and old domain material remain preserved; they must not be silently deleted or treated as controlling where inconsistent.
+The current controlling approvals are §8.0, the owner-approved outcome in §8.0-H, the approved integration suite and §8.0-K, supplemented by the reconciliation in §8.14.5. Historical test sources and old domain material remain preserved; they must not be silently deleted or treated as controlling where inconsistent.
 
 #### 8.14.4 Closure gate
 
