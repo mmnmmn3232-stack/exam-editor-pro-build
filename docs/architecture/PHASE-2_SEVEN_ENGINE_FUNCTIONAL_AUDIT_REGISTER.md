@@ -497,8 +497,7 @@ The three owner decisions above are closed at the policy/direction level. The fo
 - TextBlock + TextRun conceptual model: **approved**.
 - Eleven mandatory PoC capabilities: **approved as acceptance requirements; execution not yet demonstrated**.
 - Flutter/PDF comparative validation method: **approved; numeric tolerances deferred pending measurements**.
-- Three-level functional decomposition: remains a proposed audit classification pending any separate approval.- Production engine/package/schema implementation: not authorized by these decisions alone.- E2 audit closure: **OPEN** until the required evidence is executed, reviewed and recorded, and the remaining scope/technical issues are resolved or explicitly dispositioned.
----
+- Three-level functional decomposition: remains a proposed audit classification pending any separate approval.- Production engine/package/schema implementation: not authorized by these decisions alone.- E2 audit closure: **OPEN** until the required evidence is executed, reviewed and recorded, and the remaining scope/technical issues are resolved or explicitly dispositioned.---
 
 # 6. E3 — Mathematics & Matrix Engine
 
@@ -997,8 +996,7 @@ These C1–C4 names and boundaries supersede the conflicting six-domain C1–C6 
 - Balance checking and automatic balancing are separate operations.
 - Both operations must run locally without internet.
 - Automatic balancing may change coefficients only; it must not alter chemical formulas, species, charges or the teacher-authored equation source.
-- The proposed balanced result is shown to the teacher for review before acceptance.
-- The supported analytical scope is limited to equation types found in the Yemeni curriculum for Grades 1–9. Curriculum mapping is still required; do not infer a final type list without reviewing the actual curriculum.
+- The proposed balanced result is shown to the teacher for review before acceptance.- The supported analytical scope is limited to equation types found in the Yemeni curriculum for Grades 1–9. Curriculum mapping is still required; do not infer a final type list without reviewing the actual curriculum.
 - Specialized redox balancing is included in the first release.- Input is unrestricted: teachers may enter equations outside the supported analytical scope. The editor must preserve them; C3/C4 must report unsupported, ambiguous or unprocessable cases clearly rather than fabricate a result.
 - Intentionally unbalanced or incorrect equations remain authorable as educational prompts.
 
@@ -1116,6 +1114,139 @@ The following C3-T01…T20 suite is owner-approved as the component acceptance-t
 - Exact parser grammar for state symbols, conditions and arrow variants, coordinated with C2.
 - Numeric/performance budgets and reference devices, which require measured baselines.
 - Implementation algorithm/library selection; no package, CAS, renderer or WebView is approved by this subsection.
+
+### C4 — detailed functional specification (proposal for owner review) — 2026-11-29
+
+**Status:** Engineering proposal derived from the owner-approved E5 identity and C4 responsibility in §8.0-A, B and F. The detailed validation contract, rule layers, diagnostic taxonomy and C4-T01…T20 suite below are **proposed for owner review**, not yet owner-approved. No E5 maturity level is assigned here.
+
+#### 1. Purpose and ownership
+
+C4 — Validation Engine evaluates supported chemical content and returns explainable, actionable findings while preserving teacher authorship. It combines structural and domain evidence from C2 (formulas) and C3 (equations) with versioned local chemistry-reference rules and curriculum context.
+
+C4 owns:
+- Chemical/scientific validation rules within the declared release-one knowledge scope.
+- Classification of findings, evidence, explanation and suggested correction.
+- The distinction between confirmed scientific error, uncertain/needs-review content, and content supported as correct.
+- Teacher-intent handling for deliberately incorrect or unbalanced educational prompts, including explicit override/continue decisions.
+
+C4 does not own:
+- Parsing or canonical formula/equation structures (C2/C3).
+- General spelling, grammar, Arabic text quality or general factual claims outside chemistry.
+- General mathematics (E3), document acceptance (Document Core), durable persistence (Persistence), or final question/mark/page semantics (E7).
+- Automatic rewriting of teacher content. It may propose a correction, but any content mutation requires an explicit teacher action and the normal shared document-change path.
+
+#### 2. Validation pipeline
+
+Validation is a staged, explainable pipeline. Each stage reports its own evidence and does not impersonate a later stage:
+1. **Input/structure readiness:** consume C2/C3 parse status. If structure is invalid, ambiguous, unsupported or unavailable, preserve the source and report that validation is limited; do not infer a scientific error from parser failure.
+2. **Structural/domain checks:** verify formula and equation invariants exposed by C2/C3, including supported element/group/charge structure and conservation findings.
+3. **Chemical knowledge checks:** apply only versioned rules and reference facts available in the local release-one knowledge pack.
+4. **Curriculum-context checks:** where applicable, use the selected curriculum track, grade, textbook edition and applicable school year to distinguish scientific validity from curriculum inclusion/assessment eligibility.
+5. **Finding aggregation:** combine findings without hiding their provenance, confidence, rule version or affected source range/object.
+6. **Teacher decision:** present explanation and optional correction; preserve original content unless the teacher explicitly chooses a change. Record intentional-error designation or explicit continue/override separately from the scientific finding.
+
+#### 3. Result classification and severity
+
+The engine must expose two independent dimensions:
+
+**Scientific status**
+- **Correct / supported:** all applicable checks within the declared coverage completed without a detected issue. This wording must not imply exhaustive scientific proof beyond the knowledge/rule coverage.
+- **Needs review / uncertain:** evidence is incomplete, ambiguous, conflicting, outside confidently validated conditions, or requires human judgement.
+- **Confirmed scientific error:** a specific applicable rule/reference establishes a contradiction or invalidity with sufficient confidence and traceable evidence.
+
+**Operational/attention severity**
+- **Info:** explanatory note with no identified error.
+- **Warning:** issue or uncertainty that deserves teacher review but is not a confirmed scientific error.
+- **Error:** confirmed scientific error under a cited/versioned rule.
+- **Unavailable:** validation could not be completed because required structure/rule data or processing was unavailable. This is an operational state, not a scientific severity and never equivalent to Error.
+
+A confirmed error may be marked **intentional for assessment** by the teacher. That designation changes the authoring/assessment intent record; it does not erase the scientific finding or relabel the chemistry as correct.
+
+#### 4. Findings and correction contract
+
+Every actionable finding should carry, where applicable:
+- Stable finding ID and rule ID/version.
+- Target component/object and source span or structured node reference.
+- Scientific status and severity as separate fields.
+- Short explanation in teacher-facing language.
+- Supporting reason/evidence and the scope/limitations of the rule.
+- Optional proposed correction represented as a separate suggestion/diff.
+- Whether the teacher marked it intentional, accepted a correction, dismissed a non-error advisory, or continued despite the warning.
+- Timestamp and validation/reference-data version, through shared application/document history contracts.
+
+C4 must never:
+- Silently replace a formula, coefficient, charge, reaction arrow, statement or teacher-authored text.
+- Delete or normalize an intentionally wrong example.
+- Treat unsupported content, missing knowledge, parser errors or network-independent processing failures as proof of scientific error.
+- Claim a full correctness guarantee when only a subset of applicable rules was evaluated.
+
+#### 5. Teacher-intent and workflow rules
+
+- The teacher can keep a confirmed incorrect formula/equation/statement when constructing a find-the-error, correction, critique or diagnostic question.
+- The UI should make the scientific finding visible and explain why the content is flagged, without blocking ordinary authoring.
+- The teacher can mark the error as intentional for the question, or explicitly continue despite the warning. These are distinct actions and must be recorded distinctly.
+- If the teacher accepts a proposed correction, C4 emits a suggested domain change through C1 and the shared command/document pathway; it does not write directly to canonical document state.
+- Revalidation after edits must not erase the prior decision history. Current findings may be recomputed, while prior teacher decisions remain auditable according to shared history policy.
+
+#### 6. Knowledge pack, curriculum and offline behavior
+
+- Release-one validation uses a bounded, curated knowledge/rule pack focused on common chemistry content actually appearing in the Yemeni curriculum for Grades 1–9; it is not a comprehensive chemistry encyclopedia.
+- The knowledge pack is local, versioned, traceable to its source (textbook/edition/grade/unit/lesson or authoritative reference where appropriate), and usable without internet.
+- Aden and Sana'a curriculum tracks are represented as curriculum context/data, not separate validation engines. Where Grades 1–4 differ, applicability follows the selected track; common content is not duplicated unnecessarily. Grades 7–9 shared content may reuse common references when confirmed by curriculum mapping.
+- Teaching applicability and assessment eligibility are separate curriculum metadata; C4 must not infer one from the other.
+- A school-year exclusion/adaptation changes the applicable curriculum context, not the underlying scientific truth of a formula or reaction.
+- Content beyond the knowledge pack remains authorable. C4 returns Needs review/Unsupported coverage rather than inventing a rule or asserting an error.
+- No online service is required for core validation. Optional future knowledge updates are downloaded only through the app's consented update mechanism and must not silently change the meaning of prior authored material.
+
+#### 7. Integration contracts
+
+- **C2:** provide structured formula, element/group/charge data and parse/structural diagnostics.
+- **C3:** provide structured reaction participants, coefficient data, balance-check result and balancing proposal metadata.
+- **C1:** display findings inline or in an actionable review surface; preserve teacher text and route accepted corrections through normal editing.
+- **E2:** owns surrounding text, Arabic shaping and bidi; C4 references source locations without taking over text layout.
+- **E3:** owns general mathematical computation; C4 may request bounded calculations through an explicit contract.
+- **Curriculum context service/data:** provides track, edition, grade, year, teaching_status and assessment_status; C4 consumes rather than owns school policy decisions.
+- **Document Core:** receives teacher-approved changes and remains the sole canonical acceptance authority.
+- **Persistence/History:** store accepted content and auditable teacher decisions through shared services; C4 does not write directly to storage.
+
+#### 8. Proposed C4 acceptance suite
+
+The following C4-T01…T20 cases are proposed specification tests, not implementation or execution evidence.
+
+| Test | Proposed verification |
+|---|---|
+| C4-T01 | Validate a supported, correct common formula and return Correct/Supported with the rule-pack version. |
+| C4-T02 | Detect a confirmed formula error covered by an explicit rule and provide its rule/evidence reference. |
+| C4-T03 | Return Needs review when the input is ambiguous or evidence is insufficient, without asserting a confirmed error. |
+| C4-T04 | Consume a C2 structural/parse failure and report limited validation rather than a scientific-error verdict. |
+| C4-T05 | Consume C3 Balanced and Unbalanced results and keep conservation status distinct from broader reaction correctness. |
+| C4-T06 | Detect a confirmed equation-level error only when a scoped, traceable rule supports that conclusion. |
+| C4-T07 | Preserve an intentionally incorrect formula used in an error-detection question. |
+| C4-T08 | Preserve an intentionally unbalanced equation and expose the finding without blocking authoring. |
+| C4-T09 | Mark a finding intentional for assessment while retaining its scientific-error status. |
+| C4-T10 | Record explicit teacher continuation despite a warning as distinct from intentional-for-assessment designation. |
+| C4-T11 | Present a proposed correction as a non-mutating diff; rejecting it leaves source and canonical content unchanged. |
+| C4-T12 | Accept a teacher-selected correction through C1/shared document commands and verify one reversible logical edit. |
+| C4-T13 | Verify unsupported/out-of-scope chemistry returns limited coverage/Needs review, not Confirmed error. |
+| C4-T14 | Verify missing or unavailable local rule data returns Unavailable and never Error. |
+| C4-T15 | Apply curriculum track/grade/edition context without treating curriculum exclusion as scientific invalidity. |
+| C4-T16 | Distinguish teaching_status from assessment_status for a curriculum item. |
+| C4-T17 | Run the release-one validation suite with internet disabled. |
+| C4-T18 | Verify each finding exposes stable rule identity, version, target and evidence/provenance. |
+| C4-T19 | Update the local knowledge pack and verify prior authored source and teacher decisions are not silently rewritten. |
+| C4-T20 | Revalidate after a teacher edit while preserving the audit/history of earlier teacher decisions under shared history rules. |
+
+**Acceptance rule:** Each case must eventually include concrete curriculum/reference fixtures, expected status/severity, rule provenance, expected source-preservation assertions and applicable teacher-decision/history evidence. The suite remains proposed until owner approval; test authoring, execution, CI and device evidence remain separate.
+
+#### 9. Open decisions deliberately not frozen
+
+- The exact common-content rule inventory and authoritative source hierarchy for the Grades 1–9 local knowledge pack.
+- The final curriculum-track/edition/year mapping and which findings are curriculum-applicability notes versus scientific validation findings.
+- Teacher-facing Arabic wording and localization of status/severity labels.
+- Exact confidence thresholds and rule-conflict resolution policy; these must be explicit and testable, not arbitrary numeric scores.
+- Which correction suggestions can be generated deterministically in release one versus shown only as explanatory guidance.
+- Performance budgets and reference-device thresholds, to be set from measured baselines.
+- Rule-pack update/version compatibility details and implementation technology; no external validation service, chemistry package or renderer is approved here.
 
 ### H. Shared feedback service
 
@@ -1497,8 +1628,7 @@ L3-P closes only after all approved maturity criteria are verified; applicable t
 | Persistence | Durable storage/retrieval of Core-accepted state | Versioned serializable E5 payloads | Persistence is not a second semantic acceptance authority || PDF & Print | Output/page mapping, font/glyph and vector/raster adapter contracts | Chemical render/output representation independent of viewport | PDF & Print owns document export and print generation |
 | Flutter | Host application lifecycle, interaction and platform services | E5 editor/view components and typed interaction intents | Flutter remains application foundation |
 | WebView (optional) | Only if an evaluated implementation is selected | Isolated specialist editor/presentation surface | Never canonical state, persistence owner, application authority or required network service |
-### Dependency gates and parallel work
-- **Required before production mutation integration:** Document Core typed-content admission/final acceptance contract and Command & History mutation lifecycle.
+### Dependency gates and parallel work- **Required before production mutation integration:** Document Core typed-content admission/final acceptance contract and Command & History mutation lifecycle.
 - **Required before final question embedding:** E7 question-content relationship contract.
 - **Required before final layout/text integration:** E1 measurement/placement and E2 mixed-text/bidi contracts.
 - **Required for quantitative integration:** E3 shared math boundary and a documented units/dimensions policy.
@@ -1944,6 +2074,7 @@ Required audit dimensions: exam/question semantics, typed question model, questi
 | E5 L2/L3 traceability elaboration | Added individual E5-L2-T01…T70 working procedures, L2 criterion/domain/cross-cutting traceability, T62 curriculum/offline subcases, an operational L2 exit gate and L3-C01…C16 to L3-T01…T48 mapping. Detailed L2 specification and L3-P proposal owner-approved 2026-11-29; no execution or pass is claimed. |
 | E5 L1 source reconciliation and D-series elaboration | Preserved the owner-supplied original E5-L1-T01…T33 cases in §8.3; kept T34–T39 as separate additions; assigned the distinct E5-L1-D01…D39 namespace to detailed engineering procedures; added T-to-D reconciliation and updated criterion/domain traceability. The separate external worksheet file/path remains unlinked. No execution or pass is claimed. |
 | E5 functional audit | Replaced the E5 placeholder with the detailed Chemistry Engine audit: C1–C6 responsibilities; canonical-source, offline, curriculum, Flutter/WebView and Document Core invariants; L1 foundation criteria and 39 tests; L2 complete functional scope and 70-test coverage; L3-P maturity criteria and 48 acceptance procedures; separately scoped L3-A extensions; dependency/integration matrix; L1/L2/L3 consistency review; phase boundaries and explicit evidence/closure ledger. No implementation, technology adoption, test execution or pass is claimed. |
+| E5 C4 detailed specification proposal | Added a proposed C4 Validation Engine specification covering staged validation, separate scientific status/severity, explainable findings, teacher intent and overrides, non-destructive corrections, curriculum-aware offline knowledge packs, integration boundaries and C4-T01…T20. The details and suite are pending owner review; no implementation or execution is claimed. |
 | E5 C3 specification approval | Owner approved the detailed C3 Equation Processor specification and C3-T01…T20 acceptance-test suite on 2026-11-29. Approval is at specification level only; implementation, test authoring/execution, CI and device/PDF/print verification remain unclaimed and separately tracked. |
 | E5 C3 detailed specification proposal | Added a proposed C3 Equation Processor specification covering typed reaction structure, separate parse/check/balance operations, coefficient-only balancing, teacher approval, redox/curriculum boundaries, diagnostics, offline/source invariants and C3-T01…T20 acceptance cases. The previously approved C3 release-one direction is preserved; the detailed proposal and test suite are marked pending owner review. No implementation or test execution is claimed. |
 | E5 redesign restart | Reopened E5 for a clean functional redesign; recorded the owner-approved identity, Yemeni Grades 1–9 scope, scientific-validation and teacher-intent rules, release-one F1–F5 scope, offline-first requirements, Flutter/WebView boundaries, current C1–C4 decomposition, C1 hybrid editor and test baseline, C2 ions/charges, and C3 local balance-checking/automatic balancing including redox. Reassigned feedback to the shared application service. Explicitly marked the previous E5 six-domain and L1/L2/L3 audit material as historical/non-controlling pending reconciliation; deferred new three-level classification until the functional audit is complete. No implementation or test pass is claimed. |
