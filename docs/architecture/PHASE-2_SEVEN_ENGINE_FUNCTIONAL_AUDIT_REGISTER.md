@@ -1115,9 +1115,9 @@ The following C3-T01…T20 suite is owner-approved as the component acceptance-t
 - Numeric/performance budgets and reference devices, which require measured baselines.
 - Implementation algorithm/library selection; no package, CAS, renderer or WebView is approved by this subsection.
 
-### C4 — detailed functional specification (proposal for owner review) — 2026-11-29
+### C4 — detailed functional specification (owner-approved) — 2026-11-29
 
-**Status:** Engineering proposal derived from the owner-approved E5 identity and C4 responsibility in §8.0-A, B and F. The detailed validation contract, rule layers, diagnostic taxonomy and C4-T01…T20 suite below are **proposed for owner review**, not yet owner-approved. No E5 maturity level is assigned here.
+**Status:** The owner approved this detailed C4 validation contract and C4-T01…T20 acceptance-test specification on 2026-11-29. Approval is specification-level only; implementation, test authoring/execution, CI and device/PDF/print verification remain separate and unverified. No E5 maturity level is assigned here.
 
 #### 1. Purpose and ownership
 
@@ -1211,7 +1211,7 @@ C4 must never:
 
 #### 8. Proposed C4 acceptance suite
 
-The following C4-T01…T20 cases are proposed specification tests, not implementation or execution evidence.
+The following C4-T01…T20 cases are owner-approved specification tests, not implementation or execution evidence.
 
 | Test | Proposed verification |
 |---|---|
@@ -1236,7 +1236,7 @@ The following C4-T01…T20 cases are proposed specification tests, not implement
 | C4-T19 | Update the local knowledge pack and verify prior authored source and teacher decisions are not silently rewritten. |
 | C4-T20 | Revalidate after a teacher edit while preserving the audit/history of earlier teacher decisions under shared history rules. |
 
-**Acceptance rule:** Each case must eventually include concrete curriculum/reference fixtures, expected status/severity, rule provenance, expected source-preservation assertions and applicable teacher-decision/history evidence. The suite remains proposed until owner approval; test authoring, execution, CI and device evidence remain separate.
+**Acceptance rule:** Each case must eventually include concrete curriculum/reference fixtures, expected status/severity, rule provenance, expected source-preservation assertions and applicable teacher-decision/history evidence. The suite is approved as a specification; test authoring, execution, CI and device evidence remain separate.
 
 #### 9. Open decisions deliberately not frozen
 
@@ -2075,6 +2075,7 @@ Required audit dimensions: exam/question semantics, typed question model, questi
 | E5 L1 source reconciliation and D-series elaboration | Preserved the owner-supplied original E5-L1-T01…T33 cases in §8.3; kept T34–T39 as separate additions; assigned the distinct E5-L1-D01…D39 namespace to detailed engineering procedures; added T-to-D reconciliation and updated criterion/domain traceability. The separate external worksheet file/path remains unlinked. No execution or pass is claimed. |
 | E5 functional audit | Replaced the E5 placeholder with the detailed Chemistry Engine audit: C1–C6 responsibilities; canonical-source, offline, curriculum, Flutter/WebView and Document Core invariants; L1 foundation criteria and 39 tests; L2 complete functional scope and 70-test coverage; L3-P maturity criteria and 48 acceptance procedures; separately scoped L3-A extensions; dependency/integration matrix; L1/L2/L3 consistency review; phase boundaries and explicit evidence/closure ledger. No implementation, technology adoption, test execution or pass is claimed. |
 | E5 C4 detailed specification proposal | Added a proposed C4 Validation Engine specification covering staged validation, separate scientific status/severity, explainable findings, teacher intent and overrides, non-destructive corrections, curriculum-aware offline knowledge packs, integration boundaries and C4-T01…T20. The details and suite are pending owner review; no implementation or execution is claimed. |
+| E5 C4 specification approval | Owner approved the detailed C4 Validation Engine specification and C4-T01…T20 acceptance-test suite on 2026-11-29. Approval is at specification level only; implementation, test authoring/execution, CI and device/PDF/print verification remain unclaimed and separately tracked. |
 | E5 C3 specification approval | Owner approved the detailed C3 Equation Processor specification and C3-T01…T20 acceptance-test suite on 2026-11-29. Approval is at specification level only; implementation, test authoring/execution, CI and device/PDF/print verification remain unclaimed and separately tracked. |
 | E5 C3 detailed specification proposal | Added a proposed C3 Equation Processor specification covering typed reaction structure, separate parse/check/balance operations, coefficient-only balancing, teacher approval, redox/curriculum boundaries, diagnostics, offline/source invariants and C3-T01…T20 acceptance cases. The previously approved C3 release-one direction is preserved; the detailed proposal and test suite are marked pending owner review. No implementation or test execution is claimed. |
 | E5 redesign restart | Reopened E5 for a clean functional redesign; recorded the owner-approved identity, Yemeni Grades 1–9 scope, scientific-validation and teacher-intent rules, release-one F1–F5 scope, offline-first requirements, Flutter/WebView boundaries, current C1–C4 decomposition, C1 hybrid editor and test baseline, C2 ions/charges, and C3 local balance-checking/automatic balancing including redox. Reassigned feedback to the shared application service. Explicitly marked the previous E5 six-domain and L1/L2/L3 audit material as historical/non-controlling pending reconciliation; deferred new three-level classification until the functional audit is complete. No implementation or test pass is claimed. |
