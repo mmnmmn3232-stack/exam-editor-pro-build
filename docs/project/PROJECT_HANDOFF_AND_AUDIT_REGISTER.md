@@ -982,3 +982,16 @@ Phase 1 remains CLOSED. Phase 2 remains OPEN / ACTIVE and must be executed stric
 - **Phase 2.5 is canceled** by the owner's 2026-11-29 decision. Its contents are not redistributed in this update; allocation remains deferred until the Phase 2 roadmap is completed and the owner authorizes it. Older statements in this document that describe Phase 2.5 as an active mandatory stage are superseded by this owner decision.
 - E3's audit specification is ready for owner review/closure as an audit artifact; this is not E3 production completion. The next audit focus is E4 in the approved engine order. E3's outstanding Phase 2 technology/PoC evidence remains open and tracked.
 - Documentation-only update. No application source, dependencies, template assets, workflows, branch refs, PRs or issues were changed.
+
+
+## Update — E5 functional domains C1–C6 defined (2026-11-29)
+
+- Continued the E5 audit against the actual current repository documents: the main-branch Phase 3 A5 scope, the chemistry research note on `phase-2-engine-map`, and the main-branch unified audit register.
+- Defined six stable E5 responsibility domains: C1 Chemical Notation & Formula; C2 Chemical Equations & Reactions; C3 Molecular & Structural Representation; C4 Chemical Models, Diagrams & Apparatus; C5 Chemical Quantitative Problems; C6 Chemical Authoring & Integration.
+- E5 remains one engine serving the unified Yemeni curriculum taxonomy; Aden, Sana'a and customized teacher paths are curriculum metadata, not separate engine implementations.
+- Current scope remains through Grade 9; Grade 9 chemistry requirements are in scope, while secondary requirements remain deferred.
+- Clarified ownership: E5 owns chemical semantics/source; Document Core owns canonical document lifecycle and persistence; E1 owns page/canvas placement; E2 owns surrounding text; E3 provides general mathematical services; PDF & Print remains shared. WebView is restricted to E3/E5 specialized editors and cannot own canonical data.
+- The Google-generated curriculum comparison remains a discovery input, not verified textbook evidence. Grade/topic mapping, exact overlap claims, and C4/C5 feature inventories remain open for source verification.
+- No chemistry library is selected and no PoC execution, runtime/offline test, Android release verification, PDF/print acceptance or production implementation is claimed.
+- Detailed E5 audit specification is recorded in Section 36 of `docs/project/PROJECT_AUDIT_REGISTER.md`.
+- Next: define E5 L1/L2/L3 boundaries, completion evidence and acceptance-test groups under the adopted D method, preserving the Phase 2 research/contract/PoC boundary and Phase 3 production implementation boundary.
