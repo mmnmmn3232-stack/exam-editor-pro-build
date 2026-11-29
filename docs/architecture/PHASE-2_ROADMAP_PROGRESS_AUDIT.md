@@ -430,3 +430,27 @@ Detailed procedures and expected results are in `docs/architecture/PHASE-2_GEOME
 
 ### Progress classification
 Functional scope, responsibility ownership and L1/L2/L3 boundaries: **owner-approved**. Detailed completion criteria and expected acceptance outcomes: **specified and documented**. Executable test authoring/execution, technology/license/SDK evaluation, candidate/PoC evidence and final Phase 2 owner acceptance: **OPEN**. No production implementation, package adoption, executed test pass, Android/device verification or PDF/print acceptance is claimed by this update.
+
+
+## Owner decision update — E4 dependency and integration review approved (2026-11-29)
+
+The owner approved the detailed E4 dependency review and its seven architectural recommendations. The controlling dependency record is Section 7.5 of `docs/architecture/PHASE-2_SEVEN_ENGINE_FUNCTIONAL_AUDIT_REGISTER.md`.
+
+### Approved cross-engine contracts
+
+- **E1 — Page & Canvas:** E1 owns page workspace, viewport and raw interaction routing; E4 owns geometry semantics. The shared page-space origin, axis direction, unit, precision/tolerance and conversion contract must be resolved before E4 spatial interfaces are frozen.
+- **E2 — Text:** E2 owns text source, shaping, RTL and text measurement; E4 owns geometric anchors and attachment relationships for labels. E4 must not duplicate canonical text.
+- **E3 — Mathematics & Matrix:** E3 owns shared mathematical/linear-algebra services; E4 owns geometric meaning, constructions, predicates and constraints. CAS selection and full E3 completion are not prerequisites to E4 foundation.
+- **E6 — Assets:** E6 owns stable asset identity and lifecycle. Native geometry remains typed vector/domain data, not an image asset. E6 does not block the geometry core.
+- **E7 — Exam & Question:** E7 owns question identity, marks, numbering, order and page-flow semantics; E4 supplies typed geometry content. The minimum question-to-content relationship must be defined before freezing the final embedding adapter.
+- **Document Core:** E4 validates geometry-domain semantics and submits typed changes; Document Core remains the sole authority for final document-state acceptance/rejection. Command & History coordinates changes/history; Persistence stores accepted state.
+- **PDF & Print:** E4 supplies semantic vector geometry independent of viewport/UI state; PDF & Print owns page mapping and PDF/print generation. Vector fidelity is a release integration gate, not a prerequisite to designing E4's semantic model.
+
+### Execution and phase boundary
+
+- Phase 2 may proceed with geometry schema/model, dependency and constraint contracts, validation, measurement/transformation specifications, candidate-independent fixtures, interface design and bounded technology/PoC evaluation in parallel with the relevant peer-engine contract work.
+- Resolve each shared contract before freezing the affected interface; do not wait for complete peer-engine implementations.
+- Full operational L2 E4 implementation and L3 hardening remain assigned to Phase 3. This approval does not authorize production implementation early.
+- The approval records architecture only. It does not claim implementation, integration, PoC execution, test authoring/execution, Android/device verification or PDF/print acceptance.
+- E4 dependency review is approved; cross-engine evidence and final E4 Phase 2 audit closure remain open.
+
