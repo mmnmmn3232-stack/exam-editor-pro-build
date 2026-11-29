@@ -1307,6 +1307,144 @@ The three levels are intentionally cumulative and non-overlapping:
 
 **Disposition:** E5 audit content has been added, but the E5 functional audit remains **OPEN — documentation traceability and owner acceptance outstanding**. This is not an implementation blocker for independent engineering work that is otherwise authorized; it is a blocker to declaring the E5 audit file closed. No change to E1–E4, E6, E7, the global phase rules or the overall Phase 2 scope is made by this review.
 
+
+### 8.10 E5-L1 — Detailed test elaboration and traceability
+
+**Purpose and provenance:** This subsection expands the approved L1 test intent into individually reviewable procedures. The repository's prior review records that the original detailed worksheet for T01–T33 was not located or linked. Therefore, the descriptions below are an engineering reconstruction/elaboration of the retained test topics, not a claim that the historical worksheet wording has been recovered. T34–T39 retain their previously recorded cross-cutting intent. Reconcile this subsection against the original worksheet if it is later located; do not silently replace or misattribute historical source material.
+
+**Evidence rule:** Every case below is specified only. No case is represented as authored in an automated suite, executed, CI-passed, manually verified, or device-verified. A case may be marked Passed only with a run/build identifier, commit SHA, environment, actual result, evidence artifact, reviewer and date.
+
+#### A. Individual test procedures
+
+| Test | Criterion | Setup and action | Expected result |
+|---|---|---|---|
+| T01 — Formula model | C01 | Construct a formula containing element symbols, counts and optional charge/group metadata; inspect and serialize its typed model. | Element identity, count, grouping and charge are distinct typed data; the model is not merely a formatted string or rendered image. |
+| T02 — Equation/reaction model | C01 | Construct a reaction with reactants, products, coefficients, arrow and optional conditions. | Participants, coefficients, direction and conditions are separately represented and retain their relationships and order. |
+| T03 — Molecular structure model | C01 | Construct a small molecule from atoms and bonds, including bond order and connectivity. | Atoms and bonds have stable identities; connectivity and bond properties are explicit and serializable. |
+| T04 — Diagram/apparatus model | C01 | Construct an educational apparatus from vessels, connectors/tubes, labels and visual layers. | Components, connectors, relationships, labels and layer/group data are structured and editable; the model is not a flattened picture. |
+| T05 — Quantitative model | C01 | Construct a chemistry problem with quantities, values, units and a chemical relationship. | Value, unit, quantity kind, precision metadata and chemical meaning are separately represented. |
+| T06 — Authoring session model | C01, C02, C06 | Create an authoring session containing multiple chemical object types; enter and leave a transient edit state. | Session/editor state is separate from canonical chemical source; editing activation and transient state cannot silently mutate accepted source. |
+| T07 — Formula sub/superscripts | C01, C03 | Parse formula fixtures containing multi-digit subscripts and ionic superscript charges. | Subscripts and charges remain distinct semantic fields and render in the correct roles. |
+| T08 — Polyatomic groups | C01, C03 | Parse nested/grouped formula fixtures containing a polyatomic ion and charge. | Group boundaries, multiplicity and charge are preserved without flattening the group into ambiguous text. |
+| T09 — Reaction arrow and conditions | C01, C03 | Parse a reaction containing an arrow and annotations above/below it. | Arrow semantics and reaction conditions are distinct, associated with the correct reaction and preserved in source order. |
+| T10 — Molecular structure validation | C01, C03 | Build a molecule with atoms, bonds and connectivity, then submit valid and invalid structural variants. | Structural invariants are checked; invalid references or impossible model relationships are reported without corrupting the source. |
+| T11 — Invalid chemical input | C03 | Submit separate malformed-schema, invalid-structure, chemically invalid, context-invalid and compound-error fixtures. | Errors distinguish structural, chemical-semantic and contextual classes; each provides code, domain, severity, description and recovery hint, plus source range where available. |
+| T12 — Unit compatibility | C01, C03 | Submit quantities with compatible, convertible and incompatible units. | Compatibility is explicit; conversions occur only under defined rules; incompatible units are not silently combined. |
+| T13 — Per-model round trip | C05 | Serialize and deserialize at least one representative instance of each C1–C6 model independently. | Each model preserves identity, fields, relationships and chemical meaning after round trip. |
+| T14 — Schema migration | C05 | Migrate a fixture from a declared prior schema version to a target version. | Migration is versioned and traceable; supported data retains meaning; the source version and outcome are recorded. |
+| T15 — Unknown fields/types | C05 | Open a fixture containing an unknown optional field or unsupported typed element. | Unknown data is not silently discarded; the documented preserve/quarantine/compatibility policy is followed and surfaced. |
+| T16 — Failure and recovery | C05 | Simulate interrupted serialization, malformed input and failed restore. | No false success is reported; the last valid source remains protected; failure is diagnosable and recovery behavior follows the contract. |
+| T17 — Composite content round trip | C01, C02, C05, C06 | Build one document containing linked formulas, reactions, structures, diagrams and quantitative objects; save and restore. | All object identities, ordering, context and cross-references survive; no domain is flattened or confused with another. |
+| T18 — Source-driven rendering | C02, C07 | Render a model, change its canonical source, then rebuild the presentation. | Presentation is derived from current source; rendered output is never treated as canonical data. |
+| T19 — RTL/LTR mixed content | C04, C07 | Render chemical notation within Arabic, English and mixed-direction paragraphs, including numbers, brackets and arrows. | Bidi behavior preserves chemical token order and text relationships without E5 taking ownership of general text shaping. |
+| T20 — Measurement and wrapping | C04, C06 | Measure short and long formulas/equations/diagrams under narrow and wide constraints. | E5 returns stable content dimensions and overflow/wrapping information through a declared contract for E1 layout. |
+| T21 — Renderer substitution | C02, C07 | Render the same canonical fixture through two renderer implementations or a renderer-neutral test double. | The source schema and semantic model do not change when the renderer changes. |
+| T22 — Presentation rebuild/lifecycle | C02, C04, C07 | Resize, hide, recreate and rebuild a presentation for the same source. | Rebuilds do not mutate source, lose content or retain conflicting stale presentation state. |
+| T23-A — E1 contract | C06 | Pass chemical content and measured bounds into page/canvas layout. | E5 supplies chemical dimensions; E1 owns page coordinates, transforms and placement. |
+| T23-B — E2 contract | C04, C06 | Embed chemical objects in Arabic/Latin text and exchange text/layout metadata. | E2 owns shaping, bidi and general text editing; E5 retains chemical semantics. |
+| T23-C — E3 contract | C06 | Send a general mathematical operation from a chemistry quantity workflow through the shared math boundary. | E3 owns general math operations; E5 owns units, chemical meaning and stoichiometric interpretation. |
+| T23-D — E6 contract | C06 | Reference a teacher-supplied external image/media item from chemical content. | E5 stores a typed asset reference; E6 owns AssetId, payload and asset lifecycle. |
+| T23-E — E7 contract | C06 | Insert a typed chemical object into a question and inspect ownership of question metadata. | E7 owns question identity, order, marks and page-flow semantics; E5 owns the chemical object. |
+| T23-F — Document Core contract | C06 | Submit a typed chemical mutation and validation result to Document Core. | E5 proposes domain changes; Document Core alone accepts or rejects canonical document state. |
+| T23-G — Command & History contract | C05, C06 | Submit a reversible chemical edit through the shared command/history protocol. | E5 supplies typed intent/domain operations; shared history coordination owns ordering, grouping, undo and redo orchestration. |
+| T23-H — Persistence contract | C05 | Pass Core-accepted, versioned E5 payloads through the persistence boundary. | E5 supplies serializable payloads; Persistence owns durable storage and is not a competing semantic acceptance authority. |
+| T23-I — PDF & Print contract | C06, C07 | Pass chemical output representation and dimensions to the shared export pipeline. | PDF & Print owns PDF generation and print orchestration; E5 does not own final document export. |
+| T23-J — Flutter host contract | C06, C07 | Exercise the E5 editor/view through the Flutter host lifecycle and interaction boundary. | Flutter remains the application foundation; any specialist renderer remains bounded and cannot assume application-wide authority. |
+| T24 — Text integration | C04, C06 | Combine chemical objects with general text and inspect direction, shaping and measurement ownership. | Text and chemical semantics remain separate and cooperate through explicit contracts. |
+| T25 — Mathematics integration | C06 | Use a general mathematical operation inside a chemical quantitative workflow. | No duplicate general mathematics engine is introduced in E5; chemical units and domain meaning remain owned by E5. |
+| T26 — Document Core lifecycle | C05, C06 | Insert, revise, validate and restore chemical content through Document Core. | Core controls document acceptance and lifecycle; E5 preserves chemical model integrity. |
+| T27 — PDF/print hand-off | C06, C07 | Export a document containing representative chemical content through the output boundary. | E5 provides suitable semantic/render data; PDF & Print owns output generation and page mapping. |
+| T28 — Flutter integration | C06, C07 | Run the editor as part of the Flutter application and exercise lifecycle callbacks. | No application-wide responsibility or canonical data ownership leaks into an optional renderer. |
+| T29 — Renderer isolation | C02, C07 | Inspect/test data, validation and persistence layers without renderer-specific dependencies. | Replacing the renderer does not require changing canonical schemas, chemical rules or persistence contracts. |
+| T30 — Renderer failure | C02, C07 | Force a renderer failure while source exists and, separately, while an edit is pending. | Canonical source remains intact; failure is surfaced and recovery is possible without false acceptance. |
+| T31 — Network independence | C08 | Disable network access after installation and exercise local model/authoring/validation dependencies. | No mandatory live network dependency blocks core local operation. |
+| T32 — WebView/alternative boundary | C07 | If WebView is selected, test its authority and bridge limits; otherwise test the selected alternative renderer boundary. | No renderer owns canonical data, persistence, permissions, application lifecycle or document acceptance; conditional non-applicability is documented. |
+| T33 — Engine isolation | C02, C06 | Exercise model, parser, validator and serialization contracts in an engine-level test harness without the full application UI. | Core E5 domain behavior is independently testable and does not require a specific renderer or full app startup. |
+| T34 — C1–C6 model relationships | C01, C06 | Create cross-domain references and shared metadata across multiple C1–C6 models; mutate and revalidate them. | Relationships remain valid; specialized models remain distinct; invalid/stale references are detected. |
+| T35 — WebView isolation | C07 | Conditional: test WebView authority if selected; otherwise test the selected renderer's equivalent boundary. | The presentation layer cannot become canonical source, persistence owner or document authority. |
+| T36 — Flutter/WebView communication | C06, C07 | Conditional: test typed, bounded, validated and failure-safe messages if WebView is selected; otherwise record why inapplicable. | No arbitrary bridge can mutate canonical state or grant unnecessary platform authority. |
+| T37 — Presentation lifecycle | C02, C07 | Create, dispose, background, recreate and fail a presentation instance while retaining canonical source. | No source corruption, resource leak or stale competing presentation state. |
+| T38 — Curriculum multi-track | C01, C05, C08 | Load curriculum/edition/year metadata and select different track scopes, including excluded topics. | Track filtering changes availability only; shared reference content is not destructively deleted and no engine fork is required. |
+| T39 — Offline independence | C05, C08 | Disconnect the network and run the agreed local authoring/model/validation/reference-data workflow. | Core local workflow succeeds using versioned local dependencies; no live service is mandatory. |
+
+**T23 grouping rule:** T23-A…T23-J are subcases of the existing T23 integration test family, not new top-level test IDs. They close explicit integration-coverage gaps without renumbering T24–T39. T24–T28 remain useful focused integration regressions and are not deleted.
+
+#### B. Criterion-to-test traceability
+
+| L1 criterion | Direct/primary tests | Supporting contract or cross-cutting tests |
+|---|---|---|
+| C01 — C1–C6 typed models | T01–T06 | T07–T10, T13, T17, T34, T38 |
+| C02 — Canonical source separation | T06, T18, T21, T29, T30, T33 | T13, T17, T22, T34, T35, T37 |
+| C03 — Parsing and validation boundaries | T07–T12 | T10, T14–T16, T34 |
+| C04 — Mixed text and direction | T19, T20, T24 | T18, T22, T23-B, T27 |
+| C05 — Serialization and recovery | T13–T17 | T23-F, T23-G, T23-H, T26, T31, T38, T39 |
+| C06 — Cross-system contracts | T23-A…T23-J | T24–T28, T33, T34, T36, T38 |
+| C07 — Presentation technology boundary | T18, T21, T29–T30, T32, T35–T37 | T19, T20, T22, T23-I, T23-J, T27–T28 |
+| C08 — Offline and curriculum extensibility | T31, T38, T39 | T14, T15, T23-D, T23-H |
+
+#### C. Domain-to-test traceability
+
+Coverage labels: **D** = direct domain test; **C** = shared contract/cross-cutting test; **—** = no coverage claimed.
+
+| Test | C1 | C2 | C3 | C4 | C5 | C6 |
+|---|---|---|---|---|---|---|
+| T01 | D | — | — | — | — | — |
+| T02 | — | D | — | — | — | — |
+| T03 | — | — | D | — | — | — |
+| T04 | — | — | — | D | — | — |
+| T05 | — | — | — | — | D | — |
+| T06 | C | C | C | C | C | D |
+| T07 | D | — | — | — | — | — |
+| T08 | D | — | — | — | — | — |
+| T09 | — | D | — | — | — | — |
+| T10 | — | — | D | — | — | — |
+| T11 | D | D | D | D | D | C |
+| T12 | — | — | — | — | D | C |
+| T13 | D | D | D | D | D | D |
+| T14 | C | C | C | C | C | C |
+| T15 | C | C | C | C | C | C |
+| T16 | C | C | C | C | C | C |
+| T17 | C | C | C | C | C | D |
+| T18 | C | C | C | C | C | C |
+| T19 | C | C | C | C | C | C |
+| T20 | C | C | C | C | C | C |
+| T21 | C | C | C | C | C | C |
+| T22 | C | C | C | C | C | C |
+| T23-A…T23-J | C | C | C | C | C | C |
+| T24 | C | C | C | C | C | C |
+| T25 | C | C | C | C | D | C |
+| T26 | C | C | C | C | C | C |
+| T27 | C | C | C | C | C | C |
+| T28 | C | C | C | C | C | C |
+| T29 | C | C | C | C | C | C |
+| T30 | C | C | C | C | C | C |
+| T31 | C | C | C | C | C | C |
+| T32 | C | C | C | C | C | C |
+| T33 | C | C | C | C | C | C |
+| T34 | D | D | D | D | D | D |
+| T35 | C | C | C | C | C | C |
+| T36 | C | C | C | C | C | C |
+| T37 | C | C | C | C | C | C |
+| T38 | C | C | C | C | C | C |
+| T39 | C | C | C | C | C | C |
+
+**Interpretation constraint:** C coverage demonstrates a shared architectural contract, not completion of the domain's functional behavior. L2 must independently prove each approved C1–C6 workflow. The broad C labels in cross-cutting tests must be narrowed to the exact domain instances included in each fixture when the test data is authored.
+
+#### D. Evidence status and closure controls
+
+| Item | Current state | Closure evidence required |
+|---|---|---|
+| L1 criteria C01–C08 | Owner-approved specification | Approved criterion text retained; implementation status separate |
+| T01–T33 detailed descriptions | Engineering reconstruction/elaboration added here; historical worksheet still not located | Reconcile against original worksheet if recovered; otherwise owner-reviewed controlling elaboration |
+| T34–T39 | Existing cross-cutting test intent retained and elaborated | Applicable renderer/WebView condition and actual evidence |
+| T23-A…T23-J | Integration subcases specified | Contract fixture and result per applicable dependency |
+| Criterion-to-test matrix | Specified | Verify each criterion has direct or justified contract coverage |
+| Domain-to-test matrix | Specified | Verify each C1–C6 has a direct foundational model test |
+| Execution evidence | Not supplied by this audit | Run/build, commit, environment, actual result, artifact, reviewer and date |
+
+**L1 audit disposition after this supplement:** The previously approved L1 specification is now supported by an individually elaborated T01–T39 working suite and explicit criterion/domain traceability in this register. This resolves the missing *in-register elaboration* for the working audit package, but it does not prove that the historical worksheet was recovered, that any test was executed, or that L1 implementation has passed. The E5 audit remains open until the remaining L1/L2/L3 review and owner-acceptance conditions in §8.9 are resolved. No technology choice or implementation authorization is implied.
+
+
 # 9. E6 — Assets Engine
 
 **Audit status:** Pending detailed functional audit.
