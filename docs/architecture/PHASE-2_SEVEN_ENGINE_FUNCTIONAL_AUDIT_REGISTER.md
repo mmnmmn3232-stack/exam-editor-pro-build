@@ -978,7 +978,54 @@ E5 may expose typed chemical content, dimensions, validation results and rendera
 
 ### L1 acceptance-test specification
 
-The L1 test set contains **E5-L1-T01…E5-L1-T39**. T01–T33 are the original L1 test cases retained from the detailed audit worksheet; they must remain individually traceable to the eight criteria above and to all applicable C1–C6 domains. T34–T39 add the following explicit cross-cutting cases:
+The L1 acceptance suite has two clearly separated layers:
+
+- **Original owner-supplied baseline: E5-L1-T01…E5-L1-T33.** The owner supplied the complete 33-test text in the audit conversation on 2026-11-29. The cases below preserve the original numbering and intent. This is recovered source content; the original external worksheet file/path has not been linked, so the register must not claim that a separate source file was located.
+- **Subsequent cross-cutting additions: E5-L1-T34…E5-L1-T39.** These six tests were added during engineering elaboration. They are not part of the original 33 and must remain separately identified.
+
+#### Original baseline — E5-L1-T01…T33
+
+| Test | Original verification | Coverage group |
+|---|---|---|
+| E5-L1-T01 | Build a chemical-formula model; represent elements, groups, brackets, charges and subscripts/superscripts structurally. | Data models — C1 |
+| E5-L1-T02 | Build a chemical-equation model; separate reactants, products, coefficients and arrows. | Data models — C2 |
+| E5-L1-T03 | Build a molecular model; represent atoms and bonds with explicit identities and relationships. | Data models — C3 |
+| E5-L1-T04 | Build an educational-diagram model; represent components and relationships without relying on a flattened image. | Data models — C4 |
+| E5-L1-T05 | Build a quantitative-problem model; represent value, unit and chemical meaning independently. | Data models — C5 |
+| E5-L1-T06 | Build an editing-session model; separate transient editor state from persisted content. | Data models — C6 |
+| E5-L1-T07 | Parse a formula containing subscripts and superscripts; extract the correct structure. | Parsing and composition — C1 |
+| E5-L1-T08 | Parse a polyatomic ion; preserve group boundaries and charge. | Parsing and composition — C1 |
+| E5-L1-T09 | Build an equation with an arrow and conditions; preserve component order and relationships. | Parsing and composition — C2 |
+| E5-L1-T10 | Parse a molecular structure; preserve atom and bond identities. | Parsing and composition — C3 |
+| E5-L1-T11 | Enter invalid content; return a specific error without crashing. | Parsing and composition — cross-domain |
+| E5-L1-T12 | Test unit relationships; reject incompatible constructions under the approved rules. | Parsing and composition — C5 |
+| E5-L1-T13 | Serialize a chemical model; produce structured data that can be restored. | Persistence and recovery — C1–C6 |
+| E5-L1-T14 | Restore a model; recover its structure without semantic loss. | Persistence and recovery — C1–C6 |
+| E5-L1-T15 | Change the model version; apply the defined compatibility and migration rules. | Persistence and recovery — C1–C6 |
+| E5-L1-T16 | Supply unknown data; handle it under an explicit policy without corrupting the remaining content. | Persistence and recovery — C1–C6 |
+| E5-L1-T17 | Save and restore a complex model; preserve relationships, identities and components. | Persistence and recovery — C1–C6 |
+| E5-L1-T18 | Insert a formula into an Arabic paragraph; preserve the formula's internal order. | Presentation and direction — C1/C6 |
+| E5-L1-T19 | Insert an equation into an RTL question; do not reverse equation components. | Presentation and direction — C2/C6 |
+| E5-L1-T20 | Change the container width; produce expected measurement and wrapping without data loss. | Presentation and direction — C6 |
+| E5-L1-T21 | Request content dimensions; return measurements independent of the presentation technology. | Presentation and direction — C6 |
+| E5-L1-T22 | Change the experimental renderer; continue using the same canonical chemical source. | Presentation and direction — cross-domain |
+| E5-L1-T23 | Integrate E5 with E1; provide position and dimensions without transferring data ownership. | Integration — E1 |
+| E5-L1-T24 | Integrate E5 with E2; embed chemical content in text without corrupting surrounding text. | Integration — E2 |
+| E5-L1-T25 | Integrate E5 with E3; delegate general mathematical operations without duplicating E3 responsibilities. | Integration — E3 |
+| E5-L1-T26 | Integrate E5 with Document Core; save and restore canonical chemical source through the shared system. | Integration — Document Core |
+| E5-L1-T27 | Integrate E5 with PDF & Print; provide an output contract without creating a parallel PDF engine. | Integration — PDF & Print |
+| E5-L1-T28 | Integrate E5 with Flutter; operate within the host application without leaking responsibilities into unrelated functions. | Integration — Flutter |
+| E5-L1-T29 | Disable the experimental presentation technology; retain the chemical model. | Isolation and reliability — renderer |
+| E5-L1-T30 | Simulate presentation failure; keep the source recoverable. | Isolation and reliability — renderer |
+| E5-L1-T31 | Test loss of internet access; do not make the architecture depend on an external runtime service. | Isolation and reliability — offline |
+| E5-L1-T32 | Test WebView boundaries; it must not own document data or general application privileges. | Isolation and reliability — conditional WebView |
+| E5-L1-T33 | Test engine independence; E5 must not require separate duplicated versions of E1, E2 or E3. | Isolation and reliability — cross-engine boundaries |
+
+**Original-to-current reconciliation:** The supplied baseline retains the original T01–T33 sequence and six original groupings: models (T01–T06), parsing/composition (T07–T12), persistence/recovery (T13–T17), presentation/direction (T18–T22), integration (T23–T28), and isolation/reliability (T29–T33). The descriptions above are normalized for the register while preserving the supplied test intent. T34–T39 below remain separate additions; they do not replace or renumber any original case.
+
+#### Subsequent additions — E5-L1-T34…T39
+
+
 
 | Test | Required verification |
 |---|---|
@@ -1298,14 +1345,14 @@ The three levels are intentionally cumulative and non-overlapping:
 
 **Findings requiring resolution before declaring the functional audit closed:**
 
-1. **L1 test detail — in-register elaboration added; historical worksheet remains unresolved.** Section §8.10 now provides individual procedures and expected results for T01–T39, plus criterion-to-test and domain-to-test traceability. T01–T33 are explicitly labeled engineering reconstruction/elaboration because the original worksheet remains unlocated and unlinked. This resolves the missing in-register working specification, but does not claim historical-source recovery; if the original worksheet is later found, reconcile it without silently substituting one source for the other.
+1. **L1 original test content recovered and reconciled in-register.** The owner supplied the original T01–T33 test text in the audit conversation on 2026-11-29. Section §8.10 now records those 33 cases in their original numbering and six original groupings, separately from the later T34–T39 additions. The external worksheet file/path itself has not been linked; therefore, source-text recovery is established, but recovery of a separate repository file is not claimed.
 2. **L2 test detail — owner-approved specification.** Section §8.11 expands the existing T01–T70 range map into individual working procedures, criterion/domain traceability, T62 subcases and an operational exit gate. The prior register contained grouped ranges for T01–T66; the individual descriptions are an engineering elaboration, not recovered historical worksheet wording. The owner approved this detailed specification on 2026-11-29. No execution is implied.
 3. **Traceability matrices — L1, L2 and L3 mappings are now recorded.** Section §8.10 contains L1 criterion/domain mappings; §8.11 contains L2 criterion/domain and cross-cutting mappings; §8.12 maps L3-C01…C16 to L3-T01…T48. These are specification-level matrices, not execution evidence.
 4. **L3 performance evidence remains a later implementation gate.** The absence of fabricated numeric thresholds is intentional. Establish target devices, representative fixtures, measurement method and numeric budgets from baseline/PoC evidence before Phase 3 release acceptance; do not mark performance tests passed before measurement.
 5. **Owner acceptance recorded.** L1 specification had prior owner approval. The owner explicitly approved the detailed L2 closure specification and the L3-P maturity/traceability proposal on 2026-11-29. This specific approval is recorded separately from the general engineering delegation. L3-A operational extensions remain outside this approval.
 6. **Execution evidence remains unclaimed.** No test is marked authored, executed, CI-passed, manually verified, device-verified or passed by this audit update. Those states require their own evidence records.
 
-**Disposition:** The in-register L1 test-detail/traceability finding is resolved by §8.10; L2 individual working procedures and L1/L2/L3 traceability findings are addressed in §§8.11–8.12. The historical L1 T01–T33 worksheet remains unresolved and must be reconciled if located. L2 descriptions are an owner-approved engineering elaboration (2026-11-29); the L3-P proposal is owner-approved (2026-11-29). Neither approval constitutes implementation or test-execution evidence. The overall E5 functional audit remains **OPEN** because owner acceptance and execution evidence are outstanding. This is not an implementation blocker for independent engineering work that is otherwise authorized; it is a blocker to declaring the E5 audit closed. No change to E1–E4, E6, E7, the global phase rules or the overall Phase 2 scope is made by this review.
+**Disposition:** The in-register L1 test-detail/traceability finding is resolved by §8.10; L2 individual working procedures and L1/L2/L3 traceability findings are addressed in §§8.11–8.12. The owner-supplied original L1 T01–T33 test content has been recovered and reconciled in §8.10; the separate external worksheet file/path remains unlinked. L2 descriptions are an owner-approved engineering elaboration (2026-11-29); the L3-P proposal is owner-approved (2026-11-29). Neither approval constitutes implementation or test-execution evidence. The overall E5 functional audit remains **OPEN** because owner acceptance and execution evidence are outstanding. This is not an implementation blocker for independent engineering work that is otherwise authorized; it is a blocker to declaring the E5 audit closed. No change to E1–E4, E6, E7, the global phase rules or the overall Phase 2 scope is made by this review.
 
 
 ### 8.10 E5-L1 — Detailed test elaboration and traceability
@@ -1660,4 +1707,4 @@ Required audit dimensions: exam/question semantics, typed question model, questi
 | E4 dependency audit approval | Added the owner-approved E4 dependency/integration matrix for E1, E2, E3, E6, E7, Document Core and PDF & Print; clarified Command & History/Persistence boundaries, parallelizable work, contract gates and Phase 2/Phase 3 evidence limits. No implementation or test pass is implied. |
 | E5 L2/L3 owner approval | Recorded the owner's explicit approval (2026-11-29) of the detailed L2 specification and the L3-P maturity/traceability proposal. Approval is specification-level only; it does not imply implementation, test execution, technology selection or approval of L3-A operational extensions. |
 | E5 L2/L3 traceability elaboration | Added individual E5-L2-T01…T70 working procedures, L2 criterion/domain/cross-cutting traceability, T62 curriculum/offline subcases, an operational L2 exit gate and L3-C01…C16 to L3-T01…T48 mapping. Detailed L2 specification and L3-P proposal owner-approved 2026-11-29; no execution or pass is claimed. |
-| E5 L1 test elaboration | Added individually reviewable T01–T39 procedures, explicit T23-A…T23-J integration subcases, criterion-to-test and domain-to-test traceability, and evidence-state controls. T01–T33 are identified as engineering reconstruction/elaboration because the historical worksheet remains unlocated; no execution or pass is claimed. |\n| E5 functional audit | Replaced the E5 placeholder with the detailed Chemistry Engine audit: C1–C6 responsibilities; canonical-source, offline, curriculum, Flutter/WebView and Document Core invariants; L1 foundation criteria and 39 tests; L2 complete functional scope and 70-test coverage; L3-P maturity criteria and 48 acceptance procedures; separately scoped L3-A extensions; dependency/integration matrix; L1/L2/L3 consistency review; phase boundaries and explicit evidence/closure ledger. No implementation, technology adoption, test execution or pass is claimed. |
+| E5 L1 test elaboration | Added individually reviewable T01–T39 procedures, explicit T23-A…T23-J integration subcases, criterion-to-test and domain-to-test traceability, and evidence-state controls. T01–T33 are recorded from the owner-supplied original test text, separately from the T34–T39 engineering additions; the separate external worksheet file/path remains unlinked. No execution or pass is claimed. |\n| E5 functional audit | Replaced the E5 placeholder with the detailed Chemistry Engine audit: C1–C6 responsibilities; canonical-source, offline, curriculum, Flutter/WebView and Document Core invariants; L1 foundation criteria and 39 tests; L2 complete functional scope and 70-test coverage; L3-P maturity criteria and 48 acceptance procedures; separately scoped L3-A extensions; dependency/integration matrix; L1/L2/L3 consistency review; phase boundaries and explicit evidence/closure ledger. No implementation, technology adoption, test execution or pass is claimed. |
