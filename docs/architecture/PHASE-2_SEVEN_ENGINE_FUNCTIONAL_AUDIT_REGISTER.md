@@ -1350,6 +1350,140 @@ The following C4-T01…T20 cases are owner-approved specification tests, not imp
 - Performance budgets and reference-device thresholds, to be set from measured baselines.
 - Rule-pack update/version compatibility details and implementation technology; no external validation service, chemistry package or renderer is approved here.
 
+### E5 — cross-component and cross-engine integration specification (proposal for owner review) — 2026-11-29
+
+**Status:** This integration proposal consolidates the owner-approved E5 identity, release-one scope, C1–C4 component boundaries and detailed component specifications. The integration contracts, end-to-end flows and E5-I01…I20 acceptance suite below are proposed for owner review. This is specification work only; it does not claim implementation, executable test authorship, CI success or Android/PDF/print verification. E5 L1/L2/L3 classification remains deferred until this functional integration review is complete.
+
+#### 1. Integration objective and governing rules
+
+The purpose of this specification is to make C1–C4 operate as one coherent chemistry authoring capability inside Exam Editor Pro without creating duplicate authorities or bypassing shared application services.
+
+The following rules govern every integration:
+- C1 is the teacher-facing chemistry authoring orchestrator; C2 owns formula structure; C3 owns equation/reaction structure and balancing; C4 owns chemical validation and findings.
+- Typed chemical source is canonical. Rendered glyphs, SVG, HTML, bitmap output or WebView DOM are derived presentation only.
+- E2 owns surrounding text source, shaping, bidi and text layout. E5 supplies typed inline-object boundaries and semantic content.
+- E1 owns page/canvas interaction and placement. E5 supplies content dimensions and interaction intents, not page coordinates or camera state.
+- E3 owns general mathematical services. E5 owns chemical meaning, formula/reaction semantics and chemistry-specific stoichiometric rules.
+- E6 owns external asset identity, payload and lifecycle. Native formulas/equations remain typed domain data and must not be flattened into image assets merely to simplify editing.
+- E7 owns exam/question identity, grouping, marks, numbering, order and page-flow semantics. E5 supplies typed question content and its measurements.
+- Document Core alone accepts or rejects canonical document state. Command & History coordinates logical changes and undo/redo. Persistence stores only Core-accepted state.
+- PDF & Print owns final output generation and page mapping. E5 supplies semantic content/rendering data independent of editor viewport and overlays.
+- Flutter/Dart remains the application host and lifecycle owner. Any specialist WebView is optional, isolated and replaceable.
+
+#### 2. Component-to-component contracts
+
+| Producer | Consumer | Contract |
+|---|---|---|
+| C1 | C2 | Send formula authoring/edit requests with insertion context; receive typed formula result, diagnostics and source-preserving edit proposal. |
+| C1 | C3 | Send equation authoring/edit requests; receive typed reaction structure, balance status and optional coefficient-only balancing proposal. |
+| C1 | C4 | Submit current supported chemical objects and curriculum context for validation; receive findings, provenance and optional non-mutating correction suggestions. |
+| C2 | C3 | C3 participants reference C2 formula models; C3 must not duplicate formula parsing or reinterpret subscripts, superscripts, groups or charges. |
+| C2/C3 | C4 | Supply typed structures, parse/readiness states and domain diagnostics; C4 must distinguish unsupported/invalid structure from confirmed scientific error. |
+| C4 | C1 | Return stable findings and separate scientific status/severity; expose teacher actions and corrections as proposals, never direct mutations. |
+| C1–C4 | Shared document path | Emit typed change intents and validation metadata; no component writes directly to canonical document state or Persistence. |
+
+All component messages must carry sufficient stable identity, model/schema version, source/provenance and correlation information to associate responses with the correct question/object and reject stale asynchronous results. Exact transport/API technology remains open.
+
+#### 3. Cross-engine and shared-service ownership matrix
+
+| Integration party | E5 consumes | E5 provides | Required boundary |
+|---|---|---|---|
+| Flutter/Dart host | Lifecycle, navigation, permissions, app configuration and local services | Bounded E5 capability entry points and specialist-surface requests | Flutter remains host; E5 cannot own application lifecycle or global UI. |
+| E1 — Page & Canvas | Page-hosting and interaction contracts; placement/measurement request context | Chemical object bounds, dimensions, semantic hit/selection intents and transient preview information | E1 owns page-space, viewport, camera, generic gestures and placement. |
+| E2 — Text | Text insertion anchors, paragraph/run context, shaping and measured text layout | Typed inline chemical object boundaries, semantic order and renderable projections | E2 owns text source, caret, selection, shaping, bidi, typography and wrapping. Chemical internals must not be reordered by surrounding RTL/LTR layout. |
+| E3 — Mathematics & Matrix | Explicitly contracted numeric/vector/matrix operations where required | Chemical quantities/constraints and domain-specific inputs/results where in release scope | E3 owns general math; no duplicate general algebra/CAS is introduced into E5. |
+| E6 — Assets | AssetId resolution and missing/corrupt-reference outcomes only when an external asset is used | Asset references/usage metadata for optional chemistry-related media | E6 owns payload lifecycle; structured formula/equation source is not an asset. |
+| E7 — Exam & Question | Question identity, content-slot relationship, marks/order and page-flow context | Typed chemical question content, stable object identity and content measurements | E7 retains exam/question semantics and pagination; E5 does not number or reorder questions. |
+| Document Core | Canonical document identity/revision and typed-content admission contract | Proposed typed changes, chemical validation findings and content metadata | Core alone validates and accepts/rejects canonical document state. |
+| Command & History | Command submission, grouping, transaction and undo/redo contracts | Logical edit intents for insertion, replacement, balancing acceptance and correction acceptance | One teacher action should map to one coherent reversible operation where defined; previews/cancellations do not enter history. |
+| Persistence | Accepted-state save/load and schema-version contracts | Versioned serializable chemical source and provenance | E5 never writes storage directly; Persistence does not reinterpret chemistry. |
+| PDF & Print | Output object contract, page mapping, font/glyph and asset resolution contracts | Semantic formula/equation source or renderer-independent output representation and required dimensions | Output is independent of editor viewport, selection UI and WebView DOM. |
+| Curriculum context/data | Selected curriculum track, edition, grade, school year, unit/lesson and applicability metadata | Requests for applicability/coverage and curriculum-linked validation provenance | Curriculum is versioned data/context, not separate Aden/Sana'a engine forks. |
+| Shared feedback service | Submission API and local offline-queue contract | Optional diagnostic report, user-approved details and attachments | F5 remains shared application functionality, not E5-owned; feedback network access cannot gate core authoring. |
+
+#### 4. Canonical end-to-end workflows
+
+**A. Create and edit a chemistry question**
+1. Flutter opens the normal question-authoring workflow.
+2. E7 supplies question identity and the content slot; E2 supplies the editable text surface and insertion anchors.
+3. The teacher writes the question in the primary editor owned by the shared text experience, with C1 coordinating chemistry-specific authoring.
+4. At the insertion point, C1 invokes C2 for a formula or C3 for an equation. The component returns a typed object and diagnostics.
+5. C1 presents the inline preview and submits the accepted insertion as a typed logical change through Command & History.
+6. Document Core validates the proposed document state and alone accepts/rejects it.
+7. Persistence stores the accepted state. E1/Page Flow and E7 receive the necessary dimensions/relationships for layout; PDF & Print later consumes the accepted semantic content.
+
+**B. Validate and preserve teacher intent**
+1. C1 requests validation of current supported objects from C4.
+2. C4 checks C2/C3 structure/readiness, applies local versioned chemistry rules and consumes curriculum context where relevant.
+3. C4 returns findings with stable rule identity/version, source target, scientific status, severity and evidence/limitations.
+4. C1 presents the finding without changing the source or blocking ordinary authoring.
+5. The teacher may continue, mark an error intentional for assessment, dismiss an advisory where permitted, or request a correction.
+6. A selected correction is previewed as a diff and only becomes a change after explicit teacher acceptance through C1 and the shared command/Core path.
+7. Teacher decisions remain auditable; revalidation may update current findings but must not erase prior decisions.
+
+**C. Balance an equation**
+1. C1 requests parsing/structure from C3; C3 delegates each participant formula to C2.
+2. Balance checking is an independent non-mutating operation.
+3. If requested and supported, automatic balancing returns a coefficient-only proposal. Formulas, groups, charges, participant identities, arrow and original source are protected.
+4. C1 previews the proposal. Rejection leaves the equation unchanged; acceptance submits one logical change through Command & History and Document Core.
+5. C4 may revalidate the accepted result, but balance success is not treated as proof of overall reaction correctness.
+
+**D. Save, restore and output**
+1. Only Core-accepted chemical source and associated version/provenance are persisted.
+2. Restore reconstructs typed models using their recorded schema/reference versions without silent reinterpretation.
+3. Rendering is regenerated from canonical source; a renderer/WebView failure must not destroy or replace that source.
+4. PDF & Print receives semantic content, dimensions and output resources; it does not use editor pixels, camera state, selection overlays or transient previews as final output source.
+
+#### 5. Transaction, identity, versioning and failure rules
+
+- Every chemical object embedded in a question has a stable identity and explicit owning question/content relationship. Copying an object follows a documented identity-regeneration policy; moving/reordering must not orphan references.
+- A compound user action involving an editor operation and accepted document mutation must have a defined transaction boundary. Failed Core acceptance leaves canonical state unchanged.
+- Undo/redo applies through shared Command & History. It must restore the chemical source, object relationships and relevant teacher decisions consistently; E5 does not maintain a competing history stack.
+- Stale C2/C3/C4 responses must be rejected or reconciled against the source/model revision that produced them; results must not overwrite newer teacher edits.
+- Parser, validator, renderer, specialist surface or output failures must be explicit and recoverable. A failure in a derived projection must not invalidate or erase canonical source.
+- Schema, parser, balancing algorithm and knowledge-pack versions are recorded sufficiently to reproduce or safely interpret saved content. Updates must not silently rewrite old questions.
+- Curriculum exclusion/adaptation affects the selected exam's applicability/eligibility, not scientific truth and not the underlying shared chemistry reference facts.
+- Offline operation covers core authoring, supported formula/equation processing, local validation, preview, accepted save/restore and output workflows. Optional updates/feedback may use connectivity but cannot become runtime dependencies.
+
+#### 6. Integration acceptance suite — proposed E5-I01…I20
+
+| Test | Proposed verification |
+|---|---|
+| E5-I01 | Create a question through Flutter/E7/E2 and insert an inline C2 formula through C1; verify one editable text flow and typed formula source. |
+| E5-I02 | Insert and edit a C3 equation inline; verify C2 owns participant formula semantics and no duplicate parser exists. |
+| E5-I03 | Embed multiple formulas/equations in mixed Arabic/Latin text; verify E2 shaping/bidi and internal chemical order remain correct. |
+| E5-I04 | Change text width and page placement; verify E2/E1 consume chemical dimensions without E5 taking ownership of page coordinates or text metrics. |
+| E5-I05 | Select/move/copy a chemical object within a question; verify E1 routes interaction and E7 retains question identity/order. |
+| E5-I06 | Validate a formula and equation through C4; verify source, stable findings, rule provenance and independent status/severity. |
+| E5-I07 | Mark an incorrect object intentional for assessment; verify the scientific finding remains while teacher intent is separately recorded. |
+| E5-I08 | Continue despite a warning; verify this decision is distinct from intentional-for-assessment and does not mutate chemistry. |
+| E5-I09 | Preview/reject/accept a C4 correction; verify rejection is non-mutating and acceptance is one Core-approved reversible change. |
+| E5-I10 | Balance a supported equation; verify coefficient-only change, preview/rejection and shared undo/redo behavior. |
+| E5-I11 | Force Core rejection of a proposed chemical edit; verify canonical state and Persistence remain unchanged. |
+| E5-I12 | Undo/redo compound insert/edit/correction operations; verify source, object identity, anchors and teacher decisions are restored consistently. |
+| E5-I13 | Save/restore a question containing text, formulas, equations and validation provenance; verify schema/version compatibility and round-trip fidelity. |
+| E5-I14 | Export representative formula/equation questions to PDF/print; verify semantic content, glyphs, dimensions and layout without editor overlays. |
+| E5-I15 | Exercise missing/corrupt external asset references where used; verify E6 reports lifecycle state and chemical source remains intact. |
+| E5-I16 | Use contracted E3 numeric services in a supported chemistry workflow; verify no duplicate general mathematics implementation or ownership. |
+| E5-I17 | Change curriculum track/grade/edition/year; verify applicability changes without changing scientific truth or forking E5 implementations. |
+| E5-I18 | Run create/edit/parse/balance/validate/preview/save/restore with network disabled; verify core workflow remains operational. |
+| E5-I19 | Update schema/parser/knowledge-pack/renderer versions; verify prior authored source and teacher decisions are not silently reinterpreted or lost. |
+| E5-I20 | Force specialist-surface, renderer or output failure during pending/accepted edits; verify canonical recovery, explicit diagnostics and transaction consistency. |
+
+**Acceptance rule:** Each integration test must be expanded into executable fixtures with expected document snapshots, source/model versions, command/history records, curriculum context and semantic/visual output expectations as applicable. The suite is proposed for owner approval; it is not evidence of implementation, execution or passing integration.
+
+#### 7. Integration decisions still open
+
+- Exact typed payload/API schemas and serialization format for C1–C4 and peer-engine hand-offs.
+- Stable object ID and copy/paste relationship policy coordinated with E7 and Document Core.
+- Exact transaction grouping and stale-response/cancellation protocol for asynchronous specialist operations.
+- E2 inline-object baseline/measurement and E1 placement contracts, including shared units and tolerances.
+- PDF & Print semantic formula/equation representation, font coverage and visual-reference corpus.
+- Exact curriculum edition/year mapping and authoritative textbook fixture inventory.
+- Offline update package format, compatibility policy and knowledge-pack rollback strategy.
+- Performance budgets and reference Android devices, to be set from measured baselines.
+- Technology selection, package/license evaluation and optional WebView decision remain separate evidence-based gates; none is approved by this integration proposal.
+
 ### H. Shared feedback service
 
 F5 is not owned by E5. Feedback/reporting is a shared Exam Editor Pro application service available from application settings, covering problem reports, development requests and general feedback, with optional image attachment and offline queueing.
