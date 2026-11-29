@@ -1357,7 +1357,7 @@ The three levels are intentionally cumulative and non-overlapping:
 
 ### 8.10 E5-L1 — Engineering elaboration and traceability (D-series)
 
-**Purpose and provenance:** The owner-supplied original acceptance cases **E5-L1-D01…D33** are recorded in §8.3 and retain their original IDs and six groupings. The procedures in this subsection are a separate **engineering elaboration series, E5-L1-D01…D39**. They expand and reorganize the baseline into executable working procedures and traceability; they are not the historical wording and do not replace, renumber or silently redefine the T-series. D34–D39 elaborate the later cross-cutting additions. The external worksheet file/path has not been linked; the supplied source text is preserved in §8.3.
+**Purpose and provenance:** The owner-supplied original acceptance cases **E5-L1-T01…T33** are recorded in §8.3 and retain their original IDs and six groupings. The procedures in this subsection are a separate **engineering elaboration series, E5-L1-D01…D39**. They expand and reorganize the baseline into executable working procedures and traceability; they are not the historical wording and do not replace, renumber or silently redefine the T-series. D34–D39 elaborate the later cross-cutting additions. The external worksheet file/path has not been linked; the supplied source text is preserved in §8.3.
 
 **T-series to D-series reconciliation:** The D-series elaborates the original T-series and subsequent additions. The relationship is many-to-many where the detailed procedure separates concerns or adds integration depth; it is not an assertion that every pair is textually identical.
 
