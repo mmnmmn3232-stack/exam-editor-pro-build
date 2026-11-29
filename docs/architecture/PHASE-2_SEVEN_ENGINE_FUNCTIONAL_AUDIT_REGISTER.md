@@ -986,9 +986,9 @@ These C1–C4 names and boundaries supersede the conflicting six-domain C1–C6 
 - C1 owns text editing/insertion orchestration only; it delegates formula semantics to C2, equation semantics to C3 and scientific validation to C4.
 - C1 acceptance tests C1-T01…C1-T10 are approved, with C1-T11…C1-T15 added for performance, responsiveness and mobile usability. Their exact measurable thresholds and reference devices must be finalized before execution evidence can be judged.
 
-### C1 — detailed functional specification (proposal for owner review) — 2026-11-29
+### C1 — detailed functional specification (owner-approved) — 2026-11-29
 
-**Status:** This proposal elaborates the already owner-approved C1 hybrid-editor direction and C1-T01…C1-T15 test baseline in §8.0-F/G. The detailed interaction contract and expected outcomes below are submitted for owner review. Approval remains specification-level only; no implementation, execution, CI or device evidence is implied. No E5 maturity level is assigned here.
+**Status:** The owner approved this detailed C1 Chemical Editor specification and C1-T01…C1-T15 acceptance-test elaboration on 2026-11-29. Approval is specification-level only; implementation, test authoring/execution, CI and device/PDF/print verification remain separate and unverified. The previously approved hybrid-editor direction and baseline test identifiers are preserved. No E5 maturity level is assigned here.
 
 #### 1. Purpose and ownership
 
@@ -1057,7 +1057,7 @@ C1 does not own:
 
 #### 7. C1 acceptance suite — detailed expected outcomes proposed
 
-The C1-T01…C1-T15 identifiers are the already approved test baseline. The following elaboration is proposed for owner approval; measurable performance thresholds and reference devices remain open until a baseline is collected.
+The C1-T01…C1-T15 identifiers and their detailed expected outcomes below are owner-approved as the component acceptance-test specification. Measurable performance thresholds and reference devices remain open until a baseline is collected. Approval is not execution evidence.
 
 | Test | Proposed verification |
 |---|---|
@@ -1077,7 +1077,7 @@ The C1-T01…C1-T15 identifiers are the already approved test baseline. The foll
 | C1-T14 | Exercise repeated insertion/edit/reopen/undo/redo/copy operations; verify stable identities, correct anchors and no duplicate/orphaned objects. |
 | C1-T15 | Measure primary-editor responsiveness, specialist open/return latency and common editing operations on named representative Android devices; freeze thresholds only after baseline measurement. |
 
-**Acceptance rule:** Each test must have concrete question/text/formula/equation fixtures, expected source and typed-object snapshots, expected command/history outcomes and applicable offline/output evidence. C1-T01…T15 remain specified as a test baseline; this detailed elaboration is proposed pending owner approval. No test is represented as authored, executed or passed.
+**Acceptance rule:** Each test must have concrete question/text/formula/equation fixtures, expected source and typed-object snapshots, expected command/history outcomes and applicable offline/output evidence. The detailed C1-T01…T15 suite is approved as a specification; test authoring, execution, CI and device evidence remain separate. No test is represented as authored, executed or passed.
 
 #### 8. Open decisions deliberately not frozen
 
@@ -2177,6 +2177,7 @@ Required audit dimensions: exam/question semantics, typed question model, questi
 | E5 L1 source reconciliation and D-series elaboration | Preserved the owner-supplied original E5-L1-T01…T33 cases in §8.3; kept T34–T39 as separate additions; assigned the distinct E5-L1-D01…D39 namespace to detailed engineering procedures; added T-to-D reconciliation and updated criterion/domain traceability. The separate external worksheet file/path remains unlinked. No execution or pass is claimed. |
 | E5 functional audit | Replaced the E5 placeholder with the detailed Chemistry Engine audit: C1–C6 responsibilities; canonical-source, offline, curriculum, Flutter/WebView and Document Core invariants; L1 foundation criteria and 39 tests; L2 complete functional scope and 70-test coverage; L3-P maturity criteria and 48 acceptance procedures; separately scoped L3-A extensions; dependency/integration matrix; L1/L2/L3 consistency review; phase boundaries and explicit evidence/closure ledger. No implementation, technology adoption, test execution or pass is claimed. |
 | E5 C4 detailed specification proposal | Added a proposed C4 Validation Engine specification covering staged validation, separate scientific status/severity, explainable findings, teacher intent and overrides, non-destructive corrections, curriculum-aware offline knowledge packs, integration boundaries and C4-T01…T20. The details and suite are pending owner review; no implementation or execution is claimed. |
+| E5 C1 specification approval | Owner approved the detailed C1 Chemical Editor specification and C1-T01…C1-T15 acceptance-test elaboration on 2026-11-29. Approval is at specification level only; implementation, test authoring/execution, CI and device/PDF/print verification remain unclaimed and separately tracked. |
 | E5 C4 specification approval | Owner approved the detailed C4 Validation Engine specification and C4-T01…T20 acceptance-test suite on 2026-11-29. Approval is at specification level only; implementation, test authoring/execution, CI and device/PDF/print verification remain unclaimed and separately tracked. |
 | E5 C3 specification approval | Owner approved the detailed C3 Equation Processor specification and C3-T01…T20 acceptance-test suite on 2026-11-29. Approval is at specification level only; implementation, test authoring/execution, CI and device/PDF/print verification remain unclaimed and separately tracked. |
 | E5 C3 detailed specification proposal | Added a proposed C3 Equation Processor specification covering typed reaction structure, separate parse/check/balance operations, coefficient-only balancing, teacher approval, redox/curriculum boundaries, diagnostics, offline/source invariants and C3-T01…T20 acceptance cases. The previously approved C3 release-one direction is preserved; the detailed proposal and test suite are marked pending owner review. No implementation or test execution is claimed. |
