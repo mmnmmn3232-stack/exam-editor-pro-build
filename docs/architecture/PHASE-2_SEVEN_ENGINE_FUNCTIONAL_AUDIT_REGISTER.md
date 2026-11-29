@@ -2089,7 +2089,7 @@ The suite contains **E5-L3-T01…E5-L3-T48**:
 
 **D. Persistence, identity and recovery**
 - **T27:** Save/reopen a large chemistry document and compare canonical semantic state.
-- **T28:** Save/restore a document containing all C1–C6 domains and verify every domain and cross-reference.
+- **T28:** Save/restore a document containing all current approved C1–C4 release-one object types and verify every in-scope domain and cross-reference. Include L3-A specialist types only if the relevant extension has been separately approved.
 - **T29:** Copy/move related chemical components and verify identity regeneration/reference integrity without collisions.
 - **T30:** Undo/redo compound operations and compare each restored state to its expected canonical snapshot.
 - **T31:** Interrupt the application during editing; recover the last valid accepted state under Document Core guarantees.
@@ -2102,20 +2102,20 @@ The suite contains **E5-L3-T01…E5-L3-T48**:
 - **T36:** Exercise supported screen sizes/orientations; editing tools and content remain usable.
 - **T37:** Exercise supported Android versions; core behavior and serialization remain consistent.
 - **T38:** Execute required authoring/validation/rendering workflows offline.
-- **T39:** Export complex chemical documents to PDF and compare against approved semantic/visual fixtures.
-- **T40:** Print across supported page sizes; no clipping or missing chemical symbols/components.
+- **T39:** Export complex formula/equation-rich release-one documents to PDF and compare against approved semantic/visual fixtures; specialist structures/apparatus/quantitative output is excluded unless separately approved.
+- **T40:** Print current formula/equation question content across supported page sizes; no clipping or missing chemical symbols/components. Specialist extension output is not an L3-P gate.
 - **T41:** Repeat export of identical canonical input; output remains deterministic within documented renderer tolerances.
 - **T42:** Run full L1/L2 regression after an engine update; no previously accepted behavior regresses.
 
 **F. Maintenance, extension and fault isolation**
 - **T43:** Add a supported element/rule without unjustified changes to the core model.
 - **T44:** Update a chemical reference-data version and preserve old-document interpretation.
-- **T45:** Add a new chemical content subtype through declared contracts without breaking existing domains.
+- **T45:** Add a new content subtype only as a conditional extensibility test after its scope is separately approved; it is not a mandatory L3-P gate for an unapproved L3-A extension.
 - **T46:** Open/edit prior-version documents under the compatibility/migration policy.
 - **T47:** Fail an auxiliary renderer/service; isolate failure and preserve Document Core and canonical E5 source.
 - **T48:** Verify diagnostics contain sufficient technical context to reproduce and resolve the failure without exposing inappropriate user content.
 
-**L3 test status:** Procedures and expected outcomes are specified; no execution or pass is implied. Before release acceptance, define representative fixture sizes, target devices, measurement method and numeric budgets from baseline/PoC evidence. The thresholds must be frozen and traceable before the tests are used as a release gate.
+**L3 test status and scope boundary:** Procedures and expected outcomes are specified; no execution or pass is implied. The suite contains both L3-P maturity tests for current release-one C1–C4 capabilities and historical tests that exercise unapproved specialist domains. T04–T05, T14–T18 and T21–T22 are L3-A candidates and are not L3-P gates unless their respective extensions receive separate approval. T10 is applicable only if the relevant notation is evidenced in the approved curriculum corpus; T28, T39–T40 and T45 are restricted as described in §8.14.7. Before L3-P release acceptance, define representative fixture sizes, target devices, measurement method and numeric budgets from baseline/PoC evidence. The thresholds must be frozen and traceable before applicable tests are used as a release gate.
 
 ### L3-A advanced extensions — separate scope
 
@@ -2511,24 +2511,24 @@ L2 closes only when: (1) all approved F1–F4 capabilities across current C1–C
 
 | L3 criterion | Primary tests | Supporting tests |
 |---|---|---|
-| C01 — Performance | T01–T08, T35 | T06, T35–T38 |
-| C02 — Scalability | T01–T06, T21–T24 | T27–T28, T35–T36 |
+| C01 — Performance | T01–T03, T06–T08, T35 | T06–T08, T35–T38 |
+| C02 — Scalability | T01–T03, T06, T19–T20, T23–T24 | T27–T28 (current C1–C4 objects only), T35–T36 |
 | C03 — Stability/resource discipline | T06–T08, T31–T32, T47 | T35–T38 |
-| C04 — Chemical robustness | T09–T16 | T10–T15, T43–T46 |
-| C05 — Numerical robustness | T17–T18 | T12, T17–T18, T44 |
-| C06 — Rendering fidelity | T19–T26, T39–T41 | T01–T05, T21–T24 |
-| C07 — Advanced mixed-direction layout | T19–T20, T25 | T26, T39–T40 |
-| C08 — Lifecycle integrity | T27–T32, T47 | T29–T30, T42, T46 |
-| C09 — Persistence and migration | T27–T28, T31, T33–T34, T46 | T42, T47 |
+| C04 — Chemical robustness | T09–T13, T43–T44 | T09–T13, T43–T44; T10 only where notation is curriculum-evidenced |
+| C05 — Numerical robustness | C3 balancing cases C3-T06…T13 | E5-L3-T12 plus C3-T06…T13; advanced typed stoichiometric calculations T17–T18 are excluded from L3-P |
+| C06 — Rendering fidelity | T19–T20, T23–T26, T39–T41 | T01–T03, T19–T20, T23–T26; specialist structure/apparatus cases excluded |
+| C07 — Advanced mixed-direction layout | T19–T20, T25 | T26, T39–T40 (formula/equation content only) |
+| C08 — Lifecycle integrity | T27–T32, T47 | T29–T32, T47; T28 restricted to current C1–C4 objects |
+| C09 — Persistence and migration | T27–T28, T31, T33–T34, T46 | T28 restricted to current C1–C4 objects; T31, T33–T34, T46 |
 | C10 — Compatibility | T35–T37, T46 | T38, T42 |
-| C11 — Offline production behavior | T38 | T27–T28 |
-| C12 — Extensibility and maintenance | T43, T45 | T46 |
-| C13 — Reference-data versioning | T10, T34, T44 | T09, T17–T18 |
-| C14 — Diagnostics and recovery | T31–T32, T47–T48 | T10, T18, T33–T34 |
-| C15 — Output fidelity | T39–T41 | T19–T26 |
-| C16 — Forward compatibility | T43, T45–T46 | T33–T34, T44 |
+| C11 — Offline production behavior | T38 | T27–T28 (current C1–C4 objects only) |
+| C12 — Extensibility and maintenance | T43, conditional T45 | T46; T45 is not a gate for an unapproved subtype |
+| C13 — Reference-data versioning | T34, T44; conditional T10 | T09, T34, T44; T10 only where notation is curriculum-evidenced |
+| C14 — Diagnostics and recovery | T31–T32, T47–T48 | T31–T32, T47–T48, T33–T34 |
+| C15 — Output fidelity | T39–T41 | T19–T20, T23–T26; output fixtures restricted to current formula/equation content |
+| C16 — Forward compatibility | T43, conditional T45–T46 | T33–T34, T44; T45 conditional on separately approved subtype |
 
-**L3 evidence controls:** Performance/scalability budgets require representative fixtures and named reference devices before thresholds are frozen; rendering/output criteria require semantic and visual fixtures; migration/reference-data tests must prevent silent reinterpretation; compatibility requires a named Android/device support policy. No L3 test is marked executed or passed by this matrix.
+**L3 evidence controls:** This matrix is an L3-P map for current C1–C4 capabilities only, subject to the scope restrictions in §8.14.7. Tests requiring molecular structures, apparatus/diagrams or advanced typed quantitative chemistry are L3-A candidates, not L3-P exit gates. Performance/scalability budgets require representative fixtures and named reference devices before thresholds are frozen; rendering/output criteria require semantic and visual fixtures; migration/reference-data tests must prevent silent reinterpretation; compatibility requires a named Android/device support policy. No L3 test is marked executed or passed by this matrix.
 
 ### 8.14 Final redesign specification-audit review — 2026-11-29
 
@@ -2676,6 +2676,29 @@ The following classification resolves whether open items are current architectur
 | E3/E6 integrations | General mathematics or external asset workflow | **Conditional dependency gate** | Activate only for a separately approved release-one use case. E5-I16/E5-I15 are conditional and are not default L2 blockers. |
 
 **Disposition:** The remaining genuine release-one coverage gates are the actual Aden/Sana'a curriculum corpus, the resulting C2/C3 supported-notation and equation-class matrices, and the C4 rule inventory/source mapping. They prevent claims of complete curriculum coverage until evidenced, but do not invalidate the approved C1–C4 ownership architecture, F1–F4 allocation or L1/L2/L3 boundaries. The other listed items are explicitly classified implementation, integration, UX, L3-P measurement or conditional technology gates. No implementation or execution success is implied.
+
+#### 8.14.7 L3-P versus L3-A test-scope reconciliation
+
+**Purpose:** Ensure L3 production-maturity gates harden only the approved current C1–C4 release-one capability. The historical L3-T suite includes cases for specialist domains that §8.0-K.4 explicitly leaves as separately governed L3-A candidates; those cases must not become implicit L3-P obligations.
+
+| L3 test(s) | Current classification | L3-P applicability rule |
+|---|---|---|
+| T01–T03, T06–T08 | L3-P | Performance/scalability and stability fixtures use current formula, equation, validation and question workflows. |
+| T04–T05 | L3-A candidate | Molecular-structure and apparatus editing performance is excluded unless those extensions are separately approved. |
+| T09, T11–T13 | L3-P | Formula/reaction robustness and balancing apply to current C2/C3 scope and approved curriculum classes. |
+| T10 | Conditional L3-P | Isotope, hydrate and state notation applies only where the named textbook corpus proves the notation is in scope; otherwise it is not a required fixture. |
+| T14–T16 | L3-A candidate | Atom/bond graph and apparatus relationship validation are not current C1–C4 release-one domains. |
+| T17–T18 | L3-A candidate | Advanced typed stoichiometric/quantitative calculation engine tests are outside current L3-P; current C3 balancing robustness remains covered by C3-T06…T13. |
+| T19–T20, T23–T26 | L3-P | Rendering and layout fixtures cover current formulas/equations in Arabic/Latin question content. |
+| T21–T22 | L3-A candidate | Molecular-structure and apparatus rendering are excluded unless separately approved. |
+| T27, T29–T34 | L3-P with scope restriction | Save/restore, identity, history, recovery and migration fixtures use current formula/equation objects and shared question/document state only. |
+| T28 | L3-P with scope restriction | Verify all current approved C1–C4 release-one object types; do not require legacy structures, apparatus or quantitative models. |
+| T35–T38 | L3-P | Device, compatibility and offline tests use current L2 workflows and approved reference-device policy. |
+| T39–T41 | L3-P with scope restriction | PDF/print/determinism fixtures cover formula/equation questions; specialist outputs are excluded. |
+| T42–T44, T46–T48 | L3-P | Regression, element/rule updates, reference-data compatibility, migration, renderer isolation and diagnostics apply to current C1–C4. |
+| T45 | Conditional L3-P / L3-A | A new subtype is tested only after its scope is approved; no unapproved L3-A subtype is a mandatory production-maturity gate. |
+
+**Disposition:** The L3-P criterion matrix in §8.12 is interpreted using this classification. T04–T05, T14–T18 and T21–T22 are retained as L3-A test candidates, not L3-P exit gates. T10 and T45 are conditional as stated. T28 and T39–T41 are restricted to current release-one objects. This is a test-scope reconciliation, not approval of any L3-A extension and not evidence of L3 implementation or test execution.
 
 **Current disposition (2026-11-29):** E5 scope, dependency baseline, maturity classification and detailed C1–C4 specifications are owner-approved; the C2 specification and C2-T01…T17 expected outcomes were explicitly approved by the owner on 2026-11-29. The former C2-approval blocker and the F1–F4 allocation discrepancy are closed. The legacy D/T-series scope reconciliation is recorded in §8.14.5 and remaining open decisions are classified in §8.14.6. Actual curriculum fixture coverage for both Aden and Sana'a, final C2/C3 supported-content matrices, the C4 rule inventory/source map, and implementation/integration exit evidence remain to be established. The E5 specification audit remains **OPEN — final traceability and evidence reconciliation pending**. Implementation and execution-evidence closure also remain **OPEN**, separately.
 
