@@ -1581,3 +1581,22 @@ No chemistry PoC execution, offline runtime result, Android release verification
 - Technology selection and chemistry PoC: **DEFERRED to the planned technology-evaluation gate**.
 - E5 production implementation: **NOT STARTED / Phase 3**.
 - No application source, dependency, template, workflow, branch, PR or issue was changed by this audit update.
+
+
+### 36.7 Owner decision — E5 L1/L2/L3 boundaries approved (2026-11-29)
+
+The owner explicitly approved the proposed allocation of all six E5 responsibility domains across the three D maturity levels:
+
+- **L1 — Foundation & Architecture:** establish the architecture, canonical models, validation contracts, editor/rendering separation and cross-system integration contracts for **all C1–C6**. No complete domain is excluded from L1 architecture.
+- **L2 — Complete Current Capabilities:** complete the currently approved, curriculum-verified functionality of **all C1–C6** for the Yemeni curriculum through Grade 9. No complete domain is moved out of L2. The exact feature inventory remains controlled by authoritative textbook and curriculum evidence; unverified proposed features are not automatically committed.
+- **L3 — Engineering Maturity & Future Readiness:** improve reliability, performance, diagnostics, compatibility, extensibility and future curriculum readiness across the six domains without using L3 to postpone current capabilities committed to L2.
+
+**Binding interpretation and phase boundary**
+- C1–C6 remain responsibility domains within one E5 engine, not six independent editors or packages.
+- This decision follows the D interpretation recorded in Section 35.2: L1/L2/L3 are engine-level maturity levels, not project phases, and do not reorder engine waves or dependencies.
+- During Phase 2, E5 work remains research, architecture/contracts, curriculum traceability, technology evaluation, bounded PoCs, test specifications and evidence/disposition. This approval does not authorize production implementation.
+- Production implementation and functional acceptance of E5 remain in Phase 3, after the required project-phase entry gates. Phase 2.5 remains canceled and is not reinstated.
+- No chemistry library is selected by this decision. The renderer shortlist and technology-evaluation gates in Section 36.5 remain unchanged.
+- Curriculum evidence gaps for C3, C4 and C5 remain open; the owner approval of the level allocation does not convert unverified curriculum claims into requirements.
+
+**Disposition:** E5 L1/L2/L3 responsibility allocation is **OWNER-APPROVED**. The detailed curriculum-to-feature matrix, technology selection, PoC evidence and production implementation remain open at their assigned gates. No application code, dependencies, workflows, branch refs, PRs or issues were changed by this decision.
