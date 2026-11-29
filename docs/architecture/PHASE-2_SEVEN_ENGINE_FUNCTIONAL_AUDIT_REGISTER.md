@@ -1519,6 +1519,7 @@ Coverage labels: **D** = direct domain test; **C** = shared contract/cross-cutti
 | T59 | Cross | Insert/reuse/remove external image references. | E5 stores references; E6 owns payload and lifecycle. |
 | T60 | Cross | Insert/reorder chemical content across multiple questions. | E7 retains identity, marks, numbering and ordering. |
 | T61 | Cross | Export representative formulas/reactions/structures/diagrams/quantities. | PDF preserves semantic content, glyphs and layout. |
+| T62 | Cross | Parent integration test covering Flutter host lifecycle, offline operation and curriculum path/coverage; execute the applicable subcases below. | All applicable T62 subcases pass; no combined parent pass is claimed if any required subcase is unexecuted. |
 | T62-A | Cross | Exercise E5 host lifecycle inside Flutter. | Flutter remains application foundation and lifecycle owner. |
 | T62-B | Cross | Disable network and run local create/edit/validate/preview/save/restore. | Core authoring workflows do not require live network. |
 | T62-C | Cross | Select curriculum/edition/year/track and filter topics. | Metadata changes availability; no engine forks or destructive deletion. |
