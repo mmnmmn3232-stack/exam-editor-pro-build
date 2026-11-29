@@ -415,5 +415,18 @@ The owner approved the E4 functional responsibility map and its L1/L2/L3 boundar
 ### Excluded from pre-launch scope
 Loci, theorem/proof automation, CAD workflows and projective/non-Euclidean systems are not part of the first-release E4 scope. L3 is not a parking area for unapproved features.
 
+### L1/L2/L3 acceptance specification update (2026-11-29)
+
+The controlling E4 research specification now contains detailed completion criteria and test procedures:
+- L1: 16 completion criteria and 15 architecture/contract acceptance tests.
+- L2: 18 completion criteria and 24 operational 2D acceptance tests.
+- L3: 13 maturity/future-readiness criteria and 13 acceptance tests.
+- Each level has a separate exit rule; evidence states distinguish specified, authored, executed, CI-verified, manually verified and device/PDF/print-verified.
+- Performance thresholds are intentionally not invented. Phase 2 must derive candidate thresholds from named-device/fixture baselines and obtain owner approval before Phase 3 release testing.
+- L2 production implementation and L3 hardening remain Phase 3 deliverables. The current update does not move implementation into Phase 2.
+- The L3 3D check remains non-operational architecture/schema verification only.
+
+Detailed procedures and expected results are in `docs/architecture/PHASE-2_GEOMETRY_ENGINE_RESEARCH.md`; the unified record now summarizes the same gates in `docs/architecture/PHASE-2_SEVEN_ENGINE_FUNCTIONAL_AUDIT_REGISTER.md`.
+
 ### Progress classification
-Functional scope and level boundaries: **owner-approved and documented**. E4 research/Phase 2 closure: **OPEN**. No package adoption, production implementation, executed test pass, Android/device verification or PDF/print acceptance is claimed by this update. Remaining work is detailed contract/test evidence, technology/license/SDK evaluation, execution of required tests and owner acceptance under the existing Phase 2 gates.
+Functional scope, responsibility ownership and L1/L2/L3 boundaries: **owner-approved**. Detailed completion criteria and expected acceptance outcomes: **specified and documented**. Executable test authoring/execution, technology/license/SDK evaluation, candidate/PoC evidence and final Phase 2 owner acceptance: **OPEN**. No production implementation, package adoption, executed test pass, Android/device verification or PDF/print acceptance is claimed by this update.
