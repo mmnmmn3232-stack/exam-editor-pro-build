@@ -1811,10 +1811,10 @@ E5 may expose typed chemical content, dimensions, validation results and rendera
 ## 8.2 Governing E5 architecture and invariants
 
 1. **Structured source is canonical.** Chemical content must remain a typed, semantically meaningful model. SVG, HTML, Canvas output, WebView DOM or bitmap output may be derived presentation, never the sole source of truth.
-2. **Domain-specific models over shared foundations.** C1–C6 may share identity, metadata, validation, versioning and lifecycle primitives, but each domain retains the specialized model it needs. Do not flatten all chemical content into one generic object.
+2. **Current C1–C4 models over shared foundations.** The current redesign assigns authoring orchestration to C1, formula semantics to C2, equation/reaction semantics to C3 and scientific validation to C4. These components may share identity, metadata, versioning and lifecycle primitives without merging their canonical models. Specialized molecular-structure, apparatus/diagram and advanced quantitative models are not current release-one components; they remain separately governed L3-A candidates.
 3. **Source/presentation separation.** Editing, validation, serialization and recovery operate on structured chemical source. Renderers are replaceable projections of that source.
 4. **Teacher-authored intent is preserved.** An intentionally unbalanced or chemically incorrect equation may be authored as an exam prompt. Validation reports the condition; it must not silently rewrite or reject teacher intent.
-5. **Stable identity and relationships.** Atoms, bonds, formula groups, reaction participants, apparatus components and embedded objects require stable identities/references where needed. Copy, move, delete, undo and redo must preserve or deliberately regenerate identities according to documented rules.
+5. **Stable identity and relationships.** Current formula groups, reaction participants, embedded formula/equation objects and question anchors require stable identities/references where needed. Copy, move, delete, undo and redo must preserve or deliberately regenerate identities according to documented rules. Atom/bond graphs and apparatus-component relationships apply only if their separate L3-A extensions are approved.
 6. **Offline-first operation.** Core authoring, validation and rendering must work without a network connection after installation. Required reference data must be available locally and versioned.
 7. **Non-destructive compatibility.** Legacy content and prior model versions must not be silently reinterpreted, rescaled or destructively migrated.
 8. **Document Core authority.** E5 proposes typed changes and reports domain validation. Document Core alone makes the final document-state acceptance decision.
@@ -1823,9 +1823,9 @@ E5 may expose typed chemical content, dimensions, validation results and rendera
 11. **No duplicate mathematics engine.** E5 owns chemical meaning and stoichiometric logic; E3 owns general mathematical operations. Their boundary is contractual.
 12. **Curriculum-aware, not curriculum-forked.** The model supports the unified Yemeni multi-track curriculum through metadata for curriculum, edition and year. Track exclusions affect availability within an exam scope; they do not delete shared reference content or require duplicated engine implementations.
 
-## 8.3 Level 1 — Foundation & Architecture
+## 8.3 Historical Level 1 — Foundation & Architecture (superseded by §8.0-K.2)
 
-**Classification:** L1 specification was owner-approved in the audit discussion. Its execution and test evidence remain unverified.  
+**Status:** This section preserves the former six-domain L1 baseline and its original test-source context. It is historical/non-controlling wherever it conflicts with the owner-approved current C1–C4 L1 definition and exit gate in §8.0-K.2. Its execution and test evidence remain unverified.  
 **Purpose:** Establish the minimum semantic models, contracts, validation boundaries, serialization and integration foundations required before full functional implementation.
 
 ### L1 completion criteria
@@ -1907,9 +1907,9 @@ The L1 acceptance suite has two clearly separated layers:
 
 L1 specification is complete when the eight criteria, models, contracts and applicable test procedures are reviewed and accepted. L1 execution closure is a separate later gate: foundational implementation must pass the applicable model, contract, round-trip, recovery and integration tests, with critical/high-severity foundation defects resolved. L1 does not require all L2 chemistry features to be implemented.
 
-## 8.4 Level 2 — Complete Current Capabilities
+## 8.4 Historical Level 2 scope and test proposal (superseded by §8.0-K.3 and §8.14.5)
 
-**Classification:** Detailed functional scope and acceptance coverage were reviewed. On 2026-11-29, the owner explicitly approved the detailed L2 specification, including the individual working test procedures, traceability matrices and operational exit gate. This approval is specification-level only; implementation and execution evidence remain separate.  
+**Status:** This section preserves the former six-domain L2 scope, tests and acceptance language. It is historical/non-controlling wherever it conflicts with the owner-approved current F1–F4/C1–C4 L2 scope and the explicit test-family reclassification in §8.14.5. The legacy T-series is retained for traceability; it does not make every former C1–C6 domain a current release-one requirement. All approvals remain specification-level only; implementation and execution evidence remain separate.  
 **Purpose:** Deliver the complete chemistry authoring capabilities required for the target educational scope, rather than a notation renderer alone.
 
 ### L2 functional scope and completion criteria
@@ -2002,15 +2002,15 @@ The detailed suite contains **E5-L2-T01…E5-L2-T70**:
 
 ### L2 exit rule
 
-L2 may close only when all approved in-scope C1–C6 capabilities are implemented; all applicable tests pass; chemical and quantitative results match documented reference cases; full editing/history lifecycle works; Document Core save/restore and migration are verified; required E1/E2/E3/E6/E7 and PDF & Print integration is verified; mixed RTL/LTR and offline cases pass; no critical/high-severity defect prevents correct educational use; and deferred work is explicitly recorded. Unexecuted tests are not passes. Non-applicable tests require a documented rationale.
+L2 may close only when all approved F1–F4 capabilities across current C1–C4 are implemented; all applicable current L2 tests pass; formula/reaction and scientific-validation behavior matches approved curriculum fixtures; full question/object editing and history lifecycle works; Document Core save/restore and migration are verified; mandatory E1/E2/E7, Document Core, Command & History, Persistence, curriculum-data and PDF & Print integration is verified; E3/E6 are included only when separately approved use cases require them; mixed RTL/LTR and offline cases pass; both Aden and Sana'a Grades 1–9 curriculum coverage is evidenced against named editions/years; no critical/high-severity defect prevents correct educational use; and deferred L3-A work is explicitly recorded. Unexecuted tests are not passes. Non-applicable and conditional tests require a documented rationale.
 
 ### L2 curriculum boundary
 
-The initial functional target is the agreed Aden curriculum through Grade 9, while the architecture supports the unified Yemeni multi-track curriculum (including other tracks, editions and years) through metadata and curriculum data, not separate engine forks. The final feature/content matrix must be derived from the actual target textbook editions and curriculum mapping. L2 is not a requirement to implement all university chemistry.
+The current release-one target covers the approved Aden and Sana'a curriculum tracks for Grades 1–9, with applicable textbook editions and school years represented through curriculum metadata and local data, not separate engine forks. The final feature/content matrix must be derived from actual named textbook editions and curriculum mapping for each track. Missing source editions or uncertain topic mappings remain explicit coverage gaps; they must not be silently counted as covered. L2 is not a requirement to implement all university chemistry.
 
-## 8.5 Level 3 — Engineering Maturity & Future Readiness
+## 8.5 Historical Level 3 — Engineering Maturity & Future Readiness (current boundaries in §8.0-K.4)
 
-**Classification:** The L3-P maturity and traceability proposal was explicitly owner-approved on 2026-11-29. Execution evidence remains unverified. L3-A operational extensions have no implementation approval.  
+**Status:** This section preserves the former six-domain L3 ownership and test taxonomy. The owner-approved current L3-P/L3-A classification in §8.0-K.4 controls wherever the historical C1–C6 rows conflict. L3-P maturity and traceability remain approved at specification level only; execution evidence is unverified. L3-A operational extensions have no implementation approval.  
 **Target phase:** Phase 3 for planning and implementation, consistent with the register's governing phase rule. Architectural requirements must be considered during Phase 2.  
 **Purpose:** Harden the complete L2 engine for production use and provide controlled extension points. L3 must not become a parking area for missing L2 essentials.
 
@@ -2484,26 +2484,26 @@ No legacy T-series item substitutes for the detailed C1-T/C2-T/C3-T/C4-T suites.
 
 | Requirement | Primary tests | Coverage rule |
 |---|---|---|
-| X01 — Complete editing lifecycle | T06, T23, T29–T31, T48–T54, T67 | T67 uses a separate lifecycle fixture for each C1–C5 object type. |
-| X02 — Stable identity/references | T06, T20, T30–T31, T50–T52, T68 | Verify copy identity regeneration and dependent-reference handling. |
-| X03 — Undo/Redo | Applicable operations in T01–T66; T67, T69 | Every reversible mutation uses the shared history contract. |
-| X04 — Save/restore/migration | T54, T58, T63, T67, T70 | Include per-domain round trips and Core-owned migration. |
-| X05 — RTL/LTR and layout | T43–T54, T55–T56, T61 | Include Arabic, Latin, numerals, punctuation and chemical notation. |
-| X06 — Offline operation | T62-B | Required reference data and core workflows are local after installation. |
-| X07 — Curriculum and target content | T62-C, T62-D | Separate path selection from proof of actual textbook coverage. |
-| X08 — Diagnostics/recovery | T07, T16, T19, T42, T66, T70 | Distinguish invalid, unsupported, ambiguous and renderer/service failures. |
-| X09 — Output integrity | T54, T61 | Use semantic and visual reference fixtures. |
-| X10 — Cross-domain consistency | T57, T64–T65, T67 | Verify shared chemical meaning without merging specialized domain models. |
+| X01 — Complete editing lifecycle | T06, T43–T44, T48–T54, T67, T69–T70 | Separate fixtures for formula objects, reaction objects and their in-question lifecycle; exclude structure/apparatus/typed-quantity objects. |
+| X02 — Stable identity/references | T06, in-scope portions of T50–T52, T63, T67–T70 | Verify formula/reaction copy identity, question anchors and dependent-reference handling; T68 specialist atom/bond/connector graph cases are excluded. |
+| X03 — Undo/Redo | Applicable in-scope operations in T01–T16, T43–T44, T48–T54, T58, T60, T63, T66–T67, T69–T70 | Every reversible current L2 mutation uses the shared history contract; specialist L3-A cases do not become L2 gates. |
+| X04 — Save/restore/migration | In-scope portions of T54, T58, T63, T67, T70 | Include formula/reaction round trips, Core-owned migration and teacher-intent/provenance preservation. |
+| X05 — RTL/LTR and layout | In-scope portions of T43–T44, T48–T54, T55–T56, T60–T61 | Include Arabic, Latin, numerals, punctuation and formula/equation notation in question text. |
+| X06 — Offline operation | T62-A, T62-B and applicable C1–C4 offline cases | Required authoring and validation data are local after installation; no live network dependency. |
+| X07 — Curriculum and target content | T62-C, T62-D | Cover both Aden and Sana'a tracks, Grades 1–9, named editions/years and explicit exclusions; path selection alone is not coverage evidence. |
+| X08 — Diagnostics/recovery | T07, T16, T66, T70 and C4-T01…T20 | Distinguish malformed, unsupported, ambiguous, scientifically incorrect and renderer/service failure states. |
+| X09 — Output integrity | In-scope portions of T54 and T61; E5-I14 | Semantic and visual fixtures for formulas, equations and mixed question text; specialist outputs remain L3-A. |
+| X10 — Cross-domain consistency | In-scope formula/reaction portions of T64, T67 and E5-I06/I17 | Verify shared meaning between C2 formulas and C3 reaction participants without importing structure/quantitative engines; T57/T65 remain conditional or excluded. |
 
 **Coverage interpretation:** Direct component tests establish current domain behavior. Supporting legacy cases establish only the explicitly retained in-scope behavior or shared contracts; they cannot replace direct C1–C4 tests. For the T-series, lifecycle subcases apply only to current L2 formula/equation objects and their embedded question workflows. Structure, apparatus and typed quantitative object cases are excluded from current L2 unless a separate scope decision is recorded. A single happy-path fixture is insufficient to close a domain.
 
 #### D. L2 exit gate — operational interpretation
 
-L2 closes only when: (1) all approved in-scope C1–C6 capabilities are implemented and traceable; (2) chemical validation and teacher-authored incorrect examples behave correctly; (3) structures and diagrams are genuinely structured/editable; (4) quantitative outputs match an independent reference corpus and preserve units/precision; (5) full editing/history lifecycle works per applicable domain; (6) Document Core save/restore/migration and canonical acceptance are verified; (7) E1/E2/E3/E6/E7 and PDF & Print contracts are integrated; (8) mixed RTL/LTR, offline and curriculum cases pass; (9) the Aden-through-Grade-9 content matrix is complete against approved textbook editions; (10) all applicable tests pass with evidence and non-applicable tests have rationale; and (11) no critical/high-severity defect blocks correct educational use.
+L2 closes only when: (1) all approved F1–F4 capabilities across current C1–C4 are implemented and traceable; (2) chemistry validation and teacher-authored incorrect/intentional examples behave correctly; (3) formula and equation source, editing, lifecycle and canonical recovery are correct; (4) no molecular-structure editor, apparatus/diagram editor or advanced typed-quantitative engine is assumed as a current L2 requirement; (5) the complete applicable question/object lifecycle works through shared services; (6) Document Core save/restore/migration and canonical acceptance are verified; (7) mandatory E1/E2/E7, Document Core, Command & History, Persistence, curriculum-data and PDF & Print contracts are integrated, while E3/E6 remain conditional unless a use case is separately approved; (8) mixed RTL/LTR and offline cases pass; (9) the Grades 1–9 curriculum matrix is evidenced for both approved Aden and Sana'a tracks against named textbook editions/years; (10) all applicable current L2 tests pass with evidence and non-applicable/conditional tests have rationale; and (11) no critical/high-severity defect blocks correct educational use.
 
-**Explicit non-gates:** Operational advanced 3D, advanced chemical simulation and specialist analysis are not blanket L2 requirements. They remain separately scoped L3-A extensions. No chemical library, CAS or WebView is selected here. Performance budgets requiring target-device baselines remain governed by L3.
+**Explicit non-gates:** Operational molecular structures/3D, apparatus and experiment-diagram editors, advanced typed quantitative chemistry, simulation and specialist analysis are not current L2 requirements. They remain separately scoped L3-A candidates. E3 and E6 are conditional dependencies, not default L2 gates. No chemical library, CAS or WebView is selected here. Performance budgets requiring target-device baselines remain governed by L3.
 
-**L2 status after owner approval (2026-11-29):** The 70-test working suite, traceability matrices and operational exit gate are owner-approved as specification. No implementation or test pass is claimed.
+**Legacy L2 status:** The former 70-test working suite and its historical six-domain traceability were approved as specification material, not as a statement that every old C1–C6 capability remains in current L2. Current applicability is governed by §8.14.5. No implementation or test pass is claimed.
 
 ### 8.12 E5-L3 — Criterion-to-test traceability
 
