@@ -986,6 +986,108 @@ These C1–C4 names and boundaries supersede the conflicting six-domain C1–C6 
 - C1 owns text editing/insertion orchestration only; it delegates formula semantics to C2, equation semantics to C3 and scientific validation to C4.
 - C1 acceptance tests C1-T01…C1-T10 are approved, with C1-T11…C1-T15 added for performance, responsiveness and mobile usability. Their exact measurable thresholds and reference devices must be finalized before execution evidence can be judged.
 
+### C1 — detailed functional specification (proposal for owner review) — 2026-11-29
+
+**Status:** This proposal elaborates the already owner-approved C1 hybrid-editor direction and C1-T01…C1-T15 test baseline in §8.0-F/G. The detailed interaction contract and expected outcomes below are submitted for owner review. Approval remains specification-level only; no implementation, execution, CI or device evidence is implied. No E5 maturity level is assigned here.
+
+#### 1. Purpose and ownership
+
+C1 — Chemical Editor provides the teacher-facing authoring workflow for chemistry questions. It coordinates one primary question-editing surface, inline insertion/editing of supported chemical objects, and an optional specialist editing surface when a task benefits from it.
+
+C1 owns:
+- The chemistry authoring interaction and orchestration between the primary question editor and specialist chemical editing surfaces.
+- Entry, selection, insertion, replacement, reopening and editing workflows for typed chemical objects within question content.
+- The inline insertion anchor/placeholder and the hand-off between surrounding question content and a chemical object.
+- Contextual access to C2 formula operations, C3 equation operations and C4 validation findings.
+- A consistent preview/confirm/cancel interaction for domain edits, while routing accepted changes through shared document commands.
+- Preservation of the teacher's authored question and explicit decisions when diagnostics are shown.
+
+C1 does not own:
+- General text source semantics, Arabic shaping, bidi ordering, typography, caret/selection internals or general text layout (E2).
+- Formula parsing, formula structure, element/group/subscript/superscript/charge semantics (C2).
+- Equation parsing, reaction structure, conservation checks or automatic balancing (C3).
+- Scientific validation rules, diagnostic classification or chemistry knowledge packs (C4).
+- Page coordinates, canvas gestures or page flow (E1/E7); asset payload lifecycle (E6); general mathematics (E3).
+- Canonical document acceptance, durable persistence, history coordination or PDF/print generation (Document Core, Persistence, Command & History and PDF & Print).
+
+#### 2. Primary editor and specialist-surface policy
+
+- The default workflow is one primary question editor in which the teacher writes the complete question, including ordinary Arabic/Latin text.
+- Supported formulas and equations are inserted as typed inline chemical objects at the teacher-selected insertion point. They must behave as part of the question's logical content, not as unrelated floating screenshots.
+- The primary editor remains the normal entry point. A specialist chemical surface is optional and invoked only when a supported operation requires a richer editing interaction.
+- Opening a specialist surface must preserve the current question, insertion anchor, selected chemical object and surrounding text. Returning from it restores the teacher to the appropriate context.
+- The specialist surface is replaceable; it cannot become a second canonical editor or own document state.
+- Unsupported chemical content remains writable as ordinary text. C1 must not force conversion to a structured object or block question authoring because a specialist tool cannot analyze it.
+- The interface must distinguish text-authored chemistry from structured C2/C3 objects where needed, without silently changing or discarding either representation.
+
+#### 3. Typed insertion and delegated operations
+
+- Formula insertion/editing is requested from C2; C1 hosts the interaction and embeds the returned typed formula object.
+- Equation insertion/editing is requested from C3; C1 hosts the interaction and embeds the returned typed equation object.
+- C4 validation is invoked against supported typed content and returns findings for presentation. C1 displays findings and teacher actions but does not reinterpret scientific rules.
+- C1 may request revalidation after an accepted edit; it must not mutate formula/equation models to satisfy a finding.
+- Replacing an existing chemical object requires an explicit teacher action and must preserve stable object identity where the shared model/history contract permits.
+- Insertion, replacement, accepted specialist edits and accepted corrections are submitted as logical document-change intents through Command & History and Document Core. C1 never writes directly to Persistence or canonical document state.
+
+#### 4. Mixed text, inline behavior and presentation hand-off
+
+- E2 remains the authority for surrounding text, Arabic shaping, bidi and text layout. C1 supplies typed inline-object boundaries/representations and consumes E2's text-layout integration contract.
+- Inline chemical objects must retain their internal semantic order and must not be corrupted by surrounding RTL/LTR reordering.
+- The visual representation may be rendered by a replaceable chemical renderer, but the typed C2/C3 source remains canonical.
+- Selection and editing affordances must identify whether the teacher selected surrounding text or a chemical object; actions must route to the correct owner.
+- C1 may expose object dimensions and baseline/alignment metadata required by E2/E1, but does not define page coordinates or general typography.
+- Editor-only controls, selection decorations and specialist UI must not appear in final PDF/print output. PDF & Print consumes accepted semantic content through its own output contract.
+
+#### 5. Preview, validation and teacher control
+
+- Specialist edits and proposed corrections are previewed before acceptance where the operation can materially change existing content.
+- Cancel/reject leaves the previously accepted question and chemical object unchanged.
+- A C4 warning or confirmed scientific-error finding does not block ordinary authoring or silently remove content.
+- The teacher may mark an error intentional for assessment or explicitly continue despite a warning; C1 presents these as distinct actions and routes the decision to the shared auditable decision/history path.
+- Accepting a C4 correction is an explicit edit routed through C1 and shared commands. The correction remains a proposal until the teacher accepts it.
+- C1 must retain the ability to author deliberately incorrect formulas/equations and unsupported chemistry as educational question content.
+
+#### 6. Offline, lifecycle and recovery
+
+- The primary authoring workflow, supported C2/C3 specialist operations, C4 local validation, preview, save/restore and editing context recovery work without network access after installation.
+- Opening/closing a specialist surface, switching between text and chemical objects, or receiving a validation result must not lose uncommitted teacher text.
+- A committed compound operation should be one logical undo/redo unit where the shared command contract defines it as such; transient previews and cancelled operations must not enter history.
+- Save/restore must preserve question text, typed chemical objects, their order/anchors, stable identities, teacher-intent decisions and the necessary model/rule provenance.
+- Renderer or specialist-surface failure must not destroy canonical source. C1 must retain or restore the editable source and report the presentation failure clearly.
+
+#### 7. C1 acceptance suite — detailed expected outcomes proposed
+
+The C1-T01…C1-T15 identifiers are the already approved test baseline. The following elaboration is proposed for owner approval; measurable performance thresholds and reference devices remain open until a baseline is collected.
+
+| Test | Proposed verification |
+|---|---|
+| C1-T01 | Create a chemistry question in the single primary editor using ordinary Arabic/Latin text; verify E2 retains editable source and C1 does not duplicate text authority. |
+| C1-T02 | Insert a supported C2 formula at a selected text anchor; verify typed structure, insertion order and surrounding text are preserved. |
+| C1-T03 | Insert a supported C3 equation inline; verify equation semantics remain C3-owned and the surrounding question remains editable. |
+| C1-T04 | Reopen and edit an existing formula through C2; verify explicit replacement/acceptance and no loss of unrelated question content. |
+| C1-T05 | Reopen and edit an existing equation through C3; verify participants/source and teacher-authored intent are preserved unless explicitly changed. |
+| C1-T06 | Open the optional specialist surface and return; verify text, selection, insertion anchor and chemical-object identity are restored. |
+| C1-T07 | Cancel a specialist edit or replacement; verify the accepted document state and history remain unchanged. |
+| C1-T08 | Display C4 findings inline/in context; verify C1 presents status/severity and routes actions without owning or altering validation rules. |
+| C1-T09 | Keep an intentionally incorrect or unbalanced object and record the teacher's intentional/continue decision distinctly; verify authoring is not blocked. |
+| C1-T10 | Accept a teacher-approved correction or specialist edit through the shared command path; verify one logical reversible change and Document Core acceptance. |
+| C1-T11 | Author, insert, edit, preview and save/restore representative supported content with network disabled. |
+| C1-T12 | Mix Arabic/Latin text, punctuation, numerals and inline formulas/equations; verify E2 owns bidi/shaping and chemical internal order is preserved. |
+| C1-T13 | Force specialist-surface or renderer failure; verify canonical source remains recoverable and the failure is reported without data loss. |
+| C1-T14 | Exercise repeated insertion/edit/reopen/undo/redo/copy operations; verify stable identities, correct anchors and no duplicate/orphaned objects. |
+| C1-T15 | Measure primary-editor responsiveness, specialist open/return latency and common editing operations on named representative Android devices; freeze thresholds only after baseline measurement. |
+
+**Acceptance rule:** Each test must have concrete question/text/formula/equation fixtures, expected source and typed-object snapshots, expected command/history outcomes and applicable offline/output evidence. C1-T01…T15 remain specified as a test baseline; this detailed elaboration is proposed pending owner approval. No test is represented as authored, executed or passed.
+
+#### 8. Open decisions deliberately not frozen
+
+- Exact UI layout and specialist-surface interaction pattern, subject to the approved single-primary-editor principle.
+- Measured performance budgets and named reference Android devices.
+- Exact inline object sizing/baseline contract with E2 and E1, using their approved shared units/metrics.
+- Exact keyboard/toolbar shortcuts and accessibility affordances.
+- The precise atomic grouping of compound edits under Command & History.
+- Renderer/specialist technology and licensing; no library, WebView package or editor technology is selected by this specification.
+
 **C2 — Formula Processor**
 - Support for positive and negative ions and electrical charges is included from the first release, including charges with magnitude greater than one.
 - Preserve the structural distinction between subscripts (atom/group counts) and superscripts (ionic charge), including their coexistence, parentheses and polyatomic groups.
