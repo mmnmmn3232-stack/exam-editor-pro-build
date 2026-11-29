@@ -40,7 +40,7 @@ Each engine entry must contain:
 | E2 — Text | Detailed audit and three owner decisions recorded; evidence closure pending | Proposed | Proposed | Proposed for Phase 3 | PoC execution, Android editing/IME, PDF parity and print evidence remain outstanding; technical choices remain open |
 | E3 — Mathematics & Matrix | Detailed audit specification drafted; owner review/evidence closure pending | Defined | Defined | Defined for Phase 3 | CAS evaluation deferred; parser, matrix, editor, rendering, offline, persistence and PDF PoC evidence outstanding |
 | E4 — Geometry | Functional scope and L1/L2/L3 boundaries owner-approved; evidence closure pending | Defined | Defined | Defined | Dynamic 2D editor is the pre-launch target; 3D is architectural foundation only in L3; technology/PoC, contract and executed-test evidence remain open |
-| E5 — Chemistry | Pending | Pending | Pending | Pending | Research and bounded WebView PoC gate remain |
+| E5 — Chemistry | Detailed Method D specification recorded; audit/evidence closure open | L1 specification approved | L2 specification approved | L3-P specification approved; L3-A separately scoped | No implementation, execution, device or PDF evidence is implied |
 | E6 — Assets | Pending | Pending | Pending | Pending | ID-based lifecycle contract exists; device/backup/restore evidence remains |
 | E7 — Exam & Question | Pending | Pending | Pending | Pending | Typed domain model, legacy compatibility, question/page-flow contracts require audit |
 
@@ -917,7 +917,8 @@ Phase 2 may complete E4's functional decomposition, detailed criteria/test speci
 
 # 8. E5 — Chemistry Engine
 
-**Audit status:** L1, detailed L2 and L3-P specification approvals are recorded; the overall functional audit and implementation/evidence closure remain open.  
+**Audit status:** Method D functional specification is recorded: L1 and L2 are owner-approved; L3-P is owner-approved; L3-A remains separately scoped. The overall E5 functional audit and implementation/evidence closure remain OPEN.  
+**Audit method:** Method D — L1 Foundation & Architecture, L2 Complete Current Capabilities, and L3 Engineering Maturity & Future Readiness. These are engine-level maturity levels; they do not redefine project phases, reorder engine waves, or change the approved dependency sequence.  
 **Scope rule:** This entry defines the chemistry engine's functional requirements and audit evidence. It does not authorize a package/library choice, production implementation, WebView adoption, phase reordering, or a claim that tests have passed.
 
 ## 8.1 Purpose and owned responsibilities
@@ -958,7 +959,7 @@ E5 may expose typed chemical content, dimensions, validation results and rendera
 11. **No duplicate mathematics engine.** E5 owns chemical meaning and stoichiometric logic; E3 owns general mathematical operations. Their boundary is contractual.
 12. **Curriculum-aware, not curriculum-forked.** The model supports the unified Yemeni multi-track curriculum through metadata for curriculum, edition and year. Track exclusions affect availability within an exam scope; they do not delete shared reference content or require duplicated engine implementations.
 
-## 8.3 Level 1 — Engineering Foundation
+## 8.3 Level 1 — Foundation & Architecture
 
 **Classification:** L1 specification was owner-approved in the audit discussion. Its execution and test evidence remain unverified.  
 **Purpose:** Establish the minimum semantic models, contracts, validation boundaries, serialization and integration foundations required before full functional implementation.
@@ -1042,7 +1043,7 @@ The L1 acceptance suite has two clearly separated layers:
 
 L1 specification is complete when the eight criteria, models, contracts and applicable test procedures are reviewed and accepted. L1 execution closure is a separate later gate: foundational implementation must pass the applicable model, contract, round-trip, recovery and integration tests, with critical/high-severity foundation defects resolved. L1 does not require all L2 chemistry features to be implemented.
 
-## 8.4 Level 2 — Complete Functional Chemistry Engine
+## 8.4 Level 2 — Complete Current Capabilities
 
 **Classification:** Detailed functional scope and acceptance coverage were reviewed. On 2026-11-29, the owner explicitly approved the detailed L2 specification, including the individual working test procedures, traceability matrices and operational exit gate. This approval is specification-level only; implementation and execution evidence remain separate.  
 **Purpose:** Deliver the complete chemistry authoring capabilities required for the target educational scope, rather than a notation renderer alone.
@@ -1143,7 +1144,7 @@ L2 may close only when all approved in-scope C1–C6 capabilities are implemente
 
 The initial functional target is the agreed Aden curriculum through Grade 9, while the architecture supports the unified Yemeni multi-track curriculum (including other tracks, editions and years) through metadata and curriculum data, not separate engine forks. The final feature/content matrix must be derived from the actual target textbook editions and curriculum mapping. L2 is not a requirement to implement all university chemistry.
 
-## 8.5 Level 3 — Advanced Capabilities & Production Maturity
+## 8.5 Level 3 — Engineering Maturity & Future Readiness
 
 **Classification:** Detailed L3 proposal and review are recorded here; final owner acceptance and all execution evidence remain open.  
 **Target phase:** Phase 3 for planning and implementation, consistent with the register's governing phase rule. Architectural requirements must be considered during Phase 2.  
@@ -1299,7 +1300,7 @@ L3-P closes only after all approved maturity criteria are verified; applicable t
 
 The three levels are intentionally cumulative and non-overlapping:
 
-| Concern | L1 — Foundation | L2 — Complete functional engine | L3 — Maturity/extension |
+| Concern | L1 — Foundation & Architecture | L2 — Complete Current Capabilities | L3 — Engineering Maturity & Future Readiness |
 |---|---|---|---|
 | Models | Define typed C1–C6 schemas and invariants | Use models in complete authoring workflows | Scale/version/extend models safely |
 | Chemistry rules | Define validation architecture and boundaries | Implement curriculum-required chemistry rules | Harden complex and edge-case behavior |
