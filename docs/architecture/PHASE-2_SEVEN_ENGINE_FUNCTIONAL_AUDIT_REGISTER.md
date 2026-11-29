@@ -39,7 +39,7 @@ Each engine entry must contain:
 | E1 — Page & Canvas | Initial functional audit drafted; owner review pending | Proposed | Proposed | Proposed for Phase 3 | Coordinate/unit/precision and PDF/text boundaries remain open; test execution evidence must be verified |
 | E2 — Text | Detailed audit and three owner decisions recorded; evidence closure pending | Proposed | Proposed | Proposed for Phase 3 | PoC execution, Android editing/IME, PDF parity and print evidence remain outstanding; technical choices remain open |
 | E3 — Mathematics & Matrix | Detailed audit specification drafted; owner review/evidence closure pending | Defined | Defined | Defined for Phase 3 | CAS evaluation deferred; parser, matrix, editor, rendering, offline, persistence and PDF PoC evidence outstanding |
-| E4 — Geometry | Pending | Pending | Pending | Pending | Research and intersection test matrix exist; robustness and SDK gates remain |
+| E4 — Geometry | Functional scope and L1/L2/L3 boundaries owner-approved; evidence closure pending | Defined | Defined | Defined | Dynamic 2D editor is the pre-launch target; 3D is architectural foundation only in L3; technology/PoC, contract and executed-test evidence remain open |
 | E5 — Chemistry | Pending | Pending | Pending | Pending | Research and bounded WebView PoC gate remain |
 | E6 — Assets | Pending | Pending | Pending | Pending | ID-based lifecycle contract exists; device/backup/restore evidence remains |
 | E7 — Exam & Question | Pending | Pending | Pending | Pending | Typed domain model, legacy compatibility, question/page-flow contracts require audit |
@@ -786,9 +786,61 @@ E3's functional audit may be considered closed when all of the following are sat
 
 # 7. E4 — Geometry Engine
 
-**Audit status:** Pending detailed functional audit.
+**Audit status:** Functional responsibilities and L1/L2/L3 scope are owner-approved. Detailed evidence closure remains OPEN.
 
-Required audit dimensions: semantic geometry entities, construction operations, topology/intersection predicates, numerical robustness, constraints and measurements, local coordinate frames, editing/preview/commit, rendering, persistence, and boundaries with E1, E3, Document Core and PDF & Print.
+**Controlling specification:** `docs/architecture/PHASE-2_GEOMETRY_ENGINE_RESEARCH.md`, sections "Owner-approved functional scope and L1/L2/L3 boundaries — 2026-11-29" and its consolidated level boundary. The owner-approved scope below supersedes earlier static-first and deferred-dynamic proposals in the research history.
+
+## 7.1 Approved functional ownership
+
+E4 owns the meaning and behavior of educational 2D geometry. Its ten functional domains are:
+
+1. Geometry Data Model.
+2. Construction Engine.
+3. Constraint Engine.
+4. Measurement Engine.
+5. Transformation Engine.
+6. Geometry Rendering.
+7. Interaction Engine.
+8. 3D Spatial Core (architectural preparation only before launch).
+9. Snapping & Alignment.
+10. Layer & Group Management.
+
+Two cross-cutting capabilities are part of the E4 architecture:
+- **Dynamic Geometry System:** dependency graph, dependent construction updates and recomputation.
+- **Geometric Validation System:** validity, degeneracy, constraint conflict and diagnostic handling.
+
+E4 owns geometric semantics and geometry-specific rules. It integrates without duplicating E1 page/canvas and gesture ownership, E2 text shaping/content, E3 mathematical computation, E6 asset lifecycle, E7 question semantics, Document Core persistence/source of truth, or PDF & Print output orchestration.
+
+## 7.2 Approved level boundaries
+
+### L1 — Foundation & Architecture
+Define and test the semantic 2D model, stable IDs/references, construction provenance, constraint and dependency contracts, recomputation lifecycle, measurement units/precision/tolerances, 2D transformation contracts, vector-rendering contracts, interaction/query contracts, snapping priority, validation states, layer/group model and cross-engine ownership boundaries. L1 is architecture/contracts and their tests, not a claim of complete production implementation. No separate 3D-specific deliverable is assigned to L1.
+
+### L2 — Complete Current Capabilities
+Deliver the complete operational **dynamic 2D** geometry editor for the first public release: approved 2D primitives and educational constructions; operational 2D constraints and conflict handling; live dependency recomputation and branch continuity; 2D measurements and transformations; deterministic vector rendering; 2D interaction/editing; snapping/alignment; geometric validation; basic layer/group management; and save/reopen, undo/redo, question embedding and PDF integration through their owning shared systems.
+
+L2 does not include operational 3D, loci, theorem/proof automation, CAD workflows, or projective/non-Euclidean systems.
+
+### L3 — Engineering Maturity & Future Readiness
+Harden and verify the L2 2D engine: numerical robustness, solver/dependency stability, diagnostics, performance, rendering/print fidelity, compatibility, migration and data integrity. The only 3D pre-launch work is a non-operational architectural foundation (coordinate and point/vector representation, extensible primitive/solid/surface contracts, spatial transformation representation, and camera/projection interfaces). No 3D UI, construction, measurement, transformation, rendering, camera interaction or editing is built before launch.
+
+Operational 3D is post-launch scope only and requires a separate owner-approved plan. L3 must not become a parking area for unapproved first-release features.
+
+## 7.3 Acceptance and evidence status
+
+- [x] Functional responsibility map approved.
+- [x] Ownership boundaries with adjacent engines/shared systems defined.
+- [x] L1/L2/L3 boundaries approved.
+- [x] Dynamic 2D geometry and constraints assigned to L2, not deferred.
+- [x] Operational 3D excluded from all pre-launch implementation levels; foundation only in L3.
+- [ ] Detailed contracts and complete 2D operation/primitive matrix verified.
+- [ ] Technology/package evaluation and license/SDK evidence completed; no package is currently approved by this scope decision.
+- [ ] Numerical, dependency, constraint, persistence, rendering and PDF acceptance tests authored and reviewed.
+- [ ] Required automated tests executed and results recorded.
+- [ ] Android/device and PDF/print evidence recorded where applicable.
+- [ ] E4 Phase 2 research/evidence closure accepted by the owner.
+
+Authored scope and acceptance requirements are not implementation evidence. No production implementation, package adoption, test execution or runtime pass is implied by this audit update. E4 remains OPEN until the outstanding evidence and applicable Phase 2 closure gates are satisfied.
 
 # 8. E5 — Chemistry Engine
 
@@ -836,3 +888,4 @@ Required audit dimensions: exam/question semantics, typed question model, questi
 | E2 audit | Added E2 responsibilities, three proposed capability levels, acceptance tests, cross-engine boundaries, requirement statuses, evidence limitations and the Phase 2 scope warning. |
 | E2 owner decisions | Recorded owner approval of the conceptual TextBlock/TextRun model, eleven mandatory PoC capabilities, and Flutter/PDF comparison policy with tolerances deferred until measured evidence; added an execution ledger, explicit non-evidence status, remaining open decisions and E2 closure conditions. |
 | E3 functional audit | Added the E3 Mathematics & Matrix Engine audit specification: owner-approved scope, three-part architecture, Method D L1/L2/L3 boundaries, completion criteria, acceptance tests, cross-engine contracts, WebView/offline/persistence/accessibility/PDF constraints, dependencies, open decisions and evidence/closure ledger. CAS selection remains deferred to technology evaluation; calculus remains deferred. No PoC or runtime test is represented as executed or passed. |
+| E4 functional audit | Recorded the owner-approved ten-domain responsibility map, Dynamic Geometry and Geometric Validation cross-cutting systems, cross-engine ownership boundaries, and Method D L1/L2/L3 scope. L2 is the complete dynamic 2D editor; L3 includes hardening and a non-operational 3D architectural foundation only. Operational 3D, loci, theorem/proof automation, CAD and projective/non-Euclidean systems are excluded from pre-launch scope. Evidence closure remains open; no implementation, package adoption or test pass is claimed. |
