@@ -1488,6 +1488,71 @@ All component messages must carry sufficient stable identity, model/schema versi
 
 F5 is not owned by E5. Feedback/reporting is a shared Exam Editor Pro application service available from application settings, covering problem reports, development requests and general feedback, with optional image attachment and offline queueing.
 
+### H. Release-one scope and dependency reconciliation — proposal for owner review — 2026-11-29
+
+**Status:** Proposed after owner approval of the C1–C4 specifications and the E5 cross-engine integration specification. This section is not yet owner-approved. It reconciles the current redesign authority in §8.0-A…G with the integration contracts above; it does not authorize implementation, technology selection or a maturity-level change.
+
+#### 1. Release-one scope reconciliation
+
+The following is the proposed controlling interpretation of the approved F1–F4 scope and C1–C4 architecture:
+
+| Area | Release-one commitment | Boundary / fallback |
+|---|---|---|
+| F1 — Chemistry question authoring | Teachers can write and edit chemistry questions for the in-scope Yemeni curriculum (Grades 1–9) in the normal question editor. | Textual authoring must remain available for every question type, including content for which no specialized tool exists. |
+| F2 — Formulas and symbols | C2 supports the common formula notation required by the in-scope textbooks: element symbols, subscripts, superscripts/charges, groups/brackets and common ions, with structure-preserving editing. | Unsupported notation remains authorable as text and is never silently normalized or discarded. |
+| F3 — Equations and reactions | C3 supports the common curriculum equation/reaction patterns, including structure, independent balance checking and teacher-confirmed automatic balancing. | Redox handling is limited to forms evidenced in the in-scope curriculum. Unsupported or ambiguous equations remain textually editable; no speculative balancing. |
+| F4 — Scientific validation | C4 validates supported formula/equation content using local, versioned, curriculum-aware knowledge and reports explainable findings while preserving teacher intent. | Coverage is deliberately limited to common, evidenced curriculum knowledge, not a general chemistry encyclopedia. Uncertain/unsupported coverage is not reported as a confirmed scientific error. |
+| C1 — Chemical Editor | One primary question editor with inline typed chemical objects and an optional replaceable specialist editing surface. | No parallel canonical editor or independent document/history authority. |
+| F5 — Feedback/reporting | Shared application feedback service, not an E5 component or E5 release gate. | Offline queueing may preserve submissions; sending and attachments may require connectivity. |
+| Molecular structures, apparatus/experiment diagrams, advanced chemical calculations, full question bank, AI generation, secondary curriculum | Excluded as specialized release-one tools/capabilities. | This does not prevent teachers from writing ordinary textual questions about these subjects. Any future specialized capability requires a separately approved scope change. |
+
+**Curriculum boundary:** Aden and Sana'a remain curriculum-track/context data, not separate chemistry engines. The knowledge pack and applicability mapping must be based on the actual selected track, edition, grade and school year. The scope is Grades 1–9 only; no assumption is made that every grade contains every chemistry topic. Scientific truth remains independent of whether a topic is currently taught or assessed in a selected track/year.
+
+#### 2. Release-one dependency and ownership matrix
+
+| Dependency / party | Classification for E5 release one | Required contract or deliverable | Gate |
+|---|---|---|---|
+| C1–C4 internal composition | Mandatory E5 dependency | C1 orchestrates authoring; C2 owns formula models; C3 references C2 formula models and owns reaction/balance models; C4 consumes C2/C3 structures and curriculum context. | Component contracts and source/version identity must be stable before integrated implementation. |
+| Flutter/Dart host | Mandatory host foundation | Lifecycle, navigation, permissions, local services and bounded E5 entry points. | Required for all runtime integration; E5 does not own host lifecycle. |
+| E2 — Text | Mandatory | Text insertion anchors, inline-object representation, Arabic/Latin shaping, bidi, selection and text measurement. | Contract required before production inline editing and mixed-text acceptance. |
+| E7 — Exam & Question | Mandatory | Stable question identity, content-slot relationship and question/order/marks/page-flow context. | Contract required before embedding chemical objects in real exam questions. |
+| Document Core | Mandatory, critical mutation gate | Typed-content admission, document revision and sole canonical accept/reject decision. | Must exist before any production mutation path. |
+| Command & History | Mandatory, critical mutation gate | Reversible typed commands, transaction grouping, undo/redo and cancellation semantics. | Must be integrated with Core before production mutations are accepted. |
+| Persistence | Mandatory | Versioned serialization and save/restore of Core-accepted typed chemical source and provenance. | Required before release-ready authoring; E5 must not write storage directly. |
+| PDF & Print | Mandatory release-output dependency | Semantic chemical output contract, page mapping, font/glyph coverage and representative output fixtures. | Required before release output acceptance; editor screenshots/DOM are not the output source of truth. |
+| Curriculum context and local knowledge data | Mandatory for F4 | Track, edition, grade, school year and applicability context; versioned local chemistry rules/reference data with provenance. | Required before claiming curriculum-aware validation coverage. Core authoring must not require network access. |
+| E1 — Page & Canvas | Required for final visual/layout integration; not a chemistry-semantic dependency | Placement/measurement contract, object bounds and semantic interaction routing. | Can progress in parallel with E5 model work; required before final page-placement and interaction acceptance. |
+| E3 — Mathematics & Matrix | Conditional, not a release-one blocker under the approved scope | Contracted general numeric services only if a specifically approved in-scope workflow needs them. | Advanced quantitative chemistry is out of release one; do not introduce a duplicate math/CAS layer in E5. |
+| E6 — Assets | Conditional, not a dependency for native formulas/equations | AssetId/reference lifecycle only for optional external images/media actually embedded. | Required only when such external assets are used; typed chemical source must remain independent of asset payloads. |
+| Shared feedback service | Optional to core E5 operation; F5 is reassigned | Feedback submission, optional attachments and local offline queue. | Must not block authoring, validation, save/restore or output. |
+| WebView or chemistry libraries/renderers | Not an approved dependency | Evidence-based, bounded technology evaluation with license and replaceability review. | No adoption or dependency may be inferred from this functional specification. |
+
+#### 3. Dependency sequencing and parallel work
+
+1. **Can proceed independently now:** C1–C4 domain model and contract refinement, curriculum/textbook inventory, local knowledge-pack design, renderer-neutral fixtures, and bounded technology evaluation. Assumptions must remain explicit where peer-engine contracts are not frozen.
+2. **Before production editing:** settle E2 inline-text and E7 question-content contracts, plus the Document Core admission and Command & History transaction contracts.
+3. **Before release-ready persistence:** prove typed-source serialization and round-trip compatibility through Persistence, without silent reinterpretation.
+4. **Before release output sign-off:** settle PDF & Print semantic output/font contracts and run representative formula/equation fixtures. E1 placement and E2 text measurement must be included in layout fixtures.
+5. **Before claiming F4 coverage:** map the actual in-scope curriculum editions and local knowledge rules; unsupported coverage must remain explicit.
+6. **Conditional integrations:** E3 and E6 are introduced only when a release-one use case actually requires them; neither is a prerequisite for the core F1–F4 workflow as currently approved.
+
+#### 4. Legacy material requiring reconciliation before E5 audit closure
+
+The material in §§8.1–8.9 and §§8.10–8.13 predates the current C1–C4 redesign in important respects. It must be preserved as historical audit material, not silently deleted, but must not be treated as the controlling release-one specification where it conflicts with §8.0 and the approved C1–C4/integration specifications.
+
+Required reconciliation:
+- Replace the legacy six-domain C1–C6 ownership references with the current C1–C4 model; map only genuinely retained requirements and mark molecular structures, diagrams/apparatus and advanced quantitative domains as deferred specialized capabilities.
+- Reconcile legacy L1/L2/L3 criteria and test mappings that assume C1–C6. Retain prior L1 Foundation & Architecture approval only to the extent its criteria can be mapped cleanly to C1–C4 and the current shared-service boundaries; do not carry forward obsolete domain coverage by inertia.
+- Correct legacy statements that E5's functional audit is already closed (§§8.8–8.9, §8.13). The current redesign's release-one scope, dependency matrix and replacement maturity boundaries must first be reviewed and approved.
+- Keep all prior owner approvals and historical test-source details traceable, but distinguish superseded scope from still-valid cross-cutting requirements.
+- Keep implementation, executable test authoring/execution, CI, Android/device, PDF and print evidence states separate from specification approval.
+
+#### 5. Proposed review outcome
+
+If approved, this reconciliation becomes the controlling release-one scope/dependency baseline for E5. The next step is to propose replacement L1/L2/L3 boundaries against C1–C4 and this matrix. No new maturity-level boundary is approved by this proposal.
+
+---
+
 ### I. Maturity-level decision
 
 The owner explicitly directed that E5's three maturity levels be adopted only after the functional redesign is complete, following the review method used for E1–E4. Therefore:
@@ -2314,6 +2379,7 @@ Required audit dimensions: exam/question semantics, typed question model, questi
 | E5 C1 specification approval | Owner approved the detailed C1 Chemical Editor specification and C1-T01…C1-T15 acceptance-test elaboration on 2026-11-29. Approval is at specification level only; implementation, test authoring/execution, CI and device/PDF/print verification remain unclaimed and separately tracked. |
 | E5 C4 specification approval | Owner approved the detailed C4 Validation Engine specification and C4-T01…T20 acceptance-test suite on 2026-11-29. Approval is at specification level only; implementation, test authoring/execution, CI and device/PDF/print verification remain unclaimed and separately tracked. |
 | E5 cross-engine integration approval | Owner approved the E5 cross-component/cross-engine integration contracts, end-to-end workflows and E5-I01…I20 acceptance suite on 2026-11-29. Approval is specification-level only; implementation, executable test authoring/execution, CI, Android/device and PDF/print verification remain unverified and separately tracked. Release-one consistency, dependency reconciliation and replacement L1/L2/L3 boundaries remain subsequent audit decisions. |
+| E5 release-one scope/dependency reconciliation proposal | Added a proposed release-one scope interpretation and dependency classification for the redesigned C1–C4 E5 architecture; identified mandatory, conditional and non-blocking peer integrations, sequencing gates, and legacy C1–C6/L1-L2-L3 sections requiring non-destructive reconciliation. Proposal is pending owner approval; no maturity-level boundary or implementation evidence is approved by this entry. |
 | E5 C3 specification approval | Owner approved the detailed C3 Equation Processor specification and C3-T01…T20 acceptance-test suite on 2026-11-29. Approval is at specification level only; implementation, test authoring/execution, CI and device/PDF/print verification remain unclaimed and separately tracked. |
 | E5 C3 detailed specification proposal | Added a proposed C3 Equation Processor specification covering typed reaction structure, separate parse/check/balance operations, coefficient-only balancing, teacher approval, redox/curriculum boundaries, diagnostics, offline/source invariants and C3-T01…T20 acceptance cases. The previously approved C3 release-one direction is preserved; the detailed proposal and test suite are marked pending owner review. No implementation or test execution is claimed. |
 | E5 redesign restart | Reopened E5 for a clean functional redesign; recorded the owner-approved identity, Yemeni Grades 1–9 scope, scientific-validation and teacher-intent rules, release-one F1–F5 scope, offline-first requirements, Flutter/WebView boundaries, current C1–C4 decomposition, C1 hybrid editor and test baseline, C2 ions/charges, and C3 local balance-checking/automatic balancing including redox. Reassigned feedback to the shared application service. Explicitly marked the previous E5 six-domain and L1/L2/L3 audit material as historical/non-controlling pending reconciliation; deferred new three-level classification until the functional audit is complete. No implementation or test pass is claimed. |
