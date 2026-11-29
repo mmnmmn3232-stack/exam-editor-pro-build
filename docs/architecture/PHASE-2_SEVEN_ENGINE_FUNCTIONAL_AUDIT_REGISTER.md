@@ -842,6 +842,38 @@ Operational 3D is post-launch scope only and requires a separate owner-approved 
 
 Authored scope and acceptance requirements are not implementation evidence. No production implementation, package adoption, test execution or runtime pass is implied by this audit update. E4 remains OPEN until the outstanding evidence and applicable Phase 2 closure gates are satisfied.
 
+## 7.4 Detailed completion criteria and acceptance-test specification
+
+**Controlling detailed test specification:** `docs/architecture/PHASE-2_GEOMETRY_ENGINE_RESEARCH.md`, section "E4 L1/L2/L3 completion criteria and acceptance-test specification — 2026-11-29". That section contains the full criterion tables, 42 test procedures, expected pass conditions, evidence vocabulary and level exit rules.
+
+### L1 — Foundation & Architecture
+- **Criteria:** L1-C01…L1-C16.
+- **Tests:** E4-L1-01…E4-L1-15.
+- **Required evidence:** reviewed canonical schema and semantic model; identity/reference and provenance contracts; constraint/dependency/recomputation contracts; coordinate/unit/tolerance rules; vector/render and interaction boundaries; snapping/validation/layer/group contracts; cross-engine ownership review; contract/schema test artifacts and results.
+- **Exit:** every criterion reviewed and accepted; tests authored and executed as contract/schema tests where applicable; failures resolved or explicitly owner-accepted. L1 completion does not claim production editor implementation.
+
+### L2 — Complete Current Capabilities
+- **Criteria:** L2-C01…L2-C18.
+- **Tests:** E4-L2-01…E4-L2-24.
+- **Required evidence:** operational 2D primitive/construction matrix; constraint and dynamic dependency behavior; measurements and transformations; rendering/interaction/snapping/validation/layers/groups; save/reopen and undo/redo; question integration; PDF/vector comparison; offline and atomic recovery; Android/device verification where required.
+- **Exit:** all approved L2 capabilities implemented; all acceptance tests pass on the release candidate; required device/PDF evidence retained; no unresolved critical/high-severity geometry defect; owner accepts documented lower-severity limitations. These are Phase 3 implementation/release gates, not Phase 2 audit claims.
+
+### L3 — Engineering Maturity & Future Readiness
+- **Criteria:** L3-C01…L3-C13.
+- **Tests:** E4-L3-01…E4-L3-13.
+- **Required evidence:** numerical edge-case corpus; solver/dependency stress results; named-device performance profiles; rendering/PDF fidelity; schema migration and recovery tests; actionable diagnostics; regression corpus; non-operational 3D contract checks.
+- **Exit:** all maturity criteria verified and tests pass or have explicit owner-approved exceptions; 3D checks remain architecture-only and prove absence of operational 3D workflows.
+
+### Evidence and status discipline
+The detailed procedures and expected outcomes are **Specified** in the controlling specification. This does not prove that executable test files have been authored or run. No E4 test is marked Executed, CI-verified, manually verified, device-verified or Passed by this update. Each later result must record test ID, commit SHA, run/build ID, environment/device, actual result, artifact/log, reviewer and date.
+
+Performance limits are not fabricated in this audit. Phase 2 must establish target-device profiles, fixture sizes, measurement methods and proposed thresholds from PoC/baseline evidence; the owner must approve and freeze thresholds before Phase 3 release acceptance.
+
+### Phase boundary and audit closure
+Phase 2 may complete E4's functional decomposition, detailed criteria/test specifications, dependency and technology evaluation, and required PoC evidence. Production implementation of the complete L2 editor and L3 hardening remains Phase 3 work. E4's functional audit can close only after the detailed specification is owner-accepted, cross-engine/dependency and phase boundaries are consistent, open technical decisions have evidence-based dispositions, and the Phase 2 evidence ledger is truthful. Audit closure must not be confused with engine implementation or release readiness.
+
+**Current E4 disposition:** owner-approved scope and L1/L2/L3 boundaries; detailed completion criteria and expected acceptance outcomes specified; test execution and implementation not established; technology/PoC evidence and final owner audit acceptance remain open.
+
 # 8. E5 — Chemistry Engine
 
 **Audit status:** Pending detailed functional audit.
@@ -889,3 +921,4 @@ Required audit dimensions: exam/question semantics, typed question model, questi
 | E2 owner decisions | Recorded owner approval of the conceptual TextBlock/TextRun model, eleven mandatory PoC capabilities, and Flutter/PDF comparison policy with tolerances deferred until measured evidence; added an execution ledger, explicit non-evidence status, remaining open decisions and E2 closure conditions. |
 | E3 functional audit | Added the E3 Mathematics & Matrix Engine audit specification: owner-approved scope, three-part architecture, Method D L1/L2/L3 boundaries, completion criteria, acceptance tests, cross-engine contracts, WebView/offline/persistence/accessibility/PDF constraints, dependencies, open decisions and evidence/closure ledger. CAS selection remains deferred to technology evaluation; calculus remains deferred. No PoC or runtime test is represented as executed or passed. |
 | E4 functional audit | Recorded the owner-approved ten-domain responsibility map, Dynamic Geometry and Geometric Validation cross-cutting systems, cross-engine ownership boundaries, and Method D L1/L2/L3 scope. L2 is the complete dynamic 2D editor; L3 includes hardening and a non-operational 3D architectural foundation only. Operational 3D, loci, theorem/proof automation, CAD and projective/non-Euclidean systems are excluded from pre-launch scope. Evidence closure remains open; no implementation, package adoption or test pass is claimed. |
+| E4 acceptance specification | Added detailed L1-C01…16 / E4-L1-01…15, L2-C01…18 / E4-L2-01…24, and L3-C01…13 / E4-L3-01…13 criteria and test procedures to the controlling E4 research specification; added level exit rules, evidence vocabulary, Phase 2/Phase 3 boundary and performance-threshold governance. Test procedures are specified only; no execution or pass is claimed. |
