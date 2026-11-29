@@ -1561,6 +1561,84 @@ Required reconciliation:
 
 ---
 
+### K. Replacement E5 L1/L2/L3 boundaries — owner review pending
+
+**Status:** Engineering proposal prepared against the owner-approved release-one scope and dependency baseline (2026-11-29). This proposal is not yet owner-approved. It replaces the historical level classification only if and when the owner explicitly approves it. The legacy sections remain preserved as historical evidence.
+
+#### K.1 Governing classification
+
+- **L1 — Integrated foundation:** the smallest technically complete, safe and recoverable C1–C4 workflow. It proves canonical typed source, core authoring, deterministic domain operations, clear diagnostics, shared-service mutation control and save/restore/output contracts. L1 is not a reduced or disposable prototype.
+- **L2 — Complete release-one capability:** all approved F1–F4 functionality across the supported Grades 1–9 curriculum scope, including complete teacher-facing workflows, curriculum-aware validation and release-quality integration. No current-release curriculum function may be deferred to L3.
+- **L3 — Production maturity and separately approved extensions:** hardening beyond the L2 functional baseline, measured scale/reliability/compatibility, richer recovery and forward-compatibility. Specialized operational structures, apparatus/experiment diagrams and advanced quantitative chemistry remain separate L3-A candidates requiring explicit scope approval; their inclusion is not implied by this maturity classification.
+
+The levels describe increasing completeness, not a mandated implementation sequence. Work may be parallelized where contracts permit, but the L1 safety and integration gates must precede production mutation and L2 release acceptance.
+
+#### K.2 L1 — Integrated foundation
+
+| Domain | Minimum capability | Exit evidence |
+|---|---|---|
+| Canonical chemical source | Versioned typed models for supported formulas and equations/reactions; preserve element identity, grouping, subscripts, superscripts, ionic charges and source distinctions | Model invariants, serialization schema and round-trip fixtures |
+| C1 authoring orchestration | One coherent teacher-facing editor path, inline typed-object insertion/editing and bounded specialist-surface integration where used | Create/edit/replace/cancel flows preserve source and stable identity |
+| C2 formula domain | Parse and edit supported formula notation, including positive/negative and multi-magnitude charges; distinguish atom-count subscripts from charge superscripts | Formula corpus with valid/invalid/unsupported cases and source-preservation assertions |
+| C3 equation/reaction domain | Typed reactants/products, coefficients, arrows and supported conditions; separate parse, check and balance operations; balancing proposes coefficient changes only | Reaction corpus, conservation checks and coefficient-only proposal tests |
+| C4 validation foundation | Local deterministic validation for the explicitly supported common knowledge subset; distinguish confirmed error, warning, unsupported and ambiguous cases | Explainable findings, rule provenance, stable status/severity and no false certainty |
+| Shared mutation lifecycle | Typed change intents flow through Document Core; Command & History owns reversible operations; previews/cancellations do not mutate canonical state | Accept/reject, one-action undo/redo, cancellation and stale-revision tests |
+| Persistence and recovery | Versioned save/restore of Core-accepted source and required provenance | Round-trip and interrupted-operation recovery tests |
+| Host and text/question integration | Flutter/Dart host; minimum E2 inline-object/text contract and E7 question-content identity contract | RTL/LTR insertion fixtures and question/object identity tests |
+| Output baseline | Renderer-independent semantic output contract for PDF & Print | Representative formula/equation semantic and visual fixtures; no reliance on editor DOM or viewport |
+| Offline baseline | Core authoring and in-scope deterministic validation operate from installed local data without network dependency | Airplane-mode workflow tests and explicit missing-knowledge behavior |
+
+**L1 exit gate:** Every row above has an agreed contract and executable acceptance fixture; supported authoring paths preserve canonical typed source; no component bypasses Document Core, Command & History or Persistence; save/restore is lossless for the supported subset; unsupported/ambiguous cases remain editable and are never presented as confirmed scientific errors. Test specification alone is not evidence of implementation or a passing run.
+
+#### K.3 L2 — Complete release-one capability
+
+L2 includes all L1 guarantees and completes the approved F1–F4 scope:
+
+1. **F1 — Formula authoring:** complete release-one formula editing and embedding for the target curriculum, including supported element symbols, groups/brackets, subscripts, superscripts, ionic charges, states and other explicitly evidenced notation. The hybrid editor remains one canonical authoring workflow.
+2. **F2 — Equation and reaction authoring:** complete supported reaction editing, validation and teacher-controlled balancing for the target curriculum. Parsing, scientific checking and balancing remain distinct operations; automatic balancing is a proposal and never silently overwrites teacher intent. Redox is included only to the extent evidenced in the approved curriculum scope and fixtures.
+3. **F3 — Curriculum-bounded chemical workflows:** the complete set of in-scope formula/reaction workflows and interactions needed by the selected Aden/Sana'a track, edition, grade and school year. Track differences are data/context, not engine forks. Unsupported specialized topics remain textually authorable.
+4. **F4 — Scientific validation:** complete local, versioned and curriculum-aware validation of the approved common-content rule inventory, with explainable findings, provenance, separate scientific status/severity, non-destructive correction suggestions and explicit teacher override/intent handling.
+5. **Integrated question authoring:** C1–C4 work within real E7 questions and E2 mixed Arabic/Latin text without taking ownership of question, text, numbering, marks or page-flow semantics.
+6. **Complete shared lifecycle:** create, edit, replace, select, copy/paste where supported, delete, undo/redo, save/restore, reopen and output work for every in-scope chemical object type.
+7. **Release integration:** mandatory E1/E2/E7, Document Core, Command & History, Persistence, PDF & Print and curriculum-data contracts meet their stated gates. E1 placement/layout is required for final visual acceptance; E3/E6 remain conditional unless an explicitly approved use case requires them.
+8. **Offline and curriculum coverage:** the approved Grades 1–9 content matrix is checked against named textbook editions and track/year applicability; core authoring and the supported validation knowledge pack remain locally available.
+9. **Quality and evidence:** all applicable approved L2 tests are authored and pass in CI; Android/device, PDF and print verification are recorded separately with fixtures and evidence. Non-applicable tests require explicit rationale; critical/high-severity educational correctness defects block exit.
+
+**L2 exit gate:** No approved F1–F4 release-one capability is deferred; every in-scope curriculum workflow is traceable to criteria and tests; teacher intent and canonical source are preserved; all mandatory integrations are accepted; all applicable tests have evidence; and no critical/high-severity defect blocks correct educational use.
+
+#### K.4 L3 — Production maturity and separately governed extensions
+
+L3 hardens the complete L2 capability rather than moving current-release requirements out of L2.
+
+| Area | L3-P production maturity | Evidence expectation |
+|---|---|---|
+| Performance and scale | Large exams, dense mixed content, long reactions and large local knowledge packs | Benchmarks on named representative Android devices and documented budgets |
+| Reliability and recovery | Fault injection, interrupted edits, corrupted/stale references and safe recovery | Repeatable recovery tests with canonical-state integrity |
+| Compatibility and migration | Broader legacy-document corpus, schema evolution and forward/backward compatibility policy | Versioned migration matrix; no silent reinterpretation |
+| Validation maturity | Rule conflict governance, reference-data provenance/versioning and safe knowledge-pack updates | Reproducible rule-pack fixtures and rollback/compatibility evidence |
+| Rendering and output fidelity | Wider font/device/PDF/printer coverage and difficult mixed RTL/LTR notation | Semantic plus visual regression corpus across supported outputs |
+| Accessibility and usability | Keyboard, touch, assistive technology and localization hardening | Documented accessibility/usability test results |
+| Observability and supportability | Actionable diagnostics, bounded telemetry/privacy policy and recoverable failure reporting | Reviewed diagnostic taxonomy and privacy-safe operational evidence |
+| Maintainability and extensibility | Stable versioned contracts and replaceable specialist renderer boundaries | Contract compatibility tests and architecture review |
+
+**L3-A extension candidates (not approved by this proposal):** operational molecular-structure drawing, apparatus/experiment-diagram editors, advanced chemical quantitative/calculation tools, simulation and specialist analysis. Each requires a separate scope decision, dependency review and acceptance specification; no such capability is a release-one or automatic L3 commitment.
+
+**L3 exit gate:** L2 remains fully passing while the production-maturity targets are met against approved device, scale, compatibility and output policies. Extension candidates are assessed and approved independently.
+
+#### K.5 Dependency mapping to the approved release-one baseline
+
+- **L1 critical path:** Flutter/Dart host; C1–C4 internal contracts; E2 and E7 minimum embedding contracts; Document Core and Command & History mutation gates; Persistence round-trip; local curriculum context; PDF & Print semantic output contract.
+- **L2 completion gates:** full E2/E7 integration, mandatory shared services, E1 final placement/layout integration, curriculum/textbook coverage and separate Android/PDF/print evidence.
+- **Conditional:** E3 only for a specifically approved general-math service need; E6 only when optional external media/assets are actually used.
+- **Non-gating:** shared feedback/F5 and network submission. WebView, chemistry libraries and renderers remain unselected until a bounded evidence-based technology decision.
+- **No ownership transfer:** E1 owns page/canvas; E2 text and shaping; E3 general mathematics; E6 external asset lifecycle; E7 question/exam semantics; Document Core canonical acceptance; Command & History change lifecycle; Persistence storage; PDF & Print output.
+
+#### K.6 Approval questions
+
+The owner is asked to approve or revise: (1) the L1/L2/L3 definitions and exit gates; (2) the placement of all current F1–F4 requirements in L2, with only the minimum integrated foundation in L1; and (3) the treatment of specialized tools as separately approved L3-A candidates rather than automatic commitments. Until explicit approval, this section remains a proposal and the historical level material remains non-controlling for the redesigned release-one scope.
+
+---
+
 ### I. Maturity-level decision
 
 The owner explicitly directed that E5's three maturity levels be adopted only after the functional redesign is complete, following the review method used for E1–E4. Therefore:
