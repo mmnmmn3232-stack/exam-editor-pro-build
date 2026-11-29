@@ -40,7 +40,7 @@ Each engine entry must contain:
 | E2 — Text | Detailed audit and three owner decisions recorded; evidence closure pending | Proposed | Proposed | Proposed for Phase 3 | PoC execution, Android editing/IME, PDF parity and print evidence remain outstanding; technical choices remain open |
 | E3 — Mathematics & Matrix | Detailed audit specification drafted; owner review/evidence closure pending | Defined | Defined | Defined for Phase 3 | CAS evaluation deferred; parser, matrix, editor, rendering, offline, persistence and PDF PoC evidence outstanding |
 | E4 — Geometry | Functional scope and L1/L2/L3 boundaries owner-approved; evidence closure pending | Defined | Defined | Defined | Dynamic 2D editor is the pre-launch target; 3D is architectural foundation only in L3; technology/PoC, contract and executed-test evidence remain open |
-| E5 — Chemistry | Redesign baseline, C1–C4 specifications and L1/L2/L3 approved; final traceability review in progress | Approved | Approved | Approved | C2 specification and C2-T01…T17 approved; final C1–C4/F1–F4/integration/level traceability reconciliation remains; implementation and execution evidence are separate and unverified |
+| E5 — Chemistry | Redesign baseline, C1–C4 specifications and L1/L2/L3 approved; final traceability review in progress | Approved | Approved | Approved | C2 specification and C2-T01…T17 approved; F1–F4 mapping conflict found between §8.0-H and §8.0-K.3; implementation and execution evidence are separate and unverified |
 | E6 — Assets | Pending | Pending | Pending | Pending | ID-based lifecycle contract exists; device/backup/restore evidence remains |
 | E7 — Exam & Question | Pending | Pending | Pending | Pending | Typed domain model, legacy compatibility, question/page-flow contracts require audit |
 
@@ -2529,7 +2529,7 @@ L2 closes only when: (1) all approved in-scope C1–C6 capabilities are implemen
 
 ### 8.14 Final redesign specification-audit review — 2026-11-29
 
-**Review disposition: NOT YET CLOSED — final traceability reconciliation.** The release-one scope/dependency baseline, replacement L1/L2/L3 classification, and detailed C1–C4 specifications (including owner approval of C2 on 2026-11-29) are recorded as approved. The former C2 owner-approval blocker is closed. The remaining specification-audit task is a cross-check of C1–C4 contracts and tests against F1–F4, E5-I01…I20, and the L1/L2/L3 exit gates, followed by reconciliation of current and historical status statements. Implementation and execution evidence remain separate and unverified.
+**Review disposition: NOT YET CLOSED — final traceability reconciliation.** The release-one scope/dependency baseline, replacement L1/L2/L3 classification, and detailed C1–C4 specifications (including owner approval of C2 on 2026-11-29) are recorded as approved. The former C2 owner-approval blocker is closed. A concrete F1–F4 mapping conflict has been identified between the approved release-one definition in §8.0-H and the L2 allocation in §8.0-K.3; it is recorded below as a specification reconciliation blocker and is not silently resolved. The remaining review must reconcile that conflict and complete the C1–C4/E5-I01…I20/level-exit traceability check, then reconcile current and historical status statements. Implementation and execution evidence remain separate and unverified.
 
 #### 8.14.1 Review checklist
 
@@ -2544,10 +2544,16 @@ L2 closes only when: (1) all approved in-scope C1–C6 capabilities are implemen
 | C4 specification/tests | Detailed validation, findings, provenance, status/severity, teacher intent, corrections and C4-T01…T20 | Owner-approved specification; execution unverified |
 | Cross-engine integration | E5-I01…I20 contracts and end-to-end workflows | Owner-approved specification; execution unverified |
 | Release-one scope/dependencies | F1–F4, F5 shared-service boundary, mandatory/conditional dependencies and sequencing gates | Owner-approved baseline |
-| Maturity levels | Replacement L1/L2/L3 definitions, allocation and exit gates | Owner-approved baseline |
+| Maturity levels | Replacement L1/L2/L3 definitions, allocation and exit gates | Owner-approved baseline; F1–F4 mapping conflict with §8.0-H requires owner-level reconciliation |
 | Historical material | Legacy C1–C6 and former maturity sections preserved; some old closure/status statements predate the redesign | Must be explicitly treated as historical/non-controlling |
 | Technology and performance | No renderer/library/WebView selection; numeric performance budgets and reference devices await measured baselines | Deliberately open; not a blocker to specification closure if clearly tracked |
 | Implementation and execution evidence | No implementation, test authoring/execution, CI, Android, PDF or print pass established by these approvals | Separate engineering/release gates; not claimed |
+
+#### 8.14.1-A F1–F4 allocation discrepancy — specification blocker
+
+The approved release-one definition in §8.0-H assigns: **F1** = chemistry question authoring; **F2** = formula/symbol authoring; **F3** = equation/reaction authoring; **F4** = scientific validation. The approved L2 list in §8.0-K.3 instead labels item 1 “F1 — Formula authoring”, item 2 “F2 — Equation and reaction authoring”, and item 3 “F3 — Curriculum-bounded chemical workflows”. These labels do not match the controlling F1–F4 definitions in §8.0-H, and the separate question-authoring commitment is not explicitly represented as F1 in that L2 list.
+
+**Finding:** The L2 capability content may cover the intended workflows, but the identifiers and allocation are inconsistent. This is a traceability/specification blocker, not evidence of a missing implementation. Do not silently renumber or reinterpret an owner-approved scope decision. Reconcile §8.0-K.3 against §8.0-H, preserve the curriculum-workflow requirement as a cross-cutting L2 criterion where appropriate, and record the controlling owner-approved mapping before closing the E5 specification audit.
 
 #### 8.14.2 C2 closure package and review status
 
@@ -2577,11 +2583,12 @@ The current controlling approvals are §8.0, the owner-approved outcome in §8.0
 
 E5 specification-audit closure is permitted only after:
 - The owner-approved detailed C2 specification and C2-T01…T17 expected outcomes are checked for complete traceability to C1–C4, F1–F4, E5-I01…I20 and the L1/L2/L3 exit gates.
+- The F1–F4 identifier/allocation discrepancy between §8.0-H and §8.0-K.3 is explicitly reconciled and recorded without silently changing an owner-approved decision.
 - C1–C4 and E5-I01…I20 traceability is checked against the approved F1–F4 scope and L1/L2/L3 exit gates.
 - All remaining open technical decisions are classified as deliberate implementation/technology gates or genuine specification blockers.
 - The register's current status, historical sections and evidence ledger are reconciled without implying implementation or test success.
 
-**Current disposition (2026-11-29):** E5 scope, dependency baseline, maturity classification and detailed C1–C4 specifications are owner-approved; the C2 specification and C2-T01…T17 expected outcomes were explicitly approved by the owner on 2026-11-29. The former C2-approval blocker is closed. The E5 specification audit remains **OPEN — final traceability and status reconciliation pending** until C1–C4, F1–F4, E5-I01…I20 and L1/L2/L3 exit gates are cross-checked with no unresolved specification blocker. Implementation and execution-evidence closure also remain **OPEN**, separately.
+**Current disposition (2026-11-29):** E5 scope, dependency baseline, maturity classification and detailed C1–C4 specifications are owner-approved; the C2 specification and C2-T01…T17 expected outcomes were explicitly approved by the owner on 2026-11-29. The former C2-approval blocker is closed. The F1–F4 allocation conflict between §8.0-H and §8.0-K.3 is now recorded as an explicit specification blocker. The E5 specification audit remains **OPEN — F1–F4 allocation reconciliation and final traceability pending**. Implementation and execution-evidence closure also remain **OPEN**, separately.
 
 ---
 
