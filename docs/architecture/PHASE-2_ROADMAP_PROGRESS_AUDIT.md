@@ -564,3 +564,12 @@ The audit method has been changed from a simultaneous five-system pass to sequen
 **Sequence:** Document Core → Command & History → Persistence → Page Flow → PDF & Print. This sequence governs the audit work only; it does not approve implementation order or override technical dependency gates. External E1/E6/E7 contracts remain recorded as bounded dependencies while Document Core is audited in isolation.
 
 No application source, database schema, tests, CI workflows or APK artifacts were changed or executed.
+
+
+## Document Core admission authority owner decision — 2026-11-30
+
+The project owner approved architectural principle **DC-ADM-001**. Document Core is the sole coordinator/authority for final document-candidate admission; E1–E7 retain their domain validation ownership; Persistence must commit only the exact immutable/versioned candidate bound to a valid Core decision, while retaining durable storage, transaction, concurrency and recovery responsibilities. The decision requires protection against mutation-after-admission and stale-decision/TOCTOU races.
+
+The detailed record is [PHASE-2_DOCUMENT_CORE_ADMISSION_AUTHORITY_DECISION.md](PHASE-2_DOCUMENT_CORE_ADMISSION_AUTHORITY_DECISION.md). This is an architecture decision, not evidence of implementation or route integration. Document Core remains OPEN; L1/L2 NOT MET; L3 NOT ASSESSABLE AS APPROVED SCOPE. No shared system is closed and no transition to Command & History is authorized.
+
+**Change boundary:** documentation/governance only; no implementation or verification performed.
