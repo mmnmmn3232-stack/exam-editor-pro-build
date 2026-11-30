@@ -72,3 +72,10 @@ This approval fixes the architectural principle and responsibility split only. I
 
 Documentation/governance only. No application code, tests, CI workflow, build, APK, database schema, migration, user data, or runtime behavior was changed or executed.
 
+
+ 
+## 9. Detailed contract companion — 2026-11-30
+
+The follow-on technical design is recorded separately in [DOCUMENT_ADMISSION_CONTRACT_PROPOSAL.md](DOCUMENT_ADMISSION_CONTRACT_PROPOSAL.md), DAC-DC-001 v0.1. It is a **proposal for owner review**, not an amendment to or automatic consequence of this approved decision. It elaborates conceptual interfaces, candidate snapshots, owner-validator attestations, result/failure semantics, exact-candidate receipt binding, Persistence commit checks, concurrency obligations, producer flows, and evidence criteria.
+
+DC-ADM-001 remains the approved architectural principle. The detailed API, snapshot canonicalization/fingerprint, revision model, receipt capability, validator applicability manifest, E6 asset staging/compensation, warning policy, and batch import semantics remain unresolved until separately reviewed and approved. This section does not authorize implementation or verification.
