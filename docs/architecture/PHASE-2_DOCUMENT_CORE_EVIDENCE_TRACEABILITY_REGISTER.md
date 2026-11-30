@@ -169,3 +169,15 @@ This register is a companion traceability record. It does not supersede the requ
 The current evidence register's gate descriptions are broadly consistent with the v1.2 authority hierarchy, but before this crosswalk there was no explicit per-gate mapping showing which dependencies are proposed versus approved/planned. The crosswalk closes that traceability gap at documentation level. It does **not** identify a newly approved requirement or change any closure outcome.
 
 **Source citation:** v1.2 requirement headings and status labels are in the controlling source at §§4 and 11 (REQ-DATA-001…006 and REQ-LEGACY-001…004), commit `c19c812240860829660ee26c32b1469bb970260c`.
+
+
+## 11. Cross-system ownership reconciliation reference
+
+The controlling seven-engine register §19 records the current cross-system ownership reconciliation against the owner-approved architectural classification (§18) and normalized conceptual entity map (§51). For C-L2 traceability, preserve these boundaries:
+
+- Core: Document/Page identity, canonical envelope, document-wide graph/reference integrity and candidate acceptance.
+- E1: page-space geometry and visual interaction; E2–E5: typed domain payload meaning/validation; E6: AssetId, normalized owner-to-asset reference records, bytes and lifecycle; E7: semantic Question/Part/content/grade ownership.
+- Question media uses a layered relation: E7 owns semantic content-block membership/order and question-level intent; E6 owns the normalized asset-reference record and lifecycle; Core validates consistency.
+- Command & History owns command/history lifecycle; Persistence owns durable commit/transactions/recovery; Page Flow owns pagination/fragments; PDF & Print owns output/print.
+
+The owner-approved map in register §51 supersedes the earlier unresolved contradiction note in §50. This cross-reference does not close any shared-system audit, promote C-L2-A…E from proposed status, authorize implementation, or change Document Core's OPEN disposition. See register §19 for the full matrix and supersession analysis.
