@@ -2633,3 +2633,69 @@ The first fifteen rows covered the principal save/history/backup/restore hand-of
 - The next step is to derive a minimum acceptance-case register from FR-01…FR-23, mapping each case to trigger, expected durable state, forbidden outcome, recovery action, owner and evidence type. These are authored requirements only; do not execute tests or CI.
 - Document Core and cross-system lifecycle remain **OPEN**. Documentation-only boundary remains in force.
 
+## 36. Failure & Recovery Acceptance Register — roadmap-level mapping (2026-11-30)
+
+**Purpose and scope:** This register translates FR-01…FR-23 into a compact roadmap view. It identifies where future verification is needed and which system boundaries are involved. It is not an implementation contract, finalized acceptance specification, test plan, or approval of a recovery protocol.
+
+**Reading rule:** “Required check” describes the future proof the architecture must eventually provide. Evidence types are proposed categories only. No test in this register has been executed.
+
+| Case | Failure point / risk to investigate | Future proof required (high-level) | Main owner boundary | Evidence category (future) |
+|---|---|---|---|---|
+| FR-01 | Asset staged, before Core admission | Rejected/abandoned candidate leaves no active document reference; staged bytes remain safely identifiable for cleanup | E6 + Core | Integration; crash recovery |
+| FR-02 | During Core validation | Invalid or stale candidate is not admitted; existing accepted revision remains intact | Core | Unit/contract |
+| FR-03 | Core accepted, before durable document commit | Acceptance is not mistaken for a durable save; restart/abort leaves an unambiguous outcome | Core + Persistence + coordinator | Crash injection; integration |
+| FR-04 | During database commit or unknown commit result | Recovery distinguishes committed from uncommitted outcome without duplicate revision or blind retry | Persistence | Integration; process-death |
+| FR-05 | Document saved, asset relations not reconciled | No active document relation points to unavailable/incomplete bytes; storage topology is accounted for | Persistence + E6 | Integration; crash recovery |
+| FR-06 | Durable resources ready, before Core publication | Publication exposes only a verified, internally consistent revision | Core + Persistence + E6 | Integration; contract |
+| FR-07 | Published state, before history finalization | Document durability and history readiness are distinguishable; undo is not falsely advertised | Command & History + Core | Integration; crash recovery |
+| FR-08 | History recorded, before success response | Restart and UI outcome agree with durable operation status; no duplicate command on retry | Command & History + coordinator | Integration; process-death |
+| FR-09 | Undo/redo interrupted before commit | Neither document state nor history cursor claims an uncommitted transition | Command & History + Persistence | Integration; crash injection |
+| FR-10 | Undo/redo committed, follow-up reconciliation pending | Durable result is retained and pending history/resource work is detectable and resumable | Command & History + E6 + Persistence | Integration; recovery |
+| FR-11 | Backup snapshot capture interrupted | Backup inputs belong to one consistent document revision and asset set | Backup workflow + Core + E6 + Persistence | Integration; backup scenario |
+| FR-12 | Restore staging/validation interrupted | Existing working data remains usable; incomplete staged restore is distinguishable | Backup workflow + E6 + Persistence + Core | Restore; process-death |
+| FR-13 | Restore promotion/commit interrupted | Active dataset is either the prior verified generation or the fully validated restored generation, not an unexplained mixture | Persistence + E6 + Core | Restore; crash injection |
+| FR-14 | Restore committed, history/baseline not reconciled | Restored state and its history/baseline policy are explicit and consistent | Command & History + Persistence | Integration; restore |
+| FR-15 | Recovery interrupted or repeated | Recovery can resume safely and a second recovery pass does not create new damage or duplicate work | All participating owners; coordinator unresolved | Crash/restart; idempotency |
+| FR-16 | Logical asset deletion / move to Deleted | Lifecycle metadata, relations and physical location reconcile; shared references remain valid | E6 + Persistence | Integration; crash recovery |
+| FR-17 | Permanent purge after retention | No referenced, restored, in-flight or recovery-dependent asset is purged | E6 + Persistence | Concurrency; integration |
+| FR-18 | External permission revoked/provider unavailable | Missing or inaccessible source is surfaced; required content is not silently omitted or fabricated | E6 + Core + backup/export | Android SAF/provider; integration |
+| FR-19 | Database/document/schema migration | Repeated migration preserves identities and relations; legacy source remains recoverable until validation | Persistence + Core + E6 | Migration; legacy compatibility |
+| FR-20 | Concurrent document/asset operations | Stale writes, mixed-revision snapshots and unsafe asset deletion are detected/prevented | Core + Persistence + E6 + coordinator | Concurrency/race |
+| FR-21 | PDF/export interrupted | Output derives from one pinned snapshot; partial output is not reported as complete; managed originals remain untouched | PDF & Print + Core + E6 | Export; Android destination/provider |
+| FR-22 | Backup package/destination finalization interrupted | Incomplete package is not represented as a verified backup; last known-good backup is preserved | Backup workflow + Persistence + E6 | Backup integrity; provider scenario |
+| FR-23 | Cleanup/rollback after failed restore or compensation | Prior and candidate generations remain recoverable until outcome is proven; uncertain recovery is preserved for diagnosis | Persistence + E6 + Core + coordinator | Restore; crash recovery |
+
+### 36.1 Cross-cutting roadmap checks
+
+The future evidence should be selected according to the failure boundary, rather than assuming one generic test suite:
+
+- **Core contracts:** validation, identity/reference integrity and stale-revision rejection.
+- **Cross-system integration:** document persistence, E6 relations/bytes, publication and history hand-offs.
+- **Process-death/crash scenarios:** interruption before and after durable boundaries, including recovery restart.
+- **Android/provider scenarios:** SAF permissions, external providers, destination write failures and device process termination.
+- **Backup/restore and migration:** package integrity, preservation of the prior dataset, authentic legacy inputs and repeatable migration.
+- **Concurrency:** overlapping saves, restore, backup, reference changes and purge.
+
+A future case is not considered demonstrated merely because a test exists. Evidence must show the relevant durable document state and revision, asset bytes and logical relations, operation/recovery status, and history outcome where applicable. Where recovery is involved, a repeated recovery pass should also be checked for safe idempotency, alongside confirmation that previously valid data was not damaged.
+
+### 36.2 Open dependencies — deliberately not decided here
+
+The roadmap cannot yet prescribe a single recovery sequence because the following remain unresolved:
+
+1. Accountable owner and scope of a shared coordinator/operation journal.
+2. Actual storage topology: shared database transaction versus separate stores, and the file/provider boundary.
+3. The durable operation identifier/token linking Core, Persistence, E6 and Command & History.
+4. Exact success/completion boundary when history finalization is pending.
+5. Restore history policy: reversible restore operation or a new history baseline.
+6. Retry classes, limits and user-action requirements.
+7. Concurrency/locking and snapshot-pinning boundaries.
+
+These are dependencies to resolve in the relevant system audits, not decisions made by this register.
+
+### 36.3 Disposition
+
+- FR-01…FR-23 are mapped to roadmap-level future proof obligations.
+- This register is an audit navigation aid; it does not freeze enums, APIs, transaction algorithms, ownership changes or test specifications.
+- Evidence status for all rows: **requirement mapped only — not executed; no passing result claimed**.
+- No application code, database schema, tests, CI, APK or runtime behavior was changed or executed.
+- Document Core and the cross-system lifecycle remain **OPEN**.
