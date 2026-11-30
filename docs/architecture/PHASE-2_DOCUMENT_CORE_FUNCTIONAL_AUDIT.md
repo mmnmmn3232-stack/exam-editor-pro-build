@@ -345,3 +345,22 @@ The companion `PHASE-2_DOCUMENT_CORE_EVIDENCE_TRACEABILITY_REGISTER.md` consolid
 **Current disposition remains:** Document Core **OPEN**; L1 **NOT MET**; L2 **NOT MET**; L3 **NOT ASSESSABLE AS APPROVED SCOPE**. C-L2-A…E owner disposition remains pending.
 
 **Change boundary:** documentation-only cross-reference. No production source, tests, CI, build, migration, runtime behavior or device state was changed or executed.
+
+
+## 15. Project-owner approval of the C-L2-A…E scope boundary — 2026-11-30
+
+The project owner explicitly selected **APPROVE — SCOPE BOUNDARY ONLY** for the five-gate C-L2-A…E decomposition, as recorded in the Owner Decision Brief §13 and the Evidence & Approval Traceability Register §14.
+
+This approval makes the five-gate decomposition the approved Document Core L2 roadmap/scope boundary, subject to the ownership splits and cross-system accounting already recorded in the controlling documents. It does not change the production-source findings, authored-test classification, evidence sufficiency conclusions, or closure criteria in this functional audit.
+
+**Current disposition:**
+- C-L2-A…E: **APPROVED — SCOPE BOUNDARY ONLY**; each gate remains OPEN pending its own evidence.
+- Document Core: **OPEN**; L1 **NOT MET**; L2 **NOT MET**; L3 **NOT ASSESSABLE AS APPROVED SCOPE**.
+- E6/E7 approved boundaries and v1.2 requirement statuses remain unchanged.
+- No transition to Command & History is permitted before formal Document Core closure and owner acceptance.
+
+No technical contract, implementation, test execution, CI/build, migration, backup/restore, runtime/device or PDF/print acceptance is authorized by this scope decision. Separate explicit authorization is required.
+
+**Supersession:** Earlier statements in this functional audit that owner disposition remains pending are superseded only for the scope-decision status. All evidence and closure findings remain unchanged.
+
+**Change boundary:** documentation/governance update only; no implementation or execution performed or authorized.
