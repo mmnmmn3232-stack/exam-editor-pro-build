@@ -2699,3 +2699,47 @@ These are dependencies to resolve in the relevant system audits, not decisions m
 - Evidence status for all rows: **requirement mapped only — not executed; no passing result claimed**.
 - No application code, database schema, tests, CI, APK or runtime behavior was changed or executed.
 - Document Core and the cross-system lifecycle remain **OPEN**.
+
+
+---
+
+## 15. Cross-system dependency / unknown register — roadmap reconciliation (2026-11-30)
+
+**Purpose:** Reconcile the remaining Document Core unknowns with the already-recorded E7, E6, Page Flow, Persistence and PDF & Print findings. This is a dependency map only. It does not establish a new schema, mutation protocol, acceptance contract, migration policy or implementation order.
+
+### 15.1 Evidence labels
+
+- **SOURCE FACT:** directly observed in the current branch's inspected production source.
+- **OWNER-APPROVED:** a product/architecture decision explicitly recorded as approved in the controlling register.
+- **PROPOSED:** a candidate capability or model awaiting owner review; not binding.
+- **UNKNOWN:** current source and approved decisions do not establish the answer.
+- **FUTURE EVIDENCE:** a test, migration fixture, runtime or output verification still required; not executed by this audit.
+
+### 15.2 Dependency register
+
+| Core question | Established evidence / decision | Related owner(s) | Remaining unknown — do not infer | Future evidence needed |
+|---|---|---|---|---|
+| Document / Page / Question / Part identity | **SOURCE FACT:** current production model has document ID and element ID; no Page ID or first-class typed Question/Part aggregate. **OWNER-APPROVED:** E7 requires stable logical question/part ownership as a product direction. | Core, E1, E7 | Identity scopes, parent/part cardinality, page-fragment identity, legacy ID mapping and uniqueness rules are not approved as a complete graph. | Trace every construction/import/clone/reorder/reflow/restore path; representative legacy mapping and identity-integrity tests. |
+| Mutation and acceptance authority | **SOURCE FACT:** editor save, new-document creation, legacy import and backup restore call the SQLite save gateway without an evidenced shared Core acceptance call. Embedded PDF restore installs state then uses the editor save path. | Core, Command & History, Persistence, E1–E7 | Whether any uninspected/generated/non-Dart path mutates records; exact boundary between candidate mutation, validation, accepted revision and history remains unresolved. | Complete call-site inventory; later integration evidence proving all mutation origins converge without bypass. |
+| Grade source and legacy semantics | **SOURCE FACT:** no production `questionGrades` symbol was found in the scanned `lib/` tree. `sideLabelLeft/Right` are generic strings carried by elements; the ordinary phase-2 new-question flow copies both through its matching-group path. **OWNER-APPROVED:** marks are optional integer-only, with question/part ownership and partial/manual/automatic allocation requirements. | E7, Core, Persistence, legacy importer | The historical meaning and authoritative source of grades in real databases/backups; any out-of-tree or dynamically decoded historical fields; exact migration mapping. Side labels are not proven canonical marks. | Authentic anonymized legacy database/backup corpus; exact historical field trace; non-destructive migration and reorder/part-preservation evidence. |
+| Asset identity and relations | **OWNER-APPROVED:** AssetId is distinct from document/page/element/question identity; E6 owns bytes/lifecycle while Core owns document references/integrity. **SOURCE FACT:** current production paths are path-based; backup restore writes files before document save. | E6, Core, E7, Persistence, Command & History, PDF & Print | Asset catalog representation, reference cardinality/sharing, reference lifecycle across copy/delete/history, and atomicity of document-to-asset acceptance are not settled here. | Path-to-ID migration fixtures; multiple-reference and missing/corrupt-asset scenarios; restore interruption/retry and cleanup evidence. |
+| Logical order vs page position | **SOURCE FACT:** current logical question grouping uses `questionGroupId ?? id`, fragment sequence uses `segmentIndex`, and logical groups are ordered using Y position. | E7, E1, Page Flow, Core | Canonical semantic order source, stable order keys, manual numbering interaction, and legacy reconstruction rules remain unresolved. | Trace add/edit/reorder/copy/import/reflow/save/reopen; verify semantic order is unchanged by page geometry and numbering presentation. |
+| Fragmentation and page flow | **SOURCE FACT:** current reflow is question/segment-oriented; fragments are represented by element grouping metadata, not a complete logical-question/page-fragment graph. Oversized-question and cross-engine content behavior remain limited. | Page Flow, E1–E4, E7, Core | Fragment ownership, continuation semantics, mixed-content measurement, cross-page references and deterministic reflow acceptance are not closed. | Representative multi-page content scenarios, stable fragment identity across reflow, overflow and save/reopen evidence. |
+| Versioning, revisions and migration | **SOURCE FACT:** SQLite DB version 2 (visible v1→v2 grade-column migration) is separate from document `schemaVersion` default 1; no document JSON migration dispatch is evidenced. | Persistence, Core, E6, E7 | Revision identity/CAS, schema compatibility matrix, unknown-future-version policy, migration sequencing and rollback boundary remain unresolved. | Authentic versioned data corpus; migration idempotence/rollback/reopen evidence; document-vs-database version compatibility trace. |
+| PDF/output resource mapping | **SOURCE FACT:** current export uses raster page capture and A4 PDF generation; asset references are currently path-oriented. | PDF & Print, E1–E7, E6, Core | Canonical page dimensions/coordinate mapping, semantic content-to-output mapping, asset resolution after restore and preview/output parity are not established. | Page-size and coordinate fixtures; image/font/resource resolution checks; PDF extraction/visual parity and physical print verification. |
+
+### 15.3 Dependency interpretation — what is and is not settled
+
+1. The E7 product requirements for Test/Exam metadata, question composition, multiple images, optional integer-only marks and optional numbering are owner-approved product scope. They do **not** approve a typed storage schema or resolve identity, ordering, migration and acceptance mechanics.
+2. The E6 AssetId direction is owner-approved. It does **not** mean the current path-based production implementation has been migrated, nor does it decide question-level sharing/count/order semantics.
+3. Current fragment fields and Y-based ordering are source facts, not an approved semantic-order contract.
+4. SQLite CRUD and the database v1→v2 migration are source facts, not proof of document-schema migration, atomic document/asset persistence or recovery.
+5. Existing test definitions, PoCs and source inspection remain distinct from executed integration, authentic legacy migration, device and PDF/print evidence.
+
+### 15.4 Roadmap disposition
+
+- **Mapped sufficiently to carry forward:** ownership boundaries, current production lifecycle entry points, the principal identity/grade/asset/order/fragment/version/output dependencies, and the known evidence gaps.
+- **Still unknown:** canonical identity graph, final mutation acceptance/revision authority, historical grade semantics, AssetId reference lifecycle, semantic order independent of layout, fragment continuation semantics, document migration/revision policy and canonical PDF mapping.
+- **Not performed:** no new engine audit, contract approval, source-code modification, test execution, CI run, APK build or runtime/device verification.
+
+**Conclusion:** this pass makes the remaining Document Core dependencies explicit, but does not close Document Core or establish that the final three-level roadmap is ready for implementation. Owner review remains the gate.
