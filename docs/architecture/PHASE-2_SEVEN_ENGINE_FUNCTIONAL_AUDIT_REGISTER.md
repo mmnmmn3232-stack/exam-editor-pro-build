@@ -40,7 +40,7 @@ Each engine entry must contain:
 | E2 — Text | Detailed audit and three owner decisions recorded; evidence closure pending | Proposed | Proposed | Proposed for Phase 3 | PoC execution, Android editing/IME, PDF parity and print evidence remain outstanding; technical choices remain open |
 | E3 — Mathematics & Matrix | Detailed audit specification drafted; owner review/evidence closure pending | Defined | Defined | Defined for Phase 3 | CAS evaluation deferred; parser, matrix, editor, rendering, offline, persistence and PDF PoC evidence outstanding |
 | E4 — Geometry | Functional scope and L1/L2/L3 boundaries owner-approved; evidence closure pending | Defined | Defined | Defined | Dynamic 2D editor is the pre-launch target; 3D is architectural foundation only in L3; technology/PoC, contract and executed-test evidence remain open |
-| E5 — Chemistry | Functional specification audit CLOSED; implementation, execution evidence and L2 curriculum-coverage evidence remain OPEN | Approved | Approved | Approved | C1–C4 specifications and suites approved; F1–F4, E5-I01…I20 and L1/L2/L3 traceability reconciled in §8.14.9; curriculum corpus/rule inventories remain L2 evidence gates; no implementation or test pass is claimed |
+| E5 — Chemistry | Functional specification audit CLOSED; bounded renderer PoC CI evidence recorded; production implementation, broader execution/device evidence and L2 curriculum-coverage evidence remain OPEN | Approved | Approved | Approved | C1–C4 specifications and suites approved; F1–F4, E5-I01…I20 and L1/L2/L3 traceability reconciled in §8.14.9; renderer PoC CI result and successful APK artifact upload recorded in §8.14.10; curriculum corpus/rule inventories remain L2 evidence gates; no production-engine test pass is claimed |
 | E6 — Assets | Pending | Pending | Pending | Pending | ID-based lifecycle contract exists; device/backup/restore evidence remains |
 | E7 — Exam & Question | Pending | Pending | Pending | Pending | Typed domain model, legacy compatibility, question/page-flow contracts require audit |
 
@@ -2797,6 +2797,40 @@ This closure is specification-level only. It does not claim that code has been i
 **Consistency findings:** No current-curriculum function may be deferred from L2 to L3; L3-P hardens L2 rather than replacing it; operational 3D/simulation/specialist analysis remain separate L3-A options; L1 approval does not imply L2/L3 approval; specified tests are not execution evidence; and no renderer/library/CAS/WebView choice is made here. Flutter remains the application foundation and E5 does not acquire page, text, math, asset, question, document, persistence or PDF ownership.
 
 **Historical audit-status snapshot (2026-11-29; superseded by §8.14):** The register contains individual working procedures for L2-T01…T70, L2 criterion/domain/cross-cutting traceability, an operational L2 exit gate and L3-C01…C16 to L3-T01…T48 mapping. L2 descriptions are an owner-approved engineering elaboration of the previously grouped test ranges, not recovered historical worksheet text. The detailed L2 specification and L3-P proposal are owner-approved; no implementation, execution, CI, device, PDF or print pass is claimed. The earlier statement that the E5 functional specification audit was CLOSED is a historical snapshot from the former six-domain design. The subsequent final C1–C4/E5-I01…I20/L1–L2–L3 specification traceability closure is recorded in §8.14.9 (2026-11-30). Implementation and execution-evidence closure remain OPEN separately.
+
+
+
+#### 8.14.10 Bounded E5 renderer PoC — CI execution and artifact evidence — 2026-11-30
+
+**Evidence source:** GitHub Actions workflow [E5 Renderer PoC run 46346332442](https://github.com/mmnmmn3232-stack/exam-editor-pro-build/actions/runs/46346332442), branch `phase-2-engine-map`, exact source commit `122e35df7ee2601ebffe4bdb41799e4f5be2b345`, workflow `.github/workflows/e5-renderer-poc.yml`, job `verify` (ID `141609386456`).
+
+**CI result:** Workflow and job completed with conclusion **success**. The following bounded PoC steps each completed successfully:
+- Flutter stable environment resolved as **3.50.1**.
+- Isolated PoC dependency resolution.
+- Chemistry renderer corpus: **20 tests passed**.
+- Android scaffold generation.
+- Android release APK build: `build/app/outputs/flutter-apk/app-release.apk`, reported size **63.4 MB**.
+- **PoC APK artifact upload: SUCCESS — CLOSED for this run.**
+
+**Uploaded artifact record:**
+- Name: `e5-renderer-poc-apk`
+- Artifact ID: `15344701061`
+- Compressed artifact size: **31,281,151 bytes**
+- SHA-256 digest: `32dbf7ee4e006e9ad2df3c448759e21fa4c6da3d66a73d24a42e2bbde4ad0ce8`
+- Created: 2026-11-30 03:25:19 UTC
+- Expiry: 2027-02-28 03:19:24 UTC
+- [Download artifact from the GitHub Actions run](https://github.com/mmnmmn3232-stack/exam-editor-pro-build/actions/runs/46346332442/artifacts/15344701061)
+
+**Warning observed:** The build log reports `Caught exception: Already watching path: .../poc/e5_renderer/android`. It did not fail scaffold generation, APK build, artifact upload, or the overall job. Record it for awareness; it is not a failed gate in this run.
+
+**Exact closure boundary:** The CI sub-gate **“PoC Android release APK build and artifact upload” is PASSED/CLOSED** for this exact run and commit. Do not leave artifact upload itself marked open for run 46346332442. This closure is specific to the isolated renderer PoC artifact; it does not close or replace the separate product/release APK, signing, distribution, or remote-update gates.
+
+**What this evidence proves:** isolated dependency resolution, execution of the 20-test renderer PoC corpus in CI, Android scaffold generation, successful Android release APK compilation, and successful publication of the resulting PoC artifact.
+
+**What it does not prove:** physical-device installation/launch or visual acceptance; Arabic/RTL visual fidelity on target devices; runtime performance or memory behavior; offline behavior under real network isolation; PDF/export/print parity; integration with the main application; production adoption of `val_latex_flutter`; completion of C1–C4 or E5-I01…I20 production acceptance suites; or closure of E5 implementation and curriculum-coverage gates. The test count above belongs only to the bounded renderer PoC corpus and must not be represented as 20 production E5 acceptance tests.
+
+**Phase boundary:** This is bounded Phase 2 technology/renderer feasibility evidence. It does not start Phase 3, authorize production implementation, select a production renderer, or change the approved phase roadmap. The renderer decision remains open pending the remaining Phase 2 evaluation criteria and evidence.
+
 
 
 # 9. E6 — Assets Engine
