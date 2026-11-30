@@ -3486,9 +3486,10 @@ Current verified findings and proposal boundaries:
 - Existing source uses generic `ExamElement` page elements and reconstructs logical questions using `questionGroupId`; this is not yet a complete typed question aggregate.
 - Current create flow asks for exam language and creates a generic document; it does not yet implement the owner-approved Test/Exam → grade → filtered subject → period → unique name workflow in §10.1.
 - Existing image insertion at page level does not satisfy the owner requirement for multiple images associated with one logical question.
-- Proposed E7 owns question-to-asset relations and their order; E6 continues to own AssetId identity, bytes, storage and lifecycle.
+- **Owner-confirmed on 2026-11-30:** the teacher may interleave text and images freely within one question (e.g. text → image → text → image) and move each image horizontally/vertically in the image-editing interface. Images are not restricted to an attachment group or fixed location.
+- E7 owns mixed content block membership/sequence; E1 owns coordinate space, drag interaction and geometry; E6 continues to own AssetId identity, bytes, storage and lifecycle. Resize, rotate, crop, overlap/z-order, snapping and boundary constraints remain unapproved/open.
 - Proposed levels and acceptance tests in the detailed audit are DRAFT only. No E7 level allocation is owner-approved, no implementation is authorized, and no test execution/CI/device evidence is claimed.
-- Open decisions include question-kind taxonomy, inline-vs-attachment image presentation, image-count limits, ordering semantics, marks model, sub-question depth, catalog source, and legacy migration details.
+- Open decisions include question-kind taxonomy, mixed-block serialization, image overlap/z-order and boundary behavior, image-count limits, marks model, sub-question depth, catalog source, and legacy migration details.
 
 ---
 
