@@ -142,3 +142,63 @@ After foundational contracts for E3/E5 are established, complete and document a 
 Track this package explicitly. Architectural preparation is not implementation evidence. Do not close the package or Phase 2 without evidence or formal disposition of required gates.
 
 **Phase 3 implementation reference:** All actual implementation packages and acceptance tracking for Level 2, the three teacher-requested features, and the eight YouTube Source 01 features are consolidated in the single canonical document: `docs/architecture/PHASE-3_EXECUTION_ROADMAP.md` (branch `phase-2-engine-map`). The former standalone YouTube Phase 3 document has been removed.
+
+
+## E5 redesign scope reconciliation and mandatory Phase 2 technology gate — 2026-11-30
+
+This addendum aligns the earlier E5/WebView schedule wording with the owner-approved current E5 architecture and release-one scope in `PHASE-2_SEVEN_ENGINE_FUNCTIONAL_AUDIT_REGISTER.md`, §§8.0 and 8.14.9. It does not close Phase 2 or open Phase 3.
+
+### 1. Current E5 release-one scope controls
+
+- **C1:** Chemical Editor / question-authoring orchestration.
+- **C2:** Formula Processor — typed formula structure, symbols, groups, counts, subscripts/superscripts and ionic charges.
+- **C3:** Equation Processor — typed reactions, conservation checking and teacher-approved coefficient-only balancing.
+- **C4:** Validation Engine — explainable scientific findings, local rule provenance and teacher-intent handling.
+- **F1–F4** are the approved release-one functions owned by C1–C4. F5 remains shared application feedback functionality.
+- Operational molecular-structure drawing, apparatus/experiment-diagram editors and advanced typed quantitative chemistry are not current release-one requirements; they remain separately governed L3-A candidates. Ordinary textual chemistry questions remain authorable.
+
+### 2. JSME disposition
+
+JSME is a JavaScript molecular-structure editor for drawing/editing molecules and reactions, with outputs such as SMILES and Molfile. That capability belongs to the separately governed molecular-structure extension, not the current F1–F4 release-one scope. Therefore:
+
+- JSME is **not** an E5 release-one dependency or a required candidate for the current E5 PoC.
+- It may be reconsidered only if the molecular-structure L3-A extension receives a separate scope approval.
+- This scope correction supersedes the earlier named JSME suggestion for the current E5 technology gate; it does not remove the requirement to evaluate and disposition the E5 technology gate.
+
+Reference: https://jsme-editor.github.io/
+
+### 3. What the E5 Phase 2 gate must prove
+
+The mandatory E5 gate is a bounded renderer/editor feasibility evaluation, **not a requirement to adopt WebView**. Evaluate the current C1–C4 formula/equation authoring needs against a shared corpus and preserve canonical typed chemical source independently from every renderer.
+
+Current candidates for a controlled comparison:
+- Existing `flutter_math_fork` 0.7.4 — incumbent Flutter/Dart rendering baseline; verify chemistry command coverage rather than assuming it.
+- `val_latex_flutter` / `val_latex` — pure-Dart/native Flutter challenger advertising mhchem, source spans, RTL math, diagnostics and render-agnostic layout. Current published line requires Dart 3.9; treat it as a promising but young candidate and do not raise the app's minimum SDK without an explicit compatibility decision.
+- `flutter_tex` — evaluate its `Math2SVG` path separately from its `TeXView` WebView path. Its documentation advertises offline MathJax rendering and both non-WebView and WebView widgets; Android release compatibility and dependency/platform metadata must be proven in this repository before acceptance.
+
+No package is selected or added by this schedule update. References:
+- https://pub.dev/packages/flutter_math_fork
+- https://pub.dev/packages/val_latex_flutter
+- https://pub.dev/packages/val_latex
+- https://pub.dev/packages/flutter_tex
+
+### 4. Mandatory shared PoC corpus and acceptance
+
+All candidates must be exercised against the same versioned fixtures derived from the approved C2/C3 test suites:
+- Formula elements and counts; nested groups/brackets; polyatomic ions; positive/negative charges including magnitude greater than one; simultaneous count and charge.
+- Curriculum-evidenced state/isotope/hydrate notation only; unsupported forms must remain preserved and diagnosed.
+- Reaction participants, coefficients distinct from formula subscripts, forward/reversible arrows, conditions, ionic cases and curriculum-evidenced redox examples.
+- Arabic RTL paragraphs with Latin symbols, numerals, punctuation and inline formula/equation objects.
+- Narrow/wide constraints, line wrapping, baseline/measurement stability and long expressions.
+- Malformed, ambiguous and unsupported input with source preservation and recoverable diagnostics.
+
+Required evidence: offline/airplane-mode operation after installation; Android debug and release builds; semantic source round-trip; measurable bounds; repeatable screen/preview/PDF output; error recovery; package/font/license/dependency review; startup, memory, APK-size and repeated-render measurements.
+
+**Gate disposition rule:** If a Flutter-native/non-WebView candidate meets the approved requirements, record **WebView not required for E5 release one** and close the mandatory evaluation gate with that evidence. If it does not, run a narrowly scoped WebView PoC for the specific unmet requirement only. WebView must never own canonical chemical data, document state, persistence or app lifecycle.
+
+### 5. Phase boundary and parallel research
+
+- Phase 3 remains closed until Phase 2 closure, the Phase 2.5 scope checkpoint and the mandatory monetization-ready architecture checkpoint are completed and recorded, in accordance with the canonical Phase 3 roadmap.
+- Full F1–F4 chemistry implementation and release acceptance remain Phase 3 work.
+- Curriculum research (Aden first, Sana'a when Aden sources are unavailable) continues in parallel with implementation after the applicable implementation phase opens. The actual textbook corpus and topic fixtures remain L2 coverage gates; they must not be used to delay independent implementation start or to claim coverage before evidence exists.
+- The next authorized E5 activity in the current Phase 2 state is to execute and document this bounded technology/renderer PoC gate, while continuing the Phase 2 closure work. No production dependency adoption or Phase 3 implementation is implied by this addendum.
