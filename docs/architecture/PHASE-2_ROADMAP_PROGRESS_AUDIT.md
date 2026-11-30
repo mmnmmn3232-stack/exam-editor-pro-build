@@ -668,3 +668,16 @@ Pre-existing E1 material was assessed as bounded supporting evidence only: minim
 **Round 7:** repository intake COMPLETE; available-artifact adjudication COMPLETE; formal owner-response adjudication BLOCKED by unissued requests/no submitted packages. C-L2-A…E remain OPEN; Document Core remains OPEN; L1/L2 NOT MET; L3 NOT ASSESSABLE AS APPROVED SCOPE. No implementation or verification execution was performed in this round.
 
 **Next and final:** Round 8 integrated closure assessment and owner recommendation. Missing required evidence means NOT CLOSED. No Round 9.
+
+
+## Final update — Round 8 integrated closure assessment (2026-11-30)
+
+See `PHASE-2_DOCUMENT_CORE_ROUND_8_FINAL_CLOSURE_ASSESSMENT.md`.
+
+**Final determination: DOCUMENT CORE NOT CLOSED. ROUND 8 COMPLETE.** The agreed eight-round sequence is complete; there is no Round 9. The project owner should withhold final closure acceptance on the current record.
+
+Final statuses: Document Core OPEN; L1/L2 NOT MET; L3 NOT ASSESSABLE AS APPROVED SCOPE; C-L2-A…E all OPEN; DIR-01…DIR-16 remain proof obligations; OPEN-DAC-03…07 remain OPEN; E6 specification-level closure only with production lifecycle evidence open; E7 audit OPEN; Command & History PHASE HOLD.
+
+The thirteen OER requests remain PREPARED — NOT ISSUED; no response window opened and no owner non-response is inferred. Round 7's pre-existing E1 CI and grade-grid artifacts are bounded support only and do not establish full E1, Core admission, receipt-gated Persistence, or PDF/Print acceptance. The closure blockers include integrated candidate-bound admission reports/receipts, atomic Persistence/CAS/read-back/recovery proof, production identity graph, serialization/evolution and authentic legacy corpus evidence, complete producer-route/no-bypass proof, and owner-bound engine/shared-system attestations.
+
+No implementation or verification work was performed or authorized. Any further activity requires a separate explicit project-owner decision and scope; no ninth round is implied.
