@@ -1,0 +1,371 @@
+# Phase 2 — Document Core Isolated Functional Audit (Working Document)
+
+**Branch:** `phase-2-engine-map`  
+**Status:** OPEN — isolated audit in progress  
+**Role:** Temporary working document. Its accepted findings will later be consolidated into `PHASE-2_SEVEN_ENGINE_FUNCTIONAL_AUDIT_REGISTER.md`; after consolidation and verification, this temporary file is intended to be deleted.  
+**Authority:** The comprehensive seven-engine register is the controlling audit record. This file is a focused working ledger for Document Core only.  
+**Audit boundary:** Static repository inspection and specification analysis. No application code is changed by this audit. No tests, CI workflows, APK builds, or physical-device checks are run unless separately authorized.
+
+> This working document is newly established for the current audit. Earlier standalone Document Core documents and roadmap/audit snapshots are not used as controlling inputs in this work.
+
+---
+
+## 1. Audit objective and rules
+
+The purpose is to determine whether the current production repository provides a coherent Document Core that owns canonical document state and acts as the single final acceptance authority for all document mutations.
+
+The audit must establish, from the current branch:
+
+1. The Core domain boundary and explicit non-responsibilities.
+2. The owner-approved requirements versus proposed or unresolved requirements.
+3. Level 1, Level 2 and Level 3 capabilities, without confusing maturity classification with implementation order.
+4. Every production construction, deserialization, mutation, validation, save, restore, import and deletion path that can affect document state.
+5. Whether every mutation passes through one canonical acceptance boundary.
+6. Schema/version behavior, migration compatibility and legacy preservation.
+7. Evidence quality: specified, authored, executed, CI-verified, manually verified, or verified on a physical device.
+8. Cross-system contracts and unresolved owner decisions.
+9. Explicit closure criteria and a defensible audit disposition.
+
+### Evidence discipline
+
+- A source file proves only what is present in that source path.
+- A test file proves that a test is authored, not that it passed.
+- A PoC is not production implementation.
+- A database schema migration is not automatically a document-schema migration.
+- Serialization round-trip is not proof of domain validity or migration correctness.
+- Absence claims are scoped to the files and paths actually inspected; they become repository-wide findings only after the complete source tree and relevant call sites are searched.
+- Proposed requirements must never be represented as owner-approved decisions.
+- No implementation, schema migration, refactor, or feature work is authorized by this audit document.
+
+---
+
+## 2. Document Core responsibility boundary
+
+### 2.1 Core owns
+
+- Canonical document identity and document metadata.
+- Canonical page collection and stable page identity.
+- Canonical element/content references and typed payload envelopes.
+- Document-wide invariants and cross-page/reference integrity.
+- Stable logical identities and relationships required by domain objects.
+- The single final validation/acceptance boundary for document mutations.
+- Compatibility interpretation and document-schema migration hand-off.
+- Accepted immutable or safely isolated document snapshots handed to Command & History and Persistence.
+- Explicit rejection/error reporting for invalid document states.
+
+### 2.2 Core does not own
+
+- Pointer, gesture, camera, selection-overlay or viewport behavior (E1).
+- Text shaping, editing widgets, caret/IME or text measurement implementation (E2).
+- Mathematical, chemical or geometric domain authoring semantics (E3–E5).
+- Asset file import, registry, physical storage and asset lifecycle (E6); Core owns only stable references and document-level reference integrity.
+- Question authoring UI, grading policy UI or numbering presentation (E7); Core owns canonical logical identity/relationships and accepted serialized state for these domains.
+- Command dispatch, undo/redo or mutation history (Command & History).
+- Durable database transactions and recovery implementation (Persistence).
+- Pagination/reflow algorithms (Page Flow).
+- PDF rendering, raster/vector output, printing or printer hand-off (PDF & Print).
+
+### 2.3 Authority rule
+
+All sources of document mutation—editor interactions, new-document creation, import, restore, reflow, domain-engine output and future automated operations—must ultimately submit a candidate state to the same Core acceptance boundary. A direct database save or successful serialization must not bypass or substitute for Core acceptance.
+
+---
+
+## 3. Requirement and decision register
+
+The following is the initial extraction from the comprehensive audit register and current source evidence. It is not a claim that every underlying requirement has been fully revalidated.
+
+| ID / subject | Current classification | Audit treatment |
+|---|---|---|
+| REQ-DATA-001 | PROPOSED | Do not treat as approved until owner decision is found in the controlling register |
+| REQ-DATA-002 | PROPOSED | Same |
+| REQ-DATA-003 | PROPOSED | Same |
+| REQ-DATA-004 | PROPOSED | Same |
+| REQ-DATA-005 | APPROVED + VERIFY | Preserve approval; verify compatibility against actual legacy data/schema |
+| REQ-LEGACY-001 | APPROVED | Preserve and trace to implementation/evidence |
+| REQ-LEGACY-002 | APPROVED | Preserve and trace to implementation/evidence |
+| REQ-LEGACY-003 | PROPOSED | Not an active mandatory requirement until approved |
+| REQ-LEGACY-004 | APPROVED | Preserve and trace to implementation/evidence |
+| NFR-003 / NFR-004 / NFR-006 | Related non-functional requirements | Map each to Core invariants and acceptance evidence |
+
+### 3.1 Requirements requiring explicit traceability
+
+- Unique, stable document/page/element/logical-domain identities and uniqueness scope.
+- Typed content representation and schema evolution.
+- Page coordinate frame, unit, origin, axes, precision and bounds contract.
+- Finite and valid geometry; valid dimensions; cross-page constraints.
+- Referential integrity for assets, question fragments, parent/child objects and domain payloads.
+- Document-wide validation and deterministic rejection behavior.
+- Legacy read compatibility and non-destructive migration.
+- Single acceptance authority and immutable/isolated accepted snapshots.
+- Safe hand-off to Command & History and Persistence.
+- Recovery behavior when document data and referenced assets are incomplete or inconsistent.
+
+### 3.2 Approval gate
+
+The audit must quote or reference the exact controlling owner-approved entry in the comprehensive register for every requirement marked APPROVED. A status in a requirements file alone is not sufficient if the register records a later superseding decision.
+
+---
+
+## 4. Three-level capability model
+
+The levels describe functional completeness, not implementation sequence. Classification below is an audit framework; it does not authorize implementation.
+
+### Level 1 — Minimum canonical authority
+
+Required capabilities:
+- Canonical document/page/element envelope with stable identity.
+- Explicit schema version semantics.
+- A single Core validation/acceptance entry point.
+- Minimum invariant validation: required fields, identity uniqueness, finite geometry, positive dimensions, valid references and valid page membership.
+- Typed or safely discriminated content boundary sufficient to prevent ambiguous payload interpretation.
+- Deterministic serialization/deserialization and rejection behavior.
+- Legacy input compatibility without silent data loss or coordinate reinterpretation.
+- Accepted-state hand-off contract to Persistence and Command & History.
+
+**Exit evidence:** every production mutation source is traced through the same acceptance boundary; required invariants have authored and executed tests; legacy compatibility is backed by representative data.
+
+### Level 2 — Complete foundational Core
+
+Required capabilities:
+- Complete typed domain envelopes and stable relationships across E1–E7.
+- Stable logical question/part identity independent of page, list order, visual fragment or numbering.
+- Stable page identity and fragment-to-logical-object links.
+- Cross-page and cross-domain integrity checks.
+- Explicit schema migration adapters and version compatibility policy.
+- Asset reference validation and restore-integrity contract.
+- Defensive snapshot/immutability guarantees.
+- Atomic acceptance hand-off semantics, with clear coordination boundaries to Persistence and Command & History.
+- Full regression coverage for import, restore, reflow, reorder, save/reopen and migration.
+
+**Exit evidence:** approved domain contracts, migration fixtures from authentic legacy sources, executed integration suites and verified recovery behavior.
+
+### Level 3 — Advanced / future capability
+
+Candidate capabilities may include advanced schema evolution tooling, richer semantic graph validation, incremental validation, large-document optimization, advanced collaborative or external interchange capabilities. These are not release requirements unless separately approved.
+
+**Status:** L3 scope and acceptance criteria are not closed by this initial audit.
+
+---
+
+## 5. Current production model — first-pass source findings
+
+### 5.1 `lib/models/exam_document.dart`
+
+The current production model contains:
+- `ExamDocument`: id, title, subject, createdAt, schemaVersion (default 1), grade, pages and sheetSettings.
+- `ExamPage`: width, height, isImportedPdf and elements; no page ID is present in the model.
+- `ExamElement`: id, type, x/y/width/height, string content, basic font flags/alignment, side labels, optional questionGroupId, segmentIndex and segmentCount.
+- `ExamSheetSettings`: exam heading/labels, metadata, logo path and watermark settings.
+
+Observed limitations in this file:
+- The model is serializable but does not itself establish a Core acceptance authority.
+- `ExamElement.type` and `content` remain generic rather than a typed domain payload hierarchy.
+- No page identity is represented.
+- The element model does not encode complete typed Question, Asset, Style, Template or Font entities.
+- `fromMap` does not dispatch through a document-schema migration chain.
+- `ExamPage.fromMap` supplies defaults (595 × 842) for missing dimensions; this is fallback deserialization behavior, not evidence of a versioned migration adapter.
+- `ExamElement.fromMap` casts required identity/type/geometry fields and may throw for missing or incompatible values.
+- No document-wide validation is visible here for duplicate IDs, empty IDs, finite geometry, positive dimensions, page bounds, supported type discriminators, segment consistency or reference integrity.
+- The model comment describes logical A4 points, while the default 595 × 842 values and legacy/custom page fixtures require a separately approved unit/precision compatibility contract.
+- `questionGroupId` and segment metadata provide partial fragment grouping, not a complete canonical logical-question model.
+- No defensive deep-copy or immutable accepted-snapshot guarantee is established by this model.
+
+**Classification:** basic generic serializable model — partially present; canonical Core authority — not evidenced in this file.
+
+### 5.2 `lib/data/exam_database.dart`
+
+Observed:
+- SQLite database file `professional_exam_editor_v1.db`.
+- SQLite schema version is 2.
+- Upgrade from database version 1 to 2 adds a `grade` column.
+- `save(ExamDocument)` serializes with `toMap()` and inserts using `ConflictAlgorithm.replace`.
+- `all()` queries rows and maps them through `ExamDocument.fromMap`.
+- `delete(id)` directly deletes by document ID.
+
+The database version and `ExamDocument.schemaVersion` are separate version concepts in the current code. The database migration shown is a table-column migration; it does not establish a document JSON migration chain.
+
+### 5.3 Direct document lifecycle paths observed in the first pass
+
+| Path | Source / method | Observed behavior | Core acceptance evidenced? |
+|---|---|---|---|
+| Editor save | `lib/features/editor/exam_editor_page.dart` — `_document()`, `_save()` | Rebuilds an `ExamDocument` from widget metadata and local `_pages` / `_sheetSettings`, then calls database save | No |
+| New document | `lib/features/exams/exam_home_page.dart` — `_create()` | Constructs a new `ExamDocument`, saves directly, then opens editor | No |
+| Open/list | `ExamHomePage._reload()` and `ExamDatabase.all()` | Loads rows and deserializes to documents | No post-load Core validation evidenced |
+| Legacy import | `lib/data/legacy_import_service.dart` | Converts legacy inputs to document model and saves to database | No shared Core acceptance evidenced in first-pass inspection |
+| Backup export | `lib/data/backup_service.dart` — `exportBackup()` | Loads documents, serializes and embeds image/PDF assets into portable backup payload | Export reads persisted model; not an acceptance path |
+| Backup restore | `lib/data/backup_service.dart` — `importBackup()` | Decodes backup payload, restores asset files and reconstructs/saves documents | No shared Core acceptance evidenced in first-pass inspection |
+
+**Important limitation:** this is a first-pass list, not yet a complete repository-wide call-site inventory. Pass 2 must search all production source files for constructors, deserializers, raw database operations, clone/reorder/reflow paths and direct writes.
+
+---
+
+## 6. Versioning, migration and legacy compatibility
+
+The current source shows at least two version fields with different scopes:
+1. SQLite database version (currently 2, used by `openDatabase`).
+2. Document row `schema_version` (default 1, serialized with each document).
+
+The current implementation must not conflate these.
+
+Open audit questions:
+- Is `schema_version` a real document schema version or merely a persisted marker?
+- Which historical document JSON versions exist in real user databases?
+- Are schema-v1 defaults and normalization rules formally specified?
+- Does any importer rewrite old values or paths before deserialization?
+- How are unknown future versions rejected or preserved?
+- Can a failed restore leave partially written asset files or documents?
+- Are document and external asset references committed atomically?
+- Is rollback defined when any part of import/restore fails?
+
+### Legacy evidence limitation
+
+The repository's `test/fixtures/legacy_documents/README.md` explicitly describes its fixtures as synthetic, source-shaped regression inputs, not copies of production SQLite data. Asset paths are placeholders, and the fixtures do not verify asset existence or importer reconstruction. Therefore these fixtures are useful for model regression but cannot establish authentic legacy compatibility.
+
+Authentic, anonymized legacy database samples or a documented export corpus are required before claiming full legacy migration compatibility.
+
+---
+
+## 7. Tests and evidence inventory — first pass
+
+| Test / evidence | What it covers | Evidence status | Limitation |
+|---|---|---|---|
+| `test/models/exam_document_test.dart` | Map round-trip, multiple pages/elements, settings defaults, OCR text | Authored; execution not verified in this audit | Does not test Core acceptance or invalid-state rejection |
+| `test/exam_document_test.dart` | Imported page fields, basic style, metadata and element fields | Authored; execution not verified | Does not establish complete typed model |
+| `test/legacy_document_fixtures_test.dart` | Synthetic v1 defaults, fractional geometry, imported PDF and multipage round-trips | Authored; execution not verified | Synthetic fixtures; not authentic database migration proof |
+| `test/fixtures/legacy_documents/README.md` | Documents fixture provenance and limitations | Repository evidence | Explicitly disclaims production database authenticity |
+| `test/exam_database_test.dart` | SQLite persistence behavior | Authored; execution not verified | Persistence test, not Core acceptance proof |
+| `test/engine_poc/question_model_poc_test.dart` | Experimental typed question model | PoC only | Not production Core; must not be treated as implementation |
+| `test/engine_poc/assets_registry_poc_test.dart` | Experimental in-memory asset registry | PoC only | Not durable production asset/Core integration |
+
+No tests were run for this audit. No CI result, physical-device result or PDF/print validation is claimed here.
+
+---
+
+## 8. Dependency and ownership contracts
+
+| External owner | Core hand-off / dependency | Core must not absorb |
+|---|---|---|
+| E1 — Page & Canvas | Page-space geometry, coordinate frame, page identity and element placement invariants | Camera, viewport and gesture implementation |
+| E2 — Text | Typed text payload and text metadata validity | Shaping, caret, IME and measurement engine |
+| E3 — Mathematics & Matrix | Typed math payload/version and structural validity | TeX editing/rendering implementation |
+| E4 — Geometry | Typed geometry payload and invariant validation hooks | Geometry authoring tools and construction algorithms |
+| E5 — Chemistry | Typed chemistry payload and domain validation status/provenance contract | Chemistry authoring and scientific validation implementation |
+| E6 — Assets | Stable asset IDs and reference integrity | Asset registry, physical file lifecycle and import pipeline |
+| E7 — Exam & Question | Stable logical question/part IDs, parent-child links, grade/number ownership and fragment references | Question UI and numbering presentation |
+| Command & History | Candidate mutation input; accepted-state result and rejection details | Undo/redo and command dispatch |
+| Persistence | Accepted snapshot and schema/migration metadata | Database transactions/storage/recovery implementation |
+| Page Flow | Valid page/fragment graph and acceptance of reflow result | Pagination and reflow algorithm |
+| PDF & Print | Canonical accepted document snapshot and resolvable references | PDF rendering and printer hand-off |
+
+These are ownership boundaries for audit purposes. They do not approve new implementation or settle unresolved cross-system contracts.
+
+---
+
+## 9. Required complete trace matrix — to be filled in Pass 2
+
+Every production call site must be inventoried. Each row must record source path, method, operation, state mutation, Core validation/acceptance call, persistence call, and evidence status.
+
+| Lifecycle category | Search targets | Pass 2 status |
+|---|---|---|
+| Construction | `ExamDocument(`, `ExamPage(`, `ExamElement(` | OPEN — first-pass direct paths recorded in §5 |
+| Deserialization | `ExamDocument.fromMap`, `ExamPage.fromMap`, `ExamElement.fromMap`, JSON decode | OPEN |
+| Serialization | `toMap()`, `document_json`, backup/project payloads | OPEN |
+| Save/write | `ExamDatabase.save`, raw insert/update/replace, direct SQL | OPEN |
+| Read/load | `ExamDatabase.all`, document lookup, row mapping | OPEN |
+| Import | Legacy import, PDF/project import, other external formats | OPEN |
+| Restore | Backup restore, embedded project restore, asset reconstruction | OPEN |
+| Mutation | Edit, move, resize, reorder, reflow, delete, duplicate, clone | OPEN |
+| Recovery | Partial restore failure, missing assets, malformed document, interrupted writes | OPEN |
+| Delete | Document deletion and associated asset cleanup/reference handling | OPEN |
+
+No category may be marked complete based on a search excerpt alone. Search results must be followed to the owning method and full call path.
+
+---
+
+## 10. Initial gap register
+
+| Gap | Initial observation | Severity for Core audit | Closure evidence |
+|---|---|---|---|
+| G-DC-01 | No single Core acceptance service evidenced in first-pass production paths | Critical | Complete call-site trace plus one enforced acceptance boundary |
+| G-DC-02 | Generic `type` + string `content` payload | High | Approved typed payload contract and migration/compatibility plan |
+| G-DC-03 | Page identity absent from current model | High | Approved page identity and legacy mapping contract |
+| G-DC-04 | No document-wide invariant validator evidenced | Critical | Invariant catalogue, validator and executed negative/positive tests |
+| G-DC-05 | Document schema version lacks visible migration dispatch | High | Version policy and executable migration adapters |
+| G-DC-06 | DB schema version and document schema version have distinct scopes but unclear coordinated policy | High | Explicit separation and compatibility matrix |
+| G-DC-07 | Direct persistence paths may bypass common acceptance | Critical | Every write path traced and routed through approved Core boundary |
+| G-DC-08 | Legacy fixtures are synthetic, not authentic production exports | High | Authentic anonymized legacy corpus and migration verification |
+| G-DC-09 | Asset paths are embedded in generic content/settings fields | High | Stable asset reference contract and restore-integrity evidence |
+| G-DC-10 | Accepted-state immutability/isolation not established | Medium/High | Snapshot semantics and mutation-isolation tests |
+
+Severity is an engineering assessment for audit prioritization, not an owner-approved product priority.
+
+---
+
+## 11. Questions requiring owner decisions or authoritative evidence
+
+1. What is the canonical page coordinate unit and exact compatibility rule for existing 595 × 842 and custom/fractional page sizes?
+2. What exact document/page/element identity uniqueness scopes are required?
+3. Which of REQ-DATA-001…004 and REQ-LEGACY-003 should be approved, revised or rejected?
+4. Which legacy database versions and backup formats must be supported for release one?
+5. Can an anonymized authentic legacy database/export be supplied for migration fixtures?
+6. What is the required policy for unsupported future document schema versions: reject, read-only open, preserve opaque payload, or another explicit behavior?
+7. What is the canonical typed content envelope for E1–E7 and how are versioned payloads upgraded?
+8. What is the required behavior when a document references a missing or corrupt asset?
+9. Does Core acceptance require a full deep immutable snapshot, copy-on-write semantics, or another enforceable isolation model?
+
+Do not infer answers from current implementation defaults.
+
+---
+
+## 12. Closure checklist
+
+Document Core cannot be declared closed until all applicable items are satisfied:
+
+- [ ] Core responsibility boundary and exclusions are approved and consistent with the comprehensive register.
+- [ ] All requirements are classified as owner-approved, proposed, rejected or deferred.
+- [ ] L1/L2/L3 capabilities and exit criteria are explicit and approved where required.
+- [ ] Complete production construction/deserialization/serialization/read/write/import/restore/mutation/delete call-site inventory is complete.
+- [ ] Every mutation source is traced to one Core acceptance authority; bypasses are either eliminated by an approved design or explicitly dispositioned.
+- [ ] Canonical document/page/element identity and uniqueness scopes are defined.
+- [ ] Coordinate frame, unit, precision and legacy compatibility are resolved.
+- [ ] Typed content and cross-engine reference contracts are resolved.
+- [ ] Document-wide invariant catalogue and rejection behavior are defined.
+- [ ] Database schema version and document schema version are explicitly separated.
+- [ ] Versioned migration policy and adapters are specified and implemented as required by the approved scope.
+- [ ] Authentic legacy evidence is available for all compatibility claims.
+- [ ] Positive, negative, migration, import, restore, reorder/reflow and save/reopen tests are authored and executed.
+- [ ] CI evidence is recorded; physical-device/PDF evidence is recorded where relevant.
+- [ ] Asset-reference and partial-failure/recovery behavior is dispositioned with the owning systems.
+- [ ] All findings are consolidated into the comprehensive register and this temporary file is then deleted only after verification.
+
+**Current result:** OPEN. This first-pass document does not meet the closure checklist and does not claim implementation or runtime acceptance.
+
+---
+
+## 13. Audit round log
+
+### Pass 1 — Baseline and first-pass source inspection
+
+**Date:** 2026-11-30  
+**Branch:** `phase-2-engine-map`  
+**Scope inspected:** comprehensive audit register, current document model, SQLite service, editor save path, home/new-document path, legacy import path (initial inspection), backup path (initial inspection), and selected document/fixture tests.
+
+**Confirmed in inspected source:**
+- A generic serializable `ExamDocument` / `ExamPage` / `ExamElement` model exists.
+- The document model defaults `schemaVersion` to 1.
+- SQLite database schema version is 2 and its v1→v2 migration adds the `grade` column.
+- Editor save and new-document creation directly call `ExamDatabase.instance.save()`.
+- The fixture README states that legacy fixtures are synthetic and asset paths are placeholders.
+- Existing model tests and PoC tests are source artifacts only; they were not executed during this audit.
+
+**Not yet established:**
+- Complete call-site inventory across all production source.
+- Complete behavior of every import/restore path.
+- All mutations, cloning, reorder, reflow and deletion effects.
+- Full compatibility behavior for authentic legacy records.
+- Whether any other production validation/acceptance abstraction exists outside the initially inspected paths.
+
+**Actions deliberately not performed:** no application code edits, no test execution, no CI run, no APK build, no migration or data modification.
+
+**Next pass:** exhaustive source-tree search and trace of every construction, deserialization, mutation, save, import, restore and delete path; then inspect the complete database/version lifecycle and reconcile findings against the controlling comprehensive register.
