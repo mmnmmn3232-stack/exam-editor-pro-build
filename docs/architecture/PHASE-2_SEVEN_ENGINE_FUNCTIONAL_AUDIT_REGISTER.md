@@ -6596,3 +6596,14 @@ The plan does not convert external-owner evidence into Core deliverables, reopen
 **Disposition:** C-L2-A…E are **APPROVED — SCOPE BOUNDARY ONLY** and remain OPEN pending their own evidence. Document Core remains OPEN (L1 NOT MET; L2 NOT MET; L3 NOT ASSESSABLE AS APPROVED SCOPE). No transition to Command & History.
 
 **Change boundary:** documentation-only cross-reference.
+
+
+## 22. Document Core admission authority — owner-approved architectural principle (2026-11-30)
+
+The project owner approved **DC-ADM-001**, recorded in [PHASE-2_DOCUMENT_CORE_ADMISSION_AUTHORITY_DECISION.md](PHASE-2_DOCUMENT_CORE_ADMISSION_AUTHORITY_DECISION.md). Document Core is the sole coordinator/authority for the final document-candidate accept/reject decision. E1–E7 retain ownership of their own validation rules and semantics. Persistence may commit a document as accepted only when the exact immutable/versioned candidate is bound to a valid Core admission decision; Persistence retains durable storage integrity, transaction, concurrency, recovery and technical consistency responsibilities.
+
+The detailed contract must bind the decision to candidate identity/revision, schema/ruleset context and immutable snapshot identity; any mutation invalidates the decision. Persistence must verify the exact candidate at commit under concurrency-safe semantics to prevent stale-decision/TOCTOU races. The four mandatory producer paths are new-document creation, editor mutation/save, Legacy Import and Backup Restore. The current repository's integration of these paths remains unproven; this owner decision is not implementation evidence.
+
+**Approval boundary:** architectural principle and responsibility split only. Detailed technical contract, implementation, tests, CI, builds, migrations, restore execution and runtime acceptance remain unauthorized. Document Core remains OPEN (L1 NOT MET; L2 NOT MET; L3 NOT ASSESSABLE AS APPROVED SCOPE). C-L2-A…E remain APPROVED — SCOPE BOUNDARY ONLY and OPEN. No transition to Command & History.
+
+**Change boundary:** documentation/governance only; no implementation or verification performed.
