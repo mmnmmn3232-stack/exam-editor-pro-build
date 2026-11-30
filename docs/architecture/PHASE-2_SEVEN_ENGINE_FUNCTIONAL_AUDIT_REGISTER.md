@@ -41,7 +41,7 @@ Each engine entry must contain:
 | E3 — Mathematics & Matrix | Detailed audit specification drafted; owner review/evidence closure pending | Defined | Defined | Defined for Phase 3 | CAS evaluation deferred; parser, matrix, editor, rendering, offline, persistence and PDF PoC evidence outstanding |
 | E4 — Geometry | Functional scope and L1/L2/L3 boundaries owner-approved; evidence closure pending | Defined | Defined | Defined | Dynamic 2D editor is the pre-launch target; 3D is architectural foundation only in L3; technology/PoC, contract and executed-test evidence remain open |
 | E5 — Chemistry | Functional specification audit CLOSED; bounded renderer PoC CI evidence recorded; production implementation, broader execution/device evidence and L2 curriculum-coverage evidence remain OPEN | Approved | Approved | Approved | C1–C4 specifications and suites approved; F1–F4, E5-I01…I20 and L1/L2/L3 traceability reconciled in §8.14.9; renderer PoC CI result and successful APK artifact upload recorded in §8.14.10; curriculum corpus/rule inventories remain L2 evidence gates; no production-engine test pass is claimed |
-| E6 — Assets | **Architecture contract approved; three-level reconciliation reviewed; owner approval of L1/L2/L3 allocation pending** | Recommended | Recommended | Recommended | Accepted contract is controlling; §9.11 reconciles levels, tests, dependencies and deferred decisions; implementation/device/PDF/backup evidence remains open |
+| E6 — Assets | **Architecture contract and L1/L2/L3 specification allocation owner-approved; specification audit closure remains conditional on traceability and decision-disposition checks** | Approved | Approved | Approved | Owner approval recorded in §9.11.9; implementation/device/PDF/backup evidence remains open |
 | E7 — Exam & Question | Pending | Pending | Pending | Pending | Typed domain model, legacy compatibility, question/page-flow contracts require audit |
 
 ---
@@ -3189,12 +3189,12 @@ The E6 functional/specification audit may be closed only when:
 - Open decisions have an owner disposition: decided, deferred with reason, or excluded.
 - Phase 2 versus Phase 3 work is explicit. Phase 2 audit/contract preparation does not authorize production implementation.
 
-**Current disposition (updated by §9.11):** E6 architecture and lifecycle contract is owner-approved and recorded in `PHASE-2_E6_ASSETS_ENGINE_ACCEPTED_CONTRACT.md`. The three-level allocation has now been reconciled against that contract and the approved E5 maturity model; the recommendation is ready for owner decision but is not marked owner-approved in this register. Production implementation, schema migration, dependency changes, device acceptance and release readiness remain OPEN and unauthorized by this entry.
+**Current disposition (updated by §§9.11.8–9.11.9):** E6 architecture/lifecycle contract and the L1/L2/L3 specification allocation are owner-approved. This is specification-level approval only. The specification audit may be closed only after the explicit test-to-requirement/evidence mapping and remaining open-decision dispositions are checked and recorded. Production implementation, schema migration, dependency changes, device acceptance and release readiness remain OPEN and are not authorized by this approval.
 
 
 ## 9.11 Three-level reconciliation review — 2026-11-30
 
-**Review status:** Engineering review completed; recommended L1/L2/L3 allocation is submitted for explicit owner approval. This is a specification-level recommendation, not implementation authorization.
+**Review status:** Engineering review completed; L1/L2/L3 allocation was explicitly approved by the owner on 2026-11-30, subject to the three scope safeguards recorded in §9.11.9. This is specification-level approval, not implementation authorization.
 
 **Controlling architecture:** `docs/architecture/PHASE-2_E6_ASSETS_ENGINE_ACCEPTED_CONTRACT.md` on the repository `main` branch is the accepted E6 architecture/lifecycle contract:
 https://github.com/mmnmmn3232-stack/exam-editor-pro-build/blob/main/docs/architecture/PHASE-2_E6_ASSETS_ENGINE_ACCEPTED_CONTRACT.md
@@ -3314,7 +3314,25 @@ This review does not approve an implementation order or authorize production cod
 - The recorded current-branch Analyze failure is an E5 dependency/CI blocker and prevents treating the current E6 PoC source as executed evidence on that branch head. It is not an E6 defect finding.
 - Existing test IDs E6-L1-T01…T14, E6-L2-T01…T10 and E6-L3-T01…T07 remain the acceptance baseline. They must be expanded where the accepted contract adds coverage (notably 30-day retention, explicit manual purge, full manifest validation, archive path traversal, interrupted multi-stage operations and cross-store recovery) and mapped to executable fixtures before closure.
 - No test is marked authored, executed, passed, device-verified or print-verified merely because its expected result is documented.
-- E6's functional/specification audit is **ready for owner decision on level allocation**, not yet closed. Once the owner approves or revises §9.11.2–§9.11.4, the audit may close at specification level only after the test mapping and remaining decision dispositions are accepted. Production implementation and release acceptance remain separate gates.
+- E6's L1/L2/L3 allocation is **owner-approved at specification level** as recorded in §9.11.9. The functional/specification audit is not declared closed by that approval alone: the test mapping and remaining decision dispositions must still be checked and recorded. Production implementation and release acceptance remain separate gates.
+
+
+### 9.11.9 Owner approval and binding scope safeguards — 2026-11-30
+
+**Owner decision:** The owner explicitly approved the recommended E6 L1/L2/L3 allocation in §§9.11.2–9.11.4 on 2026-11-30. The approved allocation is recorded as follows:
+
+- **L1 — Integrated asset foundation: APPROVED.**
+- **L2 — Complete release-one asset capability: APPROVED.**
+- **L3 — Production maturity and separately governed extensions: APPROVED.**
+- **L3-A candidates:** remain unapproved optional candidates. Their listing in this audit is not authorization or a commitment to deliver them.
+
+The approval is subject to these binding scope safeguards:
+
+1. **Backup/restore at L1 must be a real round-trip:** it must export and restore the managed asset bytes and stable IDs referenced by the supported document baseline, validate integrity, and demonstrate restoration into a clean destination. A database-only backup, manifest-only export, or unverified file copy does not satisfy L1. L2 expands coverage to every approved release-one asset category; L3 adds scale and fault-injection hardening.
+2. **Image editing at L2 is limited to the approved product scope:** this allocation does not require a professional or feature-rich image editor. Only image operations explicitly included in the approved release-one requirements are mandatory. Any additional editing operation requires a separate scope decision. Original-byte preservation and explicit derived-variant/destructive-edit rules remain binding.
+3. **PDF-derived image storage must avoid unnecessary duplication:** the implementation contract must define the relationship between the retained source PDF and generated page-image resources, reuse or regenerate derived data where safe, and avoid storing duplicate bytes without a documented reason. PDF extraction/composition ownership remains with PDF & Print; E6 owns the identity/lifecycle of any managed asset resources it is asked to retain.
+
+**Approval boundary:** This approval settles the proposed maturity-level allocation and the three safeguards above at specification level. It does not close outstanding technical decisions listed in §9.11.6, satisfy test/evidence gates, approve a concrete schema/API/dependency, authorize production code or migration, or establish release readiness. Those require their own documented decisions and evidence.
 
 # 10. E7 — Exam & Question Engine
 
