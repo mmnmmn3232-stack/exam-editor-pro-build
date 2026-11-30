@@ -701,3 +701,12 @@ The companion register translates Round 4's evidence-authority model into bounde
 See [PHASE-2_DOCUMENT_CORE_ROUND_6_ADVERSARIAL_REQUEST_REGISTER_AUDIT.md](PHASE-2_DOCUMENT_CORE_ROUND_6_ADVERSARIAL_REQUEST_REGISTER_AUDIT.md). The Round 5 request register was challenged against the current engine/shared-system ownership map, DIR-DC-001, DAC-DC-001 and the Round 4 evidence-authority crosswalk. Corrections preserve ID issuer boundaries, admission result semantics, E5/E6 approved scope versus open design decisions, project deletion/retention decisions, downstream output authority and the Command & History phase hold.
 
 **Disposition:** 12 requests READY — PREPARED; OER-CH-01 READY WITH PHASE HOLD — PREPARED; all 13 NOT ISSUED. No owner response or technical evidence is implied. C-L2-A…E remain OPEN; Document Core remains OPEN; L1/L2 NOT MET; L3 NOT ASSESSABLE AS APPROVED SCOPE. Round 7 is evidence intake/adjudication; Round 8 is the final closure assessment. If evidence is missing, the final result remains NOT CLOSED.
+
+
+## Round 7 — evidence intake and available-artifact adjudication (2026-11-30)
+
+See [PHASE-2_DOCUMENT_CORE_ROUND_7_EVIDENCE_INTAKE_AND_ADJUDICATION.md](PHASE-2_DOCUMENT_CORE_ROUND_7_EVIDENCE_INTAKE_AND_ADJUDICATION.md). No formal owner response packages were located. The Round 5 requests remain PREPARED — NOT ISSUED; therefore record NOT ISSUED — NO RESPONSE WINDOW OPEN rather than implying an owner missed a request.
+
+The only relevant pre-existing technical artifacts found were bounded E1 materials: successful minimum-core CI run 45694447757 on exact commit `fb91be3670de059308895f881663fa6d9fd0a69e`, with physical Android and candidate-bound Core integration still outstanding; and draft/unmerged PR #2 grade-grid artifacts with successful run 45819757231 on exact commit `f1c2106db4546ff0d1ec817bcc549381cfd9e254`, which do not establish full E1, Core or PDF/Print acceptance. All other requests lack submitted evidence packages. No C-L2 gate status changes.
+
+Round 7 intake sweep COMPLETE; available-artifact adjudication COMPLETE; formal response adjudication BLOCKED by unissued requests/no submissions. Round 8 is the final closure assessment; missing evidence means NOT CLOSED.
