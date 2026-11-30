@@ -710,3 +710,14 @@ See [PHASE-2_DOCUMENT_CORE_ROUND_7_EVIDENCE_INTAKE_AND_ADJUDICATION.md](PHASE-2_
 The only relevant pre-existing technical artifacts found were bounded E1 materials: successful minimum-core CI run 45694447757 on exact commit `fb91be3670de059308895f881663fa6d9fd0a69e`, with physical Android and candidate-bound Core integration still outstanding; and draft/unmerged PR #2 grade-grid artifacts with successful run 45819757231 on exact commit `f1c2106db4546ff0d1ec817bcc549381cfd9e254`, which do not establish full E1, Core or PDF/Print acceptance. All other requests lack submitted evidence packages. No C-L2 gate status changes.
 
 Round 7 intake sweep COMPLETE; available-artifact adjudication COMPLETE; formal response adjudication BLOCKED by unissued requests/no submissions. Round 8 is the final closure assessment; missing evidence means NOT CLOSED.
+
+
+## Round 8 — final integrated closure assessment (2026-11-30)
+
+See `PHASE-2_DOCUMENT_CORE_ROUND_8_FINAL_CLOSURE_ASSESSMENT.md`.
+
+**Final determination: NOT CLOSED.** Document Core remains OPEN; L1/L2 NOT MET; L3 NOT ASSESSABLE AS APPROVED SCOPE; C-L2-A…E all OPEN; DIR-01…DIR-16 and OPEN-DAC-03…07 remain OPEN proof obligations. E6 remains closed only at specification-audit level; E6 production lifecycle evidence is open. E7 audit remains open. Command & History remains on phase hold.
+
+All thirteen OER requests remain PREPARED — NOT ISSUED. No owner response window was opened, no response package was submitted and no owner failure to respond is inferred. Round 7's E1 branch CI and draft grade-grid PR provide bounded supporting artifacts only, not complete E1 or Document Core closure evidence.
+
+The decisive missing evidence is integrated candidate-bound Core admission/receipt proof, Persistence receipt-gated atomic commit and recovery proof, production identity graph, schema/evolution and authentic legacy corpus proof, complete producer-route/no-bypass evidence, and owner-bound E1–E7/shared-system attestations. Round 8 is final; no Round 9. Any later activity requires separate owner authorization and scope.
