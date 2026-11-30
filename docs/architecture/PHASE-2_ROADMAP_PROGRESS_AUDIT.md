@@ -486,7 +486,7 @@ The following preliminary source-to-requirement findings have been added to the 
 | E4 — Geometry | Register §7.8 | Standalone basic-shape drawing and a limited generic renderer exist; integrated semantic construction/measurement/constraint behavior is not evidenced. |
 | E5 — Chemistry | Register §8.8 | Specification audit is closed at specification level; current code shows a limited standalone equation tool and a basic production display branch, not the approved integrated C1–C4 lifecycle. |
 | E6 — Assets | Register §9.12 | Specification audit is closed at specification level; production still uses path-based references and lacks the approved stable-ID asset lifecycle. |
-| E7 — Exam & Question | E7 audit §§13.1–13.9 | Generic elements and partial grouping exist; the approved typed question/content model, image composition, marks and numbering engines are not implemented. |
+| E7 — Exam & Question | main audit register §15 (migrated from standalone E7 audit) | Generic elements and partial grouping exist; the approved typed question/content model, image composition, marks and numbering engines are not implemented. |
 
 The seven-engine summary table in the audit register was reconciled to reflect these source-audit records without upgrading any engine to implementation-complete or test-passed status.
 
