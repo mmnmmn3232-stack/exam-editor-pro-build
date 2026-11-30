@@ -575,3 +575,34 @@ The earlier source-reference entry to `lib/features/editor/question_side_panels.
 4. Only after the cross-engine audit is complete, prepare the final Phase 2 roadmap and the separate integer-only grading/optional-numbering design for owner review.
 5. Do not implement, migrate schemas, run tests/Actions, or build APK until the roadmap and the grading/numbering design have been explicitly approved.
 
+
+
+### 13.9 Follow-up trace — legacy fields, model round-trips and backup behavior (2026-11-30)
+
+This follow-up narrows the remaining ambiguity around the legacy fields and the evidence provided by current tests.
+
+**A. Exact meaning of `grade` and side labels in the legacy importer**
+- `LegacyImportService` reads `grade` from legacy document-level sources (`N3` or the legacy preference key `<id>_save`) and assigns it to `ExamDocument.grade`. The model documents this field as a legacy class/grade label retained as document metadata.
+- For each legacy question, the importer reads map keys `'1'`, `'2'`, `'3'`, and `'4'` as question body, right-side label, left-side label, and font size respectively. It maps keys `'2'` and `'3'` to `sideLabelRight` and `sideLabelLeft`.
+- The importer does not map a typed numeric mark, a mark policy, a sub-question mark, or a grade-total record. Therefore the old `grade` document field is conclusively class/grade metadata; the two side-label strings are legacy display fields whose precise semantic meaning is not established as an authoritative grading model by this code.
+
+**B. Correct scope of the existing document tests**
+- `test/exam_document_test.dart` contains a serialization test that manually constructs two page fragments with the same `questionGroupId`, `segmentIndex` values 0 and 1, and `segmentCount` 2, then checks JSON round-trip preservation.
+- The same test file separately checks round-trip preservation of `sideLabelRight` and `sideLabelLeft`.
+- These tests prove that the generic document serializer can preserve explicitly supplied fragment metadata and side-label fields. They do **not** exercise `ExamEditorPage._buildQuestionSegments()`, `_logicalQuestions()`, `_edit()`, multi-page reflow, or the lossy reconstruction path. They therefore do not invalidate the editor-path defects recorded in §13.1.
+- `test/exam_pdf_export_integration_test.dart` exercises a generic page image element and the embedded asset payload. It does not establish question-owned asset identity, ordered image/text blocks, or E7 semantic PDF output.
+- No test was executed during this audit. The findings describe authored test source only.
+
+**C. Backup/restore contract, more precisely**
+- Backup export rewrites the content path of page elements whose type is `image` or `pdf_background` into a base64-bearing `backup-image|...` value; it fails if a referenced file is missing.
+- Backup import recreates those files under app-managed `Assets/Images` or `ImportedPdf/PageImages` folders and restores the element content path. It handles the sheet logo separately under Branding.
+- The code identifies assets by their current file paths and element types. It has no stable asset ID, ownership record, deduplication policy, or explicit reference graph. The current path-based backup is useful compatibility behavior, but it is not the approved E6 asset registry/identity contract.
+- Since question images are not currently authored as ordered question content blocks, this backup behavior must not be presented as proof that future E7 question media is fully backed up.
+
+**D. Branch-wide source inventory and limits**
+- The branch tree was fetched recursively and contained 93 tracked files at the audited commit. The production source paths reviewed for this trace include the document model, editor, question management page, backup service, legacy importer, PDF export service, database and relevant test files.
+- The exact identifiers `sideLabelRight` and `sideLabelLeft` are defined on `ExamElement`, serialized/deserialized there, populated by the legacy importer and edited/rendered in the current editor. Their critical reconstruction path is `_logicalQuestions()` and the creation branch in `_edit()`.
+- No production `questionGrades` model/service or typed `marks` field was found in the inspected production model/editor/data files. The only explicit `marks` model found in the E7 PoC is `double`-typed and test-only.
+- The recursive tree and selected source review are not equivalent to a successful execution of a full static-analysis/search suite. Absence claims are limited to the inspected branch tree and files; they should not be inflated into a claim that every possible dynamic/serialized legacy key has been exhaustively decoded.
+
+**Updated interpretation:** there are two separate preservation truths. The generic serializer can preserve fragment and side-label values when they are already present in the document object; the current editor's logical-question reconstruction can still discard side-label values before saving. The legacy importer preserves two side-label strings as display fields, but does not establish that either one is the approved question-grade record. This distinction is now explicit and supersedes any broader reading of the earlier findings.
