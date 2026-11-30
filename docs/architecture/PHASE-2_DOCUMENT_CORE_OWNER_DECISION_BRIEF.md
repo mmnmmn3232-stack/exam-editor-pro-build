@@ -306,3 +306,14 @@ It also explicitly labels the earlier PENDING text in §§12.2/12.4 as a histori
 A companion request-preparation register is available at [PHASE-2_DOCUMENT_CORE_ROUND_5_OWNER_EVIDENCE_REQUEST_REGISTER.md](PHASE-2_DOCUMENT_CORE_ROUND_5_OWNER_EVIDENCE_REQUEST_REGISTER.md). It defines bounded evidence requests for Document Core, E1–E7, Persistence, Page Flow, Command & History and PDF & Print, plus the project-owner decision role. Requests require revision/candidate-bound provenance and explicit owner attestations, and distinguish source, authored, executed and manual/platform evidence.
 
 **No requests have been issued.** This documentation step does not appoint individuals, set deadlines, approve waivers, close gates or authorize implementation/verification. C-L2-A…E remain APPROVED — SCOPE BOUNDARY ONLY and OPEN; Document Core remains OPEN. No transition to Command & History.
+
+
+## Round 6 — adversarial audit and freeze of owner evidence requests (2026-11-30)
+
+The 13 prepared requests in [PHASE-2_DOCUMENT_CORE_ROUND_5_OWNER_EVIDENCE_REQUEST_REGISTER.md](PHASE-2_DOCUMENT_CORE_ROUND_5_OWNER_EVIDENCE_REQUEST_REGISTER.md) have passed an adversarial ownership/scope review recorded in [PHASE-2_DOCUMENT_CORE_ROUND_6_ADVERSARIAL_REQUEST_REGISTER_AUDIT.md](PHASE-2_DOCUMENT_CORE_ROUND_6_ADVERSARIAL_REQUEST_REGISTER_AUDIT.md). Material boundaries were corrected without changing approved product/design decisions. The requests are **READY — PREPARED, NOT ISSUED**; no external dispatch or GitHub issue creation occurred.
+
+The audit preserves: Core Page IDs/order; E1/Page Flow placement/fragment IDs; E7 Content Block identity/order; E2 TextBlock/TextRun payload scope; ACCEPTED/REJECTED versus operational BLOCKED; E5 C1–C4/F1–F4 and F5 shared-service ownership; E6 specification-only closure and OPEN-DAC-05; owner-approved project deletion/retention and independent PDF retention; PDF & Print output authority; and the Command & History phase hold.
+
+**No gate status changed:** Document Core OPEN; L1/L2 NOT MET; L3 NOT ASSESSABLE AS APPROVED SCOPE; C-L2-A…E approved scope only and all OPEN. No transition to Command & History.
+
+**Remaining sequence is fixed:** Round 7 evidence intake/adjudication; Round 8 final integrated closure assessment and recommendation. Round 8 is the final round; unresolved evidence results in NOT CLOSED, not an added round.
