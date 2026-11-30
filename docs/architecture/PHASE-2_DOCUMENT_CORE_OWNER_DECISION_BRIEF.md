@@ -328,3 +328,16 @@ Existing E1 minimum-core CI and a separate draft/unmerged grade-grid PR provide 
 **Round 7 disposition:** intake sweep COMPLETE; available-artifact adjudication COMPLETE; formal response adjudication BLOCKED by unissued requests/no submissions. No gate status changed: Document Core OPEN; C-L2-A…E all OPEN; L1/L2 NOT MET; L3 NOT ASSESSABLE AS APPROVED SCOPE.
 
 **Round 8 is the final closure assessment.** On the currently available evidence, it must recommend NOT CLOSED unless the missing evidence is actually supplied and accepted. No Round 9.
+
+
+## Final owner recommendation — Round 8 (2026-11-30)
+
+Final assessment: `PHASE-2_DOCUMENT_CORE_ROUND_8_FINAL_CLOSURE_ASSESSMENT.md`.
+
+**FINAL RESULT: DO NOT ACCEPT DOCUMENT CORE CLOSURE. Keep Document Core OPEN.**
+
+The agreed eight-round sequence is complete. No Round 9 is planned. Current status remains L1/L2 NOT MET; L3 NOT ASSESSABLE AS APPROVED SCOPE; C-L2-A…E all OPEN; DIR-01…DIR-16 and OPEN-DAC-03…07 remain OPEN proof obligations; E6 is closed at specification level only with production evidence open; E7 audit remains open; Command & History remains on phase hold.
+
+The thirteen OER requests remain PREPARED — NOT ISSUED. No owner response window opened and no owner non-response is inferred. The bounded E1 CI and grade-grid artifacts found in Round 7 do not establish full E1, integrated Core admission, receipt-gated Persistence or PDF/Print acceptance.
+
+The project owner should withhold closure acceptance until the missing candidate-bound admission, Persistence commit/recovery, identity/evolution/legacy, route no-bypass and owner-bound engine/shared-system evidence is actually supplied and accepted. Any subsequent evidence-fulfillment work requires a separate explicit owner decision and scope; it is not an implicit ninth round.
