@@ -4351,3 +4351,47 @@ The production `_GeometryElementPainter` is also narrower than the standalone to
 **Open boundaries:** E4 consumes page-space geometry and interaction routing from E1; delegates label text to E2 and formulas to E3; stores typed geometry through Document Core and Command & History; and supplies semantic/vector output to PDF & Print. Geometry must not be flattened into a screenshot as its canonical representation.
 
 This is a preliminary source audit, not approval of a geometry model, third-party package, migration or production implementation.
+
+
+# 8.8 E5 Chemistry Engine — preliminary production-source evidence (2026-11-30)
+
+**Scope:** Static inspection of the E5 chemistry research note, standalone chemistry authoring UI, production element renderer, renderer PoC project and generic document schema. No tests or release builds were run. E5 remains **OPEN**.
+
+## 8.8.1 Production evidence
+
+| Capability | Evidence | Classification |
+|---|---|---|
+| Reactant/product authoring | `ExamToolsPage.chemistryView()` provides editable reactant/product rows, coefficients and a reaction-arrow selector. | **Present in standalone tool only** |
+| Source payload | `finishChemistry()` serializes reactants, products, coefficients and arrow into JSON. | **Partial** — generic opaque content payload, no dedicated versioned chemistry schema. |
+| Formula formatting in tool preview | A local helper converts digits to subscript glyphs and terminal +/- to superscript charge glyphs. | **Partial visual heuristic** — not a chemistry parser or complete notation model. |
+| Production chemistry rendering | `ExamEditorPage._elementContent()` parses reaction JSON and concatenates raw formula/coefficient strings into a basic LTR `Text` widget with a rendered arrow. | **Present as a limited renderer branch** |
+| Integrated create/open/edit workflow | No production caller for `ExamToolsPage` or `ExamToolResult` was found in the inspected editor source. | **Not integrated / not evidenced** |
+| Formula semantics | Formula strings remain unparsed strings; no atom/group/charge/state-symbol structure or source-span model exists in the inspected production schema. | **Not implemented** |
+| Equation validation/balancing | No atom-count validation, charge conservation, reaction validation or coefficient-balancing engine was found in production source. | **Not implemented** |
+| Chemical notation coverage | The tool handles simple strings and a small arrow set. No production support is evidenced for full ionic notation, state symbols, conditions, organic structures or broad mhchem syntax. | **Not established** |
+| Error diagnostics | JSON parse failures fall back to displaying the raw content; no chemistry-specific parse diagnostics or source locations exist. | **Not implemented / minimal fallback only** |
+| PDF/print | Current page export is raster capture. | **Not established** for chemistry-specific vector or semantic output. |
+
+## 8.8.2 Preview/output mismatch risk
+
+The standalone chemistry preview formats formula digits into subscript glyphs and terminal charges into superscript glyphs. The production renderer branch currently concatenates the stored formula strings directly into a plain `Text` widget. Therefore the authoring preview's visual treatment is not demonstrably reproduced by the production document renderer. This is a source-level discrepancy; its rendered impact has not been measured.
+
+The current chemistry arrow handling is also limited to three recognized arrow values, with a default forward arrow. The research corpus requires broader conditions/arrow behavior and chemistry-specific edge cases.
+
+## 8.8.3 PoC evidence and candidate status
+
+The repository contains `poc/e5_renderer`, a separate renderer comparison app showing the incumbent `flutter_math_fork` and the `val_latex_flutter` candidate. This is an isolated PoC project, not the primary application workflow. The chemistry research explicitly treats package claims as candidates requiring corpus validation and does not approve a renderer or dependency. The current app `pubspec.yaml` contains `flutter_math_fork` but no `val_latex` or `flutter_tex` dependency.
+
+The research note defines a broader C1-C3 validation suite and release gates, including formula semantics, reaction processing, diagnostics, source preservation and PDF output. The authored PoC and candidate documentation do not prove those gates have passed. No test or build was executed in this audit.
+
+## 8.8.4 E5 disposition
+
+**Confirmed present:** isolated reactant/product row editor, coefficients and a small arrow selector; JSON serialization of that limited equation payload; a production renderer branch for pre-existing chemistry payloads; and a separate renderer comparison PoC.
+
+**Partially present:** simple formula display and limited subscript/superscript visual formatting in the standalone preview.
+
+**Not implemented / not established:** integrated creation/editing in the main exam flow, typed formula model, robust subscript/superscript/charge/state-symbol semantics, chemical parsing, equation validation, balancing, diagnostics, broad school-level notation coverage, and PDF parity.
+
+**Open boundaries:** E5 owns chemistry semantics and reaction processing; E3 may provide math-rendering infrastructure but must not silently substitute generic TeX rendering for chemical semantics; E2 owns surrounding Arabic text/labels; E1 owns page interactions; Document Core/Command & History own versioned persistence and edits; PDF & Print consumes semantic chemistry output through a dedicated renderer adapter.
+
+This is a preliminary source audit only. It does not approve F1-F4 implementation, a renderer package, a schema migration or production changes.
