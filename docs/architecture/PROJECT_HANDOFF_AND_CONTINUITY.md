@@ -697,3 +697,14 @@ The active source inspection found direct Persistence save routes for new-docume
 - Phase 2 remains documentation/research/review; no code changes, tests, CI, builds, APKs, migrations, database mutation, backup/restore execution or runtime/device verification without separate explicit owner authorization.
 
 The next work must obtain the missing owner-specific contracts/attestations and authentic historical samples, and maintain exact evidence provenance. Do not treat this handoff or the matrix as implementation authorization.
+
+
+## 12. Continuity checkpoint — Round 4 independent evidence authority review (2026-11-30)
+
+See `docs/architecture/PHASE-2_DOCUMENT_CORE_ROUND_4_INDEPENDENT_EVIDENCE_REVIEW.md`.
+
+Key control: E1–E7 and shared-system owners produce evidence for their own responsibilities; Document Core verifies candidate-bound completeness and issues the sole final admission decision; Persistence proves receipt-gated commit/revision/recovery; the project owner accepts the integrated closure package. An owner attestation does not replace executed evidence where execution is required.
+
+The review also reconciles earlier PENDING snapshots in the Owner Decision Brief and Evidence Register with the later owner-approved disposition: C-L2-A…E **APPROVED — SCOPE BOUNDARY ONLY**, all OPEN. Naming convention: `DAC-DC-001` for design decisions, `DAC-CASE-01…32` for evidence cases, and `OPEN-DAC-0x` for unresolved detailed decisions.
+
+**Current status:** Document Core OPEN; L1 NOT MET; L2 NOT MET; L3 NOT ASSESSABLE AS APPROVED SCOPE. No transition to Command & History. Phase 2 remains documentation/review only; no implementation or verification execution authorized or performed.
