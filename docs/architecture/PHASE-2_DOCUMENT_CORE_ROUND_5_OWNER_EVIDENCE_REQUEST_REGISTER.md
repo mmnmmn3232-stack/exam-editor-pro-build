@@ -370,3 +370,10 @@ Round 5 preparation **does not** close any technical gate.
 - No implementation, schema/API, tests, CI, build, APK, migration, backup/restore, DB mutation, runtime/device, PDF or print verification is authorized by this record.
 
 **Next permitted step:** owner review of this prepared register, followed—only if separately authorized—by actual issuance of the requests. Once evidence is returned, the next review should be evidence intake and gap adjudication, not a presumption that the requests themselves have satisfied any gate.
+
+
+## Round 6 audit and freeze
+
+This request register was adversarially reviewed and corrected in [PHASE-2_DOCUMENT_CORE_ROUND_6_ADVERSARIAL_REQUEST_REGISTER_AUDIT.md](PHASE-2_DOCUMENT_CORE_ROUND_6_ADVERSARIAL_REQUEST_REGISTER_AUDIT.md). The corrections preserve the distinction between ACCEPTED/REJECTED and operational BLOCKED; Core Page IDs versus E1/Page Flow placement/fragment IDs; E7 Content Block identity/order versus E2 TextBlock/TextRun payload structure; PDF & Print output acceptance; E5 current F1–F4 scope and shared F5; E6 specification-only closure and OPEN-DAC-05; the owner-approved saved-project deletion lifecycle; and the Command & History phase hold.
+
+**Disposition:** The 13 owner requests are **READY — PREPARED, NOT ISSUED**. This register is frozen as the request-preparation baseline. It is not an external dispatch, implementation authorization, evidence receipt, technical gate closure or waiver.
