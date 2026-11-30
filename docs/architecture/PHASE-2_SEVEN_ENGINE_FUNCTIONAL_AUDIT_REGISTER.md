@@ -3574,3 +3574,16 @@ The owner confirmed the following lifecycle for a saved editable exam/test proje
 - Permanent cleanup must not remove shared assets that are still referenced by other live projects. The exact cleanup/retention behavior for project-exclusive assets and related exports must be coordinated with E6 asset-reference rules and specified without breaking restore integrity.
 
 This is an owner-confirmed product rule. The precise expiry boundary, user warning/confirmation UX, restore conflict handling, and treatment of associated exclusive assets/exports remain detailed-specification items.
+
+
+### 10.1.7 User-directed permanent deletion from Deleted
+
+The owner additionally confirmed that permanent deletion before the 30-day expiry is an explicit user choice:
+
+- While a project remains in Deleted during its 30-day retention period, the user may choose to permanently delete it immediately.
+- Choosing **Delete permanently** from Deleted is irreversible; the project is not retained for another recovery window and cannot be restored through the application.
+- The 30-day automatic expiry remains in force for projects the user does not manually delete or restore.
+- The application must distinguish **Restore** from **Delete permanently** in the Deleted interface and must make the irreversible consequence clear before executing the user's permanent-delete choice.
+- This user-directed permanent deletion applies to the project file and its project record. Shared assets must still be retained while referenced by other live projects; cleanup of project-exclusive assets and associated exports follows the separately specified reference and retention rules.
+
+This subsection records the owner's explicit decision. It does not authorize implementation or settle the detailed confirmation UX, exact expiry boundary, or asset/export cleanup mechanics.
