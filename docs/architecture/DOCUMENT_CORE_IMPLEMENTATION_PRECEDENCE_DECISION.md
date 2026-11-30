@@ -319,3 +319,14 @@ All repository references below target `phase-2-engine-map` in `mmnmmn3232-stack
 9. [PDF export service](../../lib/data/exam_pdf_export_service.dart) — current PDF capture and embedded project payload path; not proof of a finalized canonical renderer contract.
 
 **Evidence limitation:** conclusions about current implementation are bounded to the cited files and inspected paths. Absence of a mechanism in those inspected paths is not a claim that no related code exists anywhere else in the repository. Runtime behavior is not asserted unless separately evidenced by executed tests.
+
+
+## 11. Owner-approved admission authority principle — 2026-11-30
+
+The project owner approved **DC-ADM-001**, recorded in [PHASE-2_DOCUMENT_CORE_ADMISSION_AUTHORITY_DECISION.md](PHASE-2_DOCUMENT_CORE_ADMISSION_AUTHORITY_DECISION.md): Document Core coordinates and issues the sole final admission decision; E1–E7 retain their own domain validation rules; Persistence stores only the exact candidate/version covered by a valid Core decision and remains responsible for durable transaction and storage integrity.
+
+The accepted snapshot must be immutable or safely isolated. Candidate mutation invalidates admission. The detailed contract must address decision-to-candidate identity/revision/fingerprint binding and concurrency-safe commit-time verification to prevent stale-decision/TOCTOU defects. This principle does not select the concrete fingerprint, API, token, transaction or concurrency implementation.
+
+This owner-approved principle refines the earlier proposed sequencing/hand-off model; it does not approve the detailed technical contract or implementation order, and it does not change any existing phase gate or authorize implementation/verification.
+
+**Change boundary:** documentation-only decision synchronization. No code, schema, tests, CI, build or migration changed or executed.
