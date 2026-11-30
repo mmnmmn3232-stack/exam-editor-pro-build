@@ -347,13 +347,13 @@ Mandatory gates before production mutation:
 - PDF & Print semantic output/resource-resolution contract.
 - Persistence schema migration and round-trip rules.
 
-Parallelizable audit/design work: question-kind inventory, grade/subject catalog source, migration fixtures, image relation test fixtures, marks policy and PDF reference corpus. Parallel work must not freeze an unapproved contract.
+Parallelizable audit/design work: specialized behavior contracts for question forms, grade/subject catalog source and versioning, migration fixtures, image-relation test fixtures, integer-mark distribution/remainder rules and PDF reference corpus. Parallel work must not freeze an unapproved contract.
 
 ## 9. Open decisions requiring owner review
 
 The audit deliberately leaves these unresolved:
 
-1. Exact supported question-kind taxonomy for Release 1. The existing text template list is not proof of typed question schemas.
+1. Specialized semantic/interaction contracts for question forms that need behavior beyond editable templates. The owner-approved open-ended catalog and its 90+ starter forms are settled product requirements; this does not mean every form already has a distinct typed runtime implementation.
 2. Exact heterogeneous block serialization and content-sequence mutation protocol for interleaved text and images.
 3. Image overlap/z-order, snapping, aspect-ratio and content-boundary behavior for freely positioned images.
 4. Maximum image count per question, if any; no limit is assumed in this draft.
