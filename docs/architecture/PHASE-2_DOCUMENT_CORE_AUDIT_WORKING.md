@@ -3913,3 +3913,44 @@ The active branch HEAD before this working-ledger entry was `2bd284f928d9f5cce8f
 ### 56.4 Change boundary
 
 This entry and the reciprocal links are documentation-only. No application code, database schema, tests, CI, build, APK, migration, backup/restore, runtime behavior, device state, requirement status, technical contract or product policy was changed or executed.
+
+
+## 57. v1.2 requirement authority crosswalk and working-ledger status correction (2026-11-30)
+
+**Purpose:** record the direct comparison between the active C-L2-A…E evidence matrix and the exact status labels/text in the owner-approved v1.2 requirements source. Also correct the stale introductory lifecycle description of this working ledger. This is documentation-only; it does not change requirement authority or approve the proposed Core gates.
+
+### 57.1 Controlling v1.2 source re-check
+
+Read-only source checked: `Xhdkxnnd/exam-editor-pro/REQUIREMENTS_SPEC_v1.2.md`, commit `c19c812240860829660ee26c32b1469bb970260c`, sections 4 and 11. The source labels are:
+
+- REQ-DATA-001…004 — **PROPOSED**.
+- REQ-DATA-005 — **APPROVED + VERIFY**.
+- REQ-DATA-006 — **APPROVED — PLANNED**.
+- REQ-LEGACY-001/002/004 — **APPROVED**.
+- REQ-LEGACY-003 — **PROPOSED**.
+
+The exact source wording for REQ-DATA-005 requires preserving readability of old exams, checking the actual schema before migration decisions, and not assuming a separate table is required for each new property. REQ-DATA-006 is specifically planned grade persistence/restoration, association with the intended question despite reorder, and reliable totals. REQ-LEGACY-001/002/004 are product-level function preservation, legacy-function audit matrix, and no-regression obligations; they do not assign all legacy behavior to Core.
+
+### 57.2 Gate-level consequence
+
+The new §10 of `PHASE-2_DOCUMENT_CORE_EVIDENCE_TRACEABILITY_REGISTER.md` supplies the detailed requirement-to-gate crosswalk. Key constraints:
+
+- C-L2-A…E remain proposed roadmap gates pending explicit owner disposition; no v1.2 requirement is used to silently approve them.
+- REQ-DATA-001…004 and REQ-LEGACY-003 cannot be presented as approved mandatory obligations.
+- REQ-DATA-005 is the approved compatibility anchor but remains unverified; it does not certify every historical version or backup format and does not prove a document-schema migration chain.
+- REQ-DATA-006 is approved but planned; it does not establish a completed Question model or transfer grade semantics to Core.
+- REQ-LEGACY-001/002/004 remain approved at product/function-audit level; they do not prove implementation parity or historical DB migration.
+- E6 specification approval and E7 product approval remain intact; remaining technical integration evidence stays with the respective owners.
+
+### 57.3 Working-ledger description correction
+
+The introductory metadata previously described this file as a temporary artifact intended for deletion after consolidation. That description conflicted with §55, which had already identified this working ledger as an active companion record. The introduction is corrected: this file is the active detailed Document Core working ledger; the Seven Engine register remains the controlling cross-engine audit record. This is a metadata correction only and does not change the audit findings or record hierarchy.
+
+### 57.4 Disposition and boundary
+
+- Requirement statuses are unchanged.
+- C-L2-A…E remain pending owner disposition.
+- Document Core remains **OPEN**: L1 **NOT MET** / L2 **NOT MET** / L3 **NOT ASSESSABLE AS APPROVED SCOPE**.
+- No implementation, tests, CI, build, APK, migration, backup/restore, runtime/device action, or transition to Command & History was authorized or performed.
+
+**Change boundary:** documentation-only source-authority crosswalk and stale metadata correction.
