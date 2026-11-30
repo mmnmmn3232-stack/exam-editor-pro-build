@@ -514,3 +514,12 @@ These shared-system gaps are critical to the engine dependency map. They explain
 The latest source-audit records are preliminary and evidence-limited. E5 and E6 retain their approved **specification-level** closure status, while their production implementation gates remain open. E7 remains open. No engine is marked implementation-complete on the basis of this source review.
 
 The next work is a cross-engine requirements/ownership reconciliation and a dependency-aware gap matrix. Grading/numbering design remains deferred until that reconciliation is complete and the design is explicitly approved. Phase 2 remains OPEN; Phase 3 remains blocked.
+
+
+### 6. Cross-engine dependency matrix added — 2026-11-30
+
+The audit register §11 now consolidates the source-backed dependencies and shared integration gaps across E1–E7, Page Flow, Document Core, Command & History, Persistence, E6 asset resolution, and PDF & Print.
+
+The matrix is explicitly preliminary and is **not** an implementation order. It identifies seven recurring blockers: absent shared acceptance authority, absent command/history lifecycle, generic rather than typed content payloads, missing production AssetIds, narrow question-only page reflow, raster-only PDF output, and disconnected E3/E4/E5 authoring tools.
+
+The next step is requirements/decision reconciliation against the controlling owner-approved records, not immediate implementation. No grading/numbering design, code changes, test execution, Actions run, or APK build is authorized by this audit update.
