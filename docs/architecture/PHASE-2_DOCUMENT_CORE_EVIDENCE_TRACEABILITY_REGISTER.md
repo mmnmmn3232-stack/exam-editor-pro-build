@@ -631,6 +631,31 @@ The project owner explicitly approved the Round 1 DAC-03…DAC-07 design package
 ### Round 2 — DIR-DC-001
 The companion proposal `DOCUMENT_IDENTITY_AND_RELATIONSHIP_CONTRACT_PROPOSAL.md` consolidates identity and relationship policy. It corrects the older page-nested question sketch: Document contains an ordered Page collection and a separate document-scoped E7 Question collection; Pages contain page-bound placements/fragments referring to Questions/Parts. It preserves approved boundaries: Core owns Document/Page identity/order; E7 owns Question/Part identity, hierarchy/order/content/grade semantics; E6 owns AssetId and normalized asset-reference records; E1 owns page-space; Page Flow owns fragments/reflow.
 
-**Recommended but pending owner disposition:** opaque ID scopes/issuers; explicit semantic order for Page/Question/Part/content blocks; grade-record representation and aggregate/part coexistence; grade-value behavior on copy/import; same-ID restore conflict; deletion/retention and page-delete behavior; import provenance and operation scope. The proposal recommends document-scoped uniqueness for document-owned entities, explicit ordered relations independent of layout, no positional legacy grade mapping, and preservation of ambiguous legacy data.
+**Owner disposition:** The project owner approved all eight recommendations in DIR-DC-001 §12.1 as a single design package. DIR-DC-001 is now **APPROVED — DESIGN BASELINE**. The approval settles the conceptual ID scopes/issuers, explicit semantic ordering, Question/Part mark representation and coexistence default, copy/import mark values, same-ID restore conflict behavior, deletion behavior, provenance fields and operation-scope distinction. The exact approved defaults and their limits are recorded in DIR-DC-001 §14.
 
-**Proof obligations:** DIR-01…DIR-16 are specification candidates only; none is claimed authored or executed. C-L2-B remains OPEN. Document Core remains OPEN; L1/L2 NOT MET; L3 NOT ASSESSABLE AS APPROVED SCOPE. No implementation, schema, migration, test, CI, build, APK or runtime work was performed or authorized.
+**Proof obligations:** DIR-01…DIR-16 remain specification proof obligations only; none is claimed authored or executed. C-L2-B remains OPEN pending production identity integration and evidence. Document Core remains OPEN; L1/L2 NOT MET; L3 NOT ASSESSABLE AS APPROVED SCOPE. No implementation, schema, migration, test, CI, build, APK or runtime work was performed or authorized.
+
+
+## Round 3 — consolidated closure evidence matrix and source-route review (2026-11-30)
+
+The new companion record [PHASE-2_DOCUMENT_CORE_ROUND_3_CLOSURE_EVIDENCE_MATRIX.md](PHASE-2_DOCUMENT_CORE_ROUND_3_CLOSURE_EVIDENCE_MATRIX.md) consolidates C-L2-A…E evidence requirements, route-by-route production source observations, DAC-01…DAC-32 and DIR-01…DIR-16 crosswalks, owner evidence requests, historical corpus requirements and the closure decision rule.
+
+### Source inventory result
+
+The active `lib/` source tree was enumerated and the document model, database, editor, home, backup, legacy import, settings and PDF export paths were inspected. The reviewed routes include new-document creation, editor save, generic PDF import, embedded editable-project PDF replace-content, legacy import and backup restore. The current paths reach the generic Persistence save without a visible Core admission receipt. The current Persistence save uses SQLite replace semantics without an expected-revision comparison. The read/list path maps records through `ExamDocument.fromMap` without a visible post-load Core graph validation step.
+
+The current production model has no stable Page ID or first-class E7 Question/Part identity graph in the inspected code. Optional `questionGroupId` and segment metadata do not substitute for those semantic entities. Backup/embedded-project asset restoration and document save are separate sequential operations in the inspected source; no E6/Persistence recovery attestation is present. Duplicate/clone/append-import entry points were not identified within the enumerated `lib/` source files in this pass; their release-scope disposition must be explicit before route completeness is claimed.
+
+### Current evidence disposition
+
+| Gate | Disposition after Round 3 |
+|---|---|
+| C-L2-A | OPEN — NOT MET; design baseline exists, no production Core admission or executed proof |
+| C-L2-B | OPEN — NOT MET; DIR-DC-001 design approved, production identity graph/integration proof absent |
+| C-L2-C | OPEN — PARTIAL source/authored-test evidence only; document-schema evolution proof absent |
+| C-L2-D | OPEN — NOT VERIFIED; authentic historical corpus and owner attestations absent |
+| C-L2-E | OPEN — NOT MET; current producer routes show direct-save bypasses |
+
+C-L2-A…E remain **APPROVED — SCOPE BOUNDARY ONLY**, all five OPEN. No requirement status is changed. The evidence matrix does not authorize implementation or execution and does not close Document Core.
+
+**Round 3 change boundary:** documentation-only. No code, tests, CI, build, APK, migration, database mutation, backup/restore, runtime or device work was performed.
