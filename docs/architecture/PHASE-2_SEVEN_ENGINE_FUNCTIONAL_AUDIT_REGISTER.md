@@ -6338,3 +6338,49 @@ No test command, CI run, build or runtime exercise was initiated manually during
 E4's four evidence questions are reconciled to the inspected production source, PoC test source, historical/current CI records and available acceptance evidence. The engine audit remains **OPEN**. Basic geometry drawing and rendering source exists; the 17 PoC tests passed historically but exercise types defined within the test file, not production integration. User-facing Android and PDF/print acceptance remains unestablished.
 
 **Boundary:** evidence recording only. No E4 specification was rewritten; no code, schema, test source, dependency or implementation was changed or approved. No tests or builds were run manually. E4 findings are not transferable to E1–E3, E5–E7 or any shared system.
+
+
+## 23. E5 — Chemistry Engine: four-axis evidence audit — 2026-11-30
+
+**Audit scope:** read-only inspection at branch `phase-2-engine-map`, commit `6407a0b5b63a6bb00077f39b8413ebf00e573b89`. Production files inspected: `lib/features/editor/exam_tools_page.dart` (blob `3e56fffaa25c04dedee59df732564ee8d45ac073`) and `lib/features/editor/exam_editor_page.dart` (blob `fa121a1df84291e5c92ce5b176aa2c25bf3540f5`). Isolated PoC files inspected under `poc/e5_renderer/`. No source was changed.
+
+### A. What the production code establishes
+
+- The standalone chemistry authoring view has separate reactant and product entries, formula and coefficient fields, selectable reaction arrows, a preview and a serialized result containing reactants, products and arrow choice.
+- Its preview converts digits in the displayed formula string to Unicode subscript digits and a trailing plus/minus sign to superscript characters. This is a simple display transformation, not evidence of a chemistry parser, balancing engine or semantic validation.
+- The main editor's `chemistry` rendering branch reads the JSON payload and composes a left-to-right text string from coefficients, formula strings and the arrow. The inspected branch does not apply the preview's subscript/superscript transformation.
+- The inspected `ExamEditorPage` does not import `exam_tools_page.dart`. The existence of the standalone authoring view and a chemistry render branch does not establish a complete connected path for authoring, insertion, editing, persistence, restore and PDF output.
+- The isolated renderer PoC is deliberately separate from the production application and evaluates formula/equation rendering only. Its README explicitly excludes canonical C1–C4 models, parsing/editing contracts, validation, document state, persistence and PDF/print.
+
+**Source conclusion:** basic reaction composition and a simple production text-rendering branch are present in source. The isolated renderer experiment supplies separate candidate-rendering evidence. A complete integrated chemistry lifecycle and semantic validation are not established by the inspected production path.
+
+### B. Authored tests and actual coverage
+
+**Isolated E5 renderer PoC:**
+- `poc/e5_renderer/test/renderer_poc_test.dart` contains 20 tests: nine mhchem expressions are parsed/laid out and rendered by the candidate, plus Arabic text with inline chemistry and malformed-input diagnostics.
+- `poc/e5_renderer/README.md` states that this is an isolated technology evaluation, not a replacement for the product's typed models, editing/validation contracts, document state or PDF/print system.
+- The PoC compares the incumbent `flutter_math_fork` behavior with the isolated `val_latex_flutter` candidate. It does not import or test the production chemistry authoring page or main editor chemistry renderer.
+
+**Production-app test inventory:**
+- `test/engine_poc/math_renderer_poc_test.dart` contains a current baseline corpus for ordinary TeX projections and explicit unsupported direct-mhchem behavior in `flutter_math_fork`. Its five mhchem cases are useful negative renderer evidence, not a test of the production chemistry authoring workflow.
+- No dedicated production widget test was located for reactant/product entry, coefficient editing, reaction-arrow selection, chemical validation/balancing, insertion into the main editor, save/reopen, or PDF/print chemistry fidelity.
+
+### C. Tests actually executed and results
+
+1. **Isolated E5 PoC CI:** run [46349389706](https://github.com/mmnmmn3232-stack/exam-editor-pro-build/actions/runs/46349389706), commit `7e799e9130d3d8a011b4d407240e8859f797c4fc`. Its `Run chemistry renderer corpus` step executed `flutter test` in `poc/e5_renderer`; the log reports **20 tests passed**. The same run completed the isolated PoC's Android release APK build successfully. The PoC app source, pubspec, README and test-file blobs were compared with the current branch and are identical. This proves the isolated candidate PoC tests and build ran on that commit; it does not prove the candidate was adopted or accepted in the production application.
+2. **Historical main-app suite:** run [46310241915](https://github.com/mmnmmn3232-stack/exam-editor-pro-build/actions/runs/46310241915), commit `8e27ae23d8b3f7d840cd37f17a6418c97b09c1a2`, reports 89 tests passed. The current `test/engine_poc/math_renderer_poc_test.dart` has a different blob from that historical commit, so the old renderer-test results are not attributed to the current version.
+3. **Current audited head:** run [46414759457](https://github.com/mmnmmn3232-stack/exam-editor-pro-build/actions/runs/46414759457), commit `6407a0b5b63a6bb00077f39b8413ebf00e573b89`. Checkout, Flutter setup, Android scaffold/configuration and dependency resolution passed; **Analyze failed**; **Test, Build APK and Upload APK were skipped**. No main-app tests were executed by this current-head run. The failure cause is not inferred.
+
+No test command, CI run, build or runtime exercise was initiated manually during this audit.
+
+### D. User-facing acceptance and platform
+
+- The 20 passing tests and APK build belong to an isolated CI-hosted PoC. They are not proof that the APK was installed or exercised on a physical Android device.
+- No documented E5 user-acceptance result was located for chemistry authoring in the main editor, semantic validation, save/reopen, offline operation on device, or PDF/print fidelity.
+- Accordingly, user-facing E5 acceptance is **not established in the inspected evidence**. This is an evidence gap, not a failed acceptance test.
+
+### E5 disposition
+
+E5's four evidence questions are reconciled to the inspected production source, isolated PoC source/tests, CI run records and available acceptance evidence. The engine's functional/specification audit remains as previously recorded; this evidence pass does not change that status. The isolated renderer PoC has 20 historically passing tests and a successful CI APK build, while the production chemistry path remains only partially evidenced and has no documented user/device/PDF acceptance.
+
+**Boundary:** evidence recording only. No E5 specification was rewritten; no production code, schema, test source, dependency or implementation was changed or approved. No tests or builds were run manually. E5 findings are not transferable to E1–E4, E6–E7 or any shared system.
