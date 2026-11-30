@@ -5480,3 +5480,39 @@ The next audit action is to reconcile **Document Core's remaining roadmap unknow
 Do not begin a separate Command & History, Persistence, Page Flow or PDF & Print audit until the owner has reviewed the consolidated three-level roadmap and decided that the remaining Core unknowns are sufficiently mapped. No implementation, test execution, CI or APK build is authorized by this section.
 
 **Change boundary:** documentation only. No application code, database schema, tests, CI, APK or runtime behavior was changed or executed.
+
+
+---
+
+# 39. Document Core dependency / unknown reconciliation — 2026-11-30
+
+**Purpose:** Record the current cross-system dependency map for the three-level roadmap. This is an audit/navigation update only; no new contract, level allocation, implementation sequence or owner decision is approved here.
+
+The detailed register is in [PHASE-2_DOCUMENT_CORE_AUDIT_WORKING.md §15](PHASE-2_DOCUMENT_CORE_AUDIT_WORKING.md).
+
+## 39.1 Reconciled dependency areas
+
+| Core area | Current established position | Related systems | Unresolved point |
+|---|---|---|---|
+| Identity graph | Production has document/element IDs; no first-class Page ID or complete typed Question/Part aggregate evidenced. | E1, E7, Page Flow | Stable identity scopes, parent/part graph, fragment IDs and legacy mapping. |
+| Mutation authority | Several production mutation/import/restore paths reach SQLite save without an evidenced shared Core acceptance step. | Command & History, Persistence, E1–E7 | Complete acceptance/revision route and any remaining mutation origins. |
+| Grade truth | No production `questionGrades` symbol in scanned `lib/`; side labels are generic strings, not proven canonical marks. | E7, Persistence | Authentic legacy grade semantics and safe migration mapping. |
+| Asset relations | AssetId direction is owner-approved; current production remains path-based. | E6, E7, Persistence, PDF & Print | Reference graph, sharing/cardinality, migration and restore atomicity. |
+| Semantic order | Current logical groups are ordered by Y position; fragment order uses `segmentIndex`. | E1, E7, Page Flow | Canonical order independent of layout and numbering. |
+| Page fragmentation | Existing grouping/segment fields are partial; complete logical question-to-page-fragment graph is not evidenced. | Page Flow, E1–E4, E7 | Continuation, cross-page integrity, mixed-content measurement and overflow behavior. |
+| Version/migration | DB version 2 and document schemaVersion 1 are distinct; no document JSON migration dispatch evidenced. | Persistence, E6, E7 | Revision semantics, compatibility matrix, authentic legacy corpus and rollback. |
+| PDF/output mapping | Raster A4 output is present; canonical coordinate/resource mapping is not established. | PDF & Print, E1–E7, E6 | Page geometry parity, semantic output and reliable asset resolution. |
+
+## 39.2 Status discipline
+
+- E7 owner-approved product requirements do not approve a typed persistence schema.
+- E6 AssetId approval does not establish that production has implemented AssetId references.
+- Source-observed fragment/order behavior is not an approved semantic-order contract.
+- SQLite migration and CRUD are not proof of document-schema migration or atomic document/asset recovery.
+- Authored tests and PoCs are not executed integration or device/output evidence.
+
+## 39.3 Disposition
+
+The main cross-system dependencies are now mapped for roadmap review. The canonical identity graph, mutation acceptance/revision authority, legacy grade semantics, asset-reference lifecycle, semantic order, fragmentation rules, document migration policy and PDF mapping remain unknown or require future evidence.
+
+Document Core remains **OPEN**. This update does not authorize implementation, contract approval, tests, CI or APK work. Documentation only.
