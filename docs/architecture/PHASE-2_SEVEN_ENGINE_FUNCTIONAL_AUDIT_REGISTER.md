@@ -41,7 +41,7 @@ Each engine entry must contain:
 | E3 — Mathematics & Matrix | Detailed audit specification drafted; owner review/evidence closure pending | Defined | Defined | Defined for Phase 3 | CAS evaluation deferred; parser, matrix, editor, rendering, offline, persistence and PDF PoC evidence outstanding |
 | E4 — Geometry | Functional scope and L1/L2/L3 boundaries owner-approved; evidence closure pending | Defined | Defined | Defined | Dynamic 2D editor is the pre-launch target; 3D is architectural foundation only in L3; technology/PoC, contract and executed-test evidence remain open |
 | E5 — Chemistry | Functional specification audit CLOSED; bounded renderer PoC CI evidence recorded; production implementation, broader execution/device evidence and L2 curriculum-coverage evidence remain OPEN | Approved | Approved | Approved | C1–C4 specifications and suites approved; F1–F4, E5-I01…I20 and L1/L2/L3 traceability reconciled in §8.14.9; renderer PoC CI result and successful APK artifact upload recorded in §8.14.10; curriculum corpus/rule inventories remain L2 evidence gates; no production-engine test pass is claimed |
-| E6 — Assets | Detailed functional audit drafted; owner review pending | Proposed | Proposed | Proposed for Phase 3 planning only | ID-based image lifecycle target owner-approved 2026-11-19; L1/L2/L3 and test mapping drafted in §9; Core coordination and evidence gates remain open |
+| E6 — Assets | **PARKED — inactive; E5 closure must be completed and explicitly confirmed first** | Not under review | Not under review | Not under review | An unapproved E6 draft exists in §9 solely as a parked record; no further E6 audit or transition work is active |
 | E7 — Exam & Question | Pending | Pending | Pending | Pending | Typed domain model, legacy compatibility, question/page-flow contracts require audit |
 
 ---
@@ -918,7 +918,7 @@ Phase 2 may complete E4's functional decomposition, detailed criteria/test speci
 
 ## 8.0 Current redesign authority and owner-approved decisions — 2026-11-29
 
-**Disposition:** The owner has explicitly reopened E5 for a clean functional redesign. Earlier E5 decisions and documents are historical references and evidence, not binding constraints. The decisions below are the current approved baseline. This section takes precedence over conflicting legacy E5 descriptions retained later in this entry until the audit is reconciled.
+**Disposition:** The owner explicitly reopened E5 for a clean functional redesign. The decisions below are the current approved baseline and remain controlling for E5. Earlier conflicting decisions and documents are historical references/evidence only; their reconciliations and dispositions are recorded in §§8.14.3, 8.14.5, 8.14.7, 8.14.9 and 8.14.12.
 
 ### Authority and conflict-resolution rule — owner-approved — 2026-11-30
 
@@ -963,7 +963,7 @@ The following five functions are owner-approved for the first release:
 | F4 | Scientific validation and actionable warnings | Approved |
 | F5 | Feedback/reporting channel | Reassigned to a shared application service; not an E5-owned function |
 
-Specialized molecular-structure editors, apparatus/experiment drawing tools, advanced chemical calculations, a full chemistry question bank, AI question generation and secondary-stage curriculum support were previously proposed for deferral. Their exact disposition must be reconciled against the current functional scope before the audit is closed. Deferral of a specialized tool does not prohibit textual authoring of the corresponding question.
+Specialized molecular-structure editors, apparatus/experiment drawing tools and advanced typed quantitative chemistry are outside current F1–F4 release-one scope and are separately governed L3-A extension candidates under §8.0-K.4 and §8.14.7; they are not L2 or L3-P closure requirements unless separately approved. A full chemistry question bank, AI question generation and secondary-stage curriculum support are outside the current release-one scope and are not included in the approved F1–F4 functions. Deferral of a specialized tool does not prohibit textual authoring of the corresponding question.
 
 ### D. Offline-first and connected services
 
@@ -982,7 +982,7 @@ Specialized molecular-structure editors, apparatus/experiment drawing tools, adv
 
 ### F. Current internal functional decomposition
 
-The current redesign uses the following working component boundaries. These are owner-approved as the current design direction; detailed contracts and acceptance criteria remain to be completed.
+The current redesign uses the following owner-approved component boundaries. Detailed functional specifications and component acceptance-test expected outcomes for C1–C4 are owner-approved in the corresponding subsections below; execution evidence and implementation contracts remain separate gates.
 
 | Component | Current responsibility |
 |---|---|
@@ -1073,7 +1073,7 @@ C1 does not own:
 
 The C1-T01…C1-T15 identifiers and their detailed expected outcomes below are owner-approved as the component acceptance-test specification. Measurable performance thresholds and reference devices remain open until a baseline is collected. Approval is not execution evidence.
 
-| Test | Proposed verification |
+| Test | Owner-approved expected outcome |
 |---|---|
 | C1-T01 | Create a chemistry question in the single primary editor using ordinary Arabic/Latin text; verify E2 retains editable source and C1 does not duplicate text authority. |
 | C1-T02 | Insert a supported C2 formula at a selected text anchor; verify typed structure, insertion order and surrounding text are preserved. |
@@ -1211,7 +1211,7 @@ Every response includes the source revision/schema/parser/reference-data identit
 
 The existing identifiers are retained and elaborated below. Fixtures must include source strings, expected typed trees, source spans, parse status and diagnostics. These are acceptance specifications, not evidence that executable tests have been written or run.
 
-| Test | Proposed verification and expected outcome |
+| Test | Owner-approved expected outcome |
 |---|---|
 | C2-T01 | Parse a simple formula with multiple element symbols and omitted/explicit count one; verify case-sensitive element identity, ordered terms and semantic count one while preserving the authored lexemes. |
 | C2-T02 | Parse single- and multi-digit atom-count subscripts; verify each count attaches to the correct preceding element and is not interpreted as a charge or coefficient. |
@@ -1327,7 +1327,7 @@ C3 reports equation structure and conservation findings. C4 combines these with 
 
 The following C3-T01…T20 suite is owner-approved as the component acceptance-test specification. Approval is not execution evidence and does not replace the broader cross-engine tests that will be reconciled later.
 
-| Test | Proposed verification |
+| Test | Owner-approved expected outcome |
 |---|---|
 | C3-T01 | Parse a simple equation into ordered reactants/products and a typed arrow without changing source. |
 | C3-T02 | Parse multiple participants on each side and preserve their order and identities. |
@@ -1459,7 +1459,7 @@ C4 must never:
 
 The following C4-T01…T20 cases are owner-approved specification tests, not implementation or execution evidence.
 
-| Test | Proposed verification |
+| Test | Owner-approved expected outcome |
 |---|---|
 | C4-T01 | Validate a supported, correct common formula and return Correct/Supported with the rule-pack version. |
 | C4-T02 | Detect a confirmed formula error covered by an explicit rule and provide its rule/evidence reference. |
@@ -1591,7 +1591,7 @@ All component messages must carry sufficient stable identity, model/schema versi
 
 #### 6. Integration acceptance suite — owner-approved E5-I01…I20
 
-| Test | Proposed verification |
+| Test | Owner-approved expected outcome |
 |---|---|
 | E5-I01 | Create a question through Flutter/E7/E2 and insert an inline C2 formula through C1; verify one editable text flow and typed formula source. |
 | E5-I02 | Insert and edit a C3 equation inline; verify C2 owns participant formula semantics and no duplicate parser exists. |
@@ -2546,9 +2546,11 @@ L2 closes only when: (1) all approved F1–F4 capabilities across current C1–C
 
 **L3 evidence controls:** This matrix is an L3-P map for current C1–C4 capabilities only, subject to the scope restrictions in §8.14.7. Tests requiring molecular structures, apparatus/diagrams or advanced typed quantitative chemistry are L3-A candidates, not L3-P exit gates. Performance/scalability budgets require representative fixtures and named reference devices before thresholds are frozen; rendering/output criteria require semantic and visual fixtures; migration/reference-data tests must prevent silent reinterpretation; compatibility requires a named Android/device support policy. No L3 test is marked executed or passed by this matrix.
 
-### 8.14 Final redesign specification-audit review — 2026-11-29
+### 8.14 Historical redesign specification-audit review snapshot — 2026-11-29 (superseded by §8.14.9)
 
-**Review disposition: OPEN — final traceability reconciliation.** The release-one scope/dependency baseline, replacement L1/L2/L3 classification and detailed C1–C4 specifications are owner-approved. The F1–F4 allocation in §8.0-K.3 has now been corrected to match the controlling release-one definitions in §8.0-H; curriculum coverage is retained as a cross-cutting L2 criterion. The remaining review is the complete C1–C4/E5-I01…I20/level-exit traceability check and reconciliation of current versus historical status statements. Implementation and execution evidence remain separate and unverified.
+**Historical review disposition at that point: OPEN — final traceability reconciliation. This is not the current E5 status.** The release-one scope/dependency baseline, replacement L1/L2/L3 classification and detailed C1–C4 specifications are owner-approved. The F1–F4 allocation in §8.0-K.3 has now been corrected to match the controlling release-one definitions in §8.0-H; curriculum coverage is retained as a cross-cutting L2 criterion. The remaining review is the complete C1–C4/E5-I01…I20/level-exit traceability check and reconciliation of current versus historical status statements. Implementation and execution evidence remain separate and unverified.
+
+> **Historical checklist snapshot:** The findings below record the state of review on 2026-11-29. Items described as pending at that point were reconciled by the subsequent sections, with the final current-design disposition recorded in §8.14.9 and register-wide consistency reconciliation in §8.14.12.
 
 #### 8.14.1 Review checklist
 
@@ -2604,9 +2606,10 @@ The following earlier statements and sections are historical and do not describe
 
 The current controlling approvals are §8.0, the owner-approved outcome in §8.0-H, the approved integration suite and §8.0-K, supplemented by the reconciliation in §8.14.5. Historical test sources and old domain material remain preserved; they must not be silently deleted or treated as controlling where inconsistent.
 
-#### 8.14.4 Closure gate
+#### 8.14.4 Historical closure gate checklist — disposition recorded in §8.14.9
 
-E5 specification-audit closure is permitted only after:
+The following criteria defined the E5 specification-audit closure gate. Their completion was reviewed and recorded in §8.14.9; this historical checklist is retained as the criteria baseline, not as an open gate:
+
 - The owner-approved detailed C2 specification and C2-T01…T17 expected outcomes are checked for complete traceability to C1–C4, F1–F4, E5-I01…I20 and the L1/L2/L3 exit gates.
 - The §8.0-H/§8.0-K.3 F1–F4 allocation discrepancy has been corrected and verified; no function scope or identifier definition was changed.
 - The legacy L1 D-series and L2 T-series taxonomies are reconciled to the current C1–C4 architecture; specialist structure/apparatus/quantitative cases are not silently retained as L2 gates.
@@ -2790,7 +2793,7 @@ The final specification-level traceability review found no unresolved ownership 
 - **Executable test authoring/execution, CI and Android/device/PDF/print evidence:** OPEN and unverified.
 - **L2 curriculum coverage evidence:** OPEN; actual source corpus, topic fixtures, C2/C3 supported-content matrices and C4 rule/source inventory remain required before L2 coverage acceptance. Their completion belongs to a later explicitly authorized implementation/evidence phase, not this Phase 2 planning record.
 - **Technology selection and measured performance budgets:** OPEN under their separately classified evaluation/measurement gates.
-- **E6 transition:** E5 specification-audit closure permits proceeding to the E6 functional audit and dependency planning within the existing Phase 2 seven-engine roadmap. It does **not** authorize implementation of E5/E6, Phase 2.5, Phase 3, or any change to the phase boundary. E6 planning must respect E5's recorded mandatory/conditional dependency contracts; it does not waive E5 release gates.
+- **Engine transition:** No transition to E6 is made or authorized by this closure record. E5 remains the sole active engine-audit work until the user explicitly confirms E5 closure and authorizes the next engine. This record does **not** authorize E5/E6 implementation, Phase 2.5, Phase 3, or any phase-boundary change.
 
 This closure is specification-level only. It does not claim that code has been implemented, tests have been authored or run, CI has passed, curriculum coverage is complete, or any device/PDF/print output has been verified.
 
@@ -2851,7 +2854,7 @@ This closure is specification-level only. It does not claim that code has been i
 
 # 9. E6 — Assets Engine
 
-**Audit status:** Detailed functional audit drafted; owner review of the proposed L1/L2/L3 allocation, test taxonomy and remaining contracts is pending. The managed, ID-based image lifecycle target is already owner-approved (2026-11-19) in §46 of `PHASE-2_ENGINE_MAP_RESEARCH.md`; this audit preserves that decision and does not reopen it.  
+**Audit status: PARKED — INACTIVE, NOT OWNER-APPROVED.** This draft was prepared prematurely and is retained only as a record; no further E6 audit work is to proceed before E5 is fully reconciled, closed and explicitly confirmed by the user. The managed, ID-based image lifecycle target remains a separate owner-approved 2026-11-19 decision in §46 of `PHASE-2_ENGINE_MAP_RESEARCH.md`; retaining this draft does not approve its proposed levels, tests or scope.  
 **Evidence baseline:** `PHASE-2_ENGINE_MAP_RESEARCH.md` §46; `UPDATED_PHASE_2_ENGINE_MAP_RESEARCH.md` §§1–9 and E6 cross-engine synthesis; source observations are branch/commit-qualified in that research and must not be generalized beyond their stated baseline.  
 **Phase boundary:** Phase 2 functional and architectural audit only. No production implementation, schema migration, dependency adoption, artifact upload, Phase 2.5 or Phase 3 work is authorized by this entry.
 
@@ -3178,7 +3181,7 @@ Required audit dimensions: exam/question semantics, typed question model, questi
 | E5 C3 detailed specification proposal | Added a proposed C3 Equation Processor specification covering typed reaction structure, separate parse/check/balance operations, coefficient-only balancing, teacher approval, redox/curriculum boundaries, diagnostics, offline/source invariants and C3-T01…T20 acceptance cases. The previously approved C3 release-one direction is preserved; the detailed proposal and test suite are marked pending owner review. No implementation or test execution is claimed. |
 | E5 final traceability closure | Completed the final C1–C4/F1–F4/E5-I01…I20/L1–L2–L3 specification traceability review; reconciled the closure gate so actual Aden/Sana'a textbook-corpus acquisition and content fixtures remain explicit L2 coverage gates but do not block specification-audit closure under the approved parallel research/implementation principle. Marked the E5 functional specification audit CLOSED as of 2026-11-30. Implementation, executable tests, CI, Android/device/PDF/print evidence, curriculum coverage and technology/performance gates remain OPEN and unverified. No implementation or test pass is claimed. |\n| E5 redesign restart | Reopened E5 for a clean functional redesign; recorded the owner-approved identity, Yemeni Grades 1–9 scope, scientific-validation and teacher-intent rules, release-one F1–F5 scope, offline-first requirements, Flutter/WebView boundaries, current C1–C4 decomposition, C1 hybrid editor and test baseline, C2 ions/charges, and C3 local balance-checking/automatic balancing including redox. Reassigned feedback to the shared application service. Explicitly marked the previous E5 six-domain and L1/L2/L3 audit material as historical/non-controlling pending reconciliation; deferred new three-level classification until the functional audit is complete. No implementation or test pass is claimed. |
 
-| E6 functional audit draft | Carried forward the owner-approved 2026-11-19 ID-based image lifecycle decision; added E6 responsibilities, approved invariants, proposed L1/L2/L3 capabilities, acceptance and integration test specifications, dependency boundaries, open decisions, source-level risks and evidence/closure gates in §9. The proposed classifications and tests remain pending owner review; no implementation, artifact upload or phase transition is authorized or claimed. |
+| E6 premature draft — parked, not approved | A preliminary E6 draft was added before E5 closure was confirmed. It is retained only as an inactive record in §9; its proposed L1/L2/L3 allocations, test suites and scope are not owner-approved, and no further E6 work or engine transition is active until E5 is fully closed and the user explicitly authorizes proceeding. |
 | E5 status and historical reconciliation | Corrected the stale E5 section status to CLOSED — specification audit only; marked conflicting §§8.1–8.9 material historical/non-controlling without deleting it; corrected curriculum and E6 transition wording so it authorizes only Phase 2 audit/planning, not implementation or Phase 2.5/Phase 3; recorded the reconciliation in §8.14.11. |
 | E5 renderer PoC CI evidence | Recorded the successful bounded Phase 2 renderer PoC run 46346332442 at commit `122e35df7ee2601ebffe4bdb41799e4f5be2b345`: 20 renderer corpus tests passed, isolated dependencies resolved, Android scaffold generated, 63.4 MB release APK built, and artifact `15344701061` uploaded with its SHA-256 digest. Closed only the PoC APK build/upload sub-gate for that run. Explicitly retained production renderer selection, physical-device/RTL/performance/offline/PDF/print verification, main-app integration, production-engine acceptance, and curriculum coverage as open; no Phase 3 start or production adoption implied. |
 
@@ -3192,7 +3195,7 @@ This entry resolves the remaining stale status and phase-boundary wording found 
 | §§8.1–8.9 | Retained the former C1–C6 architecture, legacy level allocations and prior closure snapshots without one clear controlling banner | §8.0 and §8.14.5–§8.14.9 | Preserved as historical material; explicitly marked **HISTORICAL — SUPERSEDED — NOT CURRENTLY APPROVED** where conflicting. No historical evidence or test identifiers were deleted. |
 | §8.8 current-disposition paragraph and §8.9 closure conclusion | Could be read as current independent authority for the former six-domain design | §8.14.9 | Reclassified as historical snapshots; the current specification-audit closure is solely the disposition recorded in §8.14.9. |
 | §8.14.9 curriculum continuation wording | Could be read as directing or authorizing implementation to begin | Current Phase 2 owner constraint; §8.14.9 | Reworded to keep curriculum work within authorized Phase 2 planning/audit activity or a later explicitly authorized implementation phase. |
-| §8.14.9 E6 transition wording | Could be read as authorization to move to an implementation path | Current Phase 2 owner constraint; §9 E6 audit placeholder | Clarified that the next permitted activity is the E6 functional audit and dependency planning within Phase 2 only. No implementation authorization is created. |
+| §8.14.9 engine-transition wording | Could be read as automatically advancing to E6 after specification closure | User's explicit sequencing instruction | Corrected: E5 remains the only active audit until the user explicitly confirms closure and authorizes the next engine. |
 
 **Current E5 state after reconciliation:**
 - Specification audit: **CLOSED** (§8.14.9).
@@ -3200,6 +3203,35 @@ This entry resolves the remaining stale status and phase-boundary wording found 
 - Production-engine executable tests and device/PDF/print evidence: **OPEN; not established by the renderer PoC**.
 - Curriculum source corpus and coverage fixtures: **OPEN**.
 - Bounded renderer PoC: only its specific 20-test CI corpus, Android APK build and artifact-upload sub-gate are evidenced as closed in §8.14.10; this is not production-engine acceptance.
-- Next roadmap activity: E6 functional audit within Phase 2, without starting Phase 2.5 or Phase 3.
+- Next activity: finish and verify E5 closure consistency. E6 remains parked and inactive until the user explicitly confirms E5 closure and authorizes the transition.
 
 **Authority:** This reconciliation updates document status and interpretation only. It does not change approved E5 scope, reopen C1–C4/F1–F4 decisions, authorize implementation, or authorize Phase 2.5/Phase 3.
+
+#### 8.14.12 E5 register-wide closure consistency and transition hold — 2026-11-30
+
+This entry completes the remaining document-level reconciliation required by the §8.14.4 closure checklist. It does not expand E5 scope or imply implementation/test execution.
+
+| Location | Stale or conflicting wording | Controlling decision/evidence | Final disposition |
+|---|---|---|---|
+| §8.0 opening disposition | Said the current redesign controlled legacy descriptions only “until the audit is reconciled” | Owner-approved authority rule in §8.0 and completed reconciliation in §§8.14.3, 8.14.5–8.14.9 and this entry | Reworded so §8.0 remains the controlling E5 baseline; legacy material is historical where conflicting. |
+| §8.0-C release-one exclusions | Said specialist/future capabilities still needed exact disposition before audit closure | §8.0-K.4 and §8.14.7 | Explicitly classified molecular structures, apparatus/experiment diagrams and advanced typed quantitative chemistry as L3-A candidates, not L2/L3-P gates; question bank, AI generation and secondary-stage support remain outside F1–F4 current release-one scope. |
+| §8.0-F component decomposition | Called C1–C4 boundaries “working” and said detailed contracts/acceptance criteria remained to be completed | Owner-approved C1, C2, C3 and C4 detailed specifications and test suites in §8.0 | Corrected to owner-approved component boundaries/specifications; execution and implementation contracts remain separately open. |
+| C1 test table | Labeled approved test outcomes as “Proposed verification” | Owner-approved C1-T01…T15 expected outcomes | Corrected table heading to “Owner-approved expected outcome”; thresholds/device evidence remain open. |
+| §8.14 heading and §8.14.1 | Exposed the 2026-11-29 OPEN review status without making its historical status explicit | Final closure in §8.14.9 | Marked the earlier review and checklist as historical snapshots superseded by §8.14.9. |
+| §8.14.4 | Closure criteria could be read as an outstanding open gate | Final review and disposition in §8.14.9 | Explicitly retained as historical criteria checklist whose completion was recorded in §8.14.9. |
+| E6 summary, §9 and change log | E6 draft appeared active and could be interpreted as the next audit | User's explicit instruction that E5 must be closed before moving to E6 | E6 draft marked PARKED/INACTIVE and not owner-approved; no E6 work or transition until E5 closure is explicitly confirmed by the user. |
+
+**E5 closure checklist result:**
+- Owner-approved current scope and C1–C4 architecture: reconciled.
+- Detailed C1–C4 specifications and component test suites: owner-approved at specification level.
+- F1–F4 allocation and F5 shared-service boundary: reconciled.
+- E5-I01…I20 integration ownership and conditionality: reconciled in §8.14.9.
+- L1/L2/L3 and L3-P/L3-A boundaries: reconciled in §8.0-K and §8.14.5–§8.14.7.
+- Legacy C1–C6 and former level/test taxonomies: preserved as historical/non-controlling where conflicting; current scope crosswalk recorded.
+- Curriculum-source discovery versus verified coverage: accurately separated; source corpus and fixtures remain open L2 coverage evidence, not a blocker to specification-audit closure.
+- Technology selection, numeric performance thresholds and implementation/runtime/device/PDF/print evidence: explicitly classified as separate open gates; no pass is claimed.
+- Historical interim OPEN/CLOSED snapshots: marked as superseded or historical; current specification-audit status is controlled by §8.14.9.
+
+**Current E5 disposition:** **CLOSED — specification/functional audit only (2026-11-30).** This closure is not production implementation, L2 curriculum coverage acceptance, executable-test completion, CI/device/PDF/print acceptance or release readiness.
+
+**Transition hold:** Although the E5 specification audit is now recorded closed, no next-engine transition is automatic. E6 remains parked. The user must explicitly confirm E5 closure and authorize moving to E6. No implementation, Phase 2.5 or Phase 3 work is authorized by this record.
