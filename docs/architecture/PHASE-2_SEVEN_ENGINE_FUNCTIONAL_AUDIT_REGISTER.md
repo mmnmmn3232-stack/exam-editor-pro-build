@@ -6245,3 +6245,52 @@ No tests, CI, builds or runtime/device exercises were initiated manually during 
 E2's four evidence questions are reconciled to the inspected production source, test inventory, historical/current CI records and available acceptance evidence. The engine audit remains **OPEN**. The repository has basic production text editing and measurement, relevant production helper/widget tests and a separate RTL PoC; the historical test run passed those test files, but it does not establish full text-engine acceptance on Android or PDF output.
 
 **Boundary:** evidence recording only. No E2 specification was rewritten; no schema, code, test source, dependency or implementation was changed or approved. No tests or builds were run manually. This E2 finding is not transferable to E1, E3–E7 or any shared system.
+
+
+## 21. E3 — Mathematics & Matrix Engine: four-axis evidence audit — 2026-11-30
+
+**Audit scope:** read-only inspection at branch `phase-2-engine-map`, commit `0db6abbe83b0c2f6c538bd3b79ede2530d1d7941`. Production files inspected: `lib/features/editor/exam_tools_page.dart` (blob `3e56fffaa25c04dedee59df732564ee8d45ac073`), `lib/features/editor/exam_editor_page.dart` (blob `fa121a1df84291e5c92ce5b176aa2c25bf3540f5`) and `lib/features/editor/math_symbol_picker.dart` (blob `8c497d6ada084b97a12c49231e0fa29396b2f8e0`). No source was changed.
+
+### A. What the production code establishes
+
+- `exam_tools_page.dart` contains a standalone math authoring view with a LaTeX text field, symbol insertion at the current selection, a live `Math.tex` preview, and a result that returns a math kind and TeX source.
+- `exam_editor_page.dart` contains a rendering branch for elements whose type is `math`, using `Math.tex` with a fallback text display if rendering reports an error.
+- The main `ExamEditorPage` inspected import list does not import `exam_tools_page.dart`; the inspected files do not establish an end-to-end connection from the standalone math authoring view to creation, editing and persistence of a math element in the production document workflow.
+- The symbol picker is a separate UI component that returns a selected symbol. Its presence does not establish a complete symbolic expression editor.
+- `exam_tools_page.dart` also contains a matrix entry UI with row/column controls and cell fields, plus a matrix preview and a serialized matrix payload. The inspected evidence does not establish a production matrix model/operation engine, matrix arithmetic, or a connected matrix lifecycle in the main editor.
+- A generic `Math.tex` rendering branch proves that the editor can render a math-typed element if such an element reaches that path. It does not by itself prove the complete authoring, editing, validation, persistence and PDF lifecycle.
+
+**Source conclusion:** a standalone LaTeX authoring/preview tool, a generic math rendering branch, a symbol picker, and a standalone matrix entry/preview view are present in the inspected source. Full integrated E3 authoring and matrix-operation behavior are not established by those source paths.
+
+### B. Authored tests and actual coverage
+
+**Authored test files located:**
+
+| Test file | Actual authored coverage | Evidence boundary |
+|---|---|---|
+| `test/math_symbol_picker_test.dart` | Opens the symbol picker and verifies that selecting π returns π | Tests the picker component only; not insertion into a production math expression or saved document |
+| `test/engine_poc/math_renderer_poc_test.dart` | Ordinary TeX projection corpus, explicit unsupported-mhchem cases, Arabic text with inline formula, and recoverable malformed-TeX behavior | PoC-level renderer tests; not the production math authoring/document lifecycle |
+
+The current `math_renderer_poc_test.dart` includes separate ordinary-TeX and mhchem corpora. The mhchem-specific unsupported-input assertions belong to chemistry renderer evidence and are not counted as E3 coverage.
+
+**Not located in the inspected test inventory:** dedicated E3 production tests for connecting the standalone math tool to the main editor, creating/editing/persisting math elements, expression parsing/AST or structured source validation, matrix shape validation and operations, matrix save/reopen, symbolic computation, offline behavior, or editor-to-PDF math parity. The absence of such tests in this inventory is not a claim that the corresponding functionality has failed.
+
+### C. Tests actually executed and results
+
+1. **Historical full-suite run:** run [46310241915](https://github.com/mmnmmn3232-stack/exam-editor-pro-build/actions/runs/46310241915), commit `8e27ae23d8b3f7d840cd37f17a6418c97b09c1a2`, reports 89 tests passed. The unchanged `test/math_symbol_picker_test.dart` was logged as passed. However, the `math_renderer_poc_test.dart` blob at that historical commit was `bbc166c66d44b5f1376141dd88dbb0d7f84a2c96`, which differs from the current file blob `d29b8612fccc14d7c526a4fe72a3bc10aa099770`. Therefore the old renderer-PoC pass log is **not** execution evidence for the current renderer test source. The production files `exam_tools_page.dart`, `exam_editor_page.dart`, and `math_symbol_picker.dart`, and the symbol-picker test file, have identical blobs at the historical and current commits.
+2. **Separate chemistry-renderer PoC run:** run [46349389706](https://github.com/mmnmmn3232-stack/exam-editor-pro-build/actions/runs/46349389706), commit `7e799e9130d3d8a011b4d407240e8859f797c4fc`, executed a separate isolated chemistry renderer corpus and reported 20 tests passed. Its log identifies `val_latex` / `val_latex_flutter` chemistry-renderer cases; this is not evidence that the current E3 `math_renderer_poc_test.dart` or the main application E3 workflow passed.
+3. **Current audited head:** run [46414061492](https://github.com/mmnmmn3232-stack/exam-editor-pro-build/actions/runs/46414061492), commit `0db6abbe83b0c2f6c538bd3b79ede2530d1d7941`. Checkout, Flutter setup, Android scaffold/configuration and dependency resolution passed; **Analyze failed**; **Test, Build APK and Upload APK were skipped**. No test was executed by this current-head run. The failure cause is not inferred.
+
+No test command, CI run, build or runtime exercise was initiated manually during this audit.
+
+### D. User-facing acceptance and platform
+
+- The available passing evidence is automated Flutter test execution in CI, including a symbol-picker widget test and a separate chemistry-renderer PoC run. It is not manual user acceptance.
+- No documented E3 acceptance result was located for a physical Android device, a complete math authoring/edit/save/reopen workflow, matrix operations, or exported PDF/print fidelity.
+- Accordingly, user-facing E3 acceptance is **not established in the inspected evidence**. This is an evidence gap, not a failed acceptance test.
+
+### E3 disposition
+
+E3's four evidence questions are reconciled to the inspected source, test inventory and CI records. The engine audit remains **OPEN**. The source contains standalone authoring/preview and rendering components, but the inspected evidence does not establish a complete integrated E3 workflow. The symbol-picker test has historical passing evidence; the current math-renderer PoC test version does not have a matching execution record in the inspected CI evidence; and device/PDF acceptance remains unestablished.
+
+**Boundary:** evidence recording only. No E3 specification was rewritten; no code, schema, test source, dependency or implementation was changed or approved. No tests or builds were run manually. E3 findings are not transferable to E1, E2, E4–E7 or any shared system.
