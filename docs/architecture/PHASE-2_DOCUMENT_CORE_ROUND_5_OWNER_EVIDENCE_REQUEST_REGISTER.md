@@ -15,7 +15,7 @@ It is a request-preparation artifact, not an implementation backlog, delivery co
 
 ### 1.1 Controlling authority and boundaries
 
-- **DC-ADM-001:** Document Core coordinates and is the sole authority for the final document-candidate ACCEPTED / REJECTED / BLOCKED decision. E1–E7 retain ownership of their domain validation rules and results.
+- **DC-ADM-001:** Document Core coordinates and is the sole authority for the final ACCEPTED or REJECTED admission decision. BLOCKED is an operational evaluation state when required validation/context is unavailable or incomplete; it is not a third final admission decision, produces no admission receipt, and cannot be persisted as accepted. E1–E7 retain ownership of their domain validation rules and results.
 - **Persistence:** may commit a document as accepted only when the exact immutable/versioned candidate is bound to a valid Core admission decision. Persistence independently owns storage integrity, transactions, revision/concurrency control, read-back and recovery.
 - **DIR-DC-001 v0.1:** the eight conceptual recommendations are approved as a design baseline. DIR-01…DIR-16 remain proof obligations.
 - **DAC-DC-001 v0.1:** approved engineering design baseline only. OPEN-DAC-03…07 remain open; no detailed implementation/API/schema is approved by this register.
@@ -88,7 +88,7 @@ All requests below are **PREPARED — NOT ISSUED**. “Owner” means the accoun
 2. Candidate construction/isolation and canonical snapshot/fingerprint implementation trace under the approved DAC-DC-001 baseline; show how mutation after validation invalidates or requires re-admission.
 3. Validator applicability manifest: for each E1–E7 validator, identify applicable / not applicable / unavailable / error, the authority that determines applicability, and the exact contract/validator version.
 4. Candidate-bound owner-report envelope: candidate identity/fingerprint, schema and policy context, validator identity/version, structured outcome/findings and provenance. Show how missing, stale, mismatched or duplicate reports are handled.
-5. Deterministic Core outcomes for accepted, rejected and blocked candidates, including the distinction between domain rejection and inability to complete required validation.
+5. Deterministic Core outcomes: ACCEPTED or REJECTED as the final admission decision, and BLOCKED as an operational evaluation state when required validation/context is unavailable, incomplete or errored. No receipt is issued for BLOCKED; distinguish definitive domain rejection from inability to complete validation.
 6. Source trace for every in-scope producer route to the single Core decision point, including the exact path to Persistence and proof that no alternate accepted-state route remains.
 7. Core-owned positive, negative, duplicate/dangling-reference, unsupported-version, stale-candidate, mutation-after-admission and missing-validator test inventory. For each, distinguish specified, authored and executed.
 8. Exact receipt binding fields and how Persistence can verify the receipt for the exact candidate without trusting mutable caller-supplied claims.
@@ -103,12 +103,12 @@ All requests below are **PREPARED — NOT ISSUED**. “Owner” means the accoun
 
 **Requested evidence**
 1. Versioned page-space contract: origin, axes, units, dimensions, precision/tolerance, bounds and legacy interpretation. Separate canonical page coordinates from transient viewport/camera state.
-2. Stable Page identity and ordering integration consistent with DIR-DC-001; placement references and any fragment/placement IDs must identify their issuing owner and uniqueness scope.
+2. Consume Core-issued Page IDs and Core-owned explicit Page order without issuing or redefining either. Define E1's page-space/placement behavior and identify the issuer and uniqueness scope for placement/fragment IDs under the E1/Page Flow contract.
 3. Production source trace for page creation/deletion/reorder, element placement and geometry mutation; identify any direct persistence or mutation bypass.
 4. Coordinate forward/inverse round-trip, focal zoom, camera non-mutation, hit-testing, selection, move/resize preview, commit/cancel, multi-page isolation and boundary test inventory.
 5. Exact executed results for applicable automated tests and manual Android interaction evidence where the criterion requires it. Record device/API level, screen density, orientation and relevant input method.
 6. Evidence that editor overlays/transient selection state do not leak into canonical content or PDF output.
-7. Candidate-bound validation report for E1-owned page/placement rules, including structured findings and N/A applicability rationale.
+7. Candidate-bound validation report for E1-owned page-space, visual and interaction rules, using Core-issued Page IDs and the applicable E1/Page Flow placement/fragment identities. Core checks graph references; E1 attests only to its own geometry/interaction rules, with structured findings and owner-grounded N/A rationale.
 
 **Must not claim:** question/part semantics (E7), geometric construction semantics (E4), text shaping (E2), canonical admission (Core), durable commit (Persistence) or PDF fidelity.
 
@@ -119,11 +119,11 @@ All requests below are **PREPARED — NOT ISSUED**. “Owner” means the accoun
 **Accountability:** Typed text representation, text runs/blocks, editing and text-specific validity, direction/shaping, caret/IME behavior and text measurement within E2's contract.
 
 **Requested evidence**
-1. Versioned typed-text payload/schema contract, including TextBlock/TextRun identity/order, supported styles, direction/bidi semantics and unknown-version behavior as already specified/approved.
+1. Versioned typed-text payload/schema contract, including TextBlock/TextRun structure, supported styles, direction/bidi semantics and unknown-version behavior. Identify whether text-internal identifiers are required by E2's approved contract, without assuming their schema. Preserve E7-issued Content Block IDs, membership and question-level order as opaque semantic references; E2 does not issue or reorder E7 Content Block identities.
 2. Validator identity/version and candidate-bound result for structural and semantic text constraints.
 3. Source trace from text authoring/editing through canonical document mutation, save/reopen and the accepted-state output boundary. Identify whether any content remains stored only as a monolithic string or is adapted from legacy form.
 4. Tests for RTL/Bidi mixed content, inline formatting, wrapping, caret/selection, keyboard/IME, insertion, deletion, Unicode edge cases, font fallback/coverage and save/reopen. Clearly separate helper/layout tests from editor widget and Android IME tests.
-5. Flutter-versus-PDF text measurement/shaping comparison evidence, font identity/embedding and selectable/extractable text evidence where in scope.
+5. Flutter-versus-PDF text measurement/shaping comparison evidence; identify font family/version, resolution and fallback behavior and explain differences. E2 supplies text-source and shaping/measurement evidence; PDF & Print separately owns and proves font embedding, PDF text selectability/extraction and final output fidelity.
 6. Executed automated and manual Android/PDF results with exact commit, commands/runs, device, fonts, sample corpus and output artifacts.
 7. Explicitly identify any PoC-only results and the limits of their transfer to production.
 
@@ -173,9 +173,9 @@ All requests below are **PREPARED — NOT ISSUED**. “Owner” means the accoun
 1. Identify the controlling current C1–C4/F1–F4 specification and versions; explicitly exclude superseded historical E5 specifications from current claims.
 2. Versioned typed chemical payload contract and serialization/round-trip behavior; identify parser, renderer and any bounded specialist surface/version.
 3. Scientific validation report distinguishing correct, uncertain/needs review and confirmed error; demonstrate advisory behavior, teacher intent preservation and explicit teacher override/intent recording without silent rewriting.
-4. Local/offline reference-data version and provenance for any validation claim; identify curriculum coverage actually evidenced and gaps.
+4. Local/offline reference-data version and provenance for each validation claim; identify the curriculum track (Aden/Sana'a where applicable), edition, grade and school year represented, actual coverage and gaps. Do not generalize beyond the evidenced corpus.
 5. Production source trace from chemistry authoring to insertion, edit, canonical document state, save/reopen, restore and output. Distinguish standalone authoring UI and isolated renderer PoC from integrated production behavior.
-6. Formula/equation corpus, Arabic/mixed-script behavior, subscripts/superscripts, malformed-input diagnostics, error recovery and preview-versus-output comparison tests.
+6. Formula/equation corpus, Arabic/mixed-script behavior, subscripts/superscripts, malformed-input diagnostics and error recovery. E5 supplies the expected chemical semantics and preview/reference evidence; PDF & Print owns final PDF/print output comparison and acceptance.
 7. Executed automated, curriculum, Android and PDF evidence only for exact runs/targets; retain PoC scope limits and do not generalize its result.
 
 **Must not claim:** E3 general mathematics, E2 general text shaping, Core admission, Persistence transaction integrity or PDF/print acceptance.
@@ -187,10 +187,10 @@ All requests below are **PREPARED — NOT ISSUED**. “Owner” means the accoun
 **Accountability:** AssetId issuance/collision behavior, asset registry, byte integrity, normalized references, managed storage lifecycle, stage/verify/promote, retention/deletion and backup/restore compensation.
 
 **Requested evidence**
-1. Exact approved E6 lifecycle contract/version and the owner-issued AssetId rules, collision behavior, reference normalization and registry semantics.
+1. Exact approved E6 lifecycle contract/version and owner-issued AssetId rules, collision behavior, reference normalization and registry semantics. Record that E6's functional/specification audit is CLOSED at specification level only; this is not production implementation or execution evidence.
 2. Production source trace for image intake (camera/gallery/picker recovery as applicable), validation, durable copy, asset registration, reference creation, export/backup inclusion and restore.
 3. Integrity evidence: MIME/type, size/dimensions/decodability, checksum, missing/corrupt asset outcomes, duplicate handling and reference resolution.
-4. Transaction/recovery state model for stage/verify/promote, interrupted import/restore, rollback/compensation and old-state preservation; identify the boundary with Persistence.
+4. Map the owner-approved E6 backup/restore lifecycle, integrity checks, interruption handling and recovery behavior, identifying the boundary with Persistence. Separately document options and dependencies for OPEN-DAC-05 (E6-owned staging and promotion/compensation coordinated with document commit); do not treat that unresolved decision as an approved concrete protocol, API or implementation.
 5. Reference lifecycle evidence for replace, delete, undo/history, page/question deletion and garbage collection; demonstrate no referenced asset is silently removed.
 6. Candidate-bound E6 validation report for all applicable AssetIds/references/bytes; Core consumes the report but does not issue AssetIds.
 7. Executed file/backup/restore/device evidence with actual assets, sizes, checksums, environment and artifacts. Separate registry PoC from production implementation.
@@ -245,7 +245,7 @@ All requests below are **PREPARED — NOT ISSUED**. “Owner” means the accoun
 4. Overflow and multi-page corpus covering long questions, mixed content, RTL text, images, math/chemistry and page boundaries.
 5. Source trace for current and intended flow path; distinguish current one-segment/whole-question movement behavior from the approved conceptual need for stable semantic identity.
 6. Candidate-bound structural report for fragment references and owner mapping where applicable; Core checks references, Page Flow attests mapping correctness.
-7. Executed automated and manual pagination/output evidence with exact candidate, fonts/assets, environment and rendered artifacts.
+7. Executed automated/manual evidence for pagination, fragment continuity and the Page Flow hand-off with exact candidate and environment. PDF & Print separately owns evidence of final PDF/print output fidelity.
 
 **Must not claim:** E7 semantic question identity/grade, E1 camera/interaction, Core admission or PDF renderer fidelity.
 
@@ -291,7 +291,7 @@ All requests below are **PREPARED — NOT ISSUED**. “Owner” means the accoun
 
 **Requested decisions/evidence**
 1. Confirm or correct named responding delegates for each system; system accountability remains even if no named person is assigned.
-2. Decide explicitly whether unresolved operation routes (duplicate, clone, append/import-as-new, whole-document deletion and any additional route discovered) are in scope, out of scope, or require a separate decision. Do not infer scope from absence in inspected source.
+2. Decide explicitly whether unresolved operation routes (whole-document duplicate, clone, append and import-as-new, plus any additional route discovered) are in scope, out of scope, or require a separate decision. Do not infer scope from absence in inspected source. Do not reopen the owner-approved saved-project deletion lifecycle: move to Deleted, 30-day retention with restore/automatic expiry, user-directed permanent deletion, and independent exported-PDF retention remain binding; detailed expiry UX and asset cleanup mechanics remain separately specifiable.
 3. For any proposed waiver, record exact gate/criterion, affected version/platform/data range, rationale, residual risk, compensating control, owner, expiry/revisit condition and whether historical compatibility or user data is affected.
 4. Accept or reject each owner evidence package only within the project-level decision authority; return incomplete evidence to the accountable owner.
 5. Make the final Document Core closure decision only after Core's integrated gate package and all applicable external owner evidence are accepted and all exclusions/waivers are explicit.
