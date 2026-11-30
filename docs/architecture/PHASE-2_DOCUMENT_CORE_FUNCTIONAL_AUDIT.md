@@ -374,3 +374,16 @@ This is a navigation/authority cross-reference only. The functional audit's sour
 **Current disposition:** C-L2-A…E are **APPROVED — SCOPE BOUNDARY ONLY**, all remain **OPEN**; Document Core remains **OPEN** (L1 **NOT MET**; L2 **NOT MET**; L3 **NOT ASSESSABLE AS APPROVED SCOPE**). No technical contract, implementation or verification is authorized; no transition to Command & History.
 
 **Change boundary:** documentation-only cross-reference.
+
+
+## 17. Owner-approved admission authority architecture — 2026-11-30
+
+The project owner approved **DC-ADM-001**. The target architecture assigns Document Core the single final candidate admission decision, while E1–E7 retain their domain-specific validation ownership. Persistence is the durable storage authority and must verify that the exact immutable/versioned candidate being committed is covered by a valid Core decision. A candidate mutation invalidates the prior admission; commit-time identity/revision/fingerprint verification and concurrency-safe transaction semantics are required to prevent TOCTOU races.
+
+This decision responds to the previously identified direct-save/multi-producer gap as an approved target principle; it is **not evidence that the current production repository already implements the authority or that any producer path has been integrated**. The four required paths remain new-document creation, editor mutation/save, Legacy Import and Backup Restore, with further paths subject to repository-wide trace.
+
+See [PHASE-2_DOCUMENT_CORE_ADMISSION_AUTHORITY_DECISION.md](PHASE-2_DOCUMENT_CORE_ADMISSION_AUTHORITY_DECISION.md) for the binding decision and proof obligations.
+
+**Disposition unchanged:** Document Core OPEN; L1 NOT MET; L2 NOT MET; L3 NOT ASSESSABLE AS APPROVED SCOPE. C-L2-A…E remain APPROVED — SCOPE BOUNDARY ONLY and OPEN. Detailed contract, implementation and verification remain unauthorized; no transition to Command & History.
+
+**Change boundary:** documentation/governance only. No code, schema, tests, CI, build, migration or runtime behavior changed or executed.
