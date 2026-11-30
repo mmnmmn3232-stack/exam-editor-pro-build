@@ -3954,3 +3954,32 @@ The introductory metadata previously described this file as a temporary artifact
 - No implementation, tests, CI, build, APK, migration, backup/restore, runtime/device action, or transition to Command & History was authorized or performed.
 
 **Change boundary:** documentation-only source-authority crosswalk and stale metadata correction.
+
+
+## 58. Cross-system ownership reconciliation — 2026-11-30
+
+**Purpose:** verify that Document Core's current proposed gates and accepted ownership boundaries do not absorb E1–E7 domain responsibilities or the four other shared systems. The controlling references are the seven-engine register §§14, 18, 19 and 51, the approved conceptual ownership map, and the Core evidence register §11.
+
+### 58.1 Reconciled ownership
+
+- Core owns Document identity, the canonical Page collection and Page identity/order, document-wide graph/reference integrity, and final candidate accept/reject.
+- E1 owns page-space geometry, placement and visual interaction. Core consumes the approved page-space contract; it does not define camera, gesture or geometry-editing semantics.
+- E2–E5 own their typed payload meaning and domain validation. Core validates declared envelopes/versions and document-level references, not specialized semantics.
+- E6 owns AssetId, metadata/bytes, normalized owner-to-asset reference records and asset lifecycle. Core validates document-side references; it does not create a second asset registry.
+- E7 owns document-scoped Question/Part identity, hierarchy, semantic order, content-block membership/order and grade meaning. Core validates uniqueness and graph references; it does not own grading or numbering policy.
+- For question media, E7 owns the semantic content-block relation and question-level role/placement intent; E6 owns the normalized owner-to-asset reference record, AssetId and lifecycle. Core checks consistency between them. This layered distinction was explicitly approved in seven-engine register §51.
+- Command & History owns mutation/history lifecycle; Persistence owns durable storage/transactions/recovery; Page Flow owns pagination/reflow/fragments; PDF & Print owns output/print. None replaces Core's canonical accept/reject authority.
+
+### 58.2 Contradiction status
+
+The earlier §50 audit's pending owner-confirmation status is superseded by explicit owner approval in §51. The apparent E7/E6 question-to-asset overlap is a two-layer relationship, not shared ownership of one record. The prior Pages-versus-Questions ambiguity is resolved: Questions are document-scoped semantic entities; Pages own page-bound placements/fragments. The detailed cross-system map and wording clarification are recorded in the controlling seven-engine register §19.
+
+### 58.3 Disposition
+
+- Conceptual ownership map: **APPROVED** (existing owner decision; not newly approved here).
+- Cross-system responsibility reconciliation: **NO UNRESOLVED CONCEPTUAL CONFLICT FOUND** against the cited current records.
+- Technical interfaces, concrete schemas/ID scopes, cross-resource transaction/recovery, and production integration evidence: **OPEN** with the respective owners.
+- Document Core remains **OPEN**: L1 **NOT MET** / L2 **NOT MET** / L3 **NOT ASSESSABLE AS APPROVED SCOPE**.
+- C-L2-A…E remain proposed pending owner disposition. No transition to Command & History.
+
+**Change boundary:** documentation-only reconciliation. No code, tests, CI, build, APK, migration, runtime/device or output acceptance was changed or executed.
