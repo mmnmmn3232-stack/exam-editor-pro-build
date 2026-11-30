@@ -603,3 +603,16 @@ OPEN-DAC-03, OPEN-DAC-04, OPEN-DAC-05, OPEN-DAC-06 and OPEN-DAC-07 remain OPEN. 
 **Next gate:** obtain one consolidated owner disposition on the five proposed design resolutions. Only after approval is recorded may Round 1 be marked design-closed and Round 2 (identity/relationship contract) begin.
 
 **Boundary:** documentation/design only; no implementation, tests, CI, build, migration or runtime work. Document Core remains OPEN; L1/L2 NOT MET; C-L2-A…E OPEN; no Command & History transition.
+
+
+## Round 2 — Document Core closure plan progress (2026-11-30)
+
+**Round:** 2 of 4 — identity and relationship contract.
+
+**Output:** DIR-DC-001 v0.1 is recorded in `DOCUMENT_IDENTITY_AND_RELATIONSHIP_CONTRACT_PROPOSAL.md`. It reconciles the approved ownership map and E7 requirements with source findings; separates document-scoped Questions from Pages and page-bound fragments; proposes ID scopes/issuers and explicit semantic order; defines grade-owner and legacy-preservation invariants; distinguishes restore/import/duplicate; and adds DIR-01…DIR-16 proof obligations.
+
+**Important correction:** the prior §16.1 page-nested Question sketch is superseded by the approved normalized graph. Core owns Document/Page; E7 owns document-scoped Question/Part/order/grade; E6 owns assets and normalized asset references; E1 owns placement; Page Flow owns fragments.
+
+**Approval state:** DIR-DC-001 recommendations are PENDING PROJECT-OWNER DISPOSITION. Existing conceptual ownership and E7 product decisions remain approved and are not being re-requested. C-L2-B remains OPEN; Document Core remains OPEN; L1/L2 NOT MET. No implementation or execution authorization.
+
+**Next gate:** obtain the owner's consolidated decisions listed in DIR-DC-001 §12. Round 3 (evidence unification) must not start until Round 2 is dispositioned and documented.
