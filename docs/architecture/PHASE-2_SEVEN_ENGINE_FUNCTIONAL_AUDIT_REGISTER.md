@@ -44,6 +44,21 @@ Each engine entry must contain:
 | E6 — Assets | Functional/specification audit CLOSED; production-source reconciliation recorded in §9.12; implementation/evidence remain OPEN | Approved | Approved | Approved | Approved ID-based lifecycle is not implemented in production; app remains path-based; registry, managed image import, lifecycle, retention and restore-integrity gates remain open |
 | E7 — Exam & Question | Detailed source audit recorded in E7 audit §13; engine audit remains OPEN | Proposed | Proposed | Proposed | Generic elements/question fragments exist; approved typed question model, mixed content, media composition, marks/numbering and cross-engine integration remain open |
 
+### Shared-system audit track (separate from the seven engines)
+
+The following five systems are cross-engine architecture responsibilities, not additional engines. Their source-level audit is recorded independently in §14 and remains open for full requirement/level/test traceability:
+
+| Shared system | Current audit disposition | Required closure evidence |
+|---|---|---|
+| Document Core | Basic serializable model; canonical typed acceptance authority not evidenced | Approved invariants, typed-content contracts, stable IDs, validation/acceptance and migration trace |
+| Command & History | Shared production mutation lifecycle not evidenced | Command dispatch, reversible mutations, undo/redo, commit/cancel and import/restore integration trace |
+| Persistence | SQLite storage present; transactional accepted-state lifecycle incomplete | Versioned migrations, atomic document/asset writes, recovery and revision evidence |
+| Page Flow | Legacy question-only reflow; one segment per question | Cross-engine flow contract, text measurement, logical fragments, overflow and multi-page acceptance evidence |
+| PDF & Print | Raster export and print hand-off present | Canonical renderer, physical page mapping, semantic/vector output, asset resolution and print fidelity evidence |
+
+This track is mandatory for Phase 2 closure. It does not create engines E8–E12 and does not authorize implementation.
+
+
 ---
 
 # 4. E1 — Page & Canvas Engine
@@ -3492,7 +3507,7 @@ Current verified findings and proposal boundaries:
 - Remaining detailed decisions include mixed-block serialization, image overlap/z-order/snapping/crop/rotation/boundary behavior, any justified technical image-count/resource limits, image sharing versus copy semantics, support for deeper-than-one-level sub-question nesting, integer-mark automatic-distribution remainder behavior, manual-number collision/validation rules, grade/subject catalog source and versioning, and legacy schema/migration details. The question-library direction and starter taxonomy, integer-only grading policy, and numbering styles/optional behavior are already owner-approved in §13.
 
 
-### 10.1 Document Core contract and grade-integrity findings — 2026-11-30
+### 14.1 Document Core contract and grade-integrity findings — 2026-11-30
 
 **Status:** Requirements recorded for the future Document Core contract; source-level revalidation and technical contract approval remain OPEN. This entry does not claim a code defect has been re-confirmed on the current branch, does not claim a fix or test execution, and does not authorize implementation or migration.
 
@@ -4446,7 +4461,7 @@ The approved binding safeguards remain controlling:
 This source evidence does not authorize production implementation or schema migration and does not change the specification-level closure status.
 
 
-# 10. Shared-system production-source audit — Document Core, Command & History, Persistence, Page Flow, PDF & Print (2026-11-30)
+# 14. Shared Systems — independent cross-engine audit register (2026-11-30)
 
 **Purpose:** Record cross-engine integration facts that affect the seven engine findings. These shared systems are not extra engines. This is a static source review; no runtime tests, CI, print jobs or PDF visual comparisons were executed.
 
@@ -4463,7 +4478,7 @@ This source evidence does not authorize production implementation or schema migr
 
 **Finding:** A serializable document model exists, but it is not yet the approved Document Core authority. Generic serialization and direct database persistence must not be mistaken for canonical validation/acceptance.
 
-## 10.2 Command & History
+## 14.2 Command & History
 
 - The inspected editor mutates local page/document state using `setState`, then calls `_save()` or a direct database save.
 - No production command model, command dispatcher, reversible mutation record, undo/redo stack, command coalescing or shared mutation gateway was found in the tracked source tree reviewed.
@@ -4471,7 +4486,7 @@ This source evidence does not authorize production implementation or schema migr
 
 **Classification:** **Not implemented / not evidenced in production.** This is a cross-cutting architecture gap, not an E1-only omission. E1–E7 interactions, imports, restore and other mutation sources need a common command lifecycle while Document Core remains the sole acceptance authority.
 
-## 10.3 Persistence
+## 14.3 Persistence
 
 | Capability | Current source evidence | Classification |
 |---|---|---|
@@ -4484,7 +4499,7 @@ This source evidence does not authorize production implementation or schema migr
 
 Persistence exists as a working storage service for the current document shape. It is not evidence of the approved accepted-state persistence architecture or transactional consistency.
 
-## 10.4 Page Flow
+## 14.4 Page Flow
 
 - Current question placement uses fixed start/bottom Y values, fixed width and gap, and a maximum of three pages in the editor path.
 - Reflow orders logical question groups from page contents and Y positions, then moves whole question segments to later pages.
@@ -4494,7 +4509,7 @@ Persistence exists as a working storage service for the current document shape. 
 
 **Classification:** **Partial, specialized legacy question reflow only.** Page Flow is a cross-engine capability, not an eighth engine, and remains an integration gap.
 
-## 10.5 PDF & Print
+## 14.5 PDF & Print
 
 | Capability | Current source evidence | Classification |
 |---|---|---|
@@ -4509,7 +4524,7 @@ Persistence exists as a working storage service for the current document shape. 
 
 **Finding:** PDF & Print is operational for visual export and print hand-off, but it is not yet an independent semantic renderer consuming canonical typed document state. Its raster output and embedded recovery payload serve different purposes and must remain separately assessed.
 
-## 10.6 Cross-system disposition
+## 14.6 Cross-system disposition
 
 | Shared system | Current disposition | Critical dependency for engine completion |
 |---|---|---|
