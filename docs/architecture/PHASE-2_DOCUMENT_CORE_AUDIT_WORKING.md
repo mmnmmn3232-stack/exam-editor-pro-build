@@ -1101,3 +1101,94 @@ Until these are answered, no UI wording, API, schema or migration behavior shoul
 **Next audit step:** continue the production-source trace for question creation, edit, copy/duplicate and manual reorder paths, then reconcile those paths with the proposed identity/remapping rules above. The investigation must distinguish confirmed source behavior from missing paths and must not infer that a UI operation exists merely because its lifecycle is specified here.
 
 **Change boundary:** documentation only. No application source, tests, schema, migration, CI workflow or APK was changed or executed.
+
+---
+
+## 21. Production question lifecycle trace — create, edit, order and available management actions (2026-11-30)
+
+**Status:** source-level findings, bounded to the inspected production paths.  
+**Inspected references:** `lib/features/editor/exam_editor_page.dart` and `lib/features/editor/exam_management_pages.dart` on `phase-2-engine-map`.  
+**Change boundary:** static inspection only; no source, tests or CI changed or executed.
+
+### 21.1 Ordinary question creation and the `sideLabelLeft` finding
+
+The ordinary add path is:
+
+1. `_add('question')` creates an initial `ExamElement` with a UUID as its element ID.
+2. `_setElements([..._page.elements, element])` inserts that element into the active page and marks/saves the document.
+3. `_edit(element)` is then opened.
+4. `_edit()` derives `groupId = element.questionGroupId ?? element.id`, rebuilds `_logicalQuestions()`, and checks whether that group is already present.
+5. Because the initial element was inserted before the editor opens, the ordinary path appears to match the existing-group branch. That branch copies both `result.sideLabelRight` and `result.sideLabelLeft`.
+
+The fallback `if (!inserted)` branch does omit `sideLabelLeft: result.sideLabelLeft`. That omission is real in the inspected source, but the ordinary `_add()` sequence does not appear to enter that branch. The inspected evidence therefore supports this narrower conclusion:
+
+**Finding DC-QUESTION-CREATE-01 — the fallback new-group branch omits `sideLabelLeft`; loss of the field on the ordinary add-question path is not established by the current source trace.**
+
+The earlier hand-off description that treated ordinary creation loss as proven was too broad. The reported user-visible behavior remains a valid observation to investigate, but its triggering path has not been identified or reproduced here. No test was run. The finding must not be treated as a confirmed ordinary-create defect or repaired independently.
+
+### 21.2 Question and fragment identity through edit/reflow
+
+- The initial question element UUID is used as the fallback group key because the element has no `questionGroupId` yet.
+- `_logicalQuestions()` groups page elements using `questionGroupId ?? id`, sorts elements within each page by `y`, and creates a temporary logical-question projection whose ID is the group key.
+- `_buildQuestionSegments()` generates a fresh UUID for each rebuilt visual element while assigning the same `questionGroupId` to the segment.
+- Thus, the ordinary edit/reflow path can regenerate visual element IDs while retaining the group key. This is a transitional grouping convention, not a first-class Logical Question record with its own model lifecycle.
+- The edit path constructs `orderedGroups` from the current projection and lays them out again. The inspected code does not store a separate logical-order field.
+
+**Finding DC-QUESTION-ID-01 — visual element IDs are regenerated during reflow while the group key is retained; logical identity is represented by a grouping convention rather than an independent canonical entity.**
+
+### 21.3 Current ordering behavior and management UI
+
+- `_logicalQuestions()` traverses `_pages` in page-array order.
+- Within each page, question elements are sorted by their `y` coordinate.
+- Group order is then the insertion order of the grouping map, which is derived from that traversal.
+- `ExamQuestionsPage` renders a normal `ListView.separated` with edit, delete and add actions. The inspected widget has no `onReorder` callback or reorderable list.
+- No manual question reorder action was identified in these two inspected production files.
+
+**Finding DC-QUESTION-ORDER-01 — the inspected question order is reconstructed from page-array order and vertical position; no independent persisted logical order or manual reorder control was found in the inspected paths.**
+
+This is a bounded finding, not proof that no alternate ordering action exists elsewhere in the repository.
+
+### 21.4 Duplicate/copy behavior
+
+No question-copy or question-duplicate callback is present in the inspected `ExamQuestionsPage`; its available callbacks are edit, delete and add. No duplicate operation was identified in the inspected portion of `exam_editor_page.dart`.
+
+**Finding DC-QUESTION-COPY-01 — question duplication is not evidenced in the inspected editor management flow.** A repository-wide absence claim is not made; the remaining production call sites still require reconciliation.
+
+### 21.5 Delete behavior
+
+The inspected question-delete callback removes every question element whose `questionGroupId ?? id` matches the selected group key, then saves. It does not operate on an independent Logical Question or Logical Part entity and does not show a Grade Record cascade policy. This is consistent with the release-reference deletion finding in §19.4.
+
+**Finding DC-QUESTION-DELETE-01 — deletion currently removes grouped visual elements; no independent question/part/grade lifecycle is visible in this path.**
+
+### 21.6 Embedded project import mode — replace versus append
+
+The embedded-project branch in `_importPdf()` assigns the embedded payload's pages to `_pages` and replaces the active editor's title, subject and sheet settings before saving. The active editor document identity remains the destination identity through its normal save path.
+
+Accordingly, this path is **import-as-content with replacement of the active document content**, not additive page/question insertion. The `replaceCurrentPage` option used by the generic PDF path does not alter this embedded-project branch in the inspected code.
+
+**Finding DC-IMPORT-MODE-01 — embedded-project import replaces the open document's current page/content state while retaining the destination document record identity.**
+
+The operation contract must distinguish at least:
+- restore a source document as its own record;
+- replace the current document's content from an imported project;
+- append/insert imported content into the current document;
+- duplicate/import-as-new-document.
+
+All content-import modes must define destination identity mapping and internal-reference remapping. The appropriate policy may differ between replace-content and append/insert, and must be explicitly approved.
+
+### 21.7 Consolidated disposition and next evidence
+
+| Area | Current source finding | Remaining evidence/decision |
+|---|---|---|
+| Ordinary create | Initial element is inserted before `_edit`; normal path appears to preserve both side labels | Identify/reproduce the reported loss path; do not assume `!inserted` is the ordinary path |
+| Fallback creation | `!inserted` branch omits `sideLabelLeft` | Establish whether and how this branch is reached in production |
+| Logical identity | Group key survives visual element regeneration | Approve a first-class question identity contract |
+| Logical order | Derived from page order and `y` | Approve independent logical-order authority and scope |
+| Manual reorder | No control in inspected management widget | Reconcile other production paths; define owner policy |
+| Duplicate | No operation in inspected management flow | Reconcile other production paths; approve copy identity and grade-value policy |
+| Delete | Removes grouped elements | Approve part, grade, history and retention behavior |
+| Embedded import | Replaces active content under destination Document ID | Distinguish replace-content from append/insert and define remapping |
+
+**Next audit step:** inspect the remaining production repository for other question construction, move, copy, reorder and import entry points, then reconcile their identity behavior with §§16 and 20. Any negative result must state the exact search scope. Authentic user database/backup samples remain necessary before a final legacy migration policy can be approved.
+
+No tests, CI, APK build or runtime/device checks were performed.
