@@ -3125,3 +3125,73 @@ Cross-resource atomicity, DB/file rollback, asset retention, grade calculations,
 - **Disposition remains OPEN — L1 NOT MET / L2 NOT MET / L3 NOT ASSESSABLE AS APPROVED SCOPE.** No requirement, operation contract, ownership change, gate or implementation sequence is approved.
 
 **Change boundary:** documentation only. No application code, database schema, tests, CI, APK, runtime behavior or device state was changed or executed.
+
+
+## 40. Failure & Recovery Matrix ↔ production lifecycle route reconciliation — 2026-11-30
+
+**Purpose:** Determine whether FR-01…FR-23 each has a specifically identified production lifecycle route, or is currently a cross-system risk scenario without a demonstrated production trigger. This reconciles §35–36 with the operation inventory in §39. It is a static source/documentation audit, not runtime verification.
+
+**Interpretation rules**
+- A route is **observed** only where §39 identifies a production source path in the inspected 19-file Dart source set.
+- **Partial** means a related path exists but the precise operation, resource boundary, or recovery transition is not demonstrated.
+- **No production route evidenced** means the FR remains a valid architectural failure scenario, but no corresponding operation path was identified in the inspected source set. It must not be described as an implemented feature.
+- A generic save/import/export call is not enough to prove that its candidate passes through Core, that its cross-resource commit is atomic, or that recovery is implemented.
+- FR coverage is not test coverage. Authored tests are not executed evidence; no tests, CI, APK, device or output checks were run.
+
+### 40.1 FR-to-route traceability matrix
+
+| FR | Production route that can trigger the failure | Route status in §39 | Failure/recovery linkage result |
+|---|---|---|---|
+| FR-01 — asset staging before Core acceptance | Path-based asset use/import; backup and embedded-PDF asset restoration | **Partial** | Asset bytes can be introduced by observed routes, but production AssetId staging, operation journal and pre-Core cleanup are not evidenced. The FR is linked to real asset-ingress routes only at a broad level. |
+| FR-02 — during Core validation | Create, edit, page/question mutation, settings update, import and reflow candidates | **Observed routes; no Core gate evidenced** | Many candidate-producing routes exist, but none in the inspected inventory demonstrates the shared Core validation/acceptance step. FR-02 maps to multiple production mutation routes, while its recovery boundary remains architectural rather than implemented. |
+| FR-03 — Core accepted before durable save | Create/edit/save, page/question/settings mutation and import callers reaching Persistence | **Observed routes; acceptance stage not evidenced** | Save paths exist, but the production route does not demonstrate a prior durable Core acceptance result. This is a required future boundary, not an observed interruption point in the current implementation. |
+| FR-04 — database commit or lost commit response | ExamDatabase.save() and SQLite replace/write paths | **Observed** | The database write is real; operation-ID outcome resolution, durable commit lookup and safe retry after an unknown response are not evidenced. |
+| FR-05 — document save before asset relations finalize | Asset-bearing document save, legacy/PDF import, embedded-project import and backup restore | **Partial** | These routes can save documents involving file paths/assets, but normalized E6 relations and a cross-resource finalization boundary are not evidenced. Current path-based storage must not be mistaken for FR-05's proposed AssetId relation protocol. |
+| FR-06 — durable resources before Core publication | Any accepted document read/publish path; PDF export consuming a document snapshot | **No complete publication route evidenced** | Save and export exist, but a revision-pinned Core publication barrier after document and asset verification is not established. The risk is architectural and cross-cutting. |
+| FR-07 — publication before history recording | Editor mutation/save routes | **Observed mutation; history route absent** | The document can be saved, but no production Command & History recording route is evidenced. FR-07 is not evidence that undo/history exists; it identifies a missing integration boundary. |
+| FR-08 — history recorded before success response | Editor save/import/restore callers and their completion responses | **Partial** | Callers and save paths exist, but durable command identity and idempotent outcome lookup after a lost response do not. The history-first interruption point has no demonstrated production history subsystem. |
+| FR-09 — undo/redo before durable commit | No identified production undo/redo caller | **No production route evidenced** | Keep as a future Command & History failure scenario. Do not map it to ordinary edit/save as though undo/redo were implemented. |
+| FR-10 — undo/redo committed before asset/history reconciliation | No identified production undo/redo caller; asset deletion/retention is separately partial | **No production undo/redo route evidenced** | Asset retention concerns are relevant, but the composite undo-plus-asset/history transition has no production route. |
+| FR-11 — backup snapshot capture | Backup export serializes documents and embeds referenced asset bytes | **Observed** | A real backup-export route exists. Consistent pinned revision, quiescent asset set, manifest/hash verification and interrupted-package handling remain unverified. |
+| FR-12 — restore staging/validation | Backup restore; embedded editable-PDF project import has a distinct asset-restore path | **Observed, recovery incomplete** | Both routes can reconstruct data, but backup restore is same-ID upsert and embedded-PDF import is replace-content. Neither demonstrates isolated staging, complete candidate validation or safe discard on failure. |
+| FR-13 — restore promotion/commit | Backup restore writes assets then saves the document; embedded-project import restores assets and replaces content | **Observed, cross-resource promotion incomplete** | These are concrete routes exposed to partial promotion. The current source audit records sequential writes/direct save, not a recoverable cross-store promotion journal or proven rollback. |
+| FR-14 — restore before history/baseline finalization | Backup restore and embedded-project replace-content | **Observed restore/import routes; history route absent** | Restore/replace-content can change the active document baseline, but no production history-boundary policy or stale-history protection is evidenced. Product-owner semantics remain open. |
+| FR-15 — recovery crashes or runs twice | No unified recovery worker/state-reconciliation route identified | **No complete recovery route evidenced** | The matrix's central idempotent-recovery scenario is not connected to a production coordinator/journal implementation. Individual restore/write paths do not establish restartable recovery. |
+| FR-16 — logical asset deletion / move to Deleted | Editor asset replacement/deletion-related paths and any path-based cleanup | **Partial** | Asset add/replace/delete lifecycle is only partially evidenced; no production logical-delete state transition, Deleted namespace reconciliation or reference-safe recovery is established. |
+| FR-17 — permanent asset purge after retention | No complete production asset-retention/purge route identified | **No production purge route evidenced** | This is an E6 lifecycle risk without a demonstrated purge scheduler/caller, retention gate or reference/in-flight guard in the inspected source set. |
+| FR-18 — external permission revoked/provider unavailable | Asset access/import, backup destination, PDF export destination and external file-provider operations | **Partial / route-dependent** | External-file operations exist or are implicated, but provider revocation, permission persistence, unavailable-source handling and non-silent failure behavior are not traced end-to-end. |
+| FR-19 — database/document/schema migration | SQLite database migration; document deserialization and legacy import | **Partial** | Database v1→v2 migration is a separate observed storage concern. A version-dispatched document JSON migration chain, authentic historical corpus validation and coordinated asset/reference migration are not evidenced. |
+| FR-20 — concurrent document/asset operations | Editor saves, asset-bearing imports/restores and backup/export reads | **Observed routes; concurrency controls unverified** | These routes can overlap in principle, but no explicit production concurrency/CAS protocol, stale-write rejection, pinned cross-resource snapshot or race-recovery route is evidenced. |
+| FR-21 — PDF/export interrupted | PDF export service and its destination/output path | **Observed export route** | Export is real, but pinned accepted snapshot, asset-read integrity, partial-output cleanup and reliable destination-finalization behavior are not proven. Export must remain distinct from backup. |
+| FR-22 — backup package/destination finalization interrupted | Backup export and external destination write | **Observed backup route; finalization partial/unverified** | Package creation is present, but atomic destination finalization, preservation of the last known-good backup and incomplete-package identification are not evidenced. |
+| FR-23 — cleanup/rollback after failed restore or compensation | Backup restore and embedded-project replace-content cleanup paths | **Observed initiating routes; rollback incomplete** | These routes can require rollback, but a journaled rollback-of-rollback, preservation of both generations and a RECOVERY_BLOCKED path are not evidenced. |
+
+### 40.2 Findings — where FR risks are not yet attached to a production route
+
+The reconciliation yields four distinct classes:
+
+1. **Directly attached to observed production operations, but recovery unproven:** FR-04 (database save), FR-11 (backup export), FR-12/13 (restore/import), FR-21 (PDF export). Their initiating routes exist; the specified recovery protocol does not.
+2. **Attached to observed mutation routes, but the assumed Core/history boundary is absent:** FR-02/03/06/07/08. These describe interruption points around candidate validation, acceptance, publication and history, but current source paths do not demonstrate those stages as a single production pipeline.
+3. **Attached only partially to existing asset/provider/migration behavior:** FR-01/05/16/18/19/20/22/23. A neighboring route exists, but the precise managed-asset, external-permission, migration, concurrency, finalization or rollback operation is not established.
+4. **Not attached to a demonstrated production operation:** FR-09/10 (undo/redo) and FR-15 (unified recovery execution); FR-17 (permanent asset purge) also lacks a demonstrated production caller/worker. These remain roadmap failure scenarios, not implemented features.
+
+### 40.3 Lifecycle gaps not to be hidden by the FR mapping
+
+- **Whole-document deletion:** §39 identifies only an uncalled ExamDatabase.delete(id) API. FR-16/17 concern E6 asset lifecycle and must not be used as proof that a user-facing document-delete workflow, confirmation, undo or cross-resource cascade exists.
+- **Question/page deletion:** observed visual/group/page deletion does not establish semantic Question/Part/Grade deletion, asset-reference cascade, or recoverable deletion. Those need their own route-level trace when the production semantics are inspected.
+- **Duplicate/copy and semantic append:** no production route is evidenced. Backup restore, PDF page insertion and embedded-project replace-content are not substitutes for document/question duplication or semantic merge.
+- **Reorder and reflow:** current reflow is bounded and question-centric. FR-20 may describe concurrency around it, but does not prove stable semantic ordering, fragment identity or a production reorder route.
+- **Autosave:** queued/re-entrant saves do not establish an autonomous autosave trigger. No separate autosave failure route should be claimed.
+- **Open/load and recovery:** list/load/deserialization is observed, but post-load Core admission, revision verification, damaged-record quarantine and recovery selection are not demonstrated.
+- **Export versus backup:** FR-21 concerns a user-facing PDF deliverable; FR-11/22 concern a consistent restorable backup package. Their success, cleanup and recovery rules must remain separate.
+
+### 40.4 Coverage disposition and next evidence
+
+- FR-01…FR-23 are now individually classified against the §39 lifecycle inventory; none is silently treated as proof of an implemented recovery mechanism.
+- The highest-confidence production trigger mappings are save/database commit, backup export, backup restore, embedded-project replacement and PDF export.
+- The largest unrepresented production capabilities are undo/redo, unified recovery execution, permanent asset purge, whole-document deletion workflow, autonomous autosave, duplicate/copy, and semantic append/reorder.
+- The central architectural gap remains unchanged: no inspected production mutation route demonstrates a common Document Core accept/reject boundary before durable persistence.
+- The next useful audit artifact is a **route-specific recovery coverage index** for the observed routes only: trigger/call site → candidate/source data → durable writes/resources → possible interruption point → current fallback/cleanup → missing recovery evidence. It must not invent routes for features marked not evidenced.
+- **Disposition remains OPEN — L1 NOT MET / L2 NOT MET / L3 NOT ASSESSABLE AS APPROVED SCOPE.** This reconciliation does not approve a new FR, contract, coordinator, state enum, recovery algorithm, ownership change or implementation sequence.
+
+**Change boundary:** documentation only. No application code, database schema, tests, CI, APK, runtime behavior or device state was changed or executed.
