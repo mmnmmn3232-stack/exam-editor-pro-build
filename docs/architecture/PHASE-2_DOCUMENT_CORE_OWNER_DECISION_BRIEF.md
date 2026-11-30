@@ -256,3 +256,14 @@ The complete binding decision, safeguards, required contract fields and proof ob
 **Approval boundary:** architectural principle and responsibility split only. Detailed API/contract, implementation, schema, tests, CI, builds, migrations and runtime acceptance are not approved. Document Core remains OPEN (L1 NOT MET; L2 NOT MET; L3 NOT ASSESSABLE AS APPROVED SCOPE); C-L2-A…E remain APPROVED — SCOPE BOUNDARY ONLY and OPEN. No transition to Command & History.
 
 **Change boundary:** documentation/governance synchronization only; no implementation or verification was performed or authorized.
+
+ 
+## 17. Document Admission Contract — proposed owner review item (2026-11-30)
+
+A detailed technical design proposal is now available: [DOCUMENT_ADMISSION_CONTRACT_PROPOSAL.md](DOCUMENT_ADMISSION_CONTRACT_PROPOSAL.md), **DAC-DC-001 v0.1**. It translates DC-ADM-001 into conceptual inputs/interfaces/results, owner-validator attestations, rejection and blocked reasons, receipt/snapshot binding, Persistence commit checks, concurrency requirements, four producer flows, and DAC-01…DAC-26 evidence obligations.
+
+The proposal deliberately leaves unresolved: canonical snapshot/fingerprint rules; persisted revision and compare-and-swap model; validator applicability/version manifest; receipt capability/threat model; E6 asset staging/compensation; warning policy; and partial-batch import semantics.
+
+**Requested owner disposition:** review DAC-DC-001 as a detailed contract proposal and approve, revise, or defer it. Approval of DC-ADM-001 must not be interpreted as approval of this detailed proposal or implementation authorization. No code or schema changes, tests, CI, builds, migrations, or runtime verification have been authorized.
+
+Document Core remains OPEN. No closure criterion is promoted by the proposal.
