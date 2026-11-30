@@ -116,3 +116,10 @@ No code, schema/API, tests, CI, build, APK, migration, database mutation, backup
 ## 7. Final remaining sequence
 
 Round 8 remains the final integrated Document Core closure assessment and recommendation to the project owner. It must report **NOT CLOSED** unless the required evidence is actually available and accepted. The absence of issued requests and missing packages must be stated plainly; no gate may be closed by inference. There is no Round 9 in this closure sequence.
+
+
+## Round 8 final disposition cross-reference (2026-11-30)
+
+The final integrated closure assessment is recorded in `PHASE-2_DOCUMENT_CORE_ROUND_8_FINAL_CLOSURE_ASSESSMENT.md`.
+
+**Final result: DOCUMENT CORE NOT CLOSED.** Round 7's intake sweep and bounded-artifact adjudication did not satisfy the missing closure evidence. All thirteen OER requests remain PREPARED — NOT ISSUED; no owner response window was opened and no owner non-response is inferred. The agreed eight-round sequence is complete; no Round 9.
