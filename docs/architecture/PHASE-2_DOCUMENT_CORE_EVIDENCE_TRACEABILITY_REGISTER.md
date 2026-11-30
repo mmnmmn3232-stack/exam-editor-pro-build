@@ -683,3 +683,14 @@ This avoids conflating the approved DAC-03…DAC-07 design recommendation packag
 ### Current status
 
 C-L2-A…E remain **APPROVED — SCOPE BOUNDARY ONLY**, all OPEN. Document Core remains OPEN; L1 NOT MET; L2 NOT MET; L3 NOT ASSESSABLE AS APPROVED SCOPE. No transition to Command & History. No implementation or verification execution was authorized or performed.
+
+
+## Round 5 — owner evidence request register prepared (2026-11-30)
+
+See [PHASE-2_DOCUMENT_CORE_ROUND_5_OWNER_EVIDENCE_REQUEST_REGISTER.md](PHASE-2_DOCUMENT_CORE_ROUND_5_OWNER_EVIDENCE_REQUEST_REGISTER.md).
+
+The companion register translates Round 4's evidence-authority model into bounded requests for Document Core, E1–E7, Persistence, Page Flow, Command & History, PDF & Print and the project owner. It includes a mandatory provenance/response envelope, owner-specific proof slices, non-claim boundaries, cross-owner acceptance routing and a response tracker.
+
+**Status:** PREPARED — NOT ISSUED; no external dispatch or GitHub issue creation occurred. This is a documentation/governance artifact, not evidence completion, implementation authorization or a waiver.
+
+**Current status remains unchanged:** C-L2-A…E APPROVED — SCOPE BOUNDARY ONLY, all OPEN; Document Core OPEN; L1/L2 NOT MET; L3 NOT ASSESSABLE AS APPROVED SCOPE. No transition to Command & History.
