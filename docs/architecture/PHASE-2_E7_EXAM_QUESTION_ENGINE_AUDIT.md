@@ -339,6 +339,60 @@ All IDs below are test definitions only. They are not claimed authored or execut
 | PDF & Print | Output/page mapping and resource resolution | Semantic question order, marks and content relations | Output is independent of editor viewport |
 | Page Flow | Page measurement, fragmentation and continuation protocol | Ordered logical questions and content requirements | Cross-engine capability, not an eighth engine |
 
+### 8.1 Document Core contract — question identity and grading integrity
+
+Document Core is the sole authority that admits mutations and accepts/rejects canonical document state. The following are mandatory E7↔Document Core contract requirements to carry into the Document Core contract when it is completed. They are requirements for the contract, not a claim that the contract or implementation already exists.
+
+**Stable question identity**
+- Every logical question has a unique, stable question ID within the defined identity scope; the exact global/document-scoped uniqueness rule must be explicit.
+- The ID must not change when a question is moved, reordered, paginated, reflowed, copied under the defined copy semantics, or reopened.
+- A subordinate question/part retains an explicit parent relationship to its main question; moving or reordering either must not silently detach or re-parent it.
+- Display numbers, visible labels, list indexes, page indexes, y-coordinates and fragment positions are presentation/order data, never persistent question identity.
+- Page fragments and visual elements refer back to the logical question ID; they do not become replacement question identities.
+
+**Grade ownership and canonical source of truth**
+- A mark belongs to its logical question or subordinate part, not to a page, page element position, visible number or current list index.
+- There must be one canonical source of truth for each mark. Legacy/display fields may be retained as projections or compatibility data, but must not become a competing authoritative grade store.
+- Question, part, section and exam totals are derived from the accepted question/part grade data and the approved integer-only grading rules; stored totals, if any, must be validated projections rather than conflicting authorities.
+- Marks remain optional and integer-only. Fractional/decimal marks are invalid, including partial marks and derived totals; automatic distribution must resolve integer remainders without creating fractions.
+- Accepted grade changes and question structural changes must be committed atomically through the shared mutation/Command & History path. Reopening a document must reproduce the same question-to-mark associations.
+
+**Legacy compatibility and migration**
+- Inspect and document the exact semantics and current consumers of `questionGrades` and `sideLabelLeft` before choosing a migration.
+- Define a non-destructive mapping from each legacy representation to the canonical question/part grade owner. Do not assume `sideLabelLeft` is the final source of truth; treat it as legacy/display data until its meaning and usage are verified.
+- Preserve old values and original document readability until migration has been validated. Do not delete, overwrite or discard legacy grade data before successful transfer, consistency checks and rollback/recovery coverage.
+- Support opening and saving both legacy documents and documents created under the new typed question model. Repeated open/save/migration must be idempotent and must not duplicate or shift marks.
+
+**E7 integration invariants**
+- E7 may propose add/edit/delete/move/reorder operations, but Document Core must preserve question IDs, parent-child relationships, grade ownership and canonical ordering when accepting them.
+- A rejected or stale mutation must leave the prior canonical document and all question-grade associations unchanged.
+- Reordering a question changes order only; it must not transfer a mark to the question now occupying the old index.
+- Question creation must persist the mark entered in the question editor; creation and edit paths must obey the same grade-transfer contract.
+
+### 8.2 Recorded grade-integrity investigation findings
+
+The related Document Core handoff investigation recorded two concrete concerns. They are carried here as audit findings requiring source-level revalidation on the current `phase-2-engine-map` head before implementation or defect closure:
+
+1. **Grade lost on new-question creation:** the investigation identified `lib/features/editor/exam_editor_page.dart` and reported that the new-question path in `_edit()` did not transfer `result.sideLabelLeft` into the newly created question element, while the existing-question edit path did transfer it. If still present, a teacher can enter a mark and lose it when creating the question. Required action: re-check both branches on the current head, trace the field's semantics/consumers, and add a regression test proving the entered mark survives creation, save and reopen.
+2. **Grade potentially coupled to visible order/index:** the investigation warned that if `questionGrades` or equivalent grade data is keyed by question position/index, moving or reordering questions can associate a mark with a different question. This is a data-integrity risk until the actual keying and mutation paths are inspected. Required action: trace all reads/writes/serialization of `questionGrades`, reorder a set of differently graded questions, and prove each mark remains with its original stable question ID.
+
+These findings are not claims that either defect has been re-confirmed against the current branch head. No code fix or test execution is claimed by this documentation update.
+
+### 8.3 Required E7↔Document Core acceptance coverage
+
+Add the following cases to the E7/Core acceptance suite and trace each to executable tests when authored:
+
+| Test ID | Scenario | Required expected result |
+|---|---|---|
+| E7-CORE-T01 | Create a new question with an integer mark | The mark is attached to that question's stable ID and survives save/reopen |
+| E7-CORE-T02 | Reorder questions carrying different marks | Every mark remains attached to its original question ID; no index-based transfer occurs |
+| E7-CORE-T03 | Move a main question with subordinate parts | Stable IDs, parent-child relationships and each part's mark remain unchanged |
+| E7-CORE-T04 | Reflow a question across pages | Page fragments change as needed but question identity and mark ownership do not |
+| E7-CORE-T05 | Open, migrate, save and reopen a legacy document containing `questionGrades` and/or `sideLabelLeft` | All recoverable grade data is mapped, verified and preserved without destructive loss or duplication |
+| E7-CORE-T06 | Reject a stale/invalid question or grade mutation | Canonical state and all existing grade associations remain unchanged |
+| E7-CORE-T07 | Repeatedly open/save a migrated document | Migration is idempotent; marks do not shift, duplicate or disappear |
+| E7-CORE-T08 | Enter a decimal/fractional mark or calculate a total | Invalid fractional input is rejected; all accepted marks and totals remain integers |
+
 Mandatory gates before production mutation:
 - Document Core typed admission/final acceptance and revision behavior.
 - Command & History transaction/undo/redo lifecycle.
@@ -370,6 +424,12 @@ The audit deliberately leaves these unresolved:
 15. How the new typed question model coexists with legacy free-form page elements and imported PDF/OCR text.
 
 ## 10. Risks and audit findings
+
+- **High — grade lost on question creation (investigation finding; current-head revalidation pending):** the Document Core handoff investigation reported that the new-question `_edit()` path may fail to transfer `result.sideLabelLeft` into the created question element. Revalidate both create and edit paths on the current branch and add E7-CORE-T01 before declaring the defect confirmed or fixed.
+- **High — grade ownership may be coupled to visible order/index:** if `questionGrades` is indexed by list position or page order, reordering can transfer marks between logical questions. Inspect all reads/writes and serialization; canonical ownership must be by stable question/part ID.
+- **High — legacy grade migration:** `questionGrades` and `sideLabelLeft` require explicit semantic tracing and a non-destructive, idempotent migration/compatibility plan. Neither field is assumed to be the final canonical grade authority.
+- **High — Document Core contract gap:** stable question identity, parent-child preservation, single-source grade ownership, derived totals, and atomic E7 mutation acceptance must be explicit before production integration.
+
 
 - **High — model mismatch:** current generic page-element model is not sufficient by itself to express all approved E7 semantics safely.
 - **High — image ownership gap:** generic page images do not establish question-owned mixed text/image blocks with stable relations and editable placement.
