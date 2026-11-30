@@ -1,6 +1,6 @@
 # Phase 2 — E7 Exam & Question Engine Functional Audit
 
-**Status:** DRAFT — functional audit in progress; owner approval pending.  
+**Status:** DRAFT — functional audit in progress; owner-approved product requirements recorded; level allocation and audit closure pending.  
 **Branch:** `phase-2-engine-map`  
 **Date:** 2026-11-30  
 **Authority:** This document is an audit proposal. It does not authorize production implementation, schema migration, dependency adoption, or release-scope expansion.
@@ -33,11 +33,11 @@ The following observations were verified by source inspection on the repository 
 | `test/models/exam_document_test.dart` | Tests cover document map round-trip, page elements and legacy defaults. | The inspected test file does not establish coverage for typed question aggregates, multi-image question relations, or the approved creation metadata. |
 | `README.md` | Describes current implementation as a basic offline-first editor with page elements/questions and image insertion into the page. | General page-image insertion must not be misrepresented as question-owned multi-image support. |
 
-The audit register currently has only an E7 placeholder in §10. This document is the first detailed E7 functional audit draft; it is not a closure record.
+The E7 engine-audit slot in §10 of the register remains a placeholder pending the detailed audit. The register separately records owner-approved E7 product requirements in §12. This document is the detailed E7 functional audit draft; it is not a closure record.
 
 ## 3. Owner-confirmed product decisions already recorded
 
-The following are controlling product decisions from §10.1 of the audit register, not new proposals:
+The following are controlling product decisions from §§10.1 and 12 of the audit register, not new proposals:
 
 ### 3.1 Create flow and document identity
 
@@ -60,9 +60,25 @@ The following are controlling product decisions from §10.1 of the audit registe
 
 ### 3.3 Question images
 
-The owner has explicitly required that a question support **more than one image**. E7 must therefore model a question-to-images collection, not merely permit arbitrary image elements somewhere on the page.
+The owner has explicitly required that a question support **multiple images**. E7 must therefore model question-owned ordered content blocks and image relations, not merely permit arbitrary image elements somewhere on the page. The teacher may interleave text and images in any sequence and move images horizontally and vertically within the question's content area. Images are not restricted to a fixed attachment strip or one fixed position relative to text.
 
-No maximum image count, image ordering rule, inline-versus-attached presentation rule, or per-image placement semantics are recorded as approved in the available E7 baseline. This audit must not invent those decisions.
+The owner has not set a numeric maximum image count. The implementation must support multiple images and must not invent a low fixed limit; any technical/resource limit must be justified, documented and surfaced clearly. Detailed overlap/z-order, snapping, crop, rotation, aspect-ratio and boundary behavior remain separate engineering decisions.
+
+### 3.4 Owner-approved question library, composition, marks and numbering
+
+The owner approved the complete E7 product-requirements package recorded in §12 of the audit register on 2026-11-30. The controlling decisions include:
+
+- An open-ended, extensible question-template library with no predetermined maximum type count; the starter catalog contains 90+ representative forms across selection, completion, matching/classification, written/language, problem-solving, image/diagram, geography/history/document analysis, and expression/skills families.
+- Four teacher entry paths: ready-made editable templates, a custom question builder, unrestricted free writing, and the teacher's saved/reusable questions.
+- Templates are editable starting points. Question types may be suggested by grade/subject but are not exclusively bound to a grade or subject.
+- Structured main questions and subordinate parts, with stable identity and parent-child relationships. Exact support for deeper-than-one-level nesting remains open.
+- Mixed content within one question, including text, multiple images, tables, diagrams and mathematical notation; text and images may be interleaved in teacher-selected order.
+- Optional grading with independent marks for main questions and parts, integer partial marks, manual or requested automatic distribution, section/question/exam totals, non-scored practice questions, and an optional target exam total.
+- **Integer-only marks:** fractional and decimal marks are not supported anywhere, including partial marks and totals. Automatic distribution must never silently produce fractional values.
+- Optional manual or automatic numbering, supporting Arabic-Indic and Western digits, Arabic and Latin letters, Roman numerals, hierarchical numbering, continuation across pages, section restarts and separate sub-question styles.
+- Moving or reordering a question must preserve its identity, parent/child relationships, marks and numbering configuration. Displayed numbering is not a persistent identifier.
+
+These are approved product requirements, not evidence of implementation and not approval of a particular schema or detailed algorithm. The full controlling wording and architectural boundaries are in the audit register §12.
 
 ## 4. E7 purpose and ownership
 
@@ -286,6 +302,13 @@ All IDs below are test definitions only. They are not claimed authored or execut
 | E7-L2-T14 | PDF output preserves approved question/content sequence and image placement without using editor viewport pixels as canonical source. |
 | E7-L2-T15 | Project deletion/restore follows 30-day policy and never deletes exported PDF files. |
 | E7-L2-T16 | Core question authoring and image management work offline. |
+| E7-L2-T17 | Teacher can add a question through each approved path: ready-made library, custom builder, unrestricted free writing, and saved questions. |
+| E7-L2-T18 | The starter catalog covers the approved question families (90+ representative forms), remains extensible, and permits adding templates without redesigning the core question model. |
+| E7-L2-T19 | Inserted templates remain editable and reusable; grade/subject suggestions do not prevent use in another grade or subject. |
+| E7-L2-T20 | Marks are optional and integer-only across questions, parts, partial marks and totals; decimal/fractional input is rejected and automatic distribution never creates fractional marks. |
+| E7-L2-T21 | Main-question and subordinate-part marks, non-scored questions, manual/automatic allocation, target totals and section/document totals remain consistent after edits. |
+| E7-L2-T22 | Optional manual/automatic numbering supports all approved styles: Arabic-Indic digits, Western digits, Arabic letters, Latin letters, Roman numerals and hierarchical numbering. |
+| E7-L2-T23 | Numbering continuation, section restart and sub-question styles behave as configured; moving/reordering questions preserves identity, hierarchy, marks and numbering settings. |
 
 ### L3 tests
 
@@ -335,9 +358,9 @@ The audit deliberately leaves these unresolved:
 3. Image overlap/z-order, snapping, aspect-ratio and content-boundary behavior for freely positioned images.
 4. Maximum image count per question, if any; no limit is assumed in this draft.
 5. Whether images may be shared between questions or are copied by default; coordinate with E6's asset reference/copy rules.
-6. Whether a question can have multiple nested sub-question levels, and which question types require them.
-7. Exact marks model: integer-only or decimal/weighted marks, partial marks, section totals and rounding policy.
-8. Numbering policy for sections, sub-questions, continuation pages, manually numbered content and English exams.
+6. The owner approved main questions with subordinate parts. Whether arbitrary multi-level nesting is supported, and which specialized question forms require nested structures, remains open.
+7. Detailed grading allocation algorithm and validation behavior for integer-only marks, including how automatic distribution handles remainders when the target total is not evenly divisible. The policy itself is resolved: marks are optional and integers only; fractional/decimal marks are prohibited.
+8. Detailed manual-number collision, duplicate-label validation and ordering behavior. The numbering policy and supported styles are owner-approved; these implementation details remain to be specified.
 9. Whether question order is always teacher-controlled or may include explicit section/group ordering.
 10. Grade/subject catalog source, localized labels, stable IDs and update/version policy.
 11. Exact project schema format/version migration, autosave and conflict behavior.
@@ -353,8 +376,8 @@ The audit deliberately leaves these unresolved:
 - **High — metadata gap:** current creation UI/model do not implement the owner-approved Test/Exam metadata workflow.
 - **High — ordering/reflow coupling:** deriving logical order from y-coordinates risks changing semantics when pages reflow.
 - **High — legacy compatibility:** migration must preserve existing documents and questionGroupId fragment semantics.
-- **Medium — marks ambiguity:** integer-only questionGrades keyed by visible order are fragile under reorder and do not yet define the full grading model.
-- **Medium — question taxonomy ambiguity:** text templates must not be treated as typed question capabilities without owner-approved semantics.
+- **Medium — grading implementation gap:** the owner-approved policy is optional, integer-only grading with partial marks and totals; the inspected implementation's visible-order keyed marks remain fragile under reorder and do not demonstrate the approved semantic model.
+- **Medium — question-type implementation gap:** the extensible 90+ starter catalog and teacher workflows are owner-approved, but specialized interactive behavior still needs explicit capability contracts; text templates alone do not implement those semantics.
 - **High — cross-engine placement contract:** free image movement is owner-approved, but E1 coordinate/transform ownership and page-flow reflow behavior must be specified so moving an image does not corrupt E7 semantic block sequence.
 - **Medium — output fidelity:** current PDF export path inspected captures page widgets as raster images; E7 output contract must coordinate with PDF & Print and must not treat editor pixels as canonical question data.
 
@@ -376,7 +399,7 @@ E7 functional/specification audit may close only when:
 
 ## 12. Source references
 
-- Audit register, E7 placeholder and governing rules: `docs/architecture/PHASE-2_SEVEN_ENGINE_FUNCTIONAL_AUDIT_REGISTER.md`, §§1–3 and §10.
+- Audit register, E7 governing rules, owner-approved question-library/marks/numbering requirements: `docs/architecture/PHASE-2_SEVEN_ENGINE_FUNCTIONAL_AUDIT_REGISTER.md`, §§1–3, §10 and §12.
 - Owner-confirmed exam/test creation and project lifecycle decisions: same register, §10.1.
 - E6 question-image boundary and unresolved count/order ownership: same register, §§9.8–9.9.
 - Current model: `lib/models/exam_document.dart`.
