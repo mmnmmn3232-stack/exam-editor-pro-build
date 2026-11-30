@@ -186,7 +186,7 @@ These are recommendations for owner approval, not decisions made by the audit. E
 
 ## 14. Project-owner approval — Round 2 (2026-11-30)
 
-The project owner, **Mohammed Abdulhakim Al-Awlaki**, explicitly approved all eight recommendations in §12.1 as one design package. This section records the approved defaults and supersedes the earlier "owner approval requested" / "proposed" disposition for those eight items.
+The project owner, **محمد عبدالحكيم العولقي**, explicitly approved all eight recommendations in §12.1 as one design package. This section records the approved defaults and supersedes the earlier "owner approval requested" / "proposed" disposition for those eight items.
 
 1. **ID scopes and issuers — APPROVED:** Document ID is unique at application level. Page IDs (Core) and Question/Part/Content Block IDs (E7) are unique within the owning Document. E6 Asset IDs remain in the E6 namespace. Fragment/Placement IDs remain under E1/Page Flow. IDs are opaque and issued by their owning authority.
 2. **Semantic order — APPROVED:** Persist explicit order for Pages, Questions, Parts/child questions and heterogeneous content blocks, independently of page assignment, coordinates, fragment index and displayed numbering. The physical rank/order algorithm and manual-reorder UI are not selected by this approval.
