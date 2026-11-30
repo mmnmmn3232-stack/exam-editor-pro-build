@@ -5753,3 +5753,16 @@ The 23 FR entries are now individually classified against known production route
 Next audit artifact: a route-specific recovery coverage index for observed routes only, tracing trigger/call site, candidate data, durable resources, interruption points, current fallback/cleanup and missing evidence. Do not invent production routes for capabilities marked not evidenced.
 
 **Change boundary:** documentation only. No application code, schema, tests, CI, APK, runtime behavior or device state was changed or executed.
+
+
+---
+
+# 47. Owner decision — audit depth boundary and next Document Core review — 2026-11-30
+
+**Decision: APPROVED.** The owner accepts the FR-01…FR-23 lifecycle-route reconciliation as sufficient at the current roadmap stage. Failure & Recovery mapping is closed at the functional/architectural map level, with known gaps retained; the proposed route-by-route recovery coverage index is not required in this phase.
+
+From this point, record only major lifecycle routes, principal failure/recovery risks and material gaps. Avoid exhaustive call-site tracing and detailed recovery design unless necessary to establish a missing capability or resolve a material map ambiguity. Do not create implementation contracts, algorithms, coordinators, state machines or code changes as part of this audit.
+
+**Next step:** a concise final completeness review of Document Core's three levels, verifying clear scope separation and essential lifecycle coverage. Document the result before considering transition to another engine.
+
+**Status:** failure/recovery mapping closed for this phase; Document Core remains open pending the concise three-level review. Documentation only; no code, tests, CI or runtime work.
