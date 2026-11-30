@@ -4213,3 +4213,54 @@ The presence of these PoCs supports the conclusion that individual E1 concepts h
 - **Architecture gap:** the current editor mutates local page state and persists it directly; the E1 specification requires changes to pass through shared document/change authority and a commit/cancel lifecycle.
 
 This is a preliminary source-to-requirement pass. It does not settle coordinate origin/unit/precision, legacy compatibility, PDF mapping, or the E1/E2/E4/E6/E7/Document Core integration contracts. Those remain open for the complete Phase 2 cross-engine audit.
+
+
+# 5.8 E2 source-to-requirement evidence — preliminary production pass (2026-11-30)
+
+**Scope:** Static inspection of the production question editor, question measurement helper, document schema, locale direction wrapper, math-symbol insertion flow, RTL PoC source, text-engine research notes, and coordinate-contract review. No tests or device checks were executed. E2 remains **OPEN**.
+
+## 5.8.1 Production implementation evidence
+
+| Requirement / capability | Source evidence | Classification |
+|---|---|---|
+| Basic editable text | `_QuestionEditorPage` uses a multiline `TextField` backed by one `TextEditingController`; text is saved as `ExamElement.content`. | **Present — basic plain-text editing** |
+| Arabic RTL input | The question editor and question renderer explicitly use `TextDirection.rtl`; `QuestionLayout` measures with RTL direction. | **Present for the current question path**; does not prove full bidi correctness. |
+| English/LTR exam content | The outer page direction follows app locale, but the question input, question renderer and question measurement remain explicitly RTL. `ExamDocument` has no persisted exam language or per-paragraph direction field in this branch model. | **Not implemented as a persisted E2 contract** |
+| Mixed Arabic/Latin text | A single plain `String` can contain mixed characters and Flutter text primitives render it. | **Partially present**; no authored production-level bidi policy, per-run direction or robust boundary behavior evidence. |
+| Whole-question formatting | Font size, bold, italic and alignment are editable and persisted on `ExamElement`. | **Present — element-level only** |
+| Inline/range formatting | The source editor exposes whole-question style toggles; content is a single string and no persisted text-run/range schema exists. | **Not implemented** |
+| Caret and basic editing | Native `TextField` supplies platform editing primitives; math symbols/templates are inserted at the current selection. | **Partially present**; no product-level acceptance evidence for RTL/LTR cursor navigation, selection extension, paste, IME composition or undo/redo. |
+| Constrained measurement | `QuestionLayout.measureHeight` uses `TextPainter` with a constrained width, RTL direction, style and line height 1.45. | **Present — current simple text measurement** |
+| Long text and pagination | Question height is measured, but `_buildQuestionSegments` returns one segment and rejects a question taller than the available page area. | **Partial / known limitation** — whole-question page splitting is not implemented. |
+| Persisted typography | Font size, bold, italic and alignment are serialized. | **Partial** — no font family, paragraph direction, inline runs, line-height, baseline or shaping metadata. |
+| Font resolution/fallback | A font asset is declared in `pubspec.yaml`, but the inspected question TextStyles do not explicitly select a product-owned font family or record font resolution in the document schema. | **Not established** |
+| Screen/PDF text parity | PDF export captures the rendered page as PNG. | **Not implemented as semantic text parity**; raster output can preserve appearance but does not validate selectable text, embedded fonts or an independent PDF shaping path. |
+| Stable text source serialization | Text is stored as `ExamElement.content` and included in document JSON. | **Present for the current plain-string schema**; any richer format requires versioned compatibility. |
+
+## 5.8.2 Measurable source-level inconsistencies and limits
+
+1. **Editor/render line-height mismatch:** the question input TextField uses `height: 1.55`, while the question renderer and `QuestionLayout` measurement use `1.45`. This is a concrete source-level difference. Its actual visual impact has not been measured; it should be treated as a preview/editing metric parity risk, not a proven clipping defect.
+2. **Direction is not canonical text metadata:** RTL is hard-coded in the question editor, renderer and measurement helper. The app-level locale changes the outer UI direction, but does not make the question content direction persist with the document.
+3. **Single-string content:** a question body is one string. There is no production ordered TextBlock/TextRun representation for mixed inline images, paragraph direction, independent inline styles or structured content.
+4. **Style scope:** font size/bold/italic/alignment apply to the entire question. There is no range selection or inline style persistence.
+5. **Question overflow:** the current page reflow can move whole questions between pages; it does not split one long question into multiple text segments. A too-tall question is rejected.
+6. **PDF is raster:** current PDF output captures the visible page. It is a visual snapshot, not a semantic text export. It cannot establish text extraction, font embedding, vector glyph shaping or accessible/searchable text.
+
+## 5.8.3 PoC and test evidence — kept separate from production
+
+- `test/engine_poc/text_rtl_poc_test.dart` contains authored tests for RTL constrained measurement, styled TextSpan runs and a TextField accepting a mixed Arabic/Latin value with a caret-at-end assertion.
+- These tests are prototype-level and do not demonstrate that the production question editor uses structured text runs or that real Android IME/cursor behavior is correct.
+- The Text Engine research note records a historical CI pass for a different branch commit. That is not evidence that this audited branch head has passed the same tests, and no current-branch test run was executed in this audit.
+- The research note keeps Flutter native text as the baseline and Flutter Quill as a conditional challenger. Neither a Quill dependency nor a PDF shaping dependency is approved in the inspected `pubspec.yaml`.
+
+## 5.8.4 E2 disposition
+
+**Confirmed present:** plain-text question editing, RTL question rendering/measurement, whole-question font size/bold/italic/alignment, native symbol insertion at caret, constrained TextPainter measurement, and JSON persistence of the current simple text fields.
+
+**Partially present:** mixed-script display, basic native caret/editing, long-question reflow across pages, and bundled-font availability.
+
+**Not implemented or not established:** canonical persisted paragraph direction, English/LTR question direction, structured text blocks/runs, inline formatting, robust RTL/LTR selection and IME acceptance, kashida acceptance, explicit font-resolution metadata, semantic PDF text output, and a versioned rich-text contract.
+
+**Open integration gates:** E2 must agree with E1 on page-space measurement constraints; with Document Core on versioned source serialization; with Command & History on editing/undo semantics; and with PDF & Print on independent shaping, font embedding, page metrics and extraction behavior. The coordinate contract explicitly leaves text metrics and paragraph-direction persistence open.
+
+This is a preliminary evidence record only. It does not approve a text schema, dependency, implementation, migration, or engine closure.
