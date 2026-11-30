@@ -1763,3 +1763,72 @@ A missing dependency is not a reason to invent a Core-owned replacement. Core mu
 **Audit result after this section:** the three levels now have a detailed provisional scope, completion criteria, acceptance-test specifications, dependency gates and a current evidence-based disposition. The overall three-level audit is still **OPEN** because requirement traceability, owner approvals, full source/test mapping and authentic legacy evidence remain incomplete.
 
 No application code, schema, tests, CI workflow, APK or runtime/device operation was changed or executed.
+
+---
+
+## 27. REQ-DATA / REQ-LEGACY three-level traceability reconciliation (2026-11-30)
+
+**Purpose:** reconcile every Core requirement identifier currently listed in §3 against the L1/L2/L3 capability and acceptance framework in §26. This section is a requirement-trace audit, not an approval of proposed requirements or a change to product scope.
+
+**Source-control result and limitation**
+- The isolated working ledger §3 is the only file in the fetched current-branch audit pair that enumerates REQ-LEGACY-001…004 and their approval states.
+- The controlling seven-engine register contains exact short descriptions and provisional level mappings for REQ-DATA-001…005 in §14.7.1, but it does not contain the canonical requirement text for REQ-LEGACY-001…004.
+- GitHub repository search for the exact legacy IDs and for legacy/document-data requirement wording returned no matching indexed file. This is not proof that no such source exists anywhere; it means the controlling source text was not available in the files and search results inspected in this round.
+- Accordingly, this section does **not** invent the missing legacy requirement wording or claim a verified primary-level assignment for those IDs. Their approval labels from §3 are preserved, while their traceability remains blocked pending retrieval of the exact controlling requirement source. This is an evidence gap, not a rejection or downgrade of an approved requirement.
+
+### 27.1 Requirement-to-level traceability matrix
+
+| Requirement ID | Exact requirement wording available in controlling audit source | Approval state in §3 | Primary level | §26 criterion mapping | Cross-level dependency / rationale |
+|---|---|---|---|---|---|
+| REQ-DATA-001 | “canonical model independent of PDF” (§14.7.1) | PROPOSED | L1 — provisional audit classification only | DC-L1-01, DC-L1-03, DC-L1-06; supporting DC-L2-01, DC-L2-19 | L1 establishes a canonical document envelope independent of the PDF view/output. L2 adds typed cross-engine payloads and semantic PDF consistency. It remains proposed and is not an approved release requirement. |
+| REQ-DATA-002 | “Document/Page/Question/Element/Asset/Style relationships” (§14.7.1) | PROPOSED | L2 — provisional audit classification only | DC-L2-01, DC-L2-02, DC-L2-03, DC-L2-04, DC-L2-07, DC-L2-08; minimum identity dependency DC-L1-02 | Full entity relationships require the complete semantic graph, stable Page/Question/Part identity and E6 AssetId integration. L1 supplies only the minimum typed envelope and identity baseline. It remains proposed. |
+| REQ-DATA-003 | “stable identity” (§14.7.1) | PROPOSED | L1 — provisional audit classification only | DC-L1-02, DC-L1-05; extended identity dependencies DC-L2-02, DC-L2-03, DC-L2-05, DC-L2-06 | L1 requires stable identity for Document/Page/Element with defined uniqueness rules. L2 extends this to logical Question/Part identity, fragment ownership and semantic ordering. It remains proposed. |
+| REQ-DATA-004 | “persisted formatting” (§14.7.1) | PROPOSED | L1 — provisional audit classification only | DC-L1-06, DC-L1-08; supporting DC-L2-01 and DC-L2-19 | L1 must preserve a safe discriminator and deterministic serialization for supported formatting. L2 defines complete versioned domain/style payloads and output parity. It remains proposed. |
+| REQ-DATA-005 | “legacy database compatibility” / “SQLite and legacy compatibility” (§14.7.1, §14.7.3) | APPROVED + VERIFY | L1 | DC-L1-08, DC-L1-09, DC-L1-12, DC-L1-14; extended DC-L2-12, DC-L2-13, DC-L2-17; proposed maturity DC-L3-01, DC-L3-08 | L1 requires explicit version separation and non-destructive handling of supported legacy-shaped data. L2 requires migration adapters, authentic historical corpus and restore integrity. L3 governance/tooling remains proposed and cannot be used to enlarge the approved requirement. |
+| REQ-LEGACY-001 | Canonical wording not present in the fetched controlling register or working ledger; only the identifier and approval label are available in §3 | APPROVED | **Unassigned — source text required** | Candidate legacy trace only: DC-L1-12, DC-L1-14; DC-L2-12, DC-L2-13, DC-L2-19 | These are plausible legacy-preservation touchpoints, not a verified mapping. Do not assign a primary level until the exact approved requirement is retrieved. |
+| REQ-LEGACY-002 | Canonical wording not present in the fetched controlling register or working ledger; only the identifier and approval label are available in §3 | APPROVED | **Unassigned — source text required** | Candidate legacy trace only: DC-L1-12, DC-L1-14; DC-L2-12, DC-L2-13, DC-L2-17 | Candidate mapping is not authoritative. The exact requirement may address a different legacy behavior; primary level remains blocked. |
+| REQ-LEGACY-003 | Canonical wording not present in the fetched controlling register or working ledger; only the identifier and proposal label are available in §3 | PROPOSED | **Unassigned — source text required** | No binding criterion assignment. Candidate review after source retrieval against DC-L1-12 and DC-L2-12/13 | It is not an active mandatory requirement. Do not promote it by mapping it into §26. |
+| REQ-LEGACY-004 | Canonical wording not present in the fetched controlling register or working ledger; only the identifier and approval label are available in §3 | APPROVED | **Unassigned — source text required** | Candidate legacy trace only: DC-L1-12, DC-L1-14; DC-L2-12, DC-L2-13, DC-L2-17 | Candidate mapping is not authoritative. Preserve approved status; retrieve the exact source before level assignment. |
+
+**Classification note:** the primary levels for REQ-DATA-001…004 are audit placements only. Their PROPOSED status is unchanged. REQ-DATA-005 is mapped to L1 because minimum non-destructive compatibility/version handling is required at the first usable Core boundary; L2 supplies the complete migration corpus and adapters. The three approved REQ-LEGACY IDs are not downgraded; their primary level is deliberately left unassigned because their exact approved text is missing from the inspected source.
+
+### 27.2 Source-to-production evidence and current status
+
+| Requirement | Production evidence reviewed | Test / fixture evidence reviewed | Evidence status |
+|---|---|---|---|
+| REQ-DATA-001 | ExamDocument is serializable; current PDF export captures raster page images and embeds a project payload. No Core model independent of the PDF view/output or sole acceptance service is evidenced. | test/models/exam_document_test.dart and test/exam_document_test.dart contain generic map/JSON round-trip coverage; test/exam_pdf_export_integration_test.dart covers raster/project attachment recovery. | **Partial source substrate; requirement itself proposed.** Tests are authored evidence only; no execution claimed. |
+| REQ-DATA-002 | ExamDocument, ExamPage, and ExamElement exist. Page has no stable ID; Question, Part, Asset and Style are not complete first-class canonical entities in the inspected production model. | Generic model round-trip tests preserve supplied fields; E7 question-model and E6 asset-registry tests are PoCs, not production Core coverage. | **Partial/absent; requirement itself proposed.** |
+| REQ-DATA-003 | Document and Element IDs exist; Page ID and independent logical Question identity do not. questionGroupId is optional grouping metadata, not a first-class Question identity. | Existing model tests can round-trip provided IDs/fragment metadata; they do not establish uniqueness, collision rejection or identity lifecycle invariants. | **Partial; requirement itself proposed.** |
+| REQ-DATA-004 | Basic font size, bold/italic, alignment and side-label values serialize. Complete font-family, persisted text-direction, rich-run and typed style contracts are not evidenced in the current generic model. | Existing serializer tests cover basic style/side-label round trips; they do not prove complete formatting fidelity across every domain or PDF output. | **Partial; requirement itself proposed.** |
+| REQ-DATA-005 | SQLite schema v1→v2 adds a document-level grade column; ExamDocument.schemaVersion defaults to 1. No document JSON migration dispatch or profile-aware migration chain is evidenced. Legacy importer and backup restore are partial adapters; current fixtures are synthetic. | test/legacy_document_fixtures_test.dart and test/exam_database_test.dart are authored. The fixture README states that fixtures are synthetic, not authentic production database samples. | **Partial; approved requirement not verified.** |
+| REQ-LEGACY-001 | Cannot select source-specific production paths until its canonical wording is recovered. General legacy import/backup findings in §§13.3 and 13.9 may be relevant but are not a substitute for the missing requirement text. | No requirement-specific test mapping can be verified. Existing synthetic legacy tests cannot be promoted to coverage without knowing the requirement's exact behavior. | **Not traceable from available source; approved status preserved.** |
+| REQ-LEGACY-002 | Same source limitation; do not infer its subject from adjacent IDs. | Same limitation. | **Not traceable from available source; approved status preserved.** |
+| REQ-LEGACY-003 | No active production obligation can be inferred while it remains proposed and its wording is unavailable. | No binding test mapping. | **Not active; source retrieval required before review.** |
+| REQ-LEGACY-004 | Same source limitation; do not infer its subject from adjacent IDs. | Same limitation. | **Not traceable from available source; approved status preserved.** |
+
+**Production evidence boundary:** source findings above are based on the current phase-2-engine-map branch and the already recorded source inventory in §§21–22 and register §§14.7.1/14.12. They do not establish runtime behavior. The tests named above are authored sources only; no test was executed in this round.
+
+### 27.3 Duplicate, omission and level-placement review of §26
+
+1. **No exact duplicate criterion found in the REQ-DATA mapping.** The apparent overlaps are intentional layered contracts:
+   - DC-L1-09 separates database and document version scopes; DC-L2-12 adds the actual document migration chain.
+   - DC-L1-12 requires safe minimum preservation/rejection of unknown legacy data; DC-L2-13 requires authentic corpus-backed compatibility.
+   - DC-L2-10 defines operation semantics; DC-L2-11 defines the identity/reference remapping mechanism required by those operations.
+   - DC-L2-17 addresses restore/recovery integrity, while DC-L2-15 addresses the broader atomic mutation coordination boundary.
+2. **One traceability weakness remains:** REQ-DATA-004's persisted-formatting requirement is represented across DC-L1-06/DC-L1-08 and DC-L2-01, but §26 does not yet expose a separately named formatting-preservation criterion. The current mapping is defensible for minimum safe serialization and full typed payloads, but the final contract should explicitly state that supported formatting values survive edit, save, reopen, migration and output without silent loss. This is a proposed traceability clarification, not a new owner-approved requirement.
+3. **No L3 requirement may be inferred from the approved legacy IDs.** DC-L3-01/02/06/08 are proposals. They may support future maturity, but they are not mandatory acceptance gates until the owner approves the L3 scope.
+4. **No accepted REQ-DATA requirement has been omitted from §26's conceptual coverage.** However, the legacy requirement rows cannot be confirmed complete until their exact source text is retrieved. This remains a material closure blocker.
+5. **No acceptance test in §26 is execution evidence.** DC-L1-T01…T12, DC-L2-T01…T20 and DC-L3-T01…T10 remain specifications; current test inventory must be maintained separately.
+
+### 27.4 Corrections and additions required before closure
+
+- Retrieve the authoritative source containing the full text, version/date and approval provenance of REQ-LEGACY-001…004. Then assign exactly one primary level to each approved requirement and map it to exact §26 criteria and source/test evidence.
+- Retrieve the controlling Requirements Specification entry for REQ-DATA-001…005 and verify that the short descriptions and approval states in the register have not been superseded. Until then, retain the existing status labels; do not approve REQ-DATA-001…004 by implication.
+- Clarify the formatting-preservation statement under the existing L1/L2 contract without expanding scope or changing owner approval status.
+- After those source checks, reconcile the final trace matrix into the controlling seven-engine register. This working ledger remains the detailed evidence record until that consolidation is completed.
+
+### 27.5 Round disposition
+
+**Result:** REQ-DATA-001…005 now have an explicit provisional primary-level mapping and criterion/test/source trace, with proposal and approval states preserved. The three approved REQ-LEGACY IDs and one proposed REQ-LEGACY ID are enumerated individually, but their exact requirement text is absent from the inspected controlling sources; therefore a defensible primary-level assignment and exact source/test trace cannot yet be completed for those four rows.
+
+**Document Core three-level audit remains OPEN.** This round does not close L1 or L2, approve L3, resolve owner policies in §§23.4/25.4, or authorize implementation. No application code, tests, CI, schema, APK or runtime operation was changed or executed.
