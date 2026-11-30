@@ -4125,3 +4125,21 @@ Canonical decision and proof obligations: [PHASE-2_DOCUMENT_CORE_ADMISSION_AUTHO
 **Disposition unchanged:** Document Core OPEN; L1 NOT MET; L2 NOT MET; L3 NOT ASSESSABLE AS APPROVED SCOPE. C-L2-A…E remain APPROVED — SCOPE BOUNDARY ONLY and OPEN. No technical contract, implementation, tests, CI, builds, migrations or runtime acceptance is authorized; no transition to Command & History.
 
 **Change boundary:** documentation/governance only; no code, tests, CI, build, migration, data or runtime behavior changed or executed.
+
+ 
+## 66. Document Admission Contract proposal — 2026-11-30
+
+A detailed design proposal is recorded in [DOCUMENT_ADMISSION_CONTRACT_PROPOSAL.md](DOCUMENT_ADMISSION_CONTRACT_PROPOSAL.md), contract ID **DAC-DC-001**, version 0.1. It specifies the candidate snapshot/input contract, Core admission entry point, owner-validator attestations, ACCEPTED/REJECTED/BLOCKED evaluation semantics (BLOCKED is not a final admission decision and has no receipt), proposed rejection/blocked reason taxonomy, receipt-to-exact-snapshot binding, Persistence commit guard, concurrency/revision requirements, four producer flows, and 26 testable evidence obligations.
+
+Static source inspection for this design identified direct save calls in:
+- Editor: `lib/features/editor/exam_editor_page.dart` lines 97–105.
+- Legacy Import: `lib/data/legacy_import_service.dart` lines 177–189.
+- Backup Restore: `lib/data/backup_service.dart` lines 58–107.
+- Persistence API: `lib/data/exam_database.dart` lines 47–50 accepts a raw `ExamDocument` and uses replacement semantics.
+- New-document creation and the full write call graph still require exhaustive tracing; the listed paths are not asserted to be complete.
+
+The contract also records that current deserialization defaults and the absence of an explicit revision/admission binding require careful compatibility and candidate-identity design. E6 asset staging/compensation during restore remains an explicit cross-owner open question.
+
+**Status:** DAC-DC-001 is PROPOSED FOR OWNER REVIEW, not approved for implementation. DC-ADM-001 remains approved as the architectural principle. No implementation, tests, CI, build, migration, or runtime verification was performed or authorized.
+
+**Document Core disposition unchanged:** OPEN; L1 NOT MET; L2 NOT MET; L3 NOT ASSESSABLE AS APPROVED SCOPE. C-L2-A…E remain APPROVED — SCOPE BOUNDARY ONLY and OPEN. No transition to Command & History.
