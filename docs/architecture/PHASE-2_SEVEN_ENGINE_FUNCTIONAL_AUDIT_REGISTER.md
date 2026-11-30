@@ -3587,3 +3587,15 @@ The owner additionally confirmed that permanent deletion before the 30-day expir
 - This user-directed permanent deletion applies to the project file and its project record. Shared assets must still be retained while referenced by other live projects; cleanup of project-exclusive assets and associated exports follows the separately specified reference and retention rules.
 
 This subsection records the owner's explicit decision. It does not authorize implementation or settle the detailed confirmation UX, exact expiry boundary, or asset/export cleanup mechanics.
+
+
+### 10.1.8 Exported PDF retention is independent of project deletion
+
+The owner confirmed that an exported PDF is an independent user deliverable and must not be deleted as a side effect of deleting its editable project:
+
+- Once an exam/test has been exported to PDF and the PDF has been saved, deleting the editable project—whether moving it to Deleted, automatic permanent deletion after 30 days, or user-directed permanent deletion from Deleted—must not delete or modify that exported PDF.
+- The exported PDF remains in the user-visible export area until the user explicitly chooses to delete the PDF itself.
+- Project deletion and PDF deletion are separate user actions with separate lifecycle records; no cascade-delete from a project to its exported PDF is permitted.
+- The application must preserve the PDF even if the editable project no longer exists or has been permanently deleted.
+
+This is an owner-confirmed retention rule. It does not authorize implementation or define PDF version naming, duplicate-export handling, or the detailed PDF deletion interface.
