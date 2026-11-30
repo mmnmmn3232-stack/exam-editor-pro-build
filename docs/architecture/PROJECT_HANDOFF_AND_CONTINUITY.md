@@ -618,3 +618,14 @@ The implementation feature list has been placed in Section 10.7 of the Phase 3 e
 - Android update flow downloads and verifies the APK in-app, then invokes the official Android installer. Silent installation is not promised. Package name and signing identity must remain stable; versionCode must increase.
 - The owner must retain provider-account, stable endpoint, artifact-hosting, and signing-key control. Offline devices cannot receive new commands until they reconnect. Update/service failure must not delete or corrupt exams.
 - Phase 1 remains CLOSED; Phase 2 remains OPEN; Phase 2.5 remains a required exit/consolidation gate; Phase 3 remains NOT STARTED / DEFERRED. This is a documentation decision, not implementation evidence.
+
+
+## Document Core architecture decision continuity — 2026-11-30
+
+The project owner approved **DC-ADM-001 — Document Core Admission Authority**. Document Core coordinates and issues the sole final accept/reject decision for document candidates. E1–E7 keep ownership of their own validation rules. Persistence must not store a document as accepted unless the exact candidate/version is bound to a valid Core admission decision; Persistence retains durable storage integrity, transactions, concurrency, recovery and technical consistency. Accepted candidates must be immutable or safely isolated, and changes require re-admission with commit-time exact-candidate verification to prevent TOCTOU races.
+
+Canonical decision record: [PHASE-2_DOCUMENT_CORE_ADMISSION_AUTHORITY_DECISION.md](PHASE-2_DOCUMENT_CORE_ADMISSION_AUTHORITY_DECISION.md).
+
+This approval covers the architectural principle and responsibility boundaries only. Detailed contract, implementation, tests, CI, builds, migrations and runtime acceptance remain outside authorization. Document Core remains OPEN (L1/L2 NOT MET; L3 NOT ASSESSABLE AS APPROVED SCOPE); C-L2-A…E remain approved scope boundaries but OPEN pending evidence. No transition to Command & History.
+
+**Change boundary:** documentation-only continuity update; no implementation or verification performed or authorized.
