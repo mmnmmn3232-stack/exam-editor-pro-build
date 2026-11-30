@@ -638,3 +638,11 @@ The next technical design artifact is [DOCUMENT_ADMISSION_CONTRACT_PROPOSAL.md](
 Important source findings recorded in the proposal: editor, Legacy Import, and Backup Restore currently call the raw ExamDatabase save path in the inspected files; ExamDatabase.save accepts ExamDocument directly. Full repository-wide write-path tracing is still required. E6 asset staging/compensation on restore remains an open cross-owner design issue.
 
 DAC-DC-001 is proposed for owner review only. It is not detailed-contract approval or implementation authorization. No code, schema, tests, CI, build, migration, or runtime behavior changed. Document Core remains OPEN and no transition to Command & History is authorized.
+
+## DAC-DC-001 owner approval and technical decision update — 2026-11-30
+
+The project owner approved DAC-DC-001 v0.1 as an engineering baseline for continued design work only. OPEN-DAC-01 is resolved at design level: use a versioned document-specific canonical JSON representation (exam-document-c14n-v1), RFC 8785 canonical JSON rules, and SHA-256 over trusted canonical UTF-8 bytes; preserve list order and exact strings, cover all persisted semantic fields, reject non-finite numbers, and do not hash the current permissive persistence serialization as a substitute. OPEN-DAC-02 is resolved at design level: Persistence owns DocumentRevision = (generationId, sequence); creates establish a fresh generation at sequence 1, updates compare the expected pair and increment sequence atomically, and delete/recreate uses a new generation to prevent ABA/stale replay. Fingerprint and revision serve distinct purposes and both remain required.
+
+The current ExamDocument model has schemaVersion but no persisted revision contract; the current ExamDatabase.save performs replace semantics without an expected-revision comparison. These remain static source observations, not runtime findings. Physical schema, migration, implementation APIs, and tests are not approved or executed.
+
+OPEN-DAC-03, OPEN-DAC-04, OPEN-DAC-05, OPEN-DAC-06 and OPEN-DAC-07 remain OPEN. Document Core remains OPEN; L1/L2 are not met; no Command & History transition is authorized. No code, schema, migration, test, CI, build, APK, or runtime work was performed or authorized.
