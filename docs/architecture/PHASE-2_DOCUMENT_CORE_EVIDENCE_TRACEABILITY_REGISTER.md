@@ -228,3 +228,17 @@ The owner-approved map in register §51 supersedes the earlier unresolved contra
 **Overall:** current evidence is sufficient to substantiate the five open-gate findings, but insufficient to close any C-L2 gate. C-L2-A…E remain **PENDING** explicit project-owner disposition. No requirement state or approval is changed; no execution or implementation is authorized by this assessment.
 
 **Change boundary:** documentation-only evidence-sufficiency classification.
+
+
+## 14. Project-owner scope disposition — APPROVED (2026-11-30)
+
+**Decision authority:** Project owner, Muhammad Abdulhakim Al-Awlaki (محمد عبدالحكيم العولقي).  
+**Decision:** **APPROVE — scope boundary only** for C-L2-A…E, corresponding to the approval option in Owner Decision Brief §12.4(1).
+
+The five-gate decomposition is now an approved Document Core L2 roadmap/scope boundary, subject to the ownership splits and cross-system accounting already recorded in the Owner Decision Brief §§3–4 and this register §§2–3, 11–12. The twenty DC-L2 criteria remain a cross-system traceability index, not twenty Core-owned deliverables. Existing E6/E7 approvals and responsibility boundaries are preserved. The v1.2 requirement statuses remain exactly as recorded in §5 and the Owner Decision Brief §7.
+
+**Status correction:** C-L2-A…E are no longer PENDING owner disposition. They are **APPROVED — SCOPE BOUNDARY ONLY**. Their evidence/closure results remain unchanged: no gate is closed; each remains OPEN pending its own required evidence. Document Core remains **OPEN**; L1 **NOT MET**; L2 **NOT MET**; L3 **NOT ASSESSABLE AS APPROVED SCOPE**.
+
+**No authorization is granted** for implementation, code/schema changes, tests, CI, builds, APKs, migrations, backup/restore, runtime/device or PDF/print acceptance work. No detailed technical contract is approved, no proposed requirement is promoted, and no transition to Command & History is permitted. Any implementation or verification requires separate explicit authorization.
+
+**Change boundary:** governance/status recording of the project owner's explicit scope decision. Documentation only; no implementation or execution performed or authorized.
