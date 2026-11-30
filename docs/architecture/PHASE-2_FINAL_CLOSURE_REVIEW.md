@@ -313,3 +313,12 @@ The project owner formally approved the Phase 2 roadmap as the binding execution
 E2 Text, E3 Mathematics & Matrix, E4 Geometry, E5 Chemistry, E6 Assets, and E7 Exam & Question remain limited in Phase 2 to their specified research, contracts, architectural preparation, bounded PoCs, and evidence. Their **full production implementations are assigned to Phase 3**. PDF & Print and shared systems retain their explicitly stated Phase 2 research/contract/integration responsibilities. The minimum Remote Release & Update Gate remains a separate Phase 2 release prerequisite.
 
 The approved roadmap is not to be departed from, reordered, expanded, or re-scoped without the owner's explicit prior authorization. A newly discovered issue may be documented as a proposed change, but the approved baseline remains in force unless and until the owner approves that change. This approval changes scope and governance only; it does not mark E1, any other engine, any test, or Phase 2 as complete.
+
+ 
+## Document Admission Contract proposal — status note (2026-11-30)
+
+The proposed technical design companion [DOCUMENT_ADMISSION_CONTRACT_PROPOSAL.md](DOCUMENT_ADMISSION_CONTRACT_PROPOSAL.md), DAC-DC-001 v0.1, has been added for owner review. It elaborates approved architectural decision DC-ADM-001 but does not replace it or approve implementation. It specifies candidate/validator/receipt/Persistence responsibilities, rejection and blocked outcomes, exact-snapshot binding, concurrency obligations, four producer flows, and 26 proposed test/evidence obligations.
+
+Static source review recorded direct save calls in the inspected editor, Legacy Import, and Backup Restore paths, plus a raw-document Persistence API. The full producer/write call graph remains to be established. The E6 restore asset-staging/compensation protocol remains unresolved.
+
+This proposal does not change Phase 2 scope or closure state. Phase 2 remains NOT CLOSED; Phase 3 remains NOT STARTED / DEFERRED. No implementation, tests, CI, builds, migrations, or runtime acceptance are authorized by this proposal.
