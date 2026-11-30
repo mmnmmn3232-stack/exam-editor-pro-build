@@ -4072,3 +4072,13 @@ Use §15 as the traceability index for preparing a future closure package. Keep 
 **Disposition:** C-L2-A…E remain **APPROVED — SCOPE BOUNDARY ONLY** and individually **OPEN**. Document Core remains **OPEN** — L1 **NOT MET** / L2 **NOT MET** / L3 **NOT ASSESSABLE AS APPROVED SCOPE**. No requirement status changes; no implementation or verification authorization; no transition to Command & History.
 
 **Change boundary:** documentation-only cross-reference to the evidence fulfillment plan.
+
+## 63. Evidence review checklist — companion control (2026-11-30)
+
+The reviewer checklist is maintained in PHASE-2_DOCUMENT_CORE_EVIDENCE_TRACEABILITY_REGISTER.md §16. It provides a packet cover sheet, universal admissibility checks, gate-specific item checks for A1–A5, B1–B6, C1–C5, D1–D6 and E1–E7, item-level disposition vocabulary, gate-level decision rules and an explicit project-owner status lock.
+
+Use §16 together with the evidence fulfillment plan in §15. Do not mark checklist items accepted merely because the plan names them. Initial checklist entries remain NOT PROVIDED until actual artifacts are submitted and reviewed.
+
+**Disposition unchanged:** C-L2-A…E remain APPROVED — SCOPE BOUNDARY ONLY and OPEN. Document Core remains OPEN (L1 NOT MET; L2 NOT MET; L3 NOT ASSESSABLE AS APPROVED SCOPE). No implementation or verification authorization; no transition to Command & History.
+
+**Change boundary:** documentation-only checklist and cross-reference.
