@@ -2472,3 +2472,130 @@ The following sequence is a **design candidate for owner review**, not an approv
 - **Document Core L2:** remains **OPEN / NOT CLOSED**. C-L2-A…E remain proposals from §33; the twenty criteria remain a cross-system traceability index.
 - **Execution boundary:** no application code, database schema, test, CI workflow, APK or runtime behavior was changed or executed in this round.
 
+---
+
+## 35. Failure & Recovery Matrix — cross-system lifecycle failure audit (2026-11-30)
+
+**Status:** Static contract analysis and proposed recovery requirements. This section records failure modes, durable-state boundaries and recovery obligations. It does not approve a transaction coordinator, journal schema, API, implementation order or compensation algorithm.
+
+**Scope:** Document Core acceptance; E6 asset staging and relations; Persistence durable storage; Command & History recording; undo/redo; backup and restore. This is a cross-system lifecycle audit, not a claim that Document Core alone owns every recovery action.
+
+**Controlling evidence**
+- §§16 and 34: accepted-state, identity, ownership and shared-system hand-off boundaries.
+- Part 1/10 — Document Identity & Snapshot Contract: stable identities, immutable snapshots, revision/CAS, Persist-Then-Publish, publication barriers, asset integrity, backup consistency and recovery-journal state distinctions.
+- E6 accepted contract on `main`, §§3–8: staged writes, normalized reference relations, operation journal, integrity reconciliation, quarantine rather than destructive orphan cleanup, and restore staging/rollback.
+- §34.5 is a non-normative candidate hand-off sequence only. It is not evidence of an implemented coordinator.
+
+### 35.1 Recovery principles used by this matrix
+
+1. **No cross-system atomicity assumption.** A SQLite transaction does not make filesystem writes, E6 relation finalization, Core publication and history recording one atomic operation.
+2. **Separate decision from durability.** Core may return an acceptance decision for a candidate, but that decision is not yet a published durable canonical state. Publication follows confirmed durable commit under the accepted Persist-Then-Publish rule.
+3. **One operation identity across retries.** Recovery must identify the same logical operation and resume/reconcile it idempotently. A retry must not create duplicate assets, relations, document revisions, commands or restore copies.
+4. **Never destroy the last known-good state to recover a candidate.** Failed or incomplete work is isolated, retained for diagnosis or safely cleaned only after ownership and references are verified.
+5. **Do not guess whether a commit happened.** If the caller lost the response, inspect durable operation evidence and reconcile. Do not blindly repeat a non-idempotent write.
+6. **Do not publish partial success.** The UI and downstream readers must not treat a document as fully committed while required asset relations or history finalization remain unresolved.
+7. **Compensation is a new controlled state transition.** It is not equivalent to erasing evidence of a durable commit. If a durable operation must be reversed, record and validate a compensating operation.
+8. **Recovery itself can fail.** Every recovery action must be restartable, idempotent and leave enough journal evidence for the next attempt.
+
+### 35.2 Failure & Recovery Matrix
+
+| ID / interruption point | What may already exist | Failure consequence / invariant at risk | Required detection and recovery behavior | Authority / owner boundary | Current evidence status |
+|---|---|---|---|---|---|
+| **FR-01 — after asset staging, before Core acceptance** | Temporary or promoted-but-unreferenced asset bytes; staging metadata; operation journal entry. No accepted document candidate is published. | Orphaned temporary files, duplicate staged imports, or premature visibility of an asset that no accepted document uses. Existing document must remain unchanged. | On restart, locate the operation by stable operation ID; verify staged bytes/hash and current references; resume only if the same candidate is still valid and requested, otherwise clean/quarantine staged data after confirming it is not referenced or in-flight. Cleanup must be idempotent and must never remove a shared/active asset. | E6 owns bytes, AssetId, staging and asset lifecycle. Command & History/coordinator owns operation intent. Core has not accepted the candidate. | E6 staged protocol and journal requirement are accepted architecture; cross-system recovery integration is not evidenced. |
+| **FR-02 — during Core validation or immediately before acceptance result** | Candidate and staged asset handles may exist; canonical published document remains at its previous revision. | Partial candidate mutation may leak into live state, or a stale candidate may be accepted against a changed base revision. | Validate an isolated candidate against its recorded base revision. On interruption, discard/reconstruct the unaccepted candidate from the operation intent; re-check CAS/base revision before retry. Never infer acceptance from an in-memory flag or staged file. | Core owns validation and accept/reject. Command & History owns operation coordination. E6 supplies verifiable staged-asset evidence. | Core acceptance is an architectural authority; exact candidate isolation and coordinator protocol remain open. |
+| **FR-03 — after Core accepts, before durable document save** | A positive Core decision may exist in memory or operation journal; no durable document commit is confirmed. | The UI or another reader could expose an accepted-but-unsaved state; restart could lose the candidate while a success message was already shown. | Treat this as **accepted-pending-durability**, not committed. Do not publish the new snapshot or report completion. On restart, either resume persistence from the same accepted candidate and base revision, or mark the attempt aborted/rejected while retaining the previous durable revision. Revalidate if the base revision changed. | Core owns the acceptance verdict; Persistence owns durable commit; coordinator owns transition tracking. | Part 1 establishes Persist-Then-Publish; no production implementation of this boundary is evidenced. |
+| **FR-04 — during document database transaction / commit response lost** | Database transaction may have rolled back, committed, or committed while the process lost the response. | Blind retry may duplicate a revision or overwrite a newer state; assuming rollback may lose a successful operation. | Resolve outcome using durable operation ID, accepted revision/token and transaction/journal evidence. If committed, continue finalization; if rolled back, retry the same idempotent operation only after checking the base revision; if ambiguous, quarantine the operation as unresolved and do not publish. | Persistence owns transaction outcome and durable storage. Core does not infer database success. | SQLite CRUD is present in source; accepted-state commit protocol and durable operation lookup are not evidenced. |
+| **FR-05 — after document save, before E6 asset relations are finalized** | Document row/snapshot may be durable and contain AssetId references; staged bytes and/or asset records may exist; authoritative owner-to-asset relations may still be incomplete. | Dangling document-to-asset references, missing assets in readers/export, or a document appearing committed while its referenced media is unavailable. This is a cross-store partial commit. | Keep the operation in a non-published/pending-reconciliation state. Reconcile document references against E6 records, bytes and relation rows. If all required assets verify, finalize missing relations idempotently and then permit publication. If an asset is missing/corrupt, do not silently drop the reference: quarantine the operation and preserve the last known-good published snapshot; restore/re-stage from verified source or perform an explicit compensating operation. | E6 is authoritative for asset identity, bytes and normalized relations. Persistence owns document durability. Core validates document graph integrity. Coordinator owns cross-system completion. | E6 requires journaled cross-file/DB recovery; §34 O-02/O-07 identify unresolved hand-offs. No coordinated production protocol is evidenced. |
+| **FR-06 — after document and asset relation commit, before Core publication** | Durable document data and E6 asset records/relations may both be complete; published in-memory/read snapshot may still be the previous revision. | Readers may disagree about the current revision; export may capture stale state or a mixture of old document and new assets. | Reconstruct the committed snapshot from durable state and its exact asset manifest; verify revision and references; publish once, idempotently, only after all required durable checks pass. Block export/read paths that require the new revision until publication is resolved. | Core owns canonical accepted-state publication; Persistence and E6 provide durable evidence; PDF & Print consumes a pinned published snapshot. | Snapshot/ReadHandle and publication barriers are accepted Part 1 contract principles; end-to-end implementation is not evidenced. |
+| **FR-07 — after durable save/publication, before history command recording** | New document revision may already be durable and published; Command & History may lack a committed history entry or undo payload. | A successful user operation becomes invisible to undo/redo, or a retry repeats the edit and creates a second revision. | Do not roll back the durable document by deleting its row. Reconcile using the shared operation ID and committed revision. Complete the missing history record idempotently from retained command intent/compensation data. If that data is unavailable, mark history as incomplete and block unsafe undo claims; use an explicit compensating operation if reversal is required. | Command & History owns command/history identity and undo data. Persistence owns commit evidence. Core owns accepted document state. | §34 O-03 records this as an unresolved hand-off; no production command/history lifecycle or durable journal is evidenced. |
+| **FR-08 — after history record, before caller receives success** | Durable document, asset relations and history entry may all be committed; client may believe the operation failed because the response was lost. | User retries and duplicates the operation; UI and persisted history may diverge. | On retry, query/reconcile by operation ID and return the existing outcome rather than re-executing. The operation result must be recoverable from durable records, not only an in-memory callback. | Coordinator/Command & History owns retry identity; Persistence/E6 expose durable outcomes; Core remains acceptance authority. | Idempotency is required by E6 lifecycle principles; a shared operation-ID contract is not yet evidenced. |
+| **FR-09 — during undo/redo before durable commit** | An inverse/replay candidate may exist; prior accepted revision and history entry remain durable. | Partial in-memory reversal, history cursor movement without document commit, or loss of the original state. | Treat undo/redo as a new candidate operation. Validate it through Core against the current base revision; do not advance the durable history cursor or publish the inverse until Persistence and required E6 changes are confirmed. On failure, retain the previous accepted state and retry/reconcile the same operation. | Command & History defines inverse/replay semantics; Core validates; Persistence commits; E6 enforces asset references/retention. | Ownership boundaries are recorded; complete undo/redo commit and compensation protocol is not evidenced. |
+| **FR-10 — after undo document commit, before asset/history reconciliation** | Inverse document state may be durable; asset relation changes, retention state or history cursor may not be finalized. | Asset may be deleted too early, references may dangle, or the history stack may claim an undo that did not fully complete. | Keep the undo operation pending. Finalize relation changes transactionally under E6 rules; never physically delete an asset while references, in-flight operations or unresolved journal entries remain. Reconcile history cursor only after durable outcome. If a step cannot complete, resume or issue a new compensating operation; do not mutate the old history record as if no commit occurred. | E6 owns asset retention and deletion protection; Command & History owns stack/cursor; Persistence owns durable document state; Core validates resulting graph. | E6 deletion/retention contract is accepted; cross-owner undo integration remains open. |
+| **FR-11 — during backup snapshot capture** | A document revision, asset bytes, metadata and relations may be changing concurrently; partial backup staging may exist. | Backup could combine document revision N with asset relations/bytes from N+1, omit an in-flight asset or capture an asset being deleted. | Capture from one consistent snapshot/quiescent point with a pinned revision and manifest. Coordinate or block conflicting cleanup/mutation as required. Verify each required asset's size/hash and relation set before declaring the package valid. Interrupted package creation remains incomplete and is not presented as a valid backup. | Backup orchestration coordinates; Core supplies accepted snapshot; Persistence supplies consistent DB view; E6 supplies bytes/manifest and protects in-flight assets. | E6 §7 requires consistent snapshot/quiescent point; Part 1 Backup Consistency is established; integration evidence is absent. |
+| **FR-12 — during restore staging or validation** | Extracted files and reconstructed database/document candidates may exist only in a staging area; current working dataset should remain intact. | Zip-slip/path traversal, corrupt/missing bytes, unsupported schema, ID collisions or partial replacement could damage the current dataset. | Validate archive paths, schema/version, IDs, hashes, required files, relation closure and candidate graph before promotion. Keep restored data isolated. On any failure, discard/quarantine staging safely and leave the current dataset untouched. Never promote a partial restore as success. | E6 owns asset/archive validation and staging; Persistence owns DB restore transaction; Core validates candidate document graph; Command & History/coordinator owns restore operation semantics. | E6 §7 specifies staging, validation and rollback; current source audit found sequential writes and no complete coordinated restore. |
+| **FR-13 — after restore validation, during promotion/commit** | All staged restore components may be valid; promotion may have started across database and filesystem. | Database may point to unpromoted files, files may be promoted while DB remains old, or same-ID replacement may occur partially. | Use a recoverable promotion journal with explicit phase markers and deterministic recovery. Keep the old dataset recoverable until the new dataset is fully promoted and verified. After restart, complete promotion or restore the prior dataset; never guess based only on file presence. Same-ID conflict policy must be resolved before promotion. | Persistence owns database promotion; E6 owns managed files/relations; Core owns final acceptance; coordinator owns cross-resource recovery. | E6 architecture requires failed restore to leave current data untouched; exact cross-store promotion protocol and owner decision on conflict are open. |
+| **FR-14 — after restore durable commit, before history/baseline finalization** | Restored dataset may be durable and active; history may still describe the pre-restore document or have no restore boundary record. | Undo could replay commands against the wrong baseline; restored state may be overwritten by stale history replay. | Treat restore as a distinct operation with an explicit history policy: either record a restore command with a safe prior-state reference, or establish a new history baseline. Do not resume old undo entries against an incompatible restored revision. Finalize only after durable restore outcome is known. | Product owner must approve restore/history semantics; Command & History owns history boundary; Core/Persistence/E6 own accepted/durable restored state. | §34 O-06 and §34.6 identify restore orchestration and history semantics as open. |
+| **FR-15 — recovery process itself crashes or is run twice** | Any subset of staged, accepted-pending, committed, relation-finalized, published, history-pending or cleanup-pending evidence may exist. | Duplicate finalization, premature cleanup, double compensation, repeated revision creation or destruction of a valid asset. | Recovery must be a deterministic state reconciliation, not a blind replay of every step. Each transition must be idempotent and keyed to one operation ID. Re-check actual DB rows, E6 relations, file existence/hash, published revision and history record before acting. Preserve unknown/inconsistent states for diagnostics; never destructive-clean an unresolved journal entry. | Shared coordinator owns orchestration; each subsystem verifies and mutates only its own authoritative data. | E6 requires idempotent crash recovery and Part 1 defines journal-state distinctions; a unified coordinator/state machine is not yet specified or evidenced. |
+
+### 35.3 Cross-cutting recovery state model — proposal for analysis, not approval
+
+The following states are useful labels for the matrix. They are not a finalized enum or database schema:
+
+1. **PREPARING** — operation intent exists; assets/candidate may be staged.
+2. **VALIDATING** — Core is checking the candidate against its base revision and owner contracts.
+3. **ACCEPTED_PENDING_DURABILITY** — Core accepted the candidate, but no durable document commit is confirmed; not publishable.
+4. **DOCUMENT_COMMITTED_PENDING_RESOURCES** — document persistence is confirmed, but required E6 asset records/relations or other durable dependencies are not yet reconciled.
+5. **RESOURCES_COMMITTED_PENDING_PUBLICATION** — required durable document/resource state is verified, but canonical snapshot publication is not yet confirmed.
+6. **PUBLISHED_PENDING_HISTORY** — accepted state is published, but command/history finalization is outstanding; user-visible completion and undo availability must follow an explicit policy.
+7. **COMMITTED** — document, required resources/relations, publication and required history outcome are reconciled and verified.
+8. **COMPENSATION_PENDING** — a durable partial outcome requires an explicit compensating transition; the original commit remains part of the audit trail.
+9. **ABORTED / REJECTED** — no candidate commit was made; staged resources are eligible for safe cleanup only after reference/in-flight checks.
+10. **CLEANUP_PENDING** — logical operation outcome is settled, but temporary files or obsolete staged resources remain to be safely reconciled.
+11. **RECOVERY_BLOCKED** — evidence is inconsistent or insufficient; preserve data and require diagnostic/manual resolution rather than guessing.
+
+**Important distinction:** the exact point at which the product may tell the user “saved successfully” must be tied to a defined terminal state. A durable document row alone is insufficient if required assets or operation history are still inconsistent. Whether history finalization is mandatory for the success boundary, or whether a recoverable history-pending state can be reported differently, remains an explicit product/Command & History decision.
+
+### 35.4 Failure classes and non-negotiable invariants
+
+| Failure class | Invariant that must survive |
+|---|---|
+| Process death / OS kill / power loss | Restart can identify the operation and reconcile without guessing. |
+| Storage full / permission revoked / provider unavailable | Previous valid document and assets remain usable; failure is reported without silent data loss. |
+| Database error / transaction rollback | No unaccepted candidate is published; commit outcome is verified before retry. |
+| Filesystem write/rename/delete failure | No active relation points to incomplete bytes; unexplained files are quarantined, not blindly deleted. |
+| Stale candidate / concurrent edit | CAS/base-revision check rejects or rebuilds stale work; newer accepted state is never overwritten. |
+| Duplicate callback / user retry / worker retry | Same operation is idempotent; no duplicate document, revision, asset relation or history entry. |
+| Corrupt/missing asset or backup member | Candidate is rejected or isolated; no silent removal/replacement of referenced content. |
+| History failure | Durable accepted state is not erased; history is reconciled or an explicit compensation is recorded. |
+| Undo/redo interruption | History cursor and document state cannot claim different completed outcomes. |
+| Restore interruption | Current working dataset remains recoverable until complete validated promotion. |
+| Recovery interruption | Recovery is itself restartable; unresolved journal entries block destructive cleanup. |
+
+### 35.5 Ownership and unresolved protocol questions
+
+The matrix does not assign a new owner. The existing boundaries remain:
+
+- **Document Core:** candidate validation, document graph invariants, accept/reject and canonical publication.
+- **E6:** AssetId, bytes, integrity, staging, normalized relations, asset retention and file recovery.
+- **Persistence:** database transaction outcome, durable document state, schema/database migration and restore storage.
+- **Command & History:** operation identity, command lifecycle, undo/redo, history finalization and compensation semantics.
+- **Shared coordinator:** cross-owner sequencing and recovery orchestration; its accountable owner and implementation form remain unresolved.
+- **Backup/Restore workflow:** operation-level coordination using the above owners; exact restore/history semantics require owner approval.
+
+Questions still requiring later contract decisions:
+1. Who owns the shared operation coordinator and the authoritative operation journal: Command & History, Persistence, or a separately assigned shared capability?
+2. What exact durable token links operation ID, Core accepted revision, Persistence transaction outcome, E6 operation/relation state and history command ID?
+3. Is Core acceptance recorded durably before document persistence, or reconstructed from the operation journal after restart? What evidence makes that record trustworthy?
+4. Does the system publish only after E6 relations are finalized, or is there a rigorously isolated pending-resource state that readers cannot observe?
+5. Is history finalization part of the “saved successfully” boundary, or can the document be saved while undo/history is visibly pending?
+6. What is the approved restore history policy: reversible restore command or new history baseline?
+7. Which failures are automatically retried, which require user action, and what retry/retention limits apply?
+8. What diagnostic and user-visible states are required for RECOVERY_BLOCKED, missing assets, corrupt backups and failed compensation?
+
+### 35.6 Audit findings and disposition
+
+**Confirmed from existing contracts**
+- E6 explicitly rejects the assumption that AtomicFile makes a multi-file operation plus database transaction atomic.
+- E6 requires staged writes, integrity verification, normalized reference relations, an operation journal and idempotent crash recovery.
+- E6 restore must stage and validate first; failed restore must leave the current working dataset untouched.
+- Part 1 separates Core acceptance, durable persistence and publication, and requires revision-aware snapshots, publication barriers and recovery-journal distinctions.
+- §34 already records missing coordination between Core acceptance, Persistence commit, E6 finalization and Command & History recording.
+
+**Not established by current evidence**
+- A production shared transaction coordinator.
+- One authoritative cross-system operation journal and its durable schema.
+- An end-to-end recovery state machine covering document, assets, publication and history.
+- Executed crash-injection tests for the listed interruption points.
+- Verified atomic/recoverable restore across the database and managed files.
+- A final product success boundary when history finalization is delayed.
+
+**Disposition**
+- Failure & Recovery Matrix FR-01…FR-15 is recorded as a **proposed audit/contract matrix**, not an approved implementation specification.
+- The state labels in §35.3 are provisional analytical states, not approved persisted enums.
+- The existing Part 1/10 recovery and snapshot principles are retained and connected to this matrix; they are not treated as proof of an implemented recovery protocol.
+- No new ownership, transaction algorithm, compensation rule, restore UX, schema or implementation order is approved by this section.
+- Document Core and the cross-system lifecycle remain **OPEN**.
+- **Change boundary:** documentation only. No application code, database schema, tests, CI, APK or runtime behavior was changed or executed.
+
+**Next audit step:** review the matrix for omissions and conflicting assumptions, then derive the minimum failure/recovery acceptance cases and the unresolved owner decisions. Do not run those tests or begin implementation until the user approves the final roadmap and execution boundary.
+
