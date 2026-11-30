@@ -4308,3 +4308,46 @@ The candidate research retains `flutter_math_fork` as the baseline because it is
 **Open boundaries:** E3 must consume E1 page-space constraints without owning page geometry; coordinate formula/text alignment with E2; use Document Core for canonical source/versioning; use Command & History for atomic edit/undo; and supply a PDF & Print adapter that does not use the editor screenshot as the sole semantic representation.
 
 This is a preliminary production-source audit. It does not approve a new renderer, package dependency, schema, migration, or implementation.
+
+
+# 7.8 E4 Geometry Engine — preliminary production-source evidence (2026-11-30)
+
+**Scope:** Static inspection of the E4 research note, intersection test matrix, standalone geometry authoring UI, production geometry renderer, document schema, and geometry PoC source. No tests were executed. E4 remains **OPEN**.
+
+## 7.8.1 Production evidence
+
+| Capability | Evidence | Classification |
+|---|---|---|
+| Basic shape authoring UI | `ExamToolsPage.geometryView()` lets a user draw line/rectangle/circle/triangle, move a selected shape and resize it using a corner handle. | **Present in standalone tool only** |
+| Geometry payload | `finishGeometry()` serializes a canvas size and shape list containing kind and rectangle bounds. | **Partial** — generic drawing payload, not semantic geometry schema. |
+| Production geometry rendering | `ExamEditorPage._elementContent()` parses a `geometry` JSON payload and paints line, circle, triangle, or rectangle fallback through `CustomPainter`. | **Present — limited renderer** |
+| Integrated create/edit workflow | The inspected production editor has no observed navigation/result-consumption path for `ExamToolsPage` / `ExamToolResult`; no geometry insertion caller was found. | **Not integrated / not evidenced** |
+| Semantic points and stable references | Geometry payload stores primitive shape kinds and rectangle bounds; no stable point IDs, vertex graph, constraints or dependent-object references. | **Not implemented** |
+| Educational constructions | No production construction operations for midpoint, perpendicular/parallel, bisector, projection, triangle centers or intersection-derived points were identified. | **Not implemented / not evidenced** |
+| Measurements and units | No geometry-owned length, angle, area, perimeter or unit model is present in the payload or renderer. | **Not implemented** |
+| Robust predicates/intersections | No production kernel for segment/line/ray/circle/polygon intersections or degeneracy classification was identified. | **Not implemented** |
+| Shape-aware hit testing | The standalone tool performs rectangular selection/move/resize for shapes; the production renderer has no semantic hit-test API. | **Partial in isolated UI only** |
+| Deterministic vector export | The page renderer paints basic paths, but PDF export captures the whole page as a raster image. | **Not established for PDF/print** |
+| Versioning and persistence | Geometry is stored as an opaque string in generic `ExamElement.content`. | **Partial storage only**; no dedicated geometry schema/version adapter. |
+
+## 7.8.2 Important distinction: tool prototype vs product engine
+
+The standalone geometry screen contains real local pointer interactions and a small set of drawing primitives. However, its result is returned through `ExamToolResult(kind: 'geometry', content: ...)`, and no production caller was found in the inspected editor source. Its local mutable shape list is not the canonical document geometry model, does not establish stable semantic identities or construction dependencies, and does not participate in the shared Document Core / Command & History lifecycle.
+
+The production `_GeometryElementPainter` is also narrower than the standalone tool: it interprets stored rectangles as line endpoints, oval bounds, a fixed triangle derived from the rectangle, or a rectangle. It does not reconstruct a rich geometric construction graph.
+
+## 7.8.3 PoC evidence
+
+`test/engine_poc/geometry_primitives_poc_test.dart` contains authored pure-Dart prototypes for line/circle/rectangle/triangle/angle/arc hit testing, angle calculation, tolerance behavior and immutable control-point movement. The separate intersection matrix documents expected outcomes for segment/segment, segment/circle, circle/circle, ray and polygon cases. These are prototype code and authored specifications, not production integration or executed test evidence. The matrix itself records the runtime status as pending.
+
+## 7.8.4 E4 disposition
+
+**Confirmed present:** isolated drawing UI for four basic shape kinds; local shape movement/resizing; generic JSON storage compatibility; a limited production renderer for line/circle/triangle/rectangle; and exploratory geometry primitives/acceptance specifications.
+
+**Partially present:** shape drawing and hit testing in a standalone authoring surface; generic rendering of pre-existing geometry payloads.
+
+**Not implemented / not established:** integrated geometry creation/editing in the exam workflow, semantic point/shape identities, construction/dependency graph, constraints, measurements/units, robust intersection kernel, degeneracy policy, geometry-specific selection contract, and vector PDF output.
+
+**Open boundaries:** E4 consumes page-space geometry and interaction routing from E1; delegates label text to E2 and formulas to E3; stores typed geometry through Document Core and Command & History; and supplies semantic/vector output to PDF & Print. Geometry must not be flattened into a screenshot as its canonical representation.
+
+This is a preliminary source audit, not approval of a geometry model, third-party package, migration or production implementation.
