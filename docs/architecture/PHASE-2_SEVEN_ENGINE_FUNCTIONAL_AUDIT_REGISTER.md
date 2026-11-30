@@ -3495,7 +3495,7 @@ For each test ID, the future evidence ledger must record: requirement row(s), te
 
 **Audit status:** DRAFT — detailed functional audit written; the product requirements in §13 are owner-approved. The E7 level allocation and specification-audit closure remain OPEN.
 
-The detailed working audit is maintained in [PHASE-2_E7_EXAM_QUESTION_ENGINE_AUDIT.md](PHASE-2_E7_EXAM_QUESTION_ENGINE_AUDIT.md).
+The detailed E7 functional audit is consolidated in §15 of this register.
 
 Current verified findings and proposal boundaries:
 - Existing source uses generic `ExamElement` page elements and reconstructs logical questions using `questionGroupId`; this is not yet a complete typed question aggregate.
