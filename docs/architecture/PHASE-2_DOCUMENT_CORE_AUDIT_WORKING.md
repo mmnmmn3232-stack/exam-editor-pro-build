@@ -3788,3 +3788,31 @@ Updated PHASE-2_DOCUMENT_CORE_OWNER_DECISION_BRIEF.md to:
 This is a documentation consistency correction, not a new owner decision, not a change to E6's approved scope, and not a promotion of any requirement. The C-L2-A…E proposal remains pending explicit owner disposition. Document Core remains OPEN: L1 NOT MET / L2 NOT MET / L3 NOT ASSESSABLE AS APPROVED SCOPE. Do not transition to Command & History.
 
 **Change boundary:** documentation-only. No application code, database schema, tests, CI, build, APK, migration, restore, runtime or device action was performed.
+
+## 53. Grade-source evidence boundary — refreshed handoff reconciliation (2026-11-30)
+
+**Purpose:** Reconcile the refreshed read-only grade-investigation handoff on the repository's `main` branch with the active `phase-2-engine-map` audit records. This is a cross-document evidence-boundary check, not a new grade design or a reopening of previously closed roadmap decisions.
+
+### 53.1 Source and active-branch reconciliation
+
+- Refreshed handoff read from `main`: `docs/grades-investigation-document-core-handoff.md`, blob SHA `e40a6bcd926e6199d6f25c4bfe38261bc58418c2`.
+- Its corrected ordinary-create finding agrees with active-branch §21.1: the `!inserted` fallback omits `sideLabelLeft`, but the ordinary `_add('question')` path inserts a placeholder before `_edit()`; loss on the ordinary path is not established by the inspected source. No runtime reproduction or test was performed.
+- Its 19-file production inventory and import/restore findings are already represented in active-branch §§21–22. The current production model still has no first-class Question, Part or Grade Record; Page has no independent ID; question grouping uses `questionGroupId ?? id`; and restore/import paths have materially different identity behavior.
+- The historical `questionGrades` findings are already traced in §§18.3–18.4 and 42.3: historical source records a positional `List<int?>` serialized as `question_grades`, while the active phase-2 production `lib/` scan found no `questionGrades` symbol. Side-label fields remain raw strings and are not reliable canonical grade records.
+
+### 53.2 Three evidence classes — keep separate
+
+1. **Active phase-2 production source:** no production `questionGrades` field/owner was found in the inspected `lib/` tree; no canonical Question/Part/Grade Record model is evidenced.
+2. **Historical Git/source evidence:** a positional `ExamSheetSettings.questionGrades` representation and later score-grid label precedence are identifiable in historical source. This proves that the representation existed in code history, not that every or any particular user database/backup contains it.
+3. **Authentic historical user data:** no provenance-backed user database/backup corpus has been verified here. Actual field prevalence, version coverage and safe question-to-grade mapping remain unproven; REQ-DATA-005 remains **APPROVED + VERIFY**, and REQ-DATA-006 remains **APPROVED — PLANNED**.
+
+The register's §39.1 Grade truth row and §39.2 evidence rules were clarified to preserve these distinctions and link back to this audit's §§18.3, 18.4 and 42.3.
+
+### 53.3 Disposition and boundary
+
+- No new owner decision, grade schema, migration rule, data conversion or product policy is inferred.
+- No previously closed roadmap gap is reopened. This is a precision correction to the cross-system evidence map.
+- The C-L2-A…E owner disposition remains pending. Document Core remains **OPEN**: L1 **NOT MET** / L2 **NOT MET** / L3 **NOT ASSESSABLE AS APPROVED SCOPE**.
+- Do not transition to Command & History before formal Document Core closure and owner acceptance.
+
+**Change boundary:** documentation only. No application code, database schema, tests, CI, build, APK, migration, backup/restore, runtime or device action was performed.
