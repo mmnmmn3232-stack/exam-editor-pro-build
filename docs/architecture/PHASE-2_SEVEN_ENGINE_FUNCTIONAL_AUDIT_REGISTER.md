@@ -6038,3 +6038,39 @@ For each E1–E7 engine and each shared system, reconcile the accepted capabilit
 A single green suite is not sufficient if relevant criteria have no corresponding tests; a test file is not sufficient if it is a PoC disconnected from production paths; and a successful CI run is not sufficient for device/PDF/print acceptance.
 
 **Current conclusion:** the evidence model is now explicit and the Document Core/current-commit CI snapshot is reconciled. The project-wide E1–E7 and shared-system evidence matrix remains **OPEN** until the above per-capability mapping is completed. No code, tests, CI workflow or APK was changed or executed by this audit.
+
+
+## 17. Scope safeguard and next evidence-audit sequence — 2026-11-30
+
+### 17.1 No transfer of Document Core findings
+
+The depth of the isolated Document Core investigation is specific to Document Core. Its findings, missing-boundary conclusions, lifecycle gaps, and closure status must **not** be projected onto E1–E7 or the other four shared systems. A shared dependency on Document Core does not make another system's implementation absent, defective, or audited.
+
+For every system other than Document Core, use only its own recorded source/test/acceptance evidence. Where no focused investigation has been performed, classify the matter as **not yet audited** or **unknown**, not “missing”, “not implemented”, or “failed”. Where only a preliminary source pass exists, preserve that limited scope and do not upgrade it into a full functional/evidence audit.
+
+The current register's preliminary E1–E6 source notes, E7 source addendum, and §14 shared-system source review are distinct evidence snapshots. They are not equivalent to the isolated Document Core investigation and do not establish full acceptance closure.
+
+### 17.2 E1 — first bounded test-evidence inventory
+
+This is an inventory of authored test-source presence only; no test was executed during this pass.
+
+The repository contains these E1-related PoC test files under `test/engine_poc/`:
+
+- `canvas_gesture_poc_test.dart`
+- `canvas_resize_handle_poc_test.dart`
+- `canvas_selection_resize_poc_test.dart`
+- `canvas_snap_move_poc_test.dart`
+- `canvas_transform_poc_test.dart`
+- `canvas_viewport_poc_test.dart`
+
+**Classification:** test source authored (PoC). These filenames and their presence do not establish that the tests cover the approved E1 acceptance suite, are connected to the production `ExamEditorPage`, or have passed. The prior E1 source audit explicitly separates these prototypes from the production page interaction path.
+
+**Execution status:** not executed in this evidence pass. The latest completed CI run previously inspected for commit `0d9a7bdc99dc94866a69ca5610169ee7c0582e91` failed at Analyze; its Test step was skipped. That run cannot be used as E1 test-pass evidence. No physical-device, pointer/gesture, PDF parity, or manual acceptance result is established here.
+
+**E1 disposition remains OPEN.** This inventory does not reclassify production E1 capabilities, close E1 acceptance criteria, or infer anything about E2–E7 or shared systems.
+
+### 17.3 Sequence for the remaining evidence work
+
+Proceed one system at a time, beginning with E1's criterion-to-test mapping, then E2–E7, and only afterward the shared systems not yet individually investigated. For each, record separately: source inspected; test specified; test authored; test actually executed and result; CI result on the exact commit; and manual/device/PDF/print acceptance. Preserve “not yet audited” wherever the evidence has not been collected.
+
+**Boundary:** this is roadmap and evidence classification only. No production code, test source, test execution, CI command, build, or acceptance exercise is authorized by this entry.
