@@ -152,7 +152,7 @@ Evidence classes remain distinct: approved contract, source trace, authored test
 
 **Round 6 adversarial audit: COMPLETE.** The Round 5 request register is corrected, cross-checked against the current ownership and approval records, and frozen as the request-preparation baseline.
 
-**Administrative state:** PREPARED — NOT ISSUED. This is not approval to send the requests. No external dispatch or issue creation occurred.
+**Administrative state:** 12 requests are READY — PREPARED; OER-CH-01 is READY WITH PHASE HOLD — PREPARED; all 13 are NOT ISSUED. This is not approval to send the requests. No external dispatch or issue creation occurred.
 
 **Technical state unchanged:**
 - Document Core: OPEN.
