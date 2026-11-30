@@ -210,3 +210,17 @@ Regardless of the scope disposition above:
 **Final status:** owner disposition is the next decision gate. Until it is recorded, C-L2-A…E remain PENDING and Document Core remains OPEN.
 
 **Change boundary:** documentation-only consolidation. This section records the current evidence state and the decision requested; it does not record an owner response or change product approval.
+
+
+## 13. Owner disposition — APPROVED (2026-11-30)
+
+**Decision authority:** Project owner, Muhammad Abdulhakim Al-Awlaki (محمد عبدالحكيم العولقي).  
+**Decision:** **APPROVE — scope boundary only** for C-L2-A…E, as recommended in §12.4 item 1.
+
+The project owner explicitly approved the five-gate Document Core L2 decomposition with the ownership splits in §3 and cross-system accounting in §4. All five gates remain OPEN pending their own closure evidence. The twenty DC-L2 criteria remain a cross-system traceability index. Existing E6/E7 approvals and boundaries are preserved; v1.2 requirement statuses remain unchanged.
+
+**This approval does not:** close Document Core or any C-L2 gate; satisfy L1/L2 evidence; approve detailed technical contracts or implementation; promote requirements; authorize code/schema changes, tests, CI, builds, APKs, migrations, backup/restore, runtime/device work; or permit transition to Command & History.
+
+**Next permitted governance step:** update the companion evidence/approval traceability register to record this scope disposition. Any implementation or verification still requires separate, explicit authorization.
+
+**Change boundary:** record of the project owner's explicit scope decision only. Documentation/governance update; no implementation or execution authorization.
