@@ -4467,6 +4467,8 @@ This source evidence does not authorize production implementation or schema migr
 
 ## 14.1 Document Core
 
+**Dedicated isolated audit:** [PHASE-2_DOCUMENT_CORE_FUNCTIONAL_AUDIT.md](PHASE-2_DOCUMENT_CORE_FUNCTIONAL_AUDIT.md). This standalone audit is the controlling detailed record for Document Core; §14.7.1 remains the initial cross-system snapshot and must not be treated as the final isolated audit.
+
 | Required responsibility | Current source evidence | Classification |
 |---|---|---|
 | Canonical document/page/element model | `ExamDocument`, `ExamPage`, `ExamElement` provide a basic generic document model. | **Partially present** |
@@ -4685,6 +4687,15 @@ The five shared systems are now traced against the available controlling require
 The strongest systemic blocker is the missing **single accepted-state lifecycle**: editor changes, imports and restore can reach Persistence directly, while Document Core acceptance and Command & History are absent from those paths. Persistence is therefore operational for the current model but cannot yet be classified as persistence of Core-accepted canonical state. Page Flow and PDF & Print consume current UI/model behavior rather than a complete cross-engine canonical contract.
 
 The L1/L2/L3 dispositions above are audit classifications, not closure approvals. All five shared systems remain open. No implementation, test execution, CI run or APK build was performed in this round.
+
+
+## 14.12 Isolated Document Core audit track
+
+Document Core is now the first shared system receiving a dedicated, standalone functional audit, following the same isolated per-system treatment used for E1–E7. See [PHASE-2_DOCUMENT_CORE_FUNCTIONAL_AUDIT.md](PHASE-2_DOCUMENT_CORE_FUNCTIONAL_AUDIT.md).
+
+The dedicated audit records requirement approval status, system boundaries, provisional L1/L2/L3 decomposition, production source/call-path findings, test/fixture/PoC evidence, external dependencies, open owner decisions and a closure checklist. Its Pass 1 status is **OPEN**. The earlier §14.7.1 table is retained as the preliminary cross-system snapshot only; the dedicated document supersedes it for detailed Document Core tracking.
+
+No implementation, schema change, test execution, CI run or APK build is authorized or claimed. The next work remains within Document Core until its audit is closed or an explicit owner decision records why a specific closure gate cannot be met.
 
 
 # 11. Preliminary cross-engine dependency and integration-gap matrix — 2026-11-30
