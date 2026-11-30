@@ -3478,7 +3478,7 @@ For each test ID, the future evidence ledger must record: requirement row(s), te
 
 # 10. E7 — Exam & Question Engine
 
-**Audit status:** DRAFT — detailed functional audit written; the product requirements in §12 are owner-approved. The E7 level allocation and specification-audit closure remain OPEN.
+**Audit status:** DRAFT — detailed functional audit written; the product requirements in §13 are owner-approved. The E7 level allocation and specification-audit closure remain OPEN.
 
 The detailed working audit is maintained in [PHASE-2_E7_EXAM_QUESTION_ENGINE_AUDIT.md](PHASE-2_E7_EXAM_QUESTION_ENGINE_AUDIT.md).
 
@@ -3489,7 +3489,7 @@ Current verified findings and proposal boundaries:
 - **Owner-confirmed on 2026-11-30:** the teacher may interleave text and images freely within one question (e.g. text → image → text → image) and move each image horizontally/vertically in the image-editing interface. Images are not restricted to an attachment group or fixed location.
 - E7 owns mixed content block membership/sequence; E1 owns coordinate space, drag interaction and geometry; E6 continues to own AssetId identity, bytes, storage and lifecycle. Resize, rotate, crop, overlap/z-order, snapping and boundary constraints remain unapproved/open.
 - Proposed levels and acceptance tests in the detailed audit are DRAFT only. No E7 level allocation is owner-approved, no implementation is authorized, and no test execution/CI/device evidence is claimed.
-- Remaining detailed decisions include mixed-block serialization, image overlap/z-order/snapping/crop/rotation/boundary behavior, any justified technical image-count/resource limits, image sharing versus copy semantics, support for deeper-than-one-level sub-question nesting, integer-mark automatic-distribution remainder behavior, manual-number collision/validation rules, grade/subject catalog source and versioning, and legacy schema/migration details. The question-library direction and starter taxonomy, integer-only grading policy, and numbering styles/optional behavior are already owner-approved in §12.
+- Remaining detailed decisions include mixed-block serialization, image overlap/z-order/snapping/crop/rotation/boundary behavior, any justified technical image-count/resource limits, image sharing versus copy semantics, support for deeper-than-one-level sub-question nesting, integer-mark automatic-distribution remainder behavior, manual-number collision/validation rules, grade/subject catalog source and versioning, and legacy schema/migration details. The question-library direction and starter taxonomy, integer-only grading policy, and numbering styles/optional behavior are already owner-approved in §13.
 
 ---
 
@@ -3516,8 +3516,8 @@ Current verified findings and proposal boundaries:
 | Entry | Change |
 |---|---|
 | Initial | Created the unified E1–E7 functional audit register; recorded the initial E1 three-level audit decomposition; reserved structured entries for E2–E7. |
-| E7 functional audit draft | Added the E7 Exam & Question Engine audit draft with repository baseline, owner-confirmed creation/lifecycle decisions, proposed domain boundaries and L1/L2/L3 capabilities, multi-image question relation requirements, acceptance-test definitions, dependencies, risks and open owner decisions. Product requirements were subsequently owner-approved separately in §12; the proposed level allocation remains draft. No implementation or test execution is claimed. |
-| E7 owner-approved product requirements | Recorded owner approval (2026-11-30) of the open-ended 90+ starter question-template catalog and extensibility, ready-made/custom/free-writing/saved-question workflows, structured parent/sub-question composition, interleaved multiple images and mixed content, optional integer-only grading with partial marks and manual/automatic distribution, optional numbering styles and continuation/restart behavior, and preservation of question identity/hierarchy/marks during moves. Full requirements are in §12 and reconciled into the detailed E7 audit; this does not approve a level allocation, implementation, schema migration, or test execution. |
+| E7 functional audit draft | Added the E7 Exam & Question Engine audit draft with repository baseline, owner-confirmed creation/lifecycle decisions, proposed domain boundaries and L1/L2/L3 capabilities, multi-image question relation requirements, acceptance-test definitions, dependencies, risks and open owner decisions. Product requirements were subsequently owner-approved separately in §13; the proposed level allocation remains draft. No implementation or test execution is claimed. |
+| E7 owner-approved product requirements | Recorded owner approval (2026-11-30) of the open-ended 90+ starter question-template catalog and extensibility, ready-made/custom/free-writing/saved-question workflows, structured parent/sub-question composition, interleaved multiple images and mixed content, optional integer-only grading with partial marks and manual/automatic distribution, optional numbering styles and continuation/restart behavior, and preservation of question identity/hierarchy/marks during moves. Full requirements are in §13 and reconciled into the detailed E7 audit; this does not approve a level allocation, implementation, schema migration, or test execution. |
 | E2 audit | Added E2 responsibilities, three proposed capability levels, acceptance tests, cross-engine boundaries, requirement statuses, evidence limitations and the Phase 2 scope warning. |
 | E2 owner decisions | Recorded owner approval of the conceptual TextBlock/TextRun model, eleven mandatory PoC capabilities, and Flutter/PDF comparison policy with tolerances deferred until measured evidence; added an execution ledger, explicit non-evidence status, remaining open decisions and E2 closure conditions. |
 | E3 functional audit | Added the E3 Mathematics & Matrix Engine audit specification: owner-approved scope, three-part architecture, Method D L1/L2/L3 boundaries, completion criteria, acceptance tests, cross-engine contracts, WebView/offline/persistence/accessibility/PDF constraints, dependencies, open decisions and evidence/closure ledger. CAS selection remains deferred to technology evaluation; calculus remains deferred. No PoC or runtime test is represented as executed or passed. |
@@ -4013,7 +4013,7 @@ This principle:
 
 ---
 
-## 12. Owner-approved E7 product requirements — question library, question composition, marks and numbering
+## 13. Owner-approved E7 product requirements — question library, question composition, marks and numbering
 
 **Decision date:** 2026-11-30  
 **Status:** OWNER-APPROVED PRODUCT / FUNCTIONAL REQUIREMENTS  
@@ -4066,7 +4066,7 @@ Question identity and parent-child relationships must remain independent of visu
 
 For question content, image insertion must support both the device gallery/internal storage and the camera, and a single question must support multiple images.
 
-The teacher controls image placement within the question/editor. Images must be movable horizontally and vertically (left, right, up and down) and must not be forced into one fixed location or one fixed sequence relative to text. The editing experience must allow text and images to be interleaved as described in §12.2.
+The teacher controls image placement within the question/editor. Images must be movable horizontally and vertically (left, right, up and down) and must not be forced into one fixed location or one fixed sequence relative to text. The editing experience must allow text and images to be interleaved as described in §13.2.
 
 These requirements must use E6's approved Asset ID, registry, storage, reference-protection and lifecycle rules. Image placement/transform interaction belongs to the appropriate editor/interaction contracts; E7 owns the question-to-content relationship, not E6 asset identity or E1 generic canvas mechanics.
 
