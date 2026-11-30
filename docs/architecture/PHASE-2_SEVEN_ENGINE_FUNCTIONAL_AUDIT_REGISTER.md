@@ -5516,3 +5516,33 @@ The detailed register is in [PHASE-2_DOCUMENT_CORE_AUDIT_WORKING.md §15](PHASE-
 The main cross-system dependencies are now mapped for roadmap review. The canonical identity graph, mutation acceptance/revision authority, legacy grade semantics, asset-reference lifecycle, semantic order, fragmentation rules, document migration policy and PDF mapping remain unknown or require future evidence.
 
 Document Core remains **OPEN**. This update does not authorize implementation, contract approval, tests, CI or APK work. Documentation only.
+
+
+---
+
+# 40. Document Core cross-level boundary audit — 2026-11-30
+
+**Purpose:** Record the L1/L2/L3 overlap and omission review. Detailed analysis is in [PHASE-2_DOCUMENT_CORE_AUDIT_WORKING.md §16](PHASE-2_DOCUMENT_CORE_AUDIT_WORKING.md).
+
+## 40.1 L1 versus L2 — cumulative boundary
+
+| Repeated topic | L1 meaning | L2 meaning |
+|---|---|---|
+| Identity | Minimum required identity and uniqueness | Stable semantic graph and lifecycle preservation |
+| Typed content | Safe discriminator/version admission | Complete approved E1–E7 payload and reference coverage |
+| Assets | Minimum document-reference safety | AssetId lifecycle, sharing, migration, restore and deletion integrity |
+| Legacy/versioning | No silent loss or reinterpretation; separate version scopes | Authentic historical corpus, migration chain, idempotence and rollback |
+| Persistence | Accepted-state save/reopen boundary | Cross-resource commit, history, recovery and stale-revision integrity |
+| Ordering/fragmentation | Minimum page membership and representation | Independent semantic order and stable fragment continuity |
+| Evidence | Minimum admission and round-trip proof | Full cross-engine lifecycle and recovery proof |
+
+## 40.2 Findings
+
+- The repeated topics are cumulative rather than inherently duplicated, provided the L1 minimum and L2 lifecycle-complete outcomes remain distinct.
+- Engine owners retain domain semantics; Core owns document envelope, admission and graph integrity. E6 owns asset bytes/lifecycle; Persistence owns durable storage; Command & History owns command lifecycle; Page Flow owns fragmentation; PDF & Print owns output.
+- No additional Core-owned functional domain was established by this review.
+- L3 remains a proposal; its mandatory scope and measurable thresholds are not owner-approved.
+
+## 40.3 Status
+
+Document Core remains **L1 NOT MET / L2 NOT MET / L3 NOT ASSESSABLE AS APPROVED SCOPE**. This is a roadmap consistency checkpoint, not contract approval or implementation authorization.
