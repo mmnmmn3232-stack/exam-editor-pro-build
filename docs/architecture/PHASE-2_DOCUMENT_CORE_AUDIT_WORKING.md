@@ -1463,3 +1463,95 @@ The register's ownership rules imply the following target hand-off. This is a co
 **Next audit step:** produce a focused contradiction-and-invariant review of §§23–24 against the already recorded Document Core lifecycle, restore/import and grade-integrity findings. The output should identify which statements are true invariants, which are operation-specific policies, which depend on E6/Command & History/Persistence contracts, and which require explicit owner choice. Do not turn the result into an implementation plan until the owner approves the final roadmap.
 
 No code, tests, CI, APK or runtime verification was performed.
+
+
+---
+
+## 25. Contradiction and invariant review of the identity/lifecycle matrix — 2026-11-30
+
+**Status:** Engineering classification for owner review. This section refines the status of statements in §§23–24; it does not approve unresolved product policies or implementation mechanisms.
+
+### 25.1 Classification rules
+
+- **Invariant:** must hold for any valid representation or operation within the approved product scope.
+- **Operation contract:** defines how a named operation affects identities/references; it does not imply that the user-facing operation itself is approved or implemented.
+- **Owner policy:** a product choice that source inspection or cross-engine architecture cannot settle.
+- **Implementation mechanism:** a technical means of satisfying an invariant/contract; it remains open until separately specified and authorized.
+- **Evidence requirement:** proof needed before a migration or implementation can be accepted.
+
+### 25.2 Statements that should be treated as invariants
+
+| Statement | Classification | Why it is invariant | Qualification |
+|---|---|---|---|
+| Document identity is not title, subject, list position or filename | Invariant | Document is the root record and identity must survive ordinary metadata edits | Current model already has Document ID; accepted-state rules still require Core |
+| Page has identity independent of its current index | Invariant / owner-approved Page separation | The owner-approved Document → Page decision requires an independently identified Page and independent ordering | Page ID is absent in the current production model; this is a target contract, not an implementation claim |
+| Question identity is independent of page, y-coordinate, fragment and displayed number | Invariant / owner-approved E7 product requirement | E7 requires a structured question with stable identity and parent-child relationships independent of visual position, numbering and page location | Current questionGroupId is only a grouping convention; the first-class Question schema remains to be specified |
+| Parent-child question/part relationships must survive layout and numbering changes | Invariant | E7's approved structured-question requirements require explicit main-question/subordinate-part relationships | Exact arbitrary nesting depth and Part-vs-formatting-fragment classification remain open |
+| Grade ownership follows semantic Question/Part, not list index or fragment | Invariant | E7 marks attach to questions/parts; index/visual ownership is incompatible with stable question identity and reorder/reflow | Grade Record entity ID/schema remains proposed; legacy mapping needs authentic data |
+| Marks are optional and integer-only | Invariant / owner-approved product requirement | E7 §13.4 explicitly excludes fractional/decimal marks and does not force grading on every question/exam | This does not decide import/duplicate value policy |
+| Displayed numbering is not persistent identity | Invariant / owner-approved product requirement | E7 §13.5 makes numbering optional and configurable; changing style must not change identity | Collision validation and manual-number policy remain detailed open specifications |
+| Asset identity is independent of path, filename, URI, question and element IDs | Invariant / owner-approved E6 contract | E6 §9.0 and §9.3 require stable Asset IDs and managed-byte identity | E6 owns physical lifecycle; Core validates document references only |
+| Question-to-asset relation is owned by E7; asset lifecycle by E6 | Invariant / owner-approved boundary | The E7 and E6 cross-engine contracts explicitly separate relation/cardinality from bytes/identity | Shared-vs-copied reference policy must follow E6's accepted contract; do not infer it here |
+| Reflow and page redistribution do not change semantic Document/Page/Question/Part identity | Invariant | Layout is derived; semantic ownership cannot depend on current page assignment or y-coordinate | Fragment recreation/identity behavior is a separate contract |
+| Every candidate mutation is finally accepted or rejected by Document Core | Invariant / controlling architecture rule | Register §1 and working §2 define Core as the sole final document-state acceptance authority | This does not make Core the command dispatcher or persistence engine |
+| Engines do not write accepted document state directly to Persistence | Invariant / controlling boundary | Domain engines propose typed changes; Command & History coordinates; Core accepts; Persistence stores accepted state | Existing direct-write paths are gaps, not alternate valid authority |
+| Accepted content references must not silently point to missing/unregistered assets | Invariant | E6 integrity and Core reference validation require reference safety | Exact cross-store transaction/rollback mechanism remains open |
+| Legacy values whose meaning is uncertain must not be silently coerced or discarded | Invariant / legacy-preservation rule | Grade and side-label investigations show ambiguous historical representations | A conversion requires explicit mapping evidence and authentic samples |
+
+### 25.3 Operation contracts versus product capabilities
+
+| Operation in §23 | What can be specified as an invariant/contract now | What is not thereby approved |
+|---|---|---|
+| Reflow / pagination | Preserve semantic owner IDs, grade ownership, asset relations and logical content order; regenerate only derived layout/fragment data under the fragment contract | Any particular fragmentation algorithm, page limit or UI behavior |
+| Move content/image within a question | Preserve Question/Part and Asset identities; update only placement/ordering metadata through the owning contracts | Any unconstrained drag model beyond the owner-approved image placement requirement |
+| Move an entire question between pages | If supported, preserve Question/Part/Grade/Asset identity and update page/fragment references | A dedicated whole-question move capability or its UX |
+| Reorder questions/parts | If supported, update explicit semantic order without changing identity, grade ownership or child relationships | Manual reorder as a required UI capability, ordering algorithm or collision policy |
+| Delete a visual fragment | Must not silently delete the semantic Question/Part or grade unless the fragment is the final representation and an explicit semantic delete is requested | Whether fragment-level delete exists and its exact effect |
+| Delete a Question/Part | Must not reassign its grades/assets to another semantic owner; dependent records/references require an explicit retention/cascade result | Hard delete vs soft delete vs tombstone/history and retention duration |
+| Restore backup to same record | Restore semantics must be distinct from import/duplicate; accepted result must satisfy Core and asset integrity | Same-ID conflict resolution, overwrite confirmation and recovery-as-copy choices |
+| Replace content / append / insert | Must preserve destination Document identity; imported identity/reference handling must be explicit and collision-safe | Whether grades are imported by default or require teacher opt-in |
+| Import as new / duplicate | New independent document/semantic identities and closed reference graph are required if the result is an independent copy | Whether marks are copied as initial values or reset |
+| Undo / redo | Restore the prior accepted semantic state and keep any assets needed by reachable history entries | History depth, persistence of history, pruning and exact retention duration |
+| PDF export | Consume accepted canonical state and resolved assets; rendering/numbering must not become a new identity authority | Exact renderer, vector/raster fallback, physical-print tolerances and export layout details |
+
+### 25.4 Owner policies that remain genuinely unresolved
+
+The following remain owner decisions, not technical deductions:
+
+1. **Restore conflict:** same Document ID already exists — replace, recover as copy, or another explicitly selected behavior. Silent merge is not justified by current evidence.
+2. **Grade import policy:** for replace-content and append/insert, preserve grades when ownership is proven, or require an explicit teacher choice.
+3. **Duplicate grade policy:** copy mark values as initial values or reset them; in either case Grade Record identity must not be shared.
+4. **Provenance:** whether all import/restore/duplicate operations retain source Document ID, operation ID, timestamp and origin, and which provenance fields are mandatory.
+5. **Deletion/retention:** semantic Question/Part/document deletion policy and history/tombstone retention. E6's asset-retention rules do not automatically settle document/question retention.
+6. **Question/Part nesting:** whether nested subparts may be recursive or only one level, and which templates need a semantic Part rather than a formatting-only fragment.
+7. **Manual reordering:** whether teacher-controlled question/part reorder is a required capability; semantic order itself must still be explicit and stable independently of layout.
+8. **Asset sharing/copy:** whether a copied question/document shares immutable Asset IDs or creates independent asset records/copies, subject to the accepted E6 contract.
+9. **Restore UI and conflict recovery:** exact teacher-facing options and safeguards.
+10. **Operation availability:** whether whole-question move, fragment deletion, question duplication and other lifecycle operations are exposed in the product; defining safe semantics does not authorize the feature.
+
+### 25.5 Implementation mechanisms that must not be mistaken for invariants
+
+- Integer order positions, fractional/rank keys, linked ordering or another ordering algorithm are alternative mechanisms; the invariant is stable semantic order independent of y/page position.
+- A database transaction, staged files plus journal, two-phase protocol or compensating cleanup are possible mechanisms; the invariant is no accepted document reference to absent/unregistered assets and recoverable failure.
+- UUIDs are a possible ID-generation mechanism, not the identity contract itself.
+- Immutable snapshots, deep copies or persistent data structures are possible means of preventing mutation leakage; the invariant is that accepted state cannot be altered outside the acceptance lifecycle.
+- A tombstone, soft-delete flag or append-only event is a possible retention mechanism; no one mechanism is approved here.
+- A stable fragment ID across reflow is not automatically required if fragments are purely derived and no durable external reference depends on them. If history, annotations or cross-engine references depend on fragment identity, the contract must preserve or remap those references explicitly.
+
+### 25.6 Corrections and refinements to §23
+
+1. Page identity and independent Page ordering are not merely an unapproved convenience: they align with the earlier owner-approved Document → Page separation decision. The implementation fields and exact ordering mechanism remain open.
+2. Stable Question identity, explicit question hierarchy, marks ownership and numbering independence are owner-approved E7 product requirements. The detailed Question/Part/GradeRecord schema remains proposed.
+3. Asset identity under E6 is an established owner-approved boundary; §23 should not imply that Core may choose an alternate asset identity or storage model.
+4. A separate Grade Record ID is a reasonable proposal, not yet an owner-approved data-schema decision. The semantic owner relationship is the invariant; the record shape is open.
+5. “Explicit logical order” means the semantic sequence is not derived from y-coordinate or current page index. It does not by itself approve manual reorder controls or a particular rank-key representation.
+6. The operation matrix in §23 describes target semantics where an operation exists. It must not be read as approval to add every listed operation to the product.
+7. Atomicity is an outcome requirement across accepted document/asset references; the transaction protocol, ordering of physical writes and recovery implementation remain open engineering contracts.
+
+### 25.7 Audit conclusion and next gate
+
+The §23 direction has no fundamental conflict with the seven-engine ownership map after the distinctions above are applied. The main correction is status precision: some identity/ownership rules are already owner-approved product or architecture requirements; several entity schemas and lifecycle policies are still proposals; and several rows describe safe semantics for hypothetical operations rather than approved user-facing features.
+
+The next gate is owner review of the unresolved policies in §25.4 together with §23.4. After that review, the Document Core contract can be consolidated without accidentally converting an engineering recommendation into a product decision.
+
+No application code, schema, tests, CI, APK or runtime verification was changed or performed.
