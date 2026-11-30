@@ -5882,3 +5882,64 @@ This approval is a **conceptual ownership-map decision only**. It does not appro
 **Next audit target:** Gap 2 — requirement authority and approval provenance. Do not reopen Gap 1 unless new contradictory evidence appears.
 
 Documentation only; no application code, schema, tests, CI, APK or runtime behavior was changed or executed.
+
+---
+
+# 52. Focused audit — requirement authority and approval provenance — 2026-11-30
+
+**Purpose:** Reopen the second roadmap gap beyond status classification. Reconcile the actual controlling requirements source, later owner approvals, and the authority of the audit register. No requirement status is changed by this entry.
+
+## 52.1 Controlling baseline and source divergence
+
+The ten REQ-DATA / REQ-LEGACY statuses are grounded in the official `REQUIREMENTS_SPEC_v1.2.md`:
+
+- Read-only historical source repository: `Xhdkxnnd/exam-editor-pro`.
+- Exact commit: `c19c812240860829660ee26c32b1469bb970260c`.
+- Exact blob SHA: `f2111fc2f8999d3a4c9b521140ccbfb56772cc9e`.
+- Sections: §2, §4, §11, §§17–20.
+- Immutable source link: https://github.com/Xhdkxnnd/exam-editor-pro/blob/c19c812240860829660ee26c32b1469bb970260c/REQUIREMENTS_SPEC_v1.2.md
+
+The current build repository contains only `docs/requirements/REQUIREMENTS_SPEC.md` v1.1 (blob SHA `20bf11a6977187366d823523805e35c9335df4b4`); it has no v1.2 copy. The v1.1 copy is an earlier snapshot and must not be cited as the latest controlling source for the ten-ID status matrix. The stale v1.1 citation in Document Core §31.1 has been corrected to the exact v1.2 source pointer.
+
+## 52.2 Controlling per-ID states
+
+| IDs | v1.2 state | Correct interpretation |
+|---|---|---|
+| REQ-DATA-001…004 | PROPOSED | Not mandatory approved scope; no implicit promotion from inclusion in the final document |
+| REQ-DATA-005 | APPROVED + VERIFY | Approved preservation obligation; compatibility proof remains open |
+| REQ-DATA-006 | APPROVED — PLANNED | Approved grade-persistence requirement; implementation is planned, not complete |
+| REQ-LEGACY-001/002/004 | APPROVED | Whole-product obligations; Core contributes but cannot close them alone |
+| REQ-LEGACY-003 | PROPOSED | Gradual migration mechanism is not a mandatory gate |
+
+The source explicitly distinguishes document-level final approval from per-requirement labels. The official v1.2 document defines PROPOSED as requiring owner approval and PLANNED as an approved requirement scheduled for later implementation.
+
+## 52.3 Later approvals and scope limits
+
+- E6 §9.11.9: owner-approved E6 capability allocation and safeguards; no promotion of DATA-001…004 as a whole.
+- E7 §13: owner-approved product requirements for question composition, multi-image content, optional integer-only marks/totals and numbering; this is scoped E7 approval, not approval of a universal Core schema or promotion of all DATA requirements.
+- Core ownership map §51: approved conceptual ownership only; no promotion of proposed requirement IDs or implementation contracts.
+- E5 §8.0 precedence rule: applies only to E5 material and is not an already-approved project-wide rule.
+
+Prior-conversation review found no explicit user approval after v1.2 promoting DATA-001…004 or LEGACY-003. “دربك أخضر” is authorization to continue the audit, not approval of a requirement ID.
+
+## 52.4 Defects found
+
+1. A project-wide requirement authority/precedence hierarchy is not yet recorded; only an E5-specific precedence rule exists.
+2. The comprehensive register is the controlling audit record, not an independent source of product approval. A register entry can supersede a status only when it records an explicit owner decision with scope/date/provenance.
+3. The earlier Document Core §3.2 wording was too broad and has been corrected to require explicit provenance for any superseding register entry.
+4. The current repository's v1.1 requirements copy and the external v1.2 source were not consistently distinguished.
+5. Requirement-status transitions lack a normalized provenance record containing prior/new status, approved wording, scope, approver, date, source and supersession pointer.
+
+## 52.5 Recommended authority hierarchy — pending owner approval
+
+1. Latest explicit owner decision with recorded scope; it supersedes earlier authority only within that exact scope.
+2. Latest owner-approved official Requirements Specification, including each requirement's individual status.
+3. Owner-approved engine-specific specifications/contracts within their domain; no automatic promotion of broader requirements.
+4. Comprehensive register as audit/traceability authority, not a source of approval by classification alone.
+5. Working documents, proposals, tickets, code and tests as analysis/planning/evidence only; their existence does not create approval.
+
+Future status changes should record requirement ID, previous/new status, exact approved wording, scope/exclusions, explicit owner approver, decision date, source reference, affected engines/levels and superseded item.
+
+**Disposition: Gap 2 remains OPEN pending owner approval** of the project-wide authority hierarchy and the v1.2 source-control treatment (immutable external pointer or read-only snapshot in the new repository). The ten requirement statuses remain unchanged. Document Core remains L1 **NOT MET**, L2 **NOT MET**, L3 **NOT ASSESSABLE AS APPROVED SCOPE**.
+
+Documentation only; no code, schema, tests, CI, APK, runtime behavior or historical repository content was changed.
