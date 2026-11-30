@@ -3426,9 +3426,47 @@ Every future evidence entry should identify, as applicable: evidence ID, require
 ##### 7. Controlling references
 
 1. E5 scope and controlling audit decisions in this document — §§8.0 and 8.14.9–8.14.12.
+2. E6 authorization and current transition status — §8.14.14.
+3. E6 functional audit specification — §9.
 2. [Renderer PoC CI run 46346332442](https://github.com/mmnmmn3232-stack/exam-editor-pro-build/actions/runs/46346332442).
 3. [Renderer PoC APK artifact 15344701061](https://github.com/mmnmmn3232-stack/exam-editor-pro-build/actions/runs/46346332442/artifacts/15344701061).
 
 ---
 
 **Final disposition:** E5 functional/specification audit CLOSED. Existing evidence is inventoried with its exact scope. Production implementation, curriculum coverage, end-to-end execution, device, PDF/print and release gates remain OPEN. The user authorized the E6 functional audit on 2026-11-30; E6 implementation and E7/later-engine transitions remain unauthorized pending their separate gates and instructions.
+
+---
+
+#### 8.14.14 User-confirmed E6 audit authorization and transition — 2026-11-30
+
+**Date:** 2026-11-30  
+**Working repository:** mmnmmn3232-stack/exam-editor-pro-build  
+**Working branch:** phase-2-engine-map  
+**Historical reference repository:** Xhdkxnnd/exam-editor-pro — read-only reference; no files or refs changed.
+
+The user explicitly confirmed the E5 functional/specification audit closure and separately authorized proceeding to the E6 Assets Engine functional audit. The earlier transition holds in §§8.14.11–8.14.12 are retained as accurate historical snapshots of the state before this authorization; they are superseded for current transition status only by this entry.
+
+| Item | Verified state | Disposition |
+|---|---|---|
+| E5 specification audit | CLOSED as declared in §8.14.9 | Remains closed; implementation and production acceptance remain open |
+| E6 transition authorization | User explicitly authorized E6 review on 2026-11-30 | Authorization satisfied; E6 functional audit may proceed |
+| Historical E6 architecture | Owner-approved 2026-11-19 ID-based image lifecycle decision in the historical phase-2-engine-map research record, §46 | Remains controlling; not reopened or weakened |
+| Current E6 research | UPDATED_PHASE_2_ENGINE_MAP_RESEARCH.md §“Phase 2 — Assets Engine (E6) Research” reconciles the approved lifecycle with current production-source findings | Used as the current source-reconciliation baseline |
+| E6 functional audit | Detailed draft entered in §9 of this register | Active for owner review; proposed L1/L2/L3 boundaries are not yet owner-approved |
+| Historical PoC | Three in-memory registry tests passed in old-repository CI run 44600789278 at exact commit 91af349445c7f8912650d41ceaba52b4d400ad8d | Historical narrow evidence only; not production lifecycle acceptance |
+| Current new-repository branch CI | Run 46352147175 for head c09744fd80fd745fbe09697223f3117b7386d544 failed during Analyze due unresolved val_latex_flutter imports in the isolated E5 renderer PoC; Test and APK build were skipped | E5/branch-wide Analyze blocker, not an E6 defect; no E6 test execution is claimed for that head |
+| E6 implementation | No implementation authorization was given by the audit transition | Not authorized; no production code/schema/dependency changes are implied |
+| E7 and later engines | No transition instruction for E7 was given | Remain pending separate user authorization |
+
+**Current transition state:**
+- E5 functional/specification audit: **CLOSED**.
+- E6 Assets Engine functional audit: **AUTHORIZED — ACTIVE — DRAFT FOR OWNER REVIEW**.
+- E6 proposed L1/L2/L3 maturity boundaries: **PENDING OWNER APPROVAL**.
+- E6 production implementation, schema migration, dependency adoption and device acceptance: **NOT AUTHORIZED / NOT ESTABLISHED**.
+- E7 audit and later-engine transitions: **NOT STARTED; separate authorization required**.
+- Phase 2.5 and Phase 3: no start authorization is implied by this E6 audit transition.
+
+**Repository discipline:** All ongoing E6 work and any approved documentation changes are to be made only in mmnmmn3232-stack/exam-editor-pro-build, branch phase-2-engine-map. Xhdkxnnd/exam-editor-pro is retained solely as a historical decision/evidence reference.
+
+**Authority:** This entry records the user's explicit transition authorization and corrects the current status. It does not amend the approved 2026-11-19 E6 lifecycle contract, approve the proposed maturity levels, authorize production implementation, or close any E6 evidence gate.
+
