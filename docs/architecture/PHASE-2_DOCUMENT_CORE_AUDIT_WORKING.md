@@ -4082,3 +4082,31 @@ Use §16 together with the evidence fulfillment plan in §15. Do not mark checkl
 **Disposition unchanged:** C-L2-A…E remain APPROVED — SCOPE BOUNDARY ONLY and OPEN. Document Core remains OPEN (L1 NOT MET; L2 NOT MET; L3 NOT ASSESSABLE AS APPROVED SCOPE). No implementation or verification authorization; no transition to Command & History.
 
 **Change boundary:** documentation-only checklist and cross-reference.
+
+
+## 64. Repository-wide source-backed evidence inventory — 2026-11-30
+
+A one-pass static inventory of the complete tracked repository tree (96 files; recursive tree not truncated) was recorded in Evidence Traceability Register §17 at branch head `efbb119c86cb01a7d3eccffe188c5c0a8ad1b608`.
+
+### Findings reconciled against the current source
+
+- Production source contains a generic ExamDocument/ExamPage/ExamElement model and basic serializers, but no identified production DocumentCore, DocumentValidator, DocumentAcceptanceService or equivalent shared admission authority.
+- Direct persistence paths are present in editor save, new-document creation, legacy import and backup restore. The inspected source does not show a common Core accept/reject decision before those writes.
+- ExamPage has no stable page ID in the current model. Document/element IDs exist, while questionGroupId/segment metadata is only partial logical-question representation.
+- schemaVersion defaults to 1 and is stored at the database-row level. fromMap decodes document_json directly; no document-schema adapter/migration chain or document-wide invariant validation is evidenced.
+- Authored tests cover basic map round-trip, selected legacy-shaped fixtures, SQLite persistence, and PDF export payload behavior. They do not establish Core admission or invalid-state rejection.
+- Legacy fixture documentation explicitly identifies the fixtures as synthetic/source-shaped and their asset paths as placeholders; authentic historical DB/backup compatibility is not established.
+- The current branch-head Actions run 46460681257 for efbb119c86cb01a7d3eccffe188c5c0a8ad1b608 completed FAILURE at Analyze; Test, Build APK and Upload APK were skipped. No current-head passing test/build result is claimed.
+- External system-owner attestations, route-level integrated outcomes and applicable recovery evidence were not found in the inspected repository snapshot.
+
+### Reconciled disposition
+
+- L1: **NOT MET**.
+- C-L2-A…E: **OPEN**; the approved disposition remains **APPROVED — SCOPE BOUNDARY ONLY**.
+- L2: **NOT MET**.
+- L3: **NOT ASSESSABLE AS APPROVED SCOPE**.
+- Requirements v1.2 statuses and E6/E7 ownership approvals remain unchanged.
+- No transition to Command & History.
+- This is a documentation-only source/evidence inventory. It does not authorize implementation, tests, CI, builds, APKs, migrations, backup/restore, runtime/device or PDF/print acceptance.
+
+See Evidence Traceability Register §17 for the criterion-by-criterion A1–E7 matrix, L1 mapping, U-01…U-12 admissibility snapshot, inspected blob SHAs and CI run details.
