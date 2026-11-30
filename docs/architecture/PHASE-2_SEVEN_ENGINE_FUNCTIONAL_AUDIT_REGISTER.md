@@ -6487,3 +6487,18 @@ No test command, CI run, build or runtime exercise was initiated manually during
 E7's four evidence questions are reconciled to the inspected production source, test inventory, historical/current CI records and available acceptance evidence. The previously recorded detailed functional audit and owner-approved requirements remain unchanged. Production supports basic text-question management and page reflow; the typed question model exists only as a test-local PoC; and the inspected production path does not establish the approved mixed-content/multi-image question workflow or manual/device/PDF acceptance.
 
 **Boundary:** evidence recording only. No E7 specification was rewritten; no code, schema, test source, dependency or implementation was changed or approved. No tests or builds were run manually. E7 findings are not transferable to E1–E6 or any shared system.
+
+
+## 26. Document Core Gap 3 — evidence-classification revalidation (2026-11-30)
+
+**Detailed record:** [PHASE-2_DOCUMENT_CORE_AUDIT_WORKING.md §47](PHASE-2_DOCUMENT_CORE_AUDIT_WORKING.md).
+
+- The evidence taxonomy is sufficient for roadmap classification when the Core source/test traces, lifecycle-route inventory, failure/recovery reconciliation and evidence-state rules are read together.
+- Preserve separate states for specified criteria, inspected production source, authored tests, executed test/CI results, and manual/device/PDF/print acceptance.
+- Execution claims are revision- and step-specific: historical runs, skipped steps and unfinished runs must not be promoted to current-head passing evidence.
+- A production route does not prove Core admission; a neighboring engine/shared-system result does not prove Core integration; an authored test does not prove execution or user acceptance.
+- The remaining work is the underlying L1/L2 implementation and authorized proof obligations, not another evidence-category redesign.
+
+**Gap 3 disposition: CLOSED at roadmap evidence-classification level only.** L1 remains NOT MET; L2 remains NOT MET; L3 remains NOT ASSESSABLE AS APPROVED SCOPE. No test was run or newly marked passed. No implementation or acceptance gate was waived.
+
+**Boundary:** documentation-only. No application code, schema, tests, CI, APK or runtime/device behavior was changed or executed.
