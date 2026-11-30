@@ -235,3 +235,13 @@ Following the owner's approval recorded in §13, the companion Evidence & Approv
 The governance synchronization is complete. This does not authorize implementation or verification, and it does not permit transition to Command & History. Any such work still requires separate explicit authorization.
 
 **Change boundary:** documentation-only synchronization across the named audit records.
+
+## 15. Evidence fulfillment plan reference — 2026-11-30
+
+The companion Evidence & Approval Traceability Register §15 now records the documentation-only plan for assembling and reviewing closure evidence for C-L2-A…E. It specifies gate-level evidence ownership, source/provenance and revision controls, missing proof, acceptance conditions, dependency order and the project-owner closure decision point.
+
+This is evidence-governance planning only. It does not authorize implementation, technical-contract finalization, tests, CI, builds, APKs, migrations, backup/restore, runtime/device or PDF/print acceptance. Any such activity requires separate explicit authorization.
+
+**Disposition unchanged:** C-L2-A…E are **APPROVED — SCOPE BOUNDARY ONLY**, all remain OPEN; Document Core remains OPEN (L1 NOT MET; L2 NOT MET; L3 NOT ASSESSABLE AS APPROVED SCOPE). No proposed requirement is promoted, and no transition to Command & History is permitted.
+
+**Change boundary:** documentation-only cross-reference.
