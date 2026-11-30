@@ -82,6 +82,7 @@ The following is the initial extraction from the comprehensive audit register an
 | REQ-DATA-003 | PROPOSED | Same |
 | REQ-DATA-004 | PROPOSED | Same |
 | REQ-DATA-005 | APPROVED + VERIFY | Preserve approval; verify compatibility against actual legacy data/schema |
+| REQ-DATA-006 | APPROVED – PLANNED | Preserve the approved grade-persistence requirement; trace stable question ownership, reorder safety and reliable totals; no implementation is implied |
 | REQ-LEGACY-001 | APPROVED | Preserve and trace to implementation/evidence |
 | REQ-LEGACY-002 | APPROVED | Preserve and trace to implementation/evidence |
 | REQ-LEGACY-003 | PROPOSED | Not an active mandatory requirement until approved |
@@ -1832,3 +1833,66 @@ No application code, schema, tests, CI workflow, APK or runtime/device operation
 **Result:** REQ-DATA-001…005 now have an explicit provisional primary-level mapping and criterion/test/source trace, with proposal and approval states preserved. The three approved REQ-LEGACY IDs and one proposed REQ-LEGACY ID are enumerated individually, but their exact requirement text is absent from the inspected controlling sources; therefore a defensible primary-level assignment and exact source/test trace cannot yet be completed for those four rows.
 
 **Document Core three-level audit remains OPEN.** This round does not close L1 or L2, approve L3, resolve owner policies in §§23.4/25.4, or authorize implementation. No application code, tests, CI, schema, APK or runtime operation was changed or executed.
+
+### 27.6 Authoritative requirement-source recovery and corrective trace (2026-11-30)
+
+**Source recovered:** `REQUIREMENTS_SPEC_v1.2.md`, title “وثيقة المتطلبات الرسمية”, explicitly marked “الإصدار 1.2 – معتمد نهائيًا” and “معتمد نهائيًا – تحديث 1.2”. The historical repository is used as a read-only source reference; no file in that repository was changed. Exact source:
+- Repository: `Xhdkxnnd/exam-editor-pro` (historical reference only)
+- Commit: `c19c812240860829660ee26c32b1469bb970260c`
+- File: `REQUIREMENTS_SPEC_v1.2.md`
+- Blob SHA: `f2111fc2f8999d3a4c9b521140ccbfb56772cc9e`
+- Sections: §4 (REQ-DATA-001…006) and §11 (REQ-LEGACY-001…004).
+
+This recovered source resolves the missing canonical wording. It also reveals that the initial §3 extraction omitted **REQ-DATA-006**, an approved planned requirement. The §3 register is corrected above. This is a documentation correction; it does not approve new scope because REQ-DATA-006 was already marked APPROVED–PLANNED in the official v1.2 specification.
+
+**Authority qualification:** the current seven-engine register §14.7.1 contains only the preliminary REQ-DATA-001…005 crosswalk and §14.10.3 explicitly preserves the PROPOSED state of REQ-DATA-001…004. No later superseding approval for DATA-001…004 was found in the current controlling register sections inspected. Accordingly, their PROPOSED state is retained. REQ-DATA-005 remains APPROVED + VERIFY. REQ-DATA-006 is APPROVED–PLANNED in the recovered official specification; its omission from the current working ledger and preliminary crosswalk is an extraction omission, not evidence of rejection.
+
+#### 27.6.1 Canonical wording and Core-level primary assignment
+
+The “primary level” below means the primary level of the **Document Core contribution only**. System-wide legacy requirements can span all engines and cannot be declared fully satisfied by Document Core alone.
+
+| Requirement | Canonical requirement from official v1.2 source | Official status | Core primary level | §26 criteria / dependencies | Reason for placement |
+|---|---|---|---|---|---|
+| REQ-DATA-001 | “اعتماد نموذج مستند مركزي مستقل عن محرك PDF، يمثل المصدر الأساسي لمعلومات الامتحان.” | PROPOSED | L1 | DC-L1-01, DC-L1-03, DC-L1-06; output dependency DC-L2-19 | A canonical root independent of PDF is the minimum Core foundation; semantic output consistency is completed at L2. |
+| REQ-DATA-002 | The model must support Document, Page, Question, Element, Asset, Style, Template and Font entities, with the initial relationship Document → Pages → Questions → Elements and page-level independent elements where needed. | PROPOSED | L2 | DC-L2-01…04, DC-L2-07, DC-L2-08; minimum identity dependency DC-L1-02 | The complete entity graph, typed domain payloads, stable semantic relationships and E6 asset references are L2 capabilities. |
+| REQ-DATA-003 | “يجب أن يمتلك كل مستند وصفحة وسؤال وعنصر معرفًا مستقرًا. تغيير ترتيب السؤال لا يغير هويته ولا يقطع علاقته بصوره أو تنسيقاته أو محتواه.” | PROPOSED | L1 | DC-L1-02, DC-L1-05; extended DC-L2-02…06, DC-L2-09 | L1 establishes the minimum identity baseline for Document/Page/Element. Stable logical Question/Part identity, fragment ownership, independent ordering and grade continuity are completed in L2. |
+| REQ-DATA-004 | Formatting properties must be stored in the data model, including font type/size, color, alignment, direction, spacing, size, position, image properties and mathematical properties. | PROPOSED | L2 | DC-L1-06, DC-L1-08; complete contracts DC-L2-01, DC-L2-07, DC-L2-19 | L1 safely serializes a supported discriminated payload; L2 must persist the full typed cross-engine formatting/content contract and preserve it through output. |
+| REQ-DATA-005 | Preserve the ability to read old exams; new JSON properties may be added while retaining old-data compatibility; inspect the actual schema before selecting migration; do not assume one table per new property is required. | APPROVED + VERIFY | L1 | DC-L1-08, DC-L1-09, DC-L1-12, DC-L1-14; extended DC-L2-12, DC-L2-13, DC-L2-17 | L1 requires safe version separation and non-destructive legacy admission. L2 supplies the migration chain, authentic corpus and restore-integrity coverage. |
+| REQ-DATA-006 | Persist teacher-entered question grades with the exam and restore them on reopen; bind each grade to its intended question so reorder does not break the association; persist or reliably recalculate totals so displayed and derived totals cannot diverge. | APPROVED – PLANNED | L2 | DC-L1-08, DC-L1-14; DC-L2-03, DC-L2-05, DC-L2-06, DC-L2-09, DC-L2-13, DC-L2-19, DC-L2-20 | Basic serialization/save-reopen is an L1 prerequisite, but the defining requirement is stable semantic grade ownership through reorder and lifecycle operations, which is explicitly L2. |
+| REQ-LEGACY-001 | “يجب المحافظة على جميع الوظائف التي يقدمها التطبيق القديم.” | APPROVED | L2 — Core contribution only | DC-L1-12, DC-L1-14; DC-L2-01, DC-L2-09, DC-L2-12, DC-L2-13, DC-L2-20 | This is a system-wide parity requirement, not a Core-only feature. The Core contribution is preservation of document semantics/data and lifecycle compatibility; full functional parity requires E1–E7 traceability. |
+| REQ-LEGACY-002 | Create a traceability matrix linking each old-app function to its new-app implementation, responsible file, proof test and compatibility status. | APPROVED | L2 — Core contribution only | DC-L1-14; DC-L2-13, DC-L2-20 | A complete function-to-source-to-test-to-status matrix is a cross-engine completeness activity. Core can supply its rows but cannot close the whole-app requirement. |
+| REQ-LEGACY-003 | Support reading and gradually migrating old data while preserving original copies and data integrity. | PROPOSED | L2 | DC-L1-12; DC-L2-12, DC-L2-13, DC-L2-17, DC-L2-19 | The Core contribution requires explicit versioned migration, authentic legacy shapes and safe restore. Its PROPOSED status remains unchanged; mapping does not promote it. |
+| REQ-LEGACY-004 | “أي إصدار جديد يجب ألا يسقط وظيفة موجودة سابقًا دون موافقة صريحة.” | APPROVED | L2 — Core contribution only | DC-L1-12, DC-L1-14; DC-L2-13, DC-L2-17, DC-L2-20 | The system-wide no-regression guarantee needs complete release-scope regression evidence. Core contributes preservation of data, identity and restore behavior; it cannot certify all legacy functions alone. |
+
+#### 27.6.2 Corrected source and test evidence for REQ-DATA-006
+
+- The active `phase-2-engine-map` audit inventory records no production `questionGrades` symbol in its 19-file `lib/` scan. The active model still lacks a first-class Grade Record/owner entity; the available question grouping is optional `questionGroupId`, and side-label fields remain text.
+- The main-branch handoff `docs/grades-investigation-document-core-handoff.md` documents the historical `List<int?> questionGrades` positional representation in `ExamSheetSettings`, serialized as `question_grades`, plus the separate text representations `sideLabelLeft`/`sideLabelRight`. It records that deletion did not update the positional list and that reordering/reflow can break correspondence. This is historical/main-branch evidence and must not be misreported as an active symbol in the phase-2 branch.
+- The same handoff records that legacy `sideLabelLeft` values must not all be coerced to numbers: they can be arbitrary historical text. It also requires preservation of the complete positional list including nulls and preservation of raw side-label strings until their ownership can be proven.
+- Existing generic document serializer and SQLite tests are not sufficient proof of REQ-DATA-006. No executed grade-owner/reorder/migration test evidence is available in this audit. DC-L2-T02, T07, T08, T13, T14 and T19 are acceptance specifications only, not executed tests.
+
+**REQ-DATA-006 disposition:** approved requirement, not implemented/verified to the required semantic ownership standard in the inspected phase-2 source. The positional historical representation is migration input only; no automatic index-based reassignment is justified.
+
+#### 27.6.3 Corrected legacy requirement traceability and boundaries
+
+The canonical wording is now available, so the previous “source text required / unassigned” classification for all four REQ-LEGACY rows is superseded. However, these requirements are system-wide. The L2 assignment above is the primary **Core contribution** classification, not a claim that the whole requirement is owned or closed by Document Core.
+
+- REQ-LEGACY-001 requires the full old-application function inventory and E1–E7 parity trace; Document Core alone cannot prove “all functions”.
+- REQ-LEGACY-002 explicitly requires the function → new implementation → responsible file → proof test → compatibility-status matrix. The current Core audit has not completed the equivalent whole-product matrix.
+- REQ-LEGACY-003 remains PROPOSED and is not a mandatory gate unless separately approved. Its candidate Core mapping does not change that.
+- REQ-LEGACY-004 is an approved no-regression rule. Core must preserve document data and semantic behavior, but engine-level regression evidence remains owned by the corresponding engine and shared-system tests.
+
+#### 27.6.4 Corrected omission/duplication review
+
+1. **REQ-DATA-006 was omitted from the original §3 extraction and §27.1–§27.2 matrix.** It is now added to §3 and explicitly traced here. This is a confirmed omission correction.
+2. **REQ-DATA-006 is not a duplicate of REQ-DATA-003 or the flexible grading-engine decision.** DATA-003 is a proposed general identity requirement; DATA-006 is an approved planned data-persistence and grade-owner requirement. The flexible grading decision defines supported grading behavior, while DATA-006 requires persistence and identity continuity for the teacher-entered question grades. Their scopes overlap by dependency, not duplication.
+3. **REQ-LEGACY-001 and REQ-LEGACY-004 overlap but are not identical.** LEGACY-001 is affirmative preservation of all old functions; LEGACY-004 is a release-to-release no-regression constraint absent explicit approval. Both need evidence, but the second is a continuing change-control rule.
+4. **REQ-LEGACY-002 is a verification/traceability mechanism, not another feature-parity requirement.** It supplies the evidence matrix needed to demonstrate LEGACY-001/004.
+5. **REQ-LEGACY-003 remains proposed.** Its mapping is recorded for completeness only and does not create an implementation or acceptance obligation.
+6. **No L3 assignment is made.** The source requirements do not approve the proposed L3 maturity scope in §26.4.
+
+#### 27.6.5 Corrected round disposition
+
+The source-text blocker for REQ-LEGACY-001…004 is closed by recovering the official v1.2 source. The initial omission of REQ-DATA-006 is corrected in §3 and traced here. The remaining blockers are no longer missing requirement text; they are evidence and scope boundaries: complete whole-app legacy function traceability, requirement-to-source/test mapping, authentic legacy database/backup samples, grade-owner migration evidence, owner decisions in §§23.4/25.4, and owner approval of L3.
+
+**Document Core remains OPEN.** L1 and L2 remain NOT MET; L3 remains NOT ASSESSABLE AS APPROVED SCOPE. No owner policy was decided here. No application code, tests, CI, schema, APK or runtime operation was changed or executed.
