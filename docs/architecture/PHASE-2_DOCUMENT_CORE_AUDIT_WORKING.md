@@ -1555,3 +1555,211 @@ The §23 direction has no fundamental conflict with the seven-engine ownership m
 The next gate is owner review of the unresolved policies in §25.4 together with §23.4. After that review, the Document Core contract can be consolidated without accidentally converting an engineering recommendation into a product decision.
 
 No application code, schema, tests, CI, APK or runtime verification was changed or performed.
+
+
+---
+
+## 26. Document Core — expanded three-level capability and acceptance framework (2026-11-30)
+
+**Status:** Expanded audit specification for owner review. This section replaces the brevity of the initial level summary in §4 for detailed audit planning; it does not silently approve proposed requirements, authorize implementation, or claim test execution. The comprehensive register remains the controlling record. Level boundaries follow the provisional shared-system vocabulary in register §14.7: L1 minimum integrated foundation, L2 complete foundational/release-scope capability, L3 production maturity and future readiness.
+
+### 26.1 Level separation and cumulative rules
+
+| Level | Purpose | What it proves | What it does not prove |
+|---|---|---|---|
+| **L1 — Minimum Integrated Foundation** | Establish one safe canonical document lifecycle for the minimum supported document workflow | A document can be constructed/read, validated, accepted, saved, reopened and rejected deterministically through one authority without bypasses or silent corruption | Complete E1–E7 domain coverage, full historical migration, advanced recovery or scale maturity |
+| **L2 — Complete Foundational Core** | Complete the canonical model and lifecycle across all approved release-one domains and operations | Stable semantic identity, typed cross-engine content, reference integrity, versioned migrations, import/restore/reflow lifecycle and recoverable persistence are specified and verified end-to-end | Unapproved product features, collaboration, cloud sync or speculative future capabilities |
+| **L3 — Production Maturity and Future Readiness** | Demonstrate operational robustness, diagnosability, safe evolution and measured behavior at production scale | Core remains diagnosable, recoverable, performant and safely extensible under defined stress/failure/version scenarios | Any new user-facing feature merely because it is technically possible |
+
+Levels are cumulative: L2 includes all applicable L1 guarantees; L3 includes the accepted L1/L2 contract plus separately approved maturity criteria. A level cannot be passed by counting documents, classes or authored tests. Each criterion needs a defined owner, source/contract, acceptance evidence and status. A criterion that is only proposed remains proposed even if its technical rationale is strong.
+
+### 26.2 L1 — Minimum Integrated Foundation
+
+**Objective:** establish Document Core as the only authority that accepts or rejects canonical document state, and connect the minimum supported workflow to Persistence without direct-write bypasses.
+
+#### L1 functional scope and completion criteria
+
+| ID | Required capability | Completion criterion | Current audit disposition |
+|---|---|---|---|
+| DC-L1-01 | Canonical root document envelope | Document identity, metadata, schema version, ordered page collection and document-scoped settings have one canonical representation | **Partial:** ExamDocument exists; it is a generic serializable carrier |
+| DC-L1-02 | Minimum stable identity | Document, Page and visual Element identities have explicit type, uniqueness scope, requiredness and reference rules; page identity is independent of page index | **Not met:** Page ID absent; Element ID exists; Question is not first-class |
+| DC-L1-03 | Canonical construction/deserialization boundary | New, opened and deserialized documents enter the same Core validation/admission path before becoming active canonical state | **Not evidenced:** constructors/fromMap and editor paths do not show a Core admission service |
+| DC-L1-04 | Sole mutation acceptance | Every production mutation source submits a candidate to one Core validate/accept/reject boundary; no editor/import/restore path can commit around it | **Not met:** direct editor, new-document, legacy-import and backup-restore saves were traced |
+| DC-L1-05 | Minimum invariant catalogue | Required fields, identity uniqueness, valid page membership, finite geometry, positive dimensions, supported discriminators and basic reference integrity have deterministic rules | **Not met:** no central validator found in inspected source |
+| DC-L1-06 | Safe typed-content admission | Unknown/unsupported content cannot be silently mistaken for another type; the minimum envelope has explicit discriminator and payload version or a safe opaque-preservation rule | **Not met:** generic string type/content model |
+| DC-L1-07 | Coordinate compatibility baseline | Coordinate unit, origin, axes, precision, bounds and legacy defaults are explicit; existing page dimensions are not silently reinterpreted | **Open:** 595×842 defaults and custom/fractional legacy values require an approved compatibility contract |
+| DC-L1-08 | Deterministic serialization | Accepted state serializes and deserializes deterministically; malformed or unsupported input has defined reject/preserve behavior | **Partial:** toMap/fromMap exist; deterministic invalid-input behavior and Core acceptance are not evidenced |
+| DC-L1-09 | Version separation | Database schema version and document schema version have distinct definitions, compatibility responsibilities and upgrade rules | **Partial:** DB v2 and document schemaVersion 1 exist; coordinated policy is not established |
+| DC-L1-10 | Persistence hand-off | Persistence accepts only Core-accepted snapshots and reports commit failure without exposing a partially accepted state | **Not met:** current database save accepts an ExamDocument directly; no Core snapshot boundary |
+| DC-L1-11 | Minimum asset-reference safety | A document cannot be accepted with a reference that is known to be malformed or unresolved under the minimum supported asset contract | **Not met:** current path-based fields and restore flow do not show E6 AssetId/Core reference validation |
+| DC-L1-12 | Minimum compatibility preservation | Legacy fields not yet understood are preserved or rejected explicitly; no silent deletion, numeric coercion or coordinate reinterpretation | **Partial/open:** synthetic fixtures exist; authentic historical corpus is absent |
+| DC-L1-13 | Acceptance/rejection observability | Core returns structured acceptance or rejection information sufficient for callers to handle invalid candidates without mutating the prior accepted state | **Not evidenced:** no shared result contract found |
+| DC-L1-14 | Minimum evidence | Positive, negative, serialization, save/reopen and bypass-prevention tests are authored and executed against the Core boundary | **Not met:** existing model/DB tests are not Core acceptance tests; no tests were run in this audit |
+
+#### L1 minimum acceptance suite — specification only
+
+| Test ID | Scenario | Required result |
+|---|---|---|
+| DC-L1-T01 | Construct a minimum valid new document | Core accepts a canonical document with required metadata and a valid initial page |
+| DC-L1-T02 | Deserialize a valid supported document | The same canonical values and identities are reconstructed without silent reinterpretation |
+| DC-L1-T03 | Duplicate Document, Page or Element identity within the defined uniqueness scope | Core rejects the candidate with a deterministic identity error |
+| DC-L1-T04 | Missing/empty required identity or required envelope field | Core rejects or invokes an explicitly approved legacy adapter; it does not invent a semantic identity silently |
+| DC-L1-T05 | NaN/infinite coordinates, non-positive dimensions or invalid page membership | Core rejects the invalid candidate and preserves the prior accepted state |
+| DC-L1-T06 | Unsupported content discriminator or malformed typed envelope | Core rejects or preserves as an explicitly opaque compatible payload; it does not reinterpret as another domain type |
+| DC-L1-T07 | Save and reopen a Core-accepted document | All supported canonical values, ordering and identities round-trip exactly |
+| DC-L1-T08 | Attempt a direct editor/import/restore persistence bypass | The production architecture prevents the bypass or the path is explicitly blocked pending integration |
+| DC-L1-T09 | Database schema version differs from document schema version | The correct independent migration/compatibility path is selected |
+| DC-L1-T10 | Persistence commit fails | No partially accepted canonical state is exposed; caller receives a defined failure outcome |
+| DC-L1-T11 | Document references an invalid/missing asset | Core rejects or applies the explicitly approved missing-asset state; it never silently drops the reference |
+| DC-L1-T12 | Open and save a supported legacy-shaped document | Recoverable values remain unchanged and unknown values are preserved or explicitly rejected |
+
+**L1 exit gate:** all applicable DC-L1 criteria have an approved contract; all production mutation/read admission and persistence paths are inventoried; every mutation reaches one Core authority; required positive/negative tests are authored and executed; supported legacy behavior has representative fixtures. Until then L1 remains **NOT MET**.
+
+### 26.3 L2 — Complete Foundational Core
+
+**Objective:** establish complete identity, typed-content, cross-engine reference and lifecycle integrity for the approved release-one scope across E1–E7 and the shared systems.
+
+#### L2 functional scope and completion criteria
+
+| ID | Required capability | Completion criterion | Current audit disposition |
+|---|---|---|---|
+| DC-L2-01 | Complete typed domain envelopes | Approved versioned payload contracts exist for all in-scope E1–E7 document content; Core validates envelope integrity without taking over domain semantics | **Not met:** generic ExamElement payload remains |
+| DC-L2-02 | Stable Page identity/order | Every page has a stable identity and explicit logical order independent of array index and page rendering position | **Not met:** Page has no ID; order is array position |
+| DC-L2-03 | Stable logical Question identity | Each logical question has a stable ID independent of fragment, page, y-coordinate, list index and display number | **Not met:** questionGroupId is optional metadata, not a first-class entity |
+| DC-L2-04 | Logical Part hierarchy | Semantic parts have stable IDs, explicit parent/owner relationships and independent order; formatting-only fragments are not misclassified as parts | **Not met/open:** no Part model; product question-type contract must define semantic boundary |
+| DC-L2-05 | Fragment ownership and continuity | Each visual fragment resolves to exactly one semantic owner and page; reflow/regeneration cannot change question/part identity or grade ownership | **Not met:** segment metadata exists, but complete ownership and production lifecycle are absent |
+| DC-L2-06 | Explicit semantic ordering | Page, question and part order have independent authoritative representations; layout coordinates and display numbering are projections | **Not met:** current order derives from page-array traversal and y-coordinate |
+| DC-L2-07 | Cross-domain reference integrity | Core validates all document-local relationships and typed references across E1–E7; domain-specific validity remains with the domain owner | **Not met:** no central graph/reference validator |
+| DC-L2-08 | E6 AssetId integration | Canonical content references stable Asset IDs; Core validates reference existence/ownership status while E6 owns bytes, metadata, variants and physical lifecycle | **Not met:** path-based references; no complete AssetId integration evidenced |
+| DC-L2-09 | Question/Part grade ownership | Marks bind to stable Question/Part owners; one canonical source of truth; optional integer-only marks and approved derived totals remain consistent through structural mutations | **Not met:** no Grade Record/owner model in current production schema; legacy positional/side-label representations need migration |
+| DC-L2-10 | Import/restore/duplicate operation contracts | Restore, restore-as-copy, replace-content, append/insert, import-as-new and duplicate have explicit identity, remapping, grade and asset-reference semantics | **Partial specification:** §20/§23 proposals exist; owner policies remain open |
+| DC-L2-11 | Reference remapping | Copy/import creates a complete old→new identity mapping and rewrites every internal reference before acceptance; no source-graph aliasing or collisions | **Not met:** embedded-project import retains source page/element/group IDs; no complete remapping |
+| DC-L2-12 | Versioned document migrations | Explicit document-schema migration chain, supported-version matrix, unknown-future-version policy, non-destructive adapters and idempotence rules exist | **Not met:** no document migration dispatch evidenced |
+| DC-L2-13 | Authentic legacy compatibility | Real anonymized database/backup/export corpus covers supported historical shapes, including legacy grade/side-label semantics and asset references | **Not met:** available legacy fixtures are synthetic |
+| DC-L2-14 | Snapshot isolation | Accepted snapshots cannot be mutated by callers after acceptance; nested collections/payloads have enforceable isolation semantics | **Not evidenced:** current model does not establish deep immutability/isolation |
+| DC-L2-15 | Atomic mutation coordination | Command & History coordinates one logical mutation; Core accepts/rejects canonical candidate; Persistence commits accepted state; E6 asset staging/reference effects have recoverable failure semantics | **Not met:** no production command/history or cross-resource transaction boundary evidenced |
+| DC-L2-16 | Reflow integration | Page Flow consumes domain measurements and semantic order, produces fragment/page assignments, and submits a candidate through Core without altering semantic identity | **Not met:** current question-only reflow is not a cross-engine canonical flow |
+| DC-L2-17 | Restore and recovery integrity | Backup restore and embedded-project import validate document and asset graph, resolve conflicts according to owner policy, and recover safely from partial failure | **Not met:** assets are written before document save without observed encompassing transaction/rollback |
+| DC-L2-18 | Delete/retention integrity | Delete semantics cover semantic owners, parts, fragments, grade records, asset references and history without orphaning or silent reassignment | **Open/not met:** owner retention policy and E6/history contracts unresolved |
+| DC-L2-19 | PDF/output consistency | PDF & Print consumes accepted canonical content and resolved assets; numbering, text and semantic ownership match canonical state | **Not met:** current raster/fixed-A4 path does not establish semantic renderer parity |
+| DC-L2-20 | Full release-scope acceptance evidence | Cross-engine tests cover create/edit/reorder/move/reflow/delete/import/restore/duplicate/migration/save-reopen and failure recovery | **Not met:** specified cases exist in fragments (e.g. E7-CORE-T01…T08) but no complete executed Core suite |
+
+#### L2 acceptance suite — specification only
+
+| Test ID | Scenario | Required result |
+|---|---|---|
+| DC-L2-T01 | Create/edit a logical question and its semantic parts | Stable IDs and parent-child links are assigned and retained through edit/save/reopen |
+| DC-L2-T02 | Reorder questions and parts | Only semantic order changes; IDs, parent links and grade owners remain unchanged |
+| DC-L2-T03 | Move a question/part across pages | Semantic identities and all owned data remain unchanged; page/fragment links update correctly |
+| DC-L2-T04 | Reflow a long question into multiple visual fragments/pages | Fragments resolve to the same logical owner; no new Question/Part or grade transfer is introduced by layout |
+| DC-L2-T05 | Regenerate visual fragments | All external semantic references are preserved or explicitly remapped; logical owners remain stable |
+| DC-L2-T06 | Attach multiple images/assets to one question and reorder/position them | Every relation points to a stable E6 Asset ID; image order/placement follows the E7 content relation; bytes remain E6-owned |
+| DC-L2-T07 | Create and edit question-level and part-level integer marks | Each mark resolves to exactly one semantic owner and follows the approved question/part grading mode |
+| DC-L2-T08 | Calculate section/exam totals with excluded and unset marks | Totals derive only from accepted grade data and the approved integer-only calculation rules |
+| DC-L2-T09 | Duplicate a question/document | All copied semantic IDs and grade-record IDs are new; copied/reset values follow the owner-approved policy; no source references leak |
+| DC-L2-T10 | Import pages/questions into an existing document | Destination Document ID is preserved; imported document-local identities are remapped; references remain closed |
+| DC-L2-T11 | Restore a backup with matching Document ID | Explicit conflict policy is followed; the resulting document and asset graph are internally consistent |
+| DC-L2-T12 | Restore/import with missing, corrupt or duplicate assets/IDs | The operation rejects or recovers according to the approved policy; no partial accepted graph or silent reference loss |
+| DC-L2-T13 | Migrate every supported historical document version | All recoverable fields and relationships are preserved; unknown fields follow the approved opaque-preservation/rejection rule |
+| DC-L2-T14 | Repeat migration/open/save multiple times | Migration is idempotent; no duplicated entities, changed IDs or shifted grade associations |
+| DC-L2-T15 | Mutate a caller-owned object after Core acceptance | Accepted snapshot remains unchanged |
+| DC-L2-T16 | Fail during asset staging, Core acceptance or Persistence commit | The operation leaves a defined recoverable state; no accepted dangling asset reference or half-imported document |
+| DC-L2-T17 | Delete a Question/Part with dependent grades, fragments and assets | Approved deletion/retention rules are applied; no orphan or reassigned semantic data remains |
+| DC-L2-T18 | Export accepted document to PDF and compare semantic content/order | PDF output reflects accepted text, question hierarchy, numbering, marks and resolved assets |
+| DC-L2-T19 | Open/save a legacy document with positional grade list and side labels | Legacy values are preserved and mapped only where ownership is provable; no positional guessing |
+| DC-L2-T20 | Reject stale or conflicting cross-engine mutation | Prior accepted state remains unchanged and the caller receives a deterministic conflict/rejection result |
+
+**L2 exit gate:** all approved release-one E1–E7 payloads and relationships have stable contracts; all applicable DC-L1 and DC-L2 invariants are implemented and verified; authentic migration evidence exists; import/restore/reflow/asset/document persistence failure cases are tested; all owner policies that affect data loss or identity are decided. L2 remains **NOT MET**.
+
+### 26.4 L3 — Production Maturity and Future Readiness
+
+**Objective:** define a bounded maturity layer that hardens the accepted L1/L2 Core contract. L3 must not be used to smuggle unapproved user-facing features into release scope.
+
+The register's shared-system crosswalk marks L3 Core as not assessable because its exact acceptance budget is not separately specified. The criteria below are therefore a **proposed maturity framework**, not approved release requirements. Owner approval is required before treating any criterion as mandatory.
+
+#### Proposed L3 maturity domains
+
+| ID | Maturity domain | Proposed completion criterion | Current evidence/disposition |
+|---|---|---|---|
+| DC-L3-01 | Schema evolution governance | Published compatibility matrix, migration diagnostics, staged rollout/rollback rules and explicit support window for old/new document versions | **Not evidenced; proposal** |
+| DC-L3-02 | Recovery and integrity diagnostics | Detect malformed documents, missing assets, broken references and interrupted writes; provide actionable repair/recovery reports without silent destructive repair | **Not evidenced; proposal** |
+| DC-L3-03 | Large-document performance | Defined representative corpus and measurable load/validation/serialization/reflow latency and memory budgets | **Not specified; proposal** |
+| DC-L3-04 | Incremental validation | Safe dependency-aware validation that avoids unnecessary full-document work while preserving equivalence with full validation | **Not specified; proposal** |
+| DC-L3-05 | Observability and diagnostics | Structured error taxonomy, operation correlation IDs, migration/recovery logs and privacy-safe diagnostics sufficient to reproduce failures | **Not specified; proposal** |
+| DC-L3-06 | Fault-injection resilience | Repeatable tests for interrupted writes, process termination, storage exhaustion, corrupt payloads and asset-store failures with deterministic recovery outcomes | **Not evidenced; proposal** |
+| DC-L3-07 | Safe extension seams | New domain payload versions/engines can be introduced without bypassing Core acceptance or breaking older supported documents | **Not evidenced; proposal** |
+| DC-L3-08 | Long-term integrity audit | Tooling to scan stored documents for duplicate IDs, orphan references, unsupported versions and asset inconsistencies, with non-destructive reporting | **Not specified; proposal** |
+| DC-L3-09 | Scale and concurrency policy | Explicit document revision/conflict semantics for concurrent editors or external writers, only if such workflows are approved | **Scope not defined; do not assume collaboration is required** |
+| DC-L3-10 | Interchange/archival readiness | Versioned export/import contract and integrity manifest for long-term portability, only to the extent approved by product scope | **Scope not defined; proposal** |
+
+#### L3 acceptance suite — proposed, not approved
+
+| Test ID | Scenario | Proposed expected result |
+|---|---|---|
+| DC-L3-T01 | Open a corpus spanning every supported document schema version | Compatibility is deterministic and every unsupported version has the documented outcome |
+| DC-L3-T02 | Inject a crash at each durable commit boundary | Recovery yields either the previous accepted document or the complete new accepted document, never a partial accepted graph |
+| DC-L3-T03 | Corrupt or remove referenced asset bytes | Diagnostics identify affected Asset IDs and documents; repair does not silently rewrite semantic content |
+| DC-L3-T04 | Validate a representative very large document corpus | Agreed latency/memory budgets are met without weakening invariant coverage |
+| DC-L3-T05 | Compare incremental validation with full validation | Both produce equivalent acceptance/rejection outcomes |
+| DC-L3-T06 | Add a new domain payload version | Existing supported versions remain readable and the new payload still passes the single Core acceptance boundary |
+| DC-L3-T07 | Run integrity scan over stored documents | Duplicate IDs, orphan references and unsupported versions are reported with stable diagnostic identifiers |
+| DC-L3-T08 | Trigger repeated migration/recovery on the same corpus | Operations remain idempotent and preserve the last accepted state |
+| DC-L3-T09 | Execute approved concurrent-edit scenario, if any | Revision conflict is explicit; no last-writer-wins silent semantic overwrite occurs |
+| DC-L3-T10 | Export and re-import an archival package, if approved | Integrity manifest and identity/reference graph verify without data loss |
+
+**L3 exit gate:** the owner first approves the L3 scope and measurable budgets. Only then can criteria be marked applicable and tests authored. No L3 feature, collaboration mode, cloud sync or archival capability is approved by this proposal. Current L3 disposition remains **NOT ASSESSABLE AS APPROVED SCOPE**.
+
+### 26.5 Cross-level traceability and dependency gates
+
+| Contract area | L1 minimum | L2 complete | L3 maturity | Primary owner / dependency |
+|---|---|---|---|---|
+| Canonical document/page model | Valid envelope and identity baseline | Complete semantic graph and independent order | Evolution/diagnostic tooling | Document Core |
+| E1 page/geometry | Basic finite valid geometry and page membership | Coordinate/fragment integrity through move/reflow | Measured performance/diagnostics | E1 + Page Flow |
+| E2 text | Safe typed discriminator and compatible source | Versioned text payload, measurement/flow integration | Large-document and incremental validation | E2 + Page Flow |
+| E3 mathematics | Safe typed admission | Versioned semantic source and references | Compatibility/performance hardening | E3 |
+| E4 geometry | Safe typed admission | Geometry payload and cross-document references | Scale/diagnostic hardening | E4 |
+| E5 chemistry | Safe typed admission | Versioned chemistry structures and validation provenance | Compatibility and corpus maturity | E5 |
+| E6 assets | Minimum reference validation | Stable AssetId graph, staged/atomic lifecycle and recovery | Integrity scan and fault diagnostics | E6 + Persistence |
+| E7 questions/grades/numbering | Minimum question-safe identity admission | Stable Question/Part/order/Grade ownership and migration | Large exams, diagnostics and evolution | E7 |
+| Command & History | Mutation coordination contract | Atomic logical commands, undo/redo and import/restore | Durable history/replay policy if approved | Command & History |
+| Persistence | Accepted snapshot write/read | Schema adapters, transactions and recovery | Crash resilience and integrity diagnostics | Persistence |
+| Page Flow | Valid page placement | Cross-engine measurement/fragmentation and stable semantic owners | Incremental/large-document optimization | Page Flow |
+| PDF & Print | Consume accepted minimum content | Semantic parity and resource resolution | Performance/output diagnostics | PDF & Print |
+
+**Mandatory dependency gates before L2 closure:**
+1. E1 coordinate/page-space contract.
+2. E2–E5 typed payload and version contracts.
+3. E6 AssetId, asset staging, reference accounting and deletion/restore contract.
+4. E7 Question/Part/Grade/Numbering semantic contract.
+5. Command & History mutation/undo/redo lifecycle.
+6. Persistence accepted-snapshot, migration, transaction and recovery contract.
+7. Page Flow fragment/continuation and cross-engine measurement contract.
+8. PDF & Print canonical-state/resource-resolution contract.
+
+A missing dependency is not a reason to invent a Core-owned replacement. Core must define the admission boundary and the contract it expects from the domain owner.
+
+### 26.6 Current three-level disposition — evidence-based
+
+| Level | Status | Basis |
+|---|---|---|
+| **L1** | **NOT MET** | Basic serializable model and SQLite CRUD exist, but stable Page identity, sole Core acceptance, invariant validation, typed admission, bypass prevention and Core-to-Persistence hand-off are absent or not evidenced |
+| **L2** | **NOT MET** | Typed E1–E7 graph, stable Question/Part/Grade ownership, explicit order, AssetId integration, versioned migration, authentic legacy corpus, atomic import/restore and full cross-engine acceptance are not established |
+| **L3** | **NOT ASSESSABLE AS APPROVED SCOPE** | Shared-system register §14.7 explicitly says detailed L3 Core criteria are not separately specified; §26.4 is a proposal pending owner approval |
+
+**Important evidence distinction:** all DC-L1/DC-L2/DC-L3 test IDs in this section are acceptance-test specifications only. They are not proof of authored tests, executed tests, CI success or device verification. Existing tests and PoCs remain classified by the evidence inventory in §7 and the detailed source trace in §§14–22.
+
+### 26.7 What is still required to call the three-level audit complete
+
+1. Map every existing Core requirement ID (including REQ-DATA and REQ-LEGACY) to exactly one primary level, with cross-level dependencies explicitly noted.
+2. Resolve the approval state of REQ-DATA-001…005 and REQ-LEGACY-003 against the controlling requirements register; do not promote proposals by repetition.
+3. Reconcile each E1–E7 contract's Core hand-off and payload requirements with the level matrix above; identify any missing or contradictory requirements.
+4. Complete the requirement-to-source-to-test trace for every DC-L1/DC-L2 criterion, including exact production call sites and test paths.
+5. Separate authored test inventory from the new acceptance specifications; no test is considered executed unless a recorded run exists.
+6. Obtain authentic legacy DB/backup samples or record a precise, owner-approved limitation on the compatibility claim.
+7. Obtain owner decisions for the data-affecting policies in §§23.4 and 25.4.
+8. Obtain owner approval for the proposed L3 maturity scope before assigning L3 mandatory acceptance.
+9. Only after the above, consolidate the approved Core contract and final level dispositions into the controlling seven-engine register.
+
+**Audit result after this section:** the three levels now have a detailed provisional scope, completion criteria, acceptance-test specifications, dependency gates and a current evidence-based disposition. The overall three-level audit is still **OPEN** because requirement traceability, owner approvals, full source/test mapping and authentic legacy evidence remain incomplete.
+
+No application code, schema, tests, CI workflow, APK or runtime/device operation was changed or executed.
