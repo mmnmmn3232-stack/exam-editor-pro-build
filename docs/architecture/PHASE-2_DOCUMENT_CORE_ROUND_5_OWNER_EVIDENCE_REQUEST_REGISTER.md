@@ -382,3 +382,10 @@ This request register was adversarially reviewed and corrected in [PHASE-2_DOCUM
 ## Round 7 intake status (2026-11-30)
 
 The read-only intake result is recorded in `PHASE-2_DOCUMENT_CORE_ROUND_7_EVIDENCE_INTAKE_AND_ADJUDICATION.md`. All 13 requests remain unissued. No formal response packages were submitted. Administrative status remains **PREPARED — NOT ISSUED / NO RESPONSE WINDOW OPEN**; do not label owners as non-responsive. Pre-existing E1 CI/grade-grid artifacts are bounded supporting material only and do not satisfy the full OER-E1 or OER-PDF-01 requests. No gate closure is implied.
+
+
+## Final closure sequence disposition — Round 8 (2026-11-30)
+
+Final integrated assessment: `PHASE-2_DOCUMENT_CORE_ROUND_8_FINAL_CLOSURE_ASSESSMENT.md`.
+
+All thirteen requests remain **PREPARED — NOT ISSUED**. No owner response window was opened and no owner failure to respond is inferred. The requests remain a prepared evidence-collection instrument only; they were not dispatched under the current authorization. Round 8 has issued the final determination **DOCUMENT CORE NOT CLOSED**. The eight-round sequence is complete; no Round 9. Any later request issuance or evidence-fulfillment effort requires a separate explicit project-owner decision and scope.
