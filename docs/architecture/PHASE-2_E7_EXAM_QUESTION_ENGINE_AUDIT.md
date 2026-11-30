@@ -75,7 +75,7 @@ E7 owns the semantic structure of exams/tests and their questions.
 - Canonical question order, independent of page coordinates.
 - Question grouping, parent/child and sub-question relationships where supported.
 - Question content composition and typed content-slot relationships.
-- Question-owned ordered references to zero or more E6 assets, including multiple images for one question.
+- Question-owned ordered heterogeneous content blocks, including multiple interleaved image blocks referencing E6 assets, with E1-managed free spatial placement.
 - Question marks, per-question grading metadata and total/consistency rules.
 - Visible numbering and numbering policy, including continuation across pages.
 - Question-level authoring workflows and reusable question-template insertion semantics.
@@ -126,13 +126,16 @@ Proposed conceptual members:
 - optional parentQuestionId / child ordering for supported sub-question structures
 - canonical order key
 - question kind/type metadata, only where the selected type has defined semantics
-- content blocks/slots and their stable identities
-- ordered image-reference relations to E6 AssetIds
+- an ordered heterogeneous content sequence with stable block identities (for example text block → image block → text block → image block)
+- image blocks containing E6 AssetId references, never raw file paths
+- per-block layout/placement intent, with spatial mechanics delegated to E1
 - marks and grading metadata
 - numbering/display policy metadata where needed
 - schema version and provenance/legacy metadata
 
-A question may contain multiple image references. Each relation must preserve its own stable relation identity and explicit order. Removing/reordering a reference must not delete the underlying E6 asset if another live reference exists. Reordering questions must not mutate asset identity.
+**Owner-confirmed authoring freedom (2026-11-30):** A teacher may interleave text and images in any chosen sequence within one question (for example text → image → text → image). Images are not constrained to an attachment strip, a fixed end position, or a single fixed position in the question. In the image-editing interface, the teacher can move an image horizontally and vertically (right/left/up/down) to the desired location within the question's content area. This is an approved product decision.
+
+Each content block has stable identity and sequence position. Each image block/relation preserves its own identity and points to an E6 AssetId. Removing/reordering a relation must not delete the underlying E6 asset if another live reference exists. Reordering questions must not mutate asset identity. Exact resizing, rotation, crop, overlap/layering, snapping and boundary behavior are not approved by this decision and remain separate decisions.
 
 ### 5.3 Content and visual fragments
 
@@ -155,7 +158,9 @@ Minimum invariant:
 - Image import cancellation/failure must not leave a dangling question relation.
 - Question deletion removes its relation records only through the shared accepted change path; E6 decides whether any now-unreferenced asset can be retained or purged.
 
-Open presentation question: should images be inline at exact positions within question content, or be an ordered image group/attachment block associated with the question? The domain relation is required either way; the placement contract needs owner decision.
+**Resolved by owner:** image blocks are interleaved with text in the question content and are freely positionable horizontally and vertically. E7 owns semantic block sequence and question membership; E1 owns coordinate space, drag interaction, transforms and geometry; E6 owns AssetId identity, bytes, storage and lifecycle.
+
+Still open: resizing, rotation, crop, overlap/z-order, snapping, aspect-ratio lock, boundary constraints and exact coordinate units.
 
 ## 6. Three-level capability proposal
 
@@ -172,7 +177,7 @@ Capabilities:
 4. Stable document and logical question identities.
 5. Canonical question order independent of page y-coordinate.
 6. Basic logical question authoring/editing and preservation of legacy text questions.
-7. Question-to-E6 asset reference contract, including multiple references and deterministic ordering.
+7. Ordered heterogeneous question content blocks, including multiple interleaved image blocks referencing E6 assets; E1-managed free horizontal/vertical image placement.
 8. Logical question versus page-fragment separation.
 9. Basic question marks and deterministic total/consistency calculation, subject to the approved grading policy.
 10. Versioned save/restore round-trip through Document Core/Persistence.
@@ -183,7 +188,7 @@ L1 exit criteria:
 - New Test and Exam metadata cannot be confused and round-trips exactly.
 - Subject options are filtered by grade and invalid grade/subject pairs are rejected.
 - Duplicate display names are rejected before project creation.
-- A question with multiple image AssetIds round-trips with the same relation IDs and order.
+- A question with interleaved text/image/text/image blocks round-trips with stable block IDs, sequence and image AssetIds; image placement metadata is preserved.
 - Reflow/page continuation does not change logical question identity or canonical order.
 - Existing legacy documents load without silent data loss or semantic reinterpretation.
 - Core rejects invalid mutations without partial canonical-state changes.
@@ -267,18 +272,18 @@ All IDs below are test definitions only. They are not claimed authored or execut
 |---|---|
 | E7-L2-T01 | Teacher creates a Test through the approved grade → subject → month/year → unique-name flow. |
 | E7-L2-T02 | Teacher creates an Exam through the approved grade → subject → semester/year → unique-name flow. |
-| E7-L2-T03 | User can add multiple images to one question from gallery and camera. |
-| E7-L2-T04 | User can reorder question images and the order persists after reopening. |
-| E7-L2-T05 | User can remove one image relation without affecting other images or shared assets. |
+| E7-L2-T03 | User can interleave text and multiple images in one question, adding images from gallery and camera at chosen positions in the content sequence. |
+| E7-L2-T04 | User can move each image horizontally and vertically within the question content area; positions persist after reopening. |
+| E7-L2-T05 | User can remove one image block without affecting other blocks or shared assets. |
 | E7-L2-T06 | Cancelled/failed image import leaves no dangling relation or partial question mutation. |
-| E7-L2-T07 | Question duplicate/copy follows explicit question-ID and asset-reference copy rules. |
+| E7-L2-T07 | Question duplicate/copy follows explicit block-ID, question-ID and asset-reference copy rules. |
 | E7-L2-T08 | Question reorder updates visible numbering deterministically across pages. |
 | E7-L2-T09 | Question marks and totals remain consistent after add/edit/delete/reorder. |
 | E7-L2-T10 | Supported parent/sub-question ordering is preserved through save/reopen. |
-| E7-L2-T11 | Reflow after a long text or image change preserves all logical question content and relations. |
+| E7-L2-T11 | Reflow after a long text or image change preserves all logical question content, block sequence and image placement intent. |
 | E7-L2-T12 | Undo/redo restores question content, order, marks and image relations atomically. |
-| E7-L2-T13 | Backup/restore round-trip preserves question IDs, image AssetIds and relation order. |
-| E7-L2-T14 | PDF output preserves approved question/image order and does not rasterize from editor viewport as canonical source. |
+| E7-L2-T13 | Backup/restore round-trip preserves question IDs, mixed block IDs, image AssetIds and sequence/placement metadata. |
+| E7-L2-T14 | PDF output preserves approved question/content sequence and image placement without using editor viewport pixels as canonical source. |
 | E7-L2-T15 | Project deletion/restore follows 30-day policy and never deletes exported PDF files. |
 | E7-L2-T16 | Core question authoring and image management work offline. |
 
@@ -326,8 +331,8 @@ Parallelizable audit/design work: question-kind inventory, grade/subject catalog
 The audit deliberately leaves these unresolved:
 
 1. Exact supported question-kind taxonomy for Release 1. The existing text template list is not proof of typed question schemas.
-2. Whether question images are inline at explicit content positions or grouped attachments displayed in a defined region.
-3. Whether image order is manually reorderable and whether a question can interleave text and images multiple times.
+2. Exact heterogeneous block serialization and content-sequence mutation protocol for interleaved text and images.
+3. Image overlap/z-order, snapping, aspect-ratio and content-boundary behavior for freely positioned images.
 4. Maximum image count per question, if any; no limit is assumed in this draft.
 5. Whether images may be shared between questions or are copied by default; coordinate with E6's asset reference/copy rules.
 6. Whether a question can have multiple nested sub-question levels, and which question types require them.
@@ -344,12 +349,13 @@ The audit deliberately leaves these unresolved:
 ## 10. Risks and audit findings
 
 - **High — model mismatch:** current generic page-element model is not sufficient by itself to express all approved E7 semantics safely.
-- **High — image ownership gap:** generic page images do not establish question-owned multi-image relations.
+- **High — image ownership gap:** generic page images do not establish question-owned mixed text/image blocks with stable relations and editable placement.
 - **High — metadata gap:** current creation UI/model do not implement the owner-approved Test/Exam metadata workflow.
 - **High — ordering/reflow coupling:** deriving logical order from y-coordinates risks changing semantics when pages reflow.
 - **High — legacy compatibility:** migration must preserve existing documents and questionGroupId fragment semantics.
 - **Medium — marks ambiguity:** integer-only questionGrades keyed by visible order are fragile under reorder and do not yet define the full grading model.
 - **Medium — question taxonomy ambiguity:** text templates must not be treated as typed question capabilities without owner-approved semantics.
+- **High — cross-engine placement contract:** free image movement is owner-approved, but E1 coordinate/transform ownership and page-flow reflow behavior must be specified so moving an image does not corrupt E7 semantic block sequence.
 - **Medium — output fidelity:** current PDF export path inspected captures page widgets as raster images; E7 output contract must coordinate with PDF & Print and must not treat editor pixels as canonical question data.
 
 ## 11. Proposed audit disposition and closure gate
