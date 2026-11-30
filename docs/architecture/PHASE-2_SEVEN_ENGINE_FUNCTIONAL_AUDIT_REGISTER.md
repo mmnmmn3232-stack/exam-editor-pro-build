@@ -3317,6 +3317,87 @@ This review does not approve an implementation order or authorize production cod
 - E6's L1/L2/L3 allocation is **owner-approved at specification level** as recorded in §9.11.9. The functional/specification audit is not declared closed by that approval alone: the test mapping and remaining decision dispositions must still be checked and recorded. Production implementation and release acceptance remain separate gates.
 
 
+
+### 9.11.10 Requirement-to-test traceability and evidence classes — 2026-11-30
+
+**Purpose and status:** This is the controlling specification-level traceability matrix for the approved L1/L2/L3 allocation. It maps each capability row and exit-gate obligation in §§9.11.2–9.11.4 to the acceptance-test IDs in §9.7, including supplemental tests added below. A mapped test is a required specification, not evidence that a test has been authored or executed.
+
+**Evidence vocabulary used below:**
+- **C — Contract/schema evidence:** approved versioned interface, invariant, schema or decision record.
+- **F — Executable fixture evidence:** deterministic automated test and fixture corpus; authored and executed status must be recorded separately.
+- **A — Android evidence:** actual supported Android versions/devices, picker/storage permissions and lifecycle.
+- **B — Backup/restore evidence:** real package export and restore, stable IDs/bytes/hash verification and rollback.
+- **O — Output evidence:** preview/PDF comparison and, where required, physical-print comparison.
+- **R — Recovery/fault evidence:** injected interruption/failure and verified recovery/idempotency.
+- **P — Performance/compatibility evidence:** measured workload and named device/OS matrix.
+- **X — Cross-engine integration evidence:** verified contracts and end-to-end behavior across the named owners.
+
+#### A. L1 criterion-to-test map
+
+| §9.11.2 capability / exit obligation | Primary acceptance IDs | Required evidence class and closure interpretation |
+|---|---|---|
+| Identity and catalog: stable immutable ID, metadata, ID/path/URI/hash separation, duplicate-byte distinction | E6-L1-T05…T07, T15 | C + F; stable identity and duplicate-byte behavior are distinct from checksum integrity |
+| Intake: gallery, camera, file, cancellation and lost-picker recovery | E6-L1-T01…T02, T16 | A + F + R; each source and interrupted activity path must be exercised |
+| Validation: signature/type, readability, size, dimensions, decode and malformed input | E6-L1-T03, T16 | F + A; corpus includes valid, unsupported, corrupt, truncated and over-limit cases |
+| Managed storage: import-by-copy, opaque key, staged verified write, durability and source independence | E6-L1-T04…T05, T16 | F + R + A; source deletion/move and app restart/cache cleanup must not invalidate managed bytes |
+| Resolution: available/missing/corrupt states and recoverable consumer behavior | E6-L1-T09, T17 | F + X; all states are distinct and non-crashing |
+| References: typed stable references, multiple assets, active-reference protection | E6-L1-T07…T09, T18 | C + F + X; E6 permits multiple references but E7 alone decides question cardinality/order |
+| Mutation safety: canonical Document Core admission, cancellation, rollback, undo/redo retention | E6-L1-T12, T14, T18 | C + F + R + X; no committed dangling reference or loss of bytes needed by history |
+| Basic lifecycle: trash, restore, manual permanent deletion, 30-day expiry, no purge while referenced/in-flight | E6-L1-T08, T18…T20 | C + F + R; expiry, restore and manual purge are independently tested; shared/in-flight bytes are protected |
+| Minimum portability: actual export/restore round-trip of referenced managed bytes and IDs into a clean destination | E6-L1-T10…T12, T15, T19 | B + F + R; must restore bytes and stable IDs and verify hashes; DB-only or manifest-only backup is insufficient |
+| Offline and ownership: local resolution offline and all cross-engine authorities respected | E6-L1-T13…T14, T18 | X + F + A; E1/E7/Core/History/Persistence/Backup & Restore/PDF & Print contracts are reviewed and exercised on the minimum path |
+
+**L1 exit rule:** Every row above requires its listed evidence classes. C/F evidence alone cannot substitute for A or B where those classes are explicitly required. L1 is not closed by a test description, mock filesystem, in-memory registry or APK build.
+
+#### B. L2 criterion-to-test map
+
+| §9.11.3 capability / exit obligation | Primary acceptance IDs | Required evidence class and closure interpretation |
+|---|---|---|
+| Complete acquisition across supported Android versions and picker recovery | E6-L1-T01…T03, T16; E6-L2-T09 | A + F + R; representative version/device matrix |
+| All release-one categories: question/page images, custom branding and PDF-derived page-image resources | E6-L2-T07, T11 | C + F + B + X; bundled app resources remain outside the user asset catalog |
+| E7 multi-image question integration and preservation across movement/reorder/copy/restore | E6-L2-T03, T05…T07 | C + F + X; E7 defines count/order/grouping, E6 preserves every accepted reference |
+| Approved-scope image replacement/editing and original/derived integrity | E6-L2-T01…T04, T12 | C + F + O; only explicitly approved release-one pixel operations are mandatory; no professional editor is implied |
+| Shared-reference lifecycle, undo/redo, orphan/missing/corrupt handling | E6-L1-T08…T09, T14, T18, T20; E6-L2-T03, T06 | F + R + X; removing one relation must not delete bytes still referenced or retained by history |
+| Complete portability for every approved release-one asset category | E6-L1-T10…T12, T15, T19; E6-L2-T07, T11 | B + F + R; manifest, duplicate-name safety, corruption detection, relink/repair and rollback |
+| Preview/PDF/print fidelity and bounded memory | E6-L2-T08…T09, T11 | O + P + X; E6 supplies bytes, PDF & Print owns composition/output |
+| Offline save/reopen/replacement/restore/output resource resolution | E6-L1-T13, T18; E6-L2-T10 | F + A + X; no live network dependency after required resources are installed |
+| Release evidence and exit gate | All applicable E6-L1 and E6-L2 tests | CI execution plus separate A/B/O evidence; no critical/high-severity data-loss or corruption defect; generic CI/APK build is insufficient |
+
+#### C. L3 criterion-to-test map
+
+| §9.11.4 production-maturity area | Primary acceptance IDs | Required evidence class |
+|---|---|---|
+| Performance and scale | E6-L3-T01 | P; named devices, representative document/asset corpus, CPU/memory/latency/storage measurements |
+| Reliability and interrupted operations | E6-L3-T02…T03 | R + F; process death, disk-full, permission loss and partial-write injection |
+| Compatibility | E6-L3-T07 | A + P; named Android/API/OEM matrix |
+| Migration | E6-L3-T04 | C + F + R; versioned legacy fixtures and non-destructive results |
+| Integrity and repair | E6-L3-T06 | F + R; checksum mismatch, missing/corrupt bytes and deterministic repair/relink |
+| Lifecycle concurrency | E6-L3-T05 | F + R; concurrent reference, history, backup, restore, expiry and cleanup races |
+| Output maturity | E6-L3-T01, T06 plus E6-L2-T08, T11 | O + P; visual regression and physical-print evidence where the supported output path requires it |
+| Supportability/privacy-safe diagnostics | E6-L3-T06…T07 | F + A; actionable states without leaking private paths or asset contents |
+
+#### D. Supplemental acceptance IDs required by the accepted contract and owner safeguards
+
+The original E6-L1/L2 test lists did not independently isolate every lifecycle and archive-safety invariant in the accepted contract. The following IDs extend the existing suites; they are specified now and are **not authored or executed evidence**.
+
+| Test ID | Level | Scenario and required expected result |
+|---|---|---|
+| E6-L1-T15 | L1 | Export a real backup package containing a referenced managed asset; restore it into a clean destination; preserve Asset ID and verify exact byte length and SHA-256 before document references are committed |
+| E6-L1-T16 | L1 | Exercise gallery, camera and file intake with cancellation, permission denial, truncated input and process/activity interruption; recover or report each outcome exactly once without dangling references |
+| E6-L1-T17 | L1 | Resolve available, missing and corrupt assets through the common resolver; consumers receive distinct typed outcomes and recoverable non-crashing behavior |
+| E6-L1-T18 | L1 | Attempt deletion/purge while live references, undo/redo history, import/export/backup/restore or recovery journal entries exist; deletion is blocked or safely deferred |
+| E6-L1-T19 | L1 | Validate backup manifest version, IDs, required metadata, sizes, hashes, reference closure and archive paths; reject zip-slip/path traversal and malformed or incomplete packages before promotion |
+| E6-L1-T20 | L1 | Exercise soft delete, restore, manual permanent deletion and automatic expiry at the 30-day boundary; verify idempotent cleanup, UTC expiry handling and no removal of shared/in-flight assets |
+| E6-L2-T11 | L2 | Round-trip every approved release-one asset category, including custom branding and PDF-derived page images; verify source-PDF/derived-resource relationship and ensure no unnecessary duplicate bytes are stored |
+| E6-L2-T12 | L2 | Verify only owner-approved image-edit operations are exposed; original bytes remain recoverable and each derived variant has explicit identity/provenance; no unapproved professional-editor scope is assumed |
+
+**Supplemental-suite rule:** E6-L1-T15…T20 are mandatory for L1 closure; E6-L2-T11…T12 are mandatory for L2 closure. If a scenario is covered by an existing test, the execution record may link both IDs to the same fixture only if it proves every stated assertion. No ID is marked authored, executed, passed or device-verified by this specification.
+
+#### E. Evidence ledger requirements
+
+For each test ID, the future evidence ledger must record: requirement row(s), test source/path and fixture identity, status (specified / authored / CI-executed / manually verified / Android-device verified / backup-restore verified / PDF verified / physical-print verified), repository commit, workflow/run/job where applicable, device and OS, exact result, artifact or report reference, known limitations, reviewer and date. A single aggregate “passed” label is prohibited when only some evidence classes ran.
+
+
 ### 9.11.9 Owner approval and binding scope safeguards — 2026-11-30
 
 **Owner decision:** The owner explicitly approved the recommended E6 L1/L2/L3 allocation in §§9.11.2–9.11.4 on 2026-11-30. The approved allocation is recorded as follows:
