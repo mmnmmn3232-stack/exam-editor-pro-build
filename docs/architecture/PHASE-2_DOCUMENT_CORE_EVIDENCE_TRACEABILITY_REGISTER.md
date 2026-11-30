@@ -1,0 +1,139 @@
+# Phase 2 — Document Core Evidence & Approval Traceability Register
+
+**Record type:** Governance / evidence traceability  
+**Date:** 2026-11-30  
+**Branch:** `phase-2-engine-map`  
+**Baseline HEAD before this record:** `393054fba88aac9417e6f4702dd72707cee33776`  
+**Overall disposition:** Document Core **OPEN** — L1 **NOT MET** / L2 **NOT MET** / L3 **NOT ASSESSABLE AS APPROVED SCOPE**
+
+## 1. Purpose and control rules
+
+This register consolidates the traceability needed to review Document Core closure evidence. It identifies, for each proposed Core exit gate, (a) the accountable system owner, (b) the evidence source or evidence still required, (c) the current evidence state, (d) the authority that may accept the evidence or approve the scope, and (e) the boundary that prevents responsibility from being transferred to another owner.
+
+This is a documentation and governance artifact only. It is **not** an implementation backlog, test plan authorization, technical contract, release commitment, or declaration of closure.
+
+Apply these rules:
+
+1. **Owner role is not an individual assignment.** The repository records system-level accountability but does not identify named individuals for every gate. No personal owner is inferred or invented. A named delegate is recorded only by an explicit owner decision.
+2. **Evidence source is not evidence completion.** A source file, authored test, fixture, or audit statement is not a passing execution result.
+3. **Evidence is revision- and scope-bound.** Any future execution record must identify the exact commit, command/workflow, completed step, result, and relevant source/test revision. Manual acceptance must identify the workflow and platform actually checked.
+4. **Approval is distinct from implementation.** Project-owner approval of a roadmap gate does not prove implementation, promote a requirement, approve a detailed contract, or authorize execution.
+5. **No ownership transfer.** Core validates document-level structure and references within its approved responsibility. Engine and shared-system owners retain their domain semantics, resources, orchestration, storage, layout, and output responsibilities.
+6. **No silent scope expansion.** Proposed requirements remain proposed. The twenty DC-L2 criteria remain a cross-system traceability index, not twenty Core-owned deliverables.
+
+## 2. C-L2-A…E traceability matrix
+
+The five C-L2 gates below remain a **proposed minimum decomposition** until the project owner explicitly approves, revises, or rejects their roadmap boundary. Their inclusion here does not make them binding acceptance criteria.
+
+| Gate / criterion | Accountable owner | Evidence sources / evidence required | Current evidence state | Evidence acceptance / scope authority | Ownership boundary and non-claim |
+|---|---|---|---|---|---|
+| **C-L2-A — Canonical envelope and admission** | **Document Core** for document envelope/version interpretation, document-level validation, and the Core accept/reject result. | Existing source baseline: `lib/models/exam_document.dart`, `lib/data/exam_database.dart`, and the editor/create/import/restore paths inventoried in the Functional Audit §§5.1–5.2. Required closure evidence: traced candidate path for each in-scope producer; Core-owned invariant matrix; positive/negative acceptance assertions; proof that only Core-accepted state proceeds to canonical commit. | **NOT MET / not evidenced in production.** A generic document model and direct persistence paths are present; no common Core admission boundary is evidenced. Authored model tests are not Core-admission proof and were not executed in this audit. | Project owner approves the C-L2-A scope boundary. Document Core owner supplies the Core evidence. The relevant integration owners attest their hand-offs; the project owner accepts the closure package. | E2–E7 retain typed-payload meaning and domain validation; Command & History owns command lifecycle/dispatch; Persistence owns durable commit/transactions. Core acceptance is not a database commit or cross-resource atomicity guarantee. |
+| **C-L2-B — Identity and relationship integrity** | **Document Core** for document identity, approved Core-owned entity identity, document-wide uniqueness, and graph/reference integrity. **E1/E6/E7** retain their respective domain identity contracts. | Existing source: `lib/models/exam_document.dart` and the identity/lifecycle findings in Working Audit §§39–44 and Functional Audit §§5, 9–10. Required closure evidence: approved entity/identity ownership map; approved uniqueness scopes; traceable reference graph; duplicate/missing-reference/invalid-relationship rejection evidence; owner-issued external ID integration evidence. | **PARTIAL / NOT MET.** Document and element IDs exist; Page identity and first-class Question/Part/Asset identity integration are incomplete or not evidenced in the inspected production model. | Project owner approves the Core gate boundary and any Core-owned identity contract. E1, E6, and E7 owners approve/attest their own identity and reference contracts. The project owner accepts the integrated closure evidence. | E1 owns page-space/geometry semantics; E6 owns stable AssetId issuance, asset registry, bytes and lifecycle; E7 owns Question/Part/Grade identity and meaning. Core consumes opaque owner-issued references and validates document-level integrity; it does not mint or redefine external IDs. |
+| **C-L2-C — Serialization and schema evolution** | **Document Core** for canonical serialization/deserialization and document-schema version interpretation. **Persistence** owns database schema, database transactions, and durable recovery. | Existing source: `lib/models/exam_document.dart`, `lib/data/exam_database.dart`; authored tests inventoried in Functional Audit §6. Required closure evidence: approved document envelope/version policy; supported-version and unknown-version behavior; non-destructive round-trip and migration evidence for Core-owned data; explicit separation of document schema from SQLite schema; exact revision-bound execution results when later authorized. | **PARTIAL / NOT MET.** A document schema marker/default of 1 and basic map round-trip tests exist. No complete document-version migration chain or unknown-field/version policy is evidenced. Test sources were not executed in this audit. | Project owner approves the roadmap gate; Core owner supplies document serialization/version evidence; Persistence owner accepts DB schema/transaction/recovery evidence within Persistence scope. | SQLite DB version 2 and its v1→v2 migration are Persistence evidence, not proof of document JSON migration. E2–E7/E6 retain typed payload/resource migration. No physical schema or migration algorithm is approved by this register. |
+| **C-L2-D — Legacy compatibility and source preservation** | **Document Core** for mapping/preservation of document-owned fields and relationships. **Persistence** owns authentic DB/backup acquisition and DB migration; **E6** owns asset restoration; domain owners retain typed payload interpretation. | Existing source: `lib/data/legacy_import_service.dart`, `lib/data/backup_service.dart`, `lib/models/exam_document.dart`; synthetic fixture inventory and provenance limits in Functional Audit §6; Working Audit §§48 and 53. Required closure evidence: provenance-backed authentic historical samples; exact source release and DB/document/backup versions; read/restore and data-integrity results; source-preservation/mapping report; bounded supported-version statement and explicit unknown/malformed-version behavior. | **NOT VERIFIED.** Current source reveals DB schema v2 and one explicit DB v1→v2 edge; document schema marker/default 1; selected synthetic fixtures only. No certified historical compatibility range or authentic historical corpus is established. REQ-DATA-005 remains **APPROVED + VERIFY**. | Project owner approves any narrowed compatibility claim or separately authorizes a verification scope. Persistence, E6, and relevant domain owners attest their respective evidence. The project owner accepts any product-level compatibility statement. | Synthetic model-shaped fixtures are not authentic DB/backup evidence. Core does not claim DB migration, asset reconstruction, or whole-product legacy parity. No compatibility range may be inferred from current markers alone. |
+| **C-L2-E — Candidate validation and final acceptance** | **Document Core** for final document-level accept/reject decision. Each producer/orchestrator owns candidate construction and operation semantics; each receiving system owns its hand-off. | Existing lifecycle map: Working Audit §§39–40 and 49; Functional Audit §5.2. In-scope routes inventoried include editor save, new-document creation, legacy import, backup restore, generic PDF import, and embedded editable-PDF replace-content. Required closure evidence: route-by-route source trace from producer to one Core admission point; accept/reject outcomes; proof of no bypass to canonical persistence; separately scoped integration and recovery evidence. | **NOT MET / bypasses observed.** The inspected production routes include direct persistence paths without a common Core acceptance boundary. Route mapping exists as audit evidence, not as proof of a corrected implementation. | Project owner approves the gate boundary. Core owner attests Core decisions; producer/orchestration owners attest candidate hand-offs; Persistence attests accepted-state storage; E6 attests resource staging/integrity where applicable. Project owner accepts the integrated closure package. | Command & History owns command lifecycle, undo/redo and orchestration; Persistence owns commit/recovery; E6 owns resource staging; Page Flow owns pagination/fragment mapping; E7 owns semantic question operations. Core does not absorb these responsibilities. |
+
+## 3. Cross-owner evidence and approval register
+
+These are dependency and evidence responsibilities, not additional Core gates or Core-owned implementation deliverables.
+
+| Owner | Evidence or decision supplied by that owner | Current boundary / approval status | What Core may claim |
+|---|---|---|---|
+| **E1 — Page & Canvas** | Page-space origin, axes, units, precision, bounds, geometry and legacy interpretation contract; integration evidence where applicable. | Technical page-space contract remains a dependency. | Core owns canonical Page identity and document graph integrity only within the approved boundary; E1 owns geometry and interaction semantics. |
+| **E2 — Text** | Versioned typed-text payload and owner-side validity contract; integration evidence. | Owner-side typed contract/evidence required for full typed-content admission. | Core validates the declared envelope/version and document references, not text semantics. |
+| **E3 — Mathematics & Matrix** | Versioned typed math/matrix payload contract and owner-side validation evidence. | Owner-side typed contract/evidence required. | Core validates envelope/version and graph references, not mathematical meaning. |
+| **E4 — Geometry** | Versioned typed geometry payload contract and owner-side validation evidence. | Owner-side typed contract/evidence required. | Core validates envelope/version and graph references, not construction semantics. |
+| **E5 — Chemistry** | Approved E5 payload boundary and integration evidence. | Preserve the approved payload boundary; production integration evidence remains distinct. | Core preserves the declared typed object and validation provenance; it does not become the chemistry validator. |
+| **E6 — Assets** | Production integration evidence for stable AssetId references, catalog/transaction hand-off and managed-asset lifecycle. | AssetId/reference/lifecycle principles and E6 L1/L2/L3 allocation are already owner-approved at specification level. Concrete ID generation/collision, physical catalog/schema/transaction details and production integration remain open. | Core validates document-level AssetId reference and graph integrity. E6 owns ID issuance, registry, bytes and lifecycle. Do not reopen approved E6 principles or infer implementation from specification approval. |
+| **E7 — Exam & Question** | Technical Question/Part identity, typed content/sequence, fragment/continuation and grade/numbering integration evidence. | E7 product requirements are owner-approved; remaining technical realization and integration evidence are separate. | Core validates identity/reference integrity and accepted document-wide consistency; E7 owns semantic meaning and product behavior. |
+| **Command & History** | Candidate mutation, commit/cancel, undo/redo and recovery hand-off evidence. | Separate shared-system audit and acceptance responsibility. | One Core acceptance authority; Command & History orchestrates and must not become a second semantic acceptance authority. |
+| **Persistence** | Accepted-state input, DB/document persistence, transaction, versioning and recovery evidence. | Separate shared-system audit and acceptance responsibility. | Core decides document-level acceptance; Persistence stores accepted state and owns durable transaction/recovery behavior. |
+| **Page Flow** | Measurement, pagination, fragment and continuation mapping evidence. | Separate shared-system audit and acceptance responsibility. | Core preserves document/semantic identity boundaries; Page Flow owns layout and pagination. |
+| **PDF & Print** | Accepted-state input, asset resolution, output and print-fidelity acceptance evidence. | Separate shared-system audit and acceptance responsibility. | Core is canonical document authority; PDF & Print owns output rendering and print fidelity. |
+
+The five shared systems are a separate audit track and are not additional engines. The seven engines E1–E7 remain distinct from those shared systems.
+
+## 4. Evidence-state vocabulary
+
+Use only the following bounded states in this register and its future updates:
+
+- **NOT IDENTIFIED:** no relevant source or artifact was identified within the stated inspection scope.
+- **SOURCE PRESENT:** relevant production source exists; behavior and acceptance are not thereby proven.
+- **AUTHORED — NOT EXECUTED:** test/fixture source exists; no pass claim is permitted.
+- **EXECUTED — PASS / FAIL / INCOMPLETE:** use only with an exact run, commit, command/workflow, completed step and result reference.
+- **MANUAL ACCEPTANCE RECORDED:** use only with a named workflow, platform/device/output, date and reviewer/acceptance record.
+- **PARTIAL:** some explicitly described evidence exists, but one or more required dimensions remain unproven.
+- **NOT VERIFIED:** required evidence is absent, insufficient, synthetic where authentic evidence is required, or not revision-bound.
+- **ACCEPTED BY OWNER:** use only when an explicit owner decision or acceptance record is linked.
+- **WAIVED BY OWNER:** use only for an explicit, scoped waiver identifying the authority, affected criterion, rationale and consequence.
+
+Do not collapse these states into a single green/red status. In particular, **SOURCE PRESENT**, **AUTHORED — NOT EXECUTED**, and **EXECUTED — PASS** are not interchangeable.
+
+## 5. Requirement authority — unchanged
+
+This register preserves the controlling v1.2 statuses exactly:
+
+| Requirement | Status |
+|---|---|
+| REQ-DATA-001…004 | **PROPOSED** |
+| REQ-DATA-005 | **APPROVED + VERIFY** |
+| REQ-DATA-006 | **APPROVED — PLANNED** |
+| REQ-LEGACY-001 / 002 / 004 | **APPROVED** |
+| REQ-LEGACY-003 | **PROPOSED** |
+
+A proposed requirement may be referenced as a conditional dependency, but it must not be presented as an approved mandatory acceptance obligation. This register does not promote, demote, reinterpret, or waive any requirement.
+
+The twenty DC-L2 criteria remain a **cross-system traceability index**. They are not converted here into twenty Core-owned deliverables. Any future criterion-level mapping must preserve the owner allocation in the controlling Seven Engine Functional Audit Register and the five shared-system audit records.
+
+## 6. Approval authority and closure decision record
+
+| Decision / acceptance item | Accountable decision authority | Current state | What constitutes a valid record |
+|---|---|---|---|
+| C-L2-A…E roadmap boundary | Project owner | **PENDING** | Explicit approve / revise / reject decision, with any affected gate and boundary identified. |
+| Core-owned evidence for each gate | Document Core owner | **OPEN / NOT MET as stated in §2** | Evidence links and bounded claims tied to exact source/test/run revisions. |
+| E1–E7 domain contracts and evidence | Respective engine owner | **Owner-specific; see §3** | Explicit owner contract/acceptance record and integration evidence where applicable. |
+| Five shared-system hand-offs | Respective shared-system owner | **Owner-specific; separate audit track** | Explicit interface/hand-off evidence and owner acceptance; no transfer to Core. |
+| Requirement status change | Project owner through a separate requirement decision | **NO CHANGE AUTHORIZED HERE** | Explicit decision against the controlling v1.2 requirement source. |
+| Historical compatibility claim | Project owner, based on Persistence/Core/E6/domain evidence as applicable | **NOT CERTIFIED** | Authentic provenance-backed evidence or an explicit narrow support statement excluding unverified history. |
+| Final Document Core closure | Project owner after applicable owner evidence is accepted | **NOT APPROVED** | Explicit closure decision identifying accepted L1/L2 scope, evidence package, unresolved exclusions/waivers, and the exact baseline. |
+
+No named individual owner is recorded by this register because the inspected controlling records do not provide a complete, reliable person-to-gate assignment. The accountable roles above are the maximum supported assignment. A person-level RACI would require an explicit owner-supplied assignment; it must not be fabricated from system names.
+
+## 7. Closure decision rule
+
+Document Core remains **OPEN** until all of the following are true:
+
+1. The project owner has explicitly approved or revised the proposed C-L2-A…E boundary, and the accepted boundary is recorded.
+2. Every applicable Core-owned criterion has an identified evidence source, bounded result, accountable owner role, and explicit acceptance authority.
+3. Every external dependency is supported by the respective owner's evidence and acceptance, without transferring domain responsibility to Core.
+4. Proposed requirements remain conditional unless separately approved; the v1.2 status matrix is unchanged unless a separate decision is recorded.
+5. Authored tests, executed results, CI evidence, and manual/device/output acceptance remain separately classified and tied to the revision/workflow actually checked.
+6. Any waiver is explicit, scoped, justified, and approved by the authority that owns the affected requirement or release decision.
+7. The final closure decision identifies the exact reviewed baseline and does not imply that L3 is approved or assessable when its scope remains unapproved.
+
+Even when the roadmap boundary is approved, this does not itself satisfy L1/L2 technical evidence, authorize implementation or execution, or permit transition to Command & History. That transition remains blocked until Document Core is formally closed and accepted.
+
+## 8. Current disposition and change boundary
+
+- **Document Core:** OPEN.
+- **L1:** NOT MET.
+- **L2:** NOT MET.
+- **L3:** NOT ASSESSABLE AS APPROVED SCOPE.
+- **C-L2-A…E owner disposition:** PENDING.
+- **Requirement statuses:** unchanged as in §5.
+- **DC-L2-01…20:** cross-system traceability index, not Core deliverables.
+- **Command & History transition:** NOT PERMITTED before formal Core closure and owner acceptance.
+
+This register records evidence ownership, evidence provenance expectations, and approval boundaries only. It does not create implementation tasks, technical contracts, test execution authorization, CI/build/device authorization, product-policy approval, or a release commitment.
+
+**Change boundary:** documentation only. No application code, database schema, tests, CI, build, APK, migration, backup/restore, runtime behavior, or device state was changed or executed.
+
+## 9. Controlling references
+
+- `PHASE-2_DOCUMENT_CORE_AUDIT_WORKING.md` §§39–55, especially §§47–50 and 53–55.
+- `PHASE-2_DOCUMENT_CORE_FUNCTIONAL_AUDIT.md` §§4–11 and §13.
+- `PHASE-2_DOCUMENT_CORE_OWNER_DECISION_BRIEF.md` §§2–10.
+- `PHASE-2_SEVEN_ENGINE_FUNCTIONAL_AUDIT_REGISTER.md` — controlling E1–E7 evidence and ownership records.
+- Historical v1.2 requirements source: `Xhdkxnnd/exam-editor-pro`, commit `c19c812240860829660ee26c32b1469bb970260c`, file `REQUIREMENTS_SPEC_v1.2.md` (read-only external reference).
+
+This register is a companion traceability record. It does not supersede the requirements specification, the detailed working audit, the functional audit, or the owner decision brief.
