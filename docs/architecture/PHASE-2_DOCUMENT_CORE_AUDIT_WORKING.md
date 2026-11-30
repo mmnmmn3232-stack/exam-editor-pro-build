@@ -3876,3 +3876,40 @@ All three artifacts were fetched again after their updates. Cross-checks confirm
 - Do not transition to Command & History before formal Document Core closure and owner acceptance.
 
 **Change boundary:** documentation-only. No application code, database schema, tests, CI, build, APK, migration, backup/restore, runtime or device action was performed.
+
+
+## 56. Document Core evidence traceability register — companion alignment (2026-11-30)
+
+**Purpose:** establish reciprocal navigation between the detailed working ledger, the functional audit, the owner decision brief and the new evidence traceability register. This is a documentation-only alignment; it does not change the owner-decision state or the audit conclusions.
+
+### 56.1 Companion record and cross-references
+
+- `PHASE-2_DOCUMENT_CORE_EVIDENCE_TRACEABILITY_REGISTER.md` — dedicated C-L2-A…E evidence ownership, source/provenance, evidence-state, acceptance-authority and closure-decision register. It is a companion record, not a replacement for this detailed working ledger or the controlling requirements/engine registers.
+- `PHASE-2_DOCUMENT_CORE_FUNCTIONAL_AUDIT.md` §14 — links the evidence register while retaining the production-source inventory, test evidence classification and functional disposition.
+- `PHASE-2_DOCUMENT_CORE_OWNER_DECISION_BRIEF.md` §§10–11 — links the evidence register while retaining C-L2-A…E as a proposed boundary pending explicit owner disposition.
+- `PHASE-2_SEVEN_ENGINE_FUNCTIONAL_AUDIT_REGISTER.md` — remains the controlling cross-engine evidence and engine-status register; the new Core register does not supersede it.
+
+### 56.2 Re-fetch and consistency checks
+
+The following companion artifacts were fetched from the active branch after the cross-reference updates:
+
+| Artifact | Verified blob SHA | Alignment result |
+|---|---|---|
+| `PHASE-2_DOCUMENT_CORE_FUNCTIONAL_AUDIT.md` | `c0d5d59bfb6b78cdbb2112258c3993d75b99e008` | §14 points to the evidence register and preserves OPEN / NOT MET / NOT ASSESSABLE outcomes. |
+| `PHASE-2_DOCUMENT_CORE_OWNER_DECISION_BRIEF.md` | `1a7d3fd13f8635c24cbcbe90e8632754db2bf3a2` | §§10–11 point to the evidence register; owner decision remains pending. |
+| `PHASE-2_DOCUMENT_CORE_EVIDENCE_TRACEABILITY_REGISTER.md` | `98a2732355230348b077b364223971dca663e9fe` | Contains all five proposed gates, owner/evidence/authority boundaries, unchanged requirement states, and the explicit non-authorization boundary. |
+
+The active branch HEAD before this working-ledger entry was `2bd284f928d9f5cce8fed81c6ad9de1229cbcf5a`. The cross-reference updates are documentation-only and were applied sequentially to avoid concurrent writes to the branch.
+
+### 56.3 Authority and disposition preserved
+
+- C-L2-A…E remain **PROPOSED / PENDING** explicit project-owner disposition; the register does not make them approved.
+- REQ-DATA-001…004 remain **PROPOSED**; REQ-DATA-005 remains **APPROVED + VERIFY**; REQ-DATA-006 remains **APPROVED — PLANNED**; REQ-LEGACY-001/002/004 remain **APPROVED**; REQ-LEGACY-003 remains **PROPOSED**.
+- E6 specification-level approval and E7 product-level approval remain preserved; remaining implementation and integration evidence is separate.
+- DC-L2-01…20 remain a cross-system traceability index, not twenty Core-owned deliverables.
+- Document Core remains **OPEN**: L1 **NOT MET** / L2 **NOT MET** / L3 **NOT ASSESSABLE AS APPROVED SCOPE**.
+- No transition to Command & History is permitted before formal Core closure and owner acceptance.
+
+### 56.4 Change boundary
+
+This entry and the reciprocal links are documentation-only. No application code, database schema, tests, CI, build, APK, migration, backup/restore, runtime behavior, device state, requirement status, technical contract or product policy was changed or executed.
