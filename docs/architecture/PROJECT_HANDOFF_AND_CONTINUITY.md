@@ -259,7 +259,7 @@ Therefore:
 
 ## 10. Working with GitHub
 
-Repository: `Xhdkxnnd/exam-editor-pro`  
+Repository: `mmnmmn3232-stack/exam-editor-pro-build`  
 Working branch: `phase-2-engine-map`
 
 Useful paths:
