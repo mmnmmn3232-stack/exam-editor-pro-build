@@ -50,7 +50,7 @@ The owner-approved boundaries remain unchanged:
 
 All thirteen OER requests remain prepared but unissued. The absence of response packages therefore cannot be treated as an owner failure or a technical rejection. It does mean the planned owner-by-owner evidence intake did not produce the evidence needed for closure.
 
-Affected requests: OER-DC-01, OER-E1…OER-E7, OER-PER-01, OER-PF-01, OER-CH-01, OER-PDF-01 and OER-PO-01.
+Affected requests: OER-DC-01; OER-E1; OER-E2; OER-E3; OER-E4; OER-E5; OER-E6; OER-E7; OER-PER-01; OER-PF-01; OER-CH-01; OER-PDF-01; and OER-PO-01 (13 total).
 
 ### B-02 — No integrated Document Core admission evidence
 
