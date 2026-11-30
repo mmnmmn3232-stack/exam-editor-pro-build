@@ -3735,6 +3735,25 @@ The user explicitly confirmed the E5 functional/specification audit closure and 
 
 **Authority:** This entry records the user's explicit transition authorization and corrects the current status. It does not amend the approved 2026-11-19 E6 lifecycle contract, approve the proposed maturity levels, authorize production implementation, or close any E6 evidence gate.
 
+ 
+#### 8.14.15 Subsequent E6 owner approval and specification-audit progress — 2026-11-30
+
+This entry supersedes only the outdated E6 owner-review status in §8.14.14. The earlier entry remains a valid record of the state at the time it was written.
+
+| Item | Current verified state | Disposition |
+|---|---|---|
+| E6 architecture/lifecycle contract | Owner-approved and controlling | Remains approved |
+| E6 L1/L2/L3 allocation | Owner explicitly approved all three levels in §9.11.9 | **APPROVED at specification level** |
+| Binding safeguards | L1 real backup/restore round-trip; L2 image editing limited to approved product scope; PDF-derived resources avoid unnecessary duplicate storage | Recorded as binding constraints in §9.11.9 |
+| Requirement-to-test mapping | Added in §9.11.10, including evidence classes and supplemental E6-L1-T15…T20 / E6-L2-T11…T12 | Specification mapping recorded; test execution not claimed |
+| Open-decision disposition | All 16 §9.11.6 items classified as decided, deferred or excluded in §9.11.11 | Disposition recorded; deferred implementation contracts remain open |
+| E6 specification audit | Final consistency verification still required under §9.11.11 | **ACTIVE — NEAR CLOSURE — NOT YET DECLARED CLOSED** |
+| Production implementation, schema migration, dependencies and device/output acceptance | No such authorization or evidence is recorded by this approval | **NOT AUTHORIZED / NOT ESTABLISHED** |
+| E7 audit | No E7 audit authorization is implied | Remains pending separate transition |
+
+**Authority:** This update records the later owner approval and specification-audit progress. It supersedes the earlier “pending owner approval” wording in §8.14.14, but does not close E6's specification audit, authorize production implementation or change the separate E7 transition gate.
+
+
 ## 9.11 Owner-confirmed storage and document-file decisions — 2026-11-30
 
 **Status key:** The entries below distinguish owner-confirmed functional decisions from preliminary storage-layout rules. They record product/architecture constraints; they do not authorize production implementation, schema migration or dependency changes.
