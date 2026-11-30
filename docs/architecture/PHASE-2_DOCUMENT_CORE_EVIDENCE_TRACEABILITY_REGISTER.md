@@ -203,3 +203,28 @@ The owner-approved map in register §51 supersedes the earlier unresolved contra
 - The conceptual map in seven-engine register §51 and reconciliation in §19 remain controlling. No E6/E7 approval is reopened.
 
 **Change boundary:** documentation-only evidence ownership clarification. No application code, schema, tests, CI, build, APK, migration, backup/restore, runtime/device or output acceptance was changed or executed.
+
+
+## 13. Gate closure evidence sufficiency — 2026-11-30
+
+**Assessment rule:** a gate is closed only when its Core-owned implementation evidence, appropriately scoped external-owner attestations, and required revision-bound execution/acceptance evidence are all present. Source presence or authored tests alone cannot satisfy a gate.
+
+| Gate | Current evidence sufficient for | Missing closure evidence | Result |
+|---|---|---|---|
+| **C-L2-A** | Establishing the generic envelope and documenting direct-write/bypass paths | Core validator; deterministic positive/negative accept/reject tests with execution result; route hand-off and Persistence non-commit attestation | **INSUFFICIENT — NOT MET** |
+| **C-L2-B** | Establishing conceptual ownership (§51/§19) and the current model's partial identity fields | Concrete approved Core entity/uniqueness contract; production Page identity; E1/E6/E7 owner-issued identity integration; graph integrity tests and executed results; Page Flow fragment mapping attestation | **INSUFFICIENT — NOT MET** |
+| **C-L2-C** | Establishing current map serialization, document marker/default 1, SQLite v2 and DB v1→v2 migration; authored basic round-trip tests | Document-schema policy/adapters; supported/unknown-version behavior; executed document migration/round-trip evidence; separately attributed DB and typed-payload migration attestations | **INSUFFICIENT — PARTIAL SOURCE/AUTHORED TESTS ONLY** |
+| **C-L2-D** | Establishing importer/backup source paths and the synthetic fixture provenance limit; preserving REQ-DATA-005 as APPROVED + VERIFY | Authentic provenance-backed historical corpus; Persistence DB/backup evidence; E6 asset restoration evidence; Core mapping/preservation assertions against samples; owner-accepted bounded support statement | **INSUFFICIENT — NOT VERIFIED** |
+| **C-L2-E** | Establishing the inspected producer routes and direct-persistence bypass findings | Production Core admission point; complete route-level submission and rejection proof; producer/Command & History/Persistence/E6 attestations; executed integration and applicable recovery evidence | **INSUFFICIENT — NOT MET** |
+
+### 13.1 Evidence layer controls
+
+- Source inspection supports bounded implementation findings, not runtime acceptance.
+- Authored test files establish test intent and assertions, not execution or pass status.
+- Any historical CI result must be tied to its exact commit, matching source/test revisions and completed step; it is not automatically current-head gate evidence.
+- User/device/PDF/print acceptance is a separate evidence class and must name the actual workflow and platform/output.
+- External-owner attestations remain attributed to their owners; they are not relabelled as Core implementation.
+
+**Overall:** current evidence is sufficient to substantiate the five open-gate findings, but insufficient to close any C-L2 gate. C-L2-A…E remain **PENDING** explicit project-owner disposition. No requirement state or approval is changed; no execution or implementation is authorized by this assessment.
+
+**Change boundary:** documentation-only evidence-sufficiency classification.
