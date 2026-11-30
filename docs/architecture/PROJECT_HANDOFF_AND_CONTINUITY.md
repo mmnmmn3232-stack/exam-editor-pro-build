@@ -731,3 +731,16 @@ Round 6 challenged all 13 prepared owner requests against the current Seven-Engi
 **Status unchanged:** Document Core OPEN; L1/L2 NOT MET; L3 NOT ASSESSABLE AS APPROVED SCOPE; C-L2-A…E APPROVED — SCOPE BOUNDARY ONLY, all OPEN; DIR-01…DIR-16 remain proof obligations; OPEN-DAC-03…07 remain OPEN; E6 specification audit CLOSED only, production evidence OPEN; E7 audit OPEN. No transition to Command & History before formal Core closure and project-owner acceptance.
 
 **Remaining sequence is fixed:** Round 7 = evidence intake/adjudication; Round 8 = final integrated closure assessment and owner recommendation. Round 8 is the final round; if evidence is missing, record NOT CLOSED and blockers. No Round 9 is implied.
+
+
+## 15. Continuity checkpoint — Round 7 evidence intake (2026-11-30)
+
+See `docs/architecture/PHASE-2_DOCUMENT_CORE_ROUND_7_EVIDENCE_INTAKE_AND_ADJUDICATION.md`. The Round 7 repository intake sweep and available-artifact adjudication are complete. The Round 5 requests remain PREPARED — NOT ISSUED; no response window was opened, no owner response package was submitted, and no issue/message was sent. Correct status is NOT ISSUED — NO RESPONSE WINDOW OPEN, not an owner failure to respond.
+
+Read-only inspection found bounded pre-existing E1 evidence: `feature/e1-minimum-core` has a successful CI run 45694447757 on exact branch head `fb91be3670de059308895f881663fa6d9fd0a69e`; the E1 contract still requires physical Android checks and stable integration evidence. Draft PR #2 has a separate grade-grid acceptance record and successful run 45819757231 on `f1c2106db4546ff0d1ec817bcc549381cfd9e254`; it remains OPEN/DRAFT/UNMERGED, and the documented grade-grid scope does not satisfy OER-E1 or OER-PDF-01. Physical paper output is explicitly not verified. No formal owner evidence envelope or candidate-bound Core report was found.
+
+**Round 7 disposition:** repository intake COMPLETE; available-artifact adjudication COMPLETE; formal owner-response adjudication BLOCKED because requests were not issued and no response packages were submitted. No technical gate closes.
+
+**Status unchanged:** Document Core OPEN; L1/L2 NOT MET; L3 NOT ASSESSABLE AS APPROVED SCOPE; C-L2-A…E APPROVED — SCOPE BOUNDARY ONLY, all OPEN; DIR-01…DIR-16 remain proof obligations; OPEN-DAC-03…07 remain OPEN; E6 specification closure only, production evidence open; E7 audit open. No transition to Command & History.
+
+**Final sequence:** Round 8 is the final integrated closure assessment. It must recommend NOT CLOSED if the required evidence remains absent. No Round 9.
