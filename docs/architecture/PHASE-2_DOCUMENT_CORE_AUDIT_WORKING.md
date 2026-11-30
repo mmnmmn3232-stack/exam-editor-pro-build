@@ -514,3 +514,72 @@ The source scan now covers all 19 production Dart files and all 20 Dart test fil
 - Tests cover serialization and persistence basics but not a canonical validator, complete invariant set, authentic schema migration, or all ingestion/recovery paths.
 
 **Audit disposition remains OPEN.** The next required work is requirement-level invariant definition and full traceability of editor mutation paths, then an explicit owner decision on unresolved contracts. No code changes, test execution, CI run or APK build occurred.
+
+
+---
+
+## 15. External hand-off incorporated — grade investigation (2026-11-30)
+
+**Source document supplied for this audit:** `docs/grades-investigation-document-core-handoff.md` on repository branch `main` (blob SHA `c9d6c73ddd48a5582e2d213f0418beb00c988f45`). This is a hand-off record, not an implementation authorization. Its own limitation statement says the source path had not been rechecked against the reference branch when the hand-off was written.
+
+### 15.1 Problem A — loss of `sideLabelLeft` when creating a question
+
+The hand-off identifies `_edit()`'s `if (!inserted)` fallback as the loss point: it builds the replacement `ExamElement` without copying `result.sideLabelLeft`.
+
+**Cross-branch source comparison:**
+
+| Source behavior | `main` | `phase-2-engine-map` |
+|---|---|---|
+| `_add('question')` | Does not insert/persist an empty placeholder; calls `_edit(element)` directly | Inserts a blank question with `_setElements()` before calling `_edit(element)` |
+| `_logicalQuestions()` | Delegates to `QuestionSidePanelsPainter.logicalQuestions(questions)` | Groups page elements by `questionGroupId ?? id` and returns one logical element per group |
+| `_edit()` normal insertion | For a newly created question, the question is not yet in `_pages`; `allGroups` therefore does not contain its ID and `inserted` remains false | The placeholder has already been inserted into `_pages`; the logical group normally matches and `inserted` becomes true |
+| `!inserted` fallback | Omits `sideLabelLeft: result.sideLabelLeft` | Omits both `sideLabelRight` and `sideLabelLeft` |
+| Editor side-label contract | The inspected `main` editor passes/returns the left-side label only | The inspected phase-2 branch passes/returns both left and right side labels |
+
+**Disposition:**
+- On `main`, the hand-off's code-path explanation is directly supported by the current source: new-question creation calls `_edit()` without pre-inserting the question; the new question therefore follows the `!inserted` branch, which omits the left-side value returned by the editor. This confirms a source-level defect in that branch. The hand-off's reported UI symptom is recorded as investigation evidence, not independently reproduced in this audit.
+- On `phase-2-engine-map`, the ordinary `_add('question')` flow first inserts a placeholder, so the normal path reaches the matching-group branch and copies both returned side labels. The `!inserted` fallback still omits both fields and remains a latent loss path if reached by another caller/state transition. The hand-off's exact main-branch symptom must not be represented as proven behavior on this active audit branch.
+- This distinction corrects the earlier broad conclusion: the prior phase-2 trace did not inspect the `main` implementation and therefore could not invalidate the hand-off's finding for `main`.
+
+No fix was made. This defect is now part of the Core lifecycle/acceptance audit and must be handled only after the Core contract and implementation plan are approved.
+
+### 15.2 Problem B — positional grade ownership versus stable question identity
+
+The hand-off raises an architectural risk: marks or grade associations tied to question order/index can become misaligned when questions are reordered or reflowed across pages.
+
+**What current source establishes:**
+- In the inspected phase-2 production source, logical grouping uses `questionGroupId ?? id`; visual fragments carry `segmentIndex` and `segmentCount`.
+- The editor reconstructs logical groups and reflows them in reading order across pages.
+- No production `questionGrades` symbol was found in the scanned phase-2 `lib/` or `test/` trees.
+- The current phase-2 model still stores side labels on visual `ExamElement` records; it does not provide a separate canonical `Question` entity or an independently typed mark ownership record.
+- The inspected main branch has a different side-panel/numbering implementation, so its grade/number behavior must not be inferred from the phase-2 implementation.
+
+**Still unproven / unresolved:**
+- Whether a positional `questionGrades` data structure exists in historical data, another branch, an older implementation, or external backup payloads.
+- Whether page reflow, deletion, duplicate/clone, reorder or restore can associate an existing mark with the wrong logical question.
+- Whether `sideLabelLeft` is a teacher-entered mark, a display label, or a mixture of grade value and explanatory text in every supported workflow.
+- Whether the intended grade source of truth is the logical question entity, a separate grade record keyed by question ID, or another owner-approved model.
+- How legacy positional grade data, if present, is detected, mapped, reconciled or safely preserved during migration.
+
+**Core contract implications to resolve before implementation:**
+1. Stable logical question identity independent of page, visual fragment, ordinal number and list position.
+2. Stable fragment identity and explicit parent-question relationship.
+3. A single canonical owner for mark/grade values and their type/semantics.
+4. Deterministic rules for reorder, reflow, page transfer, deletion, duplication and restoration.
+5. Derived page/section/exam totals from canonical question-owned grade data rather than parallel positional sources.
+6. A backward-compatible migration and preservation policy for any legacy `questionGrades` values discovered in real records/backups.
+7. Validation rules preventing orphan marks, duplicate logical IDs, fragment mismatch and cross-question grade transfer.
+
+These are design requirements to investigate, not approved schema decisions. The hand-off does not authorize implementing a new grade engine or changing the existing data model.
+
+### 15.3 Required evidence and owner gates
+
+- [ ] Inspect the current main-branch hand-off path and active phase-2 path separately; never merge their source conclusions.
+- [ ] Obtain authentic legacy examples or repository history proving whether `questionGrades` existed and what its key/index semantics were.
+- [ ] Trace all question creation entry points, including editor toolbar and question-management UI.
+- [ ] Trace logical question identity through edit, fragment rebuild, page reflow, delete, duplicate, import, backup restore and embedded-PDF restore.
+- [ ] Define the semantic distinction between question mark value, side-panel text, section totals and final exam grade.
+- [ ] Resolve the stable identity and grade ownership contract before specifying migrations.
+- [ ] Keep the reported `sideLabelLeft` defect recorded without applying a code fix in this audit phase.
+
+**Current status:** both issues are now included in Document Core's open audit scope. No implementation or test action was taken.
