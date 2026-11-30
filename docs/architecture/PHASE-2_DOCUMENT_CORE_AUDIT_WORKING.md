@@ -2841,3 +2841,68 @@ No L3 criterion should be counted as a mandatory closure gate until the owner ex
 The original requirement IDs now have a row-level authority, Core-level mapping, source trace, test/specification trace and evidence-state classification. The trace is **not complete as a proof matrix**: REQ-LEGACY-002 still requires whole-product function inventory; REQ-DATA-005 and the approved legacy safeguards still need authentic historical samples and verified migration evidence; REQ-DATA-006 still needs a canonical grade-owner model and specific authored/executed tests; proposed requirements still require owner disposition before they can be treated as mandatory scope.
 
 **Document Core remains OPEN: L1 NOT MET / L2 NOT MET / L3 NOT ASSESSABLE AS APPROVED SCOPE.** This round neither approves contracts nor changes level allocations. Documentation only; no application code, tests, CI, schema, APK or runtime behavior was changed or executed.
+
+
+---
+
+## 18. Focused legacy-component and historical-grade source reconciliation (2026-11-30)
+
+**Purpose:** Close the current source-discovery gap around the recovered legacy component inventory and refine the historical grade-data evidence. This is a bounded Core-facing architectural-impact review, not the Phase 3 full legacy feature-parity audit required by REQ-LEGACY-002. The old repository is read-only historical evidence; no branch or code there is modified.
+
+### 18.1 Controlling phase boundary
+
+The historical project records explicitly separate:
+- Phase 2: focused legacy architectural-impact review using the already recovered inventory; map known capabilities to engine/shared-system contracts and disposition architecture-impacting findings.
+- Phase 2.5: consolidate the known legacy inventory, requirements and teacher requests into one traceable scope.
+- Phase 3: full feature-by-feature parity, implementation or approved equivalent, and acceptance-test closure.
+
+Therefore, this section does not restart a full legacy inventory, claim parity, or pull Phase 3 work into Document Core. The recovered inventory is used only to identify Core/data/persistence/import/restore impacts and to locate the existing evidence boundary.
+
+### 18.2 Recovered legacy inventory — source and confidence
+
+The historical repository `Xhdkxnnd/exam-editor-pro`, snapshot `c19c812240860829660ee26c32b1469bb970260c`, contains `docs/legacy-app-recovery/README.md`. That recovery note identifies the original APK as `com.nasa.edateor.exsam.A11`, recovered from `Xhdkxnnd/exam-editor-25` through APKTool/JADX. It explicitly warns that decompiled output is reconstructed reference material, not a clean build-ready source project.
+
+| Recovered legacy component / behavior | Verified responsibility in recovered inventory | Current-repository candidate path(s) for Core-facing trace | Authored test trace | Status and boundary |
+|---|---|---|---|---|
+| `HomeActivity` | Exam list, create/edit exam metadata, open exam | `lib/features/home/exam_home_page.dart`; `lib/data/exam_database.dart`; `lib/models/exam_document.dart` | `test/exam_database_test.dart`; `test/exam_document_test.dart` | Workflow analogue identified; tests cover storage/model behavior, not complete legacy home-workflow parity. |
+| `EnterOneActivity` | Question text, mark/side fields, per-question style, math-symbol insertion | `lib/features/editor/exam_editor_page.dart`; `lib/models/exam_document.dart`; E2/E3 owner paths | `test/exam_document_test.dart`; E2/E3 test sources in the engine register | Partial architectural mapping only. The Core model still has generic elements and text side labels; no complete Question/Part/Grade graph or editor parity test is evidenced. |
+| `ExzamVActivity` | Preview, page continuation, question management, PDF generation/sharing | `lib/features/editor/exam_editor_page.dart`; `lib/widgets/exam_paper_template.dart`; `lib/data/exam_pdf_export_service.dart` | `test/exam_pdf_export_integration_test.dart`; `test/legacy_document_fixtures_test.dart` | Preview/export analogues exist; current export is raster A4 and the tests do not establish visual, semantic-PDF, print or complete legacy parity. |
+| `DatabaseHelper` | Legacy SQLite helper with dynamic tables and CRUD | `lib/data/exam_database.dart`; `lib/data/legacy_import_service.dart`; `lib/data/backup_service.dart` | `test/exam_database_test.dart`; `test/legacy_document_fixtures_test.dart` | Current persistence/import paths are identified, but the old schema is not a migration contract. The recovered note identifies destructive `DROP TABLE IF EXISTS nabeel_table` upgrade behavior; it must not be transplanted. |
+| `tarwesah.xml` | Editable exam heading/header form | `ExamSheetSettings` in `lib/models/exam_document.dart`; editor settings path | `test/exam_document_test.dart` | Field-semantic comparison only. The recovered old-school identity must not be copied into the current template. No field-by-field compatibility matrix exists. |
+| `enter_one.xml` / `exzam_v.xml` | Legacy editor toolbar/input and preview layouts | `lib/features/editor/exam_editor_page.dart`; `lib/widgets/exam_paper_template.dart` | Existing model/PDF tests only | Visual/layout reference, not an approved target design. No UI parity test matrix is identified. |
+| Font selection and formatting behavior | Font-size spinner 0–59; chooser for 12 bundled TTFs; bold/italic and right/center/left alignment | E2 formatting owner; `lib/models/exam_document.dart`; current font inventory/reference records | Basic style serialization tests only; no complete font-selection or metrics-parity test identified | Partial behavior recovered. Licensing/redistribution of the 12 old fonts is unverified; no font equivalence or full formatting parity is claimed. |
+| Math-symbol insertion | Insert selected symbol at current text cursor | E2/E3 text/math ownership; editor toolbar path | No Core-specific parity test identified | Recovery note says a math-symbol palette was ported in the historical branch; this is not proof that the current phase-2 branch contains or accepts the complete legacy behavior. |
+
+**Interpretation:** this table supplies a bounded legacy-component → current candidate path → test-source map for Core-facing concerns. It is not the complete function-level matrix required by REQ-LEGACY-002: the recovered README is a component inventory, not a complete enumeration of every user-visible legacy function, edge case, workflow, or compatibility outcome. In particular, the existence of a candidate new file or a generic test does not establish feature parity.
+
+### 18.3 Historical grade-source reconciliation
+
+The main-branch handoff `docs/grades-investigation-document-core-handoff.md` and the historical Git records provide the following bounded findings:
+
+1. Commit `5339652ba17e04fcdf2d2d44a838e3a04db199e8` (`Implement integer question grades and safe bottom toolbar`) introduced `ExamSheetSettings.questionGrades` as `List<int?>`, serialized under `question_grades`. The list is positional and carries no stable question owner ID.
+2. The later commit `8b9f15f27168bdf204fe9dd7b2c8eb08b78002a7` (`feat: mirror question capsule grades in score grid`) changed the score-grid source precedence: when `questionGradeLabels` are supplied, those labels are used; the old `questionGrades` list remains a fallback for older callers. The helper also extracts leading integer values from free-form labels for totals. This is historical source evidence, not proof of a canonical Grade Record model or proof that the behavior exists in the active `phase-2-engine-map` source.
+3. The handoff records that deleting a question/page did not update the positional `questionGrades` list in the inspected paths. The list could therefore become detached from logical questions after deletion, reorder or page redistribution.
+4. The old importer reads legacy fields `item['2']` and `item['3']` as strings into `sideLabelRight` and `sideLabelLeft`. These fields can contain arbitrary side text; they are not reliable numeric-grade records.
+5. The active phase-2 production inventory still records no production `questionGrades` symbol and no canonical Grade Record/owner entity. The current approved grading direction is flexible and optional, with question/part ownership and integer-only marks; it must not inherit the historical seven-cell layout or positional list as its domain model.
+
+**Historical-data safety boundary:** retain the original positional list including order and null entries, and retain raw `sideLabelLeft`/`sideLabelRight` strings. No automatic index-based grade-to-question reassignment, numeric coercion, or loss of ambiguous values is justified. Actual historical database/backup samples are still required to establish which shapes occur in user data.
+
+### 18.4 Remaining traceability gaps and evidence status
+
+| Gap | Current evidence | Missing evidence / owner | Status |
+|---|---|---|---|
+| Complete legacy function inventory | Recovered component inventory in historical README; old project register identifies a separate Phase 3 parity branch | Exhaustive user-visible function/workflow/edge-case inventory and owner disposition of intentional differences | **Not complete here; full parity remains Phase 3** |
+| Function → new implementation → file → proof test → compatibility matrix | Bounded Core-facing mapping in §18.2; source/test paths identified | Every legacy function mapped to exact implementation, exact assertion and compatibility outcome; cross-engine ownership | **REQ-LEGACY-002 remains OPEN** |
+| Real historical grade data shapes | Git history and source handoff identify positional `questionGrades`, `question_grades`, capsule-label precedence and string side labels | Authentic anonymized SQLite/document JSON/backup samples; observed frequency and provenance of each field shape | **Source history found; real-data verification absent** |
+| Grade owner continuity | Current phase-2 model has no canonical Grade Record owner | Approved E7 semantic owner mapping plus later authored/executed reorder, delete, copy, import, save/reopen and migration evidence | **REQ-DATA-006 not verified** |
+| Legacy DB migration | Recovered legacy component identifies dynamic SQLite CRUD and a destructive old upgrade statement | Actual user DB schema/version samples and safe importer mapping; no reuse of destructive legacy upgrade logic | **REQ-DATA-005 VERIFY remains open** |
+| Test evidence | Generic database/model/fixture/PDF tests are authored | Requirement-specific tests, followed by separately authorized execution and result capture | **Authored only / execution not established by this round** |
+
+### 18.5 Disposition
+
+- The prior “legacy source inventory not found” gap is narrowed: a recovered component inventory exists in the historical repository and its provenance/limitations are now explicitly traced.
+- The existence of that component inventory does **not** close REQ-LEGACY-002. The full function-level matrix is a Phase 3 parity deliverable and remains incomplete.
+- Historical grade-source ambiguity is narrowed at the code-history level: the old positional list and later capsule-label precedence are identified. Real user-data shapes and safe owner mapping remain unknown.
+- No additional Document Core scope, schema, grade model, migration policy, or implementation order is approved here.
+
+**Document Core remains OPEN: L1 NOT MET / L2 NOT MET / L3 NOT ASSESSABLE AS APPROVED SCOPE.** Documentation-only reconciliation. No application code, tests, CI, APK, branch state or runtime data was changed or executed.
