@@ -142,7 +142,7 @@ All requests below are **PREPARED — NOT ISSUED**. “Owner” means the accoun
 4. Production source trace from authoring through insertion/editing, canonical serialization, save/reopen and PDF/output. Distinguish standalone tool UI or generic renderer branches from a connected document lifecycle.
 5. Corpus and test inventory for nested expressions, fractions, roots, powers, symbols, matrices, malformed input, round-trip semantics and error recovery.
 6. Offline/resource/accessibility/recovery evidence for any specialist surface; no network dependency for core authoring.
-7. Executed automated results and output comparison evidence, including exact environment and any bounded PoC limitations.
+7. Executed automated results and mathematical-renderer/semantic-reference comparison evidence, including exact environment and any bounded PoC limitations. E3 owns mathematical correctness and its renderer hand-off; PDF & Print owns final PDF/print output acceptance.
 
 **Must not claim:** E2 general text semantics, E4 geometry, E7 question meaning, Core final admission or PDF/print acceptance.
 
@@ -156,7 +156,7 @@ All requests below are **PREPARED — NOT ISSUED**. “Owner” means the accoun
 1. Versioned semantic geometry model and stable object/construction identity, provenance and reference rules.
 2. Primitive and construction coverage; constraint/dependency graph, recomputation and branch-continuity contracts; measurement units, precision and tolerance policy.
 3. Explicit geometric validation outcomes for degenerate, coincident, near-parallel, tangent, overlap, invalid and non-finite cases; distinguish topology predicates from coordinate construction and viewport hit-test tolerance.
-4. Production source trace from geometry authoring to document payload, save/reopen, interaction and PDF/vector output. Separate a standalone drawing tool and renderer branch from an integrated semantic engine.
+4. Production source trace from geometry authoring to document payload, save/reopen and interaction; identify the geometry-to-PDF/vector hand-off. Separate a standalone drawing tool and renderer branch from an integrated semantic engine. PDF & Print owns final output fidelity.
 5. L1/L2/L3 criterion and test mapping under the owner-approved E4 scope; identify dynamic 2D L2 requirements and the non-operational 3D architecture-only boundary.
 6. Numerical/degeneracy corpus and authored test references; executed results only where an exact run is supplied.
 7. E1 interaction/coordinate, Core admission, Command & History mutation, Persistence and PDF/vector hand-off evidence at the relevant boundaries.
@@ -184,7 +184,7 @@ All requests below are **PREPARED — NOT ISSUED**. “Owner” means the accoun
 
 ### OER-E6 — Assets Engine
 
-**Accountability:** AssetId issuance/collision behavior, asset registry, byte integrity, normalized references, managed storage lifecycle, stage/verify/promote, retention/deletion and backup/restore compensation.
+**Accountability:** AssetId issuance/collision behavior, asset registry, byte integrity, normalized references, managed storage lifecycle, retention/deletion and E6-owned asset handling in backup/restore. Cross-commit staging/promotion/compensation remains an OPEN-DAC-05 design decision.
 
 **Requested evidence**
 1. Exact approved E6 lifecycle contract/version and owner-issued AssetId rules, collision behavior, reference normalization and registry semantics. Record that E6's functional/specification audit is CLOSED at specification level only; this is not production implementation or execution evidence.
