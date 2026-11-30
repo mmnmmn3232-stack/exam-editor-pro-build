@@ -2655,7 +2655,7 @@ E5-I01…I14 and E5-I17…I20 are current release-one integration specifications
 
 The earlier T62-D wording named only Aden. It is corrected to require evidence for both approved Aden and Sana'a tracks across Grades 1–9, with named textbook editions, school-year applicability, topic-to-capability mapping, fixture references and explicit exclusions. Track selection metadata alone is not proof of curriculum coverage. If a named edition or source corpus is unavailable, record the exact gap; do not claim full coverage for that track/grade.
 
-**Disposition:** This reconciliation removes legacy taxonomy ambiguity and identifies which retained tests are current L2, conditional or separately governed L3-A. It does not approve any L3-A extension, establish actual textbook coverage, create executable tests or claim implementation/test success. The final E5 specification audit remains open until the evidence and remaining traceability gates in §8.14.4 are satisfied.
+**Disposition at this review point (2026-11-29; final status superseded by §8.14.9):** This reconciliation removes legacy taxonomy ambiguity and identifies which retained tests are current L2, conditional or separately governed L3-A. It does not approve any L3-A extension, establish actual textbook coverage, create executable tests or claim implementation/test success. The final specification traceability review was still open at this point; its closure is recorded in §8.14.9.
 
 #### 8.14.6 Classification of remaining open decisions and evidence gates
 
@@ -2732,7 +2732,7 @@ The following classification resolves whether open items are current architectur
 
 | Approved release-one function | Current owner | Primary component acceptance suite | Required integration suite | Traceability disposition |
 |---|---|---|---|---|
-| F1 — Chemistry question authoring | C1 — Chemical Editor / authoring orchestration | C1-T01…C1-T15 | E5-I01…I05, I07…I14, I17…I20 as applicable to authoring, editing, teacher decisions, lifecycle, output, curriculum and recovery | Mapped; C1 remains the sole chemistry authoring orchestrator while E2/E7 retain text and question ownership. |
+| F1 — Chemistry question authoring | C1 — Chemical Editor / authoring orchestration | C1-T01…C1-T15 | E5-I01…I14, I17…I20 as applicable to authoring, editing, validation display, teacher decisions, lifecycle, output, curriculum and recovery | Mapped; C1 remains the sole chemistry authoring orchestrator while E2/E7 retain text and question ownership. |
 | F2 — Formula and symbol authoring | C2 — Formula Processor | C2-T01…C2-T17 | E5-I01, I03, I06, I13…I14, I17…I20 as applicable | Mapped; formula structure, counts, groups and ionic charges remain C2-owned. |
 | F3 — Equation and reaction authoring | C3 — Equation Processor | C3-T01…C3-T20 | E5-I02…I03, I06, I10…I14, I17…I20 as applicable | Mapped; reaction structure, conservation and coefficient-only balancing remain C3-owned. |
 | F4 — Scientific validation | C4 — Validation Engine | C4-T01…C4-T20 | E5-I06…I09, I13, I17…I20 as applicable | Mapped; scientific status, severity, provenance and teacher-intent decisions remain distinct and C4-owned. |
@@ -2767,7 +2767,7 @@ The actual inspectable Aden/Sana'a textbook corpus has not yet been verified. Th
 
 The final specification-level traceability review found no unresolved ownership conflict, F1–F4 allocation discrepancy, component-suite identity gap, integration-suite ownership conflict, or L1/L2/L3 scope contradiction that prevents specification-audit closure. The previously identified C2 approval blocker, F1–F4 allocation discrepancy, legacy L1/L2 taxonomy ambiguity and L3-P/L3-A test-scope ambiguity are reconciled in the controlling sections cited above.
 
-<badge>SPECIFICATION AUDIT CLOSED</badge>
+**Disposition: CLOSED — specification audit only.**
 
 - **E5 functional specification audit:** CLOSED as of 2026-11-30.
 - **Implementation:** OPEN; no implementation completion is asserted.
