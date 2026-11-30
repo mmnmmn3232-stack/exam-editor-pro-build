@@ -1192,3 +1192,110 @@ All content-import modes must define destination identity mapping and internal-r
 **Next audit step:** inspect the remaining production repository for other question construction, move, copy, reorder and import entry points, then reconcile their identity behavior with §§16 and 20. Any negative result must state the exact search scope. Authentic user database/backup samples remain necessary before a final legacy migration policy can be approved.
 
 No tests, CI, APK build or runtime/device checks were performed.
+
+---
+
+## 22. Cross-file production inventory — document, page, question and import identities (2026-11-30)
+
+**Status:** static source findings; exact inspected scope is listed below.  
+**Branch:** `phase-2-engine-map`.  
+**Change boundary:** documentation only. No application source, tests, CI, schema or APK was changed or executed.
+
+### 22.1 Exact source scope inspected
+
+The inventory covered every Dart source file present under `lib/` in the inspected branch tree:
+
+- `lib/app/app_locale.dart`
+- `lib/app/app_theme.dart`
+- `lib/app/exam_editor_app.dart`
+- `lib/data/backup_service.dart`
+- `lib/data/exam_database.dart`
+- `lib/data/exam_pdf_export_service.dart`
+- `lib/data/legacy_import_service.dart`
+- `lib/features/editor/exam_editor_page.dart`
+- `lib/features/editor/exam_management_pages.dart`
+- `lib/features/editor/exam_tools_page.dart`
+- `lib/features/editor/math_symbol_picker.dart`
+- `lib/features/editor/question_layout.dart`
+- `lib/features/editor/question_template_picker.dart`
+- `lib/features/editor/yemen_emblem.dart`
+- `lib/features/exams/exam_home_page.dart`
+- `lib/features/settings/settings_page.dart`
+- `lib/main.dart`
+- `lib/models/exam_document.dart`
+- `lib/widgets/exam_paper_template.dart`
+
+The scan looked for document/page/question constructors, question-group identity, save/import/restore paths, delete, copy/duplicate, move and reorder callbacks. It is exhaustive for the Dart file set in this branch tree at the time inspected, not for generated/native code, external packages, runtime behavior or untracked files.
+
+### 22.2 Canonical model fields actually present
+
+- `ExamDocument` has a persistent `id`, but `ExamPage` has no ID field in the current model; a page is represented by dimensions, imported-PDF flag and its element list.
+- `ExamElement` has a required `id`, optional `questionGroupId`, `segmentIndex` and `segmentCount`. The group key is nullable and is not a separate first-class Question record.
+- The current question builder emits one visual element per logical question (`segmentCount: 1`); its element ID is freshly generated while the group key is retained through reflow.
+- No first-class Part or Grade Record model was found in the inspected `lib/` Dart source set. Side labels remain strings on visual elements; the legacy `questionGrades` list remains a separate positional settings representation described in §19 and the grade hand-off.
+
+**Finding DC-MODEL-IDENTITY-01:** current model identity is explicit for Document and visual Element, optional/conventional for logical Question, and absent for Page and independent Part/Grade entities.
+
+### 22.3 Backup export/import is a same-identity restore/upsert path
+
+- Backup export serializes each document using `ExamDocument.toMap()`, retaining its Document ID and serialized page/element payload. It embeds referenced image/PDF-background bytes and a custom logo into the backup JSON.
+- Backup import restores asset bytes to new local file paths, then calls `ExamDocument.fromMap(map)` and saves the document without changing the Document ID or page/element/question-group IDs.
+- `ExamDatabase.save()` inserts with `ConflictAlgorithm.replace`. Therefore, importing a backup whose Document ID already exists replaces that database row; it does not offer a conflict choice or automatically create a new independent copy.
+- This is technically a same-ID restore/upsert behavior, but the current path has no explicit user-facing conflict policy.
+
+**Finding DC-BACKUP-IDENTITY-01:** backup import preserves source identities and can replace an existing same-ID document record; recovery-as-copy and explicit conflict resolution are not implemented in the inspected path.
+
+### 22.4 Embedded editable-PDF import is replace-content under destination identity
+
+- PDF export attaches `exam_editor_project.json` containing the source document map and embedded asset bytes.
+- Embedded-project import restores asset files, reconstructs the source `ExamDocument`, then the active editor copies its pages, title, subject and sheet settings into its own state and saves through the active editor's document identity.
+- The source Document ID is therefore not adopted as the active record ID, but page/element IDs and question-group keys inside the imported payload are retained. The current pages are replaced, so this is not an append/merge operation.
+- No ID remapping or reference-graph validation is performed in this path.
+
+**Finding DC-EMBEDDED-IMPORT-IDENTITY-01:** the operation combines destination Document identity with imported source content identities. This is a replace-content operation and must be specified separately from restore, append/insert and duplicate. The identity mixture is not proof of a current collision, but it requires an explicit ownership/remapping contract before future merge operations.
+
+### 22.5 Legacy import creates deterministic element IDs but no independent logical-question IDs
+
+- Legacy import reads question text and both side-label values from the old XML preferences and creates an `ExamElement` for each imported question.
+- Each element ID is generated as `legacy-<legacyDocumentId>-q-<questionIndex>`; `questionGroupId` is not populated.
+- The question index increments across the imported pages of that legacy document, making the element ID stable for the same import ordering and source legacy ID.
+- Re-importing the same legacy ID uses the same `legacy-<id>` Document ID and replaces that row through the database conflict policy.
+- The importer does not preserve a source question ID because none is read from the inspected legacy structure. It must not be assumed that the deterministic imported element ID proves a durable source identity.
+
+**Finding DC-LEGACY-IDENTITY-01:** legacy questions enter as individual visual elements with deterministic import-generated IDs and no explicit logical-question ID; their side-label strings are retained as strings.
+
+### 22.6 Generic PDF extraction creates text/background elements, not logical questions
+
+- Generic PDF extraction generates fresh UUIDs for extracted text elements and PDF background elements.
+- Extracted text is stored as `type: 'text'`, not `type: 'question'`; no question-group identity or grade ownership is inferred.
+- Depending on the selected option, imported pages replace the current page set or are inserted after the current page. The inserted-page path preserves the current Document ID and does not remap any logical-question graph because it does not create logical question entities from extracted text.
+
+**Finding DC-PDF-EXTRACTION-IDENTITY-01:** generic PDF extraction imports visual text/background elements only; semantic question identity and grade linkage are not reconstructed.
+
+### 22.7 Copy, reorder and move inventory
+
+- No question-copy or duplicate action was found in the inspected `lib/` Dart source set.
+- The question-management screen exposes add, edit and delete; it uses a normal list and has no reorder callback.
+- The editor derives question order from page-array traversal and each page's `y)-sorted question elements; no independent persisted logical-order field was found.
+- The canvas wraps elements in `GestureDetector`, but the inspected wrapper supplies no pan/drag callbacks. The geometry-tool page supports moving/resizing shapes inside its own drawing canvas; that is not movement or reordering of exam questions/elements in the document.
+- No page reorder action was found in the inspected page-navigation UI; it selects a page by index and provides add/delete page actions.
+
+**Finding DC-COPY-ORDER-MOVE-01:** question/document duplication, manual question/page reorder and document-canvas element dragging are not evidenced in the inspected production Dart UI. Geometry-shape manipulation is a separate tool-local behavior.
+
+### 22.8 Consolidated requirements for the Document Core contract
+
+1. Give Document, Page, logical Question, logical Part, visual Fragment/Element and Grade Record distinct ownership and identity semantics; do not reuse a visual element ID as an implicit permanent question ID.
+2. Specify separate commands/contracts for restore-same-record, restore-as-copy, replace-content, append/insert, import-as-new-document and duplicate.
+3. Specify whether IDs are preserved or regenerated for each operation, and remap every internal reference atomically when identities are regenerated.
+4. Define a collision policy for backup restore and any import that combines source and destination content; never silently overwrite or alias unrelated identities.
+5. Define ordering authority independently of visual `y) coordinates and page layout. If user-controlled reordering is supported, persist logical order and preserve it through reflow/page redistribution.
+6. Define deletion/retention/cascade behavior for question parts, fragments, grades and assets.
+7. Treat legacy import-generated IDs as provenance/compatibility identities unless a stronger source identity can be demonstrated from real legacy data.
+8. Do not infer question semantics or grades from generic PDF text extraction without an explicit, reviewable conversion step.
+9. Require real backup/legacy-document samples before finalizing migration and conflict behavior.
+
+### 22.9 Next step and evidence boundary
+
+The cross-file source inventory is complete for the 19 Dart files listed in §22.1. The next useful step is to reconcile these findings with the existing Document Core sections and the seven-engine ownership contracts, then prepare a single identity-and-lifecycle decision matrix for owner approval. No API/schema/UI or migration choice is approved by this inventory.
+
+No tests, CI, APK build or runtime/device checks were performed.
