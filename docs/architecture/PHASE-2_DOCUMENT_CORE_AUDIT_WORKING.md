@@ -3816,3 +3816,27 @@ The register's §39.1 Grade truth row and §39.2 evidence rules were clarified t
 - Do not transition to Command & History before formal Document Core closure and owner acceptance.
 
 **Change boundary:** documentation only. No application code, database schema, tests, CI, build, APK, migration, backup/restore, runtime or device action was performed.
+
+## 54. Owner decision brief — section-numbering and cross-reference correction (2026-11-30)
+
+**Trigger:** A focused structural review of the current owner decision brief found duplicate top-level section numbering: two distinct sections were both labeled §5. The decision table's §5 deferral reference was therefore ambiguous.
+
+### 54.1 Correction applied
+
+Updated `PHASE-2_DOCUMENT_CORE_OWNER_DECISION_BRIEF.md` without changing its decision content:
+- Retained §5 for **Existing approved external boundaries — preserve, do not reopen**.
+- Renumbered **What can be deferred** from §5 to §6.
+- Renumbered the following sections sequentially: Requirements and historical compatibility §7; What this decision does not authorize §8; Current disposition and next gate §9; Controlling audit references §10.
+- Corrected the decision table's deferral pointer from §5 to §6.
+
+**Updated artifact**
+- Commit: `3c983dd2efcd51ef22a67273be7bfc6b58c97183`
+- Verified content blob SHA after re-fetch: pending post-write verification.
+
+### 54.2 Scope and disposition
+
+This is a document-structure and cross-reference correction only. It does not change C-L2-A…E, the twenty-criterion accounting, E6's approved specification boundary, any requirement status, any deferred owner policy, or implementation/execution authorization.
+
+Document Core remains **OPEN**. L1 **NOT MET** / L2 **NOT MET** / L3 **NOT ASSESSABLE AS APPROVED SCOPE**. The C-L2-A…E owner disposition remains pending. Do not transition to Command & History before formal Core closure and owner acceptance.
+
+**Change boundary:** documentation only. No application code, schema, tests, CI, build, APK, migration, backup/restore, runtime or device action was performed.
