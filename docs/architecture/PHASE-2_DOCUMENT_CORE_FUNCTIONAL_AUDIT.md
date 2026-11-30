@@ -364,3 +364,13 @@ No technical contract, implementation, test execution, CI/build, migration, back
 **Supersession:** Earlier statements in this functional audit that owner disposition remains pending are superseded only for the scope-decision status. All evidence and closure findings remain unchanged.
 
 **Change boundary:** documentation/governance update only; no implementation or execution performed or authorized.
+
+## 16. Evidence fulfillment plan — companion register reference (2026-11-30)
+
+The gate-by-gate evidence fulfillment plan is maintained in PHASE-2_DOCUMENT_CORE_EVIDENCE_TRACEABILITY_REGISTER.md §15. It translates the approved C-L2-A…E boundary into owner-attributed evidence requirements, provenance and revision controls, outstanding proof, acceptance conditions and a dependency-aware review sequence.
+
+This is a navigation/authority cross-reference only. The functional audit's source inventory, authored-test classification, and L1/L2/L3 findings remain unchanged. The plan does not establish that missing evidence has been acquired, executed or accepted.
+
+**Current disposition:** C-L2-A…E are **APPROVED — SCOPE BOUNDARY ONLY**, all remain **OPEN**; Document Core remains **OPEN** (L1 **NOT MET**; L2 **NOT MET**; L3 **NOT ASSESSABLE AS APPROVED SCOPE**). No technical contract, implementation or verification is authorized; no transition to Command & History.
+
+**Change boundary:** documentation-only cross-reference.
