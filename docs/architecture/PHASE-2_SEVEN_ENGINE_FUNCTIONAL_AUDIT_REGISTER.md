@@ -5496,7 +5496,7 @@ The detailed register is in [PHASE-2_DOCUMENT_CORE_AUDIT_WORKING.md §15](PHASE-
 |---|---|---|---|
 | Identity graph | Production has document/element IDs; no first-class Page ID or complete typed Question/Part aggregate evidenced. | E1, E7, Page Flow | Stable identity scopes, parent/part graph, fragment IDs and legacy mapping. |
 | Mutation authority | Several production mutation/import/restore paths reach SQLite save without an evidenced shared Core acceptance step. | Command & History, Persistence, E1–E7 | Complete acceptance/revision route and any remaining mutation origins. |
-| Grade truth | No production `questionGrades` symbol in scanned `lib/`; side labels are generic strings, not proven canonical marks. | E7, Persistence | Authentic legacy grade semantics and safe migration mapping. |
+| Grade truth | **Active phase-2 SOURCE FACT:** no production `questionGrades` symbol in the scanned `lib/`; `sideLabelLeft/Right` remain generic strings, not proven canonical marks. **Historical code evidence:** the main-branch/history trace identifies `ExamSheetSettings.questionGrades` as positional `List<int?>`, serialized as `question_grades`, with later score-grid label precedence; this is not active phase-2 production code and is not proof of the shape of authentic user databases/backups. | E7, Persistence | Provenance-backed historical data shapes, authoritative grade ownership, and safe non-destructive mapping; see Document Core working audit §§18.3, 18.4 and 42.3. |
 | Asset relations | AssetId direction is owner-approved; current production remains path-based. | E6, E7, Persistence, PDF & Print | Reference graph, sharing/cardinality, migration and restore atomicity. |
 | Semantic order | Current logical groups are ordered by Y position; fragment order uses `segmentIndex`. | E1, E7, Page Flow | Canonical order independent of layout and numbering. |
 | Page fragmentation | Existing grouping/segment fields are partial; complete logical question-to-page-fragment graph is not evidenced. | Page Flow, E1–E4, E7 | Continuation, cross-page integrity, mixed-content measurement and overflow behavior. |
@@ -5508,6 +5508,7 @@ The detailed register is in [PHASE-2_DOCUMENT_CORE_AUDIT_WORKING.md §15](PHASE-
 - E7 owner-approved product requirements do not approve a typed persistence schema.
 - E6 AssetId approval does not establish that production has implemented AssetId references.
 - Source-observed fragment/order behavior is not an approved semantic-order contract.
+- Historical Git/source evidence for positional `questionGrades` is distinct from both active phase-2 production implementation and authentic user database/backup evidence; do not collapse these evidence classes or infer a migration mapping.
 - SQLite migration and CRUD are not proof of document-schema migration or atomic document/asset recovery.
 - Authored tests and PoCs are not executed integration or device/output evidence.
 
