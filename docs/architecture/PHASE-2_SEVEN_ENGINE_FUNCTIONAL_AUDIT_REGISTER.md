@@ -4467,7 +4467,7 @@ This source evidence does not authorize production implementation or schema migr
 
 ## 14.1 Document Core
 
-**Dedicated isolated audit:** [PHASE-2_DOCUMENT_CORE_FUNCTIONAL_AUDIT.md](PHASE-2_DOCUMENT_CORE_FUNCTIONAL_AUDIT.md). This standalone audit is the controlling detailed record for Document Core; §14.7.1 remains the initial cross-system snapshot and must not be treated as the final isolated audit.
+**Temporary isolated working audit:** [PHASE-2_DOCUMENT_CORE_AUDIT_WORKING.md](PHASE-2_DOCUMENT_CORE_AUDIT_WORKING.md). This new working document is being used for the current isolated Document Core audit. The comprehensive register remains the controlling record; this temporary file will be consolidated here and deleted after verification. Earlier standalone Document Core documents are not active inputs for this audit.
 
 | Required responsibility | Current source evidence | Classification |
 |---|---|---|
@@ -4691,9 +4691,9 @@ The L1/L2/L3 dispositions above are audit classifications, not closure approvals
 
 ## 14.12 Isolated Document Core audit track
 
-Document Core is now the first shared system receiving a dedicated, standalone functional audit, following the same isolated per-system treatment used for E1–E7. See [PHASE-2_DOCUMENT_CORE_FUNCTIONAL_AUDIT.md](PHASE-2_DOCUMENT_CORE_FUNCTIONAL_AUDIT.md).
+Document Core is the first shared system receiving an isolated working audit, following the per-system approach used for E1–E7. The current temporary working ledger is [PHASE-2_DOCUMENT_CORE_AUDIT_WORKING.md](PHASE-2_DOCUMENT_CORE_AUDIT_WORKING.md). Earlier standalone Document Core documents are not active inputs. The comprehensive register remains authoritative; the temporary ledger will be consolidated into it and deleted after verification.
 
-The dedicated audit records requirement approval status, system boundaries, provisional L1/L2/L3 decomposition, production source/call-path findings, test/fixture/PoC evidence, external dependencies, open owner decisions and a closure checklist. Its Pass 1 status is **OPEN**. The earlier §14.7.1 table is retained as the preliminary cross-system snapshot only; the dedicated document supersedes it for detailed Document Core tracking.
+The working audit records requirement approval status, system boundaries, provisional L1/L2/L3 decomposition, production source/call-path findings, test/fixture/PoC evidence, external dependencies, open owner decisions and a closure checklist. Its Pass 1 status is **OPEN**. The earlier §14.7.1 table is retained as the preliminary cross-system snapshot only; findings are being revalidated against the current branch before consolidation.
 
 No implementation, schema change, test execution, CI run or APK build is authorized or claimed. The next work remains within Document Core until its audit is closed or an explicit owner decision records why a specific closure gate cannot be met.
 
