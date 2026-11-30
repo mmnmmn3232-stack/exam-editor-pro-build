@@ -23,7 +23,7 @@ Apply these rules:
 
 ## 2. C-L2-A…E traceability matrix
 
-The five C-L2 gates below remain a **proposed minimum decomposition** until the project owner explicitly approves, revises, or rejects their roadmap boundary. Their inclusion here does not make them binding acceptance criteria.
+Historical wording — SUPERSEDED by the owner disposition recorded later in this register and in the Owner Decision Brief §13–§14: the five C-L2 gates are **APPROVED — SCOPE BOUNDARY ONLY**. All five remain OPEN until their own evidence criteria are met. Their approval does not make them closed gates or authorize implementation.
 
 | Gate / criterion | Accountable owner | Evidence sources / evidence required | Current evidence state | Evidence acceptance / scope authority | Ownership boundary and non-claim |
 |---|---|---|---|---|---|
@@ -659,3 +659,27 @@ The current production model has no stable Page ID or first-class E7 Question/Pa
 C-L2-A…E remain **APPROVED — SCOPE BOUNDARY ONLY**, all five OPEN. No requirement status is changed. The evidence matrix does not authorize implementation or execution and does not close Document Core.
 
 **Round 3 change boundary:** documentation-only. No code, tests, CI, build, APK, migration, database mutation, backup/restore, runtime or device work was performed.
+
+
+## Round 4 — independent evidence authority and sufficiency review (2026-11-30)
+
+See [PHASE-2_DOCUMENT_CORE_ROUND_4_INDEPENDENT_EVIDENCE_REVIEW.md](PHASE-2_DOCUMENT_CORE_ROUND_4_INDEPENDENT_EVIDENCE_REVIEW.md).
+
+### Evidence authority and owner independence
+
+The review separates approved policy/contract, source trace, authored test, executed automated evidence, manual/platform evidence and integrated closure acceptance. It defines the provenance tuple required for any execution evidence and allocates independent evidence obligations to E1–E7, E6, Persistence, Page Flow, Command & History, PDF & Print, Document Core and the project owner.
+
+No owner attestation substitutes for execution evidence when execution is required. Core verifies that external attestations are applicable, versioned and bound to the exact candidate/context; it does not certify domain semantics on behalf of their owners. Persistence separately proves receipt-gated durable commit and recovery. The project owner accepts the integrated closure package.
+
+### Naming disambiguation
+
+Use:
+- `DAC-DC-001 §...` for detailed Document Admission Contract design decisions;
+- `DAC-CASE-01…32` for admission evidence/test cases;
+- `OPEN-DAC-0x` for unresolved technical decisions in DAC-DC-001.
+
+This avoids conflating the approved DAC-03…DAC-07 design recommendation package with similarly numbered evidence cases and OPEN-DAC decision IDs. This is a documentation convention only and does not change approved design.
+
+### Current status
+
+C-L2-A…E remain **APPROVED — SCOPE BOUNDARY ONLY**, all OPEN. Document Core remains OPEN; L1 NOT MET; L2 NOT MET; L3 NOT ASSESSABLE AS APPROVED SCOPE. No transition to Command & History. No implementation or verification execution was authorized or performed.
