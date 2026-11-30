@@ -4151,3 +4151,21 @@ The project owner approved DAC-DC-001 v0.1 as an engineering baseline for contin
 The current ExamDocument model has schemaVersion but no persisted revision contract; the current ExamDatabase.save performs replace semantics without an expected-revision comparison. These remain static source observations, not runtime findings. Physical schema, migration, implementation APIs, and tests are not approved or executed.
 
 OPEN-DAC-03, OPEN-DAC-04, OPEN-DAC-05, OPEN-DAC-06 and OPEN-DAC-07 remain OPEN. Document Core remains OPEN; L1/L2 are not met; no Command & History transition is authorized. No code, schema, migration, test, CI, build, APK, or runtime work was performed or authorized.
+
+
+## Round 1 — focused admission-contract resolution review (2026-11-30)
+
+**Review scope:** Re-read DAC-DC-001, the active seven-engine ownership register (E1–E7), E6 asset lifecycle and restore boundaries, E7 approved question/content/grade requirements, and the current Core evidence register on `phase-2-engine-map`.
+
+**Material findings used in the proposal:**
+- E1 owns page-space/visual interaction, not question/domain semantics; E2 owns text source and text-payload validity; E3 mathematical/matrix semantics; E4 geometry semantics; E5 chemistry semantics; E6 AssetId/asset bytes/reference lifecycle; E7 question identity/hierarchy/order/content membership/grade meaning.
+- E5's owner-approved scientific validation is advisory and must preserve teacher intent, including intentionally incorrect chemistry questions. This does not make malformed typed payloads structurally valid.
+- E6 requires stable AssetIds, managed durable bytes, integrity checks, reference-aware deletion and recoverable restore. Bundled application resources are distinct from user-managed assets.
+- E7 owns heterogeneous question content order and grade semantics; E6 owns asset reference records/lifecycle; E1 owns placement geometry. These responsibilities must remain layered.
+- The current generic document model and source snapshot do not establish production E1–E7 validator interfaces or versioned owner attestations. The proposed manifest is therefore a contract requirement, not evidence that validators already exist.
+
+**Round 1 proposed resolutions:** DAC-03 trusted applicability manifest; DAC-04 opaque exact-candidate Core capability with bounded in-process threat model and replay/reconciliation controls; DAC-05 E6 stage/verify/promote plus reference-aware compensation; DAC-06 versioned issue policy preserving E5 advisory warnings; DAC-07 independent per-candidate batch commits with explicit partial-success reporting. Full design and owner-approval table are in `DOCUMENT_ADMISSION_CONTRACT_PROPOSAL.md`.
+
+**Disposition:** PROPOSED FOR PROJECT-OWNER APPROVAL — DESIGN ONLY. Do not change OPEN-DAC-03…07 to finally resolved until the owner accepts the proposed policy defaults. Owner-specific validator contracts, E6 attestations, implementation choices and all execution evidence remain outstanding. Proposed DAC-27…DAC-32 future evidence cases are specification candidates only.
+
+**Change boundary:** documentation/design only. No application code, schema, migrations, tests, CI, build, APK, backup/restore operation, runtime or device behavior was changed or executed. Document Core remains OPEN; L1/L2 NOT MET; no Command & History transition.
