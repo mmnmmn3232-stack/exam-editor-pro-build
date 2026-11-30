@@ -147,8 +147,7 @@ Candidate capabilities may include advanced schema evolution tooling, richer sem
 **Status:** L3 scope and acceptance criteria are not closed by this initial audit.
 
 ---
-## 5. Current production model — first-pass source findings
-### 5.1 `lib/models/exam_document.dart`
+## 5. Current production model — first-pass source findings### 5.1 `lib/models/exam_document.dart`
 
 The current production model contains:
 - `ExamDocument`: id, title, subject, createdAt, schemaVersion (default 1), grade, pages and sheetSettings.
@@ -297,7 +296,6 @@ No category may be marked complete based on a search excerpt alone. Search resul
 | G-DC-10 | Accepted-state immutability/isolation not established | Medium/High | Snapshot semantics and mutation-isolation tests |
 Severity is an engineering assessment for audit prioritization, not an owner-approved product priority.
 ---
-
 ## 11. Questions requiring owner decisions or authoritative evidence
 
 1. What is the canonical page coordinate unit and exact compatibility rule for existing 595 × 842 and custom/fractional page sizes?
@@ -447,8 +445,7 @@ Embedded PDF project restore also writes asset files before returning the recons
 - The production model remains generic and serialization-oriented.
 - Direct document writes are concentrated behind `ExamDatabase.save()`, but multiple caller paths invoke that persistence method without a Core acceptance step.- Backup restore and legacy import are independent document ingestion paths.
 - The database and document version fields have different scopes; no document JSON migration dispatch is visible in the inspected model.
-- The ordinary new-question UI flow appears to preserve both side labels through the matching logical-group branch; the earlier possible mark-loss defect is not confirmed by this source trace.
-- No production `questionGrades` symbol was found in the scanned `lib/` files.
+- The ordinary new-question UI flow appears to preserve both side labels through the matching logical-group branch; the earlier possible mark-loss defect is not confirmed by this source trace.- No production `questionGrades` symbol was found in the scanned `lib/` files.
 
 **Still open:**
 - Embedded PDF restore caller and subsequent state/save behavior.
@@ -647,7 +644,6 @@ The design review must identify one authoritative representation of logical ques
 The grade model must support the owner-approved functional requirements already recorded for the project: optional/flexible grading, question-level and part-level values, partial marks, manual or automatic allocation, section and exam totals, excluded-from-calculation questions, and a configurable final grade. Negative marks are explicitly excluded.
 
 For Document Core, the identity contract is narrower:
-
 - Every grade value/record must resolve to exactly one stable logical owner: either a Logical Question or one of its Logical Parts.
 - A question-level grade and part-level grades must have an explicit, non-ambiguous relationship; the system must define whether they are mutually exclusive, additive, or governed by a selected grading mode.
 - Grade totals are derived from the canonical grade records and approved calculation policy; page/fragment presentation must not be a second source of truth.
@@ -874,3 +870,91 @@ No tests were run during this trace. Test presence is not execution evidence.
 5. Update the comprehensive audit register only after these findings are reconciled against the fixed release-reference commit `ca6cf736925e4960113492889c98c0a2c6743a3f`.
 
 **Change boundary:** documentation only. No application code, tests, schema, migrations, CI or APK build was changed or executed.
+
+---
+
+## 18. Reconciliation against the fixed release-reference commit
+
+**Release reference:** `ca6cf736925e4960113492889c98c0a2c6743a3f`  
+**Actions run:** `45846242134`  
+**Purpose:** Reconcile the branch-scoped findings in §17 with the exact release-reference source. The phase-2 working branch and release-reference commit must remain separate evidence scopes.
+
+### 18.1 Same architectural shape, different implementation path
+
+The release-reference source confirms the following:
+- `ExamPage` still has no page ID or explicit logical order field.
+- `ExamElement` still stores the optional `questionGroupId`, `segmentIndex` and `segmentCount` fields; there is no first-class Logical Question or Logical Part model in the inspected model file.
+- `_buildQuestionSegments()` still emits one question element with `segmentIndex: 0` and `segmentCount: 1`.
+- The editor's `_logicalQuestions()` now delegates grouping to `QuestionSidePanelsPainter.logicalQuestions()`, rather than implementing the grouping loop locally as in the phase-2 working branch.
+- Before delegation, the release editor traverses pages in `_pages` order and sorts question elements within each page by ascending Y position. The painter helper groups by `questionGroupId ?? id`, preserves first-seen map-entry order, and sorts fragments within each group by `segmentIndex`.
+- The question-management view remains a standard `ListView` with index-derived labels and add/edit/delete actions; no explicit reorder operation or persisted logical-order field is evidenced in the inspected path.
+
+**Release-reference disposition:** the architectural findings DC-ID-01, DC-ID-02, DC-ID-04, DC-ORD-01, DC-ORD-02, DC-ORD-03, DC-ORD-04 and DC-FRAG-01 remain applicable to the release-reference source, with the implementation detail for grouping delegated to `QuestionSidePanelsPainter.logicalQuestions()`.
+
+### 18.2 Important correction: positional `questionGrades` exists in the release reference
+
+The phase-2 branch scan reported no production `questionGrades` symbol in its inspected `lib/` and `test/` trees. That negative finding is valid only for that branch snapshot.
+
+The fixed release-reference commit contains `ExamSheetSettings.questionGrades`:
+- It is persisted in the sheet-settings map as `question_grades`.
+- Its model comment explicitly describes integer-only marks keyed by visible question order.
+- Deserialization converts supported numeric/integer-like values to `int?`.
+- It has no grade-record ID or owner reference to a Logical Question or Logical Part.
+
+The release-reference PDF template also:
+1. Reconstructs `logicalQuestions` by flattening all pages' elements and calling `QuestionSidePanelsPainter.logicalQuestions()`.
+2. Builds `capsuleGradeLabels` by mapping each logical question's `sideLabelLeft` in that reconstructed list order.
+3. Passes both `settings.questionGrades` and the non-null `questionGradeLabels: capsuleGradeLabels` to `ExamGradeGridLayout.valuesForPage()`.
+
+In `valuesForPage()`, the supplied `questionGradeLabels` path is selected whenever it is non-null; the `questionGrades` list is used only by the fallback path when labels are not supplied. Thus the inspected template call derives the displayed grade-grid sequence from the ordered question side-labels, while the persisted positional integer list remains a parallel legacy/fallback representation in the model/API.
+
+**Finding DC-GRADE-03 — the release reference contains a positional integer grade list keyed by visible question order.**  
+**Finding DC-GRADE-04 — the release template derives grade-grid values from side-labels ordered by the reconstructed logical-question list; it does not establish a grade record linked by stable question/part ID.**  
+**Finding DC-GRADE-05 — the release model retains two grade representations: the positional `questionGrades` list and per-question side-label text. Their synchronization and migration semantics are not established by the inspected source.**
+
+This corrects the scope of the earlier negative search. It does not prove that `questionGrades` existed in every earlier release or that it is populated in actual user documents. Those questions require historical payloads and authentic backup/database evidence.
+
+### 18.3 Grade and numbering order are both derived, not identity
+
+- Question numbering is generated from reading order. The release editor supplies `questionIndex + 1`-based ordinal labels during reflow; the side-panel helper also computes labels by traversing pages and page-local question groups.
+- Grade-grid labels are collected from `sideLabelLeft` values in the reconstructed logical-question list.
+- The grade grid maps question labels into cells using positional indexes and a fixed page-slot calculation.
+- The stored `questionGrades` list is explicitly keyed by visible question order.
+
+These facts establish that the release reference uses order-derived numbering and grade-grid placement. They do not, by themselves, prove a live grade misassignment bug during a particular reorder operation; the inspected UI does not expose a manual reorder control. The architectural mismatch is that the persisted grade representation and display mapping are positional rather than explicitly owner-linked.
+
+### 18.4 Historical segmentation evidence — bounded conclusion
+
+The repository history contains a commit dated 2026-11-17, `2097f3c15049b72e126f9a86decdc8e457ee95e6`, whose commit message records work on logical-question segment metadata and pagination, as well as removal of an obsolete segmentation helper and keeping a multi-line question intact on one A4 page.
+
+Inspection of the editor source at that commit shows the final `_buildQuestionSegments()` implementation already returns one visual element with `segmentIndex: 0` and `segmentCount: 1`. The later release-reference implementation has the same one-fragment output. The release test suite contains manually constructed multi-fragment fixtures across pages, but those tests establish model/grouping/numbering behavior for supplied fragments, not that the production editor currently generates multi-fragment questions.
+
+**Historical disposition:** segment metadata is a persisted compatibility capability and is exercised by fixtures/helpers; the inspected production builder emits a single fragment. The exact history of intermediate implementation states inside the earlier development sequence is not fully reconstructed here.
+
+### 18.5 Cross-ref evidence table
+
+| Contract area | Phase-2 working branch snapshot | Fixed release reference | Reconciled conclusion |
+|---|---|---|---|
+| Page identity | No page ID in `ExamPage` | No page ID in `ExamPage` | Confirmed gap in both inspected snapshots |
+| Logical question identity | Optional group ID, element-ID fallback | Same | Partial convention, not first-class entity |
+| Logical part identity | No separate part model | No separate part model | Gap in both |
+| Logical order | Page-array order + Y-position traversal | Same, via side-panel helper | Derived from visual layout |
+| Visual fragments | One fragment emitted by builder; metadata exists | Same | Partial separation only |
+| Positional grade list | No symbol in inspected phase-2 model | `questionGrades` exists and is visible-order keyed | Branch discrepancy; release reference has positional legacy representation |
+| Grade owner reference | None in inspected model | None in inspected model | No stable question/part grade ownership |
+| Manual reorder UI | Not evidenced | Not evidenced | Reorder invariance unproven |
+| Grade grid mapping | Not applicable to phase-2 snapshot inspected here | Derived from ordered side-labels; positional fallback list retained | Requires explicit migration/ownership design |
+
+### 18.6 Updated audit disposition
+
+The stable identity and logical-order gaps are not artifacts of the phase-2 working branch; they are also present in the fixed release-reference commit. The release reference additionally contains the positional `questionGrades` list, so the earlier phase-2 negative search must not be generalized to the release baseline.
+
+**The most important newly confirmed release-baseline issue is not simply “missing questionGrades.” It is the absence of an explicit stable owner relationship for grade data, alongside a positional legacy list and order-derived capsule-label mapping.**
+
+No grade migration should be designed until:
+- actual use/population of `questionGrades` is established from authentic persisted data;
+- side-label semantics and the two grade representations are reconciled;
+- stable question/part identity and logical order contracts are approved;
+- all release-reference write, import, backup and restore paths are traced.
+
+**Change boundary:** this section documents a static comparison. It does not change the release-reference commit, application code, tests, schema or migration behavior. No tests or CI were run.
