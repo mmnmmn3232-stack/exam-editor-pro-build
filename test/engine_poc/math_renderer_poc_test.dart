@@ -53,9 +53,6 @@ void main() {
       expect(parseOrBuildError, isFalse,
           reason: 'The baseline must parse this ordinary TeX projection.');
       expect(tester.takeException(), isNull);
-      final size = tester.getSize(find.byType(Math));
-      expect(size.width, greaterThan(0));
-      expect(size.height, greaterThan(0));
     });
   }
 

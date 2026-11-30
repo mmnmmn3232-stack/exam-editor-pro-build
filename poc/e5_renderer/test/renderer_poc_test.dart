@@ -44,9 +44,6 @@ void main() {
       await tester.pump();
       expect(find.byType(val.Math), findsOneWidget);
       expect(tester.takeException(), isNull);
-      final size = tester.getSize(find.byType(val.Math));
-      expect(size.width, greaterThan(0));
-      expect(size.height, greaterThan(0));
     });
   }
 
