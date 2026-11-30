@@ -41,7 +41,7 @@ Each engine entry must contain:
 | E3 — Mathematics & Matrix | Detailed audit specification drafted; owner review/evidence closure pending | Defined | Defined | Defined for Phase 3 | CAS evaluation deferred; parser, matrix, editor, rendering, offline, persistence and PDF PoC evidence outstanding |
 | E4 — Geometry | Functional scope and L1/L2/L3 boundaries owner-approved; evidence closure pending | Defined | Defined | Defined | Dynamic 2D editor is the pre-launch target; 3D is architectural foundation only in L3; technology/PoC, contract and executed-test evidence remain open |
 | E5 — Chemistry | Functional specification audit CLOSED; bounded renderer PoC CI evidence recorded; production implementation, broader execution/device evidence and L2 curriculum-coverage evidence remain OPEN | Approved | Approved | Approved | C1–C4 specifications and suites approved; F1–F4, E5-I01…I20 and L1/L2/L3 traceability reconciled in §8.14.9; renderer PoC CI result and successful APK artifact upload recorded in §8.14.10; curriculum corpus/rule inventories remain L2 evidence gates; no production-engine test pass is claimed |
-| E6 — Assets | **Functional audit specification drafted; owner review pending** | Proposed | Proposed | Proposed | Approved ID-based lifecycle decision reconciled; L1/L2/L3 boundaries and acceptance criteria drafted but not yet owner-approved; production/device evidence remains open |
+| E6 — Assets | **Architecture contract approved; three-level reconciliation reviewed; owner approval of L1/L2/L3 allocation pending** | Recommended | Recommended | Recommended | Accepted contract is controlling; §9.11 reconciles levels, tests, dependencies and deferred decisions; implementation/device/PDF/backup evidence remains open |
 | E7 — Exam & Question | Pending | Pending | Pending | Pending | Typed domain model, legacy compatibility, question/page-flow contracts require audit |
 
 ---
@@ -2997,9 +2997,9 @@ The dedicated image-editing mode is a cross-engine workflow, not an E6-only feat
 
 This flow separates asset identity, document identity, question semantics, visual placement and file bytes. No engine may bypass the shared mutation boundary by directly writing unrelated engine state.
 
-## 9.6 Proposed L1/L2/L3 capability boundaries — pending owner approval
+## 9.6 Initial L1/L2/L3 draft — superseded by §9.11
 
-The following boundaries use the same maturity principle as the controlling E5 model: L1 is the minimum integrated, safe and recoverable foundation; L2 is the complete release-one capability; L3 is production maturity and separately governed extensions. They are a proposal for E6, not an owner-approved decision yet. No current-release capability may be silently deferred from L2 to L3.
+**Historical review note:** This was the first-pass E6 level decomposition. Its original allocation is retained for traceability, but the controlling current recommendation is the reconciled review in §9.11. The §9.11 recommendation remains pending explicit owner approval. No current-release capability may be silently deferred from L2 to L3.
 
 ### 9.6.1 L1 — Integrated asset foundation
 
@@ -3189,7 +3189,132 @@ The E6 functional/specification audit may be closed only when:
 - Open decisions have an owner disposition: decided, deferred with reason, or excluded.
 - Phase 2 versus Phase 3 work is explicit. Phase 2 audit/contract preparation does not authorize production implementation.
 
-**Current disposition:** E6 functional audit specification is drafted for owner review. The 2026-11-19 ID-based lifecycle architecture remains approved. The proposed E6 L1/L2/L3 boundaries are not yet owner-approved. Production implementation, schema migration, dependency changes, device acceptance and release readiness remain OPEN and unauthorized by this entry.
+**Current disposition (updated by §9.11):** E6 architecture and lifecycle contract is owner-approved and recorded in `PHASE-2_E6_ASSETS_ENGINE_ACCEPTED_CONTRACT.md`. The three-level allocation has now been reconciled against that contract and the approved E5 maturity model; the recommendation is ready for owner decision but is not marked owner-approved in this register. Production implementation, schema migration, dependency changes, device acceptance and release readiness remain OPEN and unauthorized by this entry.
+
+
+## 9.11 Three-level reconciliation review — 2026-11-30
+
+**Review status:** Engineering review completed; recommended L1/L2/L3 allocation is submitted for explicit owner approval. This is a specification-level recommendation, not implementation authorization.
+
+**Controlling architecture:** `docs/architecture/PHASE-2_E6_ASSETS_ENGINE_ACCEPTED_CONTRACT.md` on the repository `main` branch is the accepted E6 architecture/lifecycle contract:
+https://github.com/mmnmmn3232-stack/exam-editor-pro-build/blob/main/docs/architecture/PHASE-2_E6_ASSETS_ENGINE_ACCEPTED_CONTRACT.md
+
+The accepted contract controls asset identity, managed-copy default, storage classes, references, import integrity, deletion/restore, 30-day retention, backup/restore safety, reconciliation and security. This section controls only the recommended allocation of functional capabilities across maturity levels. Where older §9.6 wording conflicts with this review, §9.11 is the current recommendation; the historical draft is retained for traceability.
+
+### 9.11.1 Reconciliation findings
+
+The review found that the original §9.6 draft mixed three different questions: minimum safe lifecycle, completeness of teacher-facing release-one workflows, and production hardening. The replacement classification follows the same maturity principle as the owner-approved E5 §8.0-K model:
+
+- **L1 — Integrated foundation:** the smallest technically complete, safe and recoverable asset lifecycle. It is not an in-memory demo or disposable prototype.
+- **L2 — Complete release-one capability:** every approved teacher-facing asset workflow and every mandatory integration needed for release one. No required release-one behavior may be deferred to L3.
+- **L3 — Production maturity and separately governed extensions:** hardening, scale, compatibility and recovery beyond the complete L2 functional baseline. New media classes or cloud/AI features are not automatic commitments.
+
+The levels describe completeness, not a mandated implementation sequence. Dependency gates determine when production mutations and release acceptance are safe.
+
+### 9.11.2 Recommended L1 — Integrated asset foundation
+
+| Domain | Minimum capability | Required exit evidence |
+|---|---|---|
+| Identity and catalog | Immutable unique Asset ID; catalog metadata; ID distinct from filename, path, URI and hash; SHA-256 integrity value; identical imports remain distinct logical assets by default | Schema/contract fixtures; ID collision and duplicate-byte tests; checksum verification |
+| Intake | A common import pipeline for gallery/photo picker, camera capture and supported file selection; cancellation and access errors handled explicitly | Source-specific intake tests; camera/gallery/file fixtures; no duplicate or lost import |
+| Validation | Readability, supported content type/signature, byte-size and image-dimension limits, decoding and malformed-input handling | Valid, unsupported, corrupt, truncated, oversized and wrong-extension corpus |
+| Managed storage | Default import-by-copy into durable app-managed storage; unique opaque internal key; staging and verified writes; no canonical temporary URI or absolute path | Source deletion/move test; cache-cleanup/restart test; staged-write failure injection |
+| Resolution | One E6 resolver returning explicit available, missing or corrupt state | Resolver tests and non-crashing recoverable consumer behavior |
+| References | Typed stable asset references; multiple distinct assets can be represented without E6 imposing question cardinality/order; active references protect bytes from deletion | Save/reopen and shared-reference fixtures; no dangling-reference test |
+| Mutation safety | Import/cancel/failure, replacement and undo/redo retention coordinated with Document Core and Command & History; no partial canonical reference | Cancel, rollback, stale-revision and one-action undo/redo tests |
+| Basic lifecycle | Managed asset trash, restore, manual permanent deletion and 30-day expiry semantics from the accepted contract; no purge while referenced or in-flight | Restore/integrity, manual purge, expiry-boundary and idempotent cleanup tests |
+| Minimum portability | Consistent backup/restore round-trip for managed assets referenced by the supported document baseline; restore validates bytes/IDs before document references are committed | Same-ID round-trip, clean destination restore and failed-restore rollback tests |
+| Offline and ownership | Local managed assets resolve offline; E1/E7/Document Core/Command & History/Persistence/Backup & Restore/PDF & Print ownership contracts are explicit | Offline reopen test and cross-engine contract review |
+
+**L1 exit gate:** A teacher can acquire an image from each supported baseline source (gallery, camera and file), validate and import it as a managed copy, receive a stable ID, attach the reference through the canonical document mutation boundary, save/close/reopen and resolve the same bytes, and complete the minimum backup/restore and safe deletion lifecycle. A failure or cancellation cannot leave a committed dangling reference or damage previously valid content. Every row has executable fixtures; authored-only tests do not close the gate.
+
+### 9.11.3 Recommended L2 — Complete release-one asset capability
+
+L2 includes every L1 guarantee and completes the approved release-one teacher-facing workflows:
+
+1. **Complete acquisition:** gallery, camera and supported file intake across representative supported Android versions, including permission/cancellation/error handling and interrupted-picker recovery.
+2. **All release-one asset categories:** question/page images, custom school branding, and generated PDF page-image resources. Bundled application resources remain separate from user-managed assets.
+3. **Question and multi-asset integration:** support all asset references admitted by E7, including multiple distinct images associated with one question where the approved E7 question model permits them. E7 alone owns question-level cardinality, ordering, grouping and question semantics; E6 preserves every supplied reference through save, copy, move, reorder, restore and deletion.
+4. **Image replacement and editing workflow:** safe replacement and the approved dedicated image-edit workflow across E6/E1/E7. Pixel operations such as crop, rotate, flip and resize must create explicit derived variants or follow a separately approved destructive-edit rule; original bytes must not be silently destroyed. Page placement and transform geometry remain E1-owned. Any operation not yet confirmed in the product scope remains a decision gate, not an assumed commitment.
+5. **Reference-aware lifecycle:** safe shared use across questions/documents, reusable content and undo/redo history; remove one relation without deleting shared bytes; reconcile orphan and missing/corrupt assets without destructive guessing.
+6. **Complete portability:** backup/export/restore of every referenced release-one asset category, including branding and PDF page images, with stable IDs, manifest/version handling, duplicate-name safety, corruption detection, relink/repair behavior and failed-restore rollback.
+7. **Output fidelity:** preview, PDF and print integration for orientation, alpha/transparency, resolution, diagrams and small labels, multi-page consistency and bounded memory. E6 supplies bytes; PDF & Print owns composition/output.
+8. **Offline and lifecycle completeness:** all release-one asset workflows remain available offline after installation, including save/close/reopen, replacement, restore and output resource resolution.
+9. **Release evidence:** all applicable L2 acceptance tests pass in CI; Android-device, backup/restore, PDF and physical-print evidence are recorded separately. A generic CI pass or APK build alone is insufficient.
+
+**L2 exit gate:** No approved release-one asset workflow is deferred to L3. Every E7-admitted asset reference survives editing, replacement, question/content movement, save/reopen, backup/restore and output without identity loss or unintended deletion. All applicable tests and separate device/backup/PDF/print evidence are present, with no unresolved critical/high-severity data-loss or asset-corruption defect.
+
+### 9.11.4 Recommended L3 — Production maturity and separately governed extensions
+
+| Area | Production-maturity capability | Evidence expectation |
+|---|---|---|
+| Performance and scale | Large/high-resolution images, many assets/references, multi-page exams and large backup archives | Reproducible CPU, memory, latency, storage and package measurements on named devices |
+| Reliability | Process death at import/transform/restore stages, disk-full, permission revocation, partial writes and corrupted files | Fault-injection and repeatable recovery tests proving canonical document integrity |
+| Compatibility | Wider Android/API/OEM picker and scoped-storage matrix | Device/OS compatibility matrix and permission/recovery evidence |
+| Migration | Storage-root/catalog evolution and adapters for legacy path-based documents | Versioned migration fixtures and non-destructive compatibility results |
+| Integrity and repair | Checksum mismatch, collision, missing/corrupt asset repair and relinking | Deterministic corruption/repair corpus and privacy-safe diagnostics |
+| Lifecycle concurrency | Concurrent reference changes, undo/redo, backup, restore, cleanup and expiry races | Repeated concurrency tests; no live reference or in-flight asset is purged |
+| Output maturity | Difficult orientation, alpha, fine diagrams/text and printer variation | Visual regression plus PDF/physical-print comparisons |
+| Supportability | Actionable missing/corrupt/permission diagnostics without exposing private paths or contents | Reviewed error taxonomy and privacy-safe operational evidence |
+
+**L3-A candidates — not approved by this review:** cloud synchronization/sharing, remote media libraries, OCR, document scanning/perspective correction, AI image processing, video/audio and other new media classes. Each requires a separate product-scope decision, ownership/security review and acceptance specification. None is an automatic E6 commitment.
+
+**L3 exit gate:** L2 remains fully passing while approved scale, reliability, compatibility, migration, recovery and supportability targets are met. L3-A candidates are evaluated independently.
+
+### 9.11.5 Contract-to-level mapping
+
+| Accepted contract requirement | Recommended level | Disposition |
+|---|---|---|
+| Stable Asset ID, ID/path/URI/hash separation, SHA-256, no automatic identity merge | L1 | Fixed by accepted contract |
+| Import-by-copy default and app-managed persistent originals | L1 | Fixed by accepted contract |
+| External Link as optional advanced class with missing/revoked/relink states | L2 if shipped | Architecture permitted; shipping decision remains optional |
+| Staged import, verification, rollback/recovery journal | L1 | Fixed by accepted contract |
+| Explicit references, no silent cascade delete, block deletion while referenced | L1 | Fixed by accepted contract |
+| Deleted lifecycle, restore, manual permanent delete and 30-day retention | L1 | Fixed by accepted contract |
+| Full versioned manifest, managed bytes, hashes and staged safe restore | Minimum round-trip L1; complete release-category coverage L2; stress/fault hardening L3 | Contract requirement allocated by maturity, not deferred wholesale |
+| Reconciliation, orphan quarantine, schema migration and diagnostics | Basic safe reconciliation L1; complete release-one repair flows L2; broad migration/concurrency hardening L3 | Detailed policies remain subject to shared-system contracts |
+| Secure SAF/Photo Picker/FileProvider and least privilege | L1 baseline; representative compatibility L2; broad OEM/API matrix L3 | Fixed principles; device evidence staged by level |
+| Exported PDF independent of managed asset/project lifecycle | L2 output integration | PDF & Print owns exported deliverable behavior; E6 preserves resource independence |
+
+### 9.11.6 Open decisions retained — not silently resolved by the architecture contract
+
+The accepted contract closes architectural principles but intentionally does not settle every implementation parameter. The following remain explicit decision/evidence gates:
+
+| Item | Current disposition | Required owner/system |
+|---|---|---|
+| Asset ID concrete format and generation/collision implementation | UUID or equivalent is allowed; exact strategy deferred | E6 technical contract + Document Core |
+| Catalog persistence schema and transaction boundary | Stable catalog/reference behavior fixed; table/manifest schema and cross-store transaction details deferred | Persistence + Document Core |
+| Exact managed storage root/layout under Android app-specific storage | Durable app-specific storage and relative opaque keys fixed; exact internal/external app-specific root and migration mapping deferred pending Android/API validation | E6 + Persistence |
+| Supported MIME/file types, maximum bytes/pixels and decompression safeguards | Validation required; numerical limits and exact allowlist deferred | E6 product/technical limits |
+| EXIF orientation, color profiles, alpha and retained metadata | Preserve output correctness; exact normalization/metadata policy deferred | E6 + PDF & Print |
+| Original/derived variant schema and permitted destructive edits | Original preservation and explicit derived semantics fixed; exact operation set and destructive policy deferred | E6 + owner |
+| Compression/normalization thresholds and quality tolerances | No silent quality loss; any optimization must be evidence-driven; exact thresholds deferred | E6 + PDF & Print |
+| Missing/corrupt placeholder, relink and repair UX | Explicit states and relink principle fixed; final interaction details deferred | E6 + E1/E7 |
+| Custom-logo per-document copy versus intentional sharing | Stable IDs/references required; sharing semantics deferred | E6 + Document Core/E7 |
+| Imported PDF background identity/variant model | E6 manages generated page-image bytes; PDF parsing/extraction remains PDF & Print; exact relationship to source PDF deferred | PDF & Print + E6 |
+| Number/order of images in a question | E6 supports multiple references; cardinality/order is not an E6 decision | E7 |
+| Dedicated image-edit interaction details | Ownership split is defined; exact UX and mutation commands require cross-engine approval | E1 + E7 + Command & History |
+| Non-image media classes | Excluded from current commitment unless separately approved | Product owner |
+
+### 9.11.7 Dependency gates and sequencing
+
+**Before any production asset mutation:** Document Core must define typed Asset-reference admission and final acceptance; Command & History must define reversible import/replace/delete and retention; Persistence must define catalog/document/file consistency and recovery; Backup/Restore must define the versioned package and transaction boundary.
+
+**Before L1 integration acceptance:** E1 must consume resolved image resources; E7 must define the minimum question-content reference contract; the Android intake/storage adapter must be specified; PDF & Print must consume resolved asset bytes; offline save/reopen must be covered.
+
+**Before L2 release acceptance:** complete E1 placement and image-edit integration; complete E7 multi-image question behavior and movement/reorder preservation; complete branding and PDF-background portability; complete preview/PDF/print fidelity; Android device and restore portability evidence.
+
+**Parallelizable after contracts are agreed:** catalog/schema proposal, intake adapter fixtures, validation corpus, backup manifest tests, E1/E7 integration fixtures and performance corpus preparation.
+
+This review does not approve an implementation order or authorize production code. The gates define required contracts and evidence, not permission to begin coding.
+
+### 9.11.8 Evidence and audit disposition
+
+- The historical in-memory PoC remains narrow evidence only; it does not satisfy L1 filesystem, Android lifecycle, backup/restore or device gates.
+- The recorded current-branch Analyze failure is an E5 dependency/CI blocker and prevents treating the current E6 PoC source as executed evidence on that branch head. It is not an E6 defect finding.
+- Existing test IDs E6-L1-T01…T14, E6-L2-T01…T10 and E6-L3-T01…T07 remain the acceptance baseline. They must be expanded where the accepted contract adds coverage (notably 30-day retention, explicit manual purge, full manifest validation, archive path traversal, interrupted multi-stage operations and cross-store recovery) and mapped to executable fixtures before closure.
+- No test is marked authored, executed, passed, device-verified or print-verified merely because its expected result is documented.
+- E6's functional/specification audit is **ready for owner decision on level allocation**, not yet closed. Once the owner approves or revises §9.11.2–§9.11.4, the audit may close at specification level only after the test mapping and remaining decision dispositions are accepted. Production implementation and release acceptance remain separate gates.
 
 # 10. E7 — Exam & Question Engine
 
