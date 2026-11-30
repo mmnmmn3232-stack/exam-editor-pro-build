@@ -42,7 +42,7 @@ Each engine entry must contain:
 | E4 — Geometry | Functional scope and L1/L2/L3 boundaries owner-approved; evidence closure pending | Defined | Defined | Defined | Dynamic 2D editor is the pre-launch target; 3D is architectural foundation only in L3; technology/PoC, contract and executed-test evidence remain open |
 | E5 — Chemistry | Functional specification audit CLOSED; bounded renderer PoC CI evidence recorded; production implementation, broader execution/device evidence and L2 curriculum-coverage evidence remain OPEN | Approved | Approved | Approved | C1–C4 specifications and suites approved; F1–F4, E5-I01…I20 and L1/L2/L3 traceability reconciled in §8.14.9; renderer PoC CI result and successful APK artifact upload recorded in §8.14.10; curriculum corpus/rule inventories remain L2 evidence gates; no production-engine test pass is claimed |
 | E6 — Assets | **Functional/specification audit CLOSED at specification level; implementation and execution evidence remain OPEN** | Approved | Approved | Approved | Owner approval §9.11.9; traceability §9.11.10; decision disposition and closure §9.11.11–§9.11.12; production/device/PDF/backup gates remain open |
-| E7 — Exam & Question | DRAFT — audit in progress | Proposed | Proposed | Proposed | Detailed audit draft added; owner approval, open decisions and evidence gates remain pending |
+| E7 — Exam & Question | DRAFT — audit in progress; product requirements owner-approved | Proposed | Proposed | Proposed | Detailed audit draft and owner-approved product requirements recorded; level allocation, remaining detailed decisions and evidence gates remain open |
 
 ---
 
@@ -3478,7 +3478,7 @@ For each test ID, the future evidence ledger must record: requirement row(s), te
 
 # 10. E7 — Exam & Question Engine
 
-**Audit status:** DRAFT — detailed functional audit written; owner review and approval pending. Specification audit remains OPEN.
+**Audit status:** DRAFT — detailed functional audit written; the product requirements in §12 are owner-approved. The E7 level allocation and specification-audit closure remain OPEN.
 
 The detailed working audit is maintained in [PHASE-2_E7_EXAM_QUESTION_ENGINE_AUDIT.md](PHASE-2_E7_EXAM_QUESTION_ENGINE_AUDIT.md).
 
@@ -3489,7 +3489,7 @@ Current verified findings and proposal boundaries:
 - **Owner-confirmed on 2026-11-30:** the teacher may interleave text and images freely within one question (e.g. text → image → text → image) and move each image horizontally/vertically in the image-editing interface. Images are not restricted to an attachment group or fixed location.
 - E7 owns mixed content block membership/sequence; E1 owns coordinate space, drag interaction and geometry; E6 continues to own AssetId identity, bytes, storage and lifecycle. Resize, rotate, crop, overlap/z-order, snapping and boundary constraints remain unapproved/open.
 - Proposed levels and acceptance tests in the detailed audit are DRAFT only. No E7 level allocation is owner-approved, no implementation is authorized, and no test execution/CI/device evidence is claimed.
-- Open decisions include question-kind taxonomy, mixed-block serialization, image overlap/z-order and boundary behavior, image-count limits, marks model, sub-question depth, catalog source, and legacy migration details.
+- Remaining detailed decisions include mixed-block serialization, image overlap/z-order/snapping/crop/rotation/boundary behavior, any justified technical image-count/resource limits, image sharing versus copy semantics, support for deeper-than-one-level sub-question nesting, integer-mark automatic-distribution remainder behavior, manual-number collision/validation rules, grade/subject catalog source and versioning, and legacy schema/migration details. The question-library direction and starter taxonomy, integer-only grading policy, and numbering styles/optional behavior are already owner-approved in §12.
 
 ---
 
@@ -3516,7 +3516,8 @@ Current verified findings and proposal boundaries:
 | Entry | Change |
 |---|---|
 | Initial | Created the unified E1–E7 functional audit register; recorded the initial E1 three-level audit decomposition; reserved structured entries for E2–E7. |
-| E7 functional audit draft | Added the E7 Exam & Question Engine audit draft with repository baseline, owner-confirmed creation/lifecycle decisions, proposed domain boundaries and L1/L2/L3 capabilities, multi-image question relation requirements, acceptance-test definitions, dependencies, risks and open owner decisions. All proposals remain unapproved; no implementation or test execution is claimed. |
+| E7 functional audit draft | Added the E7 Exam & Question Engine audit draft with repository baseline, owner-confirmed creation/lifecycle decisions, proposed domain boundaries and L1/L2/L3 capabilities, multi-image question relation requirements, acceptance-test definitions, dependencies, risks and open owner decisions. Product requirements were subsequently owner-approved separately in §12; the proposed level allocation remains draft. No implementation or test execution is claimed. |
+| E7 owner-approved product requirements | Recorded owner approval (2026-11-30) of the open-ended 90+ starter question-template catalog and extensibility, ready-made/custom/free-writing/saved-question workflows, structured parent/sub-question composition, interleaved multiple images and mixed content, optional integer-only grading with partial marks and manual/automatic distribution, optional numbering styles and continuation/restart behavior, and preservation of question identity/hierarchy/marks during moves. Full requirements are in §12 and reconciled into the detailed E7 audit; this does not approve a level allocation, implementation, schema migration, or test execution. |
 | E2 audit | Added E2 responsibilities, three proposed capability levels, acceptance tests, cross-engine boundaries, requirement statuses, evidence limitations and the Phase 2 scope warning. |
 | E2 owner decisions | Recorded owner approval of the conceptual TextBlock/TextRun model, eleven mandatory PoC capabilities, and Flutter/PDF comparison policy with tolerances deferred until measured evidence; added an execution ledger, explicit non-evidence status, remaining open decisions and E2 closure conditions. |
 | E3 functional audit | Added the E3 Mathematics & Matrix Engine audit specification: owner-approved scope, three-part architecture, Method D L1/L2/L3 boundaries, completion criteria, acceptance tests, cross-engine contracts, WebView/offline/persistence/accessibility/PDF constraints, dependencies, open decisions and evidence/closure ledger. CAS selection remains deferred to technology evaluation; calculus remains deferred. No PoC or runtime test is represented as executed or passed. |
@@ -4017,6 +4018,8 @@ This principle:
 **Decision date:** 2026-11-30  
 **Status:** OWNER-APPROVED PRODUCT / FUNCTIONAL REQUIREMENTS  
 **Scope:** Requirements for the E7 Exam & Question domain and its integration with E1–E6, Document Core, Persistence and PDF & Print. This section records approved product behavior; it does not close the E7 audit or authorize production implementation.
+
+**Owner confirmation:** The requirements below were explicitly approved by the owner on 2026-11-30. They are controlling product decisions for E7 and must be reflected in the detailed E7 audit and traceability. Approval is at the product-requirements level only; it does not approve a specific schema, engine-level allocation, production implementation, or test result.
 
 ### 12.1 Open-ended question library
 
