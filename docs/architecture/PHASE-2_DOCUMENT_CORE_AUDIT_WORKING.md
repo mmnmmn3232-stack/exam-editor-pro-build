@@ -3210,3 +3210,38 @@ The reconciliation yields four distinct classes:
 **Next step:** perform a concise final completeness review of Document Core's three levels, checking that each level has a clear scope and that the map covers the essential lifecycle responsibilities. Keep the review at map level and record its outcome before considering transition to another engine.
 
 **Status:** failure/recovery mapping closed for this phase; Document Core itself remains open pending the concise three-level completeness review. Documentation only; no code, tests, CI or runtime work.
+
+
+## 42. Final concise review — completeness and separation of the three Document Core levels — 2026-11-30
+
+**Review scope:** final map-level check of level separation, scope ownership, lifecycle coverage and material closure blockers. This is not a new source-code trace, contract approval or implementation review.
+
+### 42.1 Three-level separation result
+
+| Level | Intended boundary | Review result | Current disposition |
+|---|---|---|---|
+| **L1 — Minimum Integrated Foundation** | Minimum canonical document authority: envelope/version, identity baseline, one accept/reject boundary, minimum invariants, deterministic serialization and Persistence hand-off | **Clearly distinguished.** It establishes the minimum safe canonical workflow and does not claim complete E1–E7 semantic coverage. Its criteria still mix proposed Core requirements with approved compatibility obligations and external integration proof; that classification must remain visible. | **NOT MET** |
+| **L2 — Complete Foundational Core** | Full approved release-scope document graph and lifecycle: stable semantic identity/relationships, typed-owner integration, schema/legacy compatibility and candidate acceptance across lifecycle operations | **Clearly distinguished from L1.** The crosswalk and C-L2-A…E boundary review prevent the twenty broad criteria from being mistaken for twenty Core-owned deliverables. Several items are split dependencies or still provisional, not settled Core scope. | **NOT MET** |
+| **L3 — Production Maturity and Future Readiness** | Additional measurable robustness, diagnostics, scale and evolution maturity after L1/L2 scope is accepted | **Clearly separated as optional/future maturity.** The domains and tests remain proposals; no mandatory L3 release scope or measurable budget has owner approval. | **NOT ASSESSABLE AS APPROVED SCOPE** |
+
+### 42.2 Cross-level and lifecycle completeness
+
+- The cumulative relationship is clear: L2 includes applicable L1 guarantees; L3 hardens the accepted L1/L2 baseline and cannot introduce unapproved product features.
+- The main lifecycle categories are represented in §39, including create/read/edit/save, import/restore, page and question operations, reflow, export, deletion, duplication/reorder and history. The matrix distinguishes observed, partial and not-evidenced production routes; it does not falsely mark absent routes as implemented.
+- Shared-system ownership is sufficiently separated at roadmap level: Core owns canonical document admission and document-wide integrity; E1–E7 and Command & History, Persistence, Page Flow, PDF & Print own their respective domain and operational responsibilities. Cross-resource atomicity, asset lifecycle, grading semantics, pagination and rendering are not assigned to Core.
+- Failure/recovery risks are mapped to lifecycle routes at the accepted roadmap depth in §§35–41. Known gaps remain explicit.
+
+### 42.3 Material blockers retained — no deeper tracing in this phase
+
+1. **Approved Core scope is not yet a single closed baseline.** The entity/field ownership register and exact Core-owned identity set remain unresolved in places (notably Page identity and the boundary with E1/E7-owned identities).
+2. **Requirement authority is mixed.** Some criteria derive from approved owner requirements, while others remain proposed technical candidates or external dependencies. The crosswalks classify this correctly, but the proposed items must not be promoted by repetition.
+3. **Evidence closure is outstanding.** L1/L2 source-to-test mapping and executed acceptance evidence are incomplete; authentic historical samples needed for approved legacy compatibility are unavailable in the current evidence set.
+4. **External contracts remain dependencies.** E1 page-space, E2–E5 typed payloads, E6 AssetId lifecycle, E7 Question/Part/Grade semantics, Command & History, Persistence, Page Flow and PDF & Print must provide their own approved boundaries/evidence. These are not reasons to expand Core ownership.
+
+### 42.4 Final disposition
+
+**The three-level map is structurally clear and sufficiently separated for roadmap planning. The three-level audit is not closed, and Document Core is not ready to be marked complete or to transition as a completed system.** The remaining blockers are approval/evidence/owner-boundary gaps, not a reason for another deep exploratory pass at this stage.
+
+Retain the statuses without upgrading them: **L1 NOT MET / L2 NOT MET / L3 NOT ASSESSABLE AS APPROVED SCOPE.** The next action should be limited to owner decisions and consolidation of the already identified gaps when authorized; do not continue detailed source tracing now.
+
+**Change boundary:** documentation only. No application code, database schema, tests, CI, APK, runtime behavior or device state was changed or executed.
