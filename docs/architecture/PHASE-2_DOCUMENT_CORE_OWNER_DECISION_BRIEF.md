@@ -129,5 +129,15 @@ The next gate is owner disposition of the proposed C-L2-A…E boundary and the s
 - `PHASE-2_DOCUMENT_CORE_AUDIT_WORKING.md` §§33, 38, 46–50.
 - `PHASE-2_DOCUMENT_CORE_FUNCTIONAL_AUDIT.md` §13.
 - `PHASE-2_SEVEN_ENGINE_FUNCTIONAL_AUDIT_REGISTER.md` — controlling seven-engine audit register; E1–E7 remain distinct from the five shared systems.
+- `PHASE-2_DOCUMENT_CORE_EVIDENCE_TRACEABILITY_REGISTER.md` — companion evidence/approval traceability matrix for C-L2-A…E; read with this brief, without superseding its proposed-decision status.
 
 **Change boundary:** this brief is documentation-only. It records a proposed owner decision and recommended deferrals. It does not amend requirements, approve technical contracts, change implementation or authorize execution.
+
+
+## 11. Evidence traceability companion — status unchanged
+
+The companion `PHASE-2_DOCUMENT_CORE_EVIDENCE_TRACEABILITY_REGISTER.md` records evidence owners, evidence-source/provenance requirements, acceptance authorities and the closure decision rule for the proposed C-L2-A…E gates. It is a traceability aid, not an owner decision.
+
+The C-L2-A…E boundary remains **PENDING** explicit project-owner disposition. This cross-reference does not approve or revise any gate, promote any requirement, authorize implementation or execution, or change the L1/L2/L3 outcomes. The approved E6 specification-level boundary and E7 product-level decisions remain preserved as stated in §5 and §6.
+
+**Change boundary:** documentation-only cross-reference. No application code, schema, tests, CI, build, APK, migration, backup/restore, runtime behavior or device state was changed or executed.
