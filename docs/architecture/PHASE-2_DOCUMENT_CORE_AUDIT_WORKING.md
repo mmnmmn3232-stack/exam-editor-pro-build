@@ -466,3 +466,51 @@ Embedded PDF project restore also writes asset files before returning the recons
 - Authentic legacy DB compatibility and migration behavior.
 
 **Next pass:** trace the complete embedded-PDF caller path and all editor mutation routes, inspect every test source for actual Core invariants versus serialization-only checks, and reconcile the current findings into the concise §14.1 summary of the comprehensive register. No application code or tests were changed or executed.
+
+
+### 14.7 Embedded PDF project restore — caller trace completed
+
+The caller is `_importPdf()` in the same editor file:
+1. Copies the selected source PDF into the app-owned `ImportedPdf/Originals` directory.
+2. Calls `_restoreEmbeddedProject(pdfBytes)` before generic PDF extraction.
+3. If an embedded project is found, rejects projects over three pages.
+4. Copies restored pages/title/subject/sheet settings into editor-local state with `setState`.
+5. Marks the editor dirty and calls `_save(quiet: true)`.
+6. Returns without running generic text/image extraction.
+
+If no embedded project is found, the generic PDF importer extracts text, renders page backgrounds, constructs `ExamPage` / `ExamElement` objects, installs them into editor state, and calls `_save(quiet: true)`.
+
+**Core finding:** both branches mutate editor-local document state and then use the existing direct persistence path. Neither branch invokes a shared Core validator/acceptance method in the inspected call path. The embedded restore writes files into a unique `RestoredAssets/<uuid>` directory before the document is installed/saved. No cleanup of that directory on later failure is visible in the inspected method/caller. This remains a source-level risk, not a runtime-confirmed defect.
+
+### 14.8 Test-source scan — all tracked Dart tests
+
+All 20 tracked Dart test files under `test/` were fetched and searched for document constructors/deserializers, database writes, page/element constructors, question grade-side fields and schema-version references.
+
+**Relevant authored tests found:**
+- `test/models/exam_document_test.dart`: model map round-trip, multi-page content, legacy default sheet settings and OCR text round-trip.
+- `test/exam_document_test.dart`: imported-page/model fields, question side labels, segment/group metadata and other document fields.
+- `test/legacy_document_fixtures_test.dart`: synthetic schema-v1 defaults, fractional page/element geometry, imported PDF page(s), repeated map round-trips and row save/reopen at the model-map level.
+- `test/exam_database_test.dart`: SQLite create/save/read/close/reopen/replace/delete lifecycle against an FFI database. It creates a fresh database for the test; it does not demonstrate migration from an authentic historical v1 database or Core validation.
+- `test/exam_pdf_export_integration_test.dart`: PDF export-service output, multi-page bounds/attachment, embedded project JSON and asset bytes; it reconstructs the document directly from the attachment payload. It does not invoke the editor's private `_restoreEmbeddedProject()` caller path or prove restore cleanup.
+- `test/widget_test.dart`: editor/widget behavior with constructed document fixtures; not a document-wide acceptance validator.
+
+**Search result:** no test source contains a call to a Core acceptance/validation service because no such production API was identified in the scanned `lib/` files. The only explicit `questionGrades` string found in the production scan was absent; the test scan also found no `questionGrades` reference. Side-label serialization assertions exist, but they do not prove integer-grade semantics, canonical grade ownership or reorder integrity.
+
+Other tests under `test/engine_poc/` are isolated PoC tests for assets, canvas, geometry, math, question model and RTL text. They are not integrated Document Core acceptance tests. The question-model PoC's `schema_version` field does not make it the production document schema.
+
+**Evidence status:** all of the above tests are authored repository files. None was executed during this audit. No pass/fail claim is made.
+
+### 14.9 Pass 2 consolidated disposition
+
+The source scan now covers all 19 production Dart files and all 20 Dart test files tracked in the branch tree.
+
+**Current confirmed picture:**
+- Production has a generic document model and a SQLite persistence service.
+- All discovered document writes route through `ExamDatabase.save()`, but multiple independent callers bypass any observed Core acceptance boundary.
+- Editor add/edit/delete/reflow, PDF import, embedded project restore, legacy import and backup restore each construct or mutate document candidates through their own paths.
+- The regular question creation path preserves both side labels through the normal matching-group branch; no creation-time loss defect is confirmed.
+- Question grouping and fragments are generic element metadata, not a dedicated typed logical-question entity.
+- Backup and embedded-PDF restore write asset files before final document save; cleanup/atomicity is not established.
+- Tests cover serialization and persistence basics but not a canonical validator, complete invariant set, authentic schema migration, or all ingestion/recovery paths.
+
+**Audit disposition remains OPEN.** The next required work is requirement-level invariant definition and full traceability of editor mutation paths, then an explicit owner decision on unresolved contracts. No code changes, test execution, CI run or APK build occurred.
