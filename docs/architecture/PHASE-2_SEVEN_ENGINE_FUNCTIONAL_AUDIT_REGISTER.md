@@ -5766,3 +5766,24 @@ From this point, record only major lifecycle routes, principal failure/recovery 
 **Next step:** a concise final completeness review of Document Core's three levels, verifying clear scope separation and essential lifecycle coverage. Document the result before considering transition to another engine.
 
 **Status:** failure/recovery mapping closed for this phase; Document Core remains open pending the concise three-level review. Documentation only; no code, tests, CI or runtime work.
+
+
+---
+
+# 48. Final concise Document Core three-level review — 2026-11-30
+
+**Result:** The three-level Document Core map is structurally clear enough for roadmap planning, but the audit and the system itself are not closed.
+
+| Level | Map boundary | Final status |
+|---|---|---|
+| L1 — Minimum Integrated Foundation | Minimum canonical document authority, invariant admission and safe Persistence hand-off | **NOT MET** |
+| L2 — Complete Foundational Core | Complete approved release-scope identity/relationship graph, typed-owner integration, compatibility and lifecycle acceptance | **NOT MET** |
+| L3 — Production Maturity and Future Readiness | Additional measurable diagnostics, resilience, scale and evolution maturity | **NOT ASSESSABLE AS APPROVED SCOPE** |
+
+The cumulative separation is clear: L1 establishes the minimum safe canonical workflow; L2 expands it across approved release scope; L3 is a separately approved maturity layer, not a route for introducing unapproved product features. The lifecycle inventory distinguishes observed, partial and unproven routes, and the cross-system ownership split keeps domain semantics, assets, history, persistence, page flow and PDF/print responsibilities outside Core where appropriate.
+
+**Material blockers retained:** (1) the exact approved Core entity/field and identity ownership register is not fully settled; (2) some criteria remain proposals or external dependencies rather than approved Core obligations; (3) source-to-test and executed acceptance evidence is incomplete; (4) authentic historical samples required for legacy compatibility are not present in the current evidence set. These are approval/evidence/ownership gaps, not a reason for another deep exploratory pass now.
+
+**Disposition:** the three-level map is sufficiently separated for roadmap planning, but Document Core must not be marked complete and transition as a completed system. Preserve **L1 NOT MET / L2 NOT MET / L3 NOT ASSESSABLE AS APPROVED SCOPE**. Next work, when authorized, should address the already identified owner decisions and evidence gaps without expanding Core ownership or reopening exhaustive source tracing.
+
+Documentation only; no application code, schema, tests, CI, APK or runtime behavior was changed or executed.
