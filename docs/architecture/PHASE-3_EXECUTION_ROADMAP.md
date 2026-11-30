@@ -52,7 +52,7 @@ These eight capabilities are distinct from the teacher-requested features and Le
 1. **Question Builder (E7/shared contracts):** build question types, structure, options, subquestions, marks, and components.
 2. **RTL Math Editor (E3):** specialist equation/notation editing with bounded WebView integration where required.
 3. **Matrix Generator (E3):** create/edit matrices and insert into questions; canonical model remains Flutter-owned.
-4. **Chemistry Editor (E5):** chemical notation/formulas and structure editing with bounded WebView integration where required.
+4. **Chemistry Editor (E5):** implement the approved F1–F4 release-one scope through C1 authoring orchestration, C2 formula processing, C3 equation/reaction processing and C4 scientific validation. Molecular-structure drawing, apparatus/experiment diagrams and advanced typed quantitative chemistry are separate L3-A candidates, not current release-one editors. WebView is optional and may be used only if the mandatory Phase 2 PoC proves a specific need; JSME is not a current F1–F4 dependency.
 5. **Geometry Canvas (E4, coordinated with E1):** geometric objects, construction, measurement, and interactive editing while preserving Geometry and Page & Canvas ownership boundaries.
 6. **Multi-Version Exams (E7/shared document model):** alternate exam forms and controlled question variation, preserving content, relationships, marks, and answer-key integrity.
 7. **Header & Layout (E1/E7):** integration with the approved protected template only. No redesign or geometry/typography/color/placement change without explicit approval.
@@ -67,6 +67,12 @@ Each work package must have an explicit owner, dependencies, acceptance criteria
 - Local/offline assets and bounded specialist-editor integration are required; JavaScript must not become the canonical application/data owner.
 - The Phase 2 WebView gate for E3/E5 (PoC/integration feasibility, local/offline assets, lifecycle, structured-data round trip, recovery/error handling, Android performance/resource use) is mandatory and must be completed, documented, and dispositioned before Phase 2 closes. Full feature implementation remains Phase 3 work.
 - Do not expand WebView to other engines.
+
+## 5.1 E5 scope alignment — owner-approved redesign (2026-11-30)
+
+The current E5 implementation package is governed by the C1–C4/F1–F4 redesign in the central functional audit register. Do not interpret the older phrase “structure editing” in the original YouTube feature list as a current release-one requirement. The current Phase 3 E5 work package is formula/equation/question authoring and scientific validation; specialized molecular structures remain L3-A unless separately approved.
+
+The E5 Phase 2 technology gate must be completed and dispositioned before Phase 2 closes. It evaluates whether a renderer/specialist surface is needed for the current formula/equation scope; it does not force WebView adoption. If Flutter-native rendering meets the acceptance corpus, record WebView as unnecessary for E5 release one. See `PHASE-2_CHEMISTRY_ENGINE_RESEARCH.md` and `PHASE-2_IMPLEMENTATION_SCHEDULE_AND_GATES.md` for the current candidate and evidence rules.
 
 ## 6. Protected template and multi-page total behavior
 
