@@ -104,7 +104,7 @@ The following is the initial extraction from the comprehensive audit register an
 
 ### 3.2 Approval gate
 
-The audit must quote or reference the exact controlling owner-approved entry in the comprehensive register for every requirement marked APPROVED. A status in a requirements file alone is not sufficient if the register records a later superseding decision.
+For every requirement marked APPROVED, the audit must cite its authoritative requirement source or a later explicit owner decision. The comprehensive register is the controlling audit/traceability record, but its classification alone cannot create, revoke or promote product approval. A later register entry supersedes an earlier requirement status only when it records an explicit owner decision, its exact scope, date and source/provenance. A later engine-specific approval changes only the scope it explicitly covers. If no such superseding approval is recorded, preserve the per-requirement state in the latest owner-approved requirements specification.
 
 ---
 
@@ -2144,7 +2144,7 @@ Next, reconcile the exact current owner-approved E1–E7 payload/identity contra
 
 | Source | Actual authority/status | Consequence for Document Core L2 |
 |---|---|---|
-| `docs/requirements/REQUIREMENTS_SPEC.md` v1.1, as classified in the dedicated Core audit §3 | REQ-DATA-001–004 are **PROPOSED**; REQ-DATA-005 is **APPROVED + VERIFY**; REQ-LEGACY-001/002/004 are **APPROVED**; REQ-LEGACY-003 remains **PROPOSED**. | The twenty audit criteria are a traceability framework, not an implicit approval of every proposed entity, schema or migration behavior. REQ-DATA-005 and approved legacy safeguards are binding; DATA-001–004 and LEGACY-003 require owner disposition before they become controlling product scope. |
+| `REQUIREMENTS_SPEC_v1.2.md` — official owner-approved baseline; read-only historical source at `Xhdkxnnd/exam-editor-pro`, commit `c19c812240860829660ee26c32b1469bb970260c`, blob `f2111fc2f8999d3a4c9b521140ccbfb56772cc9e`, §§2, 4, 11, 18–20 | Document version is marked **APPROVED FINAL**; each requirement retains its own explicit status: DATA-001–004 **PROPOSED**, DATA-005 **APPROVED + VERIFY**, DATA-006 **APPROVED — PLANNED**, LEGACY-001/002/004 **APPROVED**, LEGACY-003 **PROPOSED**. | This is the controlling v1.2 baseline for these IDs. Document-level approval does not promote rows explicitly marked PROPOSED. The twenty audit criteria remain a traceability framework, not an implicit approval of proposed scope. |
 | `PHASE-2_DOCUMENT_CORE_FUNCTIONAL_AUDIT.md` §§3–4, 10–12 | Core L1/L2/L3 allocation remains provisional; the document explicitly requires owner approval of requirements, entity set, identity guarantees and unknown-schema behavior. | Do not describe the L2 decomposition or the twenty criteria as owner-approved acceptance scope. |
 | `DOCUMENT_CORE_IMPLEMENTATION_PRECEDENCE_DECISION.md` | Proposed analysis pending owner approval. | Its dependency model is useful technical analysis, not an approved global implementation order or authorization. |
 | Seven-engine register §13 (E7 owner-approved product requirements, 2026-11-30) | Question library/composition, main/sub-question relationships, multiple/interleaved images and content, optional integer-only marks, optional numbering and ownership boundaries are **OWNER-APPROVED PRODUCT REQUIREMENTS**. E7 schema, engine-level L1/L2/L3 allocation and implementation are explicitly not approved by §13. | These product behaviors are binding inputs to E7/Core contract design. They do not approve a concrete Question/Part schema, Core entity graph, migration, or production implementation. |
@@ -3397,3 +3397,86 @@ The following are not required to decide the owner map and must remain explicitl
 **Closure test for this gap:** no entity/fact has two semantic owners; every reference has one authoritative owner; page layout cannot redefine semantic identity; and Core's role is limited to canonical graph acceptance/integrity. **Owner decision (2026-11-30): APPROVED.** The owner explicitly approved the normalized conceptual ownership map, including document-scoped semantic Questions, Page-owned visual representations only, and the E7/E6 split between question-content semantics and asset-reference lifecycle records. The closure test is therefore satisfied at the roadmap/ownership-map level. The deferred technical details listed below remain open for their later owner contracts.
 
 **Change boundary:** documentation-only audit. No application code, schema, tests, CI, APK, runtime behavior or implementation contract was changed or executed.
+
+---
+
+## 45. Focused audit of requirement authority and approval provenance (2026-11-30)
+
+**Purpose:** Reopen the second roadmap gap beyond a status-only classification. Determine which source controls each requirement, whether later approvals supersede the baseline, and whether approval provenance is sufficiently explicit to prevent accidental promotion or downgrade. This is an authority audit, not an approval of new product scope.
+
+### 45.1 Source recovery and repository-version reconciliation
+
+The controlling baseline for the ten REQ-DATA / REQ-LEGACY identifiers is:
+
+- **Source:** `REQUIREMENTS_SPEC_v1.2.md`, title “وثيقة المتطلبات الرسمية”.
+- **Source repository:** `Xhdkxnnd/exam-editor-pro` — historical/read-only reference only.
+- **Exact source commit:** `c19c812240860829660ee26c32b1469bb970260c`.
+- **Exact file blob SHA:** `f2111fc2f8999d3a4c9b521140ccbfb56772cc9e`.
+- **Controlling sections:** §2 (status definitions), §4 (REQ-DATA-001…006), §11 (REQ-LEGACY-001…004), §§17–19 (change control, approval state and separation from implementation), §20 (version history).
+- **Source URL:** https://github.com/Xhdkxnnd/exam-editor-pro/blob/c19c812240860829660ee26c32b1469bb970260c/REQUIREMENTS_SPEC_v1.2.md
+
+The v1.2 header identifies the document as “1.2 – معتمد نهائيًا” and “معتمدة نهائيًا – تحديث 1.2”. §18.1 states that v1.2 is finally approved and records three explicit user approvals incorporated into that release. Crucially, §2 defines requirement-level status separately: `[APPROVED]` means a user-approved decision; `[PROPOSED]` means an engineering proposal requiring approval; `[VERIFY]` requires evidence; and `[PLANNED]` denotes an approved requirement scheduled for later implementation.
+
+**Repository divergence found:** the active build repository branch contains `docs/requirements/REQUIREMENTS_SPEC.md` at v1.1 (blob SHA `20bf11a6977187366d823523805e35c9335df4b4`). The active branch does not contain a v1.2 copy at either `docs/requirements/REQUIREMENTS_SPEC_v1.2.md` or the repository root. Therefore:
+- The in-repository v1.1 file is an earlier snapshot, not the controlling source for the current ten-ID status matrix.
+- v1.2 remains externally referenced from the historical repository, which must remain read-only.
+- The exact v1.2 commit/blob pointer above is sufficient to identify the source for this audit; no change to the historical repository is requested.
+- The v1.1 citation in §31.1 was stale and has been corrected to the exact v1.2 source.
+
+The commit timestamp of the containing repository commit must not be treated as the approval date of the requirements document; the source file itself declares final approval but does not provide a separate per-requirement approval timestamp ledger.
+
+### 45.2 Requirement-by-requirement authority matrix
+
+| Requirement | v1.2 source location | Explicit status | Authority interpretation | Current disposition |
+|---|---|---|---|---|
+| REQ-DATA-001 | §4 | PROPOSED | The unified canonical document model is a proposal; inclusion in the finally approved v1.2 document does not approve this row. | Remains proposed; no later explicit promotion found in the reviewed branch/decision history. |
+| REQ-DATA-002 | §4 | PROPOSED | The full Document/Page/Question/Element/Asset/Style/Template/Font entity and relationship proposal is not approved as a whole. Scoped E6/E7 approvals do not promote the complete universal entity graph. | Remains proposed; no later explicit promotion found. |
+| REQ-DATA-003 | §4 | PROPOSED | The general stable-identity requirement is proposed. Later E7 approval of Question/Part identity and the owner-approved Core ownership map approve narrower behaviors, not the entire DATA-003 requirement for all listed entities. | Remains proposed; scoped identity decisions remain binding within their own boundaries. |
+| REQ-DATA-004 | §4 | PROPOSED | The broad persisted-formatting requirement is proposed. Approval of specific E2–E5 or E7 behaviors does not approve the entire cross-engine formatting persistence requirement. | Remains proposed; no later explicit promotion found. |
+| REQ-DATA-005 | §4 | APPROVED + VERIFY | The preservation/compatibility obligation is approved; verification against actual schemas and supported historical data remains required. VERIFY is not a downgrade of approval. | Approved; evidence/verification gate remains open. |
+| REQ-DATA-006 | §4 | APPROVED — PLANNED | Grade persistence, stable question association through reorder and reliable totals are approved; PLANNED is a scheduling/execution state, not a proposal. | Approved; later E7 grading decisions add scoped product detail without changing this requirement's approval state. |
+| REQ-LEGACY-001 | §11 | APPROVED | Preserve all old-application functions. This is a whole-product obligation, not a Core-only deliverable. | Approved; full parity proof remains cross-engine and open. |
+| REQ-LEGACY-002 | §11 | APPROVED | Build the function → implementation → responsible file → proof test → compatibility-status traceability matrix. | Approved; full whole-product matrix remains incomplete. |
+| REQ-LEGACY-003 | §11 | PROPOSED | Gradual old-data migration with original-copy preservation is proposed, not mandatory scope. The approved DATA-005 compatibility requirement does not automatically approve this particular gradual migration mechanism. | Remains proposed; no later explicit promotion found. |
+| REQ-LEGACY-004 | §11 | APPROVED | No release may drop an existing function without explicit approval. This is a continuing non-regression/change-control obligation. | Approved; evidence remains cross-engine. |
+
+### 45.3 Later owner approvals — exact scope, no implicit promotion
+
+The audit found later explicit owner approvals that must be preserved, but their scope must not be enlarged:
+
+1. **E6 — §9.11.9:** owner approval on 2026-11-30 of the E6 L1/L2/L3 allocation and three binding safeguards. This controls the E6 asset capability and safeguards; it does not approve the full DATA-002 entity list or DATA-003 general identity requirement.
+2. **E7 — §13:** owner approval on 2026-11-30 of question-library/composition behavior, Question/Part relationships, multiple/interleaved images, optional integer-only grading, totals and numbering. This is an explicit product-requirements approval. It supplies binding E7 scope and supports parts of DATA-003/DATA-006, but does not promote DATA-001…004 wholesale or approve a concrete universal Core schema.
+3. **Document Core ownership map — register §51:** owner approval on 2026-11-30 is limited to the conceptual owner boundaries. It does not approve the proposed requirement IDs, physical schema, identity format or implementation contract.
+4. **E5 authority rule — register §8.0:** the “latest explicitly owner-approved” conflict rule is explicitly scoped to E5 material. It cannot be silently generalized as an already-approved project-wide requirements authority rule.
+
+Prior-conversation approval review found no explicit user decision after v1.2 that promotes REQ-DATA-001…004 or REQ-LEGACY-003. Procedural permission to continue an audit (for example, “دربك أخضر”) is not approval of a requirement ID. This finding preserves the existing statuses; it does not claim that all possible historical records outside the inspected sources have been exhaustively searched.
+
+### 45.4 Material authority and provenance defects
+
+1. **No project-wide conflict/precedence rule is recorded.** The register contains a detailed E5-only precedence rule, but no equivalent general rule defining how the official requirements specification, later user decisions, engine-specific approvals and audit classifications interact across the whole project.
+2. **The audit register's role is easy to overstate.** It is the controlling audit record, but it is not automatically a product-approval authority. A status copied into the register, a technical crosswalk, or a proposed criterion cannot change an approved requirement state without an explicit owner decision.
+3. **The working-document §3.2 rule was too broad.** It implied that a register entry could supersede a requirements-file status without requiring the register entry to carry explicit owner approval provenance. It has been corrected: supersession requires an explicit owner decision, exact scope, date and source/provenance.
+4. **The v1.1/v1.2 source split was not consistently represented.** The current build repository has a v1.1 copy, while the recovered v1.2 controlling source is in the read-only historical repository. §31.1 was corrected to point to the exact v1.2 commit/blob. A future repository-governance decision may choose whether to add a read-only source snapshot or keep the immutable external pointer; this audit does not choose.
+5. **Approval transition records are not normalized.** The source defines status labels and change controls, but the current trace does not provide a consistent per-change ledger with old/new status, exact scope, explicit approver, approval date, source record and supersession pointer for every transition. This is a governance/evidence weakness, not grounds to invent a new approval.
+
+### 45.5 Recommended project-wide authority hierarchy — pending owner approval
+
+The following is a recommendation, not yet an approved project-wide policy:
+
+1. **Latest explicit owner decision with recorded scope** controls only the exact product/architecture requirement it explicitly approves or changes. It supersedes an earlier source only to that extent.
+2. **Latest owner-approved version of the official Requirements Specification** is the baseline for requirement IDs and their per-ID states. The document-level “approved final” label does not override a row marked PROPOSED.
+3. **Owner-approved engine-specific specifications/contracts** control their own engine/domain scope and may add or refine scoped requirements. They do not automatically promote a broader REQ-DATA or REQ-LEGACY identifier.
+4. **The comprehensive seven-engine register** is the controlling audit/traceability record. It records approvals and evidence but may change requirement authority only by pointing to an explicit owner decision and its provenance.
+5. **Working documents, technical crosswalks, architecture proposals, issue tickets, code and tests** are analysis, planning or evidence sources. They do not create product approval merely by being present, implemented, tested or repeated.
+
+For every future requirement status change, the approval record should include at least: requirement ID; prior and new status; exact approved/rejected/deferred wording; scope and exclusions; explicit owner approver; decision date; source record or conversation reference; affected engines/levels; and the item(s) superseded. This is a proposed minimum record format, not a frozen schema.
+
+### 45.6 Disposition and closure condition
+
+**Findings supported by source evidence:** the v1.2 status matrix is clear; DATA-001…004 and LEGACY-003 remain proposals; DATA-005/006 and LEGACY-001/002/004 remain approved with their separate VERIFY/PLANNED/evidence qualifications. The E6, E7 and Core approvals are scoped and do not implicitly promote the proposed IDs.
+
+**Gap 2 remains OPEN pending owner approval** of the project-wide authority hierarchy in §45.5 and confirmation of the v1.2 source-control treatment (immutable external pointer versus a read-only snapshot in the new repository). The requirement statuses themselves are not being changed by this audit.
+
+**Document Core remains:** L1 **NOT MET** / L2 **NOT MET** / L3 **NOT ASSESSABLE AS APPROVED SCOPE**.
+
+Documentation-only. No application code, database schema, tests, CI, APK, runtime behavior or historical repository content was changed.
