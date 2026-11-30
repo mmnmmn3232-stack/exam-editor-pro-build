@@ -3491,6 +3491,62 @@ Current verified findings and proposal boundaries:
 - Proposed levels and acceptance tests in the detailed audit are DRAFT only. No E7 level allocation is owner-approved, no implementation is authorized, and no test execution/CI/device evidence is claimed.
 - Remaining detailed decisions include mixed-block serialization, image overlap/z-order/snapping/crop/rotation/boundary behavior, any justified technical image-count/resource limits, image sharing versus copy semantics, support for deeper-than-one-level sub-question nesting, integer-mark automatic-distribution remainder behavior, manual-number collision/validation rules, grade/subject catalog source and versioning, and legacy schema/migration details. The question-library direction and starter taxonomy, integer-only grading policy, and numbering styles/optional behavior are already owner-approved in §13.
 
+
+### 10.1 Document Core contract and grade-integrity findings — 2026-11-30
+
+**Status:** Requirements recorded for the future Document Core contract; source-level revalidation and technical contract approval remain OPEN. This entry does not claim a code defect has been re-confirmed on the current branch, does not claim a fix or test execution, and does not authorize implementation or migration.
+
+#### A. Investigation findings to revalidate
+
+The Document Core handoff investigation recorded these two grade-integrity concerns:
+
+1. **Possible grade loss during question creation.** The investigation identified `lib/features/editor/exam_editor_page.dart`: the new-question path in `_edit()` reportedly did not transfer `result.sideLabelLeft` to the newly created question element, while the existing-question edit path did transfer it. Re-check both paths on the current branch head and trace the field's actual semantics and consumers. If confirmed, add a regression test proving that a mark entered during creation survives question creation, save and reopen.
+2. **Possible grade reassignment after reorder.** If `questionGrades` or equivalent grade data is keyed by visible position/list index/page order rather than stable question identity, moving or reordering questions may attach a mark to the wrong question. Inspect all reads, writes, serialization and reorder operations. A test with differently graded questions must prove each mark remains attached to its original logical question after any supported reorder.
+
+These are investigation findings/risks, not newly verified current-HEAD defects. The documentation update itself has not changed application code or run tests.
+
+#### B. Mandatory Document Core contract requirements
+
+**1. Stable question identity**
+- Every logical question has a unique, stable identifier with an explicit uniqueness scope.
+- The identifier does not change on move, reorder, page-flow/reflow, save/reopen or other presentation changes.
+- Main questions and subordinate parts preserve explicit parent-child relationships.
+- Display numbering, labels, page indexes, list indexes, y-coordinates and fragment positions are not persistent identifiers.
+- Page fragments and visual elements point back to the logical question identity.
+
+**2. Grade ownership and single source of truth**
+- A grade belongs to its question or subordinate part, never to a page or current visual/list position.
+- Each mark has one canonical source of truth. Legacy/display fields are compatibility projections until explicitly evaluated; they must not compete with the canonical value.
+- Question, part, section and exam totals are derived from accepted question/part data. Any stored total is a validated projection, not a second authority.
+- Marks remain optional and integer-only. Decimal/fractional values are rejected, including partial marks and totals; automatic distribution handles integer remainders without producing fractions.
+- Grade changes and structural question changes pass atomically through the shared Document Core and Command & History lifecycle.
+- Save/reopen preserves the exact question-to-mark association.
+
+**3. Legacy compatibility and non-destructive migration**
+- Trace the exact semantics, read/write sites and serialization behavior of `questionGrades` and `sideLabelLeft`.
+- Specify how legacy values map to canonical question/part IDs; do not assume `sideLabelLeft` is the final grade source of truth.
+- Keep legacy values available until transfer, consistency validation and rollback/recovery are proven. No premature deletion or overwrite.
+- Support legacy and new documents, including repeated open/save and idempotent migration without loss, duplication or mark reassignment.
+
+**4. E7 integration**
+- E7 can add, edit, delete, move and reorder questions through proposed mutations; Document Core preserves IDs, hierarchy, grade ownership and canonical order on acceptance.
+- A rejected/stale mutation leaves the previous canonical document and grade associations unchanged.
+- Reorder changes order only; it never transfers a mark to the question occupying a previous index.
+- New-question creation and existing-question editing follow the same grade-preservation contract.
+
+#### C. Required acceptance coverage
+
+The detailed E7 audit adds E7-CORE-T01…T08 for: mark persistence on creation; mark preservation through reorder; parent/child and part-grade preservation; page reflow; legacy `questionGrades`/`sideLabelLeft` migration; rejection atomicity; migration idempotence; and integer-only validation. These are specified acceptance cases, not authored or executed test evidence.
+
+#### D. Gate and ownership
+
+- Document Core remains the sole canonical-state admission and final acceptance authority.
+- E7 owns question identity, hierarchy, order semantics and question/part grade meaning; Document Core enforces canonical document invariants and accepts/rejects proposed mutations.
+- Command & History coordinates atomic logical changes and undo/redo; Persistence stores only Core-accepted state.
+- The Document Core contract must include these invariants before the affected E7 mutation/grade contracts are frozen for production integration.
+- No production code, schema migration or test execution is authorized or claimed by this record.
+
+
 ---
 
 # 11. Cross-engine audit completion checklist
