@@ -646,3 +646,12 @@ The project owner approved DAC-DC-001 v0.1 as an engineering baseline for contin
 The current ExamDocument model has schemaVersion but no persisted revision contract; the current ExamDatabase.save performs replace semantics without an expected-revision comparison. These remain static source observations, not runtime findings. Physical schema, migration, implementation APIs, and tests are not approved or executed.
 
 OPEN-DAC-03, OPEN-DAC-04, OPEN-DAC-05, OPEN-DAC-06 and OPEN-DAC-07 remain OPEN. Document Core remains OPEN; L1/L2 are not met; no Command & History transition is authorized. No code, schema, migration, test, CI, build, APK, or runtime work was performed or authorized.
+
+
+## Continuity checkpoint — Document Core closure plan, Round 1 (2026-11-30)
+
+The owner approved the four-round closure plan and directed work to begin with Round 1. Round 1 reviewed the active E1–E7 ownership register, E6 asset lifecycle/restore rules, E7 question/content/grade requirements and DAC-DC-001. A consolidated design proposal for DAC-03…DAC-07 is recorded in `DOCUMENT_ADMISSION_CONTRACT_PROPOSAL.md`; its evidence/owner split is recorded in `PHASE-2_DOCUMENT_CORE_EVIDENCE_TRACEABILITY_REGISTER.md`.
+
+The proposal recommends: (1) Core-derived validator applicability from a trusted typed snapshot inventory and versioned E1–E7 manifest; (2) opaque Core-issued exact-candidate receipt with single-use/reconciliation controls and an explicitly bounded in-process threat model; (3) E6 stage/verify/promote before Persistence document commit, followed by reference-aware compensation/recovery; (4) versioned warning policy that preserves E5's owner-approved advisory scientific warnings and teacher intent; and (5) independent per-candidate import commits with explicit partial-success reporting, while each single-document restore remains atomic at its own acceptance boundary. DAC-27…DAC-32 are proposed future evidence cases.
+
+**Owner disposition is still pending.** The five defaults must not be treated as finally approved merely because the four-round plan was approved. No owner validator implementation/version, E6 attestation, API, schema, migration or test result is inferred. No code, tests, CI, build, APK, migration or runtime action was performed or authorized. Document Core remains OPEN; L1/L2 NOT MET; C-L2-A…E OPEN; Command & History transition remains blocked.
