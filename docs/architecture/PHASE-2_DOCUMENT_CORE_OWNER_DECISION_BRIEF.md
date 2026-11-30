@@ -1,0 +1,125 @@
+# Phase 2 — Document Core Owner Decision Brief
+
+**Date:** 2026-11-30  
+**Repository:** `mmnmmn3232-stack/exam-editor-pro-build`  
+**Branch:** `phase-2-engine-map`  
+**Status:** Decision brief — proposed for owner review; no new product decision is implied  
+**Source of truth:** The owner-approved requirements baseline and the current Document Core audit records remain controlling. This brief is a navigation and decision aid, not a replacement requirements specification.
+
+## 1. Purpose and decision requested
+
+The Document Core audit has enough consolidated evidence to stop repeating the already-resolved roadmap investigations. The remaining owner input should be limited to **scope classification and explicit deferrals**, not detailed technical design or implementation approval.
+
+The immediate decision requested is:
+
+> **Approve, revise, or reject the proposed minimum Document Core L2 exit-gate decomposition C-L2-A…E as the Core-owned acceptance boundary, while retaining the twenty DC-L2 criteria as a cross-system traceability index.**
+
+This decision would make the L2 scope boundary usable for roadmap traceability. It would **not** close Document Core, certify implementation, approve technical contracts, promote proposed requirements, authorize code changes, or authorize test/CI/build/runtime work.
+
+## 2. Recommended owner disposition
+
+The audit recommends that the owner:
+
+1. **Approve C-L2-A…E as a scope decomposition only**, subject to the ownership qualifications in §3 below. If any gate is not acceptable, revise that gate's boundary rather than transferring another system's implementation responsibility into Core.
+2. **Keep the twenty DC-L2 criteria as a cross-system traceability index.** They are not twenty Core-owned deliverables, and DC-L2-20 remains a program-level release-evidence gate.
+3. **Preserve the v1.2 requirement statuses exactly.** No requirement is promoted or reclassified by this brief.
+4. **Keep unresolved technical and operation-specific contracts deferred** until the relevant owner and approved release scope are known.
+5. **Retain Document Core as OPEN** until its applicable L1/L2 criteria are implemented and supported by the required authorized evidence, then formally accepted by the owner.
+
+This is the narrowest decision that clarifies the roadmap without prematurely freezing design.
+
+## 3. What C-L2-A…E mean — and what they do not mean
+
+| Proposed gate | Core-owned scope | Explicitly outside Core ownership |
+|---|---|---|
+| **C-L2-A — Canonical envelope and admission** | Document envelope/version interpretation, document-level validation, Core accept/reject result, and evidence that candidate state reaches Core before canonical acceptance | Typed payload meaning and domain validation (E2–E7); command dispatch and revision/history mechanics (Command & History); durable commit (Persistence) |
+| **C-L2-B — Identity and relationship integrity** | Document identity, approved Core-owned entity identities, document-wide uniqueness and graph/reference integrity | Page-space semantics (E1); Question/Part/Grade identities and meaning (E7); AssetId and asset lifecycle (E6); fragment creation/continuity (Page Flow/E7) |
+| **C-L2-C — Serialization and schema evolution** | Canonical serialization/deserialization of Core-owned data, document-schema version interpretation and non-destructive document-level behavior | SQLite/database schema and transactions (Persistence); typed payload/resource migrations (E2–E7/E6); coordinate conversion before E1 decisions |
+| **C-L2-D — Legacy compatibility and source preservation** | Core-side mapping/preservation of document-owned fields and relationships, with traceable acceptance/rejection | Authentic DB/backup acquisition and DB migration (Persistence); asset restoration (E6); domain payload interpretation (E2–E7); whole-product legacy parity |
+| **C-L2-E — Candidate validation and final acceptance** | Validate each candidate document graph against Core invariants and return the Core accept/reject decision before it becomes canonical | Candidate construction/operation semantics by the relevant owner; command lifecycle/undo (Command & History); resource staging (E6); pagination (Page Flow); durable commit/recovery (Persistence); semantic question operations (E7) |
+
+**Important distinctions:**
+- “All mutation routes pass through Core” is an integration proof, not a transfer of editor/import/restore/reorder/delete/reflow ownership to Core.
+- Core acceptance is not the same as database commit or cross-resource atomicity.
+- External IDs are owner-issued opaque references. Core validates document-level integrity; it does not define or mint E6/E7 identities.
+- The five shared systems remain a separate audit track; they are not additional engines.
+
+## 4. Decisions that are actually needed now
+
+| Decision | Why it is needed now | Recommended treatment |
+|---|---|---|
+| **A. L2 boundary: approve/revise/reject C-L2-A…E** | Without this, the proposed decomposition cannot be treated as the binding Core L2 checklist | Approve as a scope boundary with the splits in §3, or return only the specific gate(s) needing revision |
+| **B. Twenty-criterion accounting** | Prevents Core from being assigned work owned by E1–E7 or shared systems | Confirm they remain a cross-system traceability index, not twenty Core deliverables |
+| **C. Requirement status preservation** | Prevents audit mapping from silently expanding approved product scope | Confirm the existing v1.2 statuses remain unchanged unless a separate explicit requirement decision is made |
+| **D. Deferral of unresolved policies** | Prevents the roadmap from implying unapproved product behavior | Record the policies in §5 as deferred and owner-gated, not silently decided |
+
+These decisions concern the **roadmap boundary**. They are not approval of a physical data model, API, migration algorithm, implementation sequence or release commitment.
+
+## 5. What can be deferred — and should not block this roadmap-scope decision
+
+The following matters need explicit decisions before the affected technical contract or behavior is frozen, but they do not need to be solved inside this brief:
+
+- Exact Core entity/field register; whether Page identity is Core-issued and the final treatment of Style, Template and Font.
+- Exact identity formats, uniqueness scopes, collision behavior and ID remapping for copy, duplicate, import-as-new and restore-as-copy.
+- E1 page-space contract: origin, axes, units, precision, bounds and legacy interpretation.
+- E2–E7 typed payload schemas, versions and owner-side validation contracts.
+- E6 AssetId, asset sharing/copy, staging, missing-file, retention and restore lifecycle.
+- E7 Question/Part/Grade/numbering semantics, including grade behavior on replace/append/import/duplicate, semantic deletion and Part boundaries.
+- Unknown typed-payload/field behavior, decided per payload owner: preserve only where explicitly safe; otherwise reject or quarantine non-destructively with diagnostics.
+- Exact accepted-state/snapshot/revision hand-off among Core, Command & History and Persistence.
+- Operation-specific policies for restore conflicts, provenance, manual reorder and deletion/retention, where those operations are in the separately approved release scope.
+- Authentic historical database/document/backup corpus and the verification work required by REQ-DATA-005.
+
+Deferral does not mean these questions are answered. It means they remain open at the appropriate owner boundary and must be resolved before their dependent contract or behavior is finalized.
+
+## 6. Requirements and historical compatibility — preserve current authority
+
+The status matrix remains unchanged:
+
+| Requirement | Status to preserve |
+|---|---|
+| REQ-DATA-001…004 | **PROPOSED** |
+| REQ-DATA-005 | **APPROVED + VERIFY** |
+| REQ-DATA-006 | **APPROVED — PLANNED** |
+| REQ-LEGACY-001, 002, 004 | **APPROVED** |
+| REQ-LEGACY-003 | **PROPOSED** |
+
+No status changes are requested by this brief.
+
+For REQ-DATA-005, the current evidence supports only the observed SQLite schema version 2, the explicit database upgrade edge v1→v2, the document schema marker/default 1, and selected synthetic regression fixtures. It does **not** establish a certified historical support range. The owner may later either:
+- authorize a separately scoped verification using provenance-backed authentic historical samples; or
+- approve a narrow compatibility statement that explicitly excludes unverified history.
+
+Until one of those paths is resolved, no broader historical compatibility claim is permitted.
+
+## 7. What this decision does not authorize
+
+Even if the owner approves C-L2-A…E, that approval is limited to the roadmap acceptance boundary. It does not authorize:
+
+- promoting REQ-DATA-001…004 or REQ-LEGACY-003;
+- freezing exact entity schemas, IDs, coordinate rules, payload formats, migration rules or operation semantics;
+- modifying application code, database schema, fixtures or tests;
+- running tests, CI, builds, APK generation, migrations, restore operations or runtime/device experiments;
+- starting the Command & History audit or declaring Document Core closed.
+
+Implementation and verification require a later, separate authorization after the applicable scope and contracts are approved.
+
+## 8. Current disposition and next gate
+
+**Document Core remains OPEN.**
+
+- L1 — Minimum Integrated Foundation: **NOT MET**
+- L2 — Complete Foundational Core: **NOT MET**
+- L3 — Production Maturity and Future Readiness: **NOT ASSESSABLE AS APPROVED SCOPE**
+
+The next gate is owner disposition of the proposed C-L2-A…E boundary and the scope-accounting/deferral principles above. After that, the audit can update its roadmap classification to reflect the owner's explicit decision. It must still not claim technical closure: L1/L2 closure requires the separately authorized implementation and evidence obligations.
+
+**Do not transition to Command & History** until Document Core has been formally closed and accepted by the owner.
+
+## 9. Controlling audit references
+
+- `PHASE-2_DOCUMENT_CORE_AUDIT_WORKING.md` §§33, 38, 46–50.
+- `PHASE-2_DOCUMENT_CORE_FUNCTIONAL_AUDIT.md` §13.
+- `PHASE-2_SEVEN_ENGINE_FUNCTIONAL_AUDIT_REGISTER.md` — controlling seven-engine audit register; E1–E7 remain distinct from the five shared systems.
+
+**Change boundary:** this brief is documentation-only. It records a proposed owner decision and recommended deferrals. It does not amend requirements, approve technical contracts, change implementation or authorize execution.
