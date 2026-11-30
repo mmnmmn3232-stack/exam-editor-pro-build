@@ -387,3 +387,14 @@ See [PHASE-2_DOCUMENT_CORE_ADMISSION_AUTHORITY_DECISION.md](PHASE-2_DOCUMENT_COR
 **Disposition unchanged:** Document Core OPEN; L1 NOT MET; L2 NOT MET; L3 NOT ASSESSABLE AS APPROVED SCOPE. C-L2-A…E remain APPROVED — SCOPE BOUNDARY ONLY and OPEN. Detailed contract, implementation and verification remain unauthorized; no transition to Command & History.
 
 **Change boundary:** documentation/governance only. No code, schema, tests, CI, build, migration or runtime behavior changed or executed.
+
+ 
+## 18. Document Admission Contract proposal — 2026-11-30
+
+[DOCUMENT_ADMISSION_CONTRACT_PROPOSAL.md](DOCUMENT_ADMISSION_CONTRACT_PROPOSAL.md) defines proposed contract **DAC-DC-001 v0.1** as a design companion to the approved principle DC-ADM-001. It separates final Core admission (ACCEPTED/REJECTED) from an operational BLOCKED evaluation that has no receipt and cannot be persisted. It specifies snapshot identity/fingerprint obligations, owner-validator boundaries, Persistence receipt verification and concurrency requirements, structured failure categories, the four producer flows, and 26 future evidence cases.
+
+The source paths inspected for this design show direct persistence calls from the editor (`exam_editor_page.dart:97–105`), Legacy Import (`legacy_import_service.dart:177–189`), and Backup Restore (`backup_service.dart:58–107`), while `ExamDatabase.save` accepts a raw `ExamDocument` (`exam_database.dart:47–50`). These are concrete bypass paths in the inspected code. The complete repository-wide mutation/write graph, including new-document creation, remains to be established.
+
+The proposal preserves E6 ownership of AssetId/asset references/lifecycle and E7 ownership of question semantics/order/positions. It does not claim those owner validators are already implemented or integrated. Backup asset staging and compensation remains open with E6.
+
+**Approval boundary:** DAC-DC-001 is proposed, not approved. No implementation/API/schema choice, test execution, CI, build, migration, or runtime acceptance is authorized. The audit disposition remains OPEN; L1/L2 NOT MET; L3 NOT ASSESSABLE AS APPROVED SCOPE; C-L2-A…E remain scope-boundary approvals only and OPEN.
