@@ -3490,10 +3490,6 @@ Current verified findings and proposal boundaries:
 - Proposed levels and acceptance tests in the detailed audit are DRAFT only. No E7 level allocation is owner-approved, no implementation is authorized, and no test execution/CI/device evidence is claimed.
 - Open decisions include question-kind taxonomy, inline-vs-attachment image presentation, image-count limits, ordering semantics, marks model, sub-question depth, catalog source, and legacy migration details.
 
-### 10.1 Owner-confirmed exam creation and saved-document decisions
-
-The owner-confirmed product decisions are recorded below and remain controlling inputs to the E7 audit. They are not an E7 audit closure or implementation authorization.
-
 ---
 
 # 11. Cross-engine audit completion checklist
