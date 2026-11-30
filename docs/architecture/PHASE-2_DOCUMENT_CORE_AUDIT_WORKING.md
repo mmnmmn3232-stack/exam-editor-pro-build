@@ -1022,3 +1022,82 @@ This is a confirmed source-level synchronization gap between two stored represen
 **Next owner-level clarification:** distinguish the intended semantics of (a) restoring a complete document as a record, (b) importing another document's content into the currently open record, and (c) duplicating a document/question as a new identity. These operations must not share an implicit identity policy.
 
 No tests or CI were run. No application code, schema, migrations or release-reference files were changed.
+
+---
+
+## 20. Restore, import and duplication — identity-semantics proposal (2026-11-30)
+
+**Status:** PROPOSED — requires explicit project-owner approval.  
+**Basis:** §19.2–§19.5 source findings and the stable-identity invariants in §16.  
+**Scope:** Resolve the conceptual identity distinction between restoring a document, importing content into an existing document, and creating a duplicate. This section does not approve concrete APIs, UI, schema fields, ID-generation technology, asset-copy implementation or migration code.
+
+### 20.1 Governing rule
+
+These are three different user intents and must not share an implicit identity policy:
+
+- **Restore** recovers an existing document identity and its saved state.
+- **Import into current document** brings content from another source into an already-existing destination document.
+- **Duplicate** creates a new independent document or question derived from an existing one.
+
+The destination identity context, not merely the source file format, determines the operation. An embedded project payload imported into the currently open exam is an import, not a restore of the source document as a separate record.
+
+### 20.2 Recommended identity behavior
+
+| Operation | Document identity | Page / question / part identities | Grade records and relationships | Current audit status |
+|---|---|---|---|---|
+| Restore a complete document to its original record | Preserve the original Document ID | Preserve all IDs and references in the payload | Preserve values, owners and references exactly | Recommended; owner approval pending |
+| Restore when the same Document ID already exists | Require an explicit conflict choice; never silently replace | If replacing, preserve restored IDs; if recovering as a separate copy, apply duplicate rules | Preserve ownership; copy recovery must rebind all copied grade owners | Recommended; conflict UX/policy open |
+| Import pages/questions into the currently open document | Keep destination Document ID | Allocate new destination-scoped IDs for imported pages, logical questions, parts and fragments; remap internal references | Preserve imported grade values only where their semantics are known; create new grade-record identities and bind them to the new owners | Recommended; grade-value policy open |
+| Import a complete document as a new document record | Allocate a new Document ID | Apply duplicate-document identity rules to all document-owned entities | Rebind every internal grade owner to the new logical owners | Treat as duplicate/“import as new”, not restore |
+| Duplicate a document | Allocate a new Document ID | Allocate new IDs for all copied pages, questions, parts and document-owned fragments | Create new grade-record identities; copied values versus reset-to-unset remains a product decision | Recommended; value policy open |
+| Duplicate a question within a document | Preserve destination Document ID | Allocate new question and part IDs; do not reuse source IDs | Never share grade-record identity; whether values are copied as initial values or cleared must be explicit | Recommended; value policy open |
+
+### 20.3 Reference-remapping requirements
+
+For any import-as-content or duplicate operation that creates new logical identities:
+
+1. Build a complete old-ID → new-ID mapping for the copied identity graph before persisting the candidate.
+2. Rewrite every internal reference consistently, including question-to-part, fragment-to-question/part, grade-to-owner, and any document-local relationship owned by another engine.
+3. Preserve the source ordering and semantic structure without using source IDs as destination identities.
+4. Preserve opaque/unknown fields according to the approved compatibility policy; do not silently discard them while remapping known references.
+5. Resolve asset references through the E6 asset contract. This audit does not decide whether a copied document shares immutable assets or creates independent asset records.
+6. Treat remapping plus document persistence and asset-reference changes as one recoverable operation. Partial success must have an explicit rollback/recovery outcome.
+7. Make retries deterministic/idempotent for one operation so a retry cannot create a second set of duplicate pages/questions.
+
+### 20.4 Why this distinction is necessary
+
+The release-reference source trace shows two materially different behaviors:
+
+- Backup restore deserializes the payload and saves using the payload Document ID; the inspected database write uses replace-on-conflict.
+- Embedded-PDF project import loads the embedded pages/content into the active editor but saves through the active document identity. The asset-path rewrite does not regenerate the imported question/group IDs.
+
+Therefore, the current embedded import path can carry source question/group IDs into a different destination document identity. That is not proof of an observed collision, but it is insufficient as a general identity contract: the destination may already contain matching IDs, and copied logical content must not accidentally alias existing destination entities. The import contract needs explicit ID remapping and reference validation.
+
+### 20.5 Recommended product defaults — pending owner approval
+
+- Restore means “recover this same document”; a same-ID conflict must be surfaced as a deliberate replace or recover-as-copy choice.
+- Import into the open document means “add this content here”; imported document-local entities receive new IDs.
+- Duplicate means “create an independent copy”; all copied document-owned identities are new.
+- Grade ownership is always rebound to the copied/imported question or part. Grade values are copied only under an explicit user-visible policy; identity must never be shared.
+- Asset sharing/cloning follows E6 and must not be guessed in Document Core.
+- A failed import/duplicate/restore must not leave a partially inserted document graph or orphaned assets/grade references.
+
+These are recommendations, not approved product decisions.
+
+### 20.6 Owner decisions required to close this proposal
+
+1. Should restore conflict handling offer exactly two outcomes: replace the matching document, or recover as a new independent copy?
+2. When importing questions/pages into an existing document, should known grade values be preserved by default, or should imported questions start ungraded unless the teacher explicitly selects “include grades”?
+3. When duplicating a question or document, should grade values be copied as initial values by default, or reset to unset?
+4. Should imported content retain source provenance metadata (source document ID and import operation reference) for traceability?
+5. Which asset-sharing/cloning behavior does E6 require for imports and duplicates?
+
+Until these are answered, no UI wording, API, schema or migration behavior should be frozen.
+
+### 20.7 Disposition and next audit step
+
+**Disposition:** the semantic separation and identity recommendations are recorded for owner review. They are not approved requirements and do not authorize implementation.
+
+**Next audit step:** continue the production-source trace for question creation, edit, copy/duplicate and manual reorder paths, then reconcile those paths with the proposed identity/remapping rules above. The investigation must distinguish confirmed source behavior from missing paths and must not infer that a UI operation exists merely because its lifecycle is specified here.
+
+**Change boundary:** documentation only. No application source, tests, schema, migration, CI workflow or APK was changed or executed.
