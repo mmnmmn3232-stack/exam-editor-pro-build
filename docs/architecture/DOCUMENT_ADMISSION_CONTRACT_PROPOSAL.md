@@ -594,3 +594,10 @@ The order deliberately prefers a possible temporary orphan asset over a committe
 ### Additional future evidence cases
 
 Add the following to DAC-01…DAC-26 when the owner approves this package: DAC-27 (per-engine applicability matrix and explicit N/A); DAC-28 (producer-forged N/A and unknown payload fail-closed); DAC-29 (validator/manifest version mismatch); DAC-30 (E5 advisory scientific warning and intentional-error preservation); DAC-31 (E6 restore failure/recovery and reference-safe compensation); DAC-32 (mixed-outcome batch counts and idempotent resume). These are specified future proof obligations only; none is claimed authored or executed.
+
+
+## Project-owner approval — Round 1 DAC-03…DAC-07 (2026-11-30)
+
+**Decision: APPROVED by the project owner.** The five Round 1 design resolutions are accepted as the Document Core design baseline: (1) trusted Core-derived versioned E1–E7 applicability manifest; (2) opaque exact-candidate Core receipt with single-use/reconciliation controls and bounded in-process threat model; (3) E6 asset stage/verify/promote and reference-aware compensation/recovery; (4) versioned owner/code warning policy preserving E5 advisory scientific warnings and teacher intent; and (5) independent per-candidate batch admission/commit with explicit partial-success reporting, while a single-document restore remains atomic at its own acceptance boundary.
+
+**Approval boundary:** design policy only. Owner-specific validator contracts/versions, E6 attestations, APIs, storage schemas, implementation, tests, CI, builds, migrations and runtime evidence remain outstanding and are not authorized. This supersedes the earlier pending-owner-disposition status for DAC-03…07 only as to their design policy; evidence obligations remain open.
