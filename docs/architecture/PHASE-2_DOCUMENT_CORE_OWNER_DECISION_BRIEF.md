@@ -141,3 +141,72 @@ The companion `PHASE-2_DOCUMENT_CORE_EVIDENCE_TRACEABILITY_REGISTER.md` records 
 The C-L2-A…E boundary remains **PENDING** explicit project-owner disposition. This cross-reference does not approve or revise any gate, promote any requirement, authorize implementation or execution, or change the L1/L2/L3 outcomes. The approved E6 specification-level boundary and E7 product-level decisions remain preserved as stated in §5 and §6.
 
 **Change boundary:** documentation-only cross-reference. No application code, schema, tests, CI, build, APK, migration, backup/restore, runtime behavior or device state was changed or executed.
+
+
+## 12. Final owner decision sheet — evidence-sufficiency review incorporated (2026-11-30)
+
+This section consolidates the decision requested by §§1–4 with the final evidence-sufficiency assessment recorded in the working audit §60 and the evidence traceability register §13. It does not supersede those records or create a new approval.
+
+### 12.1 Decision authority already settled — preserve
+
+The owner-approved responsibility map in the controlling seven-engine register §51, read with its boundary reconciliation in §19, remains controlling:
+
+- Document Core owns canonical Document/Page identity, document-wide structural/reference integrity and the final document accept/reject authority.
+- E1 owns page-space and visual placement contracts.
+- E6 owns AssetId, asset metadata/bytes, normalized owner-to-asset reference records and asset lifecycle. Core validates document-level references; it does not mint AssetIds or create a duplicate asset registry.
+- E7 owns Question/Part identity, semantic membership/order and grade meaning. Core validates the document-level graph and accepted representation; it does not redefine those identities or semantics.
+- Command & History owns mutation history and undo/redo; Persistence owns durable storage, database migration and recovery; Page Flow owns pagination/reflow/fragments; PDF & Print owns output.
+- The five shared systems remain distinct from engines E1–E7.
+
+No re-approval of the settled E6 specification-level principles or E7 product-level decisions is requested. Their remaining technical realization and integration evidence must remain attributed to their respective owners.
+
+### 12.2 Current gate evidence — final disposition
+
+| Proposed gate | Evidence conclusion at current audited head | Owner decision status |
+|---|---|---|
+| C-L2-A — Canonical envelope and admission | Generic envelope and direct-write bypasses are evidenced; no production Core validator, deterministic executed accept/reject proof or Persistence non-commit attestation is evidenced. | PENDING |
+| C-L2-B — Identity and relationship integrity | Conceptual ownership is settled; concrete Core identity/uniqueness contract, production Page identity, integrated E1/E6/E7 references, executed graph checks and Page Flow fragment attestation remain absent. | PENDING |
+| C-L2-C — Serialization and schema evolution | Map serialization, document marker/default and authored synthetic round-trip tests are evidenced; document-schema policy/adapters and executed migration evidence are not. SQLite DB migration is not document-schema migration. | PENDING |
+| C-L2-D — Legacy compatibility and source preservation | Import/restore paths and synthetic fixture limits are evidenced; no provenance-backed historical corpus or complete Persistence/E6/Core preservation evidence is established. | PENDING |
+| C-L2-E — Candidate validation and final acceptance | Producer routes and bypass risks are evidenced; no production single admission point, complete route proof, owner attestations or executed integration/recovery evidence is established. | PENDING |
+
+**Evidence conclusion:** the current evidence is sufficient to support keeping all five proposed gates open and to identify their closure requirements. It is insufficient to close any gate. Source inspection and authored tests must not be represented as executed behavior, CI success or platform acceptance.
+
+### 12.3 Requirement status — no change
+
+Preserve the controlling v1.2 matrix exactly:
+
+- REQ-DATA-001…004 — PROPOSED.
+- REQ-DATA-005 — APPROVED + VERIFY.
+- REQ-DATA-006 — APPROVED — PLANNED.
+- REQ-LEGACY-001, 002, 004 — APPROVED.
+- REQ-LEGACY-003 — PROPOSED.
+
+This decision sheet neither promotes proposals nor certifies a historical compatibility range. REQ-DATA-005 still requires provenance-backed verification or a separately approved, explicitly bounded compatibility statement.
+
+### 12.4 The single owner decision requested
+
+Please record one disposition for the proposed C-L2-A…E decomposition and its scope-accounting rules:
+
+1. **APPROVE — scope boundary only:** accept C-L2-A…E as the proposed Document Core L2 gate decomposition, with the ownership splits in §3 and the cross-system accounting in §4. Keep all five gates OPEN until their own evidence criteria are met.
+2. **REVISE:** identify only the gate(s) and boundary wording that must change; retain all already-approved E1–E7/shared-system ownership boundaries.
+3. **DEFER:** leave C-L2-A…E non-binding and PENDING; do not treat them as approved roadmap gates until a later owner decision.
+
+No response is inferred from silence, prior general encouragement to continue the audit, or approval of the ownership map. A decision on this sheet is not an implementation authorization.
+
+### 12.5 Explicit non-decisions and non-authorizations
+
+Regardless of the scope disposition above:
+
+- Document Core remains **OPEN**; L1 **NOT MET**; L2 **NOT MET**; L3 **NOT ASSESSABLE AS APPROVED SCOPE**.
+- No C-L2 gate is closed by this sheet.
+- No transition to Command & History is permitted before formal Document Core closure and owner acceptance.
+- No proposed requirement is promoted; no entity schema, ID format, coordinate rule, payload policy, migration algorithm or operation behavior is frozen.
+- No code, schema, test, CI, build, APK, migration, backup/restore, runtime/device or PDF/print acceptance work is authorized by this decision.
+- Any later implementation or verification requires separate authorization and must produce revision-bound evidence attributed to the correct owner.
+
+**Controlling evidence references:** working audit §60; evidence traceability register §13; seven-engine ownership/boundary decisions §§51 and 19; v1.2 requirement status matrix as summarized in §7.
+
+**Final status:** owner disposition is the next decision gate. Until it is recorded, C-L2-A…E remain PENDING and Document Core remains OPEN.
+
+**Change boundary:** documentation-only consolidation. This section records the current evidence state and the decision requested; it does not record an owner response or change product approval.
