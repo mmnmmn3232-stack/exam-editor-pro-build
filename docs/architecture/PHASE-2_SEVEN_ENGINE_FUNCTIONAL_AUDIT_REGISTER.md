@@ -6192,3 +6192,56 @@ No test command, CI run, build or runtime exercise was initiated manually as par
 E1's four evidence questions are now reconciled to the extent supported by the inspected source, full test-file inventory, historical/current CI records and acceptance documentation. The engine audit remains **OPEN**: the production page path has basic page composition/navigation, six PoC test files have historical passing execution evidence, but those PoCs do not prove generic production canvas interaction, and device/PDF/print user acceptance remains unestablished.
 
 **Boundary:** this entry records evidence only. It does not rewrite E1 requirements, approve implementation, change production code, author tests, run tests/CI/builds, or perform device/PDF/print acceptance. The same four-axis method is to be applied independently to E2–E7; no E1 conclusion is transferable to another engine or to any shared system.
+
+
+## 20. E2 — Text Engine: four-axis evidence audit — 2026-11-30
+
+**Audit scope:** read-only inspection at branch `phase-2-engine-map`, commit `89fd8bd8594ad90c7b2d90f6883b4c7160a548a3`. Production files inspected: `lib/features/editor/exam_editor_page.dart` (blob `fa121a1df84291e5c92ce5b176aa2c25bf3540f5`), `lib/features/editor/question_layout.dart` (blob `7d6f41fdc2eb3576cd9f5d779e0270456dded05b`) and `lib/models/exam_document.dart` (blob `3c66573780d71ad7ac9b8b61fceddb81a7534cd1`). No source was changed.
+
+### A. What the production code establishes
+
+- The current question body is stored as a single `String` in `ExamElement.content`; the model serializes that string with the element. It also persists whole-element font size, bold, italic and text alignment.
+- The production question editor uses Flutter's native `TextField` with a `TextEditingController`, RTL direction and selectable right/center/left alignment. Font size, bold and italic controls operate on the whole question.
+- The question renderer also explicitly uses RTL direction. The measurement helper `QuestionLayout.measureHeight` uses `TextPainter` with constrained width and RTL direction.
+- The production input supports insertion of selected symbols/templates at the current text selection. This establishes the insertion code path, not end-to-end acceptance of caret behavior across Android keyboards.
+- Direction is not persisted as a per-question or per-paragraph text property in the inspected model. The application locale changes the outer editor direction, while the inspected question editor/render/measurement path is explicitly RTL.
+- The inspected source has a line-height difference: the editing field uses 1.55, while the question measurement helper uses 1.45. This is a source-level mismatch; no visual failure or clipping is inferred without runtime evidence.
+- The inspected model does not establish structured text blocks/runs or persisted inline formatting ranges. Whole-question styles are present.
+- The current PDF path captures the rendered page as a raster image. This does not establish semantic/searchable PDF text, font embedding or an independent PDF text-shaping path.
+
+**Source conclusion:** basic plain-text question editing, RTL rendering/measurement, whole-question style controls, native selection-based insertion, constrained text measurement and serialization of the current simple text fields are present. Rich structured text, inline formatting, persisted direction metadata, and device-level IME/caret behavior are not established by the inspected source/evidence.
+
+### B. Authored tests and actual coverage
+
+**Production-linked tests located:**
+
+| Test file | Actual authored coverage | Boundary |
+|---|---|---|
+| `test/question_layout_test.dart` | Three tests for explicit newlines, natural wrapping, and measurement with bold/italic styles | Tests the production measurement helper; does not test editor typing or platform text input |
+| `test/widget_test.dart` | Four widget tests, including production editor rendering and visible question text/side labels | Does not type into the question editor or verify caret, selection, IME, clipboard or inline formatting |
+
+**PoC test located:**
+- `test/engine_poc/text_rtl_poc_test.dart`: three tests for RTL paragraph measurement, styled `TextSpan` runs, and a standalone RTL `TextField` accepting mixed Arabic/Latin text with the caret at the end. The file is an isolated PoC, not a test of the production `_QuestionEditorPage`.
+
+**Related model/persistence tests:** `test/exam_document_test.dart`, `test/models/exam_document_test.dart` and `test/legacy_document_fixtures_test.dart` contain round-trip assertions for editable text strings, question fragments and legacy extracted text. They support the limited claim that current string content is serialized/restored; they are not text-editor interaction tests and are not counted as E2 UI coverage.
+
+**Not located in the inspected test inventory:** production tests for mixed RTL/LTR caret navigation, selection extension, Android IME composition, paste/clipboard behavior, undo/redo, inline style ranges, paragraph direction persistence, font fallback/resolution, kashida acceptance, or semantic PDF text parity. This is a test-inventory finding, not proof that such behavior fails.
+
+### C. Tests actually executed and results
+
+1. **Historical passing CI:** run [46310241915](https://github.com/mmnmmn3232-stack/exam-editor-pro-build/actions/runs/46310241915), commit `8e27ae23d8b3f7d840cd37f17a6418c97b09c1a2`. The `Analyze` and `Test` steps passed and the full test log reports **89 tests passed**. The log records 10 direct E2-related passing cases: four in `widget_test.dart`, three in `question_layout_test.dart`, and three in `text_rtl_poc_test.dart`. The production editor, question-layout helper, document model and these three test files were compared with the current branch head; their blob SHAs are identical. The result therefore proves historical execution of these exact source/test files, while the PoC cases remain prototype-only.
+2. **Current audited head:** run [46413718050](https://github.com/mmnmmn3232-stack/exam-editor-pro-build/actions/runs/46413718050), commit `89fd8bd8594ad90c7b2d90f6883b4c7160a548a3`. Checkout, Flutter setup, Android scaffold/configuration and dependency resolution passed; **Analyze failed**; **Test, Build APK and Upload APK were skipped**. No tests were executed by this current-head run. The failure cause is not inferred.
+
+No tests, CI, builds or runtime/device exercises were initiated manually during this audit.
+
+### D. User-facing acceptance and platform
+
+- The historical results are automated Flutter tests in CI, not manual end-user acceptance.
+- No documented E2 acceptance result was located for real Arabic/English editing on a physical Android device, device keyboard/IME behavior, cursor/selection correctness, or PDF text fidelity.
+- Accordingly, user-facing E2 acceptance is **not established in the inspected evidence**. This is an evidence gap, not a failed acceptance test.
+
+### E2 disposition
+
+E2's four evidence questions are reconciled to the inspected production source, test inventory, historical/current CI records and available acceptance evidence. The engine audit remains **OPEN**. The repository has basic production text editing and measurement, relevant production helper/widget tests and a separate RTL PoC; the historical test run passed those test files, but it does not establish full text-engine acceptance on Android or PDF output.
+
+**Boundary:** evidence recording only. No E2 specification was rewritten; no schema, code, test source, dependency or implementation was changed or approved. No tests or builds were run manually. This E2 finding is not transferable to E1, E3–E7 or any shared system.
