@@ -3576,3 +3576,56 @@ These are not missing evidence *categories*. They are unfulfilled implementation
 **Disposition: GAP 3 CLOSED at roadmap evidence-classification level.** The closure does not mean that source, test, CI, runtime, device, PDF/print or user-acceptance evidence is complete. L1 and L2 remain **NOT MET**; L3 remains **NOT ASSESSABLE AS APPROVED SCOPE**. No test is newly marked passed, no criterion is newly approved, and no technical gate is waived.
 
 **Change boundary:** documentation only. No application code, schema, test source, CI, APK, runtime behavior or device state was changed or executed.
+
+
+## 48. Focused revalidation of Gap 4 — historical compatibility boundary and evidence sufficiency (2026-11-30)
+
+**Purpose:** Revalidate whether §43.4 sufficiently bounds the historical compatibility claim, and whether the repository actually identifies supported legacy database/document/backup versions. This is a documentation-only audit. It does not run migrations, tests, CI, builds or restore operations, and does not authorize implementation.
+
+### 48.1 What the current evidence establishes
+
+The inspected evidence supports only the following bounded statements:
+
+- The active production database source declares SQLite database schema version **2**, creates the `exams` table with a `document_json` column, and contains one explicit v1-to-v2 database migration adding the `grade` column (`lib/data/exam_database.dart`). This establishes the currently inspected schema code path; it does not establish that every historical database labelled v1 is compatible or that all intervening released schemas are represented.
+- The active `ExamDocument` model defaults its document `schemaVersion` to **1** and serializes document data into `document_json` (`lib/models/exam_document.dart`). The inspected source does not establish a version-dispatch migration chain for document JSON versions, nor a declared matrix of accepted older/newer document versions.
+- `test/fixtures/legacy_documents/README.md` explicitly identifies its four fixture shapes as synthetic, source-shaped regression inputs: omitted page dimensions/defaults, custom/fractional geometry, a legacy imported-PDF page, and a two-page imported-PDF representation. Asset paths are placeholders; these fixtures do not contain authentic SQLite databases, verify external asset existence or demonstrate importer reconstruction.
+- The current audit inventory identifies a legacy importer and backup/restore paths, but the inspected evidence does not provide a provenance-backed catalogue of historical release versions, database schema revisions, document JSON revisions, or backup package format revisions supported by those paths.
+
+Accordingly, the evidence identifies **one current DB schema version (2), one explicit DB upgrade edge (1→2), one current document schema marker/default (1), and several synthetic model-shaped test cases**. It does not identify a certified historical compatibility range.
+
+### 48.2 Compatibility boundary — what may and may not be claimed
+
+| Area | Evidence-bounded statement | Claim not supported by current evidence |
+|---|---|---|
+| SQLite database | Current source declares DB version 2 and an explicit v1→v2 `grade`-column upgrade | All historical production DBs, every released v1 variant, or arbitrary older schemas are supported |
+| Document JSON | Current model uses document schema marker/default 1; synthetic schema-v1-shaped records exercise selected defaults and round-trips | A complete v0/v1/v2… document migration matrix, forward compatibility, or unknown-field preservation across real historical records |
+| Backup package | Current backup/restore source paths exist and are inventoried elsewhere in this audit | Every historical backup revision/container format is readable, restorable or non-destructive |
+| Imported PDF/assets | Synthetic fixtures describe placeholder paths and selected page shapes | Historical external files exist, can be reconstructed, or are included in every old backup |
+| Historical release coverage | No authentic anonymized corpus or provenance-backed release matrix is established in the inspected evidence | A release-wide or all-history compatibility guarantee |
+
+The phrase “synthetic schema v1 fixture” must not be expanded into “authentic v1 database compatibility.” A model-shaped JSON fixture is not a SQLite database, a backup archive, or proof that the production importer can ingest a user's historical package.
+
+### 48.3 Gap finding and minimum roadmap correction
+
+**Finding:** §43.4 already makes the correct conservative decision: no broad historical compatibility claim; REQ-DATA-005 remains APPROVED + VERIFY; authentic samples or an explicitly narrowed supported-version boundary are required. However, the phrase “specifically inspected formats and behaviors” could be misread as a supported-version list. The inspected artifacts do not currently supply such a list.
+
+Therefore the roadmap must distinguish three separate states:
+
+1. **Observed source format/version:** a marker or migration edge found in current source (DB v2, DB v1→v2, document schema marker/default 1).
+2. **Synthetic regression shape:** a generated/source-shaped test input exercising only its documented assertions.
+3. **Authentic supported historical format:** a provenance-backed real historical database/backup sample, mapped to an exact source release/schema revision and verified through read/restore/preservation checks.
+
+Only states 1 and 2 are currently evidenced here. State 3 is not established. No supported historical release range or backup-format range may be published from the current evidence.
+
+### 48.4 What can be closed now versus what remains evidence-gated
+
+- **Can be closed at roadmap-decision level:** the rule that compatibility claims must be explicit, version-scoped and evidence-backed; absence of authentic samples must never be treated as compatibility. This is already the conservative disposition in §43.4 and is reaffirmed here.
+- **Cannot be closed by documentation inference:** the exact historical release/database/document/backup versions that are genuinely supported. Naming a range requires either authentic representative samples and verification, or an explicit owner-approved narrower support boundary that clearly excludes unverified history.
+- **Still required for REQ-DATA-005 verification:** provenance for each accepted sample (originating app release/build where known, DB schema version, document JSON version, backup/container version, and asset/package characteristics); read-only preservation of the original; source-to-target mapping; successful read/restore and data-integrity checks; explicit failure behavior for unknown or malformed versions. These are future evidence requirements, not tests executed in this round.
+- **No need to request samples from the owner at this roadmap stage:** the absence and consequence are already explicit. If authentic samples later become available, they can be inventoried without changing this conservative claim boundary. If they remain unavailable, the owner must explicitly approve a narrow release support statement before any such claim is made.
+
+### 48.5 Gap 4 disposition
+
+**Disposition: ROADMAP DECISION CLOSED BY CONSERVATIVE CLAIM LIMITATION; HISTORICAL COMPATIBILITY VERIFICATION REMAINS OPEN.** The audit has found no missing decision principle in §43.4, but it has confirmed that no exact historical supported-version range can currently be named. Current source markers and synthetic fixtures are not certified historical compatibility evidence. REQ-DATA-005 remains **APPROVED + VERIFY**; its L2 authentic-corpus/migration proof remains unverified. Do not mark Document Core L1/L2 closed: L1 remains **NOT MET**, L2 remains **NOT MET**, and L3 remains **NOT ASSESSABLE AS APPROVED SCOPE**.
+
+**Change boundary:** documentation only. No application code, database schema, fixtures, tests, CI, APK, migration, backup/restore, runtime behavior or device state was changed or executed.
