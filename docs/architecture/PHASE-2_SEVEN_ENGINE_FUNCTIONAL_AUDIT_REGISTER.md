@@ -920,6 +920,20 @@ Phase 2 may complete E4's functional decomposition, detailed criteria/test speci
 
 **Disposition:** The owner has explicitly reopened E5 for a clean functional redesign. Earlier E5 decisions and documents are historical references and evidence, not binding constraints. The decisions below are the current approved baseline. This section takes precedence over conflicting legacy E5 descriptions retained later in this entry until the audit is reconciled.
 
+### Authority and conflict-resolution rule — owner-approved — 2026-11-30
+
+**Decision:** Where E5 material conflicts, the latest explicitly owner-approved decisions and specifications in §8.0 are controlling. Earlier, superseded or conflicting material remains in the register solely for historical traceability and must be visibly identified as **HISTORICAL — SUPERSEDED — NOT CURRENTLY APPROVED**. It must not be used as an active requirement, acceptance criterion, dependency, scope commitment or reason to reopen an already approved decision.
+
+**Application rules:**
+- Do not delete historical decisions, specifications, test identifiers or evidence merely because they were superseded; preserve them with a clear supersession notice and a pointer to the controlling replacement.
+- Reconcile every conflict by identifying the exact legacy section/item, the controlling current section/item and the disposition: retained, replaced, narrowed, deferred or removed from release-one scope.
+- A legacy requirement remains applicable only when it is explicitly mapped to the current C1–C4 architecture and does not conflict with an owner-approved current decision.
+- Historical approval records prove what was approved at that time; they do not make a superseded design currently approved.
+- This precedence rule applies to all E5 material in this register, including legacy C1–C6 domains, maturity levels, dependency assumptions, test mappings and prior audit-closure claims.
+- No change to E1–E4 or E6–E7 is implied. This rule governs E5 documentation and audit interpretation only.
+
+**Audit consequence:** The remaining E5 reconciliation work is to label and map superseded material consistently; it is not permission to reopen the current approved design or expand release-one scope.
+
 ### A. Product identity and educational scope
 
 - E5 is the Chemistry Engine inside Exam Editor Pro: a chemistry authoring engine with scientific/chemical validation, not merely a formula or equation editor.
@@ -1673,7 +1687,7 @@ The material in §§8.1–8.9 and §§8.10–8.13 predates the current C1–C4 r
 Required reconciliation:
 - Replace the legacy six-domain C1–C6 ownership references with the current C1–C4 model; map only genuinely retained requirements and mark molecular structures, diagrams/apparatus and advanced quantitative domains as deferred specialized capabilities.
 - Reconcile legacy L1/L2/L3 criteria and test mappings that assume C1–C6. Retain prior L1 Foundation & Architecture approval only to the extent its criteria can be mapped cleanly to C1–C4 and the current shared-service boundaries; do not carry forward obsolete domain coverage by inertia.
-- Correct legacy statements that E5's functional audit is already closed (§§8.8–8.9, §8.13). The current redesign's release-one scope, dependency matrix and replacement maturity boundaries must first be reviewed and approved.
+- Mark legacy statements that E5's functional audit is already closed (§§8.8–8.9, §8.13) as HISTORICAL — SUPERSEDED — NOT CURRENTLY APPROVED where they imply closure under the obsolete design. The current redesigned release-one scope and dependency matrix are approved in §8.0; the replacement L1/L2/L3 boundaries are approved in §8.0-K. Remaining work is traceability reconciliation and evidence-state verification, not renewed approval of those decisions.
 - Keep all prior owner approvals and historical test-source details traceable, but distinguish superseded scope from still-valid cross-cutting requirements.
 - Keep implementation, executable test authoring/execution, CI, Android/device, PDF and print evidence states separate from specification approval.
 
