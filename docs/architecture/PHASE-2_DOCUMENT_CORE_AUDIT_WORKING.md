@@ -3831,7 +3831,7 @@ Updated `PHASE-2_DOCUMENT_CORE_OWNER_DECISION_BRIEF.md` without changing its dec
 
 **Updated artifact**
 - Commit: `3c983dd2efcd51ef22a67273be7bfc6b58c97183`
-- Verified content blob SHA after re-fetch: pending post-write verification.
+- Verified content blob SHA after re-fetch: `ac08624fa2d4a647c6560ddee7d5e40dfb8657b1`.
 
 ### 54.2 Scope and disposition
 
