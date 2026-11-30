@@ -4264,3 +4264,47 @@ This is a preliminary source-to-requirement pass. It does not settle coordinate 
 **Open integration gates:** E2 must agree with E1 on page-space measurement constraints; with Document Core on versioned source serialization; with Command & History on editing/undo semantics; and with PDF & Print on independent shaping, font embedding, page metrics and extraction behavior. The coordinate contract explicitly leaves text metrics and paragraph-direction persistence open.
 
 This is a preliminary evidence record only. It does not approve a text schema, dependency, implementation, migration, or engine closure.
+
+
+# 6.8 E3 Math Engine — preliminary source-to-requirement evidence (2026-11-30)
+
+**Scope:** Static inspection of the math candidate research, `ExamToolsPage`, production page rendering/insertion paths, document element schema, and math-renderer PoC tests. No tests were run. E3 remains **OPEN**.
+
+## 6.8.1 Production source findings
+
+| Capability | Evidence | Classification |
+|---|---|---|
+| TeX/LaTeX preview renderer | `ExamToolsPage.mathView()` uses `Math.tex` from the existing `flutter_math_fork` dependency and provides a source TextField plus preview. | **Present in a standalone tool page** |
+| Canonical math source | `finishMath()` returns `kind: 'math'` and the trimmed TeX source as `content`; the generic `ExamElement` can store it. | **Partially present** — source representation exists, but no dedicated versioned Math model/schema. |
+| Production math element rendering | `ExamEditorPage._elementContent()` recognizes `type == 'math'` and renders its content with `Math.tex`. | **Present as a renderer branch** |
+| Integrated add/edit workflow | The inspected production editor's `_add(type)` is called for questions; no caller for `ExamToolsPage`, no `_add('math')`, and no result handler for `ExamToolResult` were found in the inspected production source. | **Not integrated / not evidenced** |
+| Source editing after insertion | The standalone tool can initialize from `initialKind == 'math'`, but no production navigation path passes an existing math element into it. | **Not integrated** |
+| TeX diagnostics and recovery | `Math.tex` supplies an `onErrorFallback` in the production renderer and preview. | **Partial** — fallback is present; structured diagnostics, error locations and validation policy are absent. |
+| Formula layout/measurement | Preview uses a fixed font size and centered container; no MathEngine measurement contract tied to question/page constraints was found. | **Not established** |
+| Inline/display mode and direction | Current math renderer uses a centered widget with a fixed font size; no persisted display/inline mode, direction, macro context or style metadata exists. | **Not implemented in canonical schema** |
+| Formula selection/editing | Source is edited in a plain TeX TextField in the standalone tool. | **Basic source editing only**; no source-aware formula selection or visual formula editor. |
+| PDF parity | PDF export rasterizes the page capture. | **Not established** — no vector/text math export adapter or PDF-specific formula acceptance evidence. |
+
+## 6.8.2 Important integration finding
+
+The repository contains a math authoring screen and a math rendering branch, but the inspected production editor does not connect them into a user workflow. The tool returns an `ExamToolResult`, while the production editor has no observed navigation/result-consumption path for that type. Therefore, the existence of the tool and renderer must not be reported as an end-to-end implemented math engine.
+
+The generic document element type can serialize a `math` element if one is already present, but that is storage compatibility, not proof that a teacher can create, reopen, edit and export such an element through the current production UI.
+
+## 6.8.3 PoC evidence
+
+`test/engine_poc/math_renderer_poc_test.dart` contains authored widget tests for a TeX corpus, an explicit distinction between ordinary TeX chemical projections and direct mhchem syntax, Arabic RTL widget coexistence, and recoverable malformed-TeX fallback. These are source-level test cases only; they have not been executed in this audit. They do not prove complete school-math coverage, integrated insertion/editing, width-aware layout, or PDF fidelity.
+
+The candidate research retains `flutter_math_fork` as the baseline because it is already a dependency, with `val_latex_flutter` and `flutter_tex` as challengers only. No renderer replacement or new package is approved by this evidence pass.
+
+## 6.8.4 E3 disposition
+
+**Confirmed present:** standalone TeX source input and preview, a production rendering branch for generic `math` elements, TeX source storage compatibility, and an error fallback.
+
+**Partially present:** TeX source editing and diagnostics in isolation.
+
+**Not implemented / not established:** an integrated create/open/edit workflow, dedicated versioned math source model, explicit inline/display/direction/style metadata, constrained formula measurement, formula pagination, renderer-neutral adapter contract, and semantic/vector PDF output.
+
+**Open boundaries:** E3 must consume E1 page-space constraints without owning page geometry; coordinate formula/text alignment with E2; use Document Core for canonical source/versioning; use Command & History for atomic edit/undo; and supply a PDF & Print adapter that does not use the editor screenshot as the sole semantic representation.
+
+This is a preliminary production-source audit. It does not approve a new renderer, package dependency, schema, migration, or implementation.
