@@ -170,7 +170,7 @@ All requests below are **PREPARED — NOT ISSUED**. “Owner” means the accoun
 **Accountability:** Chemical meaning, typed chemistry models, formula/equation processing and scientific validation within the currently owner-approved F1–F4 release-one scope.
 
 **Requested evidence**
-1. Identify the controlling current C1–C4/F1–F4 specification and versions; explicitly exclude superseded historical E5 specifications from current claims.
+1. Identify the controlling current C1–C4/F1–F4 specification and versions; explicitly exclude superseded historical E5 specifications from current claims. F5 feedback/reporting belongs to the shared application service, not E5 or its release-one gate.
 2. Versioned typed chemical payload contract and serialization/round-trip behavior; identify parser, renderer and any bounded specialist surface/version.
 3. Scientific validation report distinguishing correct, uncertain/needs review and confirmed error; demonstrate advisory behavior, teacher intent preservation and explicit teacher override/intent recording without silent rewriting.
 4. Local/offline reference-data version and provenance for each validation claim; identify the curriculum track (Aden/Sana'a where applicable), edition, grade and school year represented, actual coverage and gaps. Do not generalize beyond the evidenced corpus.
@@ -253,15 +253,15 @@ All requests below are **PREPARED — NOT ISSUED**. “Owner” means the accoun
 
 ### OER-CH-01 — Command & History
 
-**Accountability:** Mutation dispatch/orchestration, command lifecycle, commit/cancel, undo/redo, history provenance and re-admission of changed candidate states.
+**Accountability:** Existing mutation dispatch/orchestration and command-to-Core hand-off, with command lifecycle, commit/cancel, undo/redo and history provenance remaining Command & History responsibilities. This request is an evidence inventory only; it does not start the Command & History workstream.
 
 **Requested evidence**
-1. Command lifecycle contract and source trace for dispatch, preview, commit, cancel, undo, redo, import/restore and multi-system operations.
+1. Identify any existing command lifecycle contract and source trace for dispatch, preview, commit, cancel, undo, redo, import/restore and multi-system operations. Distinguish existing production behavior from proposed or absent lifecycle.
 2. Proof that mutation orchestration does not become a second final acceptance authority: every changed canonical candidate returns through Document Core before accepted-state persistence.
 3. Evidence that a command cannot reuse a stale admission receipt after undo/redo, replay, candidate mutation or a changed revision; exact candidate must be re-admitted where required.
 4. Atomicity/compensation boundary for commands touching document state and assets; identify Persistence/E6 responsibilities and recovery ownership.
 5. History provenance: operation/command ID, source candidate/revision, resulting candidate/revision, actor/context where available, timestamp and undo/redo linkage.
-6. Tests for commit/cancel, partial failure, undo/redo identity preservation, asset reference restoration and re-admission.
+6. Inventory existing authored/executed tests for commit/cancel, partial failure, undo/redo identity preservation, asset-reference restoration and re-admission; label each specified, authored-only, executed or absent. Do not author or run new tests under this request. For Document Core closure, isolate the hand-off evidence required by the currently in-scope producer routes. Full Command & History implementation and undo/redo acceptance remain a separate workstream; no transition, implementation or execution is authorized. If required hand-off evidence is absent, record it as a blocker rather than filling the gap by assumption.
 7. Executed results only when separately authorized, with exact command/workflow, commit and artifacts.
 
 **Must not claim:** Core domain admission, Persistence transaction correctness, E6 byte lifecycle, E7 semantic operations or Page Flow algorithm.
