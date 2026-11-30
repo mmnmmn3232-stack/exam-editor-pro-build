@@ -4110,3 +4110,18 @@ A one-pass static inventory of the complete tracked repository tree (96 files; r
 - This is a documentation-only source/evidence inventory. It does not authorize implementation, tests, CI, builds, APKs, migrations, backup/restore, runtime/device or PDF/print acceptance.
 
 See Evidence Traceability Register §17 for the criterion-by-criterion A1–E7 matrix, L1 mapping, U-01…U-12 admissibility snapshot, inspected blob SHAs and CI run details.
+
+
+## 65. Owner-approved Document Core admission authority — 2026-11-30
+
+The project owner approved architecture decision **DC-ADM-001**. Document Core is the sole coordinator/authority issuing the final accept/reject decision for each document candidate. E1–E7 retain ownership of their respective domain validation rules; Core coordinates applicable owner validators and document-wide invariants without absorbing their semantics. Persistence may store a document as accepted only when the exact immutable/versioned candidate is bound to a valid Core decision. Persistence retains durable storage, transaction, concurrency, recovery and technical-consistency responsibilities.
+
+The admission decision must be bound to the candidate identity/revision, schema/ruleset context and immutable snapshot identity (for example, a content fingerprint). Mutation invalidates prior admission. Persistence must verify the exact admitted candidate at commit under concurrency-safe semantics, preventing stale-decision and TOCTOU races. Concrete API, fingerprint, receipt/token and transaction design remain for the detailed contract.
+
+All four producer paths are in scope: new-document creation, editor mutation/save, Legacy Import and Backup Restore. Their current implementation integration is **not** established by this approval; each route still requires source-backed tracing and proof. Parsing, conversion, serialization or restore success is not admission.
+
+Canonical decision and proof obligations: [PHASE-2_DOCUMENT_CORE_ADMISSION_AUTHORITY_DECISION.md](PHASE-2_DOCUMENT_CORE_ADMISSION_AUTHORITY_DECISION.md).
+
+**Disposition unchanged:** Document Core OPEN; L1 NOT MET; L2 NOT MET; L3 NOT ASSESSABLE AS APPROVED SCOPE. C-L2-A…E remain APPROVED — SCOPE BOUNDARY ONLY and OPEN. No technical contract, implementation, tests, CI, builds, migrations or runtime acceptance is authorized; no transition to Command & History.
+
+**Change boundary:** documentation/governance only; no code, tests, CI, build, migration, data or runtime behavior changed or executed.
