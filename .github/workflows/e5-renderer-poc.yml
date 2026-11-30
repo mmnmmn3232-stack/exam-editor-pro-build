@@ -33,8 +33,5 @@ jobs:
       - name: Build Android release APK
         working-directory: poc/e5_renderer
         run: flutter build apk --release
-      - name: Upload PoC APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: e5-renderer-poc-apk
-          path: poc/e5_renderer/build/app/outputs/flutter-apk/app-release.apk
+      # Artifact upload intentionally disabled across the project.
+      # Re-enable only with explicit user authorization.
