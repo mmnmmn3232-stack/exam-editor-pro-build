@@ -148,7 +148,6 @@ Candidate capabilities may include advanced schema evolution tooling, richer sem
 
 ---
 ## 5. Current production model — first-pass source findings
-
 ### 5.1 `lib/models/exam_document.dart`
 
 The current production model contains:
@@ -297,7 +296,6 @@ No category may be marked complete based on a search excerpt alone. Search resul
 | G-DC-09 | Asset paths are embedded in generic content/settings fields | High | Stable asset reference contract and restore-integrity evidence |
 | G-DC-10 | Accepted-state immutability/isolation not established | Medium/High | Snapshot semantics and mutation-isolation tests |
 Severity is an engineering assessment for audit prioritization, not an owner-approved product priority.
-
 ---
 
 ## 11. Questions requiring owner decisions or authoritative evidence
@@ -447,8 +445,7 @@ Embedded PDF project restore also writes asset files before returning the recons
 ### 14.6 Pass 2 disposition
 **Confirmed:**
 - The production model remains generic and serialization-oriented.
-- Direct document writes are concentrated behind `ExamDatabase.save()`, but multiple caller paths invoke that persistence method without a Core acceptance step.
-- Backup restore and legacy import are independent document ingestion paths.
+- Direct document writes are concentrated behind `ExamDatabase.save()`, but multiple caller paths invoke that persistence method without a Core acceptance step.- Backup restore and legacy import are independent document ingestion paths.
 - The database and document version fields have different scopes; no document JSON migration dispatch is visible in the inspected model.
 - The ordinary new-question UI flow appears to preserve both side labels through the matching logical-group branch; the earlier possible mark-loss defect is not confirmed by this source trace.
 - No production `questionGrades` symbol was found in the scanned `lib/` files.
@@ -647,7 +644,6 @@ The design review must identify one authoritative representation of logical ques
 **Open decision:** the current source-of-truth mechanism for logical order is not approved by this section. Do not infer that page Y-position, page array order, `segmentIndex`, or an element list is the final authority.
 
 ### 16.4 Grade ownership contract
-
 The grade model must support the owner-approved functional requirements already recorded for the project: optional/flexible grading, question-level and part-level values, partial marks, manual or automatic allocation, section and exam totals, excluded-from-calculation questions, and a configurable final grade. Negative marks are explicitly excluded.
 
 For Document Core, the identity contract is narrower:
@@ -744,3 +740,137 @@ The contract cannot be frozen until the following decisions are resolved with ev
 6. Only then produce the implementation-level schema proposal and the detailed test plan.
 
 **Change boundary:** this section is documentation only. No application source, tests, schema, migration, branch other than the documented working branch, or CI workflow was changed or executed.
+
+---
+
+## 17. Source-of-truth and identity trace — current production implementation
+
+**Inspected source ref:** `cb7a4ca75681ce3dec8e7daf3090013ef520dc3d` on `phase-2-engine-map`.  
+**Scope:** static source and test inspection of the current editor/model paths. No runtime behavior is claimed.  
+**Disposition:** source-level findings below are confirmed for the inspected paths; repository-wide absence claims remain bounded to the tracked tree and files listed.
+
+### 17.1 Page identity and page order
+
+**Observed in `lib/models/exam_document.dart` (ExamPage model and serialization):**
+- `ExamPage` contains width, height, imported-PDF flag and an ordered `elements` list.
+- It has no page ID, stable page key, explicit page-order field or page-level logical-content references.
+- Serialization preserves pages as an array in `ExamDocument.document_json`; page order is therefore represented by array position.
+- `ExamEditorPage._addPage()` appends a default page. `_selectPage()` selects by list index. `_deleteCurrentPage()` removes the page at the current index.
+- The editor's question reflow rebuilds each page as a new `ExamPage`, copying dimensions and imported-PDF status but with no stable page identity to preserve.
+
+**Finding DC-ID-01 — no stable page identity is represented in the inspected production model.**  
+**Finding DC-ORD-01 — page sequence is the persisted page-order representation; page ordinal is not separated from page identity.**  
+This does not prove that no other external page identifier exists in uninspected formats; none is represented by the inspected `ExamPage` schema.
+
+### 17.2 Logical question identity
+
+**Observed in `lib/models/exam_document.dart` (`ExamElement`):**
+- Every visual element has an `id`.
+- Question fragments may additionally carry `questionGroupId`, `segmentIndex` and `segmentCount`.
+- The model comment describes `questionGroupId` as a shared identity for visual fragments of one editable logical question.
+- `questionGroupId` is nullable. When absent, editor grouping falls back to the visual element's own `id`.
+
+**Observed in `lib/features/editor/exam_editor_page.dart` (`_add`, `_logicalQuestions`, `_edit`, `_buildQuestionSegments`):**
+1. `_add('question')` creates a question element with a UUID as its element ID and no explicit `questionGroupId`, inserts it into the current page, then opens `_edit()`.
+2. `_logicalQuestions()` uses `questionGroupId ?? id` as the grouping key. It synthesizes a logical-question-shaped `ExamElement` whose ID and group ID equal that key.
+3. `_edit()` uses the same fallback key. When it rebuilds the edited question, it retains the group key as `questionGroupId`.
+4. `_buildQuestionSegments()` creates a fresh UUID for the visual element ID while retaining the supplied `groupId` as `questionGroupId`.
+5. Consequently, the ordinary editor path can preserve a question-group key across a rebuild even though the underlying visual element ID is regenerated.
+
+**Finding DC-ID-02 — a partial stable logical-question key exists, but it is encoded as optional metadata on visual elements, not as a first-class Logical Question entity.**  
+**Finding DC-ID-03 — identity fallback is ambiguous for multi-fragment legacy/content records without `questionGroupId`: each fragment's own element ID becomes its grouping key.**  
+The current path does not prove stable identity across every import, clone, restore or malformed-fragment case.
+
+### 17.3 Visual fragments versus semantic parts
+
+- The current model has visual-fragment metadata (`segmentIndex`, `segmentCount`); it has no separate Logical Part model, part ID, parent-question ID or semantic part ordering.
+- The current production `_buildQuestionSegments()` implementation returns a one-element list with `segmentIndex: 0` and `segmentCount: 1`. It rejects a question that exceeds the available single-page height rather than splitting it into multiple production fragments.
+- The editor's grouping routine can nevertheless read multiple stored fragments and concatenates their text after sorting by `segmentIndex`.
+- The authored round-trip test `test/exam_document_test.dart` constructs two fragments manually on two pages and verifies that their shared `questionGroupId`, segment indexes and concatenated text survive model serialization. It does not exercise editor reflow, fragment regeneration or semantic parts.
+
+**Finding DC-ID-04 — visual segmentation metadata exists, but semantic question parts and their identities do not appear in the inspected production model.**  
+**Finding DC-FRAG-01 — the editor currently emits one visual fragment per logical question; multi-fragment coverage is a model round-trip fixture, not proof of production fragment lifecycle correctness.**
+
+### 17.4 Logical order — current source of truth
+
+**Observed in `_logicalQuestions()`:**
+- The method traverses `_pages` in list order.
+- Within each page, question elements are sorted by ascending `y`.
+- Elements are grouped by `questionGroupId ?? id`.
+- The returned logical-question list follows the insertion order of the grouping map, which is determined by the first encountered fragment in page-array / Y-position traversal.
+- Within each group, fragments are sorted by `segmentIndex` for text reconstruction.
+
+**Observed in question management:**
+- `ExamQuestionsPage` renders the supplied list in a standard `ListView` and displays `index + 1`.
+- The inspected page provides add, edit and delete actions; it does not provide a drag/reorder control or persist an explicit logical order value.
+- The displayed number is therefore derived from the current list position, not stored as a stable question number.
+
+**Finding DC-ORD-02 — current logical question order is reconstructed from page-array order and vertical position, not stored as an independent logical-order relation.**  
+**Finding DC-ORD-03 — displayed question numbering is derived from list index in the management view; it is not an identity.**  
+**Finding DC-ORD-04 — a manual logical reorder operation is not evidenced in the inspected question-management UI.**  
+A future independent logical order must not be conflated with page order, Y-position, fragment index or display numbering.
+
+### 17.5 Grade/side-label ownership implications
+
+- `sideLabelRight` and `sideLabelLeft` are nullable-in-practice strings stored directly on each `ExamElement`; they are not typed Grade Records.
+- The editor copies these strings through the question-edit and visual rebuild path, but this only demonstrates preservation of element fields in that path.
+- The model contains no grade-record ID, grade-owner reference, question/part grade entity, calculation inclusion flag, allocation provenance or calculation-policy version.
+- The question model tests verify serialization of side-label strings; they do not verify numeric grade ownership, partial marks, question/part grade relationships, or invariance under reorder/page transfer.
+
+**Finding DC-GRADE-01 — side labels are visual/question-element text fields, not an explicit grade ownership model.**  
+**Finding DC-GRADE-02 — no grade-to-question/part identity relationship is represented in the inspected `ExamElement` schema.**  
+Do not reinterpret existing side-label text as numeric grade data without a separately approved semantic mapping.
+
+### 17.6 Import, deletion and lifecycle edge paths
+
+- The legacy importer assigns question element IDs using `legacy-$legacyId-q-$questionIndex`; it creates pages as `ExamPage` values without page IDs and does not populate `questionGroupId` or logical-part IDs. Its question index increments across the imported document's parsed page keys.
+- Backup and embedded-PDF restore deserialize the saved document payload and preserve the fields present in that payload; no Core identity validator is called in the inspected restore paths.
+- The editor's question deletion removes every element matching the computed group key. This is a group-based visual deletion operation, not a policy over independently modeled parts and grade records.
+- Page deletion removes the selected page and all its elements. No explicit rule is present in that method to transfer logical questions to another page or preserve a separate logical-question entity.
+- Question edit reflows the full logical-question list and rebuilds page objects; visual question element IDs are newly generated by `_buildQuestionSegments()`, while the group key is passed through.
+
+**Finding DC-LIFE-01 — legacy import creates deterministic element IDs from legacy document/question sequence, but does not create explicit page/question/part entities.**  
+**Finding DC-LIFE-02 — current delete behavior operates on grouped elements; no explicit grade/part cascade or retention policy is represented.**  
+**Finding DC-LIFE-03 — current page deletion is destructive to that page's elements; no independent logical-content relocation policy is evidenced.**  
+**Finding DC-LIFE-04 — question edit rebuilds visual IDs while retaining the group key in the ordinary path; this is partial support for the proposed identity/fragment separation, not a complete contract implementation.**
+
+### 17.7 Evidence and test coverage
+
+| Evidence | What it establishes | What it does not establish |
+|---|---|---|
+| `lib/models/exam_document.dart` — `ExamPage`, `ExamElement`, map serialization | Current persisted shape; optional group/segment metadata; absence of page/part/grade entities in these model types | Repository-wide absence outside inspected model and formats |
+| `lib/features/editor/exam_editor_page.dart` — `_logicalQuestions()`, `_edit()`, `_buildQuestionSegments()` | Current grouping, order reconstruction and rebuild behavior | All possible runtime paths; a canonical Core invariant |
+| `lib/features/editor/exam_management_pages.dart` — `ExamQuestionsPage` | Index-derived numbering and add/edit/delete UI | Manual reorder capability elsewhere in the app |
+| `lib/data/legacy_import_service.dart` | Legacy sequence-derived question element IDs and page construction | Historical semantics beyond the importer mapping |
+| `test/exam_document_test.dart` | Authored serialization test for two manually constructed fragments sharing a group ID | Executed success; editor lifecycle; semantic parts; grade ownership |
+| `test/models/exam_document_test.dart` | Basic document/page serialization and legacy defaults | Stable identity or logical-order invariants |
+
+No tests were run during this trace. Test presence is not execution evidence.
+
+### 17.8 Contract comparison and audit disposition
+
+| Proposed contract requirement (§16) | Current source status | Disposition |
+|---|---|---|
+| Stable page identity | No page ID in inspected `ExamPage` model | Not evidenced / gap |
+| Stable logical question identity | Optional `questionGroupId`; fallback to visual element ID | Partial, fragile |
+| Stable logical part identity | No Logical Part entity or part ID | Not evidenced / gap |
+| Independent logical order | Reconstructed from page sequence and Y-position | Not met by inspected path |
+| Visual fragments independent of logical identity | Group key can survive regenerated element IDs; current production builder emits one segment | Partial |
+| Grade records owned by question/part identity | Side-label strings only; no grade-owner relation | Not evidenced / gap |
+| Reorder invariance | No explicit reorder operation or order field in inspected UI/model | Not demonstrated |
+| Page-transfer invariance | Reflow preserves group key in the ordinary edit path; no stable page ID | Partial, not verified across all paths |
+| Copy isolation | No question duplication path identified in the inspected editor flow | Not verified |
+| Explicit delete policy | Group element removal / page element removal; no grade/part policy | Not met by inspected path |
+| Restore fidelity | Payload round-trip tests exist; no Core identity validation | Partial, serialization only |
+
+**Overall finding:** the current implementation has a useful transitional grouping convention, but it does not yet implement the proposed Document → Page → Logical Question → Logical Parts → Grade Records / Visual Fragments contract. In particular, page identity and logical order are not independent, semantic parts are not modeled, and grade ownership is not identity-based.
+
+### 17.9 Next required investigation
+
+1. Trace historical commits around the introduction and subsequent adjustment of question segmentation to determine which multi-fragment behavior was intended to ship and which fixtures represent only model-level compatibility.
+2. Inspect all production construction and mutation call sites for question duplication, reordering and cross-page movement beyond the editor path inspected here.
+3. Determine whether any alternate format, backup version or historical release contains page IDs, question IDs, semantic part IDs or grade-owner references.
+4. Define the explicit deletion, duplication and manual-reorder policies with the owner before designing implementation.
+5. Update the comprehensive audit register only after these findings are reconciled against the fixed release-reference commit `ca6cf736925e4960113492889c98c0a2c6743a3f`.
+
+**Change boundary:** documentation only. No application code, tests, schema, migrations, CI or APK build was changed or executed.
