@@ -55,15 +55,23 @@ This is the narrowest decision that clarifies the roadmap without prematurely fr
 
 These decisions concern the **roadmap boundary**. They are not approval of a physical data model, API, migration algorithm, implementation sequence or release commitment.
 
+## 5. Existing approved external boundaries — preserve, do not reopen
+
+The current seven-engine register already records the E6 Assets Engine architecture/lifecycle contract and its L1/L2/L3 allocation as owner-approved at specification level (§§9.11.5–9.11.12). This brief does **not** ask the owner to approve E6 again, and Document Core must consume that approved boundary rather than define a competing asset model.
+
+The already approved E6 principles include stable immutable AssetId identity distinct from paths/URIs/content hashes; import-by-copy and app-managed persistent originals as the default; explicit owner-to-asset references; no silent cascade deletion; staged integrity-checked import/recovery; and logical Deleted/restore/30-day retention safeguards. E6 owns asset identity, metadata, bytes, normalized owner-to-asset reference records and lifecycle. Document Core validates the document's AssetId references and graph integrity; it does not maintain a second asset registry or own asset bytes/lifecycle.
+
+What remains deferred is narrower: the concrete ID generation/collision implementation, physical catalog/schema and cross-store transaction boundary, exact storage-root mapping, numerical file limits/allowlists, detailed variant/edit policies and UX, and coordinated Core/Command & History/Persistence acceptance/commit behavior. These remain with their named owners and approved gates. The E6 specification approval does not imply production implementation or execution evidence.
+
 ## 5. What can be deferred — and should not block this roadmap-scope decision
 
 The following matters need explicit decisions before the affected technical contract or behavior is frozen, but they do not need to be solved inside this brief:
 
 - Exact Core entity/field register; whether Page identity is Core-issued and the final treatment of Style, Template and Font.
-- Exact identity formats, uniqueness scopes, collision behavior and ID remapping for copy, duplicate, import-as-new and restore-as-copy.
+- Exact Core-owned ID formats/uniqueness scopes and operation-specific ID remapping for copy, duplicate, import-as-new and restore-as-copy. For E6, preserve the already approved stable-AssetId principles; only the concrete generation/collision implementation remains deferred.
 - E1 page-space contract: origin, axes, units, precision, bounds and legacy interpretation.
 - E2–E7 typed payload schemas, versions and owner-side validation contracts.
-- E6 AssetId, asset sharing/copy, staging, missing-file, retention and restore lifecycle.
+- E6-specific remaining parameters only: concrete AssetId generation/collision implementation, catalog/transaction details, asset sharing/copy edge cases, and detailed missing-file/relink UX. The approved E6 identity, staging, reference-safety, Deleted/restore and retention principles remain controlling.
 - E7 Question/Part/Grade/numbering semantics, including grade behavior on replace/append/import/duplicate, semantic deletion and Part boundaries.
 - Unknown typed-payload/field behavior, decided per payload owner: preserve only where explicitly safe; otherwise reject or quarantine non-destructively with diagnostics.
 - Exact accepted-state/snapshot/revision hand-off among Core, Command & History and Persistence.
