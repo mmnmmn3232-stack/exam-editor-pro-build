@@ -582,3 +582,17 @@ Owner-approved architecture decision **DC-ADM-001** is recorded in [PHASE-2_DOCU
 **Disposition unchanged:** Document Core OPEN; L1 NOT MET; L2 NOT MET; L3 NOT ASSESSABLE AS APPROVED SCOPE. C-L2-A…E remain APPROVED — SCOPE BOUNDARY ONLY and OPEN. No implementation/verification authorization and no transition to Command & History.
 
 **Change boundary:** documentation-only traceability update; no code, tests, CI, builds, schema or runtime behavior changed or executed.
+
+ 
+## 19. DAC-DC-001 proposed contract and evidence obligations — 2026-11-30
+
+The detailed proposal is [DOCUMENT_ADMISSION_CONTRACT_PROPOSAL.md](DOCUMENT_ADMISSION_CONTRACT_PROPOSAL.md), version 0.1. It defines 26 future evidence cases (DAC-01…DAC-26) covering valid/invalid candidates, schema compatibility, Core invariants, E6/E7 owner validation, missing/erroring validators, exact-snapshot mutation and receipt replay, revision conflicts, concurrent writes, direct-save bypasses, all four producer flows, transaction/recovery failures, read-back fingerprint, policy versioning, and complete write-path inventory.
+
+**Evidence status discipline:**
+- The proposal makes these criteria SPECIFIED at the design-document level only.
+- No test is claimed AUTHORED, EXECUTED, CI-VERIFIED, MANUALLY VERIFIED, or DEVICE-VERIFIED by this documentation update.
+- Current source observations are static evidence only: raw-document Persistence API at `exam_database.dart:47–50`; editor direct save at `exam_editor_page.dart:97–105`; Legacy Import direct save at `legacy_import_service.dart:177–189`; Backup Restore direct save at `backup_service.dart:58–107`.
+- Exhaustive producer/write-path tracing remains OPEN, including new-document creation and alternate write access.
+- E6 asset staging/compensation and concurrency-safe commit semantics remain design obligations, not implemented guarantees.
+
+DAC-DC-001 is PROPOSED FOR OWNER REVIEW and is not implementation authorization. DC-ADM-001 remains the only approved admission architecture decision. All Document Core closure gates and C-L2-A…E evidence states remain OPEN and unchanged.
