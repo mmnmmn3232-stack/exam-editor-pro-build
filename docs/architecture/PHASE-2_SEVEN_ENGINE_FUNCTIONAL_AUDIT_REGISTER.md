@@ -5350,3 +5350,56 @@ This follow-up narrows the remaining ambiguity around the legacy fields and the 
 
 **Updated interpretation:** there are two separate preservation truths. The generic serializer can preserve fragment and side-label values when they are already present in the document object; the current editor's logical-question reconstruction can still discard side-label values before saving. The legacy importer preserves two side-label strings as display fields, but does not establish that either one is the approved question-grade record. This distinction is now explicit and supersedes any broader reading of the earlier findings.
 
+
+
+---
+
+# 37. Three-Level Audit Progress Map — checkpoint (2026-11-30)
+
+**Purpose:** Provide a compact navigation checkpoint after the Document Core failure/recovery mapping. This section distinguishes specification progress from production-source reconciliation and evidence closure. It does not approve new contracts, redefine the three levels, or authorize implementation.
+
+## 37.1 Seven-engine status
+
+| Engine | Level 1 | Level 2 | Level 3 | What is actually complete | What remains open |
+|---|---|---|---|---|---|
+| E1 — Page & Canvas | Proposed | Proposed | Proposed for Phase 3 | Preliminary source audit and functional decomposition are recorded | Owner review of level boundaries; production interaction/commit-path evidence; coordinate and PDF contracts; full dependency/evidence trace |
+| E2 — Text | Proposed | Proposed | Proposed for Phase 3 | Preliminary source audit and functional decomposition are recorded; selected owner decisions are recorded | Owner review of level boundaries; canonical text/runs and editing evidence; IME/caret/font behavior; semantic PDF parity |
+| E3 — Mathematics & Matrix | Defined | Defined | Defined for Phase 3 | Functional level decomposition is recorded; standalone tool/rendering evidence is identified | Integrated production lifecycle, typed model, layout, PDF hand-off and full acceptance trace |
+| E4 — Geometry | Defined | Defined | Defined | Functional level decomposition and limited source evidence are recorded | Integrated semantic construction, constraints, measurement/predicates, vector output and complete acceptance trace |
+| E5 — Chemistry | Approved | Approved | Approved | Functional/specification audit and C1–C4/F1–F4 traceability are closed at specification level | Production integration, chemistry semantics, curriculum coverage and device/PDF evidence |
+| E6 — Assets | Approved | Approved | Approved | Functional/specification audit and approved ID-based lifecycle direction are recorded | Production reconciliation and implementation/evidence; current path-based behavior remains a gap |
+| E7 — Exam & Question | Proposed | Proposed | Proposed | Detailed functional audit is consolidated in §15 | Owner review of level classification; production typed-question and mixed-content trace; marks/numbering and cross-engine integration |
+
+**Interpretation:** no engine is fully closed as a production/evidence audit. E5 and E6 have closed specification-level work only. “Defined” or “Approved” in a level column must not be read as production implementation or runtime verification.
+
+## 37.2 Shared-system status
+
+| Shared system | Level-map status | Completed audit material | Remaining unknowns / closure work |
+|---|---|---|---|
+| Document Core | OPEN | Focused working audit; three-level capability model; initial model, persistence and lifecycle-path findings; FR-01…FR-23 roadmap mapping | Complete production call-site inventory; stable identity and typed relationships; mutation acceptance coverage; legacy migration evidence; cross-system ownership and recovery dependencies |
+| Command & History | OPEN | Shared-system source-audit track and lifecycle dependencies identified | Production command boundary, reversible mutation semantics, history finalization, undo/redo and import/restore trace |
+| Persistence | OPEN | SQLite presence and current database/document-version distinction identified | Accepted-state transaction boundary, document migration, atomic document/asset persistence, concurrency and recovery evidence |
+| Page Flow | OPEN | Legacy question-only reflow limitation identified | Cross-engine flow model, logical question/page-fragment relationships, measurement, overflow and multi-page acceptance |
+| PDF & Print | OPEN | Raster export and print hand-off identified | Canonical output path, page mapping, semantic/vector output, asset resolution and physical print fidelity |
+
+## 37.3 Three-level model — current interpretation
+
+- **Level 1:** minimum integrated capability. Its boundary must be traceable across the owning engine and the shared systems it depends on.
+- **Level 2:** complete foundational capability. It must not be treated as “Level 1 plus optional polish”; cross-engine integrity and lifecycle completeness remain part of its audit.
+- **Level 3:** advanced/future capability. Its planning placement in Phase 3 does not remove the need to preserve architectural compatibility during Phase 2.
+
+The level labels are not a percentage-completion score and do not determine implementation order. Level 1/Level 2 sequencing remains undecided pending the dependency audit.
+
+## 37.4 Next audit focus and exit condition
+
+The next work remains within the **Document Core** track, not a transition to another system. The immediate task is to finish the Core roadmap inventory by separating:
+
+1. Confirmed repository facts and inspected production paths.
+2. Owner-approved requirements and decisions.
+3. Proposed architectural requirements awaiting owner approval.
+4. Unknowns that cannot be resolved from the available repository evidence.
+5. Future evidence obligations that are specified but not executed.
+
+Document Core remains OPEN until its production mutation paths, stable identity/relationship model, legacy/version behavior and shared-system hand-offs are traceable at the required three levels. This checkpoint does not close Core or authorize a new contract.
+
+**Change boundary:** documentation only. No application code, database schema, tests, CI, APK or runtime behavior was changed or executed.
