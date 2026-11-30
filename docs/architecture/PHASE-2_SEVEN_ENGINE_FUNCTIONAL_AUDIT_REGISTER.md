@@ -3124,7 +3124,7 @@ These findings remain tied to their cited branch/commit baselines in `UPDATED_PH
 5. Reconciliation of legacy path-based behavior and historical source findings without claiming they satisfy the approved stable-ID target.
 6. Accurate separation of specified tests, source observations, PoC evidence, CI execution, physical-device verification and production acceptance.
 
-**Current disposition:** E6 functional audit is **DRAFT — OWNER REVIEW PENDING**. The 2026-11-19 image-lifecycle architecture remains approved. No E6 implementation, schema migration, package adoption, test execution, artifact upload, or phase transition is authorized or claimed by this draft.
+**Current disposition: PARKED — INACTIVE; NOT OWNER-APPROVED.** This draft is not under review and must not be continued until E5 closure is explicitly confirmed by the user and the user authorizes the transition. The separate 2026-11-19 ID-based image-lifecycle architecture remains owner-approved; this does not approve the proposed E6 scope, level allocation, tests or closure gates. No E6 implementation, schema migration, package adoption, test execution, artifact upload or phase transition is authorized or claimed.
 
 # 10. E7 — Exam & Question Engine
 
