@@ -309,3 +309,134 @@ The gates have dependencies: C-L2-A and C-L2-E share the admission boundary; C-L
 **Controlling disposition:** C-L2-A…E are **APPROVED — SCOPE BOUNDARY ONLY**, all five remain **OPEN**; Document Core remains **OPEN** (L1 **NOT MET**, L2 **NOT MET**, L3 **NOT ASSESSABLE AS APPROVED SCOPE**). Requirement statuses remain unchanged. No transition to Command & History.
 
 **Change boundary:** documentation-only evidence planning. No code/schema, tests, CI, build, APK, migration, backup/restore, runtime/device or PDF/print acceptance was changed or executed.
+
+## 16. Evidence review checklist — gate closure packet control (2026-11-30)
+
+**Use:** this checklist is completed only when an evidence artifact is actually submitted for review. Its presence in the register is not evidence that the item exists. At initial issue, every item below is **NOT PROVIDED** unless a reviewer records a source-backed result. Use one row per artifact where an item requires multiple artifacts.
+
+### 16.1 Packet cover sheet — complete before reviewing items
+
+| Control | Reviewer entry |
+|---|---|
+| Packet ID / review date | NOT PROVIDED |
+| Gate(s) under review | NOT PROVIDED |
+| Repository / branch | NOT PROVIDED |
+| Source revision (commit SHA) | NOT PROVIDED |
+| Relevant blob SHA(s) | NOT PROVIDED |
+| Test/workflow revision and exact invocation | NOT PROVIDED / NOT APPLICABLE with reason |
+| Environment / platform / configuration | NOT PROVIDED / NOT APPLICABLE with reason |
+| Evidence submitter and owning system | NOT PROVIDED |
+| Reviewer | NOT PROVIDED |
+| Project-owner disposition | NOT REQUESTED |
+| Scope exclusions / deviations | NOT PROVIDED |
+
+### 16.2 Universal admissibility checklist — applies to every evidence item
+
+| Check | Pass condition | Result |
+|---|---|---|
+| U-01 — Traceability | Stable evidence ID maps to one exact gate and acceptance criterion. | NOT REVIEWED |
+| U-02 — Authentic source | Artifact is available at the cited repository path, source system, or provenance-backed sample location. | NOT REVIEWED |
+| U-03 — Revision binding | Commit/blob, sample version, or immutable artifact identity is recorded; mutable branch name alone is insufficient. | NOT REVIEWED |
+| U-04 — Correct owner | Producer/attestor is the accountable owner for the behavior claimed. | NOT REVIEWED |
+| U-05 — Evidence class | Authority, source inspection, authored test, executed result, owner attestation, or platform acceptance is explicitly classified. | NOT REVIEWED |
+| U-06 — Reproducibility | For executed results, exact command/workflow, environment, date, completed steps, and raw result are retained. | NOT REVIEWED |
+| U-07 — Claim boundaries | Reviewer records what the artifact proves and what it does not prove. | NOT REVIEWED |
+| U-08 — Failure transparency | Failures, skips, flaky outcomes, exclusions and deviations are disclosed; partial execution is not reported as PASS. | NOT REVIEWED |
+| U-09 — No ownership substitution | External-system evidence is not represented as Core evidence, and Core is not assigned another system's source-of-truth responsibility. | NOT REVIEWED |
+| U-10 — Scope authority | Evidence does not promote PROPOSED requirements or exceed the owner-approved C-L2 boundary. | NOT REVIEWED |
+| U-11 — Independent sufficiency | The artifact directly supports the stated acceptance condition; existence or a related passing test is not enough. | NOT REVIEWED |
+| U-12 — Review record | Reviewer, review date, disposition and rationale are recorded. | NOT REVIEWED |
+
+**Universal rule:** any failed U-check blocks acceptance of that evidence item until corrected or explicitly dispositioned as a justified limitation. A NOT APPLICABLE result requires a written reason and reviewer approval.
+
+### 16.3 Gate-specific item checklist
+
+#### C-L2-A — Canonical envelope and admission
+
+| ID | Reviewer check | Accountable owner | Initial status |
+|---|---|---|---|
+| A1 | Approved Core envelope, version interpretation and invariant specification is present and bounded to approved scope. | Core / specification authority | NOT PROVIDED |
+| A2 | Production-source trace identifies the actual single Core admission decision and its callers. | Core | NOT PROVIDED |
+| A3 | Positive and negative admission cases cover required invariants; executed results are tied to the reviewed revision. | Core / authorized test owner | NOT PROVIDED |
+| A4 | Every in-scope producer supplies a revision-bound hand-off attestation identifying its candidate contract and route. | Each candidate producer | NOT PROVIDED |
+| A5 | Persistence attests, with source and applicable executed evidence, that rejected candidates are not committed as canonical state. | Persistence | NOT PROVIDED |
+
+**Gate decision check:** all applicable A-items are accepted; no in-scope producer bypasses the evidenced admission decision; rejection cannot become canonical; Core and Persistence boundaries remain distinct.
+
+#### C-L2-B — Identity and relationship integrity
+
+| ID | Reviewer check | Accountable owner | Initial status |
+|---|---|---|---|
+| B1 | Approved Core-owned Document/Page identity and uniqueness boundary is explicit; no unapproved identity ownership is added. | Core / specification authority | NOT PROVIDED |
+| B2 | Production source demonstrates Document/Page identity, uniqueness and ordering behavior within that boundary. | Core | NOT PROVIDED |
+| B3 | Relevant engine owners provide their own identity/reference contracts (E1–E7 as applicable, including E6 asset identity and E7 semantic identity). | Relevant engine owners | NOT PROVIDED |
+| B4 | Duplicate Core identities, dangling/unresolved references and invalid cross-owner links have defined cases and expected outcomes. | Core with relevant domain owners | NOT PROVIDED |
+| B5 | Executed graph/reference-integrity results are revision-bound and include negative outcomes. | Authorized test owner / relevant system owners | NOT PROVIDED |
+| B6 | Page Flow attests how pagination fragments map back to semantic owners without claiming semantic ownership. | Page Flow | NOT PROVIDED |
+
+**Gate decision check:** Core-owned identity and graph rules are evidenced; engine-owned identities remain with their engines; asset registry/AssetId ownership is not duplicated; fragment mapping is separately attested.
+
+#### C-L2-C — Serialization and schema evolution
+
+| ID | Reviewer check | Accountable owner | Initial status |
+|---|---|---|---|
+| C1 | Approved document-schema version, unknown-version and unknown-field behavior is explicit. | Core / specification authority | NOT PROVIDED |
+| C2 | Production source traces Core-owned serialization/deserialization and any document-schema adapter or migration behavior. | Core | NOT PROVIDED |
+| C3 | Round-trip, malformed input, unsupported version and non-destructive migration/rejection cases have explicit expected outcomes. | Core / authorized test owner | NOT PROVIDED |
+| C4 | Executed results cover the approved cases and identify exact source/test revisions and environment. | Authorized test owner | NOT PROVIDED |
+| C5 | Persistence separately attests DB schema/migration/transaction behavior; relevant engine owners attest their typed payload/resource evolution. | Persistence and relevant domain owners | NOT PROVIDED |
+
+**Gate decision check:** document-schema behavior is demonstrated independently of database-schema migration. A SQLite migration result cannot substitute for a Core document-schema result.
+
+#### C-L2-D — Legacy compatibility and source preservation
+
+| ID | Reviewer check | Accountable owner | Initial status |
+|---|---|---|---|
+| D1 | Each claimed historical sample has authentic provenance: origin, app/build, DB/document/backup version and integrity metadata. | Sample custodian / Persistence | NOT PROVIDED |
+| D2 | Persistence provides version-specific historical DB read, migration and/or restore results for the claimed input range. | Persistence | NOT PROVIDED |
+| D3 | E6 provides asset reconstruction and reference-integrity evidence for those same samples. | E6 | NOT PROVIDED |
+| D4 | Core provides field/relationship mapping and preservation assertions against the provenance-backed samples. | Core | NOT PROVIDED |
+| D5 | Relevant domain owners attest interpretation/preservation of their payloads and references. | Relevant E1–E7 owners | NOT PROVIDED |
+| D6 | A bounded historical support statement is recorded and accepted by the project owner; unverified ranges are explicitly excluded. | Project owner, based on owner evidence | NOT PROVIDED |
+
+**Gate decision check:** every claimed historical range is supported by authentic samples and owner-specific evidence. Synthetic/source-shaped fixtures alone do not establish historical compatibility.
+
+#### C-L2-E — Candidate validation and final acceptance
+
+| ID | Reviewer check | Accountable owner | Initial status |
+|---|---|---|---|
+| E1 | Complete inventory of in-scope candidate-producing routes is reconciled against the reviewed source revision. | Core with all producers | NOT PROVIDED |
+| E2 | Each route is traced to the Core admission decision; any bypass is identified and dispositioned. | Core / each producer | NOT PROVIDED |
+| E3 | Accepted and rejected candidate outcomes are evidenced for every applicable route. | Core / each producer / authorized test owner | NOT PROVIDED |
+| E4 | Rejected candidates are shown not to become canonical through any persistence or alternate path. | Persistence and relevant producer owners | NOT PROVIDED |
+| E5 | Producer, Command & History, Persistence, E6, Page Flow and E7 provide separately attributed lifecycle attestations as applicable. | Each named system owner | NOT PROVIDED |
+| E6 | Authorized route-level integration results and applicable recovery evidence are revision-bound and complete. | Authorized integration/test owners | NOT PROVIDED |
+| E7 | Integrated packet is reviewed against every acceptance condition and submitted for explicit project-owner disposition. | Reviewer; project owner decides | NOT PROVIDED |
+
+**Gate decision check:** every in-scope route is accounted for, none bypasses Core admission, rejected candidates cannot become canonical, and all external lifecycle segments have their own owner attestations.
+
+### 16.4 Evidence-item disposition vocabulary
+
+| Status | Meaning | May count toward closure? |
+|---|---|---|
+| ACCEPTED | Directly satisfies the criterion, passes all applicable universal checks, and is accepted by the reviewer. | Yes, for that item only |
+| PARTIAL | Relevant but incomplete, limited, or missing a required proof element. | No |
+| REJECTED | Inauthentic, untraceable, wrong-owner, contradictory, out of scope, or otherwise insufficient. | No |
+| NOT PROVIDED | No artifact submitted. | No |
+| NOT REVIEWED | Artifact exists but has not been assessed. | No |
+| NOT APPLICABLE | Criterion is genuinely inapplicable with written rationale and reviewer approval. | Only after rationale is accepted |
+
+A gate-level proposal is separate from item status: **MET**, **NOT MET**, **PARTIAL**, or **NOT ASSESSABLE**. MET may be proposed only when every applicable item is ACCEPTED (or has an approved NOT APPLICABLE disposition), all gate acceptance conditions are satisfied, dependencies are met, and no unresolved contradiction remains. The project owner alone decides whether to accept closure.
+
+### 16.5 Closure authorization and status lock
+
+- Completing this checklist does not itself close a gate.
+- Reviewer acceptance of evidence items does not equal project-owner acceptance of gate closure.
+- No status changes occur until the project owner explicitly accepts the gate-level closure proposal.
+- No implementation, tests, CI, builds, APKs, migrations, backup/restore, runtime/device or PDF/print acceptance is authorized by this checklist.
+- The C-L2-A…E scope disposition remains **APPROVED — SCOPE BOUNDARY ONLY**; all five gates remain **OPEN**.
+- Document Core remains **OPEN**; L1 **NOT MET**; L2 **NOT MET**; L3 **NOT ASSESSABLE AS APPROVED SCOPE**. Requirement statuses remain unchanged; no transition to Command & History.
+
+**Initial checklist state:** all evidence items are **NOT PROVIDED** in this checklist until individually populated from actual submitted artifacts. This is a control template, not a claim that the evidence has been collected or reviewed.
+
+**Change boundary:** documentation-only reviewer checklist. No code/schema, tests, CI, build, APK, migration, backup/restore, runtime/device or PDF/print acceptance was changed or executed.
