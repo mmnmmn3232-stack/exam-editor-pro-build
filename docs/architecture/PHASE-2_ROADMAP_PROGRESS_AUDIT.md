@@ -573,3 +573,12 @@ The project owner approved architectural principle **DC-ADM-001**. Document Core
 The detailed record is [PHASE-2_DOCUMENT_CORE_ADMISSION_AUTHORITY_DECISION.md](PHASE-2_DOCUMENT_CORE_ADMISSION_AUTHORITY_DECISION.md). This is an architecture decision, not evidence of implementation or route integration. Document Core remains OPEN; L1/L2 NOT MET; L3 NOT ASSESSABLE AS APPROVED SCOPE. No shared system is closed and no transition to Command & History is authorized.
 
 **Change boundary:** documentation/governance only; no implementation or verification performed.
+
+ 
+## Document Admission Contract design proposal — 2026-11-30
+
+[DOCUMENT_ADMISSION_CONTRACT_PROPOSAL.md](DOCUMENT_ADMISSION_CONTRACT_PROPOSAL.md) records DAC-DC-001 v0.1 as a proposed technical design companion to approved decision DC-ADM-001. It defines the admission request/result, owner validator contracts, rejection/blocked semantics, exact-snapshot receipt binding, Persistence commit checks, concurrency requirements, four mandatory producer flows, and 26 future proof cases.
+
+The proposal records direct save calls in the inspected editor, Legacy Import, and Backup Restore paths, and the raw-document save API in ExamDatabase. The full source call graph, including new-document creation, remains open. No implementation or tests are claimed.
+
+DAC-DC-001 is not approved for implementation. This documentation does not alter the approved roadmap, phase scope, sequence, or closure gates. Document Core remains OPEN; L1/L2 NOT MET; L3 NOT ASSESSABLE AS APPROVED SCOPE. No transition to Command & History.
