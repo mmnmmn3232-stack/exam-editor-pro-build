@@ -440,3 +440,123 @@ A gate-level proposal is separate from item status: **MET**, **NOT MET**, **PART
 **Initial checklist state:** all evidence items are **NOT PROVIDED** in this checklist until individually populated from actual submitted artifacts. This is a control template, not a claim that the evidence has been collected or reviewed.
 
 **Change boundary:** documentation-only reviewer checklist. No code/schema, tests, CI, build, APK, migration, backup/restore, runtime/device or PDF/print acceptance was changed or executed.
+
+
+## 17. Repository evidence inventory — source-backed snapshot (2026-11-30)
+
+**Purpose and boundary:** this section records a one-pass static inspection of the complete tracked repository tree at branch head `efbb119c86cb01a7d3eccffe188c5c0a8ad1b608` (96 tracked files; recursive Git tree response was not truncated). It updates the evidence picture from the initial NOT PROVIDED template in §16 without changing the approved scope, requirement statuses, gate dispositions or authorization boundary. Source files, authored tests and historical CI references are classified separately. No tests, workflows, builds, APKs, migrations, backup/restore, runtime/device or output acceptance were executed by this review.
+
+### 17.1 L1 — Minimum canonical document authority
+
+The controlling functional-audit decomposition in Functional Audit §4.1 identifies nine L1 capabilities. Current source evidence is summarized below:
+
+| L1 requirement | Source-backed observation | Evidence class / disposition |
+|---|---|---|
+| L1-01 Canonical Document/Page/Element envelope | ExamDocument, ExamPage and ExamElement models exist; ExamDocument serializes row metadata plus nested document_json. The model is generic, not a complete typed canonical envelope. | Production source — PARTIAL |
+| L1-02 Stable identity and uniqueness | Document and Element IDs exist; ExamPage has no ID; no document-wide uniqueness enforcement is present in the model/parser. Question identity is only partial via questionGroupId/segment fields; AssetId remains E6-owned. | Production source — PARTIAL; acceptance NOT MET |
+| L1-03 Canonical page-space data separate from viewport | Page width/height and element geometry are persisted, but the current model has no explicit persisted coordinate-frame/unit contract. Editor state is separate in places, but no Core-owned invariant contract is evidenced. | Production source — PARTIAL |
+| L1-04 Explicit schema-version semantics | schemaVersion defaults to 1 and is stored as a SQLite row field. Nested document_json has no independent schema envelope; fromMap does not branch on version or invoke an adapter chain. | Production source — PARTIAL |
+| L1-05 Single Core validation/acceptance point | No production DocumentCore/DocumentValidator/DocumentAcceptanceService or equivalent shared decision point was identified in the complete tracked production source tree. Direct save paths remain in editor, home creation, legacy import and backup restore. | Negative source finding — NOT MET |
+| L1-06 Minimum invariant validation | No Core-wide validation was identified for required fields, unique identities, finite geometry, positive dimensions, valid references or page membership. fromMap performs casts/defaults rather than a document-wide validation pass. | Production source — NOT MET |
+| L1-07 Typed or safely discriminated content boundary | ExamElement uses a string type discriminator and generic string content. This is a basic discriminator, not a typed domain payload/envelope contract with owner validation. | Production source — PARTIAL |
+| L1-08 Legacy read compatibility under REQ-DATA-005 | Synthetic schema-v1 fixtures and defaulting behavior exist. No authentic production DB/document corpus or verified compatibility result is present in this snapshot. | Source + authored tests — PARTIAL |
+| L1-09 No bypass to Persistence | Direct writes are present in ExamEditorPage._save, ExamHomePage._create, LegacyImportService and BackupService.importBackup. No common Core acceptance call precedes those writes. | Production source — NOT MET |
+
+**L1 evidence conclusion:** L1 remains **NOT MET**. The central blocker is not absence of a serializable model; it is absence of a canonical acceptance authority, minimum document-wide invariant enforcement, stable Page identity, versioned document-schema behavior and proof that all mutation routes pass through the same acceptance point.
+
+### 17.2 Gate-specific inventory — 29 criteria
+
+Status vocabulary follows §16.4. PARTIAL means relevant source or authored test evidence exists but does not satisfy the acceptance condition. NOT PROVIDED means the required artifact/attestation/result was not found in the inspected repository snapshot. These are evidence inventory dispositions, not gate decisions.
+
+| ID | Accountable owner | Evidence actually found in this snapshot | Inventory disposition | What remains before acceptance |
+|---|---|---|---|---|
+| A1 | Core / specification authority | Existing audit and ownership documents describe a generic envelope and Core boundary; production model is ExamDocument with schemaVersion=1. No approved detailed envelope/invariant specification was identified. | PARTIAL | Approved scope-bounded envelope, version and invariant specification. |
+| A2 | Core | Complete tracked-source inspection identifies no shared Core admission component. Editor save, home creation, legacy import and backup restore write directly to ExamDatabase. | PARTIAL — negative source finding; acceptance condition absent | Implemented/authorized Core admission source trace identifying the single decision point and all callers. |
+| A3 | Core / authorized test owner | Authored model round-trip tests exist in test/models/exam_document_test.dart, test/exam_document_test.dart and test/legacy_document_fixtures_test.dart. No Core validator positive/negative admission tests were found. | PARTIAL — authored tests only | Positive and negative Core admission/invariant cases and authorized executed results tied to exact revisions. |
+| A4 | Each candidate producer | Producer routes can be identified from source, but no revision-bound producer hand-off attestations were found. | NOT PROVIDED | Separate hand-off attestation from every in-scope producer. |
+| A5 | Persistence | ExamDatabase.save uses SQLite insert/replace; route source shows callers. No Persistence owner attestation or executed proof that rejected candidates cannot be committed was found. | PARTIAL — source only | Persistence-owned commit-boundary attestation and applicable executed non-commit evidence. |
+| B1 | Core / specification authority | Owner-approved conceptual ownership boundaries are recorded in the governance registers; no detailed approved Core Document/Page uniqueness contract is present. | PARTIAL — conceptual scope only | Explicit approved identity/uniqueness contract limited to Core-owned identities. |
+| B2 | Core | ExamDocument and ExamElement have IDs; ExamPage has no ID. No document-wide uniqueness/order validator is present. | PARTIAL — source shows missing Page identity and enforcement | Production Page identity, ordering and uniqueness behavior within approved scope, with direct evidence. |
+| B3 | Relevant E1–E7 owners | Architecture and audit documents describe ownership boundaries; no separate revision-bound owner-issued identity/reference attestations for E1–E7 were found in the inspected source tree. | NOT PROVIDED | Applicable engine-owner contracts/attestations, including E6 AssetId/reference and E7 Question/Part identity. |
+| B4 | Core with domain owners | Current model fields expose IDs and optional questionGroupId/segment metadata; no authored Core graph-integrity case set for duplicate Core IDs, dangling references or invalid cross-owner links was identified. | PARTIAL — model only | Explicit negative/positive graph cases, expected outcomes and owner boundary mapping. |
+| B5 | Authorized test owner / system owners | No executed graph/reference-integrity result is recorded for this snapshot. Latest branch-head CI failed at Analyze and skipped Test. | NOT PROVIDED | Revision-bound executed integrity results, including negative cases. |
+| B6 | Page Flow | Page Flow ownership is described in architecture documents; no Page Flow fragment-to-semantic-owner attestation was found. | NOT PROVIDED | Page Flow-owned mapping evidence and attestation. |
+| C1 | Core / specification authority | schemaVersion defaults to 1 and is persisted as a row field; no approved document-schema policy for unknown versions/fields was identified. | PARTIAL — marker only | Approved schema-version, unknown-version and unknown-field behavior. |
+| C2 | Core | ExamDocument.toMap/fromMap and nested page/element serializers exist. fromMap directly decodes document_json and does not dispatch on schemaVersion or invoke a document migration chain. | PARTIAL — basic serialization only | Core source trace for approved document-schema adapters/migration or explicit non-destructive rejection behavior. |
+| C3 | Core / authorized test owner | Authored round-trip and synthetic legacy fixture tests cover basic serialization, defaults and fractional values. No malformed-input, unsupported-version or non-destructive document migration test set was found. | PARTIAL — authored tests only | Complete specified positive/negative version, malformed-input and migration/rejection cases. |
+| C4 | Authorized test owner | No completed test result for the reviewed branch head is evidenced. The latest Actions run for head efbb119... failed in Analyze; Test and Build were skipped. | NOT PROVIDED | Authorized executed results on the reviewed source/test revision and environment. |
+| C5 | Persistence and relevant domain owners | ExamDatabase contains SQLite version 2 and a v1→v2 grade-column upgrade; test/exam_database_test.dart authors persistence round-trip tests. No completed execution result or external owner attestations for DB and typed payload/resource evolution were found. | PARTIAL — source + authored test | Persistence attestation/results and separate E2–E7/E6 payload/resource evolution attestations. |
+| D1 | Sample custodian / Persistence | test/fixtures/legacy_documents/README.md explicitly says fixtures are synthetic/source-shaped, not production DB exports; asset paths are placeholders. | NOT PROVIDED | Authentic provenance-backed historical samples and integrity/version manifest. |
+| D2 | Persistence | Production source shows SQLite database schema version 2 and a v1→v2 grade-column migration. This is not evidence of reading/migrating/restoring authentic historical DB samples. | PARTIAL — DB migration source only | Version-specific read/migration/restore evidence against authentic historical inputs. |
+| D3 | E6 | BackupService.importBackup reconstructs image/PDF/logo files from backup payloads; no E6 attestation or executed asset reconstruction/reference-integrity evidence was found. | PARTIAL — source only | E6-owned reconstruction, integrity, missing/corrupt asset and applicable recovery evidence. |
+| D4 | Core | Model and synthetic fixture tests preserve selected fields and fractional geometry through map round-trips; no authentic sample preservation assertions exist. | PARTIAL — authored synthetic coverage | Core mapping/preservation assertions against provenance-backed historical samples. |
+| D5 | Relevant E1–E7 owners | No domain-owner attestations for historical payload interpretation/preservation were found. | NOT PROVIDED | Separate attestations from every applicable domain owner. |
+| D6 | Project owner | No bounded historical support-range statement based on authentic samples and accepted by the project owner was found in the inspected artifacts. | NOT PROVIDED | Evidence-backed supported-input statement and explicit owner acceptance/exclusions. |
+| E1 | Core with all producers | Full tracked production tree was inspected. Candidate-affecting paths identified include new-document creation, editor save/mutation (including PDF import and embedded-project restore), legacy import and backup restore. Database load/list and deletion paths were also identified. This is a source snapshot, not a producer attestation. | PARTIAL — source inventory | Reconcile the route inventory against an authorized implementation revision and obtain producer confirmations; include any additional external producer routes. |
+| E2 | Core / each producer | Source inspection shows the identified write routes call ExamDatabase.save without a shared Core admission decision. | PARTIAL — bypasses identified; no Core trace | Route-by-route trace to the actual Core admission decision after that boundary exists; disposition every bypass. |
+| E3 | Core / producers / authorized test owner | Authored round-trip tests demonstrate model serialization, not accepted/rejected outcomes for every candidate route. No route-level executed outcome matrix exists. | PARTIAL — unrelated authored coverage | Accepted and rejected results for every applicable route, revision-bound. |
+| E4 | Persistence and producer owners | Direct writes and sequential asset/document restore behavior are visible in source; no executed proof that rejected candidates cannot become canonical through alternate paths exists. | PARTIAL — source risk only | Persistence and producer evidence proving rejected candidates cannot be committed through any route. |
+| E5 | Each named system owner | Ownership boundaries are documented, but no revision-bound lifecycle attestations from producers, Command & History, Persistence, E6, Page Flow and E7 were found. | NOT PROVIDED | Individually attributed attestations for applicable lifecycle segments. |
+| E6 | Authorized integration/test owners | No route-level integration result or applicable recovery result is recorded for the current branch head. Latest branch-head CI failed at Analyze before Test/Build. | NOT PROVIDED | Authorized route integration and recovery execution evidence. |
+| E7 | Reviewer; project owner decides | §§15–16 define the packet and review process; no completed packet, criterion-by-criterion reviewer dispositions or owner closure decision exists. | NOT PROVIDED | Completed packet, review record and explicit project-owner disposition. |
+
+### 17.3 Universal admissibility checks — current inventory view
+
+| Check | Snapshot finding | Current disposition |
+|---|---|---|
+| U-01 Traceability | Stable A1–E7 IDs and L1 mapping are now assigned in this inventory; individual submitted artifacts still need packet IDs and criterion links. | PARTIAL |
+| U-02 Authentic source | Inspected production source, tests and governance documents exist at the cited repository paths. Historical samples and external attestations are absent. | PARTIAL |
+| U-03 Revision binding | Branch head and source blob SHAs are recorded in this snapshot. No executed result is available at a matching passing revision. | PARTIAL |
+| U-04 Correct owner | Core source ownership can be identified; external owner attestations are absent. | PARTIAL |
+| U-05 Evidence class | Source, authored tests, documentation and CI status are separated in this inventory; external and platform acceptance classes remain absent. | PARTIAL |
+| U-06 Reproducibility | No current-head completed test execution is recorded; the latest CI failed at Analyze before Test and Build. | NOT MET |
+| U-07 Claim boundaries | Existing audits and this inventory distinguish source presence, authored tests, execution and external acceptance. | PARTIAL |
+| U-08 Failure transparency | Current branch-head CI failure and skipped steps are recorded; there is no full evidence packet/raw test result. | PARTIAL |
+| U-09 No ownership substitution | Owner-boundary documents and §§12/15–16 preserve system attribution. External attestations are still missing. | PARTIAL |
+| U-10 Scope authority | The project owner approved C-L2-A…E as scope boundary only; proposed requirements remain unpromoted. | ACCEPTED as scope control only |
+| U-11 Independent sufficiency | No A1–E7 criterion has a complete accepted evidence set. | NOT MET |
+| U-12 Review record | This is an inventory snapshot, not a completed evidence-item review packet; reviewer acceptance records and owner dispositions are absent. | NOT PROVIDED |
+
+### 17.4 Source and test identity register
+
+The following exact blob identities were inspected at branch head efbb119c86cb01a7d3eccffe188c5c0a8ad1b608:
+
+| Artifact | Blob SHA | What it supports / limitation |
+|---|---|---|
+| lib/models/exam_document.dart | 3c66573780d71ad7ac8b9b61fceddb81a7534cd1 | Generic document/page/element model and serializers; no Core validator or page ID. |
+| lib/data/exam_database.dart | 5f30513263c4ba2f590436e06f084b65e43f0e5c | SQLite v2, DB v1→v2 grade migration, direct save/list/delete. |
+| lib/data/legacy_import_service.dart | aff4d54e89d826a980d6fb562aacc8a5ca6cdde9 | Legacy mapping and direct persistence path. |
+| lib/data/backup_service.dart | 304d595c89871e8f42ba301863e8a103be9b3a55 | Backup export/import and asset reconstruction path; no Core admission. |
+| lib/features/editor/exam_editor_page.dart | fa121a1df84291e5c92ce5b176aa2c25bf3540f5 | Editor document construction, direct save, PDF import/embedded project restore and mutation paths. |
+| lib/features/exams/exam_home_page.dart | e175fc5f509b62f0be48d6c944d03f4b05e84544 | New document creation and direct save; document listing. |
+| test/models/exam_document_test.dart | 21f4de3a05789a43b02aee0a233905d7a97c42fe | Authored model round-trip/default/OCR tests; execution not established by this inventory. |
+| test/exam_document_test.dart | 6f87656449f154dee4cc7c12bb12fcad7d62a3fb | Authored imported-page, fragment metadata and PDF attachment round-trip tests; not Core admission tests. |
+| test/legacy_document_fixtures_test.dart | ebf8ab54522722b6b79cd331cf7d875cf7c18234 | Authored synthetic fixture/model round-trip and PDF page-size baseline tests; not authentic historical DB proof. |
+| test/exam_database_test.dart | ba6d2cb891d960a97018935f355ebd8c39875ae8 | Authored SQLite persistence test; not Core acceptance evidence. |
+| test/exam_pdf_export_integration_test.dart | 38739caf29deb4c6f44d1307b5ca15478440be9f | Authored export/embedded project payload test; not Core admission or print/device acceptance. |
+| test/fixtures/legacy_documents/README.md | 73e3affc899b156e6eb74618839a73491cbd129f | Explicit synthetic fixture provenance and placeholder asset-path limitation. |
+| .github/workflows/flutter-ci.yml | 147cd6a536919bd2c55ef275df5f230184b629b8 | Workflow definition; a workflow file is not a passing execution result. |
+
+### 17.5 Current CI observation — exact branch head
+
+GitHub Actions run **46460681257** was associated with the exact branch head `efbb119c86cb01a7d3eccffe188c5c0a8ad1b608` and completed with conclusion **failure**. Job step summary:
+- Dependency resolution: success.
+- Analyze: failure.
+- Test: skipped.
+- Build APK: skipped.
+- Upload APK: skipped.
+
+This is a recorded CI failure, not a test failure diagnosis; the step log was not used here to infer the cause. It establishes no passing test/build result for this branch head. Earlier historical CI results on different commits must not be substituted for current-head evidence.
+
+### 17.6 Inventory conclusion and next evidence boundary
+
+1. The repository contains a generic serializable document model, persistence code, legacy importer, backup service, editor mutation paths and authored model/persistence/fixture/PDF tests.
+2. The repository snapshot does not evidence a production Core admission/validation component or a single acceptance route. Multiple direct persistence paths are visible.
+3. Existing tests are authored evidence; the current branch-head CI did not reach Test or Build.
+4. Legacy fixtures are explicitly synthetic; authentic historical compatibility is not established.
+5. External-owner attestations and integrated route/recovery evidence are not present in this repository snapshot.
+6. L1 remains **NOT MET**. C-L2-A…E remain **OPEN**; L2 remains **NOT MET**. L3 remains **NOT ASSESSABLE AS APPROVED SCOPE**.
+7. C-L2-A…E remain **APPROVED — SCOPE BOUNDARY ONLY**. This inventory does not close a gate, promote any requirement, approve a technical contract, or authorize implementation/execution.
+8. No transition to Command & History is permitted by this inventory.
+
+**Change boundary:** documentation-only evidence inventory. No application code, schema, test, CI workflow or runtime behavior was changed. No tests, CI, build, APK, migration, backup/restore, device, PDF or print acceptance was initiated by this review.
