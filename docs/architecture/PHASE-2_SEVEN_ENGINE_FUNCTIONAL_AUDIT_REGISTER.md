@@ -4522,3 +4522,42 @@ Persistence exists as a working storage service for the current document shape. 
 These findings reinforce the approved Document Core precedence decision: settle the minimum E1 page-space contract, E6 asset-reference contract, E7 logical-question/fragment contract and Command & History hand-off before freezing Core's spatial/content invariants. Persistence may proceed in parallel but must store only Core-accepted state. Specialized E2–E5 content semantics integrate through typed adapters; PDF & Print consumes canonical accepted state without redefining it.
 
 This section records current implementation gaps only. It does not authorize Document Core implementation, schema migration, Command & History implementation, a new PDF renderer, or Phase 3 commencement.
+
+
+# 11. Preliminary cross-engine dependency and integration-gap matrix — 2026-11-30
+
+**Status:** Derived audit matrix; engineering synthesis, not an owner-approved implementation sequence. It must be reconciled with the controlling engine specifications and any later owner decisions before becoming an execution plan.
+
+| Consumer / capability | Required upstream contract | Current source-level gap | Integration consequence |
+|---|---|---|---|
+| E1 page scene and interaction | E1 page-space contract; Document Core acceptance; Command & History lifecycle | Basic scene exists, but production camera/selection/transform and shared mutation gateway are not evidenced. | Specialized engines cannot rely on a stable host placement/interaction/commit contract yet. |
+| E2 text layout in questions | E1 page-space width/bounds; E7 logical question context; Document Core text serialization | Plain-string content and local TextPainter measurement exist; paragraph/run model and persisted direction are absent. | Question composition and multi-page flow cannot reliably consume rich text layout. |
+| E3 math/matrix in questions | E1 placement/bounds; E2 surrounding text/labels; E7 typed content composition; Core versioning | Tool is disconnected; math/matrix are generic type/content strings; no integrated lifecycle. | Mathematical content cannot be created/reopened/edited through the main exam flow as a first-class object. |
+| E4 geometry in questions | E1 coordinate/gesture contract; E2 labels; Core typed geometry; PDF vector adapter | Standalone drawing payload and limited renderer; no semantic construction model or integrated insertion. | Geometry remains a drawing snapshot-like primitive payload, not a dependable editable construction graph. |
+| E5 chemistry in questions | E7 question orchestration; E2 surrounding text; Core/History lifecycle; PDF output; E3/E6 only where approved use cases require | Current editor has a limited renderer branch and standalone editor; no integrated C1–C4 authoring/validation lifecycle. | Approved chemistry specification is not represented by the current production workflow. |
+| E6 asset use by content engines | Stable AssetId and resolver; Core reference validation; Persistence lifecycle; Command & History; PDF embedding | Production uses filesystem paths; no central registry or reference graph. | Cross-document portability, safe shared references, deletion and recovery cannot meet the approved lifecycle yet. |
+| E7 logical question composition | E2 text; E3 math; E4 geometry; E5 chemistry; E6 assets; E1 page constraints/Page Flow; Core IDs and acceptance | Generic ExamElement/questionGroupId is partial; no typed question/content model or complete fragments/marks/numbering contract in production. | Question structure and embedded content are not yet a coherent canonical exam model. |
+| Page Flow | E1 page bounds; E2 break-aware measurements; E7 logical question/fragment semantics; Core acceptance | Fixed question reflow, maximum three pages, one segment per question; oversized questions rejected. | Multi-engine content cannot yet flow predictably across pages. |
+| PDF & Print | Accepted canonical document; E2/E3/E4/E5 render adapters; E6 asset resolver; page-specific geometry | Raster capture of current widget tree; fixed A4 output; no independent semantic renderer. | Visual PDF works, but semantic/vector fidelity and consistent output across all engine types are unproven. |
+| Import / backup / restore | Core staging/acceptance; E6 managed assets; Persistence transactions; Command & History boundary | Legacy import and backup restore save directly; asset references are path-based; no shared staged commit/rollback contract. | Partial failure, duplicate import, asset/document atomicity and restore conflict behavior remain unresolved. |
+
+## 11.1 Critical integration gaps evidenced by more than one engine
+
+1. **No shared canonical acceptance boundary:** E1–E7-related mutations and import/restore paths do not demonstrate the sole Document Core acceptance service required by the architecture.
+2. **No shared mutation/history boundary:** no production command gateway or undo/redo lifecycle was found; editor, import and restore can reach persistence through separate paths.
+3. **Generic content model:** specialized math, chemistry, geometry, images and questions are represented through generic element type/content fields rather than stable typed domain payloads and references.
+4. **No production AssetId registry:** E6's approved ID-based lifecycle is not implemented, affecting image insertion, backup, restore, PDF and question-owned media.
+5. **No general Page Flow service:** current reflow is a narrow question-only routine and does not coordinate E2 measurements or typed multi-engine content.
+6. **PDF output is coupled to editor rendering:** raster capture prevents the output path from independently validating semantic source, vector geometry, font shaping and resolved asset references.
+7. **Tool integration gap:** E3/E4/E5 authoring screens return tool results but are not connected to the main editor workflow in the inspected production source.
+
+## 11.2 Dependency principles — not an execution order
+
+- Document Core can be founded after minimum contracts are settled; the precedence decision identifies E1 page-space, E6 asset references, E7 logical-question identity and Command & History hand-off as prerequisite contracts. Persistence can proceed in parallel but must store Core-accepted state.
+- E2–E5 remain content-domain owners. Their full implementation is not a prerequisite to the general Core foundation, but each must provide typed validation/layout/rendering adapters before its content is accepted and exported.
+- E5's approved release-one specification treats E3 and E6 as conditional dependencies for the specific use cases described in §8.14.9; do not silently turn them into universal E5 L2 blockers.
+- Page Flow is cross-engine. It must not be assigned as a hidden responsibility to E1 or E7 alone.
+- PDF & Print is a shared output system, not an eighth engine. It consumes accepted canonical state and resolved assets; it does not own source semantics.
+- The order in which these records appear in this register is an audit/documentation order only. It does not approve implementation sequencing or change Phase 2 scope.
+
+**Disposition:** The seven-engine source audit now has enough evidence to identify major integration gaps, but it is not yet a Phase 2 closure decision. Remaining work is to reconcile each row with controlling requirements/owner approvals, classify all open decisions, and derive a dependency-aware roadmap only after that reconciliation.
