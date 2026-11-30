@@ -495,3 +495,22 @@ The seven-engine summary table in the audit register was reconciled to reflect t
 5. Keep Phase 3 blocked until the Phase 2 closure review is updated and accepted.
 
 **Current phase disposition:** Phase 2 remains OPEN. This update records source-audit progress only and does not authorize production implementation, package adoption, schema migration, Phase 2.5 or Phase 3.
+
+
+### 4. Shared-system source audit — 2026-11-30
+
+The audit register now also records production-source findings for Document Core, Command & History, Persistence, Page Flow, and PDF & Print in §10.
+
+- **Document Core:** a generic serializable document model exists, but no sole acceptance/validation service is evidenced.
+- **Command & History:** no shared production command gateway, reversible command model, or undo/redo lifecycle was found in the tracked source tree reviewed.
+- **Persistence:** SQLite save/load is operational for the current schema; the inspected database is version 2 with a narrow v1→v2 migration and replace-style writes. Accepted-state/asset atomicity and revision recovery are not established.
+- **Page Flow:** current behavior is fixed question reflow across up to three pages; each question currently produces one segment, and an oversized question is rejected.
+- **PDF & Print:** raster PDF export and print hand-off are present, with a separate embedded project payload for recovery. A canonical semantic/vector renderer and per-page physical geometry mapping are not established.
+
+These shared-system gaps are critical to the engine dependency map. They explain why the existence of individual editor tools and generic render branches does not yet amount to a complete integrated seven-engine architecture.
+
+### 5. Current audit baseline
+
+The latest source-audit records are preliminary and evidence-limited. E5 and E6 retain their approved **specification-level** closure status, while their production implementation gates remain open. E7 remains open. No engine is marked implementation-complete on the basis of this source review.
+
+The next work is a cross-engine requirements/ownership reconciliation and a dependency-aware gap matrix. Grading/numbering design remains deferred until that reconciliation is complete and the design is explicitly approved. Phase 2 remains OPEN; Phase 3 remains blocked.
