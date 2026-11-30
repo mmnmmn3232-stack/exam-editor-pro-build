@@ -63,7 +63,7 @@ This is an architectural boundary, not evidence that the production call graph c
 
 ## 3. Controlling requirements and approval status
 
-The controlling source is \`docs/requirements/REQUIREMENTS_SPEC.md\` (version 1.1 on this branch).
+The controlling baseline for requirement IDs and their individual approval states is the owner-approved **Requirements Specification v1.2**, retained as an immutable external reference in the read-only historical repository. The active build repository's `docs/requirements/REQUIREMENTS_SPEC.md` v1.1 is an earlier snapshot and is not the controlling status source. The approved authority hierarchy and provenance are recorded in the current Document Core working audit §§45–46.
 
 | Requirement | Current approval marker | Requirement summary | Audit treatment |
 |---|---|---|---|
@@ -71,11 +71,12 @@ The controlling source is \`docs/requirements/REQUIREMENTS_SPEC.md\` (version 1.
 | REQ-DATA-002 | PROPOSED | Document/Page/Question/Element/Asset/Style/Template/Font entities and relationships | Audit coverage and ownership; final entity set/relations remain unapproved. |
 | REQ-DATA-003 | PROPOSED | Stable IDs for document, page, question and element; reorder preserves identity/relationships | Audit current identity coverage; do not freeze IDs or migration shape before E1/E6/E7 contracts. |
 | REQ-DATA-004 | PROPOSED | Persisted font, size, color, alignment, direction, spacing, element geometry, image and math properties | Audit current serialized fields; specialized semantics remain engine-owned. |
-| REQ-DATA-005 | APPROVED + VERIFY | Preserve ability to read old SQLite/document_json records; verify actual legacy schema before choosing migration | Mandatory compatibility gate; evidence must cover actual historical data/schema, not only synthetic fixtures. |
+| REQ-DATA-005 | APPROVED + VERIFY | Preserve ability to read old SQLite/document_json records; verify actual legacy schema before choosing migration | Mandatory compatibility gate; evidence must cover actual legacy data/schema, not only synthetic fixtures. |
+| REQ-DATA-006 | APPROVED — PLANNED | Grade persistence, stable question association through reorder and reliable totals | Preserve approval and planned status; this does not authorize implementation in the current phase. |
 | REQ-LEGACY-001 | APPROVED | Do not remove legacy functions without explicit approval | Applies to Core migration and representation changes. |
 | REQ-LEGACY-002 | APPROVED | Trace legacy function, new implementation, owning file/module, proof test and compatibility status | Requires a real legacy-to-new trace, not only a model round-trip. |
 | REQ-LEGACY-003 | PROPOSED | Gradual migration while preserving originals and data integrity | Audit as proposed; no destructive migration may be inferred. |
-| REQ-LEGACY-004 | APPROVED | No regression/removal of old functionality without explicit approval | Mandatory non-regression constraint. |
+| REQ-LEGACY-004 | APPROVED | No regression/removal of old functionality without explicit approval | Mandatory non-regression/change-control constraint. |
 | REQ-NFR-003 | Requirement text: data integrity | Prevent loss of questions, images and formatting during save/edit/export | Cross-system acceptance criterion; Core owns document-state invariants, not every asset/export implementation. |
 | REQ-NFR-004 | Requirement text: stability | Handle errors without corrupting documents or losing prior edits | Core rejection/validation semantics are in scope; persistence/command rollback implementation is externally owned. |
 | REQ-NFR-006 | Requirement text: maintainability | Separate responsibilities and prevent data/display/export/editing ownership overlap | Directly relevant to Core boundary and typed adapters. |
@@ -302,3 +303,34 @@ Document Core cannot be marked audit-closed until all applicable items are evide
 - No closure decision is made.
 
 **Pass 1 disposition: OPEN — further isolated Document Core audit required.**
+
+## 13. Pass 2 — source inventory reconciliation and authority normalization (2026-11-30)
+
+**Scope:** Read-only re-fetch of the active branch and the complete tracked production Dart source tree. This pass reconciles the dedicated functional audit with the later working-audit decisions; it does not reopen the four roadmap gaps or expand the audit into implementation design.
+
+### 13.1 Current branch and source reconciliation
+
+- Active branch: `phase-2-engine-map`; audited head at the start of this pass: `7783443cfb72cbb8d4ee4c56502791e003bb9c5d`.
+- The tracked `lib/` tree contains 19 Dart source files. The full source inventory was re-fetched and the document construction, deserialization, page/question mutation, database read/write/delete, import, restore and export references were reconciled.
+- The observed persistence callers remain the editor save path, new-document creation, backup restore and legacy import. Generic PDF import and embedded editable-PDF project import update editor state and then use the editor save path. The database exposes `all()`, `save()` and `delete()`; no production caller of whole-document `delete(id)` was found in the inspected `lib/` tree.
+- No production Document Core validator/acceptance service or shared accept/reject call was identified in the inspected production source. This confirms the existing L1 blocker; it does not create a new implementation requirement or authorize a fix.
+- The lifecycle inventory and bounded operation classifications already recorded in the working audit §§39–40 cover these routes. No new route finding requiring a change to the approved roadmap map was identified in this pass.
+
+### 13.2 Requirement authority correction
+
+The earlier v1.1 statement in §3 is superseded. The controlling baseline is the owner-approved v1.2 source pointer, with the project-wide authority hierarchy approved in the working audit §46. Preserve the exact status matrix, including **REQ-DATA-006 — APPROVED / PLANNED**. The v1.1 file in the active build repository remains an earlier snapshot; the historical repository remains read-only and no v1.2 snapshot is copied into the active repository.
+
+### 13.3 Four evidence questions
+
+1. **What does the code actually establish?** A generic serializable document model, SQLite persistence, editor-local page/question mutations, legacy/PDF/backup import and restore paths, and PDF export paths. The inspected mutation/save routes do not demonstrate a common Core acceptance boundary.
+2. **What do authored tests cover?** Model/map serialization, selected page/element fields, SQLite CRUD/reopen, synthetic legacy-shaped model fixtures, and PDF export attachment/asset packaging. Test source existence is not a passing result; PoC tests remain separate from production implementation.
+3. **What was actually executed, and what is the evidence?** Nothing was executed in this pass. No tests, CI, builds, APK, migrations, restore operations or device checks were run. Existing historical CI references retain only their previously documented commit/step scope.
+4. **What remains unproven?** Canonical Core admission and invariant enforcement; complete accepted-state lifecycle integration; authentic historical compatibility under REQ-DATA-005; and the separately owned E1–E7/shared-system integration and user/platform acceptance evidence.
+
+### 13.4 Disposition
+
+This pass reconciles the functional-audit summary with the later working-audit findings and corrects the controlling requirements source/status reference. It does **not** close Document Core, promote proposed requirements, certify historical compatibility, or authorize implementation.
+
+**Status unchanged:** L1 — **NOT MET**; L2 — **NOT MET**; L3 — **NOT ASSESSABLE AS APPROVED SCOPE**. Document Core remains **OPEN**. The next step remains consolidation/review of the current map and outstanding owner/evidence gates; do not transition to Command & History until Document Core is formally closed and accepted by the owner.
+
+**Change boundary:** documentation only. No application code, schema, tests, CI, APK, migration, backup/restore, runtime behavior or device state was changed or executed.
