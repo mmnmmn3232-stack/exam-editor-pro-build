@@ -3,7 +3,7 @@
 **Contract ID:** DAC-DC-001  
 **Version:** 0.1 — design proposal  
 **Date:** 2026-11-30  
-**Status:** **PROPOSED FOR PROJECT-OWNER REVIEW — NOT APPROVED FOR IMPLEMENTATION**  
+**Status:** **OWNER-APPROVED ENGINEERING BASELINE — DESIGN ONLY; IMPLEMENTATION NOT AUTHORIZED**  
 **Governing decision:** DC-ADM-001 (owner-approved architectural principle)  
 **Repository:** mmnmmn3232-stack/exam-editor-pro-build  
 **Branch:** phase-2-engine-map  
@@ -413,8 +413,8 @@ The detailed contract should not be considered implementation-ready until all of
 
 | ID | Question | Proposed direction | Why it remains open |
 |---|---|---|---|
-| OPEN-DAC-01 | How is a candidate snapshot canonically serialized and fingerprinted? | Deterministic canonical representation covering all persisted semantic data | Algorithm and serialization compatibility must be reviewed |
-| OPEN-DAC-02 | Where does persisted revision live? | Persistence-owned monotonic revision or equivalent compare-and-swap token | Current model/schema does not establish this contract |
+| OPEN-DAC-01 | How is a candidate snapshot canonically serialized and fingerprinted? | Versioned canonical JSON representation (exam-document-c14n-v1) using RFC 8785 rules and SHA-256 over trusted canonical UTF-8 bytes | RESOLVED AT DESIGN LEVEL; implementation/evidence pending |
+| OPEN-DAC-02 | Where does persisted revision live? | Persistence-owned (generationId, sequence) revision with atomic compare-and-swap | RESOLVED AT DESIGN LEVEL; schema/implementation/evidence pending |
 | OPEN-DAC-03 | How are required E1–E7 validators selected? | Versioned ownership/applicability manifest, not ad hoc calls | Must align with approved engine scope and maturity |
 | OPEN-DAC-04 | What receipt representation prevents producer forgery/replay? | Opaque Core-issued capability bound to snapshot and policy context | Concrete language/API and threat model remain to be reviewed |
 | OPEN-DAC-05 | How are assets staged during backup restore? | E6-owned staging plus promotion/compensation coordinated with document commit | Filesystem and database operations are not one assumed atomic transaction |
@@ -425,8 +425,8 @@ The detailed contract should not be considered implementation-ready until all of
 
 **Contract design:** PROPOSED — READY FOR OWNER REVIEW, subject to the open questions above.  
 **DC-ADM-001:** remains APPROVED — ARCHITECTURAL PRINCIPLE.  
-**Detailed Document Admission Contract:** NOT YET APPROVED.  
-**Implementation authorization:** NOT GRANTED.  
+**Detailed Document Admission Contract:** OWNER-APPROVED ENGINEERING BASELINE — DESIGN ONLY.  
+**Implementation authorization:** NOT GRANTED; approval is limited to design.  
 **Test execution / CI / build / migration:** NOT AUTHORIZED by this proposal.  
 **Document Core:** OPEN.  
 **L1:** NOT MET.  
@@ -450,3 +450,38 @@ This is a documentation and design proposal based on static source inspection. N
 - docs/architecture/PHASE-2_DOCUMENT_CORE_AUDIT_WORKING.md
 - docs/architecture/PHASE-2_DOCUMENT_CORE_FUNCTIONAL_AUDIT.md
 - docs/architecture/PHASE-2_DOCUMENT_CORE_EVIDENCE_TRACEABILITY_REGISTER.md
+
+## Owner-approved design decisions — DAC-DC-001 (2026-11-30)
+
+The project owner approved DAC-DC-001 v0.1 as the engineering baseline and authorized continued design-level resolution of its seven open questions. This approval does not authorize code changes, database migrations, test execution, CI, builds, APKs, or runtime work. Document Core remains OPEN; no transition to Command & History is authorized.
+
+### OPEN-DAC-01 — Canonical snapshot and fingerprint
+
+**Disposition: RESOLVED AT DESIGN LEVEL — adopt a versioned canonical document representation and SHA-256 fingerprint.**
+
+- Define a dedicated canonical admission representation (not the current persistence toMap()/nested jsonEncode() output) with an explicit canonicalization identifier, initially exam-document-c14n-v1.
+- The representation must cover every persisted semantic field, including document metadata, schema identity/version, ordered pages/elements, sheet settings, and owner-issued references. Preserve array/list order; sort object/map keys deterministically; encode strings exactly as supplied (no silent Unicode normalization, trimming, case folding, or whitespace rewriting).
+- Use RFC 8785 JSON Canonicalization Scheme rules for canonical JSON bytes, with the document-specific field mapping and date/number constraints defined above it. Reject non-finite numeric values before canonicalization. Normalize negative zero to zero as specified by the canonical number representation. Do not omit a persisted field merely because it currently equals a default.
+- Represent createdAt as a UTC instant at microsecond precision in the canonical form. Legacy timestamps without an explicit offset require a separately documented compatibility interpretation; do not silently claim cross-time-zone determinism for ambiguous legacy local timestamps.
+- Compute SHA-256 over the exact UTF-8 canonical bytes inside the trusted Core boundary. A producer-supplied digest is advisory only and must never be trusted as proof. Bind both the canonicalization identifier and digest into the admission receipt and verify the same bytes/content at commit.
+- A canonicalization-version change is an explicit contract/version change. Old receipts cannot be reinterpreted under a new canonicalization version. Keep document schemaVersion distinct from canonicalization version.
+
+**Rationale / limits:** the current model serializes a nested JSON payload and its deserializers apply defaults for missing fields (for example page dimensions and sheet settings). Hashing that storage output alone would conflate storage formatting and admission semantics, and permissive deserialization could erase evidence of malformed/missing input. The canonical admission snapshot must therefore be established after explicit schema/compatibility interpretation but before lossy defaulting can conceal invalid source data. RFC 8785 specifies canonical JSON formatting; it does not define this product's field mapping, migration semantics, or validation rules.
+
+### OPEN-DAC-02 — Persisted revision and compare-and-swap
+
+**Disposition: RESOLVED AT DESIGN LEVEL — Persistence-owned generation plus monotonic sequence, enforced atomically.**
+
+- Keep document schemaVersion exclusively for document-format compatibility. It is not a concurrency revision.
+- Define DocumentRevision = (generationId, sequence), where generationId is a fresh, collision-resistant identifier assigned by Persistence when a document identity is first created, and sequence starts at 1 and increases by exactly one for each successful replacement.
+- An update request and its admission receipt bind the exact expectedBaseRevision. During the same database transaction as the write, Persistence must compare the stored (generationId, sequence) with that expected value, then write the candidate and next sequence. A mismatch returns REVISION_CONFLICT and performs no document replacement.
+- A create operation must atomically establish that the document identity is absent and create a fresh generation. Delete/recreate must receive a new generation identifier, preventing an old receipt or stale revision from becoming valid again through an ABA cycle.
+- Persistence owns generation/sequence assignment and durable storage. Core may carry and bind the expected revision but must not mint or advance it. A successful commit returns the newly assigned revision.
+- The revision token is not a substitute for the content fingerprint: revision protects the persisted lineage/concurrency boundary; fingerprint binds the exact candidate content. Both are required.
+- Physical SQLite columns, index strategy, migration mechanics, transaction API and exact identifier library remain unapproved implementation details pending authorized implementation design.
+
+**Evidence obligations added:** verify create-vs-existing rejection; successful sequence increment; stale writer rejection; two concurrent writers produce at most one commit; delete/recreate generation changes; stale receipt/revision replay rejection; revision and fingerprint read-back after commit.
+
+### Decision boundary
+
+OPEN-DAC-01 and OPEN-DAC-02 are closed as design questions only, subject to later implementation evidence. OPEN-DAC-03 through OPEN-DAC-07 remain OPEN. No implementation authorization is implied.
