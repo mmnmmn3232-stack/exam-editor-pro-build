@@ -33,7 +33,7 @@ The following observations were verified by source inspection on the repository 
 | `test/models/exam_document_test.dart` | Tests cover document map round-trip, page elements and legacy defaults. | The inspected test file does not establish coverage for typed question aggregates, multi-image question relations, or the approved creation metadata. |
 | `README.md` | Describes current implementation as a basic offline-first editor with page elements/questions and image insertion into the page. | General page-image insertion must not be misrepresented as question-owned multi-image support. |
 
-The E7 engine-audit slot in §10 of the register remains a placeholder pending the detailed audit. The register separately records owner-approved E7 product requirements in §12. This document is the detailed E7 functional audit draft; it is not a closure record.
+The E7 engine-audit slot in §10 of the register remains a placeholder pending the detailed audit. The register separately records owner-approved E7 product requirements in §13. This document is the detailed E7 functional audit draft; it is not a closure record.
 
 ## 3. Owner-confirmed product decisions already recorded
 
@@ -66,7 +66,7 @@ The owner has not set a numeric maximum image count. The implementation must sup
 
 ### 3.4 Owner-approved question library, composition, marks and numbering
 
-The owner approved the complete E7 product-requirements package recorded in §12 of the audit register on 2026-11-30. The controlling decisions include:
+The owner approved the complete E7 product-requirements package recorded in §13 of the audit register on 2026-11-30. The controlling decisions include:
 
 - An open-ended, extensible question-template library with no predetermined maximum type count; the starter catalog contains 90+ representative forms across selection, completion, matching/classification, written/language, problem-solving, image/diagram, geography/history/document analysis, and expression/skills families.
 - Four teacher entry paths: ready-made editable templates, a custom question builder, unrestricted free writing, and the teacher's saved/reusable questions.
@@ -78,7 +78,7 @@ The owner approved the complete E7 product-requirements package recorded in §12
 - Optional manual or automatic numbering, supporting Arabic-Indic and Western digits, Arabic and Latin letters, Roman numerals, hierarchical numbering, continuation across pages, section restarts and separate sub-question styles.
 - Moving or reordering a question must preserve its identity, parent/child relationships, marks and numbering configuration. Displayed numbering is not a persistent identifier.
 
-These are approved product requirements, not evidence of implementation and not approval of a particular schema or detailed algorithm. The full controlling wording and architectural boundaries are in the audit register §12.
+These are approved product requirements, not evidence of implementation and not approval of a particular schema or detailed algorithm. The full controlling wording and architectural boundaries are in the audit register §13.
 
 ## 4. E7 purpose and ownership
 
@@ -399,7 +399,7 @@ E7 functional/specification audit may close only when:
 
 ## 12. Source references
 
-- Audit register, E7 governing rules, owner-approved question-library/marks/numbering requirements: `docs/architecture/PHASE-2_SEVEN_ENGINE_FUNCTIONAL_AUDIT_REGISTER.md`, §§1–3, §10 and §12.
+- Audit register, E7 governing rules, owner-approved question-library/marks/numbering requirements: `docs/architecture/PHASE-2_SEVEN_ENGINE_FUNCTIONAL_AUDIT_REGISTER.md`, §§1–3, §10 and §13.
 - Owner-confirmed exam/test creation and project lifecycle decisions: same register, §10.1.
 - E6 question-image boundary and unresolved count/order ownership: same register, §§9.8–9.9.
 - Current model: `lib/models/exam_document.dart`.
