@@ -1,6 +1,6 @@
 # Phase 2 — Roadmap Correction & Progress Audit
 
-**Date:** 2026-11-19  
+**Date:** 2026-11-30  
 **Branch:** `phase-2-engine-map`  
 **Status:** Working audit; Phase 2 remains open.
 
@@ -616,3 +616,16 @@ OPEN-DAC-03, OPEN-DAC-04, OPEN-DAC-05, OPEN-DAC-06 and OPEN-DAC-07 remain OPEN. 
 **Approval state:** DIR-DC-001 recommendations are PENDING PROJECT-OWNER DISPOSITION. Existing conceptual ownership and E7 product decisions remain approved and are not being re-requested. C-L2-B remains OPEN; Document Core remains OPEN; L1/L2 NOT MET. No implementation or execution authorization.
 
 **Next gate:** obtain the owner's consolidated decisions listed in DIR-DC-001 §12. Round 3 (evidence unification) must not start until Round 2 is dispositioned and documented.
+
+
+## Update — Document Core Round 3 evidence consolidation (2026-11-30)
+
+The project owner approved DIR-DC-001 v0.1 and all eight recommended identity/relationship defaults. The approved design is recorded in `DOCUMENT_IDENTITY_AND_RELATIONSHIP_CONTRACT_PROPOSAL.md` §14. This is conceptual design approval only; DIR-01…DIR-16 remain proof obligations.
+
+Round 3 consolidated C-L2-A…E evidence requirements and reviewed the active production `lib/` write routes. The new record is `PHASE-2_DOCUMENT_CORE_ROUND_3_CLOSURE_EVIDENCE_MATRIX.md`. It inventories new-document creation, editor save, generic PDF import, embedded editable-project PDF replace-content, legacy import and backup restore; records direct Persistence save paths; and maps DAC-01…DAC-32 and DIR-01…DIR-16 to gates and accountable owners.
+
+**Current Document Core disposition:** OPEN; L1 NOT MET; L2 NOT MET; L3 NOT ASSESSABLE AS APPROVED SCOPE. C-L2-A…E remain APPROVED — SCOPE BOUNDARY ONLY and all OPEN. Authored tests remain distinct from executed results; no test/build/migration/runtime result is claimed.
+
+**Next dependency:** obtain owner-specific contracts/attestations and authentic historical samples; close the evidence gaps only when the exact source/contract/run evidence is available. No transition to Command & History before formal Document Core closure.
+
+**Change boundary:** documentation/review only. No code, tests, CI, builds, APK, migrations, database writes, backup/restore operations or runtime/device validation were performed or authorized.
