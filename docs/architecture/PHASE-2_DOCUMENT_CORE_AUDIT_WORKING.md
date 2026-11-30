@@ -3723,3 +3723,38 @@ Do not transition to Command & History yet. Do not mark the four roadmap disposi
 **Status remains:** L1 **NOT MET** / L2 **NOT MET** / L3 **NOT ASSESSABLE AS APPROVED SCOPE**. Document Core **OPEN**.
 
 **Change boundary:** documentation-only consolidation. No application code, schema, tests, CI, APK, migrations, backup/restore operations, runtime behavior or device state was changed or executed.
+
+
+## 51. Owner decision brief issued — pending explicit owner disposition (2026-11-30)
+
+**Purpose:** record the hand-off from the consolidated closure-readiness review (§50) to a concise owner decision artifact. This checkpoint records issuance and traceability only; it does not record or infer an owner decision.
+
+### 51.1 Artifact issued
+
+Created `docs/architecture/PHASE-2_DOCUMENT_CORE_OWNER_DECISION_BRIEF.md` on the active branch.
+
+- Commit: `6b62c95b497ce8996acc4be55a4b6d8e58e4213f`
+- Verified content blob SHA after re-fetch: `0204d7de2f2114af5352900cb8207b8aa6b8f087`
+- The file was re-read after creation; its core checks confirmed the C-L2-A…E decision request, preservation of requirement statuses, explicit non-authorization of implementation/execution, continued Core OPEN status, and no transition to Command & History.
+- The brief is a decision aid and does not replace the requirements specification or the controlling audit records.
+
+### 51.2 Decision boundary presented to the owner
+
+The brief asks for a bounded roadmap-scope disposition:
+
+1. Approve, revise or reject C-L2-A…E as the proposed Core-owned L2 exit-gate decomposition.
+2. Confirm that the twenty DC-L2 criteria remain a cross-system traceability index, not twenty Core-owned deliverables.
+3. Preserve all current v1.2 requirement statuses; any proposed requirement requires its own explicit decision.
+4. Keep unresolved technical contracts and operation-specific policies deferred to their responsible owners and approved release scope.
+
+Approval of this boundary would not close L1/L2, approve detailed technical contracts, promote requirements, or authorize implementation or execution.
+
+### 51.3 Current state and continuation rule
+
+- **Owner disposition:** pending; no approval, rejection or revision is inferred from a general continuation instruction.
+- **Document Core:** OPEN.
+- **Levels:** L1 NOT MET / L2 NOT MET / L3 NOT ASSESSABLE AS APPROVED SCOPE.
+- **Next permitted work:** maintain traceability, identify evidence-backed contradictions or omissions, and prepare affected audit records for an explicit owner decision. Do not manufacture a decision or repeatedly reopen resolved roadmap classifications.
+- **Transition:** do not begin the Command & History audit until Document Core is formally closed and accepted by the owner.
+
+**Change boundary:** documentation-only checkpoint. No application code, database schema, tests, CI, build, APK, migration, restore, runtime or device action was performed.
