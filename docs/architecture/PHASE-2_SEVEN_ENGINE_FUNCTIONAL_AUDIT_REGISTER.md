@@ -6586,3 +6586,13 @@ This approval does not approve detailed technical contracts, promote proposed re
 **Supersession:** Any earlier statement in this register that C-L2-A…E are pending owner disposition is superseded by this explicit decision record. Earlier evidence findings and OPEN/NOT MET outcomes are not superseded.
 
 **Change boundary:** documentation/governance update only; no implementation or execution performed or authorized.
+
+## 21. Document Core evidence fulfillment plan — cross-system reference (2026-11-30)
+
+The owner-approved C-L2-A…E roadmap boundary now has a gate-by-gate evidence fulfillment plan in PHASE-2_DOCUMENT_CORE_EVIDENCE_TRACEABILITY_REGISTER.md §15. The plan preserves the cross-system ownership map in §§19 and 51: Core evidence remains limited to Core-owned document structure, Document/Page identity, document-wide reference integrity, document-schema behavior and final candidate acceptance; E1–E7 and the other shared systems provide their own separately attributed contracts/attestations.
+
+The plan does not convert external-owner evidence into Core deliverables, reopen settled E6/E7 decisions, promote proposed v1.2 requirements, or authorize implementation or verification.
+
+**Disposition:** C-L2-A…E are **APPROVED — SCOPE BOUNDARY ONLY** and remain OPEN pending their own evidence. Document Core remains OPEN (L1 NOT MET; L2 NOT MET; L3 NOT ASSESSABLE AS APPROVED SCOPE). No transition to Command & History.
+
+**Change boundary:** documentation-only cross-reference.
