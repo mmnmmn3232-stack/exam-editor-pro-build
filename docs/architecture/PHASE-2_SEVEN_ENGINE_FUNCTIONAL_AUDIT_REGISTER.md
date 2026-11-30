@@ -5403,3 +5403,80 @@ The next work remains within the **Document Core** track, not a transition to an
 Document Core remains OPEN until its production mutation paths, stable identity/relationship model, legacy/version behavior and shared-system hand-offs are traceable at the required three levels. This checkpoint does not close Core or authorize a new contract.
 
 **Change boundary:** documentation only. No application code, database schema, tests, CI, APK or runtime behavior was changed or executed.
+
+
+---
+
+# 38. Three-Level Roadmap — Completed Audit vs Unknowns (2026-11-30)
+
+**Purpose:** Replace a simple status snapshot with an explicit distinction between (a) work completed at specification/audit level, (b) production behavior evidenced by source inspection, and (c) unknowns or evidence that remain open. This is a roadmap assessment only. It does not approve new contracts, implementation, test execution, CI, schema migration or a change in Phase 2 scope.
+
+## 38.1 Reading rules
+
+- **Specification complete** means the functional scope and its traceability have been reviewed/approved at the stated level. It does not mean production code implements it.
+- **Source-audited** means the current branch's inspected production paths support the stated finding. It is static evidence, not runtime proof.
+- **Authored evidence** means test or acceptance descriptions exist. It is not a passing result.
+- **Unknown** means the available register/source inspection does not establish the fact. Do not fill the gap by assumption.
+- **L1/L2/L3** classify capability completeness. They do not establish implementation order, percentage completion or permission to build.
+
+## 38.2 Seven-engine roadmap
+
+| Engine | L1 audit position | L2 audit position | L3 audit position | Completed audit work | Remaining unknowns / blockers |
+|---|---|---|---|---|---|
+| **E1 — Page & Canvas** | Proposed boundary; production only partial | Proposed boundary; production capabilities largely absent | Proposed future scope; not evidenced | Functional decomposition, ownership boundaries, acceptance outline and preliminary production-source pass. Confirmed page composition, page-local numeric geometry, tabs and basic rendering. | Owner approval of exact L1/L2 split; canonical coordinate unit/origin/precision; production camera, hit testing, selection, move/resize and gesture arbitration; multi-page scene policy; shared Core/Command mutation path; runtime/device evidence. PoCs remain separate. |
+| **E2 — Text** | Proposed boundary; basic plain-text/RTL path present | Proposed boundary; structured/rich text and complete editing foundation absent | Proposed future scope; not evidenced | Functional decomposition, cross-engine boundaries, three owner-approved decisions in §5.8, preliminary source audit. Confirmed plain-string editing, hard-coded RTL question path, whole-question styles and constrained TextPainter measurement. | Owner approval of level split; canonical paragraph direction and mixed bidi policy; TextBlock/TextRun schema and migration; inline formatting; IME/caret/selection acceptance on Android; font resolution/fallback; edit-vs-render metric parity; semantic PDF shaping and extraction. |
+| **E3 — Mathematics & Matrix** | Defined as a functional foundation; not integrated in production | Defined as complete current capability; production evidence insufficient | Defined for Phase 3; future readiness not evidenced | Functional decomposition, completion/acceptance criteria, dependency and risk registers, preliminary source pass. Confirmed standalone TeX input/preview and generic math renderer branch. | Integrated create/open/edit workflow; typed/versioned math and matrix model; matrix-specific production behavior; constrained measurement and pagination; error/diagnostic policy; Core/History/Persistence hand-off; semantic/vector PDF adapter; executed evidence. |
+| **E4 — Geometry** | Defined; only isolated/basic production pieces evidenced | Defined; complete semantic construction foundation not evidenced | Defined; advanced maturity not evidenced | Functional ownership and level boundaries, acceptance specification, dependency/integration matrix, preliminary source pass. Confirmed standalone basic-shape tool and limited generic geometry renderer. | Integrated authoring workflow; stable point/vertex identities; construction graph and constraints; measurements/units; robust intersections and degeneracy rules; semantic hit testing; deterministic vector output; Core/History integration and executed evidence. |
+| **E5 — Chemistry** | Owner-approved; specification audit closed | Owner-approved; specification audit closed | Owner-approved; specification audit closed | Product scope and authority hierarchy, C1–C4 component specifications, F1–F4 traceability, cross-component integration, release-one boundaries, level consistency and evidence-state discipline are recorded. Preliminary production-source reconciliation is also recorded. | Production integration and semantic behavior; reconciliation of each approved requirement with actual editor/runtime path; curriculum coverage evidence; device/offline behavior; preview/output/PDF parity; tests authored/executed and physical/PDF evidence. Specification closure must not be restated as implementation closure. |
+| **E6 — Assets** | Owner-approved; specification audit closed | Owner-approved; specification audit closed | Owner-approved; specification audit closed | Approved ID-based identity/lifecycle direction, storage and file-category decisions, lifecycle invariants, retention/restore boundaries, requirement-to-test traceability and specification audit closure. Production-source reconciliation confirms current app remains path-based. | Production registry and AssetId relations; managed image import and multiple references; lifecycle journaling; deletion/retention/purge concurrency; external permission loss; backup/restore integrity; migration from path-based records; verified crash/recovery evidence. |
+| **E7 — Exam & Question** | Functional decomposition proposed; core typed foundation absent | Functional decomposition proposed; broad release-one capability absent in production | Proposed future maturity; not approved as a final level allocation | Detailed functional audit, owner-confirmed creation and project lifecycle decisions, approved question library/composition/media/marks/numbering product requirements, source-audit addenda, legacy-field trace and grade-integrity requirements. | Owner approval of E7 L1/L2/L3 boundaries; canonical typed Test/Exam and Question/Part model; stable identity/order independent of page coordinates; ordered mixed content blocks and multi-image relations; integer-only grade ownership/totals; numbering implementation; legacy grade semantics/migration; copy/reorder/reflow; Core/E6/History/PDF integration. |
+
+### 38.2.1 Engine-level conclusion
+
+- **Specification-level closure:** E5 and E6 only, within the explicit scope recorded in their sections.
+- **Detailed audit material but not final level approval:** E1–E4 and E7.
+- **Production implementation closure:** none of E1–E7 is established by this register.
+- **Runtime/CI/device evidence:** no new execution evidence is claimed in this audit checkpoint.
+
+## 38.3 Five shared systems — three-level roadmap
+
+The shared-system L1/L2/L3 mapping in §14.7–§14.9 remains a **provisional audit crosswalk**, not owner-approved feature scope.
+
+| Shared system | L1 | L2 | L3 | What is established | What remains unknown/open |
+|---|---|---|---|---|---|
+| **Document Core** | Not met | Not met | Not assessable as approved scope | Generic serializable model; partial document/element identity; SQLite save path; initial lifecycle inventory; FR-01…FR-23 failure/recovery roadmap; requirement-to-source crosswalk. | Complete mutation-source inventory; stable Page/Question/Part identities; typed payload and relationship model; sole validation/acceptance boundary; legacy document migration; revision/snapshot semantics; exact Core L3 scope. |
+| **Command & History** | Not met | Not met | Not assessable as approved scope | Current editor's local state/direct-save behavior and absence of a shared command gateway are source-audited. Required lifecycle touchpoints are mapped. | Command identity and dispatch boundary; preview/commit/cancel; atomic cross-engine mutations; undo/redo and grouping; import/restore integration; history durability and completion semantics; L3 scope. |
+| **Persistence** | Partial | Not met | Not evidenced | SQLite CRUD and database v1→v2 grade-column migration; basic save/reopen test source; current distinction between DB version and document schema version. | Domain migration chain; accepted-state write boundary; atomic document/asset persistence; revisions/CAS; recovery journal; concurrency and failure-injection evidence; L3 reliability criteria. |
+| **Page Flow** | Partial | Not met | Not assessable as approved scope | Existing question-only height measurement and whole-question reflow; known one-segment behavior and oversized-question rejection. | Canonical page-size mapping; logical question/page-fragment identity; cross-engine measurement; typed content flow; fragmentation/continuation; overflow policy; deterministic recovery; L3 scale/performance criteria. |
+| **PDF & Print** | Partial | Not met | Not evidenced | Current raster page capture, A4 PDF generation, embedded project payload and print hand-off; corresponding test source is identified. | Page-specific physical dimensions; canonical semantic renderer; vector/selectable text and font embedding; asset resolution; preview/PDF parity; incomplete-output recovery; physical printer verification and L3 diagnostics/performance. |
+
+## 38.4 Cross-cutting unknowns that block a reliable final roadmap
+
+These are not new requirements or decisions. They are the unresolved facts/dependencies that prevent the roadmap from being called complete:
+
+1. **Canonical mutation route:** the production editor, legacy import and backup restore paths currently reach persistence without a demonstrated shared Core acceptance and Command & History lifecycle.
+2. **Identity graph:** Page identity and canonical Question/Part identity are not first-class in the current generic production model; the relationship between logical content and page fragments is incomplete.
+3. **Order versus presentation:** E7 order must not be inferred from page coordinates, y-position or visible numbering. The canonical source and migration behavior remain to be established.
+4. **Grade truth and legacy semantics:** document-level `grade` is class/grade metadata in the inspected importer; `sideLabelLeft/Right` are legacy display strings, not proven canonical marks. Any remaining `questionGrades` consumers and historical representations require exact trace before migration decisions.
+5. **Asset relation truth:** current backup and editor behavior is path-based; it does not establish the approved AssetId/reference graph or atomic relation lifecycle.
+6. **Page geometry and output:** model dimensions, editor display scaling and fixed-A4 raster export do not yet form one evidenced page-space/output contract.
+7. **Evidence state:** existing tests and PoCs are authored artifacts unless a matching current-branch execution result is recorded. This audit round ran none.
+
+## 38.5 What is complete enough to carry forward
+
+The following work can be treated as established roadmap material, without treating the underlying production capabilities as complete:
+
+- The seven-engine ownership map and the five separate shared-system responsibilities.
+- The common meaning of L1 (minimum integrated), L2 (complete foundation) and L3 (advanced/future), while preserving owner review where level allocations remain proposed.
+- E5 and E6 specification-level closure and their separately recorded production gaps.
+- E7 owner-approved product requirements for Test/Exam creation, question composition, multiple images, optional integer-only marks and optional numbering.
+- The Document Core failure/recovery roadmap FR-01…FR-23 and its open dependency list.
+- The current production-source findings and the explicit separation of production code, PoCs, authored tests and executed evidence.
+
+## 38.6 Next action — remain on the roadmap, do not switch systems
+
+The next audit action is to reconcile **Document Core's remaining roadmap unknowns** against the already-recorded E7 identity/grade requirements, E6 AssetId boundaries, Page Flow fragmentation and Persistence migration findings. The output should be a short dependency/unknown register, not a new Core contract.
+
+Do not begin a separate Command & History, Persistence, Page Flow or PDF & Print audit until the owner has reviewed the consolidated three-level roadmap and decided that the remaining Core unknowns are sufficiently mapped. No implementation, test execution, CI or APK build is authorized by this section.
+
+**Change boundary:** documentation only. No application code, database schema, tests, CI, APK or runtime behavior was changed or executed.
