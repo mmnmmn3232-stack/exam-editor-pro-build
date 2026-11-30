@@ -6607,3 +6607,17 @@ The detailed contract must bind the decision to candidate identity/revision, sch
 **Approval boundary:** architectural principle and responsibility split only. Detailed technical contract, implementation, tests, CI, builds, migrations, restore execution and runtime acceptance remain unauthorized. Document Core remains OPEN (L1 NOT MET; L2 NOT MET; L3 NOT ASSESSABLE AS APPROVED SCOPE). C-L2-A…E remain APPROVED — SCOPE BOUNDARY ONLY and OPEN. No transition to Command & History.
 
 **Change boundary:** documentation/governance only; no implementation or verification performed.
+
+ 
+## 23. Document Admission Contract proposal — E1–E7 ownership impact (2026-11-30)
+
+The proposed Document Core contract is recorded in [DOCUMENT_ADMISSION_CONTRACT_PROPOSAL.md](DOCUMENT_ADMISSION_CONTRACT_PROPOSAL.md), ID DAC-DC-001 v0.1. It assigns Core the coordination and final decision role while requiring E1–E7 validators to retain ownership of their own rules. It explicitly does not require every engine validator to run for every save; applicability must be defined by a versioned, auditable validation policy/ownership manifest.
+
+The proposal preserves the recorded boundaries most relevant to admission:
+- E6 owns assets, AssetId, asset reference registry, and lifecycle.
+- E7 owns semantic question content, block ordering, and question positions.
+- Core consumes owner attestations and does not duplicate their semantics.
+
+The proposal identifies E6 asset staging/promotion/compensation during Backup Restore as an unresolved cross-owner contract. It does not claim validator implementation or integration exists. DAC-01…DAC-26 are specified future proof obligations only; none is claimed authored or executed here.
+
+DAC-DC-001 remains PROPOSED FOR OWNER REVIEW. No E1–E7 implementation scope, sequencing, or phase baseline is changed. Document Core remains OPEN and all existing scope/evidence dispositions remain unchanged.
