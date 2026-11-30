@@ -6564,3 +6564,25 @@ The seven functional engines remain exactly E1–E7. The five shared systems rem
 - No code, schema, tests, CI, build, APK, migration, backup/restore, runtime/device/PDF/print acceptance was changed or executed.
 
 **Change boundary:** documentation-only cross-system ownership reconciliation and wording clarification.
+
+
+# 20. Document Core gate-boundary owner decision — 2026-11-30
+
+**Decision authority:** Project owner, Muhammad Abdulhakim Al-Awlaki (محمد عبدالحكيم العولقي).  
+**Decision:** **APPROVED — SCOPE BOUNDARY ONLY** for C-L2-A…E.
+
+The project owner has explicitly approved the five-gate Document Core L2 decomposition as a roadmap/scope boundary. The approved split is the one already reconciled in §19.2, read with the controlling engine/shared-system classification and the owner-approved E6/E7 decisions. This approval does not modify the conceptual responsibility map in §19.2 or transfer any domain responsibility.
+
+**Current governance interpretation:**
+- C-L2-A…E: **APPROVED — SCOPE BOUNDARY ONLY**.
+- Evidence/closure state for every gate: **OPEN / NOT MET or NOT VERIFIED as recorded in the companion evidence register**.
+- Document Core: **OPEN**; L1 **NOT MET**; L2 **NOT MET**; L3 **NOT ASSESSABLE AS APPROVED SCOPE**.
+- E6 and E7 previously approved boundaries remain preserved; no re-approval is requested.
+- The twenty DC-L2 criteria remain a cross-system traceability index, not twenty Core-owned deliverables.
+- The five shared systems remain distinct from engines E1–E7.
+
+This approval does not approve detailed technical contracts, promote proposed requirements, close Document Core or any gate, authorize implementation/execution, or permit transition to Command & History. Code/schema changes, tests, CI, builds, APKs, migrations, backup/restore, runtime/device and PDF/print acceptance remain outside this authorization.
+
+**Supersession:** Any earlier statement in this register that C-L2-A…E are pending owner disposition is superseded by this explicit decision record. Earlier evidence findings and OPEN/NOT MET outcomes are not superseded.
+
+**Change boundary:** documentation/governance update only; no implementation or execution performed or authorized.
