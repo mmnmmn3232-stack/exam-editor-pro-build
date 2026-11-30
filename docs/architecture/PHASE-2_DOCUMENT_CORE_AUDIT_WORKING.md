@@ -2269,3 +2269,108 @@ These counts classify the twenty rows by their principal blocker; they are not c
 6. **Document Core L2 remains OPEN / NOT CLOSED.** The next work is to verify whether each row is necessary for the approved Core L2 scope, identify the minimum owner contract needed, and obtain explicit owner dispositions for proposed scope. No implementation or test execution follows from this audit normalization.
 
 **Round boundary:** repository-document reconciliation and documentation only. No application code, schema, tests, CI, APK or runtime behavior was changed or executed.
+
+
+---
+
+## 33. L2 minimum-scope boundary — Core exit gates vs external dependencies (2026-11-30)
+
+**Purpose:** Derive the minimum defensible Document Core L2 boundary from the dedicated Core audit §§2–4, the normalized twenty-row register in §32, and the owner boundaries reconciled in §31. This section is a scope analysis, not an approval of L2 scope or a change to the owner-approved E6/E7 requirements.
+
+### 33.1 Scope rule
+
+A criterion belongs to the **Document Core exit gate** only to the extent that it tests a responsibility owned by Core: canonical document-state admission, document-owned identity/relationships, document-wide invariants, schema interpretation, non-destructive compatibility and final accept/reject behavior.
+
+A criterion belongs to an **external dependency gate** when the implementation or decision is owned by E1–E7 or a shared system. Core may require a valid owner contract and verify the resulting document-level invariants, but must not implement that owner's behavior or claim its completion.
+
+A criterion may therefore have two separate sub-results:
+- **Core sub-result:** Core's own contract and boundary are present and evidenced.
+- **Owner/dependency sub-result:** the external contract and its integration are present and evidenced.
+
+Do not collapse these into one “Core failed” result.
+
+### 33.2 Minimum Core L2 exit-gate proposal
+
+| Core gate | Derived minimum capability | Source criteria | Required evidence owned by Core | Exclusions / dependency |
+|---|---|---|---|---|
+| **C-L2-A — Canonical document envelope and admission** | A versioned canonical document envelope with explicit supported schema/version and a single validation/acceptance boundary. Unknown/malformed data must be rejected or preserved through an explicit compatibility path, never silently fabricated. | DC-L2-01, 07, 12, 14 | Canonical model/envelope contract; supported-version policy; central validator; acceptance result contract; malformed/unknown-version negative cases; all mutation entry points shown to pass through acceptance. | E2–E7 define typed payload meaning. Core does not own their internal schemas or domain validators. Snapshot/revision mechanics must be coordinated with Command & History. |
+| **C-L2-B — Document-owned identity and relationship integrity** | Stable identity for Core-owned document entities and document-wide uniqueness/reference checks. External IDs are treated as opaque owner-issued references with explicit owner contracts. | DC-L2-02, 03, 04, 05, 06, 07, 08, 09, 11 | Entity ownership register; identity uniqueness rules for Core-owned entities; cross-page/document graph validator; dangling/duplicate/collision rejection; accepted relationship graph. | Page identity awaits Core/E1 disposition; Question/Part/Grade IDs and semantics belong to E7; AssetId belongs to E6; fragment creation belongs to Page Flow; Core validates only graph integrity and continuity. |
+| **C-L2-C — Deterministic serialization and non-destructive schema evolution** | Canonical serialization/deserialization for approved current entities, explicit document-schema versions, and safe older/newer/unknown-version behavior. | DC-L2-01, 12, 13 | Schema-version dispatch; deterministic mapping for supported versions; preservation/diagnostic behavior for unsupported fields/versions; migration reports; failure leaves source intact. | Persistence owns DB schema and transaction mechanics; E2–E7/E6 own payload/resource migrations. No coordinate-unit conversion until E1/P1–P3 decisions. |
+| **C-L2-D — Legacy compatibility and source preservation** | Read and preserve actual legacy document records required by approved REQ-DATA-005 and REQ-LEGACY-001/002/004; any conversion must be explicit, traceable and recoverable. | DC-L2-12, 13 | Authentic historical corpus; source-to-target field mapping; legacy function trace; non-regression matrix; exact preservation/round-trip rules; failure/recovery evidence. | REQ-LEGACY-003 gradual migration remains proposed. Synthetic fixtures are supplemental only. Persistence and E6 own database/asset restoration mechanics. |
+| **C-L2-E — Candidate-state validation and final acceptance** | All create/edit/import/restore/duplicate/reorder/delete/reflow candidates enter one Core validation and accept/reject boundary before becoming canonical persisted state. | DC-L2-07, 10, 11, 14, 15, 16, 17, 18 | Call-graph/source trace for every candidate-producing entry point; validator outcomes; rejected candidate leaves prior canonical state unchanged; explicit acceptance payload/version. | Command & History owns command routing and undo/redo; Persistence owns durable commit; E6 owns asset staging/lifecycle; Page Flow owns pagination; E7 owns semantic mutation policy. Cross-resource atomicity is not a Core implementation duty. |
+
+**Interpretation:** C-L2-A…E are the proposed minimum Core exit gates derived from the existing Core responsibility statement. They do not make every row of the twenty-criterion framework a Core-owned feature. The Core owner must approve this decomposition before it becomes the binding L2 acceptance checklist.
+
+### 33.3 External dependency gates — required for end-to-end document lifecycle, not Core-owned implementation
+
+| Dependency gate | Required owner deliverable | Related criteria | What Core may verify | What Core must not own |
+|---|---|---|---|---|
+| **D-E1 — Page-space contract** | Approved page identity/page-space contract: origin, axes, unit/profile, precision, bounds and legacy behavior. | 02, 05, 16, 19 | That persisted page metadata is structurally valid and that references resolve. | Coordinate transforms, camera, gestures, geometry interpretation or physical PDF mapping. |
+| **D-E6 — Managed assets** | Accepted E6 contract integration: stable AssetId references, staged writes, integrity verification, backup/restore, reference protection and retention lifecycle. | 08, 10, 11, 15, 17, 18, 19 | That document references point to valid owner-issued assets and no dangling references remain. | File bytes/paths, registry/catalog, asset storage, trash, retention, garbage collection or filesystem journal. |
+| **D-E7 — Exam/question domain** | Approved detailed Question/Part/content/fragment/grade/numbering contracts and operation semantics consistent with owner-approved product behavior. | 03, 04, 05, 06, 09, 10, 11, 16, 18, 19 | Uniqueness and validity of external references, document graph closure and preservation of identity across accepted candidate states. | Question hierarchy meaning, grade calculation/distribution, numbering policy, semantic delete/cascade rules or continuation semantics. |
+| **D-CH — Command & History** | Command lifecycle, candidate construction, acceptance hand-off, undo/redo and failure compensation contract. | 10, 11, 14, 15, 17, 18 | That candidate state is validated before Core acceptance and accepted-state version/revision is coherent. | Command dispatch, history stack, inverse commands, undo retention or cross-system compensation implementation. |
+| **D-P — Persistence** | Accepted-state storage contract, document/database migrations, transactional writes and crash recovery. | 12, 13, 15, 17, 18, 20 | That only Core-accepted state is eligible for durable persistence and schema/version metadata is coherent. | SQLite transaction manager, DB schema migration, file/database atomic commit or backup journal. |
+| **D-PF — Page Flow** | Cross-engine measurement/placement/reflow/fragmentation contract and stable continuation mapping. | 05, 06, 10, 11, 16, 19 | That resulting candidate retains semantic IDs/references and has no duplicate or orphaned document relationships. | Pagination, line breaking, placement, fragment creation or layout optimization. |
+| **D-PDF — PDF & Print** | Output source contract, page mapping, rendering fidelity, export/print and compatibility behavior. | 13, 17, 19, 20 | That export consumes a known accepted document snapshot/version where the integration boundary is defined. | PDF composition, fonts, text shaping, vector/raster rendering, MediaBox, printer behavior or output fidelity. |
+| **D-E2–E5 — Typed content owners** | Versioned typed payload schemas and owner validators for text, math, geometry and chemistry. | 01, 07, 12, 13, 16, 19 | Envelope/version admission and document-level relationship integrity. | Text/math/geometry/chemistry semantics, metrics or domain-specific validation. |
+
+### 33.4 Criteria classification for scope accounting
+
+| Criteria | Core exit-gate coverage | External dependency coverage | Classification |
+|---|---|---|---|
+| 01 | Envelope/version admission only | Typed payload schemas E2–E7 | **Split** |
+| 02 | Core page identity only after owner decision | E1 page-space semantics | **Split / decision pending** |
+| 03 | Uniqueness/reference integrity only | E7 Question identity/schema | **Split** |
+| 04 | Reference integrity only | E7 Part hierarchy/schema | **Split** |
+| 05 | Verify accepted identity/reference continuity | E7 continuation semantics + Page Flow fragmentation | **Dependency-led** |
+| 06 | Document/page relationship integrity only | E7 semantic order + E1 z-order + Page Flow placement | **Split** |
+| 07 | Central document graph validator | Every owner defines reference semantics | **Core-owned with owner inputs** |
+| 08 | Validate AssetId references only | E6 registry, bytes, lifecycle | **Dependency-led** |
+| 09 | Validate Grade owner references only | E7 grade schema/calculation; Persistence storage | **Dependency-led** |
+| 10 | Validate candidate graph at acceptance | Adapter, Command & History, E6, Persistence | **Dependency-led** |
+| 11 | Validate completed mapping graph/collisions | Operation-specific ID mapping by E6/E7/Core entity owners | **Split / policy pending** |
+| 12 | Document schema dispatch and adapters | DB and payload/resource migrations by Persistence/E6/E2–E7 | **Split** |
+| 13 | Core legacy mapping/preservation | Authentic DB/asset restoration and owner payload compatibility | **Split** |
+| 14 | Accepted-state contract only | Immutable revisions/history in Command & History | **Split / interface pending** |
+| 15 | Acceptance precondition only | Atomic commands, DB/filesystem recovery | **Dependency-led** |
+| 16 | Identity/reference validation after flow | Page Flow placement/fragmentation and E1/E2–E7 inputs | **Dependency-led** |
+| 17 | Validate restored candidate before acceptance | E6 staging + Persistence recovery + Command compensation | **Dependency-led** |
+| 18 | Reject dangling references | E7 semantic deletion + E6 asset retention + history undo | **Split** |
+| 19 | Supply accepted canonical state/version | E1–E7 output data + PDF & Print rendering | **Dependency-led** |
+| 20 | Evidence that Core gate passed only | Program-wide release gate across all owners | **Not a Core-only criterion** |
+
+### 33.5 Minimum evidence package required to close Core L2
+
+The Core L2 closure package should be limited to evidence that proves C-L2-A…E, with owner contracts attached as dependencies:
+
+1. **Authority and scope:** owner-approved Core entity set, L2 allocation and responsibility matrix; no proposed requirement silently promoted.
+2. **Canonical contract:** versioned envelope and canonical entity/relationship definitions for Core-owned data; explicit opaque-reference rules for E1–E7/E6 IDs.
+3. **Admission:** one Core validator/acceptance boundary and a complete trace of every state-producing path through it.
+4. **Integrity:** positive and negative cases for duplicate Core IDs, duplicate external references where prohibited, missing/dangling references, invalid ownership, malformed values and unsupported typed payload versions.
+5. **Serialization/migration:** deterministic supported-version round-trips, older/newer/unknown-version policy, and migration reports with source preservation.
+6. **Legacy:** authentic historical SQLite/document_json/backup corpus and traceability to approved legacy functions; synthetic fixtures alone cannot close this gate.
+7. **Cross-system hand-off:** documented interfaces to Command & History and Persistence, and owner evidence from E1–E7/E6 where their IDs or payloads enter the document graph.
+8. **Execution evidence:** authored tests plus later authorized executed CI/device evidence. No test is marked passed based only on source existence.
+
+The end-to-end lifecycle gate remains separate and requires the shared-system owners and all applicable engines; it cannot be satisfied by Core's own closure alone.
+
+### 33.6 Explicit unresolved decisions — preserved, not inferred
+
+- Owner approval of the Core L2 exit gates C-L2-A…E and the scope crosswalk in §33.4.
+- Final Core-owned entity set: especially Page identity and whether Style/Template/Font are entities, metadata or external references.
+- E1 page-space decisions P1–P8; P3 only preserves legacy values and does not authorize coordinate migration.
+- E7 detailed canonical Question/Part/content/fragment/grade/numbering schema and operation-specific copy/delete semantics.
+- The exact accepted-state/snapshot/revision interface between Core, Command & History and Persistence.
+- Unknown typed payload behavior: preserve opaque bytes/fields where safe, or reject with a non-destructive diagnostic; the policy must be explicit per owner schema.
+- Operation-specific ID/reference/grade mapping for duplicate, import-as-new, restore-as-copy, replace and append/insert.
+- Authentic historical records and asset bundles required to verify approved legacy compatibility.
+- Whether the twenty criteria remain the final Core L2 checklist or only a cross-system lifecycle traceability index.
+
+### 33.7 Disposition
+
+- The twenty criteria are retained as a **cross-system traceability index**, not twenty Core-owned deliverables.
+- C-L2-A…E are a **proposed minimum Core L2 exit-gate decomposition** derived from the existing Core responsibility boundary.
+- D-E1, D-E6, D-E7, D-CH, D-P, D-PF, D-PDF and D-E2–E5 remain external owner dependencies.
+- No proposed requirement, Core entity set, shared-system scope, interface, migration or implementation order is approved by this section.
+- Document Core L2 remains **OPEN / NOT CLOSED** until the owner decisions and evidence package are complete.
+- No application code, database schema, test, CI workflow, APK or runtime behavior was changed or executed in this round.
