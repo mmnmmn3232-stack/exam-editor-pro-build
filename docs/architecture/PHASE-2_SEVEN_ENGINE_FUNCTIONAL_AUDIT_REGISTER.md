@@ -4175,3 +4175,41 @@ Moving a question must not break its child relationships, marks, identity or num
 These requirements are owner-approved product direction and must be incorporated into the E7 audit, requirement-to-test traceability, engine contracts and acceptance-test plan. They do **not** mean E7's functional audit is complete, do not approve a particular schema or library implementation, and do not authorize production code, dependency adoption, schema migration or release.
 
 E7 remains **DRAFT / audit in progress** until its responsibilities, exclusions, Level 1/2/3 boundaries, dependencies, acceptance tests and evidence are reviewed under the register's standard method and explicitly closed. The three capability levels must not be inferred or approved from this product-requirements section.
+
+
+## 4.8 E1 source-to-requirement evidence — preliminary pass (2026-11-30)
+
+**Scope of this pass:** read-only inspection of the production editor page, page/document model, the standalone editor tools page, and the canvas-related PoC tests. No tests were executed and no production code was changed. E1 remains **OPEN**; this is not an E1 closure review.
+
+| E1 requirement | Source evidence | Current classification |
+|---|---|---|
+| Finite page presentation | `ExamEditorPage` lays out an A4-sized page surface using a `Stack`, `Positioned` elements and a `RepaintBoundary`. | **Partially implemented** — a fixed single-page viewport surface exists. |
+| Page-local element geometry | `ExamElement` stores x/y/width/height; render placement multiplies these values by a display scale. | **Partially implemented** — page-space-like coordinates exist, but the approved unit/origin/precision contract and full transform service are not evidenced. |
+| Multi-page navigation | The editor stores a list of pages and exposes page tabs; page add/delete is supported with a current hard limit of three pages. | **Partially implemented** — page navigation exists, but not a general multi-page scene/workspace or virtualization policy. |
+| Viewport camera: pan/zoom/focal zoom | The inspected editor page uses a vertically scrolling view and a scale derived from available width. No persistent camera state, pan gesture, focal zoom, centering or camera bounds controller was found in the production editor path. | **Not implemented in inspected production path** |
+| Hit testing and selection | Each positioned element is wrapped in a `GestureDetector` with a child only; no tap/selection callbacks or selected-element state are wired there. | **Not implemented in inspected production path** |
+| Generic move/resize | The same production `GestureDetector` has no drag/resize callbacks, handles or transform commit path. Element coordinates are rendered but not interactively transformed there. | **Not implemented in inspected production path** |
+| Gesture arbitration | No production interaction router or explicit ownership arbitration among text, page, geometry and canvas gestures was found in the inspected editor path. | **Not implemented / not evidenced** |
+| Scene rendering and overlays | Page background/template, watermark and positioned elements are rendered. No separate selection/transform overlay layer is present in the inspected page. | **Partially implemented** — basic scene composition only. |
+| Shared document/change authority | Editor mutations use local `setState` and call `_save()`/SQLite; the audited path does not show a Document Core acceptance boundary or Command & History commit contract. | **Not implemented in inspected path** |
+| Multi-select, marquee, z-order, lock, snapping, guides, culling, accessibility and cache invalidation | No corresponding production E1 feature path was identified in the inspected editor source. | **Not implemented / not evidenced** |
+
+### 4.8.1 PoC evidence must remain separate
+
+The branch contains several `test/engine_poc/canvas_*_poc_test.dart` files covering isolated coordinate transforms, hit testing, pointer/drag accumulation, selection/resize handles, snapping and viewport ideas. For example, `canvas_gesture_poc_test.dart` explicitly describes itself as a widget-level canvas prototype and tests a standalone prototype widget. These files are **PoC/test scaffolding**, not the production `ExamEditorPage` interaction layer.
+
+The presence of these PoCs supports the conclusion that individual E1 concepts have been explored. It does not establish that the production editor imports, invokes or integrates them, nor that E1 acceptance criteria are implemented. Their authored assertions have not been executed in this audit.
+
+### 4.8.2 Standalone tool page boundary
+
+`lib/features/editor/exam_tools_page.dart` contains a local geometry drawing surface with draw/move/resize behavior, alongside math, chemistry and matrix authoring widgets. It is a specialized tool page and its geometry state is serialized into a geometry payload or returned as a captured image. It is not the page-wide generic canvas interaction system described by E1. Its existence must not be counted as production E1 selection/move/resize for arbitrary document elements.
+
+### 4.8.3 Current E1 disposition
+
+- **Confirmed present:** A4 page composition, page-local element coordinates, basic positioned rendering, page tabs, page add/delete, and raster capture boundary.
+- **Partially present:** basic scene rendering and multi-page navigation.
+- **Not evidenced in the inspected production editor path:** camera pan/zoom, selection, generic drag/move/resize, transform handles, hit testing, gesture arbitration, multi-selection, snapping/guides, z-order controls, locks, viewport culling and accessibility alternatives.
+- **PoC only:** coordinate conversion, canvas drag/selection prototypes, transform/resize/snap experiments.
+- **Architecture gap:** the current editor mutates local page state and persists it directly; the E1 specification requires changes to pass through shared document/change authority and a commit/cancel lifecycle.
+
+This is a preliminary source-to-requirement pass. It does not settle coordinate origin/unit/precision, legacy compatibility, PDF mapping, or the E1/E2/E4/E6/E7/Document Core integration contracts. Those remain open for the complete Phase 2 cross-engine audit.
