@@ -369,3 +369,100 @@ Document Core cannot be declared closed until all applicable items are satisfied
 **Actions deliberately not performed:** no application code edits, no test execution, no CI run, no APK build, no migration or data modification.
 
 **Next pass:** exhaustive source-tree search and trace of every construction, deserialization, mutation, save, import, restore and delete path; then inspect the complete database/version lifecycle and reconcile findings against the controlling comprehensive register.
+
+
+---
+
+## 14. Pass 2 — exhaustive production-source call-site scan (2026-11-30)
+
+**Scope:** All 19 tracked Dart files under `lib/` on `phase-2-engine-map` were fetched and searched for document/page/element constructors and deserializers, database save/read/delete calls, raw exam-table writes, schema-version fields, question grouping/fragment metadata and grade-side fields. This is static source inspection only.
+
+### 14.1 Complete production document lifecycle trace — current scan
+
+| Lifecycle | Exact source path / method | Observed state transition | Core acceptance evidenced? | Persistence |
+|---|---|---|---|---|
+| New exam construction | `lib/features/exams/exam_home_page.dart` — `_create()` | Constructs a new generic `ExamDocument` | No | Direct `ExamDatabase.instance.save(doc)` |
+| PDF import placeholder | `lib/features/exams/exam_home_page.dart` — `_uploadFile()` | Constructs an empty document passed to editor with `startWithPdfImport: true` | No | No immediate save in this method; editor import/save path must be traced |
+| Editor candidate construction | `lib/features/editor/exam_editor_page.dart` — `_document()` | Rebuilds document from original metadata plus current title/subject, `_pages` and `_sheetSettings` | No | Consumed by editor `_save()` |
+| Editor save | `lib/features/editor/exam_editor_page.dart` — `_save()` | Calls database save with `_document()`; queued saves can recursively run after current save | No | Direct `ExamDatabase.instance.save(...)` |
+| Legacy import | `lib/data/legacy_import_service.dart` — `pickAndImport()` | Converts legacy question records into generic elements/pages, creates a document with ID `legacy-$legacyId` | No | Direct database save |
+| Backup restore | `lib/data/backup_service.dart` — `importBackup()` | Decodes backup, writes referenced image/PDF/logo bytes to managed directories, rewrites paths, deserializes document | No | Direct database save after file writes |
+| Embedded PDF project restore | `lib/features/editor/exam_editor_page.dart` — `_restoreEmbeddedProject()` | Reads embedded project JSON/assets from PDF attachment, writes restored asset files, then returns `ExamDocument.fromMap(documentMap)` | No | Caller hand-off still requires tracing; this method itself returns a candidate |
+| Database read | `lib/data/exam_database.dart` — `all()` | Queries rows ordered by `created_at DESC`, maps each row through `ExamDocument.fromMap` | No post-load Core validation evidenced | SQLite read |
+| Database write gateway | `lib/data/exam_database.dart` — `save()` | Calls `document.toMap()` and SQLite `insert` with `ConflictAlgorithm.replace` | No; this is a persistence gateway, not semantic acceptance | SQLite insert/replace |
+| Database delete API | `lib/data/exam_database.dart` — `delete(id)` | Deletes row by ID | No | SQLite delete; no caller found in the scanned `lib/` files |
+
+### 14.2 Construction and deserialization inventory
+
+**ExamDocument construction sites found:**
+- `lib/features/exams/exam_home_page.dart` — `_create()`.
+- `lib/features/exams/exam_home_page.dart` — `_uploadFile()`.
+- `lib/features/editor/exam_editor_page.dart` — `_document()` (candidate snapshot for save).
+- `lib/data/legacy_import_service.dart` — legacy conversion.
+- The constructor and factory implementation in `lib/models/exam_document.dart`.
+
+**ExamDocument deserialization sites found:**
+- `lib/models/exam_document.dart` — `ExamDocument.fromMap` implementation.
+- `lib/data/exam_database.dart` — `all()`.
+- `lib/data/backup_service.dart` — backup restore.
+- `lib/features/editor/exam_editor_page.dart` — embedded PDF project restore.
+
+**Page/element mutation and construction paths found:**
+- `lib/features/editor/exam_editor_page.dart`: generic add, PDF page raster import, PDF background element creation, question logical grouping, question editing/rebuild, page reflow, question deletion, page addition and page replacement.
+- `lib/data/legacy_import_service.dart`: legacy question-to-element conversion and page grouping.
+- `lib/models/exam_document.dart`: page/element serialization and deserialization.
+
+No separate production typed Document Core model or validator was identified in the scanned `lib/` files. This is a bounded source-tree finding, not proof about generated files or untracked code.
+
+### 14.3 Question identity and grade-side revalidation
+
+The scan found no production symbol named `questionGrades` in the tracked `lib/` files.
+
+The current question representation is still `ExamElement`:
+- Logical grouping uses `questionGroupId ?? id`.
+- Visual fragments use `segmentIndex` and `segmentCount`.
+- `_logicalQuestions()` groups question elements by that group key and orders groups using Y position.
+- Fragment order is reconstructed by sorting `segmentIndex`.
+- `sideLabelRight` and `sideLabelLeft` are stored as strings on each visual element and serialized in the generic element map.
+
+**New-question path revalidation:** `_add('question')` first inserts a blank question element into the current page through `_setElements()`, then calls `_edit(element)`. The normal `_edit()` path therefore finds that question in `_logicalQuestions()` and replaces the matching group while copying both `result.sideLabelRight` and `result.sideLabelLeft`. The separate fallback branch used when no matching group is found does not copy those side labels. Based on the traced normal add flow, the earlier suspected creation-time loss is **not confirmed for the ordinary UI path**. The fallback branch remains a defensive-path question for further review; no defect should be declared without a reachable scenario or test.
+
+**Reorder/grade ownership:** this scan did not find a separate `questionGrades` map. The side labels travel on the generic `ExamElement` objects through the observed logical-question reconstruction and segment rebuild paths. This reduces support for the earlier index-map hypothesis but does not prove canonical mark ownership: side-label semantics are not typed, there is no independent logical Question entity, and the behavior across every page/reflow/import/legacy scenario still requires a full path trace and tests.
+
+### 14.4 Persistence and versioning findings
+
+- The only production SQLite table write found in the scanned `lib/` tree is `ExamDatabase.save()`, implemented with `insert(... ConflictAlgorithm.replace)`.
+- Direct callers found: editor `_save()`, home `_create()`, legacy import, and backup restore.
+- `ExamDatabase.delete()` exists but no production caller was found in the scanned `lib/` files.
+- `ExamDatabase.all()` is the only document-list read found in the scan; it deserializes without a separate Core validation call.
+- Database schema version is 2. Its visible upgrade from version 1 adds only the `grade` column.
+- Document `schemaVersion` defaults to 1 and is copied unchanged by editor `_document()`; `toMap()` writes it to the row-level `schema_version` column.
+- `document_json` contains pages and sheet settings, but no nested document-schema envelope/version dispatch was found in the model.
+- These are separate version scopes. The current source does not demonstrate a coordinated document JSON migration chain.
+
+### 14.5 Restore atomicity observation
+
+Backup restore writes extracted image/PDF/logo files before it calls `ExamDocument.fromMap` and `ExamDatabase.save`. The inspected method has no encompassing transaction or compensating cleanup for already-written files if a later asset decode, document deserialization or database save fails. This creates a source-level partial-restore/orphan-file risk. It is not a runtime-confirmed failure; execution and recovery behavior remain untested.
+
+Embedded PDF project restore also writes asset files before returning the reconstructed document. The caller path and failure cleanup must be traced in the next pass.
+
+### 14.6 Pass 2 disposition
+
+**Confirmed:**
+- The production model remains generic and serialization-oriented.
+- Direct document writes are concentrated behind `ExamDatabase.save()`, but multiple caller paths invoke that persistence method without a Core acceptance step.
+- Backup restore and legacy import are independent document ingestion paths.
+- The database and document version fields have different scopes; no document JSON migration dispatch is visible in the inspected model.
+- The ordinary new-question UI flow appears to preserve both side labels through the matching logical-group branch; the earlier possible mark-loss defect is not confirmed by this source trace.
+- No production `questionGrades` symbol was found in the scanned `lib/` files.
+
+**Still open:**
+- Embedded PDF restore caller and subsequent state/save behavior.
+- Full import failure cleanup and backup restore idempotence.
+- Exact semantics of side labels versus the approved integer-only grading model.
+- Whether question grouping/fragment IDs remain stable through every page/reflow/legacy path.
+- Full scan of test sources and exact test-to-production traceability.
+- Whether any non-Dart/generated platform code writes or mutates document records.
+- Authentic legacy DB compatibility and migration behavior.
+
+**Next pass:** trace the complete embedded-PDF caller path and all editor mutation routes, inspect every test source for actual Core invariants versus serialization-only checks, and reconcile the current findings into the concise §14.1 summary of the comprehensive register. No application code or tests were changed or executed.
