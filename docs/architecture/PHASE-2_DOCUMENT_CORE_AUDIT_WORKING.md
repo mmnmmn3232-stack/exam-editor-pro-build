@@ -45,9 +45,9 @@ The audit must establish, from the current branch:
 
 - Canonical document identity and document metadata.
 - Canonical page collection and stable page identity.
-- Canonical element/content references and typed payload envelopes.
-- Document-wide invariants and cross-page/reference integrity.
-- Stable logical identities and relationships required by domain objects.
+- Document-level references to owner-issued domain identities and typed payload envelopes, without minting or redefining those identities.
+- Document-wide invariants and cross-page/reference integrity across Core-owned structure and externally owned references.
+- Stable identity for Core-owned objects only (Document and Page); validate, but do not own, E1–E7 identities and semantic relationships.
 - The single final validation/acceptance boundary for document mutations.
 - Compatibility interpretation and document-schema migration hand-off.
 - Accepted immutable or safely isolated document snapshots handed to Command & History and Persistence.
@@ -3983,3 +3983,26 @@ The earlier §50 audit's pending owner-confirmation status is superseded by expl
 - C-L2-A…E remain proposed pending owner disposition. No transition to Command & History.
 
 **Change boundary:** documentation-only reconciliation. No code, tests, CI, build, APK, migration, runtime/device or output acceptance was changed or executed.
+
+
+## 59. Final C-L2-A…E ownership-boundary review — 2026-11-30
+
+**Scope:** final read-only comparison of the proposed Core gate decomposition against the owner-approved conceptual map in the seven-engine register §51 and the cross-system reconciliation in §19. The detailed evidence split is recorded in the companion traceability register §12.
+
+### 59.1 Gate-by-gate result
+
+- **C-L2-A — Canonical envelope and admission:** remains Core-owned for document envelope/version interpretation, document-level invariants and the single accept/reject result. E2–E7 retain payload meaning and domain validation; producers retain candidate construction; Command & History retains command orchestration; Persistence retains durable commit. The proof that only accepted state is committed is an integration hand-off proof, not transfer of commit ownership to Core.
+- **C-L2-B — Identity and relationship integrity:** Core identity ownership is limited to Document and Page identity/order and document-wide graph integrity. E1/E2–E5/E6/E7 retain their respective domain identities and semantics. In particular, E7 owns Question/Part identity and semantic relations; E6 owns AssetId and normalized asset-reference records; Page Flow owns page-bound fragments. Core validates references and consistency without issuing or redefining those identities.
+- **C-L2-C — Serialization and schema evolution:** Core owns serialization and version interpretation for Core-owned document structure. Persistence owns SQLite/database schema, transactions and durable recovery; E2–E7/E6 own their typed-payload/resource migration. Round-trip or DB migration evidence must not be substituted for document-schema migration evidence.
+- **C-L2-D — Legacy compatibility and source preservation:** Core evidence is limited to mapping/preservation and validation of document-owned fields and relationships, plus a bounded statement of supported document inputs. Authentic DB/backup acquisition and DB migration belong to Persistence; asset restoration belongs to E6; domain payload interpretation belongs to the relevant engine. Integrated historical read/restore results require those owners' attestations and are not Core-only deliverables.
+- **C-L2-E — Candidate validation and final acceptance:** Core owns the final document-level accept/reject decision and evidence that candidate state reaches that decision. Producers/orchestrators own operation semantics and candidate construction; Command & History owns command/history lifecycle; Persistence owns commit/recovery; E6 owns resource staging/integrity; Page Flow owns pagination/fragments; E7 owns semantic question operations. Route tracing is a cross-owner integration proof, not an ownership transfer.
+
+### 59.2 Findings and disposition
+
+1. The five gate purposes and accountable Core role remain valid as a **proposed** decomposition; no gate is newly approved by this review.
+2. The broad wording in §2.1 about Core owning stable logical identities/relationships has been narrowed to Core-owned Document/Page identity and validation of owner-issued domain references. This aligns the working boundary with the approved §51 map.
+3. Evidence spanning historical restore, resource recovery, canonical commit or operation orchestration must be split by owner. The companion register §12 makes explicit which evidence is Core-owned and which is an external attestation/integration dependency.
+4. The owner-approved E6 principles and E7 product decisions remain preserved. Their technical realization and production integration evidence remain separate; they are not reopened here.
+5. C-L2-A…E remain **PENDING** explicit project-owner disposition. Document Core remains **OPEN**: L1 **NOT MET** / L2 **NOT MET** / L3 **NOT ASSESSABLE AS APPROVED SCOPE**. No transition to Command & History.
+
+**Change boundary:** documentation-only boundary clarification and traceability. No application code, schema, tests, CI, build, APK, migration, backup/restore, runtime/device or PDF/print acceptance was changed or executed.
