@@ -560,3 +560,25 @@ This is a recorded CI failure, not a test failure diagnosis; the step log was no
 8. No transition to Command & History is permitted by this inventory.
 
 **Change boundary:** documentation-only evidence inventory. No application code, schema, test, CI workflow or runtime behavior was changed. No tests, CI, build, APK, migration, backup/restore, device, PDF or print acceptance was initiated by this review.
+
+
+## 18. Admission authority decision and evidence obligations — 2026-11-30
+
+Owner-approved architecture decision **DC-ADM-001** is recorded in [PHASE-2_DOCUMENT_CORE_ADMISSION_AUTHORITY_DECISION.md](PHASE-2_DOCUMENT_CORE_ADMISSION_AUTHORITY_DECISION.md). The decision is the approved target principle, not implementation evidence.
+
+| Evidence obligation | Required proof | Current state |
+|---|---|---|
+| Central admission authority | One Core-owned final accept/reject decision boundary | OPEN — implementation not evidenced by this decision |
+| Owner validator boundaries | E1–E7 attest only to rules within their ownership | OPEN — integration/attestations not established |
+| Producer coverage | New document, editor save/mutation, Legacy Import and Backup Restore all submit candidates to Core | OPEN — route-level proof outstanding |
+| Exact-candidate binding | Decision tied to document identity, revision/version, schema/ruleset context and immutable snapshot/fingerprint | OPEN — detailed contract outstanding |
+| Mutation/stale-decision defense | Any candidate change invalidates admission; persistence checks exact revision/content at commit | OPEN — concurrency/TOCTOU proof outstanding |
+| Persistence enforcement | No accepted-document write without a valid decision for the exact candidate | OPEN — enforcement and negative tests outstanding |
+| Rejection behavior | Rejected/unvalidated candidates cannot become accepted persisted documents | OPEN — authored/executed evidence outstanding |
+| Audit provenance | Decision and proof tied to repository SHA and applicable test/CI evidence | OPEN — future evidence packet |
+
+**Evidence interpretation:** owner approval establishes the architecture decision only. It does not convert source findings into implementation, authored tests into executed tests, or open criteria into closed gates. The current source inventory and all prior evidence limitations remain in force.
+
+**Disposition unchanged:** Document Core OPEN; L1 NOT MET; L2 NOT MET; L3 NOT ASSESSABLE AS APPROVED SCOPE. C-L2-A…E remain APPROVED — SCOPE BOUNDARY ONLY and OPEN. No implementation/verification authorization and no transition to Command & History.
+
+**Change boundary:** documentation-only traceability update; no code, tests, CI, builds, schema or runtime behavior changed or executed.
