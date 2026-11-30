@@ -454,3 +454,44 @@ The owner approved the detailed E4 dependency review and its seven architectural
 - The approval records architecture only. It does not claim implementation, integration, PoC execution, test authoring/execution, Android/device verification or PDF/print acceptance.
 - E4 dependency review is approved; cross-engine evidence and final E4 Phase 2 audit closure remain open.
 
+
+
+## Update — Seven-engine production-source audit continuation (2026-11-30)
+
+**Branch:** `phase-2-engine-map`  
+**Scope:** Read-only comparison of current production source against approved/researched engine requirements, with documentation updates only.  
+**No implementation, test execution, GitHub Actions run, or APK build was performed in this update.**
+
+### 1. Evidence now recorded
+
+The following preliminary source-to-requirement findings have been added to the living audit register:
+
+| Engine | Source-audit record | Main current-code finding |
+|---|---|---|
+| E1 — Page & Canvas | Register §4.8 | Basic A4 scene and page navigation exist; production camera, selection, generic move/resize and shared commit lifecycle are not evidenced. |
+| E2 — Text | Register §5.8 | Plain-text RTL question editing and whole-question styles exist; canonical paragraph direction, text runs, inline formatting and semantic PDF parity are absent/not established. |
+| E3 — Mathematics & Matrix | Register §6.8 | Standalone TeX/matrix authoring and generic rendering branches exist, but the authoring tool is not integrated into the main editor workflow. |
+| E4 — Geometry | Register §7.8 | Standalone basic-shape drawing and a limited generic renderer exist; integrated semantic construction/measurement/constraint behavior is not evidenced. |
+| E5 — Chemistry | Register §8.8 | Specification audit is closed at specification level; current code shows a limited standalone equation tool and a basic production display branch, not the approved integrated C1–C4 lifecycle. |
+| E6 — Assets | Register §9.12 | Specification audit is closed at specification level; production still uses path-based references and lacks the approved stable-ID asset lifecycle. |
+| E7 — Exam & Question | E7 audit §§13.1–13.9 | Generic elements and partial grouping exist; the approved typed question/content model, image composition, marks and numbering engines are not implemented. |
+
+The seven-engine summary table in the audit register was reconciled to reflect these source-audit records without upgrading any engine to implementation-complete or test-passed status.
+
+### 2. Interpretation safeguards
+
+- “Specification audit closed” for E5 and E6 refers only to completeness/consistency of their approved specifications. It does not mean the current production app implements those specifications.
+- Standalone tools, generic renderer branches, PoCs and authored tests are counted only in their own evidence classes. They are not treated as integrated production workflows.
+- The historical CI record for a separate PoC commit is not a CI pass for the current branch head.
+- Source inspection does not establish Android interaction, runtime correctness, PDF/print fidelity, performance or backup recovery.
+- The seven-engine audit remains open; no Level 1/Level 2 implementation order is inferred from the order of this review.
+
+### 3. Next audit gates
+
+1. Complete the remaining source trace for E1/E2/E3/E4/E5/E6 integration and shared-system boundaries, including Document Core, Command & History, Persistence, Page Flow and PDF & Print.
+2. Reconcile the seven engine source findings against the controlling requirements and owner decisions, especially the E5/E6 specification closures and the E7 approved product requirements.
+3. Produce one cross-engine gap/ownership matrix distinguishing: missing production behavior, partial integration, PoC-only evidence, approved-but-unimplemented specification, and unresolved decision.
+4. Only after the source audit is complete, derive the dependency-aware implementation roadmap and test gates. Do not design or implement the grading/numbering subsystem before that audit and explicit owner approval.
+5. Keep Phase 3 blocked until the Phase 2 closure review is updated and accepted.
+
+**Current phase disposition:** Phase 2 remains OPEN. This update records source-audit progress only and does not authorize production implementation, package adoption, schema migration, Phase 2.5 or Phase 3.
