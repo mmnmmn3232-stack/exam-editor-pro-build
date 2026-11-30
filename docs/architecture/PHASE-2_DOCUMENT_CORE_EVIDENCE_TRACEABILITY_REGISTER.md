@@ -604,3 +604,20 @@ The project owner approved DAC-DC-001 v0.1 as an engineering baseline for contin
 The current ExamDocument model has schemaVersion but no persisted revision contract; the current ExamDatabase.save performs replace semantics without an expected-revision comparison. These remain static source observations, not runtime findings. Physical schema, migration, implementation APIs, and tests are not approved or executed.
 
 OPEN-DAC-03, OPEN-DAC-04, OPEN-DAC-05, OPEN-DAC-06 and OPEN-DAC-07 remain OPEN. Document Core remains OPEN; L1/L2 are not met; no Command & History transition is authorized. No code, schema, migration, test, CI, build, APK, or runtime work was performed or authorized.
+
+
+## Round 1 — DAC-03…DAC-07 design proposal and evidence ownership (2026-11-30)
+
+**Status:** PROPOSED FOR PROJECT-OWNER APPROVAL — DESIGN ONLY. The companion admission contract now contains the full proposed resolutions. This register records their closure/evidence boundaries:
+
+| DAC item | Proposed design resolution | Evidence owner / required attestation | Current evidence status |
+|---|---|---|---|
+| DAC-03 applicability manifest | Core derives applicability from the immutable, schema-aware typed inventory; producer N/A claims are ignored. E1 applies to page/page-space data; E2 text; E3 math/matrix; E4 geometry; E5 chemistry; E6 managed asset references; E7 logical question/part/grade/order structures. Absent domains may be N/A only when Core proves absence under the versioned policy. | Core owns inventory/orchestration; each E1–E7 owner defines supported payload types/versions and validates only its semantics. | Proposed; no complete owner validator contract/version set or production validator integration is evidenced. |
+| DAC-04 receipt | Opaque Core-issued capability bound to exact candidate, fingerprint, revision, schema, policy/manifest and attestations; single-use with same-operation idempotent reconciliation. In-process trust boundary only; no hostile-device cryptographic guarantee. | Core issues; Persistence verifies/consumes at commit; project owner approves threat-model boundary. | Proposed; no implementation or replay evidence. |
+| DAC-05 restore assets | E6 stages, verifies and promotes/registers assets before document commit; Core admits references; Persistence commits; E6 compensates only unreferenced new assets and reconciles interrupted operations. | E6 owns bytes/AssetId/registry/lifecycle; Persistence owns document transaction; Core owns admission. | Proposed; no E6 restore attestation or fault/recovery execution evidence. |
+| DAC-06 warnings | Versioned owner/code/severity policy; only explicitly permitted warnings are non-blocking. E5 scientific warnings remain advisory and preserve teacher intent; structural validity remains mandatory. | Domain owner defines meaning/severity; Core applies policy; project owner approves global defaults. | Proposed; no frozen complete severity policy or executed warning evidence. |
+| DAC-07 batches | Independent per-candidate admission/commit by default; explicit partial-success summary and reconciled counts; single-document restore remains atomic with its assets. | Import producer reports per-item stages; Core admits each candidate; Persistence reports each commit; E6 attests asset recovery. | Proposed; no batch policy approval or executed mixed-outcome evidence. |
+
+**Additional evidence IDs proposed:** DAC-27 applicability/N-A; DAC-28 forged N-A/unknown payload; DAC-29 validator-version mismatch; DAC-30 E5 advisory warning/intent; DAC-31 E6 restore compensation/recovery; DAC-32 mixed batch and idempotent resume. All remain SPECIFIED only if/when this proposal is owner-approved; none is authored or executed by this update.
+
+**Disposition unchanged pending owner decision:** DAC-03…07 are not marked finally resolved until the owner approves the proposed defaults. No validator, external attestation, implementation or test result is inferred. Document Core OPEN; L1/L2 NOT MET; L3 NOT ASSESSABLE AS APPROVED SCOPE; C-L2-A…E remain OPEN. No implementation or execution authorization.
