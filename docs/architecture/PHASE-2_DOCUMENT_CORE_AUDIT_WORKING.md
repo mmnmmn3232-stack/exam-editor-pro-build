@@ -1373,3 +1373,93 @@ The following cannot be frozen by source inspection alone:
 5. Implementation, tests, CI and APK work remain blocked until the owner approves the final roadmap and separately authorizes execution.
 
 **No decision in this draft is approved merely by being recorded here.**
+
+
+---
+
+## 24. Cross-engine ownership reconciliation for Document Core identity and lifecycle — 2026-11-30
+
+**Status:** Static specification reconciliation; engineering findings and boundary clarifications. This section does not approve the pending decisions in §23.4 and does not authorize implementation, schema changes, tests, CI or APK work.
+
+**Controlling source:** `docs/architecture/PHASE-2_SEVEN_ENGINE_FUNCTIONAL_AUDIT_REGISTER.md` on `phase-2-engine-map`, reviewed at the fetched branch revision for this audit. Relevant sections: §§1–3, 4.5, 5.5, 6.5, 7.1 and 7.5, 8.0 and 8.14, 9.0–9.5 and 9.11, 10/15, 11, 13 and 14.1–14.12. The register itself distinguishes owner-approved requirements from proposed classifications and source findings.
+
+### 24.1 Reconciled ownership matrix
+
+| Document/Core concern | Domain or capability owner | Document Core responsibility | Boundary / evidence status |
+|---|---|---|---|
+| Document identity and canonical aggregate | Document Core | Own stable Document identity, canonical aggregate, document metadata and final accepted snapshot | Core is the sole final acceptance authority under register §1 and working §2. This is an architectural authority rule, not evidence that production currently implements it. |
+| Page identity and collection membership | Document Core | Own Page identity, membership, uniqueness, order/integrity and accepted page records | E1 owns page workspace, geometry, camera and visual interaction. Current production model lacks a Page ID (§22.2). Stable Page ID remains a proposed Core contract in §23. |
+| Page geometry and interaction | E1 | Validate accepted page/element geometry against Core invariants | E1 owns coordinate transforms, camera, hit testing, selection and generic transform interaction; it must not own canonical document acceptance or persistence (§4.5). Units/origin/precision remain open contracts. |
+| Text source and structure | E2 | Admit versioned typed text payloads and preserve their identity/references in accepted state | E2 owns text source, blocks/runs, bidi, shaping, caret/IME, typography and measurement; Core does not implement text editing or shaping (§5.1, §5.5). TextBlock/TextRun is approved at specification level only; production integration/evidence remains open. |
+| Mathematical expressions and matrices | E3 | Validate typed payload envelope, schema/version and references; accept only through Core | E3 owns math/matrix semantics, expression structures, symbolic operations and mathematical rendering contracts. It does not own question identity, page placement or persistence (§6.1, §6.5). Production integration is not evidenced by the preliminary source audit. |
+| Geometry constructions | E4 | Validate typed geometry payload envelope and cross-document references | E4 owns construction semantics, constraints, measurements and geometry-specific operations; E1 owns generic placement/interaction. Standalone geometry tooling is not proof of an integrated semantic document object (§7.1, §7.5). |
+| Chemistry content | E5 | Accept versioned typed chemistry objects and preserve validation status/provenance without reinterpreting scientific meaning | E5 owns chemistry authoring and domain semantics. Its approved C1–C4 specifications distinguish authoring, formula parsing, equation processing and validation; Core does not become a scientific validator. E5 production integration/evidence remains open (§8.0, §8.14, §8.8). |
+| Asset identity, bytes and metadata | E6 | Store stable Asset references in canonical content and validate document-level reference integrity | E6 owns Asset IDs, intake, validation, managed bytes, metadata, resolution, variants and asset lifecycle. Core must not become a second asset registry or own physical file operations (§9.0–9.5). The accepted E6 contract and L1/L2/L3 approval are specification-level, not production implementation (§9.11–9.12). |
+| Question, part and template semantics | E7 | Preserve stable semantic identities, relationships and typed references in accepted document state | E7 owns exam/question domain, hierarchy, content composition, marks and numbering. Core owns acceptance and document-wide integrity, not question-authoring UI or grading/numbering presentation (§13, §15.4, §15.8). The proposed typed E7 model is not yet an approved schema. |
+| Question-to-asset relationship | E7 for the relation; E6 for the asset | Validate that each referenced Asset ID resolves according to the accepted reference policy | E7 decides question-level multiplicity, order and placement relation; E6 owns asset identity/bytes/lifecycle. The owner-approved product requirement supports multiple images per question and teacher-controlled placement (§13.3). |
+| Question/part marks and grade ownership | E7 domain; grading capability logically separate within E7 | Validate stable ownership links and accepted values; preserve integer-only policy | Owner-approved E7 requirements specify optional integer-only marks, question/part marks, partial marks, manual/automatic distribution, totals and non-scored items (§13.4). Grade identity and the final record schema remain part of the §23 proposal, not an approved schema. |
+| Numbering and displayed labels | E7 | Preserve numbering configuration and semantic owner links; do not use displayed number as identity | Optional automatic/manual numbering and supported styles are owner-approved (§13.5). Displayed numbers are projections, not persistent IDs. |
+| Visual fragments and pagination | Page Flow cross-engine; E7 owns semantic question/part continuity; content engines own their source | Validate fragment-to-owner references, page membership and accepted reflow result | Page Flow consumes E1 page constraints, E2 measurements and E7 logical questions; it is not E1-only or E7-only (§11.2, §14.4). Exact fragment identity and lifecycle remain open in §23.4. |
+| Mutation dispatch and history | Command & History | Accept/reject candidate canonical state and provide the accepted result to the coordinator | Command & History owns dispatch, grouping, undo/redo and history; it must not become a second acceptance authority. Production gateway/history is not evidenced (§14.2). |
+| Durable document storage | Persistence | Supply accepted snapshots and schema metadata for storage | Persistence owns database transactions, storage and recovery, but must not accept unvalidated candidate state. Current direct-save paths bypass Core (§14.1–14.3). |
+| Backup, restore and import orchestration | Shared Backup/Restore with E6 and Persistence; Core owns final acceptance | Validate the resulting document graph and accept the restored/imported candidate | E6 supplies asset manifest/bytes; Persistence owns durable transaction/recovery; Command & History coordinates mutation; Core owns final document validity. Existing flows do not demonstrate this complete hand-off (§9.4, §14.1–14.3, §22). |
+| PDF & Print | Shared PDF & Print | Provide accepted canonical document state and stable references | PDF & Print owns output composition, page mapping and printing; it consumes E2–E6 adapters and E6-resolved assets. Current raster capture is not an independent semantic renderer (§14.5, §14.11). |
+
+### 24.2 Cross-engine lifecycle authority chain
+
+The register's ownership rules imply the following target hand-off. This is a contract-level reconciliation, not a claim that the production path already exists:
+
+1. **Domain proposal:** E1–E7 (or an import/recovery operation) creates a candidate change using the identity and typed payload rules of the relevant domain owner.
+2. **Resource preparation:** where assets are involved, E6 acquires/validates/stages bytes and provides stable Asset IDs; it does not commit question or document semantics.
+3. **Mutation coordination:** Command & History groups the logical operation and owns preview/commit/cancel and undo/redo semantics.
+4. **Canonical acceptance:** Document Core validates document-wide invariants, typed payload envelopes, identity uniqueness, page membership, question/part relationships and asset references. It is the sole final acceptance authority.
+5. **Durable commit:** Persistence stores the accepted snapshot and coordinates its own database/recovery transaction. Cross-store asset/document failure handling must not leave accepted references to missing or unregistered assets.
+6. **Derived presentation:** E1, Page Flow and PDF & Print consume accepted state and domain-engine measurements/rendering adapters. Derived coordinates, page fragments and displayed numbering do not replace semantic identity.
+
+**Important separation:** E6 staging may precede Core acceptance so bytes are available for reference validation, but an unaccepted candidate must not become a permanent document reference. Cancellation/failure requires safe cleanup or retention according to the approved E6 and history policies. The exact transaction/rollback mechanism remains an implementation contract to be specified; it is not decided here.
+
+### 24.3 Identity and lifecycle conflict checks against §23
+
+| §23 proposal | Reconciliation result | Disposition |
+|---|---|---|
+| Document is the root aggregate with stable identity | Consistent with Core's canonical aggregate and sole acceptance role | Retain as recommendation; no new owner decision required by this crosswalk |
+| Page has independent identity/order | Consistent with Core owning page collection/integrity and E1 owning page geometry | Retain as recommendation; Page ID is absent in current production model |
+| Question and Part have semantic identities independent of fragments | Consistent with E7 ownership of question hierarchy and numbering; fragments are layout projections coordinated by Page Flow | Retain as recommendation; exact Part-versus-formatting-fragment classification remains open |
+| Visual Fragment/Element identity may differ from semantic owner | Consistent with E1 rendering and Page Flow fragmentation; E7 retains semantic ownership relation | Retain as recommendation; whether fragment IDs survive reflow is not settled by the cross-engine register |
+| Grade Record binds to Question/Part, not index or visual fragment | Consistent with E7 marks policy and the grade-integrity investigation | Retain as recommendation; record schema, deletion/retention and migration mapping remain open |
+| Asset has independent identity under E6 | Directly consistent with E6's stable Asset ID rule | Asset identity authority is established by E6; sharing/copy behavior must follow its accepted contract and must not be invented by Core |
+| Logical order is explicit and independent of y/page assignment | Consistent with E7 semantic order and Page Flow's cross-engine role | Retain as recommendation; representation and whether/where manual reorder is a required capability remain owner decisions |
+| Restore, replace-content, append/insert, import-as-new and duplicate are distinct operations | Consistent with shared lifecycle boundaries; current backup/PDF/legacy paths demonstrate materially different behaviors | Retain; conflict resolution and ID-remapping details remain owner decisions |
+| Copy/import references are remapped atomically | Required by E6 reference integrity and Core graph validation | Retain as recommendation; exact transaction protocol remains open |
+| Grades preserved only when ownership is unambiguous | Consistent with grade-integrity and legacy-preservation constraints | Do not convert into a default product policy; owner must decide import/duplicate value behavior in §23.4 |
+| Deletion cascades/retention | E6 reference-aware deletion and Command & History recovery impose dependencies | Keep open; Core must not select hard-delete/soft-delete/tombstone policy without owner decision and retention-contract reconciliation |
+
+### 24.4 Confirmed architecture gaps and contradictions to carry forward
+
+1. **Core acceptance gap:** shared-system audit §14.1 reports no production Core acceptance service; editor, creation, legacy import and backup restore paths can save directly. This is a production architecture gap, not a reason to assign acceptance to any engine.
+2. **Mutation/history gap:** §14.2 reports no production command dispatcher or undo/redo lifecycle. The target contract must keep Command & History separate from Core acceptance.
+3. **Typed-content gap:** current generic `ExamElement.type/content` does not yet establish the typed E2–E7 payload and reference contracts required by Core.
+4. **Asset-reference gap:** current path-based image handling is not the approved E6 stable-ID lifecycle. Core must not normalize paths into a guessed Asset identity without the E6 migration contract.
+5. **Question-identity/order gap:** current `questionGroupId` is a grouping convention, not a first-class Question aggregate; logical order remains coupled to page traversal and y-coordinate in the audited production source (§22, register §15.13).
+6. **Page Flow gap:** current question-only reflow does not demonstrate typed cross-engine measurement, logical fragmentation or a shared continuation protocol (§14.4 and §11).
+7. **PDF/output gap:** raster capture and fixed A4 output do not demonstrate a semantic renderer consuming accepted canonical state (§14.5).
+8. **Import/restore atomicity gap:** backup and embedded-PDF flows restore asset files and document state through separate operations; no encompassing transaction/rollback or Core acceptance was evidenced in the inspected paths (§14.12 and §22).
+9. **Legacy evidence gap:** synthetic fixtures do not establish authentic historical database migration. Legacy side labels and positional grade representations must remain raw/traceable until real samples and ownership mappings justify conversion.
+
+### 24.5 Evidence scope and limits
+
+- This was a read-only review of the controlling seven-engine register on `phase-2-engine-map` and reconciliation against the current Document Core working ledger, especially §§2, 8, 19–23.
+- It is a specification-to-specification ownership reconciliation plus use of source-audit findings already recorded in those documents. It is not a fresh full source-code audit of every E1–E7 implementation path.
+- The engine register contains both current and historical/superseded sections. This reconciliation uses the current controlling entries identified by the register's own authority labels, including E5 §8.0/§8.14, E6 §9.11/§9.12 and E7 §§13/15; historical entries are not treated as current authority where superseded.
+- Owner-approved product requirements are distinguished from proposed E7 model details, proposed engine maturity classifications and unresolved §23.4 choices.
+- No application source, schema, tests, CI workflow or APK was changed or executed. No runtime, physical-device, PDF fidelity or printer evidence was produced.
+
+### 24.6 Result and next gate
+
+**Result:** §23's semantic identity direction is broadly compatible with E1–E7 and the five shared-system boundaries, provided the contract explicitly separates (a) semantic ownership, (b) mutation coordination, (c) Core acceptance, (d) persistence, and (e) derived layout/output. No cross-engine ownership collision was found that requires moving canonical question/grade ownership out of E7 or asset lifecycle out of E6.
+
+**Not closed:** §23.4 owner decisions; exact Page/Question/Part/Fragment/Grade schemas; order representation; restore conflict policy; import/duplicate grade-value policy; provenance; deletion retention; E6 asset-sharing behavior; and transaction/rollback mechanics.
+
+**Next audit step:** produce a focused contradiction-and-invariant review of §§23–24 against the already recorded Document Core lifecycle, restore/import and grade-integrity findings. The output should identify which statements are true invariants, which are operation-specific policies, which depend on E6/Command & History/Persistence contracts, and which require explicit owner choice. Do not turn the result into an implementation plan until the owner approves the final roadmap.
+
+No code, tests, CI, APK or runtime verification was performed.
