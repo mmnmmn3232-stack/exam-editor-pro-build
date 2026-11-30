@@ -330,3 +330,12 @@ The accepted snapshot must be immutable or safely isolated. Candidate mutation i
 This owner-approved principle refines the earlier proposed sequencing/hand-off model; it does not approve the detailed technical contract or implementation order, and it does not change any existing phase gate or authorize implementation/verification.
 
 **Change boundary:** documentation-only decision synchronization. No code, schema, tests, CI, build or migration changed or executed.
+
+ 
+## 12. Document Admission Contract proposal — sequencing effect (2026-11-30)
+
+The detailed design companion [DOCUMENT_ADMISSION_CONTRACT_PROPOSAL.md](DOCUMENT_ADMISSION_CONTRACT_PROPOSAL.md), DAC-DC-001 v0.1, now describes the proposed candidate/validator/receipt/Persistence contracts and evidence obligations. It records the current inspected direct-save paths and the unresolved E6 restore asset-staging coordination.
+
+This proposal refines the technical design needed after DC-ADM-001; it does **not** amend or approve the previously recorded implementation-precedence decision, authorize a new execution order, or permit implementation. The full producer/write graph and owner-validator contracts remain to be reconciled with the approved Phase 2 scope.
+
+No implementation, tests, CI, build, migration, or runtime verification was performed or authorized. Document Core remains OPEN.
