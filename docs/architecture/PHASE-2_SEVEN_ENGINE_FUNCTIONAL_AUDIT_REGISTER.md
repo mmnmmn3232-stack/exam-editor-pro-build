@@ -16,6 +16,8 @@
 8. Preserve the approved exam header and grading layout. No redesign or layout changes without explicit owner authorization.
 9. Maintain the established ownership boundaries: E1–E7 are the seven content/interaction engines; Document Core is the sole final document-state acceptance authority; Command & History coordinates change/history; Persistence stores accepted state; PDF & Print is shared I/O/output; Page Flow is a cross-engine capability, not an eighth engine.
 
+10. **Owner-approved audit objective and mandatory stopping rule (2026-11-30):** The purpose of the shared-system and engine audits is to define precisely what must be implemented at each maturity level, who owns it, what it depends on, what can proceed in parallel, and how completion will be accepted—so the project can establish a correct level-based execution order. The audit is not an open-ended effort to maximize documentation or evidence volume. Stop expanding an individual audit once its material implementation scope, contracts/invariants, accountable ownership, current supported gap, dependencies, parallelization constraints, and acceptance evidence are sufficiently defined for a reliable implementation breakdown. Continue investigating an unresolved point only when its resolution could change implementation scope, level placement, ownership, contract/invariant, dependency or sequencing, or acceptance criteria. Otherwise record it as a bounded open item with its impact and owner, and defer it to the appropriate design or verification gate. Missing executed tests, CI, APK/device checks, PDF/print runs, runtime observations, historical production samples, owner evidence responses, or final production acceptance do not independently block execution-planning readiness; they remain due at the applicable later gate unless their absence prevents a reliable planning decision. Reconcile counts and traceability gaps only as far as needed for a trustworthy requirement-to-contract-to-owner crosswalk. Reaching audit sufficiency is not technical closure, level completion, implementation approval, or production acceptance.
+
 ## 2. Standard audit record for each engine
 
 Each engine entry must contain:
@@ -6621,3 +6623,73 @@ The proposal preserves the recorded boundaries most relevant to admission:
 The proposal identifies E6 asset staging/promotion/compensation during Backup Restore as an unresolved cross-owner contract. It does not claim validator implementation or integration exists. DAC-01…DAC-26 are specified future proof obligations only; none is claimed authored or executed here.
 
 DAC-DC-001 remains PROPOSED FOR OWNER REVIEW. No E1–E7 implementation scope, sequencing, or phase baseline is changed. Document Core remains OPEN and all existing scope/evidence dispositions remain unchanged.
+
+# 27. Owner-approved audit objective, stopping rule and transition to level-based execution planning — 2026-11-30
+
+## 27.1 Controlling objective
+
+This register exists to support a reliable implementation-priority decision across the seven functional engines and five shared systems. The project is to be executed in maturity-level waves (L1, then L2, then L3), while respecting prerequisite dependencies and allowing genuinely independent workstreams to proceed in parallel. The register must therefore identify, for each material capability, its required behavior, maturity level, accountable owner, contract/invariants, current evidence-supported implementation gap, prerequisites, parallelization constraints and acceptance method.
+
+The audit must answer **what must be implemented and in what dependency-aware order**. It must not become an end in itself.
+
+## 27.2 Mandatory stopping rule for each audit track
+
+An audit track is sufficiently complete for execution planning when its material implementation items can be converted into a reliable work breakdown and dependency map containing:
+- authoritative requirement/decision source and approval state;
+- L1/L2/L3 placement and required behavior;
+- contract, data identity, invariants and hand-off boundaries;
+- one accountable owner and relevant consumers/dependents;
+- current implementation status/gap, limited to what inspected evidence establishes;
+- prerequisites, blockers and work that can safely run in parallel;
+- implementation boundary and required acceptance tests/evidence;
+- unresolved owner decisions that could materially change any of the above.
+
+Once these are sufficiently clear, stop expanding that audit track and move to the next required track. Do not open another round, sub-audit, evidence campaign or deeper source investigation solely to increase audit completeness.
+
+## 27.3 Materiality gate for additional investigation
+
+Further investigation is permitted only where the answer could change at least one of:
+1. implementation scope or required behavior;
+2. maturity-level placement;
+3. accountable ownership or authority;
+4. a contract, interface, identity rule or invariant;
+5. a prerequisite, blocker, dependency or parallelization decision;
+6. acceptance criteria or the method needed to prove completion.
+
+If none applies, record the uncertainty, bounded impact and responsible owner, then defer it. Do not allow a non-material unknown to create an indefinite audit branch.
+
+## 27.4 Evidence and verification boundary
+
+Execution-planning readiness is a definition threshold, not a claim that the work has passed. Authored tests, executed tests, CI, physical-device checks, PDF/print validation, runtime evidence, authentic historical production samples and owner acceptance must remain separately classified. Their absence does not by itself prevent a sufficiently precise implementation plan. They remain mandatory at the appropriate implementation, integration, verification or acceptance gate when applicable.
+
+## 27.5 Document Core-specific application
+
+Document Core is the current first shared-system track. Its audit must stop when its implementation requirements, level placement, authority/contracts, ownership, current gaps, dependencies with the other four shared systems and E1–E7, parallelization constraints and acceptance tests are sufficiently precise to plan. The 38-contract-family versus 44-criterion discrepancy is investigated only as far as needed for a trustworthy requirement-to-contract-to-owner crosswalk; if the historical source for 38 cannot be recovered but the implementation scope and dependencies can be defined reliably, preserve the discrepancy as a bounded traceability limitation and stop pursuing it.
+
+The previously approved Document Core stopping rule in `PHASE-2_DOCUMENT_CORE_AUDIT_WORKING.md` remains aligned with and is governed by this register. Round 8 remains the last technical closure assessment; this rule does not create another audit round.
+
+## 27.6 Five shared systems and seven-engine transition
+
+After Document Core reaches execution-planning readiness, apply the same bounded method to Command & History, Persistence, Page Flow, and PDF & Print. Do not start a new shared-system track until the current one has reached this definition threshold, except where a narrowly scoped cross-system fact is necessary to resolve a material dependency. Once the five shared-system definitions and the seven engine definitions are sufficiently mapped, consolidate them into one dependency graph and derive the L1, L2 and L3 execution waves. A level wave is not a mandate for simultaneous work: prerequisites and integration gates determine which workstreams can actually run in parallel.
+
+## 27.7 Status and authority safeguards
+
+- **AUDIT SUFFICIENT FOR EXECUTION PLANNING** does not mean an engine/shared system is technically closed.
+- It does not mean L1 or L2 is met, does not approve L3 scope, and does not certify production implementation.
+- It does not authorize code changes, schema changes, migrations, builds, CI runs or device/output testing.
+- Existing evidence states, technical dispositions and owner-approved decisions remain unchanged unless separately supported and explicitly approved.
+- The project owner retains final authority to approve the consolidated execution priorities and any implementation authorization.
+
+## 27.8 Required audit outcome
+
+The final audit outcome is a concise, actionable implementation-priority package—not an indefinitely expanding audit archive. It must show:
+1. L1/L2/L3 implementation scope for the five shared systems and seven engines;
+2. prerequisite and cross-system dependency graph;
+3. accountable ownership and contract boundaries;
+4. current evidence-supported implementation gaps;
+5. parallelizable workstreams and mandatory sequencing gates;
+6. acceptance tests/evidence for each material work item;
+7. owner decisions still required.
+
+**Decision status:** Owner-approved governing audit rule, 2026-11-30.  
+**Change boundary:** Documentation/governance only. No application code, schema, tests, CI, build, migration, runtime, device, PDF/print or production data was changed or executed.
