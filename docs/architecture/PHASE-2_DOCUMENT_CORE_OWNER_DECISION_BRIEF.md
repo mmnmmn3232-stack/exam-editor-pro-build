@@ -72,7 +72,7 @@ The following matters need explicit decisions before the affected technical cont
 - E1 page-space contract: origin, axes, units, precision, bounds and legacy interpretation.
 - E2–E7 typed payload schemas, versions and owner-side validation contracts.
 - E6-specific remaining parameters only: concrete AssetId generation/collision implementation, catalog/transaction details, asset sharing/copy edge cases, and detailed missing-file/relink UX. The approved E6 identity, staging, reference-safety, Deleted/restore and retention principles remain controlling.
-- E7 Question/Part/Grade/numbering semantics, including grade behavior on replace/append/import/duplicate, semantic deletion and Part boundaries.
+- Remaining E7 technical realization: stable Question/Part identities and references, typed content/sequence and fragment/continuation mapping, grade ownership, and Core/Page Flow/Persistence hand-offs. Preserve the already owner-approved product-level policies (including optional integer-only marks and totals, supported numbering, main questions with subordinate parts, and the approved question-library scope); this deferral does not reopen those product decisions. Operation-specific edge behavior on replace/append/import/duplicate and semantic deletion remains to be specified where included in approved release scope.
 - Unknown typed-payload/field behavior, decided per payload owner: preserve only where explicitly safe; otherwise reject or quarantine non-destructively with diagnostics.
 - Exact accepted-state/snapshot/revision hand-off among Core, Command & History and Persistence.
 - Operation-specific policies for restore conflicts, provenance, manual reorder and deletion/retention, where those operations are in the separately approved release scope.
