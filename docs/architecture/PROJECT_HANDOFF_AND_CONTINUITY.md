@@ -718,3 +718,16 @@ Round 5 prepared bounded evidence requests for Document Core, E1–E7, Persisten
 **Administrative state:** all requests are PREPARED — NOT ISSUED; no external messages or GitHub issues were sent/created. No named individual, due date, waiver or delivery commitment was inferred. This is governance documentation only.
 
 **Current disposition unchanged:** Document Core OPEN; L1 NOT MET; L2 NOT MET; L3 NOT ASSESSABLE AS APPROVED SCOPE. C-L2-A…E APPROVED — SCOPE BOUNDARY ONLY, all OPEN. DIR-01…DIR-16 remain proof obligations; OPEN-DAC-03…07 remain OPEN. No transition to Command & History before formal Core closure and project-owner acceptance. No implementation or verification execution authorized or performed.
+
+
+## 14. Continuity checkpoint — Round 6 adversarial request audit and freeze (2026-11-30)
+
+See `docs/architecture/PHASE-2_DOCUMENT_CORE_ROUND_6_ADVERSARIAL_REQUEST_REGISTER_AUDIT.md` and the corrected/frozen `PHASE-2_DOCUMENT_CORE_ROUND_5_OWNER_EVIDENCE_REQUEST_REGISTER.md`.
+
+Round 6 challenged all 13 prepared owner requests against the current Seven-Engine Functional Audit Register, Round 4 authority/crosswalk, DIR-DC-001 and DAC-DC-001. Material corrections were made: BLOCKED is an operational evaluation state, not a third final admission decision; Core owns Page IDs/order while E1/Page Flow own placements/fragments; E7 owns Content Block identity/order while E2 owns text payload structure; PDF & Print owns final output acceptance; E5 scope is current C1–C4/F1–F4 with F5 assigned to shared feedback; E6 specification closure is not production proof and OPEN-DAC-05 remains open; the owner-approved 30-day saved-project deletion/restore/permanent-delete lifecycle and independent PDF retention are preserved; Command & History request is evidence inventory only and does not authorize transition.
+
+**Round 6 disposition:** adversarial audit COMPLETE; owner requests READY — PREPARED, NOT ISSUED. No external messages/issues were sent or created. No implementation or verification execution was performed or authorized.
+
+**Status unchanged:** Document Core OPEN; L1/L2 NOT MET; L3 NOT ASSESSABLE AS APPROVED SCOPE; C-L2-A…E APPROVED — SCOPE BOUNDARY ONLY, all OPEN; DIR-01…DIR-16 remain proof obligations; OPEN-DAC-03…07 remain OPEN; E6 specification audit CLOSED only, production evidence OPEN; E7 audit OPEN. No transition to Command & History before formal Core closure and project-owner acceptance.
+
+**Remaining sequence is fixed:** Round 7 = evidence intake/adjudication; Round 8 = final integrated closure assessment and owner recommendation. Round 8 is the final round; if evidence is missing, record NOT CLOSED and blockers. No Round 9 is implied.
