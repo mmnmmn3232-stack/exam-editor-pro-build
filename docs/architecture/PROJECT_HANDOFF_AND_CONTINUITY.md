@@ -629,3 +629,12 @@ Canonical decision record: [PHASE-2_DOCUMENT_CORE_ADMISSION_AUTHORITY_DECISION.m
 This approval covers the architectural principle and responsibility boundaries only. Detailed contract, implementation, tests, CI, builds, migrations and runtime acceptance remain outside authorization. Document Core remains OPEN (L1/L2 NOT MET; L3 NOT ASSESSABLE AS APPROVED SCOPE); C-L2-A…E remain approved scope boundaries but OPEN pending evidence. No transition to Command & History.
 
 **Change boundary:** documentation-only continuity update; no implementation or verification performed or authorized.
+
+ 
+## Document Admission Contract continuity — 2026-11-30
+
+The next technical design artifact is [DOCUMENT_ADMISSION_CONTRACT_PROPOSAL.md](DOCUMENT_ADMISSION_CONTRACT_PROPOSAL.md), contract ID DAC-DC-001 v0.1. It translates approved decision DC-ADM-001 into a proposed contract for candidate snapshots, Core admission, E1–E7 validator attestations, ACCEPTED/REJECTED/BLOCKED evaluation, receipt binding, Persistence commit verification, concurrency/revision handling, four producer flows, and DAC-01…DAC-26 evidence obligations.
+
+Important source findings recorded in the proposal: editor, Legacy Import, and Backup Restore currently call the raw ExamDatabase save path in the inspected files; ExamDatabase.save accepts ExamDocument directly. Full repository-wide write-path tracing is still required. E6 asset staging/compensation on restore remains an open cross-owner design issue.
+
+DAC-DC-001 is proposed for owner review only. It is not detailed-contract approval or implementation authorization. No code, schema, tests, CI, build, migration, or runtime behavior changed. Document Core remains OPEN and no transition to Command & History is authorized.
