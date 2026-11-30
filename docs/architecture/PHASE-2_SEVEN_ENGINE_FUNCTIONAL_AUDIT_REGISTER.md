@@ -3459,7 +3459,7 @@ For each test ID, the future evidence ledger must record: requirement row(s), te
 
 ### 9.11.12 E6 functional/specification audit closure — 2026-11-30
 
-<badge color="success">CLOSED — specification level only</badge>
+**Status: CLOSED — specification level only.**
 
 **Closure basis:**
 1. The accepted E6 architecture/lifecycle contract is owner-approved and remains controlling.
