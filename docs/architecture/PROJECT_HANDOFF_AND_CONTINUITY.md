@@ -1,8 +1,8 @@
 # Exam Editor Pro — Project Handoff & Continuity Document
 
 **Document type:** Authoritative working handoff / continuity checkpoint  
-**Last updated:** 2026-11-19  
-**Repository:** `Xhdkxnnd/exam-editor-pro`  
+**Last updated:** 2026-11-30  
+**Repository:** `mmnmmn3232-stack/exam-editor-pro-build`  
 **Working branch:** `phase-2-engine-map`  
 **Project phase:** Phase 2 — Engine Map & Technology Research  
 **Overall status:** In progress; Phase 1 closed; Phase 3 not started.
@@ -666,3 +666,34 @@ Round 2 reviewed the approved normalized Core/E6/E7/Page Flow ownership map, E7 
 Key correction: Questions are document-scoped E7 semantic entities, not children owned by Pages. Pages own Page identity/order and page-bound placements/fragments; those refer to Questions/Parts. Core owns Document/Page identity and graph integrity; E7 owns Question/Part identity/hierarchy/order/content/grade meaning; E6 owns AssetId and normalized asset-reference records; E1 owns placement geometry; Page Flow owns fragmentation/reflow.
 
 **DIR-DC-001 awaits consolidated project-owner disposition** on recommendations in §12. Existing ownership and E7 product requirements are already approved and are not being reopened. C-L2-B remains OPEN. Document Core remains OPEN; L1/L2 NOT MET; no Command & History transition. No implementation, schema, migration, tests, CI, build, APK or runtime work was performed or authorized.
+
+
+## 11. Continuity checkpoint — Document Core Round 2 and Round 3 (2026-11-30)
+
+**Active repository:** `mmnmmn3232-stack/exam-editor-pro-build`  
+**Active branch:** `phase-2-engine-map`  
+**Reviewed baseline before Round 3 documentation:** `bae56a0b785018246c1f8cf7398288bfe63d3f42`
+
+### Owner decisions now in force
+
+- DC-ADM-001 remains the approved admission-authority principle: Core alone issues the final document candidate accept/reject decision; E1–E7 retain domain validation; Persistence commits only the exact admitted candidate and retains storage/transaction/concurrency/recovery responsibility.
+- DAC-DC-001 v0.1 is approved as a design baseline. DAC-03…DAC-07 design policy is approved; implementation and evidence remain open.
+- DIR-DC-001 v0.1 and all eight recommendations are approved as a conceptual identity/relationship baseline. The approved defaults are recorded in its §14. DIR-01…DIR-16 remain proof obligations, not executed tests.
+
+### Round 3 result
+
+See `docs/architecture/PHASE-2_DOCUMENT_CORE_ROUND_3_CLOSURE_EVIDENCE_MATRIX.md` for the consolidated C-L2-A…E closure matrix, production source route inventory, DAC/DIR crosswalk, owner evidence responsibilities and historical compatibility gate.
+
+The active source inspection found direct Persistence save routes for new-document creation, editor save, generic PDF import, embedded editable-project PDF replace-content, legacy import and backup restore. The inspected database save uses replace semantics without an expected-revision check; no common Core admission receipt is visible in those routes. The production document model inspected still lacks stable Page identity and a first-class Question/Part identity graph. Authentic historical DB/backup evidence is not established.
+
+### Current disposition and constraints
+
+- Document Core: OPEN.
+- L1: NOT MET.
+- L2: NOT MET.
+- L3: NOT ASSESSABLE AS APPROVED SCOPE.
+- C-L2-A…E: APPROVED — SCOPE BOUNDARY ONLY; all five remain OPEN.
+- Command & History transition: NOT PERMITTED before formal Core closure and owner acceptance.
+- Phase 2 remains documentation/research/review; no code changes, tests, CI, builds, APKs, migrations, database mutation, backup/restore execution or runtime/device verification without separate explicit owner authorization.
+
+The next work must obtain the missing owner-specific contracts/attestations and authentic historical samples, and maintain exact evidence provenance. Do not treat this handoff or the matrix as implementation authorization.
