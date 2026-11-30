@@ -3629,3 +3629,29 @@ Only states 1 and 2 are currently evidenced here. State 3 is not established. No
 **Disposition: ROADMAP DECISION CLOSED BY CONSERVATIVE CLAIM LIMITATION; HISTORICAL COMPATIBILITY VERIFICATION REMAINS OPEN.** The audit has found no missing decision principle in §43.4, but it has confirmed that no exact historical supported-version range can currently be named. Current source markers and synthetic fixtures are not certified historical compatibility evidence. REQ-DATA-005 remains **APPROVED + VERIFY**; its L2 authentic-corpus/migration proof remains unverified. Do not mark Document Core L1/L2 closed: L1 remains **NOT MET**, L2 remains **NOT MET**, and L3 remains **NOT ASSESSABLE AS APPROVED SCOPE**.
 
 **Change boundary:** documentation only. No application code, database schema, fixtures, tests, CI, APK, migration, backup/restore, runtime behavior or device state was changed or executed.
+
+## 49. Resume checkpoint — branch re-fetch and functional-audit reconciliation (2026-11-30)
+
+**Checkpoint basis:** active branch `phase-2-engine-map`, head observed before this documentation update: `7783443cfb72cbb8d4ee4c56502791e003bb9c5d`. The working audit was re-fetched at blob `04208f5cafd0210fcf8a9735e28d688606fa793d`; the dedicated functional audit was re-fetched at blob `42a7620659ed382fb25228afbaadb295ca6c090a`; the seven-engine register was re-fetched at blob `2f85a2557288ba89e82ea66f5d234f21c584f5c5`.
+
+### 49.1 Reconciliation performed
+
+- Re-read the three current branch documents and confirmed the latest working-audit point is §48, with the four roadmap dispositions retained and Document Core still open.
+- Reconciled the complete tracked production Dart source inventory (19 files) against the lifecycle map in §§39–40. The editor save, new-document creation, legacy import, backup restore, generic PDF import and embedded editable-PDF replace-content paths remain represented. No common production Core acceptance boundary was found; the whole-document database delete API still has no production caller in the inspected `lib/` tree.
+- Corrected the dedicated functional audit's stale v1.1 controlling-source statement and added the v1.2 requirement status **REQ-DATA-006 — APPROVED / PLANNED**, in line with the owner-approved authority decision in §46. The functional-audit continuation is recorded in `PHASE-2_DOCUMENT_CORE_FUNCTIONAL_AUDIT.md` §13.
+- The seven-engine register was reviewed as the E1–E7 engine register; this checkpoint does not rename the seven engines as systems or merge the five shared-system audits into that engine list.
+
+### 49.2 Four evidence questions
+
+1. **Code:** generic document serialization and direct Persistence paths exist; no shared Core admission gate is evidenced.
+2. **Authored tests:** existing model, SQLite, synthetic fixture and PDF export test sources cover selected slices only; their existence is not execution evidence.
+3. **Executed:** no tests, CI, build, APK, migration, restore or device operation was run in this checkpoint.
+4. **Unproven:** Core invariants/admission across all lifecycle routes, authentic historical compatibility, and external owner integration/acceptance remain open.
+
+### 49.3 Disposition and boundary
+
+The source reconciliation did not reveal a new material roadmap gap that warrants reopening any of the four bounded dispositions. No requirement status, ownership boundary, physical schema, implementation contract or acceptance gate is changed.
+
+**Document Core remains OPEN:** L1 **NOT MET** / L2 **NOT MET** / L3 **NOT ASSESSABLE AS APPROVED SCOPE**. Do not advance to Command & History before formal owner acceptance of Document Core closure.
+
+**Change boundary:** documentation only. No application code, database schema, tests, CI, APK, migrations, backup/restore operations, runtime behavior or device state was changed or executed.
