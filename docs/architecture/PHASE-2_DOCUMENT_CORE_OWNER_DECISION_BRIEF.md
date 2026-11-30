@@ -51,7 +51,7 @@ This is the narrowest decision that clarifies the roadmap without prematurely fr
 | **A. L2 boundary: approve/revise/reject C-L2-A…E** | Without this, the proposed decomposition cannot be treated as the binding Core L2 checklist | Approve as a scope boundary with the splits in §3, or return only the specific gate(s) needing revision |
 | **B. Twenty-criterion accounting** | Prevents Core from being assigned work owned by E1–E7 or shared systems | Confirm they remain a cross-system traceability index, not twenty Core deliverables |
 | **C. Requirement status preservation** | Prevents audit mapping from silently expanding approved product scope | Confirm the existing v1.2 statuses remain unchanged unless a separate explicit requirement decision is made |
-| **D. Deferral of unresolved policies** | Prevents the roadmap from implying unapproved product behavior | Record the policies in §5 as deferred and owner-gated, not silently decided |
+| **D. Deferral of unresolved policies** | Prevents the roadmap from implying unapproved product behavior | Record the policies in §6 as deferred and owner-gated, not silently decided |
 
 These decisions concern the **roadmap boundary**. They are not approval of a physical data model, API, migration algorithm, implementation sequence or release commitment.
 
@@ -63,7 +63,7 @@ The already approved E6 principles include stable immutable AssetId identity dis
 
 What remains deferred is narrower: the concrete ID generation/collision implementation, physical catalog/schema and cross-store transaction boundary, exact storage-root mapping, numerical file limits/allowlists, detailed variant/edit policies and UX, and coordinated Core/Command & History/Persistence acceptance/commit behavior. These remain with their named owners and approved gates. The E6 specification approval does not imply production implementation or execution evidence.
 
-## 5. What can be deferred — and should not block this roadmap-scope decision
+## 6. What can be deferred — and should not block this roadmap-scope decision
 
 The following matters need explicit decisions before the affected technical contract or behavior is frozen, but they do not need to be solved inside this brief:
 
@@ -80,7 +80,7 @@ The following matters need explicit decisions before the affected technical cont
 
 Deferral does not mean these questions are answered. It means they remain open at the appropriate owner boundary and must be resolved before their dependent contract or behavior is finalized.
 
-## 6. Requirements and historical compatibility — preserve current authority
+## 7. Requirements and historical compatibility — preserve current authority
 
 The status matrix remains unchanged:
 
@@ -100,7 +100,7 @@ For REQ-DATA-005, the current evidence supports only the observed SQLite schema 
 
 Until one of those paths is resolved, no broader historical compatibility claim is permitted.
 
-## 7. What this decision does not authorize
+## 8. What this decision does not authorize
 
 Even if the owner approves C-L2-A…E, that approval is limited to the roadmap acceptance boundary. It does not authorize:
 
@@ -112,7 +112,7 @@ Even if the owner approves C-L2-A…E, that approval is limited to the roadmap a
 
 Implementation and verification require a later, separate authorization after the applicable scope and contracts are approved.
 
-## 8. Current disposition and next gate
+## 9. Current disposition and next gate
 
 **Document Core remains OPEN.**
 
@@ -124,7 +124,7 @@ The next gate is owner disposition of the proposed C-L2-A…E boundary and the s
 
 **Do not transition to Command & History** until Document Core has been formally closed and accepted by the owner.
 
-## 9. Controlling audit references
+## 10. Controlling audit references
 
 - `PHASE-2_DOCUMENT_CORE_AUDIT_WORKING.md` §§33, 38, 46–50.
 - `PHASE-2_DOCUMENT_CORE_FUNCTIONAL_AUDIT.md` §13.
