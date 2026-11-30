@@ -5627,3 +5627,35 @@ The README says the APK was reverse-engineered using APKTool/JADX and warns that
 ## 42.4 Disposition
 
 The legacy component-source gap is narrowed, but whole-product REQ-LEGACY-002 traceability is not closed. Historical grade source is better understood at Git-history level, but real-data verification and stable grade ownership remain open. **Document Core remains OPEN; L1 NOT MET, L2 NOT MET, L3 NOT ASSESSABLE AS APPROVED SCOPE.** No contract, implementation, test execution or CI was authorized or performed.
+
+
+---
+
+# 43. Document Core criterion-to-authority crosswalk — 2026-11-30
+
+**Detailed matrix:** [PHASE-2_DOCUMENT_CORE_AUDIT_WORKING.md §37](PHASE-2_DOCUMENT_CORE_AUDIT_WORKING.md).
+
+## 43.1 Scope and result
+
+The crosswalk covers all **14 DC-L1 criteria, 20 DC-L2 criteria and 10 DC-L3 proposal domains**, and separates original requirement authority, owner boundary, current production/test evidence and normalized disposition.
+
+Key outcomes:
+
+- REQ-DATA-001…004 and REQ-LEGACY-003 remain proposed; no criterion promotes them to approved scope.
+- REQ-DATA-005 remains approved + verify; REQ-DATA-006 remains approved — planned; REQ-LEGACY-001/002/004 remain approved.
+- E7's approved Question/Part identity, hierarchy and integer-only grading behavior are preserved as approved product constraints, without treating detailed schemas or persistence contracts as approved.
+- E6 AssetId and asset lifecycle architecture remains accepted at specification level; current production path-based behavior is not implementation evidence.
+- Some criteria are split-owner or program-level dependencies rather than Core-owned implementation: coordinate/page-space, asset lifecycle, grade semantics, reflow, transaction coordination, deletion policy and PDF rendering.
+- DC-L1-13 structured acceptance-result API, DC-L2-11 universal identity remapping and DC-L2-14 snapshot-isolation mechanism have no direct approved original requirement defining their exact contract.
+- DC-L3-01…10 and DC-L3-T01…T08 remain proposal/conditional future scope, not mandatory closure gates.
+
+## 43.2 Evidence and closure status
+
+- Existing production-source and authored-test mappings remain in Core §§29–32; the new Core §37 adds authority and ownership normalization.
+- DC-L1-T01…T12 and DC-L2-T01…T20 are acceptance specifications, not execution records.
+- No tests, CI, APK, physical-device or PDF/print verification were run for this round.
+- REQ-LEGACY-002 remains open for its whole-product function → implementation → file → proof-test → compatibility matrix; this Core crosswalk does not substitute for the later full parity phase.
+
+**Disposition:** Document Core remains **OPEN — L1 NOT MET / L2 NOT MET / L3 NOT ASSESSABLE AS APPROVED SCOPE**. This checkpoint does not approve the criteria set, a new contract, implementation, or a change of audit phase.
+
+**Change boundary:** documentation only. No application code, schema, tests, CI, APK or runtime behavior was changed or executed.
