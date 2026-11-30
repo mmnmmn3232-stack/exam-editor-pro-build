@@ -5943,3 +5943,43 @@ Future status changes should record requirement ID, previous/new status, exact a
 **Disposition: Gap 2 remains OPEN pending owner approval** of the project-wide authority hierarchy and the v1.2 source-control treatment (immutable external pointer or read-only snapshot in the new repository). The ten requirement statuses remain unchanged. Document Core remains L1 **NOT MET**, L2 **NOT MET**, L3 **NOT ASSESSABLE AS APPROVED SCOPE**.
 
 Documentation only; no code, schema, tests, CI, APK, runtime behavior or historical repository content was changed.
+
+---
+
+# 53. Owner approval — project-wide requirement authority and v1.2 source control — 2026-11-30
+
+**Owner decision: APPROVED.** The owner approved the project-wide authority hierarchy in §52.5 and selected the immutable external-pointer treatment for the official v1.2 requirements source.
+
+## 53.1 Binding authority hierarchy
+
+1. Latest explicit owner decision with recorded scope; supersedes earlier authority only within that exact scope.
+2. Latest owner-approved official Requirements Specification, with each requirement's own status preserved. Document-level approval does not promote a row marked PROPOSED.
+3. Owner-approved engine-specific specifications/contracts within their own domains; no automatic promotion of broader REQ-DATA / REQ-LEGACY identifiers.
+4. Seven-engine register as controlling audit/traceability record, not independent product-approval authority. A status can be superseded only by an explicit owner decision with scope, date and provenance.
+5. Working documents, technical crosswalks, proposals, tickets, code and tests remain analysis/planning/evidence sources; their existence, implementation or repetition does not create product approval.
+
+## 53.2 Binding v1.2 source treatment
+
+Keep `REQUIREMENTS_SPEC_v1.2.md` as an immutable external reference in the read-only historical repository:
+
+- Repository: `Xhdkxnnd/exam-editor-pro`.
+- Commit: `c19c812240860829660ee26c32b1469bb970260c`.
+- Blob SHA: `f2111fc2f8999d3a4c9b521140ccbfb56772cc9e`.
+
+Do not modify the historical repository and do not duplicate v1.2 into the active build repository as part of this decision. The active repository's v1.1 copy remains an earlier snapshot.
+
+## 53.3 Requirement-state preservation
+
+No requirement status is changed by this governance approval. Preserve:
+
+- DATA-001…004: **PROPOSED**.
+- DATA-005: **APPROVED + VERIFY**.
+- DATA-006: **APPROVED — PLANNED**.
+- LEGACY-001/002/004: **APPROVED**.
+- LEGACY-003: **PROPOSED**.
+
+The approval does not freeze physical schemas/contracts, authorize implementation, claim verification, or close implementation/evidence gates.
+
+**Gap 2 disposition: CLOSED at the project-wide authority/governance and source-control level.** Approved requirements still retain their separate verification, implementation and whole-product proof obligations. Document Core remains L1 **NOT MET**, L2 **NOT MET**, L3 **NOT ASSESSABLE AS APPROVED SCOPE**.
+
+Documentation-only; no code, schema, tests, CI, APK, runtime behavior or historical repository content was changed.
