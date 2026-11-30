@@ -1,6 +1,6 @@
 # Document Identity & Relationship Contract Proposal — DIR-DC-001
 
-**Version:** 0.1 | **Date:** 2026-11-30 | **Status:** PROPOSED FOR PROJECT-OWNER APPROVAL — DESIGN ONLY
+**Version:** 0.1 | **Date:** 2026-11-30 | **Status:** PROJECT-OWNER APPROVED DESIGN BASELINE — IMPLEMENTATION NOT AUTHORIZED
 
 ## 1. Authority and scope
 
@@ -182,3 +182,23 @@ To avoid leaving the owner with an unprioritized list of alternatives, the engin
 8. **Operation scope:** keep current backup restore and embedded-project replace-content semantics distinct. Append/insert and duplicate/import-as-new may be specified as safe operation contracts, but their UI/product availability remains separately approved.
 
 These are recommendations for owner approval, not decisions made by the audit. E6 retains final authority over asset sharing/copy and lifecycle; E7 retains final authority over grading semantics and Question/Part contracts.
+
+
+## 14. Project-owner approval — Round 2 (2026-11-30)
+
+The project owner, **Mohammed Abdulhakim Al-Awlaki**, explicitly approved all eight recommendations in §12.1 as one design package. This section records the approved defaults and supersedes the earlier "owner approval requested" / "proposed" disposition for those eight items.
+
+1. **ID scopes and issuers — APPROVED:** Document ID is unique at application level. Page IDs (Core) and Question/Part/Content Block IDs (E7) are unique within the owning Document. E6 Asset IDs remain in the E6 namespace. Fragment/Placement IDs remain under E1/Page Flow. IDs are opaque and issued by their owning authority.
+2. **Semantic order — APPROVED:** Persist explicit order for Pages, Questions, Parts/child questions and heterogeneous content blocks, independently of page assignment, coordinates, fragment index and displayed numbering. The physical rank/order algorithm and manual-reorder UI are not selected by this approval.
+3. **Grade representation — APPROVED:** Prefer an optional typed integer mark owned directly by its Question or Part; do not introduce a separate Grade Record entity/ID by default. A Question uses either its own aggregate mark or the sum of marked Parts under an explicit grading mode; do not count both simultaneously by default. Marks remain optional, integer-only and non-negative.
+4. **Copy/import mark values — APPROVED:** Duplicate Question/document operations copy mark allocations as initial assessment-design values while issuing new semantic IDs and never sharing grade-record identity. Import into an existing document preserves marks only where source-owner mapping is unambiguous; otherwise source values are preserved for review, not guessed.
+5. **Same-ID restore conflict — APPROVED:** The outcome must be explicit: replace the existing record or recover as an independent copy with remapped owned IDs. No silent overwrite, merge or duplicate same-ID record.
+6. **Deletion — APPROVED:** Delete semantic Question/Part and its owned mark/content relationships through one accepted mutation; retain the prior accepted state through the approved history/undo mechanism. No permanent tombstone by default. Deleting a Page removes its placements; if a Question would be left without a valid placement, require an explicit move, retain-orphan or delete decision.
+7. **Operation provenance — APPROVED:** Restore/import/duplicate operations record source Document ID when present, operation ID, origin/source kind, timestamp and mapping/compatibility version. This is audit metadata, not proof of authentic source provenance.
+8. **Operation scope — APPROVED:** Keep backup restore and embedded-project replace-content semantics distinct. Append/insert and duplicate/import-as-new may be specified as safe operation contracts, but their UI/product availability remains separately approved.
+
+### Approval boundary and unresolved technical evidence
+
+This approval freezes the conceptual identity/relationship policy only. It does not select a concrete ID encoding/library, rank-key algorithm, physical schema, API, migration algorithm or UI workflow. E1/E6/E7/Page Flow retain their domain contracts and implementation evidence obligations. DIR-01…DIR-16 remain specification proof obligations; none is claimed authored or executed by this approval.
+
+**Disposition:** DIR-DC-001 is **APPROVED — DESIGN BASELINE**. C-L2-B remains **OPEN** pending production identity integration and proof. Document Core remains OPEN (L1 NOT MET; L2 NOT MET; L3 NOT ASSESSABLE AS APPROVED SCOPE). No implementation, tests, CI, build, migration, APK or runtime work is authorized.
