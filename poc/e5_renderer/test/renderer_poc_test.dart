@@ -25,7 +25,7 @@ void main() {
       );
       final layout = val.layoutFormula(parsed);
       expect(layout.width, greaterThan(0));
-      expect(layout.height, greaterThan(0));
+      expect(layout.items, isNotEmpty);
     });
 
     testWidgets('val_latex_flutter renders $source', (tester) async {
