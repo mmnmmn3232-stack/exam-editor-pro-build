@@ -553,3 +553,14 @@ The five shared systems have moved beyond the preliminary gap inventory. The con
 **Evidence discipline:** source and test files were inspected, but no tests, CI workflows, print jobs or APK builds were run in this update. Test source is recorded as authored, not passed.
 
 **Disposition:** all five shared systems remain OPEN. This update does not authorize implementation, migration, test execution or Phase 3 commencement. The next audit pass must reconcile remaining open specification items and inspect the full acceptance/fixture coverage for legacy migration, backup/restore failure paths, Page Flow boundaries and PDF output geometry.
+
+
+## Isolated shared-system audit sequence — 2026-11-30
+
+The audit method has been changed from a simultaneous five-system pass to sequential, dedicated audits. Document Core is first. Each shared system will have its own standalone audit record, requirement-to-level trace, production source/call-path inventory, test and fixture evidence ledger, external dependency boundary, open decisions and closure checklist. The next shared system will not begin its detailed audit until the current system's audit disposition is explicitly recorded.
+
+**Current system: Document Core — OPEN, Pass 1 baseline completed.** Dedicated audit: [PHASE-2_DOCUMENT_CORE_FUNCTIONAL_AUDIT.md](PHASE-2_DOCUMENT_CORE_FUNCTIONAL_AUDIT.md). The current source review found a generic serializable model but no production Core acceptance/validation service; editor save, new-document creation, backup restore and legacy import paths inspected can write directly to SQLite. REQ-DATA-001–004 remain PROPOSED, while REQ-DATA-005 is APPROVED + VERIFY. Existing legacy fixtures are synthetic and do not prove compatibility with an authentic historical database.
+
+**Sequence:** Document Core → Command & History → Persistence → Page Flow → PDF & Print. This sequence governs the audit work only; it does not approve implementation order or override technical dependency gates. External E1/E6/E7 contracts remain recorded as bounded dependencies while Document Core is audited in isolation.
+
+No application source, database schema, tests, CI workflows or APK artifacts were changed or executed.
