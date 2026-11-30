@@ -638,3 +638,11 @@ The Round 4 review is recorded in `PHASE-2_DOCUMENT_CORE_ROUND_4_INDEPENDENT_EVI
 The review reconciles stale PENDING snapshots in governance records with the later explicit owner approval of C-L2-A…E as scope boundary only, and distinguishes `DAC-DC-001` design decisions, `DAC-CASE-01…32` evidence cases and `OPEN-DAC-0x` unresolved technical decisions.
 
 **Disposition unchanged:** C-L2-A…E APPROVED — SCOPE BOUNDARY ONLY, all OPEN. Document Core OPEN; L1/L2 NOT MET; L3 NOT ASSESSABLE AS APPROVED SCOPE. No Command & History transition. Documentation/review only; no implementation or verification execution.
+
+## Update — Round 5 owner evidence request preparation (2026-11-30)
+
+The documentation-only Round 5 register is recorded in `PHASE-2_DOCUMENT_CORE_ROUND_5_OWNER_EVIDENCE_REQUEST_REGISTER.md`. It prepares owner-specific evidence requests for Document Core, E1–E7 and the five shared systems, plus the project-owner scope/waiver/final-acceptance role. Each request is bounded to the existing responsibility map and distinguishes source trace, authored tests, executed results and manual/platform evidence. A common response envelope requires exact contract/version, source commit, candidate/fingerprint, procedure/run, environment, result, artifacts, limitations and an owner attestation.
+
+**Requests are PREPARED — NOT ISSUED.** No messages/issues were sent or created; no individuals or deadlines were invented. This does not create implementation tasks or authorize tests, CI, builds, migrations, data operations, device or print verification.
+
+**Disposition unchanged:** Document Core OPEN; L1/L2 NOT MET; L3 NOT ASSESSABLE AS APPROVED SCOPE. C-L2-A…E remain APPROVED — SCOPE BOUNDARY ONLY and all OPEN. No transition to Command & History before formal Core closure and project-owner acceptance.
