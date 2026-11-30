@@ -4467,7 +4467,7 @@ This source evidence does not authorize production implementation or schema migr
 
 ## 14.1 Document Core
 
-**Temporary isolated working audit:** [PHASE-2_DOCUMENT_CORE_AUDIT_WORKING.md](PHASE-2_DOCUMENT_CORE_AUDIT_WORKING.md). This new working document is being used for the current isolated Document Core audit. The comprehensive register remains the controlling record; this temporary file will be consolidated here and deleted after verification. Earlier standalone Document Core documents are not active inputs for this audit.
+**Active companion working audit:** [PHASE-2_DOCUMENT_CORE_AUDIT_WORKING.md](PHASE-2_DOCUMENT_CORE_AUDIT_WORKING.md) contains the detailed Document Core chronology, source reconciliation, owner gates and closure-readiness record. It remains an active companion artifact and is not scheduled for deletion. The comprehensive register remains the controlling cross-engine evidence register; the dedicated [Document Core Functional Audit](PHASE-2_DOCUMENT_CORE_FUNCTIONAL_AUDIT.md) and [Owner Decision Brief](PHASE-2_DOCUMENT_CORE_OWNER_DECISION_BRIEF.md) are also active companion records within their stated scopes.
 
 | Required responsibility | Current source evidence | Classification |
 |---|---|---|
@@ -4536,7 +4536,7 @@ Persistence exists as a working storage service for the current document shape. 
 | Page Flow | Fixed question-only reflow; one segment per question | Requires E1 page constraints + E2 measurement + E7 logical question semantics + Core acceptance |
 | PDF & Print | Raster export and print hand-off exist; project attachment supports recovery | Requires canonical typed state, page-specific geometry, E2/E3/E4/E5 render adapters and E6 resolved assets |
 
-These findings reinforce the approved Document Core precedence decision: settle the minimum E1 page-space contract, E6 asset-reference contract, E7 logical-question/fragment contract and Command & History hand-off before freezing Core's spatial/content invariants. Persistence may proceed in parallel but must store only Core-accepted state. Specialized E2–E5 content semantics integrate through typed adapters; PDF & Print consumes canonical accepted state without redefining it.
+These findings reinforce the approved Document Core precedence decision with an important status distinction: settle the minimum E1 page-space contract; **consume and integrate the already owner-approved E6 AssetId/reference/lifecycle boundary** rather than reopening its specification approval; complete the remaining E7 logical-question/Part/fragment technical contract; and resolve the Command & History hand-off before freezing Core's spatial/content invariants. Persistence may proceed in parallel but must store only Core-accepted state. Specialized E2–E5 content semantics integrate through typed adapters; PDF & Print consumes canonical accepted state without redefining it.
 
 This section records current implementation gaps only. It does not authorize Document Core implementation, schema migration, Command & History implementation, a new PDF renderer, or Phase 3 commencement.
 
@@ -4691,7 +4691,7 @@ The L1/L2/L3 dispositions above are audit classifications, not closure approvals
 
 ## 14.12 Isolated Document Core audit track
 
-Document Core is the first shared system receiving an isolated working audit, following the per-system approach used for E1–E7. The current temporary working ledger is [PHASE-2_DOCUMENT_CORE_AUDIT_WORKING.md](PHASE-2_DOCUMENT_CORE_AUDIT_WORKING.md). Earlier standalone Document Core documents are not active inputs. The comprehensive register remains authoritative; the temporary ledger will be consolidated into it and deleted after verification.
+Document Core is the first shared system receiving an isolated working audit, following the per-system approach used for E1–E7. The active detailed working ledger is [PHASE-2_DOCUMENT_CORE_AUDIT_WORKING.md](PHASE-2_DOCUMENT_CORE_AUDIT_WORKING.md); it is an ongoing companion record, not a temporary file awaiting deletion. The [Document Core Functional Audit](PHASE-2_DOCUMENT_CORE_FUNCTIONAL_AUDIT.md) and [Owner Decision Brief](PHASE-2_DOCUMENT_CORE_OWNER_DECISION_BRIEF.md) remain active companion artifacts. The comprehensive register controls cross-engine evidence and engine status; the working ledger controls the detailed Core audit chronology and owner-gate trace within its scope.
 
 The working audit records requirement approval status, system boundaries, provisional L1/L2/L3 decomposition, production source/call-path findings, test/fixture/PoC evidence, external dependencies, open owner decisions and a closure checklist. Pass 1 and Pass 2 are recorded; the isolated audit remains **OPEN**. The earlier §14.7.1 table is retained as the preliminary cross-system snapshot only; findings are being revalidated against the current branch before consolidation.
 
