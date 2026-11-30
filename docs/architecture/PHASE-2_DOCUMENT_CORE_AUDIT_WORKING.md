@@ -2374,3 +2374,101 @@ The end-to-end lifecycle gate remains separate and requires the shared-system ow
 - No proposed requirement, Core entity set, shared-system scope, interface, migration or implementation order is approved by this section.
 - Document Core L2 remains **OPEN / NOT CLOSED** until the owner decisions and evidence package are complete.
 - No application code, database schema, test, CI workflow, APK or runtime behavior was changed or executed in this round.
+
+---
+
+## 34. Shared-system ownership and hand-off gap audit — 2026-11-30
+
+**Status:** Static contract/source reconciliation. Findings and proposed hand-off clarifications only; no new owner approval, implementation authorization, schema decision, or execution evidence is created by this section.
+
+**Audited sources**
+- `docs/architecture/PHASE-2_DOCUMENT_CORE_AUDIT_WORKING.md`, §§2, 30–33 — Core authority boundary, L2 traceability, dependency gates and proposed exit gates.
+- `docs/architecture/PHASE-2_SEVEN_ENGINE_FUNCTIONAL_AUDIT_REGISTER.md`, §§1, 14.2–14.11 — shared-system boundaries, production-source findings, source-to-requirement traces and provisional level crosswalk.
+- `docs/architecture/PHASE-2_E6_ASSETS_ENGINE_ACCEPTED_CONTRACT.md` on `main`, §§1–8, 10–11 — accepted E6 asset authority, staged import, reference relations, lifecycle, backup/restore and acceptance boundary. This contract is explicitly an architecture decision, not proof of production implementation or integration acceptance.
+
+### 34.1 Ownership model reconstructed from the existing records
+
+| Responsibility / authoritative fact | Current owner stated by the records | Boundary that must remain explicit |
+|---|---|---|
+| Candidate document invariants, canonical document graph and final accept/reject | **Document Core** | Core validates and accepts/rejects candidate document state; it does not dispatch commands, write the database, manage asset bytes, or render PDF. |
+| Question identity, hierarchy, semantic order, question/part grades and numbering meaning | **E7** | E7 supplies domain meaning and proposed mutations; Core enforces document-wide identity/reference invariants without taking over E7 semantics. |
+| Page-space, viewport interaction, gesture routing and visual transforms | **E1** | E1 supplies page/interaction data under an approved page-space contract; it does not define semantic question order or final document acceptance. |
+| Asset identity, metadata, managed bytes, asset lifecycle and normalized owner-to-asset relations | **E6** | E6 is authoritative for assets and asset relations; Core validates document-level references but must not become a second asset registry or file manager. |
+| Logical change coordination, command dispatch, reversible operations, undo/redo and compensation | **Command & History** | It coordinates changes and history; it cannot independently accept canonical document state or persist around Core. |
+| Durable accepted-state storage, DB transactions, schema migration and recovery | **Persistence** | It stores Core-accepted state; it does not decide semantic validity or replace Core acceptance. |
+| Measurement, placement, pagination, fragmentation and overflow | **Page Flow**, coordinated across E7/E2/E1 | It computes flow/layout outcomes; it must preserve semantic IDs and submit resulting candidate state through Core acceptance. |
+| PDF composition, output rendering, print hand-off and export artifact | **PDF & Print** | It consumes a defined accepted snapshot and resolved assets; it must not infer canonical semantics from editor viewport pixels. |
+
+**Interpretation:** The records define domain owners, but they do not yet define one complete transaction coordinator or a normative end-to-end commit protocol. The ownership table is a reconciliation of existing statements, not a new approved contract.
+
+### 34.2 Orphan responsibilities — owner or hand-off is not sufficiently specified
+
+| Gap ID | Responsibility without a complete accountable hand-off | Evidence / why it remains open | Required clarification (proposal only) |
+|---|---|---|---|
+| O-01 | Creation and ownership of a mutation candidate across all entry points | §14.2 and §14.7.2 report local editor mutation/save paths and direct import/restore database saves; no shared command gateway is evidenced. | Define which producer creates each candidate, the command envelope, and the mandatory route into Core. |
+| O-02 | Coordination of document acceptance with durable persistence and asset finalization | §33.3 assigns Core acceptance, Persistence storage and E6 asset staging/lifecycle to separate owners; §14.7.3 reports no coordinated document/asset transaction. | Define a cross-owner coordinator/protocol, failure states and recovery ownership without moving domain authority away from Core, Persistence or E6. |
+| O-03 | Atomic history recording relative to durable commit | §14.2 / §14.7.2 do not evidence a production command/history lifecycle; §14.3 / §14.7.3 do not evidence an accepted revision journal. | Define when a command becomes undoable, what durable token/version it records, and how failed persistence or failed history recording is reconciled. |
+| O-04 | Snapshot/revision provider for export | §33.3 makes PDF & Print dependent on an accepted snapshot/version, while §14.5 reports export from the active editor widget tree. | Assign the snapshot contract/provider and define consistency while export runs concurrently with later edits. |
+| O-05 | Cross-engine flow result acceptance and failure ownership | §14.4 and §14.7.4 show specialized question reflow, not a shared E1/E2/E7/Core hand-off. | Define the Page Flow request/result envelope, source revision, stable fragment mapping, stale-result handling and Core revalidation. |
+| O-06 | Restore orchestration across document, database, assets and history | §14.2/§14.7.2 report direct restore save; §14.7.3 reports files written before document save; E6 contract §7 requires staging, validation and rollback. | Define one restore operation coordinator and its recoverable phases; specify whether restore creates a new command/revision or a controlled replacement baseline. |
+| O-07 | Canonical owner of document-to-asset relation persistence versus asset relation registry | E6 contract §§1, 3 and 8 makes E6 relations authoritative normalized DB relations; Core §§2 and 33.3 require document-level reference integrity. The cross-store boundary is not stated. | Define one authoritative relation record and a read/validation interface for Core; prohibit duplicate independently mutable relation truth. |
+
+### 34.3 Overlapping authority risks — prevent two systems from owning the same fact
+
+1. **Asset references (E6 ↔ Core ↔ Persistence):** E6 contract §§1, 3 and 8 makes E6 authoritative for asset identity and normalized asset-reference relations. Core owns document graph validity and must verify references, not independently maintain a competing asset registry/reference counter. Persistence physically stores records but must not become the semantic owner of asset relations. The exact relation write/read boundary remains unresolved.
+2. **Accepted-state version and history (Core ↔ Command & History ↔ Persistence):** Core decides whether a candidate becomes canonical; Command & History owns logical command/history identity; Persistence owns durable storage. A single version number must not be independently minted as three competing authorities. The contract must identify the canonical accepted revision token and the mapping to command/history and storage transaction identifiers.
+3. **Question identity/order/grades (E7 ↔ Core):** E7 owns question and part semantics, order and grade meaning; Core enforces uniqueness, referential integrity and accepted-state invariants. Core must not calculate or redefine grading/numbering policy; E7 must not bypass Core acceptance.
+4. **Page geometry/flow/export (E1 ↔ Page Flow ↔ PDF & Print):** E1 owns interaction/page-space behavior, Page Flow owns placement/fragmentation, and PDF & Print owns physical output mapping. The current records leave page-space and physical PDF mapping unresolved; no system should silently reinterpret coordinates or make editor viewport geometry canonical for export.
+5. **Deletion and undo (E7 ↔ E6 ↔ Command & History):** E7 owns semantic deletion of questions/parts; E6 owns asset lifecycle and blocks destructive deletion while referenced; Command & History owns reversible logical operations. A question deletion must not imply immediate physical asset deletion, and an undo record must not independently override E6 retention/reference rules.
+
+**No confirmed circular dependency is declared by the current documents.** However, the unresolved asset-reference and accepted-revision hand-offs can create a circular protocol if Core requires an already committed E6 relation before acceptance while E6 requires an already accepted/persisted document before committing that same relation. The protocol must validate staged asset availability before Core acceptance and finalize the relation under a recoverable coordinated operation, or explicitly choose another non-circular sequence.
+
+### 34.4 Lifecycle hand-off audit
+
+| Lifecycle stage | Required authority / output | Current evidence and gap |
+|---|---|---|
+| 1. Mutation proposal | E1–E7/import/restore/automation produce a typed candidate or command intent; Command & History coordinates the operation. | Production source trace reports local state mutation and direct saves; common command entry is not evidenced (§14.2, §14.7.2). |
+| 2. Candidate validation | Core validates candidate against canonical document invariants and owner-supplied typed/reference validators. | Core acceptance authority is the controlling architectural rule (§2.3); production implementation is not evidenced (§14.1, §14.6). |
+| 3. Acceptance decision | Core issues one explicit accept/reject result tied to the candidate and its base revision; rejected/stale candidates leave prior accepted state unchanged. | Proposed Core gates C-L2-A…E in §33; exact accepted-state/snapshot/revision interface remains unresolved (§33.6). |
+| 4. Asset staging/finalization | E6 stages bytes, verifies integrity, and commits asset metadata/relations under its lifecycle contract. | E6 contract §5 specifies staged import and §3/§8 specify relations and consistency; the point at which document relations become active relative to Core acceptance and Persistence commit is not specified. |
+| 5. Durable persistence | Persistence commits only Core-accepted document state and coordinates required durable metadata/recovery. | SQLite CRUD exists, but the accepted-state gate, coordinated E6 transaction and recovery protocol are not evidenced (§14.3, §14.7.3). |
+| 6. History finalization | Command & History records the accepted logical operation and its undo/redo/compensation data against the committed revision. | No production command/history lifecycle or durable history protocol is evidenced (§14.2, §14.7.2). |
+| 7. Export snapshot | PDF & Print obtains a stable accepted snapshot/revision plus resolved E6 assets and output mapping. | Existing raster export captures the active editor widget tree and forces A4; a canonical snapshot/export interface is not evidenced (§14.5). |
+
+### 34.5 Proposed non-normative hand-off sequence for contract design
+
+The following sequence is a **design candidate for owner review**, not an approved implementation order or transaction algorithm:
+
+1. A producer (engine, import or restore workflow) submits a command intent with a base accepted revision and explicit affected document/asset references.
+2. Command & History coordinates the operation and requests candidate construction from the relevant domain owner(s).
+3. E6 stages any new managed bytes and returns verifiable staged-asset handles/metadata; these are not yet treated as committed active relations.
+4. Document Core validates the candidate graph, stable identities, owner-supplied typed payloads and the staged/existing asset references; Core returns one accept/reject decision tied to the base revision.
+5. A shared operation coordinator asks Persistence and E6 to finalize the accepted document state and required asset records/relations through a recoverable commit protocol. If any stage fails, the operation remains explicitly pending/recoverable or is compensated; no partially successful state is silently reported as accepted and durable.
+6. Command & History marks the command committed/undoable only after the durable outcome is known, recording the accepted revision and the compensation/undo data required by the owner contracts.
+7. PDF & Print requests an immutable or isolated snapshot for a specific accepted revision and resolves assets through E6; subsequent edits cannot mutate the export input.
+
+**Important:** this sequence deliberately does not claim that a database transaction can atomically include filesystem operations. E6 contract §5 explicitly says AtomicFile alone does not make a multi-file operation plus a database transaction atomic and requires a recoverable operation journal. The coordinator/journal ownership, idempotency keys, crash recovery states, and exact compensation rules remain open.
+
+### 34.6 Minimum contract questions that must be answered before lifecycle closure
+
+- What is the canonical accepted revision token, who creates it, and how is it mapped to command ID, database transaction and export snapshot?
+- Does Command & History create the command envelope before candidate construction, and which component owns candidate construction for each operation type?
+- What exact staged-asset proof can Core validate without depending on an already committed active relation?
+- Which component writes the authoritative document-to-asset relation, and how are E6 relation rows and document references kept consistent without duplicate authority?
+- What is the durable commit point? What states exist for staged, accepted-pending-commit, committed, compensating, recovered and rejected operations?
+- What happens if document persistence succeeds but E6 finalization or history recording fails, and vice versa?
+- How are stale candidates rejected when the base revision changes during a long-running import, restore or Page Flow calculation?
+- Does undo create a new accepted revision, and how does it respect E6 reference protection and Deleted retention?
+- Does restore replace the current document, create a copy/new identity, or append/insert? Which owner maps IDs and relations for each operation?
+- What exact immutable/isolated snapshot does PDF & Print consume, and how are fonts, typed payloads and E6 assets pinned to that revision?
+
+### 34.7 Audit disposition
+
+- **Orphan / underspecified hand-offs:** O-01 through O-07 are recorded as open contract gaps, not proof that a new subsystem must be created.
+- **Overlapping authority risks:** asset relation truth, accepted revision/history identity, question semantics, page/flow/output geometry, and deletion/undo require explicit single-source-of-truth rules.
+- **Circularity:** no existing circular dependency is proven; a potential E6/Core ordering cycle is identified and requires a staged-reference protocol.
+- **Current production status:** the shared-system register's source findings remain unchanged: Command & History not evidenced; Persistence partial for SQLite CRUD but incomplete for accepted-state/asset recovery; Page Flow partial and question-centric; PDF & Print operational for raster export/print hand-off but not a canonical semantic renderer. E6 accepted architecture is not production implementation evidence.
+- **Decision status:** this section approves no new architecture, transaction coordinator, revision model, operation sequence, schema, API, or implementation order. Each proposal requires explicit owner review.
+- **Document Core L2:** remains **OPEN / NOT CLOSED**. C-L2-A…E remain proposals from §33; the twenty criteria remain a cross-system traceability index.
+- **Execution boundary:** no application code, database schema, test, CI workflow, APK or runtime behavior was changed or executed in this round.
+
