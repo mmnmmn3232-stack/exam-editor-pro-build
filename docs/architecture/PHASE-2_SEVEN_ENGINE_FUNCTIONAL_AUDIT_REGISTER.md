@@ -2854,7 +2854,7 @@ This closure is specification-level only. It does not claim that code has been i
 
 # 9. E6 — Assets Engine
 
-**Status: PARKED — INACTIVE — NOT OWNER-APPROVED.** No E6 functional audit draft, proposed L1/L2/L3 allocation, acceptance-test suite or integration specification is retained in this register. The separate 2026-11-19 ID-based image-lifecycle architecture in §46 of `PHASE-2_ENGINE_MAP_RESEARCH.md` remains owner-approved; it does not constitute approval to start the E6 audit or transition. E6 remains on hold until the user explicitly confirms E5 closure and separately authorizes proceeding. No E6 audit continuation, implementation, schema migration, package adoption, test execution, artifact upload or phase transition is authorized.
+**Audit status:** Pending detailed functional audit.
 
 # 10. E7 — Exam & Question Engine
 
