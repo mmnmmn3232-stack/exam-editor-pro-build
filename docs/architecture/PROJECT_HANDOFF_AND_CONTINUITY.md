@@ -744,3 +744,16 @@ Read-only inspection found bounded pre-existing E1 evidence: `feature/e1-minimum
 **Status unchanged:** Document Core OPEN; L1/L2 NOT MET; L3 NOT ASSESSABLE AS APPROVED SCOPE; C-L2-A…E APPROVED — SCOPE BOUNDARY ONLY, all OPEN; DIR-01…DIR-16 remain proof obligations; OPEN-DAC-03…07 remain OPEN; E6 specification closure only, production evidence open; E7 audit open. No transition to Command & History.
 
 **Final sequence:** Round 8 is the final integrated closure assessment. It must recommend NOT CLOSED if the required evidence remains absent. No Round 9.
+
+
+## 16. Final continuity checkpoint — Round 8 closure determination (2026-11-30)
+
+Final assessment: `docs/architecture/PHASE-2_DOCUMENT_CORE_ROUND_8_FINAL_CLOSURE_ASSESSMENT.md`.
+
+**FINAL RESULT: DOCUMENT CORE NOT CLOSED. ROUND 8 COMPLETE.** The agreed eight-round closure sequence is complete; there is no Round 9. The project owner should withhold final closure acceptance on the current evidence record.
+
+Controlling statuses: Document Core OPEN; L1 NOT MET; L2 NOT MET; L3 NOT ASSESSABLE AS APPROVED SCOPE; C-L2-A…E all OPEN; DIR-01…DIR-16 remain proof obligations; OPEN-DAC-03…07 remain OPEN; E6 specification audit CLOSED at specification level only while production evidence remains open; E7 audit OPEN; Command & History remains on PHASE HOLD.
+
+The thirteen OER requests remain PREPARED — NOT ISSUED. No owner response window was opened and no owner is deemed non-responsive. Round 7's E1 CI and grade-grid artifacts remain bounded supporting evidence only; they do not close E1, Core admission, Persistence or PDF/Print gates. Principal blockers are missing integrated candidate-bound Core admission evidence, receipt-gated Persistence atomicity/revision/recovery proof, production identity graph, schema/evolution and authentic legacy corpus proof, complete producer-route/no-bypass evidence, and required engine/shared-system attestations.
+
+No code, schema/API, test, CI, build, migration, database, backup/restore, runtime/device, PDF/print, external dispatch or Command & History activity was authorized or performed in Round 8. Any future work requires a separate explicit project-owner decision and scope; it is not an implicit ninth round.
