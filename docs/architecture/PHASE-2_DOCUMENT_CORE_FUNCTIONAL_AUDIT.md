@@ -334,3 +334,14 @@ This pass reconciles the functional-audit summary with the later working-audit f
 **Status unchanged:** L1 — **NOT MET**; L2 — **NOT MET**; L3 — **NOT ASSESSABLE AS APPROVED SCOPE**. Document Core remains **OPEN**. The next step remains consolidation/review of the current map and outstanding owner/evidence gates; do not transition to Command & History until Document Core is formally closed and accepted by the owner.
 
 **Change boundary:** documentation only. No application code, schema, tests, CI, APK, migration, backup/restore, runtime behavior or device state was changed or executed.
+
+
+## 14. Evidence traceability companion register — cross-document alignment (2026-11-30)
+
+The companion `PHASE-2_DOCUMENT_CORE_EVIDENCE_TRACEABILITY_REGISTER.md` consolidates the C-L2-A…E evidence ownership, source/provenance expectations, evidence-state vocabulary, owner acceptance authority, cross-owner dependencies and closure decision rule. Read it together with this functional audit; it does not replace this audit's production-source findings, test inventory, or L1/L2/L3 disposition.
+
+**Authority boundary:** the companion register does not approve C-L2-A…E, promote requirements, approve technical contracts, authorize implementation or execution, or change the current Document Core status. The controlling v1.2 requirement statuses and the approved E6/E7 boundaries remain unchanged.
+
+**Current disposition remains:** Document Core **OPEN**; L1 **NOT MET**; L2 **NOT MET**; L3 **NOT ASSESSABLE AS APPROVED SCOPE**. C-L2-A…E owner disposition remains pending.
+
+**Change boundary:** documentation-only cross-reference. No production source, tests, CI, build, migration, runtime behavior or device state was changed or executed.
