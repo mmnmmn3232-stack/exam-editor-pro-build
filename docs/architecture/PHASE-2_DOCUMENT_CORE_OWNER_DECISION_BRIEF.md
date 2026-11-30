@@ -299,3 +299,10 @@ The review defines the evidence authority layers (approved policy, source trace,
 It also explicitly labels the earlier PENDING text in §§12.2/12.4 as a historical snapshot superseded by the owner approval in §13 and synchronization in §14. Current authoritative status remains C-L2-A…E **APPROVED — SCOPE BOUNDARY ONLY**, all OPEN.
 
 **Round 4 disposition:** documentation/review only. No gate closed, no implementation or verification authorized, and no transition to Command & History.
+
+
+## Round 5 — owner evidence request preparation (2026-11-30)
+
+A companion request-preparation register is available at [PHASE-2_DOCUMENT_CORE_ROUND_5_OWNER_EVIDENCE_REQUEST_REGISTER.md](PHASE-2_DOCUMENT_CORE_ROUND_5_OWNER_EVIDENCE_REQUEST_REGISTER.md). It defines bounded evidence requests for Document Core, E1–E7, Persistence, Page Flow, Command & History and PDF & Print, plus the project-owner decision role. Requests require revision/candidate-bound provenance and explicit owner attestations, and distinguish source, authored, executed and manual/platform evidence.
+
+**No requests have been issued.** This documentation step does not appoint individuals, set deadlines, approve waivers, close gates or authorize implementation/verification. C-L2-A…E remain APPROVED — SCOPE BOUNDARY ONLY and OPEN; Document Core remains OPEN. No transition to Command & History.
