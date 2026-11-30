@@ -3480,3 +3480,46 @@ For every future requirement status change, the approval record should include a
 **Document Core remains:** L1 **NOT MET** / L2 **NOT MET** / L3 **NOT ASSESSABLE AS APPROVED SCOPE**.
 
 Documentation-only. No application code, database schema, tests, CI, APK, runtime behavior or historical repository content was changed.
+
+---
+
+## 46. Owner approval — project-wide requirement authority and v1.2 source control — 2026-11-30
+
+**Owner decision: APPROVED.** The owner explicitly approved the project-wide authority hierarchy recommended in §45.5 and selected the immutable external-pointer treatment for `REQUIREMENTS_SPEC_v1.2.md`.
+
+### 46.1 Approved authority hierarchy
+
+1. The latest explicit owner decision with recorded scope controls only the exact product/architecture requirement it explicitly approves or changes. It supersedes earlier authority only within that scope.
+2. The latest owner-approved official Requirements Specification is the baseline for requirement IDs and their individual statuses. Document-level final approval does not override a row explicitly marked PROPOSED.
+3. Owner-approved engine-specific specifications/contracts control their own domain. They may add or refine scoped requirements but do not automatically promote a broader REQ-DATA or REQ-LEGACY identifier.
+4. The seven-engine register is the controlling audit/traceability record, not an independent product-approval authority. A register entry can supersede a requirement status only by recording an explicit owner decision and its scope, date and provenance.
+5. Working documents, technical crosswalks, proposals, issue tickets, code and tests are analysis, planning or evidence sources. Their existence, implementation or repetition does not create product approval.
+
+### 46.2 Approved v1.2 source-control treatment
+
+Keep the official v1.2 source as an immutable external reference in the read-only historical repository. The controlling pointer remains:
+
+- Repository: `Xhdkxnnd/exam-editor-pro` (historical/read-only).
+- Commit: `c19c812240860829660ee26c32b1469bb970260c`.
+- Blob SHA: `f2111fc2f8999d3a4c9b521140ccbfb56772cc9e`.
+- File: `REQUIREMENTS_SPEC_v1.2.md`.
+
+Do not modify the historical repository and do not create a duplicate v1.2 snapshot in the active build repository as part of this decision. The current build repository's v1.1 file remains an earlier snapshot and must not be represented as v1.2.
+
+### 46.3 Status and scope safeguards
+
+The owner approval does not change any individual requirement status. Preserve the v1.2 matrix exactly:
+
+- REQ-DATA-001…004: **PROPOSED**.
+- REQ-DATA-005: **APPROVED + VERIFY**.
+- REQ-DATA-006: **APPROVED — PLANNED**.
+- REQ-LEGACY-001/002/004: **APPROVED**.
+- REQ-LEGACY-003: **PROPOSED**.
+
+The approval establishes governance and source precedence only. It does not approve proposed requirements, freeze physical schemas/contracts, authorize implementation, claim verification or close Document Core's L1/L2 evidence gates.
+
+**Gap 2 disposition: CLOSED at the project-wide authority/governance and source-control level.** This does not mean all requirements are approved or implemented. Cross-engine proof obligations and the verification status of approved requirements remain open.
+
+Document Core remains L1 **NOT MET** / L2 **NOT MET** / L3 **NOT ASSESSABLE AS APPROVED SCOPE**.
+
+Documentation-only. No application code, schema, tests, CI, APK, runtime behavior or historical repository content was changed.
