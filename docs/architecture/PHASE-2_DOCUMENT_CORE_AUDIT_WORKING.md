@@ -2130,3 +2130,92 @@ The §26 overall L1 status remains **NOT MET**. The trace strengthens the eviden
 Next, reconcile the exact current owner-approved E1–E7 payload/identity contracts and the shared-system contracts against these 20 rows, then resolve the operation policies that affect identity/data loss. Only after that should the L2 matrix be reviewed for gaps/overlaps and prepared for owner decision. Do not modify application code, create/run tests, run CI or build an APK under the current audit restriction.
 
 **Round boundary:** static repository inspection and documentation only. No application code, schema, test, CI workflow or APK was modified or executed.
+
+
+---
+
+## 31. L2 controlling-contract reconciliation — owner status and dependency correction (2026-11-30)
+
+**Purpose:** Reconcile the first-pass DC-L2-01…DC-L2-20 matrix in §30 against the controlling requirements, the current seven-engine register, the accepted E6 contract and the separate shared-system audit. This section corrects interpretation where a technical gap, an approved product requirement, a proposed requirement and an unapproved implementation contract were previously too close together.
+
+**Status:** Static document reconciliation only. This section does not approve any new scope, promote a proposal, close L2, or authorize implementation.
+
+### 31.1 Authority hierarchy established by the controlling records
+
+| Source | Actual authority/status | Consequence for Document Core L2 |
+|---|---|---|
+| `docs/requirements/REQUIREMENTS_SPEC.md` v1.1, as classified in the dedicated Core audit §3 | REQ-DATA-001–004 are **PROPOSED**; REQ-DATA-005 is **APPROVED + VERIFY**; REQ-LEGACY-001/002/004 are **APPROVED**; REQ-LEGACY-003 remains **PROPOSED**. | The twenty audit criteria are a traceability framework, not an implicit approval of every proposed entity, schema or migration behavior. REQ-DATA-005 and approved legacy safeguards are binding; DATA-001–004 and LEGACY-003 require owner disposition before they become controlling product scope. |
+| `PHASE-2_DOCUMENT_CORE_FUNCTIONAL_AUDIT.md` §§3–4, 10–12 | Core L1/L2/L3 allocation remains provisional; the document explicitly requires owner approval of requirements, entity set, identity guarantees and unknown-schema behavior. | Do not describe the L2 decomposition or the twenty criteria as owner-approved acceptance scope. |
+| `DOCUMENT_CORE_IMPLEMENTATION_PRECEDENCE_DECISION.md` | Proposed analysis pending owner approval. | Its dependency model is useful technical analysis, not an approved global implementation order or authorization. |
+| Seven-engine register §13 (E7 owner-approved product requirements, 2026-11-30) | Question library/composition, main/sub-question relationships, multiple/interleaved images and content, optional integer-only marks, optional numbering and ownership boundaries are **OWNER-APPROVED PRODUCT REQUIREMENTS**. E7 schema, engine-level L1/L2/L3 allocation and implementation are explicitly not approved by §13. | These product behaviors are binding inputs to E7/Core contract design. They do not approve a concrete Question/Part schema, Core entity graph, migration, or production implementation. |
+| Seven-engine register §9.11 and `PHASE-2_E6_ASSETS_ENGINE_ACCEPTED_CONTRACT.md` on `main` | E6 architecture/lifecycle contract and L1/L2/L3 allocation are accepted/owner-approved at specification level, subject to the recorded safeguards. | E6 stable immutable AssetId, managed-copy default, explicit references, no silent cascade deletion, staged integrity protocol, Deleted/30-day retention and safe backup/restore are controlling E6 architecture. E6 implementation/device/release acceptance remains open. The exact ID format, persistence schema and other listed technical parameters remain deferred. |
+| Seven-engine register §14.7 (five shared systems) | The shared-system L1/L2/L3 crosswalk is explicitly **provisional**, not owner-approved scope. | The shared-system portions of DC-L2-10/14/15/17/18/19/20 are audit gates and dependencies, not a newly approved shared-system feature commitment. |
+| E1 coordinate review `PHASE-2_COORDINATE_UNIT_ANGLE_CONTRACT_REVIEW.md` | Page origin/axes and canonical page unit remain open; legacy numeric preservation is a non-destructive requirement only. Precision policy and PDF page mapping remain open/blocked. | Core must not freeze page-space units, axis conventions, coordinate conversions or physical page mapping by assumption. Preserve legacy values; do not silently rescale them. |
+| Seven-engine register §14.1–§14.6 | Shared-system production source audit records Core acceptance, Command & History, cross-resource Persistence and general Page Flow as absent/not evidenced or partial in the inspected production paths; PDF & Print is currently raster visual export plus print hand-off. | Current implementation findings are evidence of gaps in inspected paths, not approval of the full future shared-system scope and not proof of runtime failure. |
+
+### 31.2 Corrections and qualifications to §30
+
+1. **DC-L2-01 (typed envelopes):** retain **not evidenced in current production model**. Do not treat a complete E2–E7 typed payload schema as already approved by REQ-DATA-001/002; those requirements remain proposed. The approved E7 product behaviors and accepted E6 contract are constraints for their respective future owner contracts, not approval of a universal Core payload schema.
+2. **DC-L2-02 (Page identity/order):** stable Page ID is present in proposed REQ-DATA-002/003, not yet owner-approved through the dedicated Core audit. Record the missing production Page ID as a source gap and the proposed identity requirement as awaiting owner disposition. E1 page-space conventions remain open separately.
+3. **DC-L2-03/04/05/06 (Question/Part/fragment/order):** E7's product requirements for stable logical question identity, explicit parent-child relationships and independence from page location/visual numbering are owner-approved. However, the concrete ID format, canonical aggregate/payload, fragment-to-question mapping, ordering fields and migration semantics are not approved by E7 §13. The production implementation remains absent in the inspected path. Core's role is document-wide uniqueness/reference validation; E7 owns semantic Question/Part meaning; Page Flow owns fragmentation/assignment; E1 owns spatial presentation.
+4. **DC-L2-08 (assets):** supersede any implication that E6's asset identity/lifecycle contract is merely an unresolved proposal. The accepted E6 contract on `main` is controlling at architecture/specification level. The production code still uses path-based references in the inspected model and is not evidence of the accepted E6 implementation. Exact ID-generation strategy and persistence schema remain open under E6 §9.11.6.
+5. **DC-L2-09 (grades):** the optional integer-only grading behavior is owner-approved E7 product scope: main-question marks, independent part marks, partial marks, manual/automatic distribution, section/question/exam totals, non-scored items and target total. Fractional marks are explicitly unsupported. The current production model still lacks canonical Grade Records/owner references. Do not infer canonical marks from legacy side-label strings or positional legacy fields. The detailed E7 grade schema and engine-level L1/L2 allocation are not approved by §13.
+6. **DC-L2-10/11/15/17 (import, restore, remapping and atomicity):** keep the observed sequential file-write/database-save behavior as a current-source gap. The E6 contract requires staged verified asset writes and recoverable restore; Persistence and Command & History must define their own transaction/command boundaries. Core validates the candidate document graph and accepts/rejects it; Core is not the filesystem journal, database transaction manager or command dispatcher. Restore-in-place, restore-as-copy, duplicate, import-as-new, replace and append/insert still require explicit operation-specific identity/grade/reference mapping policies.
+7. **DC-L2-12/13 (migration/legacy):** approved REQ-DATA-005 and REQ-LEGACY-001/002/004 impose real compatibility and non-regression gates. Synthetic fixtures do not prove historical compatibility. REQ-LEGACY-003's gradual migration mechanism remains proposed. No destructive conversion or source rewrite is authorized by the audit.
+8. **DC-L2-14 (snapshot isolation):** the observed mutable model is a technical finding. The exact immutable snapshot/revision interface must be reconciled with the still-proposed Core contract and the Command & History hand-off; do not define history ownership inside Core.
+9. **DC-L2-16 (reflow):** the one-segment legacy builder and question-only reflow are current-source findings. A general Page Flow L2 contract is not owner-approved by the provisional shared-system crosswalk. E7 question continuation constraints and E2 measurement are owner-engine inputs; Core validates identity/reference continuity after a candidate flow result.
+10. **DC-L2-18 (delete/retention):** distinguish two separately owned lifecycles. E6 managed assets have an accepted logical-delete/Deleted/30-calendar-day retention contract and block deletion while active references/in-flight operations remain. E7 semantic Question/Part/grade deletion policy and Command & History undo retention are not settled by the E6 contract. Core must reject dangling references, not invent cascade policy.
+11. **DC-L2-19 (output):** raster PDF capture is the current implementation evidence. PDF & Print's future semantic renderer scope and shared-system L1/L2/L3 classification remain subject to separate approval. Core supplies accepted canonical state; PDF & Print owns output composition and fidelity.
+12. **DC-L2-20 (release acceptance):** a cross-system gate is technically necessary to claim a complete document lifecycle, but the provisional shared-system crosswalk is not itself approved release scope. Keep it as a dependency/acceptance gap; do not call it an approved commitment or a Core-only gate.
+
+### 31.3 Ownership matrix — corrected authority boundaries
+
+| Concern | Product/domain authority | Shared-system responsibility | Core responsibility | Explicit non-owner |
+|---|---|---|---|---|
+| Document identity and document-wide invariants | Core requirements remain partly proposed; approved legacy/data-integrity constraints apply | Persistence stores accepted state | Canonical document state, graph validation, final accept/reject | Editor widgets, PDF renderer, database |
+| Page identity and page-space | E1 owns spatial semantics; exact origin/unit/precision still open | Page Flow consumes page constraints | Stable document reference integrity once Page contract is approved | Core must not invent axes, units or PDF points |
+| Question/Part identity and hierarchy | E7 owns semantic Question/Part model; product behavior approved, concrete schema not yet approved | Command & History routes changes; Page Flow assigns fragments | Uniqueness and document-wide relationship/reference integrity | E1 coordinates, display numbers, page indexes, segment positions |
+| Grades and numbering | E7 owns optional integer-only grade and optional numbering semantics | Persistence stores accepted values; PDF & Print renders them | Validate references/structural consistency only | Core must not calculate domain totals or own numbering policy |
+| Assets | E6 accepted contract owns AssetId, metadata, bytes, references and lifecycle | Persistence stores catalog/relations; backup/restore coordinates packages; PDF & Print consumes resolved bytes | Validate document-to-asset reference consistency | Core must not own file paths, bytes, trash, retention or garbage collection |
+| Typed content E2–E5 | Each engine owns payload meaning and validation | Page Flow/PDF & Print consume owner-defined interfaces | Envelope/version/reference admission and document-level integrity, once approved | Core must not reimplement text/math/geometry/chemistry semantics |
+| Reflow and fragmentation | E7 defines semantic continuation constraints; E1 defines page geometry | Page Flow computes placement and fragmentation; Command & History coordinates accepted operation | Validate preserved semantic identity and reference graph | Core does not paginate or measure content |
+| Import/restore/duplicate | Source adapters plus E6/E7 supply mapping rules | Command & History coordinates operation; Persistence commits; E6 stages managed files | Validate candidate state and accept/reject | Core does not decide all source-specific transformation semantics |
+| Deletion | E7 defines Question/Part/grade behavior; E6 defines asset lifecycle | Command & History owns reversible history; Persistence commits durable state | Reject orphaned/dangling references | Core does not impose unapproved cascade or retention policy |
+| PDF/export | E1–E7 provide canonical data and resources | PDF & Print composes/export/print | Supplies accepted state only | Core does not render PDF or define printer fidelity |
+
+### 31.4 Decision-sensitive open items — no inferred answers
+
+The following cannot be closed by source inspection alone and remain explicit owner/system gates:
+
+- Promote or retain as proposed REQ-DATA-001–004; settle exact Core entity set and whether Style/Template/Font are entities, metadata or external references.
+- Approve Core L1/L2/L3 scope and the twenty-criterion audit crosswalk as a scope/acceptance instrument, if intended.
+- Approve the minimum E1 page-space contract (origin, axes, canonical unit, precision, bounds, conversions) before spatial invariants are frozen.
+- Approve E7's detailed canonical Question/Part/ContentBlock/Fragment/Grade/Numbering model and its L1/L2/L3 allocation; the product requirements are approved, not the schema.
+- Confirm the E6 accepted contract is the controlling branch-independent architecture source for this audit; the current register already points to `main`.
+- Define operation-specific ID/reference/grade semantics for import-as-new, restore-in-place, restore-as-copy, duplicate, replace and append/insert.
+- Define the shared Command & History/Core acceptance hand-off and failure semantics; define Persistence's accepted-state and cross-resource recovery boundary.
+- Determine how unknown older/newer schema versions and unknown typed payloads are preserved/rejected without destructive loss.
+- Obtain authentic historical SQLite/document_json/backup samples for REQ-DATA-005 and the approved legacy compatibility gates.
+
+No answer is inferred in this audit.
+
+### 31.5 Corrected status of the twenty criteria
+
+The §30 matrix remains a useful **technical coverage index**, but its “not met” labels must be read with the following precision:
+
+- **Current production gap:** no implementation/contract was evidenced in the inspected production source paths.
+- **Approved product requirement, implementation absent:** product behavior is binding (notably E7 §13), but implementation/schema/evidence is still missing.
+- **Accepted architecture, implementation absent:** architecture is binding (notably E6 accepted contract), but production integration and acceptance remain open.
+- **Proposed requirement / provisional level:** do not classify as an approved product failure or committed release requirement until the owner decides.
+- **External shared-system dependency:** record the missing contract/evidence under its actual owner; do not attribute it to Document Core.
+- **Evidence not yet obtained:** especially authentic legacy data, executed CI, Android-device, restore, PDF and physical-print evidence.
+
+Accordingly, **L2 remains OPEN / NOT CLOSED**, but this is not equivalent to saying that all twenty criteria are approved product requirements and already failed. The audit must distinguish approval state, production implementation state and evidence state in every row before any closure recommendation.
+
+### 31.6 Reconciliation disposition
+
+- Section 30 is retained as the first-pass source/test trace.
+- This section is the controlling qualification of §30 where approval status or ownership was too broadly stated.
+- No requirement, E7 schema, Core L2 scope, shared-system L2 scope, operation policy or implementation sequence is newly approved here.
+- The next pass is a row-by-row status normalization of DC-L2-01…DC-L2-20 using the classifications in §31.5, followed by a final source re-fetch against the controlling owner documents.
+- No application code, database schema, test, CI workflow or APK was modified or executed in this round.
