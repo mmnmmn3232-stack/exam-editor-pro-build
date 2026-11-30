@@ -3470,3 +3470,94 @@ The user explicitly confirmed the E5 functional/specification audit closure and 
 
 **Authority:** This entry records the user's explicit transition authorization and corrects the current status. It does not amend the approved 2026-11-19 E6 lifecycle contract, approve the proposed maturity levels, authorize production implementation, or close any E6 evidence gate.
 
+## 9.11 Owner-confirmed storage and document-file decisions — 2026-11-30
+
+**Status key:** The entries below distinguish owner-confirmed functional decisions from preliminary storage-layout rules. They record product/architecture constraints; they do not authorize production implementation, schema migration or dependency changes.
+
+### 9.11.1 Storage boundary decisions
+
+The owner confirmed the following storage principles for E6:
+
+- Structured exam data and the application database remain in the application's private internal data area; the user does not need direct access to the database.
+- Application-private working data, temporary imports, generated previews/thumbnails and reproducible derived files remain in app-private storage (using the app's supported Android private-storage locations, including Android/data where appropriate).
+- Files the user is expected to browse, copy, move, share or manage belong in the app's user-visible media area under Android/media/com.exam.editor.pro/.
+- Asset references stored in the database use stable Asset IDs, not absolute or device-specific file paths. The asset registry resolves each ID to its managed storage location and metadata.
+- The proposed user-visible category separation includes Exams/, Question_Images/, Logos/, Imported_PDF/, Exported_PDF/, Backups/ and Deleted/. This directory tree is a preliminary organization proposal; exact nesting, naming, collision handling and Android storage implementation remain to be specified.
+- The preliminary retention rule is non-destructive deletion: move deleted user files to a managed Deleted/ area and retain identity/metadata/relationship information for later recovery or permanent deletion. Deleting an exam must not delete a shared asset while any live reference remains.
+
+### 9.11.2 File-category placement decisions
+
+| File/data category | Intended storage | Rationale / qualification |
+|---|---|---|
+| Database and structured exam/question data | App-private internal data | Not directly user-managed |
+| Question images and reusable logos/branding | User-visible Android/media area | User may need to browse or manage these assets |
+| Original imported PDF files | User-visible Android/media area | Source files may need to be copied or restored |
+| Final exported PDF files | User-visible Android/media area | Open, share and print |
+| Backup packages | User-visible Android/media area | User must be able to transfer them |
+| Extracted PDF page images and other reproducible derivatives | App-private storage | Regenerable from the retained source PDF where possible |
+| Temporary files, previews and thumbnails | App-private storage | Internal working artifacts |
+| Built-in templates, fonts and default resources | Application resources/private installation assets | Shipped with the application, not user content |
+
+This table records the owner's preliminary storage direction. It does not replace Android-version-specific permission, scoped-storage, SAF, durability or recovery analysis.
+
+### 9.11.3 Lifecycle invariants
+
+- A file's name or directory is not its identity; Asset ID remains the stable identity.
+- A database record must not point to an incomplete, missing or unregistered asset after a failed import/restore.
+- An asset may be permanently removed only after checking all live references, including references not currently visible in the editor.
+- A deleted exam and its assets are separate lifecycle entities; shared assets remain available to other exams.
+- Original files, managed copies, derived files, editable project files, exports and backup packages must remain distinguishable.
+
+### 9.11.4 Authorization boundary
+
+These decisions are architecture/specification inputs only. They do not approve E6 L1/L2/L3 boundaries, production implementation, database migration, storage API adoption, or closure of any E6 acceptance/evidence gate.
+
+---
+
+## 10.1 Owner-confirmed exam creation and saved-document decisions — 2026-11-30
+
+**Status:** Owner-confirmed functional/product decisions recorded ahead of the detailed E7 audit. This subsection is not an E7 audit closure and does not authorize implementation.
+
+### 10.1.1 Creation entry point and document types
+
+When the user selects **Create Exam**, the application presents two distinct document types:
+
+1. **Test (اختبار):** linked to a selected grade, a subject belonging to that grade, a month and a year.
+2. **Exam (امتحان):** linked to a selected grade, a subject belonging to that grade, a semester (first or second) and an academic year.
+
+The selection flow for both types is:
+
+- Select the grade.
+- Show only the predefined subjects belonging to that grade.
+- Select the subject.
+- Select the type-specific time/academic period fields.
+- Enter a valid document name.
+- Only then begin creating the editable document.
+
+### 10.1.2 Grade and subject catalog
+
+- The built-in grade catalog covers first primary through third secondary.
+- Each grade has its own predefined subject list; the subject list is filtered by the selected grade.
+- The user interface does not provide a free-text subject field or user-facing add/edit/delete controls for subjects.
+- The catalog/data model must be extensible to support post-secondary stages later without redesigning the creation workflow.
+
+### 10.1.3 Naming and uniqueness
+
+- A valid name is mandatory before document creation begins.
+- A saved exam/test name must not duplicate the name of another saved exam/test, including a name such as “علوم خامس”.
+- The original display name is retained as document metadata.
+- The name is the basis for the final PDF filename. Filename sanitization and collision handling must not alter the stored display name.
+- Grade, subject and the applicable month/year or semester/academic-year values are stored as independent structured metadata, not inferred only from the document name.
+
+### 10.1.4 Editable project file and PDF export are separate deliverables
+
+The owner explicitly approved the following distinction:
+
+- Each saved exam/test has its own editable project document, stored and managed independently so the user can reopen it and continue editing in the application.
+- The exported PDF is a separate final-output file generated from that editable project.
+- The project file and PDF must not be conflated or treated as interchangeable formats. Their names may be derived from the same user-entered document name, subject to safe filename generation and collision handling.
+- Saving the editable project does not by itself imply PDF export; exporting a PDF does not replace or discard the editable project.
+
+### 10.1.5 Implementation boundary
+
+These decisions define the intended user-facing workflow and document lifecycle for the later E7 audit and relevant cross-engine contracts. They do not yet define the full project-file serialization format, extension, versioning/migration policy, save cadence/autosave behavior, conflict policy, or PDF export implementation. Those details require separate specification. No implementation authorization is implied.
