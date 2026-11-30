@@ -5659,3 +5659,30 @@ Key outcomes:
 **Disposition:** Document Core remains **OPEN — L1 NOT MET / L2 NOT MET / L3 NOT ASSESSABLE AS APPROVED SCOPE**. This checkpoint does not approve the criteria set, a new contract, implementation, or a change of audit phase.
 
 **Change boundary:** documentation only. No application code, schema, tests, CI, APK or runtime behavior was changed or executed.
+
+
+---
+
+# 44. Document Core L2 minimum-gate boundary audit — 2026-11-30
+
+**Detailed findings:** [PHASE-2_DOCUMENT_CORE_AUDIT_WORKING.md §38](PHASE-2_DOCUMENT_CORE_AUDIT_WORKING.md).
+
+## 44.1 Result
+
+The five proposed C-L2-A…E gates remain a useful minimum Core decomposition only with explicit owner splits:
+
+- Core owns document envelope/version admission, document-wide invariants, Core-owned identity integrity and final candidate accept/reject.
+- E1 owns page-space; E2–E7 own typed domain payload semantics; E6 owns AssetId/bytes/lifecycle; E7 owns Question/Part/Grade semantics; Page Flow owns fragmentation/reflow; Command & History owns command lifecycle; Persistence owns durable transactions/migrations; PDF & Print owns output.
+- All candidate-producing paths must be shown to pass through Core before canonical acceptance, but route orchestration is integration evidence jointly owned with Command & History and operation owners, not Core dispatch ownership.
+- Snapshot/revision isolation is a coordinated interface, not a presumed Core-only mechanism.
+- Unknown payload preservation must follow explicit owner-schema policy; Core must not reinterpret domain data.
+- Authentic legacy corpus acquisition and whole-product REQ-LEGACY-002 parity remain shared/later-phase dependencies.
+- Atomicity, rollback, asset retention, grading calculations, semantic deletion, pagination and PDF fidelity are not Core-only closure duties.
+
+## 44.2 Criteria coverage and status
+
+All DC-L2-01…20 remain represented in the cross-system traceability index. DC-L2-14, 15, 17, 18, 19 and 20 are expressly separated as coordinated or external/program-level dependencies rather than silently treated as Core-only deliverables.
+
+**Disposition:** the five gates remain proposals, not approved contracts. **Document Core remains OPEN — L1 NOT MET / L2 NOT MET / L3 NOT ASSESSABLE AS APPROVED SCOPE.** No tests, CI, APK or runtime verification was run.
+
+**Change boundary:** documentation only; no application code or schema changed.
