@@ -3925,3 +3925,67 @@ The owner confirmed that an exported PDF is an independent user deliverable and 
 - The application must preserve the PDF even if the editable project no longer exists or has been permanently deleted.
 
 This is an owner-confirmed retention rule. It does not authorize implementation or define PDF version naming, duplicate-export handling, or the detailed PDF deletion interface.
+
+---
+
+## 11. Owner-approved architectural principle — extensibility without a predetermined engine count
+
+**Decision date:** 2026-11-30  
+**Status:** OWNER-APPROVED ARCHITECTURAL PRINCIPLE  
+**Scope:** Governing direction for the product architecture and future engine proposals. This entry records an architectural principle; it is not an implementation authorization.
+
+### 11.1 Decision
+
+Exam Editor Pro shall use an extensible modular architecture that can accommodate future independent engines or modules without imposing a predetermined maximum engine count or requiring the complete future engine inventory to be defined now.
+
+The architecture must preserve clear ownership boundaries and stable, narrow integration contracts so that a genuinely new domain capability can be added with limited impact on existing, unrelated engines.
+
+### 11.2 Current engine-map boundary
+
+- E1–E7 remain the seven engines currently defined and audited by this Phase 2 register. This decision does not renumber, split, merge, expand, or otherwise change their currently recorded responsibilities or audit status.
+- Document Core remains the sole final document-state acceptance authority. Command & History, Persistence, PDF & Print, and Page Flow retain the ownership and coordination boundaries recorded in §1.
+- Page Flow remains a cross-engine capability, not an additional engine.
+- The number of future engines is intentionally not fixed. An engine number or name is assigned only when a distinct domain responsibility has been justified and its charter has been reviewed and owner-approved.
+- Not every new feature is automatically a new engine. Capabilities that properly belong to an existing engine must remain within that engine's ownership boundary.
+
+### 11.3 Requirements for a future engine
+
+Before a future engine is accepted into the architecture, its proposal must define and pass review of:
+
+1. A distinct purpose, owned domain, responsibilities, and explicit exclusions.
+2. Its own data/state ownership and rules preventing unauthorized mutation of another engine's state.
+3. Narrow, documented, version-conscious contracts with the Core and any peer engines it must use.
+4. Explicit dependencies, inputs, outputs, failure behavior, and compatibility expectations.
+5. Level 1, Level 2, and Level 3 capability boundaries, with completion criteria and acceptance tests using the register's standard audit method.
+6. Requirement-to-test traceability and evidence status. Specified, authored, CI-executed, manually verified, and physical-device/output-verified tests must remain distinct.
+7. Security, privacy, performance, storage, lifecycle, and operating-cost implications where relevant.
+8. A migration and backward-compatibility assessment if existing data or contracts are affected.
+
+A future engine must use the established shared authorities and services rather than bypassing them. In particular, it must not write directly to Persistence or bypass Document Core's final acceptance authority.
+
+### 11.4 Extensibility strategy and anti-overengineering constraint
+
+- Design for extension through cohesive modules and stable boundaries where a real change seam exists.
+- Prefer the simplest architecture that supports the current release and the foreseeable integration boundary.
+- Do not introduce a generic plugin registry, dynamic plugin loading, microservices, or a universal engine framework merely to anticipate hypothetical requirements.
+- Add extension infrastructure only when a concrete engine or integration requirement demonstrates its need and the proposed mechanism has been reviewed.
+- A new engine should not require unrelated engines to be rewritten. If a shared contract must change, document the compatibility impact and obtain the required owner approval before implementation.
+- Future engines may be developed or released separately where technically justified, but independent deployment is not assumed or required by this principle.
+
+### 11.5 Future AI assistant direction
+
+The AI assistant remains a candidate future engine, provisionally referred to as E8 for planning only. The current product direction for that future capability is to offer a genuinely useful free model/tier alongside advanced paid models. Provider selection, model routing, quotas, pricing, backend design, and implementation details remain subject to a separate specification and approval.
+
+This decision does not create E8 as an audited engine, add AI functionality to Release 1, authorize API spending, or authorize production implementation. Release 1 must remain usable without an AI provider or AI network dependency.
+
+### 11.6 Scope and authorization safeguards
+
+This principle:
+
+- Does not alter the current Phase 2 seven-engine audit scope or the recorded status of E1–E7.
+- Does not close any open audit, test, implementation, CI, device, PDF/print, or release gate.
+- Does not authorize a new engine, production code, schema migration, dependency adoption, plugin infrastructure, or a change to the release plan.
+- Requires each future engine to receive its own explicit scope, audit, dependency review, acceptance evidence, and owner authorization before implementation.
+
+**Owner decision:** The extensible modular architecture principle above is approved. The architecture must not impose a fixed future engine count; future engines remain subject to separate justification, specification, audit, and approval.
+
