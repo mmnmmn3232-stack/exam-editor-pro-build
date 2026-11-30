@@ -41,7 +41,7 @@ Each engine entry must contain:
 | E3 — Mathematics & Matrix | Detailed audit specification drafted; owner review/evidence closure pending | Defined | Defined | Defined for Phase 3 | CAS evaluation deferred; parser, matrix, editor, rendering, offline, persistence and PDF PoC evidence outstanding |
 | E4 — Geometry | Functional scope and L1/L2/L3 boundaries owner-approved; evidence closure pending | Defined | Defined | Defined | Dynamic 2D editor is the pre-launch target; 3D is architectural foundation only in L3; technology/PoC, contract and executed-test evidence remain open |
 | E5 — Chemistry | Functional specification audit CLOSED; bounded renderer PoC CI evidence recorded; production implementation, broader execution/device evidence and L2 curriculum-coverage evidence remain OPEN | Approved | Approved | Approved | C1–C4 specifications and suites approved; F1–F4, E5-I01…I20 and L1/L2/L3 traceability reconciled in §8.14.9; renderer PoC CI result and successful APK artifact upload recorded in §8.14.10; curriculum corpus/rule inventories remain L2 evidence gates; no production-engine test pass is claimed |
-| E6 — Assets | **Architecture contract and L1/L2/L3 allocation owner-approved; specification audit closure remains conditional on decision disposition and final consistency checks** | Approved | Approved | Approved | Owner approval §9.11.9; traceability §9.11.10; decision disposition §9.11.11; implementation/device/PDF/backup evidence remains open |
+| E6 — Assets | **Functional/specification audit CLOSED at specification level; implementation and execution evidence remain OPEN** | Approved | Approved | Approved | Owner approval §9.11.9; traceability §9.11.10; decision disposition and closure §9.11.11–§9.11.12; production/device/PDF/backup gates remain open |
 | E7 — Exam & Question | Pending | Pending | Pending | Pending | Typed domain model, legacy compatibility, question/page-flow contracts require audit |
 
 ---
@@ -3189,7 +3189,7 @@ The E6 functional/specification audit may be closed only when:
 - Open decisions have an owner disposition: decided, deferred with reason, or excluded.
 - Phase 2 versus Phase 3 work is explicit. Phase 2 audit/contract preparation does not authorize production implementation.
 
-**Current disposition (updated by §§9.11.8–9.11.11):** E6 architecture/lifecycle contract and the L1/L2/L3 specification allocation are owner-approved. This is specification-level approval only. The specification audit may be closed only after the explicit test-to-requirement/evidence mapping and remaining open-decision dispositions are checked and recorded. Production implementation, schema migration, dependency changes, device acceptance and release readiness remain OPEN and are not authorized by this approval.
+**Current disposition (closed by §9.11.12):** E6 architecture/lifecycle contract, L1/L2/L3 allocation, requirement-to-test/evidence mapping and open-decision dispositions have passed the specification consistency review. The E6 functional/specification audit is **CLOSED at specification level**. Production implementation, schema migration, dependency changes, test execution, Android/device acceptance, backup/restore verification, PDF/print evidence and release readiness remain OPEN and are not authorized by this closure.
 
 
 ## 9.11 Three-level reconciliation review — 2026-11-30
@@ -3446,14 +3446,34 @@ For each test ID, the future evidence ledger must record: requirement row(s), te
 | Accepted 2026-11-19 lifecycle contract reconciled | **SATISFIED at specification level** by the controlling contract and §§9.11.1–9.11.9 |
 | E6 responsibilities, exclusions and cross-engine boundaries explicit | **SATISFIED at specification level** by §§9.1, 9.3–9.5 and dependency mapping |
 | L1/L2/L3 allocation and exit gates owner-approved | **SATISFIED at specification level** by §9.11.9 |
-| Every capability criterion mapped to test IDs and evidence classes | **SPECIFICATION MAPPING ADDED** in §9.11.10; requires a consistency review against all underlying §9.7 test descriptions before audit closure |
+| Every capability criterion mapped to test IDs and evidence classes | **SATISFIED at specification level** in §9.11.10; final check confirmed all 39 defined IDs are unique and every referenced ID has a definition; mapped scenarios and evidence classes were reviewed |
 | Historical PoC and current CI evidence accurately scoped | **SATISFIED as an audit record** in §§9.7.4 and 9.11.8; no current E6 execution pass claimed |
 | Every open decision has an explicit disposition | **DISPOSITION RECORDED** above; deferred items remain implementation/integration gates, not hidden approvals |
 | Phase 2/Phase 3 boundary explicit | **SATISFIED at specification level** in §§9.0, 9.4.1 and 9.11.7 |
 
 **Consistency finding resolved:** The earlier L2 pixel-edit test wording could be read as mandating crop, rotate, flip and resize before an owner-approved operation list existed. E6-L2-T01 and T04 have been narrowed to the approved-operation allowlist and the subsequently approved cross-engine interaction contract. The L2 capability allocation is retained; the schedule's Phase 3 implementation work package remains a sequencing note, not a reclassification to L3 or permission to waive the L2 exit gate.
 
-**Current conclusion:** The E6 specification audit is **near closure, not yet declared closed**. The remaining required action is a final consistency pass: verify every mapped test ID exists and its scenario actually covers the mapped criterion; verify supplemental IDs do not conflict with existing identifiers; verify the register summary/change log/current status are consistent. If that check passes, the E6 functional/specification audit may be marked CLOSED. This does not close implementation, test execution, Android, backup/restore, PDF/print or release gates and does not authorize production implementation.
+**Final consistency result:** The final review verified that all 39 E6 acceptance-test IDs (L1: 20, L2: 12, L3: 7) have exactly one definition, every ID referenced by the traceability matrix is defined, and no duplicate or missing test definition remains. The mapped scenarios were checked against the criteria and evidence classes; the image-edit scope inconsistency was corrected above. The owner-approved allocation, safeguards, all 16 open-decision dispositions, historical evidence limitations, branch status and phase boundaries are consistent with the summary and change log.
+
+
+
+### 9.11.12 E6 functional/specification audit closure — 2026-11-30
+
+<badge color="success">CLOSED — specification level only</badge>
+
+**Closure basis:**
+1. The accepted E6 architecture/lifecycle contract is owner-approved and remains controlling.
+2. The owner explicitly approved L1, L2 and L3 allocation in §9.11.9, including the three binding scope safeguards.
+3. Every L1/L2/L3 capability row and exit obligation is mapped to acceptance-test IDs and evidence classes in §9.11.10.
+4. The final identifier check found 39 unique E6 test definitions (20 L1, 12 L2, 7 L3), with no duplicate definitions and no referenced IDs missing a definition.
+5. The 16 open decisions in §9.11.6 have explicit decided/deferred/excluded dispositions in §9.11.11. Deferred items remain visible technical/integration gates; they are not treated as resolved implementation choices.
+6. The L2 image-edit test wording was reconciled with the approved-operation scope and the existing Phase 3 implementation schedule.
+7. Historical PoC and current branch CI evidence remain accurately scoped; no current production E6 test pass is claimed.
+8. The repository summary, current transition record and change log have been reconciled to this closure.
+
+**Audit disposition:** The E6 Assets Engine functional/specification audit is **CLOSED**. This closure confirms the completeness and internal consistency of the approved functional specification, maturity allocation, test specification mapping, ownership boundaries and decision ledger.
+
+**Explicit exclusions from this closure:** It does not mean production implementation is complete or authorized; it does not mean any new acceptance test has been authored or executed; it does not close CI, Android/device, filesystem durability, backup/restore, PDF/print, physical printer, performance, migration or release-readiness gates. No schema, API, dependency or storage implementation is approved merely by closing this audit. The separate E7 audit remains pending its own authorization.
 
 
 # 10. E7 — Exam & Question Engine
@@ -3503,8 +3523,9 @@ Required audit dimensions: exam/question semantics, typed question model, questi
 | E5 cross-engine integration approval | Owner approved the E5 cross-component/cross-engine integration contracts, end-to-end workflows and E5-I01…I20 acceptance suite on 2026-11-29. Approval is specification-level only; implementation, executable test authoring/execution, CI, Android/device and PDF/print verification remain unverified and separately tracked. Release-one consistency, dependency reconciliation and replacement L1/L2/L3 boundaries remain subsequent audit decisions. |
 | E5 release-one scope/dependency reconciliation approval | Owner approved the release-one F1–F4 scope within C1–C4, F5 shared-service boundary, mandatory/conditional/non-blocking dependency classifications, sequencing gates and non-destructive treatment of legacy C1–C6/L1-L2-L3 material on 2026-11-29. This is a specification/scope decision only; replacement maturity-level boundaries remain pending separate approval, and no implementation or execution evidence is claimed. |
 | E5 replacement maturity-level approval | Owner approved the replacement L1/L2/L3 definitions, capability allocation, dependency mapping and exit gates in §8.0-K on 2026-11-29. All approved F1–F4 release-one functions are assigned to L2; L1 is the minimum integrated foundation; L3 covers production maturity and separately approved extension candidates. Historical level material is retained but non-controlling where inconsistent. Approval is specification-level only; no implementation or execution evidence is claimed. |
+| E6 specification audit closure | Closed the E6 functional/specification audit on 2026-11-30 after owner approval, complete requirement-to-test/evidence mapping, explicit disposition of all 16 open decisions, identifier integrity checks and register/status reconciliation. Implementation, test execution and device/output/release evidence remain OPEN and unauthorized. |
 | E6 image-edit scope consistency | Narrowed E6-L2-T01/T04 so illustrative pixel operations are not mistaken for an approved mandatory feature list; retained the L2 capability allocation while reconciling its Phase 3 implementation work package and release-acceptance gate. |
-| E6 specification traceability and decision disposition | Added the complete L1/L2/L3 requirement-to-test/evidence-class matrix, mandatory supplemental lifecycle/manifest/zip-slip/backup tests, and explicit decided/deferred/excluded disposition for all 16 open decisions. E6 remains pending final consistency verification; no tests are claimed authored or executed. |
+| E6 specification traceability and decision disposition | Added the complete L1/L2/L3 requirement-to-test/evidence-class matrix, mandatory supplemental lifecycle/manifest/zip-slip/backup tests, and explicit decided/deferred/excluded disposition for all 16 open decisions. The final consistency check subsequently verified all 39 test definitions and closed the specification audit; no tests are claimed authored or executed. |
 | E6 owner approval | Recorded the owner's explicit 2026-11-30 approval of the E6 L1/L2/L3 specification allocation and three binding safeguards for L1 backup/restore round-trip, bounded L2 image-edit scope, and non-duplicative PDF-derived asset storage. Approval remains specification-level; test/evidence closure and implementation authorization remain separate. |
 | E5 final redesign review | Reconciled current status labels and recorded the final review checklist. Confirmed approval of release-one scope/dependencies and L1/L2/L3; identified the missing detailed C2 Formula Processor specification and elaborated C2-T01…T17 suite as the sole remaining component-specification blocker. E5 specification audit remains open pending C2 owner approval; implementation/execution evidence remains separately open. |
 | E5 F1–F4 L2 traceability reconciliation | Corrected §8.0-K.3 to align L2 identifiers and capability descriptions with the owner-approved F1–F4 definitions in §8.0-H: F1 chemistry question authoring/C1; F2 formulas and symbols/C2; F3 equations and reactions/C3; F4 scientific validation/C4. Preserved curriculum and track/edition/grade coverage as cross-cutting L2 criteria and retained integrated question authoring/lifecycle requirements. Updated §8.14.1, blocker disposition, closure gate and current status. This is a traceability alignment only; approved scope is unchanged, and implementation/test execution evidence remains unverified. |
@@ -3755,6 +3776,24 @@ This entry supersedes only the outdated E6 owner-review status in §8.14.14. The
 | E7 audit | No E7 audit authorization is implied | Remains pending separate transition |
 
 **Authority:** This update records the later owner approval and specification-audit progress. It supersedes the earlier “pending owner approval” wording in §8.14.14, but does not close E6's specification audit, authorize production implementation or change the separate E7 transition gate.
+
+#### 8.14.16 E6 specification audit closure status — 2026-11-30
+
+This entry supersedes the “near closure” status in §8.14.15 only. The historical state in §§8.14.14–8.14.15 is retained.
+
+| Item | Current verified state | Disposition |
+|---|---|---|
+| E6 L1/L2/L3 allocation | Owner-approved in §9.11.9 | Approved at specification level |
+| Test/requirement traceability | §9.11.10; 39 unique definitions, no missing referenced IDs or duplicate definitions | Consistency check passed |
+| Open-decision disposition | All 16 items classified in §9.11.11 | Recorded; deferred implementation gates remain open |
+| E6 functional/specification audit | Closure recorded in §9.11.12 | **CLOSED — specification level only** |
+| E6 production implementation and technical contracts | No implementation authorization or completion evidence is implied | OPEN / not authorized by audit closure |
+| CI, Android/device, backup/restore, PDF/print and release acceptance | No new execution evidence recorded by this closure | OPEN |
+| E7 audit | Not included in E6 closure | Pending separate authorization |
+
+**Authority:** This is the current E6 audit status as of 2026-11-30. It closes only the functional/specification audit and does not authorize implementation or claim execution evidence.
+
+
 
 
 ## 9.11 Owner-confirmed storage and document-file decisions — 2026-11-30
