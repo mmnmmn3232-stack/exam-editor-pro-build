@@ -3655,3 +3655,71 @@ The source reconciliation did not reveal a new material roadmap gap that warrant
 **Document Core remains OPEN:** L1 **NOT MET** / L2 **NOT MET** / L3 **NOT ASSESSABLE AS APPROVED SCOPE**. Do not advance to Command & History before formal owner acceptance of Document Core closure.
 
 **Change boundary:** documentation only. No application code, database schema, tests, CI, APK, migrations, backup/restore operations, runtime behavior or device state was changed or executed.
+
+## 50. Document Core — consolidated closure-readiness review and owner gates (2026-11-30)
+
+**Purpose:** consolidate the already-recorded source, lifecycle, ownership, authority and evidence findings into one closure-readiness view. This is a map-level synthesis under the owner's approved audit-depth boundary (§41), not another deep source trace and not an implementation proposal.
+
+**Review baseline:** branch `phase-2-engine-map`, HEAD `51d4046f294d6e09f1b24e79daf5cc82ecc6c142` before this documentation update. Reconciled artifacts: this working audit through §49 (blob `8f2478935d48584178e2254624b041e96c730064`), the dedicated functional audit through §13 (blob `4f9fd9120fe1bd66657de477e19ef3f39358854a`), and the Seven Engine Functional Audit Register (blob `2f85a2557288ba89e82ea66f5d234f21c584f5c5`).
+
+### 50.1 What is sufficiently resolved at roadmap/map level
+
+| Area | Current disposition | Controlling record | Boundary that remains |
+|---|---|---|---|
+| Document Core conceptual ownership | **Owner-approved at conceptual map level** | §44 | Exact fields, ID formats/scopes and physical graph representation remain later contracts. |
+| Project-wide requirement authority and v1.2 source pointer | **Owner-approved / closed** | §46 | Requirement statuses remain exactly as v1.2; this approval does not promote proposals. |
+| Source/test/acceptance evidence classification | **Closed at roadmap classification level** | §47 | Actual implementation, execution and user/platform evidence remain open. |
+| Historical compatibility claim boundary | **Closed by conservative limitation** | §48 | Authentic historical compatibility verification remains open; REQ-DATA-005 stays APPROVED + VERIFY. |
+| Failure/recovery mapping depth | **Closed at the owner-approved roadmap depth** | §§35–41 | Known failure and recovery gaps remain findings; no detailed recovery design is authorized here. |
+| Three-level separation and lifecycle route coverage | **Reviewed and structurally mapped** | §§39–42 | The level outcomes remain NOT MET / NOT MET / NOT ASSESSABLE; structural clarity is not maturity or closure. |
+
+These dispositions are not reopened by this synthesis. Revisit one only if new source evidence, a contradictory owner decision, or a specifically identified material ambiguity appears.
+
+### 50.2 Why Document Core is still not ready for closure
+
+| Level | Current status | Remaining closure blockers (summary) |
+|---|---|---|
+| **L1 — Minimum Integrated Foundation** | **NOT MET** | No production single Core accept/reject boundary is evidenced; mutation/save paths can bypass it; a central invariant validator and deterministic rejection contract are not evidenced; the production model remains generic/untyped; Page identity and coordinate/version compatibility are not fully contracted; the required Core-boundary positive/negative and save/reopen proof has not been executed. |
+| **L2 — Complete Foundational Core** | **NOT MET** | Typed E1–E7 payload and identity contracts are incomplete; E6 AssetId and E7 Question/Part/Grade integration are not present in the inspected production model; semantic order and fragment continuity are not fully contracted; import/restore/duplicate/delete policies and reference remapping remain open; document-version migration and authentic legacy compatibility are unverified; accepted-state, Command & History and Persistence hand-offs lack integrated proof. |
+| **L3 — Production Maturity and Future Readiness** | **NOT ASSESSABLE AS APPROVED SCOPE** | No approved mandatory L3 scope or measurable maturity budget exists. Keep L3 proposals separate; do not infer release obligations. |
+
+These are closure blockers, not instructions to implement them in this phase. The current phase boundary continues to prohibit code changes, fixes, test execution, CI, builds, APKs, migrations and runtime/device experiments.
+
+### 50.3 Cross-owner dependencies — keep responsibility separated
+
+| Owner | Required input to the eventual Core closure package | Core boundary |
+|---|---|---|
+| **E1 — Page & Canvas** | Approved page-space/coordinate and page-geometry contract, including legacy interpretation | Core owns canonical Page identity and document graph integrity; E1 owns geometry and interaction. |
+| **E2 — Text** | Versioned typed text payload and owner-side validity contract | Core admits the declared envelope and validates document-level references; it does not own text semantics. |
+| **E3 — Mathematics & Matrix** | Versioned typed math/matrix payload contract | Core validates envelope/version and graph references, not mathematical meaning. |
+| **E4 — Geometry** | Versioned typed geometry payload contract | Core validates envelope/version and graph references, not construction semantics. |
+| **E5 — Chemistry** | Approved E5 payload boundary and integration evidence | Core preserves the declared typed object and validation provenance; it does not become the chemistry validator. |
+| **E6 — Assets** | AssetId/reference lifecycle and managed-asset integration evidence | E6 owns IDs, bytes, registry and lifecycle; Core checks document-level reference integrity. |
+| **E7 — Exam & Question** | Question/Part/content/grade/numbering semantics and stable owner references | E7 owns semantic meaning; Core checks identity/reference integrity and accepted document-wide consistency. |
+| **Command & History** | Candidate mutation, commit/cancel, undo/redo and recovery hand-off | Coordinates mutations; it is not a second Core acceptance authority. |
+| **Persistence** | Accepted-state storage, versioned DB/document persistence and recovery hand-off | Stores accepted state; it does not decide semantic validity. |
+| **Page Flow** | Cross-engine measurement, pagination, fragment and continuation mapping | Produces layout/fragment results; it does not own semantic Question/Part identity. |
+| **PDF & Print** | Accepted-state input, asset resolution and output/print integration evidence | Owns output rendering and print fidelity; it does not become canonical document authority. |
+
+The five shared systems remain a separate audit track; they are not additional engines. This table records dependencies and boundaries, not approval of their detailed contracts or evidence.
+
+### 50.4 Owner decisions/evidence still needed before a final closure recommendation
+
+1. **Scope classification:** preserve the v1.2 statuses exactly. Any L1/L2 criterion that relies on REQ-DATA-001…004 or REQ-LEGACY-003 must remain explicitly proposed/conditional until the owner separately approves, revises or rejects that requirement. The project-wide authority decision in §46 is not such an approval.
+2. **Core exit-gate approval:** C-L2-A…E remain a proposed minimum decomposition (§§33, 38). The owner must approve or revise the Core-owned exit-gate boundary before it is treated as the binding L2 checklist. The twenty DC-L2 criteria remain a cross-system traceability index, not twenty Core-owned deliverables.
+3. **Identity and compatibility contracts:** the conceptual ownership map is approved, but exact uniqueness scopes/identity representation, page-space compatibility, supported document-version behavior and unknown typed-payload handling remain unapproved or dependent on E1/E2–E7 contracts.
+4. **Operation policies where included in approved release scope:** restore conflict; grade behavior on replace/append/import/duplicate; provenance; deletion/retention; manual reorder and semantic Part boundaries; and asset sharing/copy behavior. Do not treat a safe-operation description as approval to add that operation to the product.
+5. **REQ-DATA-005 evidence:** either obtain provenance-backed authentic historical database/document/backup samples and verify the supported formats in a separately authorized phase, or obtain an explicit owner-approved narrow compatibility statement that excludes unverified history. Until then, no historical support range is certified.
+6. **Later implementation/evidence gate:** after the final roadmap and contracts are approved and implementation is separately authorized, prove the Core admission boundary, route integration, invariants, serialization/version behavior, persistence hand-off and applicable cross-owner integration with authored and executed evidence. No such execution is authorized by this checkpoint.
+
+These are grouped decision/evidence gates, not a request for the owner to approve routine audit steps one by one. A continuation instruction such as “دربك أخضر” authorizes progress within the agreed audit scope; it does not approve requirement IDs, implementation contracts or execution.
+
+### 50.5 Consolidated disposition and recommendation
+
+**Recommendation:** retain Document Core as **OPEN**. The roadmap-level map is now sufficiently consolidated to stop repeating the already-closed governance/source-classification investigations. The remaining work is owner-scope confirmation for the proposed exit-gate boundary and unresolved product policies, followed—only in a separately authorized implementation/verification phase—by the evidence needed to satisfy L1/L2.
+
+Do not transition to Command & History yet. Do not mark the four roadmap dispositions as technical implementation closure. Do not promote proposed requirements, certify historical compatibility, or infer that external engine/shared-system dependencies are implemented.
+
+**Status remains:** L1 **NOT MET** / L2 **NOT MET** / L3 **NOT ASSESSABLE AS APPROVED SCOPE**. Document Core **OPEN**.
+
+**Change boundary:** documentation-only consolidation. No application code, schema, tests, CI, APK, migrations, backup/restore operations, runtime behavior or device state was changed or executed.
