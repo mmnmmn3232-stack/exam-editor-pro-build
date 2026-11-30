@@ -6294,3 +6294,47 @@ No test command, CI run, build or runtime exercise was initiated manually during
 E3's four evidence questions are reconciled to the inspected source, test inventory and CI records. The engine audit remains **OPEN**. The source contains standalone authoring/preview and rendering components, but the inspected evidence does not establish a complete integrated E3 workflow. The symbol-picker test has historical passing evidence; the current math-renderer PoC test version does not have a matching execution record in the inspected CI evidence; and device/PDF acceptance remains unestablished.
 
 **Boundary:** evidence recording only. No E3 specification was rewritten; no code, schema, test source, dependency or implementation was changed or approved. No tests or builds were run manually. E3 findings are not transferable to E1, E2, E4–E7 or any shared system.
+
+
+## 22. E4 — Geometry Engine: four-axis evidence audit — 2026-11-30
+
+**Audit scope:** read-only inspection at branch `phase-2-engine-map`, commit `0db6abbe83b0c2f6c538bd3b79ede2530d1d7941`. Production files inspected: `lib/features/editor/exam_tools_page.dart` (blob `3e56fffaa25c04dedee59df732564ee8d45ac073`) and `lib/features/editor/exam_editor_page.dart` (blob `fa121a1df84291e5c92ce5b176aa2c25bf3540f5`). No source was changed.
+
+### A. What the production code establishes
+
+- `exam_tools_page.dart` contains a standalone geometry drawing view with four basic shape modes: line, rectangle, circle and triangle.
+- The view includes pointer-drag drawing, selection of an existing shape, basic movement/resize interaction, deletion of the selected shape and clearing the drawing surface.
+- The tool serializes a simple payload containing canvas dimensions and a list of shape kinds and rectangular bounds, then returns it as a geometry result.
+- `exam_editor_page.dart` contains a geometry rendering branch that reads this payload and paints line/rectangle/circle/triangle primitives through a `CustomPainter`.
+- The inspected `ExamEditorPage` does not import `exam_tools_page.dart`. The existence of the separate tool and a geometry renderer does not, by itself, establish a connected production authoring-to-document lifecycle.
+- The inspected production code does not establish a semantic geometry model with stable construction identity, constraints, dependency graph/recomputation, geometric validation, measurement/construction operations, or a vector-neutral renderer contract.
+
+**Source conclusion:** basic drawing-tool UI and a corresponding payload renderer are present in separate production source files. Their complete integration into the main editor/document workflow and the broader dynamic 2D geometry behavior are not established by the inspected source. This is a scoped evidence statement, not a claim that all geometry functionality has failed.
+
+### B. Authored tests and actual coverage
+
+**PoC test file located:**
+- `test/engine_poc/geometry_primitives_poc_test.dart` contains 17 tests for line/circle/rectangle/triangle hit testing, positive/negative/zero/full-circle arc sweeps, angle hit testing and angle measurement, degenerate cases, tolerance behavior and immutable control-point movement.
+- The file defines its own `GeometryPrimitive`, `GeometryLine`, `GeometryCircle`, `GeometryRect`, `GeometryTriangle`, `GeometryAngle`, `GeometryArc` and `GeometryControlPoints` types inside the test source. It does not import or exercise the production geometry tool or production geometry painter.
+- Therefore these tests prove authored PoC calculations and edge-case assertions only. They are not production geometry integration tests.
+
+**Not located in the inspected test inventory:** production widget tests for drawing/moving/resizing shapes in `ExamToolsPage`, tests for the returned geometry payload flowing into `ExamEditorPage`, tests for saving/reopening geometry, semantic construction/constraint/dependency tests, measurement/construction tests, validation diagnostics, dynamic recomputation, or PDF vector parity. This is an inventory result, not proof of a failed implementation.
+
+### C. Tests actually executed and results
+
+1. **Historical passing CI:** run [46310241915](https://github.com/mmnmmn3232-stack/exam-editor-pro-build/actions/runs/46310241915), commit `8e27ae23d8b3f7d840cd37f17a6418c97b09c1a2`. The full CI `Analyze` and `Test` steps passed and the run reports **89 tests passed**. Its log records all **17** tests from `geometry_primitives_poc_test.dart` as passed. The geometry PoC test blob and both inspected production source blobs are identical at that historical commit and the current branch head. This is valid historical execution evidence for those exact PoC/source files, but it remains a test of types defined inside the PoC test file, not of the production drawing tool or its integration.
+2. **Current audited head:** run [46414061492](https://github.com/mmnmmn3232-stack/exam-editor-pro-build/actions/runs/46414061492), commit `0db6abbe83b0c2f6c538bd3b79ede2530d1d7941`. Checkout, Flutter setup, Android scaffold/configuration and dependency resolution passed; **Analyze failed**; **Test, Build APK and Upload APK were skipped**. No tests were executed by this current-head run. The failure cause is not inferred.
+
+No test command, CI run, build or runtime exercise was initiated manually during this audit.
+
+### D. User-facing acceptance and platform
+
+- The available passing evidence is automated execution of the isolated Geometry PoC tests in CI. It is not manual acceptance of the production drawing tool.
+- No documented E4 acceptance result was located for a physical Android device, touch drawing/move/resize in the actual editor workflow, saved/reopened geometry, or PDF/print output.
+- Accordingly, user-facing E4 acceptance is **not established in the inspected evidence**. This is an evidence gap, not a failed acceptance test.
+
+### E4 disposition
+
+E4's four evidence questions are reconciled to the inspected production source, PoC test source, historical/current CI records and available acceptance evidence. The engine audit remains **OPEN**. Basic geometry drawing and rendering source exists; the 17 PoC tests passed historically but exercise types defined within the test file, not production integration. User-facing Android and PDF/print acceptance remains unestablished.
+
+**Boundary:** evidence recording only. No E4 specification was rewritten; no code, schema, test source, dependency or implementation was changed or approved. No tests or builds were run manually. E4 findings are not transferable to E1–E3, E5–E7 or any shared system.
