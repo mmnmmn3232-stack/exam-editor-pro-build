@@ -646,3 +646,14 @@ The documentation-only Round 5 register is recorded in `PHASE-2_DOCUMENT_CORE_RO
 **Requests are PREPARED — NOT ISSUED.** No messages/issues were sent or created; no individuals or deadlines were invented. This does not create implementation tasks or authorize tests, CI, builds, migrations, data operations, device or print verification.
 
 **Disposition unchanged:** Document Core OPEN; L1/L2 NOT MET; L3 NOT ASSESSABLE AS APPROVED SCOPE. C-L2-A…E remain APPROVED — SCOPE BOUNDARY ONLY and all OPEN. No transition to Command & History before formal Core closure and project-owner acceptance.
+
+
+## Update — Round 6 adversarial audit and request-register freeze (2026-11-30)
+
+Round 6 completed the adversarial review of the Round 5 owner evidence requests. See `PHASE-2_DOCUMENT_CORE_ROUND_6_ADVERSARIAL_REQUEST_REGISTER_AUDIT.md`. The request register is corrected and frozen as a documentation baseline. Key reconciliations include Core vs E1/Page Flow ID ownership, E7 Content Block identity vs E2 TextBlock/TextRun structure, ACCEPTED/REJECTED vs operational BLOCKED semantics, current E5 F1–F4 scope and F5 shared-service ownership, E6 specification-only closure and unresolved OPEN-DAC-05, owner-approved project deletion/retention behavior, PDF & Print output authority, and the no-transition boundary for Command & History.
+
+**Administrative state:** all 13 owner requests are READY — PREPARED, NOT ISSUED. No external messages/issues were sent or created. No implementation, test, CI, build, migration, DB, backup/restore, runtime/device or output verification was performed or authorized.
+
+**Technical disposition unchanged:** Document Core OPEN; L1/L2 NOT MET; L3 NOT ASSESSABLE AS APPROVED SCOPE; C-L2-A…E APPROVED — SCOPE BOUNDARY ONLY, all OPEN. DIR-01…DIR-16 and OPEN-DAC-03…07 remain open. No transition to Command & History.
+
+**Fixed remaining rounds:** Round 7 evidence intake/adjudication; Round 8 final integrated closure assessment and recommendation. Round 8 is the final round in this sequence; missing evidence means NOT CLOSED, not a new round.
