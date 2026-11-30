@@ -6433,3 +6433,57 @@ No test command, CI run, build or runtime exercise was initiated manually during
 E6's four evidence questions are reconciled to the inspected production source, test inventory, historical/current CI records and available acceptance evidence. The previously recorded functional/specification audit status remains unchanged. Production path-based asset packaging/restoration has a passing automated PDF integration test; the ID-based registry exists only as a separate PoC test model, and physical-device/PDF/print user acceptance remains unestablished.
 
 **Boundary:** evidence recording only. No E6 specification was rewritten; no code, schema, test source, dependency or implementation was changed or approved. No tests or builds were run manually. E6 findings are not transferable to E1–E5, E7 or any shared system.
+
+
+## 25. E7 — Exam & Question Engine: four-axis evidence audit — 2026-11-30
+
+**Audit scope:** read-only inspection at branch `phase-2-engine-map`, commit `93066bcf544f6ca93e8e01ef3e0910912c10fea1`. Production files inspected: `lib/features/editor/exam_editor_page.dart` (blob `fa121a1df84291e5c92ce5b176aa2c25bf3540f5`), `lib/features/editor/exam_management_pages.dart` (blob `095fdc0d866dede7a8504f99395851847ead6b85`), `lib/features/editor/question_template_picker.dart` (blob `891b4b20fbca5de8e74844335e2255e0bed7a8d2`), `lib/features/editor/question_layout.dart` (blob `7d6f41fdc2eb3576cd9f5d779e0270456dded05b`) and `lib/models/exam_document.dart` (blob `3c66573780d71ad7ac9b8b61fceddb81a7534cd1`). No source was changed.
+
+### A. What the production code establishes
+
+- The current production question representation is a generic `ExamElement` with `type: question`, one string `content`, geometry and whole-question style fields. It also carries optional `questionGroupId`, `segmentIndex` and `segmentCount` fields.
+- The editor provides a question-management page to list, add, edit and delete logical questions. The question editor supports plain-text entry, whole-question font size/bold/italic/alignment, two string side labels, legacy template insertion and math-symbol insertion.
+- The production model stores side labels as strings. The inspected question model does not contain typed question parts/options or structured mark fields.
+- `_logicalQuestions` groups question fragments by `questionGroupId` (or element ID) and joins their content. The model can represent multiple fragments.
+- However, the current `_buildQuestionSegments` implementation returns exactly one segment with `segmentIndex = 0` and `segmentCount = 1`. If one question is taller than the available single-page question area, it rejects the edit with a message asking the user to shorten the question or reduce font size. Reflow moves whole questions between pages; the inspected path does not split one long question across pages.
+- The inspected question editor uses one text controller/string. No ordered mixed-content model for text blocks and multiple images inside one logical question was identified. The image-picker usage in the inspected editor page is for the school logo, not for inserting question images.
+- The production page can render generic image elements separately, but that does not establish image membership/order/placement as part of a question's own content sequence.
+
+**Source conclusion:** basic plain-text question management/editing, whole-question styling, legacy template insertion, side-label strings, logical grouping metadata and whole-question page reflow are present. A typed question model, structured parts/options/marks, mixed text-image composition, multi-image insertion within a question and actual multi-fragment question splitting are not established by the inspected production path.
+
+### B. Authored tests and actual coverage
+
+**Production-linked tests located:**
+
+| Test file | Actual authored coverage | Boundary |
+|---|---|---|
+| `test/question_template_picker_test.dart` | Opens the production legacy template picker and verifies a selected template is returned | Tests template selection, not question composition or persistence |
+| `test/question_layout_test.dart` | Three tests for explicit lines, natural wrapping and bold/italic measurement | Tests the production measurement helper, not the full question editor |
+| `test/widget_test.dart` | Includes a production editor rendering case that verifies question text and side labels; other cases cover page template rendering | Does not test add/edit/delete flows, marks, question numbering, images or multi-page splitting |
+| `test/exam_document_test.dart` | Tests logical-fragment identity/order and side-label serialization across document round-trip | Model serialization evidence, not editor interaction |
+| `test/models/exam_document_test.dart` | Includes editable OCR question/choice text and document map round-trip coverage | General document serialization; not a typed E7 question model |
+
+**PoC test located:**
+- `test/engine_poc/question_model_poc_test.dart` defines its own `PoCExamQuestion`, option and part types inside the test source. Its four tests cover typed multiple-choice JSON round-trip, separate part marks, invalid option count, duplicate option IDs and negative marks.
+- These are test-local PoC types. They are not imported by the production editor or production document model and must not be counted as implementation of a typed E7 question model.
+
+**Not located in the inspected test inventory:** production tests for typed question kinds, ordered question parts/options, question-level and part-level marks, numbering rules, multiple-image question composition, text-image-text ordering, camera/gallery insertion within questions, image positioning within a question, question split/continuation behavior, or end-to-end reflow/save/reopen across multiple pages. This is an inventory finding, not proof that the corresponding requirements have failed.
+
+### C. Tests actually executed and results
+
+1. **Historical passing CI:** run [46310241915](https://github.com/mmnmmn3232-stack/exam-editor-pro-build/actions/runs/46310241915), commit `8e27ae23d8b3f7d840cd37f17a6418c97b09c1a2`. The full CI `Analyze` and `Test` steps passed and the log reports **89 tests passed**. The log records four passing `question_model_poc_test.dart` PoC cases, one passing `question_template_picker_test.dart` case, three passing `question_layout_test.dart` cases, four passing `widget_test.dart` cases, and question/document serialization cases in `exam_document_test.dart` and `models/exam_document_test.dart`. The inspected E7 production files and these test-file blobs were compared with the current branch head and are identical. This is historical execution evidence for the exact files; the typed question model remains PoC-only because its types are defined inside the test.
+2. **Current audited head:** run [46415388809](https://github.com/mmnmmn3232-stack/exam-editor-pro-build/actions/runs/46415388809), commit `93066bcf544f6ca93e8e01ef3e0910912c10fea1`. Checkout, Flutter setup, Android scaffold/configuration and dependency resolution passed; **Analyze failed**; **Test, Build APK and Upload APK were skipped**. No tests were executed by this current-head run. The failure cause is not inferred.
+
+No test command, CI run, build or runtime exercise was initiated manually during this audit.
+
+### D. User-facing acceptance and platform
+
+- The historical passing evidence is automated Flutter/widget/helper/model testing in CI. It is not manual acceptance of the full question-authoring workflow.
+- No documented E7 acceptance result was located for a physical Android device, multiple images inside one question, camera/gallery interaction, mixed text-image ordering, typed marks/parts/options, numbering, question overflow/reflow, or PDF/print fidelity.
+- Accordingly, user-facing E7 acceptance is **not established in the inspected evidence**. This is an evidence gap, not a failed acceptance test.
+
+### E7 disposition
+
+E7's four evidence questions are reconciled to the inspected production source, test inventory, historical/current CI records and available acceptance evidence. The previously recorded detailed functional audit and owner-approved requirements remain unchanged. Production supports basic text-question management and page reflow; the typed question model exists only as a test-local PoC; and the inspected production path does not establish the approved mixed-content/multi-image question workflow or manual/device/PDF acceptance.
+
+**Boundary:** evidence recording only. No E7 specification was rewritten; no code, schema, test source, dependency or implementation was changed or approved. No tests or builds were run manually. E7 findings are not transferable to E1–E6 or any shared system.
