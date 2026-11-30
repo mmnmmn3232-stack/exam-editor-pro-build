@@ -6384,3 +6384,52 @@ No test command, CI run, build or runtime exercise was initiated manually during
 E5's four evidence questions are reconciled to the inspected production source, isolated PoC source/tests, CI run records and available acceptance evidence. The engine's functional/specification audit remains as previously recorded; this evidence pass does not change that status. The isolated renderer PoC has 20 historically passing tests and a successful CI APK build, while the production chemistry path remains only partially evidenced and has no documented user/device/PDF acceptance.
 
 **Boundary:** evidence recording only. No E5 specification was rewritten; no production code, schema, test source, dependency or implementation was changed or approved. No tests or builds were run manually. E5 findings are not transferable to E1–E4, E6–E7 or any shared system.
+
+
+## 24. E6 — Assets Engine: four-axis evidence audit — 2026-11-30
+
+**Audit scope:** read-only inspection at branch `phase-2-engine-map`, commit `4b8ead3b8a844e886bbb16f55a847279caa29952`. Production files inspected: `lib/features/editor/exam_editor_page.dart` (blob `fa121a1df84291e5c92ce5b176aa2c25bf3540f5`), `lib/data/exam_pdf_export_service.dart` (blob `2070f34d6647238741094df9eb55190e0f90d0bc`) and `lib/data/exam_database.dart` (blob `5f30513263c4ba2f590436e06f084b65e43f0e5c`). No source was changed.
+
+### A. What the production code establishes
+
+- The inspected document model stores image and imported-PDF background references as file paths in element content; the editor renders image elements with `Image.file(File(path))`.
+- The gallery picker usage identified in `ExamEditorPage` is for selecting/replacing the school logo. It copies the selected file into an application-owned Branding directory and stores the resulting path in sheet settings.
+- The inspected `FilePicker` path imports PDF files: it copies the source PDF into an application-owned ImportedPdf/Originals directory, renders pages to PNG files under PageImages, and creates page background elements referring to those paths.
+- The PDF export service scans image and PDF-background element paths and the logo path, reads available files, base64-encodes their bytes into an `assets` map keyed by the original path, and embeds the project JSON as a PDF attachment.
+- The PDF import/restore path reads that project attachment, extracts embedded asset bytes into a RestoredAssets directory, and rewrites element/logo paths to the restored files.
+- The inspected SQLite database stores exam records; the inspected production asset references remain path-based. The separate ID-based registry PoC is not used by these production files.
+- No generic gallery/camera image insertion path for arbitrary question content was identified in the inspected `ExamEditorPage`; the gallery picker occurrence inspected is for the school logo.
+
+**Source conclusion:** production code establishes path-based image/PDF asset references, logo selection, imported-PDF page rasterization, PDF project-attachment packaging and path-rewriting restore. It does not establish a canonical ID-based asset registry/lifecycle in the inspected production path.
+
+### B. Authored tests and actual coverage
+
+**PoC test:**
+- `test/engine_poc/assets_registry_poc_test.dart` defines its own research-only `PoCAssetRecord` and `PoCAssetRegistry` inside the test file.
+- Its three tests cover asset ID/byte export-import round-trip, duplicate-ID rejection and unknown-reference resolution. The test source explicitly states that this is not the production asset schema.
+
+**Production-linked integration test:**
+- `test/exam_pdf_export_integration_test.dart` creates a temporary PNG, references it as an image element and school logo, exports a multi-page PDF through `ExamPdfExportService`, reopens the PDF and verifies the embedded editable-project JSON contains the asset bytes.
+- This is meaningful automated evidence for the export attachment path. It does not test OS gallery/camera selection, the production image-picker UI, missing-file recovery, asset replacement/deletion/retention, or visible image fidelity on a physical PDF/printer surface.
+
+**Related storage test:**
+- `test/exam_database_test.dart` verifies SQLite save/reopen/update/delete of exam records and element content. It does not verify that referenced asset files remain present or that asset bytes are transactionally coordinated with the document record.
+
+### C. Tests actually executed and results
+
+1. **Historical passing CI:** run [46310241915](https://github.com/mmnmmn3232-stack/exam-editor-pro-build/actions/runs/46310241915), commit `8e27ae23d8b3f7d840cd37f17a6418c97b09c1a2`. The full CI `Analyze` and `Test` steps passed and the log reports **89 tests passed**. The log records all three `assets_registry_poc_test.dart` tests, the `exam_pdf_export_integration_test.dart` case and the `exam_database_test.dart` case as passed. The production editor, export service and these three test files were compared with the current branch head; their blob SHAs are identical. The PoC results remain tests of test-local registry classes, while the PDF export test exercises the production export service.
+2. **Current audited head:** run [46415093908](https://github.com/mmnmmn3232-stack/exam-editor-pro-build/actions/runs/46415093908), commit `4b8ead3b8a844e886bbb16f55a847279caa29952`, was still in progress at the time of this evidence snapshot. No Test-step result was available at that snapshot; do not infer a pass or failure from an unfinished run.
+
+No test command, CI run, build or runtime exercise was initiated manually during this audit.
+
+### D. User-facing acceptance and platform
+
+- The historical passing evidence is automated Flutter/SQLite/PDF-file testing in CI. It does not prove that gallery selection, permissions, imported files or restore were accepted on a physical Android device.
+- No documented E6 acceptance result was located for gallery/camera insertion of question images, missing or moved file recovery, asset replacement/deletion/retention, backup/restore on device, or visual PDF/print fidelity.
+- Accordingly, user-facing E6 acceptance is **not established in the inspected evidence**. This is an evidence gap, not a failed acceptance test.
+
+### E6 disposition
+
+E6's four evidence questions are reconciled to the inspected production source, test inventory, historical/current CI records and available acceptance evidence. The previously recorded functional/specification audit status remains unchanged. Production path-based asset packaging/restoration has a passing automated PDF integration test; the ID-based registry exists only as a separate PoC test model, and physical-device/PDF/print user acceptance remains unestablished.
+
+**Boundary:** evidence recording only. No E6 specification was rewritten; no code, schema, test source, dependency or implementation was changed or approved. No tests or builds were run manually. E6 findings are not transferable to E1–E5, E7 or any shared system.
