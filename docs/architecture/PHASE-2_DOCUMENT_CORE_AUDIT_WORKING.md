@@ -4062,3 +4062,13 @@ This decision does not authorize implementation, technical-contract finalization
 **Status precedence:** Earlier statements in this working audit that C-L2-A…E are pending owner disposition are superseded only as to the owner-decision status. Their evidence findings, blockers and OPEN/NOT MET conclusions remain controlling.
 
 **Change boundary:** documentation/governance update only; no implementation or execution performed or authorized.
+
+## 62. Evidence fulfillment plan — companion register reference (2026-11-30)
+
+The approved C-L2-A…E scope boundary now has a gate-by-gate evidence fulfillment plan in PHASE-2_DOCUMENT_CORE_EVIDENCE_TRACEABILITY_REGISTER.md §15. That plan records the accountable evidence owner by system, evidence artifacts/classes, source and provenance expectations, outstanding closure evidence, acceptance conditions, minimum evidence metadata, dependency order and project-owner acceptance authority.
+
+Use §15 as the traceability index for preparing a future closure package. Keep the findings in this working audit §§60–61 as the source of the current evidence-sufficiency conclusion. The plan does not replace source findings or claim any evidence has since been acquired.
+
+**Disposition:** C-L2-A…E remain **APPROVED — SCOPE BOUNDARY ONLY** and individually **OPEN**. Document Core remains **OPEN** — L1 **NOT MET** / L2 **NOT MET** / L3 **NOT ASSESSABLE AS APPROVED SCOPE**. No requirement status changes; no implementation or verification authorization; no transition to Command & History.
+
+**Change boundary:** documentation-only cross-reference to the evidence fulfillment plan.
