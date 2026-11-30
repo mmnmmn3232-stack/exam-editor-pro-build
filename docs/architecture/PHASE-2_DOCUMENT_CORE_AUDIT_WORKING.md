@@ -147,7 +147,6 @@ Candidate capabilities may include advanced schema evolution tooling, richer sem
 **Status:** L3 scope and acceptance criteria are not closed by this initial audit.
 
 ---
-
 ## 5. Current production model — first-pass source findings
 
 ### 5.1 `lib/models/exam_document.dart`
@@ -297,7 +296,6 @@ No category may be marked complete based on a search excerpt alone. Search resul
 | G-DC-08 | Legacy fixtures are synthetic, not authentic production exports | High | Authentic anonymized legacy corpus and migration verification |
 | G-DC-09 | Asset paths are embedded in generic content/settings fields | High | Stable asset reference contract and restore-integrity evidence |
 | G-DC-10 | Accepted-state immutability/isolation not established | Medium/High | Snapshot semantics and mutation-isolation tests |
-
 Severity is an engineering assessment for audit prioritization, not an owner-approved product priority.
 
 ---
@@ -447,7 +445,6 @@ Backup restore writes extracted image/PDF/logo files before it calls `ExamDocume
 Embedded PDF project restore also writes asset files before returning the reconstructed document. The caller path and failure cleanup must be traced in the next pass.
 
 ### 14.6 Pass 2 disposition
-
 **Confirmed:**
 - The production model remains generic and serialization-oriented.
 - Direct document writes are concentrated behind `ExamDatabase.save()`, but multiple caller paths invoke that persistence method without a Core acceptance step.
@@ -583,3 +580,167 @@ These are design requirements to investigate, not approved schema decisions. The
 - [ ] Keep the reported `sideLabelLeft` defect recorded without applying a code fix in this audit phase.
 
 **Current status:** both issues are now included in Document Core's open audit scope. No implementation or test action was taken.
+
+---
+
+## 16. Stable Identity & Grade Ownership Contract — focused design audit (2026-11-30)
+
+**Status:** OPEN — proposed architectural contract for owner review.  
+**Purpose:** Define the identity and ownership invariants that must be resolved before any Document Core implementation or grade-related repair.  
+**Authority:** This section records the project owner's latest architectural direction as an audit contract. It does not approve concrete classes, database tables, serialization fields, APIs, migration algorithms, or implementation changes.
+
+### 16.1 Canonical conceptual hierarchy
+
+The audit shall evaluate the document model against the following conceptual separation:
+
+```text
+Document
+└── Pages
+    └── Logical Questions
+        └── Logical Parts
+            └── Grade Records (owned by question or part)
+    └── Visual Fragments (page-bound presentation of logical content)
+```
+
+The hierarchy is conceptual, not a final physical schema. In particular, Visual Fragments are not children that define the identity of a Logical Question. A logical question may be represented by one or more visual fragments, potentially across pages. A logical part is a semantic branch/sub-question; a visual fragment is a layout/rendering segment. These concepts must not be conflated.
+
+| Concept | Required identity/ownership property | Must not depend on |
+|---|---|---|
+| Document | Stable document identity across save, reopen, backup and restore | File path, title, page count or current editor session |
+| Page | Independent stable page identity | Page ordinal, current order or visual position |
+| Logical Question | Stable identity for the semantic question across edit, move, reorder and reflow | Page ID, element ID of a rendered fragment, list index, displayed question number |
+| Logical Part | Stable identity within its owning logical question | Visual fragment identity, page position or displayed sub-question label |
+| Grade Record | Explicit owner reference to a Logical Question or Logical Part; record identity and value semantics must be defined | Page ID, fragment ID, array index or displayed numbering |
+| Visual Fragment | Page-bound presentation segment linked to its logical owner; may be regenerated/repartitioned | Ownership of the question, part or grade |
+
+**Important distinction:** Logical Parts express the semantic structure of a question. Visual Fragments express how that structure is laid out. Splitting a question across pages must not silently create a new Logical Part; creating a semantic branch must not be represented merely as another visual fragment.
+
+### 16.2 Non-negotiable identity invariants
+
+The following are proposed acceptance invariants for the contract review:
+
+1. **Reorder invariance:** changing logical question order does not change question IDs, part IDs or grade ownership.
+2. **Page-transfer invariance:** moving a question or part to another page does not change its logical identity or grade owner.
+3. **Reflow invariance:** pagination, splitting, merging or rebuilding visual fragments does not create a new logical question or transfer its grades.
+4. **Fragment regeneration:** visual fragments may be deleted and recreated while preserving their links to the same logical question/part; fragment regeneration must not reset logical data.
+5. **Copy isolation:** copying a question creates new logical question and part identities. The copy must not reuse or alias the source identities. Whether grade values are copied as initial values is a separate policy decision; any copied grade records must be newly identified and rebound to the new owners.
+6. **Deletion integrity:** deleting a logical question must follow an explicit policy for its parts and owned grade records. The operation must not leave orphan grade records or silently reassign them. Hard deletion, tombstoning/archival and history retention remain design choices to resolve.
+7. **Restore fidelity:** backup, embedded-project and other restore paths preserve original document, page, question, part and grade relationships. Restore must not regenerate logical IDs merely because visual fragments are rebuilt.
+8. **Identity uniqueness:** IDs must be unique within an explicitly defined scope, and references must resolve to exactly one owner. The scope (document-wide, globally unique, or another rule) remains to be specified.
+9. **No positional ownership:** page order, element order, array index and displayed numbering are presentation/order attributes, never grade ownership keys.
+10. **No silent identity substitution:** a missing or invalid logical ID must trigger a defined compatibility/rejection path; it must not be replaced silently in a way that can detach or misassign existing grades.
+
+### 16.3 Logical order — source of truth to be resolved
+
+The current audit record describes logical grouping and ordering behavior in the editor, including grouping by `questionGroupId ?? id`, fragment ordering by `segmentIndex`, and a reading-order reconstruction involving page position. That is evidence about the inspected implementation path, not an approved canonical ordering contract.
+
+The design review must identify one authoritative representation of logical question order that is independent of visual page layout. It must answer:
+
+- Is logical order stored explicitly as an ordered relation/sequence among Logical Questions?
+- Is the order scoped to the document, a section, or another named container?
+- How are question moves between sections/containers represented?
+- How does a teacher's manual reorder update the logical order?
+- How is display numbering derived from logical order, and how are numbering exceptions represented?
+- How does Page Flow consume logical order without becoming its owner?
+- What deterministic rule resolves legacy documents whose only recoverable order is page/element position?
+
+**Open decision:** the current source-of-truth mechanism for logical order is not approved by this section. Do not infer that page Y-position, page array order, `segmentIndex`, or an element list is the final authority.
+
+### 16.4 Grade ownership contract
+
+The grade model must support the owner-approved functional requirements already recorded for the project: optional/flexible grading, question-level and part-level values, partial marks, manual or automatic allocation, section and exam totals, excluded-from-calculation questions, and a configurable final grade. Negative marks are explicitly excluded.
+
+For Document Core, the identity contract is narrower:
+
+- Every grade value/record must resolve to exactly one stable logical owner: either a Logical Question or one of its Logical Parts.
+- A question-level grade and part-level grades must have an explicit, non-ambiguous relationship; the system must define whether they are mutually exclusive, additive, or governed by a selected grading mode.
+- Grade totals are derived from the canonical grade records and approved calculation policy; page/fragment presentation must not be a second source of truth.
+- Excluded questions remain identifiable and retain their grade data unless an explicit deletion/change policy says otherwise; exclusion from a total is not deletion of the question or its grade.
+- Display labels (including side-panel text) must not be treated as numeric grade records until their semantics and type are established.
+- Grade records must not be keyed by question ordinal, page, fragment or displayed number.
+- The grade record schema, precision, rounding, null/unset representation, allocation provenance and calculation-policy version remain open design items.
+
+The existing hand-off and source scan report that no production `questionGrades` symbol was found in the inspected `phase-2-engine-map` `lib/` and `test/` trees. This is a bounded negative search result only. It does **not** prove that such data never existed in historical commits, old releases, external backups or other branches. No migration may be designed on the assumption that `questionGrades` exists—or that it never existed—until repository history and authentic legacy sources are examined.
+
+### 16.5 Lifecycle behavior matrix
+
+| Operation | Identity behavior required | Grade behavior required | Unresolved policy / evidence |
+|---|---|---|---|
+| Create question | Allocate a new stable Logical Question ID | New grade ownership starts empty/unset unless teacher enters or allocates marks | ID scope and initialization rules |
+| Add logical part | Allocate a new part ID under the existing question | Grade record may target that part only under the approved grading mode | Part identity and parent relation |
+| Edit content | Preserve question/part IDs | Preserve grade ownership unless the user explicitly changes grading | Field-level mutation contract |
+| Reorder | Preserve all logical IDs | No grade reassignment | Canonical order source |
+| Move between pages | Preserve all logical IDs | No grade reassignment | Page transfer and fragment mapping |
+| Reflow / split / rebuild fragments | Preserve question/part IDs; visual fragments may be regenerated | Preserve grade ownership and values | Fragment-link lifecycle |
+| Copy / duplicate | Allocate new question/part IDs | Never share grade-record identity; value-copy policy must be explicit | Whether marks are copied as initial values |
+| Delete question | Apply explicit cascade/archive/tombstone policy to parts and grades | No orphaning or silent transfer | Retention, undo/history and hard-delete policy |
+| Delete part | Preserve parent question identity | Resolve the part's grade according to explicit deletion policy | Part-level cascade/archive behavior |
+| Save / reopen | Preserve all canonical IDs and references | Preserve values, owners and calculation metadata | Serialization/version contract |
+| Backup / restore | Preserve original IDs and relationships | Preserve grade ownership exactly | Collision and partial-restore policy |
+| Import legacy | Preserve IDs if reliably present; otherwise use a documented deterministic migration mapping | Never guess a positional mapping when ambiguous | Authentic legacy evidence and migration policy |
+
+### 16.6 Legacy and migration investigation requirements
+
+Before selecting a schema or migration strategy, the audit must:
+
+1. Search repository history (not only the current branch) for historical `questionGrades`, grade maps, positional grade arrays and earlier question/segment models.
+2. Inspect historical commits and release-era schemas that actually shipped, where available.
+3. Identify authentic legacy database/backup examples. Synthetic fixtures are useful for regression but cannot establish historical field presence or semantics.
+4. Record whether each legacy value is keyed by stable ID, array position, page/element position, displayed number, or another key.
+5. Define deterministic mapping only where the source relationship is unambiguous.
+6. Preserve ambiguous/unmappable legacy values for explicit recovery or user review; do not silently discard, reassign or fabricate ownership.
+7. Keep SQLite database versioning distinct from document-payload schema versioning.
+8. Specify rollback, idempotence and partial-failure behavior for document plus asset restoration.
+
+**No historical `questionGrades` field or migration rule is asserted by this section.** Its existence and semantics remain an evidence question.
+
+### 16.7 Required lifecycle test matrix
+
+The following tests are required in the eventual implementation plan. Their presence here does not mean they exist or have been run.
+
+| Test family | Minimum scenario | Required assertion |
+|---|---|---|
+| Identity creation | Create document/page/question/part | IDs are present, unique in scope and correctly related |
+| Edit stability | Edit question and part content repeatedly | Logical IDs and grade owners remain unchanged |
+| Reorder | Reorder questions before and after save/reopen | Grade records remain attached to the same logical owners |
+| Page transfer | Move a question across pages | Question/part IDs and grades remain unchanged |
+| Fragment reflow | Split one question over multiple pages, then rebuild layout | One logical question remains; fragment count/order may change without changing logical IDs |
+| Part semantics | Add, reorder and remove semantic parts | Part identity/parent relationship and grade ownership remain correct |
+| Copy isolation | Duplicate a question with parts and grades | All copied logical IDs and grade-record IDs are new; no shared ownership references |
+| Deletion | Delete question/part with owned grades | Explicit policy is applied; no orphan or reassigned grade remains |
+| Exclusion | Exclude a question from totals, then reorder/reopen | Identity and grade data persist; only calculation inclusion changes |
+| Persistence | Save, close, reopen and serialize/deserialize | IDs, relationships, order and grade ownership round-trip exactly |
+| Backup/restore | Restore a document containing split questions and part grades | Original logical identities and ownership relationships are preserved |
+| Legacy migration | Import representative historical records | Deterministic mappings are preserved; ambiguous values are surfaced, not guessed |
+| Failure recovery | Interrupt/fail restore after asset extraction or document decoding | No silent partial state, orphan ownership or destructive loss |
+| Invalid references | Duplicate IDs, missing owners, orphan grades and mismatched fragments | Core rejects or quarantines the candidate according to explicit policy |
+
+No tests were created or executed as part of this documentation update.
+
+### 16.8 Acceptance questions that remain open
+
+The contract cannot be frozen until the following decisions are resolved with evidence and owner approval:
+
+- What is the canonical source of logical question order, and what is its scope?
+- What are the uniqueness scopes and generation rules for document, page, question, part, grade-record and visual-fragment identities?
+- Are grade records first-class entities, or typed values embedded in question/part records? Either option must preserve stable ownership.
+- Can a question have both an aggregate grade and independently graded parts at the same time? If so, what prevents double counting?
+- Does copying a question copy grade values as initial values, or create an ungraded copy by default?
+- What is the explicit deletion policy for questions, parts and grade records, including undo/history and backup retention?
+- What should happen when a legacy document has no stable question identity or its positional mapping is ambiguous?
+- Which visual-fragment fields are persisted, derived, or transient, and what is the authoritative fragment-to-logical-owner relation?
+- How are grade precision, rounding, unset values and calculation-policy versions represented without changing the approved no-negative-marks rule?
+
+### 16.9 Current disposition and next work
+
+**Disposition:** the stable-identity and grade-ownership principles are recorded as the proposed Document Core contract for review. The conceptual separation is suitable for the next focused audit, but the physical schema and unresolved policies are not approved.
+
+**Next audit sequence:**
+1. Trace the actual production lifecycle of question and part identities through create, edit, reflow, reorder, move, delete, duplicate, import and restore.
+2. Trace the authoritative logical ordering behavior and identify whether it is stored or reconstructed.
+3. Search Git history and authentic legacy artifacts for historical grade structures, including—but not assuming—the existence of `questionGrades`.
+4. Map each lifecycle path to the acceptance, persistence and recovery boundaries.
+5. Resolve the open questions in §16.8 and obtain explicit owner decisions.
+6. Only then produce the implementation-level schema proposal and the detailed test plan.
+
+**Change boundary:** this section is documentation only. No application source, tests, schema, migration, branch other than the documented working branch, or CI workflow was changed or executed.
