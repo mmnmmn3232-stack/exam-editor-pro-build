@@ -465,6 +465,113 @@ E7 functional/specification audit may close only when:
 - Current model: `lib/models/exam_document.dart`.
 - Current create flow: `lib/features/exams/exam_home_page.dart`.
 - Current question editing/reflow: `lib/features/editor/exam_editor_page.dart`.
-- Current logical grouping and numbering: `lib/features/editor/question_side_panels.dart`.
+- Current logical grouping and numbering: `lib/features/editor/exam_editor_page.dart` (`_logicalQuestions`, `_edit`, `_buildQuestionSegments`). The previously cited `lib/features/editor/question_side_panels.dart` is absent from the audited branch tree and is not evidence for the current implementation.
 - Current persistence: `lib/data/exam_database.dart`.
 - Existing model tests: `test/models/exam_document_test.dart`.
+
+
+---
+
+## 13. Source-audit addendum — 2026-11-30
+
+**Audit state:** E7 remains **OPEN**. This addendum records further source inspection on `phase-2-engine-map`. It supersedes any earlier statement in this draft that treats the current editor as providing multi-image question authoring, automatic question fragmentation, or a complete E7 model. No source code was changed, and no tests, CI workflows, or APK builds were run.
+
+### 13.1 Confirmed editor-path findings
+
+| Area | Current source evidence | Classification | Consequence |
+|---|---|---|---|
+| Image intake | `ImagePicker().pickImage(source: ImageSource.gallery)` in `exam_editor_page.dart` is called by `_pickExamLogo()` and writes to the Branding directory. No question-image picker flow is present in the inspected editor path. | **Not implemented for E7** | Gallery/camera intake for question images remains a release requirement, not an existing feature. |
+| Generic image display | Page elements with type `image` render through `Image.file(File(element.content))`; PDF backgrounds also render as files. | **Partially implemented** | This proves generic page-level image display, not question-owned image blocks or multiple-image question editing. |
+| Free image positioning | Elements are displayed at their stored x/y/width/height in a `Positioned` widget. The displayed `GestureDetector` has no drag callback in this path. | **Not implemented in inspected editor path** | Stored coordinates and static placement must not be described as teacher-usable drag/move support. E1 must own the eventual generic transform interaction. |
+| Question content sequence | The production model stores one string in `ExamElement.content`; it has no ordered heterogeneous block collection or stable block IDs. | **Not implemented** | Text/image/text/image interleaving within one logical question is not representable as an E7-owned content sequence. |
+| Logical question aggregation | `_logicalQuestions()` groups page elements by `questionGroupId ?? id`, sorts fragments by `segmentIndex`, and joins their text. Its reconstructed `ExamElement` does not copy `sideLabelRight` or `sideLabelLeft`. | **Confirmed data-loss defect** | Any path that uses this reconstructed object and rebuilds the full question collection can drop both side labels from questions other than the one actively edited. |
+| New-question side labels | In `_edit()`, the existing-question branch copies both returned side labels. The `!inserted` branch that creates a new question omits both fields. | **Confirmed asymmetry / data-loss defect** | A side label entered while creating a new question is not copied into the new element. Its exact business meaning must be confirmed before calling it a lost mark; the code alone establishes loss of the side-label value. |
+| Question reflow | `_buildQuestionSegments()` measures the complete question and returns exactly one `ExamElement` with `segmentIndex: 0` and `segmentCount: 1`. If it exceeds the available single-page height, it throws an error asking the teacher to shorten the question or reduce font size. | **Not implemented for cross-page question fragmentation** | Existing segment fields do not prove automatic fragmentation. The later reflow loop can place separate logical questions on later pages, but an individual oversized question is rejected. |
+| Page capacity | The current editor explicitly caps the exam at three A4 pages in page-add, import and question-rebuild paths. | **Current-product constraint** | This is an implementation constraint, not an approved E7 domain rule. It must be reconciled with document/page-flow requirements before release. |
+| Question ordering | `_logicalQuestions()` traverses pages in current list order and questions sorted by y; `_edit()` rebuilds in that derived sequence. There is no independent canonical order field in the production model. | **Partially implemented / architectural gap** | Page order and coordinates currently influence logical ordering; canonical order must be represented independently before reorder/reflow is reliable. |
+| Question management | The question management page exposes add, edit and delete. No reorder, duplicate, copy or move action was found in the inspected page. | **Partially implemented** | The complete approved question lifecycle remains unimplemented. |
+| Templates | `question_template_picker.dart` provides fixed legacy text templates and markers; selection returns editable text. | **Partially implemented** | This is a text-snippet picker, not the extensible 90+ question-form library or typed semantic question catalog. |
+
+### 13.2 Corrected interpretation of side labels and marks
+
+The production `ExamElement` fields `sideLabelRight` and `sideLabelLeft` are serialized and rendered as narrow side columns. The editor exposes them as editable side-label values. Their presence does **not**, by itself, prove that they are the approved canonical question-mark model.
+
+Accordingly:
+- The confirmed defect is loss of side-label values in the aggregation/reconstruction paths described above.
+- Do not label this conclusively as “question marks lost” until all consumers and the legacy `questionGrades` representation have been traced and their semantics established.
+- The approved E7 grading model remains absent from the production question domain: there are no stable question/part grade owners, integer-only validation, derived totals, optional non-scored state, or manual/automatic allocation service in the inspected production model.
+- The separate PoC uses `double marks` for both questions and parts. It is test-only scaffolding and conflicts with the owner-approved integer-only rule; it is not a production implementation and must not be reused unchanged.
+
+### 13.3 Persistence, backup, restore and import
+
+**Current document persistence**
+- `ExamDocument.toMap()` serializes page elements and sheet settings into `document_json`; the model has no typed E7 question aggregate or typed document Test/Exam metadata.
+- SQLite stores document rows and JSON; the current schema version is 2. The existing `grade` column is a legacy grade/class label for the document, not a question mark.
+- JSON round-trip tests cover the current generic document model and legacy defaults. They do not prove typed question, question-part, mark, numbering, or ordered image-block round-trips.
+
+**Backup and restore**
+- `BackupService.exportBackup()` walks page elements of type `image` and `pdf_background`, reads their files and replaces the content path with an embedded `backup-image|...` payload. A missing referenced page-image file causes backup export to throw.
+- Backup import restores those files into app-managed directories and rewrites element content paths before saving the document. The custom school logo is handled separately.
+- This is file-path-based page-element backup. It does not preserve E6 AssetIds or E7 question-to-asset relations because those entities do not exist in the current production model.
+- The PDF embedded-project payload follows a similar page-element path scan, embeds image bytes and logo bytes when files exist, and restores them into a new app directory on import. This provides a portable representation of the current project format, not proof of the future E6/E7 relation contract.
+
+**Legacy import**
+- `LegacyImportService` reads the old SQLite `Tuall` table and `save.xml` / `saveX.xml` preferences, then constructs generic `ExamElement(type: 'question')` records with text and two side-label values.
+- It estimates question height and starts a new page when needed. It does not create typed question IDs/parts, grading records, numbering policy, or image relations.
+- This is a legacy text-question adapter with a useful preservation path for the fields it imports. It is not a migration into the approved E7 domain model.
+
+### 13.4 PDF & Print boundary — confirmed implementation shape
+
+`ExamEditorPage._exportPdf()` captures each visible paper widget using `RenderRepaintBoundary.toImage()`. `ExamPdfExportService` places each captured PNG as a full-page image in an A4 PDF and attaches `exam_editor_project.json` containing the serialized document and embedded file assets.
+
+Classification:
+- **Implemented for current visual export:** raster page capture, A4 PDF creation, editable-project JSON attachment, and image asset embedding.
+- **Not implemented for E7 semantic export:** structured question order, typed question/part data, marks, numbering rules, and semantic content-block rendering are not independently consumed by the PDF service.
+- **Boundary requirement:** PDF & Print must eventually consume an accepted semantic document/layout result and resolved E6 assets. It must not use editor viewport pixels as the canonical source for question semantics. The current raster path may remain as a compatibility/export mode if separately approved, but it cannot satisfy the semantic E7 output contract alone.
+
+### 13.5 Test evidence status — read-only inspection only
+
+The inspected test sources establish the following authored coverage, not execution:
+- `test/models/exam_document_test.dart`: current generic document map round-trip, OCR text element round-trip, and legacy sheet-setting defaults.
+- `test/legacy_document_fixtures_test.dart`: legacy page dimensions, fractional geometry preservation, imported-PDF page/background restoration, and PDF page-size fixtures.
+- `test/exam_pdf_export_integration_test.dart`: a two-page PDF with raster page images, embedded project JSON and a base64 image asset that can be read back.
+- `test/question_template_picker_test.dart`: legacy text template selection.
+- `test/engine_poc/question_model_poc_test.dart`: PoC-only typed question/part serialization and simple validation, with decimal-capable `double` marks.
+
+No test execution is claimed. No CI run is claimed. There is no inspected production acceptance test proving E7's approved typed question model, multi-image sequence, question-level placement, integer-only marks, optional/manual/automatic numbering, or complete question lifecycle.
+
+### 13.6 Repository-path correction
+
+The earlier source-reference entry to `lib/features/editor/question_side_panels.dart` is stale for this branch: that file is absent from the audited branch tree. The relevant current grouping, reconstruction, reflow and question-edit code is in `lib/features/editor/exam_editor_page.dart`. No conclusions in this addendum rely on the absent file.
+
+### 13.7 Updated E7 disposition
+
+| Capability family | Current classification |
+|---|---|
+| Test/Exam typed metadata and approved creation flow | **Not implemented** |
+| Production logical question aggregate and stable semantic identity | **Not implemented** |
+| Open-ended 90+ question-form library and four teacher entry paths | **Not implemented**; legacy text templates only |
+| Main/sub-question typed relationships | **Not implemented** |
+| Mixed ordered text/image/table/diagram content blocks | **Not implemented** |
+| Multiple question-owned images and E6 AssetId relations | **Not implemented** |
+| Free image movement within question content | **Not implemented in inspected editor path** |
+| Canonical question ordering independent of page geometry | **Not implemented** |
+| Per-question/part optional integer grading and totals | **Not implemented**; legacy side labels are not proven canonical grades |
+| Optional manual/automatic numbering policy | **Not implemented** |
+| Current generic question add/edit/delete | **Partially implemented** |
+| Current legacy document save/restore and backup of generic image elements | **Partially implemented** |
+| Current PDF visual export and embedded project recovery | **Implemented for current raster/project format; insufficient for semantic E7** |
+| Legacy import adapter | **Partially implemented** |
+| Cross-page fragmentation of one logical question | **Not implemented**; oversized question is rejected |
+| Side-label preservation during aggregation/new-question creation | **Confirmed defect** |
+
+**Closure remains blocked** by unresolved source tracing for the semantics and consumers of legacy grade fields, by the absence of production E7 domain implementation, and by the need to reconcile E7 with E1, E6, Document Core, Persistence, Page Flow, Command & History and PDF & Print contracts. The proposed three-level decomposition and acceptance matrix remain proposals, not an approved implementation plan.
+
+### 13.8 Next audit actions (no implementation)
+
+1. Trace every read/write of `sideLabelLeft`, `sideLabelRight` and any `questionGrades` identifier across the complete current branch, then map legacy semantics without assuming side labels are canonical marks.
+2. Complete the same specification-to-source evidence matrix for E1–E6, distinguishing production code, PoC, tests authored, CI executed and device/output verified.
+3. Reconcile the seven-engine register with the detailed E7 findings and correct any stale paths or unsupported claims.
+4. Only after the cross-engine audit is complete, prepare the final Phase 2 roadmap and the separate integer-only grading/optional-numbering design for owner review.
+5. Do not implement, migrate schemas, run tests/Actions, or build APK until the roadmap and the grading/numbering design have been explicitly approved.
+
