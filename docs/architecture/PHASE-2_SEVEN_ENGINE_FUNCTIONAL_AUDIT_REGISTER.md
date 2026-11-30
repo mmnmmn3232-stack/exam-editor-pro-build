@@ -4465,7 +4465,7 @@ This source evidence does not authorize production implementation or schema migr
 
 **Purpose:** Record cross-engine integration facts that affect the seven engine findings. These shared systems are not extra engines. This is a static source review; no runtime tests, CI, print jobs or PDF visual comparisons were executed.
 
-## 10.1 Document Core
+## 14.1 Document Core
 
 | Required responsibility | Current source evidence | Classification |
 |---|---|---|
@@ -4537,6 +4537,154 @@ Persistence exists as a working storage service for the current document shape. 
 These findings reinforce the approved Document Core precedence decision: settle the minimum E1 page-space contract, E6 asset-reference contract, E7 logical-question/fragment contract and Command & History hand-off before freezing Core's spatial/content invariants. Persistence may proceed in parallel but must store only Core-accepted state. Specialized E2–E5 content semantics integrate through typed adapters; PDF & Print consumes canonical accepted state without redefining it.
 
 This section records current implementation gaps only. It does not authorize Document Core implementation, schema migration, Command & History implementation, a new PDF renderer, or Phase 3 commencement.
+
+
+## 14.7 Three-level audit crosswalk for the five shared systems
+
+**Status:** Source-to-requirement audit draft, not an owner-approved expansion or reclassification of Phase 2 scope.
+
+The existing shared-system register (§14.1–§14.5) did not allocate each shared system's requirements to L1/L2/L3. The general audit template in §2 defines the levels as minimum integrated capability, complete foundational capability, and advanced/future capability. E7 §15.6 provides a concrete cumulative L1/L2/L3 example, but it does not automatically approve the same detailed scope for every shared system.
+
+For traceability, this audit uses the following **provisional crosswalk**:
+- **L1 — minimum integrated foundation:** the smallest end-to-end contract needed for a valid, safe document workflow.
+- **L2 — complete foundational capability:** complete cross-engine lifecycle and acceptance coverage for the approved release scope.
+- **L3 — production maturity/future readiness:** measured reliability, recovery, scale, diagnostics and safe extension seams.
+
+These labels are an audit organization aid derived from the register's common level vocabulary. They are **not a new owner-approved feature scope**. Any capability not grounded in an existing approved requirement or architectural boundary is marked "scope not defined" rather than silently promoted to a requirement.
+
+### 14.7.1 Document Core — requirement-to-source trace
+
+| Requirement / boundary | Level mapping | Production source inspected | Finding |
+|---|---|---|---|
+| REQ-DATA-001 — canonical model independent of PDF | L1 | lib/models/exam_document.dart:4–52 | **Partial:** serializable ExamDocument exists, but it is a generic data carrier, not a Core acceptance service. |
+| REQ-DATA-002 — Document/Page/Question/Element/Asset/Style relationships | L1–L2 | lib/models/exam_document.dart:170–238 | **Partial/absent:** Document, Page and Element classes exist; Page has no stable ID; Question and Asset are not first-class canonical entities; style is embedded as fields. |
+| REQ-DATA-003 — stable identity | L1 | lib/models/exam_document.dart:4–20, 191–222 | **Partial:** document and element IDs exist; page IDs and dedicated logical-question identity are not first-class. questionGroupId is optional fragment metadata, not a complete question entity. |
+| REQ-DATA-004 — persisted formatting | L1–L2 | lib/models/exam_document.dart:191–238 | **Partial:** basic font size, bold/italic, alignment and side labels serialize; font family, persisted text direction, rich runs and specialized typed style contracts are not represented here. |
+| REQ-DATA-005 — legacy database compatibility | L1–L2 | ExamDocument.fromMap(); lib/data/exam_database.dart:15–33 | **Partial:** schema version defaults to 1 and database v1→v2 adds grade; no general document-schema migration adapter or profile-aware migration pipeline is evidenced. |
+| Sole final acceptance authority (governance boundary §1.9) | L1 | exam_editor_page.dart:97–123, 351–358; exam_database.dart:47–50 | **Absent:** editor saves directly to SQLite; no Core validate/accept/reject service is called. |
+| Document-wide invariants and typed-content admission | L1–L2 | exam_document.dart; editor save path | **Absent:** no central validation for unique IDs, page geometry, typed payloads, asset references, logical question relations or cross-engine invariants was found. |
+| Atomic acceptance of document plus related assets | L2 | backup_service.dart:15–55, 64–108 | **Absent:** asset files are written before reconstructed document save; no shared transaction/rollback with canonical document acceptance is evidenced. |
+| Revision, migration and recoverability hardening | L3 | No production revision journal or Core migration adapter found in inspected source | **Not evidenced; detailed L3 Core requirements are not separately specified.** |
+
+**Document Core level disposition**
+- **L1:** not met. The generic serializable model is a partial substrate; stable page/question identities, typed admission, central invariants and sole acceptance are missing.
+- **L2:** not met. Cross-engine typed validation, atomic document/asset acceptance and complete non-destructive migration are not evidenced.
+- **L3:** not assessable as a closed requirement set. Production revision/recovery maturity is absent, but the exact shared-Core L3 acceptance budget has not been approved as a separate specification.
+
+### 14.7.2 Command & History — requirement-to-source trace
+
+| Requirement / boundary | Level mapping | Production source inspected | Finding |
+|---|---|---|---|
+| REQ-PDF-005 — centralized Undo/Redo | L1–L2 | exam_editor_page.dart:68–75, 97–123, 351–358 | **Absent:** local setState and direct save are used; no command or history API appears in the production mutation path. |
+| REQ-UI-002 — prevent accidental edits / clear editing operations | L1 | exam_editor_page.dart | **Partial:** UI-specific edit screens exist, but no shared mutation gateway or accepted command lifecycle is evidenced. |
+| REQ-Q-001/002/003 — reorder/swap while preserving content and identity | L2 | exam_editor_page.dart:761–895 | **Partial/absent:** logical questions are reconstructed and reflowed during edit; no general reorder/swap command API, undo record or preservation contract is evidenced. |
+| Preview → one accepted logical change; cancel leaves no mutation (E1 boundary §4.2) | L1 | Editor mutation/save paths | **Absent:** no shared transient-preview/commit/cancel command contract is evidenced in production. |
+| Import/restore through the same mutation boundary | L2 | legacy_import_service.dart final save; backup_service.dart:106–108 | **Absent:** import and restore save directly to ExamDatabase, bypassing a shared command/Core acceptance hand-off. |
+| Undo/Redo grouping, coalescing and cross-engine command coverage | L2 | Tracked production source tree | **Not implemented / not evidenced.** |
+| Persisted history, crash-safe replay and advanced diagnostics | L3 | Tracked production source tree | **Not evidenced; separate L3 acceptance requirements are not specified.** |
+
+**Command & History level disposition**
+- **L1:** not met; no common command dispatch/acceptance boundary is present.
+- **L2:** not met; undo/redo, reversible operations, coalescing and import/restore integration are absent from production evidence.
+- **L3:** not assessable as a formally defined shared-system scope; no persisted command journal or replay mechanism was found.
+
+### 14.7.3 Persistence — requirement-to-source trace
+
+| Requirement / boundary | Level mapping | Production source inspected | Finding |
+|---|---|---|---|
+| REQ-DATA-005 — SQLite and legacy compatibility | L1 | lib/data/exam_database.dart:14–33 | **Partial/present:** SQLite table and v1→v2 migration exist; migration only adds grade. |
+| Durable save/read/delete | L1 | exam_database.dart:47–61 | **Present for current schema:** save uses ConflictAlgorithm.replace; all deserializes records; delete is available. This does not prove accepted-state authority. |
+| Save/reopen persistence | L1 | test/exam_database_test.dart | **Test authored:** test covers save, close/reopen, update and delete. Execution status was not established in this static audit. |
+| Versioned domain migrations and legacy preservation | L1–L2 | exam_document.dart:10, 39–52; exam_database.dart:30–33 | **Partial:** document schema version field exists; no domain migration chain, validation adapter or multi-version fixture matrix is evidenced by this service. |
+| Atomic document + asset lifecycle | L2 | backup_service.dart:64–108; exam_pdf_export_service.dart:72–103 | **Absent:** asset extraction/writes and database save are sequential operations without a coordinated transaction or rollback boundary. |
+| Backup/restore portability | L2 | backup_service.dart:15–55, 64–108 | **Partial:** path-keyed Base64 export/restore exists; missing source image can fail export; restore writes files then saves document. This is not the approved ID-based asset lifecycle. |
+| Revision journal, crash recovery, conflict/recovery semantics | L2–L3 | exam_database.dart | **Not evidenced:** no accepted revision history, autosave snapshot journal or crash-recovery protocol in the inspected database service. |
+| Integrity and failure-injection coverage | L3 | Current tests listed in repository tree | **Not established:** tests exist for basic persistence/backup-related round trips, but no executed failure-injection evidence was reviewed here. |
+
+**Persistence level disposition**
+- **L1:** partially met for local SQLite CRUD and basic save/reopen; not met as the persistence layer for Core-accepted state because the Core boundary is absent.
+- **L2:** not met; complete migration, atomic document/asset operations and recovery are missing.
+- **L3:** not evidenced; no measured crash-recovery, revision integrity or failure-injection acceptance result is available.
+
+### 14.7.4 Page Flow — requirement-to-source trace
+
+| Requirement / boundary | Level mapping | Production source inspected | Finding |
+|---|---|---|---|
+| REQ-PAGE-001/002 — preserve page dimensions and support page presets | L1 | exam_document.dart:170–188; exam_pdf_export_service.dart:27–35 | **Partial/contradictory:** page model stores width/height, but PDF export forces A4; per-page physical mapping is not honored. |
+| REQ-PAGE-003 — page-space geometry independent of screen | L1 | exam_document.dart:170–188, 191–238 | **Partial:** stored numeric geometry exists; a complete conversion/measurement/flow contract is not evidenced by the inspected Page Flow path. |
+| REQ-Q-005 — move questions between pages (proposed) | L1–L2 | exam_editor_page.dart:810–895 | **Partial:** automatic question reflow across pages exists, but it is not a general teacher-directed move/reorder service. |
+| Question continuation and logical identity | L1 | _buildQuestionSegments() at exam_editor_page.dart:734–759 | **Partial:** questionGroupId metadata exists, but the production builder always returns one segment; oversized questions are rejected. |
+| Multi-page question composition with text measurement | L2 | exam_editor_page.dart:734–895; lib/features/editor/question_layout.dart | **Partial:** question height uses local measurement and whole questions are moved between pages; no break-aware E2 measurement contract or cross-engine flow service is evidenced. |
+| Flow of typed text/math/geometry/chemistry/assets and non-question content | L2 | Editor reflow path | **Absent as a general service:** non-question elements are retained, not composed/reflowed by a shared typed-content flow engine. |
+| Deterministic overflow, fragmentation, page capacity and recovery | L2–L3 | exam_editor_page.dart:734–895 | **Partial/absent:** hard three-page cap and single-segment policy; no general overflow/fragmentation or recovery contract. |
+| Performance, large-document virtualization and flow diagnostics | L3 | Tracked production source tree | **Not evidenced; detailed shared Page Flow L3 requirements are not separately specified.** |
+
+**Page Flow level disposition**
+- **L1:** partial; basic question-only placement/reflow exists, but logical fragmentation and page geometry/output mapping remain incomplete.
+- **L2:** not met; no general cross-engine flow service, typed content measurements or robust fragmentation/overflow handling.
+- **L3:** not assessable as an approved scope; large-document/performance hardening is not evidenced and needs explicit acceptance criteria.
+
+### 14.7.5 PDF & Print — requirement-to-source trace
+
+| Requirement / boundary | Level mapping | Production source inspected | Finding |
+|---|---|---|---|
+| REQ-PDF-001 — preserve original editable content; no default flattening | L1 | exam_editor_page.dart:289–305; exam_pdf_export_service.dart:27–35 | **Partial/contradictory:** project JSON is attached for recovery, but visual PDF pages are rasterized page captures. Editable attachment does not make visible PDF content semantic/editable. |
+| REQ-PDF-002 — Original+Overlay / Selective Reconstruction / Full Rendering | L1–L2 | Export service and editor capture path | **Not evidenced as an integrated hybrid policy:** current export captures rendered page images; no per-content selective reconstruction strategy was found. |
+| REQ-PDF-003 — unified preview/PDF/print reference | L1–L2 | exam_editor_page.dart:289–348; exam_pdf_export_service.dart:27–35 | **Partial:** PDF is captured from the editor widget, which gives a visual source relationship, but fixed A4 wrapping and raster output do not prove physical geometry or semantic parity. |
+| REQ-PDF-004 — centralized fonts and PDF font fidelity | L2 | Export service | **Not established:** raster output cannot prove embedded fonts, selectable text or text-extraction/shaping parity. |
+| REQ-PAGE-001/002 — preserve source page size; support A4 without forced conversion | L1 | exam_pdf_export_service.dart:27–35 | **Not met:** every generated page uses PdfPageFormat.a4, independent of ExamPage.width/height. |
+| Print hand-off | L1 | exam_editor_page.dart:328–333 | **Present:** generated PDF bytes are passed to Printing.layoutPdf; physical printer fidelity remains unverified. |
+| Editable project portability | L1–L2 | exam_pdf_export_service.dart:38–67, 72–103 | **Partial:** project JSON and path-keyed Base64 assets are embedded; restore compatibility is not equivalent to a semantic PDF renderer. |
+| Semantic text/vector output, page boxes and independent canonical renderer | L2 | exam_pdf_export_service.dart | **Not implemented:** renderer consumes editor screenshots; output pages are PNGs placed on fixed A4 pages. |
+| Physical print fidelity, font/image clipping and device/environment verification | L2–L3 | test/exam_pdf_export_integration_test.dart | **Not established:** test source checks PDF signature, page count and attachment round-trip; it does not prove page-box dimensions, text extraction, font embedding, 100% physical print or visual parity. |
+| Performance, output diagnostics and deterministic regression corpus | L3 | Current PDF test source | **Not established:** no measured output/performance or physical print evidence was produced in this audit. |
+
+**PDF & Print level disposition**
+- **L1:** partial; visual PDF creation, project attachment and print hand-off exist, but source page geometry and non-destructive visual semantics are not satisfied.
+- **L2:** not met; independent semantic/vector rendering, font/asset adapters and output parity are absent.
+- **L3:** not evidenced; physical print, performance, diagnostics and regression acceptance are not demonstrated.
+
+## 14.8 Test-evidence ledger — shared systems
+
+| Test / evidence source | Related system | What the source proves if executed | Evidence status in this audit |
+|---|---|---|---|
+| test/exam_document_test.dart | Document Core / Persistence / PDF attachment | JSON round-trip for current model, imported pages, basic text/style fields, question fragment metadata and PDF attachment byte round-trip | Authored; not executed in this audit; does not test Core acceptance or invariant rejection |
+| test/exam_database_test.dart | Persistence | SQLite create/save/reopen/update/delete against disk-backed test database | Authored; execution not verified in this audit |
+| test/question_layout_test.dart | Page Flow | Height measurement responds to explicit lines, wrapping and basic style flags | Authored; does not test multi-page fragmentation/reflow or cross-engine flow |
+| test/exam_pdf_export_integration_test.dart | PDF & Print / Persistence | PDF file creation, two-page count, embedded project JSON and path-keyed asset bytes | Authored; does not test page MediaBox correctness, semantic text/vector output or physical printing |
+| test/legacy_document_fixtures_test.dart | Document Core / Persistence / Page Flow | Legacy fixture compatibility behavior, subject to actual assertions and execution | Authored source exists; execution not verified in this audit |
+| Production source inspection | All five systems | Static evidence of actual call paths and ownership | Completed; not runtime evidence |
+
+**Execution rule:** no test is marked passed merely because its source exists. No test command or GitHub Actions run was initiated for this audit round.
+
+## 14.9 Consolidated three-level disposition
+
+| Shared system | L1 minimum integrated foundation | L2 complete foundational capability | L3 production maturity/future readiness |
+|---|---|---|---|
+| Document Core | **Not met** — generic model only; no sole acceptance/validation authority | **Not met** — typed cross-engine validation, atomic asset/document acceptance and migration adapters absent | **Not assessable as approved scope** — revision/recovery maturity not specified or evidenced |
+| Command & History | **Not met** — no common mutation/commit/cancel gateway | **Not met** — no reversible command, Undo/Redo, coalescing or import/restore integration | **Not assessable as approved scope** — persisted history/replay criteria not separately defined |
+| Persistence | **Partial** — SQLite CRUD and basic save/reopen source/test exist | **Not met** — complete migrations, accepted-state writes, atomic assets and recovery absent | **Not evidenced** — crash recovery, integrity diagnostics and measured reliability absent |
+| Page Flow | **Partial** — question-only reflow and local measurement exist | **Not met** — general typed cross-engine flow, fragmentation and overflow absent | **Not assessable as approved scope** — scale/performance criteria not defined |
+| PDF & Print | **Partial** — raster PDF and print hand-off exist; page geometry is forced to A4 | **Not met** — semantic/vector renderer, page-specific mapping and font/asset parity absent | **Not evidenced** — physical print, performance and diagnostics absent |
+
+## 14.10 Open specification and classification gaps
+
+1. The shared-system register previously recorded current gaps but did not allocate each system's requirements to L1/L2/L3. §14.7–§14.9 supplies a **provisional audit crosswalk**, not owner approval.
+2. The exact L3 acceptance criteria for Document Core, Command & History, Persistence, Page Flow and PDF & Print are not independently specified. Do not treat generic engineering maturity language as approval for new product features.
+3. REQ-DATA-001–004 remain marked PROPOSED in the controlling Requirements Specification; their presence is not user approval of every schema detail.
+4. REQ-PDF-002 is approved provisionally; its three rendering strategies need a concrete applicability/selection contract before implementation.
+5. REQ-PDF-004 retains VERIFY items for actual font assets, licensing and embedding.
+6. REQ-Q-005 is PROPOSED; existing automatic reflow must not be mistaken for approval of every teacher-directed cross-page operation.
+7. Source-level findings are not runtime outcomes. The tests listed in §14.8 remain authored evidence unless a recorded execution result is attached.
+8. This audit does not authorize implementation, schema migration, new renderer adoption, test execution or Phase 3 commencement.
+
+## 14.11 Shared-system source audit conclusion
+
+The five shared systems are now traced against the available controlling requirements and the production source paths reviewed. The current code has useful foundations—serializable document data, SQLite CRUD, question measurement/reflow, visual PDF creation and print hand-off—but these do not establish the intended shared architecture.
+
+The strongest systemic blocker is the missing **single accepted-state lifecycle**: editor changes, imports and restore can reach Persistence directly, while Document Core acceptance and Command & History are absent from those paths. Persistence is therefore operational for the current model but cannot yet be classified as persistence of Core-accepted canonical state. Page Flow and PDF & Print consume current UI/model behavior rather than a complete cross-engine canonical contract.
+
+The L1/L2/L3 dispositions above are audit classifications, not closure approvals. All five shared systems remain open. No implementation, test execution, CI run or APK build was performed in this round.
 
 
 # 11. Preliminary cross-engine dependency and integration-gap matrix — 2026-11-30
