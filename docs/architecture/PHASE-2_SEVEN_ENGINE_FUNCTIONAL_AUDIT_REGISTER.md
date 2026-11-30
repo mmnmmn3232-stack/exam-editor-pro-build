@@ -3561,3 +3561,16 @@ The owner explicitly approved the following distinction:
 ### 10.1.5 Implementation boundary
 
 These decisions define the intended user-facing workflow and document lifecycle for the later E7 audit and relevant cross-engine contracts. They do not yet define the full project-file serialization format, extension, versioning/migration policy, save cadence/autosave behavior, conflict policy, or PDF export implementation. Those details require separate specification. No implementation authorization is implied.
+
+### 10.1.6 Deleted-project retention
+
+The owner confirmed the following lifecycle for a saved editable exam/test project when the user deletes it:
+
+- Deletion is a recoverable action, not immediate permanent removal.
+- The deleted project is moved to the user-visible Deleted area and retained there for **30 days**.
+- During that 30-day retention period, the user may restore the project; restoration returns it to the saved-project area and makes it available for editing again.
+- If the project has not been restored by the end of the 30-day period, it is permanently deleted automatically.
+- The application must track the deletion timestamp and enforce the retention deadline reliably, including after app restarts.
+- Permanent cleanup must not remove shared assets that are still referenced by other live projects. The exact cleanup/retention behavior for project-exclusive assets and related exports must be coordinated with E6 asset-reference rules and specified without breaking restore integrity.
+
+This is an owner-confirmed product rule. The precise expiry boundary, user warning/confirmation UX, restore conflict handling, and treatment of associated exclusive assets/exports remain detailed-specification items.
