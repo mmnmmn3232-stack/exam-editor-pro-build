@@ -3245,3 +3245,66 @@ The reconciliation yields four distinct classes:
 Retain the statuses without upgrading them: **L1 NOT MET / L2 NOT MET / L3 NOT ASSESSABLE AS APPROVED SCOPE.** The next action should be limited to owner decisions and consolidation of the already identified gaps when authorized; do not continue detailed source tracing now.
 
 **Change boundary:** documentation only. No application code, database schema, tests, CI, APK, runtime behavior or device state was changed or executed.
+
+
+## 43. Four remaining roadmap gaps — bounded owner dispositions — 2026-11-30
+
+**Purpose:** close the four review gaps as roadmap decisions/limitations without reopening source exploration, approving implementation contracts, or claiming unavailable evidence. These dispositions preserve the existing L1/L2/L3 status.
+
+### 43.1 Core entity and ownership boundary — DISPOSITION RECORDED
+
+Use the existing ownership decisions as the roadmap baseline:
+- **Document Core:** canonical Document identity; Page identity, membership, independent page order and document-wide integrity. This reflects the already stated Document → Page distinction and the cross-engine ownership matrix (§24).
+- **E1:** page geometry, coordinate space and visual interaction; it does not own canonical Page identity or document acceptance.
+- **E7:** semantic Question/Part identity, hierarchy, order, marks and numbering meaning.
+- **E6:** AssetId, asset records, bytes and asset lifecycle. Core stores references and checks document-level integrity only.
+- **E2–E5:** their own typed content identities/payload semantics; Core admits the declared envelopes and checks document-level relationships.
+- **Command & History / Persistence / Page Flow / PDF & Print:** retain their previously recorded shared-system responsibilities; none becomes a Core-owned subsystem.
+
+**Boundary:** this closes the high-level ownership ambiguity for the roadmap. It does not freeze ID formats, generation algorithms, uniqueness scopes, migration maps or API/schema contracts; those remain L2 owner-contract details. No owner may infer those details from this summary.
+
+### 43.2 Requirement authority and scope — DISPOSITION RECORDED
+
+Preserve the controlling official v1.2 status register and do not promote proposals by repetition:
+- REQ-DATA-001…004: **PROPOSED**.
+- REQ-DATA-005: **APPROVED + VERIFY**.
+- REQ-DATA-006: **APPROVED — PLANNED**.
+- REQ-LEGACY-001, 002 and 004: **APPROVED**.
+- REQ-LEGACY-003: **PROPOSED**, not a mandatory gate.
+
+The recovered official wording and Core-contribution level mapping in §27.6 supersede the earlier temporary “source text unavailable” note in §27.1. The legacy requirements are system-wide: their L2 Core contribution does not establish whole-product completion. L3 maturity proposals remain outside approved mandatory scope.
+
+**Boundary:** no new product feature or Core contract is approved by this disposition. Existing proposed REQ-DATA-001…004 and REQ-LEGACY-003 remain proposals until a separate explicit owner approval.
+
+### 43.3 Source/test/acceptance evidence — AUDIT GAP CLOSED; EXECUTION GATE REMAINS OPEN
+
+The audit has identified the evidence categories and the responsible owners sufficiently for the roadmap. The evidence is not yet complete:
+- Existing source inspection and authored tests are not executed acceptance evidence.
+- No tests, CI, APK or runtime/device verification were run in this phase, consistent with the owner's phase boundary.
+- L1/L2 proof remains a later authorized gate: Core admission/invariant evidence, route-to-Core integration proof, serialization/version and save/reopen proof, plus separately owned E1–E7/shared-system integration evidence.
+- REQ-LEGACY-001/002/004 require their whole-product legacy parity/traceability evidence; Core alone cannot close them.
+
+**Disposition:** close the roadmap's evidence-classification ambiguity, not the technical evidence obligation. Keep L1/L2 **NOT MET** until the relevant implementation and authorized execution evidence exists. No test is marked passed by this section.
+
+### 43.4 Authentic historical database/backup corpus — COMPATIBILITY CLAIM BOUNDED
+
+No authentic anonymized historical database/backup corpus is established in the current evidence set; existing fixtures are synthetic. Therefore:
+- Do not claim broad compatibility with all historical releases, databases or backup formats.
+- Compatibility claims are limited to specifically inspected formats and behaviors for which source and fixture evidence is actually available; synthetic fixtures prove only their stated synthetic cases.
+- REQ-DATA-005 remains **APPROVED + VERIFY**. Its L2 migration/compatibility proof remains blocked until authentic representative samples are supplied or an explicit, narrower supported-version boundary is approved.
+- If authentic samples cannot be obtained, record the exact supported legacy versions/formats and the excluded/unverified versions before making any release compatibility claim. Do not silently treat absence of samples as proof of compatibility.
+
+**Disposition:** close the decision ambiguity by adopting a conservative evidence-bounded compatibility claim. The authentic-corpus evidence gate itself remains open; no historical-data compatibility is newly certified.
+
+### 43.5 Consolidated result
+
+| Original gap | Roadmap disposition | What remains open |
+|---|---|---|
+| Core entity/owner boundary | **Closed at ownership-map level** | Exact ID scopes and owner contracts |
+| Requirement authority | **Closed at classification level** | Separate approval of proposed requirements; whole-product legacy proof |
+| Source/test evidence | **Closed as an audit classification** | Implementation and authorized execution evidence; L1/L2 remain NOT MET |
+| Authentic legacy corpus | **Closed by conservative scope limitation** | Authentic samples or an explicitly narrowed supported-version claim; REQ-DATA-005 verification |
+
+**Final status remains:** L1 **NOT MET** / L2 **NOT MET** / L3 **NOT ASSESSABLE AS APPROVED SCOPE**. These four dispositions close the current roadmap ambiguity without claiming Document Core implementation completion. No deeper source tracing is requested by this round.
+
+**Change boundary:** documentation only. No application code, database schema, tests, CI, APK, runtime behavior or device state was changed or executed.
