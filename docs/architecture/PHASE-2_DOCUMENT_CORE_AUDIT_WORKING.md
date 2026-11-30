@@ -3840,3 +3840,39 @@ This is a document-structure and cross-reference correction only. It does not ch
 Document Core remains **OPEN**. L1 **NOT MET** / L2 **NOT MET** / L3 **NOT ASSESSABLE AS APPROVED SCOPE**. The C-L2-A…E owner disposition remains pending. Do not transition to Command & History before formal Core closure and owner acceptance.
 
 **Change boundary:** documentation only. No application code, schema, tests, CI, build, APK, migration, backup/restore, runtime or device action was performed.
+
+## 55. Cross-document dependency and active-record alignment — E6/E7 and Core companion artifacts (2026-11-30)
+
+**Purpose:** Reconcile the dedicated Document Core functional summary, the controlling cross-engine register, the owner decision brief and this detailed working ledger. This pass corrects stale dependency phrasing and artifact-status descriptions; it does not reopen approved owner decisions or establish implementation evidence.
+
+### 55.1 Findings and corrections
+
+1. **E6 approval versus Core integration:** The functional audit's external-dependency table previously described the stable AssetId/reference/lifecycle contract as an approval still needed from E6. This was stale. E6's architecture/lifecycle principles and L1/L2/L3 allocation are already owner-approved at specification level. The functional audit now records that approval as settled and identifies only the remaining concrete ID generation/collision, catalog/schema/transaction details and production/Core integration evidence as open.
+2. **E7 product approval versus technical contract:** The functional audit now distinguishes owner-approved E7 product requirements from the remaining technical Question/Part identity, typed content/sequence, fragment/continuation and grade/numbering integration contract. The owner brief's deferral bullet was narrowed accordingly; approved product policies are preserved, not requested for re-approval.
+3. **Core identity question:** The functional audit's open identity question no longer treats E6 AssetId principles as wholly unresolved. It preserves the approved stable immutable AssetId and owner-to-asset reference boundary, while leaving concrete generation/collision and integration details deferred.
+4. **Five shared systems versus seven engines:** The register's shared-system precedence paragraph now says Core must consume/integrate the approved E6 boundary, while the remaining E1 page-space, E7 technical and Command & History hand-off gates remain distinct. No system or engine was merged or renamed.
+5. **Active document set:** The register's §14.1 and §14.12 descriptions were corrected. The Core working ledger, functional audit and owner decision brief are active companion records; the comprehensive register controls cross-engine evidence and engine status. The working ledger is not a temporary artifact awaiting deletion.
+
+### 55.2 Updated and re-read artifacts
+
+- `PHASE-2_DOCUMENT_CORE_FUNCTIONAL_AUDIT.md`
+  - Commit: `f3da776ce0ec7c6949cb3c10b3989f07265b215f`
+  - Verified content SHA: `15b4a8b259a2794216972d5d7a2595bba545fa62`
+- `PHASE-2_SEVEN_ENGINE_FUNCTIONAL_AUDIT_REGISTER.md`
+  - Final correction commit: `a8dd3c46b064ede5570aac4669d7a1d1dbd9d518`
+  - Verified content SHA: `1bcb3fe9fd40f4a8254c0b66a2a05d8b16854aef`
+- `PHASE-2_DOCUMENT_CORE_OWNER_DECISION_BRIEF.md`
+  - Commit: `abf7ea2346f227f2137636bec59f8525a8d64994`
+  - Verified content SHA: `1969b9d416d66a44c90a689557498364bd543696`
+
+All three artifacts were fetched again after their updates. Cross-checks confirmed the E6 specification approval is not described as pending, E7 approved product scope is distinguished from technical implementation, the brief's section numbering remains sequential, and stale temporary-ledger deletion language is absent.
+
+### 55.3 Disposition and boundary
+
+- No E6 or E7 specification-level approval was reopened.
+- No new Core technical contract, ID format, schema, grade model, migration rule or product policy was approved.
+- No requirement status changed: REQ-DATA-001…004 remain **PROPOSED**; REQ-DATA-005 remains **APPROVED + VERIFY**; REQ-DATA-006 remains **APPROVED — PLANNED**; REQ-LEGACY-001/002/004 remain **APPROVED**; REQ-LEGACY-003 remains **PROPOSED**.
+- Document Core remains **OPEN**: L1 **NOT MET** / L2 **NOT MET** / L3 **NOT ASSESSABLE AS APPROVED SCOPE**. C-L2-A…E owner disposition remains pending.
+- Do not transition to Command & History before formal Document Core closure and owner acceptance.
+
+**Change boundary:** documentation-only. No application code, database schema, tests, CI, build, APK, migration, backup/restore, runtime or device action was performed.
