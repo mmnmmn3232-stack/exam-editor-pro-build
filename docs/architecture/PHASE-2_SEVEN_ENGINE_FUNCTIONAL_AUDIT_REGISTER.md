@@ -6074,3 +6074,51 @@ The repository contains these E1-related PoC test files under `test/engine_poc/`
 Proceed one system at a time, beginning with E1's criterion-to-test mapping, then E2–E7, and only afterward the shared systems not yet individually investigated. For each, record separately: source inspected; test specified; test authored; test actually executed and result; CI result on the exact commit; and manual/device/PDF/print acceptance. Preserve “not yet audited” wherever the evidence has not been collected.
 
 **Boundary:** this is roadmap and evidence classification only. No production code, test source, test execution, CI command, build, or acceptance exercise is authorized by this entry.
+
+
+## 18. Owner-approved architectural classification — engines vs shared systems — 2026-11-30
+
+**Owner decision: APPROVED.** The Phase 2 architecture map is explicitly divided into two distinct architectural groups. This is a binding classification rule for all subsequent audits and documentation.
+
+### 18.1 Seven functional engines
+
+The seven engines are:
+
+1. **E1 — Page & Canvas Engine**
+2. **E2 — Text Engine**
+3. **E3 — Mathematics & Matrix Engine**
+4. **E4 — Geometry Engine**
+5. **E5 — Chemistry Engine**
+6. **E6 — Assets Engine**
+7. **E7 — Exam & Question Engine**
+
+These are the seven functional/content-and-interaction engines. Their count remains exactly seven.
+
+### 18.2 Five shared systems
+
+The shared systems are:
+
+1. **Document Core**
+2. **Command & History**
+3. **Persistence**
+4. **Page Flow**
+5. **PDF & Print**
+
+These are cross-engine systems and responsibilities. They are not engines, are not numbered E8–E12, and must not be added to the seven-engine count.
+
+### 18.3 Binding separation and audit rules
+
+- The seven engines and five shared systems must be represented as two separate architectural groups in registers, summaries, maps, dependency views and audit reports.
+- Do not refer to the five shared systems as engines or combine all twelve components into a single engine list.
+- Record each engine's responsibilities, requirements, source evidence, tests, acceptance criteria and audit disposition within its own scope.
+- Record each shared system's responsibilities, requirements, source evidence, tests, acceptance criteria and audit disposition independently of the engines.
+- Dependencies and integration points may be mapped between the two groups, but a dependency does not merge ownership or audit scope.
+- Findings from one engine or shared system must not be generalized to another without direct evidence.
+- The detailed Document Core investigation remains specific to Document Core; it does not establish the audit status or implementation state of the other four shared systems or any of E1–E7.
+- Existing audit statuses are not changed by this classification decision. In particular, this decision does not declare any unaudited component complete, incomplete, implemented, missing, tested or accepted.
+
+### 18.4 Scope and authority
+
+This is an owner-approved architectural classification and documentation rule. It does not authorize production-code changes, schema changes, implementation, test authoring or execution, CI/build execution, or runtime/device/PDF/print acceptance work.
+
+**Disposition: CLOSED — classification boundary approved.** Individual engine and shared-system audits retain their own existing OPEN/CLOSED states and evidence requirements.
