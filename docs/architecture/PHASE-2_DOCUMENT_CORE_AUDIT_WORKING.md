@@ -2,8 +2,8 @@
 
 **Branch:** `phase-2-engine-map`  
 **Status:** OPEN — isolated audit in progress  
-**Role:** Temporary working document. Its accepted findings will later be consolidated into `PHASE-2_SEVEN_ENGINE_FUNCTIONAL_AUDIT_REGISTER.md`; after consolidation and verification, this temporary file is intended to be deleted.  
-**Authority:** The comprehensive seven-engine register is the controlling audit record. This file is a focused working ledger for Document Core only.  
+**Role:** Active, focused working ledger for Document Core; maintained as a companion record alongside the functional audit, owner decision brief and evidence traceability register.  
+**Authority:** The comprehensive seven-engine register remains the controlling cross-engine audit record. This file is the detailed Document Core working ledger and is not a temporary artifact scheduled for deletion.  
 **Audit boundary:** Static repository inspection and specification analysis. No application code is changed by this audit. No tests, CI workflows, APK builds, or physical-device checks are run unless separately authorized.
 
 > This working document is newly established for the current audit. Earlier standalone Document Core documents and roadmap/audit snapshots are not used as controlling inputs in this work.
