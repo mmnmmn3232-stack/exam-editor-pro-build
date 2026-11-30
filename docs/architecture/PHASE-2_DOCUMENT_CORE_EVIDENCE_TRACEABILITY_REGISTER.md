@@ -621,3 +621,16 @@ OPEN-DAC-03, OPEN-DAC-04, OPEN-DAC-05, OPEN-DAC-06 and OPEN-DAC-07 remain OPEN. 
 **Additional evidence IDs proposed:** DAC-27 applicability/N-A; DAC-28 forged N-A/unknown payload; DAC-29 validator-version mismatch; DAC-30 E5 advisory warning/intent; DAC-31 E6 restore compensation/recovery; DAC-32 mixed batch and idempotent resume. All remain SPECIFIED only if/when this proposal is owner-approved; none is authored or executed by this update.
 
 **Disposition unchanged pending owner decision:** DAC-03…07 are not marked finally resolved until the owner approves the proposed defaults. No validator, external attestation, implementation or test result is inferred. Document Core OPEN; L1/L2 NOT MET; L3 NOT ASSESSABLE AS APPROVED SCOPE; C-L2-A…E remain OPEN. No implementation or execution authorization.
+
+
+## Project-owner decision and Round 2 identity-contract proposal (2026-11-30)
+
+### Round 1 owner disposition
+The project owner explicitly approved the Round 1 DAC-03…DAC-07 design package. The approved baseline is: Core-derived versioned E1–E7 applicability manifest; opaque exact-candidate Core receipt with single-use/reconciliation and bounded in-process threat model; E6 asset stage/verify/promote with reference-aware compensation/recovery; versioned warning policy preserving E5 advisory scientific warnings; and independent per-candidate batch outcomes with explicit partial success. This approval does not close implementation/evidence obligations or authorize execution.
+
+### Round 2 — DIR-DC-001
+The companion proposal `DOCUMENT_IDENTITY_AND_RELATIONSHIP_CONTRACT_PROPOSAL.md` consolidates identity and relationship policy. It corrects the older page-nested question sketch: Document contains an ordered Page collection and a separate document-scoped E7 Question collection; Pages contain page-bound placements/fragments referring to Questions/Parts. It preserves approved boundaries: Core owns Document/Page identity/order; E7 owns Question/Part identity, hierarchy/order/content/grade semantics; E6 owns AssetId and normalized asset-reference records; E1 owns page-space; Page Flow owns fragments/reflow.
+
+**Recommended but pending owner disposition:** opaque ID scopes/issuers; explicit semantic order for Page/Question/Part/content blocks; grade-record representation and aggregate/part coexistence; grade-value behavior on copy/import; same-ID restore conflict; deletion/retention and page-delete behavior; import provenance and operation scope. The proposal recommends document-scoped uniqueness for document-owned entities, explicit ordered relations independent of layout, no positional legacy grade mapping, and preservation of ambiguous legacy data.
+
+**Proof obligations:** DIR-01…DIR-16 are specification candidates only; none is claimed authored or executed. C-L2-B remains OPEN. Document Core remains OPEN; L1/L2 NOT MET; L3 NOT ASSESSABLE AS APPROVED SCOPE. No implementation, schema, migration, test, CI, build, APK or runtime work was performed or authorized.
