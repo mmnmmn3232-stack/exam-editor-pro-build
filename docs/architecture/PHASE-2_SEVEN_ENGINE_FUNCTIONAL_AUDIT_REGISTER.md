@@ -3984,9 +3984,18 @@ A future engine must use the established shared authorities and services rather 
 
 ### 11.5 Future AI assistant direction
 
-The AI assistant remains a candidate future engine, provisionally referred to as E8 for planning only. The current product direction for that future capability is to offer a genuinely useful free model/tier alongside advanced paid models. Provider selection, model routing, quotas, pricing, backend design, and implementation details remain subject to a separate specification and approval.
+The AI assistant remains a candidate future engine, provisionally referred to as E8 for planning only. The owner-approved product direction for that future capability is a multi-model assistant offering:
 
-This decision does not create E8 as an audited engine, add AI functionality to Release 1, authorize API spending, or authorize production implementation. Release 1 must remain usable without an AI provider or AI network dependency.
+- A genuinely usable model/tier that is completely free to the teacher.
+- More capable advanced models offered through paid tiers or paid usage.
+- A clear model-choice experience so the teacher can understand and choose the model/tier being used; model selection must not be hidden behind an opaque provider decision.
+- Provider isolation through separate provider adapters/integration boundaries, so provider-specific APIs and behavior do not leak into the question/document domain or become hard dependencies of the editor.
+- Centralized model routing and controls for quotas, usage limits, cost monitoring and cost containment, rather than scattering provider calls and spending rules throughout the application.
+- An architecture that can accommodate more than one provider/model and allow providers/models to be changed without redesigning the core exam editor.
+
+The exact providers, model catalog, routing policy, free-tier limits, paid pricing, billing flow, backend topology, security/privacy controls and implementation contracts require a separate specification and explicit approval. No provider, model, price, quota value or API commitment is approved by this high-level direction.
+
+This decision does not create E8 as an audited or implementation-ready engine, add AI functionality to Release 1, authorize API spending, or authorize production implementation. E8 implementation is deferred until after Release 1. Release 1 must remain fully usable without an AI provider, AI network dependency or AI account.
 
 ### 11.6 Scope and authorization safeguards
 
@@ -3999,3 +4008,110 @@ This principle:
 
 **Owner decision:** The extensible modular architecture principle above is approved. The architecture must not impose a fixed future engine count; future engines remain subject to separate justification, specification, audit, and approval.
 
+
+
+---
+
+## 12. Owner-approved E7 product requirements — question library, question composition, marks and numbering
+
+**Decision date:** 2026-11-30  
+**Status:** OWNER-APPROVED PRODUCT / FUNCTIONAL REQUIREMENTS  
+**Scope:** Requirements for the E7 Exam & Question domain and its integration with E1–E6, Document Core, Persistence and PDF & Print. This section records approved product behavior; it does not close the E7 audit or authorize production implementation.
+
+### 12.1 Open-ended question library
+
+The application shall provide an extensible question-template library with no predetermined maximum number of question types. The starter catalog is broad (90+ question forms) and is illustrative rather than a closed enum or exhaustive limit. New templates and genuinely new question forms must be addable without redesigning the foundational question engine or changing unrelated engines.
+
+The teacher must have four equally valid entry paths when adding a question:
+
+1. **Ready-made question library:** searchable, categorized templates that can be inserted and then edited.
+2. **Custom question builder:** compose a question from the content blocks and tools selected by the teacher.
+3. **Free writing:** start from an unrestricted blank editing area without selecting a template.
+4. **My saved questions:** save teacher-created templates/questions for reuse in other exams.
+
+Templates are starting points, not locked formats. Every inserted template remains editable. Question types may be categorized and suggested by grade or subject, but no type is exclusively bound to one grade or subject; the teacher may use an appropriate type in another context.
+
+The initial catalog must cover, at minimum, these families and representative forms:
+
+- **Selection and identification:** single-answer multiple choice; multiple-select; true/false; circle the answer; choose the suitable word; choose the suitable term; identify the correct statement; identify the incorrect statement; choose from pictures.
+- **Completion:** fill in the blank; complete a statement; complete a table; complete a verse/text where curriculum-appropriate; complete solution steps; continue a sequence; complete a diagram; supply the missing word; complete sentences using a word bank.
+- **Matching and classification:** match two columns; match a word to its meaning; match a picture to its name; classify items; group items; order items; sequence events chronologically; match a term to its definition; identify the odd item; identify common elements.
+- **Written, explanatory and language questions:** define; state/list; enumerate; give reasons; explain; clarify; compare; state what is meant by; state importance; identify consequences; give causes; give results; infer; discuss; analyze; summarize; parse/grammatically analyze; extract; correct an error; rephrase; compose a sentence.
+- **Problems and applications:** calculate; find the result; solve an equation; prove a relation; prove a statement; draw a geometric figure; measure; convert units; complete problem-solving steps; extract given data; interpret results; read a graph; construct a graph/table; apply a formula; find the unknown.
+- **Image- and diagram-based:** label diagram parts; annotate an image; identify a marked location; recognize an image; compare two images; extract information from an image; draw a required figure; complete a drawing; interpret a diagram; identify a direction or path.
+- **Geography, history and document analysis:** locate on a map; state a geographic location; read a map; complete a timeline; order historical events; match a person to an achievement; identify a time period; extract information from a source/document; compare two events.
+- **Expression and skills:** write an essay; write a letter; write a paragraph; describe a scene; describe an image; state an opinion; propose solutions; complete a dialogue; reorder sentences into a paragraph; write a report.
+
+The catalog must remain data/configuration-driven and extensible. Adding a template must not require a new hard-coded question-engine branch for every template. Where a form needs specialized behavior, that behavior must be introduced through an explicit, reviewed capability contract rather than by silently treating all templates as plain text.
+
+### 12.2 Structured questions and unrestricted composition
+
+A question is a structured domain object with stable identity and explicit relationships; it must not be represented solely as a text snippet inserted into the editor.
+
+The teacher must be able to:
+
+- Create a main question with multiple subordinate questions/parts, preserving explicit parent-child relationships.
+- Mix text, one or more images, tables, diagrams, mathematical symbols/equations and other supported content blocks within the same question.
+- Interleave content in any order, for example text → image → text → another image.
+- Edit and rearrange the question content after inserting a template.
+- Create a question entirely by free writing without the library or custom builder.
+- Save a teacher-authored question/template and reuse it later.
+
+Question identity and parent-child relationships must remain independent of visual position, displayed numbering and page location.
+
+### 12.3 Image insertion and placement inside questions
+
+For question content, image insertion must support both the device gallery/internal storage and the camera, and a single question must support multiple images.
+
+The teacher controls image placement within the question/editor. Images must be movable horizontally and vertically (left, right, up and down) and must not be forced into one fixed location or one fixed sequence relative to text. The editing experience must allow text and images to be interleaved as described in §12.2.
+
+These requirements must use E6's approved Asset ID, registry, storage, reference-protection and lifecycle rules. Image placement/transform interaction belongs to the appropriate editor/interaction contracts; E7 owns the question-to-content relationship, not E6 asset identity or E1 generic canvas mechanics.
+
+### 12.4 Optional integer-only marks and grading
+
+Marks are optional. The application must not force every question or exam to have marks, nor force the teacher to use automatic distribution.
+
+Approved requirements:
+
+- A main question may have its own mark value.
+- Each subordinate part may have an independent mark value.
+- Partial marks are supported.
+- Marks may be assigned manually or distributed automatically when the teacher requests it.
+- The application calculates totals for parts, questions, sections and the complete exam.
+- A question or part may be designated as practice/non-scored and excluded from the scored total.
+- The teacher may specify the exam's target/final total and distribute marks across questions.
+- Changing marks must not alter question content, identity or parent-child relationships.
+- **All mark values are integers only. Fractional and decimal marks are explicitly unsupported**, including question marks, sub-question marks, partial marks and section/exam totals. A distribution operation must preserve this integer-only rule and must not silently create fractional values.
+
+### 12.5 Optional numbering
+
+Numbering is optional and must support both automatic and teacher-entered/manual numbering. The supported numbering styles include:
+
+- Arabic-Indic digits: ١، ٢، ٣.
+- Western digits: 1, 2, 3.
+- Arabic letters: أ، ب، ج.
+- Latin letters: A, B, C.
+- Roman numerals: I, II, III.
+- Hierarchical numbering for main questions and subordinate parts.
+
+The teacher must be able to choose whether numbering continues across pages or restarts at a section boundary, and may configure a separate numbering style for subordinate parts. Changing numbering style must not change question content or identity.
+
+Moving a question must not break its child relationships, marks, identity or numbering configuration. Displayed numbers are derived/presentation identifiers and must not be used as persistent question IDs. The implementation must define deterministic collision and manual-number validation behavior during the detailed E7 audit.
+
+### 12.6 Required architectural boundaries
+
+- Keep question semantics, identity, hierarchy, marks and numbering rules in the E7 domain.
+- Keep template/catalog definitions separate from the core question data model so the library can grow without a closed type enum.
+- Keep content blocks and their rendering/layout separate from question identity and semantics.
+- Use E6 for stable asset identity and lifecycle; do not store device-specific absolute paths as question identity.
+- Use E1 for generic page/canvas interaction and placement; do not move question semantics into E1.
+- Route accepted document mutations through Document Core and the established Command & History authority; do not write directly to Persistence.
+- Preserve schema-v1 documents and existing document semantics; any migration or compatibility change requires a separate explicit specification and evidence.
+- Keep the grading engine and numbering engine logically separate, while integrating both with the structured question model.
+- Keep all features offline-capable in accordance with the product's Offline-first principle.
+
+### 12.7 Audit and authorization boundary
+
+These requirements are owner-approved product direction and must be incorporated into the E7 audit, requirement-to-test traceability, engine contracts and acceptance-test plan. They do **not** mean E7's functional audit is complete, do not approve a particular schema or library implementation, and do not authorize production code, dependency adoption, schema migration or release.
+
+E7 remains **DRAFT / audit in progress** until its responsibilities, exclusions, Level 1/2/3 boundaries, dependencies, acceptance tests and evidence are reviewed under the register's standard method and explicitly closed. The three capability levels must not be inferred or approved from this product-requirements section.
