@@ -2743,3 +2743,54 @@ These are dependencies to resolve in the relevant system audits, not decisions m
 - **Not performed:** no new engine audit, contract approval, source-code modification, test execution, CI run, APK build or runtime/device verification.
 
 **Conclusion:** this pass makes the remaining Document Core dependencies explicit, but does not close Document Core or establish that the final three-level roadmap is ready for implementation. Owner review remains the gate.
+
+
+---
+
+## 16. Cross-level boundary audit — L1 / L2 / L3 (2026-11-30)
+
+**Purpose:** Check whether the current Core level framework contains duplicated responsibilities, missing boundaries or unclear level transitions. This is a roadmap consistency review only. It does not change the DC-L1/DC-L2 criteria, approve L3, or establish implementation order.
+
+### 16.1 L1-to-L2 boundary clarifications
+
+| Topic appearing at more than one level | L1 minimum proof | Additional L2 proof | Audit finding |
+|---|---|---|---|
+| Identity | Required identity fields, declared uniqueness scope and safe page membership for the minimum supported document | Stable Page, Question and Part identities and relationships survive reorder, cross-page movement, fragmentation, duplication, import and migration | Intentional cumulative dependency; L1 must not be read as requiring the full E7 semantic graph |
+| Typed content | Safe discriminator/version envelope or explicit opaque-preservation/rejection behavior | Complete approved E1–E7 payload contracts and cross-domain reference integrity | Not duplicate: safe admission precedes complete domain coverage |
+| Asset references | Reject malformed/known-invalid references or apply an explicitly approved unresolved-reference state | Stable AssetId graph, sharing/reference accounting, staged lifecycle, migration, restore and deletion integrity | Not duplicate: L1 protects admission; L2 proves lifecycle consistency |
+| Versioning and legacy | Distinguish document and database version scopes; avoid silent coercion or reinterpretation | Explicit document/payload migration chain, supported-version matrix, authentic historical corpus, idempotence and rollback evidence | Not duplicate: L1 defines safe minimum compatibility; L2 proves supported historical evolution |
+| Persistence | Only accepted canonical state is eligible for durable save; deterministic save/reopen for the minimum supported path | Recoverable coordination across document, assets, history, import/restore, stale revisions and failures | Not duplicate: L1 is the basic accepted-state boundary; L2 is cross-resource lifecycle integrity |
+| Mutation coordination | One Core accept/reject authority; no production write bypass | Coordinated logical commands, assets, durable commit, history and recovery across participating owners | Core acceptance is L1; distributed coordination is an L2 integration dependency |
+| Ordering and fragments | Minimum page membership and deterministic representation; do not treat visual position as identity | Independent semantic page/question/part order and stable fragment ownership/continuity through reflow | L1 must not absorb full Page Flow or E7 ordering semantics |
+| Evidence | Basic positive/negative admission, serialization and save/reopen/bypass proof | Full cross-engine regression, migration, restore, reflow, reorder, delete and failure-recovery proof | Cumulative evidence, not two competing test suites |
+
+### 16.2 Specific overlap risks requiring care during final consolidation
+
+1. **Page identity appears in both levels.** Retain the distinction above: L1 minimum identity/uniqueness; L2 complete page-order and relationship behavior across lifecycle operations. Do not count the same criterion twice as separate capability.
+2. **Legacy compatibility appears in both levels.** L1 protects against silent loss/reinterpretation in the minimum supported path; L2 establishes authentic historical coverage and repeatable migration. Synthetic fixtures cannot satisfy the L2 historical evidence gate.
+3. **Asset validation appears in both levels.** L1 validates the minimum document-facing reference boundary; L2 requires E6 lifecycle, reference accounting and coordinated restore/delete behavior. Core does not own asset bytes or the E6 registry.
+4. **Save/reopen appears in both evidence layers.** L1 proves one accepted document round-trip; L2 proves the round-trip under cross-engine operations, migration, assets and recovery. The same simple CRUD test cannot satisfy both.
+5. **Validation appears in both Core and engine scopes.** Engines own domain-specific payload semantics; Core validates the document envelope and graph. A single Core criterion must not be interpreted as reimplementing every engine validator.
+
+### 16.3 L3 boundary
+
+L3 remains a proposed maturity layer, not an approved third release scope. Its candidate domains—schema governance, diagnostics, fault injection, scale/performance, incremental validation and safe extension—are distinguishable from L1/L2 only when they harden already accepted capabilities rather than add user-facing features.
+
+Still not defined by an approved owner decision:
+- Which L3 maturity domains are mandatory, optional or out of scope.
+- Measurable document-size, latency and memory thresholds.
+- Supported-version window and migration support duration.
+- Diagnostic retention/privacy limits and operational ownership.
+- Whether concurrency, external interchange or archival capabilities are required at all.
+
+No L3 criterion should be counted as a mandatory closure gate until the owner explicitly approves its scope and measurable acceptance boundary.
+
+### 16.4 Omission check and disposition
+
+- The current L1/L2 framework covers the principal Core responsibilities already identified: canonical envelope, identity, admission, invariants, typed-content boundary, version/legacy handling, accepted-state persistence, asset references, semantic relationships, migration, snapshots and cross-system lifecycle.
+- This cross-level review found **no additional Core-owned functional domain that can be safely added from the current evidence**. Several details remain unknown, but they are owner decisions or domain/shared-system responsibilities—not justification to invent another Core capability.
+- The important corrections are boundary clarifications, not new requirements: distinguish minimum identity from complete semantic identity; admission safety from full domain validation; reference admission from asset lifecycle; basic round-trip from recoverable cross-resource persistence.
+- **L1:** NOT MET. **L2:** NOT MET. **L3:** NOT ASSESSABLE AS APPROVED SCOPE.
+- This review does not close the three-level audit. Remaining closure work is requirement/source/test traceability, owner disposition of proposed requirements, authentic legacy evidence and explicit L3 scope decision.
+
+**Change boundary:** documentation-only roadmap reconciliation. No application code, schema, tests, CI, APK or runtime/device behavior was changed or executed.
