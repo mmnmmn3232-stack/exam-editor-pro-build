@@ -5546,3 +5546,46 @@ Document Core remains **OPEN**. This update does not authorize implementation, c
 ## 40.3 Status
 
 Document Core remains **L1 NOT MET / L2 NOT MET / L3 NOT ASSESSABLE AS APPROVED SCOPE**. This is a roadmap consistency checkpoint, not contract approval or implementation authorization.
+
+
+---
+
+# 41. Document Core requirement-to-evidence traceability audit — 2026-11-30
+
+**Purpose:** Record the consolidated result of the requirement-level traceability round. The detailed ten-row matrix is in [PHASE-2_DOCUMENT_CORE_AUDIT_WORKING.md §17](PHASE-2_DOCUMENT_CORE_AUDIT_WORKING.md).
+
+## 41.1 Authority and level disposition
+
+| Requirement | Authority | Core primary level | Current trace disposition |
+|---|---|---|---|
+| REQ-DATA-001 | PROPOSED | L1 provisional | Generic model and serializer exist; no independent Core admission authority or executed acceptance evidence. |
+| REQ-DATA-002 | PROPOSED | L2 provisional | Document/Page/Element substrate only; complete typed entity/relationship graph absent; PoCs are not production. |
+| REQ-DATA-003 | PROPOSED | L1 provisional, extended L2 | Document/Element IDs exist; Page and logical Question identities are not first-class; no uniqueness/continuity test evidence. |
+| REQ-DATA-004 | PROPOSED | L2 provisional | Basic formatting serializes; complete typed formatting lifecycle and output parity are not evidenced. |
+| REQ-DATA-005 | APPROVED + VERIFY | L1, extended L2 | SQLite v1→v2 and synthetic legacy fixtures exist; no document migration chain or authentic legacy corpus evidence. |
+| REQ-DATA-006 | APPROVED — PLANNED | L2 | No canonical Grade Record/owner in current production model; historical positional list is migration input only; no grade-owner/reorder execution evidence. |
+| REQ-LEGACY-001 | APPROVED | L2 Core contribution only | Core can preserve document data/semantics; whole-app function parity remains untraced. |
+| REQ-LEGACY-002 | APPROVED | L2 Core contribution only | Current Core matrix is partial; whole-product function → implementation → file → test → compatibility matrix remains incomplete. |
+| REQ-LEGACY-003 | PROPOSED | L2 candidate only | Not a mandatory gate; no promotion by mapping. |
+| REQ-LEGACY-004 | APPROVED | L2 Core contribution only | Core data/identity preservation is partial; whole-product non-regression requires engine-level evidence. |
+
+## 41.2 Evidence-state normalization
+
+- Relevant production paths are identified in the Core working ledger §17 and shared-system source crosswalk §14.7.1–§14.7.3.
+- Current model, database, legacy-fixture and PDF integration tests are **authored sources**, not verified passing runs in this audit.
+- DC-L1/DC-L2 and E7-CORE test IDs are acceptance specifications unless separately linked to authored test code and a recorded run.
+- Existing legacy fixtures are synthetic, not authentic production database samples.
+- No tests, CI, APK, device or physical-output checks were run for this round.
+
+## 41.3 Material traceability gaps
+
+1. Retrieve authentic anonymized historical SQLite/document/backup samples and verify REQ-DATA-005 plus the approved legacy safeguards.
+2. Complete the whole-application function inventory and the explicit REQ-LEGACY-002 function-to-file-to-proof-test-to-compatibility matrix.
+3. Define and later verify stable grade ownership for REQ-DATA-006; do not infer canonical grades from positional indices or legacy side-label text.
+4. Add explicit formatting-preservation trace assertions if the owner later approves the corresponding Core scope; current tests cover only basic formatting fields.
+5. Keep REQ-DATA-001…004 and REQ-LEGACY-003 proposed until an owner decision changes their authority.
+6. Do not assign mandatory L3 acceptance scope from these requirements.
+
+## 41.4 Disposition
+
+The traceability structure is now row-complete for the ten original REQ-DATA/REQ-LEGACY identifiers, but evidence closure is not achieved. **Document Core remains OPEN; L1 NOT MET, L2 NOT MET, L3 NOT ASSESSABLE AS APPROVED SCOPE.** This is a documentation checkpoint only and does not approve a contract, implementation sequence or new requirement.
