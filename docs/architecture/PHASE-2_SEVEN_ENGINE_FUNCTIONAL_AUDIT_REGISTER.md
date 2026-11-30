@@ -5787,3 +5787,24 @@ The cumulative separation is clear: L1 establishes the minimum safe canonical wo
 **Disposition:** the three-level map is sufficiently separated for roadmap planning, but Document Core must not be marked complete and transition as a completed system. Preserve **L1 NOT MET / L2 NOT MET / L3 NOT ASSESSABLE AS APPROVED SCOPE**. Next work, when authorized, should address the already identified owner decisions and evidence gaps without expanding Core ownership or reopening exhaustive source tracing.
 
 Documentation only; no application code, schema, tests, CI, APK or runtime behavior was changed or executed.
+
+
+---
+
+# 49. Four remaining Document Core gaps — bounded roadmap dispositions — 2026-11-30
+
+The four gaps identified in §48 have been dispositioned without reopening deep source exploration or claiming implementation/evidence that does not exist.
+
+1. **Core entity/owner boundary — closed at ownership-map level.** Document Core owns canonical Document and Page identity, Page membership/order and document-wide integrity; E1 owns page geometry/interaction; E7 owns semantic Question/Part identity and grading/numbering meaning; E6 owns AssetId and asset lifecycle; E2–E5 own typed payload semantics. Core accepts the complete document graph and checks references; it does not absorb those owners' behavior. Exact ID formats, uniqueness scopes, migration maps and APIs remain later owner-contract details.
+2. **Requirement authority — closed at classification level.** Preserve official v1.2 states: REQ-DATA-001…004 **PROPOSED**; REQ-DATA-005 **APPROVED + VERIFY**; REQ-DATA-006 **APPROVED — PLANNED**; REQ-LEGACY-001/002/004 **APPROVED**; REQ-LEGACY-003 **PROPOSED**. The recovered wording/Core-contribution mapping in working audit §27.6 supersedes the earlier missing-source note. No proposal is promoted by repetition; whole-product legacy obligations remain cross-engine.
+3. **Source/test evidence — audit classification closed, execution gate open.** Source inspection and authored tests are not executed acceptance evidence. No tests, CI, APK or runtime/device checks were run in this phase. L1/L2 remain **NOT MET** until later authorized implementation and execution evidence is available. REQ-LEGACY parity/traceability needs whole-product proof, not Core-only evidence.
+4. **Authentic legacy corpus — compatibility claim conservatively bounded.** No authentic anonymized historical database/backup corpus is established; existing fixtures are synthetic. Do not claim broad historical compatibility. Limit claims to specifically inspected formats/cases. REQ-DATA-005 remains **APPROVED + VERIFY**; representative authentic samples or an explicitly narrowed supported-version boundary are required before broader compatibility claims.
+
+| Gap | Roadmap closure | Remaining technical gate |
+|---|---|---|
+| Ownership | Closed at map level | Exact IDs/scopes/contracts |
+| Requirement authority | Closed at status classification | Explicit approval for proposals; cross-engine legacy proof |
+| Evidence | Closed as classification | Authorized implementation/test/CI/runtime evidence |
+| Authentic corpus | Closed by conservative claim boundary | Samples or explicit supported-version limit; REQ-DATA-005 verification |
+
+**Overall Document Core status is unchanged:** L1 **NOT MET** / L2 **NOT MET** / L3 **NOT ASSESSABLE AS APPROVED SCOPE**. The four roadmap ambiguities are now dispositioned; this does not mark Document Core complete. Documentation only; no code, schema, tests, CI, APK or runtime behavior was changed or executed.
