@@ -6122,3 +6122,73 @@ These are cross-engine systems and responsibilities. They are not engines, are n
 This is an owner-approved architectural classification and documentation rule. It does not authorize production-code changes, schema changes, implementation, test authoring or execution, CI/build execution, or runtime/device/PDF/print acceptance work.
 
 **Disposition: CLOSED — classification boundary approved.** Individual engine and shared-system audits retain their own existing OPEN/CLOSED states and evidence requirements.
+
+
+## 19. Per-engine four-axis evidence audit — method and E1 result — 2026-11-30
+
+**Method approved for this audit sequence:** apply the same four evidence questions independently to each of E1–E7, without rewriting the engine specification or expanding its design:
+1. What does the production code actually establish?
+2. Which authored tests cover the behavior, and are they production tests or isolated PoCs?
+3. Which tests were actually executed, on what exact commit/run, and with what result?
+4. Which user-facing behavior has documented acceptance evidence, and on what platform/surface?
+
+For each engine, distinguish **not evidenced in inspected scope**, **not located in inspected test inventory**, **not executed**, **skipped**, **failed**, and **accepted on a named platform**. Lack of evidence is not proof of implementation failure. Do not promote a PoC result into production acceptance.
+
+### 19.1 E1 — Page & Canvas Engine
+
+**Audit scope:** read-only inspection at branch `phase-2-engine-map`, current commit `1f3f9fef01ee584d83bf674e76b7b333192dd6b4`. Production files inspected include `lib/features/editor/exam_editor_page.dart` (blob `fa121a1df84291e5c92ce5b176aa2c25bf3540f5`) and `lib/models/exam_document.dart` (blob `3c66573780d71ad7ac9b8b61fceddb81a7534cd1`). The complete `test/` file inventory at this commit contains 20 Dart test files.
+
+#### A. What the production code establishes
+
+- `ExamPage` represents page dimensions (default 595 × 842), imported-PDF state and a list of elements. `ExamElement` stores an ID, type, x/y, width/height and content/style fields.
+- `ExamEditorPage` renders a page surface with a `Stack`, a `RepaintBoundary`, page template/background layers and positioned page elements.
+- The visible page is scaled from available width and placed in a vertical `SingleChildScrollView`; this is not evidence of a dedicated pan/zoom camera or focal-zoom controller.
+- Page tabs and page-index selection are present. Page addition and deletion are present, with a production limit of three pages and a one-page minimum.
+- In the inspected generic element-rendering path, each element is wrapped in a `GestureDetector` with a child but without tap, drag or resize callbacks. No generic production selection/move/resize path is established by that wrapper.
+- The inspected path uses local `setState` updates and calls `_save()`/SQLite. This records current behavior only; it is not evidence of a unified E1 command/commit/cancel integration.
+- The code contains a page capture/export path through `RepaintBoundary`; this establishes a raster capture mechanism, not user acceptance of PDF fidelity or print output.
+
+**Source conclusion:** basic page composition, element placement, page tabs, add/delete and raster capture are present in the inspected production path. Generic canvas camera, hit testing/selection, move/resize, transform handles and gesture arbitration are not evidenced in that inspected path. This conclusion is limited to the inspected production files and does not claim a repository-wide implementation failure.
+
+#### B. Authored tests and actual coverage
+
+**Production-linked widget test located:**
+- `test/widget_test.dart`: constructs the production `ExamEditorPage` and checks the A4 artwork, visible editor controls, page-add tooltip and presence of painting widgets. Its other cases test page-template semantics and question side labels. It does not invoke page addition/deletion, page switching, generic element selection, move/resize or viewport gestures. The tooltip assertion proves the control is present, not that its action succeeds.
+
+**Six isolated E1 PoC test files located under `test/engine_poc/`:**
+
+| Test file | Authored behavior covered | Evidence boundary |
+|---|---|---|
+| `canvas_transform_poc_test.dart` | Page/viewport forward-inverse mapping, transformed bounds and hit-test edges | Isolated math helpers; not production editor integration |
+| `canvas_gesture_poc_test.dart` | Tap selection after inverse transform and accumulated drag movement | Standalone `CanvasGesturePrototype`; not production UI |
+| `canvas_viewport_poc_test.dart` | Viewport mapping, zoom clamping, one-pointer pan and two-pointer pinch | Standalone viewport prototype |
+| `canvas_selection_resize_poc_test.dart` | Reverse-Z hit test, grid helper, resize bounds/minimums and a multi-select fixture | Isolated fixture/helpers; not production selection |
+| `canvas_resize_handle_poc_test.dart` | Resize-handle dragging and page-edge constraints | Standalone resize prototype |
+| `canvas_snap_move_poc_test.dart` | Grid snapping, fractional movement, page-bound clamping and negative values | Isolated movement helper |
+
+The PoC sources explicitly identify themselves as prototypes or isolated helpers. Their presence proves that these concepts have authored test scaffolding; it does not prove they are wired into `ExamEditorPage`.
+
+**Not located in the inspected 20-file test inventory:** dedicated production tests for E1 page add/delete behavior, page switching/state isolation, generic element hit testing and selection, production move/resize, commit/cancel, gesture arbitration with peer editors, camera behavior in the production page, accessibility alternatives, or manual PDF/print fidelity. This is an inventory finding, not a claim that no such evidence can exist outside the inspected inventory.
+
+The existing `test/exam_pdf_export_integration_test.dart` concerns PDF export and portable project data. It is not counted as a production E1 interaction test.
+
+#### C. Tests actually executed and results
+
+Two different evidence snapshots must be kept distinct:
+
+1. **Historical passing CI evidence:** run [46310241915](https://github.com/mmnmmn3232-stack/exam-editor-pro-build/actions/runs/46310241915), commit `8e27ae23d8b3f7d840cd37f17a6418c97b09c1a2`. The CI `Analyze` and `Test` steps passed; the log reports **89 tests passed**. The log contains passing results for all six E1 PoC files: 22 E1 PoC assertions/test cases are reported as passed (transform 4, snap-move 4, selection/resize 6, resize-handle 2, gesture 2, viewport 4). The production editor source blob and all six PoC test blobs were compared with the current branch head and are identical. This is valid historical execution evidence for those exact source/test files, but it remains PoC evidence and is not production interaction acceptance.
+2. **Current-head CI evidence:** run [46412819779](https://github.com/mmnmmn3232-stack/exam-editor-pro-build/actions/runs/46412819779), commit `1f3f9fef01ee584d83bf674e76b7b333192dd6b4`. Checkout, Flutter setup, Android scaffold/configuration and dependency resolution passed; **Analyze failed**; **Test, Build APK and Upload APK were skipped**. Therefore no test was executed by this run. The failure cause is not inferred here.
+
+No test command, CI run, build or runtime exercise was initiated manually as part of this audit.
+
+#### D. User-facing acceptance and platform
+
+- The inspected repository evidence establishes widget-test execution in CI, not manual acceptance by a user.
+- No documented E1 acceptance result was located for a physical Android device, a specific Android version/device class, a production touch/gesture session, exported PDF visual parity, or physical printer output.
+- Accordingly, user-facing E1 acceptance is **not established in the inspected evidence**. This is an evidence gap, not a failed acceptance test.
+
+#### E1 disposition
+
+E1's four evidence questions are now reconciled to the extent supported by the inspected source, full test-file inventory, historical/current CI records and acceptance documentation. The engine audit remains **OPEN**: the production page path has basic page composition/navigation, six PoC test files have historical passing execution evidence, but those PoCs do not prove generic production canvas interaction, and device/PDF/print user acceptance remains unestablished.
+
+**Boundary:** this entry records evidence only. It does not rewrite E1 requirements, approve implementation, change production code, author tests, run tests/CI/builds, or perform device/PDF/print acceptance. The same four-axis method is to be applied independently to E2–E7; no E1 conclusion is transferable to another engine or to any shared system.
