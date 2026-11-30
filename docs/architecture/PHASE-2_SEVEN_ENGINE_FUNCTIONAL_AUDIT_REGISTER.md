@@ -5589,3 +5589,41 @@ Document Core remains **L1 NOT MET / L2 NOT MET / L3 NOT ASSESSABLE AS APPROVED 
 ## 41.4 Disposition
 
 The traceability structure is now row-complete for the ten original REQ-DATA/REQ-LEGACY identifiers, but evidence closure is not achieved. **Document Core remains OPEN; L1 NOT MET, L2 NOT MET, L3 NOT ASSESSABLE AS APPROVED SCOPE.** This is a documentation checkpoint only and does not approve a contract, implementation sequence or new requirement.
+
+
+---
+
+# 42. Focused legacy-component and historical-grade source reconciliation — 2026-11-30
+
+**Detailed evidence:** [PHASE-2_DOCUMENT_CORE_AUDIT_WORKING.md §18](PHASE-2_DOCUMENT_CORE_AUDIT_WORKING.md).
+
+## 42.1 Legacy source inventory recovered
+
+A bounded component inventory is available in the historical repository snapshot `Xhdkxnnd/exam-editor-pro` at `c19c812240860829660ee26c32b1469bb970260c`, file `docs/legacy-app-recovery/README.md`. It records:
+- `HomeActivity`: exam list and metadata lifecycle;
+- `EnterOneActivity`: question editor, text, mark/side fields, formatting and math-symbol insertion;
+- `ExzamVActivity`: preview, continuation, question management and PDF;
+- `DatabaseHelper`: legacy SQLite CRUD;
+- `tarwesah.xml`, `enter_one.xml`, `exzam_v.xml`: legacy forms/layouts;
+- recovered font and formatting behavior.
+
+The README says the APK was reverse-engineered using APKTool/JADX and warns that the decompiled output is not a clean source project. The component inventory is therefore a bounded recovery reference, not a complete feature-by-feature parity catalogue.
+
+## 42.2 Boundary and traceability status
+
+- The historical project explicitly assigns a focused legacy architectural-impact review to Phase 2, consolidation to Phase 2.5, and full legacy parity implementation/acceptance to Phase 3.
+- §18.2 maps recovered components to candidate current paths and existing authored tests for Core-facing concerns only.
+- REQ-LEGACY-002 remains **OPEN**: a complete function → new implementation → responsible file → proof test → compatibility status matrix is not present. Generic model/database/PDF tests do not prove whole-app parity.
+- No Phase 3 feature inventory or parity implementation was started in this round.
+
+## 42.3 Historical grade-source clarification
+
+- Historical commit `5339652ba17e04fcdf2d2d44a838e3a04db199e8` introduced positional `List<int?> questionGrades` / `question_grades` in `ExamSheetSettings`.
+- Later historical commit `8b9f15f27168bdf204fe9dd7b2c8eb08b78002a7` made capsule `questionGradeLabels` the preferred score-grid source when supplied, retaining the positional list as a fallback for older callers.
+- Legacy importer fields `item['2']` / `item['3']` are text values mapped to `sideLabelRight` / `sideLabelLeft`; they are not proven canonical numeric marks.
+- The active phase-2 model still has no canonical Grade Record/owner. No automatic positional reassignment or side-label numeric coercion is justified.
+- Authentic historical SQLite/document JSON/backup samples remain unavailable in this evidence set.
+
+## 42.4 Disposition
+
+The legacy component-source gap is narrowed, but whole-product REQ-LEGACY-002 traceability is not closed. Historical grade source is better understood at Git-history level, but real-data verification and stable grade ownership remain open. **Document Core remains OPEN; L1 NOT MET, L2 NOT MET, L3 NOT ASSESSABLE AS APPROVED SCOPE.** No contract, implementation, test execution or CI was authorized or performed.
