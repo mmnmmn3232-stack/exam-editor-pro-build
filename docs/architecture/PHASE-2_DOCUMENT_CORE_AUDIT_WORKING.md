@@ -148,7 +148,6 @@ Candidate capabilities may include advanced schema evolution tooling, richer sem
 
 ---
 ## 5. Current production model — first-pass source findings### 5.1 `lib/models/exam_document.dart`
-
 The current production model contains:
 - `ExamDocument`: id, title, subject, createdAt, schemaVersion (default 1), grade, pages and sheetSettings.
 - `ExamPage`: width, height, isImportedPdf and elements; no page ID is present in the model.
@@ -297,7 +296,6 @@ No category may be marked complete based on a search excerpt alone. Search resul
 Severity is an engineering assessment for audit prioritization, not an owner-approved product priority.
 ---
 ## 11. Questions requiring owner decisions or authoritative evidence
-
 1. What is the canonical page coordinate unit and exact compatibility rule for existing 595 × 842 and custom/fractional page sizes?
 2. What exact document/page/element identity uniqueness scopes are required?
 3. Which of REQ-DATA-001…004 and REQ-LEGACY-003 should be approved, revised or rejected?
@@ -447,8 +445,7 @@ Embedded PDF project restore also writes asset files before returning the recons
 - The database and document version fields have different scopes; no document JSON migration dispatch is visible in the inspected model.
 - The ordinary new-question UI flow appears to preserve both side labels through the matching logical-group branch; the earlier possible mark-loss defect is not confirmed by this source trace.- No production `questionGrades` symbol was found in the scanned `lib/` files.
 
-**Still open:**
-- Embedded PDF restore caller and subsequent state/save behavior.
+**Still open:**- Embedded PDF restore caller and subsequent state/save behavior.
 - Full import failure cleanup and backup restore idempotence.
 - Exact semantics of side labels versus the approved integer-only grading model.
 - Whether question grouping/fragment IDs remain stable through every page/reflow/legacy path.
@@ -647,8 +644,7 @@ For Document Core, the identity contract is narrower:
 - Every grade value/record must resolve to exactly one stable logical owner: either a Logical Question or one of its Logical Parts.
 - A question-level grade and part-level grades must have an explicit, non-ambiguous relationship; the system must define whether they are mutually exclusive, additive, or governed by a selected grading mode.
 - Grade totals are derived from the canonical grade records and approved calculation policy; page/fragment presentation must not be a second source of truth.
-- Excluded questions remain identifiable and retain their grade data unless an explicit deletion/change policy says otherwise; exclusion from a total is not deletion of the question or its grade.
-- Display labels (including side-panel text) must not be treated as numeric grade records until their semantics and type are established.
+- Excluded questions remain identifiable and retain their grade data unless an explicit deletion/change policy says otherwise; exclusion from a total is not deletion of the question or its grade.- Display labels (including side-panel text) must not be treated as numeric grade records until their semantics and type are established.
 - Grade records must not be keyed by question ordinal, page, fragment or displayed number.
 - The grade record schema, precision, rounding, null/unset representation, allocation provenance and calculation-policy version remain open design items.
 
@@ -897,8 +893,7 @@ The phase-2 branch scan reported no production `questionGrades` symbol in its in
 
 The fixed release-reference commit contains `ExamSheetSettings.questionGrades`:
 - It is persisted in the sheet-settings map as `question_grades`.
-- Its model comment explicitly describes integer-only marks keyed by visible question order.
-- Deserialization converts supported numeric/integer-like values to `int?`.
+- Its model comment explicitly describes integer-only marks keyed by visible question order.- Deserialization converts supported numeric/integer-like values to `int?`.
 - It has no grade-record ID or owner reference to a Logical Question or Logical Part.
 
 The release-reference PDF template also:
@@ -958,3 +953,72 @@ No grade migration should be designed until:
 - all release-reference write, import, backup and restore paths are traced.
 
 **Change boundary:** this section documents a static comparison. It does not change the release-reference commit, application code, tests, schema or migration behavior. No tests or CI were run.
+
+---
+
+## 19. Release-reference lifecycle trace — import, restore and deletion
+
+**Source ref:** `ca6cf736925e4960113492889c98c0a2c6743a3f`.  
+This section extends the identity trace to the release-reference ingestion and deletion paths. It remains static source analysis.
+
+### 19.1 Legacy import identity behavior
+
+In `lib/data/legacy_import_service.dart`:
+- Legacy pages are created as `ExamPage` objects without page IDs.
+- Each imported question is assigned an element ID of the form `legacy-$legacyId-q-$questionIndex`.
+- `questionIndex` increments across the imported document's parsed page keys, giving the imported question elements a deterministic sequence-derived ID for a fixed source ordering.
+- The importer does not assign `questionGroupId`, semantic part IDs or grade-owner references to those question elements.
+- The document ID is `legacy-$legacyId`, so re-importing the same legacy ID targets the same document identity.
+
+**Finding DC-LEGACY-ID-01 — legacy import supplies deterministic document and question-element IDs, but not independent page or logical-question/part identities.**  
+**Finding DC-LEGACY-ID-02 — the imported question element ID is derived from legacy document ID plus visible/import sequence; it is not a separately modeled logical-question identity.**  
+A deterministic import ID is useful for repeatability, but it does not by itself satisfy the stable identity contract through later copy, reorder, fragment regeneration or migration.
+
+### 19.2 Backup restore identity behavior
+
+In `lib/data/backup_service.dart`:
+- Export serializes each document's existing map and embeds image/PDF asset bytes by replacing asset paths in the payload.
+- Import decodes each document map, rewrites restored asset paths, then calls `ExamDocument.fromMap(map)` and `ExamDatabase.instance.save(...)`.
+- The inspected import path does not generate new document, page, question, fragment or group IDs. IDs present in the backup payload are retained during deserialization.
+- `ExamDatabase.save()` writes with `ConflictAlgorithm.replace`; therefore a restored document with an ID already present replaces that row rather than creating a distinct copy.
+
+**Finding DC-RESTORE-01 — backup restore preserves IDs present in the payload at the model/deserialization boundary.**  
+**Finding DC-RESTORE-02 — backup restore is identity-preserving restore/replace, not a duplicate operation; collision behavior is document-ID replacement.**  
+**Finding DC-RESTORE-03 — no Core identity/reference validation is called between deserialization and persistence in the inspected path.**  
+The source does not establish atomicity across extracted asset files and the document-row write; that recovery concern remains part of the broader Core audit.
+
+### 19.3 Embedded-PDF project import identity behavior
+
+In `lib/features/editor/exam_editor_page.dart`:
+- `_restoreEmbeddedProject()` decodes the embedded document map and its JSON payload, restores referenced asset bytes, rewrites only asset path fields, and returns `ExamDocument.fromMap(documentMap)`.
+- The caller `_importPdf()` installs the returned pages, title, subject and sheet settings into the currently open editor state, then saves through `_document()`.
+- `_document()` uses `widget.document.id` and the original document metadata identity, not the embedded project's document ID. Thus this path imports the embedded document's content into the currently open document record rather than restoring it as a separate document row.
+- Question element IDs and `questionGroupId` values present in the embedded payload are not regenerated by the asset-path rewrite.
+
+**Finding DC-RESTORE-04 — embedded-PDF import preserves payload question/group IDs while replacing the active document's content; the active document ID remains the current editor document ID.**  
+This may be an intentional “import into current exam” behavior rather than a defect. The product contract must distinguish importing content into an existing document from restoring a document as a separate record.
+
+### 19.4 Question and page deletion implications
+
+- The question-management delete callback removes all question elements whose `questionGroupId ?? id` equals the selected group's key.
+- It does not update or explicitly reconcile `ExamSheetSettings.questionGrades` in the same callback.
+- The deleted question's side-label grade text disappears with its elements. The positional `questionGrades` list remains in sheet settings unless another path changes it.
+- Page deletion removes the selected page and its elements. No independent logical-question relocation or grade-owner cascade is present in the inspected page-delete method.
+
+**Finding DC-DELETE-01 — question deletion cascades across visual elements sharing the group key, but no explicit logical-part or Grade Record deletion policy exists.**  
+**Finding DC-DELETE-02 — the question-delete callback does not visibly reconcile the persisted positional `questionGrades` list.**  
+This is a confirmed source-level synchronization gap between two stored representations; whether it causes a user-visible stale value in the current PDF path depends on the caller path, because the template currently supplies non-null capsule labels and uses that path instead of the positional fallback list.
+
+### 19.5 Lifecycle disposition
+
+| Operation | Release-reference behavior | Identity-contract result |
+|---|---|---|
+| Legacy import | Deterministic sequence-based question element IDs; no page/logical-part IDs | Partial identity only |
+| Backup restore | Preserves payload IDs; same document ID replaces existing row | Preserves existing IDs, no Core validation |
+| Embedded-PDF import | Preserves question/group IDs but saves content under active editor document ID | Import semantics need explicit distinction from restore |
+| Question deletion | Removes grouped elements; does not reconcile positional grade list | Delete/grade policy gap |
+| Page deletion | Removes page and its elements | No independent logical-content ownership or transfer policy |
+
+**Next owner-level clarification:** distinguish the intended semantics of (a) restoring a complete document as a record, (b) importing another document's content into the currently open record, and (c) duplicating a document/question as a new identity. These operations must not share an implicit identity policy.
+
+No tests or CI were run. No application code, schema, migrations or release-reference files were changed.
