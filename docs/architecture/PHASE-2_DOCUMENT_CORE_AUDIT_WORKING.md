@@ -3308,3 +3308,92 @@ No authentic anonymized historical database/backup corpus is established in the 
 **Final status remains:** L1 **NOT MET** / L2 **NOT MET** / L3 **NOT ASSESSABLE AS APPROVED SCOPE**. These four dispositions close the current roadmap ambiguity without claiming Document Core implementation completion. No deeper source tracing is requested by this round.
 
 **Change boundary:** documentation only. No application code, database schema, tests, CI, APK, runtime behavior or device state was changed or executed.
+
+---
+
+## 44. Focused re-open of entity ownership — contradiction and boundary audit (2026-11-30)
+
+**Status:** Focused audit findings and recommended normalization; owner confirmation pending. This section reopens only the first gap from §43.1. It does not approve a physical schema, ID format, API, migration algorithm, or implementation.
+
+### 44.1 Material contradictions found
+
+1. **Question-to-page hierarchy is stated inconsistently.** §16.1 visually places Logical Questions beneath Pages, while §§23.1, 24.1 and E7 §15.5 describe a stable document-owned question that may span pages. The former can imply that moving/reflowing a question changes its parent or identity. These statements cannot both define canonical ownership.
+2. **Question-to-asset relation uses two meanings without naming the distinction.** E7 §15.4 says E7 owns the question-to-asset relationship; E6's accepted contract and register §9 make E6 authoritative for normalized owner-to-asset reference records, lifecycle and reference tracking. Treating both as owners of the same relation record would create duplicate authority.
+3. **Logical Part and Visual Fragment are not consistently separated in the hierarchy.** A semantic Part belongs to a Question; a page-bound Fragment is a layout representation. The current diagram can be read as making both children of Page, although the lifecycle rules elsewhere correctly state that reflow may rebuild fragments without changing semantic ownership.
+4. **“Element” is overloaded.** It can mean a semantic content block, a typed domain payload, a page-positioned visual object, or a derived flow fragment. §§2, 8, 23, 24 and E7 §15.5 do not always identify which meaning is intended. A generic Element ID must not become a substitute for Question/Part identity or for E2–E6 domain identity.
+5. **Grade Record entity shape is not settled.** E7 owns grading meaning and question/part ownership, but whether a grade is a separately identified record or a typed value embedded in its owner remains a proposal. Core should validate references and invariants without imposing a Grade Record entity prematurely.
+
+### 44.2 Recommended canonical ownership model
+
+| Concept / fact | Single semantic owner | Document Core responsibility | Explicit non-owner |
+|---|---|---|---|
+| Document identity, document metadata, page collection, Page identity and Page order | Document Core | Own and validate canonical document/page graph | E1 does not own Page identity; Persistence does not own semantic identity |
+| Logical Question identity, hierarchy, membership in a document, question order and question content-block sequence | E7 | Validate uniqueness, document membership, graph integrity and accepted-state invariants | A Page or Page Flow fragment does not own a Question |
+| Logical Part identity, parent relationship and Part order | E7 | Validate stable references and parent/child integrity | A line, visual fragment or page position does not own a Part |
+| Typed payload meaning and domain-specific payload identity | Relevant domain engine E2, E3, E4 or E5 | Admit the declared typed envelope/version and validate cross-document references | Core does not reinterpret or become the domain editor/validator |
+| Question content-block identity, sequence and semantic membership | E7 | Validate the block/reference graph at document acceptance | E1 does not own semantic block order; E6 does not own question composition |
+| Page-space placement, visual transform and direct manipulation state | E1 | Validate document-level geometry/reference invariants under the approved coordinate contract | E1 does not own Question/Part identity or semantic order |
+| Page-bound fragmentation, pagination and reflow mapping | Page Flow, coordinated with E1/E2/E7 | Validate that accepted fragments resolve to their semantic owners and valid pages | Page Flow does not create/own semantic Questions or Parts |
+| Asset identity, metadata, bytes, normalized owner-to-asset reference records, reference tracking and lifecycle | E6 | Validate that document content references resolve consistently to E6-owned assets/relations | E7 does not own AssetId or E6's registry/reference record; Core does not maintain a second registry |
+| Semantic image/content block within a question, including its order and question membership | E7 | Validate the document graph and reference integrity | E6 does not decide where/how an image participates in question content |
+| Grade meaning, grading policy and association to a Question or Part | E7 | Enforce stable owner/reference integrity and accepted-state consistency | Core does not calculate or redefine grading policy |
+| Command identity/history, durable transaction, output rendering | Command & History / Persistence / PDF & Print respectively | Accept/reject candidate state and expose accepted canonical state to these owners | None of these systems becomes a second Core authority |
+
+### 44.3 Corrected conceptual graph
+
+The recommended graph is:
+
+```text
+Document Core
+├── Document
+│   ├── Pages (stable Page IDs + independent page order)
+│   │   └── Page-bound visual fragments / placements
+│   │       └── references to semantic content owners
+│   └── E7 Question collection (document-scoped semantic identities + logical order)
+│       └── Logical Questions
+│           ├── Logical Parts (semantic children)
+│           ├── Ordered content blocks (E7 membership/sequence)
+│           │   ├── E2–E5 typed payloads where applicable
+│           │   └── E6 AssetId references for image/media blocks
+│           └── Question/Part grading data (E7-owned meaning)
+└── Cross-graph acceptance and reference integrity
+```
+
+This is a conceptual ownership graph, not a physical nesting/schema instruction. A Question may be rendered through fragments on one or multiple Pages. A fragment points to its semantic owner; it does not own or redefine that owner. A Page owns its page identity and page order, not the semantic Question merely displayed on it.
+
+### 44.4 Asset relation split — one fact, one owner per layer
+
+The apparent E7/E6 conflict is resolved by distinguishing two layers:
+
+- **E7 semantic content relation:** which question content block references an asset, where it occurs in the ordered question content, and what its question-level role/placement intent is.
+- **E6 resource reference relation:** the normalized owner-to-AssetId registry relation used for asset resolution, reference tracking, retention and safe deletion.
+- **Document Core integrity:** verifies that the canonical content graph's AssetId references and E6 reference records agree; it does not write a competing asset registry.
+- **Persistence:** stores the records under the relevant owners' contracts but does not decide their semantic meaning.
+
+No layer may independently maintain a second, conflicting truth. The exact write/commit protocol remains a coordinated L2 contract dependency, not a decision made by this audit.
+
+### 44.5 Element and fragment vocabulary boundary
+
+Do not use “Element” as a universal owner-bearing entity without qualification. For roadmap discussion, distinguish:
+- **Semantic content block:** E7-owned membership/order within a question; may refer to a typed E2–E5 payload or an E6 AssetId.
+- **Typed domain payload:** owned and interpreted by its relevant domain engine.
+- **Page placement:** E1-owned page-space placement/transform representation.
+- **Visual fragment:** Page Flow output/representation linked to a semantic owner and Page; its persistent identity policy remains open only if history or external references depend on it.
+
+The exact identity and persistence of a page placement or visual fragment are not settled here. This audit does settle that neither may replace Question/Part identity.
+
+### 44.6 Remaining boundary decisions and closure test
+
+The following are not required to decide the owner map and must remain explicitly deferred:
+- ID generation, global versus document-scoped uniqueness, and concrete field names.
+- Physical storage/nesting of Questions and typed payloads.
+- Whether Grade data is a standalone record or embedded typed value.
+- Whether visual fragment IDs persist across reflow or are regenerated/remapped.
+- Transaction coordinator, revision token, and cross-store commit/rollback mechanics.
+- Question deletion retention and duplicate/import grade-copy policy.
+
+**Recommended disposition:** correct §16.1's conceptual diagram so Questions are document-scoped and Pages contain only page-bound placements/fragments; explicitly split E7 semantic content membership from E6 normalized asset-reference records; reserve “Element” for a qualified layer rather than a universal semantic identity. The existing high-level owner allocation in §43.1 can then be retained with these clarifications.
+
+**Closure test for this gap:** no entity/fact has two semantic owners; every reference has one authoritative owner; page layout cannot redefine semantic identity; and Core's role is limited to canonical graph acceptance/integrity. Owner confirmation of this normalized map is still required before calling the gap closed.
+
+**Change boundary:** documentation-only audit. No application code, schema, tests, CI, APK, runtime behavior or implementation contract was changed or executed.
