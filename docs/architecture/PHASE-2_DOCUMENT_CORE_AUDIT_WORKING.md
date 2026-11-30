@@ -1873,6 +1873,8 @@ The “primary level” below means the primary level of the **Document Core con
 
 **REQ-DATA-006 disposition:** approved requirement, not implemented/verified to the required semantic ownership standard in the inspected phase-2 source. The positional historical representation is migration input only; no automatic index-based reassignment is justified.
 
+**Reconciliation with the later approved grading-engine direction:** REQ-DATA-006 is a persistence-and-identity floor, not a restriction to the legacy seven-cell layout or to a positional grade list. The later owner-approved grading direction supports an optional flexible grading engine, independent question/part marks, partial marks, manual or automatic allocation, section/exam totals and exclusion of non-counting questions, with no negative marks. Therefore the Core contract must persist the approved grade model and its ownership semantics without importing obsolete layout limits into the domain schema. The exact grade value type and calculation rules must follow the approved grading-engine contract; this source recovery does not independently decide them.
+
 #### 27.6.3 Corrected legacy requirement traceability and boundaries
 
 The canonical wording is now available, so the previous “source text required / unassigned” classification for all four REQ-LEGACY rows is superseded. However, these requirements are system-wide. The L2 assignment above is the primary **Core contribution** classification, not a claim that the whole requirement is owned or closed by Document Core.
