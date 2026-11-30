@@ -655,3 +655,14 @@ The owner approved the four-round closure plan and directed work to begin with R
 The proposal recommends: (1) Core-derived validator applicability from a trusted typed snapshot inventory and versioned E1–E7 manifest; (2) opaque Core-issued exact-candidate receipt with single-use/reconciliation controls and an explicitly bounded in-process threat model; (3) E6 stage/verify/promote before Persistence document commit, followed by reference-aware compensation/recovery; (4) versioned warning policy that preserves E5's owner-approved advisory scientific warnings and teacher intent; and (5) independent per-candidate import commits with explicit partial-success reporting, while each single-document restore remains atomic at its own acceptance boundary. DAC-27…DAC-32 are proposed future evidence cases.
 
 **Owner disposition is still pending.** The five defaults must not be treated as finally approved merely because the four-round plan was approved. No owner validator implementation/version, E6 attestation, API, schema, migration or test result is inferred. No code, tests, CI, build, APK, migration or runtime action was performed or authorized. Document Core remains OPEN; L1/L2 NOT MET; C-L2-A…E OPEN; Command & History transition remains blocked.
+
+
+## Continuity checkpoint — Document Core closure plan, Round 2 (2026-11-30)
+
+The project owner approved Round 1 DAC-03…DAC-07. The approval is recorded in `DOCUMENT_ADMISSION_CONTRACT_PROPOSAL.md` and the evidence register. It freezes design policy only; validator contracts/versions, E6 attestations and execution evidence remain open.
+
+Round 2 reviewed the approved normalized Core/E6/E7/Page Flow ownership map, E7 owner-approved question/mark/numbering requirements, source identity findings and historical grade evidence. A companion proposal `DOCUMENT_IDENTITY_AND_RELATIONSHIP_CONTRACT_PROPOSAL.md` (DIR-DC-001 v0.1) records the corrected semantic graph, identity invariants, recommended ID scopes/issuers, explicit order, grade ownership, legacy preservation, restore/import/duplicate semantics, deletion/retention boundaries and DIR-01…DIR-16 proof obligations.
+
+Key correction: Questions are document-scoped E7 semantic entities, not children owned by Pages. Pages own Page identity/order and page-bound placements/fragments; those refer to Questions/Parts. Core owns Document/Page identity and graph integrity; E7 owns Question/Part identity/hierarchy/order/content/grade meaning; E6 owns AssetId and normalized asset-reference records; E1 owns placement geometry; Page Flow owns fragmentation/reflow.
+
+**DIR-DC-001 awaits consolidated project-owner disposition** on recommendations in §12. Existing ownership and E7 product requirements are already approved and are not being reopened. C-L2-B remains OPEN. Document Core remains OPEN; L1/L2 NOT MET; no Command & History transition. No implementation, schema, migration, tests, CI, build, APK or runtime work was performed or authorized.
