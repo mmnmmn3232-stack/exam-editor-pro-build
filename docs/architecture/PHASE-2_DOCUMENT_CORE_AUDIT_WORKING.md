@@ -2000,3 +2000,72 @@ None of these test specifications is reclassified as authored or executed by thi
 - Keep L3 outside mandatory acceptance until its scope is explicitly approved.
 
 **Round disposition:** L1/L2 framework is structurally coherent as a provisional cross-system acceptance framework after ownership clarification. It is not yet a fully traced, owner-approved Core contract. No source code, schema, tests, CI workflow or APK was modified or executed in this round.
+
+
+---
+
+## 29. L1 criterion-to-production-source-and-test trace (2026-11-30)
+
+**Status:** Static source/test inventory for the 14 L1 criteria in §26.2. The line references below were checked against the current `phase-2-engine-map` file contents fetched in this round. “Authored” means test source exists; no test execution is claimed. Negative findings are bounded by the production/test source inventory recorded in §§22, 27–28 and the exact paths listed below; this is not runtime evidence.
+
+### 29.1 L1 trace matrix
+
+| Criterion | Production source and exact evidence | Test source / evidence | Trace disposition |
+|---|---|---|---|
+| **DC-L1-01 — Canonical root document envelope** | `lib/models/exam_document.dart:4–52` defines the root `ExamDocument`, metadata, schema marker, pages and sheet settings; `:170–188` defines the page carrier. `lib/features/exams/exam_home_page.dart:36–45` constructs and saves a new document. | `test/models/exam_document_test.dart:7–43` round-trips root metadata, two pages and settings; `test/exam_document_test.dart:8–80` covers imported pages and settings. | **Partial.** A serializable root envelope exists. The tests prove current-model round-trip only, not a Core-owned canonical schema/admission boundary. |
+| **DC-L1-02 — Minimum stable identity** | `exam_document.dart:4–20` gives Document an ID; `:170–188` shows Page has no ID; `:191–238` gives visual Element an ID and optional `questionGroupId`. | `test/exam_document_test.dart:82–121` checks preservation of supplied fragment group/index metadata; no inspected test asserts ID uniqueness, requiredness, collision rejection or stable Page identity. | **Not met.** Document/Element identifiers exist, but Page identity and first-class logical Question identity do not. Fragment round-trip is not identity validation. |
+| **DC-L1-03 — Canonical construction/deserialization boundary** | Deserialization is `ExamDocument.fromMap` at `exam_document.dart:39–51`. New-document construction is `exam_home_page.dart:36–45`. Editor reconstructs a document at `exam_editor_page.dart:87–94` and saves it at `:97–105`. Backup restore deserializes and saves at `backup_service.dart:103–108`; legacy import constructs/saves at `legacy_import_service.dart:175–190`. | Model/fixture tests call `fromMap` directly: `test/models/exam_document_test.dart:29,69,87`; `test/legacy_document_fixtures_test.dart:16–17`. No inspected test routes all entry paths through a common Core admission service. | **Not evidenced / not met.** The paths deserialize or construct directly; no shared admission service appears in these call paths. |
+| **DC-L1-04 — Sole mutation acceptance** | Direct editor persistence: `exam_editor_page.dart:97–105`; new-document persistence: `exam_home_page.dart:36–45`; legacy import: `legacy_import_service.dart:175–190`; backup restore: `backup_service.dart:103–108`. The database accepts an `ExamDocument` directly at `lib/data/exam_database.dart:47–50`. | `test/exam_database_test.dart:30–83` tests CRUD and replacement only. No inspected test attempts to prove bypass prevention or one acceptance authority. | **Not met.** Multiple production paths call Persistence without a demonstrated Core validate/accept/reject boundary. |
+| **DC-L1-05 — Minimum invariant catalogue** | `exam_document.dart:39–51, 182–188, 224–239` deserializes with casts/defaults but contains no document-wide validator. `exam_database.dart:47–56` serializes/saves and maps rows without a validation call. | `test/models/exam_document_test.dart`, `test/exam_document_test.dart`, and `test/legacy_document_fixtures_test.dart` test supported round-trips/defaults; no inspected case asserts rejection of duplicate/empty IDs, NaN/infinite geometry, non-positive dimensions, invalid membership or broken references. | **Not met.** No central invariant validator or corresponding negative acceptance suite is evidenced in the inspected paths. |
+| **DC-L1-06 — Safe typed-content admission** | `exam_document.dart:191–238` represents content as generic `String type` plus `String content`; `fromMap` casts these fields but has no typed payload version/discriminator registry. | Existing model tests use values such as `text`, `question` and `pdf_background`; they do not test unsupported discriminator rejection or opaque preservation. | **Not met.** Generic type/content fields exist; a versioned typed envelope or explicit unknown-payload policy is not evidenced. |
+| **DC-L1-07 — Coordinate compatibility baseline** | `exam_document.dart:2,170–188,191–215` documents logical A4 points and stores numeric page/element geometry; Page deserialization defaults missing dimensions to 595×842 at `:182–188`. PDF output currently fixes A4 in `lib/services/exam_pdf_export_service.dart:27–35` (see existing §22/§28 cross-system trace). | `test/legacy_document_fixtures_test.dart:20–57,60–105` preserves default and custom/fractional values through model round-trips. These tests do not define units/origin/axes/bounds or prove Core validation. | **Open / partial.** Numeric preservation is tested in authored fixtures; the complete coordinate contract and safe rejection rules remain unapproved/unproven. |
+| **DC-L1-08 — Deterministic serialization** | `exam_document.dart:26–52,177–188,215–239` defines map serialization/deserialization; nested page/element order follows list order. | `test/models/exam_document_test.dart:7–43`, `test/exam_document_test.dart:8–80,82–121`, and `test/legacy_document_fixtures_test.dart:35–57,93–105` test value round-trips. No inspected test compares canonical serialized output across repeated runs or verifies malformed/unsupported input policy. | **Partial.** Round-trip behavior is authored; deterministic canonical encoding and invalid-input handling are not established. |
+| **DC-L1-09 — Version separation** | SQLite schema version 2 and v1→v2 `grade` column migration are in `lib/data/exam_database.dart:12–33`; document `schemaVersion` default and row mapping are in `exam_document.dart:8–20,26–51`. | `test/exam_database_test.dart:30–83` covers database persistence; `test/legacy_document_fixtures_test.dart:20–22,93–105` expects document schema version 1. No test demonstrates a document-schema migration dispatcher independent of DB migration. | **Partial.** Two version markers exist; only the SQLite column migration is evidenced. A document-version migration chain is absent in inspected source. |
+| **DC-L1-10 — Persistence hand-off** | `exam_database.dart:47–50` accepts any `ExamDocument` and writes its map; editor/new/import/restore callers above invoke it directly. No accepted-snapshot type or Core token is visible in these signatures. | `test/exam_database_test.dart:30–83` proves authored SQLite save/reopen/update/delete behavior, not accepted-snapshot-only persistence or failed-commit isolation. | **Not met as Core hand-off.** Basic persistence exists, but the API does not evidence a Core-accepted snapshot boundary. |
+| **DC-L1-11 — Minimum asset-reference safety** | Current assets are path strings in `ExamElement.content` and sheet `logoPath`; backup export reads paths and fails on missing page image at `lib/data/backup_service.dart:15–49`; restore writes files and rewrites paths before saving at `:58–108`. No stable AssetId/Core reference validator is present in these paths. | `test/exam_document_test.dart:8–80,123–147` checks path fields/project attachment shape; `test/exam_pdf_export_integration_test.dart:12–96` covers embedded project/asset payload round-trip as recorded in §22. No inspected test validates an AssetId graph or Core rejection of unresolved references. | **Not met.** Path-based compatibility behavior exists; the approved E6 AssetId contract and Core-level reference admission are not evidenced. |
+| **DC-L1-12 — Minimum compatibility preservation** | Legacy defaults are applied in `exam_document.dart:39–51,121–165,182–188,224–239`. The importer maps legacy records to generic elements and saves at `legacy_import_service.dart:170–190`. Backup import reconstructs current model at `backup_service.dart:103–108`. | `test/legacy_document_fixtures_test.dart:20–105` covers synthetic fixtures and repeated round-trips; fixture provenance is explicitly synthetic in §6 and §27. No authentic anonymized production corpus was available in the inspected evidence. | **Partial / open.** Some current and synthetic legacy shapes round-trip; authentic historical compatibility and explicit unknown-field preservation/rejection are not proven. |
+| **DC-L1-13 — Acceptance/rejection observability** | `exam_database.dart:47–50` returns `Future<void>` for save and has no Core acceptance result. `exam_editor_page.dart:97–115` handles thrown save errors locally; no shared structured rejection contract is visible. | No inspected test asserts structured Core acceptance/rejection codes, prior-state preservation on rejection or caller handling across entry paths. | **Not evidenced / not met.** Local exception handling is not a Core result contract. |
+| **DC-L1-14 — Minimum evidence** | Required production boundary would span the editor, create, legacy-import, backup-restore, model and database paths cited above. No Core acceptance service/test target was found in the inspected production tree. | Authored related tests: `test/models/exam_document_test.dart`, `test/exam_document_test.dart`, `test/exam_database_test.dart`, `test/legacy_document_fixtures_test.dart`, and `test/exam_pdf_export_integration_test.dart`. Their limits are described above and in §22. No tests were run in this audit round. | **Not met.** Existing tests cover model/persistence/fixture behavior, not Core positive/negative acceptance, bypass prevention or accepted-state save/reopen. |
+
+### 29.2 L1 source-path index
+
+The principal production paths confirmed in this round are:
+
+- **Root model and serializers:** `lib/models/exam_document.dart` — `ExamDocument.toMap/fromMap` (26–52), `ExamPage.toMap/fromMap` (170–188), `ExamElement.toMap/fromMap` (191–239).
+- **Persistence:** `lib/data/exam_database.dart` — database schema/version and migration (12–33), direct save/read/delete (47–61).
+- **Editor mutation/save:** `lib/features/editor/exam_editor_page.dart` — canonical object reconstruction and direct save (87–105); embedded project reconstruction uses `ExamDocument.fromMap` (around 274).
+- **Create/read:** `lib/features/exams/exam_home_page.dart` — list reload (27–34), new document creation/direct save (36–49).
+- **Legacy import:** `lib/data/legacy_import_service.dart` — generic document construction and direct save (175–190).
+- **Backup/restore:** `lib/data/backup_service.dart` — export (15–55), import and direct restore save (58–108).
+
+### 29.3 L1 test-evidence index
+
+| Test file | Authored coverage relevant to L1 | Does not establish |
+|---|---|---|
+| `test/models/exam_document_test.dart` | Current root model map round-trip, OCR text preservation, default sheet settings | Core acceptance, invalid-state rejection, unique IDs, typed envelopes |
+| `test/exam_document_test.dart` | Imported-page round-trip, supplied fragment metadata round-trip, PDF project attachment byte round-trip, side-label round-trip | Production reflow correctness, Core admission, semantic page/question identity |
+| `test/exam_database_test.dart` | SQLite create/save/close/reopen/update/delete | Core-only accepted snapshot persistence, atomic asset/document transaction, rejection behavior |
+| `test/legacy_document_fixtures_test.dart` | Synthetic legacy defaults, custom/fractional geometry, imported-PDF page round-trips | Authentic production legacy compatibility, general migration chain, Core validation |
+| `test/exam_pdf_export_integration_test.dart` | Current PDF/project attachment and embedded asset round-trip (see §22) | Core acceptance, AssetId integrity or semantic output parity |
+
+**Execution status:** every test above is classified as authored source only for this audit. No test command, CI workflow, APK build or device check was run.
+
+### 29.4 L1 disposition after exact trace
+
+- **DC-L1-01:** partial.
+- **DC-L1-02 through DC-L1-06:** not met.
+- **DC-L1-07:** open/partial.
+- **DC-L1-08:** partial.
+- **DC-L1-09:** partial.
+- **DC-L1-10 through DC-L1-14:** not met.
+
+The §26 overall L1 status remains **NOT MET**. The trace strengthens the evidence behind that status; it does not introduce a new requirement or authorize implementation.
+
+### 29.5 Remaining trace work
+
+1. Complete the same criterion-to-source/test matrix for all 20 L2 criteria, including exact E1–E7 and shared-system producer/consumer paths.
+2. Where a criterion depends on an owner contract not yet frozen, record the dependency rather than assigning a speculative implementation path.
+3. Reconcile exact test filenames and source references with the final controlling register only after L1 and L2 trace passes are complete.
+4. Keep authored, executed, CI-verified and device-verified evidence as separate statuses.
+
+**Round boundary:** this was read-only source/test inspection and documentation. No application source, schema, test, CI workflow or APK was modified or executed.
