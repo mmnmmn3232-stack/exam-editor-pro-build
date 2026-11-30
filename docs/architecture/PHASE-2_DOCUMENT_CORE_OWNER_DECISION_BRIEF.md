@@ -207,7 +207,7 @@ Regardless of the scope disposition above:
 
 **Controlling evidence references:** working audit §60; evidence traceability register §13; seven-engine ownership/boundary decisions §§51 and 19; v1.2 requirement status matrix as summarized in §7.
 
-**Final status:** owner disposition is the next decision gate. Until it is recorded, C-L2-A…E remain PENDING and Document Core remains OPEN.
+**Historical snapshot — SUPERSEDED by §13–§14:** owner disposition was pending when this decision sheet was drafted. The later recorded owner decision controls: C-L2-A…E are APPROVED — SCOPE BOUNDARY ONLY, all OPEN; Document Core remains OPEN.
 
 **Change boundary:** documentation-only consolidation. This section records the current evidence state and the decision requested; it does not record an owner response or change product approval.
 
@@ -288,3 +288,14 @@ The exact decision text and unresolved implementation boundaries are recorded in
 The companion [Round 3 Closure Evidence Matrix](PHASE-2_DOCUMENT_CORE_ROUND_3_CLOSURE_EVIDENCE_MATRIX.md) is now the consolidated navigation point for C-L2-A…E, the reviewed production route inventory, DAC-01…DAC-32 / DIR-01…DIR-16 traceability, owner-specific evidence requests, authentic historical corpus requirements and the final closure rule.
 
 **Disposition:** C-L2-A…E remain APPROVED — SCOPE BOUNDARY ONLY and all OPEN. Document Core remains OPEN (L1 NOT MET; L2 NOT MET; L3 NOT ASSESSABLE AS APPROVED SCOPE). Round 3 is documentation/review only; implementation, tests, CI, builds, APKs, migrations, data operations and runtime/device verification remain unauthorized.
+
+
+## 20. Round 4 — independent evidence authority review (2026-11-30)
+
+See [PHASE-2_DOCUMENT_CORE_ROUND_4_INDEPENDENT_EVIDENCE_REVIEW.md](PHASE-2_DOCUMENT_CORE_ROUND_4_INDEPENDENT_EVIDENCE_REVIEW.md).
+
+The review defines the evidence authority layers (approved policy, source trace, authored test, executed automated result, manual/platform result, integrated closure acceptance), the mandatory provenance tuple, and owner-by-owner evidence responsibilities for E1–E7, Persistence, Page Flow, Command & History and PDF & Print.
+
+It also explicitly labels the earlier PENDING text in §§12.2/12.4 as a historical snapshot superseded by the owner approval in §13 and synchronization in §14. Current authoritative status remains C-L2-A…E **APPROVED — SCOPE BOUNDARY ONLY**, all OPEN.
+
+**Round 4 disposition:** documentation/review only. No gate closed, no implementation or verification authorized, and no transition to Command & History.
