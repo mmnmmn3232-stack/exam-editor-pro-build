@@ -1,0 +1,381 @@
+# Phase 2 — E7 Exam & Question Engine Functional Audit
+
+**Status:** DRAFT — functional audit in progress; owner approval pending.  
+**Branch:** `phase-2-engine-map`  
+**Date:** 2026-11-30  
+**Authority:** This document is an audit proposal. It does not authorize production implementation, schema migration, dependency adoption, or release-scope expansion.
+
+## 1. Audit purpose and evidence rules
+
+Define E7's owned domain, three cumulative capability levels, acceptance criteria, cross-engine contracts, dependencies, risks, and unresolved owner decisions. Keep repository evidence, engineering assessment, proposed classification, and owner-approved decisions distinct.
+
+Evidence vocabulary:
+- **Specified:** a requirement or test procedure is written.
+- **Authored:** an executable test exists in the repository.
+- **CI executed:** a named workflow ran the test at a named commit.
+- **Manually verified:** a reproducible manual procedure was completed.
+- **Device/output verified:** verified on named Android hardware or through PDF/print output.
+A test definition is not an executed test. Source inspection is not runtime evidence.
+
+## 2. Repository baseline
+
+The following observations were verified by source inspection on the repository default branch (`main`) and the Phase 2 audit register branch where stated.
+
+| Evidence | Verified observation | Audit implication |
+|---|---|---|
+| `lib/models/exam_document.dart` | `ExamDocument` currently stores id, title, subject, createdAt, schemaVersion, a free-form grade string, pages, sheet settings and exam language. | It does not yet represent the approved Test/Exam document type and period metadata as independent typed fields. |
+| `ExamElement` in the same file | Generic page element with type/content/geometry/style and optional questionGroupId/segmentIndex/segmentCount. | A logical question is currently reconstructed from page elements/fragments rather than represented as a complete domain aggregate. |
+| `lib/features/exams/exam_home_page.dart` | Current create flow asks for exam language and creates a generic document with placeholder title/subject. | It does not implement the owner-approved grade → grade-filtered subject → period → unique name workflow. |
+| `lib/features/editor/exam_editor_page.dart` | Question editing is text-oriented; logical questions are grouped from elements; reflow and numbering are derived across pages. | Question identity/order and page-fragment identity need an explicit contract independent of page coordinates. |
+| `_QuestionEditorPage` in the same file | Editor exposes text, font size, bold/italic, alignment, a side label, text templates and math-symbol insertion. | No question-owned multi-image collection/editor was found in this inspected path. |
+| `lib/features/editor/question_side_panels.dart` | Logical questions are coalesced by questionGroupId/id and sorted by y; question labels are resolved across pages. | Current visual order is substantially coupled to page layout and must be reconciled with canonical question order. |
+| `lib/data/exam_database.dart` | SQLite stores document rows and versioned document JSON; current schema version is 2. | Any future E7 schema change requires an explicit non-destructive migration and legacy round-trip plan. |
+| `test/models/exam_document_test.dart` | Tests cover document map round-trip, page elements and legacy defaults. | The inspected test file does not establish coverage for typed question aggregates, multi-image question relations, or the approved creation metadata. |
+| `README.md` | Describes current implementation as a basic offline-first editor with page elements/questions and image insertion into the page. | General page-image insertion must not be misrepresented as question-owned multi-image support. |
+
+The audit register currently has only an E7 placeholder in §10. This document is the first detailed E7 functional audit draft; it is not a closure record.
+
+## 3. Owner-confirmed product decisions already recorded
+
+The following are controlling product decisions from §10.1 of the audit register, not new proposals:
+
+### 3.1 Create flow and document identity
+
+- Selecting **Create Exam** presents two document types: **Test (اختبار)** and **Exam (امتحان)**.
+- Both flows select grade first, then show only the predefined subjects for that grade.
+- The built-in grade catalog covers first primary through third secondary. The data/catalog design must remain extensible for post-secondary stages.
+- A Test records month and year.
+- An Exam records first/second semester and academic year.
+- A valid user-entered document name is required before the editable document is created.
+- The saved name must be unique across saved exams/tests. Grade, subject and period fields are stored independently as structured metadata, not inferred from the name.
+- The UI does not offer a free-text subject field or teacher-facing subject-catalog CRUD controls.
+
+### 3.2 Project and export lifecycle
+
+- Each exam/test has its own editable project document.
+- PDF export is a separate deliverable; saving the project is not PDF export, and exporting PDF does not replace the project.
+- Deleted editable projects are recoverable for 30 days, with restore and explicit irreversible permanent-delete actions.
+- A saved exported PDF is independent of the editable project and must survive project deletion, including permanent deletion.
+- Exact serialization, autosave, conflict and filename-collision mechanics remain open.
+
+### 3.3 Question images
+
+The owner has explicitly required that a question support **more than one image**. E7 must therefore model a question-to-images collection, not merely permit arbitrary image elements somewhere on the page.
+
+No maximum image count, image ordering rule, inline-versus-attached presentation rule, or per-image placement semantics are recorded as approved in the available E7 baseline. This audit must not invent those decisions.
+
+## 4. E7 purpose and ownership
+
+E7 owns the semantic structure of exams/tests and their questions.
+
+### 4.1 E7 responsibilities
+
+- Exam/test document type and structured academic identity metadata.
+- Question identity and lifecycle within a document.
+- Canonical question order, independent of page coordinates.
+- Question grouping, parent/child and sub-question relationships where supported.
+- Question content composition and typed content-slot relationships.
+- Question-owned ordered references to zero or more E6 assets, including multiple images for one question.
+- Question marks, per-question grading metadata and total/consistency rules.
+- Visible numbering and numbering policy, including continuation across pages.
+- Question-level authoring workflows and reusable question-template insertion semantics.
+- Relationship between logical questions and their visual/page-flow fragments.
+- Question-level copy, move, duplicate, delete, reorder and undo/redo intent contracts.
+- Legacy question import/adaptation without destructive reinterpretation.
+
+### 4.2 Explicit exclusions
+
+E7 does not own:
+- Asset identity, file bytes, import/storage, deletion/retention or backup lifecycle — E6.
+- Page coordinate system, canvas camera, hit testing, generic visual transforms or editor overlays — E1.
+- Text shaping, bidi, typography, caret, text selection and text layout internals — E2.
+- General mathematical/matrix semantics — E3.
+- Geometry construction semantics — E4.
+- Chemistry semantics — E5.
+- Final canonical document acceptance — Document Core.
+- Command/history coordination — Command & History.
+- Durable database/file writes — Persistence.
+- Final PDF file generation and print I/O — PDF & Print.
+
+E7 owns the question-to-asset relationship; E6 owns each referenced asset's identity and lifecycle. E7 must never store an image path as the asset's identity.
+
+## 5. Proposed canonical domain model
+
+This is a proposed model boundary for owner review, not an approved schema or serialization format.
+
+### 5.1 Exam/Test document metadata
+
+Represent document identity with explicit typed fields, conceptually:
+- documentId
+- documentType: Test | Exam
+- displayName
+- gradeId
+- subjectId
+- testPeriod: month + calendar year, applicable only to Test
+- examPeriod: semester + academic year, applicable only to Exam
+- schema/model version and creation/update metadata
+
+Validation must reject invalid combinations (for example, a Test carrying an Exam semester as its primary period) and preserve the original display name independently from safe filesystem names.
+
+### 5.2 Logical question aggregate
+
+A logical question should have a stable questionId and explicit document ownership. Its canonical order must not be derived solely from y-coordinate or page index.
+
+Proposed conceptual members:
+- questionId and documentId
+- optional parentQuestionId / child ordering for supported sub-question structures
+- canonical order key
+- question kind/type metadata, only where the selected type has defined semantics
+- content blocks/slots and their stable identities
+- ordered image-reference relations to E6 AssetIds
+- marks and grading metadata
+- numbering/display policy metadata where needed
+- schema version and provenance/legacy metadata
+
+A question may contain multiple image references. Each relation must preserve its own stable relation identity and explicit order. Removing/reordering a reference must not delete the underlying E6 asset if another live reference exists. Reordering questions must not mutate asset identity.
+
+### 5.3 Content and visual fragments
+
+A logical question and its visual fragments are not the same entity:
+- The logical question remains one identity even when its content flows across pages.
+- Page fragments are derived layout/presentation records and must point back to the logical question.
+- Page coordinates and fragment geometry are not canonical question order.
+- Reflow must preserve question identity, content, image relationships, marks and order.
+- A question must not be silently split into multiple logical questions merely because it crosses a page boundary.
+
+### 5.4 Multiple-image relation
+
+Minimum invariant:
+- One question may reference zero, one or multiple images.
+- Each image relation points to an E6 AssetId, never a raw path.
+- Each relation has deterministic order and stable identity.
+- The same asset may be referenced by more than one question/document if E6 permits the reference policy; E7 cannot assume exclusive ownership.
+- Missing, revoked or corrupt assets are represented as unresolved references/placeholders; they do not silently disappear from the question.
+- Save/restore, duplicate, move, reorder, backup and restore preserve relation order and identity according to the approved copy semantics.
+- Image import cancellation/failure must not leave a dangling question relation.
+- Question deletion removes its relation records only through the shared accepted change path; E6 decides whether any now-unreferenced asset can be retained or purged.
+
+Open presentation question: should images be inline at exact positions within question content, or be an ordered image group/attachment block associated with the question? The domain relation is required either way; the placement contract needs owner decision.
+
+## 6. Three-level capability proposal
+
+The levels are cumulative and proposed for owner approval. They classify functional completeness, not implementation order.
+
+### Level 1 — Integrated exam/question foundation
+
+Purpose: establish correct document/question identity and safe round-trip integration.
+
+Capabilities:
+1. Typed Test/Exam document metadata and validation of mutually exclusive period fields.
+2. Grade-first, grade-filtered subject selection using a versioned built-in catalog.
+3. Mandatory unique display name before document creation.
+4. Stable document and logical question identities.
+5. Canonical question order independent of page y-coordinate.
+6. Basic logical question authoring/editing and preservation of legacy text questions.
+7. Question-to-E6 asset reference contract, including multiple references and deterministic ordering.
+8. Logical question versus page-fragment separation.
+9. Basic question marks and deterministic total/consistency calculation, subject to the approved grading policy.
+10. Versioned save/restore round-trip through Document Core/Persistence.
+11. Non-destructive legacy adapter for existing page-element/questionGroupId data.
+12. Basic PDF/print handoff contract preserving question order and image relationships.
+
+L1 exit criteria:
+- New Test and Exam metadata cannot be confused and round-trips exactly.
+- Subject options are filtered by grade and invalid grade/subject pairs are rejected.
+- Duplicate display names are rejected before project creation.
+- A question with multiple image AssetIds round-trips with the same relation IDs and order.
+- Reflow/page continuation does not change logical question identity or canonical order.
+- Existing legacy documents load without silent data loss or semantic reinterpretation.
+- Core rejects invalid mutations without partial canonical-state changes.
+
+### Level 2 — Complete release-one question authoring
+
+Purpose: deliver the complete teacher-facing question workflow required by the approved product scope.
+
+Capabilities:
+1. Full create/open/rename/edit/save/delete/restore lifecycle integration for Test/Exam projects, honoring the 30-day project retention rule and independent PDF retention.
+2. Complete question add/edit/delete/duplicate/copy/move/reorder workflows.
+3. Multiple images per question with gallery and camera intake through E6, preserving order and references.
+4. A teacher-usable workflow to add, remove and reorder a question's images; no fixed maximum is assumed until approved and tested.
+5. Clear visual distinction between question content and attached/inline image content according to the approved presentation model.
+6. Stable question numbering across pages and after reorder/insert/delete.
+7. Parent/sub-question and option structures only for the approved question kinds; do not treat text templates as typed question schemas.
+8. Per-question marks, section totals and document total with explicit validation and no silent rounding/coercion.
+9. Question-level content composition with E2 text and typed E3/E4/E5 content references where those engines expose approved contracts.
+10. Reflow across pages without losing question identity, asset order, marks, or reading order.
+11. Undo/redo for logical question actions through Command & History.
+12. Complete save/reopen, backup/restore and PDF/print integration tests for question content and asset references.
+13. Offline operation for all core authoring actions.
+
+L2 exit criteria:
+- Every approved release-one question workflow is executable and round-trips.
+- Multi-image questions survive add/remove/reorder, save/reopen, copy/move, backup/restore and PDF export.
+- Numbering, marks and totals remain correct after every supported structural edit.
+- Page reflow is deterministic and does not alter canonical question order.
+- No image relationship is lost or points to a different asset after migration/restore.
+- Android gallery/camera paths are manually and device verified.
+- PDF/print output is checked against reference fixtures on supported environments.
+
+### Level 3 — Production maturity and future readiness
+
+Purpose: harden the approved L1/L2 capabilities and provide safe extension seams without adding unapproved features.
+
+Capabilities:
+1. Large-document and high-image-count performance profiling with measured budgets.
+2. Fault recovery for interrupted image imports, app termination, failed save and restore.
+3. Robust schema evolution and migration across supported project versions.
+4. Accessibility and usable non-gesture alternatives for question/image management.
+5. Advanced integrity diagnostics for orphaned questions, invalid order keys, broken asset references and inconsistent marks.
+6. Regression corpus for Arabic/English mixed direction, complex question structures, large diagrams and multi-page flow.
+7. Deterministic export fidelity and recovery diagnostics.
+8. Extension seams for future question kinds or assessment formats without a universal plugin framework.
+
+L3 exit criteria:
+- Reliability/performance budgets are measured and frozen against representative documents/devices.
+- Recovery and migration tests demonstrate no silent loss.
+- No critical/high-severity integrity defects remain.
+- All L1/L2 regressions pass on named environments.
+- Future extension mechanisms remain narrow and justified by concrete requirements.
+
+Not included automatically: AI question generation, cloud question banks, collaboration, analytics, adaptive assessment, OCR authoring, audio/video questions or a dynamic plugin marketplace. These require separate scope and approval.
+
+## 7. Acceptance test specification (proposed)
+
+All IDs below are test definitions only. They are not claimed authored or executed.
+
+### L1 tests
+
+| ID | Acceptance scenario |
+|---|---|
+| E7-L1-T01 | Test document requires month/year and rejects Exam-only semester metadata. |
+| E7-L1-T02 | Exam document requires semester/academic year and rejects Test-only month metadata. |
+| E7-L1-T03 | Grade selection filters subjects to the selected grade; invalid pairs are rejected. |
+| E7-L1-T04 | Duplicate saved display name is rejected before document creation; original name remains unchanged. |
+| E7-L1-T05 | Document type, grade, subject and period metadata survive serialization round-trip. |
+| E7-L1-T06 | Stable question identity survives text edit and save/reopen. |
+| E7-L1-T07 | Multiple E6 AssetId relations on one question survive round-trip in the same order. |
+| E7-L1-T08 | Removing one relation does not delete an asset referenced elsewhere. |
+| E7-L1-T09 | Reordering questions changes canonical order without relying on page coordinates. |
+| E7-L1-T10 | A logical question crossing pages remains one question with one identity. |
+| E7-L1-T11 | Legacy questionGroupId/segment records adapt without losing text, marks or page fragments. |
+| E7-L1-T12 | Invalid Core acceptance leaves canonical question/document state unchanged. |
+| E7-L1-T13 | Question order and image references are handed to PDF & Print without editor viewport dependence. |
+
+### L2 tests
+
+| ID | Acceptance scenario |
+|---|---|
+| E7-L2-T01 | Teacher creates a Test through the approved grade → subject → month/year → unique-name flow. |
+| E7-L2-T02 | Teacher creates an Exam through the approved grade → subject → semester/year → unique-name flow. |
+| E7-L2-T03 | User can add multiple images to one question from gallery and camera. |
+| E7-L2-T04 | User can reorder question images and the order persists after reopening. |
+| E7-L2-T05 | User can remove one image relation without affecting other images or shared assets. |
+| E7-L2-T06 | Cancelled/failed image import leaves no dangling relation or partial question mutation. |
+| E7-L2-T07 | Question duplicate/copy follows explicit question-ID and asset-reference copy rules. |
+| E7-L2-T08 | Question reorder updates visible numbering deterministically across pages. |
+| E7-L2-T09 | Question marks and totals remain consistent after add/edit/delete/reorder. |
+| E7-L2-T10 | Supported parent/sub-question ordering is preserved through save/reopen. |
+| E7-L2-T11 | Reflow after a long text or image change preserves all logical question content and relations. |
+| E7-L2-T12 | Undo/redo restores question content, order, marks and image relations atomically. |
+| E7-L2-T13 | Backup/restore round-trip preserves question IDs, image AssetIds and relation order. |
+| E7-L2-T14 | PDF output preserves approved question/image order and does not rasterize from editor viewport as canonical source. |
+| E7-L2-T15 | Project deletion/restore follows 30-day policy and never deletes exported PDF files. |
+| E7-L2-T16 | Core question authoring and image management work offline. |
+
+### L3 tests
+
+| ID | Acceptance scenario |
+|---|---|
+| E7-L3-T01 | Stress test a representative large exam with many questions and multiple images per question. |
+| E7-L3-T02 | Termination during image import/save recovers to a valid pre- or post-commit state, never a partial relation. |
+| E7-L3-T03 | Migration from each supported legacy schema preserves question and asset relationships. |
+| E7-L3-T04 | Integrity scan identifies orphaned relations, duplicate order keys and invalid mark totals. |
+| E7-L3-T05 | Accessibility tests cover question and image operations without drag-only interaction. |
+| E7-L3-T06 | Mixed Arabic/English content and numbering remain stable across page flow and export. |
+| E7-L3-T07 | Performance and memory budgets are measured on named low/mid-range Android devices. |
+| E7-L3-T08 | New question-kind extension does not require unrelated E1–E6 ownership changes. |
+
+## 8. Cross-engine contracts and dependencies
+
+| Party | E7 consumes | E7 provides | Boundary |
+|---|---|---|---|
+| E1 Page & Canvas | Page-space and placement/interaction contracts | Logical question layout intents and fragment metadata | E1 owns geometry/camera/visual interaction; E7 owns semantic order |
+| E2 Text | Text source, shaping, bidi, layout and measurement | Question text slots and semantic reading order | E2 owns text behavior |
+| E3 Mathematics & Matrix | Typed math/matrix objects and measurements | Question content-slot relationships | E3 owns math semantics |
+| E4 Geometry | Typed geometry objects and measurements | Question content-slot relationships | E4 owns geometry semantics |
+| E5 Chemistry | Typed chemistry objects and measurements | Question content-slot relationships | E5 owns exam/question semantics |
+| E6 Assets | AssetId resolution, availability and lifecycle outcomes | Question-owned ordered asset references and usage metadata | E6 owns bytes and asset lifecycle; E7 owns relations |
+| Document Core | Admission/revision/final-acceptance contract | Proposed typed document/question mutations | Core alone accepts/rejects canonical state |
+| Command & History | Command grouping and undo/redo protocol | Logical question and image-relation intents | Shared coordinator owns history |
+| Persistence | Versioned save/load and migration contracts | Versioned serializable E7 state | E7 never writes directly to storage |
+| PDF & Print | Output/page mapping and resource resolution | Semantic question order, marks and content relations | Output is independent of editor viewport |
+| Page Flow | Page measurement, fragmentation and continuation protocol | Ordered logical questions and content requirements | Cross-engine capability, not an eighth engine |
+
+Mandatory gates before production mutation:
+- Document Core typed admission/final acceptance and revision behavior.
+- Command & History transaction/undo/redo lifecycle.
+- E6 AssetId relation and reference-accounting contract.
+- E1/E2 page/text measurement and fragment contracts.
+- PDF & Print semantic output/resource-resolution contract.
+- Persistence schema migration and round-trip rules.
+
+Parallelizable audit/design work: question-kind inventory, grade/subject catalog source, migration fixtures, image relation test fixtures, marks policy and PDF reference corpus. Parallel work must not freeze an unapproved contract.
+
+## 9. Open decisions requiring owner review
+
+The audit deliberately leaves these unresolved:
+
+1. Exact supported question-kind taxonomy for Release 1. The existing text template list is not proof of typed question schemas.
+2. Whether question images are inline at explicit content positions or grouped attachments displayed in a defined region.
+3. Whether image order is manually reorderable and whether a question can interleave text and images multiple times.
+4. Maximum image count per question, if any; no limit is assumed in this draft.
+5. Whether images may be shared between questions or are copied by default; coordinate with E6's asset reference/copy rules.
+6. Whether a question can have multiple nested sub-question levels, and which question types require them.
+7. Exact marks model: integer-only or decimal/weighted marks, partial marks, section totals and rounding policy.
+8. Numbering policy for sections, sub-questions, continuation pages, manually numbered content and English exams.
+9. Whether question order is always teacher-controlled or may include explicit section/group ordering.
+10. Grade/subject catalog source, localized labels, stable IDs and update/version policy.
+11. Exact project schema format/version migration, autosave and conflict behavior.
+12. Question copy/duplicate semantics for IDs, asset references, marks and child questions.
+13. PDF behavior for large/missing images, scaling, captions and page breaks.
+14. Limits and performance budgets for question count, image size, total project size and page count.
+15. How the new typed question model coexists with legacy free-form page elements and imported PDF/OCR text.
+
+## 10. Risks and audit findings
+
+- **High — model mismatch:** current generic page-element model is not sufficient by itself to express all approved E7 semantics safely.
+- **High — image ownership gap:** generic page images do not establish question-owned multi-image relations.
+- **High — metadata gap:** current creation UI/model do not implement the owner-approved Test/Exam metadata workflow.
+- **High — ordering/reflow coupling:** deriving logical order from y-coordinates risks changing semantics when pages reflow.
+- **High — legacy compatibility:** migration must preserve existing documents and questionGroupId fragment semantics.
+- **Medium — marks ambiguity:** integer-only questionGrades keyed by visible order are fragile under reorder and do not yet define the full grading model.
+- **Medium — question taxonomy ambiguity:** text templates must not be treated as typed question capabilities without owner-approved semantics.
+- **Medium — output fidelity:** current PDF export path inspected captures page widgets as raster images; E7 output contract must coordinate with PDF & Print and must not treat editor pixels as canonical question data.
+
+## 11. Proposed audit disposition and closure gate
+
+**Current disposition: DRAFT / OPEN.** This is not an owner-approved E7 level allocation and not an audit closure.
+
+E7 functional/specification audit may close only when:
+1. Responsibilities and exclusions are approved and consistent with E1–E6 and shared authorities.
+2. The three levels are approved with no release-one essential capability deferred to L3.
+3. Owner decisions in §9 are either resolved or explicitly classified as deferred/excluded with rationale and impact.
+4. Every approved requirement maps to acceptance tests and evidence classes.
+5. Test IDs are unique and all references resolve.
+6. Legacy compatibility, multi-image relation semantics, page-flow ownership and PDF/print boundaries are consistent.
+7. Register summary, E7 section, change log and decision records are reconciled.
+8. No implementation, test execution or CI pass is claimed without evidence.
+
+**No implementation authorization is implied by this draft.**
+
+## 12. Source references
+
+- Audit register, E7 placeholder and governing rules: `docs/architecture/PHASE-2_SEVEN_ENGINE_FUNCTIONAL_AUDIT_REGISTER.md`, §§1–3 and §10.
+- Owner-confirmed exam/test creation and project lifecycle decisions: same register, §10.1.
+- E6 question-image boundary and unresolved count/order ownership: same register, §§9.8–9.9.
+- Current model: `lib/models/exam_document.dart`.
+- Current create flow: `lib/features/exams/exam_home_page.dart`.
+- Current question editing/reflow: `lib/features/editor/exam_editor_page.dart`.
+- Current logical grouping and numbering: `lib/features/editor/question_side_panels.dart`.
+- Current persistence: `lib/data/exam_database.dart`.
+- Existing model tests: `test/models/exam_document_test.dart`.
