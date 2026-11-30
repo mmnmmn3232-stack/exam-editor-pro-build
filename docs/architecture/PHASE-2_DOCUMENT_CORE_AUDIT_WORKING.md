@@ -4169,3 +4169,23 @@ OPEN-DAC-03, OPEN-DAC-04, OPEN-DAC-05, OPEN-DAC-06 and OPEN-DAC-07 remain OPEN. 
 **Disposition:** PROPOSED FOR PROJECT-OWNER APPROVAL — DESIGN ONLY. Do not change OPEN-DAC-03…07 to finally resolved until the owner accepts the proposed policy defaults. Owner-specific validator contracts, E6 attestations, implementation choices and all execution evidence remain outstanding. Proposed DAC-27…DAC-32 future evidence cases are specification candidates only.
 
 **Change boundary:** documentation/design only. No application code, schema, migrations, tests, CI, build, APK, backup/restore operation, runtime or device behavior was changed or executed. Document Core remains OPEN; L1/L2 NOT MET; no Command & History transition.
+
+
+## Round 2 — Document identity and relationship contract review (2026-11-30)
+
+**Review scope:** Re-read working-audit §§16–25 and §§50–51; the active Seven-Engine Functional Audit Register's E6/E7 ownership and owner-approved E7 product requirements; the Document Core evidence register's C-L2-B boundary; and source findings for Page/Question identity, ordering, restore/import and historical grades.
+
+### Findings and corrections
+1. **Correct the graph:** the earlier §16.1 sketch places Questions beneath Pages. The controlling owner-approved normalized map (§51) and E7 contract establish document-scoped Questions separate from Pages. Pages contain page-bound placements/fragments referring to semantic Questions/Parts; a Question may span multiple Pages. The companion DIR-DC-001 proposal records the corrected graph.
+2. **Keep authority layered:** Core owns Document/Page identity, membership/order and document-wide integrity; E7 owns Question/Part identity, hierarchy, semantic order, ordered content membership and grade meaning; E6 owns AssetId and normalized owner-to-asset reference records; E1 owns geometry/placement; Page Flow owns pagination/reflow/fragments. No ownership transfer is proposed.
+3. **Identity versus display/layout:** page indexes, y-coordinates, visual Element IDs, segment indexes and displayed numbering are not semantic Question/Part identity or grade ownership. Explicit semantic ordering is recommended, but no physical ordering algorithm is selected.
+4. **Grade history:** historical Git source identifies a positional `questionGrades` list serialized as `question_grades`; legacy side labels are arbitrary strings. Preserve positional list order/nulls and raw side labels. No index-based grade reassignment or numeric coercion is justified without authentic provenance-backed samples and an unambiguous mapping.
+5. **Operation distinction:** backup restore preserves source IDs under the same Document ID; embedded-project import replaces content under the active destination Document ID and may carry source question/group IDs. Restore, replace-content, append/insert, import-as-new and duplicate must be distinct identity operations with complete reference remapping where new identities are created.
+6. **Evidence boundary:** current production source lacks stable Page IDs and first-class Question/Part/Grade ownership; existing fragment grouping is partial. These are source observations, not runtime findings. No tests were run.
+
+### Round 2 output
+Created `DOCUMENT_IDENTITY_AND_RELATIONSHIP_CONTRACT_PROPOSAL.md` (DIR-DC-001 v0.1), containing the normalized entity graph, ownership matrix, identity invariants, recommended ID scopes/issuers, explicit semantic ordering, grade ownership and legacy preservation, restore/import/copy semantics, deletion/retention boundaries, migration requirements and DIR-01…DIR-16 proof obligations.
+
+**Owner decision remains pending** for recommendations in DIR-DC-001 §12. The already-approved conceptual ownership map and E7 product requirements are not reopened. The contract does not approve physical schema, APIs, ID library, migration, implementation or user-facing features.
+
+**Disposition:** C-L2-B remains OPEN; Document Core remains OPEN; L1/L2 NOT MET; L3 NOT ASSESSABLE AS APPROVED SCOPE. No Command & History transition. Documentation/design only; no code, schema, tests, CI, build, APK, migration, restore operation or runtime/device behavior was changed or executed.
