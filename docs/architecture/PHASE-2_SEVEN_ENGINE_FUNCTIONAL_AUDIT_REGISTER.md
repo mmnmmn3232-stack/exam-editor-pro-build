@@ -5720,3 +5720,36 @@ The lifecycle audit reconciles creation, load, edit, page/question operations, s
 - The route matrix is an inventory of what is known and unknown, not a statement that all lifecycle requirements are implemented or approved.
 - **Document Core remains OPEN — L1 NOT MET / L2 NOT MET / L3 NOT ASSESSABLE AS APPROVED SCOPE.**
 - This is documentation-only. No code, schema, tests, CI, APK, runtime behavior, operation contract or ownership decision was changed or approved.
+
+
+---
+
+# 46. Document Core failure-to-lifecycle route reconciliation — 2026-11-30
+
+**Detailed FR-01…FR-23 mapping:** [PHASE-2_DOCUMENT_CORE_AUDIT_WORKING.md §40](PHASE-2_DOCUMENT_CORE_AUDIT_WORKING.md).
+
+## 46.1 Result
+
+The Failure & Recovery Matrix is now reconciled item-by-item against the production lifecycle inventory in Document Core §39. The reconciliation distinguishes an observed initiating operation from an implemented recovery path.
+
+- **Observed route, recovery unproven:** database save/commit (FR-04), backup export (FR-11), restore/import (FR-12/13), and PDF export (FR-21).
+- **Observed mutation routes, but Core/history stages not evidenced:** FR-02/03/06/07/08. These remain required architectural interruption boundaries, not proof of an existing shared acceptance/history pipeline.
+- **Partial neighboring routes only:** FR-01/05/16/18/19/20/22/23. Asset staging/deletion, provider failure, document migration, concurrency, backup finalization and rollback are not demonstrated end-to-end.
+- **No corresponding production route evidenced:** undo/redo (FR-09/10), unified recovery execution (FR-15), and permanent asset purge (FR-17).
+
+## 46.2 Lifecycle distinctions preserved
+
+- FR-16/17 describe E6 asset deletion/purge, not a user-facing whole-document deletion workflow. The inspected source set contains an uncalled database delete API only.
+- Page/question visual deletion does not prove semantic Question/Part/Grade deletion or asset-reference cascade.
+- Backup restore, embedded-PDF replace-content and generic PDF page insertion are distinct from duplication or semantic append/merge.
+- Queued saves do not prove autonomous autosave.
+- PDF export (FR-21) remains distinct from restorable backup creation/finalization (FR-11/22).
+- The central integration gap remains: no inspected production mutation route demonstrates a common Document Core accept/reject boundary before durable persistence.
+
+## 46.3 Disposition
+
+The 23 FR entries are now individually classified against known production routes, but this is **route traceability, not recovery implementation or proof**. Document Core remains **OPEN — L1 NOT MET / L2 NOT MET / L3 NOT ASSESSABLE AS APPROVED SCOPE**.
+
+Next audit artifact: a route-specific recovery coverage index for observed routes only, tracing trigger/call site, candidate data, durable resources, interruption points, current fallback/cleanup and missing evidence. Do not invent production routes for capabilities marked not evidenced.
+
+**Change boundary:** documentation only. No application code, schema, tests, CI, APK, runtime behavior or device state was changed or executed.
