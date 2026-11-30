@@ -3758,3 +3758,33 @@ Approval of this boundary would not close L1/L2, approve detailed technical cont
 - **Transition:** do not begin the Command & History audit until Document Core is formally closed and accepted by the owner.
 
 **Change boundary:** documentation-only checkpoint. No application code, database schema, tests, CI, build, APK, migration, restore, runtime or device action was performed.
+
+
+## 52. Owner brief consistency correction — preserve approved E6 boundaries (2026-11-30)
+
+**Trigger:** A read-only cross-document consistency check compared the current Document Core owner brief with the active seven-engine register's E6 accepted-contract and closure records (§§9.11.5–9.11.12), and with the Core ownership split in §44.
+
+### 52.1 Finding
+
+The owner brief's deferral list was too broad in describing E6 AssetId, staging, missing-file, retention and restore lifecycle as matters still awaiting approval. The active register already records the E6 architecture/lifecycle principles and E6 L1/L2/L3 allocation as owner-approved at specification level. It also assigns E6 ownership of AssetId, asset metadata/bytes, normalized owner-to-asset reference records and lifecycle, while Document Core validates the document's AssetId references and graph integrity without maintaining a competing asset registry.
+
+The actual remaining E6 deferrals are narrower: concrete ID generation/collision implementation; physical catalog/schema and cross-store transaction boundary; exact storage-root mapping; numerical file limits/allowlists; detailed variant/edit policies and UX; and coordinated Core/Command & History/Persistence acceptance/commit behavior. The E6 specification approval remains distinct from production implementation and execution evidence.
+
+### 52.2 Correction recorded
+
+Updated PHASE-2_DOCUMENT_CORE_OWNER_DECISION_BRIEF.md to:
+- state that the existing E6 specification-level approval is a controlling external boundary and is not being re-submitted for approval;
+- preserve the approved stable AssetId, import-by-copy, app-managed storage, explicit references, no-silent-cascade, staged integrity/recovery and Deleted/restore/30-day-retention principles;
+- clarify that Core validates E6 references and graph integrity but does not own asset bytes/lifecycle or a second registry;
+- narrow the deferral list to the concrete E6 implementation parameters and cross-system hand-offs that remain open.
+
+**Updated artifact**
+- Commit: `0a7d0907078cda33860e0a5c2ee2a83d02cc2a23`
+- Verified content blob SHA after re-fetch: `5f85e0aff4d8d831aad6fd9c2bc5a4e8d50676d0`
+- Post-write checks passed: E6 approval preserved; stable AssetId and lifecycle principles explicit; Core non-ownership of registry explicit; exact implementation details still deferred; requirement status matrix retained; no implementation/execution authorization added.
+
+### 52.3 Disposition and boundaries
+
+This is a documentation consistency correction, not a new owner decision, not a change to E6's approved scope, and not a promotion of any requirement. The C-L2-A…E proposal remains pending explicit owner disposition. Document Core remains OPEN: L1 NOT MET / L2 NOT MET / L3 NOT ASSESSABLE AS APPROVED SCOPE. Do not transition to Command & History.
+
+**Change boundary:** documentation-only. No application code, database schema, tests, CI, build, APK, migration, restore, runtime or device action was performed.
