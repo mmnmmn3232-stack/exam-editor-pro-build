@@ -535,3 +535,21 @@ The audit register §11 now consolidates the source-backed dependencies and shar
 The matrix is explicitly preliminary and is **not** an implementation order. It identifies seven recurring blockers: absent shared acceptance authority, absent command/history lifecycle, generic rather than typed content payloads, missing production AssetIds, narrow question-only page reflow, raster-only PDF output, and disconnected E3/E4/E5 authoring tools.
 
 The next step is requirements/decision reconciliation against the controlling owner-approved records, not immediate implementation. No grading/numbering design, code changes, test execution, Actions run, or APK build is authorized by this audit update.
+
+
+## Shared-system requirement-to-source audit update — 2026-11-30
+
+The five shared systems have moved beyond the preliminary gap inventory. The controlling audit register now contains a requirement-to-production-source trace, provisional L1/L2/L3 disposition, and a test-evidence ledger in §14.7–§14.11 of PHASE-2_SEVEN_ENGINE_FUNCTIONAL_AUDIT_REGISTER.md.
+
+**Source-audit results:**
+- Document Core: generic serialization exists; stable page/question entities, typed-content admission, central invariants and sole acceptance authority are not evidenced.
+- Command & History: no shared command dispatcher, reversible mutation model, Undo/Redo or common import/restore mutation path is evidenced.
+- Persistence: SQLite CRUD and narrow v1→v2 migration exist; accepted-state persistence, coordinated document/asset transactions, revision history and crash recovery are not evidenced.
+- Page Flow: local question measurement and question-only reflow exist; the builder emits one segment per question, oversized questions are rejected, and the editor path has a three-page cap.
+- PDF & Print: raster PDF creation and print hand-off exist; export forces A4, does not establish semantic/vector output or font parity, and has not been physically print-verified in this audit.
+
+**Level classification caution:** the shared-system section previously did not define independent L1/L2/L3 allocations. The new crosswalk uses the common audit vocabulary (minimum integrated foundation / complete foundational capability / production maturity and future readiness) and is explicitly provisional. Exact L3 acceptance criteria for each shared system remain a documentation gap, not an approved scope expansion.
+
+**Evidence discipline:** source and test files were inspected, but no tests, CI workflows, print jobs or APK builds were run in this update. Test source is recorded as authored, not passed.
+
+**Disposition:** all five shared systems remain OPEN. This update does not authorize implementation, migration, test execution or Phase 3 commencement. The next audit pass must reconcile remaining open specification items and inspect the full acceptance/fixture coverage for legacy migration, backup/restore failure paths, Page Flow boundaries and PDF output geometry.
