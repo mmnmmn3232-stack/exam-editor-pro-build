@@ -15,7 +15,7 @@ This proposal translates DC-ADM-001 into a reviewable technical contract for can
 
 It defines conceptual interfaces, data obligations, result semantics, failure handling, producer-path requirements, and testable evidence. It deliberately does not select a concrete Dart API, digest algorithm, database schema, transaction implementation, or asset-staging protocol where those choices require further source investigation or owner approval.
 
-**Approval boundary:** DC-ADM-001 approves the architectural principle and responsibility split. It does not automatically approve this detailed contract. This document is a proposal only. No implementation, schema change, migration, test execution, CI, build, APK, or runtime acceptance is authorized by it.
+**Approval boundary:** DC-ADM-001 approves the architectural principle and responsibility split. The project owner has separately approved DAC-DC-001 v0.1 as the engineering baseline for continued design work. This approval is limited to the documented design and does not authorize implementation, schema change, migration, test execution, CI, build, APK, or runtime acceptance.
 
 ## 2. Binding principles inherited from DC-ADM-001
 
@@ -423,7 +423,7 @@ The detailed contract should not be considered implementation-ready until all of
 
 ## 15. Proposed disposition
 
-**Contract design:** PROPOSED — READY FOR OWNER REVIEW, subject to the open questions above.  
+**Contract design:** OWNER-APPROVED ENGINEERING BASELINE — DESIGN ONLY; OPEN-DAC-01 and OPEN-DAC-02 resolved at design level, OPEN-DAC-03…07 remain open.  
 **DC-ADM-001:** remains APPROVED — ARCHITECTURAL PRINCIPLE.  
 **Detailed Document Admission Contract:** OWNER-APPROVED ENGINEERING BASELINE — DESIGN ONLY.  
 **Implementation authorization:** NOT GRANTED; approval is limited to design.  
