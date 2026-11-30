@@ -103,3 +103,68 @@ All candidates must render the same inputs and preserve the source unchanged thr
 Keep `flutter_math_fork` as the existing baseline. Compare it against `flutter_tex` using its non-WebView SVG route where practical, and `val_latex`/`val_latex_flutter` as the lightweight/new challenger. Do not select a winner yet. The shared corpus, runtime evidence, source preservation, offline/release checks, PDF comparison and license review are required before adoption.
 
 This research is chemistry-specific. It does not reopen Phase 1, introduce a production dependency, or begin implementation.
+
+
+## Current E5 redesign and technology-gate alignment — 2026-11-30
+
+**Controlling architecture:** The owner-approved current release-one E5 design is C1–C4/F1–F4, not the earlier six-domain C1–C6 design. The detailed contracts and acceptance suites are in the central functional audit register and its §8.14.9 final traceability closure.
+
+| Component | Current responsibility | Current acceptance specification |
+|---|---|---|
+| C1 | Chemical Editor / authoring orchestration inside the primary question editor | C1-T01…C1-T15 |
+| C2 | Formula Processor: typed formula model, parsing/editing, groups, subscripts/superscripts, ionic charges and source preservation | C2-T01…C2-T17 |
+| C3 | Equation Processor: typed reaction model, formula delegation to C2, separate parse/check/balance, coefficient-only balancing and teacher approval | C3-T01…C3-T20 |
+| C4 | Validation Engine: staged local validation, rule provenance, scientific status/severity and teacher-intent decisions | C4-T01…C4-T20 |
+
+### Scope correction: JSME
+
+JSME is a browser-based molecular-structure editor. Its molecule/atom/bond drawing workflow belongs to the separately governed L3-A molecular-structure extension, not the current F1–F4 release-one scope. Do not add JSME to the current E5 dependency set or use its absence to block F1–F4. Reconsider only after a separate L3-A approval.
+
+Reference: https://jsme-editor.github.io/
+
+### Renderer/editor candidate shortlist — no selection yet
+
+| Candidate | Why it remains in the PoC | Risks / verification gates |
+|---|---|---|
+| Existing `flutter_math_fork` 0.7.4 | Current project dependency and incumbent baseline | Chemistry/mhchem coverage is not established by math rendering alone; verify exact C2/C3 corpus and error behavior. |
+| `val_latex_flutter` with `val_latex` core | Pure Dart/native Flutter; advertises mhchem, RTL, source spans, diagnostics, selection and render-agnostic layout | Young package line; current published SDK requirement is Dart 3.9. Verify current release metadata, font licensing, actual chemistry coverage, source round-trip and app SDK policy before any dependency change. |
+| `flutter_tex` `Math2SVG` | MathJax-based candidate with a non-WebView SVG rendering route; useful comparison for chemistry notation | Verify Android support/release build, package dependency graph, local/offline assets, SVG measurement and output fidelity. |
+| `flutter_tex` `TeXView` | WebView challenger only if a specific requirement cannot be met natively | WebView lifecycle, offline packaging, bridge isolation, memory/latency and Android release behavior must be measured. Not the default path. |
+
+Current public references (reviewed 2026-11-30):
+- `flutter_math_fork`: https://pub.dev/packages/flutter_math_fork
+- `val_latex_flutter`: https://pub.dev/packages/val_latex_flutter
+- `val_latex`: https://pub.dev/packages/val_latex
+- `flutter_tex`: https://pub.dev/packages/flutter_tex
+
+The `val_latex` package advertises mhchem (`\\ce`, `\\pu`), RTL math, diagnostics for malformed input and a render-agnostic layout model; its published Flutter companion provides native Flutter widgets and a compatibility surface for `flutter_math_fork`. These are candidate claims to verify against our fixtures, not product acceptance evidence. The currently published line requires Dart 3.9, so do not silently change the app's minimum supported SDK. `flutter_tex` documents both `Math2SVG` and a WebView-based `TeXView`; evaluate these as separate rendering paths. Public package platform metadata does not by itself establish Android release compatibility.
+
+### Bounded E5 PoC — acceptance corpus
+
+Reuse and instantiate the approved C2/C3 acceptance suites rather than inventing a second chemistry test taxonomy. The PoC corpus must include:
+1. Element symbols, explicit/implicit count one, single/multi-digit subscripts.
+2. Nested parentheses/brackets and polyatomic groups.
+3. Positive/negative monovalent and multivalent charges; simultaneous subscript and superscript charge.
+4. State/isotope/hydrate cases only when confirmed by named textbook fixtures; otherwise unsupported-source preservation.
+5. Reactants/products, explicit coefficients, arrow variants, conditions and ionic equations.
+6. Supported redox examples only after curriculum mapping; do not infer universal redox coverage.
+7. Arabic RTL surrounding text, Latin symbols, numerals, punctuation and inline formula/equation baseline.
+8. Narrow/wide wrapping, long formulas/reactions, stable bounds and deterministic repeat rendering.
+9. Malformed, ambiguous and unsupported input with visible diagnostics and unchanged canonical source.
+
+### PoC exit evidence
+
+- Same versioned fixture set and source strings across candidates.
+- Parser/typed-model result is kept separate from the rendered projection.
+- Exact or explicitly specified source/semantic round-trip; no renderer becomes canonical.
+- Offline/airplane-mode operation after installation.
+- Android debug and release build plus interaction/lifecycle smoke test.
+- Stable dimensions/baseline and RTL/LTR behavior.
+- Preview/PDF comparison against approved semantic and visual fixtures.
+- Recoverable malformed/unsupported rendering; no source loss.
+- Dependency tree, SDK constraints, license/font notices, APK size, startup, memory and repeated-render measurements.
+- Written candidate disposition with evidence and reversibility plan.
+
+**Technology recommendation at this stage:** retain `flutter_math_fork` as the incumbent until measured evidence says otherwise; include `val_latex_flutter` as the strongest current pure-Dart chemistry/RTL challenger and `flutter_tex` Math2SVG as a separate comparison. Do not add a dependency or select WebView yet. If a native candidate passes the release-one corpus, close the mandatory E5 WebView evaluation as “WebView not required for E5 release one.” If not, isolate a WebView PoC to the specific failed requirement.
+
+**Phase boundary:** This is a Phase 2 technology/feasibility evaluation plan only. It does not implement F1–F4 or open Phase 3. Full chemistry feature implementation remains Phase 3 work after the required Phase 2, Phase 2.5 and monetization-ready architecture gates. Curriculum-source research continues in parallel once implementation begins; its evidence remains an L2 coverage gate, not a prerequisite to starting independent engineering work.
