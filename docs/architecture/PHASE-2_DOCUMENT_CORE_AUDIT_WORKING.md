@@ -4143,3 +4143,11 @@ The contract also records that current deserialization defaults and the absence 
 **Status:** DAC-DC-001 is PROPOSED FOR OWNER REVIEW, not approved for implementation. DC-ADM-001 remains approved as the architectural principle. No implementation, tests, CI, build, migration, or runtime verification was performed or authorized.
 
 **Document Core disposition unchanged:** OPEN; L1 NOT MET; L2 NOT MET; L3 NOT ASSESSABLE AS APPROVED SCOPE. C-L2-A…E remain APPROVED — SCOPE BOUNDARY ONLY and OPEN. No transition to Command & History.
+
+## DAC-DC-001 owner approval and technical decision update — 2026-11-30
+
+The project owner approved DAC-DC-001 v0.1 as an engineering baseline for continued design work only. OPEN-DAC-01 is resolved at design level: use a versioned document-specific canonical JSON representation (exam-document-c14n-v1), RFC 8785 canonical JSON rules, and SHA-256 over trusted canonical UTF-8 bytes; preserve list order and exact strings, cover all persisted semantic fields, reject non-finite numbers, and do not hash the current permissive persistence serialization as a substitute. OPEN-DAC-02 is resolved at design level: Persistence owns DocumentRevision = (generationId, sequence); creates establish a fresh generation at sequence 1, updates compare the expected pair and increment sequence atomically, and delete/recreate uses a new generation to prevent ABA/stale replay. Fingerprint and revision serve distinct purposes and both remain required.
+
+The current ExamDocument model has schemaVersion but no persisted revision contract; the current ExamDatabase.save performs replace semantics without an expected-revision comparison. These remain static source observations, not runtime findings. Physical schema, migration, implementation APIs, and tests are not approved or executed.
+
+OPEN-DAC-03, OPEN-DAC-04, OPEN-DAC-05, OPEN-DAC-06 and OPEN-DAC-07 remain OPEN. Document Core remains OPEN; L1/L2 are not met; no Command & History transition is authorized. No code, schema, migration, test, CI, build, APK, or runtime work was performed or authorized.
