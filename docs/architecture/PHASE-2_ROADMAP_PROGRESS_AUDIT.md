@@ -22,7 +22,7 @@ This audit corrects the sequence; it does not close any engine or claim that wri
 6. E6 — Assets Engine
 7. E7 — Exam & Question Engine
 
-PDF & Print is a critical shared output/integration system and must be researched and contracted. It is not silently dropped because it is not one of the original seven engines.
+PDF & Print is one of five mandatory shared-system audit tracks. The five shared systems are Document Core, Command & History, Persistence, Page Flow, and PDF & Print. They are architecture responsibilities spanning the seven engines, not additional engines. Each must have its own requirements, level boundaries where applicable, production-source trace, test-evidence ledger, dependencies and Phase 2 closure disposition. Their independent register is §14 of `PHASE-2_SEVEN_ENGINE_FUNCTIONAL_AUDIT_REGISTER.md`. They must not be omitted merely because they are not among the original seven engines.
 
 ### Page & Canvas is not Geometry
 
@@ -31,6 +31,18 @@ PDF & Print is a critical shared output/integration system and must be researche
 - They share rendering/coordinate infrastructure and interaction contracts but have distinct responsibilities. Neither should be merged into one engine.
 
 ## 3. Current research inventory (not completion status)
+
+### Shared-system audit track — mandatory and separate from the seven engines
+
+| Shared system | Current evidence status | Remaining Phase 2 work |
+|---|---|---|
+| Document Core | Basic generic serializable model found; no sole typed acceptance authority evidenced | Complete requirement-to-source trace, canonical invariants, stable IDs, typed adapters, migration and acceptance gates |
+| Command & History | No shared production command/undo-redo lifecycle evidenced | Trace all mutation entry points; specify dispatch, reversible commands, commit/cancel, import/restore and cross-engine integration |
+| Persistence | SQLite CRUD and narrow v1→v2 migration present | Specify accepted-state boundary, transactional document/assets lifecycle, versioned migrations, recovery and revision history |
+| Page Flow | Fixed question-oriented reflow; one segment per question | Complete flow/fragment contracts across E1/E2/E7/Core and test evidence mapping |
+| PDF & Print | Raster A4 export and print hand-off present | Complete canonical renderer, page geometry, text/vector, font, asset-resolution and print-fidelity contracts |
+
+This is a sixth audit track alongside the seven-engine reviews, not five new engines. Its current source findings are preliminary and do not constitute Phase 2 closure.
 
 | Engine/system | Research artifacts / baseline | Current status |
 |---|---|---|
