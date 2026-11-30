@@ -5808,3 +5808,51 @@ The four gaps identified in §48 have been dispositioned without reopening deep 
 | Authentic corpus | Closed by conservative claim boundary | Samples or explicit supported-version limit; REQ-DATA-005 verification |
 
 **Overall Document Core status is unchanged:** L1 **NOT MET** / L2 **NOT MET** / L3 **NOT ASSESSABLE AS APPROVED SCOPE**. The four roadmap ambiguities are now dispositioned; this does not mark Document Core complete. Documentation only; no code, schema, tests, CI, APK or runtime behavior was changed or executed.
+
+---
+
+# 50. Focused Document Core entity-ownership contradiction audit — 2026-11-30
+
+The first gap in §49.1 was reopened because the earlier “closed at ownership-map level” disposition did not reconcile several contradictory descriptions of the same entities and relations.
+
+## 50.1 Confirmed specification contradictions
+
+1. Working Document Core §16.1 depicts Logical Questions beneath Pages, while §§23–24 and E7 §15.5 describe document-scoped logical Questions that can span pages. Page-bound fragments, not semantic Questions, belong to Pages.
+2. E7 §15.4 assigns the question-to-asset relationship to E7, while the accepted E6 contract and §9 assign normalized owner-to-asset reference records, reference tracking and lifecycle authority to E6. The two statements must refer to different layers, not duplicate ownership of one record.
+3. “Element” is used for semantic content, typed payloads, visual placements and fragments without a consistent qualifier. This risks confusing E7 content-block identity, E2–E5 payload identity, E1 placement, Page Flow fragments and Core graph integrity.
+4. Grade semantics are E7-owned, but a separate Grade Record entity/ID is not yet an approved schema decision.
+
+## 50.2 Recommended normalized ownership
+
+| Concern | Semantic owner | Core boundary |
+|---|---|---|
+| Document, Page identity/membership/order | Document Core | Canonical graph and integrity |
+| Question/Part identity, hierarchy, semantic order, question content-block membership/order, grade meaning | E7 | Validate identity, relationships and accepted-state integrity; do not redefine E7 semantics |
+| E2–E5 typed payload meaning/identity | Corresponding domain engine | Admit typed envelope/version and cross-graph references |
+| Page coordinates, placement and visual interaction | E1 | Validate document-level geometry/reference invariants |
+| Page-bound fragmentation/reflow | Page Flow, coordinated with E1/E2/E7 | Validate fragment-to-owner and page references; never own semantic Question/Part identity |
+| AssetId, asset metadata/bytes, normalized owner-to-asset reference records and asset lifecycle | E6 | Validate consistency of document AssetId references; no duplicate Core registry |
+| Command/history, durable persistence, PDF/print | Their respective shared-system owners | Consume/coordinate Core-accepted state without becoming another acceptance authority |
+
+### 50.3 Required distinction for question images
+
+- E7 owns the semantic question-content block: question membership, order and placement intent.
+- E6 owns the AssetId and normalized asset-reference record used for lookup, reference accounting, retention and deletion safety.
+- Core validates consistency between the canonical document content reference and the E6-owned relation.
+- Persistence stores the respective owner records; it does not become their semantic authority.
+
+This preserves the existing owner-approved requirement for multiple interleaved images and teacher-controlled placement without assigning asset lifecycle to E7.
+
+## 50.4 Corrected conceptual relationship
+
+A Document contains a Page collection and a document-scoped E7 Question collection. Pages contain page-bound placements/fragments that reference semantic Questions/Parts. Questions own semantic Parts and ordered content blocks. Typed payload meaning remains with E2–E5; media references resolve through E6. Page Flow may regenerate fragments without changing semantic identity.
+
+This is a conceptual ownership map, not a physical schema or API decision.
+
+## 50.5 Explicitly deferred details
+
+ID formats/scopes, physical schema/nesting, Grade Record entity shape, fragment-ID persistence, ordering representation, revision/transaction protocol, and deletion/copy policies remain separate owner-contract decisions. They must not be inferred from this map.
+
+**Disposition:** the previous high-level owner map is directionally sound but was not sufficiently precise to close the gap. The contradiction audit and normalized recommendation are now recorded. **Gap 1 remains OPEN pending owner confirmation of the corrected conceptual relationship and the E7/E6 relation split.** Document Core remains **L1 NOT MET / L2 NOT MET / L3 NOT ASSESSABLE AS APPROVED SCOPE**.
+
+Documentation only; no application code, schema, tests, CI, APK or runtime behavior was changed or executed.
