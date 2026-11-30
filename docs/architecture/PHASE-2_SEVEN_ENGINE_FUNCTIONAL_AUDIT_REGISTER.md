@@ -4395,3 +4395,52 @@ The research note defines a broader C1-C3 validation suite and release gates, in
 **Open boundaries:** E5 owns chemistry semantics and reaction processing; E3 may provide math-rendering infrastructure but must not silently substitute generic TeX rendering for chemical semantics; E2 owns surrounding Arabic text/labels; E1 owns page interactions; Document Core/Command & History own versioned persistence and edits; PDF & Print consumes semantic chemistry output through a dedicated renderer adapter.
 
 This is a preliminary source audit only. It does not approve F1-F4 implementation, a renderer package, a schema migration or production changes.
+
+
+## 9.12 E6 production-source evidence reconciliation — 2026-11-30
+
+**Purpose:** Reconcile the already owner-approved E6 lifecycle/specification contract (§§9.11.9–9.11.12) with the actual production source on this branch. This is an implementation-evidence addendum, not a reopening or replacement of the approved E6 specification. No code, tests or builds were executed.
+
+### 9.12.1 Production evidence
+
+| Approved E6 concern | Current production evidence | Classification |
+|---|---|---|
+| Stable AssetId identity | `ExamElement.content` stores filesystem paths for images/backgrounds; `ExamSheetSettings.logoPath` stores a path. No stable asset ID or central registry exists in the production model. | **Not implemented** |
+| Managed copy for school logo | Gallery-selected logo is copied into app-owned `ProfessionalExamEditor/Branding/school_logo<extension>`. | **Partially present** — one dedicated branding path. |
+| Gallery/camera import for document images | The inspected `ImagePicker` call uses `ImageSource.gallery` only for the school logo. No production image-element gallery/camera insertion flow was found. | **Not implemented for page/question images** |
+| File import | `FilePicker` is used for PDF import and JSON backup import. | **Present for those workflows only**; not a general image-asset import contract. |
+| Asset metadata | No production registry records MIME type, byte length, dimensions, source, checksum, variants, ownership or references. | **Not implemented** |
+| Asset references in document | Page image and PDF-background elements store a path in generic `content`; logo path is stored separately in sheet settings. | **Legacy path references only** |
+| Backup portability | Backup export embeds image and PDF-background bytes as Base64 keyed by their paths and imports them into app-managed directories. Missing referenced page image files abort backup export. | **Partially present** — path-based backup mechanism, not the approved ID/manifest lifecycle. |
+| Embedded PDF project restore | PDF project payload restores path-keyed image/background bytes into a generated `RestoredAssets` directory; logo is handled separately. | **Partially present** — legacy compatibility behavior. |
+| Missing/corrupt asset handling | Backup detects missing files for referenced page images; rendering shows a broken-image fallback. No central resolver, typed missing-reference state or repair workflow was found. | **Partial** |
+| Crop/resize/rotate/flip and derived variants | No integrated image editing/variant lifecycle was found in the production editor path. | **Not implemented / not evidenced** |
+| Deletion/reference-count/reconciliation | No central asset ownership graph, reference count, safe shared-asset deletion or orphan reconciliation was found. | **Not implemented / not evidenced** |
+| Retention/security lifecycle | The approved E6 contract contains explicit retention and safe lifecycle requirements; the inspected production path does not show the full governed retention/reconciliation/security service. | **Not implemented / not evidenced** |
+
+### 9.12.2 PoC evidence — separate from production
+
+`test/engine_poc/assets_registry_poc_test.dart` defines a research-only `PoCAssetRecord` with ID, filename, MIME type and bytes, plus a small in-memory registry that rejects duplicate IDs, resolves known IDs and returns null for unknown IDs. Authored tests cover ID/byte round-trip, duplicate-ID rejection and unknown-reference behavior.
+
+The PoC source explicitly states that it is not the production asset schema. It does not yet demonstrate filesystem-managed lifecycle, import from camera/gallery/files, image transformations, variant provenance, durable registry persistence, reference ownership, deletion/garbage collection, 30-day retention, transactional restore, or PDF integration. Its tests were not executed in this audit.
+
+### 9.12.3 Approved contract versus current implementation
+
+The E6 functional/specification audit and L1/L2/L3 allocation are already **CLOSED at specification level** by §9.11.12. This source review does not reopen that approval. It establishes that the current production app remains on the legacy path-based asset mechanism and does not yet implement the approved stable-ID lifecycle.
+
+The approved binding safeguards remain controlling:
+- L1 must demonstrate a real backup/restore round-trip, not merely an in-memory registry.
+- L2 image editing must stay within the explicitly approved product scope.
+- PDF-derived resources must avoid unnecessary duplicate storage while preserving the approved recovery/portability behavior.
+
+### 9.12.4 E6 disposition
+
+**Confirmed present:** app-managed copy of the school logo; path-based rendering of existing image/background elements; path-keyed Base64 backup and embedded-project restore; and a research-only stable-ID registry PoC.
+
+**Partially present:** managed storage for branding, backup portability and basic missing-image fallback.
+
+**Not implemented / not evidenced:** production AssetIds, central registry/resolver, general image import into page/question content, camera support, metadata/variant pipeline, crop/rotate/flip lifecycle, reference ownership/deletion safety, orphan reconciliation, retention enforcement, and complete restore-integrity guarantees.
+
+**Boundary reminder:** E6 owns asset identity, payload, managed storage and lifecycle. E1 owns placement/selection/transform interaction; E7 owns question composition/semantics; Document Core owns acceptance of references; Command & History owns reversible reference changes; Persistence owns durable registry/document storage; PDF & Print consumes resolved assets and controls output embedding.
+
+This source evidence does not authorize production implementation or schema migration and does not change the specification-level closure status.
