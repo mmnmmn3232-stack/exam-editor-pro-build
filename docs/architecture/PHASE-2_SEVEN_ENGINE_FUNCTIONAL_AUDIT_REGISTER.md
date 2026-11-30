@@ -3235,3 +3235,16 @@ This entry completes the remaining document-level reconciliation required by the
 **Current E5 disposition:** **CLOSED — specification/functional audit only (2026-11-30).** This closure is not production implementation, L2 curriculum coverage acceptance, executable-test completion, CI/device/PDF/print acceptance or release readiness.
 
 **Transition hold:** Although the E5 specification audit is now recorded closed, no next-engine transition is automatic. E6 remains parked. The user must explicitly confirm E5 closure and authorize moving to E6. No implementation, Phase 2.5 or Phase 3 work is authorized by this record.
+
+
+#### 8.14.13 Formal closure declaration and independent evidence register — 2026-11-30
+
+**Formal declaration:** E5 functional/specification audit is **CLOSED** as of 2026-11-30, within the boundaries stated in §8.14.9 and §8.14.12. The declaration closes the functional audit only; it does not close production implementation, executable acceptance, curriculum coverage, device, PDF/print, performance or release gates.
+
+The detailed evidence inventory, verified renderer PoC CI/build/artifact records, evidence-admission rules and remaining gate ledger are maintained in the independent document:
+
+[`E5_FUNCTIONAL_AUDIT_CLOSURE_AND_EVIDENCE_REGISTER.md`](E5_FUNCTIONAL_AUDIT_CLOSURE_AND_EVIDENCE_REGISTER.md)
+
+That independent register is the operational index for evidence and remaining gates. It does not supersede the E5 scope/specification decisions in §8.0 or the controlling audit disposition in §§8.14.9–8.14.12.
+
+**Transition hold remains unchanged:** E6 is PARKED/INACTIVE/NOT OWNER-APPROVED. This formal closure declaration does not authorize E6, Phase 2.5, Phase 3, or production implementation. Any such transition requires separate explicit user authorization.
