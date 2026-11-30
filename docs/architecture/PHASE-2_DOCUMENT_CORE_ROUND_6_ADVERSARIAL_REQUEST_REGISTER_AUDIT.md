@@ -6,7 +6,7 @@
 **Branch:** `phase-2-engine-map`  
 **Audited artifact:** `PHASE-2_DOCUMENT_CORE_ROUND_5_OWNER_EVIDENCE_REQUEST_REGISTER.md`  
 **Audit basis:** Current Seven-Engine Functional Audit Register; Round 4 Independent Evidence and Acceptance Review; DIR-DC-001 v0.1; DAC-DC-001 v0.1; owner-approved E5/E6/E7 and project lifecycle decisions.  
-**Disposition:** Round 5 requests are corrected and frozen as a documentation artifact. They remain **PREPARED — NOT ISSUED**. No external messages/issues were sent or created. No code, schema, tests, CI, build, migration, DB operation, backup/restore, runtime/device, PDF or print verification was performed or authorized.
+**Disposition:** Round 5 requests are corrected and frozen as a documentation artifact: 12 are READY — PREPARED and OER-CH-01 is READY WITH PHASE HOLD — PREPARED. All remain NOT ISSUED. No external messages/issues were sent or created. No code, schema, tests, CI, build, migration, DB operation, backup/restore, runtime/device, PDF or print verification was performed or authorized.
 
 ## 1. Review question and method
 
