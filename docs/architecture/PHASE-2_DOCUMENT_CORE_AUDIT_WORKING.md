@@ -1898,3 +1898,105 @@ The canonical wording is now available, so the previous “source text required 
 The source-text blocker for REQ-LEGACY-001…004 is closed by recovering the official v1.2 source. The initial omission of REQ-DATA-006 is corrected in §3 and traced here. The remaining blockers are no longer missing requirement text; they are evidence and scope boundaries: complete whole-app legacy function traceability, requirement-to-source/test mapping, authentic legacy database/backup samples, grade-owner migration evidence, owner decisions in §§23.4/25.4, and owner approval of L3.
 
 **Document Core remains OPEN.** L1 and L2 remain NOT MET; L3 remains NOT ASSESSABLE AS APPROVED SCOPE. No owner policy was decided here. No application code, tests, CI, schema, APK or runtime operation was changed or executed.
+
+
+---
+
+## 28. L1/L2 criteria reconciliation against E1–E7 and shared-system ownership (2026-11-30)
+
+**Status:** Crosswalk-level consistency review; findings and boundary clarifications only. This section does not approve the proposed DC-L1/DC-L2 expansion, alter release scope, close any engine audit, or authorize implementation. The review compares §26 criterion IDs with the current seven-engine register, especially §§1–3, 4–15 and 14.7–14.9. It is not a fresh exhaustive source audit of every E1–E7 implementation path.
+
+### 28.1 Review method and controlling distinction
+
+Each Core criterion was checked for: (a) a recognizable architectural or requirement basis, (b) the actual domain owner, (c) the Core responsibility that remains after ownership is separated, (d) whether the acceptance case tests that Core responsibility or accidentally tests another system's implementation, and (e) whether the status is source evidence, a specification, or an executed result.
+
+The governing split is:
+
+- **Domain/engine owner:** defines and produces valid domain data and domain-specific semantics.
+- **Shared-system owner:** performs its shared function (commands/history, persistence, page flow, or output).
+- **Document Core:** validates document-level envelope, identity, relationship and cross-reference integrity; accepts or rejects the complete candidate state.
+- **Acceptance evidence:** proves the end-to-end contract across owners. It must not be misreported as proof that Core alone implements every dependent function.
+
+### 28.2 L1 criterion-by-criterion ownership reconciliation
+
+| Core criterion | Architectural basis / owner | Core's proper acceptance responsibility | Review result |
+|---|---|---|---|
+| DC-L1-01 Canonical root document envelope | Document Core; REQ-DATA-001 is still PROPOSED in the current register | One canonical root representation and document-scoped metadata | **Retain.** Treat the precise schema as a contract to approve, not as an already approved schema. |
+| DC-L1-02 Minimum stable identity | Core owns Document/Page/Element identity rules; E1 consumes page/element identity; E7 owns logical Question/Part identity; E6 owns Asset IDs | Enforce declared identity types, uniqueness scopes and valid references without inventing engine identities | **Retain with boundary clarification.** The phrase “minimum stable identity” spans owners; Core enforces the cross-document contract, while each domain owner defines its entity identity. |
+| DC-L1-03 Canonical construction/deserialization boundary | Core; Persistence supplies loaded records; import adapters supply candidates | Route new/open/deserialized candidates through one admission path before canonical activation | **Retain.** Persistence loading is not itself Core admission. |
+| DC-L1-04 Sole mutation acceptance | Core authority rule in §2.3 and register §1.9; Command & History coordinates mutations | One final validate/accept/reject decision for every mutation source | **Retain as a Core invariant.** Command dispatch and undo/redo remain Command & History responsibilities. |
+| DC-L1-05 Minimum invariant catalogue | Core, with domain validators supplied by E1–E7 | Validate envelope, identity, membership and cross-reference invariants; invoke/consume domain validation without duplicating domain semantics | **Retain with scope clarification.** Geometry validity, typed-domain validity and asset resolution need owner-defined contracts; Core must not invent their detailed rules. |
+| DC-L1-06 Safe typed-content admission | E1–E7 define payloads; Core defines the enclosing document admission contract | Verify discriminator/version/envelope consistency and safe unknown-payload handling | **Retain.** Payload schemas belong to engines, not to Core. |
+| DC-L1-07 Coordinate compatibility baseline | E1 owns page-space/interaction frame; Page Flow consumes geometry; PDF & Print owns output page mapping; Persistence/legacy adapter preserve stored values | Enforce a single declared coordinate contract and reject unsafe reinterpretation | **Retain but mark cross-system.** Core can enforce the chosen contract; it cannot choose units/origin/axes unilaterally. |
+| DC-L1-08 Deterministic serialization | Core model contract; Persistence stores bytes/rows; engines serialize their typed payloads | Ensure accepted document representation has deterministic, versioned round-trip semantics | **Retain with boundary clarification.** Deterministic bytes/order and payload serialization details need explicit contract; database CRUD alone does not prove them. |
+| DC-L1-09 Version separation | Core owns document-schema version; Persistence owns database-schema version | Select the correct document compatibility path independently of SQLite migration | **Retain.** This is a necessary separation, not duplicate migration ownership. |
+| DC-L1-10 Persistence hand-off | Core produces accepted snapshot; Persistence commits it | Prevent persistence of unaccepted candidates and define commit-failure outcome | **Retain as shared acceptance gate.** Persistence owns durable commit/rollback mechanics. |
+| DC-L1-11 Minimum asset-reference safety | E6 owns AssetId, bytes, registry and physical lifecycle; Core owns document references | Validate reference shape/ownership status and preserve unresolved references according to approved policy | **Retain but narrow.** Core must not resolve files, stage bytes or own asset lifecycle. |
+| DC-L1-12 Minimum compatibility preservation | Core plus legacy adapters and Persistence; REQ-DATA-005 is APPROVED + VERIFY | Preserve or explicitly reject unknown/unmapped values; prohibit silent coercion/reinterpretation | **Retain.** Authentic legacy fixtures remain an evidence dependency, not a Core-only task. |
+| DC-L1-13 Acceptance/rejection observability | Core defines structured result; callers/Command & History consume it | Return deterministic accepted/rejected outcome and preserve prior accepted state on rejection | **Retain.** UI presentation and diagnostic logging are caller/shared-service concerns. |
+| DC-L1-14 Minimum evidence | All relevant owners; Core acceptance suite integrates Persistence and mutation callers | Prove positive/negative admission, serialization, save/reopen and bypass prevention | **Retain as an exit gate, not a standalone Core feature.** Tests must be authored and executed; current §26 test IDs are specifications only. |
+
+**L1 result:** no criterion should be removed merely because it depends on another system. The correction needed is ownership precision: Core is the final document-state authority, not the implementation owner of E1 geometry, E6 assets, E7 question semantics, Command & History, Persistence or Page Flow.
+
+### 28.3 L2 criterion-by-criterion ownership reconciliation
+
+| Core criterion | Primary owner(s) and dependency | Core's proper acceptance responsibility | Review result |
+|---|---|---|---|
+| DC-L2-01 Complete typed domain envelopes | E1–E7 define versioned payload contracts; Core owns document envelope admission | Admit only structurally valid, versioned domain envelopes and preserve domain ownership | **Retain.** “Complete” must be limited to approved release scope; it must not imply every conceivable engine feature. |
+| DC-L2-02 Stable Page identity/order | Core owns canonical page identity and logical order; E1 owns scene presentation; Page Flow owns page assignment/reflow | Preserve page identity and authoritative order independent of render position/index | **Retain.** Array index and visual placement are projections, not identity. |
+| DC-L2-03 Stable logical Question identity | E7 owns Question identity/semantics; Core enforces document-level uniqueness and references | Preserve stable Question references across page/layout changes | **Retain with owner correction.** Core must not define the question domain in place of E7. |
+| DC-L2-04 Logical Part hierarchy | E7 owns semantic Question/Part distinction and parent-child rules; E2/E1 may create visual fragments | Validate declared parent/owner relationships; do not infer semantic parts from formatting fragments | **Retain, dependency-gated.** E7's question-type contract must settle the semantic boundary first. |
+| DC-L2-05 Fragment ownership and continuity | Page Flow produces fragment/page assignments; E1 presents them; E2–E7 provide domain content; Core accepts the resulting graph | Verify each fragment has one valid semantic owner and valid page relationship | **Retain.** Fragment generation is not a Core algorithm. |
+| DC-L2-06 Explicit semantic ordering | Core owns canonical page order; E7 owns question/part order; E1 owns z-order; Page Flow owns layout placement | Validate separate order domains and prevent coordinates/display numbering from becoming semantic order | **Retain with terminology separation.** Visual z-order is not question order. |
+| DC-L2-07 Cross-domain reference integrity | Core; domain owners define reference semantics; E6/E7 are key dependencies | Validate graph closure and ownership consistency across accepted document content | **Retain.** Domain-specific correctness remains with the owning engine. |
+| DC-L2-08 E6 AssetId integration | E6 owns AssetId registry, bytes, metadata, variants and lifecycle; Core owns references | Validate document references against E6's declared reference/availability contract | **Retain.** Asset lifecycle must not be duplicated in Core. |
+| DC-L2-09 Question/Part grade ownership | E7 owns grading modes, mark semantics and totals; Core owns accepted identity/reference integrity; Persistence stores accepted records | Ensure grade records refer to stable semantic owners and remain internally consistent through accepted mutations | **Retain with dependency correction.** Core does not calculate or design grading policy; the approved E7 integer-only/optional grading contract governs. |
+| DC-L2-10 Import/restore/duplicate operation contracts | Core defines document-state outcomes; Command & History coordinates logical operation; Persistence handles commit; E6 handles assets; E7 defines question/grade copy semantics | Require each operation to produce a valid candidate with explicit identity/reference semantics | **Retain, but policy remains open.** §23.4 decisions cannot be treated as settled by this criterion. |
+| DC-L2-11 Reference remapping | Import/duplicate coordinator with Core graph validation; E6/E7 provide domain-specific reference maps | Verify complete mapping and absence of stale/colliding internal references before acceptance | **Retain.** Core validates mapping completeness; it need not own every ID generator. |
+| DC-L2-12 Versioned document migrations | Core owns document migration contract/adapters; Persistence owns database migration and transaction mechanics; engines own payload migrations | Ensure document-version transitions are explicit, safe and non-destructive | **Retain with split ownership.** Do not conflate SQLite migrations with document/payload migrations. |
+| DC-L2-13 Authentic legacy compatibility | Core + legacy adapters + Persistence + E6/E7 semantics | Accept only mappings supported by evidence; preserve or reject ambiguous values without guessing | **Retain as a cross-system gate.** Authentic data corpus is still absent in the recorded evidence. |
+| DC-L2-14 Snapshot isolation | Core defines accepted snapshot immutability; Command & History and Persistence consume snapshots | Prevent caller mutation from changing already accepted state | **Retain.** Persistence transaction isolation is related but not equivalent to in-memory snapshot isolation. |
+| DC-L2-15 Atomic mutation coordination | Command & History coordinates; Core accepts; Persistence commits; E6 stages/retains assets | Define one logical candidate and a recoverable accepted-state outcome across participants | **Retain as integration criterion.** Core must not claim ownership of the distributed transaction mechanism. |
+| DC-L2-16 Reflow integration | Page Flow computes assignments/fragments; E1–E7 supply geometry/measurements/semantics; Core accepts result | Validate semantic identity and graph integrity after reflow | **Retain.** Reflow algorithm and measurements are not Core responsibilities. |
+| DC-L2-17 Restore and recovery integrity | Persistence + E6 + Command & History + Core; import adapters | Accept only a complete valid restored graph and preserve prior accepted state on failure | **Retain as cross-system gate.** File staging/rollback belongs to E6/Persistence coordination. |
+| DC-L2-18 Delete/retention integrity | E7 owns Question/Part semantics; E6 asset lifecycle; Command & History retention; Core validates graph | Reject orphaned or silently reassigned references under approved deletion policy | **Retain, policy-blocked.** Hard/soft delete, tombstones and retention are unresolved owner decisions. |
+| DC-L2-19 PDF/output consistency | PDF & Print owns output; E2–E7 provide semantic content; E6 resolves assets; Core supplies accepted snapshot | Ensure output consumes the accepted canonical state and its stable relationships | **Retain as end-to-end criterion.** Core does not render PDF or guarantee printer fidelity itself. |
+| DC-L2-20 Full release-scope acceptance evidence | All seven engines and shared systems | Verify integrated lifecycle outcomes and cross-owner invariants | **Retain as a program-level exit gate.** It is not a Core-only test suite and cannot close while engine specifications/evidence remain open. |
+
+**L2 result:** the 20 criteria form a coherent cross-system acceptance envelope, but they are not 20 capabilities implemented by Document Core alone. Their ownership must be read as “Core contract plus named producer/consumer owners.” L2 must remain **NOT MET** until the approved scope, owner contracts and end-to-end evidence are complete.
+
+### 28.4 Acceptance-test boundary corrections
+
+The §26 test specifications remain useful, with these ownership interpretations:
+
+- **DC-L1-T05/T06/T11:** test Core rejection/preservation behavior against geometry, typed payload and asset-reference contracts supplied by the relevant owners. They do not test E1's gesture behavior, E6's file registry implementation or each engine's full semantic validator.
+- **DC-L1-T07/T09/T10/T12:** test Core serialization/version hand-off together with Persistence; database save/reopen or SQLite migration alone is insufficient.
+- **DC-L1-T08:** test architectural bypass prevention across editor, import, restore and command entry points; this is an integration property.
+- **DC-L2-T01…T05:** E7 owns question/part semantics; Page Flow owns fragment assignment; Core checks identity and relationship preservation.
+- **DC-L2-T06:** E6 owns AssetIds and bytes; E7 owns the ordered question-content relation; E1 owns generic placement interaction. Core checks accepted references and relation integrity, not image picking/drag UI.
+- **DC-L2-T07…T09/T19:** E7 owns grading semantics and migration meaning; Core checks stable owner links and non-lossy admission. No numeric conversion or positional reassociation may be inferred from legacy side labels.
+- **DC-L2-T10…T12/T16/T17:** these are cross-system lifecycle tests involving Core, Command & History, Persistence, E6 and E7; they require explicit owner policies before expected outcomes can be finalized.
+- **DC-L2-T13/T14:** migration fixtures and idempotence must cover authentic supported source versions; synthetic fixtures alone cannot close this gate.
+- **DC-L2-T18:** PDF & Print owns rendering/output assertions; Core contributes the accepted semantic snapshot and relationship invariants.
+- **DC-L2-T20:** stale/conflicting mutation rejection is a shared command/Core integration contract.
+
+None of these test specifications is reclassified as authored or executed by this reconciliation.
+
+### 28.5 Gaps, overlaps and disposition
+
+1. **No demonstrated missing Core invariant was found in the §26 L1/L2 list at crosswalk level.** The criteria cover root state, identity, admission, validation, serialization/versioning, references, snapshot isolation and lifecycle acceptance.
+2. **Several criteria are cross-system gates rather than Core-exclusive capabilities.** This is intentional if ownership is explicit; it becomes misleading only if the roadmap assigns their entire implementation to Core.
+3. **Potential duplication is resolved by owner split, not deletion:** Core document-version migration versus Persistence database migration; Core identity/reference validation versus E6/E7 identity generation/semantics; Core acceptance versus Command & History dispatch; Core fragment-graph validation versus Page Flow generation; Core accepted snapshot versus PDF rendering.
+4. **Scope risk remains:** “all approved release-one domains” in DC-L2-01 and “full release-scope” in DC-L2-20 must be traced to the current owner-approved Phase 2/release-one baseline. The presence of an engine section or a proposed L1/L2 table is not, by itself, approval to implement every listed capability in the current phase.
+5. **L1/L2 status remains unchanged:** L1 NOT MET; L2 NOT MET. L3 remains NOT ASSESSABLE AS APPROVED SCOPE. No criterion is promoted to owner-approved solely by this audit.
+6. **Cross-engine audit completion is not claimed.** This pass reconciles Core criterion ownership against the register's recorded crosswalk and relevant engine boundary specifications. It does not complete every REQ-to-source-to-test trace for E1–E7 or independently revalidate every engine implementation.
+
+### 28.6 Required follow-up before consolidation
+
+- Carry the ownership clarifications above into the final Core contract only after the relevant engine owners' payload and identity contracts are reconciled.
+- Trace each L1/L2 criterion to exact current production source paths and authored tests; distinguish authored from executed evidence.
+- Reconcile the phrase “approved release-one scope” against the controlling owner decisions and Phase 2 boundary, especially for cross-page movement/reflow, question/part lifecycle, assets, grading, restore/duplicate and semantic PDF output.
+- Resolve the still-open owner policies in §23.4 before freezing lifecycle acceptance expectations.
+- Keep L3 outside mandatory acceptance until its scope is explicitly approved.
+
+**Round disposition:** L1/L2 framework is structurally coherent as a provisional cross-system acceptance framework after ownership clarification. It is not yet a fully traced, owner-approved Core contract. No source code, schema, tests, CI workflow or APK was modified or executed in this round.
