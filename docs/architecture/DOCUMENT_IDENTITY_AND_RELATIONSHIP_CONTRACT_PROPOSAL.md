@@ -166,3 +166,19 @@ Owner approval freezes design policy only. Physical schema, APIs, migration, cod
 ## 13. Disposition
 
 Document Core remains OPEN; L1/L2 NOT MET; L3 NOT ASSESSABLE AS APPROVED SCOPE. C-L2-B remains OPEN. No transition to Command & History.
+
+
+## 12.1 Recommended owner defaults for efficient disposition
+
+To avoid leaving the owner with an unprioritized list of alternatives, the engineering recommendation is:
+
+1. **ID scopes:** approve the §5 scopes as written: Document ID application-wide; Core Page IDs and E7 Question/Part/Content Block IDs unique within the owning Document (Parts still carry explicit parent IDs); E6 Asset IDs in the E6 namespace; fragment/placement IDs under E1/Page Flow. All opaque and owner-issued. This gives deterministic document-graph validation without imposing a global registry for every domain object.
+2. **Order:** approve explicit persisted order for Pages, Questions, Parts and content blocks. Defer the physical rank/position algorithm and manual-reorder UI decision.
+3. **Grade representation:** for release-one, prefer one optional typed integer mark owned directly by its Question or Part, rather than a separate Grade Record entity/ID, unless E7 demonstrates a concrete independent lifecycle/audit need. A question uses either its own aggregate mark or the sum of its marked Parts under an explicit grading mode; do not count both simultaneously by default. Keep marks optional, integer-only and non-negative.
+4. **Copy/import values:** duplicate a Question/document with its mark allocations copied as initial assessment-design values, but issue new Question/Part IDs and never share grade-record identity. For import into an existing document, preserve marks only when source owner mapping is unambiguous; otherwise preserve source values for review rather than guessing. This concerns marks assigned to exam questions, not learner result records.
+5. **Same-ID restore conflict:** offer explicit replace-existing or recover-as-independent-copy. Do not silently overwrite, merge or create a second record with the same ID.
+6. **Deletion:** delete a semantic Question/Part and its owned mark/content relationships through one accepted mutation; retain the prior accepted state through the approved history/undo mechanism. Do not introduce permanent tombstones unless a demonstrated cross-reference/retention requirement needs them. Deleting a Page removes its placements; if it would leave a Question without any valid placement, require an explicit move, retain-orphan or delete decision rather than silently deleting the semantic Question.
+7. **Provenance:** require source Document ID (when present), operation ID, origin/source kind, timestamp and mapping/compatibility version for restore/import/duplicate operations. This is recommended audit metadata, not a substitute for source authenticity.
+8. **Operation scope:** keep current backup restore and embedded-project replace-content semantics distinct. Append/insert and duplicate/import-as-new may be specified as safe operation contracts, but their UI/product availability remains separately approved.
+
+These are recommendations for owner approval, not decisions made by the audit. E6 retains final authority over asset sharing/copy and lifecycle; E7 retains final authority over grading semantics and Question/Part contracts.
