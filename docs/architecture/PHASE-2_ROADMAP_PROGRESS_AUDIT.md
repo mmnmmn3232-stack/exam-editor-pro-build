@@ -629,3 +629,12 @@ Round 3 consolidated C-L2-A…E evidence requirements and reviewed the active pr
 **Next dependency:** obtain owner-specific contracts/attestations and authentic historical samples; close the evidence gaps only when the exact source/contract/run evidence is available. No transition to Command & History before formal Document Core closure.
 
 **Change boundary:** documentation/review only. No code, tests, CI, builds, APK, migrations, database writes, backup/restore operations or runtime/device validation were performed or authorized.
+
+
+## Update — Round 4 independent evidence authority review (2026-11-30)
+
+The Round 4 review is recorded in `PHASE-2_DOCUMENT_CORE_ROUND_4_INDEPENDENT_EVIDENCE_REVIEW.md`. It establishes that domain owners must produce and attest evidence for their own rules/resources/lifecycle; Document Core validates applicability and candidate-bound integration and alone issues the final admission decision; Persistence separately proves the exact admitted candidate was durably committed; and the project owner accepts the integrated closure package.
+
+The review reconciles stale PENDING snapshots in governance records with the later explicit owner approval of C-L2-A…E as scope boundary only, and distinguishes `DAC-DC-001` design decisions, `DAC-CASE-01…32` evidence cases and `OPEN-DAC-0x` unresolved technical decisions.
+
+**Disposition unchanged:** C-L2-A…E APPROVED — SCOPE BOUNDARY ONLY, all OPEN. Document Core OPEN; L1/L2 NOT MET; L3 NOT ASSESSABLE AS APPROVED SCOPE. No Command & History transition. Documentation/review only; no implementation or verification execution.
