@@ -6502,3 +6502,18 @@ E7's four evidence questions are reconciled to the inspected production source, 
 **Gap 3 disposition: CLOSED at roadmap evidence-classification level only.** L1 remains NOT MET; L2 remains NOT MET; L3 remains NOT ASSESSABLE AS APPROVED SCOPE. No test was run or newly marked passed. No implementation or acceptance gate was waived.
 
 **Boundary:** documentation-only. No application code, schema, tests, CI, APK or runtime/device behavior was changed or executed.
+
+
+## 27. Document Core Gap 4 — historical compatibility boundary revalidation (2026-11-30)
+
+**Detailed record:** [PHASE-2_DOCUMENT_CORE_AUDIT_WORKING.md §48](PHASE-2_DOCUMENT_CORE_AUDIT_WORKING.md).
+
+- §43.4's conservative claim rule is sound and is reaffirmed: no broad historical compatibility claim; REQ-DATA-005 remains APPROVED + VERIFY.
+- The inspected active source identifies SQLite DB schema version 2 and one explicit v1→v2 migration (adding `grade`), plus document schema marker/default 1. These are source observations, not a certified historical support range.
+- `test/fixtures/legacy_documents/README.md` explicitly describes its four inputs as synthetic, source-shaped model regression fixtures. Placeholder asset paths and model round-trips do not prove authentic SQLite DB, importer, backup-package or external-asset compatibility.
+- No provenance-backed catalogue of supported historical app releases, DB schemas, document JSON versions or backup/container revisions is established in the inspected evidence.
+- Distinguish observed source markers, synthetic regression shapes and authentic supported historical formats. Only the first two are evidenced; do not label them as certified compatibility.
+- **Gap 4 disposition: ROADMAP DECISION CLOSED BY CONSERVATIVE CLAIM LIMITATION; HISTORICAL COMPATIBILITY VERIFICATION OPEN.** No exact supported historical range may be claimed until authentic samples are verified or the owner explicitly approves a narrower boundary excluding unverified history.
+- No samples were requested from the owner in this round; no tests, migrations, CI, builds, backup/restore operations or code changes were performed.
+
+**Core status unchanged:** L1 NOT MET; L2 NOT MET; L3 NOT ASSESSABLE AS APPROVED SCOPE. This closes only the roadmap decision ambiguity, not REQ-DATA-005 verification or Document Core.
