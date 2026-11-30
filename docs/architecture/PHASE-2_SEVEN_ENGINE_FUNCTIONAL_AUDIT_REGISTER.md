@@ -4444,3 +4444,81 @@ The approved binding safeguards remain controlling:
 **Boundary reminder:** E6 owns asset identity, payload, managed storage and lifecycle. E1 owns placement/selection/transform interaction; E7 owns question composition/semantics; Document Core owns acceptance of references; Command & History owns reversible reference changes; Persistence owns durable registry/document storage; PDF & Print consumes resolved assets and controls output embedding.
 
 This source evidence does not authorize production implementation or schema migration and does not change the specification-level closure status.
+
+
+# 10. Shared-system production-source audit — Document Core, Command & History, Persistence, Page Flow, PDF & Print (2026-11-30)
+
+**Purpose:** Record cross-engine integration facts that affect the seven engine findings. These shared systems are not extra engines. This is a static source review; no runtime tests, CI, print jobs or PDF visual comparisons were executed.
+
+## 10.1 Document Core
+
+| Required responsibility | Current source evidence | Classification |
+|---|---|---|
+| Canonical document/page/element model | `ExamDocument`, `ExamPage`, `ExamElement` provide a basic generic document model. | **Partially present** |
+| Typed domain content | `ExamElement.type` and `content` are generic string fields; specialized math, chemistry, geometry, images and questions are not represented through dedicated typed payloads in the canonical model. | **Not implemented** |
+| Sole acceptance authority | Editor changes are applied through local state and saved; home creation, legacy import and backup restore also save directly. No shared Core acceptance service is present in inspected production paths. | **Not implemented / not evidenced** |
+| Document-wide invariant validation | No central validation boundary for IDs, page bounds, typed references, cross-engine relationships or question/page-flow invariants was found. | **Not implemented / not evidenced** |
+| Versioned migration adapters | Document schema version is persisted, but the inspected model primarily reads/writes current generic JSON; database v1→v2 migration adds only the `grade` column. | **Partial version metadata; no full domain migration layer evidenced** |
+| Atomic document + asset acceptance | No transaction boundary coordinating document state and related asset writes/references was found in the inspected flows. | **Not implemented / not evidenced** |
+
+**Finding:** A serializable document model exists, but it is not yet the approved Document Core authority. Generic serialization and direct database persistence must not be mistaken for canonical validation/acceptance.
+
+## 10.2 Command & History
+
+- The inspected editor mutates local page/document state using `setState`, then calls `_save()` or a direct database save.
+- No production command model, command dispatcher, reversible mutation record, undo/redo stack, command coalescing or shared mutation gateway was found in the tracked source tree reviewed.
+- Legacy import and backup restore independently call `ExamDatabase.instance.save()`; these flows do not demonstrate a shared command/acceptance hand-off.
+
+**Classification:** **Not implemented / not evidenced in production.** This is a cross-cutting architecture gap, not an E1-only omission. E1–E7 interactions, imports, restore and other mutation sources need a common command lifecycle while Document Core remains the sole acceptance authority.
+
+## 10.3 Persistence
+
+| Capability | Current source evidence | Classification |
+|---|---|---|
+| Durable local storage | SQLite via `sqflite`, table `exams`. | **Present** |
+| Document retrieval | Query all rows ordered by `created_at`, deserialize to `ExamDocument`. | **Present for current schema** |
+| Schema migration | Database version 2; upgrade from v1 adds `grade` column. | **Present but narrow** |
+| Save semantics | `insert` with `ConflictAlgorithm.replace`. | **Present; replace-style write** |
+| Transactional multi-resource lifecycle | No coordinated transaction with asset registry, document acceptance or history was found. | **Not implemented / not evidenced** |
+| Revision history/recovery | No accepted revision journal, autosave snapshot history or crash-recovery protocol was found in the inspected database service. | **Not implemented / not evidenced** |
+
+Persistence exists as a working storage service for the current document shape. It is not evidence of the approved accepted-state persistence architecture or transactional consistency.
+
+## 10.4 Page Flow
+
+- Current question placement uses fixed start/bottom Y values, fixed width and gap, and a maximum of three pages in the editor path.
+- Reflow orders logical question groups from page contents and Y positions, then moves whole question segments to later pages.
+- The current segment builder returns exactly one segment per question; a question exceeding the available page height is rejected rather than split.
+- Non-question elements are retained in the per-page rebuild list, but the inspected reflow logic is question-centric and does not establish a general flow/layout engine for all typed content.
+- No shared page-flow service with E2 text break data, E7 logical-question constraints, E1 page geometry and Document Core acceptance was found.
+
+**Classification:** **Partial, specialized legacy question reflow only.** Page Flow is a cross-engine capability, not an eighth engine, and remains an integration gap.
+
+## 10.5 PDF & Print
+
+| Capability | Current source evidence | Classification |
+|---|---|---|
+| Visual PDF creation | Editor captures each visible page via `RenderRepaintBoundary.toImage()`; export service places PNG images into fixed A4 PDF pages. | **Present — raster visual export** |
+| Print hand-off | Generated PDF bytes are passed to `Printing.layoutPdf`. | **Present** |
+| Editable project portability | PDF attachment `exam_editor_project.json` embeds document JSON and path-keyed Base64 assets; restore recognizes that attachment format/version. | **Partially present** |
+| Semantic text/vector output | Page content is represented as page PNGs in the PDF. | **Not implemented** |
+| Page-specific physical geometry | Export uses `PdfPageFormat.a4` for every page regardless of each `ExamPage.width/height`. | **Not implemented as source-page-specific mapping** |
+| Font embedding/text extraction parity | Raster output does not establish selectable/searchable text, embedded font correctness or PDF shaping parity. | **Not established** |
+| Independent canonical renderer | Export depends on the active editor widget tree and its RepaintBoundary capture. | **Not implemented** |
+| Output clipping/print acceptance | No physical printer or page-size comparison was performed in this audit. | **Unverified** |
+
+**Finding:** PDF & Print is operational for visual export and print hand-off, but it is not yet an independent semantic renderer consuming canonical typed document state. Its raster output and embedded recovery payload serve different purposes and must remain separately assessed.
+
+## 10.6 Cross-system disposition
+
+| Shared system | Current disposition | Critical dependency for engine completion |
+|---|---|---|
+| Document Core | Basic serializable model only; acceptance authority absent | Required for typed content, document invariants and safe mutation acceptance |
+| Command & History | No shared production lifecycle evidenced | Required for consistent edits, undo/redo, import/restore and atomic commit/cancel |
+| Persistence | SQLite storage exists; accepted-state/asset transaction contract absent | Required for versioned state, migrations, recovery and asset consistency |
+| Page Flow | Fixed question-only reflow; one segment per question | Requires E1 page constraints + E2 measurement + E7 logical question semantics + Core acceptance |
+| PDF & Print | Raster export and print hand-off exist; project attachment supports recovery | Requires canonical typed state, page-specific geometry, E2/E3/E4/E5 render adapters and E6 resolved assets |
+
+These findings reinforce the approved Document Core precedence decision: settle the minimum E1 page-space contract, E6 asset-reference contract, E7 logical-question/fragment contract and Command & History hand-off before freezing Core's spatial/content invariants. Persistence may proceed in parallel but must store only Core-accepted state. Specialized E2–E5 content semantics integrate through typed adapters; PDF & Print consumes canonical accepted state without redefining it.
+
+This section records current implementation gaps only. It does not authorize Document Core implementation, schema migration, Command & History implementation, a new PDF renderer, or Phase 3 commencement.
