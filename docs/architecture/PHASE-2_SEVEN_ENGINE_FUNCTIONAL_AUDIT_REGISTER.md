@@ -5686,3 +5686,37 @@ All DC-L2-01…20 remain represented in the cross-system traceability index. DC-
 **Disposition:** the five gates remain proposals, not approved contracts. **Document Core remains OPEN — L1 NOT MET / L2 NOT MET / L3 NOT ASSESSABLE AS APPROVED SCOPE.** No tests, CI, APK or runtime verification was run.
 
 **Change boundary:** documentation only; no application code or schema changed.
+
+---
+
+# 45. Document Core lifecycle route-coverage audit — 2026-11-30
+
+**Detailed operation matrix:** [PHASE-2_DOCUMENT_CORE_AUDIT_WORKING.md §39](PHASE-2_DOCUMENT_CORE_AUDIT_WORKING.md).
+
+## 45.1 Coverage result
+
+The lifecycle audit reconciles creation, load, edit, page/question operations, settings, assets, save, import, backup/restore, copy, append/insert, reflow, deletion, history and PDF/output paths. It separates an observed production route from an API, a proposal, a roadmap failure scenario or an authored test.
+
+- **Observed:** new-document construction; database list/load and deserialization; editor mutation and save; page add/delete/replace; question add/edit/delete; settings mutation; legacy import; generic PDF extraction and page insertion/replacement; embedded editable-PDF replace-content; backup export/restore; question reflow; PDF export.
+- **Partially evidenced:** single-document open path; asset add/replace/delete lifecycle; semantic append/merge; cross-page fragmentation; PDF preview and full recovery cleanup.
+- **Not evidenced as production operations in the inspected 19-file Dart source set:** autonomous autosave; manual question/page reorder; document/question duplication; a caller for whole-document database deletion; undo/redo; print hand-off.
+- The existence of `ExamDatabase.delete(id)` and a database CRUD delete test does not establish a user-facing whole-document deletion workflow.
+- Queued editor saves do not establish autonomous autosave.
+- FR-07/09/10 undo/redo scenarios are roadmap failure cases, not production implementation evidence.
+- Generic PDF page insertion is not proof of semantic question append or whole-document merge.
+- Backup restore is same-ID restore/upsert; embedded PDF project import is replace-content under the destination Document ID; neither is duplicate.
+
+## 45.2 Core and system ownership
+
+- Document Core owns the document envelope, document-wide invariants, candidate acceptance/rejection and reference-graph integrity.
+- E1 owns page-space and canvas interaction; E2–E7 own their domain semantics; E6 owns AssetId/bytes/asset lifecycle; E7 owns Question/Part/grade semantics.
+- Page Flow owns reflow/fragmentation; Command & History owns undo/redo; Persistence owns durable storage/deletion transactions; PDF & Print owns preview/render/export/print.
+- The inspected production routes do not demonstrate a common Core acceptance boundary before persistence. This remains the central Core integration gap, not a reason to assign other systems' operations to Core.
+
+## 45.3 Evidence and disposition
+
+- Existing authored evidence is limited to model serialization/round-trip, SQLite CRUD, synthetic legacy fixtures, widget/layout slices and PDF export integration. These do not establish full lifecycle acceptance, authentic legacy migration, cross-resource recovery or undo/redo.
+- No test, CI, APK, device or print execution was performed for this round.
+- The route matrix is an inventory of what is known and unknown, not a statement that all lifecycle requirements are implemented or approved.
+- **Document Core remains OPEN — L1 NOT MET / L2 NOT MET / L3 NOT ASSESSABLE AS APPROVED SCOPE.**
+- This is documentation-only. No code, schema, tests, CI, APK, runtime behavior, operation contract or ownership decision was changed or approved.
