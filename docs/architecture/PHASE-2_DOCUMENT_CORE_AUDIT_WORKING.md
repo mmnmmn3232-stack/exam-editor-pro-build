@@ -26,6 +26,31 @@ The audit must establish, from the current branch:
 8. Cross-system contracts and unresolved owner decisions.
 9. Explicit closure criteria and a defensible audit disposition.
 
+### 1.1 Owner-approved governing objective and stopping rule — 2026-11-30
+
+**Controlling objective:** This audit exists to define, with sufficient precision, what must be implemented in Document Core and how that work depends on the other shared systems and E1–E7, so the project owner can establish a correct, level-based execution order. It is not an exercise in maximizing audit depth, accumulating evidence requests, or proving production acceptance before an implementation plan can be formed.
+
+**Required output — execution-definition readiness:** Document Core review is sufficient when every material implementation item needed for planning can be stated with:
+1. Its authoritative requirement or owner-decision source, approval status and L1/L2/L3 placement.
+2. The required behavior, invariant, data/identity contract or externally visible hand-off.
+3. Its single accountable owner and the systems/engines that consume or depend on it.
+4. The current production gap, stated only to the extent supported by inspected evidence.
+5. Its prerequisite dependencies and whether it can proceed independently or in parallel.
+6. The implementation boundary and the acceptance tests/evidence that will be required when the work is executed.
+7. Any unresolved owner decision that materially changes scope, ownership, contract, dependency, sequencing or acceptance.
+
+**Mandatory stop rule:** Once the above information is sufficiently complete to produce a reliable Document Core implementation breakdown and dependency map, stop Document Core audit expansion and move to the next shared system. Do not open another audit round, sub-audit, evidence campaign or deeper source investigation merely to increase completeness or confidence.
+
+**Materiality test for further investigation:** Continue investigating an open item only if resolving it could change at least one of: (a) what must be implemented; (b) which level it belongs to; (c) who owns it; (d) a contract/interface or invariant; (e) a prerequisite/dependency or parallelization decision; or (f) the required acceptance method. Otherwise, record the uncertainty, its bounded impact and its owner, then defer it to implementation design or the appropriate later verification gate.
+
+**Explicit non-blockers for execution-definition readiness:** A missing executed test, CI result, APK, physical-device check, PDF/print run, runtime observation, authentic historical database sample, owner evidence response or final production-acceptance proof does not by itself prevent this audit from reaching execution-definition readiness. Such evidence remains necessary at the relevant implementation/verification/acceptance gate if applicable. It blocks planning only when its absence prevents a reliable decision about scope, compatibility behavior, ownership, contract, dependency, sequence or acceptance criteria.
+
+**38-family / 44-criterion discrepancy:** Investigate the discrepancy only to the extent necessary to establish a reliable requirement-to-contract-to-owner crosswalk. Do not continue searching for the historical source of the number 38 if the 44 approved/audit criteria can be mapped accurately enough to define implementation scope and dependencies. If the discrepancy remains immaterial or unrecoverable, record it as a bounded traceability limitation; do not let it create an open-ended audit branch.
+
+**Status distinction:** “AUDIT SUFFICIENT FOR EXECUTION PLANNING” is not “Document Core CLOSED,” does not mean L1 or L2 is met, does not certify implementation, and does not authorize implementation. Existing technical statuses and proof obligations remain unchanged unless separately evidenced and accepted. The purpose of this stopping rule is to finish the definition needed for prioritization, then continue the same bounded audit method across the other four shared systems.
+
+This owner-approved rule governs all remaining Document Core audit work and takes precedence over any earlier wording that could be read as requiring exhaustive evidence closure before execution planning. It does not create a ninth closure round or reopen the completed Round 8 technical closure assessment.
+
 ### Evidence discipline
 
 - A source file proves only what is present in that source path.
@@ -4189,3 +4214,21 @@ Created `DOCUMENT_IDENTITY_AND_RELATIONSHIP_CONTRACT_PROPOSAL.md` (DIR-DC-001 v0
 **Owner decision remains pending** for recommendations in DIR-DC-001 §12. The already-approved conceptual ownership map and E7 product requirements are not reopened. The contract does not approve physical schema, APIs, ID library, migration, implementation or user-facing features.
 
 **Disposition:** C-L2-B remains OPEN; Document Core remains OPEN; L1/L2 NOT MET; L3 NOT ASSESSABLE AS APPROVED SCOPE. No Command & History transition. Documentation/design only; no code, schema, tests, CI, build, APK, migration, restore operation or runtime/device behavior was changed or executed.
+
+## 67. Owner decision — execution-definition readiness is the Document Core audit stopping point (2026-11-30)
+
+**Decision:** The project owner approved a bounded audit objective. The purpose of the Document Core audit is to determine precisely what must be implemented, its level, accountable owner, contract/invariants, current supported implementation gap, dependencies, parallelization constraints and required acceptance evidence. The purpose is to enable a reliable level-based implementation plan across Document Core, the other four shared systems and E1–E7.
+
+**Stop condition:** Stop expanding the Document Core audit once the material implementation items and their dependencies are sufficiently defined to produce a reliable implementation breakdown and prioritization map. Do not continue additional rounds or deeper investigations solely for exhaustive audit completeness.
+
+**Continue only for material uncertainty:** An unresolved item justifies further investigation only if it can change implementation scope, maturity-level placement, ownership, contract/invariant, dependency/parallelization or acceptance criteria. Otherwise preserve it as a bounded open item with its impact and owner, and defer it to the appropriate design or verification stage.
+
+**Evidence boundary:** Missing executed tests, CI, APK/device checks, PDF/print runs, authentic historical samples, owner evidence packages or production acceptance do not independently block execution-definition readiness. They remain required at the relevant later gate where applicable. They block the planning definition only when they prevent a reliable decision on scope, compatibility, contract, ownership, dependency, sequencing or acceptance.
+
+**38 versus 44:** Continue reconciling the 38 contract-family count and 44 audit criteria only as far as needed for a trustworthy crosswalk. If the original 38-family source remains unavailable but the implementation requirements and dependencies can still be identified accurately, record the discrepancy and stop investigating it.
+
+**No status inflation:** Reaching execution-definition readiness does not close Document Core, satisfy L1/L2, approve L3, prove implementation or authorize code changes. The existing technical dispositions remain in force. Round 8 remains the final technical closure assessment; this decision does not create Round 9.
+
+**Next transition:** After the stop condition is met, move to the next shared system using the same bounded method. Once the five shared-system definitions are ready, consolidate their dependencies with E1–E7 and derive the level-based execution waves. The project owner retains final approval of the resulting execution priorities.
+
+**Change boundary:** Owner-approved documentation/governance decision only. No application code, schema, tests, CI, build, migration, runtime, device, PDF/print or production data was changed or executed.
