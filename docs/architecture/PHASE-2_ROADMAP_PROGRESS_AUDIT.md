@@ -590,3 +590,16 @@ The project owner approved DAC-DC-001 v0.1 as an engineering baseline for contin
 The current ExamDocument model has schemaVersion but no persisted revision contract; the current ExamDatabase.save performs replace semantics without an expected-revision comparison. These remain static source observations, not runtime findings. Physical schema, migration, implementation APIs, and tests are not approved or executed.
 
 OPEN-DAC-03, OPEN-DAC-04, OPEN-DAC-05, OPEN-DAC-06 and OPEN-DAC-07 remain OPEN. Document Core remains OPEN; L1/L2 are not met; no Command & History transition is authorized. No code, schema, migration, test, CI, build, APK, or runtime work was performed or authorized.
+
+
+## Round 1 — Document Core four-round closure plan progress (2026-11-30)
+
+**Round:** 1 of 4 — admission contract design decisions DAC-03…DAC-07.
+
+**Result:** A consolidated owner-review proposal has been drafted in `DOCUMENT_ADMISSION_CONTRACT_PROPOSAL.md`: trusted E1–E7 applicability manifest; opaque exact-candidate receipt and bounded threat model; E6 asset staging/promotion/compensation; versioned warning policy preserving E5 advisory scientific warnings; and independent per-candidate partial-success batch semantics. The proposal adds DAC-27…DAC-32 evidence obligations.
+
+**Approval state:** PENDING PROJECT-OWNER APPROVAL. These items are not finally resolved until the owner approves the recommended defaults. External validator contracts/attestations and implementation evidence remain outstanding.
+
+**Next gate:** obtain one consolidated owner disposition on the five proposed design resolutions. Only after approval is recorded may Round 1 be marked design-closed and Round 2 (identity/relationship contract) begin.
+
+**Boundary:** documentation/design only; no implementation, tests, CI, build, migration or runtime work. Document Core remains OPEN; L1/L2 NOT MET; C-L2-A…E OPEN; no Command & History transition.
