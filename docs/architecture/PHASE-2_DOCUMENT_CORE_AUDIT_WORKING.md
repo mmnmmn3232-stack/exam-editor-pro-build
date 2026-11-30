@@ -3195,3 +3195,18 @@ The reconciliation yields four distinct classes:
 - **Disposition remains OPEN — L1 NOT MET / L2 NOT MET / L3 NOT ASSESSABLE AS APPROVED SCOPE.** This reconciliation does not approve a new FR, contract, coordinator, state enum, recovery algorithm, ownership change or implementation sequence.
 
 **Change boundary:** documentation only. No application code, database schema, tests, CI, APK, runtime behavior or device state was changed or executed.
+
+
+## 41. Owner decision — limit audit depth and close failure/recovery mapping at roadmap level — 2026-11-30
+
+**Decision: APPROVED.** The owner accepts the current FR-01…FR-23 to lifecycle-route reconciliation as sufficient for the present roadmap stage. Failure & Recovery mapping is considered complete at the **functional/architectural map level**, with the identified gaps retained as findings. It is not necessary to produce the previously suggested route-by-route recovery coverage index in this phase.
+
+**Depth boundary from this point:**
+- Record major lifecycle routes, principal failure/recovery risks and material coverage gaps.
+- Do not continue tracing every failure point into call sites or designing detailed recovery mechanisms unless needed to establish a missing capability or resolve a material ambiguity in the map.
+- Do not turn findings into implementation contracts, algorithms, coordinators, state machines or code changes.
+- Preserve unresolved items as explicit gaps; do not imply they are implemented or verified.
+
+**Next step:** perform a concise final completeness review of Document Core's three levels, checking that each level has a clear scope and that the map covers the essential lifecycle responsibilities. Keep the review at map level and record its outcome before considering transition to another engine.
+
+**Status:** failure/recovery mapping closed for this phase; Document Core itself remains open pending the concise three-level completeness review. Documentation only; no code, tests, CI or runtime work.
