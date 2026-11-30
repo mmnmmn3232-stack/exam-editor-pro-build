@@ -4583,7 +4583,7 @@ This section records current implementation gaps only. It does not authorize Doc
 # 15. E7 — Exam & Question Engine detailed functional audit (migrated from standalone document)
 
 **Migration date:** 2026-11-30  
-**Source document:** `docs/architecture/PHASE-2_E7_EXAM_QUESTION_ENGINE_AUDIT.md`  
+**Migration provenance:** Consolidated from the former standalone E7 audit; the standalone file was removed after the integrated content was verified.  
 **Migration rule:** The detailed audit content is consolidated here. Owner-approved product decisions remain governed by the current register's dedicated E7 decision sections; proposed technical models and level allocations remain proposals unless separately approved.  
 **Audit status:** OPEN — this migration is documentation consolidation, not audit closure, implementation approval, test execution, or Phase 2 closure.
 
