@@ -275,3 +275,16 @@ The project owner approved DAC-DC-001 v0.1 as an engineering baseline for contin
 The current ExamDocument model has schemaVersion but no persisted revision contract; the current ExamDatabase.save performs replace semantics without an expected-revision comparison. These remain static source observations, not runtime findings. Physical schema, migration, implementation APIs, and tests are not approved or executed.
 
 OPEN-DAC-03, OPEN-DAC-04, OPEN-DAC-05, OPEN-DAC-06 and OPEN-DAC-07 remain OPEN. Document Core remains OPEN; L1/L2 are not met; no Command & History transition is authorized. No code, schema, migration, test, CI, build, APK, or runtime work was performed or authorized.
+
+
+## 18. Owner approval of DIR-DC-001 — Round 2 (2026-11-30)
+
+The project owner approved all eight recommendations in DIR-DC-001 §12.1 as one design package. The contract status is **APPROVED — DESIGN BASELINE**. The approval fixes the conceptual ID scopes/issuers, explicit semantic ordering, Question/Part mark ownership and no-double-counting default, copy/import mark-value policy, explicit same-ID restore conflict outcomes, semantic deletion/page-delete handling, operation provenance fields and the distinction between restore/replace-content and future append/duplicate/import-as-new operations.
+
+The exact decision text and unresolved implementation boundaries are recorded in DIR-DC-001 §14. DIR-01…DIR-16 remain proof obligations; C-L2-B remains OPEN pending production identity integration and evidence.
+
+## 19. Round 3 closure evidence consolidation (2026-11-30)
+
+The companion [Round 3 Closure Evidence Matrix](PHASE-2_DOCUMENT_CORE_ROUND_3_CLOSURE_EVIDENCE_MATRIX.md) is now the consolidated navigation point for C-L2-A…E, the reviewed production route inventory, DAC-01…DAC-32 / DIR-01…DIR-16 traceability, owner-specific evidence requests, authentic historical corpus requirements and the final closure rule.
+
+**Disposition:** C-L2-A…E remain APPROVED — SCOPE BOUNDARY ONLY and all OPEN. Document Core remains OPEN (L1 NOT MET; L2 NOT MET; L3 NOT ASSESSABLE AS APPROVED SCOPE). Round 3 is documentation/review only; implementation, tests, CI, builds, APKs, migrations, data operations and runtime/device verification remain unauthorized.
