@@ -485,3 +485,112 @@ The project owner approved DAC-DC-001 v0.1 as the engineering baseline and autho
 ### Decision boundary
 
 OPEN-DAC-01 and OPEN-DAC-02 are closed as design questions only, subject to later implementation evidence. OPEN-DAC-03 through OPEN-DAC-07 remain OPEN. No implementation authorization is implied.
+
+
+## Round 1 — consolidated design resolutions for OPEN-DAC-03…07 (2026-11-30)
+
+**Disposition:** PROPOSED FOR PROJECT-OWNER APPROVAL — DESIGN ONLY. This section records the recommended resolution package after rechecking the active seven-engine ownership register, E6 asset lifecycle decisions, E7 question/content/grade requirements, and the current DAC-DC-001 contract. It does not claim that owner validators exist, that their contracts are approved, or that any implementation/evidence has been delivered.
+
+### R1-DAC-03 — Versioned validator applicability manifest
+
+**Recommended resolution:** Core derives validator applicability from a trusted, schema-aware inventory of the exact immutable candidate snapshot and a versioned ownership/applicability manifest. A producer-supplied flag, list, annotation, or assertion that a validator is “not applicable” is never authoritative.
+
+The manifest must identify, for each owner domain: engine/owner; owned payload types and legacy adapters; supported payload/schema-version range; applicability predicate and its version; validator contract and implementation version; mandatory versus advisory obligations; required attestation fields; and fail-closed behavior for missing or unsupported coverage. These are manifest fields, not a concrete API or serialization decision.
+
+| Owner | Apply when the trusted snapshot inventory contains | Boundary retained |
+|---|---|---|
+| E1 — Page & Canvas | Page records and/or persisted page-space geometry, hosted visual elements, bounds or transforms. For a page-bearing document this is normally applicable; a genuinely page-less candidate may be N/A only if the Core schema policy permits it. | E1 validates page-space/visual interaction data; Core retains document/page identity and final acceptance. E1 does not validate peer-domain semantics. |
+| E2 — Text | Typed text source, paragraphs, blocks/runs, or a recognized legacy text payload handled by a declared adapter. | E2 owns text meaning, shaping, direction, typography and text-payload validity. |
+| E3 — Mathematics & Matrix | Typed mathematical expressions, expression trees, matrices or other declared E3 payloads. | E3 owns mathematical meaning and mathematical invariants; rendered glyphs/plain text are not substitutes for typed math. |
+| E4 — Geometry | Typed geometric entities, constructions, constraints, measurements or geometry dependency data. | E4 owns geometry semantics and geometric validation; E1 retains generic page/canvas interaction. |
+| E5 — Chemistry | Typed chemistry formula/equation/chemical payloads within the currently approved F1–F4 release scope, or a recognized legacy chemistry payload. | E5 owns chemical meaning. Scientific correctness findings are advisory under the owner-approved teacher-intent rule; malformed/unsupported payload structure remains a separate contract issue. L3-A extensions are not implicitly pulled into scope. |
+| E6 — Assets | Any document-owned AssetId or normalized owner-to-asset reference, including page images/backgrounds and custom branding references represented as managed assets. | E6 owns AssetId, reference registry, bytes, metadata, resolution and lifecycle. Bundled application resources are not user-managed assets merely because they are images. |
+| E7 — Exam & Question | Typed logical questions/parts, ordered question content blocks, question-to-fragment links, marks, numbering, or recognized legacy question/group/grade fields. | E7 owns question identity, hierarchy, semantic order, content membership and grade meaning. Core checks document-wide consistency without reimplementing E7 rules. |
+
+**Applicability and non-applicability rules:**
+1. Core builds the typed inventory only after the candidate has been isolated and its schema/compatibility interpretation is explicit; permissive defaults must not erase evidence of malformed or unknown input before the inventory is made.
+2. A domain is applicable when its owned typed payload/reference is present, or when the active manifest explicitly requires that owner check for the candidate class.
+3. Core may record NOT_APPLICABLE when its trusted inventory proves the owned domain is absent and the versioned policy permits no-op treatment. The receipt records the predicate, manifest/policy version, inspected snapshot fingerprint and reason.
+4. If legacy content cannot be classified reliably, a payload type/version is unknown, the manifest is missing, or the required validator/contract version is unavailable or mismatched, the result is BLOCKED. A known schema version explicitly forbidden by the compatibility policy may be REJECTED; lack of validation capability is not itself a domain rejection.
+5. A missing validator, timeout, operational error, unsupported payload version or missing attestation must never be translated into NOT_APPLICABLE, SKIP or PASS.
+6. Each applicable report binds the exact candidate identity/fingerprint, owner, payload type/version, validator contract/version, policy/manifest version, outcome and structured issues. The receipt records the complete required-validator set and each applicable/N/A disposition.
+7. The matrix describes domain applicability only. It does not assert that any E1–E7 production validator or final owner contract currently exists. Each owner must supply/approve its contract and supported-version declaration before that validator can satisfy admission.
+
+**Evidence required:** positive applicability cases for every present domain; N/A cases for absent domains; producer-forged N/A rejection; unknown/unsupported payload and missing/version-mismatched validator BLOCKED outcomes; receipt manifest/version read-back; owner attestations for each validator contract.
+
+### R1-DAC-04 — Receipt authenticity, scope and replay control
+
+**Recommended resolution:** use a Core-issued opaque application capability, bound to the exact accepted candidate and complete validation context. Do not expose a caller-set Boolean or producer-constructible receipt fields as proof of acceptance.
+
+The capability binds: receipt/decision ID; issuing Core authority; document and candidate IDs; schema identity/version; canonicalization ID and fingerprint; expected base revision (or create expectation); validation policy and manifest versions; the complete validator applicability/attestation set; decision timestamp; operation/correlation ID; and a unique nonce.
+
+- Producers may carry the capability to Persistence but may not mint, edit, serialize as a trusted acceptance flag, or substitute it for another candidate.
+- Persistence verifies the capability against the exact candidate and expected revision within the concurrency-safe commit boundary.
+- A receipt is single-use for one successful commit. Persistence records receipt consumption with the commit/reconciliation record. An exact idempotent retry for the same operation returns/reconciles the original outcome; replay against another candidate, document, fingerprint, schema, revision or operation is rejected.
+- After a definitive failed commit that made no write, a new admission attempt is required if the candidate or context changes. An indeterminate result is reconciled by operation identity before retry; never blindly reapply a possibly committed receipt.
+- **Threat-model boundary:** this is an in-process application architecture capability intended to prevent accidental/ordinary producer bypass and replay. It is not cryptographic protection against a hostile device owner, compromised process, arbitrary code execution or a modified application binary. Do not claim such protection. A signature/MAC or stronger external trust anchor is not selected by default; it requires a separately approved threat model and key-management design.
+- Concrete Dart visibility, object representation, storage format and Persistence verifier API remain implementation choices and are not approved here.
+
+**Evidence required:** producer cannot construct/alter the capability through supported APIs; exact-candidate and context mismatch rejection; one successful consumption; same-operation idempotent reconciliation; cross-operation replay rejection; restart/indeterminate recovery; no security claim beyond the stated threat model.
+
+### R1-DAC-05 — E6 asset staging and restore coordination
+
+**Recommended resolution:** E6 owns the asset side of restore; Persistence owns the document transaction; Core owns the document admission decision. Treat restore as a recoverable coordinated workflow, not a fictional cross-filesystem/database atomic transaction.
+
+Recommended sequence for one restored document:
+1. Parse and validate the backup envelope and asset manifest without mutating the existing canonical document.
+2. E6 stages incoming bytes under a restore-operation identity, validates type/size/decodability/integrity and verifies the staged bytes. Preserve incoming AssetIds where the approved identity rules require it.
+3. E6 resolves identity collisions without overwriting an existing AssetId with different bytes. Same-ID/same-integrity reuse may be idempotent only under E6's approved registry policy; same-ID/different-content or ambiguous mapping blocks pending E6 policy.
+4. E6 promotes/registers the verified resources into durable managed storage so every referenced AssetId is resolvable before the document commit is attempted. Promotion is idempotent and must not mutate an existing asset's identity/content.
+5. Assemble the exact document candidate with stable AssetIds. E6 supplies a versioned attestation that the candidate's referenced assets resolve and match the restore manifest; Core validates that attestation and all other applicable domains.
+6. Persistence commits only the Core-admitted candidate using the expected revision/create rule.
+7. If commit succeeds, E6 finalizes the operation and retains referenced assets. If admission/commit definitively fails, E6 performs reference-aware compensation/cleanup of newly promoted assets only after confirming that no other document, active operation or history reference needs them.
+8. On process/device interruption, recovery reconciles the restore-operation ID, asset registry, document revision and reference graph. Recovery/cleanup must be idempotent and must not delete shared or pre-existing assets.
+
+The order deliberately prefers a possible temporary orphan asset over a committed document that points to bytes not yet durable/resolvable. Orphans are a recoverable cleanup condition; dangling accepted references are not permitted. The asset promotion/registry mechanics and exact compensation API remain E6 implementation decisions. Backup archive orchestration remains with its designated shared owner; E6 is not made the overall backup manager.
+
+**Evidence required:** missing/corrupt/unsupported bytes; checksum mismatch; duplicate AssetId with same/different content; failure during staging/promotion/Core admission/document commit; crash at each boundary; idempotent recovery; shared-reference protection; no accepted document with unresolved AssetIds; no destructive cleanup of pre-existing assets.
+
+### R1-DAC-06 — Warning and issue policy
+
+**Recommended resolution:** Core applies a versioned issue policy; it does not reinterpret owner-domain meaning. A warning is non-blocking only when an approved policy explicitly permits that owner/code/severity in the applicable context.
+
+- A definitive violation of a mandatory structural/domain invariant reported by its owner is REJECTED.
+- A permitted advisory WARNING is retained in the admission result/receipt with owner, issue code, affected path/entity, policy version and any required teacher-intent/override evidence. It is not silently discarded or rewritten as PASS.
+- INFO is recorded diagnostically according to policy and does not independently block admission.
+- E5 scientific correctness/uncertainty warnings remain advisory: teachers may intentionally author incorrect chemistry for error-detection questions. Such a warning alone must not reject/block a candidate. Any explicit teacher-intent/continue marker required by the E5 contract is preserved. This does not waive structural payload validation or other mandatory invariants.
+- An unknown issue code, unknown severity, missing policy, validator-policy version mismatch, or warning whose blocking status cannot be established yields BLOCKED, not silent acceptance or invented rejection.
+- A warning may become blocking only through an explicit owner-approved rule in the versioned policy; Core cannot globally promote warnings to errors.
+- User acknowledgement is not made a universal requirement by this contract. It is required only where the relevant owner-approved product rule explicitly says so.
+
+**Evidence required:** allowed warning acceptance with retained issue; disallowed warning blocking; E5 intentional-error scenario remains admissible with recorded warning/intent; malformed E5 payload remains subject to structural validation; unknown code/severity/policy version BLOCKED; receipt records policy version and warning set.
+
+### R1-DAC-07 — Multi-document import and batch semantics
+
+**Recommended resolution:** the atomic unit is one candidate document, not the entire multi-document batch. Default multi-document import is independently processed per candidate with explicit partial success; no batch-wide transaction is implied.
+
+- Each parsed/converted candidate receives its own candidate identity, snapshot, admission attempt, receipt and Persistence commit result.
+- One candidate's rejection, BLOCKED result or parse failure does not silently invalidate or count as a successful import for another candidate. Successful independent candidates may commit; failed candidates do not.
+- Batch reporting distinguishes at least: discovered, parsed, parse-failed, converted, admitted, committed, rejected, blocked, skipped (with reason), and commit-indeterminate. Counts must reconcile to the discovered input set; no double counting between stages.
+- Parse failure before a candidate exists is an import/parse outcome, not a Core REJECTED result. A skipped item requires an explicit user/policy reason.
+- Batch identity and per-item operation IDs support safe resume/reconciliation. Retrying a completed item must not duplicate a document or replay a receipt as a new commit.
+- A single backup restore remains atomic at the one-document acceptance boundary, coordinated with E6 assets under R1-DAC-05. This per-document rule does not permit partial mutation of one restored document.
+- All-or-nothing multi-document import is not selected as the default. If later required, it needs an explicit product decision and a separate transaction/compensation contract; it cannot be inferred from the word “batch”.
+
+**Evidence required:** mixed valid/rejected/blocked/parse-failed batch; independent successful commits; exact count reconciliation; retry/resume without duplicates; commit-indeterminate reconciliation; one-document backup restore remains all-or-nothing with its assets.
+
+### Round 1 proposed status and approval boundary
+
+| Item | Proposed disposition | Owner approval |
+|---|---|---|
+| OPEN-DAC-03 | Resolved at design level by the versioned trusted applicability manifest and E1–E7 matrix above | Required to freeze applicability policy; owner validator contracts remain individually required |
+| OPEN-DAC-04 | Resolved at design level by opaque Core capability, exact binding, single-use/idempotent reconciliation and bounded in-process threat model | Required to accept the threat-model boundary; stronger cryptographic threat protection is not included |
+| OPEN-DAC-05 | Resolved at design level by E6 stage/verify/promote, Core admission, Persistence commit and E6 reference-aware compensation/recovery | E6 owner attestation and implementation details remain required |
+| OPEN-DAC-06 | Resolved at design level by versioned owner/code severity policy; E5 scientific warnings remain advisory | Required to freeze any global warning defaults; E5 boundary is grounded in existing owner-approved rule |
+| OPEN-DAC-07 | Resolved at design level by independent per-candidate commits and explicit partial-batch reporting | Required to freeze partial-success as the product default; all-or-nothing remains unselected |
+
+**No implicit implementation approval:** This round only proposes design resolutions for owner review. It does not create production validators, approve their versions, select concrete APIs/database schemas, authorize implementation, tests, CI, builds, migrations, APKs, or runtime acceptance. Document Core and C-L2-A…E remain OPEN until their evidence and formal closure conditions are met.
+
+### Additional future evidence cases
+
+Add the following to DAC-01…DAC-26 when the owner approves this package: DAC-27 (per-engine applicability matrix and explicit N/A); DAC-28 (producer-forged N/A and unknown payload fail-closed); DAC-29 (validator/manifest version mismatch); DAC-30 (E5 advisory scientific warning and intentional-error preservation); DAC-31 (E6 restore failure/recovery and reference-safe compensation); DAC-32 (mixed-outcome batch counts and idempotent resume). These are specified future proof obligations only; none is claimed authored or executed.
