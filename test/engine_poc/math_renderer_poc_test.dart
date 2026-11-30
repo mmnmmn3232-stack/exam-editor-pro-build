@@ -7,22 +7,22 @@ import 'package:flutter_math_fork/flutter_math.dart';
 /// a chemistry expression parsed or rendered successfully.
 
 const renderableTexCorpus = <String>[
-  r'\\mathrm{H}_2\\mathrm{O}',
-  r'\\mathrm{CO}_2',
-  r'\\mathrm{Fe}^{2+}',
-  r'\\mathrm{SO}_4^{2-}',
-  r'\\mathrm{NH}_4^+',
-  r'\\mathrm{Ca(OH)}_2',
-  r'2\\,\\mathrm{H}_2 + \\mathrm{O}_2 \\longrightarrow 2\\,\\mathrm{H}_2\\mathrm{O}',
-  r'\\mathrm{Fe}^{3+} + e^- \\longrightarrow \\mathrm{Fe}^{2+}',
+  r'\mathrm{H}_2\mathrm{O}',
+  r'\mathrm{CO}_2',
+  r'\mathrm{Fe}^{2+}',
+  r'\mathrm{SO}_4^{2-}',
+  r'\mathrm{NH}_4^+',
+  r'\mathrm{Ca(OH)}_2',
+  r'2\,\mathrm{H}_2 + \mathrm{O}_2 \longrightarrow 2\,\mathrm{H}_2\mathrm{O}',
+  r'\mathrm{Fe}^{3+} + e^- \longrightarrow \mathrm{Fe}^{2+}',
 ];
 
 const mhchemCorpus = <String>[
-  r'\\ce{H2O}',
-  r'\\ce{Ca(OH)2}',
-  r'\\ce{SO4^2- + Ba^2+ -> BaSO4}',
-  r'\\ce{2 H2 + O2 -> 2 H2O (g)}',
-  r'\\ce{Fe^3+ + e- -> Fe^2+}',
+  r'\ce{H2O}',
+  r'\ce{Ca(OH)2}',
+  r'\ce{SO4^2- + Ba^2+ -> BaSO4}',
+  r'\ce{2 H2 + O2 -> 2 H2O (g)}',
+  r'\ce{Fe^3+ + e- -> Fe^2+}',
 ];
 
 void main() {
@@ -41,7 +41,7 @@ void main() {
                   textStyle: const TextStyle(fontSize: 22),
                   onErrorFallback: (error) {
                     parseOrBuildError = true;
-                    return Text('RENDER_ERROR: ${error.messageWithType}');
+                    return const Text('RENDER_ERROR');
                   },
                 ),
               ),
@@ -70,7 +70,7 @@ void main() {
               formula,
               onErrorFallback: (error) {
                 mhchemReportedUnsupported = true;
-                return Text('UNSUPPORTED_MHCHEM');
+                return const Text('UNSUPPORTED_MHCHEM');
               },
             ),
           ),
@@ -87,7 +87,7 @@ void main() {
   testWidgets('baseline keeps Arabic RTL text and formula widget mounted',
       (tester) async {
     await tester.pumpWidget(
-      const MaterialApp(
+      MaterialApp(
         home: Scaffold(
           body: Directionality(
             textDirection: TextDirection.rtl,
@@ -97,7 +97,7 @@ void main() {
                   text: 'صيغة الماء ',
                   children: [
                     WidgetSpan(
-                      child: Math.tex(r'\\mathrm{H}_2\\mathrm{O}'),
+                      child: Math.tex(r'\mathrm{H}_2\mathrm{O}'),
                     ),
                   ],
                 ),
@@ -119,7 +119,7 @@ void main() {
       MaterialApp(
         home: Scaffold(
           body: Math.tex(
-            r'\\frac{a}{',
+            r'\frac{a}{',
             onErrorFallback: (error) {
               errorReported = true;
               return const Text('RECOVERABLE_RENDER_ERROR');
