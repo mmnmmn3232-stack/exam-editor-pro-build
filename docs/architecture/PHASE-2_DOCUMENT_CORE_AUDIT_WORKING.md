@@ -3523,3 +3523,56 @@ The approval establishes governance and source precedence only. It does not appr
 Document Core remains L1 **NOT MET** / L2 **NOT MET** / L3 **NOT ASSESSABLE AS APPROVED SCOPE**.
 
 Documentation-only. No application code, schema, tests, CI, APK, runtime behavior or historical repository content was changed.
+
+
+---
+
+## 47. Focused revalidation of Gap 3 — source, test and acceptance evidence classification (2026-11-30)
+
+**Purpose:** Revalidate whether the evidence-classification ambiguity recorded in §43.3 is genuinely resolved by the existing Core audit artifacts, or whether the roadmap still lacks a necessary evidence category or distinction. This is a documentation-level consistency check. It does not run tests, CI, builds or device checks, and it does not authorize implementation.
+
+### 47.1 Existing evidence map is sufficient for roadmap classification
+
+The existing audit already separates the evidence layers needed to classify Core claims:
+
+| Evidence layer | Existing audit artifact | What it establishes | What it does not establish |
+|---|---|---|---|
+| Requirement / acceptance definition | §§26–28, 31–38 | Criterion wording, authority qualification, Core ownership versus external dependencies | That a criterion is implemented or passed |
+| Production source | §§22, 27–30, 39–40 | Inspected implementation paths, observed/partial/not-evidenced route status, source-level boundaries | Runtime behavior, successful integration, or Core admission where no gate is shown |
+| Authored tests | §§29–30 and related test inventories | Test source exists and its authored assertions can be classified | That the test ran, passed, or proves more than its assertions cover |
+| Executed / CI evidence | Evidence records where a run, commit, step and result are explicitly identified | A specific test or workflow step ran against the identified revision and produced the recorded result | Current-head success when the run is historical, skipped, incomplete, or tied to different source blobs |
+| User / platform acceptance | Device, PDF/print and manual acceptance records where present | Acceptance of the named workflow on the named platform/output | Acceptance of untested workflows, other engines, or other platforms |
+
+This is sufficient to classify the evidence for the roadmap. No additional evidence category is required to resolve the original ambiguity.
+
+### 47.2 Mandatory distinctions confirmed
+
+1. **Specified is not implemented.** A DC-L1/DC-L2 criterion or acceptance statement defines a target; it is not production evidence.
+2. **Source-present is not accepted.** A production call path proves only the code path inspected. It does not prove that the path passes through a common Document Core acceptance boundary.
+3. **Authored is not executed.** A test file, test name or assertion is not a passing result.
+4. **Executed is revision- and step-specific.** A CI result applies only to the recorded commit and the steps actually completed. A skipped Test step is not a pass; an unfinished run has no final test result; a historical pass is not automatically current-head evidence.
+5. **Automated pass is not user/device acceptance.** Flutter/model/database/PDF-file tests do not by themselves establish physical Android, manual workflow, printer or visual-output acceptance.
+6. **A neighboring system's evidence is not Core evidence.** E1–E7, Persistence, Command & History, Page Flow and PDF & Print retain their own implementation and acceptance responsibilities. Their evidence can satisfy a Core dependency only when the exact interface, revision and integrated route are traced.
+7. **Absence is bounded.** “Not evidenced” remains limited to the inspected source/test inventory and must not be restated as proof that a feature can never work or that no code exists outside the inspected scope.
+
+### 47.3 What remains open is proof, not classification
+
+The following are outstanding evidence obligations already identified elsewhere in this working document:
+
+- A production mutation route demonstrably submits its candidate to one canonical Core accept/reject boundary before persistence.
+- Core-owned invariants and deterministic rejection behavior are evidenced against the approved scope.
+- Serialization/version interpretation and save/reopen behavior are proven for the relevant accepted state.
+- Each material lifecycle route is linked to its actual producer, Core admission point, durable effects, recovery behavior and appropriately scoped test evidence.
+- Cross-engine/shared-system hand-offs are proven by the respective owners; Core must not claim their implementation or acceptance on their behalf.
+- Approved legacy and whole-product obligations retain their own compatibility/parity evidence gates; they are not discharged by Core-only evidence.
+- Execution evidence must be recorded only when an authorized run exists, with exact commit, workflow/command, completed step, result and relevant source/test revision. Manual/device/output acceptance must identify the workflow and platform actually checked.
+
+These are not missing evidence *categories*. They are unfulfilled implementation and verification obligations. Under the current phase boundary, they remain deferred; this audit does not initiate them.
+
+### 47.4 Gap 3 disposition
+
+**Finding:** §43.3's classification is substantively sufficient when read together with §§1, 29–30, 39–40 and the evidence-state normalization in the seven-engine register. The weakness was that §43.3 summarized the categories without explicitly pointing to the existing detailed trace artifacts and without spelling out the revision/step boundary for execution claims. This section supplies that navigation and interpretation clarification.
+
+**Disposition: GAP 3 CLOSED at roadmap evidence-classification level.** The closure does not mean that source, test, CI, runtime, device, PDF/print or user-acceptance evidence is complete. L1 and L2 remain **NOT MET**; L3 remains **NOT ASSESSABLE AS APPROVED SCOPE**. No test is newly marked passed, no criterion is newly approved, and no technical gate is waived.
+
+**Change boundary:** documentation only. No application code, schema, test source, CI, APK, runtime behavior or device state was changed or executed.
