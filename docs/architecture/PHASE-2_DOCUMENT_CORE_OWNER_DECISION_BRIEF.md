@@ -245,3 +245,14 @@ This is evidence-governance planning only. It does not authorize implementation,
 **Disposition unchanged:** C-L2-A…E are **APPROVED — SCOPE BOUNDARY ONLY**, all remain OPEN; Document Core remains OPEN (L1 NOT MET; L2 NOT MET; L3 NOT ASSESSABLE AS APPROVED SCOPE). No proposed requirement is promoted, and no transition to Command & History is permitted.
 
 **Change boundary:** documentation-only cross-reference.
+
+
+## 16. Owner-approved Document Core admission authority — 2026-11-30
+
+The project owner approved architectural decision **DC-ADM-001**: Document Core is the sole coordinator/authority for the final document-candidate accept/reject decision; E1–E7 retain ownership of their own validation rules; Persistence may commit a document as accepted only when the exact candidate/version is bound to a valid Core admission decision. Persistence retains storage integrity, transaction, concurrency, recovery and technical-consistency responsibilities. The accepted candidate must be immutable or safely isolated, and a changed candidate requires re-admission; commit-time verification must prevent stale-decision and check-then-write (TOCTOU) races.
+
+The complete binding decision, safeguards, required contract fields and proof obligations are recorded in [PHASE-2_DOCUMENT_CORE_ADMISSION_AUTHORITY_DECISION.md](PHASE-2_DOCUMENT_CORE_ADMISSION_AUTHORITY_DECISION.md).
+
+**Approval boundary:** architectural principle and responsibility split only. Detailed API/contract, implementation, schema, tests, CI, builds, migrations and runtime acceptance are not approved. Document Core remains OPEN (L1 NOT MET; L2 NOT MET; L3 NOT ASSESSABLE AS APPROVED SCOPE); C-L2-A…E remain APPROVED — SCOPE BOUNDARY ONLY and OPEN. No transition to Command & History.
+
+**Change boundary:** documentation/governance synchronization only; no implementation or verification was performed or authorized.
