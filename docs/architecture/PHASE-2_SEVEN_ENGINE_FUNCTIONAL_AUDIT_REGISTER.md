@@ -5856,3 +5856,29 @@ ID formats/scopes, physical schema/nesting, Grade Record entity shape, fragment-
 **Disposition:** the previous high-level owner map is directionally sound but was not sufficiently precise to close the gap. The contradiction audit and normalized recommendation are now recorded. **Gap 1 remains OPEN pending owner confirmation of the corrected conceptual relationship and the E7/E6 relation split.** Document Core remains **L1 NOT MET / L2 NOT MET / L3 NOT ASSESSABLE AS APPROVED SCOPE**.
 
 Documentation only; no application code, schema, tests, CI, APK or runtime behavior was changed or executed.
+
+---
+
+# 51. Owner approval — normalized Document Core entity ownership map — 2026-11-30
+
+**Decision: APPROVED.** The owner approves the normalized conceptual ownership model recorded in Document Core working audit §44.
+
+The approval confirms these boundaries:
+
+1. **Document Core** owns Document identity and the canonical Page collection, Page identity/order, document-wide graph integrity and candidate-state acceptance.
+2. **E7** owns document-scoped logical Question identity, Question/Part hierarchy and semantic order, ordered question-content membership, and grading meaning/ownership.
+3. **Pages do not own semantic Questions or Parts.** A Page owns its own identity/order and page-bound visual placements/fragments. Those representations refer back to their semantic owners. A Question may span multiple Pages without changing identity.
+4. **E1** owns page-space geometry, placement, visual transforms and direct manipulation; **Page Flow** owns pagination/reflow and page-bound fragmentation. Neither may redefine semantic Question/Part identity.
+5. **E2–E5** own their respective typed domain payload meaning/identity.
+6. **E6** owns AssetId, asset metadata/bytes/lifecycle and normalized owner-to-asset reference records. **E7** owns the semantic question-content block, its membership/order and its question-level role/placement intent. Document Core validates consistency and does not maintain a duplicate asset registry.
+7. **Command & History, Persistence, and PDF & Print** retain their respective shared-system responsibilities and consume/coordinate Core-accepted state; none becomes a competing canonical acceptance authority.
+
+This approval is a **conceptual ownership-map decision only**. It does not approve physical schema/nesting, ID formats or uniqueness scopes, a standalone Grade Record entity, visual-fragment ID persistence, transaction/revision protocol, deletion/retention policy, or copy/import semantics. Those remain deferred to the appropriate later owner-contract work.
+
+**Gap 1 disposition: CLOSED at the conceptual ownership-map level.** The earlier §50 “pending owner confirmation” status is superseded by this explicit owner approval. Do not interpret this closure as Document Core completion or implementation acceptance.
+
+**Overall Document Core status remains:** L1 **NOT MET** / L2 **NOT MET** / L3 **NOT ASSESSABLE AS APPROVED SCOPE**.
+
+**Next audit target:** Gap 2 — requirement authority and approval provenance. Do not reopen Gap 1 unless new contradictory evidence appears.
+
+Documentation only; no application code, schema, tests, CI, APK or runtime behavior was changed or executed.
