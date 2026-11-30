@@ -4856,7 +4856,7 @@ E7 does not own:
 - Durable database/file writes — Persistence.
 - Final PDF file generation and print I/O — PDF & Print.
 
-E7 owns the question-to-asset relationship; E6 owns each referenced asset's identity and lifecycle. E7 must never store an image path as the asset's identity.
+E7 owns the semantic question-content relationship: block membership, order and question-level role/placement intent. E6 owns AssetId, the normalized owner-to-asset reference record, reference tracking, asset bytes and lifecycle. Document Core validates consistency between the accepted document reference and the E6-owned relation. E7 must never use a file path as asset identity. This is the layered distinction explicitly approved in §51; it does not assign the same reference record to two owners.
 
 ## 15.5. Proposed canonical domain model
 
@@ -6518,3 +6518,49 @@ E7's four evidence questions are reconciled to the inspected production source, 
 - No samples were requested from the owner in this round; no tests, migrations, CI, builds, backup/restore operations or code changes were performed.
 
 **Core status unchanged:** L1 NOT MET; L2 NOT MET; L3 NOT ASSESSABLE AS APPROVED SCOPE. This closes only the roadmap decision ambiguity, not REQ-DATA-005 verification or Document Core.
+
+
+# 19. Document Core cross-system ownership reconciliation — 2026-11-30
+
+**Disposition: RECONCILED AT THE CONCEPTUAL OWNERSHIP LEVEL; technical integration remains OPEN.** This section reconciles the current Document Core companion records with the controlling seven-engine register, the independent five-shared-system audit in §14, the approved engines-versus-shared-systems classification in §18, and the owner-approved normalized entity map in §51.
+
+## 19.1 Binding classification preserved
+
+The seven functional engines remain exactly E1–E7. The five shared systems remain Document Core, Command & History, Persistence, Page Flow, and PDF & Print. They are not additional engines and are audited independently. A dependency or hand-off does not transfer ownership or merge audit scope.
+
+## 19.2 Reconciled responsibility map
+
+| Concern | Authoritative owner | Document Core's permitted role | Explicit exclusion |
+|---|---|---|---|
+| Document identity, canonical Page collection, Page identity/order, document-wide graph and candidate acceptance | Document Core | Own and validate the canonical document envelope and accept/reject candidate state | Does not absorb domain semantics, orchestration, durable commit, pagination or output |
+| Page-space geometry, placement, transforms and direct manipulation | E1 — Page & Canvas | Consume the approved page-space contract; validate only applicable document-level invariants/references | Does not define viewport, gesture, geometry-editing or placement behavior |
+| Text source, shaping, typography and text measurement | E2 — Text | Admit the owner-declared typed envelope/version and validate graph references | Does not shape, edit, measure or validate text semantics in place of E2 |
+| Mathematical/matrix source and semantics | E3 — Mathematics & Matrix | Admit typed payload/version and validate references | Does not solve, normalize or interpret mathematical meaning |
+| Geometry construction semantics and predicates | E4 — Geometry | Admit typed payload/version and validate references | Does not own construction rules or geometry operations |
+| Chemical notation/model semantics | E5 — Chemistry | Admit typed payload/version and validate references | Does not become the chemistry validator or authoring engine |
+| AssetId, metadata/bytes, normalized owner-to-asset reference records, registry and lifecycle | E6 — Assets | Validate document-side AssetId references and graph consistency | No second Core asset registry, byte store, staging or retention lifecycle |
+| Logical Question/Part identity, hierarchy, semantic order, content-block membership/order and grading meaning | E7 — Exam & Question | Enforce document-wide uniqueness/reference integrity and accept/reject the whole candidate | Does not define question semantics, grading policy, numbering or authoring UX |
+| Question-to-asset relation | Layered: E7 owns semantic content-block membership/order and question-level role/placement intent; E6 owns the normalized owner-to-asset reference record and asset lifecycle | Validate consistency between the canonical content reference and E6-owned relation | No duplicate relation-record authority; no path-based asset identity |
+| Change lifecycle, command grouping, undo/redo, cancellation | Command & History | Provide the single canonical accept/reject authority to which proposed mutations are submitted | Does not own command dispatch/history semantics; Core acceptance is not history recording |
+| Durable database state, transactions, migration and recovery | Persistence | Supply accepted document state and validate document graph before acceptance | Core acceptance is not a database commit or cross-resource transaction guarantee |
+| Pagination, reflow, continuation and page-bound fragments | Page Flow | Validate accepted fragment/page/semantic-owner references | Does not calculate pagination or redefine Question/Part identity |
+| Preview, PDF construction, export and print fidelity | PDF & Print | Supply canonical accepted document state and resolvable references | Does not render PDF/print output or own physical page mapping |
+
+## 19.3 Contradiction and supersession check
+
+1. The earlier §50 contradiction audit identified ambiguity between E7's semantic question-to-content relation and E6's normalized owner-to-asset reference record. Owner decision §51 explicitly approved the layered split. The §15.4 wording has now been clarified to reflect that decision; §50's earlier pending status is superseded by §51.
+2. The earlier depiction of logical Questions beneath Pages is superseded by §51: Questions are document-scoped semantic entities; Pages own page-bound placements/fragments that refer back to semantic owners.
+3. Core ownership of Document/Page identity does not confer ownership of E1 page geometry or E7 Question/Part identity. Each domain owner issues/defines its own identity contract; Core checks document-level graph integrity within the approved boundary.
+4. Command & History, Persistence, Page Flow and PDF & Print remain distinct shared-system owners. Their dependencies on Core acceptance do not make them alternative acceptance authorities or Core sub-responsibilities.
+5. E6 specification approval and E7 product-level approvals remain in force. Their production integration, concrete schemas/IDs, transaction boundaries and execution evidence remain separate and open.
+
+## 19.4 Audit result and non-claims
+
+- No unresolved conceptual ownership contradiction was found after applying the explicit owner decision in §51 and the classification rule in §18.
+- The E7/E6 question-media relationship wording was clarified in §15.4 to prevent a duplicate-owner reading.
+- The five shared systems remain independently OPEN under §14.11; this reconciliation is not a full audit or closure of the other four systems.
+- Document Core remains **OPEN**: L1 **NOT MET** / L2 **NOT MET** / L3 **NOT ASSESSABLE AS APPROVED SCOPE**.
+- C-L2-A…E remain proposed pending explicit owner disposition. This reconciliation does not approve those gates, promote requirements, authorize implementation or permit transition to Command & History.
+- No code, schema, tests, CI, build, APK, migration, backup/restore, runtime/device/PDF/print acceptance was changed or executed.
+
+**Change boundary:** documentation-only cross-system ownership reconciliation and wording clarification.
