@@ -41,7 +41,7 @@ Each engine entry must contain:
 | E3 — Mathematics & Matrix | Detailed audit specification drafted; owner review/evidence closure pending | Defined | Defined | Defined for Phase 3 | CAS evaluation deferred; parser, matrix, editor, rendering, offline, persistence and PDF PoC evidence outstanding |
 | E4 — Geometry | Functional scope and L1/L2/L3 boundaries owner-approved; evidence closure pending | Defined | Defined | Defined | Dynamic 2D editor is the pre-launch target; 3D is architectural foundation only in L3; technology/PoC, contract and executed-test evidence remain open |
 | E5 — Chemistry | Functional specification audit CLOSED; bounded renderer PoC CI evidence recorded; production implementation, broader execution/device evidence and L2 curriculum-coverage evidence remain OPEN | Approved | Approved | Approved | C1–C4 specifications and suites approved; F1–F4, E5-I01…I20 and L1/L2/L3 traceability reconciled in §8.14.9; renderer PoC CI result and successful APK artifact upload recorded in §8.14.10; curriculum corpus/rule inventories remain L2 evidence gates; no production-engine test pass is claimed |
-| E6 — Assets | **Architecture contract and L1/L2/L3 specification allocation owner-approved; specification audit closure remains conditional on traceability and decision-disposition checks** | Approved | Approved | Approved | Owner approval recorded in §9.11.9; implementation/device/PDF/backup evidence remains open |
+| E6 — Assets | **Architecture contract and L1/L2/L3 allocation owner-approved; specification audit closure remains conditional on decision disposition and final consistency checks** | Approved | Approved | Approved | Owner approval §9.11.9; traceability §9.11.10; decision disposition §9.11.11; implementation/device/PDF/backup evidence remains open |
 | E7 — Exam & Question | Pending | Pending | Pending | Pending | Typed domain model, legacy compatibility, question/page-flow contracts require audit |
 
 ---
@@ -3189,7 +3189,7 @@ The E6 functional/specification audit may be closed only when:
 - Open decisions have an owner disposition: decided, deferred with reason, or excluded.
 - Phase 2 versus Phase 3 work is explicit. Phase 2 audit/contract preparation does not authorize production implementation.
 
-**Current disposition (updated by §§9.11.8–9.11.9):** E6 architecture/lifecycle contract and the L1/L2/L3 specification allocation are owner-approved. This is specification-level approval only. The specification audit may be closed only after the explicit test-to-requirement/evidence mapping and remaining open-decision dispositions are checked and recorded. Production implementation, schema migration, dependency changes, device acceptance and release readiness remain OPEN and are not authorized by this approval.
+**Current disposition (updated by §§9.11.8–9.11.11):** E6 architecture/lifecycle contract and the L1/L2/L3 specification allocation are owner-approved. This is specification-level approval only. The specification audit may be closed only after the explicit test-to-requirement/evidence mapping and remaining open-decision dispositions are checked and recorded. Production implementation, schema migration, dependency changes, device acceptance and release readiness remain OPEN and are not authorized by this approval.
 
 
 ## 9.11 Three-level reconciliation review — 2026-11-30
@@ -3312,11 +3312,28 @@ This review does not approve an implementation order or authorize production cod
 
 - The historical in-memory PoC remains narrow evidence only; it does not satisfy L1 filesystem, Android lifecycle, backup/restore or device gates.
 - The recorded current-branch Analyze failure is an E5 dependency/CI blocker and prevents treating the current E6 PoC source as executed evidence on that branch head. It is not an E6 defect finding.
-- Existing test IDs E6-L1-T01…T14, E6-L2-T01…T10 and E6-L3-T01…T07 remain the acceptance baseline. They must be expanded where the accepted contract adds coverage (notably 30-day retention, explicit manual purge, full manifest validation, archive path traversal, interrupted multi-stage operations and cross-store recovery) and mapped to executable fixtures before closure.
+- Existing test IDs E6-L1-T01…T14, E6-L2-T01…T10 and E6-L3-T01…T07 remain the acceptance baseline. Supplemental mandatory IDs E6-L1-T15…T20 and E6-L2-T11…T12 now specify the additional accepted-contract and owner-safeguard coverage; §9.11.10 maps all level criteria to test IDs and evidence classes. None of these additions is execution evidence.
 - No test is marked authored, executed, passed, device-verified or print-verified merely because its expected result is documented.
 - E6's L1/L2/L3 allocation is **owner-approved at specification level** as recorded in §9.11.9. The functional/specification audit is not declared closed by that approval alone: the test mapping and remaining decision dispositions must still be checked and recorded. Production implementation and release acceptance remain separate gates.
 
 
+
+### 9.11.9 Owner approval and binding scope safeguards — 2026-11-30
+
+**Owner decision:** The owner explicitly approved the recommended E6 L1/L2/L3 allocation in §§9.11.2–9.11.4 on 2026-11-30. The approved allocation is recorded as follows:
+
+- **L1 — Integrated asset foundation: APPROVED.**
+- **L2 — Complete release-one asset capability: APPROVED.**
+- **L3 — Production maturity and separately governed extensions: APPROVED.**
+- **L3-A candidates:** remain unapproved optional candidates. Their listing in this audit is not authorization or a commitment to deliver them.
+
+The approval is subject to these binding scope safeguards:
+
+1. **Backup/restore at L1 must be a real round-trip:** it must export and restore the managed asset bytes and stable IDs referenced by the supported document baseline, validate integrity, and demonstrate restoration into a clean destination. A database-only backup, manifest-only export, or unverified file copy does not satisfy L1. L2 expands coverage to every approved release-one asset category; L3 adds scale and fault-injection hardening.
+2. **Image editing at L2 is limited to the approved product scope:** this allocation does not require a professional or feature-rich image editor. Only image operations explicitly included in the approved release-one requirements are mandatory. Any additional editing operation requires a separate scope decision. Original-byte preservation and explicit derived-variant/destructive-edit rules remain binding.
+3. **PDF-derived image storage must avoid unnecessary duplication:** the implementation contract must define the relationship between the retained source PDF and generated page-image resources, reuse or regenerate derived data where safe, and avoid storing duplicate bytes without a documented reason. PDF extraction/composition ownership remains with PDF & Print; E6 owns the identity/lifecycle of any managed asset resources it is asked to retain.
+
+**Approval boundary:** This approval settles the proposed maturity-level allocation and the three safeguards above at specification level. It does not close outstanding technical decisions listed in §9.11.6, satisfy test/evidence gates, approve a concrete schema/API/dependency, authorize production code or migration, or establish release readiness. Those require their own documented decisions and evidence.
 
 ### 9.11.10 Requirement-to-test traceability and evidence classes — 2026-11-30
 
@@ -3398,22 +3415,44 @@ The original E6-L1/L2 test lists did not independently isolate every lifecycle a
 For each test ID, the future evidence ledger must record: requirement row(s), test source/path and fixture identity, status (specified / authored / CI-executed / manually verified / Android-device verified / backup-restore verified / PDF verified / physical-print verified), repository commit, workflow/run/job where applicable, device and OS, exact result, artifact or report reference, known limitations, reviewer and date. A single aggregate “passed” label is prohibited when only some evidence classes ran.
 
 
-### 9.11.9 Owner approval and binding scope safeguards — 2026-11-30
 
-**Owner decision:** The owner explicitly approved the recommended E6 L1/L2/L3 allocation in §§9.11.2–9.11.4 on 2026-11-30. The approved allocation is recorded as follows:
+### 9.11.11 Open-decision disposition and audit closure review — 2026-11-30
 
-- **L1 — Integrated asset foundation: APPROVED.**
-- **L2 — Complete release-one asset capability: APPROVED.**
-- **L3 — Production maturity and separately governed extensions: APPROVED.**
-- **L3-A candidates:** remain unapproved optional candidates. Their listing in this audit is not authorization or a commitment to deliver them.
+**Purpose:** Give every item in §9.11.6 an explicit owner/system disposition without inventing implementation details. “Decided” means the governing principle or ownership is fixed; “deferred” means a concrete technical/product parameter still requires a named contract or evidence; “excluded” means it is not part of the current approved release-one commitment.
 
-The approval is subject to these binding scope safeguards:
+| §9.11.6 item | Disposition | Binding decision / reason and remaining gate |
+|---|---|---|
+| 1. Asset ID format and generation | **Principle decided; concrete format deferred** | IDs must be stable, unique and independent of filename/path/URI/hash. UUID or equivalent is permitted by the accepted contract. Exact generation and collision implementation belongs in the E6 technical contract with Document Core; test collision handling before adoption. |
+| 2. Catalog persistence schema | **Deferred** | Stable catalog/reference behavior is fixed; table layout, manifest representation and transaction details require the Persistence + Document Core contract. |
+| 3. Android managed storage layout | **Responsibility split decided; exact root/layout deferred** | The owner-approved split remains app-private database/working data versus user-visible managed media/backup files under Android/media, subject to Android scoped-storage/API validation. Exact subdirectories, migration mapping and access mechanics require platform evidence; do not silently revert to legacy documents-directory paths. |
+| 4. Supported MIME types and numeric limits | **Deferred** | Validation of actual content/signature, readability, bytes, dimensions and safe decoding is mandatory. Exact allowlist, byte/pixel limits and decompression safeguards require a product-supported format list and measured device constraints. |
+| 5. EXIF, color profile, alpha and metadata policy | **Deferred** | Output correctness and preservation of transparency/print clarity are mandatory. Exact normalization and metadata-retention rules require representative fixtures and PDF & Print agreement. |
+| 6. Original/derived model and destructive edits | **Core rule decided; operation policy deferred** | Original bytes must not be silently destroyed; derived variants require explicit identity/provenance. Destructive editing is not authorized by this audit. Exact schema and approved pixel-operation list require owner/product confirmation and E6/E1/E7 contract. |
+| 7. Compression and quality thresholds | **Principle decided; thresholds deferred** | No silent quality loss; optimization is optional and evidence-driven. Numeric thresholds require representative diagram/small-text/alpha fixtures and output comparison; do not invent values. |
+| 8. Checksum and deduplication | **Checksum decided; deduplication policy constrained** | SHA-256 is the accepted integrity mechanism. Hash is not identity; identical bytes remain distinct logical assets by default. Any optional physical deduplication must preserve distinct Asset IDs/reference semantics and be separately justified/tested. |
+| 9. Reference accounting | **Safety invariant decided; implementation mechanics deferred** | All live document, reusable-content, in-flight and undo/redo references protect bytes. Exact reference index/accounting and cross-store transaction behavior require Document Core, Command & History and Persistence contracts. |
+| 10. Missing/corrupt UX and relink | **States decided; detailed UX deferred** | Available/missing/corrupt are distinct resolver outcomes; external-link access-revoked/missing states apply only if optional External Link ships. Placeholder, relink and repair interactions require E1/E7 UX contract. |
+| 11. Backup manifest and restore conflicts | **Safety requirements decided; schema/policy details deferred** | Versioned manifest, stable IDs, metadata, bytes, size/hash validation, staged restore and rollback are mandatory. Exact schema evolution, duplicate-ID/name conflict UX and legacy-package policy require Backup/Restore + Persistence contract. Zip-slip/path traversal and incomplete-manifest rejection are mandatory tests. |
+| 12. Custom-logo sharing | **Deferred** | The system supports stable shared references, but whether a logo is copied per document or intentionally shared is a product decision. No fixed-basename overwrite is permitted; the current aliasing risk must be eliminated in implementation. |
+| 13. PDF source/derived relationship | **Principle decided; representation deferred** | PDF & Print owns parsing/extraction/rasterization; E6 owns identity/lifecycle for retained generated page-image resources. Preserve the source/derived relationship where the source is retained, avoid unnecessary duplicate bytes, and define safe regeneration/reuse in the integration contract. |
+| 14. Number/order of question images | **Ownership decided; E7 contract pending** | E7 alone decides question-level cardinality, order, grouping and semantics. E6 supports and preserves all references admitted by E7. This is a required E7 dependency, not an E6 design choice. |
+| 15. Pixel editing versus placement/edit-mode interaction | **Ownership decided; detailed workflow deferred** | E6 owns pixel-derived asset operations; E1 owns page placement/transform geometry; E7 owns question context. Only explicitly approved release-one operations are mandatory. The dedicated image-edit interaction remains governed by the approved product schedule and its cross-engine contract. |
+| 16. Non-image media classes | **Excluded from current commitment** | Video/audio and other new media classes are not included in the approved E6 release-one scope. Any future class requires a separate product, security, storage and acceptance decision; L3-A listing is not approval. |
 
-1. **Backup/restore at L1 must be a real round-trip:** it must export and restore the managed asset bytes and stable IDs referenced by the supported document baseline, validate integrity, and demonstrate restoration into a clean destination. A database-only backup, manifest-only export, or unverified file copy does not satisfy L1. L2 expands coverage to every approved release-one asset category; L3 adds scale and fault-injection hardening.
-2. **Image editing at L2 is limited to the approved product scope:** this allocation does not require a professional or feature-rich image editor. Only image operations explicitly included in the approved release-one requirements are mandatory. Any additional editing operation requires a separate scope decision. Original-byte preservation and explicit derived-variant/destructive-edit rules remain binding.
-3. **PDF-derived image storage must avoid unnecessary duplication:** the implementation contract must define the relationship between the retained source PDF and generated page-image resources, reuse or regenerate derived data where safe, and avoid storing duplicate bytes without a documented reason. PDF extraction/composition ownership remains with PDF & Print; E6 owns the identity/lifecycle of any managed asset resources it is asked to retain.
+#### Audit closure checklist after owner approval
 
-**Approval boundary:** This approval settles the proposed maturity-level allocation and the three safeguards above at specification level. It does not close outstanding technical decisions listed in §9.11.6, satisfy test/evidence gates, approve a concrete schema/API/dependency, authorize production code or migration, or establish release readiness. Those require their own documented decisions and evidence.
+| Closure condition from §9.10 | Current disposition |
+|---|---|
+| Accepted 2026-11-19 lifecycle contract reconciled | **SATISFIED at specification level** by the controlling contract and §§9.11.1–9.11.9 |
+| E6 responsibilities, exclusions and cross-engine boundaries explicit | **SATISFIED at specification level** by §§9.1, 9.3–9.5 and dependency mapping |
+| L1/L2/L3 allocation and exit gates owner-approved | **SATISFIED at specification level** by §9.11.9 |
+| Every capability criterion mapped to test IDs and evidence classes | **SPECIFICATION MAPPING ADDED** in §9.11.10; requires a consistency review against all underlying §9.7 test descriptions before audit closure |
+| Historical PoC and current CI evidence accurately scoped | **SATISFIED as an audit record** in §§9.7.4 and 9.11.8; no current E6 execution pass claimed |
+| Every open decision has an explicit disposition | **DISPOSITION RECORDED** above; deferred items remain implementation/integration gates, not hidden approvals |
+| Phase 2/Phase 3 boundary explicit | **SATISFIED at specification level** in §§9.0, 9.4.1 and 9.11.7 |
+
+**Current conclusion:** The E6 specification audit is **near closure, not yet declared closed**. The remaining required action is a final consistency pass: verify every mapped test ID exists and its scenario actually covers the mapped criterion; verify supplemental IDs do not conflict with existing identifiers; verify the register summary/change log/current status are consistent. If that check passes, the E6 functional/specification audit may be marked CLOSED. This does not close implementation, test execution, Android, backup/restore, PDF/print or release gates and does not authorize production implementation.
+
 
 # 10. E7 — Exam & Question Engine
 
@@ -3462,6 +3501,7 @@ Required audit dimensions: exam/question semantics, typed question model, questi
 | E5 cross-engine integration approval | Owner approved the E5 cross-component/cross-engine integration contracts, end-to-end workflows and E5-I01…I20 acceptance suite on 2026-11-29. Approval is specification-level only; implementation, executable test authoring/execution, CI, Android/device and PDF/print verification remain unverified and separately tracked. Release-one consistency, dependency reconciliation and replacement L1/L2/L3 boundaries remain subsequent audit decisions. |
 | E5 release-one scope/dependency reconciliation approval | Owner approved the release-one F1–F4 scope within C1–C4, F5 shared-service boundary, mandatory/conditional/non-blocking dependency classifications, sequencing gates and non-destructive treatment of legacy C1–C6/L1-L2-L3 material on 2026-11-29. This is a specification/scope decision only; replacement maturity-level boundaries remain pending separate approval, and no implementation or execution evidence is claimed. |
 | E5 replacement maturity-level approval | Owner approved the replacement L1/L2/L3 definitions, capability allocation, dependency mapping and exit gates in §8.0-K on 2026-11-29. All approved F1–F4 release-one functions are assigned to L2; L1 is the minimum integrated foundation; L3 covers production maturity and separately approved extension candidates. Historical level material is retained but non-controlling where inconsistent. Approval is specification-level only; no implementation or execution evidence is claimed. |
+| E6 specification traceability and decision disposition | Added the complete L1/L2/L3 requirement-to-test/evidence-class matrix, mandatory supplemental lifecycle/manifest/zip-slip/backup tests, and explicit decided/deferred/excluded disposition for all 16 open decisions. E6 remains pending final consistency verification; no tests are claimed authored or executed. |
 | E6 owner approval | Recorded the owner's explicit 2026-11-30 approval of the E6 L1/L2/L3 specification allocation and three binding safeguards for L1 backup/restore round-trip, bounded L2 image-edit scope, and non-duplicative PDF-derived asset storage. Approval remains specification-level; test/evidence closure and implementation authorization remain separate. |
 | E5 final redesign review | Reconciled current status labels and recorded the final review checklist. Confirmed approval of release-one scope/dependencies and L1/L2/L3; identified the missing detailed C2 Formula Processor specification and elaborated C2-T01…T17 suite as the sole remaining component-specification blocker. E5 specification audit remains open pending C2 owner approval; implementation/execution evidence remains separately open. |
 | E5 F1–F4 L2 traceability reconciliation | Corrected §8.0-K.3 to align L2 identifiers and capability descriptions with the owner-approved F1–F4 definitions in §8.0-H: F1 chemistry question authoring/C1; F2 formulas and symbols/C2; F3 equations and reactions/C3; F4 scientific validation/C4. Preserved curriculum and track/edition/grade coverage as cross-cutting L2 criteria and retained integrated question authoring/lifecycle requirements. Updated §8.14.1, blocker disposition, closure gate and current status. This is a traceability alignment only; approved scope is unchanged, and implementation/test execution evidence remains unverified. |
