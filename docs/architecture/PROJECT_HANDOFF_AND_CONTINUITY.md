@@ -708,3 +708,13 @@ Key control: E1–E7 and shared-system owners produce evidence for their own res
 The review also reconciles earlier PENDING snapshots in the Owner Decision Brief and Evidence Register with the later owner-approved disposition: C-L2-A…E **APPROVED — SCOPE BOUNDARY ONLY**, all OPEN. Naming convention: `DAC-DC-001` for design decisions, `DAC-CASE-01…32` for evidence cases, and `OPEN-DAC-0x` for unresolved detailed decisions.
 
 **Current status:** Document Core OPEN; L1 NOT MET; L2 NOT MET; L3 NOT ASSESSABLE AS APPROVED SCOPE. No transition to Command & History. Phase 2 remains documentation/review only; no implementation or verification execution authorized or performed.
+
+## 13. Continuity checkpoint — Round 5 owner evidence request preparation (2026-11-30)
+
+See `docs/architecture/PHASE-2_DOCUMENT_CORE_ROUND_5_OWNER_EVIDENCE_REQUEST_REGISTER.md`.
+
+Round 5 prepared bounded evidence requests for Document Core, E1–E7, Persistence, Page Flow, Command & History, PDF & Print and the project owner. The register defines a common evidence response envelope (contract/version, exact repository/commit, candidate identity/fingerprint, test/procedure, environment, result, artifacts, limitations and owner attestation), owner-specific proof obligations, cross-owner acceptance routing and response tracking.
+
+**Administrative state:** all requests are PREPARED — NOT ISSUED; no external messages or GitHub issues were sent/created. No named individual, due date, waiver or delivery commitment was inferred. This is governance documentation only.
+
+**Current disposition unchanged:** Document Core OPEN; L1 NOT MET; L2 NOT MET; L3 NOT ASSESSABLE AS APPROVED SCOPE. C-L2-A…E APPROVED — SCOPE BOUNDARY ONLY, all OPEN. DIR-01…DIR-16 remain proof obligations; OPEN-DAC-03…07 remain OPEN. No transition to Command & History before formal Core closure and project-owner acceptance. No implementation or verification execution authorized or performed.
