@@ -5983,3 +5983,58 @@ The approval does not freeze physical schemas/contracts, authorize implementatio
 **Gap 2 disposition: CLOSED at the project-wide authority/governance and source-control level.** Approved requirements still retain their separate verification, implementation and whole-product proof obligations. Document Core remains L1 **NOT MET**, L2 **NOT MET**, L3 **NOT ASSESSABLE AS APPROVED SCOPE**.
 
 Documentation-only; no code, schema, tests, CI, APK, runtime behavior or historical repository content was changed.
+
+
+## 16. Cross-cutting evidence provenance audit — 2026-11-30
+
+**Disposition: OPEN — evidence states must remain separate.** This section records an evidence reconciliation, not an implementation or test-execution authorization.
+
+### 16.1 Required evidence classes
+
+Every capability and acceptance claim must be classified independently:
+
+1. **Source inspected:** the relevant production source was directly read at a named branch/commit and the observed implementation path is described. This proves only what the inspected source contains; it does not prove runtime behavior.
+2. **Test specified:** an acceptance/test case exists in an approved specification or audit register. This does not prove a test file exists.
+3. **Test authored:** an executable test source and its fixtures exist in the repository. This does not prove the test ran or passed.
+4. **Test executed:** a named command/run actually executed the test, with result, exit status and run/commit reference. A skipped test is not executed.
+5. **CI verified:** the relevant CI job and step completed successfully for the exact identified commit. A successful earlier commit cannot be inherited by a later commit.
+6. **Acceptance verified:** the actual user-facing outcome was checked on the required surface (Android device, PDF, printer, etc.) against explicit criteria, with reproducible evidence. Unit tests, source inspection and a successful build do not substitute for this.
+
+Use **not inspected**, **not authored**, **not executed**, **skipped**, **failed**, **passed**, or **not applicable with rationale** as explicit states. Do not collapse them into a generic “tested” or “verified” label.
+
+### 16.2 Document Core — evidence snapshot
+
+The dedicated Document Core audit at `PHASE-2_DOCUMENT_CORE_FUNCTIONAL_AUDIT.md` records a static source-to-requirement trace and explicitly states that no tests or CI were executed as part of that audit pass. Its source findings identify the generic `ExamDocument/ExamPage/ExamElement` model, direct editor/create/import/restore writes to SQLite, and the absence of an identified production Document Core validator/acceptance service in the inspected inventory.
+
+The same audit identifies these repository test sources: `test/models/exam_document_test.dart`, `test/exam_document_test.dart`, `test/legacy_document_fixtures_test.dart`, `test/engine_poc/question_model_poc_test.dart`, `test/engine_poc/assets_registry_poc_test.dart`, and `test/exam_database_test.dart`. Their recorded scopes are serialization/round-trip, synthetic legacy fixtures, SQLite persistence, and research PoCs. They are not tests of a production Core acceptance boundary. The audit classifies them as authored and not executed in that audit; synthetic legacy fixtures are explicitly not authentic production database exports.
+
+### 16.3 Current-commit CI evidence
+
+At the audit snapshot, branch `phase-2-engine-map` points to commit `0d9a7bdc99dc94866a69ca5610169ee7c0582e91` (2026-11-30 11:32:28 UTC). Its latest Flutter CI run is [46410272314](https://github.com/mmnmmn3232-stack/exam-editor-pro-build/actions/runs/46410272314).
+
+Observed job-step results:
+- Checkout, Flutter setup, Android scaffold/configuration and dependency resolution: **passed**.
+- Analyze: **failed**.
+- Test: **skipped**.
+- Build APK: **skipped**.
+- Upload APK: **skipped**.
+
+Therefore this current-commit run provides evidence that CI started and failed at analysis; it provides **no test-pass evidence, no APK-build evidence and no artifact-upload evidence** for this commit. Do not describe this run as a passing CI run. The failure's diagnostic output has not yet been reconciled in this audit; no cause is inferred.
+
+### 16.4 Acceptance evidence boundary
+
+The register contains extensive acceptance-test specifications, including owner-approved specifications for some subsystems. Specification approval is not implementation approval and is not test execution. The current evidence snapshot does not establish Android-device interaction, gallery/camera behavior, backup/restore recovery, semantic/visual PDF parity, physical print fidelity, or per-engine L1/L2 acceptance completion.
+
+### 16.5 Required reconciliation before closing this gap
+
+For each E1–E7 engine and each shared system, reconcile the accepted capability/criterion against:
+
+- exact production source path(s) and branch/commit inspected;
+- executable test file(s) and fixture(s), or explicit “not authored”;
+- exact CI run/commit and per-step result, or explicit “not executed/skipped”;
+- manual/device/PDF/print acceptance surface, evidence reference and outcome, or explicit “not performed”;
+- uncovered criteria, exceptions and owner decision.
+
+A single green suite is not sufficient if relevant criteria have no corresponding tests; a test file is not sufficient if it is a PoC disconnected from production paths; and a successful CI run is not sufficient for device/PDF/print acceptance.
+
+**Current conclusion:** the evidence model is now explicit and the Document Core/current-commit CI snapshot is reconciled. The project-wide E1–E7 and shared-system evidence matrix remains **OPEN** until the above per-capability mapping is completed. No code, tests, CI workflow or APK was changed or executed by this audit.
