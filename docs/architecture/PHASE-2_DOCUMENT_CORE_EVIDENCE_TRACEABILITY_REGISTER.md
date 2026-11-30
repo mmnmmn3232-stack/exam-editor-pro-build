@@ -694,3 +694,10 @@ The companion register translates Round 4's evidence-authority model into bounde
 **Status:** PREPARED — NOT ISSUED; no external dispatch or GitHub issue creation occurred. This is a documentation/governance artifact, not evidence completion, implementation authorization or a waiver.
 
 **Current status remains unchanged:** C-L2-A…E APPROVED — SCOPE BOUNDARY ONLY, all OPEN; Document Core OPEN; L1/L2 NOT MET; L3 NOT ASSESSABLE AS APPROVED SCOPE. No transition to Command & History.
+
+
+## Round 6 — adversarial audit of owner requests (2026-11-30)
+
+See [PHASE-2_DOCUMENT_CORE_ROUND_6_ADVERSARIAL_REQUEST_REGISTER_AUDIT.md](PHASE-2_DOCUMENT_CORE_ROUND_6_ADVERSARIAL_REQUEST_REGISTER_AUDIT.md). The Round 5 request register was challenged against the current engine/shared-system ownership map, DIR-DC-001, DAC-DC-001 and the Round 4 evidence-authority crosswalk. Corrections preserve ID issuer boundaries, admission result semantics, E5/E6 approved scope versus open design decisions, project deletion/retention decisions, downstream output authority and the Command & History phase hold.
+
+**Disposition:** 13 requests READY — PREPARED, NOT ISSUED. No owner response or technical evidence is implied. C-L2-A…E remain OPEN; Document Core remains OPEN; L1/L2 NOT MET; L3 NOT ASSESSABLE AS APPROVED SCOPE. Round 7 is evidence intake/adjudication; Round 8 is the final closure assessment. If evidence is missing, the final result remains NOT CLOSED.
