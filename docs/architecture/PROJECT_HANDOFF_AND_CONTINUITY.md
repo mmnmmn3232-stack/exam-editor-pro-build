@@ -895,3 +895,18 @@ Round 4 checked Round 3's proposals against the four-system implementation matri
 **Current gate:** G2 remains PARTIAL / IN PROGRESS — NOT CLOSED; G3 has not started. The policy-choice blockers for DEC-CH-G2-01/02 are resolved, but this is not technical verification or automatic G2 closure. CS01-L1-002 and CS01-L1-005 remain blocked by Core/Persistence detailed contracts and E6 compensation; CS01-L1-004 remains partial pending transition/inverse/failure evidence; DEC-CH-G2-03 remains provisional.
 
 **Next action:** continue G2 technical evidence and reassess every exit criterion. Command & History implementation remains PHASE HOLD pending Core technical closure and separate owner acceptance. No production implementation, schema-v1/persisted-format change, migration, template, API freeze or test/CI/build/APK/device/PDF/print validation is authorized by this policy approval.
+
+
+---
+
+## G2 Round 6 continuity checkpoint — 2026-12-01
+
+**Current gate:** G2 CLOSED — L1 ownership and architecture only. **Next gate:** G3 — L1 contract and failure semantics.
+
+Round 6 synchronized the owner-approved DEC-CH-G2-01/02 decisions into the four-system implementation-definition matrix, reconciled the stale “owner decision required” planning text, and defined the minimum conceptual history model: per-open-document-session scope, document/session association, entry identity, deterministic order, logical group boundary, applied/undone boundary, and engine-owned inverse/replay.
+
+**L1 disposition:** L1-001 has a traceable owner map and approved canonical-mutation route policy. L1-003 has a minimum history model. L1-002, L1-004 and L1-005 have explicit blockers with accountable owners and later gates: Core exact-candidate admission; Persistence revision/commit/indeterminate recovery; E1–E7 inverse/replay declarations; and E6 asset stage/promote/compensation. No CS01 requirement is marked Verified.
+
+**G2 closure meaning:** only the ownership/architecture gate is closed because all five L1 items have traceable definitions or explicit blockers. The overall nine-condition functional audit closure remains for G6. Document Core remains OPEN (L1/L2 NOT MET). Command & History implementation remains PHASE HOLD.
+
+**Next action:** begin G3 with a technology-neutral command input/result/error/state-transition contract skeleton and deterministic examples, without inventing Core/Persistence API fields. Keep exact receipt/revision/commit/recovery and E6 compensation integration blocked pending owner contracts. No production implementation, schema-v1/persisted-format change, migration, template, API freeze or runtime/CI/device/PDF/print validation is authorized.
