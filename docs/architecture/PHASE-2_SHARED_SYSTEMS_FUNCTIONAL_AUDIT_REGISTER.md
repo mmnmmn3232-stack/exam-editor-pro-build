@@ -1352,3 +1352,17 @@ Side dependencies: E6 supplies stable asset-byte identity/retention; CS-03 owns 
 **Critical unresolved interfaces:** Core admission receipt/exact candidate; Persistence revision/commit/reconciliation; E6 AssetId/retention/compensation; E7 question identity/inverse; CS-03 page identity/fragment rules; CS-04 PDF import/export snapshot contract; document-delete lifecycle; multi-document backup restore recovery.
 
 The route map does not authorize a shared API, payload, transaction, schema, migration or implementation. G3 and all shared-system status gates remain unchanged.
+
+
+---
+
+## G3 Round 15 — live owner and blocker status
+
+Re-fetched the current OER records:
+- E1–E7 #5–#11 remain OPEN, with only the assistant/integration-account supplemental request and no owner response.
+- Project Owner #16 remains OPEN, with only the routing request and no delegate decision.
+- OER-CH-01 #14 remains OPEN with zero comments.
+
+No human delegate, response window or due date is evidenced. Keep owner declarations at 0/7 NOT RECEIVED. Do not infer acceptance from issue creation or assistant-authored comments.
+
+**Status unchanged:** G3 IN PROGRESS; BLK-CH-G3-04 OPEN; CS01-L1-004 PARTIAL; Document Core/Persistence OPEN; Command & History implementation PHASE HOLD; no G4.
