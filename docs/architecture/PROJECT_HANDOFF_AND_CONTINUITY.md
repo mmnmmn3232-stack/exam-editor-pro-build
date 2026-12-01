@@ -1056,3 +1056,18 @@ Issues #17–#20 were rechecked on 2026-12-01 and remain OPEN / UNASSIGNED. No e
 No API/schema/payload format, persistence model, cursor behavior, implementation, migration, tests, CI/build/APK, device, PDF or print work was selected or performed.
 
 **Next bounded action:** obtain the seven actual owner declarations and reconcile them against the worksheet, acceptance definitions and cross-engine atomicity requirements before proposing any contract or test work.
+
+
+---
+
+## G3 Round 8 continuity checkpoint — inverse/replay requests routed to existing owner issues (2026-12-01)
+
+Round 8 posted the Round 6 inverse/replay declaration requirements as supplemental comments on the seven existing engine evidence issues: E1 #5, E2 #6, E3 #7, E4 #8, E5 #9, E6 #10, E7 #11. No duplicate Issues were created. Comment IDs: 7303802585, 7303803489, 7303804297, 7303805045, 7303806039, 7303806782, 7303807527. The existing Project Owner issue #16 received a routing comment 7303825168 requesting one named accountable delegate per engine.
+
+At verification, #5–#11 remained OPEN and UNASSIGNED, each had one supplemental comment and no owner response. #16 remains the existing route for project-owner delegate identification; no named delegate or due date is invented. No standard CODEOWNERS file was found in the reviewed locations. Therefore the requests are POSTED, but actual E1–E7 declarations remain NOT RECEIVED.
+
+**Five-system route verified:** the controlling shared-system register is PHASE-2_SHARED_SYSTEMS_FUNCTIONAL_AUDIT_REGISTER.md. Its five shared systems are Document Core, Command & History, Persistence, Page Flow, and PDF & Print. E1–E7 are separate domain engines whose inverse/replay declarations are inputs to CS-01 G3, not a replacement workstream. This remains G3 audit/evidence collection after G2 closure for L1 ownership/architecture only. It is not production Command & History implementation or Undo/Redo acceptance; the existing PHASE HOLD pending formal Document Core technical closure remains in force. No G4 transition or technical gate closure is claimed.
+
+**Current status:** G3 PARTIAL / IN PROGRESS; BLK-CH-G3-04 OPEN; CS01-L1-004 PARTIAL; Document Core and Persistence OPEN; Command & History implementation PHASE HOLD; no requirement Present/Verified. No API/schema/payload format, cursor behavior, implementation, migration, test execution, CI/build/APK, device, PDF or print work occurred.
+
+**Next bounded action:** obtain the named delegate decisions through issue #16, then intake and adjudicate the seven owner declarations against the worksheet. Until then, keep owner response status NOT RECEIVED and blockers open.
