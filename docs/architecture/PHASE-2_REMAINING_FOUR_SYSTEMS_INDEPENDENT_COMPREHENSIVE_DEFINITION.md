@@ -456,3 +456,37 @@ Where a source document contains an older or provisional statement, use its late
 **No closure claim:** none of the four shared systems is technically closed; L1/L2 gaps and L3 scope limitations remain as stated.
 
 **Next controlled action:** use this independent document as the planning basis for selecting the first bounded system audit under the dependency order defined herein. Maintain the shared-system register and Document Core matrix as separate records; do not merge this document into either one.
+
+
+## 13. Cross-document integration completeness review — Round 24 (2026-12-01)
+
+**Inspection baseline:** branch phase-2-engine-map, HEAD 9837cecab9f286a419cafd66ad7d9b4b2a93e8bf. The review reconciled this definition with the five-system register, Document Core matrix, seven-engine register and project handoff. The branch tree contains 139 entries; the actual standalone definition path is this file.
+
+### Result — bounded planning sufficiency, not integrated contract closure
+
+- The five-system responsibility map is sufficiently defined at the system-scope and architectural ownership level for planning: Document Core owns final candidate admission and document-wide integrity; Command & History coordinates logical mutation/history; Persistence owns durable accepted-state storage/revision/recovery; Page Flow owns pagination, placement/fragment orchestration and reflow; PDF & Print owns output projection/rendering/print fidelity.
+- The four remaining systems have 16 defined work packages (CH 3, Persistence 4, Page Flow 4, PDF & Print 5). The Document Core matrix contributes eight implementation-definition packages. These packages consistently state authority, behavior, owner/consumers, observed gap, prerequisites/parallelism, acceptance and unresolved decisions.
+- E1–E7 responsibilities are represented across the Core typed-payload matrix and the engine-specific cross-boundary sections. Examples include E1 page-space/camera, E2 text source/shaping/measurement, E3 mathematical semantics, E4 geometry semantics/vector data, E5 chemistry semantics, E6 asset identity/bytes/lifecycle, and E7 question identity/order/marks. E4's dependency matrix and E5's integration specification are explicitly owner-approved at specification level; E6/E7 records provide detailed boundaries. These approvals do not prove implementation or integration.
+
+### Remaining completeness gap — no single edge-level integration ledger
+
+The cross-system diagram is explicitly conceptual, while DEP-CS-001…010 remain hypothesis records in the shared register. The engine register contains substantial pairwise boundaries, but they are distributed across sections and are not reconciled into one edge-level ledger for every applicable shared-system ↔ E1–E7 interface. For each applicable edge, the consolidated ledger still needs to identify: direction; owner and consumer; exact input/output or projection; identity/version/revision binding; mutation versus read-only behavior; failure and recovery propagation; dependency classification; acceptance scenario; and evidence reference. Do not manufacture all 35 possible system/engine pairs: record only evidenced or required applicable edges and mark the rest Not applicable with rationale or Unverified.
+
+### Critical unresolved integration contracts
+
+1. **Core ↔ Persistence ↔ Command & History:** exact admitted-candidate binding, durable commit/revision proof, commit-indeterminate recovery, post-commit History publication and retry/idempotency remain open. G3 blockers remain open; Command & History stays PHASE HOLD.
+2. **E1–E7 ↔ Command & History:** engine-specific inverse/replay and compound-operation declarations are not replaced by the general statement that engines supply inverses. Actual owner declarations remain 0/7.
+3. **E1–E7 ↔ Page Flow:** common units/revision-bound measurement inputs, per-engine break constraints, fragment identity/continuation and failure/cancellation semantics remain to be reconciled. REQ-Q-005 remains proposed and must not be promoted by implication.
+4. **E1–E7 ↔ PDF & Print:** renderer-neutral projections, accepted snapshot selection, per-content hybrid/raster/vector policy, page-box mapping, fonts/assets and output tolerances remain unresolved. The current raster/A4 path is source evidence, not semantic PDF acceptance.
+5. **Persistence ↔ E6 assets:** DB/file atomicity, staging, promotion, compensation and recovery remain unresolved; current path-based sequential restore is not a cross-store transaction.
+
+### Evidence classification and disposition
+
+- **Approved architectural boundaries:** use the owner-approved decisions and exact controlling sections cited in the Core and engine registers; do not generalize an approval beyond its stated scope.
+- **Conceptual/target relationships:** lifecycle diagrams and proposed integration flows are design targets, not proof of production call paths.
+- **Source-observed behavior:** the bounded Round 23 source review records direct/raw save paths, path-based asset handling, editor-coupled page reflow and raster/A4 PDF export. Those findings are limited to inspected source paths.
+- **Unverified behavior:** runtime failure recovery, concurrent commit behavior, complete cross-engine integration, device behavior, semantic PDF fidelity and physical printing remain unverified unless separately evidenced.
+
+**Audit assessment:** SYSTEM SCOPE & OWNERSHIP MAP — SUFFICIENT FOR PLANNING; EDGE-LEVEL INTEGRATION / DEPENDENCY MAP — PARTIAL, NOT CLOSED. This is a review assessment only. It does not change requirement statuses, owner decisions, L1/L2/L3 gates, G3 blockers, the 0/7 owner-attestation count, or any implementation hold. No production code, schema, API, migration, test, CI/build, device, PDF or print work was performed or authorized.
+
+**Bounded next action:** create and reconcile the single edge-level integration ledger described above from the existing Core and E1–E7 records. Reuse existing evidence; do not repeat broad Command & History discovery or invent runtime dependencies. Reassess only the specific edges whose missing contract could change scope, ownership, sequencing or acceptance.
