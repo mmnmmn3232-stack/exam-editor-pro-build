@@ -779,3 +779,75 @@ If a route cannot be interpreted without a missing Document Core technical decis
 ### Gate-transition rule
 
 **Decision:** G1 is the next sequential gate, but it remains NOT STARTED until a distinct audit round is initiated. The previous G0 round is complete. At the start of G1, re-read this plan and the controlling register §6.1 and record the exact scope and baseline before inspecting routes.
+
+
+---
+
+## G1 — Runtime and mutation-route discovery, Round 1 (2026-12-01)
+
+### 1. Session control
+
+| Field | Round 1 result |
+|---|---|
+| Current gate | **G1 — PARTIAL / IN PROGRESS** |
+| Bounded question | Which document mutation and lifecycle routes are directly visible in the baseline Dart source, and where do they hand off to persistence? |
+| Inspected code baseline | `ca6cf736925e4960113492889c98c0a2c6743a3f` |
+| Scope | All 20 `lib/**/*.dart` files in the complete baseline tree; focused line-level inspection of editor, management, tools, home, database, backup, and legacy-import sources |
+| Evidence | CH-G1-E01…E11 |
+| Requirements | CS01-L1-001…005, L2-001…005, L3-001…002 remain **Unverified** |
+| Decisions | No target architecture or owner policy approved |
+| Carried blockers | BLK-G0-01…04 remain open/Unverified |
+| Implementation authority | PHASE HOLD unchanged |
+
+### 2. Route inventory
+
+All rows below are source-inspection findings, not executed runtime observations. The common inspected baseline is the commit above; blob SHAs are recorded in §3.
+
+| Route ID | Intent / entry point | Current source path and hand-off | Classification | What remains unproven |
+|---|---|---|---|---|
+| CH-G1-R01 | Create a document: `ExamHomePage._create` | Constructs `ExamDocument`, calls `ExamDatabase.instance.save`, then opens `ExamEditorPage` | DIRECT_MUTATION_PATH_EVIDENCED | No command object or history record observed; runtime behavior not executed |
+| CH-G1-R02 | Edit title/subject metadata: `TextEditingController` listeners and Save action | `_changed` marks dirty; focus loss invokes `_save`; manual Save also invokes `_save`; `_save` writes the complete `_document()` through `ExamDatabase.save` | DIRECT_MUTATION_PATH_EVIDENCED | Exact timing/race behavior and persistence failure recovery not executed |
+| CH-G1-R03 | Add/edit a question: `ExamQuestionsPage.onAdd/onEdit` | Callback reaches `_add('question')` or `_edit`; editor returns `_QuestionEditResult`; logical questions are rebuilt/reflowed across pages; state is replaced and saved | DIRECT_MUTATION_PATH_EVIDENCED | No command/history entry observed; atomicity under runtime failure unverified |
+| CH-G1-R04 | Delete a question: `ExamQuestionsPage.onDelete` | Callback filters the matching logical question group from every page, updates local state, then calls `_save` | DIRECT_MUTATION_PATH_EVIDENCED | No inverse/recovery/history path observed |
+| CH-G1-R05 | Add a page: editor toolbar | `_addPage` appends an `ExamPage`, changes selected page, marks dirty, and saves | DIRECT_MUTATION_PATH_EVIDENCED | No command/history record observed |
+| CH-G1-R06 | Delete current page: editor toolbar and confirmation dialog | `_deleteCurrentPage` removes the selected page, clamps selection, marks dirty, and saves | DIRECT_MUTATION_PATH_EVIDENCED | No command/history record or rollback path observed |
+| CH-G1-R07 | Edit sheet settings / logo | Settings page returns an `ExamSheetSettings` value; editor replaces `_sheetSettings` and saves. Logo pick/remove callbacks also replace settings and save | DIRECT_MUTATION_PATH_EVIDENCED | Field-level preservation and failure recovery are not validated here; no history record observed |
+| CH-G1-R08 | Import PDF: upload entry or editor menu | Embedded-project branch replaces document fields/pages; generic branch creates imported pages/background assets and inserts or replaces pages; both branches call `_save` | DIRECT_MUTATION_PATH_EVIDENCED | Import/save atomicity, asset cleanup on failure, and history semantics unverified |
+| CH-G1-R09 | Restore backup: Settings → import | `BackupService.importBackup` decodes each document, restores assets, then calls `ExamDatabase.save` per document | DIRECT_MUTATION_PATH_EVIDENCED | No batch transaction or command/history hand-off is visible in inspected source; partial-import behavior not executed |
+| CH-G1-R10 | Import legacy records: Home → legacy import | `LegacyImportService.pickAndImport` constructs converted documents and calls `ExamDatabase.save` per document | DIRECT_MUTATION_PATH_EVIDENCED | No batch transaction or command/history hand-off is visible in inspected source; partial-import behavior not executed |
+| CH-G1-R11 | Delete a saved document | `ExamDatabase.delete(id)` exists, but no caller was found in the 20 baseline Dart files | NOT_FOUND_IN_INSPECTED_SCOPE | This is not proof that no other non-Dart/external caller exists; deletion route remains unverified |
+| CH-G1-R12 | Insert tool output (math/chemistry/matrix/geometry/image capture) | `ExamToolsPage` maintains local tool state and returns `ExamToolResult`; no caller/reference to `ExamToolsPage` or `ExamToolResult` was found in the 20 baseline Dart files | NOT_FOUND_IN_INSPECTED_SCOPE | Document insertion integration and reachability remain unverified; do not treat local tool state as a document mutation route |
+
+### 3. Source anchors and evidence ledger
+
+| Evidence ID | Baseline source / symbol | Finding supported | Grade and limitation |
+|---|---|---|---|
+| CH-G1-E01 | Complete recursive tree at baseline commit; 20 Dart files under `lib/`, `truncated=false` | Bounded source universe used for the cross-file call-site screen | A for path inventory only |
+| CH-G1-E02 | `exam_editor_page.dart` — `_changed`, `_saveMetadataOnBlur`, `_save`, `_document`; blob `f55f7d1c619ff615b962e69986304c176eeda1c8` | Metadata dirty/save route and common database sink; save error is surfaced, with no source-level document rollback shown | B; static source inspection only |
+| CH-G1-E03 | `exam_editor_page.dart` — `_add`, `_edit`, `_logicalQuestions`, `_manageQuestions`; `exam_management_pages.dart` — `ExamQuestionsPage`; blobs `f55f7d1c619ff615b962e69986304c176eeda1c8`, `fcd670e093640db457153a303d9e596bfcc621f0` | Question add/edit/delete callbacks, logical-group reconstruction, reflow, local-state replacement, save hand-off | B; no runtime/history proof |
+| CH-G1-E04 | `exam_editor_page.dart` — `_addPage`, `_deleteCurrentPage`, `_editSheetSettings`, `_pickExamLogo`, `_restoreDefaultLogo`; blob `f55f7d1c619ff615b962e69986304c176eeda1c8` | Page and sheet-setting mutation entry points | B; no runtime/history proof |
+| CH-G1-E05 | `exam_editor_page.dart` — `_importPdf`, `_restoreEmbeddedProject`; blob `f55f7d1c619ff615b962e69986304c176eeda1c8` | Embedded-project restore and generic PDF import routes, followed by document save | B; no failure-injection or runtime proof |
+| CH-G1-E06 | `exam_home_page.dart` — `_create`, `_uploadFile`, `_open`, `_importLegacy`; blob `dd30d18e0a90a5b2e44562cde7631f0349cf51f6` | Document creation/opening and import entry points; creation writes directly to database before editor navigation | B; no runtime proof |
+| CH-G1-E07 | `exam_database.dart` — `save`, `all`, `delete`; blob `e9eb91619ab7817757e94d1aa5e3c9672ec3082a` | Persistence API: `save` uses SQLite insert with `ConflictAlgorithm.replace`; delete API exists | B; transaction/behavioral properties not executed |
+| CH-G1-E08 | `backup_service.dart` — `importBackup`; `settings_page.dart` — `_import`; blobs `304d595c89871e8f42ba301863e8a103be9b3a55`, `e7b9c8ad07aca7045b009dd5b84506fa5c0da209` | Backup restore entry and per-document database writes | B; no batch atomicity proof |
+| CH-G1-E09 | `legacy_import_service.dart` — `pickAndImport`; blob `aff4d54e89d826a980d6fb562aacc8a5ca6cdde9` | Legacy conversion and per-document database writes | B; no batch atomicity proof |
+| CH-G1-E10 | `exam_tools_page.dart` — `ExamToolsPage`, `ExamToolResult`, `finishMath`, `finishChemistry`, `finishMatrix`, `finishGeometry`; blob `3e56fffaa25c04dedee59df732564ee8d45ac073` | Tool page produces results through Navigator; no caller found in the complete 20-file Dart screen | B for inspected source scope only |
+| CH-G1-E11 | Cross-file keyword/reference screen of all 20 baseline Dart files | No `undo`, `redo`, command/history API, transaction/rollback symbol, `ExamToolsPage` caller, or `ExamDatabase.delete` caller identified in the inspected `lib/` Dart source | B for source text searched; cannot prove absence outside inspected scope or runtime |
+
+### 4. Current-state findings (not target design)
+
+1. In the inspected baseline Dart source, document mutations are performed through direct editor state updates and/or direct calls to `ExamDatabase.save`. No command object, command dispatcher, history stack, undo/redo operation, or history-entry creation was identified.
+2. The observed common persistence sink is `ExamDatabase.save`; it performs an SQLite insert with conflict replacement. Creation, editor save, backup restore, and legacy import reach that sink through different callers.
+3. The database exposes `delete(id)`, but the complete 20-file Dart screen found no caller.
+4. `ExamToolsPage` is a local-state tool producer returning `ExamToolResult`; no document-editor integration call site was found in the inspected Dart source.
+5. The source shows no explicit transaction spanning the per-document loops in backup or legacy import. This records the visible call structure only; it is not an executed partial-failure result.
+6. `_save` reports a persistence exception to the UI; the inspected method does not restore the prior in-memory document snapshot. Runtime state after failure remains unverified.
+7. These findings do not establish whether other generated/native/non-Dart paths exist, nor do they resolve the authoritative owner/admission contract of Document Core.
+
+### 5. G1 status and next bounded action
+
+**G1 remains PARTIAL / IN PROGRESS.** The first source-route pass has identified the primary editor, lifecycle, import, restore, and persistence call paths. It has not yet met the G1 exit condition: the remaining mutation-producing surfaces and their call sites must be reconciled against the full baseline source and relevant system boundaries, and each route must have a final disposition.
+
+**Next bounded action:** inspect the remaining candidate mutation surfaces and call-site boundaries for any routes not covered above, then consolidate route coverage and explicitly list any uninspected or blocked families. Do not start G2 ownership design, infer command exclusivity, upgrade CS01 requirement statuses, or change production code.
+
+**G1 exit condition remains:** all material route families are accounted for, or remaining route families are named blockers with a defined search boundary.
