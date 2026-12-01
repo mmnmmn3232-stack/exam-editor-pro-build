@@ -1584,3 +1584,54 @@ With the four G3 Round 3 clarification Issues now created, continue only with ev
 
 **Gate:** G3 remains PARTIAL / IN PROGRESS. BLK-CH-G3-01 and 02 remain OPEN and critical; this triage does not close them or upgrade any requirement to Verified.
 
+---
+
+## G3 Round 4 — independent dependency triage for BLK-CH-G3-03…05 (2026-12-01)
+
+**Scope:** evidence-only reconciliation against the existing Document Core admission proposal, four-system implementation-definition matrix, and Seven-Engine functional audit register. This round does not answer the owner questions in Issues #17–#20, invent API fields, or authorize implementation/tests.
+
+### 1. BLK-CH-G3-03 — exact candidate / admission-receipt binding
+
+| Finding | Evidence status | Source and interpretation |
+|---|---|---|
+| Core owns the sole final admission decision and the admission receipt must bind to the exact candidate/context | **Binding design principle** | Document Admission Contract Proposal (DAC-DC-001) and Seven-Engine Register DAC-04. This is a governing target principle, not proof of runtime enforcement. |
+| Opaque Core-issued receipt, exact candidate/context binding and single successful consumption | **Specified concept; representation open** | Seven-Engine Register DAC-04 records the principle and explicitly leaves concrete capability/API representation and Persistence verifier/commit-boundary enforcement outstanding. |
+| Persistence commit must bind candidate identity/fingerprint and expected prior revision, reject stale/replayed commits and return durable revision/result | **Required target behavior; implementation contract open** | Four-Systems Matrix PERS-PLAN-01. Receipt/API shape, revision granularity, CAS strategy and idempotent retry remain OPEN. |
+| Command operation identity and candidate binding | **OPEN** | Four-Systems Matrix CH-PLAN-01 leaves operation ID issuer, candidate binding, idempotency key and conflict response OPEN. |
+
+**Disposition:** BLK-CH-G3-03 remains OPEN. The architecture principle is not missing; the enforceable cross-system contract and commit-time proof are missing. Issue #18 tracks Core's receipt guarantees; Issue #17 tracks Persistence's exact commit proof; Issue #19 tracks stable command correlation.
+
+### 2. BLK-CH-G3-04 — E6 and compound-operation side effects
+
+| Finding | Evidence status | Source and interpretation |
+|---|---|---|
+| E6 owns stable Asset IDs, managed bytes, metadata, references, lifecycle and asset-side compensation | **Owner-approved responsibility boundary** | Seven-Engine Register §§9.1, 9.3–9.5 and §9.11.9. E6 L1/L2/L3 maturity allocation is approved at specification level. |
+| Required lifecycle order: validate → stage/copy → verify → register identity/metadata → request Core mutation → Persistence commit → E6 finalization/compensation and conservative cleanup | **Specified target sequence** | Seven-Engine Register §9.5 and DAC-05. It is not evidence that production code implements this sequence. |
+| Asset catalog persistence schema, cross-store transaction, concrete staging location, collision and retry/restore details | **OPEN / DEFERRED** | Seven-Engine Register §9.11.6; Four-Systems Matrix PERS-PLAN-03. The owner-approved lifecycle decision does not settle these implementation parameters. |
+| Asset reference retention across live documents and Undo/Redo history | **Binding safety invariant; accounting mechanics open** | Seven-Engine Register §§9.3 and 9.11.6; E6-L1-T08/T18/T20 and related evidence requirements. No purge while references/history/in-flight operations protect the bytes. |
+| Domain inverse/replay and compound command partial-failure behavior | **Responsibility assigned; complete declarations not evidenced by the shared-system matrix** | Four-Systems Matrix CH-PLAN-02 assigns domain-aware inverses to E1–E7 and requires atomic logical commands or explicit partial/compensated outcomes. CH-PLAN-03 and PERS-PLAN-03 retain cross-system failure/compensation gates. |
+
+**Disposition:** BLK-CH-G3-04 remains OPEN. E6's ownership, scope safeguards and high-level sequence are already specified and owner-approved; the concrete E6↔Persistence↔Core↔Command & History recovery protocol, engine inverse/replay declarations and compound partial-failure semantics are not closed. No new asset transaction mechanism is selected.
+
+### 3. BLK-CH-G3-05 — retry, rebase and idempotency
+
+| Scenario | Current evidence-based disposition |
+|---|---|
+| Core rejection / blocked admission | Must not reach Persistence; no commit or history movement. |
+| Persistence confirms non-commit / rollback | No accepted state transition may be reported. A safe retry policy is not fully specified; operation identity/idempotency and cause-specific retry rules remain OPEN. |
+| Duplicate delivery of same operation/candidate | Idempotency is a required design concern, but the authoritative key and exact same/different operation/candidate behavior remain OPEN in CH-PLAN-01 and PERS-PLAN-01. |
+| COMMIT_INDETERMINATE | Must be reconciled by Persistence before retry; blind retry is prohibited. Detailed protocol remains BLK-CH-G3-01 / Issue #17. |
+| Revision conflict / stale candidate | Must not silently overwrite. Reload/rebase and new-admission workflow is not frozen; owner contract remains required. |
+| Later revision committed before reconciliation | Exact historical commit proof and relationship to current revision remain part of the Persistence reconciliation blocker. |
+
+**Disposition:** BLK-CH-G3-05 remains OPEN. The safety direction (no blind retry, no silent overwrite, reconcile indeterminate outcomes) is established; operation identity, idempotency semantics, confirmed-noncommit retry and revision-conflict rebase are not contractually complete.
+
+### 4. Round 4 result and next action
+
+- G3-03: **OPEN — design principle present; receipt/commit enforcement and evidence absent.**
+- G3-04: **OPEN — E6 responsibility/lifecycle principles approved; integrated compensation and engine inverse/replay declarations incomplete.**
+- G3-05: **OPEN — safety constraints present; retry/idempotency/rebase contract incomplete.**
+- G3-01 and G3-02 remain OPEN and critical; no answer is inferred from this independent review.
+- No CS-01 requirement is upgraded to Present/Verified. Document Core and Persistence remain OPEN. Command & History remains PHASE HOLD.
+- Next: use the owner responses/evidence in Issues #17–#20 when available, while separately identifying any engine-specific inverse/replay declarations that can be specified by their domain owners without freezing the shared command API. Do not proceed to implementation or test execution until the relevant gates authorize it.
+
