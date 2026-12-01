@@ -1032,3 +1032,17 @@ The detailed responsibility/state map, source anchors, and blockers BLK-G2-01…
 **L1 cross-check:** CS01-L1-001 and L1-003 are partial with explicit owner-decision blockers; L1-002 and L1-005 remain blocked by Core/Persistence contracts (and E6 for asset operations); L1-004 has a confirmed responsibility split but awaits transition/inverse details. No CS-01 requirement status is upgraded.
 
 **Next action:** obtain explicit project-owner dispositions for DEC-CH-G2-01 and DEC-CH-G2-02, then reassess G2 exit. No G3 entry, implementation, schema, migration, API freeze or verification is authorized by this audit update.
+
+
+---
+
+### CS-01 — G2 Round 5 owner-approved policy dispositions (2026-12-01)
+
+**Decision status:** DEC-CH-G2-01 and DEC-CH-G2-02 are now **OWNER-APPROVED**, based on the project owner's explicit approval in the conversation dated 2026-12-01. The approvals resolve the two policy-choice blockers only; they do not upgrade technical requirement verification or close G2.
+
+- **DEC-CH-G2-01 — APPROVED WITH CLARIFICATION:** all canonical persisted document-state mutations must pass through the governed Command & History mutation path; no silent producer bypass by editor/create/import/restore/engine. The route requirement is separate from Undo eligibility. Internal/corrective operations may be excluded from user-visible Undo only under an explicit bounded classification/rationale/ownership policy. Transient presentation/UI state, read-only work and output projections are outside canonical mutation scope. Migration remains separately governed by Core/Persistence contracts, not an informal exception.
+- **DEC-CH-G2-02 — APPROVED:** in-memory Undo/Redo history is independent per open document/session; save does not clear it; closing discards it; reopening starts a new history; L1 does not require persisted history or stack restoration after process restart. Saved document durability and unsaved-data protection/recovery remain independent Core/Persistence obligations.
+
+**Updated traceability:** CS01-L1-001's mutation-policy owner-decision blocker is resolved at policy level; technical route/envelope/candidate binding still requires evidence. CS01-L1-003's history-lifetime owner-decision blocker is resolved at policy level; detailed transition/grouping/inverse/replay and resource behavior remain subject to contract evidence. Do not mark either requirement VERIFIED solely because its policy choice is approved. CS01-L1-002 and CS01-L1-005 remain BLOCKED by Core/Persistence detailed contracts and E6 compensation; CS01-L1-004 remains PARTIAL pending transition/inverse/failure evidence. DEC-CH-G2-03 remains PROVISIONAL.
+
+**Gate:** G2 remains **PARTIAL / IN PROGRESS — NOT CLOSED**; G3 NOT STARTED. Reassess all exit criteria after technical evidence is completed. Command & History remains PHASE HOLD. No implementation, schema-v1/persisted-format change, migration, template, API freeze, test/CI/build/APK/device/PDF/print validation is authorized.
