@@ -811,3 +811,31 @@ A separate, self-contained document has been created at `docs/architecture/PHASE
 It is a standalone companion artifact for Command & History, Persistence, Page Flow and PDF & Print. Its substantive content is not embedded in, appended to, or merged into the seven-engine functional audit register. The register remains the existing controlling inventory/source-audit record; this handoff entry is only a navigation pointer.
 
 The independent document contains 16 work packages and preserves the seven-field definition standard, evidence distinctions, owner boundaries, dependencies, unresolved decisions and explicit non-authorization. The four systems remain OPEN; no implementation or verification is claimed. Phase 2 remains in progress; Phase 3 has not started.
+
+
+---
+
+## G2 continuity checkpoint — 2026-12-01
+
+**Current workstream:** Command & History G2 — L1 ownership and architecture.  
+**Status:** G2 PARTIAL / IN PROGRESS; not closed.
+
+G1 remains closed for source-route discovery only, within the baseline `lib/**/*.dart` scope and authoritative code commit `ca6cf736925e4960113492889c98c0a2c6743a3f`.
+
+G2 Round 2 reconciled the current-state custody map with:
+- DC-ADM-001 (Core sole final candidate admission authority; E1–E7 domain validation; Persistence exact admitted-candidate commit);
+- DIR-DC-001 (Core Document/Page identity; E7 Question/Part/Content Block identity and semantic order; E6 AssetId and lifecycle; E1/Page Flow placement/fragment boundaries; Persistence revision ownership);
+- the four-shared-system implementation-definition matrix;
+- the E1–E7 functional ownership records, including E6's approved asset-lifecycle direction.
+
+The reconciliation distinguishes **CONFIRMED** responsibility principles/design baselines from **PROVISIONAL** owner/API details and **BLOCKED** cross-system integrations. It does not approve a new API, freeze a schema, or change the Core technical status.
+
+**Key unresolved dependencies:** Core admission/receipt and technical closure; Persistence revision/commit/recovery handshake; E6 cross-resource staging/promotion/compensation; Page Flow reflow/fragment contract; Command & History mutation-authority and history-lifetime decisions; engine-specific command/inverse declarations.
+
+**Current-state contrast remains unchanged:** the inspected baseline has editor-held working state, direct `ExamDatabase.save` replacement writes, direct import/restore persistence routes, editor-coupled reflow, path-based asset references without the target E6 registry, and raster/A4 PDF output. These are bounded static-source observations, not runtime claims.
+
+**Controlling records updated and verified:**
+- `PHASE-2_COMMAND_HISTORY_AUDIT_EXECUTION_PLAN.md` — G2 Round 2 cross-system ownership/contract reconciliation.
+- `PHASE-2_SHARED_SYSTEMS_FUNCTIONAL_AUDIT_REGISTER.md` — matching G2 status and dependency summary.
+
+**Next action:** continue G2 only on the remaining L1 ownership decisions and their blockers. Do not proceed to G3 or implementation until the G2 exit criteria are met. Document Core remains OPEN; L1/L2 NOT MET; Command & History remains PHASE HOLD. No production, schema-v1, migration, template, API-freeze, device, PDF or print work is authorized by this checkpoint.
