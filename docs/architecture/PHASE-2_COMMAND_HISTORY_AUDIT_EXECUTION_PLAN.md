@@ -2718,3 +2718,17 @@ The project owner approved the E2 text engine inverse/replay declaration and all
 5. Missing fonts/glyphs never alter canonical text or diacritics. Rendering uses a deterministic fallback policy and warns where appropriate; metric/wrapping/appearance differences must be recorded and cannot count as successful preview/PDF fidelity. Exact fallback catalog and numeric tolerances remain open.
 
 **Evidence classification:** project-owner approval of the E2 technical design declaration only. It does not select a production editor package, freeze schema/API/payload details, prove any of the 11 required PoC capabilities, or constitute implementation/test evidence. E2 inverse/replay evidence remains PARTIAL and G3 remains PARTIAL / IN PROGRESS. No implementation, migration, test authoring/execution, CI/APK, device, PDF/print work, or gate transition is authorized. The exact typing coalescing thresholds, font fallback catalog and numeric fidelity tolerances remain unresolved. See `PHASE-2_G3_ENGINE_INVERSE_REPLAY_EVIDENCE_WORKSHEET.md`, E2 Round 29.
+
+
+## G3 Round 30 — E3 inverse/replay declaration approved (2026-12-01)
+
+The project owner approved the six E3 Mathematics & Matrix inverse/replay decisions recorded in the G3 evidence worksheet:
+
+1. Semantic expression edits are undoable/redoable as accepted typed/AST structure, not as glyph/DOM/rendering changes; replay restores the same accepted mathematical structure and meaning.
+2. Unchanged mathematical nodes retain identity; deleted/replaced nodes and prior relationships are retained for exact Undo restoration and identity-preserving Redo.
+3. Matrix cells have stable identities independent of coordinates. Dimension/row/column edits preserve and restore dimensions, ordering, values and cell identities without silent reassignment or replacement IDs.
+4. Symbolic and matrix computations remain derived until explicitly accepted into canonical source. Preview results do not enter document history; applying a result is one logical history operation.
+5. Compound expression/matrix operations are atomic history units and reject completely when any required reference or precondition is invalid.
+6. Undo/Redo validates restored structure and recomputes affected derived results/layout/measurements without mutating canonical mathematical source; invalid or conflicting restoration is rejected wholly, with no partial mutation.
+
+**Evidence classification:** project-owner approval of the E3 design declaration only. It is not CAS/package/renderer/technology selection, API or payload freeze, PoC success, implementation, or test evidence. E3 inverse/replay evidence remains PARTIAL and G3 remains PARTIAL / IN PROGRESS. Numeric precision/tolerance, AST identity granularity, solver determinism/version pinning, and draft-composition history boundaries remain open for later technical evaluation/decision. No implementation, migration, test authoring/execution, CI/APK, device, PDF/print work, or gate transition is authorized. See PHASE-2_G3_ENGINE_INVERSE_REPLAY_EVIDENCE_WORKSHEET.md, E3 Round 30.
