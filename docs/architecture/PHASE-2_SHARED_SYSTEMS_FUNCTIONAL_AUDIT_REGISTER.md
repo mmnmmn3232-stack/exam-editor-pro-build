@@ -982,3 +982,30 @@ The detailed responsibility/state map, source anchors, and blockers BLK-G2-01…
 **Evidence and detailed crosswalk:** [PHASE-2_COMMAND_HISTORY_AUDIT_EXECUTION_PLAN.md](PHASE-2_COMMAND_HISTORY_AUDIT_EXECUTION_PLAN.md), section “G2 — L1 ownership and architecture, Round 2 cross-system contract reconciliation”.
 
 **Next action:** continue G2 only on the remaining L1 ownership/decision items and keep Core/Persistence/E6-dependent matters blocked until their owner contracts and technical gates are satisfied. No implementation, schema, migration, template, API freeze or output/device validation is authorized.
+
+
+---
+
+### CS-01 — G2 Round 3 architecture model and decision log (2026-12-01)
+
+**Status: G2 PARTIAL / IN PROGRESS — NOT CLOSED.** Round 3 defines the conceptual mutation/history/commit boundaries and records unresolved policy as explicit proposals, not approvals.
+
+**Settled by controlling records:**
+- Command & History owns shared mutation orchestration, command lifecycle, grouping/coalescing, undo/redo and replay semantics; it does not own Core admission, Persistence commit, engine semantics, E6 asset lifecycle, Page Flow or output.
+- Core alone admits/rejects the exact candidate; E1–E7 own domain validation; Persistence owns durable transaction/revision/recovery.
+- The target sequence is producer/operation → Command & History → Core admission → Persistence commit of the exact admitted candidate.
+- CH-PLAN-01 requires canonical mutations to use an explicit shared operation/command lifecycle; exact command envelope and candidate/revision binding remain open.
+- CH-PLAN-02 assigns history semantics to Command & History and domain-owned inverse/replay semantics to E1–E7; retention and durability are not approved.
+
+**Proposals — not owner-approved:**
+- DEC-CH-G2-01: command-required coordination for every canonical persisted mutation, including editor/create/import/restore/engine producers; only transient non-canonical UI state, read-only work and output projection are outside the document command lifecycle. Migration remains governed by separate Core/Persistence migration contracts.
+- DEC-CH-G2-02: in-memory history per open-document session; save does not clear current history; close/process end discards it; reopen starts a new history; no persisted history/crash replay in the initial L1 scope.
+- DEC-CH-G2-03: make a history entry visible only after Core admission and confirmed Persistence commit; undo/redo repeats the same admission/commit route; indeterminate commit outcomes must be reconciled before history movement.
+
+**L1 traceability:** CS01-L1-001 partially defined with mutation policy pending; CS01-L1-002 conceptual lifecycle defined but detailed command/result/error contract blocked; CS01-L1-003 owner and conceptual model defined but retention pending; CS01-L1-004 responsibility split confirmed with transition rules deferred to G3; CS01-L1-005 blocked by Core/Persistence atomicity and E6 compensation. No requirement status is upgraded.
+
+**Blockers:** Core exact-candidate admission/accepted-state contract; Persistence revision/commit/indeterminate-recovery contract; E6 asset staging/promotion/compensation; engine-owned inverse/replay declarations. These remain named dependencies, not invented API requirements.
+
+**Evidence:** [Command & History execution plan — G2 Round 3](PHASE-2_COMMAND_HISTORY_AUDIT_EXECUTION_PLAN.md), including decision log DEC-CH-G2-01…03 and blocker log BLK-CH-G2-01…04.
+
+**Next bounded action:** resolve the two owner policy proposals from existing approved requirements/decisions; continue only preparatory G2 work until both the policy disposition and G2 exit conditions are evidenced. No G3 entry, implementation, schema, migration, template, API freeze or output/device validation is authorized by this update.
