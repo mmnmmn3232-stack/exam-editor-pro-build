@@ -388,3 +388,13 @@ This overlay clarifies the boundary between engine-owned semantic inverse/replay
 7. For each engine declaration, distinguish: (a) semantic inverse/replay can be computed; (b) Core admitted the resulting candidate; (c) Persistence committed that exact candidate; and (d) CH safely published the corresponding history transition. These are separate evidence checkpoints.
 
 **Evidence status:** boundary clarification only. No engine-owner attestation (0/7), runtime Undo/Redo evidence, commit-recovery proof or test result is added. BLK-CH-G3-01/-02/-04/-05 remain OPEN; G3 remains IN PROGRESS; implementation remains PHASE HOLD.
+
+---
+
+## G3 Round 19 — production persistence boundary evidence for engine replay
+
+The bounded `lib/` scan found no production revision, receipt, operation identity, idempotency, transaction coordinator or commit-reconciliation primitive. Therefore engine inverse/replay drafts remain semantic candidate descriptions only; they cannot assume that a successful local `save` provides a durable revision receipt or that a failed/timeout save can be safely retried.
+
+For engine-owned replay acceptance, retain the four separate checkpoints from Round 18: semantic transformation computed; Core admission granted for the exact candidate; Persistence confirms exact durable commit/revision; Command & History publishes the matching history transition. Current production source does not evidence checkpoints 2–4 as a shared lifecycle.
+
+**Evidence class:** bounded static source inspection only. No engine-owner attestation (0/7), no runtime inverse/replay evidence and no executed test result is added. BLK-CH-G3-01/-02/-04/-05 remain OPEN; G3 remains IN PROGRESS; implementation remains PHASE HOLD.
