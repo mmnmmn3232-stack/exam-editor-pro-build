@@ -351,3 +351,12 @@ The map records universal Core admission for canonical candidates; CH orchestrat
 Live recheck of GitHub Issues #5–#11 and #16 confirms no actual owner/delegate response: each E1–E7 issue contains only the integration account's supplemental request, and #16 contains only the routing request. Issue #14 (OER-CH-01) remains OPEN with no comments. No delegate, response window or due date is recorded.
 
 **Actual owner declarations: 0/7 NOT RECEIVED.** The assistant-prepared technical drafts are not owner attestations. Existing evidence statuses and all gate/implementation holds remain unchanged.
+
+ 
+---
+
+## G3 Round 16 — blocker intake verified; no resolutions received
+
+Issues #17–#20 were re-fetched and remain OPEN with zero comments and no recorded owner response/assignee/due date. They cover Persistence commit-indeterminate proof, Core receipt/exact-candidate binding, CH post-commit history-publication recovery, and Project Owner policy for unavailable History after document commit.
+
+These issue states do not resolve BLK-CH-G3-01…05. E1–E7 owner declarations remain 0/7. No gate or evidence status is upgraded.
