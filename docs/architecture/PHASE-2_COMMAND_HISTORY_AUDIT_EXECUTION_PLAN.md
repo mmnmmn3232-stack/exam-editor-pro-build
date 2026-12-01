@@ -2470,3 +2470,57 @@ The authorized source-only work has now:
 **Next action:** wait for new authoritative evidence on Issues #17–#20 and the E1–E7 declarations in #5–#11; when it appears, reconcile only the changed contract/blocker. No further owner request is created by this round.
 
 **Prohibitions unchanged:** no API/payload freeze, schema change, migration, production code, test authoring/execution, CI/APK, device, PDF or print work.
+
+
+## G3 Round 23 — independent revalidation of transferred audit claims and cross-system evidence boundary (2026-12-01)
+
+**Purpose:** independently re-check the transferred G3 conclusions against the current branch head, controlling records, live owner-request issues, repository tree and selected production/test sources. This round corrects premature interpretations from the receiving review; it does not reopen completed gates or upgrade requirement status.
+
+### 23.1 Exact baseline
+
+- Branch: `phase-2-engine-map`
+- Branch HEAD at inspection: `c260564bf678a67dc4ae50603f79ebbd32a1016b` — “Record G3 Round 22 L1 evidence ledger and bounded stop”.
+- HEAD commit changes the continuity handoff only. The current plan blob is `b3679223ab00ede324ca6bbe229216c3b2891a26`; the current shared-systems register blob is `3fa241e8473e479515fbd76bbe06c60a6001af6b`; the current handoff blob is `5211897dad6f9157852b8ad036f045d1bc952366`.
+- The recursive tree contains 139 entries: 19 production Dart files under `lib/`, 20 Dart test files under `test/`, and one additional E5 renderer PoC test. This corroborates the Round 19 production-source count and Round 21 21-test-source inventory count; it does not independently re-execute those earlier searches or tests.
+
+### 23.2 Correction of two premature discrepancy claims
+
+The receiving review initially described two items as confirmed document inconsistencies. After reading the controlling history in full, those classifications are withdrawn:
+
+1. **CS01 requirement status versus G3 dispositions:** the register's initial requirement table intentionally keeps requirements Unverified until the required acceptance evidence exists. The execution plan and later rounds separately record architecture-level dispositions such as “defined at G2 architecture level”, “partial” or “blocked”. Round 6 explicitly says those architecture dispositions do not upgrade formal requirement verification. These are distinct status axes, not a demonstrated contradiction. Do not change the register's Unverified values on this basis.
+2. **DEC-CS-001 history-lifetime row:** the initial decision queue records the question as Open, but the later Round 5 owner-approved policy record and Round 6 synchronization explicitly supersede that initial state with DEC-CH-G2-02 approval. The earlier row is historical baseline, not by itself evidence that the decision remains open. Do not report this as an active contradiction.
+
+These corrections are audit-quality corrections only. They do not add an owner decision or alter any gate.
+
+### 23.3 Live owner evidence and G3 blockers
+
+- E1–E7 requests #5–#11 remain open. Their available comments are integration-account supplemental requests, not owner/delegate declarations. Actual owner declarations remain 0/7.
+- Technical clarification issues #17–#20 remain open with zero comments at inspection.
+- The five G3 blockers remain open: -01/-02/-05 critical; -03/-04 open. No new owner contract, technical proof or response was found.
+- G2 remains closed for L1 ownership/architecture only. G3 exit remains NOT MET / PARTIAL / IN PROGRESS. G4 and G6 remain not started. Command & History implementation remains PHASE HOLD. No API/payload freeze, schema change, migration, production implementation or test execution is authorized.
+
+### 23.4 Independent source spot-check — bounded findings
+
+The current branch source was checked at the exact paths below:
+
+- `lib/data/exam_database.dart`: `save(ExamDocument)` inserts with `ConflictAlgorithm.replace`; the public save result does not expose a revision/receipt in this method. This confirms the direct method behavior only.
+- `lib/data/backup_service.dart`: restore writes extracted image/PDF/logo files before calling `ExamDatabase.instance.save`. The inspected path does not show a cross-file/database transaction or compensation. This is not a claim about every backup failure mode or every other storage path.
+- `lib/models/exam_document.dart`: the persisted model contains an ordered `pages` list; `ExamPage` exposes dimensions, imported-PDF state and elements, but no page identity field is visible in this model. This is a model-scope finding, not proof that no identity is maintained elsewhere.
+- `lib/features/editor/exam_editor_page.dart`: editor state holds a mutable `_pages` list and `_pageIndex`, and its save route calls the database directly. This is source evidence of the inspected editor path, not a runtime completeness claim.
+- `lib/data/exam_pdf_export_service.dart` and `lib/features/editor/exam_editor_page.dart`: export receives page images captured from a `RepaintBoundary` at approximately 300 DPI, creates PDF pages from those images, and attaches editable project data. The output is therefore raster page imagery plus an embedded project payload in this path; the source does not establish semantically selectable PDF text or print fidelity.
+- `test/exam_database_test.dart`, `test/exam_pdf_export_integration_test.dart`, and `test/question_layout_test.dart` are authored test sources. Their existence is not evidence that they were executed in this audit.
+
+This spot-check corroborates selected Round 19/21 claims but does not replace the earlier bounded full-file inventories, runtime testing, device validation, PDF artifact inspection or physical printing.
+
+### 23.5 Five-system map completeness boundary
+
+The register continues to classify its dependency rows as hypotheses pending contracts, data-flow/call-path evidence or reproducible integration cases. That is correct and must remain explicit. The spot-check identifies cross-system matters that must remain visible in the open map: page identity/ordering; file-asset versus SQLite commit/recovery; accepted-state/snapshot selection for output; and the distinction between raster PDF imagery, embedded editable payload and semantic PDF content. These observations do not prove the five-system map complete or authorize new dependencies by assumption.
+
+### 23.6 Disposition
+
+- No gate, blocker, owner-attestation or formal requirement status changes.
+- The two preliminary “confirmed inconsistency” labels from the receiving review are withdrawn as unsupported after full-history reconciliation.
+- No source-only search is repeated merely to increase volume. Resume Command & History only on new authoritative owner/contract/source evidence and perform a focused delta review against the affected blocker.
+- The broader five-system completeness assessment remains open; this round records bounded cross-system source observations, not audit closure.
+
+**No production code, schema, migration, tests, CI/build/APK, device, PDF/print execution or API freeze was performed or authorized.**
