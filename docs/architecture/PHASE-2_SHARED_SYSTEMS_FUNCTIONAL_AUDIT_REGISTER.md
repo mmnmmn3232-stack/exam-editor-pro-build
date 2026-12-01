@@ -1046,3 +1046,25 @@ The detailed responsibility/state map, source anchors, and blockers BLK-G2-01…
 **Updated traceability:** CS01-L1-001's mutation-policy owner-decision blocker is resolved at policy level; technical route/envelope/candidate binding still requires evidence. CS01-L1-003's history-lifetime owner-decision blocker is resolved at policy level; detailed transition/grouping/inverse/replay and resource behavior remain subject to contract evidence. Do not mark either requirement VERIFIED solely because its policy choice is approved. CS01-L1-002 and CS01-L1-005 remain BLOCKED by Core/Persistence detailed contracts and E6 compensation; CS01-L1-004 remains PARTIAL pending transition/inverse/failure evidence. DEC-CH-G2-03 remains PROVISIONAL.
 
 **Gate:** G2 remains **PARTIAL / IN PROGRESS — NOT CLOSED**; G3 NOT STARTED. Reassess all exit criteria after technical evidence is completed. Command & History remains PHASE HOLD. No implementation, schema-v1/persisted-format change, migration, template, API freeze, test/CI/build/APK/device/PDF/print validation is authorized.
+
+
+---
+
+### CS-01 — G2 Round 6: minimum history model and G2 gate closure (2026-12-01)
+
+**G2 gate status: CLOSED — L1 OWNERSHIP AND ARCHITECTURE ONLY. G3 is the next gate.** This gate closure is not functional audit closure and does not upgrade CS01 requirements to Verified.
+
+**Owner decisions:** DEC-CH-G2-01 and DEC-CH-G2-02 are OWNER-APPROVED as recorded in G2 Round 5. Their prior owner-decision blockers are resolved. DEC-CS-001 (history lifetime) and DEC-CS-CH-002 (mutation authority) are synchronized as resolved by those decisions.
+
+**Minimum history model now traceable:** independent history scope per open document session; stable document/session association; unique logical entry identity; deterministic order; explicit logical group membership/boundary; an applied-versus-undone boundary; Command & History orchestration with E1–E7 domain-owned inverse/replay. Exact grouping/coalescing, cursor representation, redo-branch behavior, resource limits and transition/failure outcomes remain later contract work, not silently decided here.
+
+**L1 crosswalk:**
+- CS01-L1-001: architecture definition present; mutation route policy owner-approved. Technical conformance remains unverified.
+- CS01-L1-002: explicit blocker — Core exact-candidate admission and Persistence receipt/revision/recovery contracts required for command input/result/error/state-transition finalization.
+- CS01-L1-003: minimum G2 history identity/order/group/document-session model defined; detailed grouping/coalescing and cursor/redo policy deferred to G4.
+- CS01-L1-004: explicit blocker for detailed undo/redo/unavailable-operation semantics pending engine-owned inverse/replay and Core/Persistence outcomes; G3/G4.
+- CS01-L1-005: explicit blocker — Core admission, Persistence commit/indeterminate recovery and E6 cross-resource compensation; G3/G5.
+
+**No CS01 requirement is marked Verified.** G2 closes because its gate exit rule is traceable definitions or explicit accountable blockers for all five L1 items, not because downstream technical dependencies have been implemented or validated. The nine-condition overall audit closure remains G6.
+
+**G3 entry boundary:** start technology-neutral command/result/error/state-transition contract work only. Keep exact Core receipt, Persistence revision/commit/recovery and E6 compensation integration blocked until their owners provide the required contracts. No API freeze or production implementation is authorized. Command & History remains PHASE HOLD; Document Core remains OPEN (L1/L2 NOT MET).
