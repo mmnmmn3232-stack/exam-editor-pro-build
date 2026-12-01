@@ -3216,3 +3216,48 @@ The approved model includes:
 **Disposition:** owner approval closes the policy/design-review question for the combined transition model only. BLK-CH-G3-01/-03/-05 remain OPEN pending enforceable Core/Persistence contracts and the proof obligations in Round 47. This approval does not establish ID issuer uniqueness, receipt authenticity/binding enforcement, commit linearization, lookup completeness, crash recovery, no-duplicate effects or History cursor correctness.
 
 No API/payload/schema/storage freeze, implementation, migration, test authoring/execution, CI/APK, device, PDF or print work is authorized.
+
+## G3 Round 49 — consolidated dual-delivery recovery matrix for BLK-CH-G3-02 (2026-12-01)
+
+**Status: technology-neutral contract elaboration for review.** It applies approved Bundle B and does not select an outbox/inbox technology, define API fields, freeze schema, or authorize implementation/tests.
+
+### 49.1 Durable invariants
+1. Confirmed document Commit, durable operation result, Request Result Delivery obligation and History Publication obligation form one atomic durable outcome: all exist or none exist.
+2. Each obligation has its own immutable Delivery ID, type, source Operation ID and committed DocumentRevision where applicable. Retries reuse the same ID.
+3. A terminal no-save outcome creates Request Result Delivery only; no History Publication and no wait for a History receiver.
+4. Receiver deduplication key is obligation type + Delivery ID. Receiver acceptance and its effect/History transition are durable before acknowledgement.
+5. Sender persists acknowledgement before marking completion or advancing History cursor.
+6. History cursor represents the highest contiguous acknowledged DocumentRevision per document; N+1 cannot pass unresolved N.
+7. Delivery retry never invokes document Commit again.
+
+### 49.2 Interruption and recovery matrix
+
+| Interruption / condition | Required durable truth | Recovery | Forbidden |
+|---|---|---|---|
+| Failure before Commit linearizes | No committed change and no post-commit obligations. | Reconcile by Operation ID; retry only if definitively not committed and eligible. | Dispatching a false committed result. |
+| Commit succeeds | Document revision, operation result and both obligations exist atomically. | Dispatch each obligation independently with its stored ID. | Committed document with missing obligation. |
+| Crash during Commit/outbox creation | Atomic boundary yields complete committed set or no committed set. | Reconcile by Operation ID; dispatch only if complete set exists. | Partial obligation creation or recommit to repair. |
+| Crash after Commit, before dispatch | Both obligations are durably pending. | Restart scans/reconciles and dispatches same IDs. | Assuming delivery completed because Commit succeeded. |
+| Receiver has not accepted | No durable acceptance/effect exists. | Retry same identity. | Minting a new Delivery ID. |
+| Receiver accepted and applied effect; acknowledgement lost | Receiver retains durable dedup record and effect. | Same-ID retry returns original acceptance without repeating effect. | Duplicate receiver effect. |
+| Ack sent; sender crashes before persisting it | Receiver acceptance is durable; sender still sees pending. | Retry same ID; receiver returns prior acceptance; sender persists ack. | Assuming an unpersisted response is completion. |
+| Sender persists ack | Ack is durably correlated to that obligation. | Mark obligation complete; for History, advance cursor only over contiguous acknowledged revisions. | Cursor advance before durable ack. |
+| Request Result complete; History pending | First obligation complete, second pending. | Continue History independently; preserve live-session mutation/Undo/Redo barrier. | Unblocking mutations or claiming all delivery complete. |
+| History complete; Request Result pending | History complete, first obligation pending. | Continue Request Result independently. | Treating History ack as Request Result ack. |
+| N+1 arrives while N unresolved | Ordering gap is recorded; N+1 is not published out of order. | Hold N+1; recover N, then resume. | Skip, reorder or cursor jump. |
+| Crash after History ack persisted but before cursor update | Receiver acceptance and sender ack durable; cursor may lag. | Reconstruct/advance cursor idempotently from acknowledged revision records. | Losing the transition or creating a new delivery. |
+| Restart with pending History | Pending obligations and acknowledgements remain recoverable. | Reconcile obligations; begin a new session with empty Undo/Redo; reads remain available. | Discarding pending publication or restoring old in-memory History. |
+| Terminal no-save | Request Result obligation only; no Commit or History obligation. | Deliver/retry same Request Result ID. | Inventing a revision or waiting for History. |
+| Duplicate dispatch/restart replay | Same type + Delivery ID identify the same obligation. | Return original acceptance and persist ack if needed. | Duplicate effect, new ID or repeated Commit. |
+
+### 49.3 Minimum evidence package
+- Atomicity proof for Commit + operation result + both obligations, with crash injection at the durable boundary.
+- Receiver durable dedup proof for both types: effect/acceptance before ack; lost-ack replay has no duplicate effect.
+- Sender acknowledgement persistence proof, including crash between receiver response and local persistence.
+- History ordering proof for N/N+1, gaps, duplicates and restart; cursor equals highest contiguous durably acknowledged revision.
+- Independent-progress fixtures for Request Result complete/History pending and the inverse.
+- No-recommit proof across repeated delivery, timeout and restart.
+- Session-barrier proof: pending History blocks live mutations and Undo/Redo while allowing reads; restart reconciles and starts with empty Undo/Redo.
+- Terminal no-save proof: Request Result only.
+
+**Review focus:** approve or amend this complete dual-delivery recovery matrix as one Bundle B elaboration. Approval would not prove production durability. BLK-CH-G3-02 remains OPEN / CRITICAL until enforceable contracts and evidence are accepted. No API/payload/schema/storage freeze, implementation or tests are authorized.
