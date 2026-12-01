@@ -2068,3 +2068,18 @@ These drafts do not upgrade evidence statuses or satisfy owner-attestation intak
 | Multi-document backup restore atomicity | NOT EVIDENCED | Current code saves sequentially after writing files | Persistence + E6 recovery/compensation gate |
 
 **Disposition:** This is the current route-to-system dependency map, not a closure of G1/G3 or any shared-system audit. It does not create confirmed runtime behavior beyond source evidence, freeze the future mutation-to-command matrix, or authorize API/schema, transaction, migration, production code, tests, CI/APK, device, PDF/print validation or G4. Gate status remains unchanged.
+
+
+---
+
+## G3 Round 15 — live owner-request and blocker intake verification (2026-12-01)
+
+**Live GitHub records re-fetched after Round 14:**
+- E1–E7 evidence requests #5–#11: all remain OPEN; each has one comment only, the G3 inverse/replay supplemental request authored by the project integration account. No owner/delegate response comment is present.
+- Project Owner routing request #16: remains OPEN with one comment only, the routing request authored by the project integration account. No owner/delegate decision or named responding delegate is recorded.
+- Command & History request #14: remains OPEN with zero comments at this verification.
+- No accountable delegate, response window or due date can be established from these records. Do not label any owner late/non-responsive.
+
+**Intake result:** actual E1–E7 owner declarations remain 0/7 NOT RECEIVED. Assistant-prepared drafts in Round 12 do not count as owner responses. OER-CH-01 remains open; the implementation hold is unchanged.
+
+**Disposition:** live-record confirmation only. No new owner decision, approval, API/payload, implementation, test, or gate closure. G3 remains IN PROGRESS; BLK-CH-G3-04 OPEN; CS01-L1-004 PARTIAL; Document Core/Persistence OPEN; Command & History implementation PHASE HOLD; no G4.
