@@ -1699,3 +1699,11 @@ A consolidated technology-neutral Bundle B draft has been added to the Command &
 **Owner decision pending.** The proposed seven-rule contract and interruption matrix are ready for one consolidated approval/revision. This draft is not technical implementation evidence and does not freeze APIs, payloads or schema.
 
 **Status unchanged:** BLK-CH-G3-02 remains OPEN / CRITICAL pending owner decision, enforceable contract and bounded feasibility evidence. BLK-CH-G3-01/-03/-05 remain OPEN pending Bundle A technical proof; BLK-CH-G3-04 remains OPEN pending Bundle C. G3 remains PARTIAL / IN PROGRESS — NOT MET; Document Core/Persistence remain OPEN; Command & History remains PHASE HOLD. No requirement is upgraded to Present/Verified. No implementation, migration, test execution or CI/APK work is authorized.
+
+## G3 Round 42 — Bundle B owner approval and evidence boundary (2026-12-01)
+
+**Project Owner decision: APPROVED — all seven rules and the complete interruption matrix.** Bundle B policy/contract direction is settled. Existing issues #19/#20 are to be reconciled against the approved acceptance obligations; no duplicate issues are to be created.
+
+**Remaining proof obligations:** atomic creation of both delivery intents with Commit; stable and unique Delivery IDs; durable receiver-side deduplication/inbox acceptance; durable sender acknowledgement; ordered History acceptance and cursor recovery; independent retry/recovery under every approved interruption; and proof that neither delivery retries Commit or duplicates receiver effects. These are technical feasibility/evidence gaps, not owner-policy questions.
+
+**Status:** BLK-CH-G3-02 remains OPEN / CRITICAL pending enforceable contracts and bounded feasibility evidence. BLK-CH-G3-01/-03/-05 remain OPEN pending Bundle A technical proof; BLK-CH-G3-04 remains OPEN pending Bundle C. G3 remains PARTIAL / IN PROGRESS — NOT MET; Document Core/Persistence remain OPEN; Command & History remains PHASE HOLD. No requirement is upgraded to Present/Verified. No implementation, migration, API freeze, test execution or CI/APK work is authorized.
