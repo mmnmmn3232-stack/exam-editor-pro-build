@@ -7420,3 +7420,16 @@ No complete authoritative list naming all 38 contract families was located in th
 Applying the approved bounded stop rule, this is a **closed investigation with a recorded traceability limitation**, not 38 missing implementation tasks. Do not open another search round or Round 9 unless a newly surfaced authoritative artifact materially changes scope, contract, owner, dependency, sequencing or acceptance.
 
 Document Core technical status is unchanged: OPEN; L1 NOT MET; L2 NOT MET; L3 NOT ASSESSABLE AS APPROVED SCOPE; C-L2-A…E OPEN. No new approval or implementation/test evidence is implied.
+
+
+# 48. Final bounded inventory — Document Core audit stopping work (2026-12-01)
+
+The detailed residual checklist is recorded in PHASE-2_DOCUMENT_CORE_AUDIT_WORKING.md §70. The remaining audit-only deliverable is a single consolidated implementation-definition/dependency matrix. For every material work package it must record: (1) authoritative source, approval state and level; (2) behavior/invariant/contract/hand-off; (3) one accountable owner and consumers; (4) source-supported production gap; (5) prerequisites and parallelization; (6) implementation boundary and later acceptance evidence; and (7) material unresolved owner decisions or an explicit deferral.
+
+The matrix must preserve the L1 minimum foundation, L2 cross-owner integration, and L3 proposal-only separation; distinguish Core-owned admission/graph/serialization responsibilities from E1–E7 and shared-system dependencies; and carry forward the lifecycle/FR-01…FR-23 map without reopening it.
+
+Already bounded: requirement authority and v1.2 provenance; conceptual ownership; DC-ADM-001; DAC-DC-001 and approved DAC-03…07 design policies; DIR-DC-001 conceptual baseline; 44-criterion crosswalk; 38-family traceability limitation; lifecycle and failure/recovery roadmap mapping; C-L2-A…E scope boundaries. No Round 9 or further broad source-discovery pass.
+
+Deferred to separately authorized design/implementation/verification gates: owner validator contracts and attestations; concrete receipt/API and Persistence verification; E1/E2–E7 technical integrations; E6 production asset/catalog evidence; physical schema/ID/order choices; migration adapters and authentic legacy corpus; production no-bypass implementation proof; executed tests/CI/device/PDF/print evidence. The thirteen OER requests remain PREPARED — NOT ISSUED.
+
+**Target audit status:** AUDIT SUFFICIENT FOR EXECUTION PLANNING — STOP EXPANDING DOCUMENT CORE AUDIT, once §70's seven-field matrix is consolidated and verified. This is not Document Core technical closure: OPEN; L1/L2 NOT MET; L3 NOT ASSESSABLE; C-L2-A…E OPEN; Command & History on PHASE HOLD. Documentation-only; no implementation or verification authorized.
