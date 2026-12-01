@@ -851,3 +851,16 @@ All rows below are source-inspection findings, not executed runtime observations
 **Next bounded action:** inspect the remaining candidate mutation surfaces and call-site boundaries for any routes not covered above, then consolidate route coverage and explicitly list any uninspected or blocked families. Do not start G2 ownership design, infer command exclusivity, upgrade CS01 requirement statuses, or change production code.
 
 **G1 exit condition remains:** all material route families are accounted for, or remaining route families are named blockers with a defined search boundary.
+
+
+### 6. G1 Round 1 reachability clarification
+
+A focused call-site count in the baseline `exam_editor_page.dart` found:
+- `_add(` has one UI callback invocation: `_manageQuestions` supplies `onAdd: () => _add('question')`.
+- `_setElements(` has one invocation, inside the non-question branch of `_add`.
+- Therefore the non-question `_add(type)` / `_setElements` branch has no caller identified in the inspected editor call graph; it is **NOT_FOUND_IN_INSPECTED_SCOPE** as a reachable user route, not a confirmed working document insertion path.
+- This is a static call-site finding only. It does not prove that the helper can never be invoked through reflection, tests, or code outside the inspected scope.
+
+**Evidence CH-G1-E12:** baseline `exam_editor_page.dart` call-site screen at blob `f55f7d1c619ff615b962e69986304c176eeda1c8`, symbols `_add`, `_setElements`, and `_manageQuestions`. Grade B for the inspected call graph only.
+
+This reachability item is carried into the next G1 reconciliation round; it does not change the G1 PARTIAL status or any CS01 requirement status.
