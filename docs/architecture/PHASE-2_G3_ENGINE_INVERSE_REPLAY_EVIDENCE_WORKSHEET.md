@@ -99,3 +99,30 @@ No owner notification, assignment, response, approval, or commitment is inferred
 - No API/schema/payload format, persistence model, cursor behavior, implementation, migration, test execution, CI/build/APK, device, PDF or print work was selected or performed.
 
 **Next bounded action:** obtain actual engine-owner declarations against the blank response ledger; then adjudicate each declaration against the mapped test definitions and cross-engine scenarios. Do not author or execute new tests until the relevant contracts and gate authorize that work.
+
+
+---
+
+## G3 Round 8 — supplemental requests issued through existing owner issues (2026-12-01)
+
+**Dispatch action:** The Round 6 inverse/replay declaration requirements were added as focused supplemental comments to the seven already-issued OER engine issues. No duplicate issues were created.
+
+| Engine | Existing OER issue | Supplemental comment ID | Dispatch state |
+|---|---:|---:|---|
+| E1 | [#5](https://github.com/mmnmmn3232-stack/exam-editor-pro-build/issues/5) | 7303802585 | POSTED — AWAITING OWNER RESPONSE |
+| E2 | [#6](https://github.com/mmnmmn3232-stack/exam-editor-pro-build/issues/6) | 7303803489 | POSTED — AWAITING OWNER RESPONSE |
+| E3 | [#7](https://github.com/mmnmmn3232-stack/exam-editor-pro-build/issues/7) | 7303804297 | POSTED — AWAITING OWNER RESPONSE |
+| E4 | [#8](https://github.com/mmnmmn3232-stack/exam-editor-pro-build/issues/8) | 7303805045 | POSTED — AWAITING OWNER RESPONSE |
+| E5 | [#9](https://github.com/mmnmmn3232-stack/exam-editor-pro-build/issues/9) | 7303806039 | POSTED — AWAITING OWNER RESPONSE |
+| E6 | [#10](https://github.com/mmnmmn3232-stack/exam-editor-pro-build/issues/10) | 7303806782 | POSTED — AWAITING OWNER RESPONSE |
+| E7 | [#11](https://github.com/mmnmmn3232-stack/exam-editor-pro-build/issues/11) | 7303807527 | POSTED — AWAITING OWNER RESPONSE |
+
+The supplements are explicitly limited to CS01-L1-004 inverse/replay semantics and do not replace or broaden the original OER requests for Document Core closure. Each includes the common eight-part declaration checklist and an engine-specific scope/boundary. E6 is asked for asset retention/reference/compensation guarantees only; the referencing engine remains responsible for semantic document inverse/replay.
+
+**Routing prerequisite:** all seven issues were re-fetched after posting. They remain OPEN, UNASSIGNED, and have no owner response; each has one supplemental comment. No named engine delegate is recorded, and no standard CODEOWNERS file was found in the reviewed repository paths. A routing request was posted to the existing Project Owner issue [#16](https://github.com/mmnmmn3232-stack/exam-editor-pro-build/issues/16), comment ID 7303825168, asking the project owner to identify/confirm one accountable delegate per E1–E7. No delegate or due date is invented.
+
+**Important status distinction:** requests have been posted; declarations have NOT been received. A comment or open issue is not an owner response, approval, contract, or evidence of implementation. Do not label owners non-responsive until a named delegate and response window exist.
+
+**Route check against the five-system register:** this remains CS-01 / Command & History G3 evidence-only work, following G2 closure for L1 ownership/architecture only. The seven engines are upstream domain owners, not additional shared systems. This action does not start the Command & History implementation workstream, does not close Document Core, and does not lift the Command & History PHASE HOLD. It is consistent with the G3 entry boundary in the five-system register: technology-neutral audit/design and dependency evidence only; Core/Persistence/E6 integration details remain blocked pending their owner contracts. No G4 transition is claimed.
+
+**Next bounded action:** secure named delegates/response window through the Project Owner routing decision, then receive and adjudicate the seven declarations against Sections 2–5 of this worksheet. Until replies arrive, keep every owner-response field NOT RECEIVED and all relevant blockers open.
