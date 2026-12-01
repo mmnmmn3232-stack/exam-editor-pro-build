@@ -1225,3 +1225,16 @@ The five G3 blockers remain unresolved; E1–E7 owner declarations remain 0/7. T
 **Next action:** continue only with evidence-backed blocker adjudication and bounded contract reconciliation; do not invent receipt fields, commit lookup keys, retry/rebase rules, or cross-store compensation. Maintain implementation hold.
 
 **Status:** G3 PARTIAL / IN PROGRESS; BLK-CH-G3-04 OPEN; CS01-L1-004 PARTIAL; Document Core OPEN; Persistence OPEN; Command & History implementation PHASE HOLD; no G4.
+
+
+---
+
+## Continuity checkpoint — G3 Round 17 (2026-12-01)
+
+**Completed:** reconciled BLK-CH-G3-03 against DC-ADM-001 and DAC-DC-001 v0.1.
+
+**Result:** exact-candidate admission and commit-time binding are binding architectural requirements. The owner-approved DAC v0.1 design baseline elaborates conceptual candidate snapshot, identity, base revision, Core-derived fingerprint, admission receipt and Persistence checks, but is design-only. Concrete canonicalization/fingerprint, receipt capability, revision/CAS transaction, indeterminate-commit proof and production enforcement remain open. Current ExamDatabase.save still accepts raw ExamDocument and replace-writes; no Core receipt/revision verifier is evidenced in the scanned source.
+
+**Disposition:** BLK-CH-G3-03 OPEN at concrete contract/enforcement level; BLK-CH-G3-01/-02/-04/-05 remain open; G3 PARTIAL / IN PROGRESS; CS01-L1-004 PARTIAL; CS01-L1-005 BLOCKED; Document Core/Persistence OPEN; Command & History implementation PHASE HOLD; no G4.
+
+**Next step:** reconcile BLK-CH-G3-01, -02 and -05 against the approved Core/Persistence design baselines, keeping the missing recovery/idempotency decisions explicit. No API/schema, code, tests, migration or implementation is authorized.
