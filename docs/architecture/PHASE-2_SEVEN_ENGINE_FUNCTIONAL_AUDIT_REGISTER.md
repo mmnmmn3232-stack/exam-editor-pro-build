@@ -6826,3 +6826,110 @@ No CI, build, APK, migration, database mutation, backup/restore run, Android-dev
 **Next bounded action:** reconcile the existing owner/evidence requests against work items DAC-B, DAC-E, DAC-D and DIR-A…DIR-F, identify which technical declarations are already present in the repository, and record only the genuinely missing owner inputs. Do not create duplicate requests or reopen approved policy.
 
 **Change boundary:** documentation-only. No application code, schema, migration, tests, CI, build, APK, runtime, backup/restore, device, PDF or print operation was changed or executed.
+
+
+## 28.8 Package 2 — Document model and schema evolution, Round 1: current-source baseline (2026-12-01)
+
+**Round objective:** Begin Package 2 using current branch source, not the earlier efbb119 snapshot. Establish what the document model and serialization actually provide, separate the different version domains, and define the bounded contract work still needed. This is a static source/documentation review only; no tests were executed and no model, schema, migration or application code was changed.
+
+### A. Exact source snapshot inspected
+
+Branch: phase-2/engine-map  
+Branch head at review: 50ff1d88f3850525fd87e34962c064354c7c4b7b
+
+| Source | Blob SHA | Inspection purpose |
+|---|---|---|
+| lib/models/exam_document.dart | 3c66573780d71ad7ac8b9b61fceddb81a7534cd1 | Document/page/element model, map serialization and decoding |
+| lib/data/exam_database.dart | 5f30513263c4ba2f590436e06f084b65e43f0e5c | SQLite database version, row schema and persistence boundary |
+| test/exam_document_test.dart | 6f87656449f154dee4cc7c12bb12fcad7d62a3fb | Round-trip and selected document serialization coverage |
+| test/legacy_document_fixtures_test.dart | ebf8ab54522722b6b79cd331cf7d875cf7c18234 | Schema-v1 fixture and repeated round-trip coverage |
+| test/fixtures/legacy_documents/README.md | 73e3affc899b156e6eb74618839a73491cbd129f | Fixture provenance and limits |
+
+### B. Current-source findings — established facts
+
+1. **There are already two distinct version values, but they are not a complete versioning contract.**
+   - ExamDocument.schemaVersion defaults to 1.
+   - ExamDatabase opens SQLite at database version 2; its v1→v2 migration adds the grade column.
+   - The document's schema_version is stored in the SQLite row map. It is not included in the nested document_json body.
+   - Therefore SQLite database version and document schema version are already separate in practice and must remain separate contract domains. A database migration must not be mistaken for a document-schema migration.
+
+2. **The current JSON body is not yet a self-describing canonical document envelope.**
+   - document_json currently contains pages and sheet_settings.
+   - Document ID, title, subject, creation timestamp, grade and schema version are held in separate row columns.
+   - No explicit document-format discriminator, envelope version, canonicalization identifier, or embedded candidate/revision binding is present in the nested JSON body.
+   - DAC-01's approved exam-document-c14n-v1, RFC 8785 canonical JSON and SHA-256 policy remains controlling; this source does not implement or prove that canonicalization contract.
+
+3. **Serialization is ordinary model mapping plus JSON encoding, not a verified canonicalization pipeline.**
+   - toMap() constructs a Dart map and jsonEncode serializes the nested body.
+   - fromMap() directly decodes and casts expected values.
+   - No canonical byte representation, SHA-256 computation, canonical-field inventory enforcement or independent hash verification was found in the inspected model.
+   - No document-schema adapter chain or explicit migration dispatch by document schema version was found in the inspected model.
+
+4. **Decoding currently applies permissive defaults in several places.**
+   - Missing pages becomes an empty list; missing page dimensions default to 595 × 842; missing element content/style/segment values use defaults.
+   - Missing sheet settings produce default settings; several legacy header/semester/year/time values are rewritten to current defaults.
+   - Some malformed or incompatible values fail through casts/JSON parsing, while unknown map keys are generally not explicitly classified or preserved as a compatibility policy.
+   - This behavior is not a defined unknown-version/unknown-field policy and can erase the distinction between an intentionally absent value and a legacy/defaulted value. Do not broaden these defaults or change them until a versioned compatibility contract is approved.
+
+5. **The current semantic and visual models remain coupled.**
+   - ExamPage contains visual dimensions, imported-PDF status and ExamElement instances, but no stable Page ID.
+   - ExamElement combines semantic-looking content/type and questionGroupId with x/y/width/height, font/style, side labels and visual segment indices/counts.
+   - The existing questionGroupId is a partial logical grouping of visual fragments, not proof of the approved E7-owned Question/Part semantic graph.
+   - This confirms the need for a canonical semantic model distinct from page placements/fragments, while respecting the approved Core/E7/E1/Page Flow ownership map. It does not authorize a physical schema redesign in this round.
+
+6. **Existing tests prove a limited set of serialization behaviors only.**
+   - exam_document_test.dart checks selected map round-trips, imported pages, text/settings, question continuation grouping, side fields and a PDF attachment payload round-trip.
+   - legacy_document_fixtures_test.dart checks schema-v1 defaults, fractional geometry, imported-PDF page data, page ordering and repeated map round-trips.
+   - The fixture README explicitly classifies the JSON fixtures as synthetic, source-shaped regression inputs, not production database/backup copies; referenced asset paths are placeholders.
+   - These tests do not establish canonical JSON/SHA-256, unknown-version handling, unknown-field preservation/rejection, malformed-input classification, schema adapter execution, non-destructive migration, full graph invariants or authentic historical compatibility.
+
+7. **Persistence currently accepts and stores the model directly.**
+   - ExamDatabase.save(ExamDocument) serializes with toMap() and inserts/replaces the row.
+   - This is consistent with the previously recorded absence of a Core-admitted canonical snapshot and must not be mistaken for a canonical document persistence contract.
+   - The exact Core admission/receipt and Persistence commit handshake remains a Package 1 dependency.
+
+### C. Package 2 contract work breakdown
+
+| Work item | Required definition | Primary owner | Material dependency |
+|---|---|---|---|
+| M2-A — Canonical document envelope | Define the logical envelope fields and their ownership: format discriminator, document schema version, stable Document identity, document metadata, ordered semantic content, owner-typed payloads and references, layout/placement data, and compatibility/provenance metadata where applicable. Bind it to DAC's approved canonicalization rules without duplicating Persistence revision ownership. | Document Core coordinates; E1–E7 own payload semantics | DAC-A candidate/snapshot contract; DIR identity graph; engine payload declarations |
+| M2-B — Version-domain separation | Specify separate meanings and authorities for SQLite database version, document schema version, canonicalization version, owner payload versions, validator/ruleset versions and Persistence DocumentRevision (generationId, sequence). No field may silently substitute for another. | Core + Persistence + domain owners | DAC-01/02 approved policies; Persistence contract details |
+| M2-C — Canonical serialization and fingerprint | Specify the canonical field inventory, normalization/encoding constraints, exact UTF-8 byte source, list/string preservation, non-finite-number rejection and independent SHA-256 verification. Use the already-approved RFC 8785 / exam-document-c14n-v1 policy; do not reopen its algorithm choice. | Document Core; Persistence consumes the bound result | M2-A envelope; DAC-A immutable snapshot identity |
+| M2-D — Decode and unknown-input policy | Define behavior for malformed JSON, missing required fields, unsupported document versions, unknown fields, unknown owner payload versions, invalid enum/type values and ambiguous legacy defaults. Distinguish REJECTED from BLOCKED where the candidate cannot be safely interpreted; define any lossless unknown-field preservation only where it is demonstrably safe. | Document Core coordinates; payload owners declare compatibility | E1–E7 version declarations; approved owner policy for forward compatibility; DAC-B manifest |
+| M2-E — Schema adapters and evolution | Define a deterministic, ordered adapter chain from each explicitly supported source document version to the canonical current model; require idempotent conversion, explicit source/target versions, preservation of source data until verified, and no silent positional/semantic guesses. Keep document adapters separate from SQLite migrations and engine-owned payload migrations. | Core for document envelope; Persistence for DB migrations; E1–E7 for payload adapters | Authentic supported-version inventory; M2-B/D; DIR-F legacy preservation |
+| M2-F — Canonical invariants and validation layers | Define envelope-level required fields, identity uniqueness, reference integrity, finite geometry/positive dimensions, valid ordering, page/placement membership and typed payload boundaries. Allocate each invariant to one owner; Core coordinates cross-document integrity but does not duplicate E1–E7 domain semantics. | Core + relevant domain owner | DIR-A/B; DAC-B owner-validator declarations; E1/Page Flow placement contract |
+| M2-G — Semantic/layout separation | Define the canonical semantic graph independently of Page Flow pagination and E1 placements/fragments; specify stable semantic IDs/order and reference mapping from layout fragments to semantic owners. Preserve the approved E7 question graph and E6 asset ownership. | E7 for semantic question/content graph; Core for document root/pages; E1/Page Flow for placements/fragments | DIR-DC-001; E7 and Page Flow declarations; E1 placement contract |
+| M2-H — Compatibility and preservation boundary | Establish which document versions and source forms are actually supported, which legacy fields are preserved/quarantined/rejected, and what authentic evidence is needed before a support claim. Synthetic fixtures remain regression examples, not proof of historical production coverage. | Core + Persistence + E1–E7 owners; project owner approves support boundary | Authentic provenance-backed DB/document/backup samples; DIR-F; persistence migration inventory |
+
+### D. Preliminary level allocation — planning only
+
+- **L1 minimum:** one explicit, self-describing canonical document envelope; separate document schema version from SQLite DB version and Persistence revision; deterministic serialization/fingerprint binding under the approved DAC-01 rule; minimum required-field/type/identity/finite-geometry checks; semantic identity not derived from visual coordinates or array positions; round-trip of the declared minimum payload set.
+- **L2 full foundation:** explicit supported-version matrix; deterministic adapters/migrations with non-destructive preservation and recovery; explicit unknown-version/unknown-field/unknown-payload behavior; cross-owner graph/reference validation; owner payload evolution contracts; authentic legacy compatibility range and evidence; comprehensive negative and repeated-migration proof.
+- **L3:** no additional Document Core schema capability is approved by this round. Future extensibility, broader forward-compatibility guarantees or multi-generation interoperability must be separately scoped and owner-approved; do not invent an L3 requirement to fill the gap.
+
+This is a preliminary allocation for execution planning. It does not mark any level as met.
+
+### E. Dependencies and parallelization
+
+- M2-A, M2-B and M2-C can be specified in parallel at the logical-contract level, with DAC-A as the exact candidate/snapshot boundary.
+- E1–E7 can independently declare typed payloads, versions and owner validation/adapter responsibilities while Core defines the envelope and common invariant categories.
+- E7 semantic graph and E1/Page Flow placement mapping can be specified in parallel, but the final reference contract requires their cross-owner reconciliation.
+- Persistence can specify DB migration and revision-storage responsibilities independently, provided its database version and revision remain distinct from document schema and canonicalization versions.
+- M2-D and M2-E cannot be finalized until the supported source-version inventory and owner payload compatibility declarations are known. Authentic historical samples are required before claiming a production legacy support range.
+- No physical schema, API, migration, data mutation or implementation is authorized by this package review.
+
+### F. Round 1 disposition and next bounded action
+
+**Established:** current source has a basic schema-v1 model and row-based SQLite version-2 migration, selected serialization round-trip coverage, and synthetic legacy fixtures. It does not establish a self-describing canonical envelope, RFC 8785/SHA-256 implementation, explicit document-schema adapter chain, unknown-input policy, full semantic/layout separation or production historical compatibility.
+
+**Not established:** complete current-branch route inventory; all model consumers; engine payload/version declarations; exact supported historical version range; owner-approved unknown-field/forward-compatibility policy; implementation or runtime behavior.
+
+**Package 2 status:** IN PROGRESS — current model and serialization baseline reviewed; envelope/evolution contract and cross-owner declarations remain open.
+
+**Package 1 dependency:** Package 1 remains IN PROGRESS. Package 2 can proceed with logical envelope and version-domain specification, but final candidate binding, validator manifest, receipt/commit integration and asset/owner hand-offs must reconcile with DAC-A…G. This does not close Package 1 or imply that it is complete.
+
+**Document Core status unchanged:** OPEN; L1 NOT MET; L2 NOT MET; L3 NOT ASSESSABLE AS APPROVED SCOPE; C-L2-A…E remain OPEN. No tests were executed. No application code, schema, migration, test, CI, build, APK, runtime, backup/restore, device, PDF or print operation was changed or executed.
+
+**Next bounded action:** draft the logical canonical envelope and version-domain crosswalk from M2-A/M2-B, then reconcile the draft against DAC-01/02 and DIR-DC-001 before proposing any physical representation or unknown-version policy.
+
+**Change boundary:** documentation-only. Static source review and register update; no implementation or verification execution.
