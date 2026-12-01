@@ -6611,18 +6611,29 @@ The detailed contract must bind the decision to candidate identity/revision, sch
 **Change boundary:** documentation/governance only; no implementation or verification performed.
 
  
-## 23. Document Admission Contract proposal — E1–E7 ownership impact (2026-11-30)
+## 23. Document Admission and Identity Contracts — controlling approval status (corrected 2026-12-01)
 
-The proposed Document Core contract is recorded in [DOCUMENT_ADMISSION_CONTRACT_PROPOSAL.md](DOCUMENT_ADMISSION_CONTRACT_PROPOSAL.md), ID DAC-DC-001 v0.1. It assigns Core the coordination and final decision role while requiring E1–E7 validators to retain ownership of their own rules. It explicitly does not require every engine validator to run for every save; applicability must be defined by a versioned, auditable validation policy/ownership manifest.
+The detailed Document Core design baselines are recorded in:
+- [DOCUMENT_ADMISSION_CONTRACT_PROPOSAL.md](DOCUMENT_ADMISSION_CONTRACT_PROPOSAL.md), DAC-DC-001 v0.1.
+- [DOCUMENT_IDENTITY_AND_RELATIONSHIP_CONTRACT_PROPOSAL.md](DOCUMENT_IDENTITY_AND_RELATIONSHIP_CONTRACT_PROPOSAL.md), DIR-DC-001.
 
-The proposal preserves the recorded boundaries most relevant to admission:
-- E6 owns assets, AssetId, asset reference registry, and lifecycle.
-- E7 owns semantic question content, block ordering, and question positions.
-- Core consumes owner attestations and does not duplicate their semantics.
+**Controlling status — do not use the superseded proposal wording below earlier in the audit history:**
+- **DC-ADM-001:** APPROVED — architectural principle and responsibility split.
+- **DAC-DC-001 v0.1:** OWNER-APPROVED ENGINEERING BASELINE — DESIGN ONLY.
+- **DAC-03…DAC-07:** their Round 1 design policies are APPROVED by the project owner. This supersedes the earlier “OPEN / pending owner approval” wording for the policy decisions only.
+- **DIR-DC-001:** APPROVED — DESIGN BASELINE; all eight owner defaults in its §14 are frozen at conceptual-policy level.
+- **DIR-01…DIR-16 and DAC-01…DAC-32:** specification/evidence obligations only; none is thereby an authored or executed test.
+- **Implementation, physical schema, migrations, concrete APIs, tests, CI, builds, APKs, runtime/device/PDF/print verification:** not authorized or evidenced by these design approvals.
 
-The proposal identifies E6 asset staging/promotion/compensation during Backup Restore as an unresolved cross-owner contract. It does not claim validator implementation or integration exists. DAC-01…DAC-26 are specified future proof obligations only; none is claimed authored or executed here.
+The ownership boundaries remain:
+- Document Core owns the canonical document envelope, document/page identity and order, document-wide integrity, validation coordination and the sole final admission decision.
+- E1–E7 retain their domain semantics and owner validation; Core consumes applicable, versioned owner attestations rather than duplicating engine rules.
+- E6 owns AssetId issuance, asset references/registry, bytes and asset lifecycle. The approved restore coordination policy does not transfer asset ownership to Core.
+- E7 owns Question/Part identity, hierarchy, content and grading semantics.
+- E1/Page Flow own page-space placement and fragment/reflow semantics.
+- Persistence owns durable storage, revision comparison, transactions, concurrency and recovery; it commits only the exact Core-admitted candidate.
 
-DAC-DC-001 remains PROPOSED FOR OWNER REVIEW. No E1–E7 implementation scope, sequencing, or phase baseline is changed. Document Core remains OPEN and all existing scope/evidence dispositions remain unchanged.
+The DAC and DIR companion files remain the detailed design sources. Their approvals settle conceptual policy, not implementation detail or evidence completion. The current production integration gap and all C-L2-A…E OPEN states remain unchanged.
 
 # 27. Owner-approved audit objective, stopping rule and transition to level-based execution planning — 2026-11-30
 
@@ -6693,3 +6704,69 @@ The final audit outcome is a concise, actionable implementation-priority package
 
 **Decision status:** Owner-approved governing audit rule, 2026-11-30.  
 **Change boundary:** Documentation/governance only. No application code, schema, tests, CI, build, migration, runtime, device, PDF/print or production data was changed or executed.
+
+
+
+# 28. Document Core — Package 1, Round 1: approved contract baseline and remaining engineering decisions (2026-12-01)
+
+**Round purpose:** Start Package 1 by reconciling the approved DAC/DIR design decisions, removing stale approval language from the controlling register, and separating settled owner policy from the remaining technical work. This is a documentation-only round; it does not implement or execute any part of Document Core.
+
+## 28.1 Authoritative decision baseline
+
+| Contract area | Controlling decision | Frozen by owner | Still open |
+|---|---|---|---|
+| Admission authority | DC-ADM-001 | Core is the sole final admission authority; E1–E7 own domain validation; Persistence owns durable commit/recovery | Concrete API and production enforcement |
+| DAC-01 | DAC-DC-001 owner decision | Versioned canonical representation `exam-document-c14n-v1`, RFC 8785 canonical JSON rules, SHA-256 over trusted canonical UTF-8 bytes | Canonical field inventory implementation, serializer and independent verification evidence |
+| DAC-02 | DAC-DC-001 owner decision | Persistence-owned revision pair `(generationId, sequence)`; fresh generation on create/recreate; atomic expected-revision comparison | Physical schema, transaction/CAS implementation and concurrency evidence |
+| DAC-03 | DAC-DC-001 Round 1 | Core-derived, versioned E1–E7 applicability manifest; producers cannot self-declare N/A | Owner-declared payload/version coverage, manifest format/version governance, validator contracts and integration attestations |
+| DAC-04 | DAC-DC-001 Round 1 | Opaque Core-issued receipt bound to exact candidate/context; single successful consumption, same-operation reconciliation; bounded in-process threat model | Concrete capability/API representation, Persistence verifier and commit-boundary enforcement |
+| DAC-05 | DAC-DC-001 Round 1 | E6 stages, verifies and promotes assets; Core admits the candidate; Persistence commits; E6 performs reference-aware compensation/recovery | E6 owner protocol/attestation, registry integration, failure-point recovery implementation and evidence |
+| DAC-06 | DAC-DC-001 Round 1 | Versioned owner/code/severity policy; only explicitly permitted warnings are non-blocking; E5 scientific warnings remain advisory | Owner issue catalogues, exact allowed-warning entries and policy-version integration; unknown policy/code/severity must fail closed as BLOCKED |
+| DAC-07 | DAC-DC-001 Round 1 | Independent per-candidate admission/commit and explicit partial-success accounting by default; one-document restore remains atomic at its acceptance boundary | Importer/Persistence result contracts, reconciled counters, retry/resume and recovery evidence; all-or-nothing multi-document import is not the default |
+| DIR-01…DIR-16 | DIR-DC-001 §14 | All eight identity/relationship policy decisions are APPROVED — DESIGN BASELINE | Concrete ID encoding/library, rank-key algorithm, physical schema/API, migration mapping and owner integration evidence |
+
+The five C-L2-A…E gates remain **APPROVED — SCOPE BOUNDARY ONLY** and **OPEN**. The table above must not be read as gate closure.
+
+## 28.2 DIR-DC-001 — approved policy translated into bounded technical work
+
+1. **Identity issuance and uniqueness:** Document ID is application-wide; Page IDs are Core-owned and unique within the Document; Question/Part/Content Block IDs are E7-owned and unique within the Document; AssetIds remain E6-owned; fragment/placement IDs remain with E1/Page Flow. IDs are opaque and issued by their owner. Remaining work: select a collision-safe encoding/library per owner, define validation hooks and prove uniqueness/reference integrity. No central Core ID minting for E6/E7 objects.
+2. **Semantic ordering:** persist explicit semantic order for Pages, Questions, Parts/child questions and heterogeneous content blocks, independently of coordinates, page assignment, fragment index or displayed numbering. Remaining work: select a deterministic physical rank representation and reorder/update protocol; the rank algorithm and manual-reorder UI were deliberately not selected by owner approval.
+3. **Marks and grading ownership:** optional typed integer, non-negative marks belong to Question or Part; no separate Grade Record ID by default. A Question uses either its own aggregate mark or the sum of Part marks under an explicit grading mode, never both by default. Remaining work: E7 typed payload/schema contract, validation and total calculation evidence. This is assessment-design metadata, not learner result records.
+4. **Copy/import semantics:** duplicate Question/document copies mark allocations as initial values but issues new semantic IDs; import into an existing document preserves marks only where source-owner mapping is unambiguous, otherwise retains values for review rather than guessing. Remaining work: deterministic old-to-new ID map, reference rewriting, provenance binding and owner-side integration.
+5. **Same-ID restore conflict:** require an explicit replace-existing or recover-as-independent-copy outcome; the latter remaps owned IDs. No silent overwrite, merge or duplicate same-ID record. Remaining work: connect this decision to restore orchestration and Persistence concurrency/revision checks.
+6. **Deletion and history boundary:** Question/Part plus owned mark/content relationships are removed in one accepted mutation; prior accepted state remains recoverable through Command & History. Page deletion removes placements only; if a Question would lose all valid placements, require an explicit move, retain-orphan or delete choice. No permanent tombstone by default. Remaining work: define Core/E7 mutation invariants and the Command & History hand-off; do not make Core the history owner.
+7. **Operation provenance:** restore/import/duplicate records source Document ID when present, operation ID, origin/source kind, timestamp and mapping/compatibility version. This is audit metadata, not proof that source data is authentic. Remaining work: define typed provenance envelope, propagation and retention at producer boundaries.
+8. **Operation scope:** backup restore and embedded-project replace-content remain distinct operations. Append/insert and duplicate/import-as-new may have safe technical contracts, but their product/UI availability remains separately approved. Remaining work: define operation semantics without silently adding UI or release scope.
+
+## 28.3 DAC-DC-001 — contract completion split by authority
+
+- **Core-owned engineering specification:** canonical candidate/snapshot envelope; schema and policy context; applicability-plan derivation; document-wide invariants; receipt lifecycle; structured ACCEPTED/REJECTED/BLOCKED result semantics; and proof that all producer routes converge on Core.
+- **E1–E7 owner inputs:** declared payload types and versions, validator identity/version, owned validation rules, issue codes/severity and explicit N/A behavior. Core checks completeness and consistency; it does not author domain rules for the engines.
+- **E6-specific input:** concrete asset stage/verify/promote, collision, registry, reference-aware compensation and interruption-recovery protocol, plus an owner attestation. The approved division of responsibility is not reopened.
+- **Persistence-specific input:** revision storage and atomic compare-and-swap, receipt verification/consumption inside the commit boundary, transaction result semantics and indeterminate-commit reconciliation.
+- **Producer/orchestrator inputs:** stable candidate construction and operation identity for new-document, editor-save, Legacy Import, Backup Restore, and any additional write path; parse/conversion success must not be reported as Core acceptance.
+- **Project-owner decisions still potentially required:** only a new choice that would alter approved product behavior, threat model, warning defaults, batch atomicity or UI/release scope. Do not request re-approval of DAC-03…07 or DIR-DC-001 §14. Stronger hostile-device cryptographic protection is excluded from the approved default threat model unless separately proposed and approved.
+
+## 28.4 Work that can proceed in parallel versus prerequisite order
+
+- Core can draft the canonical envelope, invariants, candidate identity and admission-result contract in parallel with E1–E7 preparing their versioned payload/validator declarations.
+- E6 can detail its restore asset protocol in parallel with Core admission-interface specification, provided the agreed ownership sequence remains E6 staging/verification → Core admission → Persistence commit → E6 finalization/compensation.
+- Persistence can detail revision/CAS and receipt-consumption enforcement in parallel with Core receipt specification, but the final hand-off contract must be jointly reconciled before implementation planning is frozen.
+- DIR identity/semantic-order contracts for E7 and E1/Page Flow can be specified in parallel with Core's document/page identity contract; cross-owner graph validation cannot be finalized until the owner-issued ID and reference declarations are available.
+- No production implementation or execution is authorized by this round. This parallelization is a design-work recommendation, not permission to modify code or schema.
+
+## 28.5 Evidence and acceptance boundary
+
+The following remain specification/evidence obligations, not completed tests: DAC-01…DAC-32 and DIR-01…DIR-16. Their existence in a document does not mean test source has been authored or run. Acceptance will require revision-bound source traces, owner attestations, authored and executed positive/negative tests, receipt/revision concurrency and replay tests, producer-route no-bypass proof, E6 restore fault/recovery evidence, authentic legacy samples where compatibility is claimed, and the applicable Persistence/Core integration evidence.
+
+No CI, build, APK, migration, database mutation, backup/restore run, Android-device check, PDF/print test or production acceptance is claimed or authorized here.
+
+## 28.6 Round 1 result and next bounded action
+
+**Completed this round:** the controlling register's stale §23 status has been corrected; DAC-03…07 and DIR-DC-001 are now recorded with their actual owner-approved design status and the correct implementation/evidence boundary. The remaining Package 1 work is now divided by accountable authority in §§28.2–28.4.
+
+**Not claimed complete:** Package 1 as a whole; final concrete APIs; owner validator contracts; E6/Persistence attestations; implementation planning sufficiency; Document Core closure; L1/L2 completion.
+
+**Current disposition unchanged:** Document Core OPEN; L1 NOT MET; L2 NOT MET; L3 NOT ASSESSABLE AS APPROVED SCOPE; C-L2-A…E all OPEN; no transition to Command & History.
+
+**Change boundary:** documentation-only. No application code, schema, migration, tests, CI, build, APK, runtime, backup/restore, device, PDF or print operation was changed or executed.
