@@ -1136,3 +1136,19 @@ The package asks for authoritative lookup keys, commit durability point, idempot
 **Administrative state:** PREPARED — NOT ISSUED. No external message/issue was sent; no deadline, named individual or owner commitment was inferred.
 
 **Gate status:** G3 remains PARTIAL / IN PROGRESS; BLK-CH-G3-01 and 02 remain OPEN. No requirement status is upgraded. Command & History remains PHASE HOLD.
+
+---
+
+### G3 Round 3 — owner clarification issue tracking (2026-12-01)
+
+Following explicit project-owner authorization, four separate GitHub Issues were created to preserve the owner questions and evidence requirements:
+
+- [#17 Persistence — COMMIT_INDETERMINATE reconciliation](https://github.com/mmnmmn3232-stack/exam-editor-pro-build/issues/17)
+- [#18 Document Core — admission receipt and exact-candidate binding](https://github.com/mmnmmn3232-stack/exam-editor-pro-build/issues/18)
+- [#19 Command & History — unresolved command lifecycle and post-commit History publication](https://github.com/mmnmmn3232-stack/exam-editor-pro-build/issues/19)
+- [#20 Project Owner — session/product policy after committed document but unavailable History](https://github.com/mmnmmn3232-stack/exam-editor-pro-build/issues/20)
+
+All four are OPEN and unassigned. They are review-ready tracking records, not evidence of owner notification, response, approval, or technical resolution. No external messages, deadlines, milestones, or assignees were created.
+
+**Gate effect:** G3 remains PARTIAL / IN PROGRESS; BLK-CH-G3-01 and BLK-CH-G3-02 remain OPEN and critical. No CS-01 requirement is upgraded to Present/Verified. Document Core and Persistence remain OPEN; Command & History remains PHASE HOLD. Owner answers and technical evidence may be supplied during the full implementation/verification stage; issue creation alone does not satisfy any closure condition.
+
