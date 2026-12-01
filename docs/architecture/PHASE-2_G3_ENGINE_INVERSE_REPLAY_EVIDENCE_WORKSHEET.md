@@ -418,3 +418,15 @@ A bounded scan of all 20 `test/**/*.dart` files plus `poc/e5_renderer/test/rende
 The specification anchors remain as mapped in §§2–4 above: E2's unnumbered insert/delete/replace/format Undo/Redo bullet; E4's broad E4-L1/L2 acceptance families; E5's C1/C3/C4/E5-I09/I10/I12/T69 outcomes; E6's asset lifecycle/retention cases; and E7-L2-T12. None has a corresponding authored Undo/Redo test source in the inspected test inventory.
 
 **Evidence boundary:** source inventory only; no test authored or executed. The absence claim is bounded to the 21 scanned Dart test files and does not claim runtime failure. Owner declarations remain 0/7; CS01-L1-004 PARTIAL; BLK-CH-G3-04 OPEN; G3 IN PROGRESS; no G4.
+
+---
+
+## G3 Round 22 — L1 evidence ledger disposition
+
+The five L1 requirements have been reconciled across architecture approval, specification, authored test source, execution evidence and owner attestation:
+- L1-001 and L1-003 are defined at minimum G2 architecture/policy level, not implementation-verified.
+- L1-002 remains PARTIAL/BLOCKED by exact command/result and Core/Persistence receipt/revision bindings.
+- L1-004 remains PARTIAL/BLOCKED; seven engine drafts are assistant-prepared, actual declarations are 0/7, and no Undo/Redo test source was found in the 21-file inventory.
+- L1-005 remains BLOCKED by commit-indeterminate, post-commit History publication and E6 compound/compensation protocols.
+
+No evidence class is promoted. The G3 exit condition remains unmet; no G4 transition. General source discovery is now bounded-stopped until new authoritative contracts, owner attestations or materially new source artifacts arrive. This is not G3 closure.
