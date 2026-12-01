@@ -1380,3 +1380,14 @@ Issues #17–#20 remain OPEN with zero comments. The corresponding blockers rema
 - BLK-CH-G3-05: retry/rebase/idempotency.
 
 The first three have owner-facing clarification issues (#17–#19); #20 requests Project Owner policy for a committed document with unavailable History. No responses are recorded. E1–E7 declarations remain 0/7. Keep G3 PARTIAL/IN PROGRESS and implementation PHASE HOLD.
+
+
+---
+
+## G3 Round 17 — Core/Persistence exact-candidate dependency status
+
+The controlling Core decision and DAC-DC-001 v0.1 distinguish binding principle from design-only elaboration. Exact-candidate admission and commit-time binding are required; the proposal provides conceptual snapshot, fingerprint, receipt and verification obligations, but deliberately leaves canonicalization, concrete receipt, revision/CAS and transaction mechanism open.
+
+The current production save boundary still accepts raw ExamDocument and uses replace-style insertion; no Core receipt or expected-revision verification is evidenced in the bounded source scan.
+
+**BLK-CH-G3-03 remains OPEN** at concrete contract/enforcement proof. This does not mean the principle is unresolved or that Core should absorb Persistence. Core admits; Persistence verifies/commits. G3 and implementation hold remain unchanged.
