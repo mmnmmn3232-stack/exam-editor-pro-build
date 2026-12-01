@@ -2606,3 +2606,40 @@ The approval resolves the owner-design decision portion of these blockers, not p
 - Command & History implementation remains PHASE HOLD. G4/G6 remain NOT STARTED.
 - No API/payload freeze, schema change, migration, production code, test authoring/execution, CI/APK, device, PDF or print work is authorized by this approval.
 - Next action: focused evidence adjudication against BLK-CH-G3-01…05 and existing owner issues #17–#20 and #5–#11; no broad source rediscovery and no duplicate owner requests.
+
+
+## G3 Round 26 — post-Round-25 evidence adjudication and single-operator accountability correction (2026-12-01)
+
+**Question:** After the five design packages were approved, what is actually evidenced, which blockers remain technical, and does the absence of seven human engine-owner replies prevent continued G3 work?
+
+**Revision-bound review:** controlling branch `phase-2-engine-map`; Command & History plan blob `f09fb686af7b74a1bbb321a9cd8076deddf3845c`; Shared Systems register re-fetched on the same branch. Reviewed DAC-DC-001 v0.1, the Four Shared Systems implementation-definition matrix, the Seven-Engine register's E6 specification/source reconciliation, the G3 inverse/replay worksheet, and live Issues #5–#11 and #17–#20.
+
+### 26.1 Live request status and the one-person project model
+
+- Issues #5–#11 are OPEN. Each currently has one comment authored by the project integration account; these are supplemental evidence requests, not engine-owner replies.
+- Issues #17–#20 are OPEN with zero comments.
+- The G3 worksheet Round 10 already establishes that the project handoff delegates technical discovery and recommendations to the assistant; it is not justified to require seven separately named people before technical work can continue. The project owner remains the final decision authority, and the engine/domain boundaries remain technical responsibilities.
+- The worksheet §§12.1–12.7 already contain seven assistant-prepared inverse/replay technical drafts. They are not human attestations or approved engine contracts. Keep the distinction explicit: **technical drafts 7/7 exist; human engine attestations 0/7**. The latter is an intake fact, not a reason to pause the assistant's delegated technical analysis or to create a fictitious human roster.
+- Continue by reconciling each draft against the approved domain specifications, source evidence and acceptance definitions. Ask the project owner only for a product/architecture decision that cannot be established from those sources. Never label an assistant-prepared draft as owner-submitted or owner-approved without the corresponding actual approval.
+
+### 26.2 Evidence adjudication against the five blockers
+
+**BLK-CH-G3-01 — COMMIT_INDETERMINATE reconciliation: OPEN / CRITICAL.** DAC-DC-001 provides the approved design direction for Operation ID, exact candidate identity/fingerprint, Persistence-owned DocumentRevision and reconciliation before retry. The Four Systems matrix still leaves the authoritative post-crash outcome query, commit linearization proof, durable operation-result lookup and interrupted-process reconciliation contract unresolved. The inspected production `ExamDatabase.save` path is raw replace-style persistence and does not evidence the target receipt/revision/reconciliation lifecycle.
+
+**BLK-CH-G3-02 — post-commit History publication recovery: OPEN / CRITICAL.** The owner policy is now settled: durable commit is not rolled back or repeated; History publication intent is persisted atomically with the document revision; publication is ordered/idempotent and requires durable receiver acknowledgement; pending publication is recovered after restart; current-session mutations and Undo/Redo remain suspended while unresolved. The technical mechanism, durable intent records, separation of Request Result Delivery Outbox from History Publication Outbox, deduplication and acknowledgement/recovery proof are not present in the inspected production path.
+
+**BLK-CH-G3-03 — exact candidate/admission receipt: OPEN.** DAC-DC-001 defines the design-level receipt obligations: Core-issued opaque receipt, exact candidate and canonical fingerprint, schema/canonicalization context, expected base revision and operation correlation; Persistence must verify and consume it at the commit boundary. Concrete representation and enforceable Core-to-Persistence verification are not evidenced. The current raw-save path does not enforce this contract.
+
+**BLK-CH-G3-04 — E6 lifecycle and E1–E7 inverse/replay: OPEN.** E6's functional/specification audit is CLOSED at specification level, with AssetId, managed storage/reference lifecycle and safety boundaries approved. The current production source remains path-based and lacks the production AssetId registry/resolver and full lifecycle; the in-memory registry PoC is not production or cross-store recovery evidence. The seven inverse/replay drafts exist, but still need a source/specification-to-acceptance crosswalk and resolution of their explicitly open semantic points. Do not treat 0/7 human attestations as a requirement to wait for seven people.
+
+**BLK-CH-G3-05 — retry/rebase/idempotency: OPEN / CRITICAL.** Round 25 approved the identity rules: exact retry keeps the same Operation ID and Candidate ID; a changed candidate receives new identities; a final rejection remains final for that operation identity; unknown commit outcome is reconciled by Operation ID before retry. The concrete Operation ID issuer/uniqueness scope, duplicate-delivery matrix, confirmed-noncommit retry rules, revision-conflict reload/rebase behavior and later-writer reconciliation remain unresolved.
+
+### 26.3 Gate disposition
+
+No blocker is closed by this review. The approved design decisions are binding inputs, not implementation or executable proof. G3 remains **PARTIAL / IN PROGRESS — NOT MET**; CS01-L1-002 remains PARTIAL/BLOCKED, CS01-L1-004 PARTIAL/BLOCKED, and CS01-L1-005 BLOCKED. Document Core and Persistence remain OPEN; Command & History implementation remains PHASE HOLD; G4/G6 are not started.
+
+No API/payload freeze, schema change, migration, production code, test authoring/execution, CI/APK, device, PDF or print work is authorized or claimed.
+
+### 26.4 Next bounded action
+
+Proceed with a focused, technology-neutral state-transition and reconciliation matrix for **BLK-CH-G3-01 together with BLK-CH-G3-05**, using the already approved Operation ID/Candidate ID/fingerprint/DocumentRevision rules. Specify only observable states, authoritative lookup outcomes, safe retry conditions, revision conflicts and history-cursor consequences. Keep implementation field names, API/payload freeze and schema choices out of scope. Update this plan and the controlling shared-system register after that round.
