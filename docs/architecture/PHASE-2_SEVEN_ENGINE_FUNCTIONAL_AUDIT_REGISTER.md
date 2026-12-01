@@ -7285,3 +7285,110 @@ The classifications below are source-observed and provisional. “Canonical cand
 - **Evidence class:** design/source-document review only. No tests were authored or executed; no CI, build, APK, device, PDF or print evidence was generated.
 
 **Round 4 disposition:** OWNER-APPROVED TOP-LEVEL BOUNDARIES RECONFIRMED; FIELD-LEVEL ADJUDICATION PARTIAL; NO SCHEMA OR IMPLEMENTATION APPROVAL.
+
+
+## 28.12 Package 2 — Canonical Field Mapping Draft, Round 5 (2026-12-01)
+
+**Round objective:** Convert the source inventory (§28.10) and owner-boundary decisions (§28.11) into a field-by-field canonical mapping draft. Distinguish (a) state that belongs to the canonical document candidate, (b) operational/transport context outside the document fingerprint, and (c) legacy fields whose target mapping is not yet safe to freeze.
+
+**Controlling policy rechecked:**
+- DAC-01 remains the approved canonicalization decision: `exam-document-c14n-v1`, RFC 8785 JSON Canonicalization Scheme, and SHA-256 over the exact canonical UTF-8 bytes. The product's canonical field mapping and normalization rules sit above RFC 8785. Current `toMap()/jsonEncode()` output is not the canonical byte contract.
+- DAC-02 remains controlling: Persistence owns `DocumentRevision = (generationId, sequence)`; the revision is not a substitute for document content identity. Core binds the expected base revision into the admission context/receipt; Persistence assigns the committed revision.
+- DIR-DC-001 owner-approved identity/order rules remain controlling: Core owns Document/Page identity and Page order; E7 owns Question/Part/Content Block identity and semantic order; E6 owns AssetIds and normalized asset-reference records; E1/Page Flow own placements/fragments and pagination/reflow.
+- §28.11 adjudicates the top-level E2/E6/E7/Core boundaries but leaves several exact legacy-field mappings open.
+
+**Evidence basis:** Current source inventory and blob SHAs recorded in §28.10, including `exam_document.dart` (`3c66573780d71ad7ac8b9b61fceddb81a7534cd1`), `exam_database.dart` (`5f30513263c4ba2f590436e06f084b65e43f0e5c`) and `backup_service.dart` (`304d595c89871e8f42ba301863e8a103be9b3a55`); DIR-DC-001 (`127d3b605d0faeb9d73c650189ca73eb98a75fef)); DC-ADM-001 (`dc241c7732998dca1f04369a2f167cb8726c7e01)); and Text Engine research (`63607dd390bd85b2a330223032b8c9158876f3c1`). This is documentation/source analysis only. No application code, tests, database, schema, migration, CI, build, APK, device, PDF or print operation was changed or executed.
+
+### A. Canonical boundary: draft rules
+
+1. The canonical candidate represents the complete persisted document state: Core-owned identity/metadata and ordered Pages; E7 semantic entities and explicit semantic order; owner-typed persisted payloads; required E6 asset references; and persisted E1/Page Flow layout/placement state where it is part of the saved candidate.
+2. A persisted field that can affect document meaning, validity, rendered output, references or recovery remains a canonical candidate unless an approved owner contract explicitly excludes it. A default value is not an exclusion reason.
+3. Canonicalization must use a stable, portable representation. Machine-local filesystem paths and backup-specific inline encodings are not portable identity; canonical content must reference E6-owned stable AssetIds and the approved reference relationship.
+4. Persisted geometry and placement are part of the candidate when saved, but their canonical units, origin, numeric precision, finite/range constraints and ordering rules must be declared by E1/Page Flow before field normalization can be frozen.
+5. Semantic identity/order is independent of page placement, coordinates, fragment index and displayed numbering. A fragment or placement may refer to a Question/Part/Block; it cannot replace that semantic identity.
+6. The canonical field mapping is a product contract above RFC 8785. RFC 8785 defines deterministic JSON canonicalization; it does not decide which product fields exist, their owner, their meaning, or legacy normalization.
+7. The mapping below is a **design recommendation for owner review**, not an approved allowlist/denylist, physical JSON shape, or implementation schema.
+
+### B. Proposed field-by-field canonical mapping
+
+| Existing field / target concept | Canonical-candidate treatment | Owner / canonical meaning | Required mapping rule or unresolved item |
+|---|---|---|---|
+| Document `id` | **INCLUDE** | Core — stable opaque Document ID | Use the Core-issued ID; never derive from title, filename or content. Current SQLite primary key is not proof that the complete DIR identity lifecycle is implemented. |
+| Document `title` | **INCLUDE** | Core metadata | Preserve exact authored value under a declared Unicode/string policy. Do not normalize or trim without an approved semantic rule. |
+| Document `createdAt` | **INCLUDE** | Core creation metadata | Canonical representation must be a UTC instant at microsecond precision per the recorded DAC mapping rule. Legacy timestamps without an explicit offset need a deterministic compatibility rule; do not guess local timezone. |
+| Document `schemaVersion` | **ENVELOPE VERSION DESCRIPTOR** | Core — structural document contract | Must be explicit in the canonical envelope/interpretation context and remain distinct from SQLite DB version, owner payload versions, canonicalization ID and Persistence revision. Exact byte placement is not frozen here. |
+| Document `subject` | **INCLUDE CANDIDATE; OWNER OPEN** | Core descriptive metadata or E7 exam-domain metadata | Preserve as a persisted value. Owner must decide whether it is a display label, stable subject classification, or both; do not invent a subject ID. |
+| Document `grade` | **INCLUDE CANDIDATE; OWNER OPEN** | Core descriptive class label or E7 academic classification | Preserve source value and distinguish from Question/Part marks. Decide whether it remains free text or maps to a typed catalog reference; no inferred conversion. |
+| Page identity | **INCLUDE — TARGET REQUIRED** | Core stable Page ID | Production Page ID is absent. Add only through a separately approved versioned contract; do not use page array index as identity. |
+| Page order | **INCLUDE** | Core explicit Page order | Persist explicit stable order independent of Page ID, coordinates or current list position. |
+| Page `width`, `height` | **INCLUDE CANDIDATE** | E1 page-space geometry | E1 must declare units, origin/frame, precision, finite/positive constraints and compatibility with existing schema-v1 values before normalization is frozen. |
+| Page `isImportedPdf` | **INCLUDE CANDIDATE; SEMANTICS OPEN** | Page behavior and/or PDF-import provenance | Determine whether this flag changes page rendering/behavior or is merely provenance. If provenance only, define its owner and placement in document vs operation context; do not drop it meanwhile. |
+| E7 Question / Part / child relationships | **INCLUDE — TARGET REQUIRED** | E7 semantic graph | Stable owner-issued IDs, explicit hierarchy, canonical order, typed question/part semantics and integer non-negative marks under the approved grading rules. These entities are not first-class in the inspected production model. |
+| E7 content blocks and order | **INCLUDE — TARGET REQUIRED** | E7 membership/order and block semantics | Persist stable Content Block IDs and heterogeneous order (e.g. text/image interleaving). Image block references point to E6 AssetIds. |
+| E7 numbering/display policy | **INCLUDE WHEN PERSISTED AS DOCUMENT STATE** | E7 numbering semantics | Distinguish semantic order from visible numbering. Decide whether visible number is derived or an explicit override; never derive semantic order from displayed number. |
+| Element `type` | **INCLUDE AS TYPED DISCRIMINATOR** | Owner payload/type registry | Replace unconstrained generic string interpretation with a declared owner/type and payload-version contract. Unknown type handling is deferred to the compatibility policy. |
+| Element `content` | **INCLUDE AFTER OWNER-TYPED DECOMPOSITION** | E2 text, E7 semantic content, other E1–E7 payloads, or E6 references according to type | Do not canonicalize one overloaded string as if all values had the same semantics. Preserve legacy raw values/provenance until deterministic type mapping is approved. |
+| Element `x`, `y`, `width`, `height` | **INCLUDE AS PERSISTED PLACEMENT CANDIDATES** | E1/Page Flow | Canonical units, coordinate frame, numeric normalization, bounds, finite checks and placement identity must be supplied by E1. Coordinates never define semantic order. |
+| Element `id` | **LEGACY VALUE PRESERVED; TARGET ID OPEN** | Could be legacy element ID, E1 placement/fragment ID, or another owner ID | Do not map one legacy ID to both semantic and visual identities. Require a deterministic versioned adapter and provenance; target IDs are issued by the respective owners. |
+| Element `questionGroupId` | **LEGACY RELATIONSHIP CANDIDATE** | Possible E7 question association / legacy fragment grouping | Preserve raw value and source mapping. Do not treat as approved Question ID until uniqueness, ownership and relationship semantics are proven. |
+| Element `segmentIndex`, `segmentCount` | **LEGACY FRAGMENT CANDIDATE** | E1/Page Flow fragment ordering | These are not Question order. Determine whether fragments are persisted source state or reproducible layout output. Preserve source values until mapping is approved. |
+| Element `fontSize`, `isBold`, `isItalic`, `textAlignment` | **INCLUDE WHEN APPLICABLE TO TEXT PAYLOAD** | E2 text style semantics | Move into a typed/versioned E2 text payload or style representation. Define units, valid ranges, alignment domain and applicability. Do not apply text-only fields indiscriminately to non-text payloads. |
+| Element `sideLabelRight`, `sideLabelLeft` | **INCLUDE AS RAW LEGACY CONTENT UNTIL RESOLVED** | E7 grading/legacy question semantics or E2 text | Preserve literal strings. No numeric marks, numbering or grade meaning may be inferred from position or content. |
+| Sheet `headerLines` | **INCLUDE** | Persisted document/header content; exact template owner open | Preserve order and literal values. Deserialization's legacy placeholder rewrite must not silently erase source values in a future adapter. |
+| Sheet `gradeLabel`, `subjectLabel`, `dateLabel`, `studentNameLabel` | **INCLUDE** | Persisted output-affecting labels; presentation/text owner | Keep distinct from the underlying grade/subject/date/student data. Define E2 text payload/formatting mapping without changing label meaning. |
+| Sheet `examTitle` | **INCLUDE; DOMAIN/PRESENTATION SPLIT OPEN** | Could be E7 semantic exam title and/or rendered heading | Decide whether one value serves both roles or whether semantic title and display heading are distinct fields. Preserve the current value. |
+| Sheet `semester`, `academicYear`, `examTime` | **INCLUDE CANDIDATE; E7/CORE FIELD MAPPING OPEN** | Likely E7 exam-domain metadata, subject to approved document-type semantics | Preserve exact legacy strings. Current special rewrites (`الأول`, `1448هـ`, `ساعتان` → empty) are lossy and must not be repeated without an explicit adapter decision. |
+| Sheet `instruction` | **INCLUDE** | E7 exam instruction meaning; E2 text payload behavior | Preserve authored content and order. E7 owns the instruction's domain role; E2 owns text direction/shaping/style representation. |
+| Sheet `managerName`, `teacherName` | **INCLUDE CANDIDATE; OWNER OPEN** | Institutional/domain metadata or presentation text | Preserve literal values; determine whether these are document-specific authored names, reusable institutional metadata or display-only labels. |
+| Sheet `logoPath` | **REPLACE PATH WITH E6 REFERENCE IN TARGET MODEL** | E6 AssetId and normalized asset-reference record | A local path is not canonical portable identity. Canonical document stores the stable E6 reference semantics; bytes, metadata and lifecycle remain E6-owned. |
+| Sheet `showWatermark`, `watermarkOpacity`, `watermarkScale` | **INCLUDE** | Persisted output-affecting presentation settings; exact E1/template owner open | Define finite/range/scale constraints and output semantics. Do not omit because values equal current defaults. |
+| Image/PDF background `content` path | **REPLACE PATH WITH E6 ASSET REFERENCE** | E6 AssetId plus E6-owned reference record; E1/Page Flow placement where applicable | Asset reference identity/order and placement must remain separate. The path-keyed backup Base64 string is transport encoding, not canonical document content. |
+| Backup `format`, `version`, `exported_at` | **EXCLUDE FROM DOCUMENT FINGERPRINT** | Backup/container contract | These describe the outer transport package and export operation, not the embedded document's content. Preserve and validate them in the backup-container contract. |
+| Operation/import/restore provenance | **OPERATION/RECEIPT CONTEXT BY DEFAULT; FIELD PLACEMENT OPEN IF PERSISTED** | Core coordinates; Persistence/owners supply facts | DIR requires source ID (when present), operation ID, origin/source kind, timestamp and mapping/compatibility version for import/restore/duplicate. Decide which facts are durable document provenance versus per-operation receipt context; do not conflate with document identity. |
+| Persistence `generationId`, `sequence` revision | **EXCLUDE FROM DOCUMENT CONTENT FINGERPRINT** | Persistence | Durable concurrency/replacement token; bind expected base revision and commit result in admission/receipt/storage protocol, not as semantic document content. |
+| Candidate/admission attempt ID, decision ID, validator/manifest/policy versions | **EXCLUDE FROM DOCUMENT CONTENT FINGERPRINT; BIND TO ADMISSION CONTEXT** | Core admission governance; validator owners | These identify an evaluation/decision context, not the document's authored content. DC-ADM-001 requires the exact candidate, schema/ruleset context and fingerprint to be bound to the decision. |
+| SQLite DB version | **EXCLUDE FROM DOCUMENT FINGERPRINT** | Persistence | Physical DB migration domain only. |
+| Canonicalization identifier | **FINGERPRINT ALGORITHM CONTEXT, NOT BUSINESS CONTENT** | DAC-01 / trusted Core boundary | Identify which canonical byte rules produced a digest; do not confuse with document schema or payload version. Exact envelope/receipt placement remains part of the canonicalization/admission contract. |
+
+### C. Canonicalization normalization and preservation gates
+
+| Concern | Required rule before mapping can be frozen | Current disposition |
+|---|---|---|
+| Strings / Unicode | Define whether each field is semantically literal; do not trim, case-fold, rewrite Arabic, normalize tatweel/diacritics or change Unicode normalization form without an approved field-specific rule. | OPEN |
+| Timestamps | Convert approved instant fields to UTC with microsecond precision; define interpretation/quarantine of legacy timestamps lacking an offset. | Rule recorded; legacy compatibility OPEN |
+| Numbers | Define finite-number policy, precision and canonical numeric normalization for E1 geometry and presentation settings; reject or explicitly handle NaN/infinity/out-of-range values. | E1 contract OPEN |
+| Ordered collections | Persist explicit order for Pages, Questions, Parts and content blocks. Preserve header-line order. Define whether any other collection's order is semantic or merely storage order. | Owner rule partly approved; field-level mapping OPEN |
+| IDs | Preserve opaque owner-issued identities and namespaces. No ID from array index, coordinates, filename, visible numbering or fragment index. | DIR rule approved; production mapping OPEN |
+| Assets | Canonical references use E6 AssetIds and owner-to-asset relationships; local path and backup Base64 wrapper are not canonical identity. | Owner boundary approved; production E6 gap remains |
+| Text | Canonical text payload must preserve paragraph/run structure and applicable direction/style semantics under a versioned E2 payload. Do not infer that the existing single string plus whole-element style fields already expresses this contract. | E2 owner boundary established; payload contract OPEN |
+| Legacy rewrites/defaults | Preserve original source values and provenance where current deserialization substitutes defaults or empties values. Any normalization must be deterministic, versioned and non-destructive. | Adapter/preservation policy OPEN |
+| Unknown fields / future versions | Define reject, preserve opaque extension, or quarantine behavior by version and owner payload. Current deserializers dropping unknown keys are not an approved policy. | Deferred to M2-D |
+| Hash verification | Independently regenerate canonical UTF-8 bytes and SHA-256 from the exact admitted immutable candidate; never hash current storage JSON or a mutable object after admission. | DAC-01 approved; implementation/proof not present |
+
+### D. Explicit non-canonical operational context (draft)
+
+The following values are not part of the document's semantic/presentation candidate fingerprint **when they exist solely as operation or storage metadata**: SQLite DB version; Persistence generation/sequence revision; candidate/admission attempt ID; decision/receipt ID; validator and applicability-manifest versions; backup export timestamp and outer backup-container version; and canonicalization algorithm identifier as a business-data field. The relevant version/decision identifiers must still be recorded and bound in their own governing contexts. If any such value is deliberately promoted into persisted document content by a future owner-approved requirement, its classification must be revisited rather than silently assumed.
+
+### E. Unresolved owner decisions and impact
+
+1. **Core/E7:** exact semantics and owner for `subject`, `grade`, `semester`, `academicYear`, `examTime`, and whether `examTitle` is semantic, display-only or dual-purpose.
+2. **Core/E2/template:** owner and role for `headerLines`, labels, `managerName`, `teacherName`, and the separation between authored institutional content and presentation labels.
+3. **E1/Page Flow:** coordinate units/frame/precision; whether fragments are durable canonical state or derived projections; and the target identity/order for placements.
+4. **E2:** exact versioned text payload and style applicability; direction, paragraph/run boundaries, font resolution, line metrics and kashida semantics remain subject to the text contract.
+5. **E6:** exact stable AssetId/reference representation and asset-content integrity binding; current production filesystem paths are not a target mapping.
+6. **Legacy adapter:** deterministic mapping for `ExamElement.id`, `questionGroupId`, `segmentIndex/count`, side labels, legacy timestamps and the lossy sheet-setting rewrites, with provenance and ambiguity handling.
+7. **DAC-01:** final owner-approved canonical field allowlist/denylist and exact canonical envelope byte mapping remain to be signed off; this round does not freeze either.
+
+### F. Round 5 outcome and status
+
+- **Completed:** a field-by-field mapping draft for all currently inventoried Document, SheetSettings, Page, Element, backup and admission/revision fields; a proposed separation between canonical document content and operational/transport context; and normalization/preservation gates.
+- **Not approved by this round:** final canonical allowlist/denylist, disputed field ownership, physical JSON shape, schema/class/API, payload encodings, unknown-field policy, adapter/migration behavior, asset-byte hashing policy, coordinate normalization, or production implementation.
+- **M2-A:** source inventory complete; field-level owner freeze remains OPEN.
+- **M2-B:** version-domain separation drafted; physical envelope representation remains OPEN.
+- **M2-C:** canonical field mapping drafted but **NOT OWNER-APPROVED / NOT FROZEN**.
+- **M2-D / M2-E:** remain deferred; no unknown-field policy or migration/adapter chain is approved.
+- **Package 1:** remains OPEN. **Document Core:** remains OPEN; L1 NOT MET; L2 NOT MET; L3 NOT ASSESSABLE AS APPROVED SCOPE; C-L2-A…E remain OPEN.
+- **Evidence class:** static source/document review only. No tests authored or executed; no CI, build, APK, runtime, backup/restore, physical Android, PDF or print evidence was generated.
+- **Change boundary:** documentation-only. `schema v1`, production model, database, templates, migrations and application behavior remain unchanged.
+
+**Round 5 disposition:** CANONICAL FIELD MAPPING DRAFTED; OPERATIONAL/CONTENT BOUNDARY PROPOSED; OWNER SIGN-OFF AND LEGACY MAPPING STILL REQUIRED. NO SCHEMA OR IMPLEMENTATION APPROVAL.
