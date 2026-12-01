@@ -509,3 +509,20 @@ These decisions resolve the four E1 owner-review questions in this round. The pa
 ### E1 declaration disposition
 
 The E1 technical declaration is **APPROVED BY THE PROJECT OWNER** for use as the reviewed design decision in Phase 2. This approval is not an engine-owner attestation, API/payload freeze, implementation proof, test evidence, or G3 closure. E1 inverse/replay evidence remains PARTIAL; BLK-CH-G3-04 remains OPEN; G3 remains PARTIAL / IN PROGRESS. No implementation, migration, test authoring/execution, CI/APK, device, PDF/print work, or gate transition is authorized by this approval.
+
+
+### E2 project-owner decisions — approved 2026-12-01 (Round 29)
+
+The project owner reviewed and approved all five E2 decisions together:
+
+1. **Stable logical references for edit positions.** Paragraph and text-run identities are stable references for logical edit locations. Operations retain their logical before/after positions rather than relying on screen coordinates or guessed numeric offsets. If a reference becomes stale or cannot be resolved unambiguously after surrounding text changes, the operation is rejected as a whole; no silent relocation or guessed target is permitted. Any future explicitly designed re-anchoring behavior requires a separate rule and evidence.
+2. **Deterministic paragraph split/merge identity.** On split, the original paragraph retains its identity and the newly created paragraph receives a new identity. On merge, the first paragraph retains its identity and the second paragraph's identity/content are preserved in the inverse record. Undo restores both original identities; Redo reapplies the same split/merge outcome without minting replacement identities.
+3. **Caret and selection context participates in inverse/replay.** Each accepted edit records its logical caret/selection context before and after the operation. Undo restores the prior logical context and Redo restores the subsequent context. Screen coordinates are not persisted as caret identity. If an exact selection can no longer be represented, place the caret at the nearest valid logical boundary without changing document text.
+4. **History grouping follows user intent, not time alone.** Paste, one IME composition commit, one formatting-range action, and one paragraph split/merge each form one logical operation. Continuous typing may be coalesced only across defined compatible boundaries, considering paragraph, selection, formatting and text direction; elapsed time alone is insufficient. IME composition cancelled before commit creates no history operation. The exact typing coalescing interval/boundaries remain a detailed-design item.
+5. **Text integrity is independent of font availability.** Missing glyphs/fonts must not alter or replace canonical source text, Unicode characters or diacritics. Rendering may use a deterministic fallback according to an explicit font-fallback policy, with a user-visible warning where appropriate. If fallback changes metrics, wrapping or appearance, the preview/PDF difference must be recorded and must not be represented as a successful fidelity match. The exact fallback catalog and numeric comparison tolerances remain open.
+
+These decisions resolve the five E2 owner-review questions in Round 29. They do not select a production editor package, freeze schema fields or APIs, resolve all font/PDF shaping choices, or authorize implementation or test execution.
+
+### E2 declaration disposition
+
+The E2 technical declaration is **APPROVED BY THE PROJECT OWNER** for use as the reviewed Phase 2 design decision. This is project-owner design approval only, not an engine-owner attestation, API/payload freeze, implementation proof, PoC result, or G3 closure. E2 inverse/replay evidence remains PARTIAL; G3 remains PARTIAL / IN PROGRESS. No implementation, migration, test authoring/execution, CI/APK, device, PDF/print work, or gate transition is authorized by this approval.
