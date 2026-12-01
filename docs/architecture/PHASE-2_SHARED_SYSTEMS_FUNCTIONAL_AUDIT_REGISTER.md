@@ -1782,3 +1782,14 @@ A consolidated interruption/recovery matrix has been drafted in the Command & Hi
 **Decision: APPROVED without amendment.** The Project Owner approved the complete Round 49 Bundle B dual-delivery interruption/recovery matrix. This settles the owner-review item for BLK-CH-G3-02; it does not establish technical conformance or promote requirements to Present/Verified.
 
 **Remaining gate:** BLK-CH-G3-02 remains OPEN / CRITICAL pending proof of atomic durable Commit/outbox creation, receiver durable deduplication/effect-before-ack, sender acknowledgement persistence, contiguous History cursor recovery, independent delivery progress, restart/interruption safety and no-recommit. BLK-CH-G3-01/-03/-04/-05 remain OPEN pending their own technical evidence. G3 remains PARTIAL / IN PROGRESS — NOT MET. No API/schema freeze, implementation or test execution is authorized.
+
+
+## G3 Round 51 — proposed BLK-CH-G3-04 evidence and verification package (2026-12-01)
+
+A single consolidated Bundle C evidence package is now proposed, applying the already-approved C1–C6 and E1–E7 inverse/replay decisions without reopening owner policy. It divides the remaining proof into six lanes: (A) stable AssetId issuance and exact-byte integrity; (B) normalized reference accounting, share/clone distinction and complete reachability; (C) staged asset/Core/Persistence/finalization cross-store recovery; (D) per-engine semantic inverse/replay and derived-state recomputation; (E) cross-engine compound all-or-nothing behavior; and (F) History-aware retention and safe cleanup.
+
+The package requires integrated fixtures for E1-hosted specialist content; E7+E2+E6 question/text/image relationships; E5+E2+E7 compound chemistry; E3/E4 embedded content; asset replacement/deletion while History can restore old/new states; and fault injection across preparation, Core admission, Persistence Commit, History publication and E6 finalization.
+
+**Evidence quality gate:** each result must be tied to a commit SHA, exact source/test paths, environment, reproducible fixture, expected/actual canonical state and identity graph, logs/artifacts and explicit result. Requirement IDs, acceptance-test definitions, source assertions without runtime proof, and the existing in-memory asset-registry PoC are not production evidence. The existing inverse/replay worksheet remains a traceability index only.
+
+**Review status:** proposal pending Project Owner review. It does not change C1–C6 or E1–E7 decisions, define API/payload/schema/storage, or authorize implementation/test execution. BLK-CH-G3-04 remains OPEN; no requirement is promoted to Present/Verified; G3 remains PARTIAL / IN PROGRESS — NOT MET. The other four blockers remain OPEN pending their separate technical evidence.
