@@ -7433,3 +7433,18 @@ Already bounded: requirement authority and v1.2 provenance; conceptual ownership
 Deferred to separately authorized design/implementation/verification gates: owner validator contracts and attestations; concrete receipt/API and Persistence verification; E1/E2–E7 technical integrations; E6 production asset/catalog evidence; physical schema/ID/order choices; migration adapters and authentic legacy corpus; production no-bypass implementation proof; executed tests/CI/device/PDF/print evidence. The thirteen OER requests remain PREPARED — NOT ISSUED.
 
 **Target audit status:** AUDIT SUFFICIENT FOR EXECUTION PLANNING — STOP EXPANDING DOCUMENT CORE AUDIT, once §70's seven-field matrix is consolidated and verified. This is not Document Core technical closure: OPEN; L1/L2 NOT MET; L3 NOT ASSESSABLE; C-L2-A…E OPEN; Command & History on PHASE HOLD. Documentation-only; no implementation or verification authorized.
+
+
+# 49. Document Core final implementation-definition matrix — audit stopping point achieved (2026-12-01)
+
+**Controlling artifact:** PHASE-2_DOCUMENT_CORE_FINAL_IMPLEMENTATION_DEFINITION_MATRIX.md
+
+The final matrix consolidates eight accountable work packages, DC-PLAN-01…08, with all seven execution-definition fields: authoritative source/approval/level; required behavior/contract; single accountable lead and consumers; source-supported production gap; prerequisites and parallelization; implementation boundary and later acceptance evidence; and unresolved decisions with impact and resolution gate.
+
+It preserves L1/L2/L3 separation, the Core versus E1–E7/shared-system ownership split, the v1.2 authority statuses, the 44-criterion crosswalk, C-L2-A…E scope boundaries, lifecycle and FR-01…FR-23 roadmap maps, DAC/DIR approvals and Package 1/2 design findings. It does not reopen the bounded 38-family investigation or request another Core audit round.
+
+**Stopping test: SATISFIED.** The material implementation breakdown, owner boundaries, source-backed gaps, dependencies, parallelization and later acceptance methods are sufficiently defined for execution planning. Remaining exact field/API/validator/migration decisions are assigned to their owner design gates; missing tests, CI, device/PDF/print and authentic historical samples remain later verification/acceptance obligations.
+
+**Audit disposition: AUDIT SUFFICIENT FOR EXECUTION PLANNING — STOP EXPANDING DOCUMENT CORE AUDIT.**
+
+**Technical status remains:** Document Core OPEN; L1 NOT MET; L2 NOT MET; L3 NOT ASSESSABLE AS APPROVED SCOPE; C-L2-A…E OPEN — SCOPE BOUNDARY ONLY; Command & History PHASE HOLD. No contract beyond the recorded design baselines is newly approved. No implementation or verification is claimed or authorized.
