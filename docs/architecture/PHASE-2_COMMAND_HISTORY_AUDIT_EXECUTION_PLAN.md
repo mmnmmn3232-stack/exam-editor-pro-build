@@ -3102,3 +3102,13 @@ The minimum evidence set for BLK-CH-G3-04 is:
 **Evidence classification:** these are proposed acceptance obligations, not tests authored or executed. Existing E6-L1-T08/T12/T14, E6-L2-T03/T05/T06 and E6-L1-T18, plus the E1–E7 acceptance IDs listed in the inverse/replay worksheet, remain specification anchors only. The existing in-memory asset-registry PoC is not production lifecycle evidence. Current production source has no evidenced production AssetId registry, normalized reference lifecycle, cross-store recovery, or shared Undo/Redo implementation.
 
 **Project Owner review requested:** approve C1–C6 as one consolidated Bundle C package, or identify the specific numbered rule/table row to adjust. Approval would settle the policy/contract direction only; BLK-CH-G3-04 would remain OPEN until enforceable contracts and bounded feasibility evidence are accepted. No implementation, schema/API freeze, migration, test authoring/execution, CI/APK, device, PDF or print work is authorized by this proposal.
+
+## G3 Round 45 — Bundle C owner approval recorded (2026-12-01)
+
+**Decision: APPROVED by Project Owner.** The Project Owner explicitly approved the complete Round 44 Bundle C package C1–C6 without requested amendments.
+
+Approval confirms the policy/contract direction for E6 asset identity, integrity, normalized references, staging and validation, Core/Persistence commit boundary, finalization/compensation/recovery, History-aware retention, E1–E7 semantic inverse/replay, compound-action atomicity and bounded evidence obligations. The approved proposal is now the owner-approved baseline for subsequent contract/evidence work. It does not reopen or alter the earlier approved E1–E7/E6 decisions.
+
+**Important limits:** approval is not proof of implementation, test execution, cross-store atomicity, crash recovery, production AssetId/reference accounting or working Undo/Redo. No API/payload/schema/storage design is frozen. No implementation, migration, test authoring/execution, CI/APK, device, PDF or print work is authorized.
+
+**Disposition:** Bundle C owner decision = APPROVED. BLK-CH-G3-04 remains OPEN pending engine-specific declarations, enforceable shared contracts and the bounded feasibility/evidence package in C6. G3 remains NOT MET. Continue with the consolidated remaining-blocker audit; do not create another owner-decision request for C1–C6.
