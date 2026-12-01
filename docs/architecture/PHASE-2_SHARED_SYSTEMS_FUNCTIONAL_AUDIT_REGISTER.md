@@ -1421,3 +1421,15 @@ The current branch's 19 production Dart files were scanned for transaction/batch
 **Interpretation:** a single SQLite statement's storage atomicity must not be confused with a multi-step document/asset transaction or a recoverable COMMIT_INDETERMINATE protocol. `ConflictAlgorithm.replace` is not CAS, idempotency, or stale-write protection. The source finding is bounded to the inspected branch and production `lib/` files.
 
 **Blocker impact:** BLK-CH-G3-01/-02/-05 remain OPEN / CRITICAL; no existing production primitive resolves them. BLK-CH-G3-03/-04 remain OPEN. PERS-PLAN-01/-03/-04 remain unmet at their target capability level. G3 PARTIAL / IN PROGRESS; Command & History implementation PHASE HOLD; no G4.
+
+---
+
+## G3 Round 20 — gate-exit and owner-evidence reconciliation
+
+The G3 exit rule is not satisfied: critical dependencies are identified with system-role ownership and resolution gates, but unresolved ambiguity still changes document/history state integrity and the implementation sequence. The five blockers remain open; no owner responses or named delegates are recorded.
+
+**Requirement cross-check:** G2 remains CLOSED for L1 ownership/architecture only. CS01-L1-001 and -003 are defined at minimum architecture level; CS01-L1-002 is PARTIAL/BLOCKED; CS01-L1-004 is PARTIAL/BLOCKED; CS01-L1-005 is BLOCKED. No requirement is upgraded to Verified.
+
+**Owner intake:** #5–#11 are OPEN/unassigned with only assistant-authored supplemental comments; #14 OPEN/zero comments; #16 OPEN with only an assistant-authored routing comment; #17–#20 OPEN/zero comments. E1–E7 attestations remain 0/7. The frozen Core OER register's “PREPARED — NOT ISSUED” Round 8 wording is inconsistent with the existence of live issue artifacts; this is retained as an administrative traceability limitation, not owner evidence and not a reason to reopen Core's completed audit-definition sequence.
+
+**Closure screen:** G6 is NOT READY. Critical state-transition/failure semantics, exact commit reconciliation, History publication recovery, engine attestations and the Project Owner's post-technical policy decision remain open. No G4/G6 transition; implementation PHASE HOLD.
