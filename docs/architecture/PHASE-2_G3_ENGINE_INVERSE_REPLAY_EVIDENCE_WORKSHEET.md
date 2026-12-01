@@ -430,3 +430,79 @@ The five L1 requirements have been reconciled across architecture approval, spec
 - L1-005 remains BLOCKED by commit-indeterminate, post-commit History publication and E6 compound/compensation protocols.
 
 No evidence class is promoted. The G3 exit condition remains unmet; no G4 transition. General source discovery is now bounded-stopped until new authoritative contracts, owner attestations or materially new source artifacts arrive. This is not G3 closure.
+
+
+## G3 Round 28 — E1 Page & Canvas inverse/replay declaration draft (2026-12-01)
+
+**Status:** ASSISTANT-PREPARED TECHNICAL DRAFT — NOT YET REVIEWED OR APPROVED BY THE PROJECT OWNER; NOT AN ENGINE-OWNER ATTESTATION OR IMPLEMENTATION CONTRACT.
+
+**Evidence basis:** Seven-Engine Functional Audit Register §§4.2–4.6; G3 Round 5 inventory; G3 Round 6 E1 checklist; Round 7 evidence matrix; current Core/CH/Persistence boundary overlays. The register specifies page-space geometry, transient camera/viewport behavior, move/resize preview followed by one accepted change, cancel without partial mutation, group identity/relative-offset preservation, alignment, z-order and lock capabilities. It does not yet provide a complete E1 semantic inverse/replay contract.
+
+### Proposed E1 declaration
+
+1. **Canonical operation inventory**
+   - Move and resize become canonical only once the gesture is accepted; intermediate pointer positions and previews are transient.
+   - Accepted alignment changes and z-order changes are canonical page-element mutations.
+   - A multi-element/group transform is one canonical operation when initiated and accepted as one user action.
+   - Lock/unlock is canonical only if the lock state is persisted as part of the document and affects later editing; if it is merely an editor-session interaction preference, it is transient. This classification remains an explicit owner decision.
+   - Camera pan/zoom, viewport dimensions, focal point, selection/multi-selection, marquee/lasso preview, handles, guides, snapping preview, hover/hit-test feedback and cancelled gestures are transient and must not create document-history entries.
+   - E1 owns page-space placement, size, transform and visual order of page elements. It does not own hosted text/math/geometry/chemistry/question semantics or asset bytes.
+
+2. **Before/after state**
+   - For every affected element, retain the exact accepted pre-operation and post-operation page-space geometry and any canonical E1-owned transform/order/lock attributes changed by that operation.
+   - Preserve each element's stable identity. A move or group transform must not replace element identities or flatten peer-engine content.
+   - Preserve group membership only where the document model defines persistent group membership; a temporary multi-selection is not a group identity.
+   - Do not select or imply a page unit, coordinate origin or axis direction here; those remain governed by the existing open page-coordinate decisions.
+
+3. **Semantic inverse**
+   - Undo restores the exact prior E1-owned page-space geometry and canonical E1 attributes for all elements in the logical operation.
+   - Group/multi-element undo restores every member's prior geometry and relative placement as one logical result; it must not leave a subset transformed.
+   - Undo of z-order restores the prior relative ordering, not merely an approximate screen appearance.
+   - Undo of lock/unlock restores the prior persisted lock state only if lock is classified as canonical.
+   - Hosted peer-engine content remains semantically unchanged unless that same user action explicitly changed peer-owned state through its own engine contract.
+
+4. **Replay**
+   - Redo reapplies the accepted post-operation E1 state to the same element identities and same logical ordering.
+   - Prefer replaying the recorded accepted target geometry/order/attributes rather than accumulating the original pointer delta against a potentially changed state; this avoids drift from repeated inverse/replay.
+   - Redo must revalidate that every target still exists and that peer-engine sizing/placement constraints remain satisfiable. A stale or changed target must not be silently substituted.
+
+5. **Identity and references**
+   - Move, resize, alignment and z-order preserve element IDs.
+   - Group transforms preserve all member IDs and any persistent group identity.
+   - E1 must not mint replacement IDs for hosted E2/E3/E4/E5/E7 objects, nor reinterpret their internal identities.
+   - Temporary selection membership is interaction state, not a durable identity/reference.
+
+6. **Derived-state recomputation**
+   - Recompute selected-set bounds only as interaction/derived state; recompute affected hit-test/spatial-index entries, render invalidation and page-scene output after inverse/replay.
+   - Re-evaluate page-flow/fragmentation consequences through the owning Page Flow system where relevant; E1 must not treat page fragments as canonical element geometry.
+   - Respect hosted-engine sizing constraints supplied by the owning engine; do not rewrite hosted semantic content to force a page transform.
+   - Camera position, zoom and editor overlays are not restored as document state unless a separate approved session-state requirement explicitly says otherwise.
+
+7. **Compound-operation boundary**
+   - One accepted move/resize/group-transform/alignment/z-order gesture is one logical E1 operation; pointer previews are coalesced into that single accepted outcome, not separate history entries.
+   - A group transform covering multiple elements is all-or-nothing at the E1 semantic boundary.
+   - If one member is missing, locked, stale or violates a required hosted-engine constraint, reject the whole group operation rather than applying it to only the remaining members.
+   - Cross-engine hosted-content changes must join the same logical action only when that user intent actually mutates peer-owned canonical state; each participating engine supplies its own semantic inverse/replay.
+
+8. **Unavailable, stale and failed cases**
+   - Cancel before acceptance leaves canonical document state unchanged.
+   - A missing/deleted target, stale element version, changed group membership, newly locked target or unsatisfied peer sizing constraint blocks the complete inverse/replay; no partial transform and no silent target substitution.
+   - A failed semantic transformation produces no accepted candidate. Core admission, Persistence commit/revision and CH history publication remain separate checkpoints; E1 cannot report durable Undo/Redo success or move the shared history cursor.
+   - A COMMIT_INDETERMINATE result is resolved only by Persistence reconciliation; E1 must not retry the document mutation blindly.
+
+9. **Acceptance evidence mapping**
+   - Existing E1 targets cover coordinate transforms, transient camera behavior, move preview/one commit, cancel, resize constraints, group identity/relative offsets, z-order/hit-testing, lock behavior and rendering invalidation (Seven-Engine Register §§4.2–4.4).
+   - The reviewed register does not identify an explicit operation-specific semantic Undo/Redo test for E1. Add test definitions only after this declaration is reviewed and the relevant gate authorizes test work.
+   - No E1 Undo/Redo test source was found in the bounded test-source audit recorded in G3 Round 21; no runtime execution evidence is claimed.
+
+### E1 unresolved decisions requiring project-owner review
+
+- Whether lock/unlock is persisted canonical document state or transient editor/session state.
+- Whether persistent group membership exists in the canonical model, or only temporary multi-selection/group-transform behavior is supported.
+- Exact stale-target/version-conflict policy where an element or group changes after the original operation.
+- Whether alignment is stored as resulting geometry only or retains a canonical constraint/anchor relationship.
+- The exact page-coordinate unit/origin remain open elsewhere and are intentionally not decided by this draft.
+
+### E1 draft disposition
+
+The draft is sufficiently concrete for project-owner review but is **not approved**. E1 inverse/replay evidence remains PARTIAL; BLK-CH-G3-04 remains OPEN; G3 remains PARTIAL / IN PROGRESS. No owner attestation, API/payload format, schema, implementation, migration, test authoring/execution, CI/APK, device, PDF/print evidence or gate transition is claimed or authorized.
