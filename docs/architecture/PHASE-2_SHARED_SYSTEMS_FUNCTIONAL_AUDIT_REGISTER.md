@@ -1532,3 +1532,29 @@ The Project Owner approved all five design packages with no reservations: (1) Op
 This is owner approval of the design/policy direction only. It does not establish implementation, executable proof, API/payload freeze, schema approval, or G3 closure. The separate Request Result Delivery and History Publication obligations remain distinct. Existing owner-approved authority boundaries and all implementation prohibitions remain in force.
 
 **Blocker disposition:** BLK-CH-G3-01/-02/-05 remain OPEN / CRITICAL; BLK-CH-G3-03/-04 remain OPEN. G3 remains PARTIAL / IN PROGRESS; Command & History remains PHASE HOLD. Closure requires exact Core receipt binding, Persistence atomicity/CAS/reconciliation evidence, History durable delivery/deduplication/acknowledgement evidence, E6 lifecycle/compensation evidence, and E1–E7 owner declarations. Reuse existing owner issues #17–#20 and #5–#11; create no duplicate requests. No API/payload freeze, schema/migration, production implementation, or tests are authorized.
+
+---
+
+## Owner-approved repository branching architecture (2026-12-01)
+
+**Status: ARCHITECTURALLY APPROVED — NOT YET OPERATIONALLY ACTIVATED**
+
+The Project Owner has approved the following repository and branch architecture as binding project decisions, not recommendations:
+
+1. **One GitHub repository** is used for the project.
+2. **Shared Architecture** is the ownership branch for the five shared architectural systems:
+   - Document Core
+   - Command & History
+   - Persistence
+   - Page Flow
+   - PDF & Print
+3. **Seven independent engine ownership branches**, one for each of E1 through E7.
+4. **Integrated System** is the integration and verification branch.
+5. Continuous, reciprocal synchronization is required to prevent branch divergence.
+6. Pull Requests, change review, and required checks/tests are mandatory for changes entering the permanent branches.
+7. Integrated System is an integration/verification boundary only; it does not acquire ownership of shared systems or engine components.
+8. The branch structure must not be operationally adopted until the executable synchronization protocol is completed.
+
+**Authority and implementation boundary:** these eight decisions are approved and must not be reopened as proposals. This record does not itself create branches, configure branch protection, authorize merges, or activate parallel development. Those operational steps remain on hold until the synchronization protocol is designed, approved, and documented.
+
+**Next required artifact:** an executable synchronization protocol defining branch roles, change-flow directions, synchronization triggers/cadence, PR and required-check rules, conflict resolution and ownership, integration feedback routing, divergence limits, and recovery/escalation procedures.
