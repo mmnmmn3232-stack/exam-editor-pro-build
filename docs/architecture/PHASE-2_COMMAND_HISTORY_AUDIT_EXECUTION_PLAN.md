@@ -437,3 +437,87 @@ At creation:
 | Date | Change | Evidence/commit | Result |
 |---|---|---|---|
 | 2026-12-01 | Created bounded G0–G6 execution plan mapped to CS01-L1-001…L3-002, the nine closure conditions, dependency rules, Core boundary, and implementation hold | Initial plan commit | Ready for controlled audit discovery; no requirement status or technical gate changed |
+
+
+---
+
+## G0 — Round 1 discovery record (2026-12-01)
+
+**Gate status: PARTIAL — baseline pinned; bounded repository inventory recorded; source-level route inspection remains for G1.**
+
+### Audit baseline
+
+- Repository: `mmnmmn3232-stack/exam-editor-pro-build`
+- Branch: `phase-2-engine-map`
+- Evidence baseline commit: `d5ab8162ef198aef7f638f9f06cdf251bfbd39ae`
+- Commit title: `Clarify per-round Command & History audit plan`
+- Baseline rule: all findings in this discovery round refer to this exact commit unless a later record explicitly names another revision.
+- Commit URL: https://github.com/mmnmmn3232-stack/exam-editor-pro-build/commit/d5ab8162ef198aef7f638f9f06cdf251bfbd39ae
+
+### Repository inventory boundary
+
+The recursive Git tree at the baseline commit was complete (`truncated=false`) and contained 110 entries. The following are the directly relevant initial sources identified by path/name and preliminary symbol search. This is a discovery inventory, not a conclusion that these are the only mutation routes.
+
+| Evidence ID | Path | Preliminary relevance | G0 classification |
+|---|---|---|---|
+| CH-G0-S01 | `lib/features/editor/exam_editor_page.dart` | Editor lifecycle, save orchestration, page operations, import/restore paths, element insertion/deletion call sites | In scope; inspect in G1 |
+| CH-G0-S02 | `lib/features/editor/exam_management_pages.dart` | Sheet-setting save callback and question deletion callback surface | In scope; inspect in G1 |
+| CH-G0-S03 | `lib/features/editor/exam_tools_page.dart` | Tool-level insertion, part deletion, geometry update paths | In scope; inspect in G1 |
+| CH-G0-S04 | `lib/models/exam_document.dart` | Document and nested model serialization/deserialization; possible state representation boundary | In scope as consumed model; ownership Unverified |
+| CH-G0-S05 | `lib/data/exam_database.dart` | SQLite save/delete operations; persistence boundary and direct-write candidate | Cross-system boundary; inspect in G1 |
+| CH-G0-S06 | `lib/data/backup_service.dart` | Backup restore writes restored documents through database save | Cross-system producer; inspect in G1 |
+| CH-G0-S07 | `lib/data/legacy_import_service.dart` | Legacy import constructs and saves documents | Cross-system producer; inspect in G1 |
+| CH-G0-T01 | `test/exam_document_test.dart` | Document map round-trip and embedded-project restoration assertions | Relevant adjacent tests; no command/history proof established |
+| CH-G0-T02 | `test/models/exam_document_test.dart` | Model serialization, legacy defaults, schema-version assertions | Relevant adjacent tests; no command/history proof established |
+| CH-G0-T03 | `test/exam_database_test.dart` | SQLite create/save/reopen/update/delete test | Persistence test; no undo/redo proof established |
+| CH-G0-T04 | `test/legacy_document_fixtures_test.dart` | Legacy fixture conversion/compatibility test family | Import boundary; command/history coverage Unverified |
+| CH-G0-T05 | `test/widget_test.dart` | Application/widget-level test entry | Potential route coverage; assertions require inspection |
+| CH-G0-D01 | `docs/architecture/PHASE-2_SHARED_SYSTEMS_FUNCTIONAL_AUDIT_REGISTER.md` §6.1 | Controlling CS-01 scope, requirements, contract families and acceptance questions | Controlling audit authority |
+| CH-G0-D02 | `docs/architecture/PHASE-2_COMMAND_HISTORY_AUDIT_EXECUTION_PLAN.md` | G0–G6 procedure, scope, boundaries, gates and closure rules | Live execution record |
+| CH-G0-D03 | `docs/requirements/REQUIREMENTS_SPEC.md` | Product requirement authority candidate; specific Command & History requirement mapping not yet established | Inspect only where needed; mapping Unverified |
+
+### Initial discovery observations (not behavior conclusions)
+
+1. The inspected tree contains no path explicitly named for a Command, CommandHistory, Undo, or Redo implementation, and no test filename explicitly dedicated to command/history behavior. This is a filename/tree observation only; it does **not** prove that such behavior is absent.
+2. Preliminary symbol search found direct save calls in the editor and database save/delete entry points. Their complete callers, state transitions, admission hand-offs, and history effects have not yet been reconstructed.
+3. Backup restore and legacy import appear as additional document-producing routes because their source files call database save. Their relationship to command orchestration is Unverified.
+4. No separate versioned Command & History API/behavior contract was identified in the initial architecture-directory inventory beyond this execution plan and §6.1 of the controlling register. Whether contracts are embedded in requirements, code, or other design records remains Unverified.
+5. No command/undo/redo-specific automated acceptance suite has yet been established. Existing document/model/database/import tests are adjacent evidence only and must not be counted as command/history acceptance.
+
+### Initial evidence ledger
+
+| Evidence ID | Evidence | Revision binding | What it supports | Limitation |
+|---|---|---|---|---|
+| CH-G0-E01 | Complete recursive repository tree (110 entries) | `d5ab8162ef198aef7f638f9f06cdf251bfbd39ae` | Bounded path inventory; no command/history-named path in this tree | Names alone do not prove runtime behavior or absence |
+| CH-G0-E02 | Preliminary symbol scan of S01–S07 | Same commit; source blob SHAs recorded below | Candidate save/mutation/import/restore entry points | Not a complete call graph; G1 inspection required |
+| CH-G0-E03 | Test path inventory and preliminary assertion scan | Same commit; test blob SHAs recorded below | Adjacent document/model/database test families exist | Not executed in this audit; no command/history acceptance established |
+| CH-G0-E04 | Shared Systems Register §6.1 | Same commit; blob SHA `1698ab984f48944a42fdeaa94681bbd09a1a590c` | CS-01 requirements, scope and acceptance questions | Requirements remain Unverified |
+| CH-G0-E05 | Command & History execution plan | Same commit before this round's update; blob SHA `cc3c86fd0f898d283074aa819daabc6ce2f6cd07` | Governing audit method and mandatory implementation hold | Plan is not evidence of implemented behavior |
+
+### Inspected source blob identifiers
+
+- `exam_editor_page.dart`: `fa121a1df84291e5c92ce5b176aa2c25bf3540f5`
+- `exam_management_pages.dart`: `095fdc0d866dede7a8504f99395851847ead6b85`
+- `exam_tools_page.dart`: `3e56fffaa25c04dedee59df732564ee8d45ac073`
+- `exam_document.dart`: `3c66573780d71ad7ac8b9b61fceddb81a7534cd1`
+- `exam_database.dart`: `5f30513263c4ba2f590436e06f084b65e43f0e5c`
+- `backup_service.dart`: `304d595c89871e8f42ba301863e8a103be9b3a55`
+- `legacy_import_service.dart`: `aff4d54e89d826a980d6fb562aacc8a5ca6cdde9`
+- `exam_document_test.dart`: `6f87656449f154dee4cc7c12bb12fcad7d62a3fb`
+- `models/exam_document_test.dart`: `21f4de3a05789a43b02aee0a233905d7a97c42fe`
+- `exam_database_test.dart`: `ba6d2cb891d960a97018935f355ebd8c39875ae8`
+- `widget_test.dart`: `f05f4889ed93616e78e6cf58ad611518b1d9a6e1`
+
+### G0 decision/blocker board
+
+- **DEC-G0-01 — Evidence baseline:** fixed to `d5ab8162ef198aef7f638f9f06cdf251bfbd39ae` for this audit discovery round. Any later branch movement requires an explicit baseline change record; do not silently mix revisions.
+- **BLK-G0-01 — Command/history implementation location:** no dedicated command/history path identified by the complete tree. Whether implementation is embedded in editor/state callbacks or absent remains **Unverified** pending G1 source inspection.
+- **BLK-G0-02 — Command/history tests:** no dedicated test path identified by filename. Whether existing widget or adjacent tests exercise undo/redo or mutation history remains **Unverified** pending assertion-level inspection.
+- **BLK-G0-03 — Contract source:** no separate Command & History contract identified in the initial architecture inventory. Exact approved requirement authority and any embedded contracts remain **Unverified**.
+- **Hold carried forward:** PHASE HOLD. No production code, schema, migration, template, or behavior changes authorized. Document Core technical closure and owner acceptance remain prerequisites to implementation.
+
+### G0 exit assessment and next action
+
+G0 baseline pinning and initial bounded inventory are recorded. G0 remains **PARTIAL**, not closed, until the inventory is reconciled against the exact CS-01 requirement sources and the evidence ledger/decision/blocker records are confirmed complete. The next authorized action is to finish only that G0 reconciliation, then hand off to G1 mutation-route discovery; do not begin G1 behavior conclusions in this record prematurely.
+
+**Exact G0 exit condition:** every relevant source, contract, and test discovered within the bounded scope is tied to the baseline revision; source/test gaps and unknowns are explicitly classified Unverified; the evidence ledger and decision/blocker board are complete; no implementation behavior is claimed without evidence.
