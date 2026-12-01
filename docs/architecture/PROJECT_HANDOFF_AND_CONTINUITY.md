@@ -927,3 +927,16 @@ G3 Round 1 produced a technology-neutral command lifecycle and failure matrix us
 **Next action:** reconcile each Core admission and Persistence commit outcome against document state, history state, user/system result and retry/recovery rule. Keep all concrete API fields, schema, implementation and verification work on hold.
 
 Document Core remains OPEN (L1/L2 NOT MET). Command & History implementation remains PHASE HOLD. No production, schema-v1, migration, template, API-freeze, test/CI/build/APK/device/PDF/print work is authorized.
+
+
+## Command & History continuity — G3 Round 2 outcome reconciliation (2026-12-01)
+
+G3 Round 2 completed a proposal-level reconciliation of Document Core admission outcomes against Persistence commit outcomes. The detailed matrix and Undo/Redo overlay are in `PHASE-2_COMMAND_HISTORY_AUDIT_EXECUTION_PLAN.md`; the controlling status summary is in `PHASE-2_SHARED_SYSTEMS_FUNCTIONAL_AUDIT_REGISTER.md`.
+
+Key rules: ACCEPTED is not committed; only confirmed COMMITTED permits history publication/cursor advancement. REJECTED/BLOCKED prohibit Persistence. Receipt-invalid, candidate-mismatch, revision-conflict and confirmed-rollback outcomes leave history unchanged. COMMIT_INDETERMINATE leaves durable state unknown and prohibits blind retry or cursor movement. A commit followed by history-publication failure is a critical unresolved consistency gap; no rollback, outbox, replay or compensation mechanism is assumed.
+
+New blockers BLK-CH-G3-01…05 cover indeterminate commit reconciliation, post-commit history recovery, exact candidate/receipt binding, E6/compound side effects, and retry/rebase/idempotency. G3 remains PARTIAL / IN PROGRESS. CS01-L1-002/L1-004 are design-partial; L1-005 and L2-003 remain blocked. No requirement is verified.
+
+**Next action:** inspect only existing Core/Persistence evidence for an already-approved resolution to BLK-CH-G3-01 and BLK-CH-G3-02. If none exists, retain both as blockers; do not invent a recovery mechanism.
+
+Document Core remains OPEN (L1/L2 NOT MET); Command & History implementation remains PHASE HOLD. Documentation-only work; no implementation, schema/API change, migration, test, CI/build/APK, device, PDF or print verification was performed or authorized.
