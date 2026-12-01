@@ -997,3 +997,23 @@ The exact evidence matrix and source references are in PHASE-2_COMMAND_HISTORY_A
 
 **Next bounded action:** continue only with owner-contract/evidence reconciliation. In particular, identify engine-specific inverse/replay declarations that can be specified independently of the still-open shared command API; retain every missing declaration as an explicit owner dependency. No production code, schema/API change, migration, tests, CI/build/APK, device, PDF or print work.
 
+
+
+## G3 Round 5 continuity checkpoint — engine inverse/replay inventory (2026-12-01)
+
+**Status:** G3 PARTIAL / IN PROGRESS; G2 CLOSED for L1 ownership/architecture only. Command & History remains PHASE HOLD.
+
+Round 5 completed an evidence-only E1–E7 inventory of domain inverse/replay declarations. Findings:
+- E1: move/resize preview/commit/cancel requirements exist; no explicit domain inverse/replay payload.
+- E2: insert/delete/replace/format undo/redo acceptance requirements exist; operation-specific range/identity/replay semantics remain unspecified.
+- E3: structured AST edit capability exists and CH owns coordination; no concrete AST/matrix edit inverse/replay declaration. Mathematical matrix inversion is not document Undo.
+- E4: dynamic geometry, constraints and transformations require Undo/Redo integration; graph/constraint-aware inverse/replay semantics remain unspecified.
+- E5: strongest semantic declaration; undo/redo must restore chemical source, object relationships and teacher-intent decisions, including compound edits. Executable inverse/replay mechanics and grouping details remain open.
+- E6: asset bytes must remain protected while history can restore references. This is a binding safety invariant, not an engine semantic inverse; reference accounting and compensation mechanics remain open.
+- E7: acceptance requires atomic restoration of question content, order, marks and image relations; concrete identity-safe inverse/replay and copy/duplicate semantics remain incomplete.
+
+**Cross-cutting rule:** Undo/Redo is a new governed mutation requiring Core admission and confirmed Persistence commit before history cursor movement. Database rollback/reconciliation and E6 compensation are not substitutes for semantic Undo. Partial compound durable outcomes have no approved safe cursor transition.
+
+**No status upgrade:** BLK-CH-G3-04 remains OPEN; G3-01/02 remain OPEN and critical; G3-03/05 remain OPEN. CS01-L1-004 remains design-partial; no requirement is Present/Verified. Issues #17–#20 were rechecked and remain OPEN/UNASSIGNED. No implementation, schema/API change, migration, test execution, CI/build/APK, device, PDF or print work occurred.
+
+**Next bounded action:** obtain/record engine-owned inverse/replay declarations for the specific operation families above, starting with the gaps that affect Phase 2 implementation scope and cross-engine atomicity. Keep shared command API, Core/Persistence recovery and E6 compensation unresolved until their owners provide the required contracts. Do not invent payload formats or execute implementation/tests.
