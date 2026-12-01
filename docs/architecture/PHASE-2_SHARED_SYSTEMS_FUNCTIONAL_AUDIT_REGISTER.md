@@ -949,3 +949,36 @@ The detailed responsibility/state map, source anchors, and blockers BLK-G2-01…
 **Status controls:** all CS01-L1/L2/L3 remain **Unverified**; G1 is closed for route discovery only; G2 remains partial. Document Core **OPEN** and Command & History **PHASE HOLD**. No production/schema/migration/template/API-freeze or runtime/device/PDF/print work is authorized.
 
 **Next bounded action:** reconcile this current-state map against existing Core, Persistence, Page Flow, E1–E7, and asset-owner audit records; keep unresolved dependencies provisional or blocked.
+
+
+---
+
+#### CS-01 — G2 Round 2 cross-system ownership and contract reconciliation (2026-12-01)
+
+**Status: G2 PARTIAL / IN PROGRESS — NOT CLOSED.** The Command & History execution plan now contains the cross-system ownership/dependency crosswalk and explicit CONFIRMED / PROVISIONAL / BLOCKED classifications. This is a document-authority reconciliation, not a new source/runtime test pass.
+
+**Confirmed boundaries (principle/design-baseline scope only):**
+- DC-ADM-001 confirms Document Core as the sole final candidate accept/reject authority; E1–E7 retain domain validation; Persistence commits only the exact admitted candidate; Command & History remains separate.
+- DIR-DC-001 confirms the normalized conceptual ownership split: Core owns Document/Page identity and Page order; E7 owns Question/Part/Content Block identity, hierarchy, semantic order and grade meaning; E6 owns AssetId, metadata/bytes/lifecycle and normalized asset references; E1/Page Flow own page placements/fragments under their respective boundaries; Persistence owns durable revision.
+- E3 mathematical/matrix domain, E4 geometry domain, E5 current approved chemistry scope, and E6 asset lifecycle are domain-owned by their respective engines. Confirmation does not approve detailed APIs or implementation.
+
+**Provisional boundaries:**
+- E1's detailed decomposition is not yet a final approved engine closure definition.
+- E2's TextBlock/TextRun conceptual model has scoped approval, but exact schema, direction persistence and cross-engine interfaces remain open.
+- E7 semantic ownership is established, while detailed typed payload and command/inverse contracts remain open.
+- Page Flow and PDF & Print responsibility allocations are present in the shared-system planning matrix; their exact owner APIs and integration contracts remain provisional.
+- Command & History's orchestration/history responsibilities are planning definitions. REQ-PDF-005 establishes centralized Undo/Redo need but does not decide mutation authority, history lifetime or exact command semantics.
+
+**Blocked integrations:**
+- Core admission receipt ↔ Persistence revision/commit verification.
+- Command & History ↔ Core ↔ Persistence exact-candidate lifecycle.
+- Command & History ↔ E6 asset staging/promotion/rollback/compensation.
+- PDF & Print accepted-snapshot/revision ↔ Page Flow layout projection.
+
+**Current-source contrast:** the G1 baseline records editor-held live working state, direct `ExamDatabase.save` replacement writes, direct import/restore writes, editor-coupled reflow, path-based assets without a central E6 registry, and raster/A4 PDF output. These are source observations, not target ownership decisions or runtime acceptance.
+
+**Requirement status:** CS01-L1-001…005, CS01-L2-001…005 and CS01-L3-001…002 remain **Unverified**. G2 is not closed; G1 remains closed for bounded source-route discovery only. Document Core remains OPEN, L1/L2 NOT MET; Command & History implementation remains PHASE HOLD.
+
+**Evidence and detailed crosswalk:** [PHASE-2_COMMAND_HISTORY_AUDIT_EXECUTION_PLAN.md](PHASE-2_COMMAND_HISTORY_AUDIT_EXECUTION_PLAN.md), section “G2 — L1 ownership and architecture, Round 2 cross-system contract reconciliation”.
+
+**Next action:** continue G2 only on the remaining L1 ownership/decision items and keep Core/Persistence/E6-dependent matters blocked until their owner contracts and technical gates are satisfied. No implementation, schema, migration, template, API freeze or output/device validation is authorized.
