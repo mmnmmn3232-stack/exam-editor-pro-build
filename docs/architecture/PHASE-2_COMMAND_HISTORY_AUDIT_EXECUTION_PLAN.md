@@ -2891,3 +2891,73 @@ To minimize repeated rounds, the remaining work is consolidated into three cross
 The source inspection confirms the implementation gaps; it does not close any blocker. BLK-CH-G3-01/-02/-05 remain OPEN / CRITICAL; BLK-CH-G3-03/-04 remain OPEN. G3 remains PARTIAL / IN PROGRESS — NOT MET. Document Core and Persistence remain OPEN; Command & History remains PHASE HOLD; G4/G6 remain NOT STARTED. No formal requirement is upgraded to Present/Verified.
 
 **Next action:** execute Bundle A as one consolidated technical-contract/feasibility round, because its exact-candidate admission and durable commit boundary is the prerequisite for safe History and E6 coordination. Keep Bundle B and C mapped and do not reopen their approved owner decisions. No production implementation, schema/migration, API freeze, test execution, CI/APK or device/output work is authorized by this source review.
+
+
+## G3 Round 39 — Bundle A draft: admission / commit / reconciliation contract (2026-12-01)
+
+**Status: TECHNICAL CONTRACT DRAFT — derived from approved Rounds 35 and 37 and DAC-DC-001; not yet frozen as an API, payload or schema.** This round consolidates BLK-CH-G3-01/-03/-05 into one transition contract. It does not authorize implementation or test execution.
+
+### 39.1 Authority and identity tuple
+
+For every logical mutation, the shared change gateway creates one Operation ID. The candidate submitted for that attempt has one immutable Candidate ID. Both identifiers are opaque, use at least 128 bits of random entropy, work offline and are independent of content. Core derives the canonical fingerprint using the already approved `exam-document-c14n-v1` / RFC 8785 / SHA-256 baseline. Persistence owns `DocumentRevision = (generationId, sequence)` and its atomic compare-and-swap.
+
+The admission receipt is issued only by Core and binds: Operation ID; Candidate ID; document identity; schema identity/version; canonicalization identifier and fingerprint; expected base DocumentRevision (or expected absence for create); validator/applicability manifest and policy versions; and the admission decision context. The candidate is immutable after admission. Persistence must verify the same candidate and context at the commit boundary. Receipt consumption and the document write must share the same atomic transaction: rollback means the receipt was not consumed; successful Commit means it was consumed exactly once.
+
+### 39.2 Logical Persistence operation record
+
+**Proposed logical record, not a physical schema:** Persistence maintains an authoritative durable record keyed by Operation ID. It binds the document, Candidate ID, canonical fingerprint, expected base revision, receipt identity/context, current operation/attempt state, final result when terminal, committed revision when successful, and the two obligation identities/states when applicable. The record must remain queryable across process restarts and later document revisions. Physical table layout, indexes, serialization and retention/compaction implementation are not selected here.
+
+Persistence rejects reuse of an existing Operation ID with a different Candidate ID or different immutable candidate context. A repeated request for the same Operation ID and same Candidate ID returns/reconciles the existing operation; it never creates a second logical mutation.
+
+### 39.3 Commit algorithm — required ordering
+
+1. Receive the immutable candidate and Core-issued receipt; verify operation/candidate association and receipt issuer/context.
+2. Resolve an existing Operation ID before attempting a new write. If it is already COMMITTED, return the original result and original DocumentRevision. If unresolved/indeterminate, reconcile it; do not start another Commit. If the same Operation ID is paired with a different candidate, reject without write.
+3. Begin one Persistence transaction. Revalidate receipt scope, exact candidate fingerprint and expected base revision inside the concurrency-safe boundary.
+4. For an update, compare the stored `(generationId, sequence)` to the expected base revision and advance sequence exactly once. For create, prove the document identity is absent and assign a fresh generation. Delete/recreate must use a new generation to prevent an ABA reuse.
+5. In the same transaction, write the accepted document, resulting DocumentRevision, durable operation result, receipt consumption, Request Result Delivery intent and History Publication intent. All are committed together or none are.
+6. Return the recorded result only after the transaction outcome is authoritative. Dispatching either delivery is a later action and cannot repeat Commit.
+
+### 39.4 State and retry matrix
+
+| Observed state | Meaning | Permitted next action | Identity rule |
+|---|---|---|---|
+| Core BLOCKED | No final admission decision; no receipt | Resume/retry only the same unchanged candidate while admission context remains valid | Reuse Operation ID + Candidate ID |
+| Core REJECTED | Final admission rejection | Return terminal rejection; do not commit | Do not reuse either identity for a corrected attempt |
+| Core ACCEPTED | Exact candidate admitted | Commit only with its matching, still-valid receipt | Same identities and exact candidate |
+| COMMITTED | Durable write and operation result proven | Return the original result and original committed revision; never write again | Same Operation ID resolves to same result |
+| Definitive NOT_COMMITTED, still eligible | This Commit attempt did not write; receipt/context remain valid | Retry the same logical operation | Reuse Operation ID + Candidate ID + still-unconsumed receipt |
+| REVISION_CONFLICT | Expected base revision is stale | Reload/rebase, create a new candidate and obtain fresh admission | New Operation ID + Candidate ID + receipt |
+| COMMIT_INDETERMINATE | Durable outcome cannot yet be proven | Query/reconcile by Operation ID; suspend mutations/Undo/Redo; no blind retry | Preserve original identities until resolved |
+| Original COMMIT proven after later writes | The operation committed at an earlier revision and a later writer advanced the document | Return the original operation result and original revision; do not infer failure from the current revision | Original Operation ID remains authoritative |
+
+**Important distinction:** retryable NOT_COMMITTED is an outcome of a commit attempt, not necessarily the terminal result of the logical operation, because Round 37 permits retry with the same identities while the exact receipt/context remain valid. The technical record must preserve that distinction. A revision conflict or Core rejection is terminal for that attempt and requires a new logical attempt as stated above.
+
+### 39.5 Reconciliation proof rule
+
+Persistence exposes a durable lookup by Operation ID that does not depend solely on the document's current row/revision. A COMMITTED result must return the recorded candidate identity, fingerprint and original committed revision even if a later writer has advanced the document. Persistence may report definitive NOT_COMMITTED only after recovery/inspection proves that the operation ledger is complete for the relevant transaction boundary and that no commit for the operation exists. A missing record without a completeness/recovery guarantee remains COMMIT_INDETERMINATE. No current-document comparison alone can disprove an earlier commit.
+
+### 39.6 Proposed terminal-result delivery rule — technical recommendation awaiting contract reconciliation
+
+The two delivery intents are created together with a successful Commit as approved in Round 37. For a terminal non-commit result (for example Core REJECTED or REVISION_CONFLICT), the draft recommendation is to durably record the terminal outcome and a Request Result Delivery intent without creating a History Publication intent. BLOCKED, COMMIT_INDETERMINATE and retryable NOT_COMMITTED remain queryable non-final states and do not emit a final result acknowledgement. This distinction follows the approved meaning of the two obligations but still needs reconciliation with the detailed receiver contract in Bundle B; it is not a newly approved product policy.
+
+### 39.7 Required feasibility cases (definitions only; not authored or run)
+
+- A-01: same Operation ID + same Candidate ID repeated before/after restart returns one result and never duplicates a write.
+- A-02: same Operation ID + different Candidate ID is rejected without changing the document.
+- A-03: altered candidate, fingerprint, base revision, schema or validator context invalidates the old receipt.
+- A-04: receipt is consumed exactly once with Commit; transaction rollback leaves no consumed receipt or partial document/result/outbox state.
+- A-05: two writers using the same base revision produce at most one successful Commit; the other receives REVISION_CONFLICT and must rebase with fresh identities.
+- A-06: interruption before transaction, during transaction, after durable Commit but before caller acknowledgement, and during reconciliation produces no false success or duplicate Commit.
+- A-07: operation ledger proves the original committed revision after a later writer has advanced the current document.
+- A-08: missing operation record with incomplete recovery evidence remains INDETERMINATE; it is never guessed as NOT_COMMITTED.
+- A-09: all four production producer routes (new document, editor save, legacy import, backup restore) pass through the shared admission/commit boundary; no raw-save bypass remains.
+- A-10: create, update, delete/recreate and stale-receipt cases verify generation/sequence and ABA protection.
+
+### 39.8 Remaining technical contract items — no owner decision requested yet
+
+1. Define the durable operation-ledger completeness/recovery guarantee and safe retention/compaction rule. At minimum, records cannot be removed while an operation is unresolved or either delivery is pending; the required queryability across later revisions must survive compaction.
+2. Reconcile how terminal non-commit outcomes create Request Result Delivery records and how retryable NOT_COMMITTED remains distinct from a final operation result.
+3. Specify the transaction/recovery linearization evidence for the actual Persistence technology without assuming SQLite behavior before the implementation design is reviewed.
+
+**Disposition:** Bundle A now has one consolidated transition draft and ten bounded feasibility cases. BLK-CH-G3-01/-03/-05 remain OPEN / CRITICAL until the technical contract is reconciled and the required feasibility evidence is accepted. No source implementation, schema, API or tests were changed or executed. Bundle B and C remain queued behind this boundary.
