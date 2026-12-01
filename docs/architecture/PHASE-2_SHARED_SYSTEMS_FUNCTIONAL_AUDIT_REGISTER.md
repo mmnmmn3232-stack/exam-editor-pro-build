@@ -1831,3 +1831,22 @@ The six proof lanes and integrated fixtures are now the controlling G3-04 verifi
 This pass supplies direct source evidence of major implementation gaps and producer bypasses. It does **not** close any blocker. BLK-CH-G3-01/-02/-03/-04/-05 remain **OPEN**; G3 remains **PARTIAL / IN PROGRESS — NOT MET**. Approved owner decisions and Rounds 45–52 are unchanged. No API/schema/storage freeze, implementation, test authoring/execution, CI rerun, or APK work was performed or authorized by this audit.
 
 **Next shortest evidence step:** obtain the failed Analyze diagnostics for run #921, then map the existing source-level bypasses and missing production components to the smallest implementation/verification slices. Do not create another design round or reopen approved owner decisions.
+
+
+## G3 Round 54 — Exact CI Analyze diagnostics extracted (2026-12-01)
+
+Read-only extraction of workflow job logs for run #921 (run ID `46659097612`), job ID `142684795095`, commit `712d511f180816c805bf0c11fc559ba7e23b22ea`.
+
+**Blocking analyzer errors (2):**
+1. `poc/e5_renderer/lib/main.dart:3:8` — unresolved import `package:val_latex_flutter/val_latex_flutter.dart`.
+2. `poc/e5_renderer/test/renderer_poc_test.dart:3:8` — same unresolved package import.
+
+**Non-blocking analyzer infos:** 14 total, consisting of deprecated `package:flutter/material.dart` imports (new deprecation since Flutter 3.47), deprecated `withOpacity` uses, and two `prefer_initializing_formals` suggestions. These infos were emitted under `--no-fatal-infos`; the two unresolved imports caused exit code 1.
+
+**Workflow consequence:** `Analyze` failed; `Test`, `Build APK`, and `Upload APK` were skipped. No test outcome can be inferred from this run. The workflow first runs `flutter create --platforms=android .` and then `flutter pub get`; dependency resolution succeeded, but the package import remained unresolved in the nested PoC project.
+
+**Scope boundary:** This is a diagnosis only. No dependency/configuration change, test execution, CI rerun, APK build, or production modification was performed. Before any rerun, decide whether `poc/e5_renderer` is an intentionally isolated PoC requiring its own package configuration/dependency, or whether it should be excluded/structured differently for root-project analysis. Do not mask the errors or downgrade analyzer strictness without identifying the intended project boundary.
+
+**Testing clarification:** The next CI run, once explicitly authorized and the analyzer issue is correctly resolved, should first establish a clean baseline: Analyze → existing Flutter test suite → APK build. That baseline does not prove G3. G3 verification requires dedicated tests for (a) Operation/Candidate identity and Core receipt binding; (b) commit linearization and indeterminate-commit reconciliation; (c) atomic creation and independent recovery of both delivery obligations with durable dedup/ack/cursor ordering; (d) AssetId/byte integrity, reference reachability, cross-store crash recovery; and (e) E1–E7 inverse/replay plus compound all-or-nothing and cursor stability. These are required future tests, not tests currently present or executed.
+
+G3 blockers remain OPEN; G3 remains PARTIAL / IN PROGRESS — NOT MET.
