@@ -1188,3 +1188,16 @@ This is an evidence/research reconciliation, not a new owner decision and not an
 **Next step:** use this route inventory to close the G3 cross-system dependency ledger and identify which route families still need authoritative contract/owner decisions. Keep the Core/Persistence/CH gates and implementation hold unchanged.
 
 **Status:** G3 IN PROGRESS; BLK-CH-G3-04 OPEN; CS01-L1-004 PARTIAL; Document Core OPEN; Persistence OPEN; Command & History implementation PHASE HOLD; no G4.
+
+
+---
+
+## Continuity checkpoint — G3 Round 14 (2026-12-01)
+
+**Completed:** mapped the 13 bounded mutation/output/transient route classes from Round 13 across Document Core, Command & History, Persistence, E6 Assets, Page Flow, PDF & Print and E7 question semantics. Recorded universal Core admission for canonical candidates, CH lifecycle coordination, Persistence durable commit/reconciliation, E6 byte retention, and the separate Page Flow/PDF responsibilities.
+
+**Critical dependencies still unresolved:** Core admission receipt/exact candidate; Persistence revision/commit/reconciliation; E6 AssetId/retention/compensation; E7 identity/inverse; CS-03 page identity/fragment policy; CS-04 PDF import/export snapshot; document-delete lifecycle; multi-document backup restore recovery.
+
+**Next step:** verify the existing owner-request and blocker records against this dependency map, then reconcile which G3 exit conditions are satisfied versus still blocked. Do not invent API/payload/transaction designs or lift implementation hold.
+
+**Status unchanged:** G3 IN PROGRESS; BLK-CH-G3-04 OPEN; CS01-L1-004 PARTIAL; Document Core OPEN; Persistence OPEN; Command & History implementation PHASE HOLD; no G4.
