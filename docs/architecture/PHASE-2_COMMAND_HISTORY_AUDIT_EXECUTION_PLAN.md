@@ -3261,3 +3261,12 @@ No API/payload/schema/storage freeze, implementation, migration, test authoring/
 - Terminal no-save proof: Request Result only.
 
 **Review focus:** approve or amend this complete dual-delivery recovery matrix as one Bundle B elaboration. Approval would not prove production durability. BLK-CH-G3-02 remains OPEN / CRITICAL until enforceable contracts and evidence are accepted. No API/payload/schema/storage freeze, implementation or tests are authorized.
+
+
+## G3 Round 50 — Project Owner approval of Bundle B dual-delivery recovery matrix (2026-12-01)
+
+**Decision: APPROVED without amendment.** The Project Owner approves the complete Round 49 interruption/recovery matrix as the controlling technology-neutral elaboration of Bundle B for BLK-CH-G3-02.
+
+The approved matrix requires atomic durable creation of the committed document outcome and both independent delivery obligations; stable per-obligation Delivery IDs; receiver durable deduplication and effect-before-ack; sender acknowledgement persistence before completion/cursor advancement; contiguous per-document History ordering; independent recovery; restart/session barriers; no document recommit on delivery retry; and Request Result Delivery only for terminal no-save outcomes.
+
+**Evidence status unchanged:** BLK-CH-G3-02 remains OPEN / CRITICAL pending enforceable contracts and technical proof of the atomic Commit/outbox boundary, receiver deduplication, acknowledgement persistence, cursor recovery, interruption safety and no-recommit. Approval does not select an implementation technology, freeze API/schema/storage, or authorize implementation or tests. G3 remains NOT MET.
