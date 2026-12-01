@@ -934,3 +934,61 @@ The G1 exit conditions are met **within the declared baseline source boundary**:
 - No production code, schema, migration, template, API, test, CI, device, PDF, or print change/validation was performed in this round.
 
 **Next sequential gate:** G2 — L1 ownership and architecture. Its work must distinguish the current-state ownership evidenced by G1 from any proposed target ownership. Core-dependent admission/state-authority decisions remain provisional or blocked; G2 must not freeze a Core contract or authorize implementation.
+
+
+---
+
+## G2 — L1 ownership and architecture, Round 1 current-state map (2026-12-01)
+
+**Gate status: G2 PARTIAL / IN PROGRESS.** This round records only ownership and state custody evidenced in the current baseline implementation. It does not approve a target architecture, decide mutation authority, freeze a contract, or resolve any Document Core-dependent boundary.
+
+**Inspected revision:** authoritative baseline `ca6cf736925e4960113492889c98c0a2c6743a3f`; source paths and blob SHAs are listed in G1 Round 2. The current branch documentation head is not used as a substitute for the code baseline.
+
+### 1. Current-state ownership map (observed, not target design)
+
+| Responsibility / state | Current holder evidenced in source | Observed hand-off | What this does not establish |
+|---|---|---|---|
+| Live document working copy while editing | `_ExamEditorPageState`: title/subject controllers, `_pages`, `_sheetSettings`, `_examLanguage` | `_document()` assembles a new `ExamDocument`; `_save()` passes it to `ExamDatabase.save` | Whether this is the approved long-term authoritative state owner or whether Core admission is required |
+| Question-edit draft | `_QuestionEditorPage` local controllers and style fields | Save returns `_QuestionEditResult`; parent `_edit` rebuilds/reflows and applies to editor state | No command lifecycle or history record is present in this hand-off |
+| Sheet-settings draft | `ExamSheetSettingsPage` local form state | Save returns `ExamSheetSettings`; parent applies it and saves | No owner contract for settings mutation or history is defined |
+| Document data representation | `ExamDocument`, `ExamPage`, `ExamElement`, `ExamSheetSettings` model/value types | `toMap/fromMap` serialization; editor/import producers construct replacement values | No Core admission, validation receipt, command API, or history behavior is exposed by these model types |
+| Durable document storage | `ExamDatabase` singleton / SQLite database | `save` inserts with `ConflictAlgorithm.replace`; `all` reads; `delete` exists | No revision/CAS, command commit protocol, cross-operation transaction, or history persistence contract is evidenced |
+| Home/list lifecycle state | `_ExamHomePageState` owns a loaded `_documents` list and loading/UI state | Create saves a new document before opening editor; open passes a loaded document to editor; reload reads DB | The list cache is not shown as the live edit-state owner |
+| Backup restore producer | `BackupService.importBackup` | Decodes documents, restores file assets, calls `ExamDatabase.save` per document | No shared admission or command/history hand-off is evidenced |
+| Legacy import producer | `LegacyImportService.pickAndImport` | Converts legacy records to `ExamDocument`, calls `ExamDatabase.save` per document | No shared admission or command/history hand-off is evidenced |
+| PDF import / embedded restore | `ExamEditorPage` import methods | Writes original/rendered/restored files, builds page/document state, then saves through editor | No asset registry, transaction, or compensation contract is evidenced |
+| Page placement / question reflow | Editor methods `_edit`, `_buildQuestionSegments`, page list state; `QuestionLayout` measures text | Rebuilt page lists replace `_pages`, then editor saves | No independent Page Flow owner/API is identified in this baseline source |
+| Template and side-panel rendering | `ExamPaperTemplate`, `QuestionSidePanelsPainter` | Reads document/page/settings values to render the page | Presentation code is not the mutation owner |
+| PDF/print output | `ExamEditorPage._exportPdf` and printing/share APIs | Captures the current editor page render and emits PDF/print output | Does not establish the approved output snapshot contract or persistence consistency |
+| Application preferences | `AppLocale`, `AppTheme`, `SettingsPage` | Updates app-level language/theme state | Separate from the exam document's `examLanguage` and document content |
+
+### 2. Current-state architecture observations
+
+1. The editor is the only observed live editing working-copy holder for interactive question/page/sheet-setting changes. The input `widget.document` supplies initial identity/metadata and is used by `_document()` to preserve ID, creation time, and schema version.
+2. Persistence is a distinct storage sink, not the interactive editing coordinator: editor save, document creation, backup restore, and legacy import reach `ExamDatabase.save` through different producers.
+3. Direct writes from home creation and import/restore producers bypass the editor's `_save` method. Therefore, a command-only mutation policy is not evidenced in the current implementation; this is a current-state observation, not a decision about the required target policy.
+4. No separate command coordinator, history owner, history entry, undo/redo transition, or command-to-Core hand-off was identified in the inspected baseline `lib/` Dart source.
+5. No Core admission API or accepted-candidate receipt is visible in the inspected mutation routes. Document Core remains an unresolved external dependency for any target command lifecycle that requires admission.
+6. Question reflow/page placement currently resides in editor code. The layout helper measures text and painter code renders side panels; no separate Page Flow service contract is evidenced in this baseline.
+7. Asset file creation/restoration is distributed across editor/PDF import and backup services. No central asset registry or lifecycle API was identified in this source scope.
+8. The database's `save` method exposes a single-document SQLite insert/replace call. The inspected API does not expose a revision token, compare-and-swap contract, accepted-candidate receipt, or command transaction boundary.
+
+### 3. Architecture blockers and unresolved decisions
+
+| ID | Blocker / decision | Impact on G2 | Required resolution |
+|---|---|---|---|
+| BLK-G2-01 | Document Core technical closure and admission/accepted-state contract remain OPEN | Cannot finalize the boundary between command coordination, candidate admission, and authoritative accepted state | Separate Core technical closure and owner acceptance; until then mark Core-dependent ownership provisional/blocked |
+| BLK-G2-02 | Persistence revision/commit/failure contract not identified beyond the observed SQLite save/read/delete API | Cannot decide command commit point, stale-state protection, or history behavior across save/reopen | Persistence owner contract and explicit history-lifetime decision |
+| BLK-G2-03 | No independent Page Flow owner/API is evidenced in the inspected baseline; reflow is currently embedded in editor code | Cannot assign target ownership of page reflow or define reversible page operations | Page Flow boundary/contract review; do not transfer ownership by assumption |
+| BLK-G2-04 | Asset registry/staging/lifecycle contract is not evidenced in the inspected baseline | Cannot define asset-reference undo/redo, cleanup, or compensation responsibility | E6/asset-owner contract and integration review |
+| BLK-G2-05 | Mutation authority, history lifetime, non-reversible operation policy, grouping, and redo-branch policy remain owner decisions | Prevents target command/history architecture closure | Record explicit owner decisions at their planned gates; do not infer from current direct-write paths |
+
+**No decision is adopted in this round.** In particular, `DEC-CS-CH-002` (mutation authority) and `DEC-CS-001` (history lifetime) remain unresolved.
+
+### 4. G2 status and next bounded action
+
+**G2 remains PARTIAL / IN PROGRESS.** A current-state custody map is now evidenced, but target responsibility boundaries and authoritative-state policy cannot be closed while Core admission and Persistence commit semantics remain unresolved. The map intentionally distinguishes current implementation custody from target ownership.
+
+**Next bounded action:** reconcile this current-state map against the existing Document Core, Persistence, Page Flow, E1–E7, and asset-owner audit records/contracts. Record each dependency as confirmed, provisional, or blocked with exact document/source references. Do not author a final command lifecycle, mutation-authority decision, Core API, or production implementation in this round.
+
+**Requirements:** all CS01-L1/L2/L3 requirement statuses remain **Unverified**. G1 is closed for route discovery only; G2 is partial. Document Core remains OPEN and Command & History remains PHASE HOLD. No production, schema, migration, template, API-freeze, runtime, device, PDF, or print change/validation is authorized.
