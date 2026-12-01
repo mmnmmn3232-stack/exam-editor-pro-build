@@ -2974,3 +2974,37 @@ This does not change the separate treatment of `BLOCKED` and `COMMIT_INDETERMINA
 **Bundle A disposition:** the owner decision gap concerning retryable versus terminal non-commit delivery is RESOLVED. The remaining Bundle A technical proof items remain open: operation-ledger completeness/recovery/retention, concrete Persistence transaction and linearization proof, exact Core receipt enforcement/consumption, and feasibility evidence for all producer routes and failure cases. BLK-CH-G3-01/-03/-05 remain OPEN pending those proofs; G3 remains NOT MET. No implementation, schema/API freeze, or test execution is authorized by this decision.
 
 **Next action:** proceed to Bundle B using this settled delivery distinction; do not reopen Round 37, E1–E7, or the two Round 40 rules.
+
+## G3 Round 41 — Bundle B delivery/recovery contract draft (2026-12-01)
+
+**Status: CONSOLIDATED TECHNICAL DRAFT FOR PROJECT OWNER REVIEW — not an API/payload/schema freeze or implementation authorization.** This round converts the already approved Round 36/37 and Round 40 policies into a single deterministic delivery/recovery model for BLK-CH-G3-02. It does not reopen those decisions.
+
+### Proposed contract
+
+1. **Two durable obligation records, never one shared queue item.** A successful Commit atomically creates one Request Result Delivery obligation and one History Publication obligation, each with its own immutable Delivery ID, obligation type, Operation ID, delivery state and receiver acknowledgement state. A terminal no-save result creates Request Result Delivery only. A retryable `NOT_COMMITTED`, `BLOCKED` or `COMMIT_INDETERMINATE` creates no terminal result acknowledgement; `COMMIT_INDETERMINATE` is reconciled before any retry.
+2. **Delivery identity and idempotency.** Each Delivery ID is allocated once when its obligation is durably created and is reused unchanged for every attempt. The receiver durably deduplicates by Delivery ID and obligation type; repeating an already accepted delivery returns the original acceptance without repeating its effect. Operation ID remains the logical-operation correlation key and is not used as a substitute for the per-obligation Delivery ID.
+3. **Acknowledgement means durable receiver acceptance.** Sender dispatch or network send is not completion. The receiver first durably records acceptance (and the idempotency key) with its effect, then returns acknowledgement. The sender marks the obligation acknowledged only after that acknowledgement is durably recorded. Lost acknowledgements cause safe redelivery with the same Delivery ID.
+4. **History ordering and cursor.** History Publication is ordered per document by committed DocumentRevision. A later revision must not be applied or acknowledged as the next transition while an earlier committed History transition remains unresolved. Command & History accepts a transition idempotently, durably records the accepted transition, then acknowledges it; only after the sender durably records that acknowledgement may the publication cursor advance. A revision gap or conflicting duplicate blocks advancement and triggers authoritative reconciliation; it must never be silently skipped or reordered.
+5. **Independent dispatch and recovery.** Request Result Delivery and History Publication may progress independently; failure or delay of one does not change the other's state and never repeats document Commit. Recovery resumes each outstanding obligation from its own durable state. If the receiver accepted but the sender did not persist the acknowledgement, resend the same Delivery ID and obtain the original acceptance. If the sender persisted the acknowledgement, do not resend that obligation.
+6. **History-pending barrier and restart.** In the originating live session, a committed document is reported saved while History Publication is pending; reads remain available and new mutations plus Undo/Redo remain suspended until the required ordered History acceptance is durably acknowledged. On process restart, reconcile outstanding obligations before enabling mutations. Once reconciliation settles, start a new session with an empty Undo/Redo stack; do not restore the previous session's stack. Operation outcomes remain queryable by Operation ID.
+7. **No false completion.** The overall operation may report document-saved after confirmed Commit, but delivery completion is reported only when each applicable obligation is acknowledged. A terminal no-save result is complete only after its Request Result Delivery acknowledgement; it has no History Publication to await.
+
+### Minimum interruption/acceptance matrix
+
+| Interruption point | Required recovery result |
+|---|---|
+| Before atomic Commit | No committed document/revision or delivery obligations; reconcile operation outcome through Bundle A |
+| After Commit, before either dispatch | Both obligations remain durable and independently pending |
+| Request Result receiver accepts, acknowledgement is lost | Redeliver same ID; receiver returns original acceptance; no duplicate result effect |
+| History receiver accepts, acknowledgement is lost | Redeliver same ID; receiver returns original acceptance; no duplicate History transition |
+| One obligation acknowledged, the other pending | Preserve the acknowledged state; recover only the pending obligation |
+| Earlier History revision unresolved while later revision exists | Do not skip/reorder; reconcile the gap and hold the History cursor |
+| Sender records History acknowledgement, then crashes before cursor update | Reconstruct/advance cursor from durable acknowledgement without replaying the transition effect |
+| Restart with pending History | Reconcile pending obligations; then begin a fresh empty session History stack |
+| Terminal no-save result | Deliver result only; never create a History entry/publication |
+
+### Evidence still required
+
+The draft requires bounded feasibility evidence for atomic creation of both obligations with Commit; independent durable state transitions; Delivery ID uniqueness/stability; receiver-side durable inbox/deduplication; acknowledgement persistence; ordered History acceptance/cursor recovery; every interruption row above; and proof that no delivery retry repeats Commit or duplicates an effect. These are not evidenced by the current inspected production source. BLK-CH-G3-02 remains OPEN / CRITICAL until contracts and evidence are accepted. No implementation, schema/migration, API freeze, test execution or gate transition is authorized.
+
+**Project Owner review requested:** approve the seven contract rules and interruption matrix as one Bundle B package, or identify a specific numbered rule to adjust. After approval, reconcile the package against existing issues #19/#20 and record the smallest evidence plan; do not create duplicate issues.
