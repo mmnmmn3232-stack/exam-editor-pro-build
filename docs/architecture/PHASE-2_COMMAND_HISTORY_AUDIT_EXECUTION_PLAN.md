@@ -2555,3 +2555,8 @@ All five G3 blockers remain OPEN: -01/-02/-05 CRITICAL; -03/-04 OPEN. No new own
 Obtain only the decisions that change the contract boundary: (1) Operation ID/Candidate ID distinction and retry identity rule; (2) user-visible/session behavior after durable commit but unavailable History; (3) E6/Persistence transaction boundary after technical alternatives are documented. Continue to use existing issues and records; do not create duplicate owner requests. Reopen this review only on a new owner response, approved contract revision or material source evidence.
 
 **Prohibitions:** no API/payload freeze, schema/migration, code, test authoring/execution, CI/APK, device, PDF or print work. Command & History implementation remains PHASE HOLD.
+
+---
+
+### 24.5 Owner decision — identity separation APPROVED (2026-12-01)
+The project owner explicitly approved the four-way identity separation: Operation/Request ID for the logical operation; Candidate ID for one immutable candidate snapshot/admission attempt; content fingerprint for exact canonical content; DocumentRevision for durable persisted state owned by Persistence. This closes the identity-separation decision only. Concrete ID formats, generation/uniqueness implementation, retry matrix, API/payload freeze and schema remain open. No implementation is authorized.
