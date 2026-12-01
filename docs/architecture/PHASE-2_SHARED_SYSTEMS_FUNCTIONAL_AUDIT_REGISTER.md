@@ -1515,3 +1515,11 @@ The ledger consolidates applicable Document Core, Command & History, Persistence
 - DocumentRevision — durable persisted-state identity, owned by Persistence.
 
 The approval is limited to this separation. It does not freeze concrete ID formats, API/payload, schema or migration, nor authorize implementation. Retry eligibility, receipt representation and commit/recovery mechanisms remain governed by their separate open contract questions.
+
+---
+
+## Owner decision — post-commit History publication policy (2026-12-01)
+
+The Project Owner approved this policy: after a successful durable Persistence commit, a failure to publish the corresponding Command & History entry does not undo or invalidate the commit and must never cause the document mutation to be re-executed. The History publication obligation is durable and atomic with the committed revision (intended same SQLite transaction), remains pending on failure, is retried idempotently, and is recovered after application restart. During the pending interval, reads remain available while new mutations and Undo/Redo are suspended. The UI reports the document as saved while History/Undo-Redo completion is pending.
+
+This resolves the owner-policy portion of BLK-CH-G3-02 only. The technical mechanism and proof remain open; no API/schema freeze, implementation, migration, test execution, or gate transition is authorized. Existing blocker/gate statuses are unchanged.
