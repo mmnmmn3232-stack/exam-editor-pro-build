@@ -193,3 +193,124 @@ The supplements are explicitly limited to CS01-L1-004 inverse/replay semantics a
 **Engine declaration status:** unchanged — actual E1–E7 owner declarations NOT RECEIVED (0/7). This round does not manufacture engine-owner attestations or close any inverse/replay dimension. The worksheet remains an evidence collection instrument.
 
 **Gate status:** G3 IN PROGRESS; BLK-CH-G3-04 OPEN; CS01-L1-004 PARTIAL; Document Core and Persistence OPEN; Command & History PHASE HOLD; no G4 transition. No API/schema/payload design, implementation, migration, test authoring/execution, CI/APK, device, PDF or print work was performed or authorized.
+
+
+---
+
+## G3 Round 12 — assistant-prepared E1–E7 inverse/replay technical declaration drafts (2026-12-01)
+
+**Classification:** Technical discovery and recommendation under the project handoff. These are assistant-prepared drafts only: NOT engine-owner declarations, NOT owner approvals, NOT frozen contracts, and NOT implementation/API/payload designs. Actual owner attestations remain 0/7. No human owner or delegate is impersonated.
+
+**Method:** Reconciled the eight declaration dimensions against the Seven-Engine Functional Audit Register, its acceptance definitions, Rounds 7–11 evidence, and the five shared-system authority boundaries. Existing test IDs below are definitions only; no tests were authored or executed. Where evidence does not establish a safe rule, the draft records an open decision rather than inventing one.
+
+### 12.1 E1 — Page & Canvas
+
+1. **Operation families / canonical boundary:** Accepted move, resize, group transform, alignment, z-order and lock changes are candidate mutations. Camera, viewport, selection overlays, guides, snap previews and unfinished gestures are transient. Canonical geometry is page-space state, never viewport pixels.
+2. **Before/after state:** Capture affected element IDs, page-space geometry and only changed semantic attributes. Group operations preserve membership and each member's relative geometry; no flattening.
+3. **Semantic inverse:** Restore exact prior canonical values for every affected identity. Do not calculate an approximate reverse transform from the current camera. Hosted-engine constraints remain an explicit boundary question.
+4. **Replay:** Reapply accepted target geometry/attributes to the same identities, independent of zoom/pan/pointer. Missing or semantically replaced targets cause conflict, not retargeting.
+5. **Identity/references:** Move/resize/align/z-order preserve element IDs and group membership. Copy/duplicate is distinct and must not replay as move.
+6. **Derived state:** Recompute selection bounds, spatial indexes, hit-test caches, guides, snapping candidates and scene invalidation. Camera/selection remain transient.
+7. **Compound boundary:** One completed multi-element gesture is one logical operation; preview frames are not entries. E1 owns placement, while the hosted E2–E7 engine retains object meaning. Cross-engine atomic grouping remains open.
+8. **Unavailable/stale/failure:** Cancel creates no accepted mutation. Missing targets, stale geometry, constraint/Core rejection must leave no partial group transform. Persistence uncertainty requires reconciliation before history advances.
+9. **Acceptance trace:** Existing E1 bullets cover preview→single commit, cancel, resize, group identity, z-order, coordinate invariance and save/reopen. No operation-specific executed Undo/Redo evidence is established.
+
+**Open E1 decisions:** transform payload ownership for hosted constraints; separate operation semantics for z-order/lock; stale-target policy; explicit inverse/replay acceptance cases.
+
+### 12.2 E2 — Text
+
+1. **Operation families / canonical boundary:** Committed insert/delete/replace, split/merge, formatting, paste and committed IME composition are mutations. Uncommitted composition, caret/selection movement, scrolling and transient handles are not.
+2. **Before/after state:** Preserve logical text source, affected block/run structure, stable block/run IDs, style/direction/language and logical anchors. Glyphs, line breaks, page fragments and screen coordinates are derived.
+3. **Semantic inverse:** Remove exactly the inserted range; restore exact deleted/replaced source and structural context; restore prior block/run topology and identities for split/merge; restore only changed formatting attributes. User-entered tatweel remains source, not layout-generated content.
+4. **Replay:** Reapply to intended stable anchors and source context. Invalid/ambiguous anchors after intervening edits cause conflict, not guessed range relocation. Never replay rendered fragments.
+5. **Identity/references:** Preserve block/run IDs through edit undo, split and merge restoration. New/pasted identity rules and caret/selection restoration are separate policies.
+6. **Derived state:** Recompute bidi, shaping, line metrics, wrapping, pagination inputs, selection geometry and caches from canonical source and approved font/layout inputs. Preview/editor/PDF/print use the same source; output checks remain independent.
+7. **Compound boundary:** Paste and committed IME composition normally form one logical operation. Split/merge and formatting grouping follows user intent; coalescing windows remain unapproved.
+8. **Unavailable/stale/failure:** Cancelled composition is not recorded. Missing fonts may affect rendering but not source. Stale anchors, invalid structure or Core rejection leave accepted text unchanged; persistence uncertainty is reconciled first.
+9. **Acceptance trace:** Existing E2 definitions cover structured source, RTL/bidi, formatting, paste/IME and broad undo/redo for insert/delete/replace/format. Operation-specific inverse/replay IDs and execution evidence remain absent.
+
+**Open E2 decisions:** anchor remapping; split/merge identity; caret/selection policy; grouping/coalescing; font-unavailable output parity.
+
+### 12.3 E3 — Mathematics & Matrix
+
+1. **Operation families / canonical boundary:** AST/node insertion/deletion/replacement/reparent/reorder, operator/attribute edits, matrix dimension/row/column changes and cell-source edits are mutations. Evaluation, simplification preview, cursor movement and rendered formula pixels are not.
+2. **Before/after state:** Preserve canonical math source/AST topology, node IDs and parent-child order; preserve matrix dimensions, row/column order, cell IDs and cell source. TeX/raster is derived.
+3. **Semantic inverse:** Restore exact AST subtree/topology or matrix shape and cell contents. Matrix mathematical inversion is unrelated to document Undo. Removed rows/columns must return with original contents and identities.
+4. **Replay:** Reapply against expected node/cell identities and preconditions. Missing or incompatibly changed references cause conflict, not attachment to a nearby node.
+5. **Identity/references:** Stable node/cell identity survives inverse/replay; newly created identities follow a future owner-approved identity contract. Parent/child and matrix references remain consistent.
+6. **Derived state:** Revalidate grammar/shape, then recompute evaluation, layout and rendering in deterministic order. Derived values never overwrite canonical source.
+7. **Compound boundary:** One semantic editor action spanning multiple nodes/cells is one logical operation where it represents one user intent. Auto-normalization grouping remains open.
+8. **Unavailable/stale/failure:** Invalid AST/shape is rejected before admission. Missing renderer/evaluator cannot corrupt source. Stale references or failed replay cannot leave partial topology.
+9. **Acceptance trace:** Existing E3 definitions cover source/AST/matrix validity, rendering and save/restore; explicit semantic Undo/Redo per operation family is not established.
+
+**Open E3 decisions:** node/cell identity; stored versus derived normalization; grouping boundaries; recomputation order and stale-reference outcomes.
+
+### 12.4 E4 — Geometry
+
+1. **Operation families / canonical boundary:** Construction create/delete, typed-object edits, constraint/dependency changes, parameter edits, branch selection, transforms, group/layer changes and accepted measurement edits are mutations. Pointer previews and uncommitted solver states are transient.
+2. **Before/after state:** Preserve construction graph, stable geometry IDs, parameters, constraints, dependency edges, branch/solution identity and semantic group/layer membership. Rendered paths/screen coordinates are insufficient.
+3. **Semantic inverse:** Restore prior graph and constraint/dependency topology. Deletion restores dependent relationships or safely rejects. Transform inverse restores source parameters/constraints, not merely a similar visual path.
+4. **Replay:** Reapply against expected identities and dependency preconditions. Recompute deterministically; preserve semantic branch identity where defined, not nearest-screen-point heuristics.
+5. **Identity/references:** Preserve geometry IDs, dependency edges and question embedding. New construction and branch identity rules require an explicit contract; coordinates are not identity.
+6. **Derived state:** Recompute dependency order, constraints/solver, intersections, measurements, labels, bounds and vector rendering.
+7. **Compound boundary:** One constrained construction/dependency-chain edit is one semantic unit when intermediate states are invalid or meaningless. E7 embedding requires joint outcome without merging ownership.
+8. **Unavailable/stale/failure:** Degenerate geometry, unsatisfied constraints, missing dependencies, stale references or non-convergence cannot leave partial graph mutation. Never silently drop dependents.
+9. **Acceptance trace:** E4-L1-01…15 and E4-L2-01…24 include broad undo/redo, numerical, constraint, dependency and save/reopen targets; operation-specific inverse/replay execution is not proven.
+
+**Open E4 decisions:** branch identity and solver determinism/tolerance; inverse after dependent edits; atomic graph boundaries; failure/recovery outcomes.
+
+### 12.5 E5 — Chemistry
+
+1. **Operation families / canonical boundary:** Accepted formula/equation edits, accepted specialist corrections, accepted balancing results and committed linked-object insertion/replacement are mutations. Preview, rejected suggestions and cancelled balancing are not.
+2. **Before/after state:** Preserve exact accepted source, typed object structure, stable IDs, linked relationships/anchors and accepted user-intent decisions. Preview strings/rendering are not canonical.
+3. **Semantic inverse:** Restore prior source, object graph/relationships and accepted-decision state coherently; restoring visible text alone is insufficient if hidden accepted metadata or links changed.
+4. **Replay:** Replay the same accepted source/decision transition and revalidate against its semantic context. Changed linked targets/context cause conflict, not silent retargeting.
+5. **Identity/references:** Preserve chemical-object identity and links during edit/undo/redo. Replace differs from copy/duplicate; copied identity remapping belongs to the object/document contract.
+6. **Derived state:** Recompute chemical validation, balancing/stoichiometric results, notation layout and dependent labels. Derived balancing output does not replace authored source unless accepted.
+7. **Compound boundary:** One accepted specialist action plus its linked objects is one logical unit where it is one user intent. E2 anchors and E7 membership join the same outcome when changed by that action; preview/reject/cancel are excluded.
+8. **Unavailable/stale/failure:** Cancel/reject leaves accepted source/history unchanged. Missing/stale links, validation/Core rejection cannot leave partial source/relations. E6 owns byte availability; Persistence owns durable outcome.
+9. **Acceptance trace:** C1-T10/T14, C3-T12, C4-T12, E5-I09/I10/I12 and T69 are specified targets, not execution proof and do not settle inverse representation.
+
+**Open E5 decisions:** accepted-decision metadata; identity under replace/copy; E2/E7 grouping; deterministic revalidation.
+
+### 12.6 E6 — Assets
+
+1. **Operation families / canonical boundary:** Import/stage, attach/detach, replace, copy/reference, delete, retain/release, restore and purge/cleanup. E6 owns byte lifecycle and AssetId resolution, not the consuming engine's semantic inverse.
+2. **Before/after state:** Preserve stable AssetId, byte integrity, managed storage identity, original/derived relationships and retention/reference facts needed by accepted states and reachable history. Staging is not yet a permanent document reference.
+3. **Semantic inverse:** E6 preserves availability of the same bytes and AssetId so the owning engine can restore/remove its relation. E6 does not invent the document-level inverse.
+4. **Replay:** Resolve the same AssetId to the same verified bytes. Equivalent re-import under a new ID is not equivalent unless an approved identity policy permits remapping.
+5. **Identity/references:** AssetId and byte identity remain stable. Shared references cannot be deleted when one consumer detaches. Reference accounting protocol remains open.
+6. **Derived state:** Regenerate/invalidate thumbnails and variants from verified originals; derived assets never silently replace originals.
+7. **Compound boundary:** Staging, Core admission, relation update and durable commit are coordinated. E6 owns byte staging/retention/compensation; consumer owns relationship semantics; Core admits; Persistence commits/reconciles. SQLite/filesystem atomicity is not assumed.
+8. **Unavailable/stale/failure:** Missing/corrupt bytes, interrupted restore, cancelled staging, failed attachment or uncertain commit require safe retention/compensation/reconciliation. Never purge bytes still reachable from accepted state/history.
+9. **Acceptance trace:** E6-L1-T08/T12/T14 and E6-L2-T03/T05/T06 cover lifecycle/interruption/cancel targets, not proven history retention/replay execution.
+
+**Open E6 decisions:** retention horizon vs history reachability; shared-reference accounting; integrity contract; cross-store compensation; purge authority.
+
+### 12.7 E7 — Exam & Question
+
+1. **Operation families / canonical boundary:** Logical question/part create/edit/delete/duplicate/copy/move/reorder, marks, numbering/structure, block membership and image/media relations are mutations. Page fragments, visible numbering and coordinates are derived.
+2. **Before/after state:** Preserve stable question/part IDs, hierarchy, logical order, marks, semantic content relationships and asset references. A page fragment or displayed question number is not identity.
+3. **Semantic inverse:** Restore prior question tree/order/marks/content/media relationships coherently. E7-L2-T12 is the closest explicit acceptance anchor; exact representation/partial-failure semantics remain open.
+4. **Replay:** Reapply logical operation against stable question/part IDs. Recompute visible numbering/layout from logical order; never replay page fragments or coordinates as canonical state.
+5. **Identity/references:** Move preserves identity; copy/duplicate creates new IDs with deterministic remapping of children/media links. Undo removes the created identity; redo restores that same identity if retained by history.
+6. **Derived state:** Recompute numbering, marks totals, hierarchy, text/image layout, page flow and overflow from canonical structure and linked content.
+7. **Compound boundary:** Question/part mutation plus E2 text and E6 AssetId relations form one logical operation when initiated as one user action. E7 owns question semantics; E2 text semantics; E6 bytes.
+8. **Unavailable/stale/failure:** Missing question/part/asset, stale relation, Core rejection or failed restoration cannot leave a partial tree/dangling reference. Reconcile Persistence uncertainty before history advances.
+9. **Acceptance trace:** E7-L2-T12 is the explicit Undo/Redo target; T07/T08/T09/T11/T13 and T20/T21/T23 are adjacent copy/order/marks/reflow/restore definitions, not execution evidence.
+
+**Open E7 decisions:** copy/duplicate ID remapping; child/part identity; E2/E6 atomicity; numbering/marks recomputation; stale relation failure.
+
+### 12.8 Cross-engine compound scenarios — recommendations, not contracts
+
+1. **E1 placement of E2/E3/E4/E5/E7 object:** E1 inverse restores placement/transform only; hosted semantic content is unchanged unless the same user intent changes both domains.
+2. **E7 question with E2 content and E6 assets:** restore question tree, E2 source/anchors, marks/order, AssetIds and byte availability coherently. E7, E2, E6, Core and Persistence retain separate responsibilities.
+3. **E5 acceptance with E2 anchors and E7 membership:** accepted correction/insertion is one logical operation when all linked changes share one intent; inverse restores source, decision metadata, anchors and membership. Preview/reject/cancel are excluded.
+4. **E4 construction or E3 expression embedded in E7:** restore semantic graph/tree and question membership; page fragments, visible numbering and rendered coordinates are not canonical.
+5. **E6 asset shared by multiple consumers:** retain exact prior AssetId/bytes while any reachable accepted state/history entry can restore it; detaching one consumer cannot purge a still-referenced asset. Retention/compensation protocol remains unresolved.
+
+### 12.9 Disposition
+
+The drafts clarify recommendations but do not upgrade evidence statuses. Owner attestations remain 0/7. E1–E4 inverse/replay remain substantially missing; E5/E7 remain partial; E6 remains NOT OWNER for document semantic inverse while retaining byte-availability duties. No test, execution, CI/APK, device, PDF/print evidence, API/payload design, schema, migration, production code or G4 transition is claimed or authorized.
+
+**Next bounded work:** complete mutation-route inventory (creation, editor mutations, imports, restore, deletion and asset lifecycle) against Core admission and Persistence commit/reconciliation, then update cross-system dependencies. Implementation hold remains.
