@@ -880,3 +880,18 @@ Round 4 checked Round 3's proposals against the four-system implementation matri
 **G2 L1 status:** L1-001 and L1-003 partial with owner-decision blockers; L1-002 and L1-005 blocked by Core/Persistence (and E6 for assets); L1-004 responsibility split established, transition details deferred. No requirement status was upgraded.
 
 **Next required owner action:** explicitly dispose of DEC-CH-G2-01 (mutation authority/exceptions) and DEC-CH-G2-02 (history lifetime/durability). G2 cannot be closed and G3 cannot start until these choices are recorded. No production/schema/migration/template/API or verification work was performed or authorized.
+
+
+---
+
+## G2 Round 5 continuity checkpoint — 2026-12-01
+
+**Owner decisions recorded:** the project owner explicitly approved DEC-CH-G2-02 as proposed and DEC-CH-G2-01 with the clarification that the governed canonical-mutation route is mandatory but Undo eligibility is a separate policy. The approval is recorded in the Command & History execution plan and Shared Systems Functional Audit Register.
+
+**Approved policy summary:**
+- Every canonical persisted document-state mutation must pass through the governed Command & History mutation path; no silent editor/create/import/restore/engine bypass. Internal/corrective operations may be excluded from user-visible Undo only through an explicit bounded classification, rationale and ownership policy. Presentation-only transient state, read-only work and output projections are outside canonical mutation scope; migration remains separately governed by Core/Persistence.
+- Each open document/session has its own in-memory Undo/Redo history. Save does not clear it; close discards it; reopen starts a new history. L1 does not require persisted history or restoration after process restart. Saved document durability and unsaved-data recovery remain separate Core/Persistence obligations.
+
+**Current gate:** G2 remains PARTIAL / IN PROGRESS — NOT CLOSED; G3 has not started. The policy-choice blockers for DEC-CH-G2-01/02 are resolved, but this is not technical verification or automatic G2 closure. CS01-L1-002 and CS01-L1-005 remain blocked by Core/Persistence detailed contracts and E6 compensation; CS01-L1-004 remains partial pending transition/inverse/failure evidence; DEC-CH-G2-03 remains provisional.
+
+**Next action:** continue G2 technical evidence and reassess every exit criterion. Command & History implementation remains PHASE HOLD pending Core technical closure and separate owner acceptance. No production implementation, schema-v1/persisted-format change, migration, template, API freeze or test/CI/build/APK/device/PDF/print validation is authorized by this policy approval.
