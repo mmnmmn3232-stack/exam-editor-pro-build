@@ -217,3 +217,73 @@ These are system-level edges, not additional E1–E7 ownership assignments.
 ### Bounded next action
 
 Run a focused owner/contract reconciliation against this ledger, beginning with the critical integrity path (Core ↔ Command & History ↔ Persistence and E6 side effects), then E1–E7 declarations for Page Flow and PDF & Print. Resolve only edges where a missing contract can change scope, ownership, sequencing or acceptance. Do not repeat broad source discovery already bounded in prior rounds. Any decision requiring project-owner approval must be presented separately and left pending until explicit approval.
+
+---
+
+## 5. Focused contract reconciliation — Round 26 (2026-12-01)
+**Baseline:** branch HEAD before this review: `b52b4eb88012fcf678079ff248e6c862fa402450`. This is a documentation/contract reconciliation only. No API, schema, migration, code, test, CI, device, PDF or print work is authorized.
+
+### 5.1 Design decisions already present — do not reopen
+
+The owner-approved DAC-DC-001 v0.1 design baseline already fixes:
+- Canonical candidate fingerprinting through versioned `exam-document-c14n-v1`, RFC 8785 canonical JSON rules and SHA-256 over trusted canonical UTF-8 bytes.
+- Persistence-owned `DocumentRevision = (generationId, sequence)`; create starts a fresh generation at sequence 1; update compares the expected pair and increments atomically; delete/recreate uses a new generation.
+- Core-derived, versioned validator-applicability policy; producer-supplied NOT_APPLICABLE is not trusted.
+- Opaque Core-issued receipt, exact-candidate/context binding and single-use policy, with same-operation reconciliation; concrete capability representation and commit-boundary enforcement remain open.
+- E6 stage/verify/promote and reference-aware compensation/recovery as the approved policy direction; concrete protocol and evidence remain open.
+
+These are design-level approvals, not implementation or execution evidence.
+
+### 5.2 Recommended identity and request/result contract — NOT YET APPROVED
+
+Keep four identities distinct:
+1. **Operation/Request ID:** stable identity for one logical user operation across retries.
+2. **Candidate ID:** unique identity for one immutable candidate snapshot/admission attempt.
+3. **Content fingerprint:** SHA-256 of the exact canonical snapshot; not an operation ID.
+4. **DocumentRevision:** Persistence-owned durable version; not a candidate or request identity.
+
+Recommended request envelope: operation/request ID; document ID; candidate ID and isolated snapshot; schema identity/version; expected base revision (absent only for create); producer/source kind; operation kind; correlation metadata. Core derives the applicable validator manifest and fingerprint; it must not trust producer-supplied acceptance, validator applicability or fingerprint.
+
+Recommended Core result:
+- **ACCEPTED:** exact candidate accepted; return the opaque receipt bound to document, candidate, fingerprint, schema, base revision and validator/policy context.
+- **REJECTED:** definitive domain/contract failure with stable owner-attributed reasons; terminal for that request identity.
+- **BLOCKED / transient failure:** no final domain decision and no receipt; preserve the attempt for recovery/retry rather than recording a final rejection.
+
+Recommended retry rule: reuse the same operation/request identity only for retrying the same unchanged logical operation and exact candidate after a transient/indeterminate outcome. A changed/rebased candidate gets a new Candidate ID and fresh Core admission; a corrected request after final rejection gets a new Request ID. Exact ID issuance, uniqueness scope and storage representation remain owner/contract questions.
+
+### 5.3 Commit and History lifecycle — unresolved critical contract
+
+- Persistence must verify the receipt, exact fingerprint and expected base revision at the atomic commit boundary. The revision comparison and write must be one concurrency-safe operation.
+- Two updates against the same base revision must not both overwrite one another; the loser receives REVISION_CONFLICT and must reload/rebase, construct a new candidate and obtain fresh Core admission.
+- COMMIT_INDETERMINATE is not success or failure. Do not blindly retry. Reconcile the durable result for the same operation/candidate before retrying or reporting success. The authoritative lookup key, commit linearization point and durable proof mechanism remain OPEN.
+- Command & History publishes one logical history entry only after Persistence confirms COMMITTED. Publication retry must be idempotent and must not execute the document mutation again. Correlate publication with the operation/request identity and committed revision.
+- The approved session-only History lifetime means a process restart starts a new history session; it does not remove the need to handle a publication failure while the current session remains active. The project-owner policy for a committed document whose History publication remains unavailable is still OPEN. Do not label that state as an uncommitted save or silently report full success.
+
+### 5.4 Engine notification and acknowledgement — recommended, not frozen
+
+After durable commit, notify affected engines with the committed document ID, revision and operation identity; notifications must never precede or substitute for commit. Delivery should tolerate duplicate delivery, and engine consumers should apply a notification idempotently against the revision they have observed. Record delivery/acknowledgement separately from the durable document result. Exact recipient set, retry policy and acknowledgement persistence are OPEN; no outbox/event-store mechanism is selected.
+
+### 5.5 E6 cross-store recovery sequence — policy direction, details OPEN
+
+Recommended recoverable sequence:
+1. E6 stages incoming bytes, validates type/size/readability and computes/verifies integrity hashes; assigns/retains stable AssetIds.
+2. E6 makes bytes durably available in managed storage before a document reference can become accepted, while retaining an in-flight/staged state.
+3. Candidate carries AssetIds, not paths as identity. E6 supplies an owner-grounded availability/integrity attestation; Core validates document reference closure without owning the asset registry.
+4. Core admits the exact candidate. Persistence then commits the document revision and the corresponding durable asset-reference/catalog state under a coordinated commit boundary. Whether these database records share one SQLite transaction must be established by the owners, not assumed.
+5. After confirmed commit, E6 finalizes lifecycle/reference state. On definitive rejection/rollback, compensate only after proving no live document or History reference needs the bytes.
+6. On COMMIT_INDETERMINATE, retain staged/promoted bytes and prohibit orphan cleanup until the exact document/operation outcome is reconciled. Orphan cleanup must be reference-, History- and in-flight-aware; it must never race an unresolved commit.
+
+Filesystem promotion and SQLite commit are not assumed to form one atomic transaction. A recoverable journal/saga may be evaluated by the owners, but no concrete mechanism is selected here.
+
+### 5.6 Blocker disposition and bounded next decisions
+
+No blocker is closed by this review:
+- BLK-CH-G3-01 — OPEN / CRITICAL: durable commit-indeterminate reconciliation and proof.
+- BLK-CH-G3-02 — OPEN / CRITICAL: post-commit History publication/deduplication and owner policy for unavailable History.
+- BLK-CH-G3-03 — OPEN: enforceable receipt/exact-candidate binding at commit.
+- BLK-CH-G3-04 — OPEN: E6 cross-store recovery and E1–E7 inverse/replay owner declarations.
+- BLK-CH-G3-05 — OPEN / CRITICAL: operation identity, retry eligibility, idempotency and domain-aware rebase.
+
+**Owner decisions still required:** (a) confirm or revise the proposed Operation ID ↔ Candidate ID distinction and retry identity rules; (b) decide the user-visible/session behavior when a document is durably committed but History publication cannot be restored; (c) confirm the E6/Persistence transaction boundary after the technical options are evidenced. Until then, these are recommendations, not approved contracts.
+
+**Gate:** G3 remains PARTIAL / IN PROGRESS — BLOCKED; G4/G6 not started; Command & History remains PHASE HOLD; no implementation authorization.
