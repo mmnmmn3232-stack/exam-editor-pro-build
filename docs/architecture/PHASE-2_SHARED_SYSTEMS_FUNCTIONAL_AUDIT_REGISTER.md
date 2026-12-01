@@ -1178,3 +1178,24 @@ The E1–E7 evidence inventory is recorded in the Command & History execution pl
 - Compound inverse/replay partial durable outcomes have no approved cursor transition; atomic logical command or explicit partial/compensated outcome remains required.
 
 **Disposition:** BLK-CH-G3-04 remains OPEN; CS01-L1-004 remains PARTIAL design semantics; no requirement is Present/Verified. This inventory is specification evidence only, not implementation or test evidence.
+
+
+## G3 Round 6 — E1–E7 owner declaration requirements (2026-12-01)
+
+The Round 5 evidence gaps have been converted into seven bounded owner declaration checklists in the Command & History execution plan, G3 Round 6 §B. Each owner must declare operation families, canonical/transient boundaries, inverse and replay meaning, identity/reference preservation, derived-state recomputation, compound-action boundaries, unavailable/stale/failure outcomes, and supporting fixtures/tests.
+
+| Owner | Declaration focus | Status |
+|---|---|---|
+| E1 | Page-space move/resize, group transforms, alignment, z-order and canonical lock/order changes; exclude camera/selection/preview unless explicitly canonical | REQUIRED — NOT RECEIVED |
+| E2 | Text source range restoration, block/run/paragraph formatting, anchors, committed IME/paste semantics and caret/selection policy | REQUIRED — NOT RECEIVED |
+| E3 | AST and matrix structural/source edits, identity/topology, dimensions and distinction from pure computation | REQUIRED — NOT RECEIVED |
+| E4 | Construction/constraint/dependency graph restoration, stable point/vertex identity, recomputation and degenerate/dependent cases | REQUIRED — NOT RECEIVED |
+| E5 | Chemical source, typed relationships, teacher-intent decisions, committed compound action grouping and replay revalidation | REQUIRED — NOT RECEIVED |
+| E6 | Asset relation restoration, AssetId/byte retention, shared references, replacement/delete/purge safety and compensation boundary | REQUIRED — NOT RECEIVED |
+| E7 | Question/part identity, content/order/marks, copy-vs-move identity rules, mixed blocks and image relations | REQUIRED — NOT RECEIVED |
+
+Cross-engine declaration is also required for actions spanning E1/E2/E3/E4/E5/E6/E7, especially E7+E6 image relations and E5+E2+E7 compound content insertion. Command & History remains coordinator; Core admission and Persistence commit remain mandatory gates.
+
+**Evidence discipline:** These are requested declaration contents, not received owner answers, approved contracts, implementation proof or executed tests. No issue was created or assigned in this round; no external owner notification is claimed.
+
+**Disposition:** BLK-CH-G3-04 OPEN; CS01-L1-004 PARTIAL; no requirement upgraded to Present/Verified; G3 remains IN PROGRESS. No implementation, schema/API change, migration or test execution.
