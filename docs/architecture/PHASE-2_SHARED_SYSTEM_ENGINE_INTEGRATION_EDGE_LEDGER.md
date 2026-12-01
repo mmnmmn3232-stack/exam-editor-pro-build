@@ -373,3 +373,21 @@ Issues #17–#20 are OPEN with zero comments; their owner-design questions are a
 **Phase boundary:** G3/Phase 2 needs complete technology-neutral contracts, ownership/failure semantics, bounded feasibility evidence for material uncertainty, and acceptance mapping. Production integration and full runtime/fault-injection/regression/device/output acceptance remain Phase 3 unless separately authorized. PoCs and authored tests are not production proof or executed evidence.
 
 **Disposition unchanged:** BLK-CH-G3-01/-02/-05 OPEN / CRITICAL; -03/-04 OPEN; G3 PARTIAL / IN PROGRESS — NOT MET; Core/Persistence OPEN; Command & History PHASE HOLD; no G4/G6. No source implementation or tests were changed/run. **Next: Bundle A** as the prerequisite contract/feasibility round; then B and C can be reconciled against that fixed admission/commit boundary.
+
+
+## 5.10 Bundle A — draft admission / commit / reconciliation contract (G3 Round 39)
+
+**Status: TECHNICAL CONTRACT DRAFT, derived from approved Rounds 35/37 and DAC-DC-001; not an API, payload or schema freeze.**
+
+- The change gateway issues one opaque Operation ID per logical mutation; each immutable candidate has one opaque Candidate ID. Both use at least 128 bits of random entropy, are offline-capable and not content-derived. Core derives the canonical fingerprint under `exam-document-c14n-v1` / RFC 8785 / SHA-256. Persistence owns `DocumentRevision=(generationId, sequence)` and atomic compare-and-swap.
+- Core alone issues the receipt, binding operation, candidate, document, schema, canonicalization/fingerprint, expected base revision, validator manifest/policy context. Persistence verifies exact candidate/context at Commit and consumes the receipt in the same atomic transaction as the accepted document write; rollback consumes nothing.
+- Persistence resolves an existing Operation ID before writing. Same operation/same candidate returns or reconciles the existing result; same operation/different candidate is rejected. COMMITTED returns the original result/revision even after later writes. COMMIT_INDETERMINATE is reconciled by Operation ID; absence of a record alone is not NOT_COMMITTED without proof of ledger completeness/recovery.
+- The successful Commit transaction is all-or-nothing across accepted document state, new revision, operation result, receipt consumption and both delivery intents. Update uses expected-revision CAS; create proves absence and assigns a fresh generation; delete/recreate uses a new generation.
+- Core BLOCKED resumes only the same unchanged candidate/context; Core REJECTED is final; definitive NOT_COMMITTED may retry with the same identities and still-valid unconsumed receipt; REVISION_CONFLICT requires reload/rebase and fresh identities/admission; COMMIT_INDETERMINATE forbids blind retry.
+- Retryable NOT_COMMITTED is an attempt outcome, not necessarily the terminal logical-operation result. The durable record must distinguish retry eligibility from terminal completion.
+
+**Proposed non-commit delivery handling (not yet approved as a detailed receiver contract):** terminal non-commit outcomes may be recorded with a Request Result Delivery intent and no History Publication intent; BLOCKED, INDETERMINATE and retryable NOT_COMMITTED remain queryable non-final states. Reconcile this with Bundle B before treating it as settled.
+
+**Feasibility cases defined (not authored/run):** duplicate same identity; ID reuse with changed candidate; receipt/context mismatch; receipt consumption rollback; concurrent same-base writers; crash before/during/after commit; later-writer reconciliation; incomplete-ledger indeterminate behavior; all four producer routes through admission; create/update/delete-recreate ABA protection.
+
+**Still technically open:** ledger completeness/recovery and retention/compaction; terminal non-commit result-delivery semantics; actual Persistence transaction/linearization proof. BLK-CH-G3-01/-03/-05 remain OPEN / CRITICAL. No implementation, schema/API freeze, test authoring/execution or CI is authorized.
