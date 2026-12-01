@@ -2748,3 +2748,12 @@ The project owner approved the seven E4 Geometry inverse/replay decisions record
 
 **Evidence classification:** project-owner approval of the E4 design declaration only. It is not solver/technology selection, branch-continuity proof, API/payload freeze, PoC success, implementation or test evidence. E4 inverse/replay evidence remains PARTIAL and G3 remains PARTIAL / IN PROGRESS. Numerical tolerances, deterministic solver/recomputation policy and detailed identity rules remain open for technical evaluation. No implementation, migration, test authoring/execution, CI/APK, device, PDF/print work, or gate transition is authorized. See PHASE-2_G3_ENGINE_INVERSE_REPLAY_EVIDENCE_WORKSHEET.md, E4 Round 31.
 
+
+
+## G3 Round 32 — E5 Chemistry inverse/replay declaration approved (2026-12-01)
+
+The project owner approved all seven E5 inverse/replay decisions: stable identities for formula components and identity-preserving Undo/Redo; semantic equation edits with teacher-approved balancing captured as one operation and deterministic replay of accepted coefficients; previews/suggestions excluded from history until accepted; preservation of teacher intent around warnings and intentionally incorrect content; atomic compound chemical edits; post-Undo/Redo revalidation that refreshes diagnostics/derived results without rewriting accepted source or intent; and explicit E5/E2/E7/shared-system ownership boundaries.
+
+This is project-owner approval of design semantics only. It does not select a chemistry package, representation technology, API/payload/schema, or implementation; it is not evidence of curriculum coverage, offline/device/PDF/print behavior, or test execution. E5's specification audit remains CLOSED at specification level only; E5 inverse/replay evidence remains PARTIAL. BLK-CH-G3-04 remains OPEN and G3 remains PARTIAL / IN PROGRESS — NOT MET. Document Core and Persistence remain OPEN; Command & History implementation remains PHASE HOLD. No implementation, migration, test authoring/execution, CI/APK, device, PDF/print work, or gate transition is authorized.
+
+No inverse/replay test was executed by this approval. Existing test IDs remain acceptance definitions, not execution evidence. No API/payload freeze, schema change, or technology selection is implied.
