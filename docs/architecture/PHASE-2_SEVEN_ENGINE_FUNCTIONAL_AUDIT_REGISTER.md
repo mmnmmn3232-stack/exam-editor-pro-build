@@ -7392,3 +7392,18 @@ The following values are not part of the document's semantic/presentation candid
 - **Change boundary:** documentation-only. `schema v1`, production model, database, templates, migrations and application behavior remain unchanged.
 
 **Round 5 disposition:** CANONICAL FIELD MAPPING DRAFTED; OPERATIONAL/CONTENT BOUNDARY PROPOSED; OWNER SIGN-OFF AND LEGACY MAPPING STILL REQUIRED. NO SCHEMA OR IMPLEMENTATION APPROVAL.
+
+
+---
+
+# 46. Document Core — clarification of the 38-family / 44-criterion count (2026-12-01)
+
+The 44 count is now resolved on the criterion side: the existing Document Core crosswalk in PHASE-2_DOCUMENT_CORE_AUDIT_WORKING.md §37 covers **14 DC-L1 criteria + 20 DC-L2 criteria + 10 DC-L3 proposal domains = 44**. This is a mixed-status inventory; the ten L3 domains are expressly proposal-only, and the L1/L2 criteria do not all represent approved Core-owned deliverables.
+
+The existing crosswalk maps these 44 criterion IDs to original requirement authority, owner boundaries, source/test observations and evidence disposition. It does **not** map 38 named contract families to the criteria.
+
+No complete, named 38-family source list was identified in the inspected controlling records. The 38-to-44 mapping therefore remains **NOT ESTABLISHED**. Do not infer contract families from section numbers, test IDs, C-L2-A…E gates, or DC-L1/L2/L3 criterion IDs.
+
+**Bounded next action:** locate the authoritative source of the 38-family inventory only if doing so can materially change the requirement-to-contract-to-owner crosswalk. If the source is unavailable but implementation scope, ownership and dependencies remain reliable from approved sources, record the historical count as a bounded traceability limitation under §27.5 and stop pursuing it.
+
+**Disposition unchanged:** Document Core OPEN; L1 NOT MET; L2 NOT MET; L3 NOT ASSESSABLE AS APPROVED SCOPE. Documentation-only; no implementation or test evidence is claimed.
