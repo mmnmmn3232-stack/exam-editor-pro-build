@@ -298,3 +298,18 @@ The project owner explicitly approved the following identity separation as a bin
 - **DocumentRevision:** identifies the durable persisted document state and remains Persistence-owned.
 
 This approval settles the identity distinction only. It does not by itself settle ID formats/generation, uniqueness storage, retry eligibility in every failure class, receipt representation, API/payload freeze, schema/migration, implementation, or evidence. A changed/rebased candidate still requires a new Candidate ID and fresh Core admission; correction after final rejection still requires a new Request ID under the existing retry policy.
+
+---
+
+### Owner-approved policy — durable commit with pending History publication (2026-12-01)
+
+The Project Owner approves the following policy for the case where Persistence has durably committed a document revision but Command & History cannot publish its corresponding History entry:
+
+1. **Commit boundary:** successful durable Persistence commit means the document modification is committed. A later History-publication failure must not reclassify the document commit as failed or trigger rollback.
+2. **Durable publication intent:** the obligation to publish the corresponding History entry must be recorded durably and atomically with the committed revision (the intended transaction boundary is the same SQLite transaction). The exact record/outbox representation remains to be designed.
+3. **Retry semantics:** publication remains pending and recoverable; retry is idempotent and must not re-execute the document mutation or create duplicate History entries.
+4. **Restart recovery:** pending publication is recovered after application restart and completed without replaying the original mutation.
+5. **Consistency barrier:** while History is incomplete, reading/viewing the document remains available, but new document mutations and Undo/Redo are suspended until History is reconciled.
+6. **User reporting:** report the document change as saved/committed while explicitly indicating that Undo/Redo history completion is pending; do not report the save as failed or imply the full operation lifecycle is complete.
+
+This approval resolves the **owner-policy decision** for BLK-CH-G3-02. It does not by itself close the technical blocker: durable intent storage, atomicity, idempotent publication, restart recovery, and executable proof remain to be specified and verified. No API/schema freeze, implementation, migration, test execution, or gate transition is authorized by this decision.
