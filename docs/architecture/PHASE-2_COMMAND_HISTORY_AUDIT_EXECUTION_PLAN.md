@@ -1800,3 +1800,30 @@ Round 7 converts the Round 6 declaration checklist into a traceable response/evi
 No API/schema/payload format, persistence model, cursor behavior, implementation, migration, test execution, CI/build/APK, device, PDF or print work was selected or performed.
 
 **Next bounded action:** obtain actual engine-owner declarations, then adjudicate them against the worksheet's evidence/test mapping and cross-engine scenarios. Do not treat a blank response as approval or create new tests before the relevant contracts/gate authorize them.
+
+
+---
+
+## G3 Round 8 — dispatch inverse/replay supplements through existing owner requests (2026-12-01)
+
+**Action:** Added focused inverse/replay declaration supplements to existing OER-E1…E7 GitHub issues #5–#11. The supplements point to PHASE-2_G3_ENGINE_INVERSE_REPLAY_EVIDENCE_WORKSHEET.md, request the common eight declaration dimensions plus engine-specific semantics, and explicitly distinguish test definitions from executed evidence. No duplicate Issues were created.
+
+| Engine | Existing issue | Comment ID | State at verification |
+|---|---:|---:|---|
+| E1 | #5 | 7303802585 | OPEN / UNASSIGNED / AWAITING RESPONSE |
+| E2 | #6 | 7303803489 | OPEN / UNASSIGNED / AWAITING RESPONSE |
+| E3 | #7 | 7303804297 | OPEN / UNASSIGNED / AWAITING RESPONSE |
+| E4 | #8 | 7303805045 | OPEN / UNASSIGNED / AWAITING RESPONSE |
+| E5 | #9 | 7303806039 | OPEN / UNASSIGNED / AWAITING RESPONSE |
+| E6 | #10 | 7303806782 | OPEN / UNASSIGNED / AWAITING RESPONSE |
+| E7 | #11 | 7303807527 | OPEN / UNASSIGNED / AWAITING RESPONSE |
+
+A separate routing comment was posted to existing Project Owner issue #16 (comment 7303825168) asking for one named accountable delegate per engine. The repository review found no standard CODEOWNERS file in the reviewed locations. No individual owner or due date is inferred.
+
+**Five-system route validation:** This is still the CS-01 Command & History audit's G3 evidence/dependency work, after G2 was closed for L1 ownership/architecture only. The five-system register identifies Document Core, Command & History, Persistence, Page Flow and PDF & Print as the shared systems; E1–E7 remain separate domain engines supplying upstream inverse/replay declarations. The current activity does not replace the four active shared-system audit tracks with a seven-engine workstream.
+
+The OER-CH-01 issue #14 and §16 hold remain controlling for implementation: Command & History production implementation and Undo/Redo acceptance remain on PHASE HOLD until formal Document Core technical closure and the required owner acceptance. G3 work here is documentation/evidence collection only and does not start that implementation workstream. Document Core and Persistence remain OPEN; exact Core receipt, Persistence commit/reconciliation and E6 compensation contracts remain blocked. No G4 transition is claimed.
+
+**Response status:** supplements POSTED; E1–E7 declarations NOT RECEIVED. Issues are unassigned and no response comments were present at verification. Do not treat dispatch as receipt or owner approval.
+
+**Next bounded action:** obtain the project owner's named delegate decisions, then receive and adjudicate owner declarations. Do not invent payload formats, shared APIs, cursor transitions, tests or implementation.
