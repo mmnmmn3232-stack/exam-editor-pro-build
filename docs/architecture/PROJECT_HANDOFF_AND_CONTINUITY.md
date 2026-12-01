@@ -1330,3 +1330,14 @@ The receiving assistant independently resolved the branch baseline and performed
 **Status unchanged:** all four active shared systems remain OPEN; Document Core remains technically OPEN (L1/L2 NOT MET); Command & History remains PHASE HOLD; G3 blockers remain open; no owner attestation count or formal requirement status is upgraded. No implementation, schema/API, migration, test, CI/APK, device, PDF or print work was performed or authorized.
 
 **Next action:** create the consolidated edge-level integration ledger using existing source records and only applicable interfaces. Avoid repeating broad Command & History discovery.
+
+
+## Consolidated integration edge ledger — Round 25 (2026-12-01)
+
+**New controlling artifact:** `docs/architecture/PHASE-2_SHARED_SYSTEM_ENGINE_INTEGRATION_EDGE_LEDGER.md`.
+
+The first consolidated pass now records applicable edges between the five shared systems and E1–E7, distinguishes direct/mediated/conditional relationships, defines ownership/data/revision/failure/acceptance obligations, and maps the shared-system dependency spine. Coverage includes seven Core edges, seven Command & History edges, one direct conditional Persistence↔E6 cross-store edge, seven Page Flow edges, seven PDF & Print edges, and nine shared-system spine edges. The other engine-to-Persistence payload relationships are explicitly mediated through Core's accepted candidate, not direct database interfaces. E6↔Page Flow remains conditional/provisional.
+
+**Status:** edge inventory first pass complete; contract maturity PARTIAL; production integration remains unverified beyond bounded Round 23 source observations. No formal status, owner decision, gate, blocker or implementation hold changed. Command & History remains PHASE HOLD; G3 blockers remain open; engine inverse/replay declarations remain 0/7 in the latest recorded intake. No code/schema/API/migration/test/CI/device/PDF/print work was performed or authorized.
+
+**Next action:** focused reconciliation of Core↔Command & History↔Persistence and E6 side-effect recovery, followed by E1–E7 owner declarations for Page Flow and PDF & Print. Reuse the edge ledger; do not restart broad discovery.
