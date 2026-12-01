@@ -553,3 +553,116 @@ The project owner explicitly identified GitHub Actions run [45846242134](https:/
 5. The current audit branch HEAD is a documentation revision and is not a substitute for the pinned code baseline.
 
 **G0 remains PARTIAL.** No requirement status is upgraded, no behavior is inferred from the workflow result, and PHASE HOLD remains in force. Next authorized action: reconcile G0 inventory against the newly adopted baseline only; do not begin G1 until G0 exit criteria are met.
+
+
+---
+
+## G0 — Round 2 baseline reconciliation (2026-12-01)
+
+**Gate status: PARTIAL — baseline-bound tree, requirement authority, contract-family inventory, candidate source inventory, and test inventory reconciled. G0 is not closed.**
+
+### 1. Reconciled baseline and repository boundary
+
+- Authoritative code revision: `ca6cf736925e4960113492889c98c0a2c6743a3f`.
+- Audit documentation branch: `phase-2-engine-map`.
+- Recursive Git tree endpoint: `/git/trees/ca6cf736925e4960113492889c98c0a2c6743a3f?recursive=1`.
+- Tree result: **84 entries, 63 blobs, `truncated=false`**.
+- The tree contains 20 Dart files under `lib/` and 9 Dart test files under `test/`.
+- The old `d5ab816...` inventory is historical only. No old blob SHA or path claim is reused as evidence for this baseline.
+
+### 2. Requirement-source reconciliation
+
+The earlier G0 row naming `docs/requirements/REQUIREMENTS_SPEC.md` was an incorrect path for this baseline and is superseded by this correction.
+
+- Actual authoritative requirement file present at the baseline: `REQUIREMENTS_SPEC_v1.2.md`.
+- Blob SHA: `f2111fc2f8999d3a4c9b521140ccbfb56772cc9e`.
+- Direct Command & History requirement: **REQ-PDF-005 — Undo/Redo**, marked `[APPROVED]`; it requires centralized Undo/Redo for editing operations while preserving document integrity and consistency (file line 264).
+- The requirements acceptance table also lists Undo/Redo restoration accuracy (line 706); this is an acceptance expectation, not proof of a passing test.
+- The open-issues table retains OPEN-011 for Undo/Redo history and retention limits (line 733). This is an explicit unresolved design/technical question, not an approved policy.
+- No separate `docs/requirements/` tree or `REQUIREMENTS_SPEC.md` file exists in the complete baseline tree.
+
+**Interpretation:** REQ-PDF-005 establishes the approved product-level need for centralized Undo/Redo. It does not define command API, history-entry identity, grouping, atomicity, error semantics, lifetime, limits, or mutation authority. Those remain governed by CS-01 audit work and owner decisions.
+
+### 3. Architecture/contract-source reconciliation
+
+The complete `docs/architecture/` inventory at this baseline contains:
+- `ADR-001-LICENSE-CENTER-AND-MONETIZATION.md`
+- `ADR-002-PERMANENT-RELEASE-CONTROL-AND-IN-APP-UPDATES.md`
+- `PHASE-2_5_SCOPE_AND_EXIT_GATE.md`
+- `PHASE-2_ROADMAP_PROGRESS_AUDIT.md`
+- `PHASE-3_EXECUTION_ROADMAP.md`
+
+The CS-01 controlling contract-family inventory remains the eight families listed in register §6.1:
+1. command lifecycle;
+2. mutation authority;
+3. command result/error model;
+4. history entry;
+5. undo/redo transition;
+6. grouping/atomicity;
+7. history lifetime;
+8. concurrency/stale-state policy, if applicable.
+
+The only dedicated Command & History audit artifacts found in the complete baseline tree are the controlling Shared Systems register and this execution plan. No separate versioned Command & History API/behavior contract file is present by path in this tree. Whether any of the eight families are partially embedded in implementation code or other system documents remains **Unverified**; no contract is marked Missing solely from this path inventory.
+
+### 4. Baseline-bound candidate source inventory
+
+The following files are retained as G0 candidate sources. This is a relevance inventory only; it does not reconstruct call graphs or establish runtime behavior.
+
+| Evidence ID | Baseline path | Blob SHA | G0 relevance / disposition |
+|---|---|---|---|
+| CH-G0-S01 | `lib/features/editor/exam_editor_page.dart` | `f55f7d1c619ff615b962e69986304c176eeda1c8` | Editor document state, editing UI, save and import-related candidate; route analysis reserved for G1 |
+| CH-G0-S02 | `lib/features/editor/exam_management_pages.dart` | `fcd670e093640db457153a303d9e596bfcc621f0` | Page/question management callback surface |
+| CH-G0-S03 | `lib/features/editor/exam_tools_page.dart` | `3e56fffaa25c04dedee59df732564ee8d45ac073` | Tool-local part/shape editing surface; document-level ownership remains Unverified |
+| CH-G0-S04 | `lib/models/exam_document.dart` | `3f187ada91b1eeca2d02df80b0d4cf0d174358be` | Document/page/element data representation and serialization |
+| CH-G0-S05 | `lib/data/exam_database.dart` | `e9eb91619ab7817757e94d1aa5e3c9672ec3082a` | Persistence boundary candidate; ownership belongs to Persistence audit |
+| CH-G0-S06 | `lib/data/backup_service.dart` | `304d595c89871e8f42ba301863e8a103be9b3a55` | Backup/restore producer boundary |
+| CH-G0-S07 | `lib/data/legacy_import_service.dart` | `aff4d54e89d826a980d6fb562aacc8a5ca6cdde9` | Legacy import producer boundary |
+| CH-G0-S08 | `lib/features/exams/exam_home_page.dart` | `dd30d18e0a90a5b2e44562cde7631f0349cf51f6` | Document list/create/open and database interaction candidate |
+| CH-G0-S09 | `lib/features/settings/settings_page.dart` | `e7b9c8ad07aca7045b009dd5b84506fa5c0da209` | Backup import/export entry surface |
+
+The remaining 11 Dart files under `lib/` were screened at symbol level. They are application bootstrap, locale/theme, picker/layout/presentation, side-panel painting, grade-grid, or template-rendering files; no separate Command/History implementation or contract artifact was identified in them. This screening is not a proof that no behavior is embedded in callbacks.
+
+### 5. Baseline-bound test inventory and assertion-level classification
+
+The complete baseline `test/` tree contains these 9 Dart test files:
+
+| Evidence ID | Test path | Blob SHA | G0 classification |
+|---|---|---|---|
+| CH-G0-T01 | `test/bilingual_exam_test.dart` | `fef234fb64dcd890e14f75e02ddf5c1880782a22` | Language/model round-trip; no Command & History acceptance established |
+| CH-G0-T02 | `test/exam_document_test.dart` | `6f87656449f154dee4cc7c12bb12fcad7d62a3fb` | Document serialization, embedded content restoration and PDF-related assertions; no undo/redo acceptance established |
+| CH-G0-T03 | `test/exam_grade_grid_test.dart` | `3739628b584e5202902fece1c0984e91dd626c69` | Grade-grid calculations/settings; no history semantics established |
+| CH-G0-T04 | `test/math_symbol_picker_test.dart` | `46f542aede1f2119536d092e699cfdc9594f782e` | Picker selection UI |
+| CH-G0-T05 | `test/models/exam_document_test.dart` | `de912cea9bd18df5e72d4fa8e003cd02f5c8e30d` | Model serialization and legacy defaults |
+| CH-G0-T06 | `test/question_layout_test.dart` | `4ab67e1484a84154201c0a963b3ee0a33f7e680f` | Layout calculations |
+| CH-G0-T07 | `test/question_side_panels_test.dart` | `30d64c1ee4d366acf7c7a722844b97d2e1415b1a` | Side-panel layout/painting behavior |
+| CH-G0-T08 | `test/question_template_picker_test.dart` | `95434b707320104d6dfa8f7aab5da1df07578600` | Template picker selection UI |
+| CH-G0-T09 | `test/widget_test.dart` | `709dc44773050e68b86d0b1a4d9029918e50ab55` | Editor/template rendering and semantics assertions; no undo/redo/history scenario identified |
+
+Assertion-level screening found no test asserting command creation, history entry identity/order, undo, redo, inverse/replay, failed-command integrity, grouping, history lifetime, or resource limits. There is no dedicated database test file or legacy-import fixture test file in this baseline tree. These are **test-coverage gaps / Unverified**, not proof that production behavior is absent. Tests were inspected, not executed in this audit round.
+
+### 6. Evidence ledger — Round 2
+
+| Evidence ID | Evidence and revision binding | What it supports | Grade / limitation |
+|---|---|---|---|
+| CH-G0-E06 | Complete recursive Git tree at `ca6cf736925e4960113492889c98c0a2c6743a3f`; 84 entries, 63 blobs, `truncated=false` | Complete baseline path inventory and exact source/test file set | A for repository path inventory only; no behavior proof |
+| CH-G0-E07 | `REQUIREMENTS_SPEC_v1.2.md`, blob `f2111fc2f8999d3a4c9b521140ccbfb56772cc9e`, REQ-PDF-005 and acceptance/open-issue rows | Approved centralized Undo/Redo requirement and retained open history-limit issue | A for documented requirement; not an implementation contract |
+| CH-G0-E08 | Shared Systems register §6.1, blob `53cf84ef80cde6e868af924447c2978130bb75c1`, plus complete architecture path inventory | Eight required CS-01 contract families and absence of a separately named contract artifact in this tree | A for register/path inventory; embedded contract content remains Unverified |
+| CH-G0-E09 | Nine candidate source files and blob SHAs listed in §4, plus symbol-level screen of remaining `lib/` Dart files | Baseline-bound candidate source inventory | B for candidate relevance only; not a complete call graph or G1 route map |
+| CH-G0-E10 | Nine test files and blob SHAs listed in §5, with assertion-level screening | Existing adjacent test scope and absence of identified Command & History acceptance assertions | B for inspected test assertions; tests not executed |
+
+### 7. G0 decision, blocker, and unknown register update
+
+- **DEC-G0-02:** remains the authoritative baseline decision; no change.
+- **DEC-G0-03 — Requirement authority/path correction:** use root `REQUIREMENTS_SPEC_v1.2.md` (blob above) for product requirement REQ-PDF-005. The former `docs/requirements/REQUIREMENTS_SPEC.md` inventory row is superseded as an incorrect path.
+- **BLK-G0-01 — Implementation/contract location:** dedicated Command & History implementation artifact not identified by path; embedded behavior/contract status remains **Unverified**. G1 is the authorized gate for route reconstruction after G0 closes.
+- **BLK-G0-02 — Acceptance tests:** no dedicated Command & History acceptance test or relevant assertions identified in the nine baseline test files; actual production behavior remains **Unverified**.
+- **BLK-G0-03 — Contract completeness:** the product-level Undo/Redo requirement is confirmed, but the eight CS-01 contract families have no separately versioned contract artifact in the baseline tree; detailed contract definitions remain **Unverified**.
+- **BLK-G0-04 — History policy decisions:** history lifetime, mutation authority, non-reversible operations, compound failure, redo-branch behavior, resource limits, document-switch behavior, and stale-state policy remain open for later bounded gates/owner decisions.
+- **Requirement statuses:** CS01-L1-001…005, CS01-L2-001…005, CS01-L3-001…002 remain **Unverified**. REQ-PDF-005's approved requirement status is not evidence that CS-01 requirements or implementation are complete.
+- **Implementation hold:** unchanged. No code, schema, migration, template, or production behavior changes authorized.
+
+### 8. G0 exit assessment and next action
+
+**G0 remains PARTIAL.** The baseline inventory and requirement/contract/test source reconciliation are now recorded, but G0 is not being closed in this round. The remaining explicit G0 unknown is whether any of the eight contract families are embedded in source or adjacent design records; this must be classified as Unverified without turning G0 into route analysis. The evidence ledger now contains the baseline-bound tree, requirement, contract inventory, source candidates, and tests.
+
+**Next authorized action (G0 only):** perform a final bounded cross-check of the eight CS-01 contract families against the exact baseline-bound candidate source/design records, recording for each family either a concrete source/contract pointer or Unverified. Do not reconstruct mutation routes, evaluate runtime behavior, or start G1 until the G0 exit checklist is explicitly passed.
