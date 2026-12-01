@@ -2155,3 +2155,86 @@ The architectural obligation and conceptual receipt/candidate-binding design are
 **Required evidence before closure:** owner-approved detailed contract for canonical snapshot/fingerprint and receipt capability; Persistence commit-time verification and revision/concurrency semantics; source-level all-route enforcement; later authored/executed tests for mutation-after-admission, wrong candidate/document, stale receipt, bypass, and concurrent commit. The latter are later implementation/verification evidence, not available now.
 
 **Status:** BLK-CH-G3-03 remains OPEN; G3 PARTIAL / IN PROGRESS; CS01-L1-002 PARTIAL/BLOCKED at exact contract level; CS01-L1-005 BLOCKED; no G4. No code/schema/API/migration/tests/CI/device/PDF/print work.
+
+---
+
+## G3 Round 18 — BLK-CH-G3-01 / -02 / -05 contract-boundary adjudication (2026-12-01)
+
+**Question:** Which recovery, publication, retry, rebase and idempotency rules are already binding or approved, which are only design recommendations, and which remain genuinely unspecified?
+
+**Evidence boundary:** Static review of the current branch documents and live owner-facing Issues #17–#20. Reconciled against:
+- `DOCUMENT_ADMISSION_CONTRACT_PROPOSAL.md` (DAC-DC-001 v0.1), §§4–7 and §§9.1–9.4, 10–13.
+- `PHASE-2_FOUR_SHARED_SYSTEMS_FINAL_IMPLEMENTATION_DEFINITION_MATRIX.md`, CH-PLAN-01…03, PERS-PLAN-01…04, and its owner-approved history-policy addendum.
+- `PHASE-2_DOCUMENT_CORE_ADMISSION_AUTHORITY_DECISION.md` (DC-ADM-001).
+- Shared Systems Functional Audit Register, G3 Rounds 14–17.
+- Live issue bodies #17 (Persistence), #18 (Document Core), #19 (Command & History), and #20 (Project Owner). All four remain OPEN; no owner response or assignee was found. Issue creation is not a resolution.
+
+### 18.1 Binding rules already established
+
+1. **Admission and durability are separate outcomes.** Core's ACCEPTED decision is not proof of commit. Persistence must commit the exact admitted candidate and independently report its durable outcome.
+2. **Exact-candidate binding is mandatory.** The accepted snapshot must be immutable or safely isolated. Persistence's commit-time checks must bind the receipt to document/candidate/schema identity, exact fingerprint/content, validation context and expected base revision, within the transaction or concurrency-safe commit protocol.
+3. **No blind retry after uncertainty.** DAC-DC-001 §9.3 classifies COMMIT_INDETERMINATE separately and requires reconciliation before retry. A timeout/process interruption cannot be treated as COMMITTED or NOT COMMITTED by assumption.
+4. **No silent stale overwrite.** A revision conflict requires reload/rebase and a new Core admission attempt for the resulting candidate. The exact semantic rebase/merge algorithm is not established.
+5. **History cursor follows confirmed durable commit.** Undo/Redo candidates must pass fresh Core admission and Persistence commit; rejection, blocked admission or confirmed non-commit leaves the cursor unchanged. An indeterminate outcome freezes cursor movement pending reconciliation.
+6. **History lifetime policy is already owner-approved at product level.** The Four-Systems Matrix addendum records per-open-document-session in-memory history: save preserves the current session history; close discards it; reopen starts a new session; L1 does not require persisted history or process-restart restoration. This policy does not specify how to recover an in-process publication failure after a successful commit.
+
+### 18.2 BLK-CH-G3-01 — COMMIT_INDETERMINATE reconciliation
+
+| Item | Adjudication |
+|---|---|
+| Required outcome classes | COMMITTED / NOT COMMITTED (including proven rollback) / COMMIT_INDETERMINATE are conceptually distinguished by the Persistence design; exact proof rules are not frozen. |
+| Retry rule | Binding safety rule: do not retry while indeterminate. If reconciliation proves COMMITTED, do not issue a second write for that same completed operation. If it proves NOT COMMITTED, any retry still depends on the operation identity, candidate/receipt validity and current base revision. |
+| Exact commit proof | Must identify the exact Core-admitted candidate and durable revision, not merely a matching document ID or a later current document. |
+| Still missing | Authoritative durable lookup key; commit linearization/durability point; read-back/receipt proof after crash; historical commit proof if a later revision has already superseded it; idempotent reconciliation semantics; failure-injection evidence. |
+| Ownership | Persistence owns durable status and reconciliation; Core supplies candidate/receipt guarantees; Command & History supplies operation/correlation identity and unresolved lifecycle. |
+
+**Disposition:** OPEN / CRITICAL. The design establishes that reconciliation is mandatory before retry, but does not specify how to prove the outcome. No outbox, journal, event store, transaction protocol, lookup key or receipt shape is selected.
+
+### 18.3 BLK-CH-G3-02 — durable commit followed by History-publication failure
+
+**Binding boundary:** Once Persistence has confirmed COMMITTED, the document is durably committed. Command & History cannot relabel that result as an uncommitted operation or assume that a database rollback can reverse it. The history cursor must not advance unless the corresponding history transition is safely published. The session-only history policy means history is not required to survive close/reopen, but it does not make an in-session publication failure harmless.
+
+**Safety recommendation — NOT AN APPROVED CONTRACT:** If publication fails after confirmed commit, place the affected history session in a non-mutating/reconciliation-required condition until its relationship to the committed revision is resolved. Do not permit further commands to build on an uncertain history cursor. This is a fail-safe recommendation only; exact session state, recovery action and user-visible policy require the CH technical contract and Project Owner decision.
+
+**Still missing:** definition of History preparation versus publication; atomicity/visibility boundary; duplicate-publication prevention; exact commit-revision link; recovery after process interruption; treatment of pending/unsaved work; whether session invalidation or controlled close/reopen is acceptable; and owner-approved user-visible distinction between “document committed” and “history unavailable/reinitialized”.
+
+**Decision order:** CH and Persistence must first evidence viable technical recovery options. Only then can Issue #20 ask the Project Owner to choose or defer the product/session policy. The Project Owner is not being asked to invent a transaction or history mechanism.
+
+**Disposition:** OPEN / CRITICAL. No outbox, pre-publication staging, session reset, rollback, compensation or automatic recovery behavior is approved by this round.
+
+### 18.4 BLK-CH-G3-05 — retry, rebase and idempotency
+
+| Scenario | Established rule | Unresolved contract |
+|---|---|---|
+| Core REJECTED/BLOCKED | No Persistence commit; no accepted-state/history transition | Error/result propagation and command terminal state |
+| Persistence proves rollback / NOT COMMITTED | Do not report success; source accepted state remains unchanged | Whether the same operation/receipt may be retried; retry classification and attempt identity |
+| Duplicate delivery, same operation + same candidate | Must not create duplicate durable effects or duplicate history publication | Authoritative idempotency key, deduplication store/lifetime and exact replayed result |
+| Same operation identity + different candidate | Must not be silently treated as the same successful operation | Conflict/rejection behavior and identity issuer/uniqueness guarantees |
+| COMMIT_INDETERMINATE | Reconcile before any retry; no blind second write | Durable lookup and reconciliation contract (BLK-CH-G3-01) |
+| REVISION_CONFLICT | No silent overwrite; reload/rebase and re-admit resulting candidate | Domain-aware merge/conflict policy, operation identity after rebase, and whether this is a new operation |
+| A later revision exists before reconciliation | Current document ID/state alone cannot prove which earlier candidate committed | Durable historical commit proof and relation to current revision |
+
+**Important distinction:** a confirmed non-commit, an indeterminate commit, and a stale-revision conflict are three different conditions. They must not share a generic “retry save” path. Rebase creates a changed candidate and therefore requires a new admission attempt; whether the user intent is retained as the same logical operation or a new operation is not yet defined.
+
+**Disposition:** OPEN / CRITICAL. The no-blind-retry/no-silent-overwrite direction is established; operation identity, idempotency, retry eligibility, receipt reuse and rebase semantics remain unresolved.
+
+### 18.5 Live issue and evidence status
+
+- #17 Persistence: OPEN; no owner answer. Required: commit proof and indeterminate reconciliation.
+- #18 Document Core: OPEN; no owner answer. Required: receipt identity and exact-candidate guarantees.
+- #19 Command & History: OPEN; no owner answer. Required: stable operation identity, unresolved lifecycle and history publication recovery.
+- #20 Project Owner: OPEN; no owner answer. Product decision is sequenced after technical recovery options, not before them.
+- E1–E7 owner declarations remain 0/7; this round does not alter engine attestations.
+
+### 18.6 Round 18 disposition and next bounded action
+
+- BLK-CH-G3-01: **OPEN / CRITICAL — reconciliation obligation established; proof mechanism absent.**
+- BLK-CH-G3-02: **OPEN / CRITICAL — commit/history separation established; publication recovery and product policy absent.**
+- BLK-CH-G3-05: **OPEN / CRITICAL — safety distinctions established; operation identity/idempotency/retry/rebase contract absent.**
+- BLK-CH-G3-03 remains OPEN at concrete receipt/enforcement level; Round 18 does not reopen or weaken its binding principles.
+- BLK-CH-G3-04 remains OPEN for E6/compound side effects and owner inverse/replay inputs.
+- G3 remains PARTIAL / IN PROGRESS; CS01-L1-004 PARTIAL; CS01-L1-005 BLOCKED; Document Core and Persistence OPEN; Command & History implementation PHASE HOLD; no G4.
+
+**Next bounded action:** perform a focused source-evidence pass on the Persistence contract and current database/backup/restore write paths to determine whether any existing durable revision, transaction, commit receipt, journal or recovery primitive can satisfy even part of BLK-CH-G3-01/-02. Record absent evidence as absent only within the inspected scope. Do not select a new mechanism or ask the Project Owner to choose among technical designs before that pass.
+
+**Prohibitions unchanged:** no API/payload freeze, schema change, migration, production code, test authoring/execution, CI/APK, device, PDF or print work.
