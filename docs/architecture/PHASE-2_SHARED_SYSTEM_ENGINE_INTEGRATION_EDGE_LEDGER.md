@@ -491,3 +491,20 @@ This audit supersedes earlier edge-ledger next actions that still awaited owner 
 The approved edge rules require immutable operation/candidate identity; exact-candidate Core admission receipt binding; Persistence commit-time verification and authoritative outcome reconciliation; new identities and fresh admission after changed base/candidate; no blind retry or compensation while indeterminate; and no document Commit during delivery retry.
 
 **Evidence status unchanged:** all three blockers remain OPEN. Approval is not proof of issuer uniqueness, receipt enforcement, Persistence durability/lookup completeness, crash safety, idempotency or History cursor recovery. No implementation or API/schema freeze is authorized.
+
+## G3 Round 49 — dual-delivery recovery edge proposal for BLK-CH-G3-02 (2026-12-01)
+
+**Status: proposed technology-neutral elaboration of approved Bundle B.**
+
+- Persistence Commit → two durable obligations: document revision, operation result, Request Result Delivery and History Publication become durable atomically; terminal no-save creates Request Result Delivery only.
+- Obligation store → sender: each obligation retains its own immutable Delivery ID/type/source Operation ID and DocumentRevision; retries reuse the same ID.
+- Sender → receiver: receiver deduplicates by obligation type + Delivery ID and durably records acceptance/effect before acknowledgement.
+- Lost acknowledgement: sender retries same identity; receiver returns original acceptance without duplicate effect.
+- Sender acknowledgement → History cursor: sender persists acknowledgement before completion/cursor advancement. Cursor is the highest contiguous acknowledged revision.
+- History ordering: N+1 cannot pass unresolved N; gaps stop cursor advancement and require recovery, not skipping.
+- Restart: recover pending obligations and acknowledgements; reconcile before starting a new session with empty Undo/Redo. Pending History preserves the live-session mutation/Undo/Redo barrier while reads remain available.
+- Delivery retry has no path to document Commit.
+
+**Required evidence:** atomic Commit/outbox boundary, durable receiver inbox/dedup, effect-before-ack, sender-ack-before-cursor, ordered gap recovery, independent delivery progress, restart recovery, no-recommit and terminal no-save fixtures.
+
+BLK-CH-G3-02 remains OPEN / CRITICAL. No production proof or implementation authorization is implied.
