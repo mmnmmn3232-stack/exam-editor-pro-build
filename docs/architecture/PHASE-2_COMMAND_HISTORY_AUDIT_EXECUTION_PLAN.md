@@ -2568,3 +2568,41 @@ The project owner explicitly approved the four-way identity separation: Operatio
 **APPROVED POLICY:** If Persistence has durably committed a document revision and Command & History publication then fails, the commit remains successful. Do not roll it back and do not re-execute the document mutation. Persist the History-publication obligation atomically with the revision (intended same SQLite transaction); retain it as pending and retry publication idempotently. Recover pending publication after restart. Until reconciliation, allow document reads but suspend new mutations and Undo/Redo. The UI must distinguish “document saved” from “History/Undo-Redo completion pending.”
 
 **Disposition:** the owner-policy ambiguity for BLK-CH-G3-02 is resolved. The technical blocker remains OPEN until the durable publication-intent mechanism, atomic commit boundary, deduplication/idempotency, restart recovery and executable acceptance evidence are defined and verified. This is a policy approval, not API/schema freeze or implementation authorization. G3 and Command & History gate states remain unchanged.
+
+
+## G3 Round 25 — owner approval of the consolidated five-blocker contract design (2026-12-01)
+
+**Trigger:** The Project Owner explicitly approved all five consolidated G3 design packages with no reservations. This records design/policy approval only; it does not constitute technical proof, implementation, API/payload freeze, schema approval, or blocker closure.
+
+### 25.1 Approved owner decisions
+
+1. **Operation identity and retry:** retain Operation ID and Candidate ID only for an exact retry of the same immutable candidate and fingerprint. A changed Candidate requires a new Candidate ID and a new Operation ID; a final rejection remains final for that operation identity.
+2. **Commit-indeterminate reconciliation:** never blindly repeat Commit when its result is unknown. Query and reconcile by Operation ID before any retry or new write.
+3. **Atomic persistence boundary:** persist the committed document state, DocumentRevision, final operation result, exact-candidate admission receipt, and durable result-delivery and History-publication intents in one atomic Persistence transaction. A failed transaction leaves none of these effects committed.
+4. **E6 compound effects:** stage and verify resources before Commit; atomically persist document references with the accepted revision; perform post-commit external effects through durable, idempotent obligations; compensate or clean up only under an explicit E6-owned lifecycle policy. No filesystem/SQLite atomicity is assumed.
+5. **History delivery and recovery:** use durable, ordered, idempotent publication with a receiver-side durable acknowledgement. Recover pending publication after restart without re-running Commit. While the current session's History publication is unresolved, permit document reads but suspend new mutations and Undo/Redo; distinguish saved-document status from pending History completion. A new process/session starts with empty History and does not restore prior Undo/Redo entries.
+
+### 25.2 Relationship to existing approved records
+
+- This decision set supplements DAC-DC-001 and the owner-approved History Publication Recovery policy recorded in Round 24; it does not replace them.
+- The distinction between Request Result Delivery Outbox and History Publication Outbox remains mandatory.
+- The previously approved single-owner boundaries remain unchanged: Document Core admits the exact candidate; Persistence owns durable commit/revision and reconciliation; Command & History coordinates command/history lifecycle; E1–E7 retain domain semantics; E6 owns asset lifecycle and external side effects.
+- Existing approved schema-v1 preservation and implementation-hold constraints remain unchanged.
+
+### 25.3 Blocker disposition — no closure promotion
+
+All five blockers remain OPEN pending their respective technical and owner evidence:
+- BLK-CH-G3-01 — Persistence commit-indeterminate reconciliation: OPEN / CRITICAL.
+- BLK-CH-G3-02 — post-commit History publication recovery: OPEN / CRITICAL.
+- BLK-CH-G3-03 — Core exact-candidate/admission-receipt enforcement: OPEN.
+- BLK-CH-G3-04 — E6 asset/compound side effects and E1–E7 inverse/replay owner declarations: OPEN.
+- BLK-CH-G3-05 — retry/rebase/idempotency: OPEN / CRITICAL.
+
+The approval resolves the owner-design decision portion of these blockers, not proof of enforceable contracts or implementation. Required evidence remains: exact Core receipt/fingerprint binding; Persistence atomicity, CAS and post-crash lookup/reconciliation; durable History intent, deduplication and acknowledgement; E6 resource lifecycle/compensation proof; and explicit E1–E7 owner declarations. Existing owner-request issues are to be reused; do not create duplicate requests.
+
+### 25.4 Gate and authority status
+
+- G3 remains PARTIAL / IN PROGRESS and its exit condition remains NOT MET until all critical contract ambiguity and evidence requirements are satisfied.
+- Command & History implementation remains PHASE HOLD. G4/G6 remain NOT STARTED.
+- No API/payload freeze, schema change, migration, production code, test authoring/execution, CI/APK, device, PDF or print work is authorized by this approval.
+- Next action: focused evidence adjudication against BLK-CH-G3-01…05 and existing owner issues #17–#20 and #5–#11; no broad source rediscovery and no duplicate owner requests.
