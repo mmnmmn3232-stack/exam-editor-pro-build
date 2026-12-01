@@ -1337,3 +1337,18 @@ The bounded production-source inventory now distinguishes document mutations, as
 ExamDatabase.delete exists, but no production caller was identified in the 19-file scan. This is a bounded finding, not proof of a complete application-wide absence.
 
 **Status unchanged:** G3 IN PROGRESS; BLK-CH-G3-04 OPEN; CS01-L1-004 PARTIAL; Document Core/Persistence OPEN; Command & History PHASE HOLD; no G4. No tests, code, API/schema, migration, CI/APK, device or output validation occurred.
+
+
+---
+
+## G3 Round 14 — shared-system dependency graph from observed routes
+
+The Round 14 execution-plan matrix maps 13 route classes to the five shared systems and the relevant E1–E7 domain responsibilities. The key dependency direction remains:
+
+candidate producer / engine → Command & History coordination → Document Core final admission → Persistence durable commit/reconciliation
+
+Side dependencies: E6 supplies stable asset-byte identity/retention; CS-03 owns page flow/fragments/overflow; CS-04 owns PDF import/export and output fidelity; E7 owns logical question semantics. These are not interchangeable layers.
+
+**Critical unresolved interfaces:** Core admission receipt/exact candidate; Persistence revision/commit/reconciliation; E6 AssetId/retention/compensation; E7 question identity/inverse; CS-03 page identity/fragment rules; CS-04 PDF import/export snapshot contract; document-delete lifecycle; multi-document backup restore recovery.
+
+The route map does not authorize a shared API, payload, transaction, schema, migration or implementation. G3 and all shared-system status gates remain unchanged.
