@@ -444,3 +444,11 @@ Comments: #19 `7312367024`; #20 `7312368110`. BLK-CH-G3-02 remains OPEN / CRITIC
 **Failure propagation:** missing/corrupt bytes, invalid references, stale anchors, changed graph/tree/constraints, or failed participant preparation reject before Commit. COMMIT_INDETERMINATE freezes cursor movement and preserves resources pending authoritative reconciliation. Post-Commit History failure does not roll back the document; Bundle B's pending-publication barrier applies.
 
 **Evidence gap:** reference accounting, byte-integrity enforcement, cross-store crash recovery, exact inverse/replay semantics, compound all-or-nothing behavior and fault-injection remain unverified. BLK-CH-G3-04 remains OPEN.
+
+## G3 Round 45 — Bundle C approval status (2026-12-01)
+
+Project Owner approved all Round 44 Bundle C clauses C1–C6 without amendment. This is the accepted policy/contract baseline for the E6 asset lifecycle edges and E1–E7 inverse/replay orchestration.
+
+The approval does not prove that any edge is implemented or crash-safe. Outstanding evidence remains: stable AssetId issuance/no-reassignment; exact-byte integrity and normalized reference accounting; staged-resource recovery across Core/Persistence/finalization; retention through live History reachability; semantic inverse/replay for each engine; and all-or-nothing cross-engine restoration under injected failures.
+
+No API/schema/payload/storage freeze or implementation authorization follows from this approval. BLK-CH-G3-04 remains OPEN; G3 remains NOT MET.
