@@ -1682,3 +1682,91 @@ With the four G3 Round 3 clarification Issues now created, continue only with ev
 **Disposition:** This inventory is sufficient to identify the present audit gap and allocate the next owner-level contract work. It does not close BLK-CH-G3-04, CS01-L1-004, G3, or the overall functional audit. No requirement is promoted to Present/Verified. No implementation, schema/API change, migration, test execution, CI/build/APK, device, PDF or print work was performed or authorized.
 
 **Evidence anchors:** Seven-Engine Register §§4–9 and §15; Four-Systems Matrix CH-PLAN-02 and CH-PLAN-03; Command & History Execution Plan G3 Round 2 §3 and G3 Round 4 §§2–4. Source declarations are specification/acceptance evidence only, not runtime proof.
+
+
+## G3 Round 6 — required owner declarations for E1–E7 inverse/replay (2026-12-01)
+
+**Purpose:** Convert the Round 5 evidence gaps into a bounded, reviewable declaration checklist for each domain owner. This is a request specification for audit closure, not an approved engine contract, shared API, schema, implementation design, or authorization to code.
+
+### A. Common minimum declaration required from every engine
+
+For each canonical operation family in the engine's approved scope, the engine owner must provide a declaration that answers all applicable items below. An answer may explicitly say "not applicable", "not reversible", or "deferred", but must state the reason and consequence; silence is not evidence of support.
+
+1. **Operation inventory and boundary**
+   - Name the user-visible operation and distinguish preview, composition, validation, acceptance, cancellation and canonical mutation.
+   - State whether it changes canonical document/domain state, only derived state, or transient UI/session state.
+   - Identify the engine-owned semantic scope and any peer-owned state it references but does not mutate.
+2. **Inverse meaning**
+   - State exactly what Undo restores, including source values, stable identities, relationships, order, metadata, and user decisions where applicable.
+   - State whether restoration is exact, semantic/recomputed, compensating, partial, or prohibited.
+   - Identify preconditions and any state that cannot safely be restored.
+3. **Replay meaning**
+   - State exactly what Redo reapplies and whether it replays the accepted semantic intent or reconstructs a new candidate from recorded domain information.
+   - Explain deterministic behavior, version/dependency assumptions, and what happens if the target object, anchor, dependency or external resource no longer exists.
+4. **Identity and references**
+   - Identify which domain identities must remain stable across Undo/Redo and which operations intentionally create new identities (for example copy/duplicate).
+   - Define relationship restoration requirements without prescribing identifier formats or storage layout.
+5. **Derived state**
+   - Identify what must be recomputed after inverse/replay (layout, pagination, measurements, constraints, numbering, totals, render caches, etc.) and what must never be treated as canonical source.
+6. **Compound-operation boundary**
+   - Identify which sub-operations form one logical user action, which are separate actions, and which cross-engine dependencies are involved.
+   - State whether the semantic inverse is all-or-nothing; if not, enumerate allowed partial/compensated outcomes and the safe externally observable result.
+7. **Unavailable / stale / failed cases**
+   - Specify behavior when the target or required resource is missing, changed, stale, corrupt, revoked, or no longer valid.
+   - Identify conditions under which the operation is not undoable or redoable and how the caller can distinguish that outcome.
+8. **Evidence**
+   - Supply representative before/after domain fixtures and expected inverse/replay results, including boundary and failure cases.
+   - Identify acceptance-test IDs that cover each operation family. Test definitions are not execution evidence; execution evidence must be separately recorded with source commit, environment, logs and result.
+
+**Shared-system boundary (not delegated to engine owners):** Command & History owns history-entry identity/order, grouping/coalescing, applied/undone boundary and transition orchestration. Document Core admits/rejects the exact resulting candidate. Persistence confirms durable commit/revision. The engine supplies domain meaning and transformations; it does not directly persist canonical state or move the shared history cursor. Core/Persistence/CH contracts and the G3 outcome matrix continue to govern commit, stale, rejected and indeterminate outcomes.
+
+### B. Engine-specific declaration checklist
+
+| Owner | Operation families that must be enumerated | Required inverse/replay declaration content | Explicit exclusions / boundary |
+|---|---|---|---|
+| **E1 — Page & Canvas** | Move; resize; multi-element/group transforms; alignment; z-order; lock/unlock where canonical; any other accepted page-element placement/order mutation. | Restore exact page-space geometry and relevant transform parameters; preserve element identities and group membership; define deterministic multi-selection/group replay; explain how peer-engine sizing constraints are honored; identify whether bounds/anchors are recomputed. | Camera pan/zoom, viewport, selection, handles, guides, snapping preview and cancelled gestures are transient unless an owner-approved canonical effect is explicitly identified. Coordinate forward/inverse math alone is not document Undo. E1 must not define peer content semantics. |
+| **E2 — Text** | Insert; delete; replace; block/run split/merge; supported inline/paragraph formatting; paste normalization; committed IME composition; supported text-object edits. | Restore exact logical text source and affected block/run/paragraph attributes; declare range/anchor stability across adjacent edits; preserve intended direction, style and semantic boundaries; specify caret/selection restoration policy; define deterministic Redo when neighboring content or anchors have changed. | Active IME composition, caret motion, selection movement and render/layout caches are not automatically history entries. Screen pixels or shaped glyph output are not canonical text source. |
+| **E3 — Mathematics & Matrix** | AST/node insert/remove/replace/restructure; matrix dimension/row/column/cell edits; accepted source transformations; any operation that mutates canonical math source. | Restore valid tree topology, node/value semantics, matrix dimensions and cell ordering; declare identity/parent/child handling; define how dependent expressions, measurements and rendered forms are recalculated; distinguish reversible source edits from pure evaluation/computation. | The mathematical operation "matrix inverse" is not Undo. Pure calculations that do not mutate canonical source do not become history entries merely because they produce a result. |
+| **E4 — Geometry** | Construction create/edit/delete; constraint add/remove/change; dependency changes; transformations; branch/continuity changes; layer/group operations; accepted measurement-driven edits. | Restore the authored construction inputs and constraint/dependency graph consistently; declare stable point/vertex/construction identities; specify recomputation order and deterministic branch/intersection resolution; handle deletion/restoration of dependent constructions and invalid/degenerate states. | Restoring old screen coordinates alone is insufficient where constraints or dependencies determine geometry. Viewport/selection/preview state is not canonical construction state. |
+| **E5 — Chemistry** | Formula/equation insertion and editing; structured correction acceptance; balancing acceptance; linked-object/relationship edits; committed compound specialist operations. | Restore chemical source, typed object relationships, stable identities/anchors and relevant user/teacher-intent decisions; declare one logical history unit for each approved compound action; specify how Redo revalidates or reapplies accepted chemistry semantics and handles changed linked objects. | Preview, rejected correction, cancelled specialist edit and unaccepted balancing proposal must remain non-mutating and outside history. Do not delegate chemistry meaning to E3 or Command & History. Existing acceptance requirements do not prove implementation. |
+| **E6 — Assets** | Import/stage/attach; detach/remove relation; replace; copy/reference; delete request; retention/purge and cleanup actions that can affect history-restorable resources. | Declare how an undone relation is restored and how the exact asset bytes/identity remain resolvable for Redo; specify shared-reference behavior, replacement restoration, deletion eligibility and retention while any history entry can restore a reference; distinguish asset compensation/finalization from semantic document Undo. | E6 owns bytes, AssetId and asset lifecycle; the referencing engine owns the meaning of its relation. Physical purge must not invalidate a live or history-restorable reference. Compensation is not a substitute for an engine inverse. |
+| **E7 — Exam & Question** | Question/part create, edit, delete, duplicate, copy, move, reorder; marks/numbering-affecting structural edits; mixed content-block edits; image-relation add/remove/reorder. | Restore question/part content, stable identity, parent-child relationships, canonical order, marks and image relations together; distinguish identity-preserving move from copy/duplicate identity creation; preserve block and relation order; declare page-fragment/numbering/total recomputation and asset-reference restoration behavior. | Page fragments, visible numbering and coordinates are not question identity. E7 owns semantic question order/marks/relations, not asset bytes (E6), text shaping (E2), or page-space transforms (E1). |
+
+### C. Cross-engine compound declaration
+
+For each cross-engine user action, the participating owners must jointly identify:
+- the initiating logical action and its exact completion/cancellation boundary;
+- each engine's canonical contribution and the semantic inverse/replay responsibility for that contribution;
+- stable identities and references that must survive the full inverse/replay;
+- resources that must be retained before an inverse can be safely offered;
+- whether the whole action is atomic at the logical boundary;
+- the permitted result if one participant cannot apply its inverse/replay, including whether compensation is possible and who owns it;
+- the expected Core admission and Persistence commit outcome, without allowing an engine or CH to bypass those gates.
+
+Minimum cross-engine scenarios to cover:
+1. E1 placement of an E2/E3/E4/E5/E7-hosted object: restore page placement without changing hosted semantics.
+2. E7 question/block/image relation edit involving E2 content and E6 AssetIds: restore question identity/order/content/marks/relations and ensure asset bytes remain available.
+3. E5 compound chemistry insertion/correction with E2 text anchors and E7 question membership: restore all approved semantic relationships as one logical action.
+4. E4 constrained construction or E3 structured expression embedded in a question: restore domain graph/tree and E7 membership without using page fragments as canonical state.
+5. Any operation involving E6 replacement/removal while a prior or later history entry can restore the old/new asset relation.
+
+### D. Acceptance gate for an owner declaration
+
+A declaration is reviewable only when it:
+- names operation families and classifies canonical versus transient effects;
+- specifies both inverse and replay outcomes, or explicitly marks a side unavailable with reason;
+- covers identity, references and derived-state regeneration;
+- defines compound grouping and partial-failure disposition where relevant;
+- traces to the existing engine acceptance tests or identifies missing test definitions;
+- separates specification evidence from source implementation and executed test evidence.
+
+A declaration does **not** close the gate merely because it says "supports Undo/Redo" or adds a test title. Missing details remain OPEN. No owner responses, approvals or runtime results are presumed by this checklist.
+
+### E. Round 6 disposition and next sequence
+
+- The seven checklists above are the bounded declaration requests to be resolved with the respective engine owners. They are not newly approved contracts and do not authorize implementation.
+- No shared API, payload schema, persistence model, or history cursor behavior is selected here.
+- Next review order: (1) E1/E2 canonical operation boundaries and inverse payload semantics; (2) E3/E4 structured graph/tree semantics; (3) E5 compound chemistry outcomes; (4) E7 stable identity/order/marks/image relations; (5) E6 retention/restoration and cross-store compensation; then cross-engine compound reconciliation with CH/Core/Persistence.
+- Parallel review is allowed; closure is not allowed until each declaration is evidenced and cross-system failure behavior is reconciled.
+- BLK-CH-G3-04 remains OPEN; CS01-L1-004 remains PARTIAL; G3 remains IN PROGRESS. No requirement is promoted to Present/Verified.
+- No implementation, schema/API change, migration, test execution, CI/build/APK, device, PDF or print work was performed or authorized.
