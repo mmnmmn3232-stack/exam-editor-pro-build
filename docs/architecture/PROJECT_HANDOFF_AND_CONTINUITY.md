@@ -1238,3 +1238,17 @@ The five G3 blockers remain unresolved; E1–E7 owner declarations remain 0/7. T
 **Disposition:** BLK-CH-G3-03 OPEN at concrete contract/enforcement level; BLK-CH-G3-01/-02/-04/-05 remain open; G3 PARTIAL / IN PROGRESS; CS01-L1-004 PARTIAL; CS01-L1-005 BLOCKED; Document Core/Persistence OPEN; Command & History implementation PHASE HOLD; no G4.
 
 **Next step:** reconcile BLK-CH-G3-01, -02 and -05 against the approved Core/Persistence design baselines, keeping the missing recovery/idempotency decisions explicit. No API/schema, code, tests, migration or implementation is authorized.
+
+---
+
+## Continuity checkpoint — G3 Round 18 (2026-12-01)
+
+**Completed:** reconciled BLK-CH-G3-01, -02 and -05 against DAC-DC-001 v0.1, DC-ADM-001, the Four Shared Systems Implementation-Definition Matrix (including the owner-approved session-only history policy), and live Issues #17–#20.
+
+**Key result:** no-blind-retry after COMMIT_INDETERMINATE, no silent stale overwrite, exact-candidate commit verification and separation of Core admission from Persistence durability are established constraints. A revision conflict requires reload/rebase and fresh Core admission. The approved history policy is session-only; it does not resolve a publication failure after a successful commit in the still-open session.
+
+**Still open:** Persistence's authoritative commit lookup/proof and linearization point; operation identity/idempotency and retry eligibility; domain-aware rebase; CH history publication/deduplication/recovery; and the Project Owner's post-commit session/user policy after technical options are evidenced. Issues #17–#20 remain OPEN without owner answers. E1–E7 owner attestations remain 0/7.
+
+**Disposition:** BLK-CH-G3-01/-02/-05 OPEN / CRITICAL; BLK-CH-G3-03/-04 OPEN; G3 PARTIAL / IN PROGRESS; CS01-L1-004 PARTIAL; CS01-L1-005 BLOCKED; Document Core/Persistence OPEN; Command & History implementation PHASE HOLD; no G4.
+
+**Next action:** focused source-evidence pass on Persistence's actual revision, transaction, commit-result, journal and recovery primitives plus the current write paths, to determine what exists and what is absent within inspected scope. No new mechanism, API/schema, code, migration, tests, CI/APK, device, PDF or print work is authorized.
