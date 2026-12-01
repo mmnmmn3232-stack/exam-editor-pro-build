@@ -7451,17 +7451,3 @@ It preserves L1/L2/L3 separation, the Core versus E1–E7/shared-system ownershi
 
 
 ---
-
-# 50. Four remaining shared systems — consolidated implementation-definition matrix (2026-12-01)
-
-**Controlling artifact:** `PHASE-2_FOUR_SHARED_SYSTEMS_FINAL_IMPLEMENTATION_DEFINITION_MATRIX.md`
-
-The new matrix applies the same seven-field execution-definition standard used for Document Core to the four remaining shared systems: **Command & History, Persistence, Page Flow, and PDF & Print**. These are shared cross-engine systems, not additional engines. Document Core is excluded because its separate audit-definition track has already reached execution-planning sufficiency; its technical admission status remains OPEN and is a prerequisite, not a closed dependency.
-
-The matrix defines 16 material work packages (CH-PLAN-01…03, PERS-PLAN-01…04, PF-PLAN-01…04, OUT-PLAN-01…05). Each package records authority/level, required behavior and hand-offs, accountable owner/consumers, source-backed production gap, prerequisites/parallelization, implementation boundary/later acceptance evidence, and unresolved decisions with resolution gates.
-
-It preserves provisional L1/L2/L3 classification where the source audit did not approve detailed scope; distinguishes source observations from authored tests and executed/device/output evidence; records the accepted-state lifecycle and cross-system dependency graph; and explicitly withholds implementation, schema/API, migration, test, CI, build, device, PDF/physical-print and Phase 3 authorization.
-
-**Current technical statuses remain OPEN:** Command & History L1/L2 NOT MET; Persistence basic CRUD partial only and accepted-state L1 NOT MET, L2 NOT MET; Page Flow L1 partial, L2 NOT MET; PDF & Print L1 partial, L2 NOT MET. L3 remains unapproved/not assessable where specified. No shared system is technically closed by this matrix.
-
-**Next action:** cross-document verification is required after updating the project handoff. The next bounded system audit must follow the dependency order and may not bypass Core admission, command orchestration, Persistence commit, owner measurement contracts or output dependencies.
