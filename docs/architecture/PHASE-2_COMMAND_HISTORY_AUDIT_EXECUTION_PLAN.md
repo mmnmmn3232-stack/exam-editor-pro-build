@@ -2401,3 +2401,72 @@ No test was authored, executed, passed or promoted by this round. No CI/device/P
 **Round 21 disposition:** the acceptance-definition gap is now separated from the authored-test gap. E1–E7 semantic inverse/replay tests are not evidenced as authored in the inspected test tree; CS01-L1-004 remains PARTIAL; BLK-CH-G3-04 remains OPEN; G3 remains PARTIAL / IN PROGRESS; no G4.
 
 **Next bounded action:** perform the final G3 evidence ledger reconciliation for CS01-L1-001…005, explicitly separating (a) approved architecture/policy, (b) specified acceptance, (c) authored test source, (d) executed evidence, and (e) owner attestation. If the ledger confirms no remaining source-only work can resolve critical blockers, preserve G3 as blocked pending the required owner contracts rather than expanding the audit indefinitely.
+
+---
+
+## G3 Round 22 — final L1 evidence-ledger reconciliation and bounded-stop decision (2026-12-01)
+
+**Question:** What is the exact evidence state of CS01-L1-001…005, and is any further source-only discovery capable of resolving the remaining critical G3 blockers?
+
+### 22.1 L1 evidence ledger
+
+| Requirement | Approved architecture / policy | Specification / acceptance | Authored test source | Executed evidence | Owner attestation | Final audit disposition |
+|---|---|---|---|---|---|---|
+| CS01-L1-001 — responsibility and mutation ownership | **DEFINED:** CH orchestrates; Core admits; Persistence commits; E1–E7 own domain semantics; E6 owns asset lifecycle. DEC-CH-G2-01 approved. | Route ownership and no-bypass target mapped. | No shared command gateway test identified. | None. | System-role map exists; no named human owner roster/attestation for each domain. | **DEFINED AT G2 ARCHITECTURE LEVEL; NOT IMPLEMENTATION-VERIFIED.** |
+| CS01-L1-002 — command input/result/error/state transitions | Conceptual lifecycle and Core/Persistence separation defined. | ACCEPTED/REJECTED/BLOCKED and commit outcomes specified at proposal level; exact operation identity, receipt/revision binding and full command lifecycle remain open. | No command lifecycle/result test source found. | None. | Core/Persistence/CH owner contracts not received for exact bindings. | **PARTIAL / BLOCKED.** |
+| CS01-L1-003 — history identity/order/grouping/document association | Minimum session-scoped history policy approved by DEC-CH-G2-02; save preserves session, close discards, reopen starts new session. | Minimum identity/order/document association and logical grouping boundary defined; detailed coalescing, cursor/redo branch and resource behavior deferred to G4. | No History test source found. | None. | Project-level session policy approved; no CH implementation-owner attestation. | **DEFINED AT MINIMUM G2 ARCHITECTURE LEVEL; DETAILED CONTRACT OPEN.** |
+| CS01-L1-004 — Undo/Redo and unavailable-operation semantics | CH orchestration and engine semantic ownership defined. | Assistant-prepared E1–E7 inverse/replay drafts; engine acceptance definitions exist with uneven detail; cross-engine scenarios remain partial. | No Undo/Redo/History/replay test source found in the 21-file inventory. | None. | E1–E7 actual declarations 0/7. | **PARTIAL / BLOCKED.** |
+| CS01-L1-005 — atomicity and partial-failure behavior | Core admission, Persistence commit and E6 asset boundaries defined. | Failure classes and safety directions mapped; exact protocols for indeterminate commit, post-commit History publication and compound partial failure remain open. | No failure-injection/commit-recovery/History-publication test source found. | None. | Issues #17–#20 remain unanswered; no owner-approved recovery contract. | **BLOCKED.** |
+
+### 22.2 Evidence distinctions — no promotion
+
+- **Approved:** responsibility boundaries, Core sole admission authority, exact-candidate binding as a required principle, Persistence ownership of durable commit/revision/recovery, and session-only History lifetime.
+- **Specified/design-only:** DAC-DC-001 v0.1 receipt and candidate concept; conceptual command lifecycle; failure outcome categories; engine inverse/replay acceptance definitions.
+- **Assistant-prepared only:** seven engine inverse/replay drafts and the Round 18/20 technical recommendations. They are not owner attestations or frozen contracts.
+- **Authored:** existing adjacent PoC, model, SQLite CRUD, layout and PDF test sources. No authored Undo/Redo/History/replay test was found in the 21-file scan.
+- **Executed:** no relevant test or fault-injection run was performed in this audit.
+- **Production source:** no common command/history implementation, no Core admission gate across the inspected routes, and no Persistence revision/receipt/idempotency/reconciliation primitive were evidenced in the bounded production scan.
+
+### 22.3 G3 blocker and exit judgment
+
+All five blockers remain:
+- BLK-CH-G3-01 — Persistence commit-indeterminate reconciliation: OPEN / CRITICAL.
+- BLK-CH-G3-02 — post-commit History publication recovery: OPEN / CRITICAL.
+- BLK-CH-G3-03 — Core exact-candidate/admission-receipt enforcement: OPEN.
+- BLK-CH-G3-04 — E6 asset/compound side effects and engine inverse/replay owner declarations: OPEN.
+- BLK-CH-G3-05 — retry/rebase/idempotency: OPEN / CRITICAL.
+
+The G3 exit condition is not met because unresolved ambiguity still affects canonical document/history integrity and the implementation sequence. Recording a blocker and an accountable system role is necessary, but it does not resolve the underlying state-transition contract. CS01-L1-002/-004/-005 remain partial or blocked. G3 stays PARTIAL / IN PROGRESS.
+
+### 22.4 Bounded-stop determination
+
+The authorized source-only work has now:
+1. Reconciled the G2 authority split and owner-approved session policy.
+2. Mapped the current mutation routes and five-system dependencies.
+3. Prepared the seven assistant-attributed engine inverse/replay drafts.
+4. Reconciled Core exact-candidate design principles and Persistence commit requirements.
+5. Inspected all 19 production Dart files for persistence/recovery primitives.
+6. Checked live owner issues and response state.
+7. Scanned all 21 repository Dart test-source files for inverse/replay and recovery coverage.
+8. Reconciled the L1 evidence ledger and formal G3 exit rule.
+
+**Finding:** no remaining bounded source-only inspection can supply the missing owner contract decisions, exact durable commit proof, History publication recovery protocol or E1–E7 attestations. Repeating broad repository searches would not create that evidence and would risk unbounded audit expansion.
+
+**Stop rule:** stop further general source-discovery rounds at this boundary. Resume G3 only when a new authoritative contract/decision, owner-attested declaration, or materially new source artifact arrives; then perform a focused delta review against the affected blocker. This is a controlled pause at an explicit blocker, **not G3 closure** and not authorization to begin G4.
+
+### 22.5 Final status and next action
+
+- G2: CLOSED for L1 ownership/architecture only.
+- G3: PARTIAL / IN PROGRESS — BLOCKED at critical cross-system contracts.
+- CS01-L1-001/-003: defined at minimum architecture level, not implementation-verified.
+- CS01-L1-002: PARTIAL / BLOCKED.
+- CS01-L1-004: PARTIAL / BLOCKED.
+- CS01-L1-005: BLOCKED.
+- E1–E7 owner attestations: 0/7.
+- Document Core and Persistence: OPEN.
+- Command & History implementation: PHASE HOLD.
+- G4/G6: NOT STARTED.
+
+**Next action:** wait for new authoritative evidence on Issues #17–#20 and the E1–E7 declarations in #5–#11; when it appears, reconcile only the changed contract/blocker. No further owner request is created by this round.
+
+**Prohibitions unchanged:** no API/payload freeze, schema change, migration, production code, test authoring/execution, CI/APK, device, PDF or print work.
