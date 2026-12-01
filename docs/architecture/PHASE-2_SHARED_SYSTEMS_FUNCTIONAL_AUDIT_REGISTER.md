@@ -1319,3 +1319,21 @@ The G3 worksheet contains assistant-prepared E1–E7 technical drafts across all
 Cross-engine dependencies remain separate: engines own semantics; E6 byte identity/availability; Core admission; CH orchestration; Persistence durable commit. The five compound scenarios are integration dependencies, not authorization for API or transaction design.
 
 **Status unchanged:** G3 IN PROGRESS; BLK-CH-G3-04 OPEN; CS01-L1-004 PARTIAL; Document Core OPEN; Persistence OPEN; Command & History implementation PHASE HOLD; no G4. No owner declarations, test execution, code, schema/API, migration, CI/APK, device, PDF or print evidence is newly claimed.
+
+
+---
+
+## G3 Round 13 — shared-system route dependency update (2026-12-01)
+
+The bounded production-source inventory now distinguishes document mutations, asset/file writes and output-only operations.
+
+- **Document Core:** create, editor mutations, question/page deletion, sheet-setting changes, PDF import/restore, legacy import and backup restore are all candidate-producing routes requiring the same final admission authority. Current routes do not evidence that common gate.
+- **Command & History:** editor-local state changes and queued saves do not constitute a shared command lifecycle. Question/page deletion and imports/restores are additional operation families that must be represented in future lifecycle coverage, not implemented in this audit.
+- **Persistence:** raw replace-style save remains the current database boundary. Backup restore saves documents one by one; no cross-document batch or document/asset atomicity is established.
+- **E6 Assets:** logo/PDF/backup restore paths write filesystem assets before or alongside document saves. Stable AssetId, history retention, compensation and orphan cleanup are not evidenced in the scanned production code.
+- **Page Flow:** question editing/reflow rebuilds page fragments before saving; logical question semantics and derived fragments must remain distinct.
+- **PDF & Print:** PDF export and backup creation are output/read operations; generic PDF import and embedded-project restore are input/mutation routes.
+
+ExamDatabase.delete exists, but no production caller was identified in the 19-file scan. This is a bounded finding, not proof of a complete application-wide absence.
+
+**Status unchanged:** G3 IN PROGRESS; BLK-CH-G3-04 OPEN; CS01-L1-004 PARTIAL; Document Core/Persistence OPEN; Command & History PHASE HOLD; no G4. No tests, code, API/schema, migration, CI/APK, device or output validation occurred.
