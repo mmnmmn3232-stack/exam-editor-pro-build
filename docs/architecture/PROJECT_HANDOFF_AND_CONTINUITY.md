@@ -1363,3 +1363,13 @@ The focused review of Document Core ↔ Command & History ↔ Persistence and E6
 
 ## Owner decision recorded — identity separation (2026-12-01)
 **Approved by project owner:** Keep four identities separate: Operation/Request ID (logical operation), Candidate ID (immutable candidate snapshot/admission attempt), content fingerprint (exact canonical content), and DocumentRevision (durable state owned by Persistence). This is a design decision only; it does not freeze API/payload/schema or authorize implementation. ID formats, generation/uniqueness and detailed retry matrix remain open.
+
+---
+
+## Owner-approved decision — post-commit History publication failure (2026-12-01)
+
+**Decision:** A successful durable Persistence commit remains successful even if Command & History cannot publish the matching History entry. Never roll back that commit or re-execute its document mutation. Record the History-publication obligation durably and atomically with the revision (intended same SQLite transaction); keep it pending on failure; retry publication idempotently; and recover it after application restart. While History is pending, permit reads but suspend new document mutations and Undo/Redo. Tell the user the document is saved while History/Undo-Redo completion is pending.
+
+**What this resolves:** the Project Owner's policy decision for BLK-CH-G3-02. **What remains open:** concrete durable-intent/outbox representation, commit atomicity implementation, publication deduplication, restart recovery, fault-injection and executable acceptance proof. The technical blocker remains OPEN; G3 remains blocked and Command & History remains PHASE HOLD. No API/schema freeze, implementation, migration, tests, or gate transition is authorized.
+
+**Next work:** define the executable technical contract for the durable publication obligation and recovery path, constrained by this approved policy; do not re-open the already-decided user-visible policy.
