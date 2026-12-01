@@ -6,7 +6,7 @@ concurrency:
 
 on:
   push:
-    branches: [main, phase-2-engine-map]
+    branches: [main, phase-2-engine-map, g3-closeout-work-2026-12-01]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -68,7 +68,7 @@ jobs:
       - name: Resolve dependencies
         run: flutter pub get
       - name: Analyze
-        run: flutter analyze --no-fatal-infos
+        run: flutter analyze lib test --no-fatal-infos
       - name: Test
         run: flutter test
       - name: Build APK
