@@ -1453,3 +1453,12 @@ The L1 evidence ledger now distinguishes approved architecture/policy, specified
 **G3 exit judgment:** NOT MET. BLK-CH-G3-01/-02/-05 remain OPEN / CRITICAL; BLK-CH-G3-03/-04 remain OPEN. Unresolved state-integrity and cross-system transition semantics prevent exit. G4 and G6 are not started.
 
 **Bounded-stop decision:** stop further general source-discovery rounds. Resume only on new authoritative contracts/decisions, actual owner-attested engine declarations, or materially new source artifacts, with a focused delta review. This is a controlled pause at explicit blockers, not audit closure or implementation authorization.
+
+
+### Independent revalidation note — G3 Round 23 (2026-12-01)
+
+The receiving review revalidated the current branch baseline and selected source evidence. The two preliminary discrepancy claims raised during intake are withdrawn: (1) the initial Unverified requirement statuses are not contradicted by later G2 architecture dispositions, because the execution plan explicitly keeps architecture definition separate from formal verification; and (2) the initial DEC-CS-001 Open queue entry is superseded by the later Round 5 owner-approved history-lifetime record and Round 6 synchronization. No formal requirement status or decision is changed by this note.
+
+The current dependency table remains a hypothesis register, not a confirmed complete dependency graph. A bounded source spot-check confirms replace-style SQLite save, backup restore writing asset files before document save, a page-list model with no visible page ID in ExamPage, and raster RepaintBoundary page images used by the PDF export path with editable project data attached. These are path/model-specific source observations only; no runtime, executed-test, PDF artifact or physical-print result is claimed. Keep all applicable requirements Unverified until their stated acceptance evidence is met.
+
+G2 remains closed for L1 ownership/architecture only; G3 remains PARTIAL / IN PROGRESS with all five blockers open; E1–E7 owner declarations remain 0/7. No gate or owner decision is changed. See the G3 Round 23 entry in the Command & History execution plan for exact baseline, paths and evidence limitations.
