@@ -940,3 +940,17 @@ New blockers BLK-CH-G3-01…05 cover indeterminate commit reconciliation, post-c
 **Next action:** inspect only existing Core/Persistence evidence for an already-approved resolution to BLK-CH-G3-01 and BLK-CH-G3-02. If none exists, retain both as blockers; do not invent a recovery mechanism.
 
 Document Core remains OPEN (L1/L2 NOT MET); Command & History implementation remains PHASE HOLD. Documentation-only work; no implementation, schema/API change, migration, test, CI/build/APK, device, PDF or print verification was performed or authorized.
+
+
+### Command & History — G3 Round 2 upstream evidence follow-up (2026-12-01)
+
+The existing Core/Persistence evidence was checked for approved solutions to the two critical recovery gaps. None was found in the controlling records reviewed.
+
+- DAC-DC-001 v0.1 requires reconciliation of COMMIT_INDETERMINATE before retry, but leaves the actual reconciliation/idempotency/restart-recovery protocol open.
+- Core Round 3 source evidence records raw Persistence save routes without visible Core receipt/revision gating, and no integrated E6/Persistence recovery evidence.
+- The four-system implementation matrix keeps Persistence receipt/API, revision/CAS, idempotent retry, journal, cross-resource transaction and recovery decisions OPEN.
+- The inspected database save uses replace semantics without a visible receipt/revision guard; the backup restore flow does not establish atomic document+asset recovery.
+
+Therefore BLK-CH-G3-01 and BLK-CH-G3-02 remain critical blockers. This is bounded source/contract review, not a repository-wide or runtime claim. G3 remains PARTIAL / IN PROGRESS; L1-005 and L2-003 remain BLOCKED; no requirement is verified.
+
+**Next action:** prepare precise owner questions/evidence requests for Persistence, Core and Command & History, without selecting their recovery design. No implementation or runtime work was performed or authorized.
