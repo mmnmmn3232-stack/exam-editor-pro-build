@@ -552,3 +552,32 @@ The approved edge behavior covers atomic durable Commit/outcome/two-obligation c
 Approval is not evidence of technical conformance and does not authorize implementation, API/schema/storage freeze or test execution. The evidence-quality requirements and existing worksheet traceability anchors remain controlling.
 
 **Gate unchanged:** BLK-CH-G3-04 remains OPEN until source-backed implementation and admissible execution artifacts satisfy the package. G3 remains NOT MET; the other four blockers remain independently OPEN.
+
+
+## G3 Round 53 — Bounded repository source and CI evidence audit (2026-12-01)
+
+**Audit baseline:** branch `phase-2-engine-map`, commit `712d511f180816c805bf0c11fc559ba7e23b22ea`; recursive Git tree reports 140 entries and is not truncated. This is a read-only source inspection; no tests were launched by this audit and no production files were changed.
+
+### Source-backed findings
+
+| Proof lane / blocker | Status in reviewed production source | Evidence and interpretation |
+|---|---|---|
+| Command lifecycle, Operation/Candidate identity, command dispatch, History journal/cursor, Undo/Redo (BLK-CH-G3-01) | **ABSENT** | No production command/history/undo/redo module appears in the complete branch tree. `lib/features/editor/exam_editor_page.dart` keeps edits in local widget state and calls `ExamDatabase.instance.save(_document())` directly. |
+| Durable dual delivery, outbox/inbox, Delivery IDs, deduplication, acknowledgements and History publication cursor (BLK-CH-G3-02) | **ABSENT** | `lib/data/exam_database.dart` defines only the `exams` table and CRUD methods; no delivery/outbox/inbox tables or durable acknowledgement/cursor mechanics are present in the reviewed source. |
+| Core admission, immutable Candidate binding, receipt verification, DocumentRevision/CAS and authoritative commit reconciliation (BLK-CH-G3-03/-05) | **ABSENT / PARTIAL** | No production Document Core admission boundary, Candidate/receipt model, revision/CAS or indeterminate-commit reconciliation was found. SQLite document persistence itself is **PRESENT** as basic CRUD, but `save()` uses `ConflictAlgorithm.replace` and does not implement the approved admission/commit protocol. |
+| Stable AssetId catalog, normalized reference accounting and cross-store stage/finalize/recovery (BLK-CH-G3-04) | **PARTIAL — PoC only** | `test/engine_poc/assets_registry_poc_test.dart` defines an in-memory `PoCAssetRegistry` with duplicate-ID rejection and JSON byte round-trip. Its own comments identify it as research-only, not production schema. Production `ExamElement` in `lib/models/exam_document.dart` stores asset paths in `content`; `ExamDatabase` has no asset catalog/reference tables. Backup/PDF restore code copies bytes to filesystem paths, but does not supply stable AssetIds, reference graph accounting, or cross-store recovery. |
+| E1–E7 semantic inverse/replay and compound all-or-nothing behavior (BLK-CH-G3-04) | **ABSENT in production; limited isolated PoCs** | The production tree has a single editor/model path rather than implemented E1–E7 command participants. Existing canvas, text, math, geometry and question PoC tests are isolated experiments; no production inverse/replay participant, shared History transition, compound admission/commit, or cursor-atomicity implementation was found. |
+| Producer bypasses | **PRESENT** | `lib/data/backup_service.dart` and `lib/data/legacy_import_service.dart` both call `ExamDatabase.instance.save(...)` directly. This confirms import/restore do not currently pass through a shared command/Core admission boundary. |
+
+### CI evidence checked
+
+- Workflow definition: `.github/workflows/flutter-ci.yml` runs `flutter analyze`, then `flutter test`, then release APK build.
+- Run **#921**, ID `46659097612`, head SHA `712d511f180816c805bf0c11fc559ba7e23b22ea`: **FAILURE**. Job step `Analyze` failed; `Test`, `Build APK`, and upload were skipped. [Run #921](https://github.com/mmnmmn3232-stack/exam-editor-pro-build/actions/runs/46659097612)
+- Run **#920**, ID `46659085204`, was **CANCELLED**. It is not a passing run.
+- Therefore this audit has no passing CI/test-execution evidence for the audited commit. The failure's diagnostic log was not available through the read endpoint used in this pass; its cause is not inferred.
+
+### G3 disposition
+
+This pass supplies direct source evidence of major implementation gaps and producer bypasses. It does **not** close any blocker. BLK-CH-G3-01/-02/-03/-04/-05 remain **OPEN**; G3 remains **PARTIAL / IN PROGRESS — NOT MET**. Approved owner decisions and Rounds 45–52 are unchanged. No API/schema/storage freeze, implementation, test authoring/execution, CI rerun, or APK work was performed or authorized by this audit.
+
+**Next shortest evidence step:** obtain the failed Analyze diagnostics for run #921, then map the existing source-level bypasses and missing production components to the smallest implementation/verification slices. Do not create another design round or reopen approved owner decisions.
