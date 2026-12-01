@@ -4348,3 +4348,29 @@ The audit may stop when the final matrix answers all seven questions in §70.2 f
 **Technical status remains unchanged:** Document Core OPEN; L1 NOT MET; L2 NOT MET; L3 NOT ASSESSABLE AS APPROVED SCOPE; C-L2-A…E OPEN; DIR-01…DIR-16 remain proof obligations; OPEN-DAC-03…07 retain their approved design policy but outstanding owner-contract/implementation/evidence obligations. Command & History remains on PHASE HOLD until separate formal Core closure and owner acceptance.
 
 **Change boundary:** documentation-only inventory. No code, schema v1, templates, API, migration, tests, CI, build, APK, database, backup/restore, runtime, device, PDF/print or production behavior is changed, executed or authorized by this section.
+
+
+---
+
+## 71. Final implementation-definition matrix completed — Document Core audit stopping point achieved (2026-12-01)
+
+**Deliverable:** [PHASE-2_DOCUMENT_CORE_FINAL_IMPLEMENTATION_DEFINITION_MATRIX.md](PHASE-2_DOCUMENT_CORE_FINAL_IMPLEMENTATION_DEFINITION_MATRIX.md)
+
+The matrix consolidates eight accountable work packages (DC-PLAN-01…08) and records, for each, the seven fields required by §1.1: authority/level; behavior/contract; accountable owner/consumers; inspected production gap; prerequisites/parallelization; implementation boundary/later acceptance; and unresolved decision with impact and resolution gate.
+
+The matrix explicitly separates:
+- L1 Core-owned canonical envelope, admission, minimum invariants, canonical fingerprint and accepted-state hand-off;
+- L2 Core graph/identity, schema evolution, lifecycle integration and cross-owner validation contributions;
+- E1–E7 and shared-system dependencies, each retaining its own domain/operational ownership;
+- L3 proposal-only scope;
+- deferred design/verification obligations from items that would materially block planning.
+
+It carries forward the approved 44-criterion crosswalk (§37), five C-L2-A…E boundaries (§38), lifecycle route map (§39), FR-01…FR-23 failure/recovery map (§§35–36, 40–41), DAC/DIR owner decisions and Package 1/2 design findings. It does not reopen the 38-family investigation, lifecycle map or failure/recovery map.
+
+**Stopping test:** satisfied for execution-definition readiness. Every material work package has a named accountable lead, scope/level, source-backed gap, dependency sequence, acceptance method and explicit deferral for unresolved technical details. No unresolved item requires another broad Core audit round to determine the implementation breakdown or owner boundaries.
+
+**Audit disposition: AUDIT SUFFICIENT FOR EXECUTION PLANNING — STOP EXPANDING DOCUMENT CORE AUDIT.**
+
+**Technical status unchanged:** Document Core OPEN; L1 NOT MET; L2 NOT MET; L3 NOT ASSESSABLE AS APPROVED SCOPE; C-L2-A…E OPEN — SCOPE BOUNDARY ONLY. Command & History remains on PHASE HOLD pending separate formal Core technical closure and owner acceptance.
+
+**Change boundary:** documentation-only. No code, schema v1, template, API, migration, test, CI, build, APK, database, backup/restore, runtime, device, PDF/print or production behavior was changed or executed. No implementation or verification is authorized by this section.
