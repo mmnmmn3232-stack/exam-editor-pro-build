@@ -1166,3 +1166,15 @@ The execution plan now records a bounded evidence reconciliation against the con
 
 This is a contract/evidence status review only. It does not establish runtime implementation or test results, and it does not close any blocker or authorize implementation. BLK-CH-G3-01/02 remain OPEN and critical; G3 remains PARTIAL / IN PROGRESS; no CS-01 requirement is upgraded to Present/Verified.
 
+
+
+## G3 Round 5 — inverse/replay crosswalk (2026-12-01)
+
+The E1–E7 evidence inventory is recorded in the Command & History execution plan, G3 Round 5. Cross-system interpretation:
+- CH-PLAN-02 assigns domain-aware inverses to E1–E7 and history coordination/grouping to Command & History.
+- E5 supplies the most explicit semantic restoration outcomes; E6 supplies a binding asset-retention safety invariant; E7 supplies an atomic expected restoration test.
+- E1–E4 remain at requirement/acceptance-target level for domain inverse/replay mechanics. E6 reference accounting and cross-store compensation remain open.
+- Undo/Redo must be freshly admitted by Core and durably committed by Persistence before history cursor movement. Database rollback and asset compensation are not semantic Undo.
+- Compound inverse/replay partial durable outcomes have no approved cursor transition; atomic logical command or explicit partial/compensated outcome remains required.
+
+**Disposition:** BLK-CH-G3-04 remains OPEN; CS01-L1-004 remains PARTIAL design semantics; no requirement is Present/Verified. This inventory is specification evidence only, not implementation or test evidence.
