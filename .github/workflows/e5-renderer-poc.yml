@@ -35,3 +35,4 @@ jobs:
         run: flutter build apk --release
       # Artifact upload intentionally disabled across the project.
       # Re-enable only with explicit user authorization.
+      # Trigger-only rerun: no E5 source or test behavior changed.
