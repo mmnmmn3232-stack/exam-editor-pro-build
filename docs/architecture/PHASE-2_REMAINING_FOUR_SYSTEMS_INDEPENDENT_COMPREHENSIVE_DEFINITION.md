@@ -490,3 +490,12 @@ The cross-system diagram is explicitly conceptual, while DEP-CS-001…010 remain
 **Audit assessment:** SYSTEM SCOPE & OWNERSHIP MAP — SUFFICIENT FOR PLANNING; EDGE-LEVEL INTEGRATION / DEPENDENCY MAP — PARTIAL, NOT CLOSED. This is a review assessment only. It does not change requirement statuses, owner decisions, L1/L2/L3 gates, G3 blockers, the 0/7 owner-attestation count, or any implementation hold. No production code, schema, API, migration, test, CI/build, device, PDF or print work was performed or authorized.
 
 **Bounded next action:** create and reconcile the single edge-level integration ledger described above from the existing Core and E1–E7 records. Reuse existing evidence; do not repeat broad Command & History discovery or invent runtime dependencies. Reassess only the specific edges whose missing contract could change scope, ownership, sequencing or acceptance.
+
+
+## 14. Consolidated integration edge ledger — Round 25 (2026-12-01)
+
+The applicable cross-system/engine relationships are now consolidated in `docs/architecture/PHASE-2_SHARED_SYSTEM_ENGINE_INTEGRATION_EDGE_LEDGER.md`. It is the navigation and reconciliation record for direct, mediated and conditional edges between the five shared systems and E1–E7, plus the shared-system dependency spine.
+
+The ledger deliberately does not treat every system/engine pair as a direct call path. In particular, E1–E5 and E7 canonical payloads reach Persistence only through the Core-admitted candidate; E6 has a separate conditional file/catalog cross-store lifecycle edge. E6↔Page Flow remains conditional/provisional pending owner confirmation of whether asset intrinsic dimensions are a direct measurement input or mediated through E1/E7.
+
+**Round 25 assessment:** edge inventory first consolidated pass complete; edge-contract maturity PARTIAL; production integration unverified except bounded source observations already recorded in Round 23. No API/schema is frozen, no formal requirement or maturity status changes, no G3 blocker is closed and no production implementation is authorized. The ledger identifies the bounded next reconciliation order: Core/Command & History/Persistence plus E6 side effects, followed by owner declarations for Page Flow and PDF & Print.
