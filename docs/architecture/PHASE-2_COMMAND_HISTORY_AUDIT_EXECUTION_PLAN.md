@@ -1770,3 +1770,33 @@ A declaration does **not** close the gate merely because it says "supports Undo/
 - Parallel review is allowed; closure is not allowed until each declaration is evidenced and cross-system failure behavior is reconciled.
 - BLK-CH-G3-04 remains OPEN; CS01-L1-004 remains PARTIAL; G3 remains IN PROGRESS. No requirement is promoted to Present/Verified.
 - No implementation, schema/API change, migration, test execution, CI/build/APK, device, PDF or print work was performed or authorized.
+
+
+---
+
+## G3 Round 7 — traceable E1–E7 inverse/replay response and evidence worksheet (2026-12-01)
+
+**Worksheet:** [PHASE-2_G3_ENGINE_INVERSE_REPLAY_EVIDENCE_WORKSHEET.md](PHASE-2_G3_ENGINE_INVERSE_REPLAY_EVIDENCE_WORKSHEET.md).
+
+Round 7 converts the Round 6 declaration checklist into a traceable response/evidence matrix. It records each engine's operation-family/canonical boundary, inverse, replay, identity/reference, derived-state, compound-boundary, unavailable/failure, and test-traceability status. It also records the owner-response ledger and five cross-engine compound scenarios.
+
+**Current dispositions (specification evidence only):**
+- E1: move/resize and transient preview/cancel boundary specified; semantic inverse/replay absent.
+- E2: source/edit/format capabilities and undo/redo acceptance target specified; operation-specific inverse/range-anchor and deterministic replay absent.
+- E3: AST/matrix capabilities and structural validation specified; semantic inverse/replay and stable node identity absent.
+- E4: dynamic geometry/constraint/dependency scope and test families specified; graph-aware inverse/replay mechanics absent.
+- E5: source/relationship/teacher-intent restoration and compound logical-action outcome specified; executable inverse/replay mechanics and exact grouping remain partial.
+- E6: stable AssetId/byte-retention and lifecycle safety specified; E6 is not the owner of the document edit's semantic inverse; reference accounting and cross-store compensation remain partial.
+- E7: atomic Undo/Redo expected outcome for question content/order/marks/image relations specified by E7-L2-T12; identity-safe inverse/replay and cross-engine mechanics remain partial.
+
+**Test mapping:** E1/E2 acceptance bullets are unnumbered; E3 has no Undo/Redo-specific case in the reviewed lists; E4 uses E4-L1-01…15 and E4-L2-01…24 broad coverage; E5 maps C1-T10/T14, C3-T12, C4-T12, E5-I09/I10/I12 and T69; E6 maps E6-L1-T08/T12/T14 and E6-L2-T03/T05/T06 plus the history-retention invariant; E7 maps E7-L2-T12 and adjacent T07/T08/T09/T11/T13/T20/T21/T23. Definitions are not execution evidence.
+
+**Owner responses:** E1–E7 declarations remain NOT RECEIVED. No owner was contacted, notified, assigned, or asked to approve by this round. Issues #17–#20 remain separate shared-system clarification requests and are not engine-owner responses.
+
+**Shared-system invariant retained:** owning engines declare semantic inverse/replay; Command & History owns history identity/order/grouping/cursor orchestration; Document Core admits the exact resulting candidate; Persistence confirms durable commit/reconciliation; E6 owns asset bytes/identity/retention/compensation. Rejected/blocked or confirmed non-commit leaves the cursor unchanged; COMMIT_INDETERMINATE freezes cursor movement pending reconciliation.
+
+**Disposition:** BLK-CH-G3-04 OPEN; CS01-L1-004 PARTIAL; G3 IN PROGRESS; no requirement Present/Verified; no cross-engine scenario closed. G2 remains closed for L1 ownership/architecture only. Command & History implementation remains PHASE HOLD.
+
+No API/schema/payload format, persistence model, cursor behavior, implementation, migration, test execution, CI/build/APK, device, PDF or print work was selected or performed.
+
+**Next bounded action:** obtain actual engine-owner declarations, then adjudicate them against the worksheet's evidence/test mapping and cross-engine scenarios. Do not treat a blank response as approval or create new tests before the relevant contracts/gate authorize them.
