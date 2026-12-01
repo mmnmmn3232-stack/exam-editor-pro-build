@@ -287,3 +287,14 @@ No blocker is closed by this review:
 **Owner decisions still required:** (a) confirm or revise the proposed Operation ID ↔ Candidate ID distinction and retry identity rules; (b) decide the user-visible/session behavior when a document is durably committed but History publication cannot be restored; (c) confirm the E6/Persistence transaction boundary after the technical options are evidenced. Until then, these are recommendations, not approved contracts.
 
 **Gate:** G3 remains PARTIAL / IN PROGRESS — BLOCKED; G4/G6 not started; Command & History remains PHASE HOLD; no implementation authorization.
+
+---
+
+### 5.7 Owner decision — identity separation APPROVED (2026-12-01)
+The project owner explicitly approved the following identity separation as a binding architectural design decision:
+- **Operation ID / Request ID:** identifies one logical operation and remains stable across eligible retries of that same operation.
+- **Candidate ID:** identifies one immutable candidate snapshot/admission attempt.
+- **Content fingerprint:** identifies the exact canonical candidate content; it is not an operation or candidate identity.
+- **DocumentRevision:** identifies the durable persisted document state and remains Persistence-owned.
+
+This approval settles the identity distinction only. It does not by itself settle ID formats/generation, uniqueness storage, retry eligibility in every failure class, receipt representation, API/payload freeze, schema/migration, implementation, or evidence. A changed/rebased candidate still requires a new Candidate ID and fresh Core admission; correction after final rejection still requires a new Request ID under the existing retry policy.
