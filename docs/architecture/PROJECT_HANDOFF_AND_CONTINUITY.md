@@ -958,9 +958,9 @@ Therefore BLK-CH-G3-01 and BLK-CH-G3-02 remain critical blockers. This is bounde
 
 ### Command & History — G3 Round 3 preparation checkpoint (2026-12-01)
 
-Prepared, but did not issue, the minimum owner questions and evidence package for BLK-CH-G3-01 (indeterminate commit reconciliation) and BLK-CH-G3-02 (post-commit History publication failure). The questions are allocated to Persistence, Document Core, Command & History and the project owner according to their authority boundaries. They request exact commit identity/read-back, idempotency, crash reconciliation, history publication/deduplication, session disposition and failure-injection evidence.
+Prepared the minimum owner questions and evidence package for BLK-CH-G3-01 (indeterminate commit reconciliation) and BLK-CH-G3-02 (post-commit History publication failure), then tracked them in four separate GitHub Issues (#17–#20). The questions are allocated to Persistence, Document Core, Command & History and the project owner according to their authority boundaries. They request exact commit identity/read-back, idempotency, crash reconciliation, history publication/deduplication, session disposition and failure-injection evidence.
 
-**Administrative state:** PREPARED — NOT ISSUED. No external messages/issues, deadlines, named individuals or owner commitments were created or inferred. No test or implementation work was authorized.
+**Administrative state:** Issues #17–#20 are CREATED — OPEN — UNASSIGNED. No external email/chat/message was sent; no individual/team, deadline, milestone or owner commitment was created or inferred. No test or implementation work was authorized.
 
 G3 remains PARTIAL / IN PROGRESS; both blockers remain OPEN; Command & History remains PHASE HOLD. The next step requiring external owner input must not be represented as completed until the owner responses are received and adjudicated.
 
@@ -978,4 +978,6 @@ The four prepared owner clarification requests were created as separate GitHub I
 **Administrative state:** CREATED — OPEN — UNASSIGNED. No external email/chat/message was sent; no individual/team, deadline, milestone, or label was assigned. Issue creation must not be described as owner notification, owner response, approval, or blocker resolution.
 
 **Current gate:** G3 PARTIAL / IN PROGRESS. BLK-CH-G3-01 and BLK-CH-G3-02 remain OPEN and critical. No requirement is Present/Verified. Document Core and Persistence remain OPEN; Command & History remains PHASE HOLD. The issues can be reviewed now and answered during the appropriate full implementation/verification stage when the requested evidence is available.
+
+**Next bounded action:** perform evidence-only reconciliation of BLK-CH-G3-03, BLK-CH-G3-04 and BLK-CH-G3-05 against existing Core/Persistence, E6 and E1–E7 owner contracts. Record binding guarantees versus proposals, absent declarations and blocked dependencies with exact references. No implementation, schema/API change, migration, test, CI/build/APK, device, PDF or print work.
 
