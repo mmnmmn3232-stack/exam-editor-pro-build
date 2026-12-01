@@ -1721,3 +1721,11 @@ The Round 42 Bundle B approval was mapped to existing GitHub issues #19 and #20.
 **Evidence mapping:** E6-L1-T08/T12/T14, E6-L2-T03/T05/T06 and E6-L1-T18 remain specification-level anchors. The E1–E7 test IDs in PHASE-2_G3_ENGINE_INVERSE_REPLAY_EVIDENCE_WORKSHEET.md are acceptance definitions, not execution results. The existing in-memory asset-registry PoC is not production evidence. The bounded source scan found no production AssetId registry/normalized reference lifecycle or shared Undo/Redo implementation. No new tests were authored or run.
 
 **Owner decision pending:** approve C1–C6 in Round 44 as one package or identify a specific clause to revise. On approval, Bundle C owner-policy direction will be settled; BLK-CH-G3-04 remains OPEN pending enforceable contracts and bounded feasibility evidence. G3 remains NOT MET. No formal requirement is upgraded to Present/Verified; no implementation, schema/API freeze, migration, test execution, CI/APK, device, PDF or print work is authorized.
+
+## G3 Round 45 — Bundle C owner approval and audit disposition (2026-12-01)
+
+**Project Owner decision:** Round 44 Bundle C clauses C1–C6 are APPROVED in full, without amendment. The accepted policy/contract baseline is recorded in the Command & History execution plan and Shared System–Engine Integration Edge Ledger.
+
+**Audit status:** owner decision complete; technical conformance and feasibility evidence remain OPEN. No affected requirement is upgraded to Present/Verified. Existing E6/E1–E7 test definitions remain specification anchors only unless separate execution evidence is recorded with commit, environment, logs and result. Engine-owner declarations and implementation evidence are not inferred from Project Owner approval.
+
+**Remaining disposition:** BLK-CH-G3-04 OPEN; G3 NOT MET. No API/schema/payload/storage freeze, implementation, migration, test authoring/execution, CI/APK, device, PDF or print work is authorized by this approval.
