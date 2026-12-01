@@ -1009,3 +1009,26 @@ The detailed responsibility/state map, source anchors, and blockers BLK-G2-01…
 **Evidence:** [Command & History execution plan — G2 Round 3](PHASE-2_COMMAND_HISTORY_AUDIT_EXECUTION_PLAN.md), including decision log DEC-CH-G2-01…03 and blocker log BLK-CH-G2-01…04.
 
 **Next bounded action:** resolve the two owner policy proposals from existing approved requirements/decisions; continue only preparatory G2 work until both the policy disposition and G2 exit conditions are evidenced. No G3 entry, implementation, schema, migration, template, API freeze or output/device validation is authorized by this update.
+
+
+---
+
+### CS-01 — G2 Round 4 owner-decision reconciliation (2026-12-01)
+
+**Gate disposition: G2 PARTIAL / IN PROGRESS — NOT CLOSED. G3 NOT STARTED.**
+
+**Evidence reconciliation:**
+- **EV-CS01-002 — CH-PLAN-01:** requires canonical mutations to be explicit operations/commands and prohibits editor/import/restore bypasses from the shared lifecycle. The execution-plan decision register nevertheless leaves command-only versus command-preferred with approved exceptions unresolved. Treat the normative lifecycle requirement as binding direction, but do not invent or approve the exclusivity policy or exceptions.
+- **EV-CS01-003 — CH-PLAN-02 + DEC-CS-001:** Command & History owns logical history semantics; engines own domain inverses/replay. Session-only versus persisted history, retention and restart behavior remain unapproved.
+- **EV-CS01-004 — DC-ADM-001:** Core alone admits/rejects exact candidates; Persistence commits only the exact admitted candidate; Command & History is a separate owner. This does not decide mutation dispatch policy or history lifetime.
+- **EV-CS01-005 — execution plan §7:** DEC-CS-001 (history lifetime) and DEC-CS-CH-002 (mutation authority) explicitly assign decisions to the project owner; options are prompts, not approvals.
+- **EV-CS01-006 — Core owner decision brief §§3–5:** confirms responsibility separation but does not approve the two policies.
+
+**Decision disposition:**
+- DEC-CH-G2-01 mutation authority: **UNRESOLVED / OWNER DECISION REQUIRED**. Strong target direction is a unified explicit command lifecycle for canonical mutations; exclusivity and bounded system exceptions are not selected.
+- DEC-CH-G2-02 history lifetime: **UNRESOLVED / OWNER DECISION REQUIRED**. Round 3 session-only per-open-document history remains proposal, not approval. Persisted history/crash replay is not authorized.
+- DEC-CH-G2-03 commit/history boundary: **PROVISIONAL**. Exact admitted-candidate commit is governed by DC-ADM-001; detailed receipt/revision, indeterminate outcome and history-cursor contract remain blocked.
+
+**L1 cross-check:** CS01-L1-001 and L1-003 are partial with explicit owner-decision blockers; L1-002 and L1-005 remain blocked by Core/Persistence contracts (and E6 for asset operations); L1-004 has a confirmed responsibility split but awaits transition/inverse details. No CS-01 requirement status is upgraded.
+
+**Next action:** obtain explicit project-owner dispositions for DEC-CH-G2-01 and DEC-CH-G2-02, then reassess G2 exit. No G3 entry, implementation, schema, migration, API freeze or verification is authorized by this audit update.
