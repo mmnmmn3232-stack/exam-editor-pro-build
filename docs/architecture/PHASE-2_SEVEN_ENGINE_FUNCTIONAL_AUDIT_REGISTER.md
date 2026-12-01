@@ -7063,3 +7063,162 @@ Whether each proposed metadata/provenance field is persisted inside the canonica
 **Change boundary:** documentation-only. No physical schema was selected; `schema v1` was not changed; no code, tests or migration were run.
 
 **Next bounded action:** review the logical envelope and crosswalk for owner-boundary conflicts, then prepare the M2-A canonical field-inventory worksheet from the inspected source and approved ownership map. Do not decide unknown-field behavior or migration support until M2-D/M2-E prerequisites are available.
+
+
+## 28.10 Package 2 — Canonical Field Inventory, Round 3 (2026-12-01)
+
+**Round objective:** Inventory the fields and serialized boundaries actually visible in the current production source, then classify observed ownership and canonical-fingerprint questions without silently turning the inventory into an approved schema. This is a static source inspection only.
+
+**Inspected branch:** `phase-2-engine-map`  
+**Source files and blob SHAs:**
+- `lib/models/exam_document.dart` — `3c66573780d71ad7ac8b9b61fceddb81a7534cd1`
+- `lib/data/exam_database.dart` — `5f30513263c4ba2f590436e06f084b65e43f0e5c`
+- `lib/data/backup_service.dart` — `304d595c89871e8f42ba301863e8a103be9b3a55`
+- `lib/data/legacy_import_service.dart` — `aff4d54e89d826a980d6fb562aacc8a5ca6cdde9`
+- `test/engine_poc/question_model_poc_test.dart` — `a6cb987b47e829f64794257bd0ecf86e5af9ecc9`
+- `test/engine_poc/assets_registry_poc_test.dart` — inspected as a research-only PoC; not production schema evidence.
+- `docs/architecture/DOCUMENT_IDENTITY_AND_RELATIONSHIP_CONTRACT_PROPOSAL.md` — `127d3b605d0faeb9d73c650189ca73eb98a75fef`
+- `docs/architecture/DOCUMENT_ADMISSION_CONTRACT_PROPOSAL.md` — `8962271faa5eb7332de4594c0f71b22a98dba146`
+
+### A. Production persistence boundary observed
+
+The current production row has these columns:
+
+| SQLite column | Observed type / constraint | Source mapping | Initial ownership classification | Canonical candidate treatment |
+|---|---|---|---|---|
+| `id` | TEXT PRIMARY KEY | `ExamDocument.id` | Document Core identity boundary | Persisted identity; must be represented in the canonical field inventory. Exact canonical inclusion is a DAC field-mapping decision, not a DB-column shortcut. |
+| `title` | TEXT NOT NULL | `ExamDocument.title` | Core document metadata | Persisted metadata; candidate content. |
+| `subject` | TEXT NOT NULL | `ExamDocument.subject` | Core metadata or E7-owned domain metadata; ownership declaration needed | Persisted value; final owner and canonical mapping require explicit resolution. |
+| `grade` | TEXT NOT NULL DEFAULT '' | `ExamDocument.grade` | Potential E7 semantic grade/level versus descriptive Core metadata | Persisted value; cannot assume it is the same as question/part marks. Owner classification remains OPEN. |
+| `created_at` | TEXT NOT NULL | `ExamDocument.createdAt` as ISO-8601 string | Core creation metadata / provenance | Persisted value. DAC-01 requires UTC instant at microsecond precision in canonical form; legacy timestamps without offset need explicit compatibility interpretation. |
+| `schema_version` | INTEGER NOT NULL | `ExamDocument.schemaVersion` | Document Core schema domain | Document schema version; distinct from SQLite DB version and canonicalization ID. |
+| `document_json` | TEXT NOT NULL | Nested JSON string from `ExamDocument.toMap()` | Mixed Core, E1/Page Flow, E7 and E6-adjacent legacy fields | Container for persisted page/settings data, but not a canonical envelope and not itself proof of canonical bytes. |
+
+**Database-version distinction:** `ExamDatabase` opens SQLite with `version: 2`; its v2 upgrade adds the `grade` column. This is a database migration version, not the `ExamDocument.schemaVersion` value (currently default 1). Save uses SQLite `ConflictAlgorithm.replace`; no Persistence-owned generation/sequence revision is present in the inspected table or model.
+
+### B. Model-field inventory
+
+The classifications below are source-observed and provisional. “Canonical candidate” means a field appears to be persisted state that may affect document meaning or validity; final inclusion/exclusion must be reconciled against the approved DAC-01 canonical field inventory. No field is declared excluded merely because it is a default or currently absent from some records.
+
+#### B.1 ExamDocument
+
+| Field | Current persisted location | Provisional owner | Canonical candidate? | Finding / open question |
+|---|---|---|---|---|
+| `id` | Row `id` | Core | YES — identity | Stable identity contract applies; current source only enforces SQLite row primary key. |
+| `title` | Row `title` | Core metadata | YES | String; no model-level normalization/validation observed. |
+| `subject` | Row `subject` | OPEN: Core metadata vs E7 domain metadata | YES | Must not confuse subject label with semantic question content; owner must be declared. |
+| `createdAt` | Row `created_at` | Core metadata/provenance | YES, subject to DAC date mapping | Current `toIso8601String()` does not itself establish the DAC canonical UTC-microsecond rule for all legacy values. |
+| `schemaVersion` | Row `schema_version` | Core schema domain | Version descriptor; canonical treatment must be explicitly specified | Not the SQLite version and not the canonicalization ID. |
+| `grade` | Row `grade` | OPEN: Core descriptive metadata vs E7 academic classification | YES if persisted semantic metadata | Added in SQLite v2; separate from E7 question/part marks. |
+| `pages` | `document_json.pages[]` | Core owns Page identity/order; E1/Page Flow own geometry and placements; E7 owns semantic entities | YES | Current production Page has no stable Page ID; order is implicit in list position. |
+| `sheetSettings` | `document_json.sheet_settings` | Mixed: Core document metadata/template-like values; E6 logo asset; E1/text rendering consumption | YES for persisted settings, subject to owner split | Must not let presentation ownership obscure persisted user-authored content/branding values. |
+
+#### B.2 ExamSheetSettings
+
+| Field | Current serialized key | Provisional owner | Canonical candidate? | Finding / open question |
+|---|---|---|---|---|
+| `headerLines` | `header_lines` | Core document metadata / template ownership unresolved | YES | Ordered string list; preserve order. Defaults and legacy placeholder rewriting occur in deserialization. |
+| `gradeLabel` | `grade_label` | Presentation/text owner; persisted document setting | YES if persisted setting | Label text is distinct from `ExamDocument.grade`. |
+| `subjectLabel` | `subject_label` | Presentation/text owner; persisted document setting | YES if persisted setting | Distinct from `ExamDocument.subject`. |
+| `dateLabel` | `date_label` | Presentation/text owner; persisted document setting | YES if persisted setting | Persisted label. |
+| `examTitle` | `exam_title` | E7 domain semantics / document presentation; owner confirmation required | YES | Must distinguish the exam's semantic title from a rendered heading string only if the product contract defines both. |
+| `semester` | `semester` | E7 academic metadata or Core metadata — OPEN | YES | Deserializer maps legacy value `الأول` to empty string; this is lossy compatibility behavior requiring explicit policy. |
+| `academicYear` | `academic_year` | E7 academic metadata or Core metadata — OPEN | YES | Deserializer maps legacy value `1448هـ` to empty string; this is lossy compatibility behavior requiring explicit policy. |
+| `instruction` | `instruction` | E7 exam instruction semantics / text owner | YES | Persisted authored instruction string; not merely transient UI state. |
+| `examTime` | `exam_time` | E7 exam metadata or Core metadata — OPEN | YES | Deserializer maps legacy value `ساعتان` to empty string; compatibility decision needed. |
+| `studentNameLabel` | `student_name_label` | Presentation/text owner; persisted setting | YES if persisted setting | Distinguish label from student identity/data, which is not modeled here. |
+| `managerName` | `manager_name` | Core/E7 institutional metadata — OPEN | YES | Persisted string; no normalized person entity/reference. |
+| `teacherName` | `teacher_name` | Core/E7 institutional metadata — OPEN | YES | Persisted string; no normalized person entity/reference. |
+| `logoPath` | `logo_path` | E6 asset identity/lifecycle; current value is a filesystem path | YES as a stable asset reference, NOT as a machine-local path | Backup service embeds logo bytes in a backup-specific string and restore rewrites to a new local path. Current path is not a portable stable AssetId. |
+| `showWatermark` | `show_watermark` | Presentation/layout owner; persisted display setting | YES if it changes saved output semantics | Persisted boolean. |
+| `watermarkOpacity` | `watermark_opacity` | Presentation/layout owner | YES if persisted output-affecting setting | Double; no finite/range validation observed. |
+| `watermarkScale` | `watermark_scale` | Presentation/layout owner | YES if persisted output-affecting setting | Double; no finite/positive/range validation observed. |
+
+#### B.3 ExamPage
+
+| Field | Current serialized key | Provisional owner | Canonical candidate? | Finding / open question |
+|---|---|---|---|---|
+| `width` | `width` | E1 page-space | YES | Double, default 595; coordinate unit/precision/finite/positive rules are not settled by this model. |
+| `height` | `height` | E1 page-space | YES | Double, default 842; same unresolved coordinate contract. |
+| `isImportedPdf` | `is_imported_pdf` | E1/Page Flow or PDF import provenance — OPEN | YES if it affects page behavior/meaning | A boolean flag does not itself identify the source PDF or imported page asset. |
+| `elements` | `elements[]` | Mixed E1/Page Flow placements, E7 semantic content and E6 path-based assets | YES as a persisted collection | Current model conflates semantic content with visual element geometry; order is implicit in list order. |
+
+**Identity gap:** production `ExamPage` has no ID. The approved DIR-DC-001 requires stable Page identity independent of order and geometry. This is a contract-to-source gap, not authorization to add a field now.
+
+#### B.4 ExamElement
+
+| Field | Current serialized key | Provisional owner | Canonical candidate? | Finding / open question |
+|---|---|---|---|---|
+| `id` | `id` | Owner unresolved by `type`; potentially E1 placement/fragment or legacy element identity | YES, but identity domain must be clarified | Cannot assume it is simultaneously a stable semantic Question ID and visual Fragment ID. |
+| `type` | `type` | Typed payload owner / adapter registry — OPEN | YES | Free-form string; no declared payload type identity/version registry. |
+| `x` | `x` | E1/Page Flow placement | YES | Persisted geometry; coordinate-space contract and precision open. |
+| `y` | `y` | E1/Page Flow placement | YES | Same; must not be used as semantic order. |
+| `width` | `width` | E1/Page Flow placement | YES | No positivity/finite/page-bound validation observed. |
+| `height` | `height` | E1/Page Flow placement | YES | Same. |
+| `content` | `content` | Mixed E2–E7 payload and E6 path/backup data | YES, typed and owner-scoped | Overloaded string stores content and asset paths; must be decomposed by owner contract, not guessed from arbitrary strings. |
+| `fontSize` | `font_size` | E2 text owner | YES if persisted text style | Numeric field; exact units/range and applicability to non-text types need owner declaration. |
+| `isBold` | `is_bold` | E2 text owner | YES if persisted text style | Persisted text style flag. |
+| `isItalic` | `is_italic` | E2 text owner | YES if persisted text style | Persisted text style flag. |
+| `textAlignment` | `text_alignment` | E2 text owner | YES if persisted text style | Free-form string default `right`; enum/domain not declared in this model. |
+| `sideLabelRight` | `side_label_right` | E7 semantic legacy fields or E2 text content — OPEN | YES | Raw arbitrary strings; DIR requires preservation and prohibits assuming they are numeric marks. |
+| `sideLabelLeft` | `side_label_left` | E7 semantic legacy fields or E2 text content — OPEN | YES | Same; do not reinterpret positionally as marks. |
+| `questionGroupId` | `question_group_id` | E7 logical-question association or legacy fragment grouping | YES as a reference if retained | Optional string; current model does not prove referential integrity or a first-class Question record. |
+| `segmentIndex` | `segment_index` | E1/Page Flow fragment ordering | YES if persisted fragment state; not semantic order | Default 0; current model lacks uniqueness/range/consistency validation with segmentCount. |
+| `segmentCount` | `segment_count` | E1/Page Flow fragment grouping | YES if persisted fragment state | Default 1; no validation that count is positive or indices form a valid set. |
+
+### C. Related structures observed but not part of the production ExamDocument model
+
+| Structure | Source | Fields / behavior observed | Classification |
+|---|---|---|---|
+| Backup envelope | `backup_service.dart` | `format`, `version`, `exported_at`, `documents` | Separate outer backup-container version (currently 1), not document schema or SQLite version. |
+| Backup asset encoding | `backup_service.dart` | Replaces image/PDF/logo path strings with `backup-image|filename|base64`; restore writes files and replaces values with new local paths | Backup transport encoding; not a stable E6 AssetId/reference contract. |
+| Legacy import source | `legacy_import_service.dart` | Old SQLite `Tuall` rows (`ID,N1,N2,N3`) plus `save.xml` / `saveX.xml` preference keys and JSON question arrays | External legacy source format; mapping creates synthetic page/element structure and `legacy-` IDs. |
+| Question PoC | `question_model_poc_test.dart` | Question ID/type/prompt/marks/options/parts; option and part IDs; PoC-local `schema_version: 1`; basic validation | Research-only E7 direction, not production persisted fields and not an approved owner payload contract. |
+| Asset registry PoC | `assets_registry_poc_test.dart` | Asset ID, filename, MIME type, bytes; duplicate-ID rejection; missing-reference returns null | Research-only E6 direction, not production schema or lifecycle implementation. |
+
+### D. Canonical field classification rules for the next design pass
+
+1. A persisted field that can affect document meaning, validity, rendered output, references or recovery is a canonical-field candidate unless an approved owner contract explicitly classifies it otherwise.
+2. Defaults do not justify omission from canonicalization. DAC-01 explicitly prohibits omitting a persisted field merely because its current value equals a default.
+3. Machine-local paths must not be treated as portable asset identity. The eventual canonical representation must use the approved E6 stable reference semantics; those semantics are not yet present in this production model.
+4. Geometry and placement values are persisted candidate state, but E1 must define canonical coordinate units, origin, precision and numeric constraints before Core freezes validation.
+5. Semantic identity/order and visual fragment/placement identity/order must remain distinct under DIR-DC-001. Current `ExamElement.id`, `questionGroupId`, `segmentIndex` and list order do not yet prove the normalized graph.
+6. Unknown JSON keys are not preserved by the inspected model's deserializers; unsupported/missing values can be defaulted or discarded. No forward-compatibility policy can be inferred from this behavior.
+7. Legacy conversion is not a canonical field authority: importer-generated positions, IDs, and defaults must retain source provenance and mapping rules; ambiguous source values cannot be promoted by guess.
+8. Backup envelope `version` is a separate domain and must not be copied into `schemaVersion` or the SQLite DB version.
+
+### E. Findings, blockers and unresolved ownership
+
+**Confirmed source findings**
+- The production model serializes 7 top-level row fields (including nested `document_json`) and 8 Page/Element-level collection/field groups as described above; the model is not a self-contained versioned document envelope.
+- The actual persisted payload mixes document metadata, page geometry, placement, generic content strings, basic text styling, legacy question-fragment metadata and sheet/template-like settings.
+- Production asset references are filesystem paths in generic string fields, while E6's stable AssetId/registry exists only as a PoC in the inspected source.
+- Production logical Questions/Parts/options/marks are not represented as first-class typed entities in the inspected model; the E7 typed model exists only as a PoC.
+- Backup format v1 is distinct from document schema v1 and SQLite DB v2.
+- Deserialization applies defaults and special legacy rewrites; unknown keys are not retained in the returned model.
+- Current `ExamDatabase.save` is a direct replace write; no generationId/sequence revision is visible in the production persistence row/model.
+
+**Open ownership questions**
+- Is `subject` descriptive Core metadata or E7-owned exam metadata?
+- Is `grade` a descriptive class label, an E7 academic classification, or a legacy mixed field?
+- Who owns `examTitle`, semester, academicYear, examTime, managerName and teacherName as domain values versus presentation labels?
+- Is `ExamElement.id` a placement/fragment identity, a legacy element identity, or a semantic entity identity? It cannot be treated as multiple identities without an explicit mapping.
+- Are `sideLabelRight/Left` raw text-only legacy fields, or do any source-backed cases establish a semantic E7 relation? DIR's preservation rule controls; no mark inference is allowed.
+- Which sheet settings are document content, template identity/configuration, E2 text settings, E1 layout/output settings or E6 asset references?
+- Which persisted provenance fields belong inside the canonical document candidate versus the admission/operation receipt context?
+
+### F. Round 3 disposition
+
+**Completed:** source-backed row/model field inventory; provisional owner classification; backup/legacy/PoC boundary inventory; canonical-candidate flagging; explicit ownership and canonical-mapping questions.
+
+**Not completed:** final canonical field allowlist/denylist; final owner sign-off for disputed fields; stable E6 asset references; production E7 semantic graph; E1 coordinate contract; exact canonical JSON field mapping; unknown-field policy; migration/adapter chain; historical production DB sample audit.
+
+**Package 2 status:** IN PROGRESS. M2-A field inventory is SOURCE-INVENTORIED, NOT OWNER-FROZEN. M2-C cannot be finalized until the canonical field mapping and E1/E6/E7 owner payload boundaries are resolved. M2-D and M2-E remain deferred.
+
+**Package 1 dependency:** remains OPEN. This round identifies current producer and Persistence source boundaries but does not implement or prove the DAC candidate/receipt/commit protocol.
+
+**Document Core status unchanged:** OPEN; L1 NOT MET; L2 NOT MET; L3 NOT ASSESSABLE AS APPROVED SCOPE; C-L2-A…E remain OPEN. No tests were executed. No application code, database schema, migrations, CI, build, APK, runtime, backup/restore, device, PDF or print operation was changed or executed.
+
+**Change boundary:** documentation-only. `schema v1` is unchanged. No physical schema, class/API, migration, unknown-field policy or implementation decision is approved by this inventory.
+
+**Next bounded action:** owner-boundary adjudication for the disputed metadata/settings/element identity fields, then reconcile the resulting field ownership against DAC-01's canonical field inventory before drafting the concrete canonical mapping. Do not infer unknown-field behavior or legacy migration policy from current deserialization defaults.
