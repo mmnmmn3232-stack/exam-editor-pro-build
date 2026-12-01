@@ -3020,3 +3020,14 @@ The full Round 41 interruption matrix is approved, including pre-Commit interrup
 **Evidence boundary:** owner approval does not prove atomic outbox creation, stable ID uniqueness, receiver inbox/deduplication, durable acknowledgement, ordered History cursor recovery, or crash safety. BLK-CH-G3-02 remains OPEN / CRITICAL until enforceable contracts and bounded feasibility evidence are produced and reviewed. G3 remains NOT MET. No implementation, schema/migration, API freeze, test execution, or gate transition is authorized.
 
 **Next action:** reconcile existing issues #19 and #20 against the approved package; map each acceptance obligation to existing work/evidence without creating duplicate issues; then define the smallest bounded feasibility/evidence package. Continue to Bundle C only after this reconciliation is recorded.
+
+## G3 Round 43 — Bundle B existing-issue reconciliation completed (2026-12-01)
+
+The approved Round 42 Bundle B package has been reconciled against existing issues; no duplicate issues were created.
+
+- **Issue #19 — Command & History lifecycle / publication recovery:** added the Round 42 binding policy decisions and clarified the remaining Command & History/Persistence technical evidence: enforceable lifecycle/edge contracts, receiver-side durable History acceptance/idempotency, acknowledgement and cursor persistence/reconstruction, revision-gap reconciliation, and bounded crash/recovery feasibility. Issue remains OPEN for technical evidence; owner-policy ambiguity is resolved.
+- **Issue #20 — Project Owner session/product policy:** recorded the explicit approval: confirmed Commit remains saved; live-session reads remain available while mutations and Undo/Redo are suspended during pending History; after restart reconcile obligations and begin a fresh empty History session; distinguish saved document from pending History/delivery; terminal no-save results have no History Publication. Issue remains OPEN only for technical reconciliation/evidence, not another owner decision.
+
+GitHub comments: #19 comment `7312367024`; #20 comment `7312368110`. No implementation, API/schema freeze or tests were authorized. BLK-CH-G3-02 remains OPEN / CRITICAL pending enforceable contracts and feasibility evidence.
+
+**Next action:** proceed to Bundle C (E6 asset lifecycle and E1–E7 inverse/replay crosswalk) using the already approved E6 and E1–E7 semantics; do not reopen Bundle B or create duplicate owner requests.
