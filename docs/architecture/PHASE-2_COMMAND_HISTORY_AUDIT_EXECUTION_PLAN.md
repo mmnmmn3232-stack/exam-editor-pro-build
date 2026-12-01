@@ -3112,3 +3112,42 @@ Approval confirms the policy/contract direction for E6 asset identity, integrity
 **Important limits:** approval is not proof of implementation, test execution, cross-store atomicity, crash recovery, production AssetId/reference accounting or working Undo/Redo. No API/payload/schema/storage design is frozen. No implementation, migration, test authoring/execution, CI/APK, device, PDF or print work is authorized.
 
 **Disposition:** Bundle C owner decision = APPROVED. BLK-CH-G3-04 remains OPEN pending engine-specific declarations, enforceable shared contracts and the bounded feasibility/evidence package in C6. G3 remains NOT MET. Continue with the consolidated remaining-blocker audit; do not create another owner-decision request for C1–C6.
+
+## G3 Round 46 — consolidated five-blocker audit after A/B/C approval (2026-12-01)
+
+**Audit basis:** controlling branch `phase-2-engine-map`; Rounds 35, 37, 40, 42–45; current issues #17–#20 and engine evidence requests #5–#11. This round supersedes earlier next-action text that still requested owner decisions for A/B/C. Those owner decisions are now settled. No new owner-policy question is being raised.
+
+### 46.1 Five-blocker disposition
+
+| Blocker | Owner-policy / design decision status | Remaining technical proof required | Gate |
+|---|---|---|---|
+| **BLK-CH-G3-01 — Persistence indeterminate commit** | Settled by approved operation identity/reconciliation rules and Bundle A (Rounds 35/40): Operation ID vs Candidate ID, immutable candidate retry identity, Persistence authority, no blind retry, authoritative reconciliation first. | Prove commit linearization and durable outcome record; authoritative post-restart lookup completeness/retention; distinguish committed, definitive non-commit and still-indeterminate outcomes including later revisions; show crash-window reconciliation by Operation ID without duplicate mutation. | OPEN / CRITICAL |
+| **BLK-CH-G3-02 — History publication recovery** | Settled by Bundle B (Rounds 42/43) and #20 policy response: separate Request Result Delivery and History Publication; independent stable IDs/retries; atomic obligation creation with Commit; receiver durable dedup before ack; ordered revision acceptance; sender persists ack before cursor advance; live-session mutation/Undo/Redo barrier; restart creates new empty History session after reconciliation. | Prove durable outbox/inbox semantics and atomic Commit boundary; receiver-side dedup and durable acceptance; durable acknowledgements and ordered History cursor recovery; independent retries and full interruption/crash matrix; prove no delivery retry re-executes Commit. | OPEN / CRITICAL |
+| **BLK-CH-G3-03 — Core exact-candidate admission receipt** | Design direction in DAC-DC-001 is established: Core alone admits the exact immutable candidate; receipt is correlated to operation, candidate/fingerprint and expected base revision; Persistence verifies at commit. | Define and enforce canonical fingerprint/canonicalization context, receipt authenticity and exact-candidate binding; prevent candidate mutation/TOCTOU or receipt reuse; verify base revision at commit; demonstrate no bypass path and rejection of stale/mismatched receipt. | OPEN |
+| **BLK-CH-G3-04 — E6 lifecycle and E1–E7 inverse/replay** | Owner decisions E1–E7/E6 and Bundle C C1–C6 approved (Rounds 28–45). Engine semantics are not waiting on seven human signatures; the approved declarations are the project baseline. | Prove AssetId issuance/no reassignment, exact-byte integrity, normalized reference accounting, cross-store stage/commit/finalize/recovery/GC, History-aware retention; complete source/specification-to-acceptance crosswalk; bounded positive/negative inverse/replay and compound atomicity evidence across E1–E7. | OPEN |
+| **BLK-CH-G3-05 — retry/rebase/idempotency** | Settled by Rounds 35/40 and Bundle A: same Operation ID + Candidate ID only for exact unchanged retry; changed candidate/base/admission context gets new identities; BLOCKED is non-final; NOT_COMMITTED retry is conditional; COMMIT_INDETERMINATE requires reconciliation; revision conflict requires reload/rebase. | Prove offline Operation ID issuer uniqueness/collision handling; immutable candidate identity/fingerprint; duplicate-request and duplicate-delivery matrix; definitive non-commit eligibility; revision-conflict rebase and later-writer behavior; no duplicate side effects under replay. | OPEN / CRITICAL |
+
+### 46.2 Cross-check against current evidence sources
+
+- Issues #17 (Persistence) and #18 (Document Core) remain OPEN with no new technical response in the reviewed issue state.
+- Issue #19 remains OPEN for technical evidence only. Its Round 42 comment records Bundle B owner decisions; no new outbox/inbox or recovery proof is present in the reviewed comments.
+- Issue #20 remains OPEN for technical reconciliation only. Its comment records that the owner-policy question is resolved; do not reopen it as a policy request.
+- Engine evidence requests #5–#11 remain OPEN and unassigned; each reviewed issue contains the supplemental inverse/replay evidence request, not a new engine-owner declaration or runtime proof. This is an evidence intake status, not a requirement to wait for seven people. Use the approved E1–E7 owner-decision baseline and collect source-backed acceptance evidence.
+- No new test execution, production conformance evidence, CI/APK result, or verified source change was supplied by this audit. Previously recorded source findings remain bounded to the scans and commits documented in their original rounds; this round does not claim a fresh whole-repository scan.
+
+### 46.3 What is actually settled vs what blocks G3
+
+**Settled:** all A/B/C Project Owner decisions; operation/candidate identity policy; retry/rebase policy; independent post-commit delivery obligations; live-session and restart History behavior; E6 asset lifecycle direction; E1–E7 semantic inverse/replay design baseline.
+
+**Still blocking:** enforceable Core/Persistence/Command & History/E6 contracts and evidence of durability, identity binding, recovery, idempotency, reference integrity and atomic inverse/replay. No blocker is closed merely because its policy is approved.
+
+### 46.4 Shortest defensible closure path
+
+1. **One combined contract/evidence matrix for -01/-03/-05:** operation state × Core receipt state × Persistence authoritative outcome × base revision; state every allowed/forbidden retry and cursor effect. This avoids separate overlapping rounds.
+2. **One combined recovery matrix for -02:** atomic creation of the two obligations, receiver dedup/ack, ordered History cursor, restart and all interruption points.
+3. **One bounded Bundle C conformance package for -04:** asset lifecycle + E1–E7 inverse/replay crosswalk + representative cross-engine compound cases, with positive/negative and fault-injection evidence.
+4. Reconcile each package against existing issues #17–#20 and #5–#11, record evidence references, then perform a single G3 exit audit. Do not create duplicate issues or repeat owner approvals.
+
+**Gate:** all five blockers remain OPEN; G3 remains PARTIAL / IN PROGRESS — NOT MET. CS01-L1-002 and CS01-L1-004 remain PARTIAL/BLOCKED; CS01-L1-005 remains BLOCKED until their mapped evidence is accepted. Document Core and Persistence remain OPEN; Command & History implementation remains PHASE HOLD; G4/G6 not started.
+
+**Authority boundary:** this is an audit and sequencing decision only. No API/payload/schema/storage freeze, implementation, migration, test authoring/execution, CI/APK, device, PDF or print work is authorized.
