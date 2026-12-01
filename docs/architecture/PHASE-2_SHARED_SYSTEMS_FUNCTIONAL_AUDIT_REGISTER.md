@@ -1133,7 +1133,7 @@ A bounded owner-question/evidence package has been prepared in the Command & His
 
 The package asks for authoritative lookup keys, commit durability point, idempotent retry rules, process-crash reconciliation, exact revision read-back, history publication/deduplication behavior, session disposition and owner-approved user-visible outcomes. It also defines the required failure-injection evidence without executing tests or selecting an implementation mechanism.
 
-**Administrative state:** PREPARED — NOT ISSUED. No external message/issue was sent; no deadline, named individual or owner commitment was inferred.
+**Administrative state:** The prepared questions are tracked in GitHub Issues #17–#20. All four are OPEN and unassigned. No external message was sent; no owner response, deadline, named individual or owner commitment is inferred.
 
 **Gate status:** G3 remains PARTIAL / IN PROGRESS; BLK-CH-G3-01 and 02 remain OPEN. No requirement status is upgraded. Command & History remains PHASE HOLD.
 
@@ -1151,4 +1151,6 @@ Following explicit project-owner authorization, four separate GitHub Issues were
 All four are OPEN and unassigned. They are review-ready tracking records, not evidence of owner notification, response, approval, or technical resolution. No external messages, deadlines, milestones, or assignees were created.
 
 **Gate effect:** G3 remains PARTIAL / IN PROGRESS; BLK-CH-G3-01 and BLK-CH-G3-02 remain OPEN and critical. No CS-01 requirement is upgraded to Present/Verified. Document Core and Persistence remain OPEN; Command & History remains PHASE HOLD. Owner answers and technical evidence may be supplied during the full implementation/verification stage; issue creation alone does not satisfy any closure condition.
+
+**Next bounded review:** continue with G3 evidence triage for BLK-CH-G3-03 (exact candidate/receipt binding), BLK-CH-G3-04 (E6 asset lifecycle and compound side effects), and BLK-CH-G3-05 (retry/rebase/idempotency), using existing owner contracts and source evidence only. Separate binding guarantees from proposals and missing evidence. No API/schema design, implementation, test execution or additional owner requests are authorized by this review step.
 
