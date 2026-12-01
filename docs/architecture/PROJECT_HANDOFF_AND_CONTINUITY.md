@@ -1037,3 +1037,22 @@ Round 6 translated the E1–E7 inverse/replay gaps into bounded owner declaratio
 **Status unchanged:** BLK-CH-G3-04 OPEN; CS01-L1-004 PARTIAL; G3 IN PROGRESS; G3-01/02 critical OPEN; G3-03/05 OPEN; Document Core and Persistence OPEN; Command & History PHASE HOLD. No requirement is Present/Verified.
 
 **Next bounded action:** prepare a traceable response/evidence worksheet against each engine checklist, then reconcile received declarations with existing test definitions and cross-engine atomicity. Do not interpret a blank declaration as owner approval or infer implementation details.
+
+
+---
+
+## G3 Round 7 continuity checkpoint — traceable engine evidence worksheet (2026-12-01)
+
+Round 7 created and linked `PHASE-2_G3_ENGINE_INVERSE_REPLAY_EVIDENCE_WORKSHEET.md`. It provides 56 engine-by-declaration dispositions across E1–E7, exact reviewed source section/line references, mapped acceptance-test IDs and their limits, five cross-engine compound scenarios, a shared-system authority boundary, and a blank owner-response ledger.
+
+**Key result:** the engine specifications contain uneven levels of semantic Undo/Redo intent. E5 gives the strongest source/relationship/teacher-intent restoration outcome but leaves executable inverse/replay mechanics and grouping open. E7-L2-T12 specifies atomic restoration of question content, order, marks and image relations but does not define an identity-safe inverse/replay implementation. E1/E2 have general Undo/Redo acceptance targets without operation-specific inverse/replay semantics; E3/E4 similarly lack domain inverse/replay mechanics. E6 defines AssetId/byte-retention safety but is not the owner of the referencing engine's semantic inverse; reference accounting and compensation remain open.
+
+All E1–E7 owner declarations remain NOT RECEIVED. Test definitions are not execution evidence. No cross-engine scenario is closed.
+
+**Status unchanged:** G3 PARTIAL / IN PROGRESS; G2 CLOSED for L1 ownership/architecture only; BLK-CH-G3-04 OPEN; CS01-L1-004 PARTIAL; G3-01/02 critical OPEN; G3-03/05 OPEN; Document Core and Persistence OPEN; Command & History PHASE HOLD; no requirement Present/Verified.
+
+Issues #17–#20 were rechecked on 2026-12-01 and remain OPEN / UNASSIGNED. No external owner notification, response or approval is claimed.
+
+No API/schema/payload format, persistence model, cursor behavior, implementation, migration, tests, CI/build/APK, device, PDF or print work was selected or performed.
+
+**Next bounded action:** obtain the seven actual owner declarations and reconcile them against the worksheet, acceptance definitions and cross-engine atomicity requirements before proposing any contract or test work.
