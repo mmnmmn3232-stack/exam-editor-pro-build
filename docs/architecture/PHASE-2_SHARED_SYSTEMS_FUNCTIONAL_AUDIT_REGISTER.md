@@ -1656,3 +1656,30 @@ To avoid five repetitive blocker rounds, use three integrated bundles:
 **Gate status:** all five blockers remain open. G3 remains PARTIAL / IN PROGRESS — NOT MET; Document Core/Persistence OPEN; Command & History PHASE HOLD; G4/G6 not started. No formal requirement is upgraded to Present/Verified. No implementation, schema/migration, API freeze, test execution, CI/APK or device/output work is authorized by this audit.
 
 **Next action:** Bundle A first, as the prerequisite exact-candidate admission and durable commit boundary. Then consolidate B and C against that contract without reopening Round 37 or E1–E7 decisions.
+
+
+## G3 Round 39 — Bundle A contract draft and remaining technical questions (2026-12-01)
+
+**Status:** Bundle A (BLK-CH-G3-01/-03/-05) has been consolidated into a technology-neutral draft based on the Project Owner-approved identity/retry/receipt/atomic-commit decisions and the existing DAC-DC-001 design baseline. This is not an API/payload/schema freeze or implementation authorization.
+
+### Contract spine
+
+1. Gateway-issued opaque Operation ID per logical mutation; opaque Candidate ID per immutable candidate; both at least 128 bits random entropy, offline-capable and independent of content fingerprint.
+2. Core-derived canonical fingerprint under `exam-document-c14n-v1` / RFC 8785 / SHA-256; Core-issued exact-candidate receipt bound to document, operation, candidate, schema, expected base revision and validator/policy context.
+3. Persistence-owned `DocumentRevision=(generationId, sequence)`; compare expected revision and write atomically. Create proves identity absence and starts a fresh generation; delete/recreate starts a new generation.
+4. Persistence resolves an existing Operation ID before a write: same candidate returns/reconciles the existing operation; different candidate under the same Operation ID is rejected. A proven Commit returns its original result/revision even after later writers.
+5. One successful transaction contains accepted document state, new revision, operation result, receipt consumption and both durable delivery intents. Rollback leaves none of these effects.
+6. BLOCKED resumes only the unchanged candidate/context; REJECTED is final; eligible definitive NOT_COMMITTED can retry with same identities and unconsumed receipt; REVISION_CONFLICT requires rebase and new identities/admission; COMMIT_INDETERMINATE requires authoritative reconciliation and forbids blind retry.
+7. Absence of an operation record is not proof of non-commit unless Persistence establishes complete recovery/ledger coverage for the transaction. Current document revision alone cannot disprove an earlier committed operation.
+
+### Feasibility cases defined, not executed
+
+Same-ID duplicate delivery; same-ID/different-candidate rejection; receipt mismatch and single-use; rollback atomicity; two writers with same expected revision; crash before/during/after Commit; operation lookup after later writes; incomplete-ledger indeterminate result; all four producer routes through Core; create/update/delete-recreate generation protection.
+
+### Technical items still unresolved
+
+- Operation-ledger completeness, recovery and retention/compaction guarantee.
+- How terminal non-commit outcomes are durably returned: proposed handling is a Request Result Delivery intent without History Publication; BLOCKED, INDETERMINATE and retryable NOT_COMMITTED remain non-final/queryable. This must be reconciled with Bundle B's receiver contract.
+- Concrete Persistence transaction/linearization proof, to be established by the implementation design and bounded feasibility evidence without assuming SQLite semantics.
+
+**Disposition:** BLK-CH-G3-01/-03/-05 remain OPEN / CRITICAL pending closure of the technical items and feasibility evidence. No production source or tests changed/run. Bundle B and C remain queued behind this admission/commit contract.
