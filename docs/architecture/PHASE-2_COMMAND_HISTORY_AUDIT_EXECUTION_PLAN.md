@@ -1553,3 +1553,21 @@ This section prepares the owner-facing questions required to resolve BLK-CH-G3-0
 - Persistence owns durable commit/reconciliation; Core owns admission receipt semantics; CH owns command/history lifecycle; project owner decides product/session policy where required.
 - Answers must be revision-bound, identify the accountable owner, distinguish binding contract from recommendation, and state what evidence remains unexecuted.
 - Requests remain PREPARED — NOT ISSUED. G3 cannot close until both critical blockers have a technically coherent, owner-accepted disposition and the remaining L1 contract outcomes are resolved or explicitly blocked.
+
+---
+
+### G3 Round 3 follow-up — owner clarification Issues created (2026-12-01)
+
+The four owner-facing clarification requests prepared above have now been created as separate OPEN GitHub Issues, following explicit project-owner authorization in the conversation. They are review-ready records; this does not mean that owners have been contacted, have responded, or have accepted any proposal.
+
+| Issue | Responsibility boundary | Status |
+|---|---|---|
+| [#17 — Persistence: COMMIT_INDETERMINATE reconciliation](https://github.com/mmnmmn3232-stack/exam-editor-pro-build/issues/17) | Durable lookup/reconciliation, commit durability point, idempotency, exact committed revision proof | OPEN; unassigned |
+| [#18 — Document Core: admission receipt and exact-candidate binding](https://github.com/mmnmmn3232-stack/exam-editor-pro-build/issues/18) | Immutable candidate identity/fingerprint/revision claims and receipt validity/duplicate semantics | OPEN; unassigned |
+| [#19 — Command & History: unresolved-command lifecycle and post-commit History publication](https://github.com/mmnmmn3232-stack/exam-editor-pro-build/issues/19) | Stable operation identity, indeterminate lifecycle, History publication/deduplication, session behavior | OPEN; unassigned |
+| [#20 — Project Owner: session/product policy after committed document but unavailable History](https://github.com/mmnmmn3232-stack/exam-editor-pro-build/issues/20) | User-visible/session policy, to be decided only after technical options and evidence are available | OPEN; unassigned |
+
+**Administrative boundary:** no individual or team was assigned; no deadline, milestone, or labels were added; no external email, chat, or other message was sent. Issue creation is not equivalent to notifying or obtaining a response from an accountable owner. The issues preserve the prepared questions and evidence criteria and may be answered during the full implementation/verification work when the relevant evidence exists.
+
+**Gate/status:** G3 remains PARTIAL / IN PROGRESS. BLK-CH-G3-01 and BLK-CH-G3-02 remain OPEN and critical. No requirement is upgraded to Present/Verified. No owner decision, technical contract, implementation authorization, or test result is inferred. Command & History remains PHASE HOLD; Document Core and Persistence remain OPEN.
+
