@@ -360,3 +360,15 @@ Live recheck of GitHub Issues #5–#11 and #16 confirms no actual owner/delegate
 Issues #17–#20 were re-fetched and remain OPEN with zero comments and no recorded owner response/assignee/due date. They cover Persistence commit-indeterminate proof, Core receipt/exact-candidate binding, CH post-commit history-publication recovery, and Project Owner policy for unavailable History after document commit.
 
 These issue states do not resolve BLK-CH-G3-01…05. E1–E7 owner declarations remain 0/7. No gate or evidence status is upgraded.
+
+
+---
+
+## G3 Round 17 — exact-candidate evidence adjudication
+
+BLK-CH-G3-03 is now adjudicated at three evidence levels:
+- **Binding:** DC-ADM-001 mandates sole Core admission, exact-candidate binding, immutability/isolation, and commit-time protection against TOCTOU.
+- **Approved design only:** DAC-DC-001 v0.1 supplies conceptual candidate snapshot/identity, base revision, Core-derived fingerprint, Admission Receipt, and Persistence verification obligations. It is approved for continued design, not implementation.
+- **Open/unimplemented:** canonicalization/fingerprint algorithm, concrete receipt/capability, revision/CAS transaction mechanism, indeterminate-commit proof, history-publication recovery, and production no-bypass enforcement.
+
+Current source still exposes raw ExamDocument save with replace semantics; no receipt/revision verifier is evidenced. BLK-CH-G3-03 therefore remains OPEN at enforceable contract and implementation-evidence level. No gate or requirement is upgraded.
