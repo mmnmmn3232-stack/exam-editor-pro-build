@@ -6933,3 +6933,133 @@ This is a preliminary allocation for execution planning. It does not mark any le
 **Next bounded action:** draft the logical canonical envelope and version-domain crosswalk from M2-A/M2-B, then reconcile the draft against DAC-01/02 and DIR-DC-001 before proposing any physical representation or unknown-version policy.
 
 **Change boundary:** documentation-only. Static source review and register update; no implementation or verification execution.
+
+
+## 28.9 Package 2 — Logical document envelope and version-domain crosswalk, Round 2 (2026-12-01)
+
+**Round objective:** Draft the logical canonical document envelope and distinguish every version/revision domain used by Document Core, Persistence and owner engines. Reconcile the draft against the approved DAC-01, DAC-02 and DIR-DC-001 decisions. This is a conceptual contract draft only: it is not a physical JSON schema, database schema, Dart API, migration plan or implementation authorization.
+
+### A. Controlling decisions rechecked
+
+The following source documents were re-read on branch `phase-2-engine-map`:
+
+| Authority | Current status | Binding consequence for this round |
+|---|---|---|
+| DAC-DC-001 §OPEN-DAC-01 / DAC-01 | RESOLVED AT DESIGN LEVEL; owner-approved | Use the dedicated versioned canonical representation `exam-document-c14n-v1`, RFC 8785 JSON Canonicalization Scheme, and SHA-256 over the exact trusted canonical UTF-8 bytes. The field mapping and product constraints sit above RFC 8785. Do not hash the current nested `toMap()/jsonEncode()` storage output as a substitute. |
+| DAC-DC-001 §OPEN-DAC-02 / DAC-02 | RESOLVED AT DESIGN LEVEL; owner-approved | Persistence owns `DocumentRevision = (generationId, sequence)`, assignment and durable concurrency. Core may bind the expected base revision into the admission context/receipt; it must not mint or advance it. Commit-time comparison and write are atomic. |
+| DIR-DC-001 §§2, 4, 14 | APPROVED — DESIGN BASELINE | Preserve the approved ownership graph: Core owns Document and Page identity/order; E7 owns document-scoped Question/Part/content semantics and semantic order; E6 owns assets and normalized asset-reference records; E1/Page Flow own placements, fragments and pagination/reflow. IDs are opaque and issued by their owning authorities. |
+| DC-ADM-001 / DAC candidate boundary | OWNER-APPROVED DESIGN PRINCIPLE | Candidate snapshot is isolated and exact; admission is distinct from durable commit; the receipt binds the admitted candidate and context; Persistence commits only that exact candidate. |
+
+**Source-version note:** DAC-DC-001 §5.1 contains earlier pre-resolution wording that canonicalization rules and fingerprint algorithm remain open. That wording is superseded by the later resolved decision in §§OPEN-DAC-01 and its disposition. This round follows the resolved decision and does not reopen it.
+
+### B. Logical envelope — conceptual draft M2-A
+
+The envelope below names logical responsibilities and boundaries. It deliberately does not prescribe JSON key spelling, nesting, nullability, database columns, class names, or a physical serialization layout.
+
+| Logical component | Required meaning | Authority / ownership | Boundary |
+|---|---|---|---|
+| Format identity | Identifies the kind/family of canonical document representation so unrelated JSON payloads cannot be mistaken for this document format | Document Core contract | Stable format discriminator; not a version number |
+| Document schema identity/version | Identifies the document structural contract used to interpret the document envelope and its Core-owned structure | Document Core | Independent from SQLite DB version, canonicalization identifier, owner payload versions and Persistence revision |
+| Document identity | Stable opaque identity of the document record | Core identity contract; issuer under approved DIR | Application-wide uniqueness; not derived from title, filename, page index or content |
+| Document metadata | Persisted descriptive document properties, with explicit ownership and defined inclusion in the canonical field inventory | Core for Core-owned metadata; domain owners for their fields | Metadata edits change the candidate content/fingerprint where those fields are canonical persisted state; they do not mint a new Document ID |
+| Ordered Page collection | Stable Page identities and explicit Core-owned Page order | Document Core | Page identity/order is independent of visual coordinates and array-position identity |
+| Semantic content graph | Document-scoped Questions, Parts/child relations, content blocks, semantic membership and explicit semantic order | E7 | Questions are not children owned by Pages; their identities/order survive page transfer and reflow |
+| Owner-typed payloads | Typed domain payloads with an explicit owner and declared payload contract/version | E1–E7 respective owners | Core coordinates envelope and graph integrity; it does not absorb or redefine owner semantics |
+| Asset references | References to E6-owned AssetIds and normalized owner-to-asset relationships | E6 | No duplicate Core asset registry; asset bytes, lifecycle and registry remain E6-owned |
+| Layout/placement projection | Page-bound placements and visual fragments that refer to semantic owners | E1 / Page Flow | Layout is not semantic identity; fragment regeneration must not replace Question/Part/Block identity |
+| Compatibility/provenance context | Where applicable, source format/version, source identity, operation kind/ID, timestamp and mapping/compatibility version | Core coordinates; Persistence and domain owners supply their facts | Provenance is traceability metadata, not proof of source authenticity and not a substitute for identity or revision |
+| Canonicalization descriptor | Identifies the canonical representation rules used to derive the fingerprint | DAC-01 / trusted Core boundary | `exam-document-c14n-v1` is a canonicalization identifier, not the document schema version |
+| Admission candidate context | Candidate/attempt identity, source kind, validation context and expected base revision/create expectation | Document Core coordinates; Persistence owns revision | Bound to the candidate/receipt; not a substitute for Document identity or durable revision |
+
+#### B.1 Canonical content boundary
+
+For design purposes, the canonical document candidate comprises the complete persisted document state covered by the DAC-01 canonical field inventory: Core-owned document identity/metadata and Pages, E7 semantic content, owner-typed persisted payloads, required cross-owner references, and persisted layout/placement data where those are part of the saved candidate.
+
+The following are not interchangeable with that content:
+
+- The SQLite database version is a database migration domain.
+- The Persistence revision is a durable concurrency token. The expected base revision is bound to admission/receipt and checked atomically at commit; Persistence assigns the resulting revision.
+- Candidate/attempt ID identifies one admission attempt, not the durable Document.
+- Validator, manifest and policy versions identify the validation context, not the document schema.
+- Canonicalization ID identifies the byte-generation contract, not the document's structural schema.
+
+Whether each proposed metadata/provenance field is persisted inside the canonical document payload or carried in a surrounding operation/receipt context requires the relevant owner declaration and final DAC field inventory. This round does not silently include or exclude disputed fields.
+
+#### B.2 Identity and ordering constraints inherited from DIR-DC-001
+
+1. Document ID is application-wide; Page IDs are unique within the owning Document.
+2. Question, Part and Content Block IDs are E7-owned and unique within the owning Document.
+3. E6 AssetIds and E1/Page Flow placement/fragment IDs remain in their respective owner namespaces.
+4. Explicit Page, Question, Part/child-question and heterogeneous content-block order is semantic persisted state, independent of coordinates, page assignment, fragment index and displayed numbering.
+5. Page placements/fragments refer to semantic owners; they do not become semantic owners.
+6. No ID or semantic order is derived from filenames, labels, page/array positions, coordinates, displayed numbering or fragment indices.
+7. Copy/import/duplicate identity remapping and restore preservation follow DIR-DC-001 §14; ambiguous legacy relationships are preserved for review or explicitly rejected/quarantined, never guessed.
+
+### C. Version-domain crosswalk — conceptual draft M2-B
+
+| Domain | What it versions | Authority | Changes when | Must not be confused with |
+|---|---|---|---|---|
+| SQLite database version | Physical database structure and DB migration state | Persistence | A database-level schema migration is introduced | Document schema version or canonicalization version |
+| Document schema version | Logical document envelope/structural contract | Document Core | A document-format structural contract changes incompatibly or requires a new supported interpretation | SQLite version, payload version, canonicalization ID or revision |
+| Canonicalization identifier/version | Exact canonical representation and byte-generation rules used for fingerprinting | DAC-01 / trusted Core | Canonical field mapping/normalization/encoding contract changes under explicit version governance | Document schema version; a schema change does not automatically imply a canonicalization change, and vice versa |
+| Owner payload version | Structure and interpretation of a typed E1–E7 payload | Respective E1–E7 owner | That owner's payload contract evolves | Document schema version; one document may contain several independently versioned owner payloads |
+| Validator version | Implementation/contract version of a validator producing an attestation | Validator owner | Validator behavior or contract changes | Payload version or document schema version |
+| Validation policy / applicability-manifest version | Ruleset, severity policy and required owner-validator applicability set used for admission | Core governance with owner declarations | Admission policy or owner applicability declaration changes | Schema version or validator implementation version |
+| DocumentRevision generationId | Durable document-record generation identity | Persistence | First durable creation and any delete/recreate generation boundary | Document ID; generation is not a new semantic document identity |
+| DocumentRevision sequence | Monotonic successful replacement count within one generation | Persistence | Each successful replacement/commit | Schema migration count, candidate ID or editor revision |
+| Candidate / admission-attempt identity | One exact candidate evaluation attempt | Producer proposes; Core validates/records | Each distinct candidate/admission attempt | Durable Document ID or Persistence revision |
+| Backup/container format version (if present) | Outer backup package/container encoding and manifest | Backup/restore contract owner to declare | Backup container contract evolves | Embedded document schema version or SQLite DB version |
+
+**Current source baseline (not a target design):** `ExamDocument.schemaVersion` defaults to 1; SQLite database version is 2. The document schema value is currently persisted in a row column while nested `document_json` contains pages and sheet settings. These observed locations do not establish the final envelope representation. No claim is made that backup/container, owner payload, validator or manifest versions are currently implemented.
+
+#### C.1 Required version rules
+
+- Every version value must have one named domain, one authority and one defined compatibility meaning.
+- A value from one domain must never be copied into another domain as a shortcut.
+- A database migration does not by itself upgrade a document schema version.
+- A document schema upgrade does not by itself change the SQLite database version.
+- A canonicalization change requires an explicit canonicalization identifier/version transition; old receipts cannot be reinterpreted under new canonicalization rules.
+- Owner payload evolution is declared and adapted by the payload owner; Core validates the declared envelope/version boundary without inventing owner semantics.
+- Validator and manifest versions are bound to the admission context/receipt so a result cannot be silently reused under a different validation contract.
+- Persistence alone assigns/advances `(generationId, sequence)`; Core binds the expected revision and exact candidate context but never assigns the committed revision.
+- A create operation has no expected existing base revision; an update/replace operation must bind the expected persisted revision. The exact request/receipt representation remains a DAC/Persistence interface detail.
+
+### D. Reconciliation and disposition
+
+| Decision / requirement | Draft reconciliation | Status |
+|---|---|---|
+| DAC-01 canonicalization | Envelope carries/identifies the canonicalization contract; canonical bytes are generated from the dedicated canonical representation under `exam-document-c14n-v1`, RFC 8785 and SHA-256. Do not hash arbitrary storage JSON. | ALIGNED — design only |
+| DAC-02 revision ownership | Revision is Persistence-owned and separate from document content/schema. Core binds expected base revision/create expectation to admission; Persistence performs atomic compare-and-swap and returns the new revision. | ALIGNED — design only |
+| DIR Document/Page identity | Stable Core-owned IDs; Page order explicit and independent from page geometry/index. | ALIGNED — design only |
+| DIR semantic graph | E7-owned document-scoped Question/Part/Block graph and semantic order; Questions are not nested under Pages as semantic children. | ALIGNED — design only |
+| DIR assets | E6 remains sole owner of AssetIds, asset lifecycle and normalized asset-reference records. | ALIGNED — design only |
+| DIR layout | E1/Page Flow own placements/fragments and pagination/reflow; these refer to semantic owners and cannot replace semantic identity. | ALIGNED — design only |
+| DAC admission boundary | Candidate snapshot, candidate identity, validator context and receipt are admission concepts; admission is not durable commit. Persistence commits only the exact admitted candidate. | ALIGNED at logical boundary; Package 1 technical integration remains OPEN |
+| Unknown fields / unsupported versions | No policy is selected in this round. Do not infer preservation, dropping, defaulting or forward compatibility from current permissive deserialization. | DEFERRED to M2-D and owner declarations |
+| Physical representation | No JSON shape, DB columns, Dart classes, ID encoding or API signature selected. | NOT AUTHORIZED / NOT SELECTED |
+
+### E. Gaps and dependencies exposed
+
+1. **DAC field inventory dependency:** the final canonical field inventory must enumerate every persisted field/reference and explicitly resolve the boundary for provenance/compatibility metadata. The logical envelope above is not itself that inventory.
+2. **Persistence interface dependency:** the exact receipt binding and atomic revision comparison/commit handshake remain Package 1 deliverables. The crosswalk does not define a transaction or storage schema.
+3. **Owner declaration dependency:** E1–E7 must declare their payload type identities, payload versions, canonical inclusion, reference semantics and owner migration/validation responsibilities. No owner payload version is invented here.
+4. **Page Flow/E1 dependency:** the exact placement/fragment-to-semantic-owner reference contract remains to be reconciled with the approved graph.
+5. **Backup format dependency:** the existence and authority of an outer backup/container version must be confirmed from the backup/restore contract; it must not be assumed equal to document schema version.
+6. **Legacy support dependency:** supported historical document versions and any adapter chain remain unselected until authentic provenance-backed DB/document/backup samples and owner compatibility declarations are inventoried.
+7. **Stale wording cleanup:** DAC-DC-001 §5.1's pre-resolution statement that canonicalization/fingerprint choices remain open conflicts with its later resolved OPEN-DAC-01 disposition. The later decision is controlling; a separate documentation cleanup may be needed to remove ambiguity, without changing the approved policy.
+
+### F. Round 2 disposition
+
+**Completed:** logical envelope draft M2-A; version-domain crosswalk M2-B; reconciliation against DAC-01, DAC-02 and DIR-DC-001; explicit separation of document content, canonicalization identity, admission candidate context and Persistence revision.
+
+**Not completed:** final canonical field inventory; owner payload declarations; physical representation; unknown-field/unsupported-version policy; supported historical version range; adapter chain; Persistence receipt/commit integration; implementation or evidence.
+
+**Package 2 status:** IN PROGRESS. M2-A and M2-B have a reviewable logical draft, not an approved physical schema or implementation contract. M2-C remains dependent on the final field inventory and DAC candidate boundary. M2-D/M2-E remain deferred as recorded in §28.8.
+
+**Package 1 dependency:** remains IN PROGRESS and open. No admission receipt, manifest, validator, asset hand-off or Persistence commit integration is declared complete by this round.
+
+**Document Core status unchanged:** OPEN; L1 NOT MET; L2 NOT MET; L3 NOT ASSESSABLE AS APPROVED SCOPE; C-L2-A…E remain OPEN. No tests were executed. No application code, schema, migration, CI, build, APK, runtime, backup/restore, device, PDF or print operation was changed or executed.
+
+**Change boundary:** documentation-only. No physical schema was selected; `schema v1` was not changed; no code, tests or migration were run.
+
+**Next bounded action:** review the logical envelope and crosswalk for owner-boundary conflicts, then prepare the M2-A canonical field-inventory worksheet from the inspected source and approved ownership map. Do not decide unknown-field behavior or migration support until M2-D/M2-E prerequisites are available.
