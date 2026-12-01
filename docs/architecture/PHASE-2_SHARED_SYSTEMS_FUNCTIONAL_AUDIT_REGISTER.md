@@ -1199,3 +1199,24 @@ Cross-engine declaration is also required for actions spanning E1/E2/E3/E4/E5/E6
 **Evidence discipline:** These are requested declaration contents, not received owner answers, approved contracts, implementation proof or executed tests. No issue was created or assigned in this round; no external owner notification is claimed.
 
 **Disposition:** BLK-CH-G3-04 OPEN; CS01-L1-004 PARTIAL; no requirement upgraded to Present/Verified; G3 remains IN PROGRESS. No implementation, schema/API change, migration or test execution.
+
+
+---
+
+## G3 Round 7 — engine inverse/replay evidence reconciliation (2026-12-01)
+
+The detailed traceable matrix is maintained in [PHASE-2_G3_ENGINE_INVERSE_REPLAY_EVIDENCE_WORKSHEET.md](PHASE-2_G3_ENGINE_INVERSE_REPLAY_EVIDENCE_WORKSHEET.md).
+
+| Engine | Current evidence disposition | Owner declaration |
+|---|---|---|
+| E1 | Preview/commit/cancel and basic transform acceptance specified; semantic inverse/replay missing | NOT RECEIVED |
+| E2 | Editing source/format and Undo/Redo acceptance specified; range/anchor inverse and deterministic replay missing | NOT RECEIVED |
+| E3 | AST/matrix source capability specified; semantic inverse/replay and stable node identity missing | NOT RECEIVED |
+| E4 | Dynamic graph/constraint scope and broad test families specified; graph-aware inverse/replay missing | NOT RECEIVED |
+| E5 | Required restoration outcome and compound unit specified; mechanics/grouping partial | NOT RECEIVED |
+| E6 | AssetId/byte-retention safety specified; reference accounting and cross-store compensation partial; semantic document inverse belongs to referencing engine | NOT RECEIVED |
+| E7 | Atomic question Undo/Redo outcome specified by E7-L2-T12; identity-safe mechanics and compound cross-engine replay partial | NOT RECEIVED |
+
+Cross-engine E1-hosted object, E7+E2+E6, E5+E2+E7, E4/E3+E7, and E6 replacement/removal scenarios remain PARTIAL; none is closed. Test IDs are mapped as specification evidence only and are not promoted to authored/executed status.
+
+**No status change:** BLK-CH-G3-04 OPEN; CS01-L1-004 PARTIAL; G3 IN PROGRESS; no requirement Present/Verified. Document Core and Persistence remain OPEN; Command & History remains PHASE HOLD. Issues #17–#20 remain OPEN/UNASSIGNED. No implementation, API/schema, migration, test execution or runtime/output validation occurred.
