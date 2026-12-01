@@ -1252,3 +1252,15 @@ The five G3 blockers remain unresolved; E1–E7 owner declarations remain 0/7. T
 **Disposition:** BLK-CH-G3-01/-02/-05 OPEN / CRITICAL; BLK-CH-G3-03/-04 OPEN; G3 PARTIAL / IN PROGRESS; CS01-L1-004 PARTIAL; CS01-L1-005 BLOCKED; Document Core/Persistence OPEN; Command & History implementation PHASE HOLD; no G4.
 
 **Next action:** focused source-evidence pass on Persistence's actual revision, transaction, commit-result, journal and recovery primitives plus the current write paths, to determine what exists and what is absent within inspected scope. No new mechanism, API/schema, code, migration, tests, CI/APK, device, PDF or print work is authorized.
+
+---
+
+## Continuity checkpoint — G3 Round 19 (2026-12-01)
+
+**Completed:** bounded static scan of all 19 production Dart files under `lib/` for Persistence commit/revision/recovery/idempotency capabilities, plus detailed inspection of database, creation, editor, legacy-import and backup-restore routes and the authored database integration test.
+
+**Finding:** current Persistence is SQLite schema v2 with basic CRUD and one grade-column migration. Raw `save(ExamDocument)` uses replace semantics and exposes no receipt/revision/operation result. No explicit application transaction/batch, CAS, durable operation identity/idempotency ledger, journal/outbox, commit lookup or recovery primitive was found in the inspected production scope. Backup restore writes files before individual document saves without an evidenced compensation path. The authored database test covers CRUD/save-reopen/replace/delete only; it was not run.
+
+**Blocker disposition:** no current production capability resolves BLK-CH-G3-01/-02/-05; all remain OPEN / CRITICAL. BLK-CH-G3-03/-04 remain OPEN; G3 PARTIAL / IN PROGRESS; CS01-L1-004 PARTIAL; CS01-L1-005 BLOCKED; Document Core/Persistence OPEN; Command & History implementation PHASE HOLD; no G4.
+
+**Next action:** reconcile all five G3 blockers against the formal G3 exit conditions and the owner-request register; determine whether any bounded audit item can close independently or whether the critical cross-owner contracts keep G3 blocked. Do not design or implement a substitute recovery mechanism.
