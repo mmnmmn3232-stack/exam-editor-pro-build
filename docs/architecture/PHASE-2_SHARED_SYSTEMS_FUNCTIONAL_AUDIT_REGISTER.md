@@ -1767,3 +1767,11 @@ A consolidated, technology-neutral transition matrix has been drafted in the Com
 This resolves the remaining owner review of that combined state-machine direction. It does not upgrade any technical requirement to Present/Verified and does not close any blocker.
 
 **Current gate:** BLK-CH-G3-01/-03/-05 remain OPEN pending enforceable contracts and evidence; BLK-CH-G3-02/-04 remain OPEN as separate evidence clusters; G3 remains PARTIAL / IN PROGRESS — NOT MET. No implementation, API/schema freeze, test execution, CI/APK or production change is authorized.
+
+## G3 Round 49 — proposed Bundle B dual-delivery recovery matrix (2026-12-01)
+
+A consolidated interruption/recovery matrix has been drafted in the Command & History execution plan and Shared System–Engine Integration Edge Ledger. It covers atomic creation of both post-commit obligations, stable independent Delivery IDs, receiver durable deduplication/effect-before-ack, sender acknowledgement persistence, contiguous History cursor ordering, independent progress, restart/session barriers, no-recommit and terminal no-save behavior.
+
+**Review status:** proposal only; not yet Project Owner-approved. It elaborates approved Bundle B and adds no new owner-policy choice. It does not select technology, define API/payload/schema or authorize implementation/tests.
+
+**Evidence gap:** no proof is established here for atomic durable outbox creation, receiver inbox/dedup durability, acknowledgement persistence, cursor recovery, interruption safety or no-recommit. BLK-CH-G3-02 remains OPEN / CRITICAL; G3 remains NOT MET. BLK-CH-G3-01/-03/-05 and -04 remain OPEN pending their own evidence packages.
