@@ -1501,7 +1501,7 @@ The bounded follow-up requested above is complete. Existing Core/Persistence rec
 
 ### G3 — Round 3 preparation: minimum owner questions and evidence package (2026-12-01)
 
-This section prepares the owner-facing questions required to resolve BLK-CH-G3-01 and BLK-CH-G3-02. **Prepared only — NOT ISSUED.** No message, GitHub issue, deadline, named individual or owner commitment is inferred.
+This section records the owner-facing questions and evidence package prepared for BLK-CH-G3-01 and BLK-CH-G3-02. The requests were subsequently tracked as four separate GitHub Issues (#17–#20; see the G3 Round 3 follow-up below). Issue creation does not establish owner notification, response, assignment, approval or commitment.
 
 #### A. BLK-CH-G3-01 — COMMIT_INDETERMINATE reconciliation
 
@@ -1552,7 +1552,7 @@ This section prepares the owner-facing questions required to resolve BLK-CH-G3-0
 - These are architecture/owner questions, not proposals to implement an outbox, transaction, journal, session reset or compensation.
 - Persistence owns durable commit/reconciliation; Core owns admission receipt semantics; CH owns command/history lifecycle; project owner decides product/session policy where required.
 - Answers must be revision-bound, identify the accountable owner, distinguish binding contract from recommendation, and state what evidence remains unexecuted.
-- Requests remain PREPARED — NOT ISSUED. G3 cannot close until both critical blockers have a technically coherent, owner-accepted disposition and the remaining L1 contract outcomes are resolved or explicitly blocked.
+- The request content is prepared and tracked in Issues #17–#20; no external message was sent and no owner response is recorded. G3 cannot close until both critical blockers have a technically coherent, owner-accepted disposition and the remaining L1 contract outcomes are resolved or explicitly blocked.
 
 ---
 
@@ -1570,4 +1570,17 @@ The four owner-facing clarification requests prepared above have now been create
 **Administrative boundary:** no individual or team was assigned; no deadline, milestone, or labels were added; no external email, chat, or other message was sent. Issue creation is not equivalent to notifying or obtaining a response from an accountable owner. The issues preserve the prepared questions and evidence criteria and may be answered during the full implementation/verification work when the relevant evidence exists.
 
 **Gate/status:** G3 remains PARTIAL / IN PROGRESS. BLK-CH-G3-01 and BLK-CH-G3-02 remain OPEN and critical. No requirement is upgraded to Present/Verified. No owner decision, technical contract, implementation authorization, or test result is inferred. Command & History remains PHASE HOLD; Document Core and Persistence remain OPEN.
+
+### G3 next bounded action — independent dependency triage (2026-12-01)
+
+With the four G3 Round 3 clarification Issues now created, continue only with evidence work that does not require inventing the blocked Persistence/Core recovery protocol:
+
+1. Reconcile BLK-CH-G3-03 against the existing Document Core and Persistence contracts: identify which exact-candidate identity/receipt guarantees are already binding, which are merely conceptual, and which are absent. Do not define concrete API fields or claim commit-time enforcement without evidence.
+2. Reconcile BLK-CH-G3-04 against the existing E6 lifecycle and E1–E7 owner declarations: inventory asset stage/promote/reference/rollback/compensation boundaries and engine-owned inverse/replay declarations; explicitly mark missing declarations and compound partial-failure cases.
+3. Reconcile BLK-CH-G3-05 against the existing Core/Persistence/Command & History contracts: separate retry after confirmed non-commit/rollback, duplicate delivery, COMMIT_INDETERMINATE, and revision-conflict reload/rebase. Do not infer a safe retry or rebase policy where owner contracts are silent.
+4. Produce a dependency/evidence matrix with exact source references, owner boundary, status (binding / proposal / absent / blocked), and next gate for each finding.
+
+**Stop conditions:** no implementation, schema/API change, migration, test execution, CI/build/APK, device, PDF or print work. Do not create additional owner requests unless the evidence review establishes a specific unanswered decision and the project owner authorizes that action.
+
+**Gate:** G3 remains PARTIAL / IN PROGRESS. BLK-CH-G3-01 and 02 remain OPEN and critical; this triage does not close them or upgrade any requirement to Verified.
 
