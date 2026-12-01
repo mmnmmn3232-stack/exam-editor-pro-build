@@ -1479,3 +1479,17 @@ G2 remains closed for L1 ownership/architecture only; G3 remains PARTIAL / IN PR
 **Disposition:** SYSTEM SCOPE & OWNERSHIP MAP — SUFFICIENT FOR PLANNING; EDGE-LEVEL INTEGRATION / DEPENDENCY MAP — PARTIAL, NOT CLOSED. No formal requirement status, owner decision, maturity gate, G3 blocker or implementation hold changed. No code/schema/API/migration/tests/CI/device/PDF/print work was performed or authorized.
 
 **Next action:** build the consolidated edge-level integration ledger from existing records, then review only unresolved edges that could alter scope, ownership, sequencing or acceptance. Do not repeat broad Command & History discovery.
+
+
+## Consolidated shared-system ↔ engine edge ledger — Round 25 (2026-12-01)
+
+A new controlling navigation/traceability artifact has been added:
+- `docs/architecture/PHASE-2_SHARED_SYSTEM_ENGINE_INTEGRATION_EDGE_LEDGER.md`
+
+The ledger consolidates applicable Document Core, Command & History, Persistence, Page Flow and PDF & Print relationships with E1–E7. It distinguishes direct, mediated and conditional edges; identifies owner/consumer, exchanged data, identity/revision binding, mutation/read-only boundaries, failure/recovery obligations, evidence class and later acceptance scenarios. It also records the shared-system dependency spine and explicitly preserves the no-direct-engine-to-Persistence rule.
+
+**Coverage:** seven Core↔engine edges; seven Command & History↔engine edges; one direct conditional Persistence↔E6 cross-store edge (other engine payloads are mediated through Core's accepted candidate, not direct database interfaces); seven Page Flow↔engine edges; seven PDF & Print↔engine edges; and nine shared-system↔shared-system spine edges. The E6↔Page Flow edge is explicitly conditional/provisional pending confirmation of whether intrinsic resource dimensions are supplied directly or mediated through E1/E7.
+
+**Disposition:** edge inventory first consolidated pass complete; edge-contract maturity PARTIAL; production integration remains unverified except for bounded source observations already recorded in Round 23. The ledger does not promote DEP-CS-001…010 to verified production dependencies, freeze APIs/schemas, alter formal requirement or L1/L2/L3 status, close G3 blockers, or authorize implementation. Command & History remains PHASE HOLD; E1–E7 inverse/replay declarations remain 0/7 in the latest recorded intake.
+
+**Next bounded work:** reconcile the critical Core↔Command & History↔Persistence path and E6 side effects first, then obtain engine-owner declarations for Page Flow and PDF & Print. Do not repeat broad source discovery already bounded in prior rounds.
