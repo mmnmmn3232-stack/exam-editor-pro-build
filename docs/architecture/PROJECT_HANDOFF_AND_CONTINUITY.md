@@ -802,19 +802,12 @@ The matrix carries forward the existing 44-criterion crosswalk, C-L2-A…E bound
 
 This is not technical Core closure: Document Core remains OPEN; L1/L2 NOT MET; L3 NOT ASSESSABLE AS APPROVED SCOPE; C-L2-A…E OPEN — SCOPE BOUNDARY ONLY. Command & History remains on PHASE HOLD pending separate formal Core technical closure and owner acceptance. All implementation, schema, migration, test, CI, build, device, PDF/print and production-acceptance work remains outside this documentation-only update and requires separate authorization.
 
-
 ---
 
-## 2026-12-01 — Four remaining shared systems implementation-definition matrix created
+## 2026-12-01 — Independent four-system planning document
 
-Created `docs/architecture/PHASE-2_FOUR_SHARED_SYSTEMS_FINAL_IMPLEMENTATION_DEFINITION_MATRIX.md` on `phase-2-engine-map`.
+A separate, self-contained document has been created at `docs/architecture/PHASE-2_FOUR_SHARED_SYSTEMS_FINAL_IMPLEMENTATION_DEFINITION_MATRIX.md` on `phase-2-engine-map`.
 
-The document applies the same seven-field comprehensive planning standard as the Document Core final matrix to the four remaining shared systems: Command & History, Persistence, Page Flow, and PDF & Print. It defines 16 material work packages (CH-PLAN-01…03, PERS-PLAN-01…04, PF-PLAN-01…04, OUT-PLAN-01…05), with authority/level, required contracts, accountable owner and consumers, source-backed gaps, dependencies/parallelization, implementation boundaries and later acceptance evidence, and explicit unresolved decisions/resolution gates.
+It is a standalone companion artifact for Command & History, Persistence, Page Flow and PDF & Print. Its substantive content is not embedded in, appended to, or merged into the seven-engine functional audit register. The register remains the existing controlling inventory/source-audit record; this handoff entry is only a navigation pointer.
 
-The matrix consolidates the shared-system source audit and test-evidence ledger, distinguishes provisional level mapping from approved scope, and defines the accepted-state lifecycle/dependency order. Document Core is excluded from the four-system scope; its audit-definition work remains stopped at execution-planning sufficiency, while technical Core status remains OPEN and is still a prerequisite to integrated acceptance.
-
-**No technical status was promoted:** all four systems remain OPEN; Command & History L1/L2 NOT MET; Persistence has only partial basic CRUD evidence and lacks accepted-state commit; Page Flow is partial at L1 and NOT MET at L2; PDF & Print is partial at L1 and NOT MET at L2. L3 remains unapproved/not assessable as stated in the matrix.
-
-This is documentation and execution planning only. No code, schema/API, migration, database operation, test execution, CI, build, APK, runtime/device, PDF or physical-print acceptance was performed or authorized. Phase 3 remains unstarted.
-
-**Next step:** verify the new matrix, updated shared-system register and this handoff by re-reading all three files on `phase-2-engine-map`; then select the first bounded system audit according to the dependency order recorded in the matrix.
+The independent document contains 16 work packages and preserves the seven-field definition standard, evidence distinctions, owner boundaries, dependencies, unresolved decisions and explicit non-authorization. The four systems remain OPEN; no implementation or verification is claimed. Phase 2 remains in progress; Phase 3 has not started.
