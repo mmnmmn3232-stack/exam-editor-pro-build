@@ -1433,3 +1433,13 @@ The G3 exit rule is not satisfied: critical dependencies are identified with sys
 **Owner intake:** #5–#11 are OPEN/unassigned with only assistant-authored supplemental comments; #14 OPEN/zero comments; #16 OPEN with only an assistant-authored routing comment; #17–#20 OPEN/zero comments. E1–E7 attestations remain 0/7. The frozen Core OER register's “PREPARED — NOT ISSUED” Round 8 wording is inconsistent with the existence of live issue artifacts; this is retained as an administrative traceability limitation, not owner evidence and not a reason to reopen Core's completed audit-definition sequence.
 
 **Closure screen:** G6 is NOT READY. Critical state-transition/failure semantics, exact commit reconciliation, History publication recovery, engine attestations and the Project Owner's post-technical policy decision remain open. No G4/G6 transition; implementation PHASE HOLD.
+
+---
+
+## G3 Round 21 — inverse/replay test-source coverage audit
+
+Scanned all 20 `test/**/*.dart` files and the separate E5 renderer PoC test. No authored test source for Undo, Redo, History or replay was found. The only inverse-related test names/assertions concern E1 coordinate/viewport transforms and do not test semantic document restoration.
+
+The specification-level coverage remains uneven: E2 has an unnumbered Undo/Redo acceptance bullet; E4 has broad L1/L2 Undo/Redo expectations; E5 has named reversible-operation targets; E7 has explicit E7-L2-T12; E1/E3 lack operation-specific Undo/Redo cases; E6 has asset-retention safety targets but no history-driven test. These are definitions only, not authored or executed evidence.
+
+**Disposition:** no CS01 or engine status is upgraded. CS01-L1-004 PARTIAL; BLK-CH-G3-04 OPEN; G3 PARTIAL / IN PROGRESS; no G4. No tests were authored or run.
