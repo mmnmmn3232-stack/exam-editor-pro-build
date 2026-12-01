@@ -1824,6 +1824,6 @@ A separate routing comment was posted to existing Project Owner issue #16 (comme
 
 The OER-CH-01 issue #14 and §16 hold remain controlling for implementation: Command & History production implementation and Undo/Redo acceptance remain on PHASE HOLD until formal Document Core technical closure and the required owner acceptance. G3 work here is documentation/evidence collection only and does not start that implementation workstream. Document Core and Persistence remain OPEN; exact Core receipt, Persistence commit/reconciliation and E6 compensation contracts remain blocked. No G4 transition is claimed.
 
-**Response status:** supplements POSTED; E1–E7 declarations NOT RECEIVED. Issues are unassigned and no response comments were present at verification. Do not treat dispatch as receipt or owner approval.
+**Response status:** supplements POSTED; E1–E7 declarations NOT RECEIVED. Issues are unassigned and no owner-response comments were present at verification; the single comment on each is the supplemental request posted in this round. Do not treat dispatch as receipt or owner approval.
 
 **Next bounded action:** obtain the project owner's named delegate decisions, then receive and adjudicate owner declarations. Do not invent payload formats, shared APIs, cursor transitions, tests or implementation.
