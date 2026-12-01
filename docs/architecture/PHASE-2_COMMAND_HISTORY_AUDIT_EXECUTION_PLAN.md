@@ -2524,3 +2524,34 @@ The register continues to classify its dependency rows as hypotheses pending con
 - The broader five-system completeness assessment remains open; this round records bounded cross-system source observations, not audit closure.
 
 **No production code, schema, migration, tests, CI/build/APK, device, PDF/print execution or API freeze was performed or authorized.**
+
+---
+
+## G3 Round 24 — focused Core / Persistence / History / E6 contract reconciliation (2026-12-01)
+**Baseline:** branch HEAD `b52b4eb88012fcf678079ff248e6c862fa402450`. Scope was limited to the controlling DAC-DC-001 design baseline, the consolidated edge ledger, the E6 owner-approved specification and the existing G3 blocker/owner-intake records. No broad source rediscovery was repeated.
+
+### 24.1 Reconciled baseline
+
+DAC-DC-001 already has owner-approved design decisions for canonical snapshot fingerprinting (versioned RFC 8785 JSON + SHA-256), Persistence-owned generation/sequence revisions with atomic compare-and-swap intent, validator applicability policy, opaque/single-use receipt policy and E6 stage/verify/promote compensation direction. These are design-only. Concrete API/object representation, transaction boundary, commit proof and recovery evidence remain open.
+
+### 24.2 Contract recommendation — not an owner decision
+
+Keep Operation/Request ID, Candidate ID, content fingerprint and DocumentRevision as separate identities. The operation identity follows the logical user action across retries; Candidate ID identifies one immutable snapshot; the fingerprint identifies its exact canonical content; DocumentRevision identifies the durable state. Core requests carry operation/document/candidate identity, snapshot, schema version, expected base revision and source/operation context. Core derives the validator manifest and fingerprint.
+
+Core returns ACCEPTED with an exact-candidate receipt, REJECTED with final owner-attributed reasons, or BLOCKED for an operationally incomplete evaluation with no receipt. Persistence accepts only the admitted candidate, checks receipt/fingerprint/revision at the commit boundary, and returns a durable revision or a distinct conflict/failure/indeterminate result. A changed or rebased candidate requires fresh admission. COMMIT_INDETERMINATE must be reconciled before retry; blind retry is prohibited.
+
+CH publishes History only after confirmed durable commit. Publication retry is idempotent and must not re-run the document mutation. The approved session-only History policy means a new process/session begins with empty History; it does not decide the user-visible behavior when publication fails while the current session is still active. That policy remains owner-gated.
+
+Engine notifications are post-commit only and carry the committed revision and operation identity. Delivery/acknowledgement is separate from document durability; exact recipients and delivery persistence remain open.
+
+For E6, retain the approved stage/verify/promote and compensation direction. Bytes must remain available while commit outcome is unresolved. Cleanup is prohibited until document references, History retention and in-flight operations have been reconciled. No filesystem/SQLite atomicity is assumed and no journal/outbox/saga implementation is selected.
+
+### 24.3 Updated blocker screen
+
+All five G3 blockers remain OPEN: -01/-02/-05 CRITICAL; -03/-04 OPEN. No new owner response or executable proof was identified in the reviewed controlling records. G3 exit remains NOT MET; G4/G6 not started; engine inverse/replay owner declarations remain 0/7 in the latest recorded intake. CS01-L1-002 remains PARTIAL/BLOCKED; CS01-L1-004 PARTIAL/BLOCKED; CS01-L1-005 BLOCKED. No formal requirement status is upgraded.
+
+### 24.4 Next action — minimal owner disposition
+
+Obtain only the decisions that change the contract boundary: (1) Operation ID/Candidate ID distinction and retry identity rule; (2) user-visible/session behavior after durable commit but unavailable History; (3) E6/Persistence transaction boundary after technical alternatives are documented. Continue to use existing issues and records; do not create duplicate owner requests. Reopen this review only on a new owner response, approved contract revision or material source evidence.
+
+**Prohibitions:** no API/payload freeze, schema/migration, code, test authoring/execution, CI/APK, device, PDF or print work. Command & History implementation remains PHASE HOLD.
