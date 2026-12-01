@@ -1173,3 +1173,18 @@ This is an evidence/research reconciliation, not a new owner decision and not an
 **Next step:** complete mutation-route inventory and reconcile each route with Core admission, Persistence durable commit/reconciliation and E6 asset retention.
 
 **Gate/status:** G3 IN PROGRESS; BLK-CH-G3-04 OPEN; CS01-L1-004 PARTIAL; Document Core OPEN; Persistence OPEN; Command & History implementation PHASE HOLD; no G4. No API/payload design, schema, migration, production code, tests, CI/APK, device, PDF or print work occurred. No owner-attestation count is upgraded.
+
+
+---
+
+## Continuity checkpoint — G3 Round 13 (2026-12-01)
+
+**Completed:** scanned all 19 production Dart files under lib/ and traced the document mutation and asset/file routes. Recorded new-document creation, editor edits, question/page deletion, page addition, sheet metadata/logo changes, embedded-project PDF restore, generic PDF import, legacy import and backup restore. Distinguished export-only PDF/backup operations from import/restore mutations.
+
+**Key findings:** all observed candidate document routes ultimately use direct ExamDatabase.save or editor _save; the database accepts raw ExamDocument and uses replace-style insertion without an evidenced Core admission receipt/revision check. Editor-local queued saves are not shared command history. Asset files are written before/alongside document saves in several flows, with no established cross-store atomicity/compensation/AssetId retention protocol. ExamDatabase.delete exists, but no production caller was found in the bounded 19-file scan.
+
+**Scope limit:** static inspection of lib/ production Dart files only; no runtime behavior or tests are claimed. No implementation or schema change was made.
+
+**Next step:** use this route inventory to close the G3 cross-system dependency ledger and identify which route families still need authoritative contract/owner decisions. Keep the Core/Persistence/CH gates and implementation hold unchanged.
+
+**Status:** G3 IN PROGRESS; BLK-CH-G3-04 OPEN; CS01-L1-004 PARTIAL; Document Core OPEN; Persistence OPEN; Command & History implementation PHASE HOLD; no G4.
