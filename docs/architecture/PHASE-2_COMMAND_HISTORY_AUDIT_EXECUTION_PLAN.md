@@ -1868,3 +1868,83 @@ The OER-CH-01 issue #14 and §16 hold remain controlling for implementation: Com
 **Correct next action:** continue within CS-01 / G3 by preparing and reconciling the seven technical declaration drafts against the existing worksheet, engine audit, acceptance definitions and five compound scenarios. Keep the owner-attestation column separate. Do not ask the project owner to repeat technical research; request a named domain attestation only if a material fact cannot be established from repository evidence or the project owner must explicitly ratify a proposed boundary.
 
 **Five-system route and hold:** unchanged. This remains CS-01 G3 evidence/dependency work; E1–E7 remain domain inputs, not additional shared systems. Document Core and Persistence remain OPEN; Command & History production implementation and Undo/Redo acceptance remain PHASE HOLD. No API/schema, migration, production implementation, test execution, CI/APK, device, PDF or print work is authorized or claimed.
+
+
+---
+
+## G3 Round 11 — Document Core / Command & History authority and mutation-route architecture reconciliation (2026-12-01)
+
+**Trigger:** Project owner requested an expanded external architecture review and a repository-source comparison before accepting any interpretation that could create future rework.
+
+**Inspected repository baseline:** branch `phase-2-engine-map`, head `29311e28fbbdd30e290f4af238e7c57d1f2fc191`; recursive tree contains 139 entries. Read the current Core admission decision, Core implementation-precedence decision, Core implementation-definition matrix, admission-contract proposal, Command & History execution plan, shared-system register, and the production source paths listed below. This is static source inspection; no code or tests were changed or executed.
+
+### A. Source-level mutation and persistence routes
+
+| Route | Source evidence | Finding |
+|---|---|---|
+| New document creation | `lib/features/exams/exam_home_page.dart:32-45` | `_create()` constructs an `ExamDocument` and calls `ExamDatabase.instance.save(doc)` directly. |
+| Editor mutation/save | `lib/features/editor/exam_editor_page.dart:69-123` | Editor constructs a fresh document snapshot in `_document()`; `_save()` calls the database directly. Several editor actions mutate local page/settings state and then invoke this save path. |
+| Embedded editable-project PDF restore | `lib/features/editor/exam_editor_page.dart:196-280, 378-425` | Embedded document/assets are reconstructed, then replace editor state and are saved through the editor path. |
+| Generic PDF import | `lib/features/editor/exam_editor_page.dart:378-425, 560-585` | Imported pages are assembled into editor state and saved through the editor path. |
+| Legacy import | `lib/data/legacy_import_service.dart:177-190` | Importer constructs an `ExamDocument` and calls database save directly. |
+| Backup restore | `lib/data/backup_service.dart:58-108` | Restore writes extracted asset files, reconstructs an `ExamDocument`, and calls database save directly. |
+| Database write boundary | `lib/data/exam_database.dart:47-50` | `save(ExamDocument)` accepts a raw model and performs `insert` with `ConflictAlgorithm.replace`; no Core admission receipt or expected document revision is checked in this method. |
+| Database deletion primitive | `lib/data/exam_database.dart:59-61` | A direct delete primitive exists. This scan did not establish a production caller for it. |
+
+The recursive source scan covered all 19 `lib/**/*.dart` files in the branch tree. It found the above document-save call sites and no production `Command`, `Undo`, `Redo`, or history subsystem in those scanned source files. This is a bounded static finding, not proof about generated code, external packages, or unscanned runtime behavior.
+
+**Current-state conclusion:** the existing production application does not yet demonstrate the target architecture's single Core admission boundary or a shared Command & History lifecycle. Current direct-save routes are evidence of a production gap; they are not a reason to weaken the approved target boundary.
+
+### B. Architecture interpretation — separate three kinds of authority
+
+1. **Document authority / canonical truth:** Document Core owns the canonical document envelope, Core-owned identity and graph integrity, document-wide invariants, final candidate admission, canonical serialization/version interpretation, and accepted-state hand-off.
+2. **Operation orchestration / history authority:** Command & History owns command lifecycle coordination, operation ordering/grouping, reversible command semantics, undo/redo orchestration, history identity and mutation history. It does not own final document admission or engine-domain semantics.
+3. **Domain-semantic authority:** E1–E7 own the meaning, validation, and semantic inverse/replay rules of their respective payloads and operations.
+
+**Important precision:** Core is not a passive post-hoc validator. Its owner-approved role is the sole final admission authority for every candidate that can become canonical/accepted document state. However, Core is explicitly not the command dispatcher, operation orchestrator, transaction coordinator, asset manager, or history owner. A producer or Command & History may construct/propose an isolated candidate; it cannot self-certify that candidate as accepted. Core decides admission; Persistence commits only the exact admitted candidate.
+
+### C. External architecture research — corroboration and limits
+
+The following primary references were reviewed as architectural comparisons, not as authority to override the project's owner-approved decisions:
+
+- Microsoft .NET DDD guidance, Aggregate Root: the aggregate root is the only update entry point for its aggregate and guards its consistency invariants. This supports a single authoritative document boundary, but does not mean a separate command-history subsystem must be merged into that root. https://learn.microsoft.com/en-us/dotnet/architecture/microservices/microservice-ddd-cqrs-patterns/microservice-domain-model
+- Microsoft .NET application-layer guidance: commands are requests, may be refused, and are handled by application-layer handlers; handlers coordinate domain objects and persistence while domain logic remains in the domain model. This supports separating command orchestration from Core's document invariants/admission. https://learn.microsoft.com/en-us/dotnet/architecture/microservices/microservice-ddd-cqrs-patterns/microservice-application-layer-implementation-web-api
+- ProseMirror Guide: document model, editor state/transactions, transforms, commands, and history are distinct modules. Transactions produce new state; transforms can be inverted/replayed; history observes transactions and stores inverses. This is a useful editor-specific precedent for separation, not a library/design mandate for this Flutter application. https://prosemirror.net/docs/guide/
+- Slate History: history stores batches of operations and the selection-before context; undo/redo is provided as a history extension over the editor. https://docs.slatejs.org/libraries/slate-history/history
+- Apple UndoManager: an operation recorder accepts registered inverse operations and turns undone operations into redo operations. It illustrates history orchestration as a separate responsibility from the data model. https://developer.apple.com/documentation/Foundation/UndoManager
+- Martin Fowler, CQRS: separates update and display models where justified and warns that CQRS adds complexity; it does not require event sourcing or mandate that the document model own the command handler. https://martinfowler.com/bliki/CQRS.html
+- Microsoft Azure Event Sourcing: an event store can be the system of record in an event-sourced architecture, but the pattern adds substantial complexity in concurrency, schema evolution, projections and migration. The project should not infer that Command History must become an event store. https://learn.microsoft.com/en-us/azure/architecture/patterns/event-sourcing
+- Redux Undo History: a simple past/present/future model is possible when state is immutable and changes are discrete; this is a technique example, not sufficient for the project's multi-engine semantic inverse, asset retention, and Core admission constraints. https://redux.js.org/usage/implementing-undo-history
+
+### D. Comparison of the two candidate interpretations
+
+| Question | Model A — CH orchestrates, Core admits | Model B — Core owns all command dispatch and history |
+|---|---|---|
+| Consistency with DC-ADM-001 | Directly consistent: Core admission is sole final decision; CH is separate | Conflicts with the explicit statement that admission is not command dispatch/history |
+| Engine semantic ownership | Preserved: engines produce/validate their domain changes | High risk of moving engine behavior into Core or making Core a god-object |
+| History and inverse/replay | CH owns history orchestration; engines own semantic inverse/replay; Core re-admits result | Core would duplicate CH responsibilities or require a merged system boundary |
+| Persistence | Persistence verifies/commits exact Core-admitted candidate | Risk of confusing Core admission with durable transaction ownership |
+| Product-specific compound actions | CH coordinates; engine owners define domain semantics; Core checks whole-document invariants | Risk of centralizing unrelated operation semantics and cross-resource effects |
+| Compatibility with current approved matrices | Consistent with DC-PLAN-02/03/07/08 and the current shared-system boundary | Requires a new owner-approved architectural change; cannot be inferred from "source of truth" |
+
+**Finding:** Model A is the only model supported by the current owner-approved repository decisions. Model B must not be adopted by interpreting "Document Core is the source of truth" as "Document Core owns every command and history operation."
+
+A more precise formulation is: **Document Core is the sole authority for canonical document truth and final admission; Command & History is the sole shared coordinator for command lifecycle and history; no producer or engine may independently promote a candidate into accepted canonical state or bypass Core admission.**
+
+### E. Boundaries that remain to be proven, not assumed
+
+- Every candidate-producing route (new document, editor mutation/save, embedded-project replacement, generic PDF import, legacy import, backup restore, and any further route found) must converge on the same Core admission authority before accepted persistence.
+- The command lifecycle must define when an operation is considered executed, admitted, committed, and history-recorded. These are distinct milestones.
+- Persistence owns durable commit, revision/CAS, transaction and reconciliation; a Core ACCEPTED result is not proof of a successful commit.
+- Undo/redo creates a new candidate and must pass Core admission; the history cursor must not advance on rejection, confirmed non-commit, or indeterminate commit before reconciliation.
+- E6 asset staging/retention/compensation and E7 identity/semantic behavior remain with their respective owners; Core does not absorb these responsibilities.
+- The current source does not establish a single atomic transaction across SQLite and asset files. Do not claim such atomicity.
+- The direct database delete primitive has no caller established by this bounded scan; complete delete lifecycle and user-facing behavior remain to be traced in the wider lifecycle audit.
+
+### F. Disposition and next action
+
+This round is an evidence-backed architecture reconciliation, not a new owner decision or an amendment to DC-ADM-001. It does not close Document Core, Persistence, or Command & History; it does not resolve all DEC-CS-CH decisions; it does not supply E1–E7 owner attestations.
+
+**Gate status unchanged:** G2 remains closed only for L1 ownership/architecture; G3 IN PROGRESS; BLK-CH-G3-04 OPEN; CS01-L1-004 PARTIAL; Document Core and Persistence OPEN; Command & History implementation PHASE HOLD. No G4 transition.
+
+**Next bounded action:** continue the already-authorized G3 technical discovery by preparing the assistant-attributed E1–E7 inverse/replay declaration drafts and reconciling the complete mutation-route inventory against the Core admission and Persistence hand-off. Do not redesign the approved authority split, freeze APIs/payloads, change schema, implement commands, author/execute tests, or lift the hold without the required gates and owner authorization.
