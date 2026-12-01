@@ -1775,3 +1775,10 @@ A consolidated interruption/recovery matrix has been drafted in the Command & Hi
 **Review status:** proposal only; not yet Project Owner-approved. It elaborates approved Bundle B and adds no new owner-policy choice. It does not select technology, define API/payload/schema or authorize implementation/tests.
 
 **Evidence gap:** no proof is established here for atomic durable outbox creation, receiver inbox/dedup durability, acknowledgement persistence, cursor recovery, interruption safety or no-recommit. BLK-CH-G3-02 remains OPEN / CRITICAL; G3 remains NOT MET. BLK-CH-G3-01/-03/-05 and -04 remain OPEN pending their own evidence packages.
+
+
+## G3 Round 50 — Bundle B owner approval recorded (2026-12-01)
+
+**Decision: APPROVED without amendment.** The Project Owner approved the complete Round 49 Bundle B dual-delivery interruption/recovery matrix. This settles the owner-review item for BLK-CH-G3-02; it does not establish technical conformance or promote requirements to Present/Verified.
+
+**Remaining gate:** BLK-CH-G3-02 remains OPEN / CRITICAL pending proof of atomic durable Commit/outbox creation, receiver durable deduplication/effect-before-ack, sender acknowledgement persistence, contiguous History cursor recovery, independent delivery progress, restart/interruption safety and no-recommit. BLK-CH-G3-01/-03/-04/-05 remain OPEN pending their own technical evidence. G3 remains PARTIAL / IN PROGRESS — NOT MET. No API/schema freeze, implementation or test execution is authorized.
