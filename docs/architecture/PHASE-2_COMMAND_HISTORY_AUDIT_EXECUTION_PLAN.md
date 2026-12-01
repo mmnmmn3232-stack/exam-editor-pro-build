@@ -2643,3 +2643,56 @@ No API/payload freeze, schema change, migration, production code, test authoring
 ### 26.4 Next bounded action
 
 Proceed with a focused, technology-neutral state-transition and reconciliation matrix for **BLK-CH-G3-01 together with BLK-CH-G3-05**, using the already approved Operation ID/Candidate ID/fingerprint/DocumentRevision rules. Specify only observable states, authoritative lookup outcomes, safe retry conditions, revision conflicts and history-cursor consequences. Keep implementation field names, API/payload freeze and schema choices out of scope. Update this plan and the controlling shared-system register after that round.
+
+
+## G3 Round 27 — Operation identity, indeterminate commit and retry transition model (2026-12-01)
+
+**Status: TECHNICAL RECOMMENDATION FOR PROJECT-OWNER REVIEW — NOT APPROVED / NOT FROZEN.** This is a technology-neutral state model derived from DAC-DC-001 v0.1, the Round 25 decisions and PERS-PLAN-01. It does not define API fields, a payload, schema, database tables, or implementation.
+
+### 27.1 Identity/context rule
+
+An exact retry must preserve the same logical Operation ID, immutable Candidate ID, Core-derived canonical fingerprint, document identity, schema/canonicalization context and expected base revision. Operation ID identifies the logical operation; Candidate ID identifies the immutable candidate/admission attempt; fingerprint identifies exact canonical content; DocumentRevision identifies durable persisted lineage. None substitutes for another.
+
+A changed candidate or changed admission context is not an exact retry. It requires a fresh candidate/admission attempt and a new Operation ID under the Round 25 rule for changed candidates. In particular, a revision rebase invalidates the old receipt because the expected base revision is bound into the admission context. The recommended safe path is reload/rebase → new Candidate ID and Operation ID → fresh Core admission → new Persistence attempt.
+
+### 27.2 Proposed observable transition matrix
+
+| Current condition | Authoritative result/action | Persistence write allowed? | Operation/History consequence |
+|---|---|---:|---|
+| Candidate being evaluated by Core | Wait for Core's final ACCEPTED or REJECTED result; BLOCKED has no receipt | No | No committed history entry or cursor movement |
+| Core REJECTED | Record final rejection for that Operation ID | No | Same Operation ID cannot be retried as a new candidate; a changed user intent is a new operation |
+| Core BLOCKED | Record operationally incomplete evaluation; no receipt exists | No | Not a final domain rejection; resume/retry identity policy remains an explicit open detail |
+| Core ACCEPTED | Carry the exact opaque receipt and unchanged candidate context to Persistence | Yes, only after commit-time verification | No history entry is considered committed before Persistence confirms the commit |
+| Persistence COMMITTED | Return/reconcile the original durable operation result and DocumentRevision | No second write | Mark document commit successful; result delivery and History publication obligations proceed independently |
+| Persistence definitive NOT_COMMITTED | Accept this only when transaction/operation evidence proves that none of the atomic commit effects persisted | Retry only the exact same operation/candidate/context, subject to the approved retry rule | No revision or history cursor advance; changed context requires fresh admission and identities |
+| Persistence REVISION_CONFLICT | Do not use the stale receipt; reload current state and rebase | No | New candidate/admission context and new Operation ID; old attempt remains non-committed |
+| Persistence COMMIT_INDETERMINATE | Query/reconcile by Operation ID before any retry or new write | No while unresolved | Freeze mutation/Undo/Redo progression; do not infer commit or non-commit from timeout alone |
+| Reconciliation confirms COMMITTED | Return the stored result and original committed revision for that Operation ID, even if a later writer has since advanced the document | No second write | Continue the already-created result-delivery and History-publication obligations; never repeat the document mutation |
+| Reconciliation proves NOT_COMMITTED | Retry may be considered only for the exact same operation, candidate, fingerprint and expected revision | Exact retry only | No duplicate history entry; if context changed, create a new candidate/operation and re-admit |
+| Reconciliation remains indeterminate or evidence is incomplete | Keep the operation unresolved; continue safe lookup/recovery | No | Keep mutations and Undo/Redo suspended; do not treat a missing lookup row as proof unless the authoritative record/retention contract guarantees completeness |
+| Operation ID is found with mismatched document/candidate/fingerprint/context | Treat as identity/idempotency integrity conflict | No | Stop; do not auto-repair by generating a replacement ID or committing again |
+
+### 27.3 Atomic commit record and separate post-commit obligations
+
+The Round 25 atomic boundary remains controlling: one Persistence transaction must commit the accepted document state, its new DocumentRevision, the final operation result, consumption of the exact admission receipt, and two distinct durable obligations: Request Result Delivery and History Publication. A failed transaction leaves none of those effects committed.
+
+The two obligations must not be conflated:
+- **Request Result Delivery** communicates the operation result to the requesting producer/session.
+- **History Publication** delivers the committed history transition to Command & History and requires ordered, idempotent delivery plus receiver-side durable acknowledgement.
+
+A successful document commit is never repeated merely because either post-commit delivery is pending. If History publication is unresolved in the current session, the approved policy permits reads but suspends new mutations and Undo/Redo; the UI distinguishes saved document from pending History completion. After process restart, reconcile pending durable History publication before allowing new mutations; a new session does not restore the previous in-memory Undo/Redo stack.
+
+### 27.4 Unresolved details — do not silently decide
+
+1. Operation ID issuer and uniqueness scope (global, installation, document or another approved scope).
+2. Durable operation-result lookup/index and minimum retention/completeness guarantee needed to prove NOT_COMMITTED after restart and after later revisions.
+3. Whether a Core BLOCKED attempt resumes with the same Operation ID/Candidate ID or requires a fresh attempt after the missing validator/context becomes available.
+4. Exact treatment of same-content candidate re-admission after a changed expected base revision; this proposal recommends new Candidate ID and Operation ID because the admission context changed.
+5. Exact retry eligibility after each definitive no-write failure class, including receipt invalidation and storage failure.
+6. Whether any user-visible recovery action is required after a prolonged but still-indeterminate outcome.
+
+These details are the remaining G3-01/G3-05 contract questions. They must be resolved before declaring those blockers closed; no field names or concrete storage/API representation are selected here.
+
+### 27.5 Gate effect and next action
+
+This round provides a proposed transition model only. It does not close BLK-CH-G3-01 or BLK-CH-G3-05 and does not upgrade any CS01 requirement. Next: project-owner review of the bounded unresolved details in §27.4, then reconcile the accepted state model with the Core receipt and History publication contracts. No implementation, API/payload freeze, schema/migration, tests, CI/APK, device, PDF or print work is authorized.
