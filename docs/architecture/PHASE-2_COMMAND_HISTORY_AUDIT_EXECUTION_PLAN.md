@@ -2238,3 +2238,52 @@ The architectural obligation and conceptual receipt/candidate-binding design are
 **Next bounded action:** perform a focused source-evidence pass on the Persistence contract and current database/backup/restore write paths to determine whether any existing durable revision, transaction, commit receipt, journal or recovery primitive can satisfy even part of BLK-CH-G3-01/-02. Record absent evidence as absent only within the inspected scope. Do not select a new mechanism or ask the Project Owner to choose among technical designs before that pass.
 
 **Prohibitions unchanged:** no API/payload freeze, schema change, migration, production code, test authoring/execution, CI/APK, device, PDF or print work.
+
+---
+
+## G3 Round 19 — bounded production Persistence capability audit (2026-12-01)
+
+**Scope/method:** Re-fetched the current branch after Round 18; inspected all 19 production Dart files under `lib/**/*.dart` for explicit database transactions, batches, revision/generation fields, commit results, idempotency/operation IDs, journals/outboxes, compare-and-swap, rollback/recovery primitives, and direct document writes. Expanded the relevant database, editor, creation, legacy-import and backup-restore sources. Also inspected `test/exam_database_test.dart` as authored specification evidence only. Static source review; no tests executed and no runtime behavior inferred.
+
+### 19.1 Persistence primitives actually present
+
+| Capability | Source evidence | Finding |
+|---|---|---|
+| Database engine/schema | `lib/data/exam_database.dart:10–36` | SQLite opened at schema version 2. The table stores document ID, title, subject, grade, created_at, schema_version and document_json. |
+| Migration | `exam_database.dart:30–34` | Only observed migration is v1→v2 adding the grade column. |
+| Save | `exam_database.dart:47–51` | `save(ExamDocument)` accepts a raw model and executes `insert` with `ConflictAlgorithm.replace`; it returns `Future<void>` and exposes no commit receipt, revision, candidate fingerprint or operation identity. |
+| Read/reopen | `exam_database.dart:53–56`; `39–45` | `all()` reads rows; `close()` closes the cached connection. Neither is a historical commit-reconciliation API. |
+| Delete | `exam_database.dart:59–62` | A direct row-delete primitive exists. No production caller was found in the inspected `lib/` scope. |
+| Explicit transaction/batch | All 19 production Dart files | No explicit `db.transaction`, batch, savepoint or multi-step database transaction call was found in the bounded scan. This does not negate SQLite's internal atomicity for an individual statement; it means no application-level transaction protocol is evidenced. |
+| Revision/CAS/journal/outbox/idempotency | All 19 production Dart files | No persisted document revision/generation, expected-base-revision comparison, CAS, commit journal/outbox, durable operation key, idempotency ledger or commit-status lookup was found. |
+| Recovery/rollback | All 19 production Dart files | No application-level commit reconciliation, rollback/recovery coordinator or durable proof of a prior commit was found in the inspected production scope. |
+
+### 19.2 Direct route evidence
+
+- **New document:** `lib/features/exams/exam_home_page.dart:36–49` constructs a document and calls `ExamDatabase.instance.save(doc)` directly.
+- **Editor save:** `lib/features/editor/exam_editor_page.dart:87–124` constructs a fresh model and calls raw save. Its `_saving/_saveQueued` flags serialize/coalesce calls only within that editor widget; they do not establish a cross-route revision or idempotency contract.
+- **Legacy import:** `lib/data/legacy_import_service.dart:93–190` iterates legacy rows and saves each constructed document individually. The observed loop has no enclosing application transaction or batch commit.
+- **Backup restore:** `lib/data/backup_service.dart:75–108` writes extracted image/PDF/logo files before saving each reconstructed document, then increments the imported count. No rollback/cleanup path for already-written assets or already-saved earlier documents is evidenced in this method. The current paths are filesystem paths, not stable E6 AssetIds.
+- **Document deletion:** `ExamDatabase.delete` exists, but no user-facing production caller was found in the bounded `lib/` scan. The delete lifecycle and asset retention/release remain unestablished.
+
+### 19.3 Test-source evidence (not execution)
+
+`test/exam_database_test.dart:30–82` defines a SQLite create/save/reopen/update/replace/delete integration test. It proves the intended scope of that authored test only; it does not cover receipt verification, revisions/CAS, commit-indeterminate fault injection, duplicate delivery, idempotency, multi-document atomicity, asset compensation, history publication or crash recovery. No test command was run in this round.
+
+### 19.4 Consequences for the three blockers
+
+- **BLK-CH-G3-01:** current inspected production Persistence has no evidenced durable lookup key, commit receipt, revision history or read-back proof for an earlier exact commit after timeout/crash. The current `save` API cannot distinguish COMMITTED / NOT COMMITTED / COMMIT_INDETERMINATE as required by DAC-DC-001. OPEN / CRITICAL.
+- **BLK-CH-G3-02:** no shared History service, durable commit-to-history correlation, publication record, deduplication or recovery mechanism is evidenced in the inspected production source. The session-only policy remains product-level only and does not provide in-session recovery. OPEN / CRITICAL.
+- **BLK-CH-G3-05:** no operation identity, idempotency key/ledger, expected revision or conflict/rebase mechanism is evidenced. `ConflictAlgorithm.replace` is not a substitute for idempotency or stale-write protection. OPEN / CRITICAL.
+
+### 19.5 Source-vs-target reconciliation
+
+The PERS-PLAN-01…04 requirements remain valid target obligations. The current implementation provides limited SQLite CRUD and basic save/reopen only. PERS-PLAN-01 exact accepted-candidate commit/revision/concurrency, PERS-PLAN-03 coordinated document/asset restore, and PERS-PLAN-04 crash/recovery remain absent in the inspected production paths. The current source gap does not justify weakening those requirements or selecting an implementation mechanism in this audit.
+
+**Limitations:** this is a bounded static inspection of all 19 production Dart files in the current `lib/` tree, not a proof about SQLite internals, platform filesystem guarantees, uninspected external/plugin code, or runtime failure behavior. The test tree was inspected only for the one relevant database test; no full test-source audit was performed.
+
+**Round 19 disposition:** the requested source-evidence pass found no existing production primitive that materially resolves BLK-CH-G3-01/-02/-05. No new architecture mechanism is selected; no status is upgraded.
+
+**Gate/status:** G3 PARTIAL / IN PROGRESS; BLK-CH-G3-01/-02/-05 OPEN / CRITICAL; BLK-CH-G3-03/-04 OPEN; CS01-L1-004 PARTIAL; CS01-L1-005 BLOCKED; Document Core/Persistence OPEN; Command & History implementation PHASE HOLD; no G4.
+
+**Next bounded action:** complete the evidence adjudication by comparing the five unresolved G3 blockers against the explicit G3 exit conditions and owner-request status, then identify whether any remaining audit work can be completed without owner responses. Do not create another technical mechanism proposal or move to G4 while critical contract owners remain unresolved.
