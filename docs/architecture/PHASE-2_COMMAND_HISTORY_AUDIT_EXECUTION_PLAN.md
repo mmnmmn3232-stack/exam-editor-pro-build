@@ -2560,3 +2560,11 @@ Obtain only the decisions that change the contract boundary: (1) Operation ID/Ca
 
 ### 24.5 Owner decision — identity separation APPROVED (2026-12-01)
 The project owner explicitly approved the four-way identity separation: Operation/Request ID for the logical operation; Candidate ID for one immutable candidate snapshot/admission attempt; content fingerprint for exact canonical content; DocumentRevision for durable persisted state owned by Persistence. This closes the identity-separation decision only. Concrete ID formats, generation/uniqueness implementation, retry matrix, API/payload freeze and schema remain open. No implementation is authorized.
+
+---
+
+## Owner decision — post-commit History publication failure (2026-12-01)
+
+**APPROVED POLICY:** If Persistence has durably committed a document revision and Command & History publication then fails, the commit remains successful. Do not roll it back and do not re-execute the document mutation. Persist the History-publication obligation atomically with the revision (intended same SQLite transaction); retain it as pending and retry publication idempotently. Recover pending publication after restart. Until reconciliation, allow document reads but suspend new mutations and Undo/Redo. The UI must distinguish “document saved” from “History/Undo-Redo completion pending.”
+
+**Disposition:** the owner-policy ambiguity for BLK-CH-G3-02 is resolved. The technical blocker remains OPEN until the durable publication-intent mechanism, atomic commit boundary, deduplication/idempotency, restart recovery and executable acceptance evidence are defined and verified. This is a policy approval, not API/schema freeze or implementation authorization. G3 and Command & History gate states remain unchanged.
