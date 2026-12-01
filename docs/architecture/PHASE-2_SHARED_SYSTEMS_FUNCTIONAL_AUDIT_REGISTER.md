@@ -1088,3 +1088,21 @@ The detailed responsibility/state map, source anchors, and blockers BLK-G2-01…
 **Open decisions/blockers:** DEC-CH-G2-03 remains provisional; DEC-CS-CH-003/004/005/006/008 remain open at their assigned gates. BLK-CH-G2-01/02/03/04 remain active. CS01-L1-002 and CS01-L1-005 are not upgraded to Verified.
 
 **Next action:** perform a strict outcome-by-outcome reconciliation of Command & History against Core's admission result and Persistence's commit result, with explicit document state, history state, retry/recovery and owner for every transition. G3 remains open until no critical outcome is ambiguous or it is an explicit owner-accepted blocker.
+
+
+---
+
+## 17. Command & History — G3 Round 2 Core/Persistence outcome reconciliation (2026-12-01)
+
+The Command & History execution plan now contains the detailed Core admission × Persistence commit outcome matrix and Undo/Redo overlay. This register adopts its controlling conclusions:
+
+- Core `ACCEPTED` is not a successful save. History publication/cursor advancement is gated on Persistence-confirmed `COMMITTED`.
+- Core `REJECTED` and `BLOCKED` must never reach Persistence; both leave the canonical document and history unchanged for that attempted operation.
+- `ADMISSION_RECEIPT_INVALID`, `CANDIDATE_MISMATCH`, `REVISION_CONFLICT`, and `STORAGE_FAILURE` with rollback confirmed do not create a history entry or move the cursor. Retry/re-admission differs by cause; a revision conflict requires reload/rebase and a new admission.
+- `COMMIT_INDETERMINATE` leaves durable document state unknown. Blind retry, success reporting, and history advancement are prohibited pending Persistence-owned reconciliation.
+- A durable commit followed by failed history publication creates a critical document/history consistency gap. No approved atomic publication, outbox, replay journal, deduplication or compensation mechanism was found; this is a blocker, not an assumed rollback.
+- Undo/Redo must follow the same Core admission and Persistence commit gate. Domain inverse/replay remains engine-owned; asset and compound partial-failure semantics remain unresolved.
+
+**New blockers:** BLK-CH-G3-01 (indeterminate commit reconciliation), BLK-CH-G3-02 (post-commit history publication recovery), BLK-CH-G3-03 (exact candidate/receipt binding enforcement), BLK-CH-G3-04 (E6/compound side effects), and BLK-CH-G3-05 (retry/rebase/idempotency).
+
+**Status:** G3 PARTIAL / IN PROGRESS; CS01-L1-002 and L1-004 remain design-partial; L1-005 and L2-003 remain BLOCKED. No CS01 requirement is upgraded to Present/Verified. Document Core remains OPEN (L1/L2 NOT MET); Command & History implementation remains PHASE HOLD. This is proposal-level contract analysis, not source/runtime verification or implementation authorization.
