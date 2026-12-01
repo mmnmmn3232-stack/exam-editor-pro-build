@@ -1497,3 +1497,59 @@ The bounded follow-up requested above is complete. Existing Core/Persistence rec
 **Next bounded action:** define the minimum owner questions/evidence response needed to unblock BLK-CH-G3-01 and BLK-CH-G3-02, without choosing a protocol on behalf of Persistence, Core, or the project owner. Keep G3 open until those owners supply a contract or explicitly accept a bounded alternative.
 
 **Change boundary:** documentation/evidence review only; no code, schema, API, migration, test execution, CI/build/APK, database, runtime/device, PDF or print work.
+
+
+### G3 — Round 3 preparation: minimum owner questions and evidence package (2026-12-01)
+
+This section prepares the owner-facing questions required to resolve BLK-CH-G3-01 and BLK-CH-G3-02. **Prepared only — NOT ISSUED.** No message, GitHub issue, deadline, named individual or owner commitment is inferred.
+
+#### A. BLK-CH-G3-01 — COMMIT_INDETERMINATE reconciliation
+
+**Persistence owner must answer:**
+1. What is the authoritative durable lookup key after a timeout/crash: operation identity, candidate identity, fingerprint, document identity, expected base revision, or a defined combination?
+2. What exact event is the commit linearization/durability point, and which outcomes can Persistence prove as COMMITTED, NOT COMMITTED, or still INDETERMINATE?
+3. How does a caller query/reconcile the outcome after process interruption without issuing a second write?
+4. Is retrying the same operation idempotent? Define behavior for same operation/same candidate, same operation/different candidate, new operation/same candidate, and a later revision already committed.
+5. What happens if the first commit succeeded but a later writer advanced the document before reconciliation?
+6. What durable evidence/read-back proves that the exact Core-admitted snapshot—not merely the same document ID—was committed?
+
+**Document Core owner must answer:**
+1. Which immutable candidate identity/fingerprint/revision claims are guaranteed by the admission receipt?
+2. Does a receipt remain usable for reconciliation/retry of the same exact operation, and what invalidates it?
+3. How does Core distinguish a repeated delivery of the same candidate from a new admission attempt?
+
+**Command & History owner must answer:**
+1. Which operation/correlation identity remains stable across transport retry and process-level reconciliation?
+2. What command lifecycle state is exposed while commit outcome is unresolved?
+3. What is the permitted behavior for further mutations and history cursor movement while the outcome is indeterminate?
+4. Given the approved session-only history policy, what is the user-visible result if process restart destroys the old session history before reconciliation completes?
+
+**Required evidence package:** versioned Persistence/Core/CH contract; exact state-transition table; idempotency and duplicate-delivery cases; injected timeout/crash cases before write, during write, after durable commit but before acknowledgement, and during read-back; exact candidate/revision evidence; no duplicate commit; no false success; no blind retry. No test execution is authorized by this request-preparation step.
+
+#### B. BLK-CH-G3-02 — durable commit followed by History publication failure
+
+**Command & History owner must answer:**
+1. What operations constitute history publication, and which can fail after Persistence has confirmed COMMITTED?
+2. Can a history entry be fully prepared before commit without making it visible or advancing the cursor? If yes, define preparation, invalidation and publication semantics; if not, explain the required alternative.
+3. How is duplicate publication prevented if the caller retries publication after an ambiguous result?
+4. What is the explicit session state after commit succeeds but publication fails: usable, blocked, invalidated, or requiring controlled close/reopen?
+5. Which subsequent operations are prohibited until reconciliation, and how are already-pending/unsaved operations protected?
+
+**Persistence owner must answer:**
+1. What durable commit receipt/result is available to CH for linking the history entry to the exact committed candidate and resulting revision?
+2. Can the exact committed revision be read back unambiguously after CH publication failure?
+3. Does Persistence provide any event/outbox/journal facility relevant to this boundary, or is that explicitly outside its contract?
+
+**Project owner must decide (after technical options are evidenced):**
+1. Is invalidating/ending the current in-memory history session an acceptable recovery outcome after a confirmed commit but unrecoverable history-publication failure?
+2. If session invalidation is proposed, how must the application protect/report any other uncommitted work in that session?
+3. What user-visible distinction is required between “document committed” and “undo history unavailable/reinitialized”?
+
+**Required evidence package:** failure taxonomy and transition table; proof of exact committed revision; deterministic publication/deduplication or explicit session-recovery rule; failure-injection cases for allocation/publication failure, interruption after commit, repeated recovery attempt and subsequent Undo/Redo; proof that no false undo/redo target or duplicate history entry is produced. No mechanism is selected here.
+
+#### C. Gate control
+
+- These are architecture/owner questions, not proposals to implement an outbox, transaction, journal, session reset or compensation.
+- Persistence owns durable commit/reconciliation; Core owns admission receipt semantics; CH owns command/history lifecycle; project owner decides product/session policy where required.
+- Answers must be revision-bound, identify the accountable owner, distinguish binding contract from recommendation, and state what evidence remains unexecuted.
+- Requests remain PREPARED — NOT ISSUED. G3 cannot close until both critical blockers have a technically coherent, owner-accepted disposition and the remaining L1 contract outcomes are resolved or explicitly blocked.
