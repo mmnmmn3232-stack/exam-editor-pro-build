@@ -1,0 +1,101 @@
+# G3 Round 7 — E1–E7 Inverse/Replay Response & Evidence Worksheet
+
+**Date:** 2026-12-01  
+**Branch:** `phase-2-engine-map`  
+**Baseline:** Round 6 documentation checkpoint `37869e3b1f057f6f29530d330a609dda841291f1`  
+**Purpose:** Trace every Round 6 owner-declaration requirement to the reviewed specification/test evidence and record the present response state.  
+**Classification:** Audit worksheet only — not an owner declaration, approved contract, implementation design, API/schema, or test-execution report.
+
+## 1. Status vocabulary and evidence rules
+
+| Status | Meaning |
+|---|---|
+| `SPECIFIED` | A binding or owner-approved specification states the relevant outcome or boundary. It does not prove implementation. |
+| `PARTIAL` | Some requirement, acceptance target, or invariant exists, but the declaration/mechanics are incomplete. |
+| `MISSING` | No adequate declaration/evidence was found in the reviewed sources. |
+| `CONFLICT` | Reviewed sources materially contradict each other. No conflict identified in this bounded pass. |
+| `NOT APPLICABLE` | Use only where an explicit source says the item does not apply. |
+| `NOT OWNER` | The engine is explicitly outside the ownership of that semantic concern; retain any adjacent safety duty. |
+
+**Owner-response state:** E1–E7 declarations are all **NOT RECEIVED** in this review. A specification authored by the project, an acceptance-test title, or an owner-approved capability allocation is not treated as the engine owner's response to the Round 6 inverse/replay checklist unless it explicitly supplies the requested semantics.
+
+**Evidence class:** All cited test IDs below are test definitions/acceptance targets unless explicitly stated otherwise. None is represented here as newly authored, executed, passed, device-verified, or PDF/print-verified. Source inspection and specification evidence remain distinct from runtime proof.
+
+## 2. Common declaration response matrix
+
+Each engine must answer all eight declaration dimensions. The evidence references are exact sections/line ranges in the reviewed Seven-Engine Register (revision `071e9ccfb3ad2b81114afe9800732b6b77568074`) and Command & History execution plan (revision `ec05a82801fcdf093f99c1b7d39ce2aec4898127`).
+
+| Engine | Operation families / canonical boundary | Inverse meaning | Replay meaning | Identity / references | Derived-state recomputation | Compound boundary | Unavailable / stale / failure | Test traceability |
+|---|---|---|---|---|---|---|---|---|
+| **E1 Page & Canvas** | **PARTIAL** — move/resize preview→single accepted change and cancel are explicit; alignment, z-order, lock and group operations are capabilities, but no complete canonical-operation inventory. Register §§4.2–4.5, lines 100–117, 127–145, 185–200. | **MISSING** — no E1-owned semantic inverse or before-state restoration declaration. | **MISSING** — no deterministic E1 replay payload/rule. | **PARTIAL** — group movement must preserve element identities/relative offsets; no history-entry identity or per-operation identity-restoration declaration. Lines 148–154. | **PARTIAL** — cache invalidation/rendering requirements exist; no explicit recomputation contract after inverse/replay. Lines 143–145. | **MISSING** — no declared all-or-nothing boundary for grouped transforms or hosted peer-engine objects. | **PARTIAL** — cancel must leave no partial mutation; stale/deleted target and failed undo/redo behavior absent. Lines 104, 113–116. | **PARTIAL** — move preview/one commit, cancel, resize constraints, group identity and z-order tests exist as generic acceptance bullets; no explicit Undo/Redo acceptance case. Lines 107–119, 146–159. |
+| **E2 Text** | **SPECIFIED** — source, basic insert/delete/replace, structured blocks/runs, formatting, paste and committed composition capabilities are enumerated; source is distinct from rendered pixels. Register §§5.2–5.3, lines 254–269, 291–307. | **MISSING** — Undo/Redo is required, but exact deleted/replaced range restoration and formatting inverse are not declared. | **MISSING** — deterministic redo, conflict handling after intervening edits and replay semantics are absent. | **PARTIAL** — stable block/run identity and anchors are required, but restoration/caret/selection identity rules are not supplied. Lines 291–303. | **PARTIAL** — deterministic measurement and layout inputs are specified; exact invalidation/recompute obligations after undo/redo are not. Lines 263–267, 297–299. | **MISSING** — no complete grouping rule for paste, block/run split/merge, formatting or committed IME composition. | **PARTIAL** — composition safety and paste normalization are requirements; unavailable/stale anchors and undo failure outcomes are not specified. Lines 262, 302–303. | **PARTIAL** — explicit acceptance bullet requires undo/redo across insert, delete, replace and formatting; no test ID, operation-specific fixtures or execution evidence is attached. Lines 309–321, especially line 314. |
+| **E3 Mathematics & Matrix** | **PARTIAL** — AST/node and matrix structural/source edits are in scope, but the canonical source-mutation versus pure-computation boundary is not fully enumerated per operation. Register §§6.2–6.5, lines 575–588, 632–647, 678–688. | **MISSING** — no semantic inverse for AST topology or matrix source edits. Mathematical matrix inversion is not document Undo. | **MISSING** — no deterministic redo payload or revalidation/replay rule. | **MISSING** — stable node/parent/child identity restoration and matrix-cell identity rules are not declared. | **PARTIAL** — AST validity, matrix shape, rendering and save/restore checks exist; recomputation order after inverse/replay is not specified. Lines 577–588, 634–645. | **MISSING** — no declared atomic grouping for compound AST/matrix edits or embedded question content. | **PARTIAL** — malformed/unsupported input and invalid matrix cases have acceptance coverage; stale references and failed inverse/replay outcomes are absent. Lines 578–581, 638–641. | **PARTIAL** — source/AST/matrix acceptance fixtures are specified; no Undo/Redo-specific test appears in the reviewed E3 acceptance lists. Lines 575–588, 632–647. |
+| **E4 Geometry** | **SPECIFIED** — dynamic constructions, constraints, dependency edits, transformations, layers/groups and question embedding are in the approved scope; detailed L1/L2 test families are identified. Register §§7.2–7.5, lines 832–870. | **MISSING** — no graph/constraint-aware inverse for construction creation/deletion, dependency changes, branch continuity or transformations. | **MISSING** — no deterministic replay or branch/intersection re-resolution declaration. | **PARTIAL** — stable geometry IDs and identity boundaries are required by the integration matrix; per-operation identity restoration is not specified. Lines 897–903. | **PARTIAL** — live dependency recomputation and branch continuity are required; recomputation order/solver outcome after undo/redo is not declared. Lines 832, 870. | **PARTIAL** — atomicity/recovery is required for geometry plus related external assets; no complete multi-engine logical grouping or partial-outcome rule. Lines 907–912. | **PARTIAL** — numerical, constraint, dependency and recovery tests are required; specific unavailable/dependent/degenerate inverse outcomes are not declared. Lines 864–880. | **PARTIAL** — E4-L1-01…15 and E4-L2-01…24 include save/reopen and undo/redo as broad acceptance coverage; no operation-specific inverse/replay cases or execution evidence. Lines 861–880. |
+| **E5 Chemistry** | **SPECIFIED** — accepted specialist edits/corrections, balancing acceptance and committed compound operations are distinguished from preview/cancel. Register §8.1, lines 1060–1091. | **PARTIAL** — required outcome is to restore chemical source, object relationships and teacher-intent decisions; executable inverse representation/algorithm remains open. Plan G3 Round 5, lines 1659–1660. | **PARTIAL** — repeated undo/redo and compound replay are acceptance targets; exact deterministic replay/revalidation mechanics remain open. Register lines 1104–1110 and plan lines 1659–1660. | **PARTIAL** — stable chemical-object identity and anchors are expected; full relationship/ID policy across replace/copy/replay is incomplete. Register lines 1060–1061, 1108–1110. | **PARTIAL** — chemical source and linked object relationships must be restored; dependent validation/recalculation after replay is not fully specified. Register §8.1 and §8.4; plan line 1659. | **PARTIAL** — one committed compound action should be one logical Undo/Redo unit; exact boundaries and cross-engine grouping are not defined. Register lines 1083–1091. | **PARTIAL** — cancel/failure must preserve accepted source/history and tests cover specialist failure; stale linked objects and partial cross-engine commit outcomes remain open. Register lines 1101–1110. | **SPECIFIED** — C1-T10/T14, C3-T12, C4-T12, E5-I09/I10/I12 and T69 specify relevant outcomes; these are acceptance definitions, not execution proof. Plan line 1659; Register lines 1091–1111. |
+| **E6 Assets** | **SPECIFIED** — asset import/stage/attach, replace, reference, delete, retention and cleanup lifecycle are defined; permanent document reference is gated on Core acceptance. Register §§9.3–9.7, lines 2967–3013, 3079–3109. | **NOT OWNER** — E6 does not define the owning engine's semantic inverse of a document edit. It must preserve bytes/AssetIds so that the owning engine can restore a relation. | **PARTIAL** — asset bytes and references must remain resolvable for history replay; no concrete asset-side replay payload/reference-accounting protocol is defined. Lines 2967, 2988, 3013. | **SPECIFIED** — stable AssetId and managed-byte identity are explicit; shared-reference accounting mechanics remain open. Lines 2967, 3083–3093. | **PARTIAL** — original/derived asset relationships are specified; history-triggered variant restoration and invalidation details are incomplete. Lines 3102–3105. | **PARTIAL** — asset retention, staging and compensation are required across compound operations; cross-store transaction/compensation protocol remains open. Lines 3010–3013, 3033–3036. | **PARTIAL** — missing/corrupt IDs, interrupted restore and cancel-before-Core-acceptance have explicit outcomes; post-commit compensation/reconciliation remains open. Lines 3091–3096, 3033–3036. | **SPECIFIED** — E6-L1-T08/T12/T14 and E6-L2-T03/T05/T06 cover reference-safe delete/replace, interruption/cancel and question relationships. They do not by themselves prove history-driven Undo/Redo execution. Lines 3090–3096, 3102–3107. |
+| **E7 Exam & Question** | **SPECIFIED** — logical question add/edit/delete/duplicate/copy/move/reorder and image relations are in scope; question identity/order/marks and mixed content are semantic responsibilities. Register §§15.4–15.7, lines 4844–4857, 4970–4979, 5008–5056. | **PARTIAL** — E7-L2-T12 explicitly requires atomic restoration of content, order, marks and image relations; exact inverse representation and partial-failure semantics are absent. Line 5045; plan line 1661. | **PARTIAL** — paired redo is included in E7-L2-T12, but exact deterministic replay, ordering and validation behavior are incomplete. Lines 5040–5047. | **PARTIAL** — stable question identity is required; move-versus-copy/duplicate ID remapping and child/part identity restoration remain open. Lines 5021, 5040, 5166. | **PARTIAL** — numbering, marks/totals, hierarchy and reflow requirements exist; exact recomputation order after undo/redo is not specified. Lines 4976–4983, 5041–5056. | **PARTIAL** — question/text/image and typed content composition are required, but joint E7+E2+E6 atomic grouping and partial outcome are not declared. Lines 4970–4973, 5141–5149. | **PARTIAL** — Core rejection and failed image import have acceptance targets; stale question/part/asset and failed undo/redo behavior is incomplete. Lines 5027, 5039, 5045. | **SPECIFIED** — E7-L2-T12 is the explicit Undo/Redo acceptance case; T07/T08/T09/T11/T13 and T20/T21/T23 provide adjacent copy/order/marks/reflow/restore coverage. Definitions only, not execution. Lines 5040–5056. |
+
+## 3. Test traceability and limits
+
+| Engine | Relevant acceptance IDs / definitions | What they cover | What remains uncovered |
+|---|---|---|---|
+| E1 | Unnumbered L1/L2 acceptance bullets | Move preview/commit, cancel, resize constraints, group identity, z-order | No explicit Undo/Redo inverse/replay test or failure/stale-target case |
+| E2 | Unnumbered L2 acceptance bullet at Register §5.3 | Undo/redo across insert/delete/replace/format | No operation-specific IDs/fixtures, anchors, selection/caret restoration or failed replay tests |
+| E3 | Register §§6.2–6.3 acceptance bullets | AST validity, matrix shape/operations, edit/serialize/restore | No Undo/Redo-specific test definition for AST/matrix mutation |
+| E4 | E4-L1-01…15; E4-L2-01…24 | Geometry foundation and operational dynamic 2D, including broad undo/redo requirement | No individual graph inverse/replay, branch continuity or partial-failure case identified in the reviewed register |
+| E5 | C1-T10/T14; C3-T12; C4-T12; E5-I09/I10/I12; T69 | Accepted logical edits, compound edits, repeated undo/redo and identity/anchor outcomes | Concrete inverse/replay mechanics and executable test results are not supplied by the specification |
+| E6 | E6-L1-T08/T12/T14; E6-L2-T03/T05/T06; E6-L1-T18 invariant reference in Round 5 | Retention, safe delete/replace, interruption/cancel, question/asset relations | Asset-side history payload, full reference accounting, and integrated compensation/reconciliation |
+| E7 | E7-L2-T12; adjacent T07/T08/T09/T11/T13/T20/T21/T23 | Atomic restoration outcome plus copy/order/marks/reflow/restore invariants | Concrete identity-safe inverse/replay payload, failure-injection and cross-engine execution |
+
+**Test evidence rule:** The existence of a test definition does not establish an executable test file. The existence of an executable test does not establish that it ran on this revision. A passing isolated PoC or unrelated historical CI suite does not establish production Undo/Redo. No inverse/replay test was executed in this round.
+
+## 4. Cross-engine compound declaration matrix
+
+| Scenario | Declaration needed | Evidence currently available | Status |
+|---|---|---|---|
+| E1 places an E2/E3/E4/E5/E7-hosted object | Restore page-space placement and E1-owned transforms while preserving hosted-engine semantic state and identity | E1 ownership boundaries and peer-engine ownership are specified; no joint inverse/replay payload or atomic grouping declaration | **PARTIAL** |
+| E7 question + E2 text + E6 AssetIds | Restore question/part identity, sequence, text source, marks and asset relations; retain bytes until history cannot restore them | E7-L2-T12 and E6 retention invariants specify target outcomes; no joint transaction/replay or ID mapping protocol | **PARTIAL** |
+| E5 compound chemistry + E2 anchors + E7 membership | Restore chemical source/typed links, E2 anchors and E7 membership as one accepted logical operation | E5 compound intent and C1-T14/T10 outcomes specified; no complete E2 anchor/E7 membership joint declaration | **PARTIAL** |
+| E4 constrained geometry or E3 AST embedded in E7 question | Restore graph/tree and question membership without making page fragments canonical | E4/E3/E7 ownership boundaries exist; no cross-engine inverse/replay and solver/AST revalidation protocol | **PARTIAL** |
+| E6 replacement/removal while history can restore old/new relation | Retain both required byte payloads; prevent purge while history references them; define compensation and finalization after durable outcomes | E6 retention and stage/finalize/cleanup safety requirements exist; reference accounting and cross-store recovery remain open | **PARTIAL** |
+
+No cross-engine scenario is closed. A specification-level expected result is not evidence of an agreed executable contract.
+
+## 5. Mandatory shared-system hand-off boundaries
+
+| Concern | Accountable authority | Worksheet rule |
+|---|---|---|
+| Domain meaning of inverse/replay | Owning engine E1–E7 | Engine declares semantic before/after meaning, identity, references, recomputation and failure cases. |
+| History-entry identity/order/grouping, coalescing, cursor/session lifecycle | Command & History | CH coordinates; it does not invent engine payload semantics. |
+| Candidate validity and final admission | Document Core | Undo/Redo result is a new candidate and must pass Core admission. |
+| Durable commit, revision/CAS and indeterminate reconciliation | Persistence | Only confirmed durable commit permits History publication/cursor movement. |
+| Asset bytes, AssetId, staging, retention, cleanup and compensation | E6 | E6 preserves/restores resource availability; compensation is not semantic Undo. |
+
+**Required transition invariant:** rejected/blocked candidate or confirmed non-commit leaves the history cursor unchanged. `COMMIT_INDETERMINATE` freezes cursor movement pending reconciliation. Confirmed commit must apply to the exact Core-admitted candidate before history publication/cursor movement. A committed document with unavailable History has no approved recovery/cursor protocol; this remains a critical shared-system blocker.
+
+## 6. Owner response ledger
+
+| Engine | Requested declaration | Response received | Reviewer disposition | Follow-up |
+|---|---|---|---|---|
+| E1 | Round 6 checklist | **NO** | Open — inverse/replay and grouped-transform semantics missing | Obtain explicit E1 declaration |
+| E2 | Round 6 checklist | **NO** | Open — text range/anchor inverse and deterministic replay missing | Obtain explicit E2 declaration |
+| E3 | Round 6 checklist | **NO** | Open — AST/matrix identity and inverse/replay missing | Obtain explicit E3 declaration |
+| E4 | Round 6 checklist | **NO** | Open — graph/constraint inverse/replay missing | Obtain explicit E4 declaration |
+| E5 | Round 6 checklist | **NO** | Open — desired semantic restoration specified; mechanics/grouping incomplete | Obtain explicit E5 declaration |
+| E6 | Round 6 checklist | **NO** | Open — asset retention/reference accounting and compensation incomplete | Obtain explicit E6 declaration |
+| E7 | Round 6 checklist | **NO** | Open — identity-safe inverse/replay and cross-engine atomicity incomplete | Obtain explicit E7 declaration |
+
+No owner notification, assignment, response, approval, or commitment is inferred by this worksheet. Issues #17–#20 concern separate shared-system owner clarifications and do not constitute E1–E7 responses.
+
+## 7. Round 7 disposition and next gate
+
+- BLK-CH-G3-04 remains **OPEN**.
+- CS01-L1-004 remains **PARTIAL** (design semantics only).
+- G3 remains **PARTIAL / IN PROGRESS**; G2 remains closed only for L1 ownership/architecture.
+- G3-01 and G3-02 remain critical OPEN; G3-03 and G3-05 remain OPEN.
+- Document Core and Persistence remain OPEN; Command & History implementation remains **PHASE HOLD**.
+- No requirement is promoted to Present/Verified. No cross-engine scenario is closed.
+- Issues #17–#20 were checked on 2026-12-01: all **OPEN / UNASSIGNED**.
+- No API/schema/payload format, persistence model, cursor behavior, implementation, migration, test execution, CI/build/APK, device, PDF or print work was selected or performed.
+
+**Next bounded action:** obtain actual engine-owner declarations against the blank response ledger; then adjudicate each declaration against the mapped test definitions and cross-engine scenarios. Do not author or execute new tests until the relevant contracts and gate authorize that work.
