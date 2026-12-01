@@ -1154,3 +1154,15 @@ All four are OPEN and unassigned. They are review-ready tracking records, not ev
 
 **Next bounded review:** continue with G3 evidence triage for BLK-CH-G3-03 (exact candidate/receipt binding), BLK-CH-G3-04 (E6 asset lifecycle and compound side effects), and BLK-CH-G3-05 (retry/rebase/idempotency), using existing owner contracts and source evidence only. Separate binding guarantees from proposals and missing evidence. No API/schema design, implementation, test execution or additional owner requests are authorized by this review step.
 
+---
+
+### G3 Round 4 — independent dependency triage BLK-CH-G3-03…05 (2026-12-01)
+
+The execution plan now records a bounded evidence reconciliation against the controlling Core, Persistence, E6 and engine-owner records.
+
+- **BLK-CH-G3-03 — OPEN:** exact-candidate binding is a binding architecture principle; the opaque Core receipt is specified conceptually, but concrete receipt representation, Persistence verification/consumption, candidate fingerprint/revision binding and command correlation/idempotency contract remain OPEN. See DAC-04, CH-PLAN-01 and PERS-PLAN-01.
+- **BLK-CH-G3-04 — OPEN:** E6 asset ownership, approved L1/L2/L3 allocation, safety safeguards and high-level stage/verify/promote → Core admission → Persistence commit → E6 finalization/compensation sequence are specified. Concrete catalog/cross-store transaction and recovery, and complete E1–E7 inverse/replay and compound partial-failure declarations remain unresolved. See Seven-Engine Register §§9.5, 9.11.6–9.11.9 and Four-Systems Matrix CH-PLAN-02/03, PERS-PLAN-03.
+- **BLK-CH-G3-05 — OPEN:** no blind retry after indeterminate commit and no silent stale overwrite are established safety constraints. Operation ID issuer, idempotency key, duplicate-delivery rules, confirmed-noncommit retry and revision-conflict reload/rebase remain OPEN. See CH-PLAN-01 and PERS-PLAN-01.
+
+This is a contract/evidence status review only. It does not establish runtime implementation or test results, and it does not close any blocker or authorize implementation. BLK-CH-G3-01/02 remain OPEN and critical; G3 remains PARTIAL / IN PROGRESS; no CS-01 requirement is upgraded to Present/Verified.
+
