@@ -1963,3 +1963,57 @@ The compound scenarios require coordinated outcomes without collapsing ownership
 These drafts do not upgrade evidence statuses or satisfy owner-attestation intake. Actual declarations remain 0/7. No tests were authored/executed; no API/schema, migration, code, CI/APK, device, PDF/print or G4 work is authorized.
 
 **Next bounded action:** complete the mutation-route inventory and reconcile creation, editor mutations, imports, restore, deletion and asset operations with Core admission, Persistence commit and E6 retention.
+
+
+---
+
+## G3 Round 13 — complete bounded production mutation-route inventory (2026-12-01)
+
+**Scope/method:** Re-fetched the live branch head after Round 12 and enumerated all 19 production Dart files under lib/ from the recursive repository tree. Inspected all 19 files for document mutations, database writes/deletes, asset/file operations, import/restore paths, and editor-state transitions; then expanded the relevant source ranges. Static source inspection only. No test source was executed and no runtime behavior is inferred beyond the inspected code.
+
+### A. Candidate document-state mutation routes
+
+| Route | Source evidence | Current behavior / architecture finding |
+|---|---|---|
+| New document creation | exam_home_page.dart:32–45 | Constructs an ExamDocument and calls ExamDatabase.save directly before opening the editor. Candidate creation bypasses any evidenced Core admission boundary. |
+| Editor element edits/additions | exam_editor_page.dart:351–375, 787–896 | _setElements mutates the in-memory page and invokes _save; question editing rebuilds logical question groups/pages then saves. |
+| Question deletion | exam_editor_page.dart:899–917 | onDelete removes all fragments for a logical questionGroupId from in-memory pages, marks dirty and saves. This is a real document mutation route; no shared command/history boundary is evidenced. |
+| Page addition/deletion | exam_editor_page.dart:924–975 | _addPage appends a page and saves; _deleteCurrentPage removes the selected page after confirmation and saves. |
+| Sheet metadata / logo | exam_editor_page.dart:70–74, 97–123, 130–193, 1094–1128 | Metadata blur can save; sheet settings are replaced and saved; logo pick copies a file into app storage, changes logo_path and saves; restore-default-logo changes settings and saves. |
+| Embedded editable-project PDF restore | exam_editor_page.dart:196–280, 378–425 | Reads embedded project payload and assets, reconstructs pages/settings, replaces editor state and saves through _save. |
+| Generic PDF import | exam_editor_page.dart:378–585 | Copies original PDF, renders page images, extracts text elements, constructs pages, replaces or inserts pages, then saves. This is a compound document-plus-filesystem mutation route. |
+| Legacy import | legacy_import_service.dart:85–190 | Converts legacy rows/questions to new models and calls ExamDatabase.save for each imported document. Legacy IDs are reused as document IDs; conflict replacement is explicit in comments. |
+| Backup restore | backup_service.dart:58–110 | Extracts image/PDF/logo bytes into app directories, rewrites document JSON paths, then saves each restored document individually. No batch atomicity across all documents/assets is evidenced. |
+
+**Editor save boundary:** exam_editor_page.dart:97–123 constructs the current document snapshot and calls ExamDatabase.instance.save(_document()). A queued save prevents overlapping editor save calls within this widget, but it is not a shared command lifecycle, Core admission receipt, document revision check, or cross-store transaction.
+
+### B. Asset/file mutation and non-document operations
+
+- Logo import copies a picked file into the Branding directory and stores its filesystem path in sheet settings (exam_editor_page.dart:130–162). Default-logo restoration changes the stored setting; this bounded scan did not establish deletion/garbage collection of the prior copied file.
+- Generic PDF import writes an app-owned original PDF and page-background PNGs before the final document save (exam_editor_page.dart:378–585). A complete rollback/orphan-cleanup protocol is not evidenced in the inspected route.
+- Embedded-project restore writes restored asset files and logo files, then stores their paths in the reconstructed document (exam_editor_page.dart:196–280).
+- Backup creation reads referenced image/PDF/logo files and embeds their bytes into a backup package (backup_service.dart:20–55); this is export/read behavior, not a canonical document mutation.
+- Backup restore writes extracted asset files before each document save (backup_service.dart:58–110); interruption can therefore leave files or partially restored documents unless a later recovery/cleanup path exists. No such atomic cross-store protocol was evidenced in this scan.
+- Legacy import writes a temporary database file and deletes that temporary file in finally (legacy_import_service.dart:31–74, 200); the imported document itself is separately saved through the raw database method.
+- PDF export reads referenced files and writes an output PDF/portable payload (exam_pdf_export_service.dart:40–104); it is an output operation, not a canonical document mutation.
+- App language/theme preference writes are settings state, not ExamDocument state; they do not establish the shared document command/history boundary.
+
+### C. Persistence primitives and delete gap
+
+- ExamDatabase.save accepts a raw ExamDocument and performs insert with ConflictAlgorithm.replace (exam_database.dart:47–50). No Core admission receipt, expected revision/CAS, or admitted-candidate verification is present in this method.
+- ExamDatabase.delete(id) issues a direct row delete (exam_database.dart:59–61). Across the bounded scan of all 19 production Dart files, no production caller of this document-delete primitive was found. The temporary legacy import database deletion is a separate file cleanup operation.
+- The scanned production source still does not evidence a shared Command, Undo, Redo, or history subsystem.
+- Asset references remain filesystem-path based in the inspected production flows; no production AssetId registry/retention/reference-accounting mechanism was found in these 19 files. This is a bounded source observation, not proof about generated code, external packages or unscanned runtime behavior.
+
+### D. Route-to-authority disposition
+
+1. All candidate document mutations must converge on Document Core's sole final admission decision before becoming accepted canonical state. Current create/editor/import/restore/legacy routes do not demonstrate that convergence.
+2. Command & History must coordinate accepted command lifecycle and logical grouping, but must not absorb engine semantics or Core admission.
+3. Persistence must durably commit/reconcile the exact admitted candidate; current raw replace-style save does not evidence the target receipt/revision boundary.
+4. E6 must own future stable asset identity, byte retention and compensation; current path-based copies and restore writes do not establish that lifecycle.
+5. Export-only PDF/backup creation should remain distinguished from mutations; importing/restoring from those artifacts is a candidate mutation route.
+6. Document deletion is a known primitive but its production user-facing route/lifecycle is not established in this scan.
+
+**Limits:** This is a complete bounded scan of the 19 production Dart files in lib/ at the verified branch head, not a claim about generated code, dependency internals, all test fixtures, runtime behavior, or unreferenced entry points. No tests were run.
+
+**Disposition:** This expands the evidence inventory only. It does not close Core/Persistence/G3, change any owner decision, or authorize API/schema, migration, code, tests, CI/APK, device, PDF/print validation or G4. G3 remains IN PROGRESS; BLK-CH-G3-04 OPEN; CS01-L1-004 PARTIAL; Command & History implementation PHASE HOLD.
