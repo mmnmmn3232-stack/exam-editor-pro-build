@@ -981,3 +981,19 @@ The four prepared owner clarification requests were created as separate GitHub I
 
 **Next bounded action:** perform evidence-only reconciliation of BLK-CH-G3-03, BLK-CH-G3-04 and BLK-CH-G3-05 against existing Core/Persistence, E6 and E1–E7 owner contracts. Record binding guarantees versus proposals, absent declarations and blocked dependencies with exact references. No implementation, schema/API change, migration, test, CI/build/APK, device, PDF or print work.
 
+---
+
+## G3 Round 4 — independent dependency triage checkpoint (2026-12-01)
+
+A bounded review of existing Core/Persistence/E6/engine records was completed for BLK-CH-G3-03…05:
+
+- **G3-03 exact candidate/receipt binding:** governing principle is specified, but receipt representation, Persistence commit-time verification, candidate/revision proof and stable command correlation remain OPEN.
+- **G3-04 E6/compound side effects:** E6 ownership, owner-approved maturity allocation, lifecycle safeguards and high-level staging-to-finalization sequence are specified. Concrete cross-store transaction/recovery, reference accounting mechanics and complete engine inverse/replay/compound partial-failure contracts remain OPEN.
+- **G3-05 retry/rebase/idempotency:** blind retry for indeterminate outcomes and silent overwrite of stale state are prohibited. Operation identity, idempotency key, duplicate-delivery rules, confirmed-noncommit retry and revision-conflict reload/rebase remain OPEN.
+
+The exact evidence matrix and source references are in PHASE-2_COMMAND_HISTORY_AUDIT_EXECUTION_PLAN.md under G3 Round 4. This review did not answer the owner questions, execute tests, verify runtime behavior, or authorize implementation.
+
+**Current gate:** G3 PARTIAL / IN PROGRESS. BLK-CH-G3-01 and 02 remain OPEN and critical; BLK-CH-G3-03…05 remain OPEN. No CS-01 requirement is Present/Verified. Document Core and Persistence remain OPEN; Command & History remains PHASE HOLD.
+
+**Next bounded action:** continue only with owner-contract/evidence reconciliation. In particular, identify engine-specific inverse/replay declarations that can be specified independently of the still-open shared command API; retain every missing declaration as an explicit owner dependency. No production code, schema/API change, migration, tests, CI/build/APK, device, PDF or print work.
+
