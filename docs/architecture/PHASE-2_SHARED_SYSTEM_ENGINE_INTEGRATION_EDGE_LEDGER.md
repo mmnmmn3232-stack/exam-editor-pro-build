@@ -429,3 +429,18 @@ The complete Round 41 interruption matrix is approved. Concrete payloads, storag
 Existing owner issues #19 and #20 were updated with the Round 42 decisions; no duplicate issue was created. #19 now records the approved Command & History behavior and the remaining technical proof obligations for durable receiver acceptance, idempotency, acknowledgement/cursor recovery and revision-gap reconciliation. #20 now records the approved Project Owner policy for saved-document status, live-session suspension, restart reconciliation and an empty new-session History stack; it remains open only for technical evidence, not policy approval.
 
 Comments: #19 `7312367024`; #20 `7312368110`. BLK-CH-G3-02 remains OPEN / CRITICAL. Bundle B owner-policy and existing-issue reconciliation are complete; technical feasibility and implementation evidence remain outstanding.
+
+## G3 Round 44 — Bundle C asset and inverse/replay edge contract proposal (2026-12-01)
+
+**Status: PROPOSED FOR PROJECT OWNER REVIEW; no API/schema/payload freeze.**
+
+- **Consumer engine ↔ E6:** the consuming engine owns the semantic relation and its inverse/replay; E6 owns stable AssetId, exact managed bytes, integrity metadata, normalized reference records, retention and cleanup. The consumer supplies the requested relation delta; E6 resolves and verifies the exact resource. Core checks candidate graph/reference closure.
+- **Producer/import/restore → E6:** bytes are durably staged and verified before the candidate may rely on them. E6 supplies a candidate-bound asset/reference validation report. Cancel/reject releases only resources proven safe to discard.
+- **Core → Persistence with E6 contribution:** Core admits the exact candidate; Persistence commits that candidate and durable asset catalog/reference delta at the same logical Commit boundary. SQLite/filesystem atomicity is not assumed; cross-store recovery must be explicitly implemented and proven.
+- **Persistence → E6 finalization/recovery:** E6 finalizes only after confirmed Commit, recovers idempotently by Operation ID, compensates only after definitive non-commit, and retains staged/old/new bytes through COMMIT_INDETERMINATE.
+- **E6 → cleanup/GC:** no purge while any accepted document, History entry, pending operation, unresolved commit or delivery can reference the AssetId. Cleanup is idempotent and conservative.
+- **Engine inverse/replay → Core/CH/Persistence:** E1–E7 prepare semantic contributions; a compound action is one History unit and one combined candidate. Core admits the exact restoration; Persistence confirms Commit; History cursor advances only after approved History Publication acknowledgement. Any unavailable participant/resource rejects the whole restoration with no partial state/cursor movement.
+
+**Failure propagation:** missing/corrupt bytes, invalid references, stale anchors, changed graph/tree/constraints, or failed participant preparation reject before Commit. COMMIT_INDETERMINATE freezes cursor movement and preserves resources pending authoritative reconciliation. Post-Commit History failure does not roll back the document; Bundle B's pending-publication barrier applies.
+
+**Evidence gap:** reference accounting, byte-integrity enforcement, cross-store crash recovery, exact inverse/replay semantics, compound all-or-nothing behavior and fault-injection remain unverified. BLK-CH-G3-04 remains OPEN.
