@@ -1269,3 +1269,51 @@ This policy does not weaken document durability: saved document data must remain
 - No production implementation/refactoring, schema-v1 or persisted-format change, migration, template/coordinate change, API freeze, CI/build/APK/device/PDF/print validation is authorized by these policy approvals.
 
 **Next bounded action:** update the L1 traceability and decision dependencies to reflect the two approved policies, then continue only the remaining G2 technical evidence and exit checks. Keep Command & History implementation on PHASE HOLD until its stated prerequisites and separate owner acceptance are met.
+
+
+---
+
+## G2 — Round 6: history model reconciliation and formal G2 exit review (2026-12-01)
+
+**Question:** After owner approval of DEC-CH-G2-01/02, are the G2 L1 ownership/architecture outputs sufficiently defined or explicitly blocked to satisfy the G2 exit rule?
+
+### 1. Controlling decisions synchronized
+
+- **DEC-CH-G2-01 — OWNER-APPROVED:** every canonical persisted document-state mutation must pass through the governed Command & History mutation path. Undo eligibility is separate; internal/corrective operations may be excluded from user-visible Undo only under an explicit bounded classification, rationale, scope and owner. No unnamed mutation bypass is approved.
+- **DEC-CH-G2-02 — OWNER-APPROVED:** in-memory Undo/Redo history is independent per open document/session; save does not clear it; close discards it; reopen starts a new history. L1 does not require persisted history or stack restoration after process restart. Saved-document durability and unsaved-data recovery remain separate Core/Persistence obligations.
+- The approved choices resolve the owner-policy blockers formerly recorded under DEC-CS-001 and DEC-CS-CH-002. They do not approve a command envelope, Core API, Persistence receipt, schema, migration, implementation or runtime behavior.
+
+### 2. Minimum L1 history model — architecture definition, not API/schema
+
+The approved lifetime policy is now translated into the minimum conceptual model needed for CS01-L1-003. These are logical invariants, not field names or a frozen data structure:
+
+1. **History scope:** one independent history scope for each open document session. Its association must distinguish the stable document identity from that particular open-session lifetime.
+2. **Entry identity:** each accepted history entry has a unique logical identity within its history scope; identity is not inferred from array position or displayed text.
+3. **Ordering:** entries have a deterministic total order within their scope. Undo/Redo operates against that order, not against editor widget order or page/layout order.
+4. **Document association:** an entry belongs to exactly one document/session history scope. Switching between still-open documents must not merge their histories.
+5. **Logical grouping:** entries that represent one logical user operation belong to one identifiable group/boundary. The exact grouping/coalescing rules, merge windows and compound-command policy remain deferred to G4; this definition does not decide them.
+6. **Applied/undone boundary:** the history model must distinguish the applied portion from the undone portion. Exact cursor representation and redo-branch behavior remain open under DEC-CS-CH-005 and the G3/G4 contract work.
+7. **Domain reversibility:** Command & History owns orchestration and history ordering; E1–E7 provide domain-aware inverse/replay semantics. The coordinator must not synthesize domain inverses from presentation state or generic snapshots without owner contract.
+8. **Commit safety:** history must not report a mutation as successfully committed before the Core-admitted candidate's durable commit is confirmed. Exact receipt/revision binding, indeterminate-commit reconciliation and cursor transition remain blocked under DEC-CH-G2-03 / BLK-CH-G2-01/02.
+
+### 3. G2 L1 exit cross-check
+
+| Requirement | G2 disposition after Round 6 | Remaining work / gate |
+|---|---|---|
+| CS01-L1-001 — responsibility and mutation ownership | **DEFINED AT G2 ARCHITECTURE LEVEL.** Owner boundaries and the mandatory governed canonical-mutation route are traceable; DEC-CH-G2-01 approved. | Technical route conformance is not yet proven; later contract/acceptance evidence. |
+| CS01-L1-002 — command input/result/error/state transition | **EXPLICITLY BLOCKED.** The conceptual producer → Command & History → Core admission → Persistence commit route is defined, but exact input/result/error/state references cannot be finalized without Core exact-candidate admission and Persistence receipt/revision/recovery contracts. | G3; Core/Persistence joint contract owners. |
+| CS01-L1-003 — history identity/order/grouping/document association | **DEFINED AT MINIMUM G2 ARCHITECTURE LEVEL.** Per-open-document-session scope, entry identity, deterministic order, document/session association and logical group boundary are defined above; DEC-CH-G2-02 approved. | Detailed grouping/coalescing, cursor/redo-branch and resource policy in G4; exact representation remains unfrozen. |
+| CS01-L1-004 — undo/redo and unavailable-operation semantics | **EXPLICITLY BLOCKED FOR DETAILED SEMANTICS.** Command & History owns orchestration; E1–E7 own domain inverse/replay. Exact transitions, unavailable-operation behavior and failure/cursor outcomes are not invented. | G3/G4 with engine inverse declarations and Core/Persistence outcome contracts. |
+| CS01-L1-005 — atomicity and partial-failure behavior | **EXPLICITLY BLOCKED.** Core admission, Persistence durable commit/indeterminate recovery and E6 cross-resource asset compensation are named, with accountable owners and required evidence. | G3/G5 joint Core–Persistence–E6–Command & History contracts. |
+
+**Requirement-status discipline:** these are G2 architecture dispositions, not runtime acceptance. The CS01 requirement statuses remain Unverified/Partial/Blocked as recorded in the controlling audit register; none is upgraded to Verified by owner approval or this conceptual model.
+
+### 4. Formal G2 gate judgment
+
+The G2 gate definition requires: (a) responsibility/state-authority/command-lifecycle/history-model outputs, and (b) all five L1 requirements to have traceable definitions or explicit blockers. Round 6 now supplies the minimum history model and records explicit owner/gate/resolution evidence for the remaining contract-dependent L1 items. The owner-policy blockers that prevented the Round 4 exit review are resolved.
+
+**G2 disposition: CLOSED — L1 OWNERSHIP AND ARCHITECTURE GATE ONLY.** This is not Command & History functional audit closure, not verification of the five requirements, not Core technical closure, and not implementation authorization. The nine-condition overall audit closure remains a later G6 decision.
+
+**Next gate:** G3 — L1 contract and failure semantics. G3 may begin with technology-neutral contract definition, but must remain explicitly blocked wherever exact Core admission, Persistence commit/revision/recovery or E6 compensation semantics are prerequisites. Do not invent interface fields, freeze APIs or claim a complete G3 exit while those contracts remain open.
+
+**Hard constraints:** Command & History implementation remains PHASE HOLD pending separate Core technical closure and owner acceptance. No production changes, schema-v1/persisted-format changes, migration, template/coordinate changes, API freeze, test/CI/build/APK/device/PDF/print validation are authorized.
