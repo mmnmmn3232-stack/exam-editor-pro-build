@@ -1304,3 +1304,16 @@ The five G3 blockers remain unresolved; E1–E7 owner declarations remain 0/7. T
 **Gate decision:** G3 exit NOT MET. BLK-CH-G3-01/-02/-05 remain OPEN / CRITICAL; -03/-04 remain OPEN. G2 remains closed for L1 ownership/architecture only. G4/G6 not started; Document Core/Persistence OPEN; Command & History PHASE HOLD.
 
 **Bounded stop:** general source discovery is paused because no further source-only search can create missing owner decisions, exact durable commit proof, History publication recovery or engine attestations. Resume only when new authoritative evidence arrives, using a focused delta review. This is not G3 closure.
+
+
+## Independent receiving-review checkpoint — 2026-12-01 (G3 Round 23)
+
+The receiving assistant independently resolved the branch baseline and performed a bounded source/issue recheck. Current branch HEAD at inspection: `c260564bf678a67dc4ae50603f79ebbd32a1016b` on `phase-2-engine-map`. Current controlling document blobs: plan `b3679223ab00ede324ca6bbe229216c3b2891a26`, shared-systems register `3fa241e8473e479515fbd76bbe06c60a6001af6b`, this handoff `5211897dad6f9157852b8ad036f045d1bc952366`.
+
+**Corrections to intake interpretation:** the initial CS01 Unverified requirement statuses are not a contradiction with later architecture-level “defined/partial/blocked” dispositions; the plan expressly separates these status axes. The initial DEC-CS-001 Open queue entry is superseded by the later Round 5 owner-approved session-history policy and Round 6 synchronization. The receiving assistant withdraws its preliminary claims that these are confirmed inconsistencies. No gate or formal requirement status changes.
+
+**Independent spot-check:** repository tree count is 139 entries, including 19 `lib/` Dart files and 21 Dart test sources (20 under `test/` plus the E5 renderer PoC test). Selected current source confirms replace-style SQLite save; backup restore writes asset files before document save; ExamPage has no visible page-ID field in the inspected model; and PDF export builds raster page images from RepaintBoundary captures while attaching editable project data. These are bounded source findings, not runtime or executed-test proof. No test was run and no PDF/print artifact or physical print was validated.
+
+**Live status:** E1–E7 owner declarations remain 0/7; issues #5–#11 are open with assistant/integration-authored supplemental requests only. Issues #17–#20 remain open with no comments. All five G3 blockers remain open; G3 exit is not met; G4/G6 not started; Command & History remains PHASE HOLD. The five-system dependency map remains an open hypothesis register, not a proven complete map.
+
+**Next action:** do not repeat broad Command & History source discovery. Resume only on new authoritative evidence with a focused blocker delta review. Keep the broader five-system completeness assessment open and include page identity, file/DB recovery, accepted output snapshot, and raster-versus-semantic PDF boundaries. No implementation, schema/API, migration, test execution, CI/APK, device, PDF or print work was performed or authorized.
