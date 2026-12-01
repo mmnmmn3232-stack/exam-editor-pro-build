@@ -314,3 +314,20 @@ The supplements are explicitly limited to CS01-L1-004 inverse/replay semantics a
 The drafts clarify recommendations but do not upgrade evidence statuses. Owner attestations remain 0/7. E1–E4 inverse/replay remain substantially missing; E5/E7 remain partial; E6 remains NOT OWNER for document semantic inverse while retaining byte-availability duties. No test, execution, CI/APK, device, PDF/print evidence, API/payload design, schema, migration, production code or G4 transition is claimed or authorized.
 
 **Next bounded work:** complete mutation-route inventory (creation, editor mutations, imports, restore, deletion and asset lifecycle) against Core admission and Persistence commit/reconciliation, then update cross-system dependencies. Implementation hold remains.
+
+
+---
+
+## G3 Round 13 — production mutation-route evidence reconciliation (2026-12-01)
+
+**Evidence basis:** bounded static scan of all 19 production Dart files under lib/ at branch head following Round 12, with focused line-range inspection of editor, creation, backup restore, legacy import and database paths. This is not runtime/test evidence.
+
+**Newly consolidated routes:** new-document creation; editor element/question edits; logical-question deletion; page addition/deletion; sheet metadata and logo replacement; embedded editable-project PDF restore; generic PDF import; legacy import; and backup restore. The worksheet/plan now distinguishes these document mutations from PDF/backup export, which reads document/assets and writes an output artifact rather than changing canonical document state.
+
+**Important asset interaction:** generic PDF import and backup restore write asset files before the document save; embedded restore writes assets before replacing/saving editor state; logo import copies files and persists a path. The inspected production code does not establish a cross-store atomicity, compensation, orphan cleanup, stable AssetId or history-retention protocol.
+
+**Delete finding:** ExamDatabase.delete exists as a primitive, but no production caller was found in the bounded 19-file scan. Do not infer a user-facing document-delete lifecycle from the primitive alone.
+
+**Persistence finding:** ExamDatabase.save remains a raw ExamDocument insert with ConflictAlgorithm.replace; no Core admission receipt or expected revision/CAS check is evidenced in that method. Editor-local queued saves are not a shared Command & History lifecycle.
+
+**Disposition:** source-level gap inventory only. No tests were executed and no target responsibility is weakened. Core/Persistence/G3 statuses and implementation hold remain unchanged.
