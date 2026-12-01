@@ -1749,3 +1749,13 @@ The Round 42 Bundle B approval was mapped to existing GitHub issues #19 and #20.
 **Shortest next sequence:** (1) combined operation/candidate/Core receipt/Persistence outcome state matrix for -01/-03/-05; (2) one post-commit dual-delivery interruption/recovery matrix for -02; (3) one Bundle C asset + E1–E7 inverse/replay conformance package for -04; (4) one final G3 exit audit. No duplicate owner requests.
 
 No API/payload/schema/storage freeze, implementation, migration, test authoring/execution, CI/APK, device, PDF or print work is authorized.
+
+## G3 Round 47 — proposed combined state model for BLK-CH-G3-01/-03/-05 (2026-12-01)
+
+A consolidated, technology-neutral transition matrix has been drafted in the Command & History execution plan and Shared System–Engine Integration Edge Ledger. It combines Operation ID/Candidate ID/fingerprint/DocumentRevision identity, Core admission receipt binding, Persistence authoritative outcomes, safe retry/rebase, COMMIT_INDETERMINATE reconciliation, and downstream History/result consequences.
+
+**Review status:** proposal only; not yet Project Owner-approved. It deliberately does not define API/payload fields, schema, storage technology, or implementation. It applies the previously approved A/B decisions and introduces no new policy request.
+
+**Proof still required:** offline ID uniqueness; candidate immutability; Core receipt exact-candidate/base binding and no-bypass enforcement; Persistence commit linearization and lookup completeness across restart/later revisions; crash-window reconciliation; retry/no-duplicate mutation; and correct History cursor/mutation barriers.
+
+**Gate:** BLK-CH-G3-01/-03/-05 remain OPEN; BLK-CH-G3-02/-04 remain OPEN as separate evidence clusters; G3 remains NOT MET. No requirement status is upgraded to Present/Verified. No implementation, API/schema freeze, test authoring/execution, CI/APK, device, PDF or print work is authorized.
