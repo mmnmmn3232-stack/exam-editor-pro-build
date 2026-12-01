@@ -1341,3 +1341,20 @@ The first consolidated pass now records applicable edges between the five shared
 **Status:** edge inventory first pass complete; contract maturity PARTIAL; production integration remains unverified beyond bounded Round 23 source observations. No formal status, owner decision, gate, blocker or implementation hold changed. Command & History remains PHASE HOLD; G3 blockers remain open; engine inverse/replay declarations remain 0/7 in the latest recorded intake. No code/schema/API/migration/test/CI/device/PDF/print work was performed or authorized.
 
 **Next action:** focused reconciliation of Core↔Command & History↔Persistence and E6 side-effect recovery, followed by E1–E7 owner declarations for Page Flow and PDF & Print. Reuse the edge ledger; do not restart broad discovery.
+
+---
+
+## Focused contract reconciliation checkpoint — Round 26 (2026-12-01)
+The focused review of Document Core ↔ Command & History ↔ Persistence and E6 side effects is recorded in the shared-system edge ledger and Command & History execution plan.
+
+**Current branch HEAD before this documentation update:** `b52b4eb88012fcf678079ff248e6c862fa402450`.
+
+**Preserved owner-approved design baseline:** RFC 8785 canonical JSON + SHA-256 candidate fingerprint; Persistence-owned `(generationId, sequence)` revision; Core-derived validator applicability; opaque/single-use exact-candidate receipt; E6 stage/verify/promote and compensation direction. Design approval is not implementation evidence.
+
+**New reconciliation:** distinguish logical Operation/Request ID, immutable Candidate ID, canonical content fingerprint and durable DocumentRevision. Require commit-boundary receipt/fingerprint/revision verification; no blind retry after COMMIT_INDETERMINATE; fresh admission after changed/rebased candidate; idempotent post-commit History publication without re-running the document mutation; post-commit revision-bound engine notifications; and protection of E6 bytes until commit, references and History retention are reconciled. The proposed details are recorded as recommendations, not owner decisions.
+
+**Open decisions:** operation-ID issuance/uniqueness and retry identity; user-visible/session behavior when commit is durable but History publication remains unavailable; concrete E6/Persistence transaction boundary and compensation. No blocker or gate is closed.
+
+**Status:** G3 PARTIAL / IN PROGRESS — BLOCKED; BLK-CH-G3-01/-02/-05 OPEN / CRITICAL; -03/-04 OPEN; Command & History PHASE HOLD; Document Core/Persistence OPEN; E1–E7 inverse/replay declarations 0/7; G4/G6 not started. No API/schema/migration/code/test/CI/APK/device/PDF/print work was authorized or performed.
+
+**Resume rule:** wait for the minimum owner dispositions or materially new authoritative evidence, then perform one focused delta review. Do not repeat broad source discovery or create duplicate owner requests.
