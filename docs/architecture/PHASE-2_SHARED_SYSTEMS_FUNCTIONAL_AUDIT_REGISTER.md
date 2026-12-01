@@ -1691,3 +1691,11 @@ Same-ID duplicate delivery; same-ID/different-candidate rejection; receipt misma
 **Status:** this resolves the outstanding Bundle A owner-policy question. It does not establish the required technical contracts or feasibility evidence. BLK-CH-G3-01/-03/-05 remain OPEN pending operation-ledger completeness/recovery/retention, exact receipt enforcement, Persistence atomicity/linearization proof and bounded feasibility evidence. BLK-CH-G3-02 remains OPEN for Bundle B. BLK-CH-G3-04 remains OPEN for Bundle C. G3 remains PARTIAL / IN PROGRESS — NOT MET; Document Core/Persistence remain OPEN; Command & History remains PHASE HOLD. No requirement is upgraded to Present/Verified.
 
 **Sequencing decision:** Bundle A's owner-policy decision is settled. Proceed to Bundle B contract discovery without reopening Round 37, E1–E7, or Round 40. Production implementation, schema/migration, API freeze, test execution and CI/APK work remain outside this audit authorization.
+
+## G3 Round 41 — Bundle B contract package prepared for owner decision (2026-12-01)
+
+A consolidated technology-neutral Bundle B draft has been added to the Command & History execution plan and the integration edge ledger. It specifies separate durable Request Result Delivery and History Publication obligations; immutable per-obligation Delivery IDs; receiver-side durable idempotency and acknowledgement; per-document DocumentRevision ordering and cursor rules; independent retry/recovery; the current-session History-pending barrier; restart reconciliation followed by an empty new-session History stack; and result-only delivery for terminal no-save outcomes.
+
+**Owner decision pending.** The proposed seven-rule contract and interruption matrix are ready for one consolidated approval/revision. This draft is not technical implementation evidence and does not freeze APIs, payloads or schema.
+
+**Status unchanged:** BLK-CH-G3-02 remains OPEN / CRITICAL pending owner decision, enforceable contract and bounded feasibility evidence. BLK-CH-G3-01/-03/-05 remain OPEN pending Bundle A technical proof; BLK-CH-G3-04 remains OPEN pending Bundle C. G3 remains PARTIAL / IN PROGRESS — NOT MET; Document Core/Persistence remain OPEN; Command & History remains PHASE HOLD. No requirement is upgraded to Present/Verified. No implementation, migration, test execution or CI/APK work is authorized.
