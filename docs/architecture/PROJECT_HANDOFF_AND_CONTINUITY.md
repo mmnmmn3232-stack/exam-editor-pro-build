@@ -839,3 +839,25 @@ The reconciliation distinguishes **CONFIRMED** responsibility principles/design 
 - `PHASE-2_SHARED_SYSTEMS_FUNCTIONAL_AUDIT_REGISTER.md` — matching G2 status and dependency summary.
 
 **Next action:** continue G2 only on the remaining L1 ownership decisions and their blockers. Do not proceed to G3 or implementation until the G2 exit criteria are met. Document Core remains OPEN; L1/L2 NOT MET; Command & History remains PHASE HOLD. No production, schema-v1, migration, template, API-freeze, device, PDF or print work is authorized by this checkpoint.
+
+
+---
+
+## G2 Round 3 continuity checkpoint — 2026-12-01
+
+**Status:** G2 PARTIAL / IN PROGRESS — NOT CLOSED. Work was performed against `phase-2-engine-map`; current-source custody findings remain tied to baseline `ca6cf736925e4960113492889c98c0a2c6743a3f`.
+
+Round 3 reconciled the Command & History execution plan with:
+- the shared-system ownership boundary and CH-PLAN-01…03 / PERS-PLAN-01 in the four-system definition matrix;
+- CS01-L1-001…005 and source-route findings in the controlling Shared Systems Functional Audit Register;
+- DC-ADM-001, which keeps Core admission, engine validation, Command & History and Persistence as separate responsibilities.
+
+**Architecture model recorded:** canonical mutation coordination belongs to Command & History; Core alone admits the exact candidate; Persistence alone owns durable commit/revision. Command & History owns logical history identity/order/grouping/undo-redo semantics, while E1–E7 own domain-specific inverse/replay behavior.
+
+**Decision proposals, not approvals:** DEC-CH-G2-01 proposes command-required coordination for all canonical persisted mutations; DEC-CH-G2-02 proposes in-memory per-open-document-session history without persisted crash replay in L1; DEC-CH-G2-03 proposes publishing history only after confirmed durable commit. These have not been promoted to owner-approved decisions.
+
+**Remaining blockers:** Core exact-candidate admission contract and technical closure; Persistence revision/commit/indeterminate-recovery contract; E6 asset compensation; engine inverse/replay declarations. CS01-L1-002 and CS01-L1-005 remain blocked at detailed-contract level.
+
+**Controlling documents updated:** Command & History execution plan and Shared Systems Functional Audit Register contain the complete Round 3 model, decision log, L1 traceability and blockers. Document Core remains OPEN (L1/L2 NOT MET); Command & History remains PHASE HOLD. G2 is not closed; G3 has not started.
+
+**Next action:** resolve DEC-CH-G2-01/02 against existing owner-approved requirements and decision records, then reassess G2 exit. No implementation, schema-v1/persisted-format change, migration, template change, API freeze, CI/runtime/device/PDF/print validation is authorized.
