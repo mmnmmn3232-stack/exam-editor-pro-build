@@ -2961,3 +2961,16 @@ The two delivery intents are created together with a successful Commit as approv
 3. Specify the transaction/recovery linearization evidence for the actual Persistence technology without assuming SQLite behavior before the implementation design is reviewed.
 
 **Disposition:** Bundle A now has one consolidated transition draft and ten bounded feasibility cases. BLK-CH-G3-01/-03/-05 remain OPEN / CRITICAL until the technical contract is reconciled and the required feasibility evidence is accepted. No source implementation, schema, API or tests were changed or executed. Bundle B and C remain queued behind this boundary.
+
+## G3 Round 40 — Bundle A terminal-result and retry semantics approved (2026-12-01)
+
+**Project Owner decision: APPROVED — both rules together.** This decision completes the owner-policy portion of the remaining Bundle A terminal-result ambiguity; it does not close the technical feasibility or evidence requirements.
+
+1. **Retryable `NOT_COMMITTED` is non-final.** While the outcome remains eligible for retry, the same Operation ID and Candidate ID are retained. The operation remains queryable and retryable under the already approved candidate/receipt/context validity rules. No terminal result acknowledgement is sent while the outcome remains retryable. A retry must not create a new logical operation or candidate.
+2. **Final outcomes that did not save a document change** (including final Core rejection and revision conflict) are recorded and delivered only through Request Result Delivery. They do not create History Publication because no accepted document mutation was committed. Revision conflict still requires reload/rebase and a new candidate/attempt identity for a subsequent attempt.
+
+This does not change the separate treatment of `BLOCKED` and `COMMIT_INDETERMINATE`: both remain non-final/queryable; `COMMIT_INDETERMINATE` requires authoritative reconciliation and forbids blind retry. A confirmed Commit continues to create both independent delivery obligations atomically with the committed revision.
+
+**Bundle A disposition:** the owner decision gap concerning retryable versus terminal non-commit delivery is RESOLVED. The remaining Bundle A technical proof items remain open: operation-ledger completeness/recovery/retention, concrete Persistence transaction and linearization proof, exact Core receipt enforcement/consumption, and feasibility evidence for all producer routes and failure cases. BLK-CH-G3-01/-03/-05 remain OPEN pending those proofs; G3 remains NOT MET. No implementation, schema/API freeze, or test execution is authorized by this decision.
+
+**Next action:** proceed to Bundle B using this settled delivery distinction; do not reopen Round 37, E1–E7, or the two Round 40 rules.
