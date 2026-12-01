@@ -1212,3 +1212,16 @@ This is an evidence/research reconciliation, not a new owner decision and not an
 **Next step:** continue technical discovery from the Round 14 dependency map without fabricating owner decisions. Keep owner-attestation intake separate and maintain the Core/Persistence/CH implementation gates.
 
 **Status:** G3 IN PROGRESS; BLK-CH-G3-04 OPEN; CS01-L1-004 PARTIAL; Document Core OPEN; Persistence OPEN; Command & History implementation PHASE HOLD; no G4.
+
+ 
+---
+
+## Continuity checkpoint — G3 Round 16 (2026-12-01)
+
+Live verification of Issues #17–#20 found all four OPEN with zero comments and no recorded response. They cover Persistence commit-indeterminate proof, Core exact-candidate admission receipt, CH post-commit history publication recovery, and Project Owner policy for unavailable History after commit.
+
+The five G3 blockers remain unresolved; E1–E7 owner declarations remain 0/7. The Round 12 assistant-prepared drafts and Rounds 13–14 route/dependency maps do not substitute for owner decisions or contracts.
+
+**Next action:** continue only with evidence-backed blocker adjudication and bounded contract reconciliation; do not invent receipt fields, commit lookup keys, retry/rebase rules, or cross-store compensation. Maintain implementation hold.
+
+**Status:** G3 PARTIAL / IN PROGRESS; BLK-CH-G3-04 OPEN; CS01-L1-004 PARTIAL; Document Core OPEN; Persistence OPEN; Command & History implementation PHASE HOLD; no G4.
