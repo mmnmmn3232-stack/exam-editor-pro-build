@@ -409,21 +409,21 @@ The detailed contract should not be considered implementation-ready until all of
 9. Full source inventory of every document write and mutation path.
 10. Test strategy and evidence capture rules for DAC-01 through DAC-26.
 
-## 14. Open design questions — not decided by DC-ADM-001
+## 14. Remaining technical design questions after owner approval — DAC-03…DAC-07 policy is settled
 
 | ID | Question | Proposed direction | Why it remains open |
 |---|---|---|---|
 | OPEN-DAC-01 | How is a candidate snapshot canonically serialized and fingerprinted? | Versioned canonical JSON representation (exam-document-c14n-v1) using RFC 8785 rules and SHA-256 over trusted canonical UTF-8 bytes | RESOLVED AT DESIGN LEVEL; implementation/evidence pending |
 | OPEN-DAC-02 | Where does persisted revision live? | Persistence-owned (generationId, sequence) revision with atomic compare-and-swap | RESOLVED AT DESIGN LEVEL; schema/implementation/evidence pending |
-| OPEN-DAC-03 | How are required E1–E7 validators selected? | Versioned ownership/applicability manifest, not ad hoc calls | Must align with approved engine scope and maturity |
-| OPEN-DAC-04 | What receipt representation prevents producer forgery/replay? | Opaque Core-issued capability bound to snapshot and policy context | Concrete language/API and threat model remain to be reviewed |
-| OPEN-DAC-05 | How are assets staged during backup restore? | E6-owned staging plus promotion/compensation coordinated with document commit | Filesystem and database operations are not one assumed atomic transaction |
-| OPEN-DAC-06 | Which warnings may be non-blocking? | Only warnings explicitly allowed by an approved policy | No severity policy is fixed here |
-| OPEN-DAC-07 | How should partially valid multi-document imports behave? | Per-candidate outcomes plus explicit batch summary; no false imported count | Batch atomicity and user-facing behavior need separate review |
+| DAC-03 | Which owner validators apply to a candidate? | Core-derived, versioned E1–E7 applicability manifest; producer-supplied N/A is not trusted | **POLICY APPROVED.** Payload/version declarations, manifest governance and owner validator integration remain technical obligations |
+| DAC-04 | How is receipt scope and replay controlled? | Opaque Core-issued capability bound to exact candidate/context; single-use with same-operation reconciliation | **POLICY APPROVED.** Concrete API/object representation and Persistence commit-boundary enforcement remain open; threat model is bounded to in-process application architecture |
+| DAC-05 | How are assets staged during backup restore? | E6 stage/verify/promote; Core admission; Persistence commit; E6 reference-aware compensation/recovery | **POLICY APPROVED.** E6 protocol details, owner attestation and fault/recovery evidence remain open |
+| DAC-06 | Which warnings may be non-blocking? | Versioned owner/code/severity policy; only explicitly permitted warnings are non-blocking; E5 scientific warnings remain advisory | **POLICY APPROVED.** Owner issue catalogues and exact allowlist entries/policy versions remain open; unknown policy/code/severity must fail closed |
+| DAC-07 | How are multi-document import outcomes handled? | Independent per-candidate admission/commit with explicit partial-success reporting; one-document restore remains atomic | **POLICY APPROVED.** Result contracts, count reconciliation and retry/recovery evidence remain open; all-or-nothing batch import is not the default |
 
 ## 15. Proposed disposition
 
-**Contract design:** OWNER-APPROVED ENGINEERING BASELINE — DESIGN ONLY; OPEN-DAC-01 and OPEN-DAC-02 resolved at design level, OPEN-DAC-03…07 remain open.  
+**Contract design:** OWNER-APPROVED ENGINEERING BASELINE — DESIGN ONLY. DAC-01…DAC-07 design policies are resolved/approved at design level. Concrete owner validator contracts, API/object representations, E6/Persistence integration protocols, policy catalogues, implementation and evidence remain open. The earlier pre-approval wording that DAC-03…07 awaited owner approval is superseded by the Round 1 project-owner approval recorded below.  
 **DC-ADM-001:** remains APPROVED — ARCHITECTURAL PRINCIPLE.  
 **Detailed Document Admission Contract:** OWNER-APPROVED ENGINEERING BASELINE — DESIGN ONLY.  
 **Implementation authorization:** NOT GRANTED; approval is limited to design.  
@@ -579,7 +579,7 @@ The order deliberately prefers a possible temporary orphan asset over a committe
 
 **Evidence required:** mixed valid/rejected/blocked/parse-failed batch; independent successful commits; exact count reconciliation; retry/resume without duplicates; commit-indeterminate reconciliation; one-document backup restore remains all-or-nothing with its assets.
 
-### Round 1 proposed status and approval boundary
+### Round 1 pre-approval proposal status (superseded by project-owner approval below)
 
 | Item | Proposed disposition | Owner approval |
 |---|---|---|
