@@ -391,3 +391,15 @@ Issues #17–#20 are OPEN with zero comments; their owner-design questions are a
 **Feasibility cases defined (not authored/run):** duplicate same identity; ID reuse with changed candidate; receipt/context mismatch; receipt consumption rollback; concurrent same-base writers; crash before/during/after commit; later-writer reconciliation; incomplete-ledger indeterminate behavior; all four producer routes through admission; create/update/delete-recreate ABA protection.
 
 **Still technically open:** ledger completeness/recovery and retention/compaction; terminal non-commit result-delivery semantics; actual Persistence transaction/linearization proof. BLK-CH-G3-01/-03/-05 remain OPEN / CRITICAL. No implementation, schema/API freeze, test authoring/execution or CI is authorized.
+
+## G3 Round 40 — Bundle A delivery-edge decision (2026-12-01)
+
+**Project Owner decision: APPROVED — both rules together.**
+
+- Retryable `NOT_COMMITTED` remains non-final and queryable; retries preserve the same Operation ID and Candidate ID while the approved candidate, receipt and admission context remain valid. No final Request Result acknowledgement is sent while retry remains available.
+- Final no-save outcomes (including Core rejection and revision conflict) use Request Result Delivery only. They create no History Publication because no document mutation was committed. A subsequent revision-conflict recovery is a new candidate/attempt after reload/rebase.
+- `BLOCKED` remains non-final. `COMMIT_INDETERMINATE` remains non-final and requires authoritative reconciliation; blind retry remains prohibited.
+
+**Edge impact:** the Persistence → Request Result Delivery edge must carry terminal non-commit results independently of History Publication. The Persistence → History Publication edge is created only for a committed document mutation. For a successful Commit, both delivery obligations remain distinct, durable, independently acknowledged and recoverable, with the shared atomic origin already approved in Round 36/37.
+
+This resolves the owner-policy ambiguity only. Concrete edge payloads, durable ledger/outbox implementation, receiver deduplication/acknowledgement and crash-recovery proof remain unverified and are not frozen by this entry.
