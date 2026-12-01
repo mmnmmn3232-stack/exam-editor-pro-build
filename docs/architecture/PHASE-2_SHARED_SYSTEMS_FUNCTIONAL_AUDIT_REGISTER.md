@@ -901,3 +901,28 @@ The approved product requirement REQ-PDF-005 establishes the need for centralize
 **Boundary:** G1 is NOT STARTED. No mutation-route reconstruction occurred in this G0 round. Document Core technical status remains OPEN; Command & History implementation remains PHASE HOLD. No production implementation, refactoring, schema-v1 change, migration, template change, or API freeze is authorized.
 
 The next audit activity, if separately initiated, is G1 mutation-route discovery; this record does not begin it.
+
+
+---
+
+#### CS-01 — G1 Round 2 route-surface reconciliation and gate exit (2026-12-01)
+
+**Current gate status: G1 CLOSED — ROUTE DISCOVERY ONLY, within the authoritative baseline `lib/**/*.dart` source boundary.** This supersedes the earlier G1 PARTIAL session update; Round 1 remains preserved as historical evidence.
+
+The authoritative baseline remains `ca6cf736925e4960113492889c98c0a2c6743a3f`. Round 2 reconciled the editor's supporting widgets, question editing subflows, settings form, model types, template/painters, app lifecycle, and persistence/import/export boundaries. Exact paths and blob SHAs, evidence CH-G1-E13…E20, route reconciliation, and the G1 exit decision are recorded in the [Command & History execution plan](PHASE-2_COMMAND_HISTORY_AUDIT_EXECUTION_PLAN.md), section “G1 — Round 2 route-surface reconciliation and gate exit”.
+
+**Consolidated route disposition**
+- CH-G1-R01…R10: evidenced direct document-write routes (creation, metadata save, question add/edit/delete, page add/delete, sheet settings/logo, PDF import, backup restore, legacy import).
+- CH-G1-R11: `ExamDatabase.delete(id)` has no caller in the complete 20-file baseline `lib/` Dart source; remains `NOT_FOUND_IN_INSPECTED_SCOPE`.
+- CH-G1-R12: `ExamToolsPage/ExamToolResult` has no caller/reference in that same source universe; remains `NOT_FOUND_IN_INSPECTED_SCOPE`.
+- Question template/math pickers and sheet-settings fields are draft/subflows of R03 and R07, not separate document mutation routes.
+- Canvas element wrappers expose no mutation gesture callbacks; page selection is UI state only. Template, side-panel, and layout helpers are presentation/measurement paths.
+- PDF/print and backup export are output/read paths, not document mutation routes. PDF import and asset restoration retain their separate file-system side effects.
+
+**G1 exit basis:** all observed mutation routes in the declared baseline source boundary have source/caller/target/hand-off records; draft-only, presentation-only, and unconnected helper surfaces have explicit classifications; residual native/plugin/runtime behavior is not inferred. No runtime tests or failure injection were performed.
+
+**Requirement status:** CS01-L1-001…005, CS01-L2-001…005, and CS01-L3-001…002 remain **Unverified**. No command/history/undo/redo implementation was identified in the inspected baseline `lib/` Dart source; this is a bounded source finding, not a global absence claim.
+
+**Boundary remains unchanged:** Document Core **OPEN**; Command & History implementation **PHASE HOLD** pending separate Core technical closure and owner acceptance. No production changes, schema/migration/template changes, API freeze, or runtime/device/PDF/print validation.
+
+**Next sequential gate:** G2 — L1 ownership and architecture. Any Core-dependent ownership/admission decision must remain provisional or blocked; G2 is not authorization to implement or freeze contracts.
