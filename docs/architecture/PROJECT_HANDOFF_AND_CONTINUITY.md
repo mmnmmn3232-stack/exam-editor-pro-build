@@ -1280,3 +1280,15 @@ The five G3 blockers remain unresolved; E1–E7 owner declarations remain 0/7. T
 **Disposition:** G3 PARTIAL / IN PROGRESS; BLK-CH-G3-01/-02/-05 OPEN / CRITICAL; BLK-CH-G3-03/-04 OPEN; CS01-L1-004 PARTIAL; CS01-L1-005 BLOCKED; Document Core/Persistence OPEN; Command & History PHASE HOLD; no G4/G6.
 
 **Next action:** continue bounded engine inverse/replay acceptance crosswalk work independent of shared command payload and commit-recovery design; recheck owner intake when new evidence appears. No further owner requests or implementation mechanisms are authorized by this round.
+
+---
+
+## Continuity checkpoint — G3 Round 21 (2026-12-01)
+
+**Completed:** scanned 21 repository Dart test-source files (20 under `test/` plus the E5 renderer PoC test) for Undo/Redo/History/inverse/replay and related persistence-recovery assertions.
+
+**Finding:** no authored Undo/Redo/History/replay test source was found. The only inverse references are E1 coordinate/viewport transform tests, not semantic document Undo. Specification anchors exist at different strengths (notably E5 and E7-L2-T12), but they are not executable test evidence.
+
+**Disposition:** test authoring/execution status remains NOT EVIDENCED / NOT RUN. CS01-L1-004 PARTIAL; BLK-CH-G3-04 OPEN; G3 PARTIAL / IN PROGRESS; no G4. No owner attestation or requirement status is upgraded.
+
+**Next action:** final G3 evidence-ledger reconciliation for CS01-L1-001…005 across approved architecture/policy, specified acceptance, authored tests, executed evidence and owner attestation. If critical blockers remain, keep G3 explicitly blocked and stop unbounded discovery.
