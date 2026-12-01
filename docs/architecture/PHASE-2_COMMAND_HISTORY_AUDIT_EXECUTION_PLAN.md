@@ -2790,3 +2790,20 @@ No inverse/replay test was executed by this approval. Existing test IDs remain a
 **Boundary:** E7 owns question identity, structure, parts, order, marks and question relationships. E1 owns page placement; E2–E5 own specialist content semantics; E6 owns asset identity/bytes/availability; Core owns admission; Persistence owns durable commit; Command & History owns history orchestration.
 
 **Shared status and exclusions:** These are project-owner-approved domain decisions, not runtime verification or implementation evidence. G3 remains IN PROGRESS / NOT MET. No API/schema/payload, storage choice, code, test, CI/APK, migration or G4 transition is authorized by this record.
+
+---
+
+## G3 Round 35 — Project Owner approval of operation identity and reconciliation rules (2026-12-01)
+
+**Status: APPROVED BY PROJECT OWNER — all six decisions.** This approval resolves the six bounded design choices presented in Round 35 for BLK-CH-G3-01 and BLK-CH-G3-05. It does not close either blocker or authorize API/payload freeze, schema/migration, implementation, test authoring/execution, CI/APK, or a gate transition.
+
+1. **Operation ID issuer and uniqueness:** The shared mutation entry boundary issues the Operation ID when a logical operation begins. It remains stable across eligible retries of that same logical operation. Issuance must provide practical collision resistance and operate offline; the concrete identifier format and uniqueness/storage mechanism remain technical contract work.
+2. **Durable outcome lookup:** Persistence is authoritative for operation outcomes and must retain a durable, queryable result record keyed by Operation ID across application restarts and later document revisions. Absence of a record is not proof of non-commit unless completeness and retention guarantees make that conclusion safe.
+3. **Core BLOCKED retry:** BLOCKED is non-final, not REJECTED. The same Operation ID and Candidate ID may be reused only to resume the exact unchanged logical operation and immutable candidate while its admission context remains valid. A changed candidate or changed admission context requires a new attempt and fresh admission identities.
+4. **Unchanged content against a changed base revision:** A changed base revision changes the admission context. Even if the canonical content fingerprint is identical, create a new Operation ID and Candidate ID and obtain fresh Core admission; do not treat the new attempt as the old one.
+5. **Retry after Persistence outcomes:** A definitive result proving that no commit occurred may be retried only when the exact operation/candidate, valid Core receipt and retry conditions remain eligible. REVISION_CONFLICT requires reload/rebase, a new candidate and fresh Core admission. A final Core rejection is not retried as the same operation. COMMIT_INDETERMINATE requires reconciliation first and forbids blind Commit retry.
+6. **User-visible prolonged indeterminate state:** While the durable outcome remains unresolved, report that the save result is being verified; keep reads available and suspend new mutations and Undo/Redo. Do not report success or failure until Persistence reconciliation establishes the authoritative outcome.
+
+**Cross-boundary invariants:** Operation ID identifies the logical operation; Candidate ID identifies one immutable candidate/admission attempt; content fingerprint identifies canonical content; DocumentRevision identifies durable document state. Request Result Delivery and History Publication remain distinct obligations. A durable commit is never re-executed merely because delivery/publication is pending.
+
+**Evidence and gate effect:** This is owner approval of design rules only. It is not evidence of durable lookup completeness, issuer uniqueness, receipt binding, CAS/atomic commit, post-crash reconciliation, delivery idempotency or runtime behavior. BLK-CH-G3-01 and BLK-CH-G3-05 remain OPEN / CRITICAL pending enforceable contracts and evidence; all other G3 blockers remain as previously recorded. G3 remains PARTIAL / IN PROGRESS — NOT MET; Command & History remains PHASE HOLD. No implementation or tests are authorized by this approval.
