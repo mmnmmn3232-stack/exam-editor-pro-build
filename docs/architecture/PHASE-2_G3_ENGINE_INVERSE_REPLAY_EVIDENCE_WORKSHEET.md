@@ -342,3 +342,12 @@ The route-to-system matrix in Round 14 now reconciles all 13 bounded route class
 The map records universal Core admission for canonical candidates; CH orchestration for accepted command lifecycle; Persistence durability/reconciliation; E6 byte identity/retention; CS-03 page-flow ownership; CS-04 import/export ownership; and E7 logical question semantics. It identifies unresolved Core receipt, Persistence revision/commit, E6 retention/compensation, E7 identity/inverse, page-flow, PDF snapshot, document-delete and multi-document restore dependencies.
 
 **No gate closure is claimed.** The matrix is a planning/dependency reconciliation only; owner declarations remain 0/7 and all implementation exclusions remain in force.
+
+
+---
+
+## G3 Round 15 — owner-attestation intake remains open
+
+Live recheck of GitHub Issues #5–#11 and #16 confirms no actual owner/delegate response: each E1–E7 issue contains only the integration account's supplemental request, and #16 contains only the routing request. Issue #14 (OER-CH-01) remains OPEN with no comments. No delegate, response window or due date is recorded.
+
+**Actual owner declarations: 0/7 NOT RECEIVED.** The assistant-prepared technical drafts are not owner attestations. Existing evidence statuses and all gate/implementation holds remain unchanged.
