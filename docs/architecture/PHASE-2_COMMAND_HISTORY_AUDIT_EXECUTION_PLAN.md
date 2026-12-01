@@ -1082,3 +1082,89 @@ These are bounded static-source findings already tied to the G1 baseline. They m
 **Next bounded action:** resolve only the remaining L1 ownership decisions that can change the command architecture: (a) mutation-authority policy, (b) history-entry ownership/lifetime and undo/redo responsibility, and (c) the command-to-Core-to-Persistence lifecycle boundary. Where Core/Persistence/E6 prerequisites are not ready, keep the relevant item blocked and prepare the owner decision questions without inventing interface fields.
 
 **Hard constraints unchanged:** no production implementation/refactoring; no schema-v1 or persisted-format change; no template/coordinate change; no API freeze; no test/CI/device/PDF/print claims; Command & History remains PHASE HOLD pending separate Core technical closure and owner acceptance.
+
+
+---
+
+## G2 — L1 ownership and architecture, Round 3: mutation authority, history ownership/lifetime, and commit boundary (2026-12-01)
+
+**Gate status: G2 PARTIAL / IN PROGRESS — NOT CLOSED.** This round turns the three remaining G2 questions into a bounded architecture model and decision log. It uses the approved ownership boundaries and the shared-system implementation-definition matrix. It does not silently convert proposed policy into owner approval, define API fields, freeze a contract, or authorize implementation.
+
+**Evidence baseline:** repository `phase-2-engine-map`; current code-custody evidence remains tied to `ca6cf736925e4960113492889c98c0a2c6743a3f`. Controlling documents inspected: `PHASE-2_SHARED_SYSTEMS_FUNCTIONAL_AUDIT_REGISTER.md` (CS-01 requirements and G1 source findings), `PHASE-2_FOUR_SHARED_SYSTEMS_FINAL_IMPLEMENTATION_DEFINITION_MATRIX.md` (CH-PLAN-01…03, PERS-PLAN-01), and `PHASE-2_DOCUMENT_CORE_ADMISSION_AUTHORITY_DECISION.md` (DC-ADM-001 §§1–7).
+
+### 1. What is already settled by controlling evidence
+
+1. Command & History owns shared mutation orchestration, command lifecycle, grouping/coalescing, undo/redo and replay semantics. It does not own Core admission, database commit/revision, engine semantics, E6 asset lifecycle, Page Flow policy or output rendering. (Four-Systems Matrix §2.1; Command & History execution-plan §2.1.)
+2. The intended high-level direction is producer/operation → Command & History coordination → Document Core admission → Persistence commit of the exact accepted candidate. (DC-ADM-001 §§1–4; Four-Systems Matrix §2.2.)
+3. Core alone issues the final accept/reject decision. E1–E7 retain domain validation. Persistence owns durable transaction, concurrency, recovery and storage integrity. Command & History is separate from admission and persistence. (DC-ADM-001 §§1–5.)
+4. CH-PLAN-01 requires canonical mutations to be represented as explicit operations/commands and disallows editor/import/restore routes silently mutating persisted canonical state outside the shared lifecycle. The exact command envelope, operation-ID issuer, candidate binding, idempotency and conflict response remain open. (Four-Systems Matrix §3, CH-PLAN-01.)
+5. CH-PLAN-02 assigns history semantics/grouping to Command & History and domain-aware inverse transformations to E1–E7. In-memory versus durable history, retention, coalescing windows, merge rules, restart behavior and partial-failure policy are explicitly unresolved. (Four-Systems Matrix §3, CH-PLAN-02.)
+6. Current-source evidence is not the target architecture: editor-held mutable state and direct database writes by editor/import/restore are documented source findings, not approved target authority.
+
+### 2. Proposed G2 architecture model — recommendations, not owner decisions
+
+The following model is the narrowest coherent interpretation of the approved boundaries. Items explicitly marked **PROPOSED / OWNER DECISION REQUIRED** must not be represented as approved contracts.
+
+#### 2.1 Mutation authority
+
+**Proposed recommendation DEC-CH-G2-01:** require Command & History coordination for every mutation that changes canonical persisted document state, regardless of producer (editor, new-document creation, import, restore, or engine operation). Import/restore may use system-originated commands; they do not gain a direct-write bypass. E1–E7 continue to own domain semantics and inverse transformations. Core admission and Persistence commit remain separate mandatory stages.
+
+**Non-canonical exclusions:** transient UI/presentation state that does not alter the canonical document (viewport/camera, active tool, selection, and uncommitted preview) is not a document command/history entry. Read-only inspection and output projection are not mutations. Database/schema migration is not classified as a user command here; its owner path remains governed by the separate Core/Persistence migration contracts and is not resolved by this audit.
+
+**Status:** PROPOSED / OWNER DECISION REQUIRED. The target matrix strongly supports a unified canonical-mutation lifecycle, but a formal command-only policy and the complete list of system-level exceptions have not been separately owner-approved. Do not infer the policy from current direct-write code.
+
+#### 2.2 History-entry ownership and lifetime
+
+**Settled responsibility split:** Command & History owns logical history-entry identity, per-document ordering, grouping, undo/redo cursor/branch semantics and history lifecycle. Each domain engine supplies the semantics needed to reverse/replay its own operation; Command & History must not synthesize domain inverses by diffing arbitrary state. Core admits the candidate produced by undo/redo; Persistence commits it.
+
+**Proposed recommendation DEC-CH-G2-02:** use an in-memory history per open-document session as the initial L1 policy. Record only successfully committed canonical mutations. Saving does not clear the current session's undo/redo history. Closing a document or ending the process discards that session history; reopening starts a new history. If multiple documents remain open in one process, each retains a separate history while open. A new committed operation after undo invalidates the abandoned redo branch. Durable/persisted history and crash replay are not assumed; they require a separate approved scope decision and must not be inferred from L3 aspirations.
+
+**Status:** RESPONSIBILITY OWNER CONFIRMED; retention/lifetime policy PROPOSED / OWNER DECISION REQUIRED. This recommendation is a minimum-scope proposal, not a frozen history contract.
+
+#### 2.3 Command → Core → Persistence boundary
+
+**Proposed architecture sequence (conceptual, no API fields):**
+
+1. A producer expresses an operation intent. A transient preview may update non-canonical presentation state only.
+2. Command & History establishes the logical operation boundary and coordinates the relevant engine-owned transformation. It does not take over engine validation.
+3. E1–E7 perform their applicable domain validation and supply domain-owned inverse/replay semantics where supported.
+4. The resulting exact candidate is submitted to Document Core. Core coordinates applicable owner validators and issues the only final accept/reject decision.
+5. Persistence verifies that the exact admitted candidate/decision binding is the candidate being committed, then owns the durable transaction and revision result.
+6. Only after durable commit is confirmed does the system publish the new accepted state and make the corresponding history entry available. The history entry must refer to the committed logical operation, not an uncommitted preview.
+7. Undo/redo creates a new candidate through domain-owned inverse/replay semantics and repeats the same Core admission and Persistence commit boundary. History position changes only when the corresponding transition is confirmed.
+
+**Failure invariants proposed for G3:** Core rejection produces no durable commit and no committed history entry; a definite Persistence failure produces no published accepted-state transition and no history movement; an indeterminate commit outcome must be reconciled against Persistence's durable revision/receipt before retry or history movement. E6 asset-affecting operations remain blocked until staging/promotion/compensation is defined. These are required outcomes to specify, not proof that current implementation provides them.
+
+**Status:** high-level owner direction CONFIRMED; exact lifecycle contract PROVISIONAL; commit/history publication and indeterminate-outcome behavior BLOCKED by Core/Persistence contracts and, for media, E6 lifecycle.
+
+### 3. G2 L1 requirement traceability after Round 3
+
+| Requirement | Architecture-level result | Classification / status | Remaining dependency |
+|---|---|---|---|
+| CS01-L1-001 — responsibilities and mutation ownership | Owner/non-owner boundaries are mapped. Canonical command-only policy and system exceptions are stated as a decision proposal. | PARTIALLY DEFINED; policy PROVISIONAL | Owner disposition DEC-CH-G2-01 |
+| CS01-L1-002 — command input/result/error/state transition | Conceptual lifecycle and actor boundaries are defined; no field-level command/result/error contract is authored. | PROVISIONAL / BLOCKED for detailed contract | Core admission receipt; Persistence revision/commit and conflict semantics; G3 |
+| CS01-L1-003 — history identity/order/grouping/document association | Command & History ownership and conceptual per-document history model are defined; retention is proposed, not approved. | PARTIALLY DEFINED; lifetime PROVISIONAL | Owner disposition DEC-CH-G2-02; operation identity linkage remains jointly dependent on CH/Core |
+| CS01-L1-004 — undo/redo and unavailable-operation semantics | Responsibility split is defined: CH owns transitions; engines own inverse/replay semantics; Core/Persistence gate resulting candidate. | RESPONSIBILITY CONFIRMED; transition rules deferred to G3 | Engine inverse declarations; stale/missing asset behavior; G3 transition/failure model |
+| CS01-L1-005 — atomicity and partial failure | Required boundary and failure invariants are identified, but no cross-system atomicity is established. | BLOCKED | Core/Persistence commit protocol; E6 compensation for asset operations; G3 failure contract |
+
+**No CS-01 requirement status is upgraded in the controlling register.** The table is a G2 traceability assessment only.
+
+### 4. Decision and blocker log
+
+| ID | Question | Current disposition | Impact if unresolved | Owner / next gate |
+|---|---|---|---|---|
+| DEC-CH-G2-01 | Must every canonical persisted mutation pass through Command & History? Which system-level exceptions exist? | Proposed command-required policy; owner decision pending | Changes route coverage, import/restore treatment and L1/L2 command scope | Project owner; G2 |
+| DEC-CH-G2-02 | What is history lifetime and durability? | Proposed in-memory per-open-document-session policy; owner decision pending | Changes L1 scope, Persistence coupling, restart/recovery and resource requirements | Project owner; G2 |
+| DEC-CH-G2-03 | When does a command become history-visible relative to Core admission and Persistence commit? | Proposed after confirmed durable commit; detailed reconciliation blocked | Changes atomicity, failure handling, undo correctness and retry semantics | Command & History + Core + Persistence owners; G3, blocked by Core/Persistence |
+| BLK-CH-G2-01 | Exact candidate/admission binding and immutable accepted-state result | Blocked | Cannot finalize command result or commit lifecycle | Document Core; Core technical gate |
+| BLK-CH-G2-02 | Persistence commit/revision/receipt and indeterminate failure recovery | Blocked | Cannot prove exact candidate durability or safely move history state | Persistence with Core; contract gate |
+| BLK-CH-G2-03 | E6 asset stage/promote/compensate across document commit and undo/redo | Blocked for asset-affecting commands | Cannot promise atomic media/document undo or restore | E6 + Persistence + Command & History |
+| BLK-CH-G2-04 | Engine-owned inverse/replay declarations for E1–E7 | Provisional; engine-by-engine | Cannot claim full reversible mutation coverage | E1–E7 owners; G3/G4 |
+
+### 5. G2 Round 3 exit assessment
+
+**G2 remains PARTIAL / IN PROGRESS — NOT CLOSED.** The architecture-level owner split and target sequence are traceable. The mutation-authority and history-lifetime recommendations are now explicit decision records rather than silent assumptions. They are not owner-approved. CS01-L1-002 and CS01-L1-005 remain architecture-blocked by Core/Persistence; asset operations add the E6 blocker. The G2 exit rule requires all five L1 items to have traceable definitions or explicit blockers and no duplicate/ownerless responsibility. This round narrows the remaining issues but does not claim that owner policy decisions or the technical dependencies have been resolved.
+
+**Next bounded action:** complete the G2 owner-decision disposition for DEC-CH-G2-01 and DEC-CH-G2-02 using the project's existing approved requirements/decision records; do not invent exceptions or durable-history scope. In parallel, retain the conceptual command→Core→Persistence sequence as a provisional boundary and prepare G3 questions only where they do not require Core/Persistence API assumptions. Do not enter G3 until G2 exit conditions are evidenced.
+
+**Hard constraints unchanged:** no production implementation/refactoring; no schema-v1 or persisted-format change; no template/coordinate change; no API freeze; no runtime/CI/device/PDF/print validation claims; Document Core remains OPEN (L1/L2 NOT MET); Command & History remains PHASE HOLD.
