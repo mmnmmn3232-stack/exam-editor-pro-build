@@ -1068,3 +1068,23 @@ The detailed responsibility/state map, source anchors, and blockers BLK-G2-01…
 **No CS01 requirement is marked Verified.** G2 closes because its gate exit rule is traceable definitions or explicit accountable blockers for all five L1 items, not because downstream technical dependencies have been implemented or validated. The nine-condition overall audit closure remains G6.
 
 **G3 entry boundary:** start technology-neutral command/result/error/state-transition contract work only. Keep exact Core receipt, Persistence revision/commit/recovery and E6 compensation integration blocked until their owners provide the required contracts. No API freeze or production implementation is authorized. Command & History remains PHASE HOLD; Document Core remains OPEN (L1/L2 NOT MET).
+
+
+---
+
+### CS-01 — G3 Round 1: command contract skeleton and failure matrix (2026-12-01)
+
+**Gate:** G3 PARTIAL / IN PROGRESS. This is a technology-neutral design crosswalk, not an approved API or implementation contract.
+
+**Evidence reconciled:** DC-ADM-001 establishes Core as sole final ACCEPTED/REJECTED authority and Persistence as durable commit owner; DAC-DC-001 v0.1 is approved only as an engineering baseline for continued design. Its conceptual Core outcomes distinguish ACCEPTED, REJECTED and operational BLOCKED; its Persistence proposal distinguishes COMMITTED, receipt/candidate mismatch, revision conflict, storage failure and COMMIT_INDETERMINATE. These are upstream design inputs, not a frozen Command & History API. CH-PLAN-01/02/03 remain the command ownership and integration planning sources.
+
+**G3 Round 1 outputs:**
+- A seven-stage conceptual lifecycle: intent, preconditions, candidate preparation, Core admission, Persistence commit, outcome reconciliation, history publication/cursor update.
+- Semantic input/result obligations covering operation identity/type, target document/session, intent/provenance, stable candidate, preconditions, admission result, commit result, command result and history effect. No concrete field names, Dart types or API signatures selected.
+- A first-pass failure matrix covering precondition and candidate-preparation failure, Core REJECTED/BLOCKED, Persistence receipt/candidate mismatch, revision conflict, storage failure, indeterminate commit, undo/redo failure, history-publication failure after durable commit, compound partial failure and unavailable assets.
+
+**Critical finding:** the “document committed but history publication failed” case remains unresolved. A document write may already be durable while the in-memory history update fails; no rollback, outbox, replay journal or compensation design is approved. This must not be hidden behind an assumption that command execution and history publication are automatically atomic.
+
+**Open decisions/blockers:** DEC-CH-G2-03 remains provisional; DEC-CS-CH-003/004/005/006/008 remain open at their assigned gates. BLK-CH-G2-01/02/03/04 remain active. CS01-L1-002 and CS01-L1-005 are not upgraded to Verified.
+
+**Next action:** perform a strict outcome-by-outcome reconciliation of Command & History against Core's admission result and Persistence's commit result, with explicit document state, history state, retry/recovery and owner for every transition. G3 remains open until no critical outcome is ambiguous or it is an explicit owner-accepted blocker.
