@@ -813,3 +813,17 @@ The seven required planning fields are recorded for each material package: autho
 - **Requirement statuses:** CS01-L1-001…005, CS01-L2-001…005, and CS01-L3-001…002 remain **Unverified**. No requirement status is upgraded by path discovery.
 - **Evidence and detailed inventory:** see [PHASE-2_COMMAND_HISTORY_AUDIT_EXECUTION_PLAN.md](PHASE-2_COMMAND_HISTORY_AUDIT_EXECUTION_PLAN.md), section “G0 — Round 1 discovery record”.
 - **Next authorized action:** complete G0 reconciliation only; then proceed to G1 route discovery. PHASE HOLD remains in force; no implementation or schema changes are authorized.
+
+
+---
+
+#### CS-01 — Authoritative code baseline correction (2026-12-01)
+
+- **Decision:** DEC-G0-02 adopts the owner-identified latest successful, Android-phone-tested build as the authoritative Command & History audit code baseline.
+- **Workflow evidence:** [GitHub Actions run 45846242134](https://github.com/mmnmmn3232-stack/exam-editor-pro-build/actions/runs/45846242134), Flutter CI run #216, conclusion **SUCCESS**, dated 2026-11-26.
+- **Authoritative code commit:** [`ca6cf736925e4960113492889c98c0a2c6743a3f`](https://github.com/mmnmmn3232-stack/exam-editor-pro-build/commit/ca6cf736925e4960113492889c98c0a2c6743a3f).
+- **Device evidence:** project owner confirms this is the version tested on their Android phone. Recorded as owner-confirmed evidence; not independently reproduced in this audit.
+- **Supersession:** this commit replaces `d5ab8162ef198aef7f638f9f06cdf251bfbd39ae` as the authoritative code baseline for subsequent CS-01 evidence. The earlier baseline and inventory remain historical; their source findings must not be attributed to the new commit without revalidation.
+- **G0 status:** **PARTIAL**. The bounded source/contract/test inventory must be reconciled against the adopted commit before G0 closure. All CS01-L1/L2/L3 requirement statuses remain **Unverified**. CI success and phone testing do not prove Command & History behavior or PDF/print acceptance.
+- **Next authorized action:** complete G0 reconciliation against `ca6cf736...` only. G1 remains unauthorized until G0 exit criteria are met. PHASE HOLD and all no-implementation constraints remain unchanged.
+- **Detailed record:** see [PHASE-2_COMMAND_HISTORY_AUDIT_EXECUTION_PLAN.md](PHASE-2_COMMAND_HISTORY_AUDIT_EXECUTION_PLAN.md), section “G0 — Authoritative baseline correction”.
