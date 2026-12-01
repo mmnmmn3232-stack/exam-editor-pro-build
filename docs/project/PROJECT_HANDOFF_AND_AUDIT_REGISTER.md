@@ -1006,3 +1006,13 @@ Phase 1 remains CLOSED. Phase 2 remains OPEN / ACTIVE and must be executed stric
 - Exact L2 feature coverage remains subject to authoritative Yemeni textbook/curriculum traceability through Grade 9. Secondary curriculum remains deferred. No chemistry library is selected.
 - Detailed decision and constraints: Section 36.7 of `docs/project/PROJECT_AUDIT_REGISTER.md`.
 - Next E5 audit action: establish level-specific completion criteria and acceptance-test groups against the approved C1–C6 allocation, while keeping curriculum and technology evidence gates explicit.
+
+
+## CI correction record — root Flutter analysis isolation (2026-12-01)
+
+- The earlier main-branch CI run **#921** failed during root-level `flutter analyze` because the independent `poc/e5_renderer` PoC imports `val_latex_flutter`, which is not a dependency of the root application package.
+- A narrowly scoped correction was committed on branch `fix/ci-isolate-root-analysis-2026-12-01` as `ef8854ad806eaae6f0888d626aade52744cd783f`, and submitted as draft PR **#21**: https://github.com/mmnmmn3232-stack/exam-editor-pro-build/pull/21
+- Only `.github/workflows/flutter-ci.yml` was changed: root analysis is now explicitly limited to `flutter analyze lib` and `flutter analyze test`. The independent E5 PoC source and its own workflow were left unchanged.
+- PR CI run **#928** completed successfully. Its `verify` job passed dependency resolution, application-source analysis, application-test analysis, tests, and APK build.
+- **Disposition:** the CI correction is validated on the PR branch, but PR #21 remains an open draft and is not merged. `main` remains unchanged by this correction. No merge or release is authorized by this record.
+- The protected reference run **#45846242134** was neither modified nor rerun. Its historical success remains separate evidence and is not the validation run for this correction.
