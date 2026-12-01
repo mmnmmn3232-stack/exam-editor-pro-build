@@ -926,3 +926,26 @@ The authoritative baseline remains `ca6cf736925e4960113492889c98c0a2c6743a3f`. R
 **Boundary remains unchanged:** Document Core **OPEN**; Command & History implementation **PHASE HOLD** pending separate Core technical closure and owner acceptance. No production changes, schema/migration/template changes, API freeze, or runtime/device/PDF/print validation.
 
 **Next sequential gate:** G2 — L1 ownership and architecture. Any Core-dependent ownership/admission decision must remain provisional or blocked; G2 is not authorization to implement or freeze contracts.
+
+
+---
+
+#### CS-01 — G2 Round 1 current-state ownership map (2026-12-01)
+
+**Gate status: G2 PARTIAL / IN PROGRESS.** The first G2 round records only current-state custody evidenced in the authoritative baseline `ca6cf736925e4960113492889c98c0a2c6743a3f`; it does not approve target ownership or mutation authority.
+
+Current-state findings:
+- `_ExamEditorPageState` holds the live editing working copy (metadata controllers, pages, sheet settings, and exam language); `_document()` assembles a document snapshot and `_save()` hands it to `ExamDatabase.save`.
+- Question and sheet-settings screens hold local drafts and return values to the parent editor; they do not independently persist those drafts.
+- `ExamDatabase` is the SQLite persistence sink. Home creation and backup/legacy import producers also call it directly, outside the editor's save method.
+- No command coordinator/history owner or Core admission hand-off is evidenced in the inspected baseline `lib/` Dart source.
+- Page reflow currently resides in editor code; asset file creation/restoration is distributed across editor/PDF import and backup services; no separate Page Flow or asset lifecycle API is evidenced in this source scope.
+- PDF/print and backup export are output/read paths; app locale/theme preferences are separate from document state.
+
+The detailed responsibility/state map, source anchors, and blockers BLK-G2-01…05 are recorded in the [Command & History execution plan](PHASE-2_COMMAND_HISTORY_AUDIT_EXECUTION_PLAN.md), “G2 — L1 ownership and architecture, Round 1 current-state map”.
+
+**Unresolved:** Document Core admission and accepted-state authority; Persistence revision/commit/failure contract; Page Flow ownership; asset lifecycle ownership; mutation authority and history policy decisions. No target architecture decision is adopted.
+
+**Status controls:** all CS01-L1/L2/L3 remain **Unverified**; G1 is closed for route discovery only; G2 remains partial. Document Core **OPEN** and Command & History **PHASE HOLD**. No production/schema/migration/template/API-freeze or runtime/device/PDF/print work is authorized.
+
+**Next bounded action:** reconcile this current-state map against existing Core, Persistence, Page Flow, E1–E7, and asset-owner audit records; keep unresolved dependencies provisional or blocked.
