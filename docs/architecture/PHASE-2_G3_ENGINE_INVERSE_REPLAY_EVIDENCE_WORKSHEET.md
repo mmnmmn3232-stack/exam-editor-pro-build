@@ -408,3 +408,13 @@ The Round 20 gate review confirms that the seven inverse/replay drafts remain as
 The drafts can support a source-backed acceptance crosswalk, but they cannot be promoted to owner contracts. Any later inverse/replay candidate must still pass the separate Core admission, Persistence durable commit and Command & History publication checkpoints. G3 remains blocked by shared commit/recovery contracts even where an engine's semantic inverse is independently describable.
 
 **Disposition:** no engine status or evidence class is upgraded; no owner authority is inferred; BLK-CH-G3-04 remains OPEN; CS01-L1-004 remains PARTIAL; no G4.
+
+---
+
+## G3 Round 21 — inverse/replay authored-test source audit
+
+A bounded scan of all 20 `test/**/*.dart` files plus `poc/e5_renderer/test/renderer_poc_test.dart` found no test source referring to Undo, Redo, History or replay. The only `inverse` references are E1 page/viewport coordinate-transform tests; they are not semantic document-state inverses.
+
+The specification anchors remain as mapped in §§2–4 above: E2's unnumbered insert/delete/replace/format Undo/Redo bullet; E4's broad E4-L1/L2 acceptance families; E5's C1/C3/C4/E5-I09/I10/I12/T69 outcomes; E6's asset lifecycle/retention cases; and E7-L2-T12. None has a corresponding authored Undo/Redo test source in the inspected test inventory.
+
+**Evidence boundary:** source inventory only; no test authored or executed. The absence claim is bounded to the 21 scanned Dart test files and does not claim runtime failure. Owner declarations remain 0/7; CS01-L1-004 PARTIAL; BLK-CH-G3-04 OPEN; G3 IN PROGRESS; no G4.
