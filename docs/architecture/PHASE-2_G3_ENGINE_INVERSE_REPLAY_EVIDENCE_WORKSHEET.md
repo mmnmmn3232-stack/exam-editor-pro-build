@@ -541,3 +541,19 @@ The project owner approved all six E3 inverse/replay decisions together:
 
 **Evidence classification and limits:** this is project-owner approval of E3's inverse/replay design declaration only. It does not select a CAS, mathematics package, renderer, numeric precision policy, or production technology; it does not freeze APIs/payload schemas or prove any PoC, implementation, or test execution. E3 inverse/replay evidence remains PARTIAL; G3 remains PARTIAL / IN PROGRESS. No implementation, migration, test authoring/execution, CI/APK, device, PDF/print work, or gate transition is authorized. Numeric precision/tolerance, exact AST identity granularity, solver determinism/version pinning, and draft-composition history boundaries remain subject to the Phase 2 technical evaluation and explicit later decisions.
 
+
+
+## E4 Round 31 — Geometry inverse/replay declaration approved (2026-12-01)
+
+The project owner approved all seven E4 inverse/replay decisions together:
+
+1. **Construction identity and inverse:** creating a point, line, circle or other supported geometric construction is one logical operation. Undo restores the prior state; Redo restores the same construction identity and relationships, without substituting a new identity.
+2. **Constraint and dependency edits:** adding, deleting or changing a constraint or dependency is recorded semantically as one logical operation. Undo restores the prior constraint and dependency relationships, not merely the visible position of an object.
+3. **Dependency recomputation and branch continuity:** Undo/Redo recomputes affected dependent constructions from the restored dependency graph while preserving entity identities and the intended solution branch. The engine must not silently switch to a different intersection/solution branch merely because it is also valid.
+4. **Transformations and measurements:** geometric transformations and changes to measurements/properties are logical history operations. Undo restores prior values and relationships; Redo restores the same accepted outcome. Derived measurements remain derived rather than being frozen as independent values by replay.
+5. **Groups, layers and compound operations:** group membership, layer membership/order and related multi-element operations follow the user's logical action boundaries. A compound operation is atomic: if any target or reference is missing or invalid, reject the complete operation without partial application.
+6. **Invalid geometry and conflicts:** if replay would produce invalid construction, conflicting constraints or missing references, reject the complete Undo/Redo operation and preserve the document/history without partial mutation.
+7. **E4/E1 ownership boundary:** E4 owns geometric meaning, construction dependencies and constraints; E1 owns page-space placement, visual transforms and canvas interaction. E4 replay does not directly rewrite E1 page coordinates. Cross-engine operations pass through the shared mutation/history boundary.
+
+**Evidence classification and limits:** this is project-owner approval of the E4 inverse/replay design declaration only. It does not prove geometry solver behavior, branch-continuity implementation, technology/solver selection, API/payload freeze, PoC success, implementation or test execution. E4 inverse/replay evidence remains PARTIAL; G3 remains PARTIAL / IN PROGRESS. Numerical tolerances, deterministic solver/recomputation policy and operation-specific identity details remain subject to Phase 2 technical evaluation and explicit later decisions. No implementation, migration, test authoring/execution, CI/APK, device, PDF/print work, or gate transition is authorized.
+
