@@ -806,7 +806,7 @@ This is not technical Core closure: Document Core remains OPEN; L1/L2 NOT MET; L
 
 ## 2026-12-01 — Independent four-system planning document
 
-A separate, self-contained document has been created at `docs/architecture/PHASE-2_FOUR_SHARED_SYSTEMS_FINAL_IMPLEMENTATION_DEFINITION_MATRIX.md` on `phase-2-engine-map`.
+A separate, self-contained document has been created at `docs/architecture/PHASE-2_REMAINING_FOUR_SYSTEMS_INDEPENDENT_COMPREHENSIVE_DEFINITION.md` on `phase-2-engine-map`.
 
 It is a standalone companion artifact for Command & History, Persistence, Page Flow and PDF & Print. Its substantive content is not embedded in, appended to, or merged into the seven-engine functional audit register. The register remains the existing controlling inventory/source-audit record; this handoff entry is only a navigation pointer.
 
@@ -1317,3 +1317,16 @@ The receiving assistant independently resolved the branch baseline and performed
 **Live status:** E1–E7 owner declarations remain 0/7; issues #5–#11 are open with assistant/integration-authored supplemental requests only. Issues #17–#20 remain open with no comments. All five G3 blockers remain open; G3 exit is not met; G4/G6 not started; Command & History remains PHASE HOLD. The five-system dependency map remains an open hypothesis register, not a proven complete map.
 
 **Next action:** do not repeat broad Command & History source discovery. Resume only on new authoritative evidence with a focused blocker delta review. Keep the broader five-system completeness assessment open and include page identity, file/DB recovery, accepted output snapshot, and raster-versus-semantic PDF boundaries. No implementation, schema/API, migration, test execution, CI/APK, device, PDF or print work was performed or authorized.
+
+
+## Independent five-system map review — Round 24 (2026-12-01)
+
+**Review baseline:** the review began from 9837cecab9f286a419cafd66ad7d9b4b2a93e8bf. The branch's actual standalone four-system definition is docs/architecture/PHASE-2_REMAINING_FOUR_SYSTEMS_INDEPENDENT_COMPREHENSIVE_DEFINITION.md. The prior handoff pointer used a different, nonexistent filename; that navigation error is corrected in this update.
+
+**Result:** the five-system scope/ownership map is sufficient for planning, but the edge-level integration/dependency map is PARTIAL — NOT CLOSED. The four active systems have 16 defined work packages; Document Core has eight. E1–E7 boundaries are recorded across the Core and engine registers, but not yet reconciled into one applicable-edge ledger.
+
+**Critical remaining edges:** Core/Command & History/Persistence commit and recovery; engine-specific E1–E7 inverse/replay declarations (0/7); E1–E7 measurement and fragmentation with Page Flow; accepted snapshot and semantic/vector/raster output contracts with PDF & Print; Persistence/E6 asset staging and cross-store recovery.
+
+**Status unchanged:** all four active shared systems remain OPEN; Document Core remains technically OPEN (L1/L2 NOT MET); Command & History remains PHASE HOLD; G3 blockers remain open; no owner attestation count or formal requirement status is upgraded. No implementation, schema/API, migration, test, CI/APK, device, PDF or print work was performed or authorized.
+
+**Next action:** create the consolidated edge-level integration ledger using existing source records and only applicable interfaces. Avoid repeating broad Command & History discovery.
