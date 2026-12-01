@@ -2757,3 +2757,36 @@ The project owner approved all seven E5 inverse/replay decisions: stable identit
 This is project-owner approval of design semantics only. It does not select a chemistry package, representation technology, API/payload/schema, or implementation; it is not evidence of curriculum coverage, offline/device/PDF/print behavior, or test execution. E5's specification audit remains CLOSED at specification level only; E5 inverse/replay evidence remains PARTIAL. BLK-CH-G3-04 remains OPEN and G3 remains PARTIAL / IN PROGRESS — NOT MET. Document Core and Persistence remain OPEN; Command & History implementation remains PHASE HOLD. No implementation, migration, test authoring/execution, CI/APK, device, PDF/print work, or gate transition is authorized.
 
 No inverse/replay test was executed by this approval. Existing test IDs remain acceptance definitions, not execution evidence. No API/payload freeze, schema change, or technology selection is implied.
+---
+
+## Project Owner decision log — E6 and E7 inverse/replay (2026-12-01)
+
+### E6 — Assets (G3 Round 33)
+
+**Project Owner decision: APPROVED — all seven decisions.**
+
+- Stable AssetId and asset metadata/bytes are preserved across movement, reuse and restoration.
+- Attach/detach/replace are reversible relationship changes; Undo/Redo reuse the same asset identity without re-import.
+- Document removal is logical, not physical deletion. Purge is blocked while any document, reachable history or in-flight operation can require the asset.
+- Replacement retains both prior and replacement assets so Undo/Redo restore the exact corresponding asset and relationship.
+- Asset identity is independent of question movement/copy/reordering; E7 owns question semantics and E6 owns asset identity/availability.
+- Failure to save/restore required bytes, metadata or references rejects the compound operation without partial document mutation or broken references.
+- Asset retention needed by history is required, but history survival across app restart is not assumed; its lifetime remains governed by Core/Persistence/Command & History.
+
+**Boundary:** E6 owns file data, AssetIds, derived variants, cache, reference integrity, retention and cleanup. E1 owns page placement; E2–E5 own specialist content; E7 owns question structure/order/relationships; shared systems own admission, commit and history coordination.
+
+### E7 — Exam & Question (G3 Round 34)
+
+**Project Owner decision: APPROVED — all seven decisions.**
+
+- Stable QuestionId survives editing, moving, reordering and Undo/Redo restoration.
+- Move preserves identity; copy/duplicate create independent identities and Undo/Redo preserve the exact operation semantics.
+- Restoration includes content, parts, order, marks/ownership, asset relations, hierarchy and internal identities—not visible text alone.
+- Undo restores exact prior logical order; Redo restores the accepted order without silently moving unrelated questions.
+- Automatic numbering, mark totals, hierarchy and page flow/layout are recomputed as derived state, without mutating canonical source.
+- A single user action spanning question/parts/content/marks/assets/peer-engine relations is one logical operation, restored atomically with separate engine ownership.
+- Missing/stale question, part, asset or relationship, or failed restoration, rejects the whole operation; no partial tree/dangling reference. History cursor movement follows Core admission and confirmed Persistence commit.
+
+**Boundary:** E7 owns question identity, structure, parts, order, marks and question relationships. E1 owns page placement; E2–E5 own specialist content semantics; E6 owns asset identity/bytes/availability; Core owns admission; Persistence owns durable commit; Command & History owns history orchestration.
+
+**Shared status and exclusions:** These are project-owner-approved domain decisions, not runtime verification or implementation evidence. G3 remains IN PROGRESS / NOT MET. No API/schema/payload, storage choice, code, test, CI/APK, migration or G4 transition is authorized by this record.
