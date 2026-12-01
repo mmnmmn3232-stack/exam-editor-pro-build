@@ -434,7 +434,7 @@ No evidence class is promoted. The G3 exit condition remains unmet; no G4 transi
 
 ## G3 Round 28 — E1 Page & Canvas inverse/replay declaration draft (2026-12-01)
 
-**Status:** ASSISTANT-PREPARED TECHNICAL DRAFT — NOT YET REVIEWED OR APPROVED BY THE PROJECT OWNER; NOT AN ENGINE-OWNER ATTESTATION OR IMPLEMENTATION CONTRACT.
+**Status:** PROJECT-OWNER APPROVED TECHNICAL DECLARATION (2026-12-01); NOT AN ENGINE-OWNER ATTESTATION OR IMPLEMENTATION CONTRACT.
 
 **Evidence basis:** Seven-Engine Functional Audit Register §§4.2–4.6; G3 Round 5 inventory; G3 Round 6 E1 checklist; Round 7 evidence matrix; current Core/CH/Persistence boundary overlays. The register specifies page-space geometry, transient camera/viewport behavior, move/resize preview followed by one accepted change, cancel without partial mutation, group identity/relative-offset preservation, alignment, z-order and lock capabilities. It does not yet provide a complete E1 semantic inverse/replay contract.
 
@@ -495,14 +495,17 @@ No evidence class is promoted. The G3 exit condition remains unmet; no G4 transi
    - The reviewed register does not identify an explicit operation-specific semantic Undo/Redo test for E1. Add test definitions only after this declaration is reviewed and the relevant gate authorizes test work.
    - No E1 Undo/Redo test source was found in the bounded test-source audit recorded in G3 Round 21; no runtime execution evidence is claimed.
 
-### E1 unresolved decisions requiring project-owner review
+### E1 project-owner decisions — approved 2026-12-01
 
-- Whether lock/unlock is persisted canonical document state or transient editor/session state.
-- Whether persistent group membership exists in the canonical model, or only temporary multi-selection/group-transform behavior is supported.
-- Exact stale-target/version-conflict policy where an element or group changes after the original operation.
-- Whether alignment is stored as resulting geometry only or retains a canonical constraint/anchor relationship.
-- The exact page-coordinate unit/origin remain open elsewhere and are intentionally not decided by this draft.
+The project owner reviewed and approved all four decisions together:
 
-### E1 draft disposition
+1. **Lock/unlock is persisted canonical document state.** The lock state survives document close/reopen and is included in semantic Undo/Redo; undo restores the prior lock state and redo reapplies the accepted state. Locking does not change element identity or content.
+2. **Multi-selection is temporary by default; no persistent group entity is introduced by this declaration.** Multiple selected elements may be transformed together as one logical operation while each element retains its own stable identity. This does not prohibit a separately specified persistent-group feature in the future.
+3. **Group/multi-element inverse and replay are atomic.** Validate all affected targets and required preconditions before applying the operation. If any target is missing, stale, changed incompatibly, locked, or otherwise invalid, reject the whole operation; do not partially undo/redo or silently substitute targets.
+4. **Alignment stores final geometry only.** The accepted alignment operation records the resulting positions; it does not create a persistent constraint, anchor, or continuously maintained relationship among elements.
 
-The draft is sufficiently concrete for project-owner review but is **not approved**. E1 inverse/replay evidence remains PARTIAL; BLK-CH-G3-04 remains OPEN; G3 remains PARTIAL / IN PROGRESS. No owner attestation, API/payload format, schema, implementation, migration, test authoring/execution, CI/APK, device, PDF/print evidence or gate transition is claimed or authorized.
+These decisions resolve the four E1 owner-review questions in this round. The page-coordinate unit/origin and any separately modeled persistent-group feature remain outside this approval.
+
+### E1 declaration disposition
+
+The E1 technical declaration is **APPROVED BY THE PROJECT OWNER** for use as the reviewed design decision in Phase 2. This approval is not an engine-owner attestation, API/payload freeze, implementation proof, test evidence, or G3 closure. E1 inverse/replay evidence remains PARTIAL; BLK-CH-G3-04 remains OPEN; G3 remains PARTIAL / IN PROGRESS. No implementation, migration, test authoring/execution, CI/APK, device, PDF/print work, or gate transition is authorized by this approval.
