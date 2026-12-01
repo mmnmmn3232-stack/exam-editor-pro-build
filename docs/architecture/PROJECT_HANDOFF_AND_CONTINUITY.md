@@ -1112,3 +1112,49 @@ At verification, #5–#11 remained OPEN and UNASSIGNED, each had one supplementa
 **Correct next action:** continue within CS-01 / G3 by preparing and reconciling the seven technical declaration drafts against the existing worksheet, engine audit, acceptance definitions and five compound scenarios. Keep the owner-attestation column separate. Do not ask the project owner to repeat technical research; request a named domain attestation only if a material fact cannot be established from repository evidence or the project owner must explicitly ratify a proposed boundary.
 
 **Five-system route and hold:** unchanged. This remains CS-01 G3 evidence/dependency work; E1–E7 remain domain inputs, not additional shared systems. Document Core and Persistence remain OPEN; Command & History production implementation and Undo/Redo acceptance remain PHASE HOLD. No API/schema, migration, production implementation, test execution, CI/APK, device, PDF or print work is authorized or claimed.
+
+
+---
+
+## 17. Continuity checkpoint — G3 Round 11: Document Core / Command & History architecture reconciliation (2026-12-01)
+
+The project owner requested expanded external research and repository-source verification before accepting an architectural interpretation that could cause later rework.
+
+### Verified result
+
+The current owner-approved decision DC-ADM-001 makes Document Core the sole coordinator and authority for the final ACCEPTED/REJECTED decision on each document candidate. It does not merge Core with Command & History: the decision explicitly says admission is not command dispatch, history recording, undo or redo.
+
+The Core implementation-precedence decision and final implementation-definition matrix reinforce the same boundary:
+- Core: canonical document envelope, Core-owned identity/graph integrity, document-wide invariants, validator coordination, final candidate admission and accepted-state hand-off.
+- Command & History: operation/command lifecycle orchestration, ordering/grouping, undo/redo and mutation history.
+- E1–E7: domain payload semantics, validation and semantic inverse/replay.
+- Persistence: durable commit, revision/CAS, transaction, concurrency, recovery and storage integrity.
+- Page Flow and PDF & Print retain their separate layout/output responsibilities.
+
+### Source audit at branch head
+
+Inspected `phase-2-engine-map` at `29311e28fbbdd30e290f4af238e7c57d1f2fc191`, recursive tree 139 entries, and all 19 `lib/**/*.dart` production files. Key findings:
+- `ExamHomePage._create` saves a newly constructed document directly through `ExamDatabase.instance.save` (`lib/features/exams/exam_home_page.dart:32-45`).
+- Editor mutation/save constructs an `ExamDocument` snapshot and calls the database directly (`lib/features/editor/exam_editor_page.dart:87-107`).
+- Embedded editable-project restore and generic PDF import modify editor state and use the editor save route (`exam_editor_page.dart:196-280, 378-425, 560-585`).
+- Legacy import directly saves the constructed document (`lib/data/legacy_import_service.dart:177-190`).
+- Backup restore reconstructs documents and assets, then directly saves the document (`lib/data/backup_service.dart:58-108`).
+- `ExamDatabase.save` accepts raw `ExamDocument` and uses `ConflictAlgorithm.replace` (`lib/data/exam_database.dart:47-50`).
+
+The inspected production source does not demonstrate a shared Core admission boundary or a shared Command & History lifecycle. This is a verified source-level gap, not evidence that the target architecture should allow bypasses. The bounded scan did not prove the absence of all generated/external/runtime paths; later full route closure must remain evidence-based.
+
+### External research and architecture comparison
+
+Primary references reviewed: Microsoft DDD Aggregate Root; Microsoft command/application-layer guidance; ProseMirror Guide; Slate History; Apple UndoManager; Martin Fowler CQRS; Microsoft Azure Event Sourcing; Redux Undo History. Their URLs, findings and limitations are recorded in the Command & History Execution Plan, Round 11.
+
+The research supports separating aggregate/document consistency from application command orchestration and history mechanics. It does not justify transferring every command/history responsibility into Document Core or adopting Event Sourcing by default.
+
+**Recommended interpretation, consistent with existing owner approval:** Document Core is the sole authority for canonical document truth and final admission; Command & History is the shared coordinator for command lifecycle and history; producers and engines may prepare candidate changes but cannot independently promote a candidate to accepted canonical state or bypass Core admission. Persistence commits only the exact admitted candidate.
+
+### Disposition
+
+This is an evidence/research reconciliation, not a new owner decision and not an amendment to DC-ADM-001. No API/schema, migration, code, tests, CI/build/APK, device, PDF or print work was performed or authorized.
+
+**Status unchanged:** Document Core OPEN; Persistence OPEN; G3 IN PROGRESS; BLK-CH-G3-04 OPEN; CS01-L1-004 PARTIAL; Command & History implementation PHASE HOLD; no G4 transition. E1–E7 owner attestations remain NOT RECEIVED (0/7).
+
+**Next action:** continue CS-01/G3 evidence work by preparing the assistant-attributed E1–E7 inverse/replay declaration drafts and completing the mutation-route dependency trace. Do not redesign the approved authority split or begin implementation/Undo/Redo design before the required Core closure, owner acceptance and audit gates.
