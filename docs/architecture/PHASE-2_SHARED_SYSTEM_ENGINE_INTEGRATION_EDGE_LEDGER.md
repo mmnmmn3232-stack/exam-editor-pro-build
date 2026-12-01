@@ -483,3 +483,11 @@ This audit supersedes earlier edge-ledger next actions that still awaited owner 
 **Outcome guardrails:** BLOCKED is non-final; Core REJECTED is final no-save; definitive NOT_COMMITTED is retryable only under the approved exact-identity/context rules; REVISION_CONFLICT requires reload/rebase/new identities; COMMIT_INDETERMINATE requires authoritative reconciliation first. No final outcome may be inferred from timeout or absence of a record without completeness proof.
 
 **Evidence gap:** issuer uniqueness, receipt binding/no-bypass, Persistence linearization and lookup completeness, crash recovery, no-duplicate mutation, and cursor/barrier consequences remain unverified. BLK-CH-G3-01/-03/-05 remain OPEN.
+
+## G3 Round 48 — approved combined -01/-03/-05 contract direction (2026-12-01)
+
+**Project Owner decision: APPROVED without amendment.** Round 47's technology-neutral Operation/Core/Persistence transition model is now the controlling contract direction for BLK-CH-G3-01/-03/-05.
+
+The approved edge rules require immutable operation/candidate identity; exact-candidate Core admission receipt binding; Persistence commit-time verification and authoritative outcome reconciliation; new identities and fresh admission after changed base/candidate; no blind retry or compensation while indeterminate; and no document Commit during delivery retry.
+
+**Evidence status unchanged:** all three blockers remain OPEN. Approval is not proof of issuer uniqueness, receipt enforcement, Persistence durability/lookup completeness, crash safety, idempotency or History cursor recovery. No implementation or API/schema freeze is authorized.
