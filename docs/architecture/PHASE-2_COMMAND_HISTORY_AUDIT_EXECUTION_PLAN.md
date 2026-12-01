@@ -1473,3 +1473,27 @@ Undo and Redo are commands, not local cursor-only operations. Their inverse/repl
 **Next bounded action:** inspect the existing Core/Persistence evidence and ownership records for any already-approved mechanism addressing BLK-CH-G3-01 and BLK-CH-G3-02; if none exists, preserve both as explicit upstream blockers and proceed only with contract questions that do not depend on inventing a recovery protocol.
 
 **Change boundary:** documentation-only analysis. No source code, schema, API, migration, template, test, CI/build/APK, database, runtime/device, PDF or print action was performed or authorized.
+
+
+### G3 Round 2 — evidence follow-up: upstream mechanism check (2026-12-01)
+
+The bounded follow-up requested above is complete. Existing Core/Persistence records were inspected; no already-approved resolution for BLK-CH-G3-01 or BLK-CH-G3-02 was found.
+
+**Evidence inspected (revision-bound):**
+- `DOCUMENT_ADMISSION_CONTRACT_PROPOSAL.md`, DAC-DC-001 v0.1, blob `8962271faa5eb7332de4594c0f71b22a98dba146`, §§9.1–9.4 and DAC-22…DAC-24: defines `COMMIT_INDETERMINATE` and requires reconciliation before retry, but does not define a reconciliation protocol; it separates Core admission from Persistence commit.
+- `PHASE-2_DOCUMENT_CORE_ROUND_3_CLOSURE_EVIDENCE_MATRIX.md`, reviewed baseline `bae56a0b785018246c1f8cf7398288bfe63d3f42`, blob `7e6b943775db592a9b1ba61f1599e97fa93b520f`, §§4–5 and 8: source inventory finds direct raw-save producer routes, no visible Core receipt/revision gate, and no integrated E6/Persistence compensation/recovery evidence. It explicitly records no test/runtime execution.
+- `PHASE-2_FOUR_SHARED_SYSTEMS_FINAL_IMPLEMENTATION_DEFINITION_MATRIX.md`, blob `8a07cae281b5f74b1951717bd7ba3d11400a37e0`, §4 PERS-PLAN-01…04: receipt/API shape, revision/CAS strategy, idempotent retry, revision journal, cross-resource transaction, restore retry and recovery remain OPEN.
+- `lib/data/exam_database.dart`, blob `5f30513263c4ba2f590436e06f084b65e43f0e5c`, `save(ExamDocument)`: generic SQLite insert uses `ConflictAlgorithm.replace`; the inspected method exposes no Core receipt or expected-revision comparison.
+- `lib/data/backup_service.dart`, blob `304d595c89871e8f42ba301863e8a103be9b3a55`: restore saves the decoded document after asset-file handling; the source does not establish a joint transaction/recovery protocol.
+
+**Adjudication:**
+1. BLK-CH-G3-01 is CONFIRMED AS AN UNRESOLVED DESIGN/EVIDENCE BLOCKER. The proposal states the need to reconcile but provides no authoritative outcome query, commit identity/read-back proof, idempotency key, retry boundary or interrupted-process recovery semantics.
+2. BLK-CH-G3-02 is CONFIRMED AS AN UNRESOLVED INTEGRATION BLOCKER. The inspected records do not define an atomic link between durable Persistence commit and in-memory session-history publication, nor a durable outbox/journal, replay/deduplication, or approved compensation protocol.
+3. Existing source findings reinforce that these are target-contract gaps, not merely untested implementation details. The current raw-save path cannot be cited as evidence that the target receipt-gated flow exists.
+4. The source inspection is bounded to the cited artifacts and reviewed baseline. It is not a repository-wide current-source re-audit, and it does not establish runtime behavior.
+
+**No gate/status upgrade:** G3 remains PARTIAL / IN PROGRESS. CS01-L1-005 and CS01-L2-003 remain BLOCKED; Document Core remains OPEN (L1/L2 NOT MET); Persistence remains OPEN; Command & History implementation remains PHASE HOLD. No new owner decision is inferred.
+
+**Next bounded action:** define the minimum owner questions/evidence response needed to unblock BLK-CH-G3-01 and BLK-CH-G3-02, without choosing a protocol on behalf of Persistence, Core, or the project owner. Keep G3 open until those owners supply a contract or explicitly accept a bounded alternative.
+
+**Change boundary:** documentation/evidence review only; no code, schema, API, migration, test execution, CI/build/APK, database, runtime/device, PDF or print work.
