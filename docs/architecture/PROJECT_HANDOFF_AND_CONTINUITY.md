@@ -768,3 +768,14 @@ The 44 Document Core criteria are identifiable as **14 L1 + 20 L2 + 10 L3 propos
 The unresolved side is the **38 named contract families**: no authoritative, complete family list has yet been located in the inspected controlling documents, so no 38-to-44 mapping is claimed. Continue only with a bounded search for that source and assess whether its absence materially changes implementation scope, ownership, dependencies or acceptance. If not, preserve it as a traceability limitation and apply the approved stopping rule.
 
 No contract, requirement status, L1/L2/L3 disposition, code, schema v1, template, test, CI, build, migration or runtime behavior changed in this checkpoint.
+
+
+---
+
+## 2026-12-01 — Final decision on the 38-family / 44-criterion discrepancy
+
+The 44-side inventory is verified: 14 L1 + 20 L2 + 10 L3 proposal-only domains. Its criterion-to-authority crosswalk in the Document Core working audit §37 records requirement authority/approval, owner boundaries, source/test observations and evidence disposition; §§29–32 and §38 provide the source trace and five-gate ownership split.
+
+No complete authoritative named list of 38 contract families was located in the inspected controlling records. Therefore the 38 count remains **historical / unverified**, and no 38-to-44 mapping is claimed. Under the owner-approved stop rule, close the historical-source investigation as a bounded traceability limitation. It is not a blocker to the execution-definition handoff because implementation scope, ownership and dependencies are already recorded with unresolved proposals and evidence gaps explicitly marked. Do not invent 38 implementation tasks or initiate Round 9. Reopen only if an authoritative source later appears and materially changes scope, contract, ownership, dependencies, sequencing or acceptance.
+
+This closes only the count-source investigation. Document Core remains OPEN; L1/L2 NOT MET; L3 NOT ASSESSABLE AS APPROVED SCOPE; C-L2-A…E remain OPEN. No code, schema v1, templates, tests, CI, build, migration or runtime behavior changed; no implementation or production acceptance is claimed.
