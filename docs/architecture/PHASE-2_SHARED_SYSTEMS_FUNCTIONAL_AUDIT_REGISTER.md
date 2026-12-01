@@ -1462,3 +1462,20 @@ The receiving review revalidated the current branch baseline and selected source
 The current dependency table remains a hypothesis register, not a confirmed complete dependency graph. A bounded source spot-check confirms replace-style SQLite save, backup restore writing asset files before document save, a page-list model with no visible page ID in ExamPage, and raster RepaintBoundary page images used by the PDF export path with editable project data attached. These are path/model-specific source observations only; no runtime, executed-test, PDF artifact or physical-print result is claimed. Keep all applicable requirements Unverified until their stated acceptance evidence is met.
 
 G2 remains closed for L1 ownership/architecture only; G3 remains PARTIAL / IN PROGRESS with all five blockers open; E1–E7 owner declarations remain 0/7. No gate or owner decision is changed. See the G3 Round 23 entry in the Command & History execution plan for exact baseline, paths and evidence limitations.
+
+
+## Independent five-system map review — Round 24 (2026-12-01)
+
+**Baseline:** branch phase-2-engine-map, HEAD before this review 9837cecab9f286a419cafd66ad7d9b4b2a93e8bf. Reconciled the five-system register against the independent four-system definition, Document Core matrix, seven-engine register and handoff.
+
+**Finding:** the five-system scope and high-level ownership map are sufficiently defined for planning. The four active systems contain 16 work packages (CH 3, Persistence 4, Page Flow 4, PDF & Print 5); Document Core has eight implementation-definition packages. E1–E7 responsibilities are represented across Core typed-payload rules and engine-specific boundary/integration sections. E4's dependency matrix and E5's integration specification have specification-level owner approval; E6/E7 have detailed ownership records. None of this establishes production integration.
+
+**Map completeness limitation:** the shared register's DEP-CS-001…010 remain hypotheses/unverified, and the integrated lifecycle graph is explicitly conceptual. Engine-specific interfaces are distributed across the seven-engine register rather than reconciled into one edge-level ledger. The map therefore remains PARTIAL at the integration-edge level. A bounded ledger is still needed for each applicable shared-system ↔ E1–E7 edge: direction, owner/consumer, input/output, identity/version/revision binding, mutation/read-only semantics, failure/recovery propagation, dependency class, acceptance case and evidence. Do not fabricate a full 5×7 matrix; mark only applicable edges and justify Not applicable/Unverified entries.
+
+**Critical open edges:** (1) Core/CH/Persistence exact candidate, durable commit/revision, indeterminate-commit recovery, History publication and retry; (2) E1–E7 inverse/replay declarations (0/7 owner attestations); (3) E1–E7 measurement/break/fragment contracts with Page Flow; (4) accepted output snapshot and per-content semantic/vector/raster/page-box/font/asset contracts with PDF & Print; (5) Persistence/E6 cross-store asset staging, promotion, compensation and recovery.
+
+**Evidence discipline:** separate owner-approved architectural boundaries from conceptual target flows, bounded source observations, authored specifications/tests and executed/device/PDF/print evidence. Round 23 source observations remain bounded; no runtime or output acceptance is inferred.
+
+**Disposition:** SYSTEM SCOPE & OWNERSHIP MAP — SUFFICIENT FOR PLANNING; EDGE-LEVEL INTEGRATION / DEPENDENCY MAP — PARTIAL, NOT CLOSED. No formal requirement status, owner decision, maturity gate, G3 blocker or implementation hold changed. No code/schema/API/migration/tests/CI/device/PDF/print work was performed or authorized.
+
+**Next action:** build the consolidated edge-level integration ledger from existing records, then review only unresolved edges that could alter scope, ownership, sequencing or acceptance. Do not repeat broad Command & History discovery.
