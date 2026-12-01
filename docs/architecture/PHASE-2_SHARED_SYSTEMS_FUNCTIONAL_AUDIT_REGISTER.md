@@ -800,3 +800,16 @@ The seven required planning fields are recorded for each material package: autho
 
 **Transition:** Document Core's audit-definition track is complete for execution planning. The next audit work may move to the next shared system under the same bounded method; Document Core technical implementation and verification obligations remain open and must be revisited only at their separately authorized gates.
 
+
+
+---
+
+#### CS-01 — G0 discovery status (2026-12-01)
+
+- **Gate:** G0 — PARTIAL. The evidence baseline and initial bounded source/test/contract inventory are recorded in the live execution plan.
+- **Baseline commit:** `d5ab8162ef198aef7f638f9f06cdf251bfbd39ae` on `phase-2-engine-map`.
+- **Decision:** `DEC-G0-01` fixes that commit as the evidence baseline for this discovery round. Later branch movement must not silently alter the evidence revision.
+- **Open blockers/unknowns:** `BLK-G0-01` dedicated command/history implementation location not identified by tree inventory; `BLK-G0-02` dedicated command/history tests not identified by filename; `BLK-G0-03` separate versioned Command & History contract not identified in the initial architecture inventory. All remain **Unverified**, not Missing.
+- **Requirement statuses:** CS01-L1-001…005, CS01-L2-001…005, and CS01-L3-001…002 remain **Unverified**. No requirement status is upgraded by path discovery.
+- **Evidence and detailed inventory:** see [PHASE-2_COMMAND_HISTORY_AUDIT_EXECUTION_PLAN.md](PHASE-2_COMMAND_HISTORY_AUDIT_EXECUTION_PLAN.md), section “G0 — Round 1 discovery record”.
+- **Next authorized action:** complete G0 reconciliation only; then proceed to G1 route discovery. PHASE HOLD remains in force; no implementation or schema changes are authorized.
