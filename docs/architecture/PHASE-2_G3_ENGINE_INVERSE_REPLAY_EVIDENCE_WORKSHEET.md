@@ -372,3 +372,19 @@ BLK-CH-G3-03 is now adjudicated at three evidence levels:
 - **Open/unimplemented:** canonicalization/fingerprint algorithm, concrete receipt/capability, revision/CAS transaction mechanism, indeterminate-commit proof, history-publication recovery, and production no-bypass enforcement.
 
 Current source still exposes raw ExamDocument save with replace semantics; no receipt/revision verifier is evidenced. BLK-CH-G3-03 therefore remains OPEN at enforceable contract and implementation-evidence level. No gate or requirement is upgraded.
+
+---
+
+## G3 Round 18 — engine boundary overlay for commit/recovery failures (2026-12-01)
+
+This overlay clarifies the boundary between engine-owned semantic inverse/replay and shared-system commit/recovery. It does not amend the seven assistant-prepared drafts, create owner attestations, or define a shared inverse API.
+
+1. An engine's inverse/replay result is a **candidate semantic transformation**, not proof that the document was admitted or durably committed.
+2. Document Core alone decides whether the resulting candidate is ACCEPTED/REJECTED/BLOCKED. Persistence alone establishes COMMITTED / proven NOT COMMITTED / COMMIT_INDETERMINATE and the durable revision.
+3. Command & History owns the operation identity/lifecycle and history ordering/publication. Engine owners must not move the shared history cursor or resolve an indeterminate database outcome.
+4. A confirmed revision conflict means the old candidate cannot be silently written over the newer state. Any rebase must produce a resulting candidate for fresh Core admission; the domain meaning of merge/rebase remains with the relevant engine and operation owners.
+5. A missing or unavailable asset remains an E6 resource/retention issue; it must not be disguised as a successful semantic inverse or repaired by inventing a replacement AssetId.
+6. The approved session-only history policy does not make an in-session publication failure equivalent to a clean close/reopen. The session's safe state and recovery are still governed by CH/Persistence and Project Owner decisions.
+7. For each engine declaration, distinguish: (a) semantic inverse/replay can be computed; (b) Core admitted the resulting candidate; (c) Persistence committed that exact candidate; and (d) CH safely published the corresponding history transition. These are separate evidence checkpoints.
+
+**Evidence status:** boundary clarification only. No engine-owner attestation (0/7), runtime Undo/Redo evidence, commit-recovery proof or test result is added. BLK-CH-G3-01/-02/-04/-05 remain OPEN; G3 remains IN PROGRESS; implementation remains PHASE HOLD.
