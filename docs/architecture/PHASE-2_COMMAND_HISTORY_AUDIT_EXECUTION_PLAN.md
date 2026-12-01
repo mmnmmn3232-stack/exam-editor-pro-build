@@ -864,3 +864,73 @@ A focused call-site count in the baseline `exam_editor_page.dart` found:
 **Evidence CH-G1-E12:** baseline `exam_editor_page.dart` call-site screen at blob `f55f7d1c619ff615b962e69986304c176eeda1c8`, symbols `_add`, `_setElements`, and `_manageQuestions`. Grade B for the inspected call graph only.
 
 This reachability item is carried into the next G1 reconciliation round; it does not change the G1 PARTIAL status or any CS01 requirement status.
+
+
+---
+
+## G1 — Round 2 route-surface reconciliation and gate exit (2026-12-01)
+
+**Gate disposition: CLOSED — SOURCE-ROUTE INVENTORY COMPLETE WITHIN THE DECLARED BASELINE `lib/**/*.dart` SCOPE.** This supersedes the Round 1 PARTIAL status and the earlier “next action” wording. It closes route discovery only; it does not establish runtime correctness, command/history behavior, requirement compliance, or implementation approval.
+
+### Baseline and inspected source
+
+All findings below are tied to authoritative code baseline `ca6cf736925e4960113492889c98c0a2c6743a3f`. Round 2 re-opened the relevant source at that exact commit and checked supporting UI, model, layout, painter, settings, and lifecycle files:
+
+- `lib/features/editor/exam_editor_page.dart` — blob `f55f7d1c619ff615b962e69986304c176eeda1c8`
+- `lib/features/editor/exam_management_pages.dart` — blob `fcd670e093640db457153a303d9e596bfcc621f0`
+- `lib/features/editor/question_layout.dart` — blob `e99aa2f3d90f2556bcd69f4720fd48674fbdbf29`
+- `lib/features/editor/question_side_panels.dart` — blob `4e93b0e38e7b2c4551908800b5927d9cf81ab7f7`
+- `lib/features/editor/question_template_picker.dart` — blob `891b4b20fbca5de8e74844335e2255e0bed7a8d2`
+- `lib/widgets/exam_paper_template.dart` — blob `9c011945b39ed1af07630b5381fbae467386dd35`
+- `lib/models/exam_document.dart` — blob `3f187ada91b1eeca2d02df80b0d4cf0d174358be`
+- `lib/features/exams/exam_home_page.dart` — blob `dd30d18e0a90a5b2e44562cde7631f0349cf51f6`
+- `lib/features/settings/settings_page.dart` — blob `e7b9c8ad07aca7045b009dd5b84506fa5c0da209`
+- `lib/data/exam_database.dart` — blob `e9eb91619ab7817757e94d1aa5e3c9672ec3082a`
+- `lib/data/backup_service.dart` — blob `304d595c89871e8f42ba301863e8a103be9b3a55`
+- `lib/data/legacy_import_service.dart` — blob `aff4d54e89d826a980d6fb562aacc8a5ca6cdde9`
+
+### Additional route-surface findings
+
+| Evidence ID | Source / symbols | Finding | Limitation |
+|---|---|---|---|
+| CH-G1-E13 | `question_layout.dart`; `question_side_panels.dart` | Layout measurement, logical-question grouping/label derivation, and side-panel painting are helper/presentation paths; they do not commit document mutations | Static source inspection |
+| CH-G1-E14 | `question_template_picker.dart`; `math_symbol_picker.dart`; `_QuestionEditorPage._insertQuestionTemplate/_insertMathSymbol` | Pickers return text/symbol values. They alter the question editor's local text controller only; document state changes only if the user saves and the parent `_edit` route applies the returned result | Subflows of CH-G1-R03, not independent document routes |
+| CH-G1-E15 | `_QuestionEditorPage._save`; `ExamEditorPage._edit` | Question editor keeps draft text/style/side-label state locally and returns `_QuestionEditResult`; parent reconstructs logical questions, reflows pages, replaces editor state, and calls `_save`. Cancel returns no result and does not apply the draft | No runtime or failure-injection test |
+| CH-G1-E16 | `ExamSheetSettingsPage.save`; `ExamEditorPage._editSheetSettings`; logo callbacks | Settings screen builds a returned `ExamSheetSettings` value; parent applies it and saves. Logo selection/removal is a separate callback that updates sheet settings and saves; selecting a logo also writes an app-owned file | Asset cleanup and persistence-failure behavior unverified |
+| CH-G1-E17 | Editor canvas `GestureDetector`; page-tab `onTap` | The rendered element wrapper has no tap/drag mutation callbacks in the inspected source. Page-tab taps only change the selected page index. No direct canvas manipulation route is evidenced | Applies to the inspected baseline widget tree only |
+| CH-G1-E18 | `ExamDocument`, `ExamPage`, `ExamElement`; `toMap/fromMap` | Document/page/element data are represented through final fields and serialization constructors; inspected model types expose no command, history, undo/redo, or document mutation API. Editor state changes construct replacement values/lists | Does not establish immutability of every nested runtime object or Core admission semantics |
+| CH-G1-E19 | `ExamPaperTemplate`; `QuestionSidePanelsPainter`; `QuestionLayout` | Template rendering, canvas painting, and text measurement are output/presentation paths, not independent document mutation producers | Static source inspection |
+| CH-G1-E20 | `_exportPdf`; `BackupService.exportBackup`; `SettingsPage` | PDF/print and backup export read current document/editor data to produce output; app locale/theme settings change application preferences, not the exam document. These are not document mutation routes | Output snapshot consistency and runtime behavior remain outside this gate |
+
+### Route inventory reconciliation
+
+- CH-G1-R01…R10 remain the evidenced direct document-write routes recorded in Round 1: create; metadata edit/save; question add/edit/delete; page add/delete; sheet settings/logo; PDF import; backup restore; and legacy import.
+- CH-G1-R03 is now explicitly decomposed: template and math pickers are draft-only subflows; the document mutation occurs only after `_QuestionEditResult` is returned to `_edit` and the parent replaces/reflows `_pages`.
+- CH-G1-R07 is now explicitly decomposed: sheet-settings fields are draft state returned to the editor; logo selection/removal callbacks update the editor's settings and persist independently.
+- CH-G1-R08 includes file-system side effects: the generic PDF path stores the original PDF and rendered page-image assets before saving the imported page model; embedded-project restore writes restored assets and then saves the reconstructed document. Cleanup/compensation on failure is not established.
+- CH-G1-R11 remains `NOT_FOUND_IN_INSPECTED_SCOPE`: `ExamDatabase.delete(id)` exists but no caller was found in the complete 20-file baseline `lib/` Dart source.
+- CH-G1-R12 remains `NOT_FOUND_IN_INSPECTED_SCOPE`: `ExamToolsPage/ExamToolResult` has no caller/reference in that same source universe.
+- The non-question branch of `_add(type)` and `_setElements` remain unreachable from an identified UI call site; the only observed `_add` UI invocation is `_add('question')`.
+- No additional direct database write sink was identified. The observed document persistence callers remain editor `_save`, home-page `_create`, backup import, and legacy import; the shared sink remains `ExamDatabase.save`.
+- The canvas element wrapper has no event callbacks that mutate its element. There is no evidenced drag/drop, resize, direct text-tap, or image-edit route in this baseline widget tree.
+
+### G1 exit decision
+
+The G1 exit conditions are met **within the declared baseline source boundary**:
+
+1. The complete baseline tree established the 20-file `lib/` Dart source universe; Round 1 screened all files and Round 2 reconciled the remaining material editor/UI/model/presentation surfaces.
+2. Every observed document mutation route has an entry point, caller, mutation target, and visible save/restore hand-off recorded in CH-G1-R01…R10.
+3. Non-mutating and draft-only surfaces are explicitly classified rather than counted as document mutations.
+4. Unconnected candidates are named and bounded: CH-G1-R11 (`ExamDatabase.delete` without a caller) and CH-G1-R12 (`ExamToolsPage` without a caller); helper reachability is separately recorded in CH-G1-E12.
+5. Runtime behavior, error recovery, atomicity, command/history semantics, and non-Dart/native/plugin paths are not claimed or silently inferred.
+
+**G1 status: CLOSED — ROUTE DISCOVERY ONLY.** The closure is limited to static source discovery at the authoritative baseline. It is not proof that all possible runtime/native/plugin entry points are absent.
+
+### Requirements and authority status
+
+- CS01-L1-001…005, CS01-L2-001…005, and CS01-L3-001…002 remain **Unverified**.
+- No command object/dispatcher, history entry/stack, undo/redo implementation, or history-recording hand-off was identified in the inspected baseline `lib/` Dart source. This remains a scoped source finding, not a global absence claim.
+- Document Core remains **OPEN**; Command & History implementation remains **PHASE HOLD** pending separate Core technical closure and owner acceptance.
+- No production code, schema, migration, template, API, test, CI, device, PDF, or print change/validation was performed in this round.
+
+**Next sequential gate:** G2 — L1 ownership and architecture. Its work must distinguish the current-state ownership evidenced by G1 from any proposed target ownership. Core-dependent admission/state-authority decisions remain provisional or blocked; G2 must not freeze a Core contract or authorize implementation.
