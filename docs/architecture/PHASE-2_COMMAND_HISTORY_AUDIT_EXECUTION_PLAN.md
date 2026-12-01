@@ -521,3 +521,35 @@ The recursive Git tree at the baseline commit was complete (`truncated=false`) a
 G0 baseline pinning and initial bounded inventory are recorded. G0 remains **PARTIAL**, not closed, until the inventory is reconciled against the exact CS-01 requirement sources and the evidence ledger/decision/blocker records are confirmed complete. The next authorized action is to finish only that G0 reconciliation, then hand off to G1 mutation-route discovery; do not begin G1 behavior conclusions in this record prematurely.
 
 **Exact G0 exit condition:** every relevant source, contract, and test discovered within the bounded scope is tied to the baseline revision; source/test gaps and unknowns are explicitly classified Unverified; the evidence ledger and decision/blocker board are complete; no implementation behavior is claimed without evidence.
+
+
+---
+
+## G0 — Authoritative baseline correction (2026-12-01)
+
+**Decision DEC-G0-02 — Adopt the owner-identified last successful, phone-tested build as the Command & History audit code baseline.**
+
+The project owner explicitly identified GitHub Actions run [45846242134](https://github.com/mmnmmn3232-stack/exam-editor-pro-build/actions/runs/45846242134) as the latest successful build and the version tested on their Android phone. The run metadata was independently checked in GitHub.
+
+- Repository: `mmnmmn3232-stack/exam-editor-pro-build`
+- Audit branch for this record: `phase-2-engine-map`
+- **Authoritative code baseline:** `ca6cf736925e4960113492889c98c0a2c6743a3f`
+- Commit title: `Fix grade capsule wording and fixed totals layout` (workflow display title)
+- Actual head commit message: `fix: expose editable lower-strip labels in template semantics`
+- Source branch on the workflow run: `fix/grades-language-fixed-total`
+- Workflow: `Flutter CI`, run number `216`, run ID `45846242134`
+- Workflow conclusion: **SUCCESS**
+- Run date: 2026-11-26
+- Commit URL: https://github.com/mmnmmn3232-stack/exam-editor-pro-build/commit/ca6cf736925e4960113492889c98c0a2c6743a3f
+- Workflow URL: https://github.com/mmnmmn3232-stack/exam-editor-pro-build/actions/runs/45846242134
+- Device-test status: **owner-confirmed tested on the Android phone**; this confirmation is recorded as owner-provided evidence, not independently reproduced by this audit.
+
+### Supersession and evidence integrity
+
+1. This baseline **supersedes** `d5ab8162ef198aef7f638f9f06cdf251bfbd39ae` as the authoritative code revision for subsequent Command & History audit evidence.
+2. The earlier `d5ab816...` G0 inventory remains a historical discovery record only. Its source-tree observations, file inventory, blob identifiers, and preliminary symbol scan must not be silently attributed to `ca6cf736...`.
+3. Before G0 can close, re-run/reconcile the bounded source, contract, and test inventory against `ca6cf736...`; record revision-bound evidence and update any changed paths/blob IDs.
+4. The successful CI result and the owner's phone-test confirmation are separate evidence classes. CI success does not itself prove physical-device behavior; no PDF/print acceptance is inferred.
+5. The current audit branch HEAD is a documentation revision and is not a substitute for the pinned code baseline.
+
+**G0 remains PARTIAL.** No requirement status is upgraded, no behavior is inferred from the workflow result, and PHASE HOLD remains in force. Next authorized action: reconcile G0 inventory against the newly adopted baseline only; do not begin G1 until G0 exit criteria are met.
