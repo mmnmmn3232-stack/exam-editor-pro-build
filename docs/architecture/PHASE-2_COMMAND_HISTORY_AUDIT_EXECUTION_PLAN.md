@@ -2361,3 +2361,43 @@ Therefore G6 is NOT READY and is not started. No overall audit-closure condition
 **Next bounded action:** continue only with independent, source-backed engine inverse/replay acceptance crosswalk work that does not invent shared command payloads or assume commit recovery. Recheck live owner evidence when new responses or approved contracts appear. Do not create further owner requests, design a substitute persistence/history mechanism, or promote any requirement without the required evidence and authority.
 
 **Prohibitions unchanged:** no API/payload freeze, schema change, migration, production code, test authoring/execution, CI/APK, device, PDF or print work.
+
+---
+
+## G3 Round 21 — authored test-source audit for inverse/replay (2026-12-01)
+
+**Question:** Do the existing repository test sources implement any of the E1–E7 semantic inverse/replay or shared Undo/Redo acceptance requirements already defined in the functional audit?
+
+**Scope/method:** Scanned all 20 Dart files under `test/**/*.dart` plus the separate `poc/e5_renderer/test/renderer_poc_test.dart` (21 test-source files total) at the current branch revision. Searched for undo, redo, history, inverse, replay, commit-indeterminate, idempotency, transaction, rollback, revision and admission references. No test was run.
+
+### 21.1 Findings
+
+- No test source in the 21-file bounded inventory contains an Undo, Redo, History or replay test/reference.
+- The only `inverse` matches are E1 coordinate/viewport transform tests, not document-state Undo:
+  - `test/engine_poc/canvas_transform_poc_test.dart` — page-to-viewport and inverse mapping, lines 23 and 52; blob `74c547c3fa53413393ac92af230c088fa5e2ada9`.
+  - `test/engine_poc/canvas_viewport_poc_test.dart` — page/viewport inverse mapping after pan/zoom, line 86; blob `5f317d89feee885ba14d17deed2ac7caae420b86`.
+  - `test/engine_poc/canvas_gesture_poc_test.dart` — tap selection after viewport inverse transform, line 150; blob `5c6e7fb52cffa7572cd4f12b15d0970c300c8753`.
+- The relevant database test remains limited to CRUD/save/reopen/replace/delete. It contains no commit receipt, revision, idempotency, transaction, rollback or reconciliation assertion.
+- The separate E5 renderer PoC test contains no inverse/replay/history or commit/recovery coverage.
+
+### 21.2 Specification-to-authored-test disposition
+
+| Engine | Existing specification-level inverse/replay anchor | Authored test-source finding |
+|---|---|---|
+| E1 | Move/resize preview→commit/cancel and group/z-order requirements; no explicit semantic Undo/Redo ID | No document Undo/Redo test found. Coordinate inverse tests are not semantic inverse evidence. |
+| E2 | Unnumbered acceptance bullet for undo/redo across insert/delete/replace/format | No corresponding text Undo/Redo test source found. |
+| E3 | AST/matrix source-edit and save/restore coverage; no explicit Undo/Redo test identified | No corresponding AST/matrix Undo/Redo test source found. |
+| E4 | E4-L1-01…15 and E4-L2-01…24 include broad Undo/Redo acceptance expectations | No corresponding geometry inverse/replay test source found. |
+| E5 | C1-T10/T14, C3-T12, C4-T12, E5-I09/I10/I12 and T69 specify relevant reversible outcomes | No corresponding chemistry Undo/Redo test source found. |
+| E6 | E6-L1-T08/T12/T14, E6-L2-T03/T05/T06 and retention invariants cover asset lifecycle safety | No history-driven asset-retention/replay test source found. |
+| E7 | E7-L2-T12 explicitly specifies atomic restoration of question content/order/marks/image relations | No corresponding question Undo/Redo test source found. |
+
+### 21.3 Evidence classification and limitation
+
+The functional register and worksheet contain specification/acceptance definitions; they are not authored executable tests. The 21-file search is a bounded lexical/source inventory, not a proof that no differently named assertion could incidentally exercise a related behavior. However, combined with the production-source scan showing no shared command/history implementation, no production Undo/Redo test coverage is evidenced in the inspected repository.
+
+No test was authored, executed, passed or promoted by this round. No CI/device/PDF/print evidence is added.
+
+**Round 21 disposition:** the acceptance-definition gap is now separated from the authored-test gap. E1–E7 semantic inverse/replay tests are not evidenced as authored in the inspected test tree; CS01-L1-004 remains PARTIAL; BLK-CH-G3-04 remains OPEN; G3 remains PARTIAL / IN PROGRESS; no G4.
+
+**Next bounded action:** perform the final G3 evidence ledger reconciliation for CS01-L1-001…005, explicitly separating (a) approved architecture/policy, (b) specified acceptance, (c) authored test source, (d) executed evidence, and (e) owner attestation. If the ledger confirms no remaining source-only work can resolve critical blockers, preserve G3 as blocked pending the required owner contracts rather than expanding the audit indefinitely.
