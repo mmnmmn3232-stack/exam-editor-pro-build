@@ -1366,3 +1366,17 @@ Re-fetched the current OER records:
 No human delegate, response window or due date is evidenced. Keep owner declarations at 0/7 NOT RECEIVED. Do not infer acceptance from issue creation or assistant-authored comments.
 
 **Status unchanged:** G3 IN PROGRESS; BLK-CH-G3-04 OPEN; CS01-L1-004 PARTIAL; Document Core/Persistence OPEN; Command & History implementation PHASE HOLD; no G4.
+
+ 
+---
+
+## G3 Round 16 — technical blockers remain unresolved after live issue check
+
+Issues #17–#20 remain OPEN with zero comments. The corresponding blockers remain unresolved:
+- BLK-CH-G3-01: Persistence indeterminate-commit reconciliation.
+- BLK-CH-G3-02: post-commit history-publication recovery.
+- BLK-CH-G3-03: Core exact-candidate/admission-receipt binding.
+- BLK-CH-G3-04: E6 asset and compound-operation side effects.
+- BLK-CH-G3-05: retry/rebase/idempotency.
+
+The first three have owner-facing clarification issues (#17–#19); #20 requests Project Owner policy for a committed document with unavailable History. No responses are recorded. E1–E7 declarations remain 0/7. Keep G3 PARTIAL/IN PROGRESS and implementation PHASE HOLD.
