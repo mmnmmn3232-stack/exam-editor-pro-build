@@ -3031,3 +3031,74 @@ The approved Round 42 Bundle B package has been reconciled against existing issu
 GitHub comments: #19 comment `7312367024`; #20 comment `7312368110`. No implementation, API/schema freeze or tests were authorized. BLK-CH-G3-02 remains OPEN / CRITICAL pending enforceable contracts and feasibility evidence.
 
 **Next action:** proceed to Bundle C (E6 asset lifecycle and E1–E7 inverse/replay crosswalk) using the already approved E6 and E1–E7 semantics; do not reopen Bundle B or create duplicate owner requests.
+
+## G3 Round 44 — Bundle C consolidated contract proposal (2026-12-01)
+
+**Status: CONSOLIDATED PROPOSAL FOR PROJECT OWNER REVIEW.** This package translates the already approved Round 37 E6/engine decisions into a technology-neutral, testable boundary contract for BLK-CH-G3-04. It does not reopen E1–E7 or E6 decisions, does not request seven new human approvals, and does not freeze APIs, payloads, schemas or storage mechanisms.
+
+### C1. E6 asset identity and reference invariants
+
+1. **Stable identity:** E6 issues opaque, stable AssetIds. AssetId identifies a managed asset record and is independent of path, filename, array position, page position, question numbering and content hash. An AssetId is never silently reassigned to different bytes. Byte deduplication, if later implemented, must not merge or change logical identities without an explicit owner-approved equivalence rule.
+2. **Integrity-bound record:** a managed asset record binds its AssetId to the exact managed bytes and verified metadata needed to resolve them (including media/type information, byte length and integrity checksum; dimensions/decodability where applicable), plus its lifecycle state and provenance. A consumer relation points to AssetId, not a filesystem path or embedded mutable byte string.
+3. **Normalized references:** the referencing engine owns the semantic relation; E6 owns the normalized resource-reference record and its accounting. A reference must identify its owner namespace/entity and relation role/order where relevant. Core checks reference closure and candidate consistency; it does not issue AssetIds or reinterpret the relation.
+4. **Share versus clone:** attaching another consumer to the same managed resource adds a reference to the same AssetId. An explicit independent asset clone creates a new AssetId and independently managed bytes. E7 copy/duplicate and other engines' semantic copy rules decide whether a relation is shared or cloned; E6 executes the resource operation and never guesses.
+5. **No premature purge:** detach/delete removes or changes the relevant relation, not the bytes by default. Physical cleanup is permitted only when no accepted document, active History entry, pending operation, unresolved commit, Request Result/History delivery or other declared managed relation can still reach the AssetId. Reference accounting must be authoritative and recoverable; a cache or path scan is not proof of zero references.
+
+### C2. Staging, admission, commit, finalization and compensation
+
+The binding logical order is:
+
+**validate source → stage durable bytes → verify bytes/metadata/integrity → create stable AssetId and candidate-bound reference report → request Core admission → Persistence Commit of accepted document plus durable asset catalog/reference state → E6 finalization/promotion → conservative cleanup.**
+
+- Before Core acceptance, staged bytes are provisional and cannot become a permanent accepted-document reference. Cancel/reject releases only resources proven unreferenced and safe to discard.
+- Core's admission report is bound to the exact candidate and all AssetIds/references it uses. Persistence commits only that exact candidate and the corresponding durable asset catalog/reference delta at the same logical Commit boundary.
+- SQLite transaction atomicity is **not** assumed to include filesystem/object bytes. The implementation must provide an explicit recoverable cross-store protocol; this proposal does not select a journal, outbox, staging directory, rename scheme or transaction technology.
+- E6 finalizes/promotes only after confirmed Commit. Recovery is keyed by the same Operation ID and must be idempotent.
+- E6 compensates staged/uncommitted resources only after authoritative, definitive NOT_COMMITTED. COMMIT_INDETERMINATE retains staged and old/new resources and forbids destructive cleanup until reconciliation proves the outcome.
+- A post-Commit finalization failure does not roll back or repeat the committed document mutation. The document remains committed; the resource obligation remains recoverable and mutations that could invalidate the unresolved resource/history relationship remain blocked according to the approved shared-system barriers.
+- A missing, corrupt, checksum-mismatched, undecodable or metadata-inconsistent required asset rejects the whole candidate or restoration before Commit. No partial document relation update, dangling AssetId or silent substitution is permitted.
+
+### C3. Asset behavior across Undo/Redo
+
+- The engine that owns a document relation supplies the semantic inverse/replay: E6 does not invent the meaning of attach/detach/replace in the document.
+- Undo of attach restores the prior relation state; Undo of detach/delete restores the prior AssetId relation; Undo of replace restores the old AssetId and exact old bytes. Redo reapplies the originally accepted new relation/AssetId and exact bytes.
+- Both old and new assets remain resolvable while any live document, history entry, pending operation or delivery can restore or reference either side. History retention is a reachability protection, not a reason to persist History across app restart; Round 37/B's session-only History policy remains unchanged.
+- Undo/Redo changes the normalized reference set through a new admitted candidate and confirmed Commit. It does not directly mutate asset reference counts outside the shared candidate/commit lifecycle.
+- If a required AssetId or its verified bytes are unavailable/corrupt, the entire Undo/Redo candidate is rejected; cursor and document remain unchanged. No best-effort partial restore, replacement with a visually similar asset, or silent new identity is allowed.
+- After the session History entry expires/discards, an asset can be collected only if no accepted document or other pending/managed reference remains. Cleanup itself is idempotent and must tolerate interruption.
+
+### C4. E1–E7 semantic inverse/replay crosswalk
+
+| Engine | Canonical inverse must restore | Redo must reapply | Recompute / non-history boundary |
+|---|---|---|---|
+| **E1 Page & Canvas** | Exact page-space placement/size/transform, group membership and z-order for the same element identities; preserve hosted E2–E7 semantics. | Reapply the accepted transform to the same targets and stable parameters; stale/deleted targets reject the whole candidate. | Recompute bounds/render caches as derived. Camera, viewport, selection, guides, snapping and cancelled preview are not canonical history. |
+| **E2 Text** | Exact logical source ranges, block/run/paragraph structure, formatting and direction; restore stable block/run identities and anchors needed by the operation. | Reapply the accepted source edit/format deterministically; if anchors or neighboring content no longer match the recorded preconditions, reject rather than guess a range. | Recompute shaping, measurement, line wrapping and caret/selection policy. Active IME composition, caret motion and selection movement are not entries. |
+| **E3 Mathematics & Matrix** | AST topology, node values/relationships/identities, matrix dimensions, row/column/cell order and source-level transformations. | Reapply the same accepted source transformation against the expected structure/version; invalid topology or changed dependencies reject. | Recompute validation, evaluation and rendered math. Pure calculations and mathematical matrix inversion are not document Undo. |
+| **E4 Geometry** | Construction inputs, constraints, dependency graph, stable point/vertex/construction identities, transformations and branch/continuity intent. | Reapply deterministic construction/constraint changes; unresolved branch/intersection ambiguity, missing dependencies or degenerate constraints reject the whole candidate. | Recompute dependent geometry/measurements in declared dependency order. Old screen coordinates alone are not a semantic inverse; viewport/selection/preview are excluded. |
+| **E5 Chemistry** | Accepted chemical source, typed relationships, stable identities/anchors and relevant teacher-intent decisions for the accepted specialist action. | Reapply the accepted specialist action and revalidate its semantic constraints; changed/missing linked objects reject. | Recompute balancing/validation/rendered representations as required. Preview, rejected correction, cancelled edit and unaccepted proposal are not history. One accepted compound specialist action is one History unit. |
+| **E6 Assets** | E6 does not own the semantic inverse of a document edit; it guarantees old/new AssetId and exact bytes remain resolvable and performs the corresponding managed-resource lifecycle transitions. | Resolve the exact same AssetIds/bytes and apply the consumer's requested reference delta; no identity substitution. | Verify integrity and recompute authoritative reference reachability. Cache/thumbnail regeneration is derived. |
+| **E7 Exam & Question** | Question/Part/Content Block identity, hierarchy, semantic order, content relations, marks and image AssetId relations as one logical state. | Reapply the accepted structure/order/marks/relations; preserve identities for move/reorder, while copy/duplicate retains the IDs allocated by the original accepted copy operation on redo. | Recompute displayed numbering, totals, page fragments/reflow and derived labels. Page coordinates/fragments/display numbering are not semantic identity. |
+
+### C5. Identity, compound action and all-or-nothing rule
+
+- Undo restores the prior semantic entities and identities for an identity-preserving operation. Copy/duplicate intentionally creates new identities on the original accepted operation; Redo reuses those recorded identities rather than minting new ones on every replay.
+- A compound user action spanning engines is exactly one logical History unit. All participants prepare their inverse/replay contributions before candidate admission. The combined result is one candidate, one Core admission, one Persistence Commit and one History transition.
+- If any participant cannot prepare or validate its contribution, the complete Undo/Redo is rejected before Commit; no participant applies a visible partial semantic result. The cursor remains unchanged.
+- If Core rejects or the operation is definitively not committed, the cursor remains unchanged and no partial semantic state is exposed. If Commit is indeterminate, freeze cursor movement and reconcile by Operation ID; do not compensate or retry blindly.
+- After confirmed Commit, History Publication follows the separately approved Bundle B rules. A pending History publication does not undo the committed document; it suspends subsequent mutations and Undo/Redo in the live session while reads remain available.
+- A stale target, missing reference, invalid graph/tree/constraint, conflicting semantic state or unavailable required asset is a whole-operation failure. Recovery is a new user operation/candidate after reloading/rebasing; no silent identity replacement or automatic best-effort merge is permitted.
+
+### C6. Minimum bounded feasibility/evidence package
+
+The minimum evidence set for BLK-CH-G3-04 is:
+1. AssetId issuance/uniqueness and no-reassignment proof; normalized reference add/remove/share/clone accounting.
+2. Exact-byte integrity and candidate-bound E6 validation report, including missing/corrupt/metadata mismatch rejection.
+3. Crash/interruption matrix at stage, verify, Core acceptance, Persistence Commit, finalization, compensation and cleanup; include COMMIT_INDETERMINATE retention and Operation ID recovery.
+4. Replace/delete/restore cases proving old/new bytes remain reachable while a live History entry can restore either relation, and cleanup only after all reachability protections end.
+5. One positive and one negative inverse/replay fixture for each E1–E7 semantic family, including stable identity and derived-state expectations.
+6. Cross-engine compound fixtures: E1 placement of hosted content; E7+E2+E6 question/text/image relation; E5+E2+E7 chemistry insertion; E3/E4 structure embedded in E7; asset replacement with both old/new resources history-reachable.
+7. Atomic failure cases proving a failed participant causes no partial document mutation, no cursor movement and no asset purge; successful Undo/Redo proves Core admission, confirmed Commit and History Publication in order.
+
+**Evidence classification:** these are proposed acceptance obligations, not tests authored or executed. Existing E6-L1-T08/T12/T14, E6-L2-T03/T05/T06 and E6-L1-T18, plus the E1–E7 acceptance IDs listed in the inverse/replay worksheet, remain specification anchors only. The existing in-memory asset-registry PoC is not production lifecycle evidence. Current production source has no evidenced production AssetId registry, normalized reference lifecycle, cross-store recovery, or shared Undo/Redo implementation.
+
+**Project Owner review requested:** approve C1–C6 as one consolidated Bundle C package, or identify the specific numbered rule/table row to adjust. Approval would settle the policy/contract direction only; BLK-CH-G3-04 would remain OPEN until enforceable contracts and bounded feasibility evidence are accepted. No implementation, schema/API freeze, migration, test authoring/execution, CI/APK, device, PDF or print work is authorized by this proposal.
