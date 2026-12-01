@@ -3151,3 +3151,51 @@ Approval confirms the policy/contract direction for E6 asset identity, integrity
 **Gate:** all five blockers remain OPEN; G3 remains PARTIAL / IN PROGRESS — NOT MET. CS01-L1-002 and CS01-L1-004 remain PARTIAL/BLOCKED; CS01-L1-005 remains BLOCKED until their mapped evidence is accepted. Document Core and Persistence remain OPEN; Command & History implementation remains PHASE HOLD; G4/G6 not started.
 
 **Authority boundary:** this is an audit and sequencing decision only. No API/payload/schema/storage freeze, implementation, migration, test authoring/execution, CI/APK, device, PDF or print work is authorized.
+
+## G3 Round 47 — combined Operation/Core/Persistence transition matrix (-01/-03/-05)
+
+**Status: technology-neutral contract proposal for review; not API, payload, schema or implementation design.** This round combines the three tightly coupled blockers to avoid separate, duplicative reviews. It applies the approved Rounds 35/40 identity and retry rules, Bundle A, and the settled Core/Persistence ownership boundary.
+
+### 47.1 Identity invariants
+
+- **Operation ID** identifies one logical user operation and is issued at the shared mutation entry boundary. It remains stable across retries that are explicitly eligible for that same unchanged operation.
+- **Candidate ID** identifies one immutable candidate/admission attempt. A candidate cannot be edited in place after its identity/fingerprint is established.
+- **Canonical content fingerprint** identifies the candidate's canonical content under an explicitly identified canonicalization context; it is not a substitute for Operation ID, Candidate ID or DocumentRevision.
+- **DocumentRevision** identifies the durable document state and is owned by Persistence.
+- Any changed candidate, changed base revision/admission context, or rebase creates a new Candidate ID and a new Operation ID, followed by fresh Core admission. An identical fingerprint against a different base revision is not the same admission attempt.
+- Persistence is the sole authority for the durable operation outcome. Core is the sole authority for candidate admission. Neither may impersonate the other's decision.
+
+### 47.2 Observable transition matrix
+
+| Current condition / event | Required authoritative result | Allowed next action | Forbidden action / history consequence |
+|---|---|---|---|
+| New logical mutation begins | Shared entry boundary issues Operation ID; candidate is assembled immutably and receives Candidate ID before admission. | Submit that exact candidate for Core admission. | Do not reuse an identity from a different logical operation or mutate the candidate after fingerprinting. |
+| Core returns **BLOCKED** | Admission is non-final; no Persistence Commit is authorized by this result. | Resume/retry the same unchanged operation and candidate only while the admission context remains valid. | Do not report final rejection or commit. If base/context changes, create new identities and re-admit. |
+| Core returns **REJECTED** | Final no-save outcome for this operation/candidate. | Record and deliver the terminal Request Result. A later user correction is a new operation/candidate. | No Persistence Commit; no History Publication; do not retry the rejected candidate under the same operation identity. |
+| Core admits candidate and issues a receipt | Receipt is bound to exact immutable Candidate ID/content fingerprint/canonicalization context, Operation ID correlation and expected base DocumentRevision. | Pass the exact candidate and receipt to Persistence for commit-time verification. | No edits, substitutions, receipt/candidate mismatch, stale-base commit or bypass around Core admission. |
+| Persistence confirms **COMMITTED** | Durable operation result and new DocumentRevision are authoritative; both independent delivery obligations are created atomically with Commit under Bundle B. | Return/recover the committed result; independently deliver Request Result and ordered History Publication. | Never repeat the document mutation because either delivery is pending or its acknowledgement was lost. |
+| Persistence confirms definitive **NOT_COMMITTED**, with retry eligibility | Durable lookup proves no commit occurred and the same exact candidate/admission context remains eligible. | Retry only under the approved identity rule for the unchanged operation/candidate; otherwise rebuild/re-admit with new identities. | No blind retry where the result is not authoritative; no mutation of the old candidate. |
+| Persistence reports **REVISION_CONFLICT** | Expected base revision is stale; the attempted candidate did not commit. | Reload authoritative document state, rebase user intent into a new candidate, issue new Operation ID and Candidate ID, obtain fresh Core admission. | Do not retry old receipt/candidate against the new base; do not preserve old admission identity across changed context. |
+| Persistence reports **COMMIT_INDETERMINATE** or transport/process fails before outcome is known | Outcome remains unresolved; Persistence must reconcile by Operation ID using durable authoritative records. | Keep the operation in a verifying state; query/reconcile until committed, definitive non-commit, or still unresolved. | No blind Commit retry, no destructive compensation, no final success/failure claim, no new mutations or Undo/Redo while unresolved. |
+| Lookup finds a committed operation, possibly followed by later revisions | Durable operation record links the Operation ID to its committed result/revision; current document may have advanced. | Recover the original result and current authoritative document separately; do not replay the mutation. | Do not infer “not committed” because the current revision is newer or the original candidate is no longer current. |
+| Lookup finds no operation record | Absence is meaningful only if Persistence can prove lookup completeness, retention and coverage of every commit linearization point. | If completeness is proven, classify definitive non-commit and apply retry eligibility; otherwise remain indeterminate and continue reconciliation. | No inference from a missing row/record alone; no blind retry. |
+| Receipt missing, forged, expired by contract, mismatched, wrong base or wrong candidate | Persistence rejects before commit; no document mutation. | Rebuild/re-admit only as a new valid attempt if the user operation remains eligible. | No fallback to raw save or bypass path; no cursor movement. |
+
+### 47.3 History/result consequences
+
+- A final no-save result (Core rejection or other terminal no-save result) creates Request Result Delivery only; it creates no History Publication.
+- A confirmed Commit creates both delivery obligations atomically, with independent stable delivery identities and independent recovery.
+- A committed document remains saved even if History Publication is pending. In the live session, reads remain available while mutations and Undo/Redo are suspended until ordered History acceptance is durably acknowledged.
+- History cursor advances only after receiver acceptance and sender acknowledgement are durably recorded in the approved order. Request Result Delivery completion does not imply History completion, and vice versa.
+- On restart, reconcile durable obligations, then start a new session with an empty Undo/Redo stack; do not restore the previous in-memory stack.
+
+### 47.4 Minimum proof obligations to close the combined cluster
+
+1. **Identity:** offline issuer collision/uniqueness evidence; immutable candidate/fingerprint evidence; same-operation exact retry and changed-context new-identity cases.
+2. **Core receipt:** receipt is Core-issued and bound to exact candidate, canonical fingerprint/context, Operation ID and expected base revision; commit-time verification is enforced with no bypass/TOCTOU path.
+3. **Persistence outcome:** commit linearization and durable operation-result lookup; completeness/retention across restart and later revisions; crash injection around commit and response loss.
+4. **Outcome matrix:** executable evidence for BLOCKED, REJECTED, COMMITTED, definitive NOT_COMMITTED, REVISION_CONFLICT, COMMIT_INDETERMINATE, missing lookup record with/without completeness proof, and mismatched receipt.
+5. **No duplicate effects:** replay the same request after lost responses and process restarts; prove a committed mutation is not applied twice and delivery retry never invokes Commit.
+6. **History interaction:** prove cursor and mutation barriers for each unresolved/committed/pending state, including later DocumentRevision and restart.
+
+**Review focus:** approve or amend this transition model as one combined -01/-03/-05 contract proposal. Approval would settle the state-machine design direction only. All three blockers remain OPEN until the listed enforceable contracts and evidence are accepted. No API field names, wire payloads, database schema, storage mechanism, code or tests are defined or authorized.
