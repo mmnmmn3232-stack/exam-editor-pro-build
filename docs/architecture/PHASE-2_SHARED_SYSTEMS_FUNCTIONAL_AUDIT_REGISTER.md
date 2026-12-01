@@ -1443,3 +1443,13 @@ Scanned all 20 `test/**/*.dart` files and the separate E5 renderer PoC test. No 
 The specification-level coverage remains uneven: E2 has an unnumbered Undo/Redo acceptance bullet; E4 has broad L1/L2 Undo/Redo expectations; E5 has named reversible-operation targets; E7 has explicit E7-L2-T12; E1/E3 lack operation-specific Undo/Redo cases; E6 has asset-retention safety targets but no history-driven test. These are definitions only, not authored or executed evidence.
 
 **Disposition:** no CS01 or engine status is upgraded. CS01-L1-004 PARTIAL; BLK-CH-G3-04 OPEN; G3 PARTIAL / IN PROGRESS; no G4. No tests were authored or run.
+
+---
+
+## G3 Round 22 — L1 evidence ledger and bounded-stop disposition
+
+The L1 evidence ledger now distinguishes approved architecture/policy, specified design, assistant-prepared drafts, authored test source, executed evidence and owner attestation. CS01-L1-001/-003 are defined at minimum G2 architecture level; -002 and -004 remain PARTIAL/BLOCKED; -005 remains BLOCKED. No Undo/Redo/History/replay test source was found in the 21-file scan; no relevant test was executed; E1–E7 attestations remain 0/7.
+
+**G3 exit judgment:** NOT MET. BLK-CH-G3-01/-02/-05 remain OPEN / CRITICAL; BLK-CH-G3-03/-04 remain OPEN. Unresolved state-integrity and cross-system transition semantics prevent exit. G4 and G6 are not started.
+
+**Bounded-stop decision:** stop further general source-discovery rounds. Resume only on new authoritative contracts/decisions, actual owner-attested engine declarations, or materially new source artifacts, with a focused delta review. This is a controlled pause at explicit blockers, not audit closure or implementation authorization.
