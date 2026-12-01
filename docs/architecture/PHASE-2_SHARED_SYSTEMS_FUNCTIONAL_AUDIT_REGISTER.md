@@ -240,6 +240,7 @@ Current source findings:
 - Separate lifecycle/producer routes include document creation, backup restore, and legacy import; each reaches `ExamDatabase.save`.
 - `ExamDatabase.delete` has no caller identified in the complete 20-file `lib/` Dart screen.
 - `ExamToolsPage` returns `ExamToolResult`, but no caller/integration point was identified in that same source screen.
+- The editor's non-question `_add(type)` branch and its `_setElements` helper have no reachable UI caller identified in the inspected editor call graph; this remains a bounded source finding, not a runtime impossibility claim.
 - Backup and legacy imports visibly save documents one at a time; no encompassing transaction was identified by source inspection. This is not an executed failure result.
 
 **Evidence limitation:** static inspection of the exact baseline only; no tests or runtime scenarios were executed. Route completeness is not yet declared, and the absence of a source reference in this bounded screen is not proof of global absence.
