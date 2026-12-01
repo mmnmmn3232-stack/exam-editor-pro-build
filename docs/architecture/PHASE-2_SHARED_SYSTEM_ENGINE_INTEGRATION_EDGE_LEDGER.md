@@ -517,3 +517,29 @@ BLK-CH-G3-02 remains OPEN / CRITICAL. No production proof or implementation auth
 The approved edge behavior covers atomic durable Commit/outcome/two-obligation creation; independent immutable Delivery IDs; receiver deduplication by obligation type + Delivery ID with durable effect before acknowledgement; sender acknowledgement persistence before completion and History cursor advancement; contiguous revision ordering; independent obligation recovery; restart reconciliation and live-session mutation barriers; terminal no-save Request Result only; and prohibition of document Commit during delivery retry.
 
 **Evidence status unchanged:** BLK-CH-G3-02 remains OPEN / CRITICAL until these behaviors are demonstrated by enforceable contracts and technical evidence. No technology, API/schema/storage design, implementation or test execution is authorized by this approval.
+
+
+## G3 Round 51 — Bundle C evidence edges and proof matrix for BLK-CH-G3-04 (2026-12-01)
+
+**Status: proposed verification package.** It operationalizes approved Bundle C (C1–C6) and approved E1–E7 semantic declarations; it does not reopen owner decisions or authorize implementation.
+
+| Edge / proof lane | Observable evidence required | Required fault cases | Acceptance invariant |
+|---|---|---|---|
+| E6 AssetId issuer → durable asset catalog | Opaque stable IDs, uniqueness/no reassignment, exact-byte and metadata binding, restart/import/restore continuity | collision, ID reuse, missing/corrupt/altered bytes, metadata mismatch | Same asset always resolves to same identity and exact bytes; new content never inherits an old ID. |
+| E1–E7 semantic references ↔ E6 reference catalog | Canonical reference ownership; share vs independent clone; durable add/remove/replace/restore accounting; complete reachability across document, History, operations and deliveries | double add/remove, stale/orphan ref, premature purge, clone/share confusion | Catalog agrees with canonical references; no reachable asset is purged. |
+| E6 staging → Core candidate admission → Persistence Commit → E6 finalize | Candidate-bound reference report; staged-byte verification; durable cross-store recovery; idempotent finalization by Operation ID | interruption at every transition; definitive NOT_COMMITTED; COMMIT_INDETERMINATE; post-Commit finalize failure | Pre-Commit rejection leaves no durable document references; confirmed Commit retains required resources; indeterminate outcome preserves both old/new resources pending reconciliation. |
+| E1/E2/E3/E4/E5/E7 → Command & History inverse/replay | Per-engine canonical before/after payload, stable identity restoration, deterministic replay and derived-state recomputation | stale/missing target, invalid graph/tree/constraint, unavailable resource, solver/branch conflict | Undo restores exact prior semantic state; Redo restores same accepted outcome and identities; failed replay has no partial mutation/cursor movement. |
+| Compound E1–E7 participants → Core → Persistence → History | One logical action, one Candidate, one admission, one Commit, one History transition; participant prepare/abort trace | participant failure, stale cross-engine reference, Commit indeterminate, History pending | All participants prepare before admission; failure is all-or-nothing; success has one durable transition; indeterminate freezes cursor. |
+| History reachability → E6 cleanup | Old/new byte availability throughout reachable History and pending work; safe cleanup proof after reachability ends | delete/replace with live History, restart, pending delivery, session discard | No premature purge; no permanent orphan after all protecting references end. |
+
+### Required integrated fixtures
+- E1 placement/transform of hosted E2/E3/E4/E5/E7 content, preserving the hosted engine's semantic state.
+- E7 question/part + E2 text + E6 image attach/replace/remove/reorder, restoring all identities, source, marks, order, AssetIds and exact bytes.
+- E5 accepted chemistry compound edit + E2 anchors + E7 membership as one history unit.
+- E3 AST/matrix and E4 constrained geometry embedded in E7, restoring source/graph identities and recomputing derived results.
+- E6 replacement/deletion while old and new assets remain reachable from Undo/Redo, followed by cleanup only after all reachability ends.
+- Fault-injection sweep across participant preparation, Core admission, Persistence Commit, History publication, E6 finalization and cleanup.
+
+**Evidence acceptance:** each result must be tied to a commit SHA, exact source/test path, environment, reproducible fixture, expected/actual canonical state, logs/artifacts and explicit pass/fail. Test definitions and prior in-memory PoCs are not execution or production evidence. The existing worksheet remains the traceability index, not proof.
+
+**Gate:** BLK-CH-G3-04 remains OPEN until every applicable proof lane and integrated fixture is supported by admissible technical evidence. No requirement is promoted to Present/Verified by this plan. No API/schema/storage freeze, production change or test execution is authorized. G3 remains NOT MET.
