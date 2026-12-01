@@ -1292,3 +1292,15 @@ The five G3 blockers remain unresolved; E1–E7 owner declarations remain 0/7. T
 **Disposition:** test authoring/execution status remains NOT EVIDENCED / NOT RUN. CS01-L1-004 PARTIAL; BLK-CH-G3-04 OPEN; G3 PARTIAL / IN PROGRESS; no G4. No owner attestation or requirement status is upgraded.
 
 **Next action:** final G3 evidence-ledger reconciliation for CS01-L1-001…005 across approved architecture/policy, specified acceptance, authored tests, executed evidence and owner attestation. If critical blockers remain, keep G3 explicitly blocked and stop unbounded discovery.
+
+---
+
+## Continuity checkpoint — G3 Round 22 (2026-12-01)
+
+**Completed:** final CS01-L1-001…005 evidence-ledger reconciliation across approved architecture/policy, specification, assistant-prepared recommendations, authored test source, executed evidence and owner attestation.
+
+**Result:** L1-001/-003 defined at minimum G2 architecture level; L1-002 partial/blocked; L1-004 partial/blocked; L1-005 blocked. No authored Undo/Redo/History/replay test source was found in the 21-file scan; no relevant test was executed; E1–E7 owner declarations remain 0/7.
+
+**Gate decision:** G3 exit NOT MET. BLK-CH-G3-01/-02/-05 remain OPEN / CRITICAL; -03/-04 remain OPEN. G2 remains closed for L1 ownership/architecture only. G4/G6 not started; Document Core/Persistence OPEN; Command & History PHASE HOLD.
+
+**Bounded stop:** general source discovery is paused because no further source-only search can create missing owner decisions, exact durable commit proof, History publication recovery or engine attestations. Resume only when new authoritative evidence arrives, using a focused delta review. This is not G3 closure.
