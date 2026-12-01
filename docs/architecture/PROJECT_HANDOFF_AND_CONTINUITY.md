@@ -963,3 +963,19 @@ Prepared, but did not issue, the minimum owner questions and evidence package fo
 **Administrative state:** PREPARED — NOT ISSUED. No external messages/issues, deadlines, named individuals or owner commitments were created or inferred. No test or implementation work was authorized.
 
 G3 remains PARTIAL / IN PROGRESS; both blockers remain OPEN; Command & History remains PHASE HOLD. The next step requiring external owner input must not be represented as completed until the owner responses are received and adjudicated.
+
+---
+
+## G3 Round 3 — owner clarification Issues created (2026-12-01)
+
+The four prepared owner clarification requests were created as separate GitHub Issues after explicit project-owner authorization:
+
+- [#17 Persistence — COMMIT_INDETERMINATE reconciliation](https://github.com/mmnmmn3232-stack/exam-editor-pro-build/issues/17)
+- [#18 Document Core — admission receipt and exact-candidate binding](https://github.com/mmnmmn3232-stack/exam-editor-pro-build/issues/18)
+- [#19 Command & History — unresolved-command lifecycle and post-commit History publication](https://github.com/mmnmmn3232-stack/exam-editor-pro-build/issues/19)
+- [#20 Project Owner — session/product policy after committed document but unavailable History](https://github.com/mmnmmn3232-stack/exam-editor-pro-build/issues/20)
+
+**Administrative state:** CREATED — OPEN — UNASSIGNED. No external email/chat/message was sent; no individual/team, deadline, milestone, or label was assigned. Issue creation must not be described as owner notification, owner response, approval, or blocker resolution.
+
+**Current gate:** G3 PARTIAL / IN PROGRESS. BLK-CH-G3-01 and BLK-CH-G3-02 remain OPEN and critical. No requirement is Present/Verified. Document Core and Persistence remain OPEN; Command & History remains PHASE HOLD. The issues can be reviewed now and answered during the appropriate full implementation/verification stage when the requested evidence is available.
+
