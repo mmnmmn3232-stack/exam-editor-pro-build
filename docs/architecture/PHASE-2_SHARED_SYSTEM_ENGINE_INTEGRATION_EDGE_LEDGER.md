@@ -610,3 +610,19 @@ G3 blockers remain OPEN; G3 remains PARTIAL / IN PROGRESS — NOT MET.
 **Evidence boundary:** this is CI enablement only. No G3 production implementation, schema/API freeze, or blocker closure is claimed. The next execution slice must establish a green root baseline on this branch, then implement the approved G3 transition contracts through explicit Core/Persistence/History boundaries with fault-injection evidence. The current baseline still has direct editor/import/restore save paths and no production Command & History coordinator, durable delivery obligations, admission receipt, or revision reconciliation.
 
 **Disposition:** all five G3 blockers remain OPEN until source-backed implementation and passing reproducible tests exist. This round does not change their status.
+
+
+## G3 Round 56 — mutation ingress map and no-bypass evidence boundary (2026-12-02)
+
+**Branch-bound source review:** `g3-closeout-work-2026-12-01` at `bc913af4d227787ac91bf06e9332c1d7f7f74313`. Direct call paths verified:
+
+- Editor: `ExamEditorPage._save()` calls `ExamDatabase.instance.save(_document())`; widget-local dirty/queued flags are not a durable operation protocol.
+- New exam: `ExamHomePage._create()` saves the initial document before opening the editor.
+- Backup restore: `BackupService.importBackup()` writes restored asset files and then calls `ExamDatabase.instance.save(ExamDocument.fromMap(map))`.
+- Legacy import: `LegacyImportService.pickAndImport()` calls `ExamDatabase.instance.save(document)` after conversion.
+- PDF import opens the editor with an unsaved document and therefore inherits the editor's direct-save route; it is not a separately confirmed direct database writer.
+- The database primitive uses `ConflictAlgorithm.replace`; a delete method exists but no caller was found in the inspected `lib/` sources.
+
+**Finding:** at least four distinct mutation entry paths reach the same basic CRUD persistence method without a shared operation/Core admission boundary. Backup restore additionally spans filesystem assets and SQLite without an evidenced cross-store commit/recovery protocol. This is direct source evidence for the no-bypass and E6 recovery gaps; it is not runtime proof of crash behavior.
+
+**Disposition:** BLK-CH-G3-01/-03/-05 remain OPEN; BLK-CH-G3-02/-04 remain OPEN; G3 NOT MET. No production code, schema, API, tests or migrations changed. Round 55 CI success remains a baseline only. The controlling audit register still records Command & History implementation as PHASE HOLD pending formal Document Core technical closure and owner acceptance; this bounded source map does not override that authority. Next production step requires that hold to be explicitly superseded and the Core gate to be technically closed.
