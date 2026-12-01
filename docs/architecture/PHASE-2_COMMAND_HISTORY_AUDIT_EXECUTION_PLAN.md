@@ -1404,3 +1404,72 @@ The following stages are conceptual and do not define enum names, method signatu
 **Next bounded action:** reconcile the command lifecycle's exact success/failure transitions with the Core admission result model and Persistence commit outcome model, marking every element as binding, proposal or blocked. Do not invent a new Core/Persistence interface; do not close G3 until every failure case has an unambiguous document/history/recovery disposition or an accountable blocker accepted by the relevant owners.
 
 **Hard constraints unchanged:** no production implementation/refactoring, schema-v1/persisted-format change, migration, template/coordinate change, API freeze, tests/CI/build/APK/device/PDF/print validation or claims.
+
+
+---
+
+## G3 — Round 2: Core admission × Persistence outcome reconciliation (2026-12-01)
+
+**Round question:** for each admission/commit outcome pair, what can Command & History safely claim about the canonical document, history entry/cursor, user result and retry/recovery?
+
+**Evidence baseline:** branch `phase-2-engine-map`; DAC-DC-001 v0.1 at blob `8962271faa5eb7332de4594c0f71b22a98dba146`; this is an owner-approved engineering design baseline, not a frozen API or implementation proof. Core admission decision DC-ADM-001 remains the authority boundary. No production route or runtime behavior was re-verified in this round.
+
+### 1. Governing interpretation
+
+- Core outcomes `ACCEPTED / REJECTED / BLOCKED` and Persistence outcomes `COMMITTED / ADMISSION_RECEIPT_INVALID / CANDIDATE_MISMATCH / REVISION_CONFLICT / STORAGE_FAILURE / COMMIT_INDETERMINATE` are proposal-level semantic categories from DAC-DC-001 v0.1. They are used here to reason about the contract, not asserted as implemented enum values or final APIs.
+- Core admission is not persistence. An ACCEPTED candidate is not yet a saved document.
+- Only Persistence's confirmed `COMMITTED` result establishes durable commit of the exact admitted candidate. History must not advance merely because Core returned ACCEPTED or a commit was requested.
+- `REJECTED` and `BLOCKED` prohibit persistence. Calling Persistence after either is a protocol violation, not an alternate recovery path.
+- The approved session-history policy remains: one in-memory history per open document session; save does not clear it; close discards it; reopen starts a new history. No persisted history is required by L1.
+- All rows below describe required/target semantics. Where DAC-DC-001 does not define a safe mechanism, the row is explicitly BLOCKED rather than completed by assumption.
+
+### 2. Outcome reconciliation matrix
+
+| Core admission | Persistence outcome / condition | Canonical document state | Command result | History entry / cursor | Retry, recovery and user-visible disposition | Accountable owner / evidence state |
+|---|---|---|---|---|---|---|
+| ACCEPTED | COMMITTED | Exact admitted candidate is durably committed at the resulting revision | Success only after commit confirmation | Publish exactly one logical operation entry and advance the applicable cursor only after confirmed commit | Report saved. Retain session history. A later edit is a new candidate/admission. | Persistence proves commit/revision; Command & History publishes history. DAC design binding; implementation unverified. |
+| ACCEPTED | ADMISSION_RECEIPT_INVALID | No accepted write; canonical state unchanged under the proposal's fail-closed rule | Failed, not successful | No entry; cursor unchanged | Do not retry the same receipt blindly. Re-establish a valid Core admission for the exact candidate; if receipt/context is suspect, obtain a new candidate attempt. Surface integrity/protocol error, not a domain rejection. | Core owns receipt issuance; Persistence owns verification; CH owns result. Proposed category; exact diagnostics/retry protocol open. |
+| ACCEPTED | CANDIDATE_MISMATCH | No candidate may be committed under the old admission; canonical state unchanged for this attempted write | Failed / stale candidate | No entry; cursor unchanged | Discard the mutated candidate snapshot; create a new candidate identity/snapshot and re-admit. Never reuse the old receipt after content changes. | Producer/CH must preserve snapshot; Core receipt binds it; Persistence verifies. Principle binding; concrete fingerprint mechanism open. |
+| ACCEPTED | REVISION_CONFLICT | A newer persisted revision exists; attempted candidate is not committed and must not overwrite it | Conflict, not generic storage failure | No entry; cursor unchanged; existing history cannot be silently rebased | Reload current canonical revision, reconcile the user's intended operation against it, create a new candidate and obtain new Core admission. No automatic replay/rebase is authorized by this matrix. | Persistence owns CAS/revision; CH coordinates conflict result; Core re-admits. Proposed rule; revision model/rebase policy open. |
+| ACCEPTED | STORAGE_FAILURE with rollback confirmed | Attempted write is not durable; prior canonical revision remains authoritative | Failed | No entry; cursor unchanged | Retry is permitted only after Persistence establishes rollback and the candidate/base revision/receipt are still valid; otherwise refresh/re-admit. Do not convert an unconfirmed failure into this row. | Persistence owns transaction/rollback proof; CH owns history gating. DAC proposed category; retry idempotency and receipts open. |
+| ACCEPTED | COMMIT_INDETERMINATE | Unknown: commit may or may not have become durable | Pending/indeterminate; never report success or definite failure yet | Do not publish entry or advance cursor while unresolved; preserve enough session context to reconcile | Block further conflicting mutations/retries for this operation until Persistence reconciles by exact candidate identity/fingerprint and durable revision. If committed, complete the corresponding history publication; if not committed, resume a safe retry/re-admission path. The exact reconciliation protocol is NOT DEFINED, so this remains a critical blocker. | Persistence owns durable outcome reconciliation; CH owns command/history consistency; Core supplies candidate binding. Explicitly blocked; no mechanism approved. |
+| REJECTED | Persistence must not be called | Canonical state unchanged by this command | Rejected with Core's definitive validation issues | No entry; cursor unchanged | Show actionable validation result; correct candidate and submit a new admission attempt. No persistence retry. | Core owns rejection; producer/CH reports it. DAC proposed semantics; no implementation proof. |
+| BLOCKED | Persistence must not be called | Canonical state unchanged by this command | Blocked / unable to decide, distinct from rejection | No entry; cursor unchanged | Resolve missing validator, policy, context or operational dependency; then re-evaluate. Do not tell the user the document is invalid and do not bypass the blocker. | Core coordinates admission; validator owners resolve their failures. DAC proposed semantics; exact operational retry policy open. |
+| Any non-ACCEPTED outcome | Persistence nevertheless reports a write/commit | State is inconsistent with the admission authority contract; treat as a critical integrity incident | Protocol failure; normal command success is forbidden | Do not publish a normal history entry or cursor transition | Stop subsequent writes for the affected document/session; preserve evidence and reconcile canonical storage with Core/Persistence owners. No automatic repair or compensating write is authorized. | Persistence write boundary and Core admission enforcement; contract violation, not a supported flow. |
+| ACCEPTED + COMMITTED | History publication/cursor update subsequently fails | Canonical document is already durably changed; history is stale/incomplete | Commit succeeded but command lifecycle is not fully reconciled; must not report a clean all-round success | Entry/cursor publication failed or is unknown; do not invent rollback or fabricate an entry | Critical split-brain condition. Preserve operation/candidate/commit evidence and block conflicting history-sensitive actions pending an owner-defined recovery protocol. Whether replaying publication is safe, and how to avoid duplicate entries, is unresolved. | CH owns history publication; Persistence owns commit evidence; Core owns admission. No atomic outbox/journal/replay/compensation contract found; BLOCKED. |
+| ACCEPTED | Candidate changes after admission but before persistence | The admitted snapshot remains the only eligible candidate; changed content is not eligible | Stale/invalidated candidate | No entry; cursor unchanged | New candidate identity and new admission are required. Persistence must compare exact snapshot, not trust an earlier validation. | Producer/CH snapshot isolation; Core receipt; Persistence commit-time verification. Principle binding; concrete enforcement unverified. |
+
+### 3. Undo/Redo overlay
+
+Undo and Redo are commands, not local cursor-only operations. Their inverse/replay payload semantics remain owned by the relevant E1–E7 domain owner; Command & History coordinates the operation.
+
+| Undo/Redo condition | Canonical state | History cursor | Required disposition |
+|---|---|---|---|
+| Inverse/replay candidate rejected or blocked by Core | Unchanged | Unchanged | Preserve the original history position; report rejection or blocker. |
+| Core accepts inverse/replay; Persistence confirms COMMITTED | New inverse/replay state is durable | Move cursor only after commit confirmation | Report success; record the resulting operation/revision linkage under the eventual G4 history model. |
+| Persistence reports receipt/candidate mismatch, revision conflict, or confirmed rollback | Unchanged by this attempt | Unchanged | Do not move cursor; require corrected/re-admitted candidate or conflict reconciliation. |
+| Persistence returns COMMIT_INDETERMINATE | Unknown until reconciled | Frozen pending reconciliation | Do not retry or move cursor blindly. Persistence protocol is a blocker. |
+| Inverse/replay needs unavailable assets or domain state | Depends on owner-preflight/commit boundary; not safely inferable | Unchanged unless a complete committed operation is proven | E6/engine owners must define availability and compensation; no partial-success semantics approved. |
+| A compound inverse/replay partially changes durable state | Potentially partial/unknown | No safe cursor transition defined | DEC-CS-CH-004 remains OPEN; require cross-owner atomicity/compensation contract. |
+
+### 4. Critical findings and blockers
+
+1. **BLK-CH-G3-01 — Indeterminate commit reconciliation:** DAC-DC-001 says reconcile before retry but does not define the authoritative lookup key, proof of committed/non-committed state, retry idempotency, timeout boundary, or recovery after process interruption. Owner: Persistence with Core and CH.
+2. **BLK-CH-G3-02 — Commit/history publication split:** no approved atomic publication, durable outbox, replay journal, or deduplication/recovery protocol was found for a durable commit followed by history-publication failure. Owner: CH + Persistence; project-owner policy may be required.
+3. **BLK-CH-G3-03 — Candidate/receipt exact binding:** design principles require exact snapshot binding, but concrete immutable snapshot/fingerprint/revision representation and commit-time enforcement are not frozen or verified. Owner: Core + Persistence + producer/CH.
+4. **BLK-CH-G3-04 — E6 and compound-operation side effects:** asset stage/promote/compensation and partial compound Undo/Redo outcomes are not resolved by the Core×Persistence table. Owner: E6 + Persistence + affected engines + CH.
+5. **BLK-CH-G3-05 — Retry/rebase/idempotency policy:** safe retry after confirmed rollback, revision conflict rebase, and duplicate suppression are not fully specified. Owner: Persistence + CH + Core.
+
+### 5. Requirement and gate impact
+
+- CS01-L1-002: PARTIAL design semantics only; command result and state outcomes are more explicit, but the versioned executable contract and exact identity/receipt/revision fields remain open.
+- CS01-L1-004: PARTIAL design semantics only; Core/commit gating for Undo/Redo is defined at a high level, while inverse/replay and unavailable-resource outcomes remain blocked.
+- CS01-L1-005: BLOCKED; confirmed rollback, indeterminate commit and post-commit history-publication failure do not yet have a complete safe protocol.
+- CS01-L2-003: BLOCKED pending Core/Persistence/E6 integration contracts.
+- No requirement is promoted to Present/Verified. No implementation, test, CI, device, PDF or print evidence is added.
+
+**G3 disposition:** PARTIAL / IN PROGRESS. Round 2 reconciles the outcome semantics that can be derived from DAC-DC-001 v0.1 and identifies the unresolved integrity protocols. G3 is NOT CLOSED.
+
+**Next bounded action:** inspect the existing Core/Persistence evidence and ownership records for any already-approved mechanism addressing BLK-CH-G3-01 and BLK-CH-G3-02; if none exists, preserve both as explicit upstream blockers and proceed only with contract questions that do not depend on inventing a recovery protocol.
+
+**Change boundary:** documentation-only analysis. No source code, schema, API, migration, template, test, CI/build/APK, database, runtime/device, PDF or print action was performed or authorized.
