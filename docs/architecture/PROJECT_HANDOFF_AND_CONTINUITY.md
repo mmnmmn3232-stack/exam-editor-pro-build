@@ -1358,3 +1358,8 @@ The focused review of Document Core ↔ Command & History ↔ Persistence and E6
 **Status:** G3 PARTIAL / IN PROGRESS — BLOCKED; BLK-CH-G3-01/-02/-05 OPEN / CRITICAL; -03/-04 OPEN; Command & History PHASE HOLD; Document Core/Persistence OPEN; E1–E7 inverse/replay declarations 0/7; G4/G6 not started. No API/schema/migration/code/test/CI/APK/device/PDF/print work was authorized or performed.
 
 **Resume rule:** wait for the minimum owner dispositions or materially new authoritative evidence, then perform one focused delta review. Do not repeat broad source discovery or create duplicate owner requests.
+
+---
+
+## Owner decision recorded — identity separation (2026-12-01)
+**Approved by project owner:** Keep four identities separate: Operation/Request ID (logical operation), Candidate ID (immutable candidate snapshot/admission attempt), content fingerprint (exact canonical content), and DocumentRevision (durable state owned by Persistence). This is a design decision only; it does not freeze API/payload/schema or authorize implementation. ID formats, generation/uniqueness and detailed retry matrix remain open.
