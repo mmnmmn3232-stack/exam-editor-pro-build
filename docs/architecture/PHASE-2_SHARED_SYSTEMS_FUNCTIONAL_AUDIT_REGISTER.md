@@ -1624,3 +1624,35 @@ This is owner-approved policy semantics, not technical or runtime evidence. BLK-
 Round 37 resolves the owner-design questions; it does not establish implementation, enforceable API contracts, atomic database behavior, crash recovery, receiver deduplication/acknowledgement, E6 cross-store recovery, or executable inverse/replay evidence. The five G3 blockers therefore remain: BLK-CH-G3-01/-02/-05 OPEN / CRITICAL; BLK-CH-G3-03/-04 OPEN. G3 remains PARTIAL / IN PROGRESS — NOT MET; Document Core and Persistence remain OPEN; Command & History remains PHASE HOLD. No formal requirement is upgraded to Present/Verified, and no G4/G6 transition is implied.
 
 **Next action:** reconcile source and existing DAC/OER evidence against these eight decisions, map each missing proof to existing issues #17–#20 and #5–#11, and define the smallest combined evidence package. No duplicate issues or repeated broad discovery.
+
+
+## G3 Round 38 — bounded source audit and consolidated evidence route (2026-12-01)
+
+**Inspected revision:** `phase-2-engine-map` at `5155e976336a1abd603818fc06864851c58878ce`. This was read-only source/document inspection; no tests or application behavior were executed or changed.
+
+### Confirmed source gaps
+
+1. Persistence remains SQLite v2 with an `exams` table and no visible DocumentRevision, operation-result ledger, admission-receipt consumption, or durable delivery-intent records. `ExamDatabase.save` uses `ConflictAlgorithm.replace`, with no commit-time receipt check or revision compare-and-swap in the inspected method. Source blob: `lib/data/exam_database.dart` / `5f30513263c4ba2f590436e06f084b65e43f0e5c`.
+2. Four production producer paths call raw Persistence save directly: editor save (`exam_editor_page.dart:105`), new document (`exam_home_page.dart:44`), legacy import (`legacy_import_service.dart:189`), and backup restore (`backup_service.dart:107`). Their inspected blobs are recorded in the Command & History plan Round 38 evidence table. This is a direct Core-bypass gap, not merely an unverified abstraction.
+3. The current document model stores asset paths/content strings and has no production AssetId/managed-reference model. Backup restore writes extracted asset files before raw document save; no staged operation journal, post-Commit finalization, indeterminate retention or proven compensation is present in that path.
+4. Existing SQLite integration coverage proves create/save/reopen/update/delete and explicitly expects same-ID row replacement. It does not cover CAS, receipt gating, operation reconciliation, delivery, History or restart recovery. The asset registry test is an in-memory research PoC, not production lifecycle evidence.
+5. Recursive inspection of all 19 production Dart files found no Operation ID, Candidate ID, DocumentRevision, AdmissionReceipt, production AssetId registry, Undo/Redo or Command & History implementation. This finding is limited to the inspected branch/source universe.
+
+### Reconciled owner requests
+
+- Issues #17–#20 remain OPEN with zero comments. Rounds 35–37 resolve the corresponding owner-design questions, but not the requested technical contracts or evidence.
+- Issues #5–#11 remain OPEN with one request/supplemental comment each. E1–E7 inverse/replay semantic declarations have already been approved by the Project Owner in Rounds 28–34; no seven-person human roster is required for technical discovery. Implementation and acceptance evidence remain outstanding.
+
+### Minimal combined G3 evidence route
+
+To avoid five repetitive blocker rounds, use three integrated bundles:
+
+- **A — Admission / commit / reconciliation:** BLK-CH-G3-01/-03/-05. Define and feasibility-check exact Core receipt binding, Operation/Candidate identity, atomic Persistence revision CAS, durable Operation ID result lookup, complete retry/reconciliation matrix including later writers, and the single accepted write path for all producer routes. Existing issues #17/#18 and relevant #19 coverage only.
+- **B — Result delivery / History:** BLK-CH-G3-02. Define and feasibility-check separate durable delivery IDs/intents, receiver deduplication, durable acknowledgements, DocumentRevision ordering, independent recovery, no repeated Commit, and the approved empty-new-session History restart rule. Existing issues #19/#20 only.
+- **C — E6 assets / E1–E7 inverse-replay:** BLK-CH-G3-04. Define and feasibility-check stable AssetIds, managed references, stage/verify/finalize/compensate/recover/cleanup, plus the cross-engine atomic inverse/replay mapping against the already approved E1–E7 semantics. Existing issues #5–#11, particularly #10.
+
+**Phase distinction:** Phase 2 G3 closure is a readiness/contract gate: complete technology-neutral contracts, ownership and failure semantics, bounded feasibility evidence where needed, and explicit acceptance mapping. Production integration and full fault-injection, runtime, regression, device and output verification remain Phase 3 unless separately authorized. A PoC, authored test, or static source observation must not be represented as production proof.
+
+**Gate status:** all five blockers remain open. G3 remains PARTIAL / IN PROGRESS — NOT MET; Document Core/Persistence OPEN; Command & History PHASE HOLD; G4/G6 not started. No formal requirement is upgraded to Present/Verified. No implementation, schema/migration, API freeze, test execution, CI/APK or device/output work is authorized by this audit.
+
+**Next action:** Bundle A first, as the prerequisite exact-candidate admission and durable commit boundary. Then consolidate B and C against that contract without reopening Round 37 or E1–E7 decisions.
