@@ -67,8 +67,10 @@ jobs:
           PY
       - name: Resolve dependencies
         run: flutter pub get
-      - name: Analyze
-        run: flutter analyze
+      - name: Analyze application source
+        run: flutter analyze lib
+      - name: Analyze application tests
+        run: flutter analyze test
       - name: Test
         run: flutter test
       - name: Build APK
