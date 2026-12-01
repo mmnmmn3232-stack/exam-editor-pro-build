@@ -2696,3 +2696,12 @@ These details are the remaining G3-01/G3-05 contract questions. They must be res
 ### 27.5 Gate effect and next action
 
 This round provides a proposed transition model only. It does not close BLK-CH-G3-01 or BLK-CH-G3-05 and does not upgrade any CS01 requirement. Next: project-owner review of the bounded unresolved details in §27.4, then reconcile the accepted state model with the Core receipt and History publication contracts. No implementation, API/payload freeze, schema/migration, tests, CI/APK, device, PDF or print work is authorized.
+
+
+## G3 Round 28 — E1 inverse/replay technical draft prepared (2026-12-01)
+
+Prepared a reviewable E1 Page & Canvas inverse/replay declaration draft and recorded it in the G3 inverse/replay worksheet. The draft is based on Seven-Engine Register §§4.2–4.6 and the existing G3 evidence records. It distinguishes accepted canonical move/resize/alignment/z-order/group transforms from transient camera, selection, preview and gesture state; specifies exact restoration of E1-owned page-space geometry and identities; defines all-or-nothing group transforms and deterministic replay; and preserves peer-engine semantic ownership and the separate Core admission, Persistence commit/reconciliation and Command & History publication checkpoints.
+
+**Explicitly unresolved for Project Owner review:** whether lock/unlock is canonical persisted state or transient editor/session state; whether persistent group membership exists or only temporary multi-selection; stale-target/version-conflict handling; and whether alignment retains a canonical constraint/anchor or only its resulting geometry. Existing page coordinate unit/origin decisions are not changed.
+
+**Evidence classification:** assistant-prepared recommendation only; not an engine-owner attestation, project-owner approval, API/payload contract, implementation, or test result. E1 remains PARTIAL for inverse/replay; BLK-CH-G3-04 OPEN; G3 PARTIAL / IN PROGRESS. No test authoring/execution or implementation work was performed or authorized. See `PHASE-2_G3_ENGINE_INVERSE_REPLAY_EVIDENCE_WORKSHEET.md`, G3 Round 28.
