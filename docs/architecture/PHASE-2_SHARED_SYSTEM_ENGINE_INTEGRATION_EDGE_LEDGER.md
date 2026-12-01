@@ -468,3 +468,18 @@ This audit supersedes earlier edge-ledger next actions that still awaited owner 
 **Dependency/efficiency note:** -01/-03/-05 share the same operation/candidate/receipt/revision state machine and should be evidenced together. -02 is a separate post-commit delivery/recovery proof. -04 is the asset and semantic inverse/replay proof. No owner-decision loop remains for A/B/C.
 
 **Gate:** all five remain OPEN; G3 NOT MET. This is not implementation or test evidence and authorizes no API/schema freeze or production change.
+
+## G3 Round 47 — combined -01/-03/-05 transition edge proposal (2026-12-01)
+
+**Status: proposed contract behavior; no API/schema/payload freeze.**
+
+1. **Mutation entry → Core:** issue Operation ID for the logical operation; freeze one immutable Candidate ID/content fingerprint/canonicalization context; Core admits or blocks/rejects that exact candidate.
+2. **Core → Persistence:** admission receipt must bind the exact candidate, operation correlation and expected base DocumentRevision. Persistence verifies the receipt and base revision at the commit boundary; no raw-save bypass or candidate substitution.
+3. **Persistence → mutation coordinator:** return/recover one authoritative durable outcome: COMMITTED with DocumentRevision; definitive NOT_COMMITTED; REVISION_CONFLICT; or COMMIT_INDETERMINATE. A missing lookup record is not definitive non-commit without a proven completeness/retention guarantee.
+4. **Indeterminate recovery:** reconcile by Operation ID. If committed, recover the original result without replaying mutation; if definitive non-commit, apply retry eligibility; if unresolved, preserve indeterminate status and prohibit blind retry/compensation.
+5. **Changed base/candidate → new admission:** reload/rebase creates a new Operation ID and Candidate ID and requires a fresh Core receipt, even if canonical content fingerprint happens to match.
+6. **Confirmed Commit → Bundle B deliveries:** atomically create independent Request Result Delivery and History Publication obligations. Delivery retries never invoke document Commit again; History cursor follows durable receiver acceptance and sender acknowledgement.
+
+**Outcome guardrails:** BLOCKED is non-final; Core REJECTED is final no-save; definitive NOT_COMMITTED is retryable only under the approved exact-identity/context rules; REVISION_CONFLICT requires reload/rebase/new identities; COMMIT_INDETERMINATE requires authoritative reconciliation first. No final outcome may be inferred from timeout or absence of a record without completeness proof.
+
+**Evidence gap:** issuer uniqueness, receipt binding/no-bypass, Persistence linearization and lookup completeness, crash recovery, no-duplicate mutation, and cursor/barrier consequences remain unverified. BLK-CH-G3-01/-03/-05 remain OPEN.
