@@ -1317,3 +1317,90 @@ The G2 gate definition requires: (a) responsibility/state-authority/command-life
 **Next gate:** G3 — L1 contract and failure semantics. G3 may begin with technology-neutral contract definition, but must remain explicitly blocked wherever exact Core admission, Persistence commit/revision/recovery or E6 compensation semantics are prerequisites. Do not invent interface fields, freeze APIs or claim a complete G3 exit while those contracts remain open.
 
 **Hard constraints:** Command & History implementation remains PHASE HOLD pending separate Core technical closure and owner acceptance. No production changes, schema-v1/persisted-format changes, migration, template/coordinate changes, API freeze, test/CI/build/APK/device/PDF/print validation are authorized.
+
+
+---
+
+## G3 — Round 1: technology-neutral command/result/error contract skeleton (2026-12-01)
+
+**Gate:** G3 PARTIAL / IN PROGRESS. **Question:** What minimum command lifecycle and result semantics can be defined from approved boundaries without inventing Core/Persistence API fields?
+
+**Controlling evidence inspected:**
+- `PHASE-2_COMMAND_HISTORY_AUDIT_EXECUTION_PLAN.md` §5 G3 procedure and §6 requirement-to-gate matrix.
+- `PHASE-2_FOUR_SHARED_SYSTEMS_FINAL_IMPLEMENTATION_DEFINITION_MATRIX.md` §§2.1–2.2 and CH-PLAN-01/02/03.
+- `PHASE-2_DOCUMENT_CORE_ADMISSION_AUTHORITY_DECISION.md`, DC-ADM-001 §§1–3.
+- `DOCUMENT_ADMISSION_CONTRACT_PROPOSAL.md` §§4–10, DAC-DC-001 v0.1, approved as an engineering baseline for continued design only.
+- `PHASE-2_DOCUMENT_CORE_FINAL_IMPLEMENTATION_DEFINITION_MATRIX.md`, DC-PLAN-02/03.
+
+### 1. Contract boundary
+
+The command contract must describe coordination and history, not absorb the responsibilities of other owners:
+
+- **Command & History:** receives the operation intent, coordinates preconditions/preview/commit/cancel, maintains command lifecycle and logical history, and reports the outcome without claiming admission or durable storage authority.
+- **Producer / domain owner (E1–E7):** supplies operation intent, domain-specific candidate transformation, validation and safe inverse/replay semantics. It does not directly persist canonical state.
+- **Document Core:** alone issues the final ACCEPTED or REJECTED admission decision for the exact immutable/safely isolated candidate. An operational BLOCKED evaluation is not an admission decision and has no commit-eligible receipt, per the DAC-DC-001 design baseline.
+- **Persistence:** verifies the exact admitted candidate and owns durable commit, revision, concurrency and recovery. Admission and commit are distinct outcomes.
+- **E6:** retains asset identity/lifecycle and staging/compensation authority. A document command cannot claim cross-resource atomicity without E6/Persistence evidence.
+
+### 2. Technology-neutral command lifecycle
+
+The following stages are conceptual and do not define enum names, method signatures, serialized fields or API shape:
+
+1. **Intent received:** identify the logical operation, its producer/domain owner and target document context. A request is not yet a document mutation.
+2. **Preconditions evaluated:** the responsible owner checks operation-specific preconditions. A failed precondition terminates before candidate admission; no canonical document mutation or successful history entry is produced.
+3. **Candidate prepared:** the owner constructs a stable candidate snapshot or deterministic transformation. Preview remains transient; cancel produces no canonical mutation.
+4. **Core admission requested:** Command & History coordinates submission of the exact candidate. Core returns its authoritative ACCEPTED/REJECTED decision, or an operational BLOCKED result when a final decision cannot be made. Only ACCEPTED is eligible for Persistence.
+5. **Persistence commit requested:** the exact admitted candidate and expected base revision are submitted to Persistence. Persistence's commit result is distinct from Core admission.
+6. **Outcome reconciled:** only a confirmed durable commit may be reported as successfully committed. Rejection, blocked evaluation, conflict or confirmed storage failure must not be represented as success. An indeterminate commit must be reconciled before retry or history movement.
+7. **History publication / cursor update:** the history model is updated consistently with the reconciled operation outcome. The safety direction that history must not claim successful commit before durable confirmation is retained; exact receipt/revision binding, publication atomicity and cursor behavior remain provisional under DEC-CH-G2-03 until Core/Persistence owners complete the contract.
+
+### 3. Conceptual input and result obligations (no field freeze)
+
+| Contract area | Minimum semantic obligation | Owner / status |
+|---|---|---|
+| Operation identity and type | Distinguish one logical operation and its operation family; stable identity/issuer details remain open | Command & History; open design |
+| Target context | Identify target document and relevant open-session/history scope; expected persisted base revision is required for updates under the Core/Persistence design baseline | Command & History coordinates; Core/Persistence contract dependency |
+| Intent and provenance | Explain what is requested, who produced it and why; import/restore/system-originated operations remain distinguishable | Producer + Command & History; conceptual |
+| Candidate | Stable isolated candidate or deterministic owner transformation; mutable editor state cannot be treated as an admitted candidate | Producer/Core boundary; DC-ADM-001 |
+| Preconditions | Owner-defined checks before admission; domain meaning stays with E1–E7 | Domain owner; details per operation |
+| Admission outcome | ACCEPTED / REJECTED / operational BLOCKED; only ACCEPTED is commit-eligible | Core; DAC-DC-001 design baseline |
+| Commit outcome | COMMITTED, or a defined non-commit/conflict/failure/indeterminate outcome; exact result contract remains joint Core/Persistence work | Persistence; DAC-DC-001 proposal |
+| Command result | Must distinguish prepared, rejected/blocked, committed, failed and unresolved/indeterminate situations without conflating admission and commit | Command & History; conceptual only |
+| History effect | No successful history publication before confirmed commit; exact cursor and recovery semantics remain open | Command & History + Core/Persistence |
+
+### 4. Deterministic failure disposition matrix — first-pass contract obligations
+
+| Failure point | Document/candidate expectation | History expectation | User/system result and recovery | Authority / limitation |
+|---|---|---|---|---|
+| Preconditions fail before candidate | No canonical mutation submitted | No successful entry | Return operation/precondition failure; correct input and submit a new attempt | Producer/domain owner; straightforward boundary |
+| Candidate preparation fails | No admitted candidate; no persistence call | No successful entry | Report preparation failure; preserve current canonical state | Producer/domain owner; partial external side effects not yet covered |
+| Core returns REJECTED | Candidate is not commit-eligible; no persistence commit | No successful entry | Return structured rejection; caller must revise candidate and obtain a new admission | Core; DC-ADM-001 |
+| Core returns BLOCKED | No admission receipt and no commit | No successful entry | Report operationally blocked; retry only after missing/errored validation context is resolved | Core; DAC-DC-001 design baseline |
+| Persistence rejects receipt/candidate or reports revision conflict | Candidate is not committed as accepted | No successful entry/cursor advance | Reconcile mismatch; for stale revision, reload/rebase and create a new candidate requiring new admission | Persistence/Core; detailed contract remains open |
+| Persistence confirms storage failure/rollback | No durable accepted mutation | No successful entry/cursor advance | Report commit failure; retry only under Persistence's safe retry/idempotency rules | Persistence; rollback guarantee must be evidenced |
+| Persistence reports COMMIT_INDETERMINATE | Durable outcome is unknown; do not assume commit or rollback | Do not advance history or issue a blind retry | Reconcile the same operation against durable state before deciding outcome | Persistence; critical blocker BLK-CH-G2-02 |
+| Undo/Redo candidate is rejected, blocked or not committed | Retain the pre-operation canonical state, subject to proof that no side effect escaped | Do not move the applied/undone boundary on an uncommitted operation | Return the failure reason; re-evaluate against current state before retry | Command & History + Core/Persistence + domain owner; inverse semantics remain open |
+| History publication fails after document commit | Document may already be durably changed; do not pretend both sides rolled back | History/document consistency is unresolved | Must enter a recoverable/reconcilable state; no safe recovery design is approved yet | Command & History + Persistence; blocker retained, no invented compensation |
+| Compound operation fails part-way | No blanket atomicity claim | Group/cursor outcome cannot be assumed | Requires explicit atomic/compensating/partial policy and per-owner outcomes | Project owner + Core/Persistence/E6/engine owners; DEC-CS-CH-004 open |
+| Referenced asset unavailable during undo/redo | No silent dangling-reference mutation | No successful history movement until outcome is reconciled | Resolve/relink/compensate or report unavailable according to E6 policy | E6 + Command & History; cross-resource protocol blocked |
+
+### 5. Decisions and blockers retained
+
+- **DEC-CH-G2-03 remains PROVISIONAL:** the high-level safe ordering is supported, but the precise publication boundary, commit receipt/revision binding, indeterminate outcomes and history cursor semantics are not approved as a detailed contract.
+- **DEC-CS-CH-003:** non-reversible operation policy (exclude/compensate/barrier) remains OPEN.
+- **DEC-CS-CH-004:** compound-command failure policy remains OPEN; no atomicity claim across document and assets.
+- **DEC-CS-CH-005:** new command after undo / redo-branch disposition remains OPEN.
+- **DEC-CS-CH-006:** history depth/memory limits remain OPEN for G4.
+- **DEC-CS-CH-008:** stale-state/concurrency policy remains with Command & History + Core/Persistence; the Core/Persistence design baseline requires conflict rather than silent overwrite, but the command-level retry/rebase workflow is not frozen.
+- **BLK-CH-G2-01:** exact Core candidate/admission receipt binding and immutable accepted-state result.
+- **BLK-CH-G2-02:** Persistence revision/commit/receipt and indeterminate failure reconciliation.
+- **BLK-CH-G2-03:** E6 asset stage/promote/compensate across document commit and undo/redo.
+- **BLK-CH-G2-04:** engine-owned inverse/replay declarations for E1–E7.
+
+### 6. G3 Round 1 disposition
+
+**G3 remains PARTIAL / IN PROGRESS.** A technology-neutral lifecycle, minimum semantic input/result obligations and first-pass failure matrix are now traceable. This is not a versioned/frozen contract and does not complete CS01-L1-002 or CS01-L1-005. The most critical unknown is the history/document consistency outcome if durable commit succeeds but history publication fails, which cannot be resolved without a safe Core/Persistence receipt/reconciliation boundary and a Command & History recovery design.
+
+**Next bounded action:** reconcile the command lifecycle's exact success/failure transitions with the Core admission result model and Persistence commit outcome model, marking every element as binding, proposal or blocked. Do not invent a new Core/Persistence interface; do not close G3 until every failure case has an unambiguous document/history/recovery disposition or an accountable blocker accepted by the relevant owners.
+
+**Hard constraints unchanged:** no production implementation/refactoring, schema-v1/persisted-format change, migration, template/coordinate change, API freeze, tests/CI/build/APK/device/PDF/print validation or claims.
