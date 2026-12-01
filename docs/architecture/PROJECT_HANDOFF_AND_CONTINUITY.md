@@ -1017,3 +1017,23 @@ Round 5 completed an evidence-only E1–E7 inventory of domain inverse/replay de
 **No status upgrade:** BLK-CH-G3-04 remains OPEN; G3-01/02 remain OPEN and critical; G3-03/05 remain OPEN. CS01-L1-004 remains design-partial; no requirement is Present/Verified. Issues #17–#20 were rechecked and remain OPEN/UNASSIGNED. No implementation, schema/API change, migration, test execution, CI/build/APK, device, PDF or print work occurred.
 
 **Next bounded action:** obtain/record engine-owned inverse/replay declarations for the specific operation families above, starting with the gaps that affect Phase 2 implementation scope and cross-engine atomicity. Keep shared command API, Core/Persistence recovery and E6 compensation unresolved until their owners provide the required contracts. Do not invent payload formats or execute implementation/tests.
+
+
+## G3 Round 6 continuity checkpoint — owner declaration package (2026-12-01)
+
+Round 6 translated the E1–E7 inverse/replay gaps into bounded owner declaration requirements, recorded in the Command & History Execution Plan §G3 Round 6:
+- Common declaration fields: operation inventory and canonical/transient boundary; inverse meaning; replay meaning; identity/references; derived-state recomputation; compound boundary; stale/unavailable/failure behavior; fixtures and test traceability.
+- E1: page-space transforms, alignment/order and canonical interaction mutations.
+- E2: text-source/range/style/block restoration, anchors and committed composition semantics.
+- E3: AST/matrix source-edit topology and pure-computation exclusion.
+- E4: constraint/dependency graph restoration and deterministic recomputation.
+- E5: chemical source/relationships/teacher-intent restoration and compound grouping.
+- E6: asset relation/byte retention and safe replacement/delete/purge; compensation remains distinct from Undo.
+- E7: question/part identity/order/marks/content/image relations; move versus copy/duplicate identity rules.
+- Cross-engine declaration required for compound actions; CH coordinates history, Core admits candidates, Persistence confirms durable commit.
+
+**Important:** This is a requirements checklist, not a received owner declaration or approved contract. No owner has been contacted or assigned by this round; no new GitHub Issues were created. No API/schema/payload design, implementation, migration, tests, CI/APK, device, PDF or print work was performed.
+
+**Status unchanged:** BLK-CH-G3-04 OPEN; CS01-L1-004 PARTIAL; G3 IN PROGRESS; G3-01/02 critical OPEN; G3-03/05 OPEN; Document Core and Persistence OPEN; Command & History PHASE HOLD. No requirement is Present/Verified.
+
+**Next bounded action:** prepare a traceable response/evidence worksheet against each engine checklist, then reconcile received declarations with existing test definitions and cross-engine atomicity. Do not interpret a blank declaration as owner approval or infer implementation details.
