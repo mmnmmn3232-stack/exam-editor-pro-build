@@ -992,3 +992,93 @@ The G1 exit conditions are met **within the declared baseline source boundary**:
 **Next bounded action:** reconcile this current-state map against the existing Document Core, Persistence, Page Flow, E1–E7, and asset-owner audit records/contracts. Record each dependency as confirmed, provisional, or blocked with exact document/source references. Do not author a final command lifecycle, mutation-authority decision, Core API, or production implementation in this round.
 
 **Requirements:** all CS01-L1/L2/L3 requirement statuses remain **Unverified**. G1 is closed for route discovery only; G2 is partial. Document Core remains OPEN and Command & History remains PHASE HOLD. No production, schema, migration, template, API-freeze, runtime, device, PDF, or print change/validation is authorized.
+
+
+---
+
+## G2 — L1 ownership and architecture, Round 2 cross-system contract reconciliation (2026-12-01)
+
+**Gate status: G2 PARTIAL / IN PROGRESS.** This round reconciles the Round 1 current-state custody map against the existing owner decisions, Document Core design baselines, the four shared-system planning matrix, and E1–E7 ownership records. It does not create or freeze any contract, change owner-approved scope, or authorize implementation.
+
+**Evidence boundary:** code custody remains tied to baseline `ca6cf736925e4960113492889c98c0a2c6743a3f` and the source evidence already recorded in G1 Round 2 / G2 Round 1. This round is a document/contract authority crosswalk; it is not a new runtime or source-execution pass.
+
+### 1. Classification rules used in this round
+
+- **CONFIRMED:** the responsibility split is explicitly owner-approved or established by an approved controlling decision. This confirms only the stated boundary, not implementation or an unapproved API.
+- **PROVISIONAL:** the responsibility appears in a research/audit/planning definition or a draft contract, but the exact authority, interface, or owner approval is not complete.
+- **BLOCKED:** a dependent decision cannot be finalized until a named prerequisite/owner contract or technical gate is resolved.
+
+A single system may have a confirmed domain boundary while its integration contract remains provisional or blocked. The labels do not upgrade any CS-01 requirement status.
+
+### 2. Cross-system ownership and dependency crosswalk
+
+| Boundary / responsibility | Controlling evidence | Classification | G2 consequence |
+|---|---|---|---|
+| Document Core is the sole final ACCEPT/REJECT authority for a document candidate; producers cannot self-certify acceptance | `PHASE-2_DOCUMENT_CORE_ADMISSION_AUTHORITY_DECISION.md`, DC-ADM-001 §§1–5 | **CONFIRMED — principle only** | Command & History may coordinate an operation but cannot admit a candidate. Detailed admission API/receipt remains provisional; Core technical closure remains a blocker. |
+| Core-owned Document identity, Page identity/membership/order, and document-wide graph integrity | `DOCUMENT_IDENTITY_AND_RELATIONSHIP_CONTRACT_PROPOSAL.md`, DIR-DC-001 §§1–4; `PHASE-2_DOCUMENT_CORE_FINAL_IMPLEMENTATION_DEFINITION_MATRIX.md`, DC-PLAN-04 | **CONFIRMED — design baseline** | Do not make Command & History or Page Flow the owner/issuer of Document or Page identity. Physical schema and exact ID representation remain unapproved. |
+| E7 owns Question/Part/Content Block identity, hierarchy, semantic membership/order and grade meaning | DIR-DC-001 §§2–5; Seven-Engine Register §15 and E7 approved product-decision records | **CONFIRMED — domain ownership** | History may record/replay E7-owned changes but must not invent question identity, grade semantics, or semantic order. Exact typed payload contract remains provisional. |
+| E6 owns AssetId, asset metadata/bytes, registry, lifecycle, and normalized owner-to-asset references | DIR-DC-001 §§1–5; Seven-Engine Register §9; approved image lifecycle decision referenced by §9.0 | **CONFIRMED — target ownership** | Core validates references; it must not create a second asset registry. Command & History cannot own asset bytes or lifecycle. Production implementation remains path-based and is not evidence of the target lifecycle. |
+| E1 owns page-space geometry, viewport transforms, camera, interaction routing, selection and generic visual transforms | Seven-Engine Register §4.1 | **PROVISIONAL** | Domain boundary is defined in the audit record, but E1 decomposition is not recorded as a final approved engine closure definition. Exact transform/placement payload and command hooks are not frozen. |
+| E2 owns editable text source, text blocks/runs, direction, shaping, editing, typography, measurement and text output projection | Seven-Engine Register §5.1 and §5.8.6 | **PROVISIONAL — conceptual model partly approved** | TextBlock/TextRun concept and PoC acceptance requirements have scoped approval; exact schema, direction persistence, edit-command and measurement interfaces remain open. |
+| E3 owns mathematical/matrix source, operations, validation, mathematical layout/measurement and renderer-facing semantics | Seven-Engine Register §6.1 and approved E3 scope | **CONFIRMED — domain scope** | Command & History consumes E3-defined operation semantics; it must not parse or own mathematical meaning. Exact node/payload/command contracts remain provisional. |
+| E4 owns educational geometry semantics, construction/constraint/measurement/transformation and geometry-specific validation/rendering | Seven-Engine Register §7.1–7.2 | **CONFIRMED — functional ownership** | E1 owns generic canvas interaction; E4 owns geometry meaning/rules. Geometry command inverses must be supplied/defined by E4, not inferred by the coordinator. Cross-engine API remains provisional. |
+| E5 owns chemistry authoring semantics and scientific validation within approved C1–C4/F1–F4 scope | Seven-Engine Register §8.0 and current E5 redesign/closure record | **CONFIRMED — current approved scope** | Chemistry validation stays domain-owned; advisory scientific warnings must not be reinterpreted as Core structural rejection. Exact payload/command adapter remains provisional. |
+| E6 asset intake/validation/storage/resolution/deletion safeguards and reference lifecycle | Seven-Engine Register §9.0–9.1 and owner-approved lifecycle decision | **CONFIRMED — target lifecycle** | Any command involving media must coordinate with E6 and define compensation/reference integrity; no path-based shortcut may be elevated to AssetId semantics. |
+| Command & History owns operation orchestration, command lifecycle, grouping/coalescing, undo/redo and replay semantics | `PHASE-2_FOUR_SHARED_SYSTEMS_FINAL_IMPLEMENTATION_DEFINITION_MATRIX.md`, §2.1 and CH-PLAN-01/02 | **PROVISIONAL — planning definition** | REQ-PDF-005 establishes centralized Undo/Redo need, but mutation authority, exact command boundary, reversibility and history lifetime are not yet owner-decided. |
+| Persistence owns durable document storage, database transaction/commit, revision, DB migration, backup/restore durability, recovery and storage integrity | Four-Systems Matrix §§2.1, 4; Core Matrix DC-PLAN-03/05 | **CONFIRMED — responsibility split; interface provisional** | Persistence cannot decide semantic admission. Revision/CAS, receipt verification and failure/reconciliation details must be jointly completed with Core; current `ExamDatabase.save` is raw replace semantics. |
+| Page Flow owns page capacity, placement orchestration, pagination, overflow, semantic fragmentation and page-bound fragment mapping | Four-Systems Matrix §§2.1, 5; DIR-DC-001 §§2–4 | **PROVISIONAL** | Core owns Page identity/order; E7 owns semantic question order; E1 owns page-space interaction; Page Flow owns flow/pagination. Exact fragmentation and reflow contract remain open. |
+| PDF & Print owns canonical output projection, preview/export/print rendering, page boxes and output fidelity | Four-Systems Matrix §§2.1, 6 | **PROVISIONAL — planning definition** | It consumes accepted state, Page Flow output and engine projections; it cannot become an alternate document authority or derive canonical output from viewport capture. Exact output contract remains open. |
+| Core admission → Persistence commit of the exact admitted candidate | DC-ADM-001 §§2–6; Core Matrix DC-PLAN-03 | **BLOCKED — detailed integration contract** | Principle is confirmed, but receipt/API binding, revision handshake, transaction/CAS and failure reconciliation are not implementation-ready; Core remains OPEN, L1/L2 NOT MET. |
+| Command & History → Core admission → Persistence durable commit | DC-ADM-001; Four-Systems Matrix §2.2; CH-PLAN-01 | **BLOCKED — dependent lifecycle** | Target direction is documented, not current behavior. Do not define a final command lifecycle or authorize code until Core/Persistence contract gates are resolved. |
+| Command & History ↔ E1–E7 domain commands/inverses | Seven-Engine Register §§4–9, 15; CH-PLAN-02 | **PROVISIONAL** | Each engine retains semantic authority. Mutation-to-command coverage and inverse/compensation declarations are not yet complete. |
+| Command & History ↔ E6 asset staging/retention/compensation | E6 §9; DIR-DC-001 §4; Four-Systems Matrix PERS-PLAN-03 | **BLOCKED — lifecycle protocol** | Asset identity ownership is confirmed, but cross-resource transaction, staging, promotion, rollback/compensation, orphan cleanup and retry protocol remain open. |
+| Command & History ↔ Page Flow reflow/fragment mapping | Four-Systems Matrix PF-PLAN-03/04; DIR-DC-001 §§2–4 | **PROVISIONAL** | A logical command must not make Page Flow a semantic owner; preview/commit/cancel and fragment identity preservation need a stable contract. |
+| PDF & Print snapshot consistency with Core/Persistence/Page Flow | Four-Systems Matrix OUT-PLAN-01/04 | **BLOCKED — upstream snapshots/layout** | Output must consume a known accepted revision and deterministic layout; those integrated contracts are not yet closed. |
+
+### 3. Confirmed current-state versus target-state differences
+
+The source evidence in G1/G2 Round 1 remains the current-state record:
+
+1. The editor currently owns the live mutable working copy; it is not an approved target-state authority.
+2. `ExamDatabase.save` is the observed persistence sink and uses SQLite replacement semantics; it does not currently expose the Core receipt/revision handshake described in the target design.
+3. Backup restore and legacy import write directly to Persistence; no Core/Command & History hand-off is evidenced in the inspected baseline.
+4. Page reflow is currently embedded in editor code; no independent Page Flow service/API is evidenced.
+5. Asset file creation/restoration is distributed across editor/PDF import and backup code; the current representation is path-based, not the approved E6 AssetId lifecycle.
+6. The generic `ExamDocument/ExamPage/ExamElement` model is not evidence that the approved Core/E7 semantic graph, typed owner payloads, or normalized asset references are implemented.
+7. PDF output currently uses captured page images and fixed A4 pages; this does not satisfy or prove the target canonical output projection.
+
+These are bounded static-source findings already tied to the G1 baseline. They must not be promoted into runtime claims.
+
+### 4. G2 blocker/dependency board — reconciled
+
+| ID | Dependency / unresolved matter | Classification | Required gate / evidence |
+|---|---|---|---|
+| BLK-G2-01 | Core detailed candidate/admission/accepted-state contract and technical closure | **BLOCKED** | Core L1/L2 technical gates; exact candidate binding, immutability, rejection/blocked outcomes and owner-validator coverage |
+| BLK-G2-02 | Persistence revision, commit, receipt verification and failure/recovery contract | **BLOCKED** | Joint Core–Persistence contract; expected-revision/CAS, atomicity, indeterminate commit and recovery cases |
+| BLK-G2-03 | Page Flow owner API, fragmentation/reflow and preview/commit boundary | **PROVISIONAL** | Page Flow L1 contract and E1/E7/Core identity/placement crosswalk |
+| BLK-G2-04 | E6 asset stage/promote/reference/rollback/compensation protocol | **BLOCKED** | E6 lifecycle contract jointly reconciled with Persistence and Command & History |
+| BLK-G2-05 | Mutation authority, command-only vs approved exceptions, history lifetime, grouping, redo branch and non-reversible operations | **PROVISIONAL / OWNER DECISION REQUIRED** | CS-01 G2/G3 owner decisions; no inference from current direct-write routes |
+| BLK-G2-06 | E1/E2/E3/E4/E5/E7 command payload, validation and inverse declarations | **PROVISIONAL** | Owner-specific contract declarations; retain domain semantics and validation within each engine |
+| BLK-G2-07 | PDF output snapshot/revision and Page Flow projection hand-off | **BLOCKED** | Stable Core accepted snapshot, Persistence revision and Page Flow layout/output projection contracts |
+
+### 5. G2 requirement traceability and disposition
+
+- CS01-L1-001 (responsibilities/non-responsibilities): **PARTIALLY DEFINED** by the ownership crosswalk; final command boundary remains provisional.
+- CS01-L1-002 (command input/result/error/state transition): **BLOCKED / UNVERIFIED**; no approved command envelope or Core/Persistence hand-off contract exists.
+- CS01-L1-003 (history-entry identity/order/grouping/document association): **UNVERIFIED**; no approved history model or lifetime policy.
+- CS01-L1-004 (undo/redo semantics): requirement exists (REQ-PDF-005), but transition/inverse/replay behavior remains **UNVERIFIED**.
+- CS01-L1-005 (atomicity/partial failure): **BLOCKED / UNVERIFIED** by Core admission, Persistence transaction, and E6 cross-resource lifecycle gaps.
+
+**No CS-01 requirement status is upgraded.** The controlling Shared Systems Register remains authoritative for requirement status. This crosswalk is an architecture-gate assessment, not acceptance evidence.
+
+### 6. G2 Round 2 exit assessment
+
+**G2 remains PARTIAL / IN PROGRESS — NOT CLOSED.** The owner map is now reconciled across the available controlling records, and confirmed/provisional/blocked boundaries are explicit. The exit condition is not met because:
+- the final command mutation boundary depends on Core's exact admission hand-off;
+- command commit semantics depend on Persistence revision/transaction/recovery;
+- asset-affecting operations lack the E6 cross-resource lifecycle protocol;
+- history model, mutation-authority policy and engine inverse declarations remain unresolved.
+
+**Next bounded action:** resolve only the remaining L1 ownership decisions that can change the command architecture: (a) mutation-authority policy, (b) history-entry ownership/lifetime and undo/redo responsibility, and (c) the command-to-Core-to-Persistence lifecycle boundary. Where Core/Persistence/E6 prerequisites are not ready, keep the relevant item blocked and prepare the owner decision questions without inventing interface fields.
+
+**Hard constraints unchanged:** no production implementation/refactoring; no schema-v1 or persisted-format change; no template/coordinate change; no API freeze; no test/CI/device/PDF/print claims; Command & History remains PHASE HOLD pending separate Core technical closure and owner acceptance.
