@@ -4232,3 +4232,30 @@ Created `DOCUMENT_IDENTITY_AND_RELATIONSHIP_CONTRACT_PROPOSAL.md` (DIR-DC-001 v0
 **Next transition:** After the stop condition is met, move to the next shared system using the same bounded method. Once the five shared-system definitions are ready, consolidate their dependencies with E1–E7 and derive the level-based execution waves. The project owner retains final approval of the resulting execution priorities.
 
 **Change boundary:** Owner-approved documentation/governance decision only. No application code, schema, tests, CI, build, migration, runtime, device, PDF/print or production data was changed or executed.
+
+
+---
+
+## 68. First reconciliation checkpoint — 38 contract families versus 44 Document Core criteria (2026-12-01)
+
+**Purpose:** establish what the existing “44 criteria” count actually refers to before attempting any 38-to-44 crosswalk.
+
+**Verified source:** §37 of this working document is an existing criterion-to-authority crosswalk. Its stated coverage is:
+- **14 DC-L1 criteria** (DC-L1-01…DC-L1-14);
+- **20 DC-L2 criteria** (DC-L2-01…DC-L2-20);
+- **10 DC-L3 proposal domains** (DC-L3-01…DC-L3-10).
+
+The arithmetic is 14 + 20 + 10 = 44. This is a mixed-maturity inventory, not 44 uniformly approved requirements: §37.4 explicitly classifies all ten L3 domains as proposal-only/conditional future scope. The L1/L2 rows also contain a mixture of approved requirements, proposed Core scope, accepted external architecture, split-owner dependencies and evidence gaps.
+
+**Important distinction:** the existing §37 crosswalk maps the 44 criterion IDs to requirement authority, owner boundaries, source/test observations and evidence disposition. It does **not** establish a mapping from 38 named contract families to those 44 criteria.
+
+**Current verified result:**
+1. The 44-criterion inventory is identifiable in the current branch and already has a documented criterion-to-authority crosswalk in §37.
+2. The controlling Seven Engine Functional Audit Register §43.1 independently confirms the 14 / 20 / 10 coverage.
+3. No source list naming and defining all 38 contract families has yet been identified in the inspected controlling documents.
+4. Therefore, a 38-family-to-44-criterion matrix cannot yet be validated. Do not infer the 38 family names from section numbers, test IDs, C-L2 gates, or the 44 criterion IDs.
+5. The remaining material question is whether the 38-family source exists in another controlling artifact/history location, or whether the 38 count is a historical count whose source is unavailable. Resolve only to the extent needed to test whether implementation scope/owners/dependencies are already sufficiently defined.
+
+**Disposition:** partial reconciliation completed; the 44 side is identified and crosswalked; the 38 side remains source-unverified. No new contracts are approved, no criterion status is changed, and no L1/L2/L3 status is upgraded.
+
+**Change boundary:** documentation-only audit checkpoint. No code, schema v1, templates, tests, CI, build, migration, runtime, device, PDF or print behavior was changed or executed.
