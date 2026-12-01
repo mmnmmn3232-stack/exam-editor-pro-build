@@ -600,3 +600,13 @@ Read-only extraction of workflow job logs for run #921 (run ID `46659097612`), j
 **Testing clarification:** The next CI run, once explicitly authorized and the analyzer issue is correctly resolved, should first establish a clean baseline: Analyze → existing Flutter test suite → APK build. That baseline does not prove G3. G3 verification requires dedicated tests for (a) Operation/Candidate identity and Core receipt binding; (b) commit linearization and indeterminate-commit reconciliation; (c) atomic creation and independent recovery of both delivery obligations with durable dedup/ack/cursor ordering; (d) AssetId/byte integrity, reference reachability, cross-store crash recovery; and (e) E1–E7 inverse/replay plus compound all-or-nothing and cursor stability. These are required future tests, not tests currently present or executed.
 
 G3 blockers remain OPEN; G3 remains PARTIAL / IN PROGRESS — NOT MET.
+
+## G3 Round 55 — G3 branch CI baseline unblocked (2026-12-02)
+
+**Owner-directed execution step:** the G3 closeout branch is now included in the root Flutter CI push triggers. Root static analysis is explicitly scoped to `lib` and `test`, because the repository contains a deliberately independent Flutter package under `poc/e5_renderer` with its own dependency graph. Root analysis previously traversed that nested PoC and failed on its package-only dependency import; this was a project-boundary failure, not evidence of a production-source defect.
+
+**Change:** `.github/workflows/flutter-ci.yml` now (1) runs on pushes to `g3-closeout-work-2026-12-01`, and (2) executes `flutter analyze lib test --no-fatal-infos`. The separate E5 PoC remains isolated and is not excluded from its own dedicated verification.
+
+**Evidence boundary:** this is CI enablement only. No G3 production implementation, schema/API freeze, or blocker closure is claimed. The next execution slice must establish a green root baseline on this branch, then implement the approved G3 transition contracts through explicit Core/Persistence/History boundaries with fault-injection evidence. The current baseline still has direct editor/import/restore save paths and no production Command & History coordinator, durable delivery obligations, admission receipt, or revision reconciliation.
+
+**Disposition:** all five G3 blockers remain OPEN until source-backed implementation and passing reproducible tests exist. This round does not change their status.
