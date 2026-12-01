@@ -33,6 +33,7 @@ The five systems in this register are shared architectural systems, not addition
 
 | System ID | System | Primary audit concern |
 |---|---|---|
+| DC-00 | Document Core | Completed audit-definition baseline for execution planning; technical implementation and L1/L2/L3 evidence gates remain open (see §16) |
 | CS-01 | Command & History | Command semantics, state transitions, undo/redo, ordering, reversibility, and history boundaries |
 | CS-02 | Persistence | Durable document state, serialization, save/load, identity, versioning, recovery, and integrity |
 | CS-03 | Page Flow | Page structure and ordering, flow/layout coordination, page boundaries, overflow, and page-level invariants |
@@ -467,6 +468,7 @@ Any change to a requirement, contract reference, status, dependency, or closure 
 | Date | Change | Evidence/commit | Resulting status |
 |---|---|---|---|
 | 2026-12-01 | Reframed the register to the five shared architectural systems; incorporated the Document Core execution-planning audit record and final implementation-definition matrix without changing its technical status; retained the four active audit tracks | `8886b784e9c02a05e1bc73f8ed87fad22841a74` | Document Core audit-definition complete for planning; its technical gates remain open; four other system findings remain Unverified |
+| 2026-12-01 | Corrected §2 scope table to list Document Core explicitly as the fifth registered system, distinguishing its completed audit-definition baseline from the four active audit tracks; no technical status or scope was changed | Pending commit for this correction | Five systems are now represented consistently; Document Core technical gates remain open and four active audits remain Unverified |
 
 ---
 
@@ -794,5 +796,4 @@ The seven required planning fields are recorded for each material package: autho
 **No claim:** no contract beyond the recorded design baselines is newly approved; no production implementation, schema, migration, test, CI, build, APK, runtime, device, PDF, print or legacy compatibility proof is claimed.
 
 **Transition:** Document Core's audit-definition track is complete for execution planning. The next audit work may move to the next shared system under the same bounded method; Document Core technical implementation and verification obligations remain open and must be revisited only at their separately authorized gates.
-
 
