@@ -313,3 +313,18 @@ The Project Owner approves the following policy for the case where Persistence h
 6. **User reporting:** report the document change as saved/committed while explicitly indicating that Undo/Redo history completion is pending; do not report the save as failed or imply the full operation lifecycle is complete.
 
 This approval resolves the **owner-policy decision** for BLK-CH-G3-02. It does not by itself close the technical blocker: durable intent storage, atomicity, idempotent publication, restart recovery, and executable proof remain to be specified and verified. No API/schema freeze, implementation, migration, test execution, or gate transition is authorized by this decision.
+
+## G3 Round 36 — Request Result Delivery / History Publication separation (2026-12-01)
+
+**Project Owner decision: APPROVED — all six decisions.**
+
+- Treat Request Result Delivery and History Publication as independent durable obligations with separate states, delivery identities, acknowledgements, retries and recovery.
+- Persistence atomically records the final operation outcome and both delivery intents with the committed DocumentRevision; all required records commit together or none do.
+- Each delivery has its own stable deduplication identity linked to the shared Operation ID. The delivery identity is not a new Operation ID and does not represent a second mutation.
+- Dispatch alone is not completion. Each receiver's acceptance must be acknowledged and that acknowledgement durably recorded; duplicate delivery must not duplicate the effect.
+- Recover each pending obligation independently after interruption/restart, without repeating document Commit, duplicating History entries, or losing the authoritative operation result.
+- A confirmed Commit may be reported as saved while delivery remains pending, but the full lifecycle is not complete until required obligations are reconciled. The existing History-pending barrier remains: reads available; new mutations and Undo/Redo suspended.
+
+**Semantic distinction:** Request Result Delivery returns the authoritative operation outcome to its requester. History Publication transfers the committed inverse/replay entry to Command & History. The obligations share an atomic origin and Operation ID but have distinct receivers and completion evidence.
+
+**Evidence boundary:** Owner-approved policy only; no proof yet of atomic outbox persistence, delivery identity uniqueness, receiver deduplication, durable acknowledgement, or independent recovery. BLK-CH-G3-01/-02/-05 remain OPEN / CRITICAL; BLK-CH-G3-03/-04 remain OPEN. G3 remains PARTIAL / IN PROGRESS — NOT MET. No API/schema freeze, implementation, migration, test, CI/APK, or gate transition is authorized.
