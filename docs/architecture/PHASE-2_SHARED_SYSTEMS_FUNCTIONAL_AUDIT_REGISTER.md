@@ -1286,3 +1286,18 @@ This G3 declaration collection is not the Command & History implementation works
 **Correct next action:** continue within CS-01 / G3 by preparing and reconciling the seven technical declaration drafts against the existing worksheet, engine audit, acceptance definitions and five compound scenarios. Keep the owner-attestation column separate. Do not ask the project owner to repeat technical research; request a named domain attestation only if a material fact cannot be established from repository evidence or the project owner must explicitly ratify a proposed boundary.
 
 **Five-system route and hold:** unchanged. This remains CS-01 G3 evidence/dependency work; E1–E7 remain domain inputs, not additional shared systems. Document Core and Persistence remain OPEN; Command & History production implementation and Undo/Redo acceptance remain PHASE HOLD. No API/schema, migration, production implementation, test execution, CI/APK, device, PDF or print work is authorized or claimed.
+
+
+---
+
+## CS-01 — G3 Round 11: Core / Command & History authority reconciliation
+
+The detailed source-route inventory, external architecture comparison, Model A/Model B analysis, evidence limitations and next gate are recorded in [PHASE-2_COMMAND_HISTORY_AUDIT_EXECUTION_PLAN.md](PHASE-2_COMMAND_HISTORY_AUDIT_EXECUTION_PLAN.md), G3 Round 11.
+
+**Controlling interpretation:** Document Core owns canonical document truth, Core-owned identity/invariants and the sole final candidate-admission decision. Command & History owns command lifecycle orchestration and mutation history, including undo/redo. E1–E7 own domain semantics and semantic inverse/replay. Persistence owns durable commit/revision/concurrency/recovery. Core admission is not command dispatch, history recording or database commit.
+
+**Production-source finding:** all 19 `lib/**/*.dart` files were scanned at branch head `29311e28fbbdd30e290f4af238e7c57d1f2fc191`. The inspected creation, editor-save, legacy-import and backup-restore routes reach `ExamDatabase.save` directly; that method accepts raw `ExamDocument` and uses replace-style insertion. No shared production Core admission boundary or Command & History lifecycle was evidenced in the scanned source. This is a current-state gap, not an approved target exception.
+
+**Authority clarification:** the approved DC-ADM-001 is not amended. The phrase "Document Core is the source of truth" must not be interpreted as transferring command dispatch, operation orchestration, undo/redo, history, durable commit, or engine-domain semantics into Core.
+
+**Status unchanged:** Document Core OPEN; Persistence OPEN; G3 IN PROGRESS; BLK-CH-G3-04 OPEN; CS01-L1-004 PARTIAL; Command & History implementation PHASE HOLD. No requirement status is upgraded and no G4 transition is claimed. No production code, schema/API, migration, test authoring/execution, CI/build/APK, device, PDF or print work occurred.
