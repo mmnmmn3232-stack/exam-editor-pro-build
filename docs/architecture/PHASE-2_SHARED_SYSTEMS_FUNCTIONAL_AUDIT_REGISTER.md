@@ -209,6 +209,8 @@ The initial requirements below are investigation prompts, not assertions that th
 
 **Explicit boundary questions:** Which component is authoritative for document state? Are commands the only permitted mutation path or do controlled exceptions exist? What is a history entry? What constitutes one undoable user action? Which operations are reversible, non-reversible, grouped, or excluded?
 
+**Controlled audit execution plan:** See [PHASE-2_COMMAND_HISTORY_AUDIT_EXECUTION_PLAN.md](PHASE-2_COMMAND_HISTORY_AUDIT_EXECUTION_PLAN.md). It defines G0–G6, requirement-to-gate mapping, evidence/session controls, escalation rules, and the nine-condition closure review. The plan does not authorize implementation and preserves the Document Core technical hold.
+
 | ID | Level | Requirement to investigate | Acceptance evidence required | Status |
 |---|---|---|---|---|
 | CS01-L1-001 | L1 | Define command responsibilities, non-responsibilities, and mutation ownership boundaries | Responsibility map and referenced owner contracts | Unverified |
@@ -469,6 +471,7 @@ Any change to a requirement, contract reference, status, dependency, or closure 
 |---|---|---|---|
 | 2026-12-01 | Reframed the register to the five shared architectural systems; incorporated the Document Core execution-planning audit record and final implementation-definition matrix without changing its technical status; retained the four active audit tracks | `8886b784e9c02a05e1bc73f8ed87fad22841a74` | Document Core audit-definition complete for planning; its technical gates remain open; four other system findings remain Unverified |
 | 2026-12-01 | Corrected §2 scope table to list Document Core explicitly as the fifth registered system, distinguishing its completed audit-definition baseline from the four active audit tracks; no technical status or scope was changed | `3e002e92310509d358ce50433db5c320f6c86ee4` | Five systems are now represented consistently; Document Core technical gates remain open and four active audits remain Unverified |
+| 2026-12-01 | Added a dedicated bounded G0–G6 execution plan for the Command & History audit and linked it from §6.1; preserved all requirement statuses as Unverified and the Document Core-dependent implementation hold | `b9d35fc76c413591f7d49924e52d89fdeeb39552` | Audit approach and controls defined; no technical implementation or audit closure claimed |
 
 ---
 
