@@ -1123,3 +1123,16 @@ These are source/contract findings, not runtime claims. The bounded inspection d
 **Adjudication:** both blockers remain OPEN and critical. G3 remains PARTIAL / IN PROGRESS. CS01-L1-005 and L2-003 remain BLOCKED; no requirement is upgraded to Present/Verified. Document Core and Persistence remain OPEN; Command & History implementation remains PHASE HOLD.
 
 Next action is to prepare the minimum owner questions and evidence needed to resolve these two blockers, without inventing the technical protocol.
+
+
+### G3 Round 3 preparation — owner questions for critical recovery blockers (2026-12-01)
+
+A bounded owner-question/evidence package has been prepared in the Command & History execution plan for:
+- BLK-CH-G3-01: Persistence's COMMIT_INDETERMINATE reconciliation, with Core receipt binding and CH operation identity/lifecycle.
+- BLK-CH-G3-02: durable commit followed by history-publication failure, including the distinction between document commit and session-history availability.
+
+The package asks for authoritative lookup keys, commit durability point, idempotent retry rules, process-crash reconciliation, exact revision read-back, history publication/deduplication behavior, session disposition and owner-approved user-visible outcomes. It also defines the required failure-injection evidence without executing tests or selecting an implementation mechanism.
+
+**Administrative state:** PREPARED — NOT ISSUED. No external message/issue was sent; no deadline, named individual or owner commitment was inferred.
+
+**Gate status:** G3 remains PARTIAL / IN PROGRESS; BLK-CH-G3-01 and 02 remain OPEN. No requirement status is upgraded. Command & History remains PHASE HOLD.
