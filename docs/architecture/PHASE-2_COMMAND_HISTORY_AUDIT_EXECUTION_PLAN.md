@@ -740,3 +740,42 @@ The 9 candidate files in §4 plus these 11 non-candidate files account for all *
 - No production implementation, refactoring, schema-v1 change, migration, template change, or API freeze is authorized.
 
 **Next gate defined by the plan:** G1 mutation-route discovery may be scheduled as a separate audit round. This G0 closure record does not start G1 or authorize implementation.
+
+
+---
+
+## Authoritative session-control correction after G0 closure (2026-12-01)
+
+This section is the **current controlling session board** and supersedes earlier in-document session snapshots that still say G0 is PARTIAL or name G0 reconciliation as the next action. Those earlier entries are retained as historical round records, not current status.
+
+| Field | Current authoritative value |
+|---|---|
+| Current gate | **G0 CLOSED** |
+| Current question | Is the next authorized audit gate G1, and under what limits? |
+| Baseline | `ca6cf736925e4960113492889c98c0a2c6743a3f` |
+| G0 exit | All five conditions PASS; evidence CH-G0-E06…E11 |
+| G1 status | **NOT STARTED** |
+| Next sequential gate | **G1 — Runtime and mutation-route discovery** |
+| Next bounded action | Inventory and trace actual mutation routes from identified entry points, recording source path/symbol, caller, target, and evidenced hand-offs |
+| Requirements | All CS01-L1/L2/L3 remain Unverified; no upgrade |
+| Open blockers/unknowns | BLK-G0-01…04 carried forward; do not relabel or silently resolve |
+| Implementation authority | PHASE HOLD; no production implementation/refactoring, schema-v1 change, migration, template change, or API freeze |
+
+### G1 entry conditions and limits
+
+G1 is the next gate in the plan's sequential gate table. G0 is closed, and no additional G0 prerequisite is stated before beginning G1 source discovery. G1 may therefore be opened as a **bounded audit-only round**.
+
+G1 is limited to discovering and documenting current-state routes. It does not:
+- approve or define the target Command & History architecture;
+- resolve Core-dependent ownership or admission contracts while Document Core remains technically OPEN;
+- infer that commands are the exclusive mutation path from incomplete route sampling;
+- authorize production changes, prototypes that alter production behavior, schema changes, migrations, template changes, or API freezing;
+- upgrade requirement statuses or claim tests passed.
+
+For each route, record the plan-required fields: route ID/intent, entry point/caller, command type if present, mutation target/state owner, evidenced validation/admission hand-off, persistence call, history record, undo/redo behavior, error/rollback behavior, exact file/symbol, and inspected commit. Classify each route using the plan's five controlled labels. Mark uninspected or Core-dependent facts Unverified/Blocked rather than assuming them.
+
+If a route cannot be interpreted without a missing Document Core technical decision, record the precise dependency and stop that interpretation; continue only with independent source discovery. Do not let G1 become G2 ownership design.
+
+### Gate-transition rule
+
+**Decision:** G1 is the next sequential gate, but it remains NOT STARTED until a distinct audit round is initiated. The previous G0 round is complete. At the start of G1, re-read this plan and the controlling register §6.1 and record the exact scope and baseline before inspecting routes.
