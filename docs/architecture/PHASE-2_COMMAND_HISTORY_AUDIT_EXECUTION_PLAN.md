@@ -666,3 +666,79 @@ Assertion-level screening found no test asserting command creation, history entr
 **G0 remains PARTIAL.** The baseline inventory and requirement/contract/test source reconciliation are now recorded, but G0 is not being closed in this round. The remaining explicit G0 unknown is whether any of the eight contract families are embedded in source or adjacent design records; this must be classified as Unverified without turning G0 into route analysis. The evidence ledger now contains the baseline-bound tree, requirement, contract inventory, source candidates, and tests.
 
 **Next authorized action (G0 only):** perform a final bounded cross-check of the eight CS-01 contract families against the exact baseline-bound candidate source/design records, recording for each family either a concrete source/contract pointer or Unverified. Do not reconstruct mutation routes, evaluate runtime behavior, or start G1 until the G0 exit checklist is explicitly passed.
+
+
+---
+
+## G0 — Final contract-source cross-check and exit decision (2026-12-01)
+
+### 1. Final bounded cross-check
+
+The eight CS-01 contract families were checked against:
+- all 20 baseline-bound Dart source files under `lib/` (candidate sources in §4 above; remaining source files screened and blob-bound below);
+- all architecture documents present in the complete baseline tree;
+- the baseline README and project audit/handoff records;
+- the approved product requirement file and all 9 baseline test files.
+
+No source or design record in this bounded inventory supplies a separately versioned Command & History contract. The cross-document references below are architectural intent/roadmap references, not executable contracts:
+
+| Baseline document | Blob SHA | Finding |
+|---|---|---|
+| `README.md` | `3c9b64acf3e9953e4d0fa7ec5a02790e48c4e514` | No Command & History contract |
+| `docs/architecture/ADR-001-LICENSE-CENTER-AND-MONETIZATION.md` | `4bf3cd112abe0976d59217ce185380944d2da2f3` | “History” reference concerns customer/license redemption history, not document editing history |
+| `docs/architecture/ADR-002-PERMANENT-RELEASE-CONTROL-AND-IN-APP-UPDATES.md` | `7343cb346377b30058b7a37e5d52c7c8098efb28` | No Command & History contract |
+| `docs/architecture/PHASE-2_5_SCOPE_AND_EXIT_GATE.md` | `7145ade7cd0d7c22c4ce3590bf0f33d756f108f0` | Lists command/history among contracts to consolidate; does not define them |
+| `docs/architecture/PHASE-2_ROADMAP_PROGRESS_AUDIT.md` | `97bf95cf1b88a28fbef06c2214145a348a54e0e3` | References command/history and mutation contracts as unfinished cross-engine architecture work |
+| `docs/architecture/PHASE-3_EXECUTION_ROADMAP.md` | `53bedbf6406302a4fa174cde322acffeb730f389` | Lists command-based mutation, undo/redo, grouping and recovery as required future work; not a versioned contract |
+| `docs/project/PROJECT_AUDIT_REGISTER.md` | `99a4e017a9b2815d9b02fb504287358cc532b834` | Records shared Command & History as an architecture area; no CS-01 executable contract |
+| `docs/project/PROJECT_HANDOFF_AND_AUDIT_REGISTER.md` | `c8dac7b8f02bc9d721c1b43681588ab43c2e0d4e` | Carries architectural context/roadmap references; no versioned command/history contract |
+
+The 11 non-candidate Dart files screened at the same baseline are also revision-bound:
+
+| Path | Blob SHA |
+|---|---|
+| `lib/app/app_locale.dart` | `f2b059614708b52cf50fcf48a8f5677333b8bf68` |
+| `lib/app/app_theme.dart` | `cec19345213ff42148d4dedaee0baf657a37e263` |
+| `lib/app/exam_editor_app.dart` | `2d487d83ded880e8f77ffb92d171885e5f0ad48e` |
+| `lib/features/editor/math_symbol_picker.dart` | `8c497d6ada084b97a12c49231e0fa29396b2f8e0` |
+| `lib/features/editor/question_layout.dart` | `e99aa2f3d90f2556bcd69f4720fd48674fbdbf29` |
+| `lib/features/editor/question_side_panels.dart` | `4e93b0e38e7b2c4551908800b5927d9cf81ab7f7` |
+| `lib/features/editor/question_template_picker.dart` | `891b4b20fbca5de8e74844335e2255e0bed7a8d2` |
+| `lib/features/editor/yemen_emblem.dart` | `7a4919c684447c1df0b518d7d4fd98668ffa752a` |
+| `lib/features/exams/exam_home_page.dart` | `dd30d18e0a90a5b2e44562cde7631f0349cf51f6` |
+| `lib/features/settings/settings_page.dart` | `e7b9c8ad07aca7045b009dd5b84506fa5c0da209` |
+| `lib/main.dart` | `48243ff4b135e60e246602047866d19de860614a` |
+| `lib/widgets/exam_grade_grid.dart` | `057fe8c511554326fb44ad7885405099eacad052` |
+| `lib/widgets/exam_paper_template.dart` | `9c011945b39ed1af07630b5381fbae467386dd35` |
+
+Correction: the non-candidate screen contains 13 files (not 11); the table above is the authoritative complete list. The 9 candidate files plus these 13 files account for all 22? No: the baseline tree contains **20** Dart files under `lib/`; the candidate and non-candidate lists overlap for `exam_home_page.dart` and `settings_page.dart`, which were promoted to candidates during the final cross-check. The unique full set is 20 files. The inventory classifications in §4 and the table above are controlling; no additional source files are implied.
+
+### 2. Evidence ledger completion
+
+- **CH-G0-E11:** cross-document and full-source symbol cross-check, revision-bound to the baseline commit and the document/source blob SHAs above. Supports that roadmap references exist but no separate versioned CS-01 contract was found in the bounded tree. It does not prove runtime behavior or that a future contract cannot be embedded in implementation details.
+- Evidence CH-G0-E06…E11 now covers the complete repository tree, product requirement, controlling contract-family register, candidate and screened source files, all tests, and adjacent design records.
+- All nine test files were assertion-screened; none supplies Command & History acceptance coverage. No tests were executed.
+
+### 3. G0 exit checklist
+
+| G0 exit condition | Result | Evidence |
+|---|---|---|
+| Exact code baseline and complete repository inventory established | PASS | CH-G0-E06; authoritative commit and complete tree |
+| Relevant source, contract, requirement, and test references tied to the exact baseline | PASS | CH-G0-E07…E11; all listed blob SHAs |
+| Source/test gaps and unknowns explicitly classified Unverified (not silently Missing) | PASS | BLK-G0-01…04; requirement statuses unchanged |
+| Evidence ledger, decision log, and blocker/unknown board complete for G0 scope | PASS | CH-G0-E06…E11; DEC-G0-02/03; BLK-G0-01…04 |
+| No runtime/implementation behavior or acceptance pass claimed without execution evidence | PASS | Evidence limitations recorded; no tests executed |
+
+**G0 disposition: CLOSED — BASELINE AND AUDIT CONTROL COMPLETE.** This closure means the bounded baseline/source/requirement/contract/test inventory and evidence controls are complete. It does not mean Command & History is specified, implemented, verified, or functionally audit-closed.
+
+### 4. Status and authorization after G0
+
+- G0: **CLOSED**.
+- G1: **NOT STARTED**. No mutation-route reconstruction was performed in this round.
+- CS01-L1-001…005, CS01-L2-001…005, CS01-L3-001…002: **Unverified** (unchanged).
+- DEC-G0-02 baseline adoption and DEC-G0-03 requirement-path correction: recorded.
+- BLK-G0-01…04 remain open/Unverified and are carried into later gates.
+- Document Core technical status remains OPEN; Command & History implementation remains PHASE HOLD.
+- No production implementation, refactoring, schema-v1 change, migration, template change, or API freeze is authorized.
+
+**Next gate defined by the plan:** G1 mutation-route discovery may be scheduled as a separate audit round. This G0 closure record does not start G1 or authorize implementation.
