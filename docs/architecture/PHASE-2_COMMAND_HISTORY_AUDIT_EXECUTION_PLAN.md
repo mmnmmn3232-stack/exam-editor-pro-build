@@ -705,13 +705,11 @@ The 11 non-candidate Dart files screened at the same baseline are also revision-
 | `lib/features/editor/question_side_panels.dart` | `4e93b0e38e7b2c4551908800b5927d9cf81ab7f7` |
 | `lib/features/editor/question_template_picker.dart` | `891b4b20fbca5de8e74844335e2255e0bed7a8d2` |
 | `lib/features/editor/yemen_emblem.dart` | `7a4919c684447c1df0b518d7d4fd98668ffa752a` |
-| `lib/features/exams/exam_home_page.dart` | `dd30d18e0a90a5b2e44562cde7631f0349cf51f6` |
-| `lib/features/settings/settings_page.dart` | `e7b9c8ad07aca7045b009dd5b84506fa5c0da209` |
 | `lib/main.dart` | `48243ff4b135e60e246602047866d19de860614a` |
 | `lib/widgets/exam_grade_grid.dart` | `057fe8c511554326fb44ad7885405099eacad052` |
 | `lib/widgets/exam_paper_template.dart` | `9c011945b39ed1af07630b5381fbae467386dd35` |
 
-Correction: the non-candidate screen contains 13 files (not 11); the table above is the authoritative complete list. The 9 candidate files plus these 13 files account for all 22? No: the baseline tree contains **20** Dart files under `lib/`; the candidate and non-candidate lists overlap for `exam_home_page.dart` and `settings_page.dart`, which were promoted to candidates during the final cross-check. The unique full set is 20 files. The inventory classifications in §4 and the table above are controlling; no additional source files are implied.
+The 9 candidate files in §4 plus these 11 non-candidate files account for all **20** Dart files under `lib/` exactly once.
 
 ### 2. Evidence ledger completion
 
