@@ -1759,3 +1759,11 @@ A consolidated, technology-neutral transition matrix has been drafted in the Com
 **Proof still required:** offline ID uniqueness; candidate immutability; Core receipt exact-candidate/base binding and no-bypass enforcement; Persistence commit linearization and lookup completeness across restart/later revisions; crash-window reconciliation; retry/no-duplicate mutation; and correct History cursor/mutation barriers.
 
 **Gate:** BLK-CH-G3-01/-03/-05 remain OPEN; BLK-CH-G3-02/-04 remain OPEN as separate evidence clusters; G3 remains NOT MET. No requirement status is upgraded to Present/Verified. No implementation, API/schema freeze, test authoring/execution, CI/APK, device, PDF or print work is authorized.
+
+## G3 Round 48 — approval recorded for combined -01/-03/-05 transition model (2026-12-01)
+
+**Decision: APPROVED without amendment.** The Project Owner approved the complete Round 47 combined transition model for BLK-CH-G3-01/-03/-05.
+
+This resolves the remaining owner review of that combined state-machine direction. It does not upgrade any technical requirement to Present/Verified and does not close any blocker.
+
+**Current gate:** BLK-CH-G3-01/-03/-05 remain OPEN pending enforceable contracts and evidence; BLK-CH-G3-02/-04 remain OPEN as separate evidence clusters; G3 remains PARTIAL / IN PROGRESS — NOT MET. No implementation, API/schema freeze, test execution, CI/APK or production change is authorized.
