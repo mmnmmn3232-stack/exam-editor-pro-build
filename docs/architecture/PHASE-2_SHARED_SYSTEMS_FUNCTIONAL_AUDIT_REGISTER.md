@@ -1504,3 +1504,14 @@ The ledger consolidates applicable Document Core, Command & History, Persistence
 **Unresolved owner-gated policy:** exact operation-ID issuance/uniqueness and retry identity; user-visible/session behavior if durable commit succeeds but History publication remains unavailable; E6/Persistence database-versus-filesystem transaction boundary and compensation protocol.
 
 **Disposition unchanged:** BLK-CH-G3-01/-02/-05 OPEN / CRITICAL; -03/-04 OPEN; G3 PARTIAL / IN PROGRESS — BLOCKED; CS01-L1-002 PARTIAL/BLOCKED; CS01-L1-004 PARTIAL/BLOCKED; CS01-L1-005 BLOCKED; Document Core/Persistence OPEN; Command & History PHASE HOLD; E1–E7 inverse/replay owner declarations 0/7; no G4/G6. This is a specification reconciliation only and does not authorize implementation, schema/API freeze, migration, test, CI, device, PDF or print work.
+
+---
+
+## 18. Owner decision — Core / Persistence identity separation (2026-12-01)
+**APPROVED:** Operation/Request ID, Candidate ID, content fingerprint and DocumentRevision are distinct identities with distinct ownership and lifecycle:
+- Operation/Request ID — logical operation identity across eligible retries.
+- Candidate ID — one immutable candidate snapshot/admission attempt.
+- Content fingerprint — exact canonical content identity.
+- DocumentRevision — durable persisted-state identity, owned by Persistence.
+
+The approval is limited to this separation. It does not freeze concrete ID formats, API/payload, schema or migration, nor authorize implementation. Retry eligibility, receipt representation and commit/recovery mechanisms remain governed by their separate open contract questions.
