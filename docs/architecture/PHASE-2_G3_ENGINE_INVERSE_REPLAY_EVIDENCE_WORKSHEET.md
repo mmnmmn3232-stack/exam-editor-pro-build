@@ -331,3 +331,14 @@ The drafts clarify recommendations but do not upgrade evidence statuses. Owner a
 **Persistence finding:** ExamDatabase.save remains a raw ExamDocument insert with ConflictAlgorithm.replace; no Core admission receipt or expected revision/CAS check is evidenced in that method. Editor-local queued saves are not a shared Command & History lifecycle.
 
 **Disposition:** source-level gap inventory only. No tests were executed and no target responsibility is weakened. Core/Persistence/G3 statuses and implementation hold remain unchanged.
+
+
+---
+
+## G3 Round 14 — route-to-five-system dependency map
+
+The route-to-system matrix in Round 14 now reconciles all 13 bounded route classes from Round 13 against Document Core, Command & History, Persistence, E6, Page Flow, PDF & Print and the relevant E7 boundary. It explicitly distinguishes canonical candidate mutations, output-only exports, and transient editor state.
+
+The map records universal Core admission for canonical candidates; CH orchestration for accepted command lifecycle; Persistence durability/reconciliation; E6 byte identity/retention; CS-03 page-flow ownership; CS-04 import/export ownership; and E7 logical question semantics. It identifies unresolved Core receipt, Persistence revision/commit, E6 retention/compensation, E7 identity/inverse, page-flow, PDF snapshot, document-delete and multi-document restore dependencies.
+
+**No gate closure is claimed.** The matrix is a planning/dependency reconciliation only; owner declarations remain 0/7 and all implementation exclusions remain in force.
