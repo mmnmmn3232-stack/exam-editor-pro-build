@@ -609,3 +609,20 @@ The project owner approved all seven E5 Chemistry inverse/replay decisions toget
 **Implementation boundary:** No database/storage technology, identifier format, order-key format, API/payload, schema, code, test, CI, APK or migration is selected or authorized.
 
 **G3 disposition remains unchanged:** G3 remains IN PROGRESS / NOT MET pending its shared-system blockers and required evidence. No test execution or runtime Undo/Redo verification is claimed.
+
+---
+
+## G3 Round 35 — Project Owner approval of operation identity and reconciliation rules (2026-12-01)
+
+**Status: APPROVED BY PROJECT OWNER — all six decisions.** This round approves the shared operation-identity, retry and reconciliation semantics. It is not an engine-owner runtime attestation and does not establish implementation or close G3.
+
+1. The shared mutation entry boundary issues an Operation ID at the start of a logical operation. The identity remains stable across eligible retries of that same operation, with practical collision resistance and offline operation. Concrete format and issuance/storage mechanism remain open.
+2. Persistence is the authoritative source for durable operation outcomes. Its queryable result record must survive application restart and later document revisions. A missing record cannot be interpreted as proof of non-commit unless completeness and retention guarantees support that conclusion.
+3. Core BLOCKED is non-final. Reuse the same Operation ID and Candidate ID only to resume the exact unchanged logical operation and immutable candidate while admission context remains valid. Changed candidate or context requires a new attempt and fresh admission identities.
+4. A changed base DocumentRevision changes admission context. Even when content fingerprint is unchanged, create a new Operation ID and Candidate ID and obtain fresh Core admission.
+5. A definitive Persistence result proving no commit may permit retry only if the exact operation/candidate, valid Core receipt and eligibility conditions remain intact. REVISION_CONFLICT requires reload/rebase, a new candidate and fresh Core admission. Final Core rejection is not retried as the same operation. COMMIT_INDETERMINATE requires reconciliation before any retry; blind Commit retry is prohibited.
+6. During prolonged COMMIT_INDETERMINATE, tell the user the save result is being verified; reads remain available, while new mutations and Undo/Redo are suspended. Do not report success or failure before authoritative reconciliation.
+
+**Identity and obligation boundaries:** Operation ID identifies the logical operation; Candidate ID identifies one immutable candidate/admission attempt; content fingerprint identifies canonical content; DocumentRevision identifies durable state. Request Result Delivery and History Publication remain distinct durable obligations. Pending delivery/publication never permits re-executing a committed mutation.
+
+**Evidence classification and gate effect:** Owner-approved design semantics only. This does not prove issuer uniqueness, durable lookup completeness/retention, exact receipt binding, atomic commit/CAS, crash reconciliation, delivery idempotency, or runtime behavior. BLK-CH-G3-01 and BLK-CH-G3-05 remain OPEN / CRITICAL; other blocker statuses are unchanged. G3 remains PARTIAL / IN PROGRESS — NOT MET. No API/payload freeze, schema/migration, implementation, test authoring/execution, CI/APK, or gate transition is authorized.
