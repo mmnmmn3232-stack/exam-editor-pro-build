@@ -2083,3 +2083,20 @@ These drafts do not upgrade evidence statuses or satisfy owner-attestation intak
 **Intake result:** actual E1–E7 owner declarations remain 0/7 NOT RECEIVED. Assistant-prepared drafts in Round 12 do not count as owner responses. OER-CH-01 remains open; the implementation hold is unchanged.
 
 **Disposition:** live-record confirmation only. No new owner decision, approval, API/payload, implementation, test, or gate closure. G3 remains IN PROGRESS; BLK-CH-G3-04 OPEN; CS01-L1-004 PARTIAL; Document Core/Persistence OPEN; Command & History implementation PHASE HOLD; no G4.
+
+ 
+---
+
+## G3 Round 16 — live technical-blocker issue verification (2026-12-01)
+
+**Live GitHub records re-fetched:** Issues #17–#20 all remain OPEN with zero comments:
+- #17 Persistence — COMMIT_INDETERMINATE reconciliation and durable commit proof.
+- #18 Document Core — admission-receipt identity and exact-candidate binding.
+- #19 Command & History — unresolved-command lifecycle and post-commit history-publication recovery.
+- #20 Project Owner — policy when document commit succeeds but History is unavailable.
+
+No owner response, assignee, due date or accepted resolution is recorded in these four issues. Their creation is not evidence of a solution. The earlier OER checks also remain unchanged: E1–E7 #5–#11 have no owner response; Project Owner #16 has no delegate-routing decision; OER-CH-01 #14 remains open.
+
+**Blocker reconciliation:** the route map and technical drafts do not resolve BLK-CH-G3-01 (indeterminate commit), -02 (post-commit history publication), -03 (exact candidate/receipt binding), -04 (E6/compound side effects), or -05 (retry/rebase/idempotency). The live issue set confirms #17–#20 remain unanswered; BLK-CH-G3-04 additionally remains dependent on E6 and engine inverse/replay declarations.
+
+**Disposition:** G3 remains PARTIAL / IN PROGRESS. BLK-CH-G3-04 OPEN; CS01-L1-004 PARTIAL; Document Core and Persistence OPEN; Command & History implementation PHASE HOLD; no G4. No interface, retry policy, transaction protocol, or owner decision is inferred.
