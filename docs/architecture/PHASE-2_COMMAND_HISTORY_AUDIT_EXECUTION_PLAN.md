@@ -1948,3 +1948,18 @@ This round is an evidence-backed architecture reconciliation, not a new owner de
 **Gate status unchanged:** G2 remains closed only for L1 ownership/architecture; G3 IN PROGRESS; BLK-CH-G3-04 OPEN; CS01-L1-004 PARTIAL; Document Core and Persistence OPEN; Command & History implementation PHASE HOLD. No G4 transition.
 
 **Next bounded action:** continue the already-authorized G3 technical discovery by preparing the assistant-attributed E1–E7 inverse/replay declaration drafts and reconciling the complete mutation-route inventory against the Core admission and Persistence hand-off. Do not redesign the approved authority split, freeze APIs/payloads, change schema, implement commands, author/execute tests, or lift the hold without the required gates and owner authorization.
+
+
+---
+
+## G3 Round 12 — E1–E7 technical declaration drafts and cross-system implications (2026-12-01)
+
+The G3 worksheet now contains seven assistant-prepared, non-owner-attested inverse/replay drafts across the eight required dimensions. They are recommendations, not new contracts or approvals.
+
+E1 owns page-space geometry; E2 logical text source/structure; E3 AST/matrix topology; E4 construction graph/constraints/dependencies; E5 accepted chemistry source/decisions; E6 AssetId/byte retention but not the consumer's semantic inverse; E7 logical question hierarchy/order/marks/content/media. Derived views, fragments and rendering remain derived.
+
+The compound scenarios require coordinated outcomes without collapsing ownership: CH groups/orchestrates; engines own domain semantics; Core makes final admission; E6 owns byte retention; Persistence owns durable commit/reconciliation.
+
+These drafts do not upgrade evidence statuses or satisfy owner-attestation intake. Actual declarations remain 0/7. No tests were authored/executed; no API/schema, migration, code, CI/APK, device, PDF/print or G4 work is authorized.
+
+**Next bounded action:** complete the mutation-route inventory and reconcile creation, editor mutations, imports, restore, deletion and asset operations with Core admission, Persistence commit and E6 retention.
