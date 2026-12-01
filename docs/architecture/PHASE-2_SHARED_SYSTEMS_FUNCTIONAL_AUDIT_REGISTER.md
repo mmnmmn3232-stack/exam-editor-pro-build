@@ -1729,3 +1729,23 @@ The Round 42 Bundle B approval was mapped to existing GitHub issues #19 and #20.
 **Audit status:** owner decision complete; technical conformance and feasibility evidence remain OPEN. No affected requirement is upgraded to Present/Verified. Existing E6/E1–E7 test definitions remain specification anchors only unless separate execution evidence is recorded with commit, environment, logs and result. Engine-owner declarations and implementation evidence are not inferred from Project Owner approval.
 
 **Remaining disposition:** BLK-CH-G3-04 OPEN; G3 NOT MET. No API/schema/payload/storage freeze, implementation, migration, test authoring/execution, CI/APK, device, PDF or print work is authorized by this approval.
+
+## G3 Round 46 — five-blocker status reconciliation after Bundle C approval (2026-12-01)
+
+**Authority/source check:** current branch `phase-2-engine-map`; Command & History plan Rounds 35, 37, 40, 42–45; issue states/comments #17–#20 and #5–#11. All A/B/C owner decisions are settled. This audit does not reopen them.
+
+| Blocker | Owner decision | Technical evidence | Current classification |
+|---|---|---|---|
+| BLK-CH-G3-01 | SETTLED (A; Rounds 35/40) | Persistence commit linearization, durable authoritative lookup, restart/later-revision reconciliation not proven. | OPEN / CRITICAL |
+| BLK-CH-G3-02 | SETTLED (B; Rounds 42/43; #20 policy resolved) | Durable dual outboxes, inbox dedup, acknowledgements, ordered History cursor and crash recovery not proven. | OPEN / CRITICAL |
+| BLK-CH-G3-03 | DESIGN DIRECTION SETTLED | Core receipt exact-candidate binding, canonicalization/fingerprint enforcement, commit-time verification and no-bypass evidence not proven. | OPEN |
+| BLK-CH-G3-04 | SETTLED (E1–E7/E6 decisions and C1–C6; Rounds 28–45) | Production AssetId/reference lifecycle, cross-store recovery, source-backed engine crosswalk, inverse/replay and compound atomicity evidence not proven. | OPEN |
+| BLK-CH-G3-05 | SETTLED (A; Rounds 35/40) | ID issuer/uniqueness, duplicate suppression, definitive-noncommit retry and rebase/later-writer behavior not proven. | OPEN / CRITICAL |
+
+**Existing intake:** #17/#18 open with no new technical response in the reviewed state; #19 open for technical evidence after Bundle B policy reconciliation; #20 open only for technical reconciliation, not a new owner decision. Engine issues #5–#11 open/unassigned with supplemental evidence requests; 0/7 human engine-delegate responses must not be treated as a gating requirement because the project owner has approved the semantic declarations. No fresh test execution or whole-repository source scan is claimed in this round.
+
+**Formal status:** no requirement is promoted to Present/Verified. BLK-CH-G3-01…05 remain OPEN; G3 remains PARTIAL / IN PROGRESS — NOT MET. CS01-L1-002 and CS01-L1-004 remain PARTIAL/BLOCKED; CS01-L1-005 remains BLOCKED pending mapped evidence. Document Core/Persistence OPEN; Command & History PHASE HOLD; G4/G6 NOT STARTED.
+
+**Shortest next sequence:** (1) combined operation/candidate/Core receipt/Persistence outcome state matrix for -01/-03/-05; (2) one post-commit dual-delivery interruption/recovery matrix for -02; (3) one Bundle C asset + E1–E7 inverse/replay conformance package for -04; (4) one final G3 exit audit. No duplicate owner requests.
+
+No API/payload/schema/storage freeze, implementation, migration, test authoring/execution, CI/APK, device, PDF or print work is authorized.
