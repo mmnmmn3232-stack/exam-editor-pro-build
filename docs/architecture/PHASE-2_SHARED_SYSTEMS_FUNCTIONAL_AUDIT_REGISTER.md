@@ -468,7 +468,7 @@ Any change to a requirement, contract reference, status, dependency, or closure 
 | Date | Change | Evidence/commit | Resulting status |
 |---|---|---|---|
 | 2026-12-01 | Reframed the register to the five shared architectural systems; incorporated the Document Core execution-planning audit record and final implementation-definition matrix without changing its technical status; retained the four active audit tracks | `8886b784e9c02a05e1bc73f8ed87fad22841a74` | Document Core audit-definition complete for planning; its technical gates remain open; four other system findings remain Unverified |
-| 2026-12-01 | Corrected §2 scope table to list Document Core explicitly as the fifth registered system, distinguishing its completed audit-definition baseline from the four active audit tracks; no technical status or scope was changed | Pending commit for this correction | Five systems are now represented consistently; Document Core technical gates remain open and four active audits remain Unverified |
+| 2026-12-01 | Corrected §2 scope table to list Document Core explicitly as the fifth registered system, distinguishing its completed audit-definition baseline from the four active audit tracks; no technical status or scope was changed | `3e002e92310509d358ce50433db5c320f6c86ee4` | Five systems are now represented consistently; Document Core technical gates remain open and four active audits remain Unverified |
 
 ---
 
