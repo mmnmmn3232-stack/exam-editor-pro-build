@@ -910,3 +910,20 @@ Round 6 synchronized the owner-approved DEC-CH-G2-01/02 decisions into the four-
 **G2 closure meaning:** only the ownership/architecture gate is closed because all five L1 items have traceable definitions or explicit blockers. The overall nine-condition functional audit closure remains for G6. Document Core remains OPEN (L1/L2 NOT MET). Command & History implementation remains PHASE HOLD.
 
 **Next action:** begin G3 with a technology-neutral command input/result/error/state-transition contract skeleton and deterministic examples, without inventing Core/Persistence API fields. Keep exact receipt/revision/commit/recovery and E6 compensation integration blocked pending owner contracts. No production implementation, schema-v1/persisted-format change, migration, template, API freeze or runtime/CI/device/PDF/print validation is authorized.
+
+
+---
+
+## G3 Round 1 continuity checkpoint — 2026-12-01
+
+**Current gate:** G3 PARTIAL / IN PROGRESS. G2 is CLOSED for L1 ownership/architecture only.
+
+G3 Round 1 produced a technology-neutral command lifecycle and failure matrix using DC-ADM-001, DAC-DC-001 v0.1 (design baseline only), the Core implementation-definition matrix and CH-PLAN-01/02/03. The lifecycle distinguishes operation intent, preconditions, candidate preparation, Core admission, Persistence commit, outcome reconciliation and history publication. The failure matrix distinguishes Core REJECTED/BLOCKED from Persistence non-commit and indeterminate outcomes.
+
+**Critical unresolved case:** Persistence may durably commit a candidate while Command & History fails to publish/update the corresponding in-memory history entry. No safe atomicity/recovery protocol is approved; this remains a named blocker, not an assumed rollback.
+
+**Active blockers:** exact Core receipt/candidate binding; Persistence revision/commit/indeterminate recovery; E6 asset stage/promote/compensation; E1–E7 inverse/replay declarations. DEC-CH-G2-03 remains provisional; non-reversible, compound-failure, redo-branch, resource-limit and stale-state command policies remain open at their assigned gates.
+
+**Next action:** reconcile each Core admission and Persistence commit outcome against document state, history state, user/system result and retry/recovery rule. Keep all concrete API fields, schema, implementation and verification work on hold.
+
+Document Core remains OPEN (L1/L2 NOT MET). Command & History implementation remains PHASE HOLD. No production, schema-v1, migration, template, API-freeze, test/CI/build/APK/device/PDF/print work is authorized.
