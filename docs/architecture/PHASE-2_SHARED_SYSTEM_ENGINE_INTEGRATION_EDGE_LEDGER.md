@@ -1,0 +1,219 @@
+# Phase 2 — Shared-System ↔ Engine Integration Edge Ledger
+
+**Date:** 2026-12-01  
+**Branch:** `phase-2-engine-map`  
+**Baseline HEAD before this ledger:** `bb597f3c531a4f6de5078722737d1e079a783cc0`  
+**Status:** INTEGRATION MAP — FIRST CONSOLIDATED PASS / PARTIAL  
+**Purpose:** Reconcile applicable interfaces between the five shared architectural systems and E1–E7 into one traceable edge ledger.  
+**Authority:** Existing owner-approved decisions and controlling architecture records only. This document records and cross-references them; it does not create new owner decisions, freeze APIs/schemas, change requirement states, or authorize implementation.
+
+---
+
+## 1. Governing interpretation
+
+The five shared systems are Document Core, Command & History, Persistence, Page Flow, and PDF & Print. They are not additional engines. E1–E7 retain their domain responsibilities.
+
+This ledger distinguishes:
+
+- **Direct edge:** the two parties exchange an owner-defined request, result, projection, resource or lifecycle operation.
+- **Mediated edge:** an engine's canonical payload reaches the shared system only inside a Document Core-admitted candidate or another named shared boundary. It is not permission for the engine to call Persistence directly.
+- **Conditional edge:** applicable only when the relevant content/resource exists.
+- **No direct edge:** the relationship is deliberately mediated elsewhere; absence of a direct interface is a boundary, not a missing feature.
+
+### Evidence/status vocabulary
+
+| Label | Meaning |
+|---|---|
+| **APPROVED PRINCIPLE** | Explicit owner-approved architectural boundary, within its stated scope |
+| **APPROVED SPECIFICATION** | Owner-approved detailed specification/acceptance definition; not implementation evidence |
+| **DOCUMENTED TARGET** | Defined target relationship or work-package requirement; approval/implementation may remain open |
+| **PROVISIONAL** | Draft or candidate contract requiring owner/peer reconciliation |
+| **UNVERIFIED** | No sufficient contract, source path or executed integration evidence to establish behavior |
+| **BLOCKED** | A known unresolved dependency prevents the relevant gate from passing |
+
+A row may have an approved principle and still have an unverified API, implementation or runtime behavior. “Acceptance” below means the required future proof, not a claim that it has passed.
+
+## 2. Non-negotiable boundary rules
+
+1. Document Core alone admits/rejects the canonical document candidate. Engine owners validate their domain payloads; Core validates document-wide structure, identity and reference integrity.
+2. Command & History coordinates logical user operations, grouping, preview/commit/cancel, undo/redo and replay. It does not replace Core admission or Persistence durability.
+3. Persistence stores only the exact Core-admitted candidate and owns durable revision/commit/recovery. Engines do not write directly to the database.
+4. E1 owns page-space/camera/interaction. Camera, selection, gesture preview and editor overlays are transient and are not canonical document payloads.
+5. Page Flow coordinates measurements, page capacity, placement, fragmentation, continuation and reflow. It does not redefine engine semantics or mint replacement semantic identities.
+6. PDF & Print consumes a known accepted document revision plus Page Flow layout and engine-owned render projections. It must not use viewport/camera/editor screenshots as the canonical semantic source.
+7. E6 owns AssetId, bytes, metadata and asset lifecycle. E7 owns the semantic relationship/order of assets inside questions. Core validates document references; Persistence coordinates durable document state; PDF & Print owns output composition.
+8. A proposal, diagram, authored test or owner-approved specification is not proof of production call paths, passing tests, Android behavior, PDF fidelity or physical printing.
+
+---
+
+## 3. Shared-system ↔ engine edge ledger
+
+### 3.1 Document Core edges
+
+**System authority:** Core owns final admission, document-wide invariants, canonical Document/Page identity and accepted-state identity. Each engine remains responsible for its own typed payload and domain validator.
+
+| Edge ID | Direction / mode | Owner → consumer | Contract data and invariants | Failure / recovery obligation | Status and acceptance evidence required |
+|---|---|---|---|---|---|
+| CORE-E1 | E1 → Core; direct candidate contribution | E1 → Document Core | Page-space element geometry, persisted placement where part of the candidate, stable engine-owned element identity, typed E1 payload/version. Camera, viewport transform, selection, handles and previews are excluded. | Invalid/stale geometry or broken page reference rejects the candidate; cancel leaves accepted state unchanged. | **APPROVED PRINCIPLE** for Core authority; E1 coordinate frame/unit/precision and full typed payload remain **PROVISIONAL**. Prove round-trip, page-boundary/reference checks, transient-state exclusion and rejected-candidate immutability. |
+| CORE-E2 | E2 → Core; direct candidate contribution | E2 → Document Core | Canonical text source, TextBlock/TextRun structure, direction/style/font metadata, payload version and E2 domain-validation declaration. Rendered glyphs/DOM are projections, not source. | Malformed/unsupported payload or stale edit cannot replace canonical text; preserve legacy v1 values without silent reinterpretation. | TextBlock + TextRun model and minimum PoC decisions are owner-approved at specification level; final typed Core adapter/validator contract and executable integrated proof remain open. Prove source-preserving round-trip, RTL/bidi invariants and rejection behavior. |
+| CORE-E3 | E3 → Core; direct candidate contribution | E3 → Document Core | Typed math/matrix source, stable object identity, payload version and E3 mathematical-domain validity. WebView/rendered output is not canonical source. | Invalid/stale math mutation is rejected without altering accepted source; renderer failure cannot erase source. | **DOCUMENTED TARGET**; exact payload/version/validator declaration remains owner contract work. Prove typed round-trip, domain validation and stale-result rejection. |
+| CORE-E4 | E4 → Core; direct candidate contribution | E4 → Document Core | Typed geometric entities, relations, constraints, measurements and stable geometry IDs; E4 validates geometric meaning while Core validates envelope/graph integrity. | Invalid geometry or dangling references reject the whole candidate; previews do not enter canonical state. | E4 dependency/integration matrix is **APPROVED SPECIFICATION**; concrete Core typed adapter and execution remain open. Prove identity, reference closure, geometric-validator handoff and atomic rejection. |
+| CORE-E5 | E5 → Core; direct candidate contribution | E5 → Document Core | Typed chemical formula/equation/structure source, stable object identity, question/content relationship, schema/parser/provenance versions and validation metadata. Scientific warnings remain advisory under approved policy; structural admission is separate. | Stale async results/corrections cannot overwrite newer source; rejection leaves accepted source unchanged; renderer/WebView failure is non-destructive. | E5 cross-component integration and E5-I01…I20 are **APPROVED SPECIFICATION** only. Prove typed round-trip, version/context binding, warning-vs-invalid distinction and no direct component persistence. |
+| CORE-E6 | E6 ↔ Core; conditional direct reference/validation edge | E6 → Core; Core → E6 | E6 issues stable AssetId and owns bytes/metadata/variants/reference lifecycle; document candidate carries stable references, not absolute paths as sole identity. Core checks reference closure and document graph; E6 resolves asset availability/integrity. | Missing/unregistered/corrupt asset reference must not be admitted as a valid canonical reference; failed/cancelled operations clean staged assets; restore validates/stages before document reference commit. | E6 asset identity/lifecycle principles and L1/L2/L3 allocation are owner-approved at specification level. Concrete ID/catalog/transaction details remain open. Prove hash/ID/reference integrity, staged rollback, restore and missing/corrupt handling. |
+| CORE-E7 | E7 → Core; direct semantic graph contribution | E7 → Document Core | Stable Question/Part/Content Block IDs, parent-child links, semantic order, marks/grade ownership, question-to-page-fragment relationships and typed payload references. Display numbers/indexes/coordinates are not identity. | Stale/invalid question changes reject without changing IDs, hierarchy or marks; copy uses defined new-ID/reference mapping; reorder changes order only. | **APPROVED PRINCIPLE** for identity/ownership boundaries; detailed typed graph and grade mapping remain contract work. Prove stable IDs, integer mark ownership, reorder/move/reflow, legacy migration and round-trip. |
+
+**Core-wide unresolved contract items:** exact typed payload envelopes and owner validator declarations; applicability-manifest inputs; immutable candidate/receipt binding; Core–Persistence commit verifier; stable Page ID migration; and full graph/reference closure. The logical contract must not be mistaken for a frozen API or physical schema.
+
+### 3.2 Command & History edges
+
+**System authority:** Command & History owns the logical operation lifecycle. The engine owns the domain operation and inverse/replay meaning. Core alone accepts canonical state; Persistence alone proves durable commit.
+
+| Edge ID | Direction / mode | Owner → consumer | Contract data and invariants | Failure / recovery obligation | Status and acceptance evidence required |
+|---|---|---|---|---|---|
+| CH-E1 | E1 → CH; direct intent | E1 → Command & History | Completed page-space move/resize/placement intent, target identity, before/after domain values and gesture grouping. Camera/pan/zoom/selection/preview do not create document history entries. | Cancel produces no command; failed Core admission restores the previous accepted placement; undo/redo must restore exact placement without replaying transient camera state. | General boundary is documented; E1-specific inverse/replay owner declaration remains **UNVERIFIED**. Required: owner declaration plus move/resize/group/cancel/undo/redo tests. |
+| CH-E2 | E2 → CH; direct intent | E2 → Command & History | Text insertion/deletion/format/structure changes, source identity, operation grouping and reversible source delta. Caret/selection/IME composition preview are transient. | Cancel/composition abort creates no permanent command; rejected/stale edit preserves prior source; undo/redo restores text and style semantics. | E2 editing model/PoC is specification-level evidence; engine-specific inverse/replay declaration and integrated history proof remain open. |
+| CH-E3 | E3 → CH; direct intent | E3 → Command & History | Typed math/matrix edit intents, stable object identity, canonical source delta and domain-specific inverse/replay information. | Failed validation or stale calculation cannot commit; undo/redo restores source, structure and related object identity, not merely rendered output. | **UNVERIFIED** owner inverse/replay declaration; require typed operation inventory and executable undo/redo evidence. |
+| CH-E4 | E4 → CH; direct intent | E4 → Command & History | Geometry construction/edit/delete/constraint intents, dependency-aware operation grouping, stable entity references and inverse/replay data. | Undo/redo must preserve dependent constructions/constraints or return a defined failure; no half-applied geometric graph. | E4 shared mutation/history boundary is **APPROVED SPECIFICATION**; concrete command/inverse inventory and owner declaration remain open. |
+| CH-E5 | E5 → CH; direct intent | E5 → Command & History | Typed chemistry insertion/replacement, accepted balance/correction proposal, teacher-intent decisions and compound C1–C4 action grouping. Previews and unaccepted suggestions are non-mutating. | Rejected proposal is no-op; accepted compound action is one coherent reversible operation where specified; stale validator output cannot overwrite newer source. | E5 integration workflow is **APPROVED SPECIFICATION**; engine-specific inverse/replay declaration and executable compound-history proof remain open. |
+| CH-E6 | E6 ↔ CH; conditional direct side-effect edge | E6 ↔ Command & History | Import/replace/delete/restore operations coordinate staged bytes, AssetId/reference changes, history retention and cleanup. Preview/cancel creates no permanent document reference. | Undo must retain bytes needed to restore a reference; failed/cancelled staging is cleaned safely; orphan cleanup waits for reference/history checks; compound file/document operation needs compensation. | E6 lifecycle allocation is owner-approved at specification level; exact cross-resource transaction/inverse protocol remains **BLOCKED** by CH-G3-04 and Persistence/E6 contract work. |
+| CH-E7 | E7 → CH; direct intent | E7 → Command & History | Question create/edit/move/reorder/copy/delete and image/content relation intents; grouping must preserve question/part identity, semantic order and mark ownership. | Rejected operation leaves question graph/marks/assets unchanged; undo/redo restores entire logical question operation; copy regenerates IDs per policy. | E7 ownership and operation intents are documented; engine-specific inverse/replay declaration remains **UNVERIFIED**. Require owner declaration and multi-question/compound-asset history tests. |
+
+**CH gate note:** the seven-engine owner declaration count remains 0/7 in the latest recorded G3 review. The five G3 blockers remain open; -01, -02 and -05 are critical. Command & History remains PHASE HOLD. This ledger does not resolve those blockers.
+
+### 3.3 Persistence edges
+
+**System authority:** Persistence commits only the exact Core-admitted immutable candidate, owns durable DocumentRevision and recovery. Engine payloads reach Persistence through Core's accepted document representation; this is a mediated boundary, not direct engine database access.
+
+| Edge ID | Direction / mode | Owner → consumer | Contract data and invariants | Failure / recovery obligation | Status and acceptance evidence required |
+|---|---|---|---|---|---|
+| PERS-E6 | E6 ↔ Persistence; conditional direct cross-store edge | E6 ↔ Persistence, coordinated with Core and Command & History | Asset catalog metadata, stable AssetId, managed bytes/variants, hashes, manifest and document-reference consistency. Persistence owns database transaction/revision; E6 owns file bytes/catalog lifecycle. | Stage and verify assets before references become durable; define promotion/compensation, commit-indeterminate reconciliation, restore atomicity, orphan protection and crash recovery. Never leave accepted document references to absent/unregistered bytes. | **APPROVED PRINCIPLE** for split ownership; concrete cross-store transaction/recovery is **BLOCKED / UNVERIFIED**. Round 23 source spot-check found restore writes extracted files before SQLite save in the inspected path, without evidenced unified transaction/compensation. Require fault-injection at every stage and clean restore proof. |
+
+**Explicit no-direct-edge rule for PERS-E1/E2/E3/E4/E5/E7:** these engines do not call Persistence or write SQLite. Their versioned canonical payloads are included in the candidate admitted by Core; Persistence stores the exact accepted snapshot. Payload serialization/version migration remains the engine/Core contract, while database revision/transaction/migration remains Persistence-owned. Any direct engine-to-database route is a bypass to be removed or reconciled, not an intended integration edge.
+
+### 3.4 Page Flow edges
+
+**System authority:** Page Flow coordinates page capacity, measurement aggregation, pagination, fragmentation, continuation and reflow. It consumes engine-owned measurements and semantic constraints; it does not reinterpret domain content or replace semantic identity with fragment identity.
+
+| Edge ID | Direction / mode | Owner → consumer | Contract data and invariants | Failure / recovery obligation | Status and acceptance evidence required |
+|---|---|---|---|---|---|
+| PF-E1 | E1 ↔ Page Flow; direct geometry/layout edge | E1 ↔ Page Flow | Canonical page bounds, coordinate frame/unit, page-space placement and layout constraints. E1 owns viewport/camera and visual interaction; Page Flow owns page assignment/fragment orchestration. | Camera/viewport changes cannot alter canonical page geometry; cancel restores prior layout; stale layout result must not replace a newer revision. | **DOCUMENTED TARGET**; E1 origin/axis/unit/precision and common page geometry remain open. Require transform/placement, mixed page size, resize and stale-layout tests. |
+| PF-E2 | E2 ↔ Page Flow; direct measurement edge | E2 → Page Flow | Text source revision, shaped/measured bounds, line metrics, paragraph direction and legal break opportunities under explicit width/font/style constraints. E2 owns shaping and measurement semantics. | Stale measurement is discarded; unsupported shaping/measurement reports a bounded error; reflow must not mutate text source. | E2 owns text shaping/measurement; shared measurement protocol, units, async cancellation and cache invalidation remain open. Require Arabic/RTL, font/width changes, legal breaks and deterministic reflow fixtures. |
+| PF-E3 | E3 ↔ Page Flow; direct measurement edge | E3 → Page Flow | Typed math/matrix bounds, layout constraints and any atomic/non-splittable break constraints; source/model revision accompanies measurement. | Stale renderer/measurement response cannot replace newer content; overflow is explicit and canonical source remains unchanged. | **DOCUMENTED TARGET**; exact measurement/break adapter and atomicity rules remain open. Require oversized math, mixed text/math, scale and reflow continuity cases. |
+| PF-E4 | E4 ↔ Page Flow; direct measurement/placement edge | E4 ↔ Page Flow | Geometry bounds, anchors, labels/attachments and domain constraints; E4 owns geometry meaning, Page Flow owns page capacity and fragment placement. | Reflow cannot rewrite geometric semantics or detach labels/constraints; illegal split is rejected or reported as overflow. | E4 dependency matrix is **APPROVED SPECIFICATION**; Page Flow adapter, common units and fragment policy remain open. Require constrained geometry across page boundaries and stable IDs. |
+| PF-E5 | E5 ↔ Page Flow; direct measurement/semantic-order edge | E5 ↔ Page Flow | Typed chemical object dimensions, inline boundaries and source/model version; E7 retains question semantics/order while Page Flow places the result. | Stale chemistry measurement is rejected; unsupported/oversized content produces diagnostics, not source mutation or silent truncation. | E5 integration specification is **APPROVED SPECIFICATION**; unified cross-engine measurement/break protocol remains open. Require mixed Arabic/Latin/chemical content, width changes and stale async results. |
+| PF-E6 | E6 → Page Flow; conditional resource-measurement edge | E6 → Page Flow | Resolved asset metadata needed for intrinsic dimensions/orientation or a stable missing/corrupt state; bytes remain E6-owned and question relation remains E7-owned. | Missing/corrupt assets must not produce guessed dimensions or silent reference loss; reflow reports deterministic placeholder/overflow behavior according to a future approved policy. | **CONDITIONAL / PROVISIONAL**: asset dimension hand-off is implied by resource use but its exact Page Flow interface is not established. Confirm whether this is a direct edge or mediated through E1/E7; do not freeze until owner review. |
+| PF-E7 | E7 ↔ Page Flow; direct semantic-flow edge | E7 ↔ Page Flow | Ordered logical questions/parts/content blocks, page-flow intents, allowed break constraints and mapping from visual fragments back to stable semantic IDs. Display numbering derives from semantic order and continuation policy. | No lost/duplicated content across fragments; rejected reflow preserves prior accepted graph; fragment IDs never replace Question/Part identity. | **DOCUMENTED TARGET**; E7 owns identity/order and Page Flow owns fragmentation. REQ-Q-005 remains PROPOSED. Split rules, continuation labels, minimum fragment size and manual breaks remain unresolved. |
+
+### 3.5 PDF & Print edges
+
+**System authority:** PDF & Print owns canonical output projection/composition, page boxes, fonts/resources, export and print mechanics. It consumes the accepted revision and Page Flow result plus semantic projections from engine owners. Output failure must not mutate source state.
+
+| Edge ID | Direction / mode | Owner → consumer | Contract data and invariants | Failure / recovery obligation | Status and acceptance evidence required |
+|---|---|---|---|---|---|
+| OUT-E1 | E1 → PDF & Print; page-geometry projection | E1 → PDF & Print, via canonical page/layout data | Page-local placement and page geometry required for output. Viewport, camera, zoom, pan, selection handles, overlays and screen pixels are excluded. | Output must be invariant to viewport/device resolution; missing placement/page data is diagnosed, not inferred from screen capture. | **DOCUMENTED TARGET**; page units/boxes and independent renderer remain open. Current inspected path uses RepaintBoundary raster captures; this is not semantic output proof. |
+| OUT-E2 | E2 → PDF & Print; semantic text projection | E2 → PDF & Print | Canonical text source, paragraph/run order, RTL/bidi/shaping metadata, styles and font requirements; PDF & Print owns page composition/font embedding. | Font/glyph/shaping failure is explicit; source text remains intact; no silent rasterization as a substitute for required selectable/searchable text. | E2 text model and comparison work are documented; final output adapter, font licensing/embedding and selectable-text acceptance remain open. Require extraction, glyph/font inspection, golden Arabic/Latin corpus and print comparison. |
+| OUT-E3 | E3 → PDF & Print; semantic math projection | E3 → PDF & Print | Canonical math/matrix source and renderer-neutral layout/render information; no dependence on WebView or editor screenshot. | Renderer failure cannot replace source; missing glyphs/unsupported objects produce diagnostics or approved fallback. | **DOCUMENTED TARGET**; renderer-neutral math projection and fidelity tolerances remain open. Require structured fixtures, visual comparison and source/output traceability. |
+| OUT-E4 | E4 → PDF & Print; vector geometry projection | E4 → PDF & Print | Typed geometry paths, coordinates, dimensions, strokes/fills, annotations and vector-capable representation independent of viewport. | Unsupported vector feature has explicit fallback/diagnostic; no screen-pixel/camera dependence; semantic geometry remains editable in source. | E4 vector/page-mapping boundary is **APPROVED SPECIFICATION**; actual PDF adapter and visual/structural output proof remain open. |
+| OUT-E5 | E5 → PDF & Print; semantic chemistry projection | E5 → PDF & Print | Typed formula/equation/structure source, stable object identity, dimensions, glyph/font requirements and renderer-independent projection. | WebView/renderer failure cannot destroy source; unsupported glyphs/objects are reported; output must not use transient editor UI. | E5 integration specification is **APPROVED SPECIFICATION**; implementation, PDF/print tests and physical fidelity remain unverified. Require chemistry corpus and cross-engine page/output comparison. |
+| OUT-E6 | E6 → PDF & Print; conditional asset-resource edge | E6 → PDF & Print | Resolved bytes, stable AssetId, integrity/availability, variant and orientation metadata. PDF & Print owns PDF import/rasterization/composition and output; E6 owns managed asset bytes/lifecycle. | Missing/corrupt resources are explicit; output failure cannot delete/alter managed assets; restore and output retention remain separate lifecycles. | E6/PDF boundary and L1/L2/L3 safeguards are owner-approved at specification level; exact resource resolver and output proof remain open. Require missing/corrupt, orientation, DPI/alpha and clean restore/export tests. |
+| OUT-E7 | E7 → PDF & Print; semantic exam projection | E7 → PDF & Print, via accepted document and Page Flow | Logical question/part order, marks, numbering, continuation relationships and content membership; output page mapping comes from Page Flow, not list index or viewport. | No lost/duplicated question or mark; numbering/continuation is deterministic; output failure leaves accepted document untouched. | **DOCUMENTED TARGET**; E7 semantic graph and Page Flow mapping are not yet integrated. Require cross-page question/mark fixtures, reorder consistency, PDF structure/text extraction and print-scale verification. |
+
+---
+
+## 4. Shared-system ↔ shared-system spine
+
+These are system-level edges, not additional E1–E7 ownership assignments.
+
+| Edge ID | Direction | Contract / data crossing | Current disposition and missing proof |
+|---|---|---|---|
+| SYS-CORE-CH | Command & History ↔ Document Core | Operation context, exact immutable candidate, admission result/receipt and accepted revision association. CH coordinates; Core alone admits. | Core/CH ownership principle is documented; exact receipt binding and operation-result association remain open. CH G3 blocker -03 is open. |
+| SYS-CORE-PERS | Document Core → Persistence, with result/reconciliation back to Core | Exact admitted candidate, trusted fingerprint/receipt, expected base revision; Persistence returns durable revision/commit outcome. | Critical path. Receipt verifier, CAS/transaction, commit-indeterminate recovery and exact-candidate proof remain open; G3 -01 and -03 are open. |
+| SYS-CH-PERS | Command & History ↔ Persistence | Commit operation identity, durable outcome/revision and post-commit History publication/recovery signal. | Durable commit followed by History publication failure and retry/idempotency remain open; G3 -02 and -05 are open. |
+| SYS-CORE-PF | Core → Page Flow; result/layout references back to consumer | Accepted Document/Page identity and semantic graph references; Page Flow returns layout/fragment projection referencing owner IDs. | Target relationship documented; Page identity migration and fragment mapping contract remain open. |
+| SYS-CH-PF | Command & History ↔ Page Flow | Page-level operation grouping, reflow preview/commit/cancel and reversible logical page changes. | Dependency hypothesis remains unverified at implementation level; define command ownership and reflow rollback before integration. |
+| SYS-PERS-PF | Persistence → Page Flow / Page Flow read of accepted state | Durable accepted revision and persisted page/layout inputs; transient layout caches remain derived. | Exact durable-vs-derived page state and revision-bound layout snapshot remain open. |
+| SYS-PF-OUT | Page Flow → PDF & Print | Deterministic page assignment, fragments, continuation and page geometry for a specific accepted revision. | Explicit target dependency; editor-to-output pagination mapping and mixed-size page acceptance remain open. |
+| SYS-PERS-OUT | Persistence → PDF & Print | Explicit accepted snapshot/revision selected for preview/export/print. | Snapshot choice is unresolved; do not infer whether current in-memory or last-saved state is canonical. |
+| SYS-PERS-E6 | Persistence ↔ E6 Assets | Database metadata/references versus managed file bytes/catalog, staging/promotion/compensation and manifest/restore. | Cross-store atomicity/recovery is unresolved; inspected restore path writes files before SQLite save without evidenced unified compensation. |
+
+**Dependency classification safeguard:** the legacy DEP-CS-001…010 rows in the shared register remain hypothesis records until the exact edge contract and evidence above are reconciled. This ledger does not silently promote all of them to CONFIRMED production dependencies. It identifies the intended architectural edge, the current evidence class and the proof still required.
+
+---
+
+## 5. Cross-edge invariants
+
+1. **Revision binding:** every accepted-state-derived measurement, layout, render projection, export and print operation must identify the source DocumentRevision or immutable snapshot. Stale asynchronous results must not overwrite newer state.
+2. **Identity continuity:** Document/Page IDs, E7 Question/Part/Content Block IDs, E6 AssetIds and engine object IDs remain distinct identity domains. Page fragments, display numbering, array indices and coordinates cannot replace semantic IDs.
+3. **No hidden writers:** engines may propose typed mutations; only Core admits canonical document state; only Persistence commits durable state. E6 may stage/manage bytes under its own lifecycle contract but cannot silently publish document references.
+4. **Preview/cancel isolation:** interaction previews, layout previews, chemistry correction proposals and output previews do not become accepted document mutations until the explicit shared commit path succeeds.
+5. **Compound operation integrity:** question+asset, geometry+label, chemistry+text, and other cross-owner actions require one declared logical operation boundary, inverse/replay semantics and compensation for non-database side effects.
+6. **Failure propagation:** distinguish domain rejection, stale revision, missing/unsupported owner declaration, transient technical failure, indeterminate durable commit, post-commit publication failure and output-only failure. Do not collapse them into one generic rejection.
+7. **Recovery:** after a reported user-visible success, canonical state and required resource references must be recoverable. A failed derived renderer/output must not corrupt the source document.
+8. **Determinism:** identical accepted revision, owner payload versions, layout configuration, fonts/resources and policy context should yield reproducible layout/output within defined tolerances.
+9. **No semantic leakage:** E1 does not parse peer semantics; Page Flow does not rewrite them; PDF & Print does not become a second semantic authority; Persistence does not validate domain meaning; Core does not implement engine-specific semantics.
+10. **Evidence separation:** authored specification, authored test, executed test, CI result, Android/device result, PDF artifact inspection and physical-print result are separate evidence classes.
+
+---
+
+## 6. Integrated acceptance scenario crosswalk
+
+| Scenario ID | Edges exercised | Required expected result | Minimum evidence |
+|---|---|---|---|
+| EDGE-T01 — typed mutation admission | CORE-E1…CORE-E7, SYS-CORE-CH, SYS-CORE-PERS | Each engine submits its typed candidate; Core applies owner/domain declarations and document-wide checks; only exact admitted candidate can commit. | Owner payload/validator declarations, immutable candidate/fingerprint, positive/negative/blocked fixtures, durable revision proof. |
+| EDGE-T02 — edit/undo/redo/save/reopen | CH-E1…CH-E7, SYS-CORE-CH, SYS-CH-PERS | Logical operation is reversible; durable accepted state matches the committed operation; history lifetime is explicit. | Owner inverse/replay declarations, command/result trace, executed round-trip tests. |
+| EDGE-T03 — question reorder with mixed content | CORE-E6/CORE-E7, CH-E6/CH-E7, PF-E6/PF-E7, OUT-E6/OUT-E7 | Question/part IDs and marks stay with their semantic owners; asset order/references remain intact; layout and output follow new order. | Stable-ID fixtures, asset manifest/hash, reflow and output comparison. |
+| EDGE-T04 — mixed content pagination | PF-E1…PF-E7, CORE-E1…CORE-E7 | Text/math/geometry/chemistry/assets/questions reflow without lost/duplicated source; fragments reference original semantic IDs. | Deterministic measurement corpus, legal-break rules, stale-response and overflow tests. |
+| EDGE-T05 — export accepted snapshot | SYS-PERS-OUT, SYS-PF-OUT, OUT-E1…OUT-E7 | Export consumes the explicitly selected accepted revision and corresponding layout/projections; viewport changes do not affect output. | Revision-bound snapshot record, PDF structural inspection, semantic extraction, visual golden tests. |
+| EDGE-T06 — asset mutation and restore | PERS-E6, CH-E6, CORE-E6, SYS-PERS-CH | Staging, document reference commit, history retention, backup/restore and compensation preserve ID/bytes/reference consistency. | Crash/fault injection at each stage, checksums, manifest, clean-destination restore, undo/redo. |
+| EDGE-T07 — stale async result | PF-E2…PF-E6, CORE-E2…CORE-E6, OUT-E2…OUT-E6 | Old measurements, validators or render projections cannot overwrite a newer accepted source revision. | Controlled out-of-order response fixtures and deterministic stale-rejection evidence. |
+| EDGE-T08 — unsupported version / migration | CORE-E2…CORE-E7, PERS-E6, SYS-CORE-PERS | Document, engine payload, database and asset versions are handled separately; unsupported/ambiguous data is preserved, rejected or quarantined by explicit policy, never silently guessed. | Versioned legacy corpus, idempotent migration, rollback and repeated open/save evidence. |
+| EDGE-T09 — output/print failure | OUT-E1…OUT-E7, SYS-PERS-OUT | Output failure reports accurately and leaves accepted document and assets unchanged; PDF success is not confused with physical print success. | PDF artifact inspection, failure injection, print-service/device evidence where required. |
+
+---
+
+## 7. Open decisions and blockers attached to edges
+
+| Open item | Affected edges | Why it matters | Accountable reconciliation |
+|---|---|---|---|
+| Exact Core receipt/admitted-candidate binding and Persistence verifier | CORE-E1…CORE-E7; SYS-CORE-CH; SYS-CORE-PERS | Prevents a changed or stale candidate from being committed as previously admitted. | Document Core + Persistence + Command & History |
+| Commit-indeterminate and durable-commit/History-publication recovery | SYS-CORE-PERS; SYS-CH-PERS; CH-E1…CH-E7 | Prevents lost/duplicated operations and false user-visible success. | Persistence + Command & History |
+| Engine-specific inverse/replay declarations | CH-E1…CH-E7 | Cannot safely define undo/redo from a generic statement; domain side effects differ. | Each E1–E7 owner; compound owners for cross-engine actions |
+| E6 staging/promotion/compensation and cross-store atomicity | CORE-E6; CH-E6; PERS-E6; OUT-E6 | File bytes and document references can diverge across crashes/restores. | E6 + Persistence + Core + Command & History |
+| E1 canonical page coordinate frame/unit/precision | CORE-E1; PF-E1; OUT-E1 | Required for stable page placement, measurement and page-size-correct output. | E1 with E4/E2/PDF & Print |
+| E2/E3/E4/E5/E6 measurement and break adapters | PF-E2…PF-E6 | Page Flow cannot safely infer semantic sizes or split rules. | Each engine owner + Page Flow |
+| E7 fragmentation/continuation and semantic graph mapping | CORE-E7; PF-E7; OUT-E7 | Prevents identity/grade/content loss across pages and output. | E7 + Page Flow + Core |
+| Accepted snapshot selection for export/print | SYS-PERS-OUT; OUT-E1…OUT-E7 | Current saved versus unsaved state must be explicit and revision-bound. | PDF & Print + Persistence + Core + Command & History |
+| Hybrid semantic/vector/raster policy, page boxes, fonts and fidelity thresholds | OUT-E1…OUT-E7 | Current raster/A4 output does not prove semantic text/vector output or physical print correctness. | PDF & Print + engine owners |
+| Direct/mediated status of asset intrinsic-dimension input to Page Flow | PF-E6 | Avoid inventing a direct interface if E1/E7 should mediate it. | E6 + Page Flow + E1/E7 |
+
+---
+
+## 8. Bounded disposition and next review
+
+### What this ledger establishes
+
+- One consolidated inventory of applicable target edges between the five shared systems and E1–E7.
+- Explicit separation of direct, mediated and conditional relationships.
+- Named ownership, exchanged data, invariants, failure/recovery obligations and later acceptance evidence.
+- Explicit no-direct-edge rule preventing engines from bypassing Core/Persistence.
+- A system-to-system dependency spine linking the engine edges to the five-system lifecycle.
+
+### What it does not establish
+
+- That any new API, payload, schema, event, identifier format or transaction protocol is approved/frozen.
+- That the conceptual edges are current production call paths.
+- That any open dependency hypothesis has been promoted to verified production dependency.
+- That G3 blockers, engine owner declarations, functional audit gates or L1/L2/L3 status have changed.
+- That tests were authored/executed, CI passed, or Android/device/PDF/physical-print behavior was verified.
+- Authorization for production implementation, schema-v1 change, migration, template change, API freeze or release.
+
+### Current assessment
+
+**EDGE INVENTORY:** FIRST CONSOLIDATED PASS COMPLETE.  
+**EDGE CONTRACT MATURITY:** PARTIAL — owner/API details and recovery contracts remain open.  
+**PRODUCTION INTEGRATION:** UNVERIFIED except for bounded source observations already recorded in Round 23.  
+**IMPLEMENTATION AUTHORIZATION:** NONE ADDED.
+
+### Bounded next action
+
+Run a focused owner/contract reconciliation against this ledger, beginning with the critical integrity path (Core ↔ Command & History ↔ Persistence and E6 side effects), then E1–E7 declarations for Page Flow and PDF & Print. Resolve only edges where a missing contract can change scope, ownership, sequencing or acceptance. Do not repeat broad source discovery already bounded in prior rounds. Any decision requiring project-owner approval must be presented separately and left pending until explicit approval.
