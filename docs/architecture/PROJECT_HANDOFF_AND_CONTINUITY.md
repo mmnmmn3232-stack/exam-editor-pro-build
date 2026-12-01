@@ -1201,3 +1201,14 @@ This is an evidence/research reconciliation, not a new owner decision and not an
 **Next step:** verify the existing owner-request and blocker records against this dependency map, then reconcile which G3 exit conditions are satisfied versus still blocked. Do not invent API/payload/transaction designs or lift implementation hold.
 
 **Status unchanged:** G3 IN PROGRESS; BLK-CH-G3-04 OPEN; CS01-L1-004 PARTIAL; Document Core OPEN; Persistence OPEN; Command & History implementation PHASE HOLD; no G4.
+
+
+---
+
+## Continuity checkpoint — G3 Round 15 (2026-12-01)
+
+**Live intake recheck:** E1–E7 issues #5–#11 remain open and contain only the integration account's supplemental request; Project Owner #16 contains only the routing request; OER-CH-01 #14 remains open with no comments. No owner/delegate response, named delegate, response window or due date is recorded. Actual E1–E7 declarations remain 0/7 NOT RECEIVED.
+
+**Next step:** continue technical discovery from the Round 14 dependency map without fabricating owner decisions. Keep owner-attestation intake separate and maintain the Core/Persistence/CH implementation gates.
+
+**Status:** G3 IN PROGRESS; BLK-CH-G3-04 OPEN; CS01-L1-004 PARTIAL; Document Core OPEN; Persistence OPEN; Command & History implementation PHASE HOLD; no G4.
