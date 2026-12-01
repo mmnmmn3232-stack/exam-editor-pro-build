@@ -1106,3 +1106,20 @@ The Command & History execution plan now contains the detailed Core admission ×
 **New blockers:** BLK-CH-G3-01 (indeterminate commit reconciliation), BLK-CH-G3-02 (post-commit history publication recovery), BLK-CH-G3-03 (exact candidate/receipt binding enforcement), BLK-CH-G3-04 (E6/compound side effects), and BLK-CH-G3-05 (retry/rebase/idempotency).
 
 **Status:** G3 PARTIAL / IN PROGRESS; CS01-L1-002 and L1-004 remain design-partial; L1-005 and L2-003 remain BLOCKED. No CS01 requirement is upgraded to Present/Verified. Document Core remains OPEN (L1/L2 NOT MET); Command & History implementation remains PHASE HOLD. This is proposal-level contract analysis, not source/runtime verification or implementation authorization.
+
+
+### G3 Round 2 — upstream evidence adjudication (2026-12-01)
+
+The bounded Core/Persistence evidence check found no approved mechanism resolving BLK-CH-G3-01 (indeterminate commit reconciliation) or BLK-CH-G3-02 (durable commit followed by history-publication failure).
+
+Evidence basis:
+- DAC-DC-001 v0.1 §§9.1–9.4 and DAC-22…24 require exact-candidate commit and reconciliation before retry, but leave the reconciliation mechanism undefined.
+- Core Round 3 closure matrix §4 and §8 records direct raw-save routes, no visible Core receipt/revision gate, and no integrated asset/database compensation evidence.
+- Four-system definition matrix §4 PERS-PLAN-01…04 leaves receipt/API, revision/CAS, idempotent retry, journal, cross-resource transaction and recovery decisions OPEN.
+- Inspected `ExamDatabase.save(ExamDocument)` uses SQLite replace semantics without a visible receipt/revision guard; Backup Restore's document save follows asset handling without evidence of a joint recovery protocol.
+
+These are source/contract findings, not runtime claims. The bounded inspection does not prove the absence of every possible mechanism elsewhere in the repository; it establishes that no approved mechanism is present in the controlling evidence reviewed for this gate.
+
+**Adjudication:** both blockers remain OPEN and critical. G3 remains PARTIAL / IN PROGRESS. CS01-L1-005 and L2-003 remain BLOCKED; no requirement is upgraded to Present/Verified. Document Core and Persistence remain OPEN; Command & History implementation remains PHASE HOLD.
+
+Next action is to prepare the minimum owner questions and evidence needed to resolve these two blockers, without inventing the technical protocol.
