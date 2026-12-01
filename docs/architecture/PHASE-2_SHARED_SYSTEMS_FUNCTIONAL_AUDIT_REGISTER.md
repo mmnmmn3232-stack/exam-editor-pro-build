@@ -1594,3 +1594,11 @@ A technology-neutral proposal was added to the Command & History execution plan 
 **Important:** §27 is a recommendation awaiting Project Owner review, not an approved contract, API, payload, schema or implementation. It explicitly leaves Operation ID issuer/uniqueness scope, durable lookup retention/completeness, BLOCKED retry identity, same-content re-admission after revision change, definitive failure retry classes and prolonged-indeterminate UX unresolved.
 
 **Blocker status unchanged:** BLK-CH-G3-01 and BLK-CH-G3-05 remain OPEN / CRITICAL; all other G3 blockers remain OPEN. G3 remains PARTIAL / IN PROGRESS — NOT MET. No requirement is upgraded to Present/Verified. No implementation, API/payload freeze, schema/migration, tests, CI/APK, device, PDF or print work is authorized or claimed.
+
+## G3 Round 36 — independent post-commit delivery obligations approved (2026-12-01)
+
+The Project Owner approved six bounded decisions: Request Result Delivery and History Publication are independent durable obligations; Persistence atomically records the operation outcome and both intents with the committed revision; each obligation has a distinct stable delivery/deduplication identity linked to the common Operation ID; dispatch requires durable receiver acknowledgement to count as complete; each obligation recovers independently without repeating Commit or duplicating effects; and a confirmed Commit may be reported as saved while pending delivery is disclosed, with the existing History-pending mutation/Undo/Redo barrier retained.
+
+Request Result Delivery communicates the authoritative operation result to its requester. History Publication transfers the committed inverse/replay entry to Command & History. They share an atomic origin but not a receiver, delivery identity, or completion acknowledgement.
+
+This is owner-approved policy semantics, not technical or runtime evidence. BLK-CH-G3-01/-02/-05 remain OPEN / CRITICAL; BLK-CH-G3-03/-04 remain OPEN. G3 remains PARTIAL / IN PROGRESS — NOT MET; Command & History remains PHASE HOLD. No API/payload freeze, schema/migration, implementation, tests, CI/APK, or gate transition is authorized.
