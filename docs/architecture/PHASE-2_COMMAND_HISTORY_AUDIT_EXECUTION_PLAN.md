@@ -2100,3 +2100,58 @@ No owner response, assignee, due date or accepted resolution is recorded in thes
 **Blocker reconciliation:** the route map and technical drafts do not resolve BLK-CH-G3-01 (indeterminate commit), -02 (post-commit history publication), -03 (exact candidate/receipt binding), -04 (E6/compound side effects), or -05 (retry/rebase/idempotency). The live issue set confirms #17–#20 remain unanswered; BLK-CH-G3-04 additionally remains dependent on E6 and engine inverse/replay declarations.
 
 **Disposition:** G3 remains PARTIAL / IN PROGRESS. BLK-CH-G3-04 OPEN; CS01-L1-004 PARTIAL; Document Core and Persistence OPEN; Command & History implementation PHASE HOLD; no G4. No interface, retry policy, transaction protocol, or owner decision is inferred.
+
+
+---
+
+## G3 Round 17 — BLK-CH-G3-03 exact-candidate / admission-receipt reconciliation (2026-12-01)
+
+**Question:** Which parts of exact-candidate admission and Core receipt binding are already owner-approved, which are design-only, and which remain unresolved or absent in production?
+
+### A. Binding owner-approved architectural principles
+
+DC-ADM-001 §§1–4 establishes:
+- Document Core alone issues the final admission decision.
+- Producers cannot self-certify acceptance.
+- Persistence may store a document as accepted only when the exact candidate being committed is bound to a valid Core admission decision.
+- The accepted snapshot must be immutable or safely isolated; any change invalidates prior admission.
+- Persistence must verify the committed bytes/revision are the same candidate covered by the decision, with concurrency/transaction semantics preventing a check-then-write race.
+- New creation, editor mutation, legacy import, backup restore and any additional candidate-producing route are within the admission boundary.
+
+These are binding architectural obligations, not optional implementation suggestions.
+
+### B. Owner-approved design baseline, not a frozen implementation contract
+
+DAC-DC-001 v0.1 is explicitly OWNER-APPROVED ENGINEERING BASELINE — DESIGN ONLY; IMPLEMENTATION NOT AUTHORIZED. It elaborates:
+- Candidate snapshot, document/candidate identity, conditional base revision, schema identity/version, source kind and validation context.
+- Core-derived content fingerprint; producer-supplied digest is not trusted.
+- Admission Receipt concept binding decision, document/candidate identity, schema, candidate revision/snapshot identity, fingerprint, policy/validator versions, validator attestations and provenance.
+- Persistence commit-time checks for receipt issuer/outcome, identity, schema, fingerprint, unchanged candidate, validation context and expected base revision.
+- Conceptual outcomes ACCEPTED/REJECTED/BLOCKED and COMMITTED / receipt-invalid / candidate-mismatch / revision-conflict / storage-failure / commit-indeterminate.
+
+This is approved for continued design work only. It is not a concrete Dart API, cryptographic token, digest algorithm, schema, revision storage model or transaction implementation.
+
+### C. Explicitly unresolved by the approved design baseline
+
+1. Canonical snapshot serialization rules and content fingerprint algorithm.
+2. Concrete immutable snapshot representation and how mutation-after-admission is prevented/enforced.
+3. Concrete receipt/capability representation and issuer-verification mechanism.
+4. Persistence revision storage model, compare-and-swap/transaction strategy and exact commit-time enforcement.
+5. Authoritative proof/lookup key and idempotent reconciliation for COMMIT_INDETERMINATE (BLK-CH-G3-01).
+6. Atomic publication/recovery if durable commit succeeds but history publication fails (BLK-CH-G3-02).
+7. Operation identity/correlation is recommended for traceability, but its issuer, uniqueness and idempotency semantics are not frozen (related BLK-CH-G3-05 / Issue #19).
+8. No production implementation evidence proves the conceptual receipt or exact-candidate checks.
+
+### D. Current production comparison
+
+The Round 13 scan found ExamDatabase.save accepts raw ExamDocument and uses ConflictAlgorithm.replace (exam_database.dart:47–50). The observed create, editor, legacy-import and backup-restore routes call that raw save path. No receipt verifier, candidate fingerprint check, expected-base-revision check or Core admission hand-off is evidenced in the inspected production sources. This is a source-level gap, not a runtime test result.
+
+### E. BLK-CH-G3-03 disposition
+
+**PARTIALLY RESOLVED AT PRINCIPLE/DESIGN LEVEL; OPEN AT ENFORCEABLE CONTRACT AND PRODUCTION EVIDENCE LEVEL.**
+
+The architectural obligation and conceptual receipt/candidate-binding design are not missing. The exact technical representation, concurrency-safe enforcement and production no-bypass proof remain open. Do not re-open the approved ownership split, and do not invent the missing API fields, hash algorithm, token or database revision schema.
+
+**Required evidence before closure:** owner-approved detailed contract for canonical snapshot/fingerprint and receipt capability; Persistence commit-time verification and revision/concurrency semantics; source-level all-route enforcement; later authored/executed tests for mutation-after-admission, wrong candidate/document, stale receipt, bypass, and concurrent commit. The latter are later implementation/verification evidence, not available now.
+
+**Status:** BLK-CH-G3-03 remains OPEN; G3 PARTIAL / IN PROGRESS; CS01-L1-002 PARTIAL/BLOCKED at exact contract level; CS01-L1-005 BLOCKED; no G4. No code/schema/API/migration/tests/CI/device/PDF/print work.
