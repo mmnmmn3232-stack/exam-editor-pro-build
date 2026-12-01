@@ -1241,3 +1241,31 @@ Until those dispositions are recorded, the Round 3 recommendations remain propos
 Round 4 has completed the evidence reconciliation and established that the two policy decisions are genuinely absent from the approved record set inspected. The next action is the project owner's explicit disposition of DEC-CH-G2-01 and DEC-CH-G2-02. Once recorded, update the decision log and reassess G2 exit; do not automatically enter G3 merely because the responsibility map is complete.
 
 **Unchanged controls:** no production changes; no schema-v1 or persisted-format changes; no migration; no template/coordinate changes; no API freeze; no test/CI/build/APK/device/PDF/print validation claims. Document Core remains OPEN (L1/L2 NOT MET); Command & History remains PHASE HOLD.
+
+
+---
+
+## G2 — Round 5: explicit owner approval of DEC-CH-G2-01 and DEC-CH-G2-02 (2026-12-01)
+
+**Owner disposition: BOTH DECISIONS APPROVED, with the exact qualifications below.** The project owner explicitly approved DEC-CH-G2-02 as proposed and DEC-CH-G2-01 after adopting the clarified wording recorded here. This approval supersedes the Round 4 status “OWNER DECISION REQUIRED” for these two policy choices; it does not close G2 or authorize G3.
+
+### DEC-CH-G2-01 — Canonical mutation route
+
+**Status: OWNER-APPROVED POLICY.** Every change to the document's canonical persisted state must pass through the governed mutation path coordinated by Command & History. No editor, creation, import, restore, or engine producer may silently mutate canonical document state outside that path.
+
+This route requirement is distinct from Undo eligibility: not every governed internal operation must become a user-visible Undo step. Whether an operation is represented in Undo/Redo is controlled by an explicit, bounded policy in the relevant contract. Internal/corrective operations may be excluded from Undo only when their classification, rationale, scope and ownership are explicitly specified; this is not permission for unnamed bypasses of the governed mutation path. Transient presentation/UI state, read-only work and output projections are not canonical document mutations. Schema/database migration remains subject to separate Core/Persistence migration governance and is not an informal producer exception.
+
+### DEC-CH-G2-02 — History lifetime and durability
+
+**Status: OWNER-APPROVED L1 POLICY.** Maintain an independent in-memory Undo/Redo history for each open document/session. Saving the document does not clear that session's history. Closing the document ends and discards that history. Reopening the document starts a new history; prior-session Undo/Redo is not required. L1 does not require persisted history or restoration of the Undo/Redo stack after application/process restart.
+
+This policy does not weaken document durability: saved document data must remain available after close/reopen, and unsaved-data protection/recovery remains governed by Document Core and Persistence contracts. History resource limits and detailed grouping/coalescing rules remain separate bounded contract work unless already settled elsewhere.
+
+### Consequences and gate status
+
+- Round 3 proposals are now resolved only to the extent specified above; no broader exception or durable-history scope is approved.
+- DEC-CH-G2-03 remains provisional; commit receipts/revisions, indeterminate outcomes, history cursor movement and E6 cross-resource compensation remain technically blocked.
+- G2 remains **PARTIAL / IN PROGRESS — NOT CLOSED**. Reassess all G2 exit criteria; do not infer closure from owner approval alone. CS01-L1-002 and CS01-L1-005 remain blocked by Core/Persistence detailed contracts and E6 compensation; CS01-L1-004 still requires transition/inverse/failure evidence. No automatic G3 entry.
+- No production implementation/refactoring, schema-v1 or persisted-format change, migration, template/coordinate change, API freeze, CI/build/APK/device/PDF/print validation is authorized by these policy approvals.
+
+**Next bounded action:** update the L1 traceability and decision dependencies to reflect the two approved policies, then continue only the remaining G2 technical evidence and exit checks. Keep Command & History implementation on PHASE HOLD until its stated prerequisites and separate owner acceptance are met.
