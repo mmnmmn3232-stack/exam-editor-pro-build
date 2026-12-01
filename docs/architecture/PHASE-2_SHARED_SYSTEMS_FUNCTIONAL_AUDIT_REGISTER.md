@@ -1245,3 +1245,23 @@ The Project Owner issue #16 received a routing comment (7303825168) requesting n
 This G3 declaration collection is not the Command & History implementation workstream. OER-CH-01 #14 and the Document Core hold remain in force: implementation and Undo/Redo acceptance remain PHASE HOLD pending formal Document Core technical closure and required owner acceptance. The G3 activity is limited to technology-neutral evidence/design dependency collection. It does not close Document Core, Persistence, or any active shared-system audit gate, and it does not authorize implementation, API/schema, migration, or test execution.
 
 **Disposition unchanged:** G3 IN PROGRESS; BLK-CH-G3-04 OPEN; CS01-L1-004 PARTIAL; Document Core OPEN; Persistence OPEN; Command & History implementation PHASE HOLD; no requirement Present/Verified. No G4 transition is claimed.
+
+
+---
+
+## G3 Round 9 — live owner-response intake check (2026-12-01 10:19 +03:00)
+
+**Purpose:** Verify whether the seven Round 8 requests have produced actual E1–E7 declarations before any Undo/Redo design work.
+
+**Live GitHub check:** Re-fetched Issues #5–#11 and #16 and their comment collections.
+- E1 #5, E2 #6, E3 #7, E4 #8, E5 #9, E6 #10, E7 #11: all **OPEN / UNASSIGNED**; each has exactly one comment, which is the Round 8 supplemental request authored by the project integration account. No owner/delegate response is present.
+- Project Owner #16: **OPEN / UNASSIGNED**; exactly one comment, the routing request asking the project owner to identify one accountable delegate per engine. No delegate decision is present.
+- No named delegates, response window, due date, or owner approval can be established from the live records. Do not characterize any engine owner as late or non-responsive because no accountable delegate/response window has been established.
+
+**Actual declaration intake:** E1–E7 = **0 of 7 received**. Round 8 dispatch is confirmed, but no acknowledgement or declaration has been obtained. The owner-response ledger remains NOT RECEIVED for all seven engines. No declaration may be synthesized from the project-authored specification, test definitions, or the supplemental request itself.
+
+**Five-system route revalidated:** This work remains within **CS-01 Command & History / G3**, as evidence and dependency collection only. The five shared systems remain Document Core, Command & History, Persistence, Page Flow, and PDF & Print. E1–E7 are separate domain engines providing owner declarations to the CS-01 audit; the seven-engine functional audit remains the source of their functional scope and acceptance-test definitions. This does not reopen or replace that audit.
+
+**Gate and exclusions unchanged:** G2 is closed only for L1 ownership/architecture. G3 remains IN PROGRESS; BLK-CH-G3-04 OPEN; CS01-L1-004 PARTIAL; Document Core and Persistence OPEN; Command & History implementation PHASE HOLD. No G4 transition. No Undo/Redo design, shared API/payload design, schema change, migration, production code, test authoring/execution, CI/APK, device, PDF, or print work is authorized or claimed.
+
+**Next required input:** the project owner must identify/confirm the accountable responding delegate for each E1–E7 (or explicitly state that one named delegate is authorized to answer for multiple engines). Only after routing is established can actual declarations be collected and adjudicated against the worksheet's eight declaration dimensions, mapped acceptance tests, and five compound scenarios.
