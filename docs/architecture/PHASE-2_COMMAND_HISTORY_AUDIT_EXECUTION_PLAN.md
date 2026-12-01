@@ -3362,3 +3362,30 @@ Read-only extraction of workflow job logs for run #921 (run ID `46659097612`), j
 **Testing clarification:** The next CI run, once explicitly authorized and the analyzer issue is correctly resolved, should first establish a clean baseline: Analyze → existing Flutter test suite → APK build. That baseline does not prove G3. G3 verification requires dedicated tests for (a) Operation/Candidate identity and Core receipt binding; (b) commit linearization and indeterminate-commit reconciliation; (c) atomic creation and independent recovery of both delivery obligations with durable dedup/ack/cursor ordering; (d) AssetId/byte integrity, reference reachability, cross-store crash recovery; and (e) E1–E7 inverse/replay plus compound all-or-nothing and cursor stability. These are required future tests, not tests currently present or executed.
 
 G3 blockers remain OPEN; G3 remains PARTIAL / IN PROGRESS — NOT MET.
+
+
+## G3 Round 56 — branch-bound mutation ingress and persistence bypass map (2026-12-02)
+
+**Baseline:** `g3-closeout-work-2026-12-01`, commit `bc913af4d227787ac91bf06e9332c1d7f7f74313` (source files below read at this branch head). This is bounded source discovery only; no production code or tests were changed.
+
+### Verified mutation ingress
+
+| Ingress | Source-backed path | Current behavior | G3 consequence |
+|---|---|---|---|
+| Interactive editor | `ExamEditorPage._save()` → `ExamDatabase.instance.save(_document())` | Editor owns mutable widget-local document state, dirty/saving/queued flags and calls persistence directly. Multiple edit actions invoke this same save routine. | No shared operation envelope, Core candidate admission, receipt, revision/CAS or History publication boundary is present on this route. |
+| New blank exam | `ExamHomePage._create()` → `ExamDatabase.instance.save(doc)` → editor route | New document is persisted before opening the editor. | Creation bypasses a shared mutation coordinator and is a distinct ingress from later editor edits. |
+| Backup restore | `BackupService.importBackup()` → `ExamDatabase.instance.save(ExamDocument.fromMap(map))` | Restored asset files are written before each document is directly saved. | Document write and filesystem asset restoration have no evidenced shared transaction/recovery boundary. |
+| Legacy import | `LegacyImportService.pickAndImport()` → `ExamDatabase.instance.save(document)` | Imported legacy document is directly saved after conversion. | Import bypasses a shared mutation coordinator; conversion and persistence have no evidenced operation identity/admission receipt. |
+| PDF import | `ExamHomePage._uploadFile()` opens `ExamEditorPage` with an unsaved document; editor later owns persistence. | The initial document is not saved in `_uploadFile()`; subsequent editor saves use the direct editor route. | PDF import is not a separate verified durable ingress, but inherits the editor bypass. |
+
+### Persistence primitive and deletion surface
+
+- `ExamDatabase.save()` performs `insert('exams', ..., conflictAlgorithm: ConflictAlgorithm.replace)`; no operation ledger, expected revision, candidate receipt, CAS, outbox or reconciliation is implemented in this primitive.
+- `ExamDatabase.delete(id)` exists as a direct database delete. No application caller was found in the inspected `lib/` source files; treat it as an exposed persistence capability, not a confirmed user workflow.
+- The editor's `_saveQueued` coalesces overlapping save requests in widget state; it is not durable idempotency, a stable Operation ID, or recovery after process death.
+
+### Scope and gate disposition
+
+This map turns the known producer bypasses into a concrete ingress inventory and prevents treating all writes as one editor-only route. It does not close any blocker or authorize a schema/API change. BLK-CH-G3-01…05 remain OPEN; Document Core/Persistence remain OPEN; Command & History remains PHASE HOLD under the controlling register. The green Round 55 CI baseline proves the existing app build/test pipeline only, not these G3 invariants.
+
+**Next permitted action under the current authority record:** obtain the single formal owner decision that explicitly supersedes the implementation PHASE HOLD (or keep work at contract/evidence level). Without that decision and the separately required Document Core technical closure, production Command & History implementation would contradict the controlling register. Do not silently modify `ExamDatabase` or redirect producers as a workaround.
