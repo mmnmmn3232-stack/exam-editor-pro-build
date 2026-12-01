@@ -557,3 +557,18 @@ The project owner approved all seven E4 inverse/replay decisions together:
 
 **Evidence classification and limits:** this is project-owner approval of the E4 inverse/replay design declaration only. It does not prove geometry solver behavior, branch-continuity implementation, technology/solver selection, API/payload freeze, PoC success, implementation or test execution. E4 inverse/replay evidence remains PARTIAL; G3 remains PARTIAL / IN PROGRESS. Numerical tolerances, deterministic solver/recomputation policy and operation-specific identity details remain subject to Phase 2 technical evaluation and explicit later decisions. No implementation, migration, test authoring/execution, CI/APK, device, PDF/print work, or gate transition is authorized.
 
+
+
+## G3 Round 32 — E5 Chemistry inverse/replay declaration approved (2026-12-01)
+
+The project owner approved all seven E5 Chemistry inverse/replay decisions together:
+
+1. Chemical formula components retain stable identities for elements, groups, brackets, subscripts, superscripts and charges. Editing a component allows Undo to restore the prior component and its identities/relationships; Redo reapplies the same edit without replacement identities.
+2. Accepted chemical equation edits (including reactant/product membership, coefficients and reaction direction) are semantic history operations. A proposed balance never silently changes the accepted equation; teacher acceptance commits the balanced result as one logical operation. Redo restores the accepted coefficients and does not rerun balancing to produce a potentially different result.
+3. Formula corrections, balanced-equation proposals and scientific suggestions remain previews and do not enter document history until the teacher accepts them. Acceptance records the complete accepted change as one operation.
+4. Scientific validation never silently rewrites content or prevents intentional authoring of an incorrect example. Undo/Redo restores the teacher's intent decision (including marking an error intentional or proceeding despite a warning) together with the relevant content.
+5. Compound chemical edits spanning a formula/equation and related components are one logical operation when that matches the teacher's intent; no partial application may leave linked chemical content inconsistent.
+6. After Undo/Redo, E5 revalidates formulas/equations and refreshes diagnostics and derived results without rewriting accepted source or teacher intent. If a required reference/relationship cannot be restored, reject the complete operation without partial mutation.
+7. E5 owns chemical meaning, formulas, equations and chemical validation. E2 owns general text, E7 owns question identity/semantics, and shared Core/Command & History/Persistence own document admission, durable storage and history coordination. Cross-boundary changes use the shared mutation/history boundary; E5 does not create a separate history system.
+
+**Evidence classification:** project-owner approval of the E5 technical design declaration only. It does not select a chemistry package, formula/equation representation technology, API/payload/schema, or implementation mechanism; it does not prove curriculum coverage, runtime behavior, offline/device behavior, PDF/print fidelity, or test execution. E5's specification audit remains CLOSED at specification level only; E5 inverse/replay evidence remains PARTIAL, BLK-CH-G3-04 remains OPEN, and G3 remains PARTIAL / IN PROGRESS. No implementation, migration, test authoring/execution, CI/APK, device, PDF/print work, or gate transition is authorized. See the Seven-Engine Register E5 scope and this worksheet's E5 row.
