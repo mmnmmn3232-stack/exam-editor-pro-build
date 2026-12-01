@@ -861,3 +861,22 @@ Round 3 reconciled the Command & History execution plan with:
 **Controlling documents updated:** Command & History execution plan and Shared Systems Functional Audit Register contain the complete Round 3 model, decision log, L1 traceability and blockers. Document Core remains OPEN (L1/L2 NOT MET); Command & History remains PHASE HOLD. G2 is not closed; G3 has not started.
 
 **Next action:** resolve DEC-CH-G2-01/02 against existing owner-approved requirements and decision records, then reassess G2 exit. No implementation, schema-v1/persisted-format change, migration, template change, API freeze, CI/runtime/device/PDF/print validation is authorized.
+
+
+---
+
+## G2 Round 4 continuity checkpoint — 2026-12-01
+
+**Status:** G2 PARTIAL / IN PROGRESS — NOT CLOSED. G3 has not started.
+
+Round 4 checked Round 3's proposals against the four-system implementation matrix (CH-PLAN-01/02), the owner-approved Document Core Admission Authority decision (DC-ADM-001), the Core owner-decision brief, and the execution plan's explicit decision register (DEC-CS-001 and DEC-CS-CH-002).
+
+**Findings:**
+- CH-PLAN-01 requires a unified explicit command lifecycle for canonical mutations and no silent editor/import/restore bypass. However, the decision register still leaves command-only versus command-preferred with bounded exceptions to the project owner. No exception policy or exclusive route was silently approved.
+- Command & History's history responsibility is established, but session-only versus persisted history and save/reopen/process-restart behavior remain unresolved. The Round 3 session-only model remains a proposal.
+- DC-ADM-001 fixes Core's final admission authority and Persistence's exact-candidate commit responsibility; it does not decide command dispatch exclusivity or history lifetime.
+- DEC-CH-G2-03 remains a provisional conceptual commit/history ordering; detailed receipt/revision and indeterminate-failure behavior remain blocked.
+
+**G2 L1 status:** L1-001 and L1-003 partial with owner-decision blockers; L1-002 and L1-005 blocked by Core/Persistence (and E6 for assets); L1-004 responsibility split established, transition details deferred. No requirement status was upgraded.
+
+**Next required owner action:** explicitly dispose of DEC-CH-G2-01 (mutation authority/exceptions) and DEC-CH-G2-02 (history lifetime/durability). G2 cannot be closed and G3 cannot start until these choices are recorded. No production/schema/migration/template/API or verification work was performed or authorized.
