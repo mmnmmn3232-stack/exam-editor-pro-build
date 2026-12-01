@@ -858,3 +858,25 @@ The authoritative code baseline remains `ca6cf736925e4960113492889c98c0a2c6743a3
 **Next authorized action:** one final G0-only cross-check of the eight contract families against the baseline-bound source/design records. G1 route discovery remains unauthorized until the explicit G0 exit checklist is passed.
 
 Detailed evidence and blob identifiers: [PHASE-2_COMMAND_HISTORY_AUDIT_EXECUTION_PLAN.md](PHASE-2_COMMAND_HISTORY_AUDIT_EXECUTION_PLAN.md), “G0 — Round 2 baseline reconciliation”.
+
+
+#### CS-01 — G0 final cross-check and exit decision (2026-12-01)
+
+**Current G0 disposition: CLOSED — BASELINE AND AUDIT CONTROL COMPLETE.** This supersedes the earlier Round 2 “PARTIAL” status. It closes only the bounded baseline/source/requirement/contract/test inventory gate; it does not close the Command & History functional audit or establish implementation behavior.
+
+The final G0 cross-check covered all 20 Dart source files under `lib/`, all 9 Dart test files under `test/`, the complete architecture-document inventory, README, project audit register, project handoff, and `REQUIREMENTS_SPEC_v1.2.md`, all tied to baseline `ca6cf736925e4960113492889c98c0a2c6743a3f` by exact blob identifiers in the live execution plan.
+
+The approved product requirement REQ-PDF-005 establishes the need for centralized Undo/Redo. The eight CS-01 contract families remain unresolved at contract-definition level; no separately versioned Command & History contract was identified in the baseline tree. Roadmap references are recorded as intent only. No dedicated Command & History acceptance assertions were identified in the nine tests; tests were not executed.
+
+**G0 exit checklist:** all five conditions in the live plan’s “G0 — Final contract-source cross-check and exit decision” are PASS:
+1. exact baseline and complete tree established;
+2. relevant source, contract, requirement and test references revision-bound;
+3. source/test gaps and unknowns explicitly Unverified;
+4. G0 evidence, decisions and blocker records complete;
+5. no unverified runtime/implementation behavior or test pass claimed.
+
+**Evidence:** CH-G0-E06…CH-G0-E11. **Decisions:** DEC-G0-02 (authoritative code baseline) and DEC-G0-03 (correct requirement-source path). **Open blockers:** BLK-G0-01…BLK-G0-04 remain carried forward as Unverified/Open. **Requirement statuses:** all CS01-L1/L2/L3 remain Unverified; no status upgrade.
+
+**Boundary:** G1 is NOT STARTED. No mutation-route reconstruction occurred in this G0 round. Document Core technical status remains OPEN; Command & History implementation remains PHASE HOLD. No production implementation, refactoring, schema-v1 change, migration, template change, or API freeze is authorized.
+
+The next audit activity, if separately initiated, is G1 mutation-route discovery; this record does not begin it.
