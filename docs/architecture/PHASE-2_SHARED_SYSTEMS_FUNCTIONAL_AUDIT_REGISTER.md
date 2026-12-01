@@ -1409,3 +1409,15 @@ Round 18 reconciles the owner-approved Core admission proposal, the four-shared-
 **Issue status:** #17–#20 remain OPEN without owner answers. The Project Owner decision in #20 must follow technical option evidence from Persistence and Command & History. E1–E7 owner declarations remain 0/7.
 
 **Disposition:** BLK-CH-G3-01/-02/-05 remain OPEN / CRITICAL; BLK-CH-G3-03 remains OPEN at enforceable receipt/commit proof; BLK-CH-G3-04 remains OPEN. G3 PARTIAL / IN PROGRESS; Document Core/Persistence OPEN; Command & History implementation PHASE HOLD; no G4 or implementation authorization.
+
+---
+
+## G3 Round 19 — Persistence production capability audit
+
+The current branch's 19 production Dart files were scanned for transaction/batch, revision/CAS, commit-result, operation identity/idempotency, journal/outbox and recovery primitives. No such application-level Persistence capability was found in the inspected `lib/` scope.
+
+**Observed implementation:** SQLite schema v2; one v1→v2 grade-column migration; raw `ExamDatabase.save(ExamDocument)` using `ConflictAlgorithm.replace`; basic read/delete; no explicit application transaction/batch or revision/commit reconciliation. New-document, editor, legacy-import and backup-restore routes directly reach raw save. Backup restore writes asset files before individual document saves; no rollback/compensation path is evidenced in the inspected method. The database test is authored for CRUD/save/reopen/replace/delete only and was not executed.
+
+**Interpretation:** a single SQLite statement's storage atomicity must not be confused with a multi-step document/asset transaction or a recoverable COMMIT_INDETERMINATE protocol. `ConflictAlgorithm.replace` is not CAS, idempotency, or stale-write protection. The source finding is bounded to the inspected branch and production `lib/` files.
+
+**Blocker impact:** BLK-CH-G3-01/-02/-05 remain OPEN / CRITICAL; no existing production primitive resolves them. BLK-CH-G3-03/-04 remain OPEN. PERS-PLAN-01/-03/-04 remain unmet at their target capability level. G3 PARTIAL / IN PROGRESS; Command & History implementation PHASE HOLD; no G4.
