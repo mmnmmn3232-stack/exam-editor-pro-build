@@ -7222,3 +7222,66 @@ The classifications below are source-observed and provisional. “Canonical cand
 **Change boundary:** documentation-only. `schema v1` is unchanged. No physical schema, class/API, migration, unknown-field policy or implementation decision is approved by this inventory.
 
 **Next bounded action:** owner-boundary adjudication for the disputed metadata/settings/element identity fields, then reconcile the resulting field ownership against DAC-01's canonical field inventory before drafting the concrete canonical mapping. Do not infer unknown-field behavior or legacy migration policy from current deserialization defaults.
+
+
+## 28.11 Package 2 — Owner-Boundary Adjudication, Round 4 (2026-12-01)
+
+**Round objective:** Adjudicate the ownership disputes exposed by the persisted-field inventory against the current owner-approved conceptual contracts. This round freezes only boundaries already supported by explicit project-owner approval; it does not infer field ownership where the contracts remain broad or ambiguous.
+
+**Method / evidence baseline:** Read-only cross-document contract review. No application source, tests, database, schema, migration, CI, build, APK or runtime behavior was changed or executed.
+
+**Reviewed documents and exact blob SHAs on `phase-2-engine-map`:**
+- `docs/architecture/DOCUMENT_IDENTITY_AND_RELATIONSHIP_CONTRACT_PROPOSAL.md` — `127d3b605d0faeb9d73c650189ca73eb98a75fef` (DIR-DC-001; status APPROVED — DESIGN BASELINE; §14 records project-owner approval).
+- `docs/architecture/PHASE-2_DOCUMENT_CORE_ADMISSION_AUTHORITY_DECISION.md` — `dc241c7732998dca1f04369a2f167cb8726c7e01` (DC-ADM-001; approved architectural principle).
+- `docs/architecture/DOCUMENT_ADMISSION_CONTRACT_PROPOSAL.md` — `8962271faa5eb7332de4594c0f71b22a98dba146` (detailed admission design; implementation not authorized).
+- `docs/architecture/PHASE-2_TEXT_ENGINE_RESEARCH.md` — `63607dd390bd85b2a330223032b8c9158876f3c1` (research and requirements alignment; no final dependency/schema selected).
+- This register §§9.11–9.12 (E6 approved specification and production reconciliation), §§15.4–15.5 and §25 (E7 ownership and production evidence), §20 (E2 evidence), and §28.10 (source field inventory).
+
+### A. Adjudicated ownership boundaries
+
+| Dispute | Adjudication | Authority and limits |
+|---|---|---|
+| Document Core vs E7 — logical questions, Parts, marks and semantic order | **RESOLVED. E7 owns** document-scoped Question/Part identity, hierarchy, semantic order, content-block membership/order, question semantics and grade/mark meaning. Core owns Document/Page identity and Page order, and validates graph uniqueness, ownership and references without reimplementing E7 semantics. | DIR-DC-001 §§1–4 and §14. Page placements/fragments are not Questions and cannot replace semantic IDs. |
+| E7 vs E1/Page Flow — semantic question vs visible page fragment | **RESOLVED.** E7 owns the logical question and ordered semantic content. E1 owns page-space geometry, placement/interaction and generic visual transforms; Page Flow owns pagination/reflow and page-bound fragments. Fragments refer to semantic owners and may not redefine question identity/order. | DIR-DC-001 §§2–5; E7 §15.5. Page/y-coordinate/fragment index is not canonical question order. |
+| E6 vs Core/E7 — assets and references | **RESOLVED. E6 owns** AssetId, asset metadata/bytes, registry/reference tracking, normalized owner-to-asset reference records, resolution and lifecycle. E7 owns the semantic content block and its membership/order; it refers to an E6 AssetId but does not own the asset reference registry. Core validates document graph/reference consistency and consumes E6 validation/attestation; it must not create a second asset registry. | DIR-DC-001 §§1–4; E7 §15.4 and §15.5; E6 §§9.11–9.12. Existing production paths remain filesystem-path based; this is a design boundary, not an implementation claim. |
+| E2 vs Core — text meaning/payload vs document structure | **BOUNDARY RESOLVED, FIELD MAPPING PARTLY OPEN.** Core owns document/page identity, aggregate structure, canonical acceptance and document-wide reference integrity. E2 owns text-payload semantics and text-engine behavior: direction/bidi, shaping, typography, editing, caret/selection, text layout/measurement and text payload validity. Core validates the typed payload envelope/version and owner relationships; it does not reimplement text shaping or decide E2 text semantics. | DC-ADM-001 and DIR-DC-001 §4 establish owner-domain validation and Core acceptance; E2 research establishes text-engine concerns. The precise typed text payload and field-by-field settings split are not approved by this round. |
+
+### B. Persisted-field disposition after adjudication
+
+| Source field / family from §28.10 | Round 4 disposition | Status |
+|---|---|---|
+| `id`, `title`, `createdAt`, `schemaVersion` | Document identity/metadata/schema boundary remains Core. | Boundary resolved; canonical field encoding remains DAC work. |
+| `pages` / page order | Core owns stable Page identity and explicit Page order; E1 owns geometry; Page Flow owns generated pagination/fragments. | Boundary resolved; production Page ID is absent and implementation remains open. |
+| `ExamElement.id`, `questionGroupId`, `segmentIndex`, `segmentCount` | Do not classify these legacy fields as canonical Question/Part IDs or as approved Fragment IDs without a versioned mapping. Semantic identity belongs to E7; placement/fragment identity belongs to E1/Page Flow. | **OPEN mapping**; current legacy identifiers are ambiguous. |
+| `ExamElement.content` for question text | The current string is legacy text content, not proof of a typed E7 content-block graph or a versioned E2 text payload. E7 owns its question membership/order; E2 owns text payload semantics; the adapter relationship must be specified. | Boundary resolved; canonical representation/migration open. |
+| Image/PDF-background path strings and `logoPath` | Treat as legacy path references only. Future managed asset identity/reference records belong to E6. Core owns neither file bytes nor a duplicate asset registry. | Boundary resolved; production implementation gap confirmed in §9.12. |
+| `subject`, `grade` | E7's approved responsibility includes structured academic identity metadata, while Core owns general document identity/metadata. However, the current contracts do not explicitly classify these exact legacy fields or define whether `grade` is a descriptive label, academic classification ID, or mixed legacy value. Do not infer equivalence with Question/Part marks. | **OPEN exact field ownership and semantics.** |
+| `examTitle`, `semester`, `academicYear`, `examTime` | E7 is the likely owner where these encode exam-domain identity/period; Core remains the aggregate/acceptance owner. The exact current fields, their allowed applicability by document type, and their relationship to display labels are not frozen by the reviewed owner-approved contract. | **OPEN exact field mapping.** Preserve source values; do not silently normalize or discard legacy values. |
+| `instruction` | Exam instruction meaning is E7-domain content; E2 owns the text payload behavior/representation used to express it. Core retains envelope and graph validation. | Boundary direction established; exact field/payload contract open. |
+| `headerLines`, `gradeLabel`, `subjectLabel`, `dateLabel`, `managerName`, `teacherName`, `watermarkOpacity`, `watermarkScale`, `showWatermark` | These are persisted sheet/presentation settings, not automatically Core identity fields. Their owner split among document/template configuration, E2 text styling, E6 branding assets and output/presentation policy is not sufficiently specified in the reviewed approved contracts. | **OPEN by field family**; do not force all settings into E2 or Core. |
+| `fontSize`, `isBold`, `isItalic`, `textAlignment` | Existing whole-element style fields are legacy presentation data. E2 owns text style semantics when applied to text; E1 owns placement geometry. Their canonical typed representation and treatment for non-text elements require an adapter contract. | Boundary direction established; field mapping open. |
+| `sideLabelLeft`, `sideLabelRight` | Preserve as raw legacy strings. They are not proof of marks, numbering, or E7 grade records. E7 owns future typed question/grade semantics; legacy conversion requires provenance-backed mapping. | **OPEN conversion**; no numeric interpretation permitted. |
+
+### C. Binding rules for the next design pass
+
+1. Apply the approved owner map as the controlling conceptual boundary; do not reopen it merely because the production model is still generic or path-based.
+2. Core is the sole final accept/reject authority for the exact immutable candidate. E1–E7 validate their own domains. Persistence commits only the exact Core-admitted candidate. This is not a transfer of owner-domain semantics to Core.
+3. E7 content blocks may refer to E6 AssetIds. The semantic block/relation membership and order remain E7; the normalized asset-reference record, AssetId and asset lifecycle remain E6. Avoid duplicate ownership of the same reference record.
+4. A Page placement/fragment is not a Question, Part or content block. Reflow may change fragments without changing semantic identity or order.
+5. Text direction, shaping, typography, caret/selection and text measurement are E2 concerns. Page coordinate transforms and visual placement remain E1/Page Flow concerns. A rendered string or geometry record is not a substitute for the typed semantic payload.
+6. Legacy strings, paths, array positions and fragment metadata must not be promoted to stable semantic IDs or typed grade values without an explicit, deterministic, versioned adapter and adequate provenance.
+7. All unresolved fields remain persisted canonical candidates pending DAC-01 field-by-field classification. No default value, current rendering use, or convenient implementation owner is sufficient reason to omit or reinterpret a field.
+8. No physical JSON shape, SQLite column, Dart class, API, identifier library, migration algorithm or production implementation is selected by this round.
+
+### D. Round 4 outcome and impact
+
+- **Resolved for design/planning:** Core vs E7 semantic ownership; E7 vs E1/Page Flow semantic-vs-visual separation; E6 asset identity/reference/lifecycle ownership vs E7 content membership and Core integrity; E2 text-domain ownership vs Core document acceptance.
+- **Still OPEN:** exact legacy academic-field ownership (`subject`, `grade`, period/title fields); sheet/template/presentation settings split; legacy element/group/segment ID mapping; side-label conversion; typed E2 payload mapping; exact canonical field inventory.
+- **Planning impact:** the normalized ownership map is now a usable constraint for decomposing the next conceptual model pass. The OPEN field mappings must remain explicit work items, but they do not justify inventing a competing owner or reopening the already approved top-level boundary.
+- **M2-A:** source-inventoried; owner boundary partly adjudicated; **not field-frozen**.
+- **M2-C:** remains OPEN pending exact canonical field mapping and owner-specific payload boundaries.
+- **M2-D / M2-E:** remain deferred; no unknown-field policy, adapter chain or migration contract is approved here.
+- **Package 1:** remains OPEN. **Document Core:** remains OPEN; L1 NOT MET; L2 NOT MET; L3 NOT ASSESSABLE AS APPROVED SCOPE; C-L2-A…E remain OPEN.
+- **Evidence class:** design/source-document review only. No tests were authored or executed; no CI, build, APK, device, PDF or print evidence was generated.
+
+**Round 4 disposition:** OWNER-APPROVED TOP-LEVEL BOUNDARIES RECONFIRMED; FIELD-LEVEL ADJUDICATION PARTIAL; NO SCHEMA OR IMPLEMENTATION APPROVAL.
