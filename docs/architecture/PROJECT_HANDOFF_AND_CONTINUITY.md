@@ -954,3 +954,12 @@ The existing Core/Persistence evidence was checked for approved solutions to the
 Therefore BLK-CH-G3-01 and BLK-CH-G3-02 remain critical blockers. This is bounded source/contract review, not a repository-wide or runtime claim. G3 remains PARTIAL / IN PROGRESS; L1-005 and L2-003 remain BLOCKED; no requirement is verified.
 
 **Next action:** prepare precise owner questions/evidence requests for Persistence, Core and Command & History, without selecting their recovery design. No implementation or runtime work was performed or authorized.
+
+
+### Command & History — G3 Round 3 preparation checkpoint (2026-12-01)
+
+Prepared, but did not issue, the minimum owner questions and evidence package for BLK-CH-G3-01 (indeterminate commit reconciliation) and BLK-CH-G3-02 (post-commit History publication failure). The questions are allocated to Persistence, Document Core, Command & History and the project owner according to their authority boundaries. They request exact commit identity/read-back, idempotency, crash reconciliation, history publication/deduplication, session disposition and failure-injection evidence.
+
+**Administrative state:** PREPARED — NOT ISSUED. No external messages/issues, deadlines, named individuals or owner commitments were created or inferred. No test or implementation work was authorized.
+
+G3 remains PARTIAL / IN PROGRESS; both blockers remain OPEN; Command & History remains PHASE HOLD. The next step requiring external owner input must not be represented as completed until the owner responses are received and adjudicated.
