@@ -209,7 +209,7 @@ The initial requirements below are investigation prompts, not assertions that th
 
 **Explicit boundary questions:** Which component is authoritative for document state? Are commands the only permitted mutation path or do controlled exceptions exist? What is a history entry? What constitutes one undoable user action? Which operations are reversible, non-reversible, grouped, or excluded?
 
-**Controlled audit execution plan:** See [PHASE-2_COMMAND_HISTORY_AUDIT_EXECUTION_PLAN.md](PHASE-2_COMMAND_HISTORY_AUDIT_EXECUTION_PLAN.md). It defines G0–G6, requirement-to-gate mapping, evidence/session controls, escalation rules, and the nine-condition closure review. The plan does not authorize implementation and preserves the Document Core technical hold.
+**Controlled audit execution plan (live working record):** [PHASE-2_COMMAND_HISTORY_AUDIT_EXECUTION_PLAN.md](PHASE-2_COMMAND_HISTORY_AUDIT_EXECUTION_PLAN.md) is the mandatory, continuously maintained execution record for every Command & History audit round. Update it at the end of **each round** with the current gate, bounded question, inspected revision and scope, evidence IDs, affected requirement statuses, decisions, blockers, unknowns, next action, and exact exit condition. The plan defines G0–G6, requirement-to-gate mapping, evidence/session controls, escalation rules, and the nine-condition closure review. The controlling register must also be updated in the same round whenever a requirement status, decision, blocker, dependency, or closure disposition changes; keep the two records consistent. The plan does not authorize implementation and preserves the Document Core technical hold.
 
 | ID | Level | Requirement to investigate | Acceptance evidence required | Status |
 |---|---|---|---|---|
