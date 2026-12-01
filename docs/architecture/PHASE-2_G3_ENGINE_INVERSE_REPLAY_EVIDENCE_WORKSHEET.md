@@ -398,3 +398,13 @@ The bounded `lib/` scan found no production revision, receipt, operation identit
 For engine-owned replay acceptance, retain the four separate checkpoints from Round 18: semantic transformation computed; Core admission granted for the exact candidate; Persistence confirms exact durable commit/revision; Command & History publishes the matching history transition. Current production source does not evidence checkpoints 2–4 as a shared lifecycle.
 
 **Evidence class:** bounded static source inspection only. No engine-owner attestation (0/7), no runtime inverse/replay evidence and no executed test result is added. BLK-CH-G3-01/-02/-04/-05 remain OPEN; G3 remains IN PROGRESS; implementation remains PHASE HOLD.
+
+---
+
+## G3 Round 20 — owner-evidence and gate boundary
+
+The Round 20 gate review confirms that the seven inverse/replay drafts remain assistant-prepared technical recommendations only. Live Issues #5–#11 are open and unassigned; each contains only the integration account's supplemental request, not an engine-owner declaration. Actual owner attestations remain 0/7.
+
+The drafts can support a source-backed acceptance crosswalk, but they cannot be promoted to owner contracts. Any later inverse/replay candidate must still pass the separate Core admission, Persistence durable commit and Command & History publication checkpoints. G3 remains blocked by shared commit/recovery contracts even where an engine's semantic inverse is independently describable.
+
+**Disposition:** no engine status or evidence class is upgraded; no owner authority is inferred; BLK-CH-G3-04 remains OPEN; CS01-L1-004 remains PARTIAL; no G4.
