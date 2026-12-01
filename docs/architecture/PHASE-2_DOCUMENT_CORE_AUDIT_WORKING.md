@@ -4274,3 +4274,77 @@ The arithmetic is 14 + 20 + 10 = 44. This is a mixed-maturity inventory, not 44 
 **Stop decision:** no further search round for the historical 38 list and no Round 9. Proceed using the verified 44-criterion crosswalk plus the existing owner/dependency map. Any newly surfaced authoritative 38-family artifact can be reconciled later only if it materially changes requirement scope, contract, owner, dependency, sequencing or acceptance.
 
 **Status boundary unchanged:** this closes only the count-source investigation. Document Core remains OPEN; L1 NOT MET; L2 NOT MET; L3 NOT ASSESSABLE AS APPROVED SCOPE; C-L2-A…E remain OPEN. No contract or requirement is newly approved. No implementation, code, schema v1, templates, tests, CI, build, migration, runtime, device, PDF or print evidence is claimed or changed.
+
+
+---
+
+## 70. Final bounded inventory — remaining work to close the Document Core audit for execution planning (2026-12-01)
+
+### 70.1 Meaning of “audit closure”
+
+The controlling stop rule in §1.1 and owner decision in §67 define the audit's stopping point as **AUDIT SUFFICIENT FOR EXECUTION PLANNING**: the project must be able to derive a reliable implementation breakdown and dependency map. This is not formal technical closure of Document Core, does not satisfy L1/L2, does not approve L3, and does not authorize implementation or verification.
+
+The 38-family investigation is closed under §69. No Round 9, renewed historical search, or further broad source-discovery pass is part of the remaining audit work.
+
+### 70.2 Complete residual audit-only checklist
+
+The remaining audit work is one bounded consolidation deliverable, not another investigation campaign:
+
+1. **Produce the final Document Core implementation-definition matrix** from the verified 44-criterion crosswalk in §37, the five approved scope gates in §38, lifecycle routes in §39, failure/recovery mapping in §§35–36 and 40, and the approved owner decisions in the DAC/DIR records.
+2. For every material implementation work package, state all seven fields required by §1.1:
+   - authoritative requirement/decision source, approval state and L1/L2/L3 placement;
+   - required behavior, invariant, data/identity contract or external hand-off;
+   - one accountable owner and the consuming/dependent systems;
+   - current production gap, limited to inspected evidence;
+   - prerequisite dependencies and whether work is sequential or parallelizable;
+   - implementation boundary and the acceptance tests/evidence required at the later authorized gate;
+   - any unresolved owner decision that materially changes scope, ownership, contract, dependency, sequencing or acceptance.
+3. **Separate Core-owned work from dependency work** in that matrix. Core's scope is document envelope/version interpretation, Core-owned identity and graph integrity, final candidate admission, document-level invariants, canonical serialization/migration hand-off and accepted-state hand-off. E1–E7 and shared systems retain their approved domain and operational ownership; a dependency must not be relabelled as a Core implementation task.
+4. **Mark each residual uncertainty as either material-before-planning or deferred-to-design/verification.** Do not leave a generic “OPEN” label without naming its owner, impact and the gate at which it must be resolved.
+5. **Reconcile the final matrix into the controlling Seven-Engine register and this handoff**, then re-read all three records and confirm that their branch, commit references, statuses and next action agree.
+
+### 70.3 Work packages that the final matrix must carry forward
+
+- **L1 — minimum integrated foundation:** canonical document envelope; Document/Page identity baseline; one Core admission authority for construction, load and mutation candidates; minimum document-wide invariant catalogue; safe typed-content envelope boundary; coordinate compatibility dependency; deterministic serialization and document/database version separation; accepted-snapshot Persistence hand-off; minimum asset-reference integrity; compatibility preservation; deterministic accept/reject diagnostics and evidence.
+- **L2 — complete foundational integration:** owner-issued typed E1–E7 entities and references; stable Page and semantic Question/Part/Content Block identity and order; E7 grade ownership and totals; E1/Page Flow placement/fragment continuity; E6 AssetId/reference integration; import/restore/replace/copy/remap/delete operation boundaries; document-schema evolution; authentic legacy mapping; snapshot/revision and stale-candidate handling; Core admission across all in-scope producer routes; integration and recovery hand-offs.
+- **External acceptance dependencies:** Persistence owns durable commit, revision/CAS, database migration and recovery; Command & History owns operation orchestration and undo/redo; E6 owns asset bytes, registry, staging and lifecycle; Page Flow owns pagination and fragmentation; PDF & Print owns preview/render/export/print acceptance; E1–E7 own their respective domain semantics and validation. The final matrix must show these as dependencies/attestations, not Core-owned implementation.
+- **L3:** retain all ten domains as proposal-only/conditional. They are not mandatory L1/L2 closure tasks unless separately approved.
+
+### 70.4 Explicitly not remaining audit-discovery tasks
+
+The following are already bounded or resolved at the roadmap/definition level and must not be reopened merely to make the audit appear more exhaustive:
+
+- 38-family historical count and the 38-to-44 mapping: closed as a traceability limitation; no mapping established.
+- Requirement authority: official v1.2 source recovered and approval states reconciled; proposed requirements remain proposed.
+- Conceptual entity/owner boundaries: owner-approved in the normalized Core/E1/E6/E7/Page Flow model.
+- Admission and revision design baseline: DC-ADM-001 and DAC-DC-001 v0.1 approved within their recorded design boundaries.
+- DAC-03…07 design policies and DIR-DC-001's eight conceptual recommendations: owner-approved as design baselines; their implementation and evidence obligations remain open.
+- Lifecycle inventory and FR-01…FR-23 roadmap-level mapping: complete at the approved map level; do not expand into another route-by-route recovery audit absent a material contradiction.
+- L1/L2/L3 separation, evidence taxonomy and the five C-L2-A…E scope boundaries: sufficiently mapped and owner-approved at scope level.
+
+### 70.5 Deferred technical/evidence gates — not prerequisites to audit stopping
+
+These remain real obligations for later, separately authorized design, implementation, verification or production-acceptance work. Their absence does not independently block execution-definition readiness under §1.1/§67:
+
+- detailed owner validator contracts/versions and candidate-bound attestations;
+- concrete receipt/API representation and Persistence verification implementation;
+- E6 production catalog/ID-collision/transaction integration and asset recovery evidence;
+- E1 page-space coordinate contract and E2–E7 typed payload/semantic integration contracts;
+- physical document schema, ID encoding and ordering algorithm choices;
+- document migration adapters, authentic provenance-backed historical DB/document/backup samples and a supported-version claim;
+- production implementation and complete no-bypass route proof;
+- executed unit/integration/migration/recovery tests, CI/build evidence and physical-device checks where applicable;
+- PDF preview/export/print and physical-output acceptance;
+- the thirteen OER evidence requests, which remain PREPARED — NOT ISSUED; no response window or owner failure is inferred.
+
+These items must remain attached to their accountable owner and later acceptance gate. They must not be converted into new audit rounds.
+
+### 70.6 Final stopping test and disposition
+
+The audit may stop when the final matrix answers all seven questions in §70.2 for every material work package and leaves no unresolved item capable of changing scope, level, owner, contract, dependency, sequencing or acceptance without an explicit disposition.
+
+**Target audit disposition:** AUDIT SUFFICIENT FOR EXECUTION PLANNING — STOP EXPANDING DOCUMENT CORE AUDIT.
+
+**Technical status remains unchanged:** Document Core OPEN; L1 NOT MET; L2 NOT MET; L3 NOT ASSESSABLE AS APPROVED SCOPE; C-L2-A…E OPEN; DIR-01…DIR-16 remain proof obligations; OPEN-DAC-03…07 retain their approved design policy but outstanding owner-contract/implementation/evidence obligations. Command & History remains on PHASE HOLD until separate formal Core closure and owner acceptance.
+
+**Change boundary:** documentation-only inventory. No code, schema v1, templates, API, migration, tests, CI, build, APK, database, backup/restore, runtime, device, PDF/print or production behavior is changed, executed or authorized by this section.
