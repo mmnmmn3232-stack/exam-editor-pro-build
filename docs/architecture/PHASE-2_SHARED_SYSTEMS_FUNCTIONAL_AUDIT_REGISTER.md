@@ -1391,3 +1391,21 @@ The controlling Core decision and DAC-DC-001 v0.1 distinguish binding principle 
 The current production save boundary still accepts raw ExamDocument and uses replace-style insertion; no Core receipt or expected-revision verification is evidenced in the bounded source scan.
 
 **BLK-CH-G3-03 remains OPEN** at concrete contract/enforcement proof. This does not mean the principle is unresolved or that Core should absorb Persistence. Core admits; Persistence verifies/commits. G3 and implementation hold remain unchanged.
+
+---
+
+## G3 Round 18 — failure/retry boundary adjudication
+
+Round 18 reconciles the owner-approved Core admission proposal, the four-shared-system implementation-definition matrix, the owner-approved session-only history policy, and live Issues #17–#20.
+
+**Binding / approved constraints:**
+- Core ACCEPTED is distinct from Persistence COMMITTED; Persistence must verify the exact admitted candidate and expected base revision at the commit boundary.
+- COMMIT_INDETERMINATE must be reconciled before retry; blind retry is prohibited.
+- A stale revision must not be overwritten silently; reload/rebase and a fresh Core admission are required for the resulting candidate.
+- History cursor movement follows confirmed durable commit. The approved history lifetime is in-memory per open-document session; save preserves the session, close discards it, reopen starts a new session.
+
+**Unresolved / not approved:** authoritative durable lookup key and historical commit proof; commit linearization point; idempotency and operation-ID issuer/uniqueness; receipt reuse after proven rollback; retry classification; domain-aware rebase/merge; history prepare/publish/deduplication and recovery after commit; exact session state and user-visible behavior after publication failure. No outbox, journal, event store, transaction mechanism or session-reset policy is selected.
+
+**Issue status:** #17–#20 remain OPEN without owner answers. The Project Owner decision in #20 must follow technical option evidence from Persistence and Command & History. E1–E7 owner declarations remain 0/7.
+
+**Disposition:** BLK-CH-G3-01/-02/-05 remain OPEN / CRITICAL; BLK-CH-G3-03 remains OPEN at enforceable receipt/commit proof; BLK-CH-G3-04 remains OPEN. G3 PARTIAL / IN PROGRESS; Document Core/Persistence OPEN; Command & History implementation PHASE HOLD; no G4 or implementation authorization.
