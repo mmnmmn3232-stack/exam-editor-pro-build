@@ -1707,3 +1707,9 @@ A consolidated technology-neutral Bundle B draft has been added to the Command &
 **Remaining proof obligations:** atomic creation of both delivery intents with Commit; stable and unique Delivery IDs; durable receiver-side deduplication/inbox acceptance; durable sender acknowledgement; ordered History acceptance and cursor recovery; independent retry/recovery under every approved interruption; and proof that neither delivery retries Commit or duplicates receiver effects. These are technical feasibility/evidence gaps, not owner-policy questions.
 
 **Status:** BLK-CH-G3-02 remains OPEN / CRITICAL pending enforceable contracts and bounded feasibility evidence. BLK-CH-G3-01/-03/-05 remain OPEN pending Bundle A technical proof; BLK-CH-G3-04 remains OPEN pending Bundle C. G3 remains PARTIAL / IN PROGRESS — NOT MET; Document Core/Persistence remain OPEN; Command & History remains PHASE HOLD. No requirement is upgraded to Present/Verified. No implementation, migration, API freeze, test execution or CI/APK work is authorized.
+
+## G3 Round 43 — Bundle B issue reconciliation verified (2026-12-01)
+
+The Round 42 Bundle B approval was mapped to existing GitHub issues #19 and #20. Both received explicit decision/evidence-boundary comments (comment IDs `7312367024` and `7312368110` respectively). No duplicate issues were created. #19 remains open for Command & History/Persistence technical proof; #20 remains open only for technical reconciliation/evidence after its Project Owner policy question was answered. This is not blocker closure.
+
+**Disposition:** Bundle B owner decision and issue reconciliation are COMPLETE. BLK-CH-G3-02 remains OPEN / CRITICAL pending durable outbox/inbox, receiver deduplication, acknowledgement persistence, ordered History cursor recovery and interruption-feasibility evidence. Proceed to Bundle C without reopening Bundle B.
