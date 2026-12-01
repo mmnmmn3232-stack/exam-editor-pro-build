@@ -2287,3 +2287,77 @@ The PERS-PLAN-01…04 requirements remain valid target obligations. The current 
 **Gate/status:** G3 PARTIAL / IN PROGRESS; BLK-CH-G3-01/-02/-05 OPEN / CRITICAL; BLK-CH-G3-03/-04 OPEN; CS01-L1-004 PARTIAL; CS01-L1-005 BLOCKED; Document Core/Persistence OPEN; Command & History implementation PHASE HOLD; no G4.
 
 **Next bounded action:** complete the evidence adjudication by comparing the five unresolved G3 blockers against the explicit G3 exit conditions and owner-request status, then identify whether any remaining audit work can be completed without owner responses. Do not create another technical mechanism proposal or move to G4 while critical contract owners remain unresolved.
+
+---
+
+## G3 Round 20 — formal gate-exit and owner-evidence reconciliation (2026-12-01)
+
+**Question:** After Rounds 11–19, can G3 exit, can any L1 requirement be treated as closed, and what work remains independently executable without owner responses?
+
+### 20.1 Controlling gate rules
+
+The execution plan's G3 exit condition has two parts:
+1. Critical dependencies are confirmed or recorded as blockers with accountable owners and resolution gates; independent work is identified.
+2. No unresolved ambiguity may remain if it changes ownership, state integrity or the implementation plan.
+
+The second condition is not satisfied. Rounds 18–19 establish that exact commit reconciliation, post-commit History publication recovery, and retry/idempotency/rebase still lack enforceable contracts and production primitives. These are state-integrity and sequencing questions, not low-impact details. Role-level accountability and issue records do not substitute for the missing technical decisions or named owner evidence.
+
+### 20.2 Requirement disposition cross-check
+
+| Requirement | Current disposition | What is established | What still prevents technical closure |
+|---|---|---|---|
+| CS01-L1-001 | Defined at G2 architecture level | DEC-CH-G2-01; owner boundaries and governed canonical-mutation route | Production route conformance and later acceptance remain unproven |
+| CS01-L1-002 | PARTIAL / BLOCKED | Conceptual producer → CH → Core admission → Persistence commit route | Exact command/result/error and candidate/receipt/revision binding are not frozen or enforced |
+| CS01-L1-003 | Defined at minimum G2 architecture level | DEC-CH-G2-02; per-open-document-session history, identity/order/document association and logical grouping boundary | Detailed entry representation, grouping/coalescing, cursor/redo-branch and resource behavior remain for G4; no implementation evidence |
+| CS01-L1-004 | PARTIAL / BLOCKED | Engine inverse/replay drafts, Core re-admission rule, Persistence commit-before-cursor rule | Actual E1–E7 owner declarations 0/7; failure/unavailable semantics and commit/history recovery remain open |
+| CS01-L1-005 | BLOCKED | Ownership split and distinct failure classes are mapped | No complete atomicity/partial-failure contract across Core, Persistence, CH and E6; no commit-indeterminate or post-commit publication recovery proof |
+
+This table preserves the G2 distinction already recorded after Round 6: G2 is CLOSED for L1 ownership/architecture only. It does not promote any CS01 requirement to Verified or close G3.
+
+### 20.3 Five-blocker closure matrix
+
+| Blocker | Required accountable boundary | Evidence now available | Exit gap |
+|---|---|---|---|
+| BLK-CH-G3-01 — indeterminate commit | Persistence, with Core candidate binding and CH operation identity | DAC requires reconciliation before retry; Round 19 found no production lookup/receipt/revision/recovery primitive | No authoritative lookup key, linearization point, exact historical commit proof or reconciliation state machine |
+| BLK-CH-G3-02 — post-commit History publication | CH + Persistence; Project Owner for resulting product/session policy | Session-only History policy approved; commit and history are separate responsibilities | No publication/deduplication/recovery contract; no safe in-session state; owner policy #20 must follow technical options |
+| BLK-CH-G3-03 — exact candidate/receipt | Document Core + Persistence | DC-ADM-001 binding principle; DAC v0.1 design-only concept | Concrete receipt/capability, canonical fingerprint, revision/CAS and production enforcement absent |
+| BLK-CH-G3-04 — E6/compound side effects | E6 + consuming engines + CH/Core/Persistence | E6 ownership/lifecycle principles and seven assistant-prepared engine drafts | Owner declarations 0/7; reference accounting, compensation and compound partial-failure semantics open |
+| BLK-CH-G3-05 — retry/rebase/idempotency | CH + Persistence + Core; domain owners for semantic rebase | No blind retry, no silent overwrite, and fresh admission after changed candidate are established | Operation ID issuer/uniqueness, idempotency semantics, receipt reuse, retry eligibility and merge/rebase rules absent |
+
+### 20.4 Live owner-evidence intake — current GitHub state
+
+Re-fetched the relevant issues and their comments:
+- E1–E7 #5–#11: OPEN, unassigned, one comment each; the only comment is the integration account's supplemental inverse/replay request. No owner declaration.
+- OER-CH-01 #14: OPEN, unassigned, zero comments.
+- Project Owner #16: OPEN, unassigned, one comment from the integration account requesting delegate routing; no owner decision.
+- Technical blockers #17–#20: all OPEN, unassigned, zero comments.
+- No named responding delegate, due date, owner attestation or accepted blocker resolution is recorded.
+
+**Administrative traceability note:** the frozen Document Core owner-request register's Round 8 text says its 13 requests remained PREPARED — NOT ISSUED, while live GitHub issue artifacts #5–#11, #14 and #16 now exist. This is a historical register/live-issue status mismatch. It does not create owner evidence or authority. Do not reopen the completed Core audit-definition work merely to reinterpret the frozen request-preparation record; use the live issue/comment state for current intake and retain the mismatch as a traceability limitation.
+
+### 20.5 Preliminary nine-condition closure screen (not G6)
+
+The formal overall audit closure still requires all nine conditions in §11 to PASS. This round is a readiness screen only:
+- Scope/exclusions, ownership boundaries, and documented/source/verified evidence distinctions are sufficiently recorded.
+- Cross-system dependencies and acceptance methods are mapped, but critical contracts are not confirmed.
+- Contract/state-transition/failure semantics remain BLOCKED by BLK-CH-G3-01…05.
+- Material blockers are identified with accountable system roles and resolution gates, but named responders and owner evidence remain absent.
+- Project-owner policy after successful commit but unavailable History remains undecided and is intentionally sequenced after technical option evidence.
+
+Therefore G6 is NOT READY and is not started. No overall audit-closure condition is declared passed by this preliminary screen.
+
+### 20.6 What can close independently / what cannot
+
+- **Already closed:** G2 L1 ownership/architecture gate only.
+- **Already approved at policy level:** per-open-document-session in-memory History lifetime (save preserves current session; close discards; reopen starts new history).
+- **Already completed as bounded discovery:** the 19-file production route/capability scans and the current mutation/dependency map, subject to their stated scope limitations.
+- **Cannot close now:** G3; CS01-L1-002/-004/-005 technical semantics; Persistence exact-commit/recovery dependencies; owner-attested E1–E7 inverse/replay declarations; overall G6 closure.
+- **No G4:** do not transition to mutation-to-command coverage and detailed history workflow design while G3's critical integrity contracts remain unresolved. Preparatory crosswalk work is allowed only if it does not assume those contracts.
+
+### 20.7 Round 20 disposition and next action
+
+**G3 remains PARTIAL / IN PROGRESS.** BLK-CH-G3-01/-02/-05 remain OPEN / CRITICAL; BLK-CH-G3-03/-04 remain OPEN. CS01-L1-004 remains PARTIAL; CS01-L1-005 remains BLOCKED. Document Core and Persistence remain OPEN. Command & History implementation remains PHASE HOLD. No G4 or G6 transition.
+
+**Next bounded action:** continue only with independent, source-backed engine inverse/replay acceptance crosswalk work that does not invent shared command payloads or assume commit recovery. Recheck live owner evidence when new responses or approved contracts appear. Do not create further owner requests, design a substitute persistence/history mechanism, or promote any requirement without the required evidence and authority.
+
+**Prohibitions unchanged:** no API/payload freeze, schema change, migration, production code, test authoring/execution, CI/APK, device, PDF or print work.
