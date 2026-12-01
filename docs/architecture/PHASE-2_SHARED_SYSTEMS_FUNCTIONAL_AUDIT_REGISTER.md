@@ -1220,3 +1220,28 @@ The detailed traceable matrix is maintained in [PHASE-2_G3_ENGINE_INVERSE_REPLAY
 Cross-engine E1-hosted object, E7+E2+E6, E5+E2+E7, E4/E3+E7, and E6 replacement/removal scenarios remain PARTIAL; none is closed. Test IDs are mapped as specification evidence only and are not promoted to authored/executed status.
 
 **No status change:** BLK-CH-G3-04 OPEN; CS01-L1-004 PARTIAL; G3 IN PROGRESS; no requirement Present/Verified. Document Core and Persistence remain OPEN; Command & History remains PHASE HOLD. Issues #17–#20 remain OPEN/UNASSIGNED. No implementation, API/schema, migration, test execution or runtime/output validation occurred.
+
+
+---
+
+## CS-01 — G3 Round 8: inverse/replay declaration request dispatch and route validation (2026-12-01)
+
+The focused inverse/replay declaration checklist has been posted as a supplement to the existing OER-E1…E7 requests, not as seven new issues:
+
+| Domain owner | Existing OER issue | Supplemental comment | Current state |
+|---|---:|---:|---|
+| E1 | #5 | 7303802585 | OPEN / UNASSIGNED / AWAITING RESPONSE |
+| E2 | #6 | 7303803489 | OPEN / UNASSIGNED / AWAITING RESPONSE |
+| E3 | #7 | 7303804297 | OPEN / UNASSIGNED / AWAITING RESPONSE |
+| E4 | #8 | 7303805045 | OPEN / UNASSIGNED / AWAITING RESPONSE |
+| E5 | #9 | 7303806039 | OPEN / UNASSIGNED / AWAITING RESPONSE |
+| E6 | #10 | 7303806782 | OPEN / UNASSIGNED / AWAITING RESPONSE |
+| E7 | #11 | 7303807527 | OPEN / UNASSIGNED / AWAITING RESPONSE |
+
+The Project Owner issue #16 received a routing comment (7303825168) requesting named accountable delegates for E1–E7. No individual is inferred from repository metadata; no standard CODEOWNERS file was found in the reviewed paths. No owner response has been received.
+
+**Route determination:** this is CS-01 G3 evidence-only dependency work following G2 closure for L1 ownership/architecture only. The five shared systems remain DC-00 Document Core, CS-01 Command & History, CS-02 Persistence, CS-03 Page Flow and CS-04 PDF & Print. E1–E7 are domain-engine owners and provide semantic inverse/replay inputs; they do not replace or reorder the five shared-system audit tracks.
+
+This G3 declaration collection is not the Command & History implementation workstream. OER-CH-01 #14 and the Document Core hold remain in force: implementation and Undo/Redo acceptance remain PHASE HOLD pending formal Document Core technical closure and required owner acceptance. The G3 activity is limited to technology-neutral evidence/design dependency collection. It does not close Document Core, Persistence, or any active shared-system audit gate, and it does not authorize implementation, API/schema, migration, or test execution.
+
+**Disposition unchanged:** G3 IN PROGRESS; BLK-CH-G3-04 OPEN; CS01-L1-004 PARTIAL; Document Core OPEN; Persistence OPEN; Command & History implementation PHASE HOLD; no requirement Present/Verified. No G4 transition is claimed.
