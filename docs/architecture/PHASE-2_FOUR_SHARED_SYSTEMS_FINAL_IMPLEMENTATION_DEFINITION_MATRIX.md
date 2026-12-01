@@ -456,3 +456,16 @@ Where a source document contains an older or provisional statement, use its late
 **No closure claim:** none of the four shared systems is technically closed; L1/L2 gaps and L3 scope limitations remain as stated.
 
 **Next controlled action:** use this standalone matrix as the planning basis for selecting the first bounded system audit under the documented dependency order. The shared-system register remains a separate source/audit record and is not expanded by embedding this matrix.
+
+
+---
+
+## Authoritative Command & History decision synchronization — 2026-12-01
+
+This addendum supersedes only the earlier planning statements that described mutation authority and history lifetime as awaiting owner approval. The original CH-PLAN sections remain the historical planning baseline; the owner-approved policy below controls their current interpretation.
+
+- **CH-PLAN-01 / DEC-CH-G2-01:** canonical persisted document mutations must pass through the governed Command & History path. The route requirement is distinct from Undo eligibility. No silent producer bypass is allowed. Exact command envelope, operation identity, candidate binding, idempotency and conflict semantics remain open pending Core/Persistence contracts.
+- **CH-PLAN-02 / DEC-CH-G2-02:** per-open-document-session in-memory history is approved; save preserves the current session history, close discards it, reopen starts a new one, and L1 does not require persisted history or process-restart restoration. Grouping/coalescing, cursor/redo-branch, resource limits, domain inverse/replay and partial-failure behavior remain open at their assigned gates.
+- The owner-approved policy does not alter the responsibility split: Command & History orchestrates; Core admits/rejects; Persistence commits/revises/recovers; E1–E7 own domain semantics and inverses; E6 owns asset identity/lifecycle and related compensation protocol.
+
+**G2 gate disposition:** CLOSED for L1 ownership and architecture only, following the Round 6 exit review in the Command & History execution plan. This is not functional audit closure or implementation authorization. CS01 requirements remain unverified as applicable. G3 is the next gate; exact Core/Persistence/E6-dependent contract work remains blocked. Command & History implementation remains PHASE HOLD.
