@@ -1265,3 +1265,24 @@ This G3 declaration collection is not the Command & History implementation works
 **Gate and exclusions unchanged:** G2 is closed only for L1 ownership/architecture. G3 remains IN PROGRESS; BLK-CH-G3-04 OPEN; CS01-L1-004 PARTIAL; Document Core and Persistence OPEN; Command & History implementation PHASE HOLD. No G4 transition. No Undo/Redo design, shared API/payload design, schema change, migration, production code, test authoring/execution, CI/APK, device, PDF, or print work is authorized or claimed.
 
 **Next required input:** the project owner must identify/confirm the accountable responding delegate for each E1–E7 (or explicitly state that one named delegate is authorized to answer for multiple engines). Only after routing is established can actual declarations be collected and adjudicated against the worksheet's eight declaration dimensions, mapped acceptance tests, and five compound scenarios.
+
+
+---
+
+## G3 Round 10 — repository-wide authority and engineering-delegation reconciliation (2026-12-01)
+
+**Trigger:** Repository-wide review requested after Round 9. Reviewed the complete recursive branch tree (139 entries), the controlling handoff, seven-engine register, five-system register, Command & History execution plan, Document Core owner-decision records, owner evidence-request register, README and the branch's recent commit history.
+
+**Verified authority findings:**
+1. The named project decision authority is **Muhammad Abdulhakim Al-Awlaki (محمد عبدالحكيم العولقي)**, explicitly identified in the Document Core Owner Decision Brief §§13–14 and the Seven-Engine Register §20. The project owner retains final authority over scope, waivers, consolidated priorities and implementation authorization.
+2. The project handoff §3 explicitly assigns the assistant responsibility for **technical discovery and recommendations**. This is the recorded engineering delegation: the assistant should resolve research/source-inspection questions and produce technical recommendations rather than returning routine engineering analysis to the project owner.
+3. The repository's approved ownership model assigns responsibilities to domain systems/engines E1–E7 and shared systems; it does not provide a verified roster of seven named human engine owners. The Round 5 Owner Evidence Request Register §2.1 explicitly says a responding owner must be a named responsible person or formally authorized delegate and must **not** be inferred from a GitHub account. The reviewed tree contains no CODEOWNERS file. The recent 100-commit sample shows the same GitHub author account, but this is not evidence of seven domain-owner identities or authority to attest for them.
+4. The project owner's role is decision/acceptance authority; the assistant's role is technical discovery/recommendation; each engine retains domain-semantic authority. These roles must not be collapsed into one another.
+
+**Correction to Round 9 next-action wording:** It is not justified to make identification of seven separate people a prerequisite for the assistant to continue technical work. The handoff already delegates technical discovery and recommendations to the assistant. The project owner need not supply a human roster merely for the assistant to prepare evidence-based technical declarations/recommendations.
+
+**Declaration integrity boundary:** This finding does not create seven actual owner attestations. E1–E7 remain **OWNER-ATTESTED DECLARATIONS NOT RECEIVED (0/7)**. The assistant may prepare seven clearly attributed, evidence-backed technical declaration drafts from approved contracts, source inspection and acceptance definitions; it must not label them as owner-submitted/owner-approved or sign on behalf of an engine owner. Any domain-owner attestation or project-owner ratification must be recorded under its actual author and authority.
+
+**Correct next action:** continue within CS-01 / G3 by preparing and reconciling the seven technical declaration drafts against the existing worksheet, engine audit, acceptance definitions and five compound scenarios. Keep the owner-attestation column separate. Do not ask the project owner to repeat technical research; request a named domain attestation only if a material fact cannot be established from repository evidence or the project owner must explicitly ratify a proposed boundary.
+
+**Five-system route and hold:** unchanged. This remains CS-01 G3 evidence/dependency work; E1–E7 remain domain inputs, not additional shared systems. Document Core and Persistence remain OPEN; Command & History production implementation and Undo/Redo acceptance remain PHASE HOLD. No API/schema, migration, production implementation, test execution, CI/APK, device, PDF or print work is authorized or claimed.
