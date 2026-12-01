@@ -572,3 +572,40 @@ The project owner approved all seven E5 Chemistry inverse/replay decisions toget
 7. E5 owns chemical meaning, formulas, equations and chemical validation. E2 owns general text, E7 owns question identity/semantics, and shared Core/Command & History/Persistence own document admission, durable storage and history coordination. Cross-boundary changes use the shared mutation/history boundary; E5 does not create a separate history system.
 
 **Evidence classification:** project-owner approval of the E5 technical design declaration only. It does not select a chemistry package, formula/equation representation technology, API/payload/schema, or implementation mechanism; it does not prove curriculum coverage, runtime behavior, offline/device behavior, PDF/print fidelity, or test execution. E5's specification audit remains CLOSED at specification level only; E5 inverse/replay evidence remains PARTIAL, BLK-CH-G3-04 remains OPEN, and G3 remains PARTIAL / IN PROGRESS. No implementation, migration, test authoring/execution, CI/APK, device, PDF/print work, or gate transition is authorized. See the Seven-Engine Register E5 scope and this worksheet's E5 row.
+---
+
+## G3 Round 33 — Project Owner approval of E6 asset inverse/replay decisions (2026-12-01)
+
+**Status:** APPROVED BY PROJECT OWNER. The seven E6 decisions below are accepted as the project-level semantic and safety direction. This approval is not an engine-delegate attestation, implementation proof, or closure of G3.
+
+1. **Stable asset identity and metadata:** Every asset has a stable AssetId that does not change when moved, reused, or restored. Asset metadata, original bytes, and derived files needed for restoration remain available.
+2. **Restore asset relationships:** Attach, detach, and replace operations are recorded as changes to stable references. Undo restores the prior relationship with the same AssetId; Redo restores the new relationship without re-importing or minting a replacement identity.
+3. **Logical versus physical deletion:** Removing an asset from a document does not physically delete its file. Asset data must remain while any document, reachable Undo/Redo history, or in-flight operation may need it. Physical purge is permitted only after all protecting references have ended.
+4. **Asset replacement:** Retain both prior and replacement assets and the relationships needed to restore either accepted state. Undo restores the prior asset; Redo restores the same replacement asset.
+5. **Identity independent of placement/use:** Moving, copying, or reordering a question does not itself change the identity of its referenced asset or duplicate the file automatically. E7 owns question semantics; the consuming content engine owns content meaning; E6 owns asset identity and availability.
+6. **Atomic failure behavior:** If asset metadata, bytes, or a required reference cannot be saved or restored, the compound operation must not leave broken references or a partially applied document change. The operation is rejected as a whole; final document acceptance remains with shared systems.
+7. **Persistence and backup boundary:** Define retention for assets needed by history, but do not assume Undo/Redo history survives app close/restart. History lifetime and recovery remain governed by the shared Core, Persistence, and Command & History contract.
+
+**Ownership boundary:** E6 owns file data, AssetIds, derived variants, caching, reference integrity, retention and cleanup. E1 owns page placement/transforms; E2–E5 own specialist content meaning; E7 owns question identity/relationships/order; Core, Persistence and Command & History own admission, durable commit and history orchestration.
+
+**Implementation boundary:** No storage technology, library, schema, API, code, test, CI, APK or migration is selected or authorized by this decision record.
+
+---
+
+## G3 Round 34 — Project Owner approval of E7 question inverse/replay decisions (2026-12-01)
+
+**Status:** APPROVED BY PROJECT OWNER. The seven E7 decisions below are accepted as the project-level semantic direction. This approval is not runtime evidence, does not close G3, and does not imply implementation authorization.
+
+1. **Stable question identity:** Each question has a stable QuestionId. Editing, moving and reordering preserve it. Undo restores the original identity; Redo reuses that identity rather than creating a substitute.
+2. **Move versus copy/duplicate:** Move preserves identity. Copy and duplicate create independent question identities. Undo/Redo must reproduce the same operation semantics and identity outcome, not turn a copy into a move.
+3. **Complete question restoration:** Restore question content and parts, order, marks and their ownership, image/asset relationships, internal identities and required hierarchy. Restoring visible text alone is insufficient when other state changed.
+4. **Exact logical order restoration:** Undo restores the prior logical position and Redo restores the accepted new position. Restoration must not silently reorder unrelated questions or rely solely on a temporary displayed ordinal.
+5. **Recompute derived results:** Recompute automatic numbering, question/part mark totals, hierarchy, page flow and pagination-dependent layout from canonical logical structure. Derived results must not mutate the accepted source content.
+6. **Atomic compound operations:** When one user action changes a question together with its parts, content, marks, assets or cross-engine relationships, treat it as one logical operation. Undo/Redo restores the complete outcome while each engine retains ownership of its domain.
+7. **Unavailable/stale/failure behavior:** Missing questions, parts, assets or invalid relationships, and failed restoration, must not produce partial trees or dangling references. Reject the whole operation; preserve the accepted state. History cursor movement follows Core admission and confirmed Persistence commit under the shared Command & History contract.
+
+**Ownership boundary:** E7 owns question identity, structure, parts, order, marks and question relationships. E1 owns page placement; E2–E5 own specialist content semantics; E6 owns asset identity, bytes and availability; Core owns final admission; Persistence owns durable commit; Command & History owns history orchestration.
+
+**Implementation boundary:** No database/storage technology, identifier format, order-key format, API/payload, schema, code, test, CI, APK or migration is selected or authorized.
+
+**G3 disposition remains unchanged:** G3 remains IN PROGRESS / NOT MET pending its shared-system blockers and required evidence. No test execution or runtime Undo/Redo verification is claimed.
