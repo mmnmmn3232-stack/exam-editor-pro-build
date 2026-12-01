@@ -1168,3 +1168,76 @@ The following model is the narrowest coherent interpretation of the approved bou
 **Next bounded action:** complete the G2 owner-decision disposition for DEC-CH-G2-01 and DEC-CH-G2-02 using the project's existing approved requirements/decision records; do not invent exceptions or durable-history scope. In parallel, retain the conceptual command→Core→Persistence sequence as a provisional boundary and prepare G3 questions only where they do not require Core/Persistence API assumptions. Do not enter G3 until G2 exit conditions are evidenced.
 
 **Hard constraints unchanged:** no production implementation/refactoring; no schema-v1 or persisted-format change; no template/coordinate change; no API freeze; no runtime/CI/device/PDF/print validation claims; Document Core remains OPEN (L1/L2 NOT MET); Command & History remains PHASE HOLD.
+
+
+---
+
+## G2 — Round 4: owner-decision reconciliation and gate disposition (2026-12-01)
+
+**Gate result: G2 PARTIAL / IN PROGRESS — NOT CLOSED. G3 has not started.**
+
+### 1. Evidence reconciliation
+
+This round checked the unresolved G2 owner decisions against the controlling architecture records rather than treating the proposed Round 3 recommendations as approved.
+
+| Evidence ID | Controlling evidence | What it establishes | What it does not establish |
+|---|---|---|---|
+| EV-CS01-002 | `PHASE-2_FOUR_SHARED_SYSTEMS_FINAL_IMPLEMENTATION_DEFINITION_MATRIX.md`, §3, CH-PLAN-01 | Target behavior requires canonical mutations to be explicit operations/commands and prohibits editor/import/restore bypasses from the shared lifecycle. | It does not close the separate owner decision register's choice between command-only and command-preferred with approved exceptions; it leaves envelope/identity/binding details open. |
+| EV-CS01-003 | Same matrix, §3, CH-PLAN-02; execution plan §7, DEC-CS-001 | Command & History owns history semantics; E1–E7 own domain inverses/replay. | In-memory versus durable history, retention, restart behavior, coalescing and resource limits are explicitly unresolved. |
+| EV-CS01-004 | `PHASE-2_DOCUMENT_CORE_ADMISSION_AUTHORITY_DECISION.md`, DC-ADM-001 §§1–7 | Producers (including create, editor, import and restore) submit candidates; Core alone admits/rejects; Persistence commits only the exact admitted candidate; Command & History remains a separate owner. | It does not itself require every producer to dispatch through Command & History, nor define history lifetime. |
+| EV-CS01-005 | `PHASE-2_COMMAND_HISTORY_AUDIT_EXECUTION_PLAN.md`, §7, DEC-CS-001 and DEC-CS-CH-002 | The project decision register explicitly assigns history lifetime to the project owner and mutation authority to the project owner with architecture owners; candidate options are not pre-approved. | No recorded approval selecting either option was found in the controlling records inspected. |
+| EV-CS01-006 | `PHASE-2_DOCUMENT_CORE_OWNER_DECISION_BRIEF.md`, §§3–5 | The Core/CH/Persistence responsibility split is explicit; command dispatch/history are outside Core. | It does not approve a command-only policy or a particular history retention model. |
+
+**Reconciliation finding:** CH-PLAN-01 is a strong normative target requirement for a unified command lifecycle, but the explicit decision register still marks the command-only versus command-preferred policy as owner-decision-required. These statements are not silently collapsed: the target must prevent untracked canonical mutation bypasses, while the precise policy and any system-level exceptions remain awaiting owner disposition. Similarly, CH-PLAN-02 confirms history responsibility but not the lifetime/durability choice.
+
+### 2. DEC-CH-G2-01 — Mutation authority
+
+**Disposition: UNRESOLVED — OWNER DECISION REQUIRED.**
+
+- Evidence-backed minimum: no producer may self-certify Core acceptance; every candidate-producing route must reach Core; Command & History owns its distinct orchestration/history responsibilities.
+- Strong target direction: canonical changes must be represented in an explicit shared operation lifecycle; editor/import/restore must not silently bypass it.
+- Still unresolved: whether Command & History is the exclusive route for every canonical mutation, or whether narrowly defined system workflows may use a separately governed command-preferred route; the exact exceptions and their owners.
+- Do not treat schema/database migration, read-only output, or transient presentation state as approved bypasses for document mutation. Their ownership and classification must remain with the relevant Core/Persistence or presentation contracts.
+- **No policy approval is inferred from the word “required” in CH-PLAN-01**, because the plan's decision register expressly leaves DEC-CS-CH-002 open.
+
+### 3. DEC-CH-G2-02 — History lifetime and durability
+
+**Disposition: UNRESOLVED — OWNER DECISION REQUIRED.**
+
+- Confirmed: Command & History owns logical history-entry identity/order/grouping and undo/redo lifecycle; E1–E7 own domain-specific inverse/replay semantics; Core admits the resulting candidate; Persistence commits accepted state.
+- Unresolved: session-only versus persisted history; behavior after save, close/reopen, process termination and document switching; retention/resource limits; whether crash replay is in scope.
+- The Round 3 in-memory per-open-document-session model remains a proposal only. It is not a selected L1 policy.
+- No durable journal, crash replay or history schema is authorized or implied.
+
+### 4. DEC-CH-G2-03 — Commit/history publication boundary
+
+**Disposition: PROVISIONAL CONCEPTUAL DIRECTION; DETAILED CONTRACT BLOCKED.**
+
+DC-ADM-001 requires Persistence to commit only the exact Core-admitted candidate and separates admission from durable commit. This supports a safe conceptual ordering in which history must not report an accepted committed mutation before Persistence confirms durable success. However, commit receipts/revisions, indeterminate outcomes, history cursor movement and cross-resource compensation remain unresolved. No API fields or receipt types are defined here.
+
+### 5. G2 L1 exit cross-check
+
+| Requirement | Round 4 disposition | G2 exit evidence |
+|---|---|---|
+| CS01-L1-001 | Responsibility boundaries traceable; mutation exclusivity/exceptions await owner decision | PARTIAL + explicit decision blocker DEC-CH-G2-01 |
+| CS01-L1-002 | Conceptual command → Core admission → Persistence commit route traceable; command/result/error/revision contract not defined | BLOCKED by Core/Persistence detailed contracts |
+| CS01-L1-003 | History owner and responsibility traceable; lifetime/durability unresolved | PARTIAL + explicit decision blocker DEC-CH-G2-02 |
+| CS01-L1-004 | Responsibility split traceable; state transitions, inverse availability and failure outcomes deferred | PARTIAL / dependent on engine inverse declarations and G3 |
+| CS01-L1-005 | Atomicity boundary and failure domains identified; no cross-system atomicity contract | BLOCKED by Core/Persistence and E6 compensation |
+
+**Gate judgment:** The responsibility map has no known duplicate or ownerless owner boundary in the reviewed scope. Nevertheless, the two owner decisions affect mutation-route coverage, L1 history behavior and the implementation plan. Therefore G2 cannot be declared complete and G3 cannot begin until DEC-CH-G2-01 and DEC-CH-G2-02 receive explicit owner disposition. The remaining technical contract gaps stay as named blockers and must not be filled with invented interfaces.
+
+### 6. Exact owner disposition required
+
+To resolve the two decisions, the project owner must explicitly choose or revise:
+
+- **DEC-CH-G2-01:** command-only for every canonical persisted document mutation (with only explicitly named non-document/presentation and separately governed Core/Persistence migration work outside that route), OR command-preferred with a written, bounded list of approved system exceptions. No unnamed exception is permitted.
+- **DEC-CH-G2-02:** session-only history, persisted history, or another explicitly scoped model; additionally specify the minimum required behavior across save, document close/reopen, process termination and document switching. Resource limits can remain a later bounded decision if they do not alter L1 scope.
+
+Until those dispositions are recorded, the Round 3 recommendations remain proposals and the gate remains PARTIAL.
+
+### 7. Round 4 conclusion and next action
+
+Round 4 has completed the evidence reconciliation and established that the two policy decisions are genuinely absent from the approved record set inspected. The next action is the project owner's explicit disposition of DEC-CH-G2-01 and DEC-CH-G2-02. Once recorded, update the decision log and reassess G2 exit; do not automatically enter G3 merely because the responsibility map is complete.
+
+**Unchanged controls:** no production changes; no schema-v1 or persisted-format changes; no migration; no template/coordinate changes; no API freeze; no test/CI/build/APK/device/PDF/print validation claims. Document Core remains OPEN (L1/L2 NOT MET); Command & History remains PHASE HOLD.
