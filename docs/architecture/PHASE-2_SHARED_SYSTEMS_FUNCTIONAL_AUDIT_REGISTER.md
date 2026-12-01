@@ -466,7 +466,7 @@ Any change to a requirement, contract reference, status, dependency, or closure 
 
 | Date | Change | Evidence/commit | Resulting status |
 |---|---|---|---|
-| 2026-12-01 | Reframed the register to the five shared architectural systems; incorporated the Document Core execution-planning audit record and final implementation-definition matrix without changing its technical status; retained the four active audit tracks | This update commit | Document Core audit-definition complete for planning; its technical gates remain open; four other system findings remain Unverified |
+| 2026-12-01 | Reframed the register to the five shared architectural systems; incorporated the Document Core execution-planning audit record and final implementation-definition matrix without changing its technical status; retained the four active audit tracks | `8886b784e9c02a05e1bc73f8ed87fad22841a74` | Document Core audit-definition complete for planning; its technical gates remain open; four other system findings remain Unverified |
 
 ---
 
