@@ -1585,3 +1585,12 @@ The Project Owner's Round 25 approval resolves the five consolidated design/poli
 G3 remains PARTIAL / IN PROGRESS — NOT MET. No formal requirement is upgraded to Present/Verified. Document Core and Persistence remain OPEN; Command & History remains PHASE HOLD; G4/G6 remain NOT STARTED. No API/payload freeze, schema/migration, production code, test authoring/execution, CI/APK, device, PDF or print work is authorized or claimed.
 
 **Next bounded action:** produce the technology-neutral state-transition/reconciliation matrix for BLK-CH-G3-01 and BLK-CH-G3-05 together, based strictly on the Round 25-approved identity rules and the existing DAC/Persistence contracts. Do not create additional owner issues or reopen the approved design packages.
+
+
+## G3 Round 27 — proposed operation/reconciliation state model (2026-12-01)
+
+A technology-neutral proposal was added to the Command & History execution plan §27 for BLK-CH-G3-01 and BLK-CH-G3-05. It separates Operation ID, Candidate ID, canonical fingerprint and DocumentRevision; defines the observable outcomes for Core REJECTED/BLOCKED/ACCEPTED, Persistence COMMITTED/definitive NOT_COMMITTED/REVISION_CONFLICT/COMMIT_INDETERMINATE, and reconciliation; and preserves the Round 25 atomic commit boundary plus distinct Request Result Delivery and History Publication obligations.
+
+**Important:** §27 is a recommendation awaiting Project Owner review, not an approved contract, API, payload, schema or implementation. It explicitly leaves Operation ID issuer/uniqueness scope, durable lookup retention/completeness, BLOCKED retry identity, same-content re-admission after revision change, definitive failure retry classes and prolonged-indeterminate UX unresolved.
+
+**Blocker status unchanged:** BLK-CH-G3-01 and BLK-CH-G3-05 remain OPEN / CRITICAL; all other G3 blockers remain OPEN. G3 remains PARTIAL / IN PROGRESS — NOT MET. No requirement is upgraded to Present/Verified. No implementation, API/payload freeze, schema/migration, tests, CI/APK, device, PDF or print work is authorized or claimed.
