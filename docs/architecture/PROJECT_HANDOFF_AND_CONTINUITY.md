@@ -757,3 +757,14 @@ Controlling statuses: Document Core OPEN; L1 NOT MET; L2 NOT MET; L3 NOT ASSESSA
 The thirteen OER requests remain PREPARED — NOT ISSUED. No owner response window was opened and no owner is deemed non-responsive. Round 7's E1 CI and grade-grid artifacts remain bounded supporting evidence only; they do not close E1, Core admission, Persistence or PDF/Print gates. Principal blockers are missing integrated candidate-bound Core admission evidence, receipt-gated Persistence atomicity/revision/recovery proof, production identity graph, schema/evolution and authentic legacy corpus proof, complete producer-route/no-bypass evidence, and required engine/shared-system attestations.
 
 No code, schema/API, test, CI, build, migration, database, backup/restore, runtime/device, PDF/print, external dispatch or Command & History activity was authorized or performed in Round 8. Any future work requires a separate explicit project-owner decision and scope; it is not an implicit ninth round.
+
+
+---
+
+## 2026-12-01 — Document Core 38-family / 44-criterion reconciliation checkpoint
+
+The 44 Document Core criteria are identifiable as **14 L1 + 20 L2 + 10 L3 proposal domains**. The existing working-audit §37 already crosswalks those 44 criterion IDs against requirement authority, owner boundaries, source/test observations and evidence state. The ten L3 domains remain proposal-only; the 44 must not be described as 44 approved requirements or 44 Core-owned implementation tasks.
+
+The unresolved side is the **38 named contract families**: no authoritative, complete family list has yet been located in the inspected controlling documents, so no 38-to-44 mapping is claimed. Continue only with a bounded search for that source and assess whether its absence materially changes implementation scope, ownership, dependencies or acceptance. If not, preserve it as a traceability limitation and apply the approved stopping rule.
+
+No contract, requirement status, L1/L2/L3 disposition, code, schema v1, template, test, CI, build, migration or runtime behavior changed in this checkpoint.
