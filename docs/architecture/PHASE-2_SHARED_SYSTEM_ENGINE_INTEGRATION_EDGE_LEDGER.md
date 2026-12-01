@@ -403,3 +403,15 @@ Issues #17–#20 are OPEN with zero comments; their owner-design questions are a
 **Edge impact:** the Persistence → Request Result Delivery edge must carry terminal non-commit results independently of History Publication. The Persistence → History Publication edge is created only for a committed document mutation. For a successful Commit, both delivery obligations remain distinct, durable, independently acknowledged and recoverable, with the shared atomic origin already approved in Round 36/37.
 
 This resolves the owner-policy ambiguity only. Concrete edge payloads, durable ledger/outbox implementation, receiver deduplication/acknowledgement and crash-recovery proof remain unverified and are not frozen by this entry.
+
+## G3 Round 41 — Bundle B delivery/recovery edge contract draft (2026-12-01)
+
+**Status: PROPOSED FOR PROJECT OWNER REVIEW; no API/payload/schema freeze.**
+
+- **Persistence → Request Result Delivery:** a separately durable obligation with its own immutable Delivery ID, Operation ID, result and acknowledgement state. Created for a successful Commit and for terminal no-save outcomes; not terminally acknowledged for retryable `NOT_COMMITTED`, `BLOCKED` or `COMMIT_INDETERMINATE`.
+- **Persistence → History Publication:** a separate obligation created only for a successful committed document mutation, with its own immutable Delivery ID, Operation ID and committed DocumentRevision. No History Publication exists for a terminal no-save result.
+- **Delivery → receiver:** receiver durably deduplicates by Delivery ID plus obligation type and records acceptance with the effect before acknowledging. A lost acknowledgement is recovered by resending the same ID; duplicate delivery returns the original acceptance without repeating the effect.
+- **History Publication → Command & History:** per-document DocumentRevision order; no later transition may bypass an unresolved earlier one. Command & History durably accepts the transition before acknowledgement; sender persists the acknowledgement before advancing its publication cursor. A gap/conflict stops advancement and invokes authoritative reconciliation.
+- **Restart/recovery:** each obligation recovers independently and never replays Commit. In the originating live session, pending History blocks new mutations and Undo/Redo while reads remain available. On restart, reconcile outstanding obligations, then initialize a new empty session History stack; retain Operation ID result lookup.
+
+**Failure edges covered:** pre-Commit interruption; post-Commit/pre-dispatch; receiver acceptance/acknowledgement loss; one-of-two obligations pending; History revision gap; crash after acknowledgement persistence but before cursor advancement; restart with pending History; terminal no-save result. Required proofs remain outstanding: atomic outbox creation, receiver inbox/deduplication, durable acknowledgement, ordered cursor recovery and no duplicate effects. BLK-CH-G3-02 remains OPEN / CRITICAL.
