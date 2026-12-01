@@ -1493,3 +1493,14 @@ The ledger consolidates applicable Document Core, Command & History, Persistence
 **Disposition:** edge inventory first consolidated pass complete; edge-contract maturity PARTIAL; production integration remains unverified except for bounded source observations already recorded in Round 23. The ledger does not promote DEP-CS-001…010 to verified production dependencies, freeze APIs/schemas, alter formal requirement or L1/L2/L3 status, close G3 blockers, or authorize implementation. Command & History remains PHASE HOLD; E1–E7 inverse/replay declarations remain 0/7 in the latest recorded intake.
 
 **Next bounded work:** reconcile the critical Core↔Command & History↔Persistence path and E6 side effects first, then obtain engine-owner declarations for Page Flow and PDF & Print. Do not repeat broad source discovery already bounded in prior rounds.
+
+---
+
+## 17. Focused Core / Command & History / Persistence / E6 reconciliation — Round 26 (2026-12-01)
+**Result:** the critical integration path is sufficiently decomposed for targeted owner disposition, but not closed. The owner-approved DAC-DC-001 baseline already fixes canonical fingerprinting (RFC 8785 JSON + SHA-256), Persistence-owned generation/sequence revision semantics, validator applicability policy, opaque/single-use receipt policy and E6 staged asset handling direction. These remain design-level decisions; implementation and recovery proof are absent.
+
+**Required contract distinctions:** Operation/Request ID (logical operation), Candidate ID (immutable snapshot), content fingerprint (exact canonical content), and DocumentRevision (durable state) must not be conflated. Persistence must verify the exact receipt/fingerprint/base revision at the commit boundary. Conflict requires reload/rebase and fresh Core admission. COMMIT_INDETERMINATE requires authoritative reconciliation before retry. History publication occurs only after confirmed commit and must be idempotent without replaying the mutation. Engine notifications are post-commit and revision-bound. E6 bytes must remain protected from cleanup while commit or History references are unresolved.
+
+**Unresolved owner-gated policy:** exact operation-ID issuance/uniqueness and retry identity; user-visible/session behavior if durable commit succeeds but History publication remains unavailable; E6/Persistence database-versus-filesystem transaction boundary and compensation protocol.
+
+**Disposition unchanged:** BLK-CH-G3-01/-02/-05 OPEN / CRITICAL; -03/-04 OPEN; G3 PARTIAL / IN PROGRESS — BLOCKED; CS01-L1-002 PARTIAL/BLOCKED; CS01-L1-004 PARTIAL/BLOCKED; CS01-L1-005 BLOCKED; Document Core/Persistence OPEN; Command & History PHASE HOLD; E1–E7 inverse/replay owner declarations 0/7; no G4/G6. This is a specification reconciliation only and does not authorize implementation, schema/API freeze, migration, test, CI, device, PDF or print work.
