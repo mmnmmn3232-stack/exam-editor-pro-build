@@ -230,6 +230,26 @@ The initial requirements below are investigation prompts, not assertions that th
 
 **Critical acceptance questions:** Can every supported mutation be undone and redone without changing unrelated state? What happens if undo/redo fails? Does a failed command leave the document and history unchanged? What happens to history after save/reopen or switching documents? These questions must be answered from actual product scope and owner decisions, not assumed.
 
+### CS-01 G1 source-discovery session update — 2026-12-01
+
+**Gate status: G1 PARTIAL / IN PROGRESS.** The first baseline-bound source pass is recorded in the [Command & History execution plan](PHASE-2_COMMAND_HISTORY_AUDIT_EXECUTION_PLAN.md), Round 1, evidence CH-G1-E01…E11 and routes CH-G1-R01…R12.
+
+Current source findings:
+- The inspected baseline Dart sources show direct editor-state mutations and direct persistence writes through `ExamDatabase.save`; no command dispatcher, command object, history stack, undo, redo, or history-entry creation was identified.
+- Editor routes include metadata save, question add/edit/delete, page add/delete, sheet settings/logo updates, and PDF import.
+- Separate lifecycle/producer routes include document creation, backup restore, and legacy import; each reaches `ExamDatabase.save`.
+- `ExamDatabase.delete` has no caller identified in the complete 20-file `lib/` Dart screen.
+- `ExamToolsPage` returns `ExamToolResult`, but no caller/integration point was identified in that same source screen.
+- Backup and legacy imports visibly save documents one at a time; no encompassing transaction was identified by source inspection. This is not an executed failure result.
+
+**Evidence limitation:** static inspection of the exact baseline only; no tests or runtime scenarios were executed. Route completeness is not yet declared, and the absence of a source reference in this bounded screen is not proof of global absence.
+
+**Requirement status:** all CS01-L1-001…005, CS01-L2-001…005, and CS01-L3-001…002 remain **Unverified**. No acceptance status is upgraded.
+
+**Next bounded action:** complete reconciliation of remaining mutation-producing surfaces and cross-system call-site boundaries, then decide whether G1 exit criteria are met. G2 ownership design has not started.
+
+**Implementation hold:** Document Core technical status remains OPEN; Command & History remains PHASE HOLD. No production implementation/refactoring, schema-v1 change, migration, template change, or API freeze is authorized.
+
 ### 6.2 CS-02 — Persistence
 
 **Responsibility to establish:** define durable storage and retrieval of the authoritative document state, including serialization boundaries, identity, compatibility, save/load semantics, integrity, and recovery. Do not silently assume Persistence owns domain validation or presentation layout.
