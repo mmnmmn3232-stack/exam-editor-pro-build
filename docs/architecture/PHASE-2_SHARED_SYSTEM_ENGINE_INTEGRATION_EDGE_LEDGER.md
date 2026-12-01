@@ -452,3 +452,19 @@ Project Owner approved all Round 44 Bundle C clauses C1–C6 without amendment. 
 The approval does not prove that any edge is implemented or crash-safe. Outstanding evidence remains: stable AssetId issuance/no-reassignment; exact-byte integrity and normalized reference accounting; staged-resource recovery across Core/Persistence/finalization; retention through live History reachability; semantic inverse/replay for each engine; and all-or-nothing cross-engine restoration under injected failures.
 
 No API/schema/payload/storage freeze or implementation authorization follows from this approval. BLK-CH-G3-04 remains OPEN; G3 remains NOT MET.
+
+## G3 Round 46 — consolidated five-blocker edge/evidence disposition (2026-12-01)
+
+This audit supersedes earlier edge-ledger next actions that still awaited owner decisions for Bundles A/B/C. All three packages are now owner-approved; only enforceable contracts and technical evidence remain.
+
+| Blocker | Edge(s) that must be proven | Required observable proof | Status |
+|---|---|---|---|
+| **-01 Persistence reconciliation** | Command & History → Persistence; Persistence → operation outcome lookup/reconciliation | Durable outcome lookup across restart/later revisions; commit linearization; committed vs definitive non-commit vs indeterminate; same Operation ID reconciliation without duplicate mutation. | OPEN / CRITICAL |
+| **-02 History publication** | Persistence → Request Result Delivery Outbox and History Publication Outbox; sender ↔ receiver; receiver → sender acknowledgement; History receiver → publication cursor | Atomic obligation creation with Commit; independent stable delivery IDs; durable receiver dedup/acceptance before ack; sender ack persistence before cursor movement; ordered revisions; independent recovery and interruption matrix. | OPEN / CRITICAL |
+| **-03 Core receipt** | Document Core → Persistence admission receipt | Receipt bound to exact immutable candidate, fingerprint/canonicalization context, operation identity and expected base revision; commit-time verification and no bypass/TOCTOU. | OPEN |
+| **-04 E6 and engine inverse/replay** | E1–E7 consumers ↔ E6; engines → Core → Persistence → Command & History | Stable AssetId and exact bytes; normalized reference accounting; recoverable stage/finalize/compensate/GC; retention through live History; semantic inverse/replay; one-candidate/one-commit all-or-nothing compound actions. | OPEN |
+| **-05 retry/idempotency** | Mutation entry → Core → Persistence; delivery retry → receiver | Offline Operation ID uniqueness; immutable Candidate ID; same-identity exact retry only; new identity after changed candidate/base; confirmed non-commit retry rules; duplicate suppression and revision-conflict rebase. | OPEN / CRITICAL |
+
+**Dependency/efficiency note:** -01/-03/-05 share the same operation/candidate/receipt/revision state machine and should be evidenced together. -02 is a separate post-commit delivery/recovery proof. -04 is the asset and semantic inverse/replay proof. No owner-decision loop remains for A/B/C.
+
+**Gate:** all five remain OPEN; G3 NOT MET. This is not implementation or test evidence and authorizes no API/schema freeze or production change.
