@@ -4259,3 +4259,18 @@ The arithmetic is 14 + 20 + 10 = 44. This is a mixed-maturity inventory, not 44 
 **Disposition:** partial reconciliation completed; the 44 side is identified and crosswalked; the 38 side remains source-unverified. No new contracts are approved, no criterion status is changed, and no L1/L2/L3 status is upgraded.
 
 **Change boundary:** documentation-only audit checkpoint. No code, schema v1, templates, tests, CI, build, migration, runtime, device, PDF or print behavior was changed or executed.
+
+
+---
+
+## 69. Final bounded disposition — 38 contract-family count (2026-12-01)
+
+**Decision under the owner-approved stop rule in §1.1:** close the historical-source investigation of the “38 contract families” count as a bounded traceability limitation. The inspected controlling records do not provide a complete, named, authoritative list of 38 families. Repository code-search queries for the count and family-registry terminology also returned no indexed matches; this is not proof that no unindexed historical artifact exists, so the finding is deliberately phrased as “not located in the inspected controlling record,” not “never existed.”
+
+**Why this does not block the execution-definition handoff:** the 44-side inventory is already enumerated and crosswalked in §37: 14 L1 criteria, 20 L2 criteria and 10 L3 proposal-only domains. That crosswalk records source authority, approval state, accountable owner boundaries, source/test observations and evidence disposition. §§29–32 retain the production/source trace; §38 audits the five proposed Core L2 gates and splits Core responsibilities from Command & History, Persistence, Page Flow, PDF & Print and E1–E7 dependencies. The unresolved details are explicitly marked proposed, pending owner disposition, or evidence gaps rather than being silently assigned to Core.
+
+**Final answer to the count question:** 44 is the verified criterion inventory; 38 is an unverified historical contract-family count. A 38-to-44 mapping is **NOT ESTABLISHED** and must not be fabricated. Treat the 38 count as a bounded historical traceability limitation, not as 38 missing implementation tasks and not as a reason to continue searching indefinitely.
+
+**Stop decision:** no further search round for the historical 38 list and no Round 9. Proceed using the verified 44-criterion crosswalk plus the existing owner/dependency map. Any newly surfaced authoritative 38-family artifact can be reconciled later only if it materially changes requirement scope, contract, owner, dependency, sequencing or acceptance.
+
+**Status boundary unchanged:** this closes only the count-source investigation. Document Core remains OPEN; L1 NOT MET; L2 NOT MET; L3 NOT ASSESSABLE AS APPROVED SCOPE; C-L2-A…E remain OPEN. No contract or requirement is newly approved. No implementation, code, schema v1, templates, tests, CI, build, migration, runtime, device, PDF or print evidence is claimed or changed.
