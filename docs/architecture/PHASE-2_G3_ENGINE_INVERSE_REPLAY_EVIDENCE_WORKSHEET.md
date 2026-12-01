@@ -526,3 +526,18 @@ These decisions resolve the five E2 owner-review questions in Round 29. They do 
 ### E2 declaration disposition
 
 The E2 technical declaration is **APPROVED BY THE PROJECT OWNER** for use as the reviewed Phase 2 design decision. This is project-owner design approval only, not an engine-owner attestation, API/payload freeze, implementation proof, PoC result, or G3 closure. E2 inverse/replay evidence remains PARTIAL; G3 remains PARTIAL / IN PROGRESS. No implementation, migration, test authoring/execution, CI/APK, device, PDF/print work, or gate transition is authorized by this approval.
+
+
+## E3 Round 30 — Mathematics & Matrix inverse/replay declaration approved (2026-12-01)
+
+The project owner approved all six E3 inverse/replay decisions together:
+
+1. **Semantic expression edits:** accepted AST/typed-expression structural edits (insert, delete, replace, or restructure) are recorded as semantic operations with sufficient before/after structure to restore the exact accepted mathematical source. Undo restores the prior structure; Redo restores the same accepted structure and meaning. Displayed glyphs or rendered output are not the canonical history payload.
+2. **Mathematical node identity:** nodes that remain unchanged retain their identities. Replaced or deleted nodes and their prior relationships are retained in the inverse data so Undo restores them; Redo reuses the same identities rather than generating substitutes.
+3. **Matrix and cell identity:** cells have stable identities independent of row/column coordinates. Row/column insertion, deletion, dimension changes and reshaping preserve the prior dimensions, cell identities, values and ordering in the inverse data. Undo restores them; Redo replays the same outcome without silent value reassignment or replacement identities.
+4. **Computation versus accepted source mutation:** symbolic results and matrix computations are derived results until the user explicitly accepts applying a result to the canonical source. Preview/unaccepted results do not create document-history entries. Applying an accepted result to the source is one undoable/redoable logical operation.
+5. **Atomic compound mathematical operations:** a logically single operation spanning multiple expression nodes or matrix cells is one history unit. If any required node/cell reference or precondition is invalid, reject the whole operation; do not partially apply it.
+6. **Validation and derived recomputation after replay:** after Undo/Redo, E3 validates the restored expression/matrix structure and recomputes affected derived results, layout and measurements without mutating the accepted canonical mathematical source. If restoration encounters missing or conflicting references or invalid structure, reject the whole replay without partial mutation.
+
+**Evidence classification and limits:** this is project-owner approval of E3's inverse/replay design declaration only. It does not select a CAS, mathematics package, renderer, numeric precision policy, or production technology; it does not freeze APIs/payload schemas or prove any PoC, implementation, or test execution. E3 inverse/replay evidence remains PARTIAL; G3 remains PARTIAL / IN PROGRESS. No implementation, migration, test authoring/execution, CI/APK, device, PDF/print work, or gate transition is authorized. Numeric precision/tolerance, exact AST identity granularity, solver determinism/version pinning, and draft-composition history boundaries remain subject to the Phase 2 technical evaluation and explicit later decisions.
+
