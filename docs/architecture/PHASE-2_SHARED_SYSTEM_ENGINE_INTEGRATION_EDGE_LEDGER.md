@@ -508,3 +508,12 @@ The approved edge rules require immutable operation/candidate identity; exact-ca
 **Required evidence:** atomic Commit/outbox boundary, durable receiver inbox/dedup, effect-before-ack, sender-ack-before-cursor, ordered gap recovery, independent delivery progress, restart recovery, no-recommit and terminal no-save fixtures.
 
 BLK-CH-G3-02 remains OPEN / CRITICAL. No production proof or implementation authorization is implied.
+
+
+## G3 Round 50 — approved Bundle B dual-delivery recovery edge contract (2026-12-01)
+
+**Project Owner decision: APPROVED without amendment.** The complete Round 49 dual-delivery interruption/recovery matrix is accepted as the controlling technology-neutral elaboration of Bundle B for BLK-CH-G3-02.
+
+The approved edge behavior covers atomic durable Commit/outcome/two-obligation creation; independent immutable Delivery IDs; receiver deduplication by obligation type + Delivery ID with durable effect before acknowledgement; sender acknowledgement persistence before completion and History cursor advancement; contiguous revision ordering; independent obligation recovery; restart reconciliation and live-session mutation barriers; terminal no-save Request Result only; and prohibition of document Commit during delivery retry.
+
+**Evidence status unchanged:** BLK-CH-G3-02 remains OPEN / CRITICAL until these behaviors are demonstrated by enforceable contracts and technical evidence. No technology, API/schema/storage design, implementation or test execution is authorized by this approval.
