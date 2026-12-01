@@ -1301,3 +1301,21 @@ The detailed source-route inventory, external architecture comparison, Model A/M
 **Authority clarification:** the approved DC-ADM-001 is not amended. The phrase "Document Core is the source of truth" must not be interpreted as transferring command dispatch, operation orchestration, undo/redo, history, durable commit, or engine-domain semantics into Core.
 
 **Status unchanged:** Document Core OPEN; Persistence OPEN; G3 IN PROGRESS; BLK-CH-G3-04 OPEN; CS01-L1-004 PARTIAL; Command & History implementation PHASE HOLD. No requirement status is upgraded and no G4 transition is claimed. No production code, schema/API, migration, test authoring/execution, CI/build/APK, device, PDF or print work occurred.
+
+
+---
+
+## G3 Round 12 — E1–E7 inverse/replay dependency record (2026-12-01)
+
+The G3 worksheet contains assistant-prepared E1–E7 technical drafts across all eight dimensions. They are not owner attestations or approved contracts; actual declarations remain 0/7.
+
+**Shared-system boundary impact:**
+- **Document Core:** sole final admission authority for the complete candidate state; not engine inverse/replay owner or history orchestrator.
+- **Command & History:** command lifecycle, grouping, history identity/order and undo/redo coordination; must not fabricate engine semantics.
+- **Persistence:** durable commit/revision/concurrency/recovery and reconciliation of the exact Core-admitted candidate. ACCEPTED is not proof of durable commit.
+- **Page Flow:** recomputes placement/fragments from accepted logical content; fragments are not canonical history state.
+- **PDF & Print:** render accepted canonical content and independently validate output; rendered output is not a history source.
+
+Cross-engine dependencies remain separate: engines own semantics; E6 byte identity/availability; Core admission; CH orchestration; Persistence durable commit. The five compound scenarios are integration dependencies, not authorization for API or transaction design.
+
+**Status unchanged:** G3 IN PROGRESS; BLK-CH-G3-04 OPEN; CS01-L1-004 PARTIAL; Document Core OPEN; Persistence OPEN; Command & History implementation PHASE HOLD; no G4. No owner declarations, test execution, code, schema/API, migration, CI/APK, device, PDF or print evidence is newly claimed.
