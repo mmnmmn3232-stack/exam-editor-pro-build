@@ -1158,3 +1158,18 @@ This is an evidence/research reconciliation, not a new owner decision and not an
 **Status unchanged:** Document Core OPEN; Persistence OPEN; G3 IN PROGRESS; BLK-CH-G3-04 OPEN; CS01-L1-004 PARTIAL; Command & History implementation PHASE HOLD; no G4 transition. E1–E7 owner attestations remain NOT RECEIVED (0/7).
 
 **Next action:** continue CS-01/G3 evidence work by preparing the assistant-attributed E1–E7 inverse/replay declaration drafts and completing the mutation-route dependency trace. Do not redesign the approved authority split or begin implementation/Undo/Redo design before the required Core closure, owner acceptance and audit gates.
+
+
+---
+
+## Continuity checkpoint — G3 Round 12 (2026-12-01)
+
+**Completed:** prepared seven assistant-attributed E1–E7 inverse/replay technical drafts in the G3 worksheet, reconciled against the eight-dimension checklist, Seven-Engine Register and existing acceptance definitions. Added cross-engine compound-boundary recommendations, including shared-asset retention across multiple consumers.
+
+**Integrity boundary:** These are technical recommendations only, not engine-owner declarations or approved contracts. Actual owner attestations remain 0/7. No owner identity or authority was inferred.
+
+**Technical summary:** E1 page-space geometry; E2 logical text source/structure; E3 AST/matrix topology; E4 construction graph/constraints/dependencies; E5 accepted chemistry source/decisions; E6 stable AssetId/byte retention (not consumer semantic inverse); E7 logical question hierarchy/order/marks/content/media. Derived views/fragments are recomputed.
+
+**Next step:** complete mutation-route inventory and reconcile each route with Core admission, Persistence durable commit/reconciliation and E6 asset retention.
+
+**Gate/status:** G3 IN PROGRESS; BLK-CH-G3-04 OPEN; CS01-L1-004 PARTIAL; Document Core OPEN; Persistence OPEN; Command & History implementation PHASE HOLD; no G4. No API/payload design, schema, migration, production code, tests, CI/APK, device, PDF or print work occurred. No owner-attestation count is upgraded.
