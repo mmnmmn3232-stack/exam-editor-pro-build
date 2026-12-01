@@ -827,3 +827,34 @@ The seven required planning fields are recorded for each material package: autho
 - **G0 status:** **PARTIAL**. The bounded source/contract/test inventory must be reconciled against the adopted commit before G0 closure. All CS01-L1/L2/L3 requirement statuses remain **Unverified**. CI success and phone testing do not prove Command & History behavior or PDF/print acceptance.
 - **Next authorized action:** complete G0 reconciliation against `ca6cf736...` only. G1 remains unauthorized until G0 exit criteria are met. PHASE HOLD and all no-implementation constraints remain unchanged.
 - **Detailed record:** see [PHASE-2_COMMAND_HISTORY_AUDIT_EXECUTION_PLAN.md](PHASE-2_COMMAND_HISTORY_AUDIT_EXECUTION_PLAN.md), section “G0 — Authoritative baseline correction”.
+
+
+---
+
+#### CS-01 — G0 Round 2 baseline reconciliation (2026-12-01)
+
+**Status: G0 PARTIAL — no gate closure or requirement-status upgrade.**
+
+The authoritative code baseline remains `ca6cf736925e4960113492889c98c0a2c6743a3f`. Its recursive Git tree was re-read at that exact commit: 84 entries, 63 blobs, `truncated=false`. The earlier `d5ab816...` inventory remains historical and is not reused as current evidence.
+
+**Requirement-source correction**
+- The product requirement source in this baseline is root `REQUIREMENTS_SPEC_v1.2.md`, blob `f2111fc2f8999d3a4c9b521140ccbfb56772cc9e`; the former plan path `docs/requirements/REQUIREMENTS_SPEC.md` was incorrect and is superseded.
+- REQ-PDF-005 is marked APPROVED and requires centralized Undo/Redo for editing operations while preserving document integrity and consistency.
+- The requirements acceptance table names accurate Undo/Redo restoration; OPEN-011 retains history/retention limits as an open issue.
+- This requirement does not itself define the eight CS-01 contract families or prove implementation.
+
+**Contract/source/test reconciliation**
+- The eight CS-01 contract families remain those in §6.1: command lifecycle, mutation authority, result/error model, history entry, undo/redo transition, grouping/atomicity, history lifetime, and stale-state/concurrency if applicable.
+- No separate versioned Command & History API/behavior contract file was identified in the complete baseline tree. Embedded definitions remain Unverified.
+- Nine test files exist at the baseline. Assertion-level screening did not identify command/history/undo/redo acceptance assertions. Tests were inspected, not executed.
+- Nine candidate source files and their baseline blob SHAs, plus the full nine-file test inventory and blob SHAs, are recorded in the live execution plan under “G0 — Round 2 baseline reconciliation”.
+
+**Evidence added to the live plan:** CH-G0-E06 through CH-G0-E10 (complete tree; v1.2 requirement; CS-01 contract/path inventory; candidate source inventory; test inventory/assertion screening).
+
+**Open G0 blockers/unknowns:** embedded contract content; actual implementation location/semantics; dedicated acceptance coverage; and the owner decisions governing history lifetime, mutation authority, non-reversible operations, compound failure, redo branching, resource limits, document switching, and stale state. These remain Unverified/Open and are not relabeled Missing.
+
+**Requirement statuses:** CS01-L1-001…005, CS01-L2-001…005, and CS01-L3-001…002 remain **Unverified**. PHASE HOLD remains unchanged.
+
+**Next authorized action:** one final G0-only cross-check of the eight contract families against the baseline-bound source/design records. G1 route discovery remains unauthorized until the explicit G0 exit checklist is passed.
+
+Detailed evidence and blob identifiers: [PHASE-2_COMMAND_HISTORY_AUDIT_EXECUTION_PLAN.md](PHASE-2_COMMAND_HISTORY_AUDIT_EXECUTION_PLAN.md), “G0 — Round 2 baseline reconciliation”.
