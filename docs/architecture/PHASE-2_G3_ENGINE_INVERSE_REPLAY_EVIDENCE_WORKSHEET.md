@@ -167,3 +167,29 @@ The supplements are explicitly limited to CS01-L1-004 inverse/replay semantics a
 **Correct next action:** continue within CS-01 / G3 by preparing and reconciling the seven technical declaration drafts against the existing worksheet, engine audit, acceptance definitions and five compound scenarios. Keep the owner-attestation column separate. Do not ask the project owner to repeat technical research; request a named domain attestation only if a material fact cannot be established from repository evidence or the project owner must explicitly ratify a proposed boundary.
 
 **Five-system route and hold:** unchanged. This remains CS-01 G3 evidence/dependency work; E1–E7 remain domain inputs, not additional shared systems. Document Core and Persistence remain OPEN; Command & History production implementation and Undo/Redo acceptance remain PHASE HOLD. No API/schema, migration, production implementation, test execution, CI/APK, device, PDF or print work is authorized or claimed.
+
+
+---
+
+## G3 Round 11 — Document Core / Command & History authority research and source-route reconciliation (2026-12-01)
+
+**Purpose:** Resolve whether "Document Core is the source of truth / main document" means it should own command dispatch and history, or whether its authority is canonical state and final admission while Command & History remains a separate coordinator.
+
+**Repository baseline:** `phase-2-engine-map` at `29311e28fbbdd30e290f4af238e7c57d1f2fc191`; 139 tree entries. Static production-source inspection covered all 19 `lib/**/*.dart` files. Detailed route evidence and external reference comparison are recorded in the Command & History Execution Plan, G3 Round 11.
+
+**Verified distinction:**
+- Document Core is the sole authority for canonical document truth, document-wide invariants, and final candidate ACCEPTED/REJECTED admission.
+- Command & History owns command lifecycle orchestration, history identity/order/grouping, and undo/redo coordination.
+- E1–E7 retain domain semantics, validation, and their semantic inverse/replay declarations.
+- Persistence owns durable commit/revision/concurrency/recovery and must verify the exact Core-admitted candidate.
+- Therefore Core is not a passive validator, but neither is it the command dispatcher/history manager.
+
+**Source-route findings:** new document creation, editor save, legacy import and backup restore currently reach `ExamDatabase.save` through separate routes; `ExamDatabase.save` accepts a raw `ExamDocument` and uses replace-style insertion without a Core admission receipt/revision check. Embedded-project PDF restoration and generic PDF import use the editor save path. The current production source does not demonstrate the target single Core admission boundary or a shared command/history lifecycle.
+
+**External research reviewed:** Microsoft DDD Aggregate Root; Microsoft command/application-layer guidance; ProseMirror Guide; Slate History; Apple UndoManager; Martin Fowler CQRS; Microsoft Azure Event Sourcing; Redux Undo History. Primary URLs and the applicability/limits of each reference are recorded in the execution plan's Round 11. These sources corroborate separation of domain consistency, command handling, document transactions and history; none overrides the project's approved decision.
+
+**Adjudication:** The only interpretation consistent with the owner-approved DC-ADM-001 and the Core implementation-definition matrix is: Core owns canonical document authority and final admission; Command & History owns command lifecycle/history orchestration; producers cannot self-certify or persist accepted state without Core admission. Do not reinterpret Core as the owner of all commands/history.
+
+**Engine declaration status:** unchanged — actual E1–E7 owner declarations NOT RECEIVED (0/7). This round does not manufacture engine-owner attestations or close any inverse/replay dimension. The worksheet remains an evidence collection instrument.
+
+**Gate status:** G3 IN PROGRESS; BLK-CH-G3-04 OPEN; CS01-L1-004 PARTIAL; Document Core and Persistence OPEN; Command & History PHASE HOLD; no G4 transition. No API/schema/payload design, implementation, migration, test authoring/execution, CI/APK, device, PDF or print work was performed or authorized.
