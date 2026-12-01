@@ -1558,3 +1558,30 @@ The Project Owner has approved the following repository and branch architecture 
 **Authority and implementation boundary:** these eight decisions are approved and must not be reopened as proposals. This record does not itself create branches, configure branch protection, authorize merges, or activate parallel development. Those operational steps remain on hold until the synchronization protocol is designed, approved, and documented.
 
 **Next required artifact:** an executable synchronization protocol defining branch roles, change-flow directions, synchronization triggers/cadence, PR and required-check rules, conflict resolution and ownership, integration feedback routing, divergence limits, and recovery/escalation procedures.
+
+
+## G3 Round 26 — post-approval evidence adjudication and accountability correction (2026-12-01)
+
+The Project Owner's Round 25 approval resolves the five consolidated design/policy packages only. This review checked the live issue records and the controlling DAC, shared-system, engine and inverse/replay records; it does not promote implementation or runtime evidence.
+
+### Live intake interpretation
+
+- Issues #5–#11 remain OPEN with one integration-account supplemental request comment each; no human engine-owner response is recorded.
+- Issues #17–#20 remain OPEN with zero comments.
+- The Command & History worksheet Round 10 records the existing delegation for assistant technical discovery/recommendations and explicitly corrects the mistaken prerequisite to identify seven separate human delegates. Therefore, **0/7 human attestations is an intake status, not a prerequisite to continue technical analysis**. The seven assistant-prepared drafts in worksheet §§12.1–12.7 remain drafts, not owner attestations or approved contracts. Reconcile them against the approved engine specifications and acceptance definitions; request Project Owner decisions only where a genuine product/architecture choice remains.
+
+### Blocker evidence disposition
+
+| Blocker | Current adjudication | Why it remains open |
+|---|---|---|
+| BLK-CH-G3-01 | OPEN / CRITICAL | Approved Operation ID reconciliation direction exists; authoritative durable lookup, commit proof and post-crash outcome contract remain unspecified/unverified. |
+| BLK-CH-G3-02 | OPEN / CRITICAL | Owner policy for durable History intent/publication/recovery is approved; durable mechanism, outbox separation, receiver acknowledgement, deduplication and restart-recovery proof remain absent. |
+| BLK-CH-G3-03 | OPEN | DAC-DC-001 specifies the conceptual exact-candidate receipt and fingerprint/revision binding; concrete enforceable Core/Persistence hand-off remains open and absent from current raw-save source. |
+| BLK-CH-G3-04 | OPEN | E6 specification is approved/closed at specification level, but production AssetId/registry/lifecycle is not implemented; E1–E7 inverse/replay drafts need crosswalk and resolution of open semantic points. Human attestations are not treated as a seven-person dependency. |
+| BLK-CH-G3-05 | OPEN / CRITICAL | Identity rules are approved; issuer/uniqueness, duplicate-delivery, confirmed-noncommit retry, revision-conflict reload/rebase and later-writer reconciliation remain open. |
+
+### Gate and authority status
+
+G3 remains PARTIAL / IN PROGRESS — NOT MET. No formal requirement is upgraded to Present/Verified. Document Core and Persistence remain OPEN; Command & History remains PHASE HOLD; G4/G6 remain NOT STARTED. No API/payload freeze, schema/migration, production code, test authoring/execution, CI/APK, device, PDF or print work is authorized or claimed.
+
+**Next bounded action:** produce the technology-neutral state-transition/reconciliation matrix for BLK-CH-G3-01 and BLK-CH-G3-05 together, based strictly on the Round 25-approved identity rules and the existing DAC/Persistence contracts. Do not create additional owner issues or reopen the approved design packages.
