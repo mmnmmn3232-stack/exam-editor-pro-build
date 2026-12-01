@@ -3199,3 +3199,20 @@ Approval confirms the policy/contract direction for E6 asset identity, integrity
 6. **History interaction:** prove cursor and mutation barriers for each unresolved/committed/pending state, including later DocumentRevision and restart.
 
 **Review focus:** approve or amend this transition model as one combined -01/-03/-05 contract proposal. Approval would settle the state-machine design direction only. All three blockers remain OPEN until the listed enforceable contracts and evidence are accepted. No API field names, wire payloads, database schema, storage mechanism, code or tests are defined or authorized.
+
+## G3 Round 48 — Project Owner approval of combined -01/-03/-05 transition model (2026-12-01)
+
+**Decision: APPROVED.** The Project Owner approves the complete technology-neutral transition model in Round 47 as the controlling combined contract direction for BLK-CH-G3-01, BLK-CH-G3-03 and BLK-CH-G3-05, without amendment.
+
+The approved model includes:
+- Distinct Operation ID, immutable Candidate ID, canonical content fingerprint/context and Persistence-owned DocumentRevision.
+- Core as the sole candidate-admission authority and Persistence as the sole durable operation-outcome authority.
+- Exact-candidate admission receipt binding to operation correlation, fingerprint/canonicalization context and expected base revision, with commit-time verification and no bypass/substitution.
+- Explicit handling of BLOCKED, REJECTED, COMMITTED, definitive NOT_COMMITTED, REVISION_CONFLICT and COMMIT_INDETERMINATE.
+- Authoritative reconciliation by Operation ID; no blind retry, compensation or final claim while outcome is indeterminate.
+- New Operation ID/Candidate ID and fresh Core admission after candidate/base/rebase context changes.
+- Bundle B delivery and History consequences, including no re-Commit on delivery retry and live-session mutation/Undo/Redo barriers.
+
+**Disposition:** owner approval closes the policy/design-review question for the combined transition model only. BLK-CH-G3-01/-03/-05 remain OPEN pending enforceable Core/Persistence contracts and the proof obligations in Round 47. This approval does not establish ID issuer uniqueness, receipt authenticity/binding enforcement, commit linearization, lookup completeness, crash recovery, no-duplicate effects or History cursor correctness.
+
+No API/payload/schema/storage freeze, implementation, migration, test authoring/execution, CI/APK, device, PDF or print work is authorized.
