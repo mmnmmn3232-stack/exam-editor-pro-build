@@ -423,7 +423,7 @@ This document is sufficient for execution planning only when:
 - later acceptance evidence is concrete and provenance-bound;
 - unresolved decisions have named owners and resolution gates;
 - no authored, executed, device, PDF or print evidence is conflated;
-- the shared-system register and project handoff are updated and re-read.
+- this standalone document is internally complete and its own status/limitations are explicit; a short navigation pointer may be recorded in the project handoff without embedding this document in the shared-system register.
 
 **Target disposition:** `AUDIT SUFFICIENT FOR EXECUTION PLANNING — STOP EXPANDING THE FOUR SHARED-SYSTEM DEFINITION AUDIT` once the cross-document verification is complete.
 
@@ -455,4 +455,4 @@ Where a source document contains an older or provisional statement, use its late
 
 **No closure claim:** none of the four shared systems is technically closed; L1/L2 gaps and L3 scope limitations remain as stated.
 
-**Next controlled action:** verify this matrix against the current shared-system register, update that register and the project handoff with the new four-system planning artifact, then re-read all changed files. Only after that cross-document consistency check should the first bounded system audit be selected under the documented dependency order.
+**Next controlled action:** use this standalone matrix as the planning basis for selecting the first bounded system audit under the documented dependency order. The shared-system register remains a separate source/audit record and is not expanded by embedding this matrix.
