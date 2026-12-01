@@ -1264,3 +1264,19 @@ The five G3 blockers remain unresolved; E1–E7 owner declarations remain 0/7. T
 **Blocker disposition:** no current production capability resolves BLK-CH-G3-01/-02/-05; all remain OPEN / CRITICAL. BLK-CH-G3-03/-04 remain OPEN; G3 PARTIAL / IN PROGRESS; CS01-L1-004 PARTIAL; CS01-L1-005 BLOCKED; Document Core/Persistence OPEN; Command & History implementation PHASE HOLD; no G4.
 
 **Next action:** reconcile all five G3 blockers against the formal G3 exit conditions and the owner-request register; determine whether any bounded audit item can close independently or whether the critical cross-owner contracts keep G3 blocked. Do not design or implement a substitute recovery mechanism.
+
+---
+
+## Continuity checkpoint — G3 Round 20 (2026-12-01)
+
+**Completed:** reconciled G3's formal exit condition, CS01 L1 dispositions, all five blockers, nine overall closure conditions, and current GitHub owner-evidence intake.
+
+**Finding:** G2 is closed only for L1 ownership/architecture. CS01-L1-001/-003 are defined at minimum architecture level; -002 is partial/blocked; -004 is partial/blocked; -005 is blocked. The G3 exit condition fails because unresolved commit/history/retry ambiguity still affects state integrity and implementation sequencing. G6 is not ready.
+
+**Live intake:** #5–#11 open/unassigned with assistant-authored supplemental requests only; #14 open with no comments; #16 open with assistant-authored routing request only; #17–#20 open with no comments. No owner declarations, named delegates, assignees, due dates or accepted resolutions. E1–E7 remains 0/7.
+
+**Administrative note:** frozen Core OER Round 8 says PREPARED — NOT ISSUED for all 13 requests, while current live issue artifacts exist for #5–#11, #14 and #16. Retain as a traceability mismatch only; do not reopen the completed Core audit-definition sequence.
+
+**Disposition:** G3 PARTIAL / IN PROGRESS; BLK-CH-G3-01/-02/-05 OPEN / CRITICAL; BLK-CH-G3-03/-04 OPEN; CS01-L1-004 PARTIAL; CS01-L1-005 BLOCKED; Document Core/Persistence OPEN; Command & History PHASE HOLD; no G4/G6.
+
+**Next action:** continue bounded engine inverse/replay acceptance crosswalk work independent of shared command payload and commit-recovery design; recheck owner intake when new evidence appears. No further owner requests or implementation mechanisms are authorized by this round.
