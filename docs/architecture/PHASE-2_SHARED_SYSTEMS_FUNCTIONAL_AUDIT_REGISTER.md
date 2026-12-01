@@ -1683,3 +1683,11 @@ Same-ID duplicate delivery; same-ID/different-candidate rejection; receipt misma
 - Concrete Persistence transaction/linearization proof, to be established by the implementation design and bounded feasibility evidence without assuming SQLite semantics.
 
 **Disposition:** BLK-CH-G3-01/-03/-05 remain OPEN / CRITICAL pending closure of the technical items and feasibility evidence. No production source or tests changed/run. Bundle B and C remain queued behind this admission/commit contract.
+
+## G3 Round 40 — Bundle A decision recorded; Bundle B authorized for contract discovery (2026-12-01)
+
+**Project Owner decision: APPROVED — both rules together.** Retryable `NOT_COMMITTED` is non-final, queryable and retryable with the same Operation ID and Candidate ID while the approved candidate/receipt/context remain valid; no final result acknowledgement is sent while retry remains available. Final no-save outcomes, including Core rejection and revision conflict, are recorded and delivered through Request Result Delivery only, with no History Publication. `BLOCKED` remains non-final; `COMMIT_INDETERMINATE` requires authoritative reconciliation and forbids blind retry.
+
+**Status:** this resolves the outstanding Bundle A owner-policy question. It does not establish the required technical contracts or feasibility evidence. BLK-CH-G3-01/-03/-05 remain OPEN pending operation-ledger completeness/recovery/retention, exact receipt enforcement, Persistence atomicity/linearization proof and bounded feasibility evidence. BLK-CH-G3-02 remains OPEN for Bundle B. BLK-CH-G3-04 remains OPEN for Bundle C. G3 remains PARTIAL / IN PROGRESS — NOT MET; Document Core/Persistence remain OPEN; Command & History remains PHASE HOLD. No requirement is upgraded to Present/Verified.
+
+**Sequencing decision:** Bundle A's owner-policy decision is settled. Proceed to Bundle B contract discovery without reopening Round 37, E1–E7, or Round 40. Production implementation, schema/migration, API freeze, test execution and CI/APK work remain outside this audit authorization.
