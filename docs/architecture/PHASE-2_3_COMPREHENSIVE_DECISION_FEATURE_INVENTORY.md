@@ -2386,3 +2386,81 @@ Progress measures source coverage and reconciliation only; it does not represent
 `██████████████░░░░░░░` 70%
 
 Progress measures source coverage and reconciliation only; it does not represent implementation completion, technical closure, level completion, Phase 2 closure or Issue #22 handset acceptance.
+
+
+## 13.37 R0/R1/R2 — Three-level/cross-boundary R0–R7 audit and five-system carry-forward traceability, batch 21 (2026-12-02)
+
+### Newly verified specialist source references
+
+| Source ID | Repository / ref | File | Blob SHA | Authority and evidence boundary |
+|---|---|---|---|---|
+| SRC-NEW-062 | Build / phase-2-engine-map | `docs/architecture/PHASE-2_THREE_LEVEL_AND_CROSS_BOUNDARY_AUDIT_PLAN.md` | `b7294095242d3f1277d01819a508135091b15fd6` | Full R0–R7 audit/planning plan; final R7B disposition COMPLETE — PASS WITH NAMED RESERVATIONS; eight outputs indexed; 36 stable allocation IDs across 12 owners; no implementation authorization |
+| SRC-NEW-063 | Build / phase-2-engine-map | `docs/architecture/PHASE-2_FIVE_SHARED_SYSTEMS_ARCHITECTURE_RECONCILIATION.md` | `0354b730e442b56075f0b21278830640ce0f3e8a` | Three-round five-system architecture reconciliation COMPLETE 3/3; CF-01…CF-12 carry-forward; no technical closure implied |
+| SRC-NEW-064 | Build / phase-2-engine-map | `docs/architecture/PHASE-2_SHARED_SYSTEM_ENGINE_INTEGRATION_EDGE_LEDGER.md` | `e7564922567901170b08726b17c6cd1d90164941` | Detailed edge families, R4A–R4C adjudication, historical-edge supersession and evidence limitations; specialist traceability source |
+| SRC-NEW-065 | Build / phase-2-engine-map | `docs/architecture/PHASE-2_THREE_LEVEL_AND_CROSS_BOUNDARY_AUDIT.md` | `9915e62478e1c4b8076146f920da4c6851e935a5` | Working audit record contains the opening Round 1 baseline; it is not the full R0–R7 completion artifact. SRC-NEW-062 is the final plan/adjudication authority. |
+
+### R0–R7 audit outcome and boundary
+
+1. The full R0–R7 work is recorded in SRC-NEW-062 §§27–35, not solely in the shorter Round 1 working record SRC-NEW-065.
+2. R5A records eleven named gap families: GAP-DC-01, GAP-CH-01, GAP-PER-01, GAP-PF-01, GAP-OUT-01, GAP-MD-01, GAP-E7-01, GAP-E6-MAN-01, GAP-PF-E6-01, GAP-RET-01 and GAP-L3-EVID-01. Their owners, current states and later gates are explicit; none is silently closed.
+3. R5B confirms three non-equivalent taxonomies: Engine Functional Maturity — Method D; Shared-System Engineering Readiness; and Legacy Checkpoint L1/L2. No taxonomy merge or level move is authorized by the inventory crosswalk.
+4. R5C preserves the evidence-state progression: specified → authored → executed → CI-verified → device/output-verified → owner-accepted. No later state may be inferred from an earlier one.
+5. R5D classifies prerequisite severity and pre-implementation decisions separately from later L3 proof obligations.
+6. R6A–R6C define safe owner-local parallel planning and non-parallelizable boundaries. Core admission precedes Persistence commit; CH production integration remains held behind Core closure and separate authorization; cross-store restore and snapshot-bound output retain their owner gates.
+7. R7A indexes eight required audit outputs, and R7B verifies the seven success conditions. The audit/planning deliverable is COMPLETE — PASS WITH NAMED RESERVATIONS. This is not technical closure, production acceptance, implementation authorization or permission to begin the inventory's own L1/L2/L3 allocation.
+8. The plan's 36 ALLOC-* records are pre-existing source outputs. They are retained as evidence and are not copied into, or reassigned to, the legacy/current inventory crosswalk at this stage.
+
+### Five-system CF-01…CF-12 crosswalk
+
+| Carry-forward ID | Existing inventory coverage | Remaining source/decision disposition |
+|---|---|---|
+| CF-01 — Core closure and candidate admission proof | INV-NEW-033…039/045/114; GAP-DC-01 | MATCH: ownership, admission baseline and open evidence gates are recorded. Core remains OPEN / NOT CLOSED. |
+| CF-02 — producer-route mediation and no Persistence bypass | INV-NEW-033/037/038/040/041; GAP-CH-01 | PARTIAL: authority boundaries and CH hold are recorded; complete route/no-bypass proof remains open. |
+| CF-03 — exact candidate, fingerprint, receipt, CAS/read-back/recovery | INV-NEW-034/036/042; GAP-DC-01/GAP-PER-01 | PARTIAL: approved design baseline exists; executable admission and Persistence proof remains absent. |
+| CF-04 — CH lifecycle, History publication/recovery and inverse/replay | INV-NEW-008/009/040/041/115…117; GAP-CH-01 | MATCH at policy/specification level; production implementation remains PHASE HOLD and engine declarations remain outstanding. |
+| CF-05 — Persistence conformance, revision/CAS, backup/restore/recovery | INV-NEW-007/036/042/048/051/054; GAP-PER-01 | PARTIAL: owner boundary and contracts recorded; production conformance NOT ESTABLISHED. |
+| CF-06 — Page Flow integration, conditional inputs and acceptance | INV-NEW-011/043/062/110; GAP-PF-01/GAP-PF-E6-01 | PARTIAL: derived ownership and known limitations recorded; PF-CF-01…09 remain open and PF-E6 conditional/provisional. |
+| CF-07 — PDF snapshot binding, projections, assets, renderer and print acceptance | INV-NEW-012/044/056/102…113; GAP-OUT-01 | PARTIAL: target architecture and current raster gap recorded; PDF & Print remains NOT READY / NOT ACCEPTED. |
+| CF-08 — E6 cross-store lifecycle, compensation and crash recovery | INV-NEW-046…056/107; GAP-E6-MAN-01 | PARTIAL: E6 identity/import/delete/trash/backup contracts recorded; manifest/envelope interface and end-to-end cross-store recovery remain open. |
+| CF-09 — import/restore/copy/remap routes and admission | INV-NEW-036/048/051/060/128; GAP-DC-01/GAP-E6-MAN-01 | PARTIAL: no-bypass/admission principle recorded; route-specific identity remap and cross-store recovery proof remain open. |
+| CF-10 — whole-document retention/purge | INV-NEW-010/023; GAP-RET-01 | OPEN: Project Owner decision remains required. E6's 30-day asset trash is not a document retention policy. |
+| CF-11 — output formats, quality/resource limits and acceptance baseline | INV-NEW-012/044/073/074/112; GAP-OUT-01 | PARTIAL: stable snapshot and independent output target recorded; supported-format matrix, measurable limits and physical output acceptance remain open. |
+| CF-12 — convert approved architecture into future contracts/OERs/implementation sequence | INV-NEW-005/031/032/114/117; GAP-MD-01/GAP-L3-EVID-01 | MATCH as a planning obligation only; contracts/OER issuance/implementation are not authorized by the audit closure. |
+
+### Adversarial consistency findings
+
+1. **No new ownerless dependency:** R5A/R7B confirms named owners and gates for all listed gap families. This does not close their technical status.
+2. **No extra engine/system:** the existing five shared systems and seven engines remain the architecture. Backup/Restore is a workflow with split ownership, not a sixth system.
+3. **Method D is not yet fully ratified across all project documents:** it is accepted for E1–E7, but formal cross-document consistency remains a Project Owner gate. Shared-system readiness and Legacy Checkpoint L1/L2 remain separate.
+4. **Whole-document retention/purge remains open:** it must not be conflated with E6's 30-day asset trash.
+5. **Audit completion does not authorize execution:** R0–R7 closes the documentation-only planning audit with named reservations; it does not close any engine/shared system technically, issue OERs, freeze interfaces, or open Phase 3.
+6. **No inventory-level allocation has been performed:** the existing 36 ALLOC-* records are treated as source evidence only. This workstream is still restricted to source inventory and conflict reconciliation.
+
+### Batch 21 reconciliation findings
+
+- Added the full R0–R7 audit plan as a controlling source and distinguished it from the shorter Round 1 working record.
+- Mapped all twelve CF carry-forwards to the existing inventory without creating duplicate feature IDs.
+- Linked all eleven R5A gap families to their accountable inventory/source records and preserved their open status.
+- Confirmed that the current three-level audit has named reservations and is a documentation-only planning closure, not technical or production closure.
+- Remaining: inspect any remaining specialist source registers and current four-phase/closure precedence; perform final ID/semantic duplicate, status, supersession and source-omission checks across all 296 inventory records.
+
+### Progress after batch 21
+
+- Three-level/cross-boundary audit source coverage: R0–R7 final artifact verified; eight outputs and 36 stable allocation IDs recorded as source evidence only.
+- Five-system CF-01…CF-12 crosswalk: complete at inventory-traceability level; technical carry-forwards remain open as stated.
+- The existing Method D and shared-system readiness allocations have not been modified or redistributed.
+- Final adversarial source audit and controlled conflict/supersession register remain in progress.
+
+**R1 progress: 98% — IN PROGRESS.**  
+`███████████████████░` 98%
+
+**R2 progress: 97% — IN PROGRESS.**  
+`███████████████████░` 97%
+
+**R0 progress: 70% — IN PROGRESS.**  
+`██████████████░░░░░░` 70%
+
+**Overall inventory progress: 70% — IN PROGRESS.**  
+`██████████████░░░░░░░` 70%
+
+Progress measures source coverage and reconciliation only; it does not represent implementation completion, technical closure, level completion, Phase 2 closure or Issue #22 handset acceptance.
