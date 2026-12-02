@@ -32,7 +32,7 @@ The plan's mandatory entry condition is completion of the bounded audits for Pag
 | R0 | Entry gate, source baseline, scope and method setup | COMPLETE | Entry gate passed. Detailed cross-level and cross-boundary inspection has not yet been adjudicated. |
 | R1 | Source inventory and traceability baseline across all 12 architectural owners | COMPLETE | 12/12 owner domains located; E6's standalone filename discrepancy was reconciled to the controlling owner-approved decision in Engine Map Research §46. |
 | R2 | Vertical L1/L2/L3 placement audit | COMPLETE — PASS WITH TRACEABILITY RESERVATIONS | Domain-qualified allocation matrix covers all 12 owners; no confirmed misplacement requiring a level move. E7 cross-document Method D ratification remains a project-level carry-forward. |
-| R3 | Horizontal ownership and authority audit | IN PROGRESS | R3A–R3C completed; E5/E7 misattribution corrected against approved references; Backup/Restore package-orchestration owner boundary remains unresolved. |
+| R3 | Horizontal ownership and authority audit | COMPLETE — PASS WITH DOCUMENTED BOUNDARIES | R3A–R3C plus owner-approved R3D completed; E5/E7 misattribution corrected; Persistence/Command & History/Document Core responsibilities for the backup container and workflow are assigned, with E6 asset authority preserved. Remaining interface and proof obligations carry into R4/R5; no contract or implementation was created. |
 | R4 | Cross-system / cross-engine edges, dependency direction and cycle audit | NOT STARTED | — |
 | R5 | Gaps, conflicts, omissions, leakage and deferred L3 evidence audit | NOT STARTED | — |
 | R6 | Parallelization, prerequisites and level-transition gates | NOT STARTED | — |
@@ -804,3 +804,62 @@ The edge-by-edge audit confirms the architecture's main ownership boundaries are
 
 R3 remains OPEN solely because OWN-BR-01 (Backup/Restore archive/container format and package orchestration owner) is unresolved. No contract, API, schema or implementation was created.
 
+
+
+## 23. R3D — Project-owner decision on Backup/Restore package and container ownership (2026-12-02)
+
+**Disposition: COMPLETE — OWNER DECISION APPROVED; R3 HORIZONTAL OWNERSHIP AUDIT CLOSED.**
+
+The project owner explicitly approved the proposed three-shared-system allocation. This resolves OWN-BR-01 without creating a sixth shared system, transferring asset ownership, or merging the participating authorities.
+
+### 23.1 Approved ownership allocation
+
+| Responsibility | Accountable owner | Boundary |
+|---|---|---|
+| Outer backup/restore container format, its technical version, physical archive serialization/assembly, extraction and package-level technical integrity | **Persistence** | Owns the technical container and package assembly only. It does not own document/engine semantics, Core admission, command meaning, or AssetId/asset lifecycle. |
+| Backup/restore operation lifecycle, initiation, coordination, sequencing and operation status/history | **Command & History** | Coordinates the workflow. It does not own the archive format, package assembly, durable document commit or semantic admission. |
+| Reconstructed document candidate validation and final admission/rejection, including document graph/reference closure | **Document Core** | Sole final admission authority. It does not own the outer archive format or durable storage mechanism. |
+| Asset-specific manifest content, AssetId identity, asset metadata/bytes/variants/integrity/references and asset lifecycle | **E6 — unchanged existing owner** | Supplies and validates the asset-domain contribution. This decision does not move E6's asset authority to Persistence. |
+
+### 23.2 Manifest and package boundary — mandatory distinction
+
+The approved allocation distinguishes:
+- **Outer container/envelope format and package assembly:** Persistence.
+- **Asset-domain manifest entries and their meaning:** E6.
+- **Canonical document meaning, identity and reference-graph admission:** Document Core.
+- **Operation sequencing and lifecycle:** Command & History.
+
+The E6 accepted contract's versioned asset manifest, managed original bytes, asset metadata and integrity requirements remain intact. This decision does not reassign E6's asset manifest semantics or lifecycle. The exact future representation and interface between the outer package envelope and owner-specific manifest contributions remain a later contract/design obligation; no schema, API, manifest format, interface or contract is created or frozen in this audit round.
+
+### 23.3 Backup/Restore workflow boundary
+
+Backup/Restore remains a cross-owner workflow, not a sixth shared system:
+1. Command & History coordinates the requested operation and its lifecycle.
+2. Persistence assembles or reads the technical outer container and handles durable package storage/technical recovery.
+3. E6 contributes and validates asset-domain records and bytes while retaining AssetId and lifecycle authority.
+4. Document Core validates and admits the reconstructed canonical document candidate before it can become accepted state.
+5. Persistence commits only the exact Core-admitted candidate; Command & History reconciles the operation outcome and its history/publication obligations.
+
+This is an authority allocation, not a frozen call graph, transaction protocol, or implementation sequence. Consistent snapshot acquisition, staging/promotion, cross-store compensation, crash/indeterminate recovery and restore atomicity remain technical obligations for later authorized specification and proof.
+
+### 23.4 Findings and controls
+
+| Finding ID | Final disposition | Evidence / follow-up |
+|---|---|---|
+| OWN-BR-01 | **RESOLVED BY EXPLICIT PROJECT-OWNER DECISION** | Persistence owns the outer technical container and package assembly; Command & History owns workflow coordination; Document Core owns candidate admission; E6 retains asset-domain manifest/metadata/bytes/lifecycle. |
+| OWN-DOC-01 | **CORRECTED BY APPROVED REFERENCE** | E5 owns chemistry semantics; E7 owns exam/question semantics; correction recorded in R3C. |
+| OWN-PF-01 | **NO ACTIVE CONFLICT** | Historical Page Flow identity prompt remains superseded by controlling Core/Page Flow ownership decisions. |
+| OWN-PF-E6 | **OWNER SPLIT CLEAR; INTERFACE CONDITIONAL** | E6 remains resource owner; exact Page Flow hand-off remains for R4/R5, not an ownership gap. |
+| E6 manifest boundary | **OWNER SPLIT CLARIFIED; INTERFACE OPEN** | Preserve E6's accepted asset manifest semantics; distinguish them from Persistence's outer container envelope. Resolve exact technical representation only in a separately authorized later contract/design phase. |
+
+### 23.5 R3 final conclusion
+
+- All twelve owner domains have an identified accountable owner for the reviewed horizontal responsibilities.
+- No unapproved ownership overlap or ownerless critical Backup/Restore package responsibility remains in R3 scope.
+- Persistence does not acquire semantic authority or E6 asset identity/lifecycle.
+- Command & History remains the workflow coordinator, not package-format owner.
+- Document Core remains the sole final admission authority.
+- E6's accepted asset contract remains preserved.
+- No API, schema, interface, contract, OER, code, test, CI, build, migration, production change or technical acceptance was created or authorized.
+
+**R3 result: COMPLETE — PASS WITH DOCUMENTED INTERFACE / EVIDENCE CARRY-FORWARDS.** R4 may now begin with edge-by-edge dependency direction, cycle detection and cross-boundary prerequisites. R3 closure is an ownership-audit result only; it does not close any system technically or authorize implementation.
