@@ -1715,3 +1715,29 @@ G3 is not started by this record. Any continuation requires a separate explicit 
 **G2-C1 cumulative status:** 1 of 10 findings reconciled. No G2 closure decision is made by this individual round. G2 remains `ASSESSMENT COMPLETE / EXIT CRITERION NOT MET / NOT CLOSED` pending the remaining reconciliations and final exit check.
 
 **Change boundary:** Documentation-only audit record. No application code, database, schema, assets, tests, CI, builds, APK workflows or device operations were changed or executed.
+
+### 19.12 G2-C1 Exit Reconciliation — Round 2: Page identity ownership (G2-O02)
+
+**Scope:** Reconcile G2-O02 only: whether the absence of a stable Page ID in the inspected production model leaves page-identity ownership unresolved, or is an implementation/identity-migration evidence gap under an already-defined owner boundary.
+
+**Authoritative evidence reviewed:**
+- `DOCUMENT_IDENTITY_AND_RELATIONSHIP_CONTRACT_PROPOSAL.md` §1: the normalized ownership map assigns Document/Page identity and Page order to Document Core; E1 owns page-space/placement/interaction; Page Flow owns pagination/reflow and page-bound fragments.
+- The same document §3: Page identity is independent of page order and survives reorder/reflow unless the Page itself is deleted/recreated.
+- The same document §4: Core owns Page stable identity, membership, uniqueness and explicit order; E1 owns geometry; Page Flow owns pagination.
+- The same document §14.1: project-owner approval explicitly assigns Page IDs to Core, unique within the owning Document, opaque and issued by their owning authority.
+- `PHASE-2_SHARED_SYSTEM_ENGINE_INTEGRATION_EDGE_LEDGER.md` §2: Page Flow coordinates pagination/fragmentation and does not mint replacement semantic identities.
+- Production baseline `26c8d605cc15e6157d83a03accb048e71d78f4b5`, file `lib/models/exam_document.dart` (blob `3c66573780d71ad7ac8b9b61fceddb81a7534cd1`): `ExamPage` contains width, height, imported-PDF state and elements, but no independent Page ID; `ExamDocument.pages` is an ordered list.
+
+**Ownership reconciliation:**
+- Document Core owns Page identity, membership, uniqueness and canonical Page order.
+- E1 owns page-space geometry and visual interaction, not Page identity.
+- Page Flow owns pagination, reflow and page-bound fragments; it does not replace canonical Page identity with fragment identity.
+- Persistence stores/retrieves the accepted document representation; its storage of page data does not transfer Page identity ownership to Persistence.
+
+**Finding:** The approved ownership boundary is explicit and the project owner approved the Page ID issuer/scope. The absence of Page ID in the production `ExamPage` model and reliance on list position are implementation gaps. Migration of existing page identity and proof across reorder/reflow/save/restore remain evidence obligations; no migration algorithm or physical schema is approved by this round.
+
+**G2-C1 disposition for G2-O02:** `NOT A G2 OWNERSHIP-CLOSURE BLOCKER`; classify as `IMPLEMENTATION / IDENTITY-MIGRATION EVIDENCE GAP — CARRY FORWARD` to the relevant Document Core/schema/lifecycle audit. Do not create Page IDs, design a migration, or define APIs/contracts in this audit.
+
+**G2-C1 cumulative status:** 2 of 10 findings reconciled. G2 remains `ASSESSMENT COMPLETE / EXIT CRITERION NOT MET / NOT CLOSED`; no gate closure decision is made by this individual round.
+
+**Change boundary:** Documentation-only audit record. No application code, database, schema, assets, tests, CI, builds, APK workflows or device operations were changed or executed.
