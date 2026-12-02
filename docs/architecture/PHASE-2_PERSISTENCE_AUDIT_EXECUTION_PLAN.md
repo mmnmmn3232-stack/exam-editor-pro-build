@@ -2938,3 +2938,59 @@ Round 2 establishes the controlling interpretation for the findings that were pr
 **Next round:** inspect the remaining G4 lifecycle coverage in the Persistence route inventory—especially create/open/save, page mutation/reorder, deletion, embedded-project replacement, asset references and output/export snapshots—and reconcile each route with the approved lifecycle ownership boundaries. Do not repeat G3 atomicity/recovery analysis; carry its P-01…P-09 findings forward by reference. Do not invent missing policies or implement fixes.
 
 **Change boundary:** Documentation-only. No application source, schema, database, assets, tests, CI, builds, APKs, device operations, PDF or print artifacts were changed or executed.
+
+
+## G4 Round 3 — Persistence lifecycle route coverage and ownership reconciliation (2026-12-02)
+
+**Gate:** G4 — Serialization, Schema & Lifecycle Coverage.  
+**Round status:** ROUND 3 COMPLETE — LIFECYCLE ROUTE REVIEW.  
+**Gate status:** G4 IN PROGRESS.  
+**Scope:** Reconcile the existing G1 route inventory and bounded production source paths against DC-PLAN-07 (operation lifecycle) and DC-PLAN-08 (accepted-state/output hand-offs). This round does not repeat G3 atomicity/recovery analysis; P-01…P-09 remain carry-forward references only.  
+**Method:** Read-only source and decision-record inspection. No application source, tests, CI, build, APK, database, assets, PDF or print artifacts were changed or executed.
+
+### 23.1 Controlling ownership and lifecycle baseline
+
+DC-PLAN-07 distinguishes create, open/load, edit/save, page replace, embedded-project replace-content, backup restore, legacy import, independent copy/duplicate, reorder, delete and export. It assigns orchestration to Command & History, candidate admission to Core, durable commit to Persistence, asset lifecycle to E6, semantic question operations to E7 and reflow to Page Flow. It explicitly leaves same-ID restore conflict, asset sharing/copy behavior and ambiguous legacy mapping deferred.
+
+DC-PLAN-08 requires a known accepted document state/version to be consumed by PDF & Print; Persistence owns durable commit/revision/recovery, while PDF & Print owns preview/render/export/print fidelity. These are approved ownership boundaries, not proof that the current production routes implement them.
+
+### 23.2 Route-by-route findings
+
+| Route | Source-level evidence reviewed | G4 assessment against approved lifecycle baseline |
+|---|---|---|
+| Create | Existing G1 route record: home-page creation constructs a document and calls `ExamDatabase.save` before opening the editor. | Route exists. The inspected path is a direct raw-document save; Core admission/receipt hand-off is not evidenced (carry forward, not a new G3 assessment). |
+| Open / load | Existing G1 route record: startup reloads the document list through `ExamDatabase.all()`; editor receives the selected document. `ExamDatabase.all()` reconstructs rows through `ExamDocument.fromMap`. | Basic list/load reconstruction exists. A separate accepted-state/revision check, graph-integrity validation, and asset-resolution lifecycle are not evidenced in these paths. |
+| Edit / save | `ExamEditorPage._save()` calls `ExamDatabase.instance.save(_document())`; the database writes `document.toMap()` with SQLite replace semantics. | Save route exists, but remains a raw model serialization/upsert path. It does not demonstrate the approved accepted immutable candidate hand-off or a persisted Revision (the latter remains G3 P-02 carry-forward). |
+| Page add / delete | `_addPage()` appends a new `ExamPage`; `_deleteCurrentPage()` removes the selected list entry and saves. | Add/delete are represented through list mutation and subsequent whole-document save. The inspected `ExamPage` model has no stable Page ID (confirmed in Round 2). |
+| Page reorder | The bounded editor route inspection and existing G1 route inventory did not identify a user-facing reorder operation or a dedicated reorder persistence route. | NOT EVIDENCED in the inspected route boundary. Do not infer that list order cannot serialize; list sequence is preserved, as Round 2 records. |
+| Document delete | `ExamDatabase.delete(id)` issues a row delete. The G1 complete tracked-Dart scan found no app-level caller. | Low-level database primitive exists; an end-user lifecycle route, Core/E6 reference handling, and delete orchestration are not evidenced. This is not a claim that the primitive itself is absent. |
+| Embedded-project replace-content | `_restoreEmbeddedProject()` reads the PDF attachment, reconstructs the document map, extracts embedded image/PDF-background/logo bytes into a newly created RestoredAssets directory, rewrites paths and returns an `ExamDocument`. The import caller then replaces the editor's current pages/settings/content and saves. | Replacement route exists at editor level. The inspected route does not show a Core admission hand-off, explicit operation provenance, owner-issued identity reconciliation, or an E6-managed AssetId/staging lifecycle. The route's exact replace semantics must remain distinct from backup restore; no new policy is inferred. |
+| Asset references | `ExamElement.content` and `ExamSheetSettings.logoPath` hold filesystem paths. PDF embedded restore rewrites paths; backup restore decodes path-encoded assets and writes files before saving documents. | Persistence serializes path references; E6 remains the owner of asset identity, bytes, metadata, resolution and lifecycle. Stable AssetId/reference-closure and coordinated ownership hand-off are not evidenced in the inspected model/routes. Carry P-08 forward by reference; do not repeat its atomicity analysis. |
+| PDF export / print | Editor captures each page through a `RepaintBoundary`, temporarily changes the selected page, then passes `_document()` and captured images to `ExamPdfExportService.export`. The service serializes the document map and embeds available referenced asset bytes in a PDF attachment; print consumes the generated PDF bytes. | A visual PDF plus editable project payload is present. The route does not evidence an immutable accepted snapshot/version tying all page images, document payload and assets to the same accepted state. Output fidelity/print acceptance remains PDF & Print-owned under DC-PLAN-08, not a Persistence claim. |
+| Backup restore | Round 1 and G1 records show asset files are written and document rows are saved sequentially; existing database replace semantics apply on ID collision. | Existing source behavior is known, but approved same-record conflict policy remains unresolved in DC-PLAN-07. Cross-store atomicity/compensation is not re-assessed here; retain the prior G3 P-08/P-09 findings. |
+| Independent copy / duplicate | Round 2 found no complete independent-copy/remap path in the inspected Persistence sources. | NOT ESTABLISHED. DC-PLAN-07 requires new owner-issued IDs and rewritten references for a true copy; no route-level proof is added by this round. |
+
+### 23.3 Consolidated lifecycle findings
+
+1. The basic create, open/list, edit/save and page add/delete routes are present in the inspected baseline, but they remain direct model/database paths rather than demonstrated Core-admitted lifecycle hand-offs.
+2. Page sequence is serialized through list order; stable Page identity remains absent from the inspected model. A dedicated page reorder operation was not identified in the bounded route inventory.
+3. A document-delete database primitive exists, but an application-level deletion lifecycle and its cross-owner effects were not identified in the G1 tracked-source scan.
+4. Embedded-project import is a distinct replace-content route. It restores path-based assets before replacing the current editor content and saving; this does not establish the separate backup-restore conflict policy or E6 lifecycle.
+5. Asset paths are serialized as references, but E6-owned stable asset identity, managed resolution and full reference lifecycle are not demonstrated by these Persistence paths.
+6. PDF export combines captured visual pages with a separately serialized editable project payload and any assets found at their paths. No accepted immutable snapshot/version binding across these inputs is evidenced in the inspected route.
+7. These are bounded source findings. They do not establish runtime behavior, and they do not reopen or replace G3's P-01…P-09 assessments.
+
+### 23.4 Evidence boundary and exclusions
+
+- Production source evidence reviewed in this round includes `lib/features/editor/exam_editor_page.dart` (blob `fa121a1df84291e5c92ce5b176aa2c25bf3540f5`), `lib/data/exam_database.dart` (blob `5f30513263c4ba2f590436e06f084b65e43f0e5c`), `lib/data/exam_pdf_export_service.dart` (blob `2070f34d6647238741094df9eb55190e0f90d0bc`), and `lib/data/backup_service.dart` (blob `304d595c89871e8f42ba301863e8a103be9b3a55`).
+- Architecture references: Document Core implementation-definition matrix DC-PLAN-07 and DC-PLAN-08; G1 route inventory §§16–17; G4 Rounds 1–2 §§21–22.
+- Static inspection only. No tests were executed; no runtime, device, export, print or restore outcome is claimed.
+- G3 P-01…P-09, including asset consistency and deletion/recovery failure semantics, are carried forward by reference and not repeated.
+
+### 23.5 Round-3 disposition and next step
+
+**Round 3: COMPLETE. G4: IN PROGRESS.** The route review has reconciled the major lifecycle paths with their approved owners and recorded the remaining evidence gaps without creating new policies or contracts.
+
+**Next — G4 Round 4 (final gate reconciliation):** consolidate G4-S01…S08 with the Round-3 lifecycle findings; check that every G4 scope item and every material route has an explicit evidence classification, owner, limitation and carry-forward destination; then assess the G4 exit criteria. G4 must remain OPEN if any required item is unassessed or lacks sufficient audit evidence. This final round is an audit sufficiency review only and cannot claim production conformance.
+
+**Change boundary:** Documentation-only. No application source, schema, database, assets, tests, CI, builds, APKs, device operations, PDF or print artifacts were changed or executed.
