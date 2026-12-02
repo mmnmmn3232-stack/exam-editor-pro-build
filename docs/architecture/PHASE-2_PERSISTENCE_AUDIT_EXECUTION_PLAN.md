@@ -864,3 +864,90 @@ This resolves the earlier uncertainty about whether the current branch contains 
 The previous §13.12 note about the absent iOS manifest is superseded by this broader bounded tree result: the iOS root itself has no tracked blob paths in this branch tree.
 
 **G0 status remains IN PROGRESS.** Platform-root absence is now recorded as a verified repository-tree fact, not as an assumption.
+
+
+### 13.14 G0 required-output reconciliation, contract inventory, evidence ledger, and unknowns
+
+This section reconciles the G0 required outputs in §5 against the repository evidence collected in §§13.1–13.13. It remains a source-inventory and provenance record; no Persistence runtime behavior or design was assessed.
+
+#### A. Baseline Record — reconciled
+
+- Fixed code baseline: commit `26c8d605cc15e6157d83a03accb048e71d78f4b5`.
+- Current documentation branch HEAD at this reconciliation: `a1b0909edf3d958739bcfbb7461092f0412eaf88`.
+- GitHub compare between the fixed code baseline and the current HEAD reports seven commits ahead, zero behind, and exactly one changed path: `docs/architecture/PHASE-2_PERSISTENCE_AUDIT_EXECUTION_PLAN.md`.
+- The compare reports the baseline as the merge base. No `lib/`, `test/`, `pubspec.yaml`, workflow, fixture, or other application-source path changed after the fixed code baseline in those seven documentation commits.
+- Current recursive tree: 114 tracked blobs, response not truncated. This count includes all tracked file types; it is not the earlier 142 tree-entry count.
+- Current code baseline and documentation HEAD are therefore deliberately distinct: source evidence remains tied to the unchanged code baseline; this audit plan itself advances with documentation-only commits.
+
+#### B. Contract Inventory — existing records only
+
+The following records are inventoried because they may contain existing decisions, proposals, or planning material relevant to Persistence boundaries. Their presence does not make them approved Persistence implementation contracts. The inventory records document identity and classification only; it does not adopt, extend, or construct a contract.
+
+| Existing record | Blob SHA | Inventory classification |
+|---|---|---|
+| `DOCUMENT_ADMISSION_CONTRACT_PROPOSAL.md` | `8962271faa5eb7332de4594c0f71b22a98dba146` | Document admission proposal; existing proposal, not newly approved by this audit |
+| `DOCUMENT_IDENTITY_AND_RELATIONSHIP_CONTRACT_PROPOSAL.md` | `127d3b605d0faeb9d73c650189ca73eb98a75fef` | Identity/relationship proposal; existing proposal |
+| `DOCUMENT_CORE_IMPLEMENTATION_PRECEDENCE_DECISION.md` | `e7ace803971a5e8c309592e691dd0ca148f95a09` | Existing Core precedence decision |
+| `PHASE-2_DOCUMENT_CORE_ADMISSION_AUTHORITY_DECISION.md` | `dc241c7732998dca1f04369a2f167cb8726c7e01` | Existing Core admission-authority decision |
+| `PHASE-2_DOCUMENT_CORE_FINAL_IMPLEMENTATION_DEFINITION_MATRIX.md` | `f0e5b129fb36b86831089dc04b04559da2219208` | Existing Core definition/planning matrix |
+| `PHASE-2_DOCUMENT_CORE_AUDIT_WORKING.md` | `e309ba8ee047ae024a860b8091a7f246cd6f21b0` | Core working audit; contains source-authority history and decisions |
+| `PHASE-2_DOCUMENT_CORE_EVIDENCE_TRACEABILITY_REGISTER.md` | `bbca414120ef2619f4761ce73971e8df58bd231f` | Core evidence register |
+| `PHASE-2_FOUR_SHARED_SYSTEMS_FINAL_IMPLEMENTATION_DEFINITION_MATRIX.md` | `8a07cae281b5f74b1951717bd7ba3d11400a37e0` | Existing shared-system definition matrix |
+| `PHASE-2_REMAINING_FOUR_SYSTEMS_INDEPENDENT_COMPREHENSIVE_DEFINITION.md` | `84c01c8bce60d3f2b6f398129f1c51488f6bd5cc` | Existing shared-system planning/definition record |
+| `PHASE-2_SHARED_SYSTEM_ENGINE_INTEGRATION_EDGE_LEDGER.md` | `3bd1ce13efe80a7c1e213cfd00fb07a0255d8c3e` | Existing cross-system integration edge ledger |
+| `PHASE-2_IMPLEMENTATION_SCHEDULE_AND_GATES.md` | `561d3886b851bf27df75300a8cf23fc81b6f763a` | Existing schedule/gate record; not execution authorization |
+| `PHASE-2_PDF_IMPORT_AND_PRINT_BOUNDARIES_RESEARCH.md` | `6b7a175acd5eb19a9d5059320db1cf4717a50f18` | Adjacent PDF/Print research; Draft status retained |
+| `PHASE-2_COMMAND_HISTORY_AUDIT_EXECUTION_PLAN.md` | `55976af98e50a6d728505749c6402eda588c6053` | Adjacent Command & History audit record; not reopened |
+| `PHASE-2_COMMAND_HISTORY_G4_MUTATION_COVERAGE_MATRIX.md` | `9c3f1f7e7dc033f1f053250bb6b9e2abe21782d7` | Adjacent Command & History evidence matrix |
+| `PHASE-2_DOCUMENT_CORE_FUNCTIONAL_AUDIT.md` | `0ae753ef5200c5c6f0109f670cfb3daaa37114e3` | Core functional audit reference |
+| `PHASE-2_SHARED_SYSTEMS_FUNCTIONAL_AUDIT_REGISTER.md` | `45b64474571e4f175ac0dc679a496dac7656312a` | Shared-system requirement/dependency register |
+| `UPDATED_PHASE_2_ENGINE_MAP_RESEARCH.md` | `3ef5f08b08daba553895f27c36a8a0a2c2318fa0` | Engine-map reference for Persistence/engine boundaries |
+
+**Requirement-source inventory:** the controlling approved requirements pointer is the immutable historical v1.2 source pinned in §13.8. The active-repository v1.1 copy is retained as an earlier snapshot only. The shared-system register records CS02-L1-001…005, CS02-L2-001…005, and CS02-L3-001…002 as `Unverified` in the inspected revision. This audit does not convert their wording into newly approved contracts.
+
+#### C. Evidence Ledger — G0 source/provenance entries
+
+| Evidence ID | Evidence item | Exact source/baseline | G0 result |
+|---|---|---|---|
+| P-G0-E01 | Repository and code baseline | §13.1; commit `26c8d605cc15e6157d83a03accb048e71d78f4b5` | Fixed |
+| P-G0-E02 | Code-vs-documentation drift check | GitHub compare `26c8d605...` → `a1b0909e...` | Only the audit-plan document changed |
+| P-G0-E03 | Core Persistence source set | §13.2; five revision-bound sources | Inventoried |
+| P-G0-E04 | Direct and adjacent tests/fixtures | §§13.3, 13.11; 20 Dart tests and listed fixtures | Inventoried; not executed |
+| P-G0-E05 | Production import-reference scan | §13.10; all 19 `lib/` Dart files | Bounded scan completed |
+| P-G0-E06 | Test import-reference scan | §13.11; all 20 `test/` Dart files | Bounded scan completed |
+| P-G0-E07 | Dependencies and workflows | §§13.4, 13.12; `pubspec.yaml` and workflow files | Revision-bound |
+| P-G0-E08 | Requirements authority | §13.8; v1.2 pinned historical source and active v1.1 copy | Source identity verified; authority distinction recorded |
+| P-G0-E09 | Existing architecture/contract records | §§13.5, 13.8, 13.14-B | Candidate records revision-bound; no new contract created |
+| P-G0-E10 | Legacy recovery reference | §13.12; legacy recovery README | Historical source identified; not current implementation evidence |
+| P-G0-E11 | Platform roots | §13.13; complete non-truncated recursive tree | No tracked blobs under six conventional platform roots |
+| P-G0-E12 | APK upload control and CI history | §§13.4, 13.6; workflow SHA and historical run IDs | Upload action absent; no new CI initiated |
+
+#### D. Unknowns Register — explicit bounded limitations
+
+| Unknown ID | Unverified item | Search boundary / evidence limitation | Disposition |
+|---|---|---|---|
+| P-G0-U01 | Dynamic/reflection-based or indirect runtime references to Persistence | G0 inspected static Dart import/export/part declarations only; runtime call tracing is G1 | Explicitly Unverified; defer to G1 |
+| P-G0-U02 | Generated or build-produced source not tracked in the current repository tree | Complete tracked tree contained no `.g.dart` or `.freezed.dart` files; generated-at-build/runtime output was not produced or inspected | Explicitly Unverified outside tracked baseline |
+| P-G0-U03 | Persistence state or configuration external to the repository | No device, emulator, database, filesystem, or external environment inspection was authorized | Explicitly Unverified; no device/database operations |
+| P-G0-U04 | Semantic role of `shared_preferences` outside the two identified app-preference imports | G0 recorded manifest and direct import locations only; did not inspect runtime behavior | Explicitly Unverified; do not classify as document persistence |
+| P-G0-U05 | Whether every adjacent architecture proposal contains a currently binding Persistence obligation | Contract inventory is revision/title/classification based; detailed obligation adjudication belongs to later authorized audit gates | Explicitly Unverified; no proposal promoted to contract |
+| P-G0-U06 | Whether there are non-static or external consumers of the Persistence sources | Search covered the complete tracked tree and static Dart imports in `lib/` and `test/`; external consumers are outside repository evidence | Explicitly Unverified; boundary recorded |
+
+#### E. G0 required-output reconciliation
+
+| Required G0 output | Evidence location | Status |
+|---|---|---|
+| Baseline Record | §§13.1 and 13.14-A | Complete; code baseline separated from documentation HEAD |
+| Source Inventory | §§13.2, 13.9, 13.10, 13.12, 13.13 | Complete for tracked repository sources within the recorded search boundaries |
+| Test Inventory | §§13.3 and 13.11 | Complete for tracked Dart tests; not executed |
+| Contract Inventory | §13.14-B | Existing records identified and revision-bound; proposals/decisions kept distinct |
+| Evidence Ledger | §13.14-C | Recorded |
+| Unknowns Register | §13.14-D | Recorded with explicit search boundaries |
+
+#### F. G0 exit assessment
+
+The G0 exit criterion in §5 is source identification and baseline binding, or explicit `Unverified` classification with the search boundary recorded. The inventory and limitations are now reconciled against every required G0 output.
+
+**G0 exit assessment: PASS — inventory gate only.** This closes the baseline/source-inventory gate; it does not assert that Persistence behavior is correct, complete, compliant, or architecturally sound.
+
+**G0 closure does not start G1 automatically.** G1 Storage Route Discovery is the next separate gate and requires an explicit continuation decision. No route tracing, behavior analysis, tests, builds, CI, database operations, device tests, API/schema design, contract construction, implementation, or migration work is authorized by this G0 closure.
