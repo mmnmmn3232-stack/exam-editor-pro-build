@@ -103,6 +103,9 @@ Add the minimum Remote Release & Update Gate as an early shared-system workstrea
 ### Phase 3 — Functional implementation, legacy parity, teacher acceptance, and commercialization
 During the free pilot, build the complete administration dashboard and License Center, finish the required legacy feature parity and teacher-workflow acceptance, and validate operational security. Integrate release management into the dashboard so the owner can manage releases from one place. Paid launch remains blocked until commercial readiness is accepted.
 
+### Phase 4 — Integration and operationalization
+The broader integration and operationalization of the seven engines remains assigned to Phase 4; this ADR does not alter that phase's scope.
+
 Phase 2.5 is abolished, and no standalone Monetization-Ready Architecture checkpoint is required to open Phase 3. The minimum Remote Release & Update Gate remains a Phase 2 hard prerequisite before the first public APK. Paid launch remains separately blocked until commercial readiness is accepted and the Project Owner explicitly authorizes paid activation.
 
 ## 9. Release gates
