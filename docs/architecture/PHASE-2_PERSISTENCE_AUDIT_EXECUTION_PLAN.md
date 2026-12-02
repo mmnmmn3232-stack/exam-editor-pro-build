@@ -1692,3 +1692,26 @@ The assessment was static and read-only. It did not execute tests, builds, CI, A
 - G3: NOT STARTED.
 
 G3 is not started by this record. Any continuation requires a separate explicit decision under the audit controls. The work remains audit-only: no API, schema, contract, transaction protocol, recovery design, implementation plan, code change, test, build, CI run, APK artifact upload, or device operation is authorized by this G2 record. Design, contract definition, construction, and implementation remain deferred until audits of all five shared systems are complete and the project owner separately authorizes that next activity.
+
+### 19.11 G2-C1 Exit Reconciliation — Round 1: Core admission and Persistence save authority
+
+**Scope:** Reconcile G2-O01 only: whether the absence of a unified Core admission gate in the inspected production write paths represents an unresolved ownership contradiction or an implementation-conformance gap.
+
+**Authoritative evidence reviewed:**
+- `PHASE-2_DOCUMENT_CORE_ADMISSION_AUTHORITY_DECISION.md` (DC-ADM-001): Document Core is the sole final accept/reject authority; Persistence may store an accepted document only when the exact candidate is bound to a valid Core admission decision. Core admission is distinct from database commit.
+- `PHASE-2_SHARED_SYSTEM_ENGINE_INTEGRATION_EDGE_LEDGER.md` §§3.1, 3.3 and 4: Core owns admission; Persistence owns durable revision/commit/recovery; engines do not write directly to the database.
+- G2 source assessment in §§19.3–19.6: inspected editor and restore paths call Persistence without evidenced Core admission gating.
+
+**Ownership reconciliation:**
+- Document Core owns the final semantic/document-wide admission decision.
+- E1–E7 retain domain validation within their respective ownership boundaries.
+- Persistence owns durable storage, transaction integrity, persistence-level concurrency and recovery.
+- These are distinct responsibilities; the approved records do not assign the same final authority to both systems.
+
+**Finding:** The direct-save paths are a production conformance/evidence gap against the approved admission boundary. They do not, by themselves, establish that ownership of admission or durable storage is undefined or conflicting.
+
+**G2-C1 disposition for G2-O01:** `NOT A G2 OWNERSHIP-CLOSURE BLOCKER`; classify as `IMPLEMENTATION / OBLIGATION EVIDENCE GAP — CARRY TO G3`. G3 must assess the existing accepted-candidate and exact-candidate persistence obligations against the implementation. No repair, API, contract, protocol or implementation design is authorized in this round.
+
+**G2-C1 cumulative status:** 1 of 10 findings reconciled. No G2 closure decision is made by this individual round. G2 remains `ASSESSMENT COMPLETE / EXIT CRITERION NOT MET / NOT CLOSED` pending the remaining reconciliations and final exit check.
+
+**Change boundary:** Documentation-only audit record. No application code, database, schema, assets, tests, CI, builds, APK workflows or device operations were changed or executed.
