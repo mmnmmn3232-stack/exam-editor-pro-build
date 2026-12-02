@@ -121,9 +121,11 @@ This section converts the open workflow-policy discussion into one coherent reco
 | CH-POL-11 Output snapshot | **Recommend:** export/print is read-only and captures the latest in-memory canonical candidate, including unsaved edits; it does not implicitly save or create a history entry | What the user sees in the editor is what the output should represent; implicit save would be surprising | Core/PDF owner to confirm snapshot API in G5 |
 | CH-POL-12 Restore batches | **Recommend:** one user-initiated restore is one batch boundary; preflight conflicts before applying. Default to all-or-nothing. If technical/product constraints require partial completion, it must be an explicit reported outcome with per-document results, never silent partial success | Avoids ambiguous mixed restore state | Backup/legacy owners + Persistence must decide actual atomicity and UX in G5 |
 
-### Consolidated owner disposition required
+### Consolidated owner disposition — APPROVED (2026-12-02)
 
-The project owner can approve/reject the recommended product-level policies as one package: **CH-POL-01, 02, 03, 05, 06, 08, 11, 12**. CH-POL-04/07/09/10 are derived/mandatory constraints and are not reopened here. Rejection of an individual recommendation should identify only that policy ID and the replacement rule.
+**Project Owner decision: APPROVED as recommended, without amendment.** This approval covers the complete G4 Round 1B policy baseline CH-POL-01 through CH-POL-12. In particular, CH-POL-01/02/03/05/06/08/11/12 are approved product-level policies; CH-POL-04/07/09/10 remain binding or derived constraints and are retained unchanged. DEC-CH-G2-02 remains the prior binding lifecycle decision and is not reopened.
+
+Approval establishes the Phase 2 audit policy baseline only. It does not establish production implementation, technical conformance, requirement presence, or test evidence. Numeric history limits, implementation mechanisms, cross-system transaction/recovery guarantees and device measurements remain deferred to their assigned later gates.
 
 ### Remaining scope decisions (separate from policy approval)
 
@@ -134,4 +136,19 @@ The project owner can approve/reject the recommended product-level policies as o
  
 ### Round 1B disposition
 
-The policy set is now internally consistent and ready for one consolidated owner decision. G4 remains OPEN pending that decision and remaining operation-scope reconciliation. No code, tests, CI, APK or runtime behavior was changed or verified.
+The policy baseline is owner-approved without amendment as recorded above. G4 remains OPEN solely for the remaining operation-scope reconciliation and completion of its exit traceability; owner policy adjudication is no longer a blocker. No code, tests, CI, APK or runtime behavior was changed or verified.
+
+## G4 Round 1C — owner approval and scope adjudication (2026-12-02)
+
+**Owner decision:** The complete CH-POL-01…CH-POL-12 policy baseline is APPROVED without amendment.
+
+**Scope dispositions:**
+- **CH-L2-14 — delete saved document:** out of the current evidenced scope. No command route is added unless a supported product requirement and reachable workflow are established.
+- **CH-L2-15 — insert tool output:** out of the current evidenced scope. No generic insertion command is assumed without a supported insertion workflow and owning feature contract.
+- **CH-L2-12/13 — backup and legacy restore:** retain as batch workflow candidates. One user-initiated restore is one batch boundary; default expected outcome is all-or-nothing. Any permitted partial result must be explicitly surfaced with per-document outcomes. Exact UX, conflict policy and technical atomicity/recovery are assigned to G5 and the Persistence/restore owners.
+- **CH-L2-17 — question reorder/renumber/grades/grouping:** retain as coverage obligations only to the extent required by approved E7 product scope. E7 owns semantic rules; no current implementation route is inferred.
+- **CH-L2-18 — page reorder/move/reflow:** retain as Page Flow coverage obligations only where approved product scope requires them. Derived reflow is not an independent command; an explicit user move is one logical command.
+- **CH-L2-19 — general image operations:** retain as E6/owning-engine coverage obligations only where approved product scope requires them. Asset staging/retention remains E6-owned; no unverified producer route is asserted.
+- **CH-L2-20 — output snapshot:** export/print reads the latest in-memory canonical candidate, including unsaved edits, and does not implicitly save or mutate History. Snapshot hand-off mechanics remain a G5 integration detail.
+
+**G4 remaining work:** complete the row-by-row exit reconciliation for CH-L2-01…CH-L2-22, ensuring each row is either in evidenced/approved scope or explicitly excluded/deferred with owner and later-gate assignment, and trace every supported operation to its acceptance scenario and evidence method. G4 remains OPEN until that reconciliation is recorded. This is still audit/specification work only; no implementation, test authoring/execution, CI, APK, device, PDF or print work is authorized.
