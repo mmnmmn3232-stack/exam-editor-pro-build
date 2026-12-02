@@ -3385,3 +3385,56 @@ G3 blockers remain OPEN; G3 remains PARTIAL / IN PROGRESS — NOT MET.
 
 **Status:** `G3 — AUDIT CLOSED / IMPLEMENTATION CONTRACTS DEFERRED`.
 
+---
+
+## Authoritative gate-state synchronization and G4 entry — 2026-12-02
+
+This section is the current controlling status and supersedes any earlier session snapshot or historical round conclusion that conflicts with it. Historical records remain unchanged as evidence of what was believed at the time.
+
+### A. Current gate board
+
+| Gate | Current status | Closure boundary |
+|---|---|---|
+| G0 — Baseline and audit control | **CLOSED** | Baseline, bounded source/requirements/test inventory and evidence controls established. |
+| G1 — Runtime and mutation-route discovery | **CLOSED** | Static route discovery closed within the declared inspected source boundary; no runtime behavior inferred. |
+| G2 — L1 ownership and architecture | **CLOSED** | Owner boundaries and the approved mutation-authority/history-lifetime policies are defined at architecture level. |
+| G3 — L1 contracts and failure semantics | **CLOSED — PHASE 2 AUDIT ONLY** | Five former blockers are retained as implementation contracts with owners, dependencies, due points and future acceptance evidence. No technical conformance is claimed. |
+| G4 — L2 command coverage and history workflows | **IN PROGRESS — OPENED 2026-12-02** | Build the complete mutation-to-command/history treatment and workflow policy matrix. |
+| G5 — Cross-system integration and feasibility | **NOT STARTED** | Follow G4; do not reopen settled G3 owner decisions. |
+| G6 — Closure review | **NOT STARTED** | Apply the nine formal closure conditions after G4/G5. |
+
+### B. Interpretation and status discipline
+
+1. Gate closure is an audit-planning disposition, not a requirement implementation/verification status.
+2. G0–G3 closure does not promote source/runtime requirements to Present or Verified. Existing requirement statuses remain as recorded until the relevant evidence and acceptance conditions justify a change.
+3. The five original IDs BLK-CH-G3-01…05 are no longer Phase 2 audit blockers. They remain traceable implementation contracts and future acceptance obligations, grouped as Bundle A (-01/-03/-05), Bundle B (-02), and Bundle C (-04).
+4. The source/CI findings in G3 Rounds 53–54 remain valid historical evidence of the inspected revision. Their technical findings do not reverse the owner's approved audit classification and do not reopen G3.
+5. No code, schema, API, migration, tests, CI, APK, device, PDF or print work is authorized by this status update.
+
+### C. G4 Round 1 — coverage matrix construction opened
+
+**Bounded question:** What complete set of mutation/operation families must receive an explicit Command & History disposition, and what policy columns must be filled before G4 can close?
+
+**Authoritative inputs:** G1 route inventory CH-G1-R01…R12; G2 owner-approved decisions DEC-CH-G2-01 and DEC-CH-G2-02; G3 approved contract bundles A/B/C; engine scope E1–E7; five-system boundaries in the controlling shared-system register.
+
+**Coverage domains to reconcile (inventory prompts, not claims that all routes are currently implemented):**
+
+| Domain | Required operation families to account for | Required G4 disposition |
+|---|---|---|
+| Document lifecycle | Create, open association, metadata/title/subject changes, delete/archive if in scope, duplicate if in scope | Canonical mutation route, command identity, undo policy and lifecycle boundary |
+| Questions and exam content | Add, edit, delete, reorder, move, renumber, grade/mark changes, question grouping | Command mapping, logical unit, inverse/replay and compound boundaries |
+| Pages and layout flow | Add, delete, reorder, move content across pages, overflow/reflow, page settings | Page Flow ownership, history unit, deterministic inverse/replay |
+| Sheet settings and assets | Header/settings, logo add/replace/remove, image add/replace/remove, asset references | E6 asset contract, compensation, retention while History can restore |
+| Engine-produced content | E1 Arabic/text, E2 math/matrix, E3 geometry, E4 SVG/graphics, E5 chemistry, E6 assets, E7 exam/question structures | Engine-owned domain operation declaration; Command & History orchestration only |
+| Import and restore | PDF import, embedded-project restore, backup restore, legacy import | Batch boundaries, partial failure disposition, governed canonical mutation path |
+| Output-related state | Export/print snapshot selection where unsaved edits exist | Read-only vs state mutation classification; hand-off to PDF & Print |
+| History controls | Undo, redo, new command after undo, grouping/coalescing, non-reversible operation, unavailable/stale target | Explicit stack/cursor/branch/resource/failure policy |
+
+**Mandatory matrix fields:** operation ID; feature/engine owner; producer/entry point; current source route/evidence or Unverified; required command contract; affected canonical state; Core admission obligation; Persistence hand-off; undo classification (reversible / compensated / non-reversible / excluded / undecided); redo classification; grouping/compound rule; failure and cursor outcome; acceptance scenario ID; owner approval needed; implementation level/due point; evidence status.
+
+**G4 workflow questions to resolve:** logical command unit; compound all-or-nothing versus explicitly supported partial outcome; repeated-action coalescing; deterministic ordering; redo-branch disposal after a new command; behavior when an inverse participant or referenced asset is unavailable; history resource limits; behavior across save, close, reopen and document switch consistent with DEC-CH-G2-02.
+
+**G4 exit condition:** every in-scope canonical mutation family is mapped or explicitly excluded with rationale and owner; every supported operation has an undo/redo disposition; compound/grouping/coalescing/ordering/branch/resource/lifecycle/failure policies are specified; each material behavior maps to an acceptance scenario and evidence method; unresolved cross-system details are assigned to G5 or a named later implementation/verification gate. No implementation or technical pass is implied.
+
+**Next bounded action:** populate and reconcile the mutation-to-command/history matrix against the G1 route inventory and E1–E7 operation declarations. Do not repeat baseline discovery, reopen G2 decisions, or re-litigate G3 Bundles A/B/C.
+
