@@ -4462,3 +4462,77 @@ Audit and documentation only. No source code, schema, API, contract freeze, test
 - **Next:** C4-D2 — Replay Determinism. Review deterministic reapplication of the same accepted operation, distinct from semantic restoration. Do not broaden D1 into recomputation, cross-engine atomicity or cursor/publication behavior.
 
 **Execution boundary:** audit/documentation only. No code, schema, API, contract freeze, tests, CI, build, APK, device, PDF or print work. Command & History remains PHASE HOLD. Phase 2.5 and Phase 3 remain unauthorized.
+
+
+## G6 Round 12 — C4-D2 Replay Determinism audit (2026-12-02)
+
+**C4-D2 — Replay Determinism: PARTIAL / NOT PASSED.** This round reviewed the requirement that Redo reapply the same accepted logical operation to the same canonical targets and reproduce its accepted semantic outcome, then compared the approved E1–E7 project-owner declarations and shared operation-identity rules with the pinned production baseline `ca6cf736925e4960113492889c98c0a2c6743a3f`.
+
+### 1. D2 scope and separation
+
+D2 evaluates deterministic reapplication of an already accepted operation. It does not re-audit D1's inverse construction, define derived-state recomputation algorithms, settle compound-operation atomicity, or authorize History cursor/publication movement. Those concerns remain in their respective gates.
+
+A deterministic replay must not:
+- regenerate IDs for entities that the accepted operation already created or restored;
+- recalculate a new semantic result where the original accepted result must be replayed;
+- reinterpret the operation against a different target, ordering or base state;
+- depend on current pointer deltas, wall-clock timing, incidental collection order, random generation, mutable external solver behavior or unavailable resources;
+- report success or advance shared History before Core admission and confirmed Persistence outcome.
+
+The accepted shared identity rules distinguish Operation ID (logical operation), Candidate ID (immutable admission attempt), canonical content fingerprint and DocumentRevision. Eligible retries of the same unchanged operation retain their Operation ID/Candidate ID only under the approved rules; a changed candidate/base revision requires fresh identities and admission. COMMIT_INDETERMINATE must be reconciled before retry; blind replay/Commit is prohibited.
+
+### 2. Approved engine-specific deterministic replay requirements
+
+| Engine | Deterministic replay target | Known unresolved detail / boundary |
+|---|---|---|
+| **E1 — Page & Canvas** | Reapply the recorded accepted target geometry, ordering and canonical lock attributes to the same element IDs. Prefer accepted target state over reapplying pointer deltas. Group transforms validate and apply to the same full member set; no partial transform or target substitution. | Page-coordinate unit/origin decisions remain open; hosted-engine sizing constraints and page-flow consequences must be honored without rewriting peer semantics. |
+| **E2 — Text** | Reapply the same accepted text/source operation using stable paragraph/run references. Split retains the original paragraph ID and reuses the same new ID on Redo; merge restores/replays the same two identities. Caret/selection context follows logical references, not screen coordinates. | Exact typing coalescing interval/boundaries remain a detailed-design item. Stale anchors reject the whole operation; no guessed re-anchoring. Font fallback must not mutate canonical text; exact fallback catalog and metric tolerances remain open. |
+| **E3 — Mathematics & Matrix** | Reapply the accepted AST/typed-expression structure and same node/cell identities. Matrix dimensions, values, cell ordering and identities must reproduce the accepted target; unaccepted computation/preview is not replayed. | Numeric precision/tolerance, exact AST identity granularity, solver determinism/version pinning and draft-composition history boundaries remain open. Matrix inversion as a mathematical function is not document Redo. |
+| **E4 — Geometry** | Reapply the same constructions, constraints, dependencies, transformations, measurements, groups/layers and intended solution branch. Preserve construction identities; reject rather than silently select a different valid branch or partially apply stale dependencies. | Numerical tolerances and deterministic solver/recomputation policy remain open. Recomputed dependent geometry is derived state and is not a license to alter the accepted source graph. |
+| **E5 — Chemistry** | Reapply accepted formula/equation components, identities, reactant/product membership, coefficients, direction and teacher-intent decisions exactly. Redo of teacher-approved balancing restores accepted coefficients; it must not run the balancer again to generate a potentially different answer. Preview/suggestion remains outside history until accepted. | The deterministic implementation/revalidation mechanics and exact compound grouping boundaries remain open. Post-replay diagnostics may refresh but cannot rewrite accepted source or teacher intent. |
+| **E6 — Assets** | Reapply the same stable AssetId/reference relation and resolve the same retained bytes/derived resource. Redo must not re-import bytes or mint a replacement identity. | E6 is not the semantic owner of the consumer operation. Reference accounting, derived-variant invalidation and cross-store failure/recovery remain open; asset byte availability is governed by C4-C4. |
+| **E7 — Exam & Question** | Reapply the same QuestionId, hierarchy/parts, accepted logical order, marks and image relations. Move preserves identity; copy/duplicate reuses the same identities created by the original accepted copy operation on Redo, not newly minted substitutes. | Stable order-key/identity mechanics and exact interaction with Page Flow fragments remain open. Numbering, totals and pagination are derived recomputations (not D2's semantic replay payload). |
+
+### 3. Production-source evidence at the pinned baseline
+
+| Evidence ID | Source and inspected range | Finding | Limitation |
+|---|---|---|---|
+| CH-D2-E01 | `lib/models/exam_document.dart` lines 1–45 and 200–278; blob `3f187ada91b1eeca2d02df80b0d4cf0d174358be` | Serialization persists ordered page/element arrays and generic fields; no canonical operation record, replay payload, page identity or deterministic replay metadata is represented in this model. | Model inspection is bounded; it is not a runtime replay test. |
+| CH-D2-E02 | `lib/features/editor/exam_editor_page.dart` lines 793–831; blob `f55f7d1c619ff615b962e69986304c176eeda1c8` | `_buildQuestionSegments` generates `_uuid.v4()` for a segment ID each time it builds a segment. A fresh layout rebuild therefore does not itself preserve the identity from a previously accepted result. | This is layout/editor code, not an implemented Redo path; it demonstrates why recomputation cannot stand in for recorded replay. |
+| CH-D2-E03 | `lib/features/editor/exam_editor_page.dart` lines 832–950, same blob | Question editing sorts logical questions by current page/vertical position, rebuilds question segments and assigns newly generated segment IDs. No accepted operation payload or deterministic Redo target is captured in the inspected path. | No runtime nondeterminism was measured; finding is about absent replay evidence and identity reuse. |
+| CH-D2-E04 | `lib/features/editor/exam_editor_page.dart` lines 421–445 and 995–1030, same blob | Element replacement and page deletion use local state/list operations followed by direct save; no shared replay dispatcher or operation identity is present in these paths. | Bounded to inspected mutation paths. |
+| CH-D2-E05 | `lib/features/editor/exam_tools_page.dart` lines 130–225; blob `3e56fffaa25c04dedee59df732564ee8d45ac073` | Matrix output serializes row/column counts and ordered cell text; chemistry output is assembled from current component fields; geometry shapes mutate local state. No stable AST/cell/construction identity or replay record is evidenced in the inspected tool path. | These are editor/tool surfaces, not proof of the full future E3/E4/E5 engines. |
+| CH-D2-E06 | G3 inverse/replay worksheet §G3 Round 21 | Bounded scan of 21 Dart test sources found no source referring to Undo, Redo, History or replay; the only `inverse` references are E1 page/viewport coordinate-transform tests, not document-state replay. | Test sources were inspected in that earlier audit, not executed; scope is limited to the recorded 21-file inventory. |
+| CH-D2-E07 | `lib/features/editor/exam_editor_page.dart`, `lib/features/editor/exam_tools_page.dart`, `lib/models/exam_document.dart` bounded inspection | The inspected production surfaces contain local editor state, generated IDs, serialization and direct saves, but no Command & History replay engine or deterministic replay mechanism. | Bounded static source review at the pinned baseline; no runtime behavior is claimed. |
+
+### 4. D2 adjudication
+
+1. Project-owner-approved declarations provide meaningful replay targets for all seven engines. E1 explicitly prefers recorded accepted target geometry/order/attributes over accumulating pointer deltas; E2 preserves stable split/merge identities and logical caret context; E3 preserves AST/matrix identity; E4 preserves intended geometric branch; E5 restores accepted coefficients rather than rerunning balancing; E6 reuses AssetId and retained bytes; E7 reuses the original question/part/asset relations and logical order.
+2. These are design approvals, not executable engine-owner attestations or production evidence. The worksheet itself leaves important determinism parameters open, including E2 typing coalescing boundaries, E3 precision/solver version pinning, E4 numerical tolerances/solver policy, and some E5/E6/E7 identity and cross-boundary mechanics.
+3. The inspected production model and editor do not contain a canonical operation/replay representation or shared replay dispatcher. In particular, rebuilding question segments generates fresh UUIDs; sorting by current y-position and recomputing a layout is not equivalent to replaying the same accepted operation.
+4. Ordered JSON arrays preserve their current serialization order, but do not by themselves establish a stable semantic order key, deterministic target resolution, or replay identity contract.
+5. No runtime replay was available to compare canonical fingerprints across repeated Undo/Redo cycles. The earlier bounded test-source audit found no Undo/Redo/History/replay test source in its 21-file inventory; no tests were executed in this round.
+
+**D2 verdict: PARTIAL / NOT PASSED.** Deterministic replay outcomes are directionally specified, but production replay is absent and several engine-specific determinism parameters remain unresolved. D2 does not pass on the strength of project-owner design approval alone.
+
+### 5. Minimum future evidence required for D2 PASS
+
+- For each E1–E5/E7 operation family, record the accepted canonical target and prove Redo reapplies it to the same identities, relationships and logical order without regenerating IDs or deriving a new semantic outcome.
+- Prove E3 solver/version/precision inputs and E4 solver/tolerance/branch behavior are deterministic or that the accepted canonical result is replayed without re-solving semantic choices.
+- Prove E2 stable anchors and split/merge IDs, and settle typing coalescing boundaries; prove font/render fallback never mutates canonical source.
+- Prove E5 Redo restores teacher-approved coefficients and intent without rerunning balancing; diagnostics refresh must not mutate source.
+- Prove E6 resolves the same AssetId and exact retained bytes/variant; prove E7 restores the same question/part identities and order after move/copy/duplicate.
+- Repeat Undo/Redo cycles on the same fixtures and compare canonical content fingerprints, identities, relationship graphs, operation outcome and expected derived-state boundaries. Include stale target, missing reference, changed base revision, rejected candidate and COMMIT_INDETERMINATE cases; prove no partial mutation and no blind retry.
+- Capture exact commit SHA, source/test paths, fixture, accepted operation/candidate IDs, expected/actual canonical state, identity/reference assertions and logs. These are future acceptance obligations; no tests were authored or executed in this audit.
+
+### 6. Progress and next gate
+
+- Group A: 4/4 reviewed; all PARTIAL.
+- Group B: 4/4 reviewed; all PARTIAL.
+- Group C: 4/4 reviewed; all PARTIAL.
+- Group D: 2/4 reviewed; D1 and D2 PARTIAL.
+- Overall: **14/16 reviewed; 0/16 passed/closed.**
+- G6 remains **PARTIAL / OPEN**; condition 4 remains BLOCKED. No requirement is promoted to Present/Verified.
+- **Next:** C4-D3 — Derived-State Recompute. Audit how accepted Undo/Redo outcomes refresh derived layout, numbering, totals, measurements, diagnostics and dependency results without mutating canonical source. Keep compound atomicity/cursor/publication in their later gate.
+
+**Execution boundary:** audit/documentation only. No source code, schema, API, contract freeze, test authoring/execution, CI, build, APK, device, PDF or print work was performed or authorized. Command & History remains PHASE HOLD. Phase 2.5 and Phase 3 remain unauthorized.
