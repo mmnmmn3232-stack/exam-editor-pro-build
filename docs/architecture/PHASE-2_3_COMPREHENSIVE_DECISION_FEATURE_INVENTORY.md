@@ -478,3 +478,143 @@ At the end of every round, record:
 - number of new canonical items and conflicts discovered.
 
 Percentages measure inventory coverage, not implementation completion or project-phase completion.
+
+
+---
+
+## 13.9 R1 — Source extraction batch 2 (2026-12-02)
+
+This batch inspected the legacy repository sources below. Source SHAs are recorded to make the extraction reproducible.
+
+| Source | Blob SHA | Extraction result |
+|---|---|---|
+| `docs/architecture/PHASE-3_EXECUTION_ROADMAP.md` | `53bedbf6406302a4fa174cde322acffeb730f389` | Full Phase 3 workstream and acceptance scope reviewed |
+| `docs/architecture/ADR-001-LICENSE-CENTER-AND-MONETIZATION.md` | `4bf3cd112abe0976d59217ce185380944d2da2f3` | Full entitlement, security, dashboard, phase and deferral decisions reviewed |
+| `docs/architecture/ADR-002-PERMANENT-RELEASE-CONTROL-AND-IN-APP-UPDATES.md` | `7343cb346377b30058b7a37e5d52c7c8098efb28` | Full release invariant, minimum gate, update, signing, recovery and release gates reviewed |
+| `docs/architecture/PHASE-2_5_SCOPE_AND_EXIT_GATE.md` | `7145ade7cd0d7c22c4ce3590bf0f33d756f108f0` | Full historical scope reviewed; phase placement superseded |
+| `docs/legacy-app-recovery/README.md` | `4b2ebff68c8448b6a36815aa740543fb9c099255` | Recovery, legacy behaviors, data hazards and migration candidates reviewed |
+| `docs/rebuild/EXAM_TEMPLATE_MEASUREMENT_MAP.md` | `83c1de4ad9622eb5c24a9465edf118e863f3dc0f` | A4 measurements, score grid, page labels and protected template behavior reviewed |
+| `docs/rebuild/DYNAMIC_QUESTION_SIDE_PANELS.md` | `a08453f78089f31da8a1469a8f723e1654e4dcac` | Rendering layer, sizing and calibration contracts reviewed |
+| `FONT-INVENTORY.md` | `a81727fc1c0c0fbeb834708e10b6abf2986efa32` | Twelve-font inventory and unresolved redistribution licensing reviewed |
+| GitHub Issue #3 | updated `2026-11-17T23:01:11Z` | Full issue body reviewed; historical defect requirements distinguished from later handset confirmation |
+| GitHub Issue #22 | updated `2026-11-21T19:59:54Z` | Full canonical package body reviewed; build trigger and coupled scope confirmed |
+
+### A. Phase 3 roadmap — candidate implementation packages
+
+The legacy Phase 3 roadmap defines the following production implementation and acceptance packages. These are source-derived planned scope, not evidence of current implementation.
+
+**A1–A7 — production engines**
+- **E1:** production multi-page workspace; camera/zoom/pan/viewport transforms; selection, hit testing, gestures, drag/resize, snapping/alignment, layer order; protected template elements; performance; lifecycle, undo/redo, save/restore and regression.
+- **E2:** paragraph/text runs; Arabic RTL, English LTR and mixed BiDi; typography and paragraph controls; cursor/selection/IME/clipboard/partial formatting; wrapping, measurement and fallback; kashida integrity; independent character/span sizing; persistence/reopen and PDF fidelity.
+- **E3:** editable structured mathematical source; fractions, roots, powers, subscripts, symbols and compound expressions; matrix construction/row-column/cell editing/resizing/persistence/insertion; Flutter-owned canonical data; offline/error recovery/accessibility and PDF fidelity.
+- **E4:** semantic points/lines/segments/rays/circles/arcs/polygons/triangles/angles/labels/measurements; construction/intersections/constraints/dependent points/provenance; angle direction and coordinate frames; scale-aware tolerances, degeneracy, deterministic results, hit/snap and PDF rendering.
+- **E5:** formulas, subscripts, superscript charges, states, arrows, conditions and balanced equations; approved school-level organic structures where in scope; editable source/model, persistence, Flutter integration, offline/error recovery and PDF.
+- **E6:** stable Asset IDs; gallery/camera/files import; interrupted-picker recovery; validation, private durable storage, metadata/checksums; original/edited assets; references/safe deletion; backup/restore/portability/missing-file/corruption recovery; question-image editing and PDF integration.
+- **E7:** typed questions, subquestions, options, answer components, marks and relationships; numbering/order/grouping/page flow; move/swap preserving identity/content/format/assets/marks; editable structured tables with stable identities and RTL/PDF; question builder/types; approved multi-version exams; grades/totals only under their separate approved schedule and trigger.
+
+**B — shared document lifecycle:** production Document Core and versioned schema adapters; stable IDs and typed validation; command-based mutation and engine boundaries; undo/redo, transaction grouping, cancellation/recovery; autosave/persistence/integrity/migration/backup/restore; offline-first and safe failure/conflict behavior; shared font/asset resolution; diagnostics; portability and lifecycle regression tests. Undocumented direct writes across engine ownership boundaries are prohibited.
+
+**C — PDF & Print:** independent renderer (not viewport/widget/screen capture); reads canonical document data; metadata-driven page size/orientation; Arabic shaping and fonts; renders math/matrix/geometry/chemistry/images; multipage/page breaks/clipping/margins/A4; searchable/selectable text where feasible; validates page boxes/fonts/text extraction/image resolution/integrity; treats editor layout, generated PDF and physical print as distinct acceptance targets.
+
+**D — teacher requests:** image editing inside a question with reposition/resize/confirm/return/lock; move/swap questions without loss of identity/content/format/assets/numbering/marks/totals; enlarge selected character/span preserving RTL/BiDi/wrapping/mixed content/save-reopen/PDF. Each requires handset, persistence and regression acceptance.
+
+**E — researched source packages, conditional:** YouTube Source 01 (Question Builder, RTL Math Editor, Matrix Generator, Chemistry Editor, Geometry Canvas, Multi-Version Exams, Header & Layout, A4 PDF Export & Print); Source 02 (structured editable tables with stable table/row/column/cell IDs, commands, undo/redo, persistence, RTL, question/page integration and PDF); Source 03 (selection/edit modes, confirm/cancel/add/insert/delete/replace, text/background/border properties, dimensions/spacing/page settings/navigation/save/restore/PDF/print). The roadmap explicitly says these packages are not automatically authorized by research alone; consolidated scope and owner approval govern them.
+
+**F — legacy parity and teacher acceptance:** Phase 2 L1 is architectural-impact review only; Phase 3 L2 covers mapping each approved legacy function to new behavior, content/layout/interaction/persistence/export/print verification, non-destructive migration, representative short/long/mixed/image/table/multipage tests, end-to-end teacher workflows, and explicit acceptance of intentional differences.
+
+**G — administration, License Center and commercialization:** mobile-first Arabic RTL dashboard; authenticated server-side admin and RBAC; user/device/license/code/entitlement management; Trial/permanent Base/optional Pro Monthly/Annual; manual payment confirmation initially; code issuance/redemption atomicity, rate limiting, device limits/transfers, suspension/revocation/audit; reports; secret management/signing rotation/backup/recovery. Integrate release policy (latest/minimum version, mandatory/optional modes, release notes/artifact metadata) and owner recovery independent of dashboard. Public free pilot remains fully editable, no subscription/code gate, approximately 30-day planning target extendable by owner; distinct from admin-issued Trial; paid activation only after commercial readiness and explicit owner approval.
+
+**Issue #22 separately controlled package:** the roadmap carries forward the handset-build trigger and owner notification requirement. Do not implement, schedule or include in a build before the trigger. Preserve score-grid geometry and implement integer-only values and approved multi-page behavior only after authorization.
+
+**Phase 3 dependency sequence recorded by source:** freeze accepted Phase 2/legacy contracts; shared document/command/persistence/migration/recovery; E1 production; E2 and E6 vertical slices; E7 questions/tables; E3/E4/E5; independent PDF & Print; teacher and approved source packages; legacy parity; dashboard/License Center/release integration; full regression/performance/security/backup/restore/handset/PDF/print; commercial gate and explicit owner authorization. This is retained as a legacy-roadmap candidate sequence and must be reconciled with current Phase 2 decisions before execution.
+
+**Phase 3 exit:** production engine scope integrated; shared lifecycle/recovery; PDF/physical print; legacy parity/teacher workflows; approved teacher/source packages completed or explicitly deferred; migration/backup/security/performance; dashboard/License Center; release management and recovery. Paid launch is an additional independent gate and is not automatic on Phase 3 completion.
+
+### B. ADR-001 — entitlement and commercialization decisions
+
+Source status: user-approved product decisions and architecture baseline for planning; formal pre-Phase-3 checkpoint sign-off remains required. ADR itself authorizes documentation/architecture only, not implementation.
+
+- Trial is administrator-issued, unique and one-time; duration/device limit set at issuance; clock starts at successful redemption using server time; no automatic second trial. Expiry changes the app to read-only, while preserving open/read/export/recovery access under the data-protection policy.
+- Base is a one-time payment and one-time code redemption creating a permanent, non-expiring Base license. Admin controls price, active-device limit and transfer policy. Controlled suspension/revocation for fraud/refund/abuse/explicit administrative action is possible but must be audited and must not destroy user data. Prices/terms are server-managed, not hard-coded in APK.
+- Pro is optional on top of active Base, initially monthly/annual. Pro expiry removes Pro entitlements and returns to Base; it never removes permanent Base. Pro Lifetime is not in initial release scope.
+- Device count is configurable per license; transfer revokes old binding and issues a fresh device-bound certificate; events are audited; IMEI/Android ID alone is insufficient device identity.
+- Initial distribution is direct APK. Initial payment is local/manual with administrator confirmation; no payment processor required. Entitlement enforcement is separate from payment processing.
+- Central Entitlements service is the single feature-access authority; engines/shared systems consume decisions and must not independently implement payment, redemption or subscription rules.
+- Initial states: Trial Active, Trial Expired (read-only), Base Active, Pro Active, Pro Expired (Base remains), Suspended/Revoked.
+- Architecture target: Cloudflare Pages Arabic RTL admin UI, Cloudflare Workers API, Supabase PostgreSQL, Supabase Auth or equivalent server-validated admin identity, Ed25519 signing, Android Keystore device key, existing Flutter client. This is a target, not provisioned infrastructure. Free-tier quotas/availability must be checked at implementation; no billing method, paid upgrade or charge without explicit approval. No separate Android admin app.
+- Security: cryptographically secure activation codes with at least 128-bit entropy; store only secure hash/HMAC; rate-limit; atomic redemption; server-only Ed25519 private key and public verification key in app; key IDs for rotation; per-installation Android Keystore key; HTTPS; no service-role/signing secrets in browser/APK/repository; auditable immutable issuance/redemption/payment/device/Pro/suspension/revocation events.
+- Offline: first activation/redemption requires connectivity; signed certificate verified locally after activation; 30-day offline grace is a proposed initial value, not final. Revocation cannot reach permanently offline devices instantly. License/service failure must not destroy local exam data; trial expiry is read-only; Pro expiry returns to Base; recovery/export remains available under policy.
+- Dashboard minimum: issue Trial/Base codes; configure duration/devices/Base price; grant/renew/expire Pro; view devices and transfer/revoke; customer/license/redemption history; suspend/revoke/replace with reason/audit; admin roles/permissions; operational/sales summaries.
+- Phase 2 must deliver minimum Remote Release & Update Gate before any public APK; full dashboard/licensing/commercial operations are Phase 3. Free pilot has no subscription/code gate and is distinct from Trial. Former 7–10-day dashboard target is withdrawn; approximately 30 days is extendable planning only. Paid activation requires commercial-readiness gate and explicit owner approval.
+- Explicit deferrals: payment gateway/automatic card processing, in-app checkout, ad SDK/network (only provider-independent boundary in architecture review), separate Android admin app, Pro Lifetime, paid hosting/custom domain/paid database/automatic upgrades, school/organization billing/seats, production licensing implementation in Phase 2 or former Phase 2.5.
+
+### C. ADR-002 — permanent release-control invariant
+
+Source status: approved product/architectural principle; implementation pending Phase 2. No distributable Android release may ship without a reliable, tested owner-controlled remote release-control/update path. Full dashboard is not prerequisite for first release; minimum gate is.
+
+- Phase 2 minimum gate before first public APK: stable owner-controlled HTTPS endpoint; policy fields for latest/minimum version, optional/mandatory mode, release notes, APK URI and expected digest; startup/resume check with bounded cache; mandatory-update blocking when unsupported; optional deferral; in-app download progress/cancel/retry and errors; SHA-256 integrity verification; Android official installer handoff (no silent install promise); post-install/relaunch version check; tests for online/offline/timeout/malformed/stale policy/download failure/digest mismatch/storage/installer cancellation/policy transitions.
+- Do not claim installation until Android reports the new package version. Keep applicationId stable, signing identity continuous and signing-key recovery backed up; increment versionCode; verify package identity and signing certificate as well as digest. Never embed signing/private service secrets in APK or public repo.
+- Target architecture: Cloudflare Workers policy API, Supabase PostgreSQL configuration, Cloudflare R2 or controlled GitHub Release artifacts, temporary restricted owner console/API, future integrated Arabic RTL dashboard, Flutter client. Targets require implementation-time validation; no assertion of provisioned resources.
+- Offline/failure: no remote command reaches offline device immediately; use last valid cached policy with bounded freshness/grace; arbitrary network failure is not proof app is obsolete; mandatory enforcement only after validated policy; never make local exams inaccessible due to service/update failure; atomic download/verify/install; preserve old app/data if installation fails/cancels; documented owner recovery path.
+- Security/operations: TLS; schema/version/URL/digest validation; signed release metadata or equivalent authenticated integrity; endpoint rate limiting/monitoring; owner MFA; secure backups of config/deployment/signing/recovery; release log; safe rollback only to known-safe version, never roll back versionCode or reuse signing identity.
+- Public free-pilot gate and paid-launch gate are separate. Pilot full editing/no activation gate; paid launch waits for dashboard, Base/Pro/Trial/device/audit tests, release integration, parity/migration/recovery/privacy/security, and explicit owner authorization.
+- ADR explicitly authorizes architecture/documentation only, not implementation/deployment/billing by itself. Telegram is not update channel; Google Play not required; silent APK install not promised; no fixed dashboard deadline.
+
+### D. Former Phase 2.5 source — retained historically, phase status superseded
+
+The source's old purpose was a post-Phase-2 consolidation/exit gate before Phase 3. Its phase position and all references to a live Phase 2.5 are **SUPERSEDED** by the current explicit project decision abolishing Phase 2.5. Do not restore the stage or its exit gate.
+
+Potentially surviving work products are not a phase: unified feature traceability, dependency graph, legacy Level 2/teacher acceptance scope, deferred-items register, risk/technology decision reconciliation, schema/migration/backup/restore/offline/asset portability review, release/signing recovery review, and monetization-ready architecture review. These must be redistributed into current Phase 2 preparation or Phase 3 execution only after reconciliation with current architecture and owner decisions. The former mandatory Monetization-Ready checkpoint immediately before Phase 3 is a candidate governance requirement that must be checked against the current phase model; its old Phase 2.5 placement is not retained.
+
+The former document's non-goals remain useful historical constraints: no production E1–E7 feature implementation in that consolidation activity; no teacher/source-package implementation merely to satisfy a checklist; no full dashboard/licensing/commercial enforcement before authorization; no protected-template changes; no false completion based on document presence. Its free-pilot distinction and extendable ~30-day planning target are corroborated by ADR-001/002.
+
+### E. Legacy recovery and template-specific findings
+
+**Legacy app recovery**
+- Recovered APK is a decompiled reference, not clean build-ready Java; do not transplant reconstructed source blindly.
+- Verified legacy responsibilities: HomeActivity exam list/create/edit/open; EnterOneActivity question editor, question text, mark/side fields, per-question style and math-symbol insertion; ExzamVActivity preview/page continuation/question management/PDF generation and sharing; DatabaseHelper SQLite dynamic tables/CRUD; editable heading form and compact editor/preview layouts.
+- Recovered editor behavior: font-size spinner range 0–59; 12 bundled TTF choices; bold/italic/right-center-left alignment per question; math symbol inserts at caret; question records preserve text, two adjacent fields, font size, line-spacing/style, font asset and text direction/alignment in per-exam JSON in SharedPreferences; question lists keyed by exam ID/page; exam metadata separately in SQLite table Tuall; legacy PDF via Android PdfDocument for first and optional second page.
+- Destructive migration hazard: legacy onUpgrade drops `nabeel_table`. Never reuse that upgrade logic or destructive migration. Only explicit tested import if original SQLite/SharedPreferences data is actually obtained.
+- Legacy APK assets include icon/emblem variants and 12 fonts. Licensing/redistribution unverified; do not bundle fonts until cleared. Do not copy another school's identity/developer attribution from legacy header.
+- A Flutter-native math-symbol picker is recorded as already ported in the legacy recovery branch; this is a source observation, not evidence of its current state in the new repository.
+- Migration candidates: licensed Arabic font-selection experience; compare legacy question metadata/mark-side fields with Flutter model; selectively port non-library assets only if they improve the protected current template; import only if original user data is obtained.
+
+**Official template measurements and protection**
+- A4 logical coordinate system is 595 × 842 points. Measurement map records exact outer/inner frame, three header panels, instruction band, lower strip, question area and footer coordinates; score grid is 9 × 3 / 27 cells, RTL order.
+- Page ordinal labels continue 1–7, 8–14, 15–21; fixed labels and rows are described in the measurement source. User clarified page 2/3 must not repeat page 1 ordinals.
+- Protected: cyan capsule fill/outline/width/radius/side coordinates; one capsule pair per logical question; student-name field only on first page; bilingual exam language independent from app locale; header center contains logo only; no text overlaid there; official institutional lines on right; exam details on left; one student-name field under header; lower strip side cells empty and center instruction only; questions constrained before footer; existing pagination must not exceed three pages; score-grid/footer geometry unchanged.
+- The map notes remaining header baseline/logo calibration and preview/PDF verification. These are historical evidence obligations, not authority to reopen template changes against the user's later practical baseline confirmation.
+
+**Dynamic question side panels**
+- Six cyan panels are painted as two independent vector capsules per logical question group by a page-level painter, below editable content and above stationery background; page layout owns question vertical position/height.
+- Reference mapped from 1091×1536 image to 595×842 A4. Left/right X and widths, colors, 2.2 pt outlines and 7.1 pt painter path radius are calibrated values; raster anti-aliasing means these are approximations, not original Bézier points.
+- Labels use existing sideLabelRight/sideLabelLeft; panels share vertical center and follow measured question height; panel height includes rotated label natural width plus padding; question measurement reserves that minimum; text/font/wrapping/page reflow recalculates geometry; Arabic labels rotate as complete runs, not stacked characters; imported PDF backgrounds remain separate.
+- Tests are reported for short/long labels, minimum height, expansion, pair alignment, calibrated coordinates and widget label wiring. This is authored-test/source evidence only unless separate execution evidence is cited.
+
+**Fonts**
+- Twelve font files inventoried: UKIJ Diwani Tom Arabic, Arial, Mohammad Bold Art, JF Flat, Sultan variants, Mohammad Head, Andalus, Noto Kufi Arabic, Ara Alharbi Syria-Alqusair. Exact filenames and families remain in source inventory.
+- Existing Flutter template requests family NotoKufiArabic and the APK contains nasa_soft160.ttf with internal family Noto Kufi Arabic; source says pubspec registers it. This is a technical mapping, not redistribution clearance.
+- Licensing for every legacy font remains unverified; clearance is required before redistribution/bundling.
+
+### F. Issue #3 and Issue #22 — current evidence distinction
+
+**Issue #3** remains administratively open. Its body describes historical layout defects and requirements for A4 coordinate normalization, RTL/multiline measurement, header/grade alignment, consistent preview/PDF/print layout and tests across screen sizes/long Arabic questions. The issue body itself says it does not prove implementation. However, the legacy audit/handoff records later user confirmation that the installed BASELINE 01 corrected the template placement and was practically tested. Preserve both facts: issue remains open in GitHub; practical baseline defect is user-confirmed resolved. Do not reopen implementation solely because the issue is open.
+
+**Issue #22** remains open and deferred. Its full body confirms canonical package `GRADING_AND_MULTI_PAGE_TOTAL`; grade inputs and multipage total are coupled and cannot be implemented/accepted separately. It specifies one input per actual question, one-page seven slots unchanged, multi-page final question slot replaced by total (Q14 for two pages, Q21 for three), penultimate slot labeled «المجموع», total across all pages in final slot, integer-only grades, correct Arabic singular/plural, persistence/reopen, third row blank for handwritten achieved grade, and no grid/style/template geometry changes or student-grade system. Final accompanying wording remains unresolved. It requires limited functional unlock and the designated build trigger; roadmap records first upcoming owner handset-install build plus explicit owner notification. No implementation or build inclusion before that trigger.
+
+### G. R1 progress recalibration
+
+This batch closes source review for the Phase 3 roadmap, both ADRs, former Phase 2.5 document, legacy recovery notes, template measurement map, side-panel specification, font inventory, and full bodies of Issues #3/#22. It does **not** close R1: the two large chronological owner-decision registers still require systematic extraction, and referenced GitHub records plus final deduplication/ID normalization remain open.
+
+**R1 progress: 72% — IN PROGRESS.**  
+`██████████████░░░░░░` 72%
+
+**R0 progress: 70% — IN PROGRESS.**  
+`██████████████░░░░░░` 70%
+
+**Overall inventory progress: 26% — IN PROGRESS.**  
+`█████░░░░░░░░░░░░░░░` 26%
+
+Progress percentages measure reviewed source coverage and reconciliation, not software implementation or phase completion. Overall progress is weighted across the ten inventory rounds; the remaining repository-wide rounds (R2–R9) are not complete.
+
+**R1 remaining:** chronological mining of both audit registers; referenced issue/PR evidence; source coverage reconciliation; duplicate/conflict normalization; final R1 completion audit.
