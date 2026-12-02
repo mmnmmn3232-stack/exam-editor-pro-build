@@ -1112,3 +1112,90 @@ No backup-service integration test or direct legacy-import-service integration t
 **Cross-system observation:** the inspected Persistence/editor route does not visibly call Document Core or Command & History. This is a bounded source observation, not a new ownership decision and not a claim that their architecture records are invalid.
 
 **G1 status: IN PROGRESS.** The primary create/open/edit/page/import/backup/PDF paths have an initial source trace. The gate exit criterion is not yet met: duplicate/delete call-site coverage, full asset entry points, recovery search boundaries, and any remaining non-Dart or indirect route candidates still require reconciliation. G2 and later gates remain unauthorized.
+
+
+## 15. G1 execution record — Round 2: repository-wide call-site and asset lifecycle reconciliation
+
+**Gate:** G1 — IN PROGRESS.  
+**Code baseline:** `26c8d605cc15e6157d83a03accb048e71d78f4b5`.  
+**Documentation head before this record:** `b062ceede8a34053dd61a2df3e8b34e39e42c1f7`.  
+**Method:** read-only Git tree enumeration and source inspection at the fixed code baseline. All tracked application Dart sources were enumerated; no test, build, CI, database, filesystem-on-device, or device operation was performed.
+
+### 15.1 Search boundary and source inventory reconciliation
+
+The recursive Git tree for the code baseline was read with `truncated=false`. It contains 18 tracked application Dart source files under `lib/`. Every one of those 18 files was inspected for persistence services, file/directory operations, asset selection, deletion, copy/duplicate, and recovery-related entry points.
+
+The tracked tree contains no `android/`, `ios/`, `web/`, `macos/`, `windows/`, or `linux/` source subtree at this baseline. This is a repository-tree observation only; it does not establish behavior of platform code supplied externally by dependencies or generated at build time.
+
+Relevant source hashes reconfirmed:
+
+| Source | Blob SHA | Round 2 inspection |
+|---|---|---|
+| `lib/features/editor/exam_editor_page.dart` | `fa121a1df84291e5c92ce5b176aa2c25bf3540f5` | Full persistence/asset route call-site scan; focused ranges inspected |
+| `lib/features/exams/exam_home_page.dart` | `e175fc5f509b62f0be48d6c944d03f4b05e84544` | All home-page entry points inspected |
+| `lib/features/settings/settings_page.dart` | `e7b9c8ad07aca7045b009dd5b84506fa5c0da209` | Backup UI entry points inspected |
+| `lib/data/backup_service.dart` | `304d595c89871e8f42ba301863e8a103be9b3a55` | Full file inspected |
+| `lib/data/legacy_import_service.dart` | `aff4d54e89d826a980d6fb562aacc8a5ca6cdde9` | Full file inspected |
+| `lib/data/exam_database.dart` | `5f30513263c4ba2f590436e06f084b65e43f0e5c` | Full file inspected |
+| `lib/data/exam_pdf_export_service.dart` | `2070f34d6647238741094df9eb55190e0f90d0bc` | File and file-output call sites inspected |
+| `lib/features/editor/exam_management_pages.dart` | `095fdc0d866dede7a8504f99395851847ead6b85` | Question-management deletion callback inspected |
+| `lib/widgets/exam_paper_template.dart` | `bc7d4881af24563652dd44f3a6b6574e0b6ace84` | Asset path consumption inspected |
+
+### 15.2 Delete and duplicate/copy call-site reconciliation
+
+- The only document-row deletion primitive found in the complete tracked application Dart source set is `ExamDatabase.delete(String id)`, which issues a SQLite row delete.
+- No application caller of `ExamDatabase.delete` was found in the enumerated 18 Dart files. The home page exposes open/create/import routes, not a document-delete action.
+- The delete control in `exam_management_pages.dart` deletes a logical question through the editor callback. It is not a document deletion route and does not invoke the database delete primitive.
+- No document duplicate/copy entry point or call chain was found in the complete tracked application Dart source set. File copies used for logo/PDF import are asset/file operations, not document duplication.
+- No page reorder action was found in the inspected page-management/editor route. Existing page add/delete behavior remains as recorded in Round 1.
+
+**Disposition:** P-G1-R04 is upgraded from partial to **no application-level document-delete caller found within the complete tracked application Dart source boundary**. The database primitive remains present. P-G1-R05 is upgraded to **no document duplicate/copy route found within that same boundary**. These are bounded negative findings, not claims about external consumers.
+
+### 15.3 Asset creation, copy, restore, and cleanup routes
+
+| Asset route | Observed source behavior | Lifecycle evidence / gap |
+|---|---|---|
+| Custom logo selection | `_pickExamLogo()` uses `ImagePicker`, copies the selected file to `ProfessionalExamEditor/Branding/school_logo.<ext>`, stores the path in sheet settings, then saves the document | Replacing a logo targets the same destination filename; no prior-file deletion is visible |
+| Restore default logo | Clears `logoPath` in document settings and saves | No deletion of the former custom-logo file is visible |
+| Generic PDF import | Copies the selected original PDF to `ImportedPdf/Originals/<uuid>.pdf` | No later cleanup/deletion route found |
+| Imported PDF page backgrounds | Writes rendered PNGs to `ImportedPdf/PageImages/<uuid>.png`, then stores paths in page elements | No cleanup route found when pages/documents are replaced or removed |
+| Embedded editor-project import from PDF | Creates a unique `RestoredAssets/<uuid>/` directory; writes embedded image/PDF-background bytes and logo bytes; rewrites document paths; then adopts imported document content and saves the current editor document | Asset writes precede the document save; no compensating cleanup path for failed/abandoned imports is visible |
+| Backup export | Reads image, PDF-background, and logo files and embeds their bytes in JSON | Missing referenced image/background throws; missing logo is not handled by the same explicit failure branch |
+| Backup restore | Creates Images, ImportedPdf/PageImages, and Branding directories; writes each decoded asset to a new restored filename; rewrites paths; then saves each document sequentially | No rollback or cleanup of already-written assets is visible if a later asset/document fails |
+| PDF export | Writes the generated PDF into the app's Exports directory | No export-file retention or cleanup route found |
+
+The application source set shows path-based asset references inside document data. No central asset registry, reference-counting service, or document-to-asset cleanup caller was found in the tracked application Dart files. This remains an ownership/lifecycle observation for later gates; Round 2 does not assign a new policy or prescribe cleanup behavior.
+
+### 15.4 Import, temporary-file, and recovery reconciliation
+
+- Legacy import writes the selected database bytes to a uniquely named temporary database file, opens it read-only, and deletes that temporary file in a `finally` block after closing the old database. This is a concrete temporary-input cleanup route.
+- Legacy import saves converted documents individually. The inspected path does not import legacy external image/font/logo assets.
+- Backup restore writes assets before saving each reconstructed document and processes documents sequentially. Round 2 records the ordering and visible absence of a compensating cleanup path only; atomicity and failure consequences remain deferred to G3.
+- PDF import copies the original PDF before attempting embedded-project reconstruction or generic page extraction. The inspected catch/reporting path does not show deletion of that copied PDF or already-written assets after a later failure.
+- No dedicated startup recovery, pending-operation journal, reconciliation, or document/asset recovery entry point was found across the complete tracked application Dart source set.
+- No platform source subtree exists in the fixed repository tree, so platform-specific recovery hooks cannot be assessed from this repository baseline.
+
+**Disposition:** P-G1-R10 is upgraded to **asset creation/write paths enumerated for tracked application Dart sources; cleanup/ownership remains absent or unverified as described above**. P-G1-R12 is upgraded to **no explicit recovery entry point found within the complete tracked application Dart source boundary**. This does not prove that the operating system, SQLite, or external packages provide no lower-level recovery behavior.
+
+### 15.5 G1 route register after Round 2
+
+| Finding ID | Updated status |
+|---|---|
+| P-G1-R01 Create | Traced in Round 1 |
+| P-G1-R02 Open / list | Traced in Round 1 |
+| P-G1-R03 Edit / save | Traced in Round 1 |
+| P-G1-R04 Document delete | Primitive exists; no app-level caller found across all 18 tracked application Dart files |
+| P-G1-R05 Duplicate / copy | No document duplicate/copy route found across all 18 tracked application Dart files |
+| P-G1-R06 Page operations | Add/delete traced; reorder action not found |
+| P-G1-R07 Legacy import | Traced; temporary database cleanup in `finally` confirmed |
+| P-G1-R08 Backup export | Traced; asset-read behavior inspected |
+| P-G1-R09 Backup restore | Traced; asset writes precede sequential document saves; no compensating cleanup visible |
+| P-G1-R10 Asset lifecycle | Creation/copy/write/read paths enumerated; central registry and cleanup route not found |
+| P-G1-R11 PDF project import/export | Traced; original PDF and imported asset write order inspected |
+| P-G1-R12 Recovery | No explicit recovery entry point found within tracked application Dart source boundary |
+
+### 15.6 Round 2 limits and G1 status
+
+The negative findings are bounded to the complete tracked application Dart source set and the repository tree at the fixed baseline. Dynamic behavior inside dependencies, generated code, external/platform code, and device filesystem state was not inspected. No test was run to infer runtime behavior.
+
+**G1 remains IN PROGRESS.** Round 2 substantially closes the static Dart call-site and asset-route search boundary, but the gate is not closed: remaining indirect/external route candidates and the evidence reconciliation against all relevant source/architecture records must be completed before the G1 exit criterion is assessed. G2 remains unauthorized.
