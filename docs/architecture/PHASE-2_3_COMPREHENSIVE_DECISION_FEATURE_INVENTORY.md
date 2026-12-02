@@ -1226,3 +1226,61 @@ Progress measures source coverage and reconciliation only; it does not represent
 `██████████░░░░░░░░░░` 49%
 
 Progress measures source coverage and reconciliation only; it does not represent implementation completion, technical closure, level completion or Phase 2 closure.
+
+## 13.20 R2 — E1–E4 approved engine baselines and geometry acceptance specification batch 5 (2026-12-02)
+
+### Verified source references
+
+| Source ID | Repository / ref | File | Blob SHA | Scope |
+|---|---|---|---|---|
+| SRC-NEW-025 | Build / phase-2-engine-map | Unified Register §§4–7 | fad9d8e21d58418df06087683ca045885ad5de95 | Current E1–E4 functional baselines, level criteria and owner dispositions |
+| SRC-NEW-026 | Build / phase-2-engine-map | UPDATED_PHASE_2_ENGINE_MAP_RESEARCH.md §§1–8 | 3ef5f08b08daba553895f27c36a8a0a2c2318fa0 | Current E1–E6 source research and cross-engine findings |
+| SRC-NEW-027 | Build / phase-2-engine-map | PHASE-2_GEOMETRY_ENGINE_RESEARCH.md | bfa18454a2c335d6ff5effaffcf095076aed4ac4 | E4 owner-approved dynamic 2D scope and full L1/L2/L3 acceptance specification |
+| SRC-NEW-028 | Build / phase-2-engine-map | PHASE-2_FUTURE_COMPATIBILITY_MATRIX_E1-E7.md | f1ebf3123fb4b51d9fd27a76b2818775211bbf03 | Future compatibility and extension constraints for E1–E3 |
+
+### Additional canonical inventory items
+
+| Inventory ID | Canonical item | Approval / phase classification | Domain candidate | Source and reconciliation |
+|---|---|---|---|---|
+| INV-NEW-076 | E1–E4 current three-level specification baselines are READY and must not be reopened without material contradictory evidence | OWNER-REVIEWED/APPROVED baseline; audit READY, production work/evidence separate | E1–E4 | Unified Register §§3–7. E1, E2 and E3 owner-reviewed approved baselines; E4 owner-approved three-level specification. Preserve existing specifications. READY is not production completion, test pass or device/PDF/print acceptance. |
+| INV-NEW-077 | E1 owns finite page workspace, page-space coordinates, camera, hit-testing, generic selection/move/resize, gesture arbitration and scene rendering | APPROVED engine responsibility and level baseline | E1 | Unified Register §4 and UPDATED research. Camera/viewport state is transient and never mutates canonical page geometry. E1 hosts peer content but does not own E2–E7 semantics, Core acceptance, persistence, history or PDF. |
+| INV-NEW-078 | E1 L1/L2/L3 maturity boundary | APPROVED baseline; implementation timing follows Phase 2 roadmap | E1 | Unified Register §4. L1 minimum integrated finite page/camera/coordinate/interaction/rendering/multi-page presentation; L2 multi-select/marquee/handles/alignment/snapping/guides/z-order/lock/camera bounds/culling/cache invalidation/accessibility/renderer separation; L3 lasso, rotation, advanced group transforms, spatial indexing, large-scene optimization and advanced interaction modes. L3 is Phase 3; no generic plugin framework. |
+| INV-NEW-079 | E2 owns editable text source, paragraph/run direction, shaping, typography, caret/selection and text measurement; E7 owns question semantics | APPROVED boundary and current baseline | E2, E7, E1, PDF & Print | Unified Register §5 and UPDATED research. E2 is not a page/canvas owner or question/mark owner. Canonical text source and run structure are separate from renderer/layout/selection state; E1 owns placement; Page Flow consumes measurement; PDF & Print owns output. |
+| INV-NEW-080 | TextBlock + TextRun is the accepted conceptual direction for rich mixed-script text; concrete versioned payload remains a contract gate | APPROVED conceptual model; implementation/schema not approved | E2, Core, E1, Page Flow, PDF & Print | Future Compatibility Matrix §3.2 and Text research. Preserve Unicode, paragraph direction and run-level style; stable run/range anchoring; separate source from shaping/measurement/selection/output. Span enlargement must survive RTL/BiDi/wrapping/save/restore/PDF and is an approved deferred requirement with early Phase 3 implementation after E1/E2/E6/E7 contracts stabilize. |
+| INV-NEW-081 | E2 L3 includes advanced range formatting, rich clipboard, typography/font management and long-document mixed-script maturity | SPECIFIED maturity capability; Phase 3, not first-release automatic scope expansion | E2 | Future Compatibility Matrix §3.2 and E2 baseline. Formatting is range/run-based; rich clipboard needs source-preserving paste/sanitization/fallback; font references/fallback must be licensed and renderer-independent; long-document optimization is measured. Do not treat candidate package mentions as dependency approval. |
+| INV-NEW-082 | E3 owns typed mathematical expression and matrix semantics; CAS remains replaceable and technology selection deferred | APPROVED engine boundary and baseline; CAS decision OPEN/deferred | E3, E2, E1, E7, Core, PDF & Print | Unified Register §6 and UPDATED research. E3 owns parsing/AST, symbolic operations, matrix dimensions/cells/operations, math measurement/render data; E2 owns surrounding prose; E1 placement; E7 question structure; Core admission; PDF output. Canonical math source must not be TeX/HTML/WebView markup or screenshot. |
+| INV-NEW-083 | E3 current scope includes approved algebraic and matrix operations; calculus is explicitly deferred | APPROVED current-scope boundary | E3 | Unified Register §6 and Future Compatibility Matrix §3.3. CAS replacement, advanced symbolic domains, advanced algebra/matrix algorithms and large-expression/matrix performance are maturity capabilities. Differentiation, integration and related calculus are not current acceptance scope and require a separate future decision. |
+| INV-NEW-084 | WebView may be used only as a bounded specialist mathematics/chemistry editor surface; Flutter/Dart retains application/document authority | APPROVED architectural restriction; no package/editor selection implied | E3, E5, Flutter/Dart | Unified Register §6.6, E5 §8.0-E and project continuity decisions. WebView cannot own global app state, canonical data, persistence, other engines, Core acceptance or final PDF. Native alternatives remain eligible; no WebView dependency is approved until bounded evidence review. |
+| INV-NEW-085 | E4 release-one product is complete dynamic 2D educational geometry, not static drawing tools | OWNER-APPROVED 2026-11-29 functional scope | E4 | Geometry Research owner-approved scope and Unified Register §7. Includes dynamic dependency/recomputation, geometric construction, constraints, measurement, transformations, vector rendering, interaction, snapping/alignment, layers/groups, validation and recovery. E4 owns geometric meaning; E1 owns page/canvas placement/gestures. |
+| INV-NEW-086 | E4 L1 requires 16 criteria and 15 contract tests; L2 requires 18 criteria and 24 operational tests; L3 requires 13 maturity criteria and 13 tests | OWNER-APPROVED detailed specification; all evidence states remain specified unless separately proven | E4 | Geometry Research §§3–5. L1 covers canonical model, semantic types, identity/references, provenance, constraints, dependency graph, measurement, transforms, vector rendering, interaction, snapping, validation, layers/groups, cross-engine contract, 3D boundary and versioned testability. L2 covers all approved 2D primitive/construction/constraint/dynamic recompute/measurement/transform/render/interaction/snap/validation/layers/persistence/history/question/PDF/offline/accessibility workflows. L3 covers numerical/solver/dependency/performance/rendering/migration/recovery/diagnostics/regression/print and non-operational 3D readiness. Test specifications are not passed tests. |
+| INV-NEW-087 | E4 3D scope is non-operational architecture foundation only before launch | OWNER-APPROVED boundary; operational 3D is post-launch/separately approved | E4 | Geometry Research §2 and Future Compatibility Matrix §3.4. Pre-launch L3 may define versioned 3D point/vector/primitive/solid/surface/transform interfaces and contract fixtures only. No 3D UI, renderer, camera interaction, construction, measurement or editing. Loci, theorem/proof automation, CAD, projective and non-Euclidean systems are excluded from current pre-launch scope. |
+| INV-NEW-088 | E4 numerical, semantic and output invariants are shared across levels | OWNER-APPROVED engineering constraints | E4, E1, Core, CH, Persistence, PDF & Print | Geometry Research §§1–6. Canonical model coordinates independent of screen pixels/zoom/density; explicit units/angles; centralized dimension-aware tolerances; stable identity/references; deterministic recomputation; failure atomicity; E4 semantic ownership; no 3D execution. Vector output remains independent of viewport/selection chrome. |
+
+### E1–E4 reconciliation notes
+
+1. The current consolidated register marks E1–E4 specification baselines READY. Do not re-audit or edit their approved sections merely because this inventory is being completed; reopen only for material contradictory evidence or a new owner decision.
+2. E1 Phase 2 minimum implementation is governed by the current roadmap and INV-OLD-091/INV-NEW-004; the broader E1 L2/L3 capability set is not a reason to expand Phase 2 implementation scope.
+3. The TextBlock + TextRun direction is accepted conceptually; exact payload/API and migration remain open. The span-enlargement feature is not to be implemented before its Phase 3 gate.
+4. E3 CAS is replaceability architecture, not a selected CAS package. Calculus is excluded from current scope. The WebView restriction permits only bounded math/chemistry specialist surfaces and does not approve WebView itself.
+5. E4 specification is detailed and owner-approved, but its full dynamic 2D production capability belongs to Phase 3. No numeric performance threshold is invented; it must be measured and owner-approved before release acceptance.
+
+### R2 progress after batch 5
+
+- Cross-checked the current E1–E4 READY baselines against the updated engine research, future-compatibility matrix and detailed E4 acceptance specification.
+- Captured the exact E4 L1/L2/L3 criteria/test counts and the non-operational 3D boundary.
+- Recorded E2 TextBlock/TextRun, span-enlargement timing, E3 CAS/calculus boundary and the restricted WebView rule without upgrading candidate technologies to dependencies.
+- Remaining R2 work: inspect E7 detailed audit/acceptance matrix and current Phase 3 roadmap package details; inspect any E1–E4 branch-specific evidence that materially changes scope; finish shared-system and cross-repository reconciliation; perform final duplicate/supersession/missing-item audit.
+
+**R1 progress: 96% — IN PROGRESS (legacy source extraction complete; final cross-repository reconciliation pending).**  
+`███████████████████░` 96%
+
+**R2 progress: 72% — IN PROGRESS.**  
+`██████████████░░░░░░` 72%
+
+**R0 progress: 70% — IN PROGRESS.**  
+`██████████████░░░░░░` 70%
+
+**Overall inventory progress: 53% — IN PROGRESS.**  
+`███████████░░░░░░░░░` 53%
+
+Progress measures source coverage and reconciliation only; it does not represent implementation completion, technical closure, level completion or Phase 2 closure.
