@@ -710,3 +710,14 @@ This result does not technically close any of the five systems and does not alte
 - PDF & Print: bounded audit CLOSED; L1 PARTIAL, L2 NOT MET, L3 NOT ASSESSABLE; NOT READY / NOT ACCEPTED.
 
 No contracts, OERs, interfaces/schemas, implementation order, code, tests, builds, migrations, runtime checks, PDF inspection or physical print verification were created, executed or authorized. Any next phase requires a separate explicit Project Owner decision and scope.
+
+
+## Five-system audit-register integration — 2026-12-02
+
+The completed five-system architecture reconciliation has now been incorporated into the controlling `PHASE-2_SHARED_SYSTEMS_FUNCTIONAL_AUDIT_REGISTER.md` §18. The integration includes the reconciled five-system audit-versus-technical status table, E1–E7/shared-system ownership map, canonical mutation and asset/layout/output/import lifecycles, canonical-versus-derived classification, settled/deferred decisions, and the full CF-01…CF-12 carry-forward register.
+
+The introduction and scope summary of the shared-system register were corrected: **all five bounded audits are CLOSED**, including PDF & Print (five rounds, final disposition in its audit plan §12.6). This does not change any technical disposition: Document Core remains OPEN/NOT CLOSED; Command & History remains PHASE HOLD; Persistence production conformance is NOT ESTABLISHED; Page Flow remains L1 PARTIAL/L2 NOT MET/L3 NOT ASSESSABLE; PDF & Print remains NOT READY/NOT ACCEPTED.
+
+The reconciliation document and detailed shared-system/engine edge ledger remain preserved as independent specialist records. Their full chronological histories, edge-level evidence, and source-specific detail were not duplicated wholesale; the audit register now contains the integrated controlling map and carry-forward summary with explicit source references. No file was deleted or renamed.
+
+**Change boundary:** documentation-only. No contracts, OERs, interface/schema freezes, implementation, tests, CI/build, migrations, runtime/device checks, PDF inspection, physical printing or phase transition were created, executed or authorized.
