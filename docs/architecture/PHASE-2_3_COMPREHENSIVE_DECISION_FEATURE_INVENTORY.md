@@ -2173,3 +2173,85 @@ Progress measures source coverage and reconciliation only; it does not represent
 `██████████████░░░░░░░` 70%
 
 Progress measures source coverage and reconciliation only; it does not represent implementation completion, technical closure, level completion, Phase 2 closure or Issue #22 handset acceptance.
+
+
+## 13.34 R1/R2 — Reverse crosswalk of current records INV-NEW-089…133 to legacy provenance, batch 18 (2026-12-02)
+
+### Reverse crosswalk: INV-NEW-089…133
+
+| Current ID | Legacy provenance / disposition | Reverse-match result |
+|---|---|---|
+| INV-NEW-089 | INV-OLD-082/083/091/114/115/154 | MATCH: Phase 3 closed-planning, implementation/parity and teacher-workflow acceptance refine the old phase and roadmap boundaries. |
+| INV-NEW-090 | INV-OLD-041/042/044/082/115/143/161/163 | MATCH: Level 2 legacy parity is the detailed implementation/evidence workstream required by the old no-regression and feature-audit rules. |
+| INV-NEW-091 | INV-OLD-083…087/127/138 | MATCH: the three teacher-requested features have direct legacy lineage; current timing keeps contracts in Phase 2 and implementation in early Phase 3, while Issue #22 remains separately trigger-controlled. |
+| INV-NEW-092 | INV-OLD-077/083/114/115 | MATCH: the eight Source 01 packages are later decomposed Phase 3 implementation packages from the old engine/teacher scope. |
+| INV-NEW-093 | INV-OLD-055/072/089/116/137 | MATCH: structured table editing refines the old table/content formatting requirements and video-derived source workflow. |
+| INV-NEW-094 | INV-OLD-002/024/072/083/084/088 | MATCH/REFINEMENT: shared select-then-edit-pencil lifecycle formalizes the old clear editing-mode and accidental-movement safeguards. |
+| INV-NEW-095 | INV-OLD-072/083/089/116 | NEW DETAIL: the specific matching-question («صل») authoring flow is derived from the video/source workflow; the old inventory has no equally precise matching-question acceptance record. |
+| INV-NEW-096 | INV-OLD-049…060/054/055/090/117/141 | MATCH: common editor/page controls refine the old template, page and PDF workflows, subject to protected-template limits. |
+| INV-NEW-097 | INV-OLD-070/139 | SUPERSESSION: the old PDF-filename-only creation-screen requirement is superseded by the owner-confirmed structured Test/Exam creation flow in INV-NEW-024. |
+| INV-NEW-098 | INV-OLD-013…015/049…061/098/129/130/133/146…148 | MATCH: protected-template authority and page-setting constraints refine the extensive legacy template geometry/field requirements. |
+| INV-NEW-099 | INV-OLD-003/009/051/054/087/127/146/147 | MATCH: Issue #22's grading/multi-page-total package is a coupled, separately triggered feature with explicit one-page no-change and final-page replacement semantics. |
+| INV-NEW-100 | INV-OLD-045…048/121/122/140 | PARTIAL: Pro readiness and service isolation have legacy lineage; the Trial/Base/Pro License Center, entitlement/security/offline and readiness-driven paid launch model are newer product decisions. Permanent remote release-control (INV-OLD-121) is not covered by this item. |
+| INV-NEW-101 | INV-OLD-082/091/115/154/164 | MATCH: Phase 3 remains closed until explicit owner opening and entry gates; roadmap/inventory work does not open implementation. |
+| INV-NEW-102 | INV-OLD-072/077/095/142 | NEW PRODUCTION-SOURCE FINDING: current production E1's fixed scene/page-tab limitations were established by later source inspection, not by a legacy feature requirement. |
+| INV-NEW-103 | INV-OLD-025…030/096/109/111/112/123…125/145/158/159 | NEW PRODUCTION-SOURCE FINDING: current single-string RTL text editor and absent persisted TextBlock/TextRun behavior are verified current-source gaps against old and new text requirements. |
+| INV-NEW-104 | INV-OLD-031…035/097/102/156 | NEW PRODUCTION-SOURCE FINDING: standalone TeX tool and absent integrated typed math workflow are later current-source facts; the old math scope is the target lineage, not proof of production integration. |
+| INV-NEW-105 | INV-OLD-098/106…108/151 | NEW PRODUCTION-SOURCE FINDING: standalone four-shape prototype is not the approved dynamic semantic geometry engine. |
+| INV-NEW-106 | INV-OLD-031/032/093/099/155/156 | NEW PRODUCTION-SOURCE FINDING: isolated chemistry editor and string formula display do not satisfy the current C1–C4/F1–F4 target. |
+| INV-NEW-107 | INV-OLD-021/022/056/074/075/092/100/138/140 | NEW PRODUCTION-SOURCE FINDING: current path-based/distributed assets do not implement the accepted E6 AssetId lifecycle. |
+| INV-NEW-108 | INV-OLD-005/006/009/018/036…040/072/085/101/108/150/151 | NEW PRODUCTION-SOURCE FINDING: current generic ExamElement/questionGroupId model is not the approved typed E7 question aggregate and ordered mixed-content model. |
+| INV-NEW-109 | INV-OLD-009/038/051/058/064/126/127/147 | NEW VERIFIED DEFECT: side-label reconstruction/new-question data loss is a current source finding. Side-label loss must not be misreported as canonical mark loss. |
+| INV-NEW-110 | INV-OLD-040/073/087/110/141 | NEW PRODUCTION-SOURCE FINDING: current one-segment-per-question reflow and three-page cap are implementation limitations, not approved semantic page-flow rules. |
+| INV-NEW-111 | INV-OLD-042/044/076/113/135/143/157…161 | MATCH: the old feature/test evidence rules are generalized into the current prohibition on treating PoCs, authored tests or source presence as production acceptance. |
+| INV-NEW-112 | INV-OLD-016/018/033/059/102/110/112/141/152/153 | MATCH/REFINEMENT: old PDF fidelity and preservation requirements are contrasted with the current raster-plus-project-payload implementation limitation. |
+| INV-NEW-113 | INV-OLD-008/009/036/038/043/064/075/109/128/132 | NEW EVIDENCE DISTINCTION: model serialization tests can pass while editor reconstruction loses fields before serialization; this specific source-path distinction is not stated in the old inventory. |
+| INV-NEW-114 | No legacy product requirement equivalent; current build-repository Issues #4–#16 | NEW LIVE EVIDENCE: actual owner-evidence requests and their open/unassigned status are current governance evidence, not product capabilities. |
+| INV-NEW-115 | INV-OLD-020/041/105/113 are only broad lineage; no equivalent owner policy | NEW OWNER POLICY: Round 42 Bundle B defines durable Request Result Delivery and History Publication independently of Commit. Do not infer this policy from old Undo/Redo. |
+| INV-NEW-116 | No direct legacy policy equivalent; current build Issues #19/#20 | NEW STATUS/OWNER DECISION: the owner policy decision is resolved, while technical reconciliation remains open. |
+| INV-NEW-117 | INV-OLD-020/041/094/113 are only broad lineage; no exact inverse/replay declarations | NEW LIVE EVIDENCE: engine-owner inverse/replay and delegate-routing requests remain unanswered. |
+| INV-NEW-118 | INV-OLD-003/009/051/087/127/146/147 | NEW IMPLEMENTATION/CI EVIDENCE: PR #1 merge and exact CI run are later implementation evidence for grade entry/total behavior; no legacy source establishes the build-repository PR or handset trigger. |
+| INV-NEW-119 | INV-OLD-051…054/087/127/146/147/148 | NEW IMPLEMENTATION/CI EVIDENCE: PR #3 merged behavior and CI are later source facts; visible template changes still conflict with protected v1.2 unless a controlled owner amendment exists. |
+| INV-NEW-120 | INV-OLD-095/142/157 are related only at E1/page-workspace level | SUPERSEDED STATUS CLAIM: this record's "no current-head CI run found" is corrected by INV-NEW-124, which records the exact-head push run and uploaded artifact. Keep INV-NEW-120 for PR scope/draft status, but remove or clearly mark its stale CI sentence as superseded in a future controlled cleanup. |
+| INV-NEW-121 | INV-OLD-094/095/142 are only architectural lineage; build PR #21 is new evidence | NEW LIVE IMPLEMENTATION EVIDENCE: PR #21 is an open draft workflow correction with passing application-only checks; it is not a legacy feature and not production acceptance. |
+| INV-NEW-122 | INV-OLD-004/094/102 are only broad Core/PDF lineage; build PR #22 is new evidence | NEW LIVE IMPLEMENTATION EVIDENCE: bounded Core/G3 prerequisite scope is owner-authorized but draft/unmerged and technically open. |
+| INV-NEW-123 | INV-OLD-087/127 | MATCH: the owner-notified handset-install trigger is independent from build/merge/CI evidence; this is a sharpened release-control safeguard. |
+| INV-NEW-124 | INV-OLD-095/142/157 are only broad E1 lineage; build PR #2 exact-head run is new evidence | NEW CORRECTIVE CI EVIDENCE: exact PR #2 head passed Analyze/Test/Build and uploaded a Release APK Artifact. It corrects INV-NEW-120's stale no-run/no-artifact checkpoint but does not imply merge or handset acceptance. |
+| INV-NEW-125 | INV-OLD-040/073/087/109/110/141/146 | NEW VERIFIED CURRENT-MAIN DEFECT: fixed seven-per-page ordinal arithmetic conflicts with variable Page Flow ordinals and the approved no-skip question sequence. |
+| INV-NEW-126 | INV-OLD-009/051/053/087/127/146/147 | NEW VERIFIED CURRENT-MAIN ARCHITECTURE MISMATCH: free-form sideLabelLeft is not a typed canonical Question/Part mark; retain the protected blank-field conflict and typed mark requirement. |
+| INV-NEW-127 | INV-OLD-009/038/064/075/127/132 | NEW VERIFIED CURRENT-MAIN DEFECT: grade input can be lost on new-question creation; the older persistence requirement supplies the expected behavior, but not this code-path proof. |
+| INV-NEW-128 | INV-OLD-008/009/043/075/128/132 | NEW VERIFIED CURRENT-MAIN MIGRATION GAP: positional legacy questionGrades are not migrated to stable question identity on current main; PR #2 branch evidence is not main evidence. |
+| INV-NEW-129 | INV-OLD-051/054/087/127/146/147 | NEW VERIFIED CURRENT-MAIN BEHAVIOR CONFLICT: final-page fixed six-slot reservation can displace a real question; approved no-question-displacement semantics take precedence. |
+| INV-NEW-130 | INV-OLD-006/009/036…040/043/051/058/087/127/132 | NEW DRAFT COMPARATIVE FINDING: PR #2 is a stronger candidate for variable page ordinals, stable IDs and migration, but remains unmerged and still lacks a typed canonical mark field. |
+| INV-NEW-131 | INV-OLD-003/009/051/053/087/127/146/147 | NEW MERGE-SEQUENCE FINDING: grade input moved from formatting page in PR #1 to question editor in PR #3; the live Issue #22 and protected template conflict remains unresolved. |
+| INV-NEW-132 | INV-OLD-049…061/128…133/146…148 | NEW VERIFIED CURRENT-MAIN TEMPLATE CONFLICT: visible side labels/lower-strip capsules occupy regions whose v1.2 requirements specify blank handwriting fields. |
+| INV-NEW-133 | INV-OLD-051/054/087/127/146/147 | NEW OWNER-ATTRIBUTED WORDING AMENDMENT: «الدرجة الكلية» is recorded in the later 12-item matrix; it needs controlled synchronization with v1.2/Issue #22 before closure. |
+
+### Batch 18 reconciliation findings
+
+1. **Current-only records are not omissions:** live Issues/PRs, exact production-source gaps, current code defects, Round 42 policy and later owner amendments are new evidence or policy that did not exist in the legacy repository.
+2. **One stale record requires controlled correction:** INV-NEW-120's statement that no current-head PR #2 CI run existed is superseded by INV-NEW-124. The record is retained for PR scope/draft state, but the stale CI assertion must be marked superseded or corrected without deleting provenance.
+3. **Implementation evidence remains separate:** INV-NEW-118/119/121/122/124 do not create product requirements and cannot satisfy Issue #22's handset trigger or protected-template amendment process.
+4. **No L1/L2/L3 allocation is performed here.** This completes reverse provenance matching for the current INV-NEW sequence; the adversarial duplicate/supersession/omission audit remains.
+
+### Progress after batch 18
+
+- Completed reverse provenance matching for INV-NEW-089…133.
+- Every current INV-NEW record now has an explicit legacy-lineage or current-only provenance disposition across batches 16–18.
+- Identified the stale PR #2 CI statement in INV-NEW-120 and its correction in INV-NEW-124.
+- Distinguished new live governance evidence, owner policies, source gaps, code defects and CI records from product feature approvals.
+- Remaining work: audit the complete 295-record inventory for duplicate current IDs/semantics, conflicting status/approval claims, missing source IDs, stale references and unmapped source documents; inspect the actual current requirements/closure documents and verify unresolved live evidence before closing the inventory.
+
+**R1 progress: 98% — IN PROGRESS.**  
+`███████████████████░` 98%
+
+**R2 progress: 97% — IN PROGRESS.**  
+`███████████████████░` 97%
+
+**R0 progress: 70% — IN PROGRESS.**  
+`██████████████░░░░░░` 70%
+
+**Overall inventory progress: 70% — IN PROGRESS.**  
+`██████████████░░░░░░░` 70%
+
+Progress measures source coverage and reconciliation only; it does not represent implementation completion, technical closure, level completion, Phase 2 closure or Issue #22 handset acceptance.
