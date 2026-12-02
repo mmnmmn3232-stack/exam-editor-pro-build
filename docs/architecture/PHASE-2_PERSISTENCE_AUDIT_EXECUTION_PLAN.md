@@ -1,7 +1,7 @@
 # PHASE 2 — Persistence Audit Execution Plan
 
 > **Document class:** Approved audit-planning document; audit-only  
-> **Plan version:** 1.0  
+> **Plan version:** 1.1  
 > **Approval status:** APPROVED  
 > **Repository:** `mmnmmn3232-stack/exam-editor-pro-build`  
 > **Branch:** `phase-2-engine-map`  
@@ -11,7 +11,9 @@
 
 ## 1. Purpose and intended outcome
 
-This plan governs an independent functional audit of Persistence. Its purpose is not merely to inspect SQLite or confirm that saving currently works. It must establish that Persistence performs its durable-storage responsibility without taking authority from Document Core, Command & History, the engines, Page Flow, or the Assets system.
+This plan governs an independent functional audit of Persistence. Its purpose is not merely to inspect SQLite or confirm that saving currently works. It must establish what Persistence currently contains and does, what responsibilities and obligations apply to it, what is missing or deficient, and where its boundaries lie relative to Document Core, Command & History, the engines, Page Flow, and the Assets system.
+
+The governing question is: **what do we have, and what are we responsible for?** The audit is an evidence-based assessment of the current project state and its already-established obligations—not a design or construction exercise.
 
 The audit must produce evidence-based answers to these questions:
 
@@ -28,6 +30,20 @@ The audit must produce evidence-based answers to these questions:
 `AUDIT SUFFICIENT FOR EXECUTION PLANNING — STOP EXPANDING PERSISTENCE AUDIT`
 
 This outcome is an audit-readiness decision only. It does not mean Persistence has been implemented, operationally verified, or authorized for implementation.
+
+### Audit mandate — inspect and account, do not design or build
+
+The sole purpose of this work is to discover, classify, and report:
+
+- What is already present in the repository and authoritative project records.
+- What currently works or is evidenced, what is partial, missing, unverified, or blocked.
+- What responsibilities and obligations have already been assigned to Persistence by approved architecture decisions, requirements, and system boundaries.
+- What obligations are not currently met, cannot be evidenced, or have no clear owner.
+- What dependencies and owner decisions remain unresolved.
+
+The audit must **not** create, design, negotiate, freeze, or implement new APIs, schemas, interfaces, technical contracts, transaction protocols, recovery mechanisms, or implementation plans. It must not turn a discovered gap into a newly invented requirement. Where an obligation is unclear or absent from authoritative records, record it as an ambiguity, gap, or owner decision required—not as an approved contract.
+
+Existing contracts and requirements may be located, quoted, compared, and assessed as evidence. Audit registers may summarize findings and obligations, but they are not new engineering contracts. Any later design or contract-definition activity requires a separate explicit authorization after this audit.
 
 ## 2. Non-negotiable boundaries and authority
 
@@ -64,7 +80,7 @@ A storage location does not confer domain ownership. Persistence must not absorb
 
 This plan authorizes audit planning and, after approval, evidence inspection only. It does not authorize:
 
-- API design, schema design, or contract freeze.
+- Creating or designing APIs, schemas, interfaces, technical contracts, or contract freezes.
 - Database or document-file modification.
 - Migrations or refactoring.
 - Implementation of new transaction or recovery mechanisms.
@@ -89,7 +105,7 @@ This plan authorizes audit planning and, after approval, evidence inspection onl
 - Delete, duplicate, import, and replacement behavior.
 - Failure recovery and indeterminate outcomes.
 - Integration with shared systems and engines.
-- Evidence requirements and future acceptance criteria.
+- Evidence needed to establish the current state and to identify whether existing obligations are met.
 
 ### Out of scope
 
@@ -110,7 +126,7 @@ The audit consists of seven sequential gates. A gate cannot be skipped because a
 | G0 | Baseline & Audit Control | Fix the reference baseline and inventory authoritative sources |
 | G1 | Storage Route Discovery | Discover all persistence read/write/delete/import/restore routes |
 | G2 | Ownership & Architecture | Establish data ownership and authority boundaries |
-| G3 | Persistence Contracts & Failure Semantics | Examine required save, atomicity, Revision, and recovery behavior |
+| G3 | Existing Obligations & Failure Semantics | Audit existing save, atomicity, Revision, and recovery behavior against approved requirements and observed implementation |
 | G4 | Serialization, Schema & Lifecycle Coverage | Examine serialization, upgrades, compatibility, and lifecycle coverage |
 | G5 | Cross-System Integration & Feasibility | Examine integration with Core, Command & History, E6, Page Flow, engines, and output |
 | G6 | Formal Closure Review | Apply formal audit-closure criteria |
@@ -231,9 +247,9 @@ Derived output must not silently become a source of truth without a documented j
 
 **Exit criterion:** No essential responsibility is ownerless; no authority is ambiguously shared; and no material ownership contradiction remains unresolved.
 
-### G3 — Persistence Contracts & Failure Semantics
+### G3 — Existing Obligations & Failure Semantics
 
-**Objective:** Examine required behavior under normal and failure conditions without designing APIs.
+**Objective:** Determine what save, atomicity, Revision, concurrency, and recovery obligations already exist in approved requirements and architecture decisions, then compare them with source evidence. Do not design or author a new Persistence contract, API, protocol, or target behavior. If the project has not defined an expected behavior, record that absence or ambiguity and identify who must decide it; do not fill the gap by invention.
 
 Nine audit families:
 
@@ -262,7 +278,7 @@ Required failure scenarios:
 - Document write succeeds but acknowledgement to the coordinating system fails.
 - Backup restoration fails after only part of its contents has been restored.
 
-**Exit criterion:** Every material scenario has a defined expected behavior, decision owner, and verifiable outcome. Any unresolved critical scenario remains a blocker.
+**Exit criterion:** For every material scenario, the audit records the existing authoritative obligation (if one exists), the observed implementation/evidence, the difference between them, and the owner of any unresolved ambiguity. Do not create a new expected behavior where no approved obligation exists. Any critical unowned or unassessed gap remains a blocker to audit closure.
 
 ### G4 — Serialization, Schema & Lifecycle Coverage
 
@@ -397,7 +413,7 @@ Proposed formal closure criteria:
 | 5 | Serialization, upgrade, and compatibility boundaries are characterized |
 | 6 | Asset integrity, restore, and deletion requirements are documented |
 | 7 | Critical dependencies with other systems are documented |
-| 8 | Every critical gap has a verifiable future acceptance criterion |
+| 8 | Every critical gap is described against an existing obligation, or explicitly recorded as an undefined obligation requiring an owner decision; no new contract is authored |
 | 9 | Decision, evidence, dependency, and limitation registers are complete |
 
 Closure rules:
@@ -412,13 +428,13 @@ Closure rules:
 
 Map existing `CS02-L1/L2/L3` requirements to the gates while preserving their original identifiers and official statuses. Do not invent successful statuses.
 
-| Level | Area | Primary audit gate | Future acceptance evidence |
+| Level | Existing obligation area | Primary audit gate | Evidence used to assess current state |
 |---|---|---|---|
-| L1 | Storage ownership and boundaries | G2 | Ownership Map |
-| L1 | Accepted candidate and save | G3 | Core–Persistence Contract |
-| L1 | Revision and concurrency | G3 | CAS/Concurrency Acceptance |
-| L1 | Atomicity and recovery | G3 | Failure Semantics |
-| L1 | Asset boundaries | G2/G3 | E6–Persistence Contract |
+| L1 | Storage ownership and boundaries | G2 | Existing approved ownership decisions + Ownership Findings |
+| L1 | Accepted candidate and save | G3 | Existing Core/Persistence requirements and source evidence; record contract gaps only |
+| L1 | Revision and concurrency | G3 | Existing Revision/concurrency obligations and source evidence |
+| L1 | Atomicity and recovery | G3 | Existing failure/recovery obligations and observed behavior |
+| L1 | Asset boundaries | G2/G3 | Existing E6/Persistence decisions and evidence; unresolved boundary recorded |
 | L2 | Route coverage | G1/G4 | Route Coverage Matrix |
 | L2 | Serialization and restore | G4 | Round-trip Coverage |
 | L2 | Compatibility and upgrades | G4 | Compatibility Matrix |
@@ -426,11 +442,11 @@ Map existing `CS02-L1/L2/L3` requirements to the gates while preserving their or
 | L3 | Durability and recovery | Later authorized verification | Fault/Recovery Results |
 | L3 | Performance and storage limits | Later authorized verification | Measured Device Evidence |
 
-A planning gate does not permit any requirement to be marked `Verified` or `Met`.
+A planning/audit gate does not permit any requirement to be marked `Verified` or `Met`. The traceability table is an assessment map, not a contract-generation task.
 
 ## 7. Decision register
 
-Each decision must have a unique ID, status, owner, and evidence.
+Each existing decision or unresolved owner question must have a unique tracking ID, status, owner, and evidence. The register records decisions; it does not make new architectural decisions.
 
 | ID | Decision to investigate |
 |---|---|
@@ -540,7 +556,7 @@ The audit is not complete until the following records exist:
 - Persistence Baseline Record.
 - Storage Route Inventory.
 - Ownership & Authority Map.
-- Persistence Contract Register.
+- Existing Obligation & Contract Inventory (locate and assess existing records only; do not author new contracts).
 - Serialization & Schema Matrix.
 - Backup & Recovery Matrix.
 - Asset Consistency Register.
@@ -549,11 +565,11 @@ The audit is not complete until the following records exist:
 - Decision & Blocker Register.
 - Formal Closure Report.
 
-These are audit records, not implementation deliverables.
+These are audit findings and evidence records only, not implementation deliverables, newly authored contracts, or design specifications.
 
 ## 12. Approval state and next action
 
-**Plan status:** APPROVED — VERSION 1.0  
+**Plan status:** APPROVED — VERSION 1.1  
 **Audit status:** G0 — NOT STARTED
 
 | Gate | Status at plan approval |
