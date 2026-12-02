@@ -32,7 +32,7 @@ The plan's mandatory entry condition is completion of the bounded audits for Pag
 | R0 | Entry gate, source baseline, scope and method setup | COMPLETE | Entry gate passed. Detailed cross-level and cross-boundary inspection has not yet been adjudicated. |
 | R1 | Source inventory and traceability baseline across all 12 architectural owners | COMPLETE | 12/12 owner domains located in the controlling register; specialist source set inventoried; one referenced E6 contract path unresolved and carried as a traceability gap. |
 | R2 | Vertical L1/L2/L3 placement audit | COMPLETE — PASS WITH TRACEABILITY RESERVATIONS | Domain-qualified allocation matrix covers all 12 owners; no confirmed misplacement requiring a level move. E7 cross-document Method D ratification remains a project-level carry-forward. |
-| R3 | Horizontal ownership and authority audit | NOT STARTED | — |
+| R3 | Horizontal ownership and authority audit | IN PROGRESS | R3A completed the consolidated ownership baseline and identified one confirmed documentation misattribution (E5/E7) plus an unresolved Backup/Restore package-orchestration owner boundary. |
 | R4 | Cross-system / cross-engine edges, dependency direction and cycle audit | NOT STARTED | — |
 | R5 | Gaps, conflicts, omissions, leakage and deferred L3 evidence audit | NOT STARTED | — |
 | R6 | Parallelization, prerequisites and level-transition gates | NOT STARTED | — |
@@ -633,4 +633,87 @@ The five shared systems retain the separate L1/L2/L3 engineering-readiness defin
 - The remaining E7 Method D cross-document ratification and stale label reconciliation are retained as a project-level consistency gate; they do not reopen E7's closed functional audit.
 
 **R2 result: COMPLETE — PASS WITH TRACEABILITY RESERVATIONS.** The vertical allocation is sufficiently classified to proceed to the horizontal ownership audit. The final item-level unified matrix will continue to be populated and cross-checked against the horizontal and edge ledgers; R2 closure does not mean the overall audit plan is complete.
+
+## 20. R3A — Horizontal ownership baseline and contradiction scan (2026-12-02)
+
+**Disposition: SUBROUND COMPLETE; R3 horizontal ownership audit remains IN PROGRESS.** This pass compared the controlling five-system owner map (§18.2), settled authority rules (§18.5), lifecycle/dependency direction (§18.3), the Shared-System ↔ Engine Integration Edge Ledger §§2–5, Page Flow's final ownership adjudication, E7's cross-engine matrix and the Document Core implementation-definition matrix. It distinguishes an actual ownership conflict from an obsolete prompt or an unresolved interface route.
+
+### 20.1 Controlling ownership matrix — current authority allocation
+
+| Owner | Sole / primary owned responsibility | Explicit exclusions / non-ownership | Consuming or coordinating parties | Ownership assessment |
+|---|---|---|---|---|
+| E1 — Page & Canvas | Canonical page-space geometry, page constraints and accepted placement semantics; viewport/camera/interaction and visual scene behavior within E1. | Whole-document admission; canonical Document/Page identity; pagination engine; persistence; semantic content owned by peer engines. | Core admission; Page Flow derived assignment/fragmentation; PDF projection; CH for accepted page mutations. | Clear. Page identity/order is Core; E1 owns page-space geometry/placement; Page Flow computes assignment. |
+| E2 — Text | Text structure/source/semantics, shaping, RTL/bidi, editing and measurement. | Page identity/order, pagination, document admission, storage and PDF composition. | E1 consumes layout/metrics; Page Flow consumes measurements/break information; PDF & Print consumes semantic text projection; Core admits typed payload. | Clear. Rendering/measurement output does not transfer text semantics to consumers. |
+| E3 — Mathematics & Matrix | Mathematical expression/matrix meaning, operations, validation and semantic source. | Generic page/canvas interaction; question semantics; document admission; persistence; PDF composition. | E1/Page Flow consume geometry/measurements; E7 consumes typed question content; Core admits; PDF & Print projects semantics. | Clear. WebView remains limited to specialized E3 editor surface; not an application/document authority. |
+| E4 — Geometry | Educational geometry meaning, constructions, constraints, dependencies, measurements, transformations, validation and geometry rendering semantics. | E1 page/camera ownership; E2 text shaping; E3 general math services; E7 question semantics; Core admission; Persistence; PDF composition. | E1 coordinates/interaction; E2 labels; E3 shared math primitives where contracted; E6 optional external assets; E7 embedding; Core admission; PDF vector output. | Clear; owner-approved dependency matrix explicitly distinguishes service dependency from ownership transfer. |
+| E5 — Chemistry | Chemical formula/equation/reaction meaning, typed source, chemistry validation and chemistry rendering semantics. | Exam/question identity and grading semantics; generic pagination; asset lifecycle; output composition; document admission and persistence. | E2 text/RTL host; E7 question composition; Page Flow measurements; Core admission; PDF semantic projection; Command & History mutation lifecycle. | Clear in controlling map; one contradictory E7-table cell is recorded below as a documentation defect. |
+| E6 — Assets | AssetId identity, asset metadata/bytes/variants/integrity, registry/reference lifecycle, intake/resolution/deletion/retention. | Document admission, document database/revision, question semantics/order, page layout, PDF composition and whole-document storage. | Core validates document references; Persistence coordinates durable document state; CH coordinates compound asset mutations/history; E7 owns question-to-asset relations; PDF consumes resolved resources; Page Flow may need conditional intrinsic dimensions. | Clear for asset ownership; specific Page Flow resource route remains conditional, not an ownership transfer. |
+| E7 — Exam & Question | Question/Part/Content Block identity, hierarchy, semantic membership/order, continuity and applicable grading semantics; question-owned asset relationships and numbering rules. | Page identity/order; text shaping; math/geometry/chemistry meaning; AssetId/bytes; pagination/fragmentation; persistence; final document admission; PDF composition. | E1 page placement; E2 text; E3/E4/E5 typed content; E6 AssetId resolver; Core graph/admission; Page Flow derived fragmentation; CH operations; PDF semantic projection. | Clear in controlling map and E7 requirements; one contradictory table cell incorrectly assigns this domain to E5. |
+| Document Core | Document envelope/state; Core-owned Document/Page identity and canonical graph integrity; validation coordination; sole final admission/rejection of candidate document state. | Engine domain semantics; operation/history; durable commit; derived layout; rendering/output. | E1–E7 owner validators; CH operation context; Persistence exact-candidate commit; Page Flow stable source/identity; PDF accepted snapshot. | Clear and non-delegable. Core remains sole final document admission authority. |
+| Command & History | Logical mutation lifecycle, operation coordination, command grouping, Undo/Redo/inverse-replay orchestration and durable History publication/recovery. | Candidate admission; durable document commit/revision; engine semantic meaning/inverse rules; automatic reflow calculation; rendering/output composition. | Engine-owned operation intents/inverse semantics; Core admission; Persistence commit outcome; E6 staging/retention/compensation; explicit user-committed Page Flow decisions. | Clear at authority level. Engine-specific inverse/replay declarations and cross-resource compensation remain open evidence/contract obligations, not owner reassignment. |
+| Persistence | Durable document state; exact Core-admitted candidate commit; DocumentRevision/CAS; database/storage transactions, DB migration and durable recovery. | Admission authority; command meaning/history policy; engine semantics; AssetId identity/asset lifecycle; pagination; output rendering. | Core admission receipt/candidate; CH coordination and History publication outcome; E6 durable asset consistency; import/restore workflows. | Clear at core storage boundary. Backup/Restore archive/package authority needs one explicit owner ruling as below. |
+| Page Flow | Cross-engine measurement aggregation; derived pagination, page assignment, fragmentation, continuation, overflow, reflow and layout diagnostics. | Canonical Document/Page identity/order; E1 page-space geometry; engine semantics; durable state/commit; command history; PDF renderer/print acceptance. | Core-accepted source and Page IDs; E1 geometry; E2–E5 measurements/constraints; E6 conditional resource metadata; E7 semantic question order/fragments; CH for explicit accepted user page decisions; PDF consumes layout. | Clear in final Page Flow adjudication; conditional E6 route and concrete interfaces remain open. Not an eighth engine. |
+| PDF & Print | Output composition/projection; output page boxes/mapping; fonts/resources; artifact lifecycle; print/share hand-off mechanics; output fidelity acceptance. | Admission; durable save; engine semantic source; editor viewport/camera; pagination ownership; asset identity/lifecycle. | One stable Core-accepted snapshot; matching Page Flow projection; E1–E7 semantic projections; E6 resolved resources; Persistence revision when the selected snapshot is already saved; platform adapters. | Clear. Output success does not imply source admission/save or physical-print success. |
+
+### 20.2 Confirmed authority rules — no transfer permitted
+
+1. **Domain semantics remain with engines.** Consumers receive typed data/projections; they do not become semantic owners.
+2. **Document Core alone admits/rejects the canonical candidate.** Engine validators remain domain-owned; Core performs document-wide envelope/identity/reference integrity and final admission.
+3. **Persistence is a storage authority, not a semantic authority.** Persisting a typed payload does not grant Persistence ownership of its meaning, validation rules, identity semantics or lifecycle beyond durable storage responsibilities.
+4. **Command & History coordinates operations, not domain meaning or final admission.** Each engine supplies the semantics and inverse/replay behavior of its own operations; CH coordinates the logical operation and History publication.
+5. **Page Flow is derived orchestration, not a semantic owner.** It aggregates owner-supplied measurements and computes page assignment/fragments; it cannot mint canonical Page/Question identity, change semantic order, redefine geometry, or commit accepted state.
+6. **PDF & Print is a consumer/output owner, not a source-of-truth owner.** It composes output from a stable accepted snapshot and matching projections; it cannot reconstruct canonical semantics from viewport pixels or take pagination ownership.
+7. **E6/E7 asset split is explicit.** E6 owns AssetId and bytes/lifecycle; E7 owns the semantic question-to-asset relationship/order; Core validates document reference closure.
+8. **Backup/Restore is a workflow spanning owners, not a sixth shared system.** This is explicitly confirmed in parent §18.2/§18.5; its package-level owner still needs clarification.
+
+### 20.3 Confirmed documentation contradiction — E7 ownership misattributed to E5
+
+**Finding ID: OWN-DOC-01 — CONFIRMED.** Parent register §15.8 currently contains this row:
+
+> E5 Chemistry … “E5 owns exam/question semantics”
+
+That statement is inconsistent with multiple controlling records:
+
+- Parent §18.2 assigns E5 **chemistry domain meaning and validation** and E7 **Question/Part identity, hierarchy, order, continuity and grading semantics**.
+- Parent §15.4 and §15.8 define E7 as the owner of question composition/identity/order; the other engines supply their respective typed semantic content.
+- The E7 owner-approved requirements and Core implementation-definition matrix assign Question/Part/Content Block identity and semantic order to E7.
+- E5's approved replacement scope §8.0-K is chemical domain functionality, not exam/question semantics.
+
+**Correct ownership remains unchanged:** E7 owns exam/question semantics; E5 owns chemistry semantics. This is a documentation misattribution, not a new owner decision or a transfer. The row must be corrected to the controlling approved ownership statement, with a traceable documentation-only correction. No source file is changed in this subround pending completion of the contradiction scan.
+
+### 20.4 Unresolved owner boundary — Backup/Restore package orchestration
+
+**Finding ID: OWN-BR-01 — OPEN / PROJECT-OWNER DISPOSITION REQUIRED.** The records establish that Backup/Restore is a workflow spanning Command & History, Document Core, Persistence and E6, not a sixth shared system (parent §18.2/§18.5). They also establish distinct responsibilities:
+
+- Command & History coordinates the canonical restore operation and its logical lifecycle.
+- Document Core admits/rejects the reconstructed candidate and validates graph/reference integrity.
+- Persistence owns durable document storage/commit and recovery; the consolidated carry-forward register assigns backup/restore and storage recovery obligations to Persistence (CF-05).
+- E6 supplies the asset manifest/metadata/bytes, resolves restored AssetIds and owns asset integrity/lifecycle.
+
+However, E6 §9.4 says “Shared Backup/Restore owns archive format, package orchestration and document recovery policy,” while the final owner map does not identify a distinct Backup/Restore owner and does not explicitly allocate the archive/container format and package assembly authority to one of the five systems. The Persistence plan establishes storage/restore/recovery responsibility but does not, in the inspected evidence, explicitly resolve the entire archive-format/package-orchestration ownership question.
+
+**Disposition:** do not invent a sixth system or silently assign the whole workflow to Persistence, E6 or Command & History. The workflow's sub-responsibilities are mapped; the accountable owner for the versioned outer archive/container format and package assembly/orchestration requires an explicit Project Owner decision or a clearly cited existing owner decision. This is a critical ownership gap for backup/restore implementation planning.
+
+### 20.5 Historical prompt distinguished from current ownership — Page Flow page identity
+
+The initial CS-03 L1 prompt row in §56 says “Define page model, identity, ordering and structural invariants.” Read in isolation, that could appear to assign canonical Page identity/order to Page Flow. It is not the current controlling ownership decision:
+
+- Parent §56 §6.3 explicitly says the initial Page Flow rows are historical prompts superseded by §25.
+- Page Flow audit plan §3 and §7.1–§7.5 assigns canonical Document/Page identity and canonical page order to Document Core, page-space geometry/placement to E1, content-to-page assignment/fragmentation to Page Flow, semantic question order to E7, and output page boxes/rendering to PDF & Print.
+- Page Flow Round 4 states no ownership contradiction remains in the intended architecture; remaining issues are owner declarations/interfaces/evidence.
+
+**Disposition:** no active ownership conflict. Keep the historical row as a prompt/history record; use the later controlling ownership adjudication. Do not give Page Flow canonical Page ID or order authority.
+
+### 20.6 R3A result and next scope
+
+| Finding ID | Category | Current disposition | Next action |
+|---|---|---|---|
+| OWN-DOC-01 | Confirmed documentation contradiction | E5/E7 attribution conflict in E7 §15.8 | Complete the edge scan, then correct the erroneous E5 cell to match the approved ownership map; preserve history and record commit. |
+| OWN-BR-01 | Critical ownership gap | Backup/Restore archive/container format and package orchestration accountable owner unresolved | Add to owner-decision register; seek existing explicit decision first, otherwise request a narrow Project Owner ruling before implementation planning. |
+| OWN-PF-01 | Historical prompt, not active conflict | CS03-L1-001 is superseded by final Page Flow/Core ownership adjudication | No ownership change; retain historical status and cite controlling §25/§18.2. |
+| OWN-CORE-01 | Authority check | Document Core sole final admission authority is consistent across sources | Preserve; do not delegate final admission to engines, CH, Persistence, Page Flow or PDF. |
+| OWN-PERS-01 | Authority check | Persistence owns durability/revision/storage, not domain semantics | Preserve; verify all future matrices keep the same split. |
+| OWN-E6E7-01 | Authority check | E6 owns asset identity/bytes/lifecycle; E7 owns question relation/order | Preserve; route E6-PF dimension input separately as an edge classification issue. |
+
+**R3A result:** consolidated ownership baseline complete; one confirmed documentation misattribution and one critical Backup/Restore owner gap found. R3 remains OPEN pending review of all detailed edge records and a decision on OWN-BR-01. No ownership was changed.
 
