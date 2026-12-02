@@ -4,7 +4,7 @@
 > **Repository:** `mmnmmn3232-stack/exam-editor-pro-build`  
 > **Branch:** `phase-2-engine-map`  
 > **System:** CS-03 — Page Flow  
-> **Status:** OPEN — Round 1 baseline discovery recorded; audit/planning only  
+> **Status:** OPEN — Rounds 1–2 complete; ownership and L1 foundation adjudicated at audit/planning level only  
 > **Date opened:** 2026-12-02
 
 ## 1. Purpose and boundary
@@ -100,3 +100,92 @@ These are baseline positions subject to the remaining audit rounds. No test was 
 No owner boundary is changed. No proposed requirement is promoted. No contract/API/schema is frozen. No implementation or test work is authorized.
 
 **Next:** Round 2 — ownership and L1 foundation, with explicit reconciliation of page identity/order (Core), page-space geometry (E1), measurement semantics (E2–E6), and semantic question/content identity/order (E7).
+
+
+## 7. Round 2 — ownership and L1 foundation (2026-12-02)
+
+### 7.1 Ownership adjudication
+
+Round 2 reconciles the Page Flow ownership baseline against the shared-system definition, the shared-system/engine edge ledger (§3.4 and §4), and the Document Core implementation-definition boundary. The following allocation is controlling for this audit; it does not freeze concrete interfaces or APIs.
+
+| Responsibility / information | Accountable owner | Page Flow relationship | Boundary that must not be crossed |
+|---|---|---|---|
+| Canonical Document identity and accepted document revision | Document Core (identity/admission); Persistence (durable revision/commit) | Consumes an identified accepted candidate/snapshot and binds derived layout to its source revision | Page Flow cannot mint document identity, admit a candidate, or claim durable commit |
+| Canonical Page identity and document-level page order | Document Core | Consumes stable Page IDs and their canonical order; may produce a derived page assignment/layout projection | Page Flow may not create a competing canonical page identity or silently redefine canonical page order |
+| Page dimensions, coordinate frame, units, precision and page-space geometry | E1 owns page-space geometry/placement; Core owns canonical Page identity/envelope; exact joint geometry contract remains open | Consumes canonical bounds and geometry constraints to calculate page capacity and placement | Page Flow cannot own camera/viewport transforms, invent units/origin/precision, or treat visual viewport coordinates as page geometry |
+| Viewport, camera, selection, gesture and editor interaction | E1 | No ownership; these are excluded from canonical flow inputs except through an explicitly defined E1 hand-off where relevant | Viewport changes cannot change canonical page dimensions or semantic content |
+| Text shaping, line metrics, bidi/RTL, font-sensitive measurement and legal text break opportunities | E2 | Consumes version-bound measurements and legal break opportunities | Page Flow cannot reshape text, infer line metrics, or mutate text source |
+| Mathematical content bounds and atomic/splittable constraints | E3 | Consumes typed bounds and explicit break/atomic constraints | Page Flow cannot reinterpret math meaning or invent legal split points |
+| Geometric entity meaning, anchors, labels, attachments and constraints | E4 | Consumes geometry bounds/constraints and coordinates page-bound placement/fragment decisions within those constraints | Page Flow cannot alter geometric semantics or detach dependent labels/constraints |
+| Chemical object dimensions, inline boundaries and source/model version | E5 | Consumes typed measurement and boundary constraints | Page Flow cannot rewrite chemical source/model or silently truncate content |
+| Asset identity, bytes, metadata, orientation and lifecycle | E6 | May consume resolved intrinsic-dimension/availability metadata only through a still-unresolved direct or mediated hand-off | Page Flow cannot own AssetId, bytes, asset lifecycle, or guess dimensions for missing/corrupt assets |
+| Question/Part/Content Block identity, hierarchy, semantic order and marks | E7 | Consumes semantic sequence and emits fragment-to-semantic-identity mapping | Page Flow cannot mint replacement semantic IDs, change question/part order, or own marks/grade semantics |
+| Page capacity interpretation, measurement aggregation, pagination, page assignment, fragmentation, continuation mapping, reflow orchestration and layout/overflow diagnostics | Page Flow | Sole coordinating responsibility | Must honor all upstream identity, geometry, measurement and semantic constraints |
+| Logical mutation, grouping, preview/commit/cancel, undo/redo and replay | Command & History | Page Flow may supply a proposed layout/reflow result and participate in an orchestrated operation | Page Flow cannot independently publish an accepted mutation or own history semantics |
+| Durable accepted state, revisions, transactions and recovery | Persistence, gated by Core admission | Consumes accepted revision context; whether any page/layout output is durable versus derived remains unresolved | Page Flow cannot write durable state or equate a cache/layout calculation with an accepted document |
+| Canonical PDF/output composition, rendering and print handoff | PDF & Print | Supplies revision-bound page-flow/layout projection for output consumption | Page Flow cannot own PDF renderer, output fidelity or print acceptance |
+
+### 7.2 Boundary rulings
+
+1. **Page identity is not page placement.** Core owns canonical Page identity and document graph/order. E1 owns page-space geometry and element placement semantics. Page Flow computes content-to-page assignment and fragment placement using those owner-supplied identities and geometry inputs.
+2. **Semantic order is not pagination order.** E7 owns logical Question/Part/Content Block hierarchy and semantic order. Page Flow derives visual page sequence and continuation mapping without changing the logical order or issuing replacement semantic identities.
+3. **Measurement is not aggregation.** E2–E6 own the meaning and validity of their respective measurements, typed bounds, legal breaks and atomicity constraints. Page Flow owns aggregation and capacity decisions across those supplied results; no common typed protocol is yet evidenced.
+4. **Fragment identity is subordinate to semantic identity.** A visual fragment is a Page Flow layout unit/reference. It must map back to stable E7 semantic IDs and must not become a replacement Question/Part identity. Core remains responsible for canonical document graph integrity and Page references.
+5. **Derived layout is not automatically canonical persisted state.** Page Flow owns the calculation/projection. Persistence owns durable storage. Core owns canonical Document/Page identity. Whether page assignments, fragment maps or layout caches are persisted, recomputed, or selectively retained is unresolved and cannot be decided by assuming that a field exists.
+6. **Reflow proposal is not command acceptance.** Page Flow may calculate a proposed reflow and its diagnostics. Command & History owns logical operation lifecycle and reversibility; Core owns final candidate admission; Persistence owns durable commit. Page Flow cannot independently commit or publish accepted state.
+7. **Output consumption is not output ownership.** PDF & Print consumes revision-bound Page Flow results and owns canonical output composition/rendering and print acceptance.
+
+### 7.3 L1 foundation — required boundary and current evidence
+
+For audit purposes, L1 is the minimum safe architectural foundation, not a requirement to implement all advanced pagination behavior. Its necessary Page Flow foundation is:
+
+- An unambiguous canonical page input boundary: stable Core-owned Page identity/order plus E1-owned page-space bounds, coordinate frame and units. The exact common geometry contract is still open.
+- A clear measurement-consumption boundary: engine-owned, source/version-bound measurements and explicit constraints; Page Flow aggregates them without taking over engine measurement semantics. The shared typed protocol is not evidenced.
+- A deterministic basic page-capacity and page-assignment responsibility, separated from editor viewport/camera state.
+- A stable mapping from each placed item to its owner-issued semantic identity, with no identity substitution by a fragment/index/display number.
+- An explicit distinction between derived layout/measurement/cache state and canonical accepted document state; durable-vs-derived page/layout policy remains open.
+- A safe reflow boundary: proposed layout is revision-contextual and cannot independently mutate accepted state; command orchestration, Core admission and Persistence commit remain separately owned.
+- Bounded diagnostics for content that cannot fit under the presently supported atomic placement behavior; a general cross-engine overflow/fragmentation policy is not an L1 assumption.
+
+**L1 evidence disposition:** PARTIAL. The current source shows basic question-height measurement and whole-question reflow, but the inspected path is editor-coupled; canonical page geometry/units and owner hand-offs are not reconciled; a shared typed measurement contract and explicit derived-state policy are not evidenced. Existing segment fields do not establish the identity/fragment mapping contract as operational.
+
+### 7.4 L2 and L3 separation — no upward leakage
+
+| Level | Page Flow responsibility boundary | Required distinction |
+|---|---|---|
+| L1 — Minimum integrated foundation | Canonical inputs, basic capacity interpretation/assignment, stable owner-ID mapping, bounded overflow behavior and safe revision-aware reflow boundary | Does not imply general semantic fragmentation, full E1–E7 integration or production performance acceptance |
+| L2 — Complete foundational capability | Typed cross-engine measurement and break constraints; pagination across supported content types; legal fragmentation and continuation; oversized atomic-content/overflow policy; invalidation and stale-result rejection; preview/commit/cancel through Command & History/Core/Persistence boundaries; recovery and PDF hand-off | Requires owner-specific semantic constraints and integrated workflows; must not be backfilled into L1 merely because fragment fields or a prepared fixture exist |
+| L3 — Production maturity | Measured large-document performance, deterministic results under declared inputs, bounded resource use, diagnostics/observability, fault/recovery behavior and accepted output consistency across approved environments | Cannot be assessed until approved production scope, scale/performance budgets, device/output matrix and measurable acceptance criteria exist |
+
+### 7.5 Edge and dependency disposition after Round 2
+
+| Edge / relationship | Round 2 disposition | Owner boundary / unresolved point |
+|---|---|---|
+| SYS-CORE-PF | Target relationship retained; not a frozen interface | Core supplies stable Page identity/order and accepted candidate/revision context; Page Flow returns a layout/fragment projection referencing owner IDs |
+| PF-E1 | Direct target edge retained | E1 owns page-space geometry/placement; common units, origin, axis and precision remain open |
+| PF-E2…PF-E5 | Direct measurement/constraint target edges retained | Each engine owns typed semantics and measurements; common measurement/break protocol and adapters remain open |
+| PF-E6 | CONDITIONAL / PROVISIONAL | Confirm whether intrinsic asset dimensions/availability are supplied directly by E6 or mediated through E1/E7; no edge freeze |
+| PF-E7 | Direct semantic-flow target edge retained | E7 owns semantic identity/hierarchy/order; Page Flow owns fragmentation and continuation mapping; REQ-Q-005 remains PROPOSED |
+| SYS-CH-PF | Target relationship retained; command lifecycle is not Page Flow-owned | Command & History owns grouping, commit/cancel, undo/redo and replay; concrete proposal/commit hand-off remains open |
+| SYS-PERS-PF | Target relationship retained; durability boundary unresolved | Persistence owns durable revision/transactions; Page Flow outputs/caches may be derived; exact durable-vs-derived policy remains open |
+| SYS-PF-OUT | Target relationship retained | Page Flow supplies revision-bound layout; PDF & Print owns output composition/rendering and print acceptance |
+
+### 7.6 Round 2 evidence and unresolved items
+
+**Controlling records inspected:**
+- `PHASE-2_SHARED_SYSTEM_ENGINE_INTEGRATION_EDGE_LEDGER.md`, §1, §3.4, §4 and §5.
+- `PHASE-2_REMAINING_FOUR_SYSTEMS_INDEPENDENT_COMPREHENSIVE_DEFINITION.md`, §§1–2 and Page Flow work-package section §5.
+- `PHASE-2_DOCUMENT_CORE_FINAL_IMPLEMENTATION_DEFINITION_MATRIX.md`, Core Page identity/admission and external Page Flow hand-off boundaries.
+- This execution plan, Round 1 source inventory and observations.
+
+**Round 2 decisions:** ownership allocation and the L1/L2/L3 boundary above are recorded as the controlling audit interpretation. No owner boundary is transferred. No conditional edge is promoted. No proposed requirement is approved by implication.
+
+**Still unresolved for later rounds:** exact page geometry representation and units; shared measurement/break protocol; E6 direct-versus-mediated resource hand-off; fragment mapping/continuation rules; durable-versus-derived layout state; reflow proposal/commit/recovery hand-off; and accepted-revision binding for PDF & Print.
+
+### 7.7 Round 2 disposition
+
+**Round 2 complete — ownership and L1 foundation adjudicated at audit/planning level.** The ownership split is sufficiently clear to proceed to L2 workflow analysis, while its concrete contracts and evidence remain open. L1 remains PARTIAL; L2 remains NOT MET; L3 remains NOT ASSESSABLE AS APPROVED SCOPE.
+
+No contracts are frozen or issued. No OER is issued. No code, schema, migration, tests, CI, build, APK, runtime/device, PDF or physical-print work is authorized.
+
+**Next:** Round 3 — L2 functional workflows: measurement aggregation, pagination, fragmentation/continuation, overflow, invalidation/stale results, reflow proposal and recovery scenarios.
