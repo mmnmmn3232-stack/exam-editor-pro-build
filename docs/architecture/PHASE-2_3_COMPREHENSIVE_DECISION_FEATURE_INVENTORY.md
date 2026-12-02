@@ -2094,3 +2094,82 @@ Progress measures source coverage and reconciliation only; it does not represent
 `██████████████░░░░░░░` 70%
 
 Progress measures source coverage and reconciliation only; it does not represent implementation completion, technical closure, level completion, Phase 2 closure or Issue #22 handset acceptance.
+
+
+## 13.33 R1/R2 — Reverse crosswalk of current records INV-NEW-046…088 to legacy provenance, batch 17 (2026-12-02)
+
+### Reverse crosswalk: INV-NEW-046…088
+
+| Current ID | Legacy provenance / disposition | Reverse-match result |
+|---|---|---|
+| INV-NEW-046 | INV-OLD-006/021/022/056/074/075/138/140 | MATCH/REFINEMENT: image identity and preservation have legacy lineage; immutable AssetId independent of path/filename/hash is a newer precise contract. |
+| INV-NEW-047 | INV-OLD-021/056/074/138 | MATCH/REFINEMENT: gallery import-by-copy aligns with legacy local-copy behavior; optional external SAF linking is a new advanced mode, not a legacy default. |
+| INV-NEW-048 | INV-OLD-008/043/064/074/132/153 | PARTIAL: safe import and preservation have lineage; staged verification/recovery before Core admission is a new safety contract. |
+| INV-NEW-049 | INV-OLD-021/022/038/043/056/138/140 | PARTIAL: preserving image references is legacy; relationship-aware deletion without silent cascade/orphan cleanup is a new explicit lifecycle safeguard. |
+| INV-NEW-050 | INV-OLD-023/056/074/138/140 | NEW DETAIL: 30-calendar-day managed-asset trash, UTC expiry and idempotent cleanup are not specified by legacy image CRUD. |
+| INV-NEW-051 | INV-OLD-008/043/075/132/153 | MATCH/REFINEMENT: backup/restore and schema compatibility are legacy obligations; versioned manifest-plus-bytes, staged restore and rollback are newer technical contracts. |
+| INV-NEW-052 | INV-OLD-056/074/138/140 | NEW OPEN DECISION: the app-specific storage versus Android/media user-visible category conflict is not resolved by legacy local-copy behavior. |
+| INV-NEW-053 | INV-OLD-077/091/092/094 | NEW AUDIT OUTPUT: E6 level allocation and 39 test specifications are later planning/acceptance artifacts, not legacy features or executed tests. |
+| INV-NEW-054 | INV-OLD-043/074/075/132/153 | MATCH/REFINEMENT: legacy backup/restore requirement is sharpened into a mandatory real managed-asset round-trip at E6 L1. |
+| INV-NEW-055 | INV-OLD-022/024/084/138 | MATCH/REFINEMENT: image editing and edit mode have legacy lineage; allowlisted release-one operations and mandatory original preservation are newer scope controls. |
+| INV-NEW-056 | INV-OLD-021/074/138/152/153 | NEW DETAIL: source/derived relationship and avoidance of unnecessary PDF-page-image duplication are specific E6 representation safeguards absent from the legacy inventory. |
+| INV-NEW-057 | INV-OLD-005/021/038/072/074/085/138 | MATCH/REFINEMENT: image insertion and content preservation are legacy; ordered mixed text/image blocks within a logical question are a newer E7 semantic requirement. |
+| INV-NEW-058 | INV-OLD-006/009/036/038/039/051/085/087/127/146 | MATCH/REFINEMENT: identity-preserving reorder and grade associations are legacy; stable logical question/part identity independent of position/page/list index is now explicit. |
+| INV-NEW-059 | INV-OLD-009/051/087/127/146/147 | MATCH/REFINEMENT: grade/total preservation is legacy; one canonical mark owner and derived totals are newer domain rules. |
+| INV-NEW-060 | INV-OLD-006/008/036/037/038/041/043/085/132 | MATCH/REFINEMENT: move/copy/restore/reorder preservation has direct legacy lineage; explicit identity, relationship, asset and provenance policies are more precise current contracts. |
+| INV-NEW-061 | INV-OLD-077/082/091/094/143 | NEW STATUS: E7's functional/specification audit closure is a later owner-declared audit state; it is not a legacy product capability or production acceptance. |
+| INV-NEW-062 | INV-OLD-040/073/087/110/141 | MATCH/REFINEMENT: legacy multi-page requirements exist, but legal question split/continuation was never established. The current unresolved boundary prevents accidental inference from segment fields. |
+| INV-NEW-063 | INV-OLD-031/032/093/099/155/156 | PARTIAL / SUPERSESSION: chemistry support has legacy lineage; current Grades 1–9 C1–C4 scope and secondary-curriculum exclusion are newer owner-approved boundaries. |
+| INV-NEW-064 | INV-OLD-077/093/099/155/156 | NEW REDESIGN: the current C1–C4 decomposition supersedes the historical C1–C6 component proposal where it conflicts; preserve old IDs only as history. |
+| INV-NEW-065 | INV-OLD-093/099/114 | PARTIAL: chemistry authoring/formula/equation/validation are legacy scope; the F1–F4 release-one set and shared-service F5 boundary are newer decomposition. |
+| INV-NEW-066 | INV-OLD-017/021/024/027/032/035/093 | NEW DETAIL: one primary question editor with inline typed chemical objects and an optional replaceable specialist surface is a current C1 design; old hybrid editing or standalone formula UI does not define it. |
+| INV-NEW-067 | INV-OLD-031/032/034/035/093 | PARTIAL: formula and symbol support is legacy; typed element/group/subscript/superscript/ionic-charge semantics and source round-trip are new C2 detail. |
+| INV-NEW-068 | INV-OLD-032/093/099 | NEW DETAIL: parse, scientific check and balance are separate C3 operations; coefficients-only proposed changes and teacher acceptance are not implied by generic equation support. |
+| INV-NEW-069 | INV-OLD-032/081/105/156 | NEW DETAIL: local versioned curriculum knowledge and explainable advisory findings are a specific C4 design; unsupported content remains authorable. |
+| INV-NEW-070 | INV-OLD-008/043/048/064/065/075/132 | MATCH/REFINEMENT: local/offline authoring and data safety have legacy lineage; E5's explicit no-network dependency for core workflows is a newer release-one invariant. |
+| INV-NEW-071 | INV-OLD-091/093/094/099/155 | NEW STATUS/BOUNDARY: E5's replacement L1/L2/L3 criteria are owner-approved and supersede older level allocations; no legacy evidence establishes implementation. |
+| INV-NEW-072 | INV-OLD-077/078/093/094/102 | PARTIAL: engine and platform ownership have legacy lineage; mandatory versus conditional E5 dependencies and non-blocking E1/E3/E6 roles are newer precise dependency rules. |
+| INV-NEW-073 | INV-OLD-097/099/155/156 | MATCH/REFINEMENT: legacy technology research and license-driven selection are preserved; native-first bounded comparison replaces unconditional WebView/JSME assumptions. |
+| INV-NEW-074 | INV-OLD-042/044/076/113/135/143/156 | MATCH/REFINEMENT: test/acceptance discipline is legacy; C1–C4/E5 suite IDs and distinction between approved specification and executed tests are new evidence controls. |
+| INV-NEW-075 | INV-OLD-093/099/155/156 | NEW SUPERSESSION CONTROL: historical E5 C1–C6, old levels and technology/dependency statements are explicitly marked superseded; this is a current authority rule rather than a new product feature. |
+| INV-NEW-076 | INV-OLD-077/082/091/095…098/142 | NEW STATUS RECONCILIATION: current E1–E4 specification baselines are READY; old scope/ownership lineage exists, but READY does not imply production implementation or device/output acceptance. |
+| INV-NEW-077 | INV-OLD-072/077/095/102/142 | MATCH/REFINEMENT: page workspace, coordinate transforms and generic interaction are legacy; camera, hit-testing and strict separation from content/persistence/output ownership are current E1 boundaries. |
+| INV-NEW-078 | INV-OLD-077/091/095/142 | NEW MATURITY DETAIL: E1 L1/L2/L3 criteria specify minimum versus complete interaction maturity; the old minimum-core statement did not define all current acceptance detail. |
+| INV-NEW-079 | INV-OLD-025/026/027/028/029/030/096/109/131/137/145/162 | MATCH/REFINEMENT: Arabic/English text and rich editing have legacy lineage; explicit E2 ownership of source, paragraph/run direction, shaping, typography, caret, selection and measurement separates it from E7 question semantics. |
+| INV-NEW-080 | INV-OLD-023/025/026/027/028/029/030/096/109/145 | MATCH/REFINEMENT: independent text formatting/span enlargement and BiDi have legacy lineage; TextBlock + TextRun is the accepted conceptual model, while versioned payload and implementation remain open. |
+| INV-NEW-081 | INV-OLD-019/023/027/028/029/030/131/137/145/162 | PARTIAL: advanced typography/font management and rich clipboard are later E2 L3 maturity capabilities. They do not promote every legacy font or spinner behavior to release-one scope; licensing and field-specific kashida evidence remain open. |
+| INV-NEW-082 | INV-OLD-031…035/097/156 | MATCH/REFINEMENT: math symbols, equations, variables and matrices are legacy scope; typed expression/AST/matrix ownership and replaceable CAS are current E3 boundaries. |
+| INV-NEW-083 | INV-OLD-032/034/035/097 | NEW SCOPE CLARIFICATION: calculus is explicitly deferred; the old broad curriculum/equation statement does not silently authorize calculus or unlimited symbolic domains. |
+| INV-NEW-084 | INV-OLD-093/097/099/155/156 | MATCH/REFINEMENT: math/chemistry-only WebView isolation has legacy lineage; Flutter/Dart canonical authority and no automatic WebView dependency are now explicit. |
+| INV-NEW-085 | INV-OLD-098/106/107/108/151 | PARTIAL / SCOPE REFINEMENT: dynamic 2D geometry has legacy lineage; complete educational construction/constraint/measurement/transform scope and separate 3D boundary are newer owner-approved requirements. |
+| INV-NEW-086 | INV-OLD-062/063/098/106/107/108 | NEW ACCEPTANCE DETAIL: exact E4 L1/L2/L3 criterion and test counts are later owner-approved specifications, not executed tests or legacy requirements. |
+| INV-NEW-087 | INV-OLD-098/106/107/151 | PARTIAL: legacy geometry/3D future direction exists; operational 3D is explicitly excluded before launch, with only architecture foundation permitted. |
+| INV-NEW-088 | INV-OLD-062/063/064/098/106/107/108/129/130 | MATCH/REFINEMENT: accuracy/precision and geometric correctness are legacy concerns; E4 now requires centralized tolerances, semantic identity, deterministic recomputation, failure atomicity and viewport-independent vector output. |
+
+### Batch 17 reconciliation findings
+
+1. **E6 and E5 records largely refine legacy capabilities:** import, images, formulas and equations existed as broad requirements; the current records add stable identities, typed semantics, lifecycle safety, offline guarantees and bounded technology gates.
+2. **New acceptance specifications are not legacy feature duplicates:** E6's 39-test mapping, E4 criterion/test counts, E5 suite IDs and audit-closure states are current planning/evidence artifacts and must not be treated as executed tests.
+3. **Historical E5 scope is explicitly superseded where conflicting:** retain traceability to old chemistry requirements, but current C1–C4/F1–F4 and Grades 1–9 authority controls.
+4. **No L1/L2/L3 allocation is performed here.** This batch is reverse provenance matching only.
+
+### Progress after batch 17
+
+- Completed reverse provenance matching for INV-NEW-046…088.
+- Mapped current E6/E7/E5/E1–E4 decisions to their legacy origins or marked them as new owner-approved detail.
+- Preserved E5 supersession, E4 acceptance-specification versus execution distinction, and E6 lifecycle/storage decisions.
+- Remaining reverse crosswalk: INV-NEW-089…133, then adversarial duplicate/supersession/omission/provenance review.
+
+**R1 progress: 98% — IN PROGRESS.**  
+`███████████████████░` 98%
+
+**R2 progress: 97% — IN PROGRESS.**  
+`███████████████████░` 97%
+
+**R0 progress: 70% — IN PROGRESS.**  
+`██████████████░░░░░░` 70%
+
+**Overall inventory progress: 70% — IN PROGRESS.**  
+`██████████████░░░░░░░` 70%
+
+Progress measures source coverage and reconciliation only; it does not represent implementation completion, technical closure, level completion, Phase 2 closure or Issue #22 handset acceptance.
