@@ -141,7 +141,7 @@ Minimum capabilities:
 
 **Phase 3 entry rule:** Phase 3 requires Phase 2 closure and explicit Project Owner opening. Phase 2.5 is abolished. No standalone Monetization-Ready Architecture checkpoint is required to open Phase 3.
 
-**Paid-launch rule:** paid activation remains separately blocked until the commercial-readiness requirements in this ADR/ADR-002 are satisfied and the Project Owner explicitly authorizes activation. This paid-launch gate does not control Phase 3 entry. This work package must not displace legacy parity and teacher-workflow acceptance.
+**Paid-launch rule:** paid activation remains separately blocked until the commercial-readiness requirements in this ADR/ADR-002 are satisfied and the Project Owner explicitly authorizes activation. This paid-launch gate does not control Phase 3 entry.
 
 ### Delivery timing and free-pilot operating model
 - The former 7–10-working-day target is withdrawn; it is not a deadline or launch condition.
