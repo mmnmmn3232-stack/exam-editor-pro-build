@@ -730,7 +730,7 @@ The owner-approved governing standard is recorded in `PHASE-2_SEVEN_ENGINE_FUNCT
 
 `docs/architecture/PHASE-2_FUTURE_COMPATIBILITY_MATRIX_E1-E7.md`
 
-The matrix translates the standard into an engine-by-engine and shared-system assessment. It distinguishes approved architecture requirements, approved deferred capabilities, specified maturity capabilities, unapproved candidates and open technical decisions. For each engine it records known future capabilities, the minimum Phase 2 foundation, Phase 3/post-launch/separate approval gates, cross-engine dependencies, compatibility risks and proposed architecture verification cases.
+The matrix translates the standard into an engine-by-engine and shared-system assessment. A requirement-to-source traceability crosswalk (§9.1 of the matrix) has also been added, identifying the controlling engine, E4 research, E6 maturity, E7, roadmap, shared-system and Document Core records; roadmap references were checked and corrected. It distinguishes approved architecture requirements, approved deferred capabilities, specified maturity capabilities, unapproved candidates and open technical decisions. For each engine it records known future capabilities, the minimum Phase 2 foundation, Phase 3/post-launch/separate approval gates, cross-engine dependencies, compatibility risks and proposed architecture verification cases.
 
 ### Key scope controls carried into the matrix
 
