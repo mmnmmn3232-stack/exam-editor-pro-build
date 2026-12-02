@@ -922,3 +922,62 @@ These distinctions must remain explicit in later interface and sequence specific
 R4A establishes that the approved high-level authority/dependency graph is directionally coherent. The apparent returns in the mutation, asset and restore workflows are outcome/reconciliation or explicitly re-admitted new-candidate paths, not authority cycles. No dependency owner was changed and no edge was promoted to production-verified status.
 
 **R4A result: COMPLETE — PASS AT CONCEPTUAL DIRECTION SCOPE.** R4 remains OPEN. Next: R4B — item-level review of all shared-system ↔ engine edges (CORE-E1…E7, CH-E1…E7, PERS-E6, PF-E1…E7 and OUT-E1…E7), including prerequisites, conditionality, consumers, unresolved interface ownership and any edge that could create a cycle or bypass.
+
+
+## 25. R4B — Item-level shared-system ↔ engine edge adjudication (2026-12-02)
+
+**Disposition: SUBROUND COMPLETE; R4 remains IN PROGRESS pending the final cross-source supersession and completeness check.** This pass inspected the complete specialist edge families CORE-E1…E7, CH-E1…E7, PERS-E6, PF-E1…E7 and OUT-E1…E7 in the Shared-System ↔ Engine Integration Edge Ledger §§3.1–3.5, together with its system spine §4, invariants §5, and the controlling integrated dependency adjudication in the Five Shared Systems Architecture Reconciliation §12.2–12.5. R3B's ownership matrix was used as the existing ownership baseline, not treated as a substitute for this direction audit.
+
+### 25.1 Edge-family adjudication
+
+| Edge family | Owner → consumer / coordinator direction | Dependency and authority result | Open edge details retained |
+|---|---|---|---|
+| CORE-E1…CORE-E7 | Each engine supplies its typed domain contribution and validation to Document Core; CORE-E6 is conditional and exchanges reference/availability information with E6. | **CONSISTENT.** Engines retain semantic validation; Core owns document-wide graph/reference checks and sole final admission. No engine becomes a second Core or storage authority. | Typed payload envelopes, validator declarations, applicability evidence, candidate/receipt binding and executable integrated proof. |
+| CH-E1…CH-E7 | Each engine supplies its operation intent and domain inverse/replay meaning to Command & History; CH coordinates grouping, lifecycle and History publication. CH-E6 is a conditional asset side-effect coordination edge. | **CONSISTENT.** CH is the logical coordinator, not the owner of engine semantics. No reverse transfer of inverse/replay meaning to CH. | Engine inverse/replay declarations remain 0/7 in the latest recorded G3 review; compound E6 compensation remains blocked; Command & History remains PHASE HOLD. |
+| PERS-E6 | E6 asset catalog/metadata/bytes ↔ Persistence durable document database/revision boundary, coordinated with Core and Command & History. | **CONSISTENT.** E6 owns AssetId and asset lifecycle; Persistence owns document/storage transaction and revision; Core admits references; CH coordinates compound operation. No direct engine-to-database edge exists for E1–E5/E7. | Stage/promote/compensate, manifest reconciliation, commit-indeterminate recovery, orphan/reference protection and crash consistency. |
+| PF-E1 | E1 canonical page geometry/constraints ↔ Page Flow derived assignment/fragmentation. | **CONSISTENT.** E1 retains page-space meaning; Page Flow derives layout. | Coordinate frame, units, precision, revision binding and stale-result rejection. |
+| PF-E2 | E2 text shaping/measurement/legal breaks → Page Flow. | **CONSISTENT.** E2 retains text/shaping semantics; Page Flow aggregates measurement. | Typed measurement units/protocol, async cancellation and cache invalidation. |
+| PF-E3 | Conditional math/matrix bounds and atomicity constraints from E3 → Page Flow. | **CONSISTENT; CONDITIONAL.** E3 retains math/matrix meaning; Page Flow only consumes required extent/break constraints. | Exact adapter, atomicity and overflow policy. |
+| PF-E4 | Conditional geometry bounds/anchors/constraints from E4 ↔ Page Flow. | **CONSISTENT; CONDITIONAL.** E4 retains construction/constraint meaning; Page Flow owns placement/fragment orchestration. | Units, label/attachment behavior and legal fragment policy. |
+| PF-E5 | Conditional chemistry object dimensions/boundaries from E5 → Page Flow; E7 retains question order. | **CONSISTENT; CONDITIONAL.** E5 retains chemistry meaning; E7 retains question semantics; Page Flow only places/aggregates. | Measurement/break protocol, stale results and oversized-content diagnostics. |
+| PF-E6 | Conditional asset intrinsic-dimension/orientation/availability data from E6 to Page Flow, potentially mediated by E1/E7. | **OWNER SPLIT CONSISTENT; ROUTE UNRESOLVED / PROVISIONAL.** E6 owns resource metadata/bytes; E7 owns question relation; E1 owns placement; Page Flow consumes only required layout input. | Direct versus mediated hand-off; missing/corrupt behavior; no interface freeze or guessed dimensions. |
+| PF-E7 | E7 semantic question/part order and legal-flow constraints → Page Flow; Page Flow maps derived fragments back to stable E7 identities. | **CONSISTENT.** E7 owns Question/Part identity/order; Page Flow owns visual fragmentation and continuation projection. | REQ-Q-005 remains PROPOSED; split/continuation, minimum fragment and manual-break policy. |
+| OUT-E1…OUT-E7 | E1–E7 provide owner-specific semantic/geometry projections and E6 conditionally supplies managed resources; Page Flow supplies the matching derived layout; all converge on PDF & Print. | **CONSISTENT.** PDF & Print owns output composition/artifact/print hand-off, not source semantics, asset identity, pagination or admission. | Renderer-neutral adapters, fonts/resources, page mapping, fidelity thresholds and independent artifact/physical-print evidence. |
+
+### 25.2 Cross-family dependency order and bypass checks
+
+1. **Canonical content:** E1–E7 domain contributions → Command & History operation coordination where a user mutation is intended → Document Core candidate admission → Persistence exact-candidate durable commit.
+2. **Asset-affecting mutation:** E6 stages/retains asset resources under E6 authority; Command & History coordinates the compound logical operation; Core admits the document reference graph; Persistence and E6 reconcile their respective durable stores. No stage alone authorizes a canonical reference.
+3. **Pagination:** Core-accepted canonical source plus E7/E2/E1 principal inputs and conditional E3/E4/E5/E6 inputs → Page Flow derived layout. Only an explicit user-accepted canonical change re-enters the mutation/admission path.
+4. **Output:** one stable Core-accepted candidate/snapshot + matching Page Flow result + E1–E7 semantic projections + E6 resources → PDF & Print → platform adapter. Persistence revision is associated when the selected snapshot is already saved; it is not a universal prerequisite.
+5. **Restore:** Persistence outer container decode/read + E6 asset-domain validation + E1–E7 semantic reconstruction/validation → Document Core admission → Persistence exact-candidate commit → Command & History operation outcome/publication reconciliation.
+
+**No-bypass findings:** no approved edge permits engines to write directly to Persistence, CH to bypass Core, Page Flow to mutate canonical content through automatic reflow, PDF & Print to infer source semantics from viewport pixels, or E6 to publish document references without Core admission.
+
+### 25.3 Edge status and evidence separation
+
+The reviewed ledger mixes approved principles, approved specifications, documented targets, provisional edges and unverified implementation behavior. These statuses are not interchangeable:
+- Owner direction may be settled while a typed adapter or interface remains provisional.
+- A documented target is not a production call path.
+- A conditional edge is not a universal dependency.
+- Authored requirements or tests are not executed integration proof.
+- A named owner and consumer do not imply that the edge is ready for implementation or contract freeze.
+
+No edge was promoted to production-verified status in R4B.
+
+### 25.4 R4B findings
+
+| Finding ID | Finding | Disposition | Follow-up |
+|---|---|---|---|
+| XBD-EDGE-01 | CORE-E1…E7 authority and data direction | CONSISTENT | Carry typed payload, validator and admission proof gaps to R5. |
+| XBD-EDGE-02 | CH-E1…E7 intent and inverse/replay direction | CONSISTENT; EVIDENCE BLOCKED | Carry 0/7 engine declarations, CH PHASE HOLD and G3 blockers to R5. |
+| XBD-EDGE-03 | PERS-E6 cross-store direction | OWNER SPLIT CONSISTENT; RECOVERY OPEN | Carry cross-store atomicity/recovery and manifest-boundary interface to R5. |
+| XBD-EDGE-04 | PF-E1…E7 input/derived-output direction | CONSISTENT; PF-E3/E4/E5/E6 CONDITIONAL AS APPLICABLE | Carry PF-E6 direct/mediated route and PF-E7 split policy to R5. |
+| XBD-EDGE-05 | OUT-E1…E7 projection/resource direction | CONSISTENT | Carry renderer, snapshot, resource and independent output evidence to R5. |
+| XBD-EDGE-06 | Direct-write/admission/reflow/output bypass scan | NO APPROVED BYPASS IDENTIFIED | Preserve no-bypass invariants; production route proof remains a later L3 obligation. |
+
+### 25.5 R4B conclusion and next scope
+
+The full specialist edge families have named semantic owners, consumers/coordinators and known prerequisite classes. The unresolved items are specific interface, conditionality, sequencing or evidence obligations; this pass found no new ownerless critical edge or authority cycle. Historical/legacy wording in the specialist ledger still needs a final controlling-source reconciliation before R4 can close.
+
+**R4B result: COMPLETE — PASS WITH NAMED CONDITIONAL / INTERFACE / EVIDENCE CARRY-FORWARDS.** Next: R4C — reconcile stale or superseded edge statements against the controlling owner-approved dependency map, confirm no material edge is omitted, and issue the R4 closure disposition if all edge families remain accounted for.
