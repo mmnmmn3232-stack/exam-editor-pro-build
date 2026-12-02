@@ -1630,7 +1630,7 @@ Progress measures source coverage and reconciliation only; it does not represent
 3. **Issue #22:** no new inventory item. Its current live status matches INV-OLD-127 and the existing Issue #22 trigger-control records.
 4. **Phase mapping:** Issue #26's older Gate A–D wording is retained as historical schedule evidence and must be mapped to the current Phase 2/3/4 structure. Phase 2.5 remains abolished; no old gate wording reinstates it.
 5. **PR status versus acceptance:** closed PR state, successful CI, successful APK artifact upload, draft implementation and physical handset acceptance are distinct evidence classes. No status refresh upgrades a draft PR to accepted production functionality.
-6. **No duplicate Round 42 decision:** Issues #19/#20 owner comments are already represented by INV-NEW-115/116. This refresh only reconfirms their live state and comment count.
+6. **No duplicate Round 42 decision:** Issues #19/#20 owner comments are represented canonically by INV-NEW-008, with INV-NEW-115 retained only as its approval-provenance pointer and INV-NEW-116 retaining the separate live issue-status/technical-reconciliation finding. This refresh only reconfirms their live state and comment count.
 
 ### Progress after batch 10
 
@@ -1668,9 +1668,9 @@ The common 2026-11-21/22 schedule sections are materially aligned across the two
 
 ### Conflict resolution and duplicate disposition
 
-1. **Issue #26 Gate C versus current E5 authority:** Issue #26's older checklist names JSME as an E5 evaluation candidate. The current build schedule's 2026-11-30 addendum, read together with Unified Register §8.0 and INV-NEW-063…075, explicitly excludes JSME from E5 release-one scope because molecular-structure editing is a separately governed L3-A extension. The current E5 Phase 2 gate remains mandatory, but it evaluates the approved C1–C4 formula/equation authoring scope; it does not require JSME or automatic WebView adoption.
+1. **Issue #26 Gate C versus current E5 authority:** Issue #26's older checklist names JSME as an E5 evaluation candidate. The current build schedule's 2026-11-30 addendum, read together with Unified Register §8.0, canonical scope INV-NEW-015, current decomposition INV-NEW-064 and supersession record INV-NEW-075, explicitly excludes JSME from E5 release-one scope because molecular-structure editing is a separately governed L3-A extension. INV-NEW-063 is now only a duplicate scope/provenance pointer and is not the controlling E5 scope record. The current E5 Phase 2 gate remains mandatory, but it evaluates the approved C1–C4 formula/equation authoring scope; it does not require JSME or automatic WebView adoption.
 2. **Current E5 renderer gate:** the approved evidence comparison remains `flutter_math_fork` incumbent, `val_latex_flutter` native challenger, and `flutter_tex` Math2SVG separately from its WebView path. No package or renderer is selected. WebView is a conditional fallback only for a specifically evidenced unmet requirement and remains confined to E3/E5.
-3. **No new E5 feature IDs:** the addendum's current E5 scope, JSME supersession, candidate list, shared corpus and gate-disposition rule are already represented by INV-NEW-063…075 and the E5 research source. SRC-NEW-055 is added for provenance/cross-document authority; no duplicate capability or technology-decision record is created.
+3. **No new E5 feature IDs:** the addendum's current E5 scope, JSME supersession, candidate list, shared corpus and gate-disposition rule are already represented by INV-NEW-015 and INV-NEW-064…075 plus the E5 research source. INV-NEW-063 is retained as a duplicate scope/provenance pointer, not a second E5 scope. SRC-NEW-055 is added for provenance/cross-document authority; no duplicate capability or technology-decision record is created.
 4. **Issue #26 remains a tracking control, not the latest technical specification:** preserve its non-skippable Gate A–D and immutable-template closure rules, but apply current Unified Register and build-branch addenda wherever its older named technology or phase wording conflicts.
 5. **Phase structure:** older schedule text still mentions Phase 2.5 and the former monetization-ready checkpoint. Those references are historical/superseded under the current four-phase project structure. No schedule copy or Issue #26 checkbox wording revives Phase 2.5.
 
@@ -3107,5 +3107,86 @@ The updated live file was fetched again from `phase-2-engine-map`. Verified:
 
 **Overall inventory progress: 83% — IN PROGRESS.**  
 `████████████████░░░░` 83%
+
+Progress measures source coverage and reconciliation only; it does not represent implementation completion, technical closure, level completion, Phase 2 closure or Issue #22 handset acceptance.
+
+
+## 13.46 R1/R2 — Second semantic scan after normalization; medium-similarity adjudication; batch 30 (2026-12-02)
+
+### A. Scan coverage and limits
+
+The canonical inventory was fetched again from `phase-2-engine-map` after batch 29 normalization.
+
+- Canonical current inventory rows: **152/152** (`INV-NEW-001…152`); no missing identifier.
+- Rebuilt the text-similarity candidate index over the normalized current-record table. The medium-similarity band produced 767 pair candidates at the deliberately permissive screening threshold; this is a candidate pool, not 767 presumed duplicates.
+- Screened the 40 highest-ranked medium-band pairs against their complete record purposes, authority status, scope, chronology and source roles. The screen is intentionally conservative: a similarity score cannot override distinct ownership, evidence type, maturity level or decision chronology.
+- Rechecked every non-row cross-reference to the three normalized pointers INV-NEW-063, INV-NEW-085 and INV-NEW-115. Active current-scope prose was corrected where it still treated INV-NEW-063 as a canonical E5 scope record. Historical audit findings and earlier-round outcome tables were retained as historical records, not silently rewritten.
+- No new record was created, deleted or renumbered in this pass.
+
+### B. Medium-similarity candidate adjudication
+
+| Candidate pair / cluster | Adjudication | Reason and disposition |
+|---|---|---|
+| INV-NEW-031 / INV-NEW-040; INV-NEW-029 / INV-NEW-030 / INV-NEW-076 | **DISTINCT AUDIT SCOPE AND STATUS TAXONOMIES.** | INV-NEW-031 is the cross-domain R0–R7 planning audit; INV-NEW-040 is the CH-specific audit/implementation hold; INV-NEW-029 is five shared-system status; INV-NEW-030 is seven-engine status; INV-NEW-076 preserves E1–E4 READY baseline. Keep all; do not merge status taxonomies or mistake audit closure for technical closure. |
+| INV-NEW-072 / INV-NEW-149; INV-NEW-139 / INV-NEW-140 | **DISTINCT DEPENDENCY POLICY, REPOSITORY SNAPSHOT AND TECHNOLOGY GATES.** | INV-NEW-072 defines E5 mandatory/conditional dependencies; INV-NEW-149 reports what packages happen to be declared in the inspected pubspec; INV-NEW-139 and INV-NEW-140 are separate E2 and E3 technology evaluations. Keep all; dependency presence is not approval and E2/E3 technology gates cannot be collapsed. |
+| INV-NEW-096 / INV-NEW-098 / INV-NEW-132 / INV-NEW-147 | **RELATED TEMPLATE/UI DOMAIN, FOUR DIFFERENT RECORD ROLES.** | INV-NEW-096 is a broad source-03 control inventory; INV-NEW-098 is the protected-template constraint; INV-NEW-132 is verified current-main lower-strip/side-capsule behavior and its conflict; INV-NEW-147 is the later owner-approved school-identity/branding configuration policy. Keep all; do not let a source-video control list or observed implementation override the protected-template authority. |
+| INV-NEW-020 / INV-NEW-108 / INV-NEW-109 / INV-NEW-126 | **REQUIREMENT, MODEL GAP AND TWO DISTINCT SOURCE DEFECTS.** | INV-NEW-020 is the approved integer-only optional-mark requirement; INV-NEW-108 is the broad current E7 model gap; INV-NEW-109 is side-label reconstruction/new-question data loss; INV-NEW-126 is the free-form sideLabelLeft versus typed canonical mark mismatch. Keep all; they support different acceptance tests and must not be collapsed into one generic grading defect. |
+| INV-NEW-064 / INV-NEW-075 | **CURRENT DECOMPOSITION VERSUS HISTORICAL SUPERSESSION RULE.** | INV-NEW-064 defines current C1–C4; INV-NEW-075 marks historical C1–C6/old level and dependency decisions as superseded. Keep both because one states current structure and the other protects chronology and prevents reactivation of obsolete scope. |
+| INV-NEW-085 / INV-NEW-115 | **SIMILARITY FALSE POSITIVE AFTER NORMALIZATION.** | INV-NEW-085 is a duplicate/refinement pointer to E4 scope INV-NEW-014; INV-NEW-115 is a duplicate approval-provenance pointer to Bundle B policy INV-NEW-008. Their similar duplicate-status wording does not imply shared scope or source authority. Keep both pointers. |
+| INV-NEW-119 / INV-NEW-121 | **DISTINCT PR EVIDENCE.** | INV-NEW-119 records merged PR #3 and its still-open semantic layout comparison; INV-NEW-121 records draft PR #21 and its exact-head CI pass without APK upload. Keep both; separate branches, commits, outcomes and acceptance gates. |
+| INV-NEW-010 / INV-NEW-143 | **DISTINCT OPEN RETENTION DECISION AND PERSISTENCE CARRY-FORWARD REGISTER.** | INV-NEW-010 is the unresolved whole-document retention/purge owner decision; INV-NEW-143 is the ten-item Persistence G2 technical obligation set. G2 audit closure does not resolve the product retention policy. Keep both. |
+| INV-NEW-026 / INV-NEW-028 | **DISTINCT FUTURE ARCHITECTURE DIRECTIONS.** | INV-NEW-026 governs criteria for any future engine and possible AI assistant; INV-NEW-028 records the broader 15-domain school-platform expansion constraint. Keep both; neither authorizes speculative implementation. |
+| INV-NEW-041 / INV-NEW-138 | **ENGINE-OWNED INVERSE/REPLAY POLICY VERSUS CH COMMON MUTATION POLICY.** | INV-NEW-041 allocates semantic inverse/replay ownership to E1–E7; INV-NEW-138 records the CH-POL and CH-L2 audit/specification baseline, including open CH-POL-12. Keep both; the CH policy does not replace engine-specific inverse declarations. |
+| INV-NEW-006 / INV-NEW-007 / INV-NEW-038 | **DISTINCT AUTHORITY MAP, BACKUP/RESTORE WORKFLOW AND CORE EXCLUSIONS.** | INV-NEW-006 allocates cross-system canonical authority; INV-NEW-007 defines backup/restore as a workflow with split owners; INV-NEW-038 defines Core lifecycle exclusions and route ownership. Keep all; no shared-system or engine boundary is duplicated. |
+| INV-NEW-022 / INV-NEW-023 | **DISTINCT STORAGE PLACEMENT AND DELETED-PROJECT RETENTION.** | INV-NEW-022 defines private versus user-visible storage categories and unresolved path details; INV-NEW-023 defines the owner-confirmed 30-day Deleted-project lifecycle and independent PDF retention. The latter does not resolve INV-NEW-010 whole-document purge. Keep both. |
+| INV-NEW-034 / INV-NEW-042 | **DISTINCT CORE RECEIPT CONTRACT AND PERSISTENCE AUDIT STATUS.** | INV-NEW-034 defines exact-candidate admission receipt/fingerprint/revision binding; INV-NEW-042 summarizes Persistence audit closure and open conformance obligations. Keep both; a receipt design does not establish Persistence conformance. |
+| INV-NEW-051 / INV-NEW-054 / INV-NEW-136 / INV-NEW-143 | **RELATED BACKUP/RESTORE AND ADMISSION CONTRACTS, NOT DUPLICATE RECORDS.** | INV-NEW-051 is the E6 manifest-plus-bytes backup/restore contract; INV-NEW-054 is its binding L1/L2 acceptance safeguard; INV-NEW-136 is the wider owner-approved DAC-03…07 admission/asset compensation/batch policy; INV-NEW-143 is the Persistence cross-system carry-forward register. Preserve each as contract, acceptance, cross-system design and implementation-obligation layers. |
+| INV-NEW-008 / INV-NEW-145 | **PARENT DURABLE DELIVERY POLICY AND SPECIFIC POST-COMMIT FAILURE INVARIANT.** | INV-NEW-008 defines separate durable Request Result Delivery and History Publication obligations; INV-NEW-145 narrows the post-commit publication-failure rule, pending obligation and no-rollback/no-reexecution behavior. Keep both; INV-NEW-145 is a policy specialization and technical proof remains open. INV-NEW-115 remains provenance-only. |
+| INV-NEW-012 / INV-NEW-044 / INV-NEW-112 | **ARCHITECTURE REQUIREMENT, SYSTEM AUDIT FINDING AND IMPLEMENTATION EVIDENCE.** | INV-NEW-012 defines the accepted-snapshot contract; INV-NEW-044 records the bounded PDF & Print readiness gap; INV-NEW-112 records the present raster PDF/project-JSON source behavior. Keep all; they are three evidence layers, not three output capabilities. |
+| INV-NEW-011 / INV-NEW-043 / INV-NEW-110 / INV-NEW-152 | **PAGE-FLOW OWNERSHIP, AUDIT GAP, CURRENT CODE LIMIT AND UNRESOLVED PRODUCT BOUNDARY.** | INV-NEW-011 defines Page Flow as derived cross-engine capability; INV-NEW-043 records its incomplete current implementation; INV-NEW-110 records current one-segment-per-question/three-page implementation limits; INV-NEW-152 keeps the global three-page/21-question limit explicitly unresolved. Keep all; the implementation cap must not become a product rule by inference. |
+| INV-NEW-001 / INV-NEW-005 / INV-NEW-053 | **DISTINCT METHOD ACCEPTANCE, PLANNING OUTPUT AND E6 TEST-SPECIFICATION MAPPING.** | INV-NEW-001 records Method D owner acceptance for seven engines subject to cross-document ratification; INV-NEW-005 records the 36 allocation IDs across twelve domains; INV-NEW-053 records E6's 39 mapped test specifications. Keep all; they measure different deliverables. |
+| INV-NEW-072 / INV-NEW-084 | **E5 DEPENDENCY CLASSIFICATION VERSUS CROSS-CUTTING WEBVIEW RESTRICTION.** | INV-NEW-072 states WebView is not an approved E5 dependency; INV-NEW-084 sets the bounded specialist-surface rule for E3/E5 while Flutter/Dart retains app/document authority. Keep both; one is E5-specific dependency status, the other is the cross-engine architecture restriction. |
+| INV-NEW-015 / INV-NEW-135 | **CURRENT RELEASE-ONE SCOPE VERSUS FUTURE GATED CANDIDATES.** | INV-NEW-015 defines approved E5 C1–C4/F1–F4 scope; INV-NEW-135 lists molecular structures, secondary-stage content, AI and other future candidates as separately gated. Keep both; future compatibility does not enlarge current scope. |
+| INV-NEW-059 / INV-NEW-109 / INV-NEW-126 | **CANONICAL MARK AUTHORITY VERSUS SOURCE-CODE SYMPTOMS.** | INV-NEW-059 is the approved single-source mark/derived-total requirement; INV-NEW-109 and INV-NEW-126 document separate observed code paths. Keep all for traceability and distinct regression coverage. |
+| INV-NEW-079 / INV-NEW-103 | **E2 RESPONSIBILITY BASELINE VERSUS CURRENT IMPLEMENTATION GAP.** | INV-NEW-079 defines E2 text ownership and boundary; INV-NEW-103 describes current single-string RTL editor limitations. Keep both; baseline and evidence of divergence are not duplicate requirements. |
+| INV-NEW-100 / INV-NEW-134 | **COMMERCIAL ENTITLEMENT MODEL VERSUS PUBLIC RELEASE UPDATE/SECURITY GATE.** | INV-NEW-100 defines the Phase 3 License Center and paid-plan model; INV-NEW-134 defines a separate minimum release-update policy endpoint/package-integrity gate for public distribution. Keep both; release security is not licensing/entitlement. |
+| INV-NEW-072 / INV-NEW-149; INV-NEW-104 / INV-NEW-149 | **IMPLEMENTATION SNAPSHOT DOES NOT REPLACE ENGINE TECHNOLOGY RESEARCH.** | Existing dependencies in INV-NEW-149 and current E3 tool behavior in INV-NEW-104 are source observations; INV-NEW-072/139/140 define approval and research boundaries. Keep the records separate and preserve the no-automatic-package-approval rule. |
+
+### C. Cross-reference cleanup after duplicate normalization
+
+The second pass found two active prose locations that still treated INV-NEW-063 as part of the canonical E5 scope range and one older Round 42 note that still described INV-NEW-115 as a policy record. These were corrected:
+
+- Round 42 summary now identifies INV-NEW-008 as canonical policy, INV-NEW-115 as provenance-only, and INV-NEW-116 as the separate issue-status/technical-reconciliation record.
+- Issue #26 Gate C reconciliation now points to canonical E5 scope INV-NEW-015, current C1–C4 decomposition INV-NEW-064, supersession record INV-NEW-075 and the E5 research source; INV-NEW-063 is explicitly identified as duplicate/provenance-only.
+- The E5 “no new feature IDs” note now cites INV-NEW-015 and INV-NEW-064…075 rather than implying INV-NEW-063 is a canonical scope record.
+- Earlier batch-28 and batch-29 audit tables remain intact as historical evidence of how the duplicate candidates were found and normalized.
+
+### D. Second-pass outcome
+
+- No additional high-confidence duplicate policy or product-scope record was established among the 40 highest-ranked medium-similarity pairs reviewed.
+- The candidate pairs above are retained as distinct records with explicit role distinctions; they are not to be merged merely because they share vocabulary or adjacent source material.
+- The three duplicate dispositions from batch 29 remain valid and are not reopened.
+- The remaining 727 medium-band candidates (of the 767 generated) are not represented as adjudicated by this batch. They remain for targeted review where new source evidence, shared IDs, or unresolved cross-boundary conflicts raise their priority.
+- No feature/decision distribution to L1/L2/L3 is performed in this batch.
+
+### E. Next audit actions
+
+1. Continue the remaining medium-band candidate pool using domain and source clustering, prioritizing repeated owner-decision wording, shared source IDs, overlapping acceptance criteria and contradictory state labels.
+2. Perform source-reference census against the full legacy/build repository and branch inventory, including every SRC-OLD/SRC-NEW row and every source-to-record mapping.
+3. Run adversarial chronology review for owner approvals, superseded decisions, open conflicts and later implementation evidence.
+4. Refresh live PR/Issue/CI and owner-comment evidence where changes are newer than the last check.
+5. Keep level allocation blocked until semantic, source and chronology closure are evidenced.
+
+**R1 progress: 99% — IN PROGRESS.**  
+`███████████████████░` 99%
+
+**R2 progress: 99% — IN PROGRESS.**  
+`███████████████████░` 99%
+
+**R0 progress: 85% — IN PROGRESS.**  
+`█████████████████░░░` 85%
+
+**Overall inventory progress: 84% — IN PROGRESS.**  
+`█████████████████░░░` 84%
 
 Progress measures source coverage and reconciliation only; it does not represent implementation completion, technical closure, level completion, Phase 2 closure or Issue #22 handset acceptance.
