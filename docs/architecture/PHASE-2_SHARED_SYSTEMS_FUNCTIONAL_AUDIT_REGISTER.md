@@ -1968,3 +1968,34 @@ The G5 crosswalk maps all eight edges G5-CH-01…08 to exact controlling criteri
 ### CS-01 — G6 formal closure review opened (2026-12-02)
 
 G4 and G5 are closed for Phase 2 audit/specification only. G6 is now IN PROGRESS to apply the nine formal closure conditions, review the five-system register and carry-forward obligations, and issue the overall Phase 2 audit disposition. G6 does not authorize implementation or Phase 2.5/Phase 3 work. Requirement evidence statuses must not be promoted by gate closure; technical gaps remain assigned to their future owners and acceptance triggers. No code, tests, CI, build, APK, device, PDF or print work is authorized.
+
+
+---
+
+## G6 Round 1 — nine-condition closure review (2026-12-02)
+
+**Status: PARTIAL / OPEN — no final closure declared.** This round applies the nine conditions in §11 to the Command & History audit, using the completed G4 coverage record and G5 integration crosswalk. It does not close the other four shared-system audit tracks or change any implementation status.
+
+| # | Condition | Result | Controlling evidence / finding |
+|---|---|---|---|
+| 1 | Functional scope | **PASS** | Command & History G1 Round 2 route inventory plus G4 Round 1D row-by-row CH-L2-01…22 disposition. |
+| 2 | Ownership | **PASS** | G2 Round 2 ownership crosswalk and G5 Round 3 eight-edge owner map; no duplicate authority identified. |
+| 3 | Maturity levels | **PASS** | Execution Plan §§5–6 and G6 requirement mapping separate L1/L2 readiness from L3 Phase 3 verification. |
+| 4 | Contracts and invariants | **BLOCKED** | Conceptual lifecycle/failure semantics and dependency edges are mapped, but exact Core admission/receipt–Persistence commit/revision/reconciliation contracts, durable history-publication mechanism, E6 compensation protocol and engine inverse/replay declarations remain incomplete. Actual engine delegate declarations remain 0/7. |
+| 5 | Acceptance specification | **PASS** | AC-CH-01…22 and the requirement-to-gate matrix define later acceptance/evidence methods; none is represented as an executed test. |
+| 6 | Dependencies | **PASS** | G5 Round 3 reconciles G5-CH-01…08, Bundles A/B/C, owners, sequencing and later evidence. |
+| 7 | Gaps and decisions | **PASS** | Remaining technical gaps have explicit classifications, owners and later contract/implementation/verification assignments; no unresolved project-owner policy decision prevents the G5 audit disposition. |
+| 8 | Evidence quality | **PASS** | Static source findings, approved policies/designs, authored acceptance specifications and unexecuted runtime/device/PDF/print evidence remain distinct. No requirement is promoted to Present/Verified. |
+| 9 | Owner approval | **PASS** | DEC-CH-G2-01/02 and CH-POL-01…12 are recorded as owner-approved; G5 records settled policy and does not treat technical mechanisms as approved or implemented. |
+
+### Requirement-level consequence
+
+CS01-L1-002 and CS01-L1-005 remain blocked by exact Core/Persistence/E6 contract dependencies. CS01-L1-004 remains unverified for engine inverse/replay and commit-safe cursor behavior. The remaining CS01 requirements have architecture/coverage dispositions and acceptance mappings, but no implementation or runtime verification is inferred. All original requirement statuses remain unchanged.
+
+### Formal G6 Round 1 disposition
+
+**G6: PARTIAL / OPEN.** Eight conditions pass at the audit-planning level; condition 4 remains blocked. Because §11 and the execution plan require all nine conditions to pass, Command & History functional-audit closure is not declared in this round.
+
+This is a bounded audit blocker, not authorization to implement the missing mechanisms. The next review must inspect the current controlling Core, Persistence, E6 and engine-owner records for exact contract references. If those references do not exist, retain the blocker with its accountable owner and later gate rather than inventing contracts.
+
+**Execution boundary:** G4 and G5 remain closed as previously recorded. Document Core remains OPEN (L1/L2 NOT MET). Command & History remains PHASE HOLD. No code, schema, API, migration, tests, CI, build, APK, device, PDF or print work was performed or authorized. Phase 2.5 and Phase 3 remain unauthorized.
