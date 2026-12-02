@@ -570,19 +570,19 @@ These are audit findings and evidence records only, not implementation deliverab
 ## 12. Approval state and next action
 
 **Plan status:** APPROVED — VERSION 1.2  
-**Audit status:** G0 — CLOSED (inventory gate only); G1 — NOT STARTED
+**Audit status:** G0 — CLOSED (inventory gate only); G1 — IN PROGRESS
 
 | Gate | Status at plan approval (historical) |
 |---|---|
 | G0 — Baseline | IN PROGRESS — initial baseline and source inventory recorded in §13 |
-| G1 — Route Discovery | Preliminary discovery only |
+| G1 — Route Discovery | IN PROGRESS — owner authorized; Round 1 recorded in §14 |
 | G2 — Ownership | Not started |
 | G3 — Existing Obligations & Failure Semantics | Not started |
 | G4 — Schema & Lifecycle | Not started |
 | G5 — Integration | Not started |
 | G6 — Closure | Not started |
 
-**Current gate state after the G0 closure record in §13.14:** G0 — CLOSED (inventory gate only); G1 — NOT STARTED. G1 Storage Route Discovery is not started by this closure and requires a separate explicit continuation decision. Do not begin behavioral analysis or architectural decisions without that decision.
+**Current gate state:** G0 — CLOSED (inventory gate only); G1 — IN PROGRESS following the project owner's explicit authorization on 2026-12-02. The authorized scope is Storage Route Discovery only, as recorded in §14. Do not advance to G2 or later gates without a separate authorization.
 
 Approval of this plan does not authorize implementation, API/schema design, database changes, migrations, refactoring, tests, CI, builds, APK uploads, or device/PDF/print testing.
 
@@ -591,7 +591,7 @@ Approval of this plan does not authorize implementation, API/schema design, data
 
 ## 13. G0 execution record — baseline and source inventory
 
-**Gate status:** CLOSED — inventory gate only, as reconciled in §13.14; G1 remains NOT STARTED and requires a separate continuation decision.
+**Gate status:** CLOSED — inventory gate only, as reconciled in §13.14. G1 has since been explicitly authorized and is IN PROGRESS; see §14.
 
 ### 13.1 Fixed repository baseline
 
