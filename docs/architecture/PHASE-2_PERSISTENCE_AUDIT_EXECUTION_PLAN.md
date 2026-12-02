@@ -9,7 +9,7 @@
 > **Audit status at approval:** G0 — NOT STARTED  
 > **Approval date:** 2026-12-02
 
-> **Current audit status (2026-12-02): G5 — IN PROGRESS.** G0, G1, G3 and G4 are closed for audit purposes. G2 assessment is complete but its exit criterion remains unmet. G5 Rounds 1–4 are complete, and Round 5 has partially resolved SYS-PERS-PF: the project owner approved the field-based distinction between canonical persisted page state and derived layout results/cache. SYS-PERS-OUT accepted-snapshot selection and exact output/layout revision binding remain open. Remaining engine-edge reconciliation, integrated cross-system matrix and G5 exit assessment have not started. G6 has not started. G0, G1, G3 and G4 are closed for audit purposes. G2 assessment is complete but its exit criterion remains unmet. G5 Rounds 1–4 are complete: owner/dependency map reconciled; five source-to-route traces completed; five critical-edge acceptance evidence reconciled; and the SYS-PERS-PF / SYS-PERS-OUT owner-decision status reviewed and recorded. The canonical/derived layout policy, exact layout-to-revision association, accepted snapshot selection and output/layout revision binding remain unresolved or only partially specified. Integrated feasibility proof remains open. G6 has not started.
+> **Current audit status (2026-12-02): G5 — IN PROGRESS.** G0, G1, G3 and G4 are closed for audit purposes. G2 assessment is complete but its exit criterion remains unmet. G5 Rounds 1–4 are complete. Round 5 is now complete at the project-owner decision level: SYS-PERS-PF canonical/derived page-layout classification is approved in §29, and SYS-PERS-OUT accepted-state snapshot selection is approved in §30. The approved output policy permits preview/export/print from the current accepted candidate before durable save, provided the selected snapshot is fixed and its identity and matching layout/projections are revision-bound; output success is not proof of durable persistence. Technical binding/enforcement and production evidence remain open. Round 6 engine-edge reconciliation, Round 7 integrated cross-system matrix, and Round 8 G5 exit assessment have not started. G5 remains open. G6 has not started.
 >
 > **Current implementation disposition:** Production conformance is **NOT ESTABLISHED**. Material implementation gaps remain open across P-01–P-09 (P-03 and P-06 are partial; the remaining families are not demonstrated). G3 closure closes the audit gate only; it does not close Persistence, establish implementation readiness, close Document Core, or authorize design or implementation.
 >
@@ -3693,3 +3693,61 @@ This approval does not settle:
 Continue Round 5 with the separate project-owner decision for output snapshot selection: determine how preview/export/print should treat an accepted but not-yet-durable candidate, and how the selected document revision must correspond to its Page Flow layout/output projections. Do not infer the policy from the approved Page Flow classification.
 
 **Change boundary:** Documentation-only. No application source, database, schema, assets, tests, CI, build, APK, device, PDF or print activity was performed or authorized.
+
+
+## 30. G5 — Round 5 (part 2): project-owner approval of accepted-state output snapshot policy (2026-12-02)
+
+**Gate:** G5 — Cross-System Integration & Feasibility.  
+**Round status:** **ROUND 5 COMPLETE — SYS-PERS-PF AND SYS-PERS-OUT OWNER POLICIES APPROVED; TECHNICAL BINDING REMAINS OPEN.**  
+**Gate status:** **G5 IN PROGRESS — NOT READY TO CLOSE.**  
+**Scope:** Record the project owner's explicit approval of option 3 for SYS-PERS-OUT. This settles the output-state selection policy at the product/architecture level only; it does not define or approve a technical snapshot API, schema, transaction protocol, or implementation mechanism.
+
+### 30.1 Approved policy — current accepted state may be used before durable save
+
+The project owner approved the third option:
+
+- Preview, PDF export and print may use the current **Document Core-accepted candidate**, even when that accepted candidate has not yet been durably committed as a Persistence revision.
+- The output operation must select and hold a specific, stable snapshot of that accepted candidate; it must not read a moving editor state while rendering.
+- The selected snapshot must be identifiable and bound to the accepted candidate identity/version, and the Page Flow layout plus semantic/render projections used for output must correspond to that same selected snapshot and its applicable layout/configuration version.
+- A successful preview/export/render/print hand-off does **not** establish that Persistence durably saved the candidate. Output completion and durable-save completion remain distinct outcomes.
+- A failed output operation must not mutate or invalidate the accepted document state or its assets; this remains an existing output-edge obligation, not a new mechanism introduced here.
+
+### 30.2 Meaning and boundaries
+
+This policy means the output source is the latest state that has passed Document Core admission and is explicitly selected for the output operation—not necessarily the last durable Persistence revision.
+
+It does **not** authorize output from:
+- A producer-created candidate that Document Core has not accepted.
+- A rejected, cancelled, stale or superseded candidate.
+- An unstable editor/widget tree or a layout result that cannot be shown to correspond to the selected accepted snapshot.
+
+It also does not collapse the following distinct outcomes:
+1. Candidate accepted by Document Core.
+2. Snapshot selected for preview/export/print.
+3. Output artifact/render/print hand-off completed.
+4. Candidate durably committed by Persistence.
+5. Operation/history outcome published by Command & History.
+
+The sequence and technical coordination among these outcomes remain subject to the existing system boundaries and later integration review.
+
+### 30.3 Unresolved technical and evidence items
+
+The owner-approved policy does not settle:
+- The concrete identity/version representation for an accepted but not-yet-durable candidate.
+- The exact snapshot capture/retention mechanism or its coordination with Command & History and Persistence.
+- The concrete binding record proving that Page Flow layout, engine projections and output all derive from the same selected accepted snapshot and configuration.
+- Stale-result rejection, cancellation, concurrency and supersession enforcement.
+- Whether preview, PDF export and print share one snapshot-acquisition path or use separate paths that demonstrably preserve same-snapshot parity.
+- Production implementation conformance and acceptance evidence for the above.
+
+These remain assigned to the relevant owners: Document Core (acceptance and candidate identity); Command & History (operation lifecycle); Persistence (durable revision and commit outcome); Page Flow (matching layout); PDF & Print (output composition/rendering); E1–E7 (semantic/render projections). No ownerless policy boundary is introduced by this decision.
+
+### 30.4 Round-5 disposition and next action
+
+**SYS-PERS-OUT disposition:** **PROJECT-OWNER APPROVED — CURRENT ACCEPTED STATE MAY BE SELECTED FOR PREVIEW/EXPORT/PRINT BEFORE DURABLE SAVE, SUBJECT TO STABLE SNAPSHOT IDENTITY AND MATCHING LAYOUT/PROJECTION BINDING.** Output success is explicitly not durable-save proof.
+
+**Round-5 disposition:** **COMPLETE — BOTH OWNER-DECISION ITEMS (SYS-PERS-PF AND SYS-PERS-OUT) HAVE PROJECT-OWNER DISPOSITIONS.** The approval resolves the policy choices, not their technical implementation or evidence.
+
+**G5 remains open.** Continue with Round 6: reconcile the remaining E1–E5 and E7 integration edges against their existing authoritative engine/system decisions and source references. Do not re-audit engine specifications, define APIs/schemas/contracts, or modify application code. Rounds 7 and 8 remain required before G5 can be assessed for closure.
+
+**Change boundary:** Documentation-only. No application source, database, schema, API, assets, tests, CI, build, APK, device, PDF or print activity was performed or authorized.
