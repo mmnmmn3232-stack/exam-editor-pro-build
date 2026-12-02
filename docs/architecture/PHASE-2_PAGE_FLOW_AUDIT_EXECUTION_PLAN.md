@@ -262,3 +262,87 @@ No test command was executed. Test files are treated as authored evidence only.
 No contracts are frozen or issued. No OER is issued. No code, schema, migration, tests, CI, build, APK, runtime/device, PDF or physical-print work is authorized.
 
 **Next:** Round 4 — cross-system and engine reconciliation: resolve dependency ownership and prerequisite order across Core, E1–E7, Command & History, Persistence and PDF & Print; adjudicate conditional edges and identify exact carry-forward blockers.
+
+
+## 9. Round 4 — cross-system and engine reconciliation (2026-12-02)
+
+### 9.1 Records reconciled
+
+Read-only reconciliation on branch `phase-2-engine-map` covered:
+- `PHASE-2_SHARED_SYSTEM_ENGINE_INTEGRATION_EDGE_LEDGER.md`, §§1, 3.1, 3.4, 3.5, 4, 5, 7.1–7.4 and 8–9.
+- `PHASE-2_REMAINING_FOUR_SYSTEMS_INDEPENDENT_COMPREHENSIVE_DEFINITION.md`, Page Flow work-package and shared-system prerequisite sections.
+- `PHASE-2_DOCUMENT_CORE_FINAL_IMPLEMENTATION_DEFINITION_MATRIX.md`, DC-PLAN-06…08, Core identity/admission boundary, external Page Flow hand-off and dependency order.
+- This plan, Rounds 1–3, and the shared five-system register.
+
+This is a documentary/source-record reconciliation. No tests, builds, runtime workflows or external output validation were performed.
+
+### 9.2 Dependency is not ownership — reconciled responsibility matrix
+
+| Dependency / information Page Flow needs | Authoritative owner | Page Flow may do | Page Flow must not do | Reconciliation status |
+|---|---|---|---|---|
+| Document identity, accepted candidate/revision, canonical Page IDs and canonical page order | Document Core owns identity, graph integrity and admission; Persistence owns durable revision/commit | Consume the relevant candidate/snapshot identity and return layout/fragment references tied to it | Mint canonical IDs, reorder the canonical document graph, admit candidates or claim durable commit | Ownership settled; concrete Page identity representation and hand-off remain unproven |
+| Page bounds, coordinate frame, units, origin/axis and precision | E1 owns page-space geometry/placement; Core owns Page identity/envelope; PDF & Print owns output page-box interpretation | Calculate capacity and page assignment using owner-supplied geometry | Define coordinate semantics, treat viewport/camera pixels as page units, or independently normalize incompatible frames | Joint geometry boundary remains open; E1 is primary geometry authority |
+| Text metrics, bidi/shaping, line breaks and legal text break opportunities | E2 | Aggregate supplied measurements and select among explicitly legal opportunities | Reshape text, infer line metrics, split source text at arbitrary points | Direct target edge; shared protocol/adapters absent |
+| Math bounds and atomicity/split constraints | E3 | Place content and honor declared atomic/break constraints | Interpret math semantics or invent split points | Direct target edge; adapter and constraints open |
+| Geometry bounds, anchors, labels and attachment constraints | E4 | Coordinate page placement/fragment decisions within declared constraints | Rewrite geometry meaning or detach dependent structures | Direct target edge; adapter/common units open |
+| Chemistry dimensions, inline boundaries and source/model version | E5 | Aggregate bounds and place content while preserving boundaries | Rewrite chemistry source/model or truncate silently | Direct target edge; adapter/common protocol open |
+| Asset identity, bytes, metadata, orientation, availability and lifecycle | E6; E7 owns semantic asset-to-question relationship | Consume a resolved, versioned intrinsic-size/availability projection once the hand-off route is owner-confirmed | Own AssetId/bytes/lifecycle, resolve assets independently, guess missing dimensions, or infer a direct edge | PF-E6 remains CONDITIONAL / PROVISIONAL |
+| Question/Part/Content Block identity, hierarchy, semantic order and marks | E7 | Derive visual page sequence and map fragments back to stable semantic IDs | Mint replacement semantic IDs, change logical order, or own marks/grade semantics | Direct target edge; fragment/continuation policy open |
+| Logical mutation, preview/commit/cancel, undo/redo and replay | Command & History | Supply a proposal, diagnostics and stable before/after layout information to the orchestrated operation | Own command semantics, publish accepted mutation, or implement independent history | Target relationship; exact orchestration/rollback hand-off remains unverified |
+| Durable accepted state, revisions, transactions and recovery | Persistence, gated by Core admission | Bind derived layout to its source candidate/revision; consume accepted revision for durable-state/output paths | Write durable state, equate cache with canonical state, or claim commit/recovery | Target relationship; durable-versus-derived layout policy unresolved |
+| PDF/output composition, rendering, page boxes and print acceptance | PDF & Print | Supply deterministic page/fragment/continuation projection for a specified accepted revision | Render canonical PDF, decide output fidelity or own print acceptance | Target relationship; revision-bound hand-off and geometry parity open |
+
+**Controlling rule:** a dependency supplies an authoritative fact or operation; it does not transfer ownership of that fact or operation to Page Flow. An edge marked target/specification is not evidence of a production call path or a frozen interface.
+
+### 9.3 Edge-by-edge adjudication
+
+| Edge | Round 4 disposition | What is settled | What remains open / evidence needed |
+|---|---|---|---|
+| SYS-CORE-PF | TARGET — ownership clear | Core supplies canonical Page identity/order and admitted candidate context; Page Flow returns derived layout/fragment references without admission authority | Stable Page ID representation, graph/fragment mapping, exact candidate/revision binding and source-backed hand-off |
+| PF-E1 | DIRECT TARGET — not contract-frozen | E1 owns page-space geometry; Page Flow owns capacity interpretation and pagination | Coordinate frame, origin/axis, units, precision, mixed page sizes, resize and editor/output parity |
+| PF-E2 | DIRECT TARGET — not contract-frozen | E2 owns text shaping/measurement and legal text breaks | Typed measurement envelope, units, source/constraint revision, cache invalidation and async stale-result behavior |
+| PF-E3 | DIRECT TARGET — not contract-frozen | E3 owns math semantics, bounds and atomicity/split constraints | Measurement adapter, supported split classes and oversized atomic behavior |
+| PF-E4 | DIRECT TARGET — specification exists | E4 owns geometry meaning/constraints; Page Flow coordinates placement | Adapter/common units and evidence that anchors/labels/attachments remain intact across page boundaries |
+| PF-E5 | DIRECT TARGET — specification exists | E5 owns chemistry semantics, dimensions and inline boundaries | Unified measurement/break protocol, source-version binding and mixed-content continuity evidence |
+| PF-E6 | CONDITIONAL / PROVISIONAL — do not promote | E6 owns asset identity/bytes/metadata/lifecycle; E7 owns semantic association | Owner decision whether resolved intrinsic dimensions/availability are exposed directly by E6 or mediated through E1/E7 (or another explicitly owned projection); missing/corrupt/orientation behavior and version binding |
+| PF-E7 | DIRECT TARGET — not contract-frozen | E7 owns semantic identity/hierarchy/order; Page Flow owns visual fragmentation/continuation mapping | Legal split policy, fragment-to-semantic mapping, continuation labels/minimum fragment rules; REQ-Q-005 remains PROPOSED |
+| SYS-CH-PF | TARGET RELATIONSHIP — dependency confirmed conceptually, interface unverified | Command & History owns operation lifecycle/reversibility; Page Flow supplies proposal and layout diagnostics | Whether layout preview is represented as command preview data and exact commit/cancel/undo boundary; no Page Flow-owned history |
+| SYS-PERS-PF | TARGET RELATIONSHIP — durability boundary open | Persistence owns accepted durable revision/transaction/recovery; Page Flow layout is derived unless an explicit policy says otherwise | Whether any page assignment/fragment map is persisted, recomputed or cached; snapshot/revision binding and invalidation policy |
+| SYS-PF-OUT | TARGET RELATIONSHIP — consumer ownership clear | Page Flow supplies layout; PDF & Print owns composition/rendering/print acceptance | Exact accepted snapshot selection, stable geometry/page-box mapping and revision-bound output evidence |
+
+### 9.4 Prerequisite order — corrected to avoid false serial dependency
+
+The reconciled order is a dependency graph with parallel owner work, not a single serial implementation queue:
+
+1. **Authority baseline:** retain approved ownership, distinguish approved specifications from target edges, and keep proposed requirements (including REQ-Q-005) proposed.
+2. **Parallel owner declarations:** E1 page-space geometry; E2–E5 typed measurement/semantic constraints; E6 asset identity/resource metadata; E7 semantic identity/order; Core canonical Page identity/graph references. These declarations can progress independently within their ownership.
+3. **Shared input reconciliation:** reconcile Core Page identity/order with E1 geometry; align E2–E5 measurement units/constraints with Page Flow aggregation; settle E7 semantic-to-fragment mapping. E6 remains a gated conditional branch until its owner confirms direct versus mediated delivery.
+4. **Candidate/reflow lifecycle:** Command & History defines the logical operation and preview/commit/cancel/undo semantics; Page Flow calculates a proposal against an identified source/candidate and reports diagnostics; Core admits the resulting candidate; Persistence commits the exact admitted candidate and returns durable revision/outcome. Do not impose a false rule that Persistence must commit before a preview can be calculated, nor allow a proposal to masquerade as an accepted durable layout.
+5. **Accepted-state binding:** define which layout data is derived/recomputed versus persisted, and bind any retained layout/measurement cache to the exact source and constraint revisions. Persistence remains the only durable-state owner.
+6. **Output hand-off:** PDF & Print consumes a known accepted snapshot/revision plus Page Flow's corresponding layout projection and engine-owned semantic/resource projections. It owns page boxes, composition, rendering and print acceptance.
+7. **Integrated proof gate:** only after the relevant owner boundaries and hand-offs are specified can later, separately authorized verification prove no loss/duplication, stale-result rejection, cancellation/recovery, exact revision consistency and output parity.
+
+### 9.5 Contradictions, ambiguity and blockers
+
+1. **No ownership contradiction remains in the intended architecture.** The apparent overlaps resolve by separating canonical Page identity (Core), page-space geometry (E1), content-to-page assignment (Page Flow), semantic order (E7), operation lifecycle (Command & History), durable commit (Persistence), and output rendering (PDF & Print).
+2. **PF-E6 is the material unresolved edge.** The edge ledger labels E6→Page Flow as conditional, while the wider asset architecture assigns E6 resource authority and E7 semantic association. The only safe present conclusion is that Page Flow may consume an owner-resolved dimension/availability projection after the route is confirmed; direct E6→Page Flow must not be treated as approved.
+3. **SYS-PERS-PF must not create a circular prerequisite.** Page Flow can calculate a proposal against a candidate before Core admission/commit; after admission/commit, any accepted-state layout/output must be bound to the exact accepted revision. Whether layout itself is durable or recomputed remains unresolved.
+4. **SYS-CH-PF is an orchestration dependency, not Page Flow ownership.** Page Flow does not own preview/commit/cancel/undo; Command & History owns the operation lifecycle. The exact proposal payload and rollback boundary remain to be defined later.
+5. **SYS-PF-OUT is not a renderer contract.** Page Flow provides page assignment and fragment mapping; PDF & Print decides output composition/rendering and owns output acceptance.
+6. **No level leakage:** canonical identity/basic capacity/assignment and safe revision boundary belong to L1 foundation; general cross-engine measurement, legal fragmentation/continuation, stale invalidation and integrated lifecycle belong to L2; production scale, resource budgets and device/output matrix belong to L3 and remain unassessable without approved criteria.
+
+### 9.6 Evidence still required versus audit-level conclusions
+
+**Can be concluded now at audit level:** owner allocation; dependency-versus-ownership distinction; direct-target versus conditional edge classification; no promotion of REQ-Q-005; broad prerequisite ordering; prohibition on Page Flow admission/persistence/history/rendering ownership; need for revision-bound layout/output.
+
+**Requires additional owner/source evidence before a later contract or acceptance gate:** Core stable Page ID and fragment reference representation; E1 geometry units/frame/precision; E2–E5 measurement/break declarations and adapters; E6 direct/mediated asset dimension route; E7 legal split and continuation semantics; Command & History proposal/rollback semantics; Persistence durable-versus-derived layout decision and revision/cache policy; PDF & Print accepted-snapshot/page-box mapping.
+
+**Requires later technical evidence (not supplied by this audit):** production call-path tracing; integrated no-loss/no-duplication fragmentation; stale-result rejection; cancel/undo/recovery behavior; accepted revision consistency; editor/PDF/print geometry and content parity. No authored test or target edge is counted as passing execution evidence.
+
+### 9.7 Round 4 disposition
+
+**Round 4 complete — cross-system/engine ownership and dependency reconciliation recorded at audit/planning level.** The architecture-level ownership split is coherent; concrete hand-offs and several owner declarations remain open. PF-E6 remains conditional. No contract/API is frozen, no OER is issued, and no implementation or verification work is authorized.
+
+L1 remains **PARTIAL**; L2 remains **NOT MET**; L3 remains **NOT ASSESSABLE AS APPROVED SCOPE**.
+
+**Next:** Round 5 — evidence adjudication and audit disposition: reconcile all five rounds' evidence grades, blockers, level verdicts, closure criteria and exact carry-forward conditions. Do not infer technical closure from completion of this audit plan.
