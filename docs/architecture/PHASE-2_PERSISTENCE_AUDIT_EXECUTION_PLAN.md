@@ -590,5 +590,7 @@ Approval of this plan does not authorize implementation, API/schema design, data
 
 ## Approval record
 
-The project owner approved this Persistence Audit Execution Plan, version 1.0, on 2026-12-02, and authorized its publication as a new, dedicated Persistence document on branch `phase-2-engine-map`.\n\nOn 2026-12-02, the project owner approved the controlling clarification recorded in version 1.1: **the purpose is audit only—to establish what exists and what obligations apply (what we have and what we are responsible for). The audit must not implement, design, or build contracts.** Version 1.1 supersedes version 1.0 for all subsequent audit work.
+The project owner approved this Persistence Audit Execution Plan, version 1.0, on 2026-12-02, and authorized its publication as a new, dedicated Persistence document on branch `phase-2-engine-map`.
+
+On 2026-12-02, the project owner approved the controlling clarification recorded in version 1.1: **the purpose is audit only—to establish what exists and what obligations apply (what we have and what we are responsible for). The audit must not implement, design, or build contracts.** Version 1.1 supersedes version 1.0 for all subsequent audit work.
 
