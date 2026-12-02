@@ -793,3 +793,33 @@ The two `shared_preferences` references above are recorded separately and are no
 The scan covers Dart import/export/part declarations under `lib/` only. It does not prove absence of dynamic loading, indirect dependencies, platform-native storage paths, generated code, configuration-driven references, or non-Dart consumers. Those limitations remain explicit; no claim of complete runtime route coverage is made.
 
 **G0 status remains IN PROGRESS.** This pass improves the production source inventory but does not by itself close the gate.
+
+
+### 13.11 Import-reference inventory across all test Dart files
+
+The current branch tree contains **20 Dart test files**. All 20 were fetched and their import/export/part declarations were checked. No test was executed.
+
+#### A. Tests with direct Persistence/document-model/PDF source references
+
+| Test file | Blob SHA | Static import references |
+|---|---|---|
+| `test/exam_database_test.dart` | `ba6d2cb891d960a97018935f355ebd8c39875ae8` | `sqflite_common_ffi`, `data/exam_database.dart`, `models/exam_document.dart` |
+| `test/exam_document_test.dart` | `6f87656449f154dee4cc7c12bb12fcad7d62a3fb` | `models/exam_document.dart`, Syncfusion PDF library |
+| `test/models/exam_document_test.dart` | `21f4de3a05789a43b02aee0a233905d7a97c42fe` | `models/exam_document.dart` |
+| `test/legacy_document_fixtures_test.dart` | `ebf8ab54522722b6b79cd331cf7d875cf7c18234` | `models/exam_document.dart`, PDF libraries |
+| `test/exam_pdf_export_integration_test.dart` | `38739caf29deb4c6f44d1307b5ca15478440be9f` | `data/exam_pdf_export_service.dart`, `models/exam_document.dart`, PDF/image libraries |
+
+#### B. Other test files in the bounded scan
+
+The remaining 15 test files were also fetched and their import declarations inspected. They cover the Assets/Canvas/Geometry/Math/Text/Question PoCs and editor/widget tests. Their imports did not directly reference `exam_database.dart`, `backup_service.dart`, `legacy_import_service.dart`, `sqflite`, `path_provider`, or `file_picker`.
+
+One editor widget test, `test/widget_test.dart` (blob `f05f4889ed93616e78e6cf58ad611518b1d9a6e1`), imports `exam_editor_page.dart`, `exam_document.dart`, and `exam_paper_template.dart`; it is therefore an indirect editor/model test candidate, not a direct database test by import evidence alone.
+
+#### C. Test inventory disposition
+
+- Direct database test candidate identified: `test/exam_database_test.dart`.
+- Direct document-model and legacy fixture test candidates identified: the three model/fixture tests above.
+- PDF export integration candidate identified separately; PDF/Print remains an adjacent system boundary, not silently assigned to Persistence.
+- No test execution, assertion inspection, pass/fail claim, or behavioral inference was performed in this G0 pass.
+
+**G0 status remains IN PROGRESS.** The bounded import inventory now covers all 19 production Dart files and all 20 Dart test files present in the scanned branch tree. This closes only the import-declaration scan dimension; it does not yet prove completeness across non-Dart sources, generated files, platform code, configuration, or indirect/dynamic references.
