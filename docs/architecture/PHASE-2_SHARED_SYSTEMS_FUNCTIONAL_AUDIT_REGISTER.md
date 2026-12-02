@@ -3,7 +3,7 @@
 > **Document class:** Independent functional-audit and engineering-readiness register  
 > **Repository:** `mmnmmn3232-stack/exam-editor-pro-build`  
 > **Branch:** `phase-2-engine-map`  
-> **Status:** 3 of 5 shared-system audits CLOSED at their declared audit/planning scope: Document Core, Command & History, and Persistence. Page Flow is OPEN (Round 1 baseline discovery complete); PDF & Print is NOT OPENED. This is audit closure only, not technical closure or production acceptance.  
+> **Status:** 3 of 5 shared-system audits CLOSED at their declared audit/planning scope: Document Core, Command & History, and Persistence. Page Flow is OPEN (Rounds 1–2 complete: baseline, ownership and L1 foundation adjudicated); PDF & Print is NOT OPENED. This is audit closure only, not technical closure or production acceptance.  
 > **Created:** 2026-12-01  
 > **Scope:** Document Core, Command & History, Persistence, Page Flow, and PDF & Print  
 > **Relationship to other records:** This register is independent of the seven-engine register. It incorporates a bounded copy of the completed-for-execution-planning Document Core audit-definition matrix while preserving the detailed Document Core companion records as authoritative evidence sources.
@@ -36,7 +36,7 @@ The five systems in this register are shared architectural systems, not addition
 | DC-00 | Document Core | **AUDIT CLOSED — bounded audit-definition and execution-planning scope complete (six rounds, 2026-12-02); technical closure remains OPEN: L1/L2 NOT MET, L3 not assessable as approved scope (see §16 and companion adjudication).** |
 | CS-01 | Command & History | **Functional audit CLOSED (2026-12-02, G6 Round 17); implementation PHASE HOLD.** Command semantics, state transitions, undo/redo, ordering, reversibility, and history boundaries |
 | CS-02 | Persistence | **Functional audit CLOSED for audit purposes only (2026-12-02, G6 Round 3); production conformance NOT ESTABLISHED.** Durable document state, serialization, save/load, identity, versioning, recovery, and integrity |
-| CS-03 | Page Flow | **OPEN — Round 1 baseline discovery complete (2026-12-02).** Page structure and ordering, flow/layout coordination, page boundaries, overflow, and page-level invariants |
+| CS-03 | Page Flow | **OPEN — Rounds 1–2 complete (2026-12-02): baseline discovery, ownership and L1 foundation adjudicated at audit/planning level.** Page structure and ordering, flow/layout coordination, page boundaries, overflow, and page-level invariants |
 | CS-04 | PDF & Print | **NOT OPENED.** Output contract, document-to-output mapping, PDF generation, print handoff, fidelity, and output validation |
 
 ### 2.1 Boundary with completed audits
@@ -2493,7 +2493,7 @@ This section incorporates the controlling closure outcomes from the two detailed
 | Document Core | **AUDIT CLOSED — six-round bounded audit/planning scope complete; technical status OPEN** | Preserve the bounded baseline; L1/L2 technical closure remains a separate prerequisite requiring implementation evidence and owner decision |
 | Command & History | Functional audit CLOSED | Do not reopen absent material contradictory evidence; carry IG-01…IG-08 into a separately authorized implementation stage |
 | Persistence | Functional audit CLOSED | Do not reopen absent material contradictory evidence; carry open production gaps and the Project Owner retention/purge decision forward |
-| Page Flow | **OPEN — Round 1 complete** | Continue with Round 2 ownership and L1 foundation under the bounded audit plan |
+| Page Flow | **OPEN — Rounds 1–2 complete** | Continue with Round 2 ownership and L1 foundation under the bounded audit plan |
 | PDF & Print | NOT OPENED | Open a bounded functional audit only when separately authorized |
 
 **Count:** 3/5 audit/planning tracks closed at their declared scope; Page Flow OPEN; PDF & Print not yet opened. This count does not equate audit closure with technical closure, L1/L2/L3 completion, implementation, runtime verification, or production acceptance.
@@ -2525,7 +2525,7 @@ undefined
 
 | Date | Change | Evidence / source | Resulting status |
 |---|---|---|---|
-| 2026-12-02 | Recorded completion of Document Core's six-round bounded audit-definition/adjudication track as AUDIT CLOSED at planning scope; explicitly preserved its separate technical verdicts and open evidence gates | `PHASE-2_DOCUMENT_CORE_THREE_LEVEL_BOUNDARY_AND_CLOSURE_ADJUDICATION.md` Round 6 / §13; final implementation-definition matrix; branch `phase-2-engine-map` | 3/5 shared-system audits CLOSED at declared scope (Document Core, Command & History, Persistence); Page Flow OPEN (Round 1 complete); PDF & Print NOT OPENED; no technical closure or execution authorization |
+| 2026-12-02 | Recorded completion of Document Core's six-round bounded audit-definition/adjudication track as AUDIT CLOSED at planning scope; explicitly preserved its separate technical verdicts and open evidence gates | `PHASE-2_DOCUMENT_CORE_THREE_LEVEL_BOUNDARY_AND_CLOSURE_ADJUDICATION.md` Round 6 / §13; final implementation-definition matrix; branch `phase-2-engine-map` | 3/5 shared-system audits CLOSED at declared scope (Document Core, Command & History, Persistence); Page Flow OPEN (Rounds 1–2 complete); PDF & Print NOT OPENED; no technical closure or execution authorization |
 
 
 ## 21. CS-03 — Page Flow audit opened (2026-12-02)
@@ -2542,3 +2542,55 @@ undefined
 - No contracts, OER, code, tests, CI, build, migration, runtime/device, PDF or print work is authorized.
 
 **Five-system audit count:** 3/5 CLOSED at declared audit/planning scope; Page Flow OPEN; PDF & Print NOT OPENED. Audit progress remains **3/5 = 60%** until Page Flow reaches its own audit closure.
+
+
+## 22. CS-03 — Page Flow Round 2 ownership and L1 foundation (2026-12-02)
+
+**Disposition:** Round 2 COMPLETE — ownership and L1 foundation adjudicated at audit/planning level. Page Flow remains OPEN; no technical closure or implementation authorization is implied.
+
+### 22.1 Controlling ownership allocation
+
+- **Document Core:** canonical Document/Page identity, document graph integrity, canonical page order and final candidate admission.
+- **E1:** page-space geometry/placement, coordinate frame and spatial constraints; viewport/camera/selection/visual interaction remain E1-owned and transient.
+- **E2–E5:** each engine owns its respective typed content meaning, measurement semantics, legal break/atomicity constraints and source/model version. Page Flow consumes these outputs; it does not recreate them.
+- **E6:** AssetId, bytes, metadata and lifecycle. Intrinsic-dimension/availability hand-off to Page Flow remains CONDITIONAL / PROVISIONAL; direct versus E1/E7-mediated delivery is unresolved.
+- **E7:** logical Question/Part/Content Block identity, hierarchy, semantic order and marks. Page Flow fragments must map to these stable identities and cannot replace them.
+- **Page Flow:** page-capacity interpretation, measurement aggregation, pagination/page assignment, page-bound fragmentation, continuation mapping, reflow orchestration and layout/overflow diagnostics.
+- **Command & History:** logical mutation lifecycle, grouping, preview/commit/cancel, undo/redo and replay; Page Flow cannot independently publish accepted mutations.
+- **Persistence:** durable accepted-state storage, revisions, transactions and recovery; Page Flow cannot equate a derived layout/cache with canonical persisted state.
+- **PDF & Print:** canonical output composition/rendering and print acceptance; it consumes revision-bound Page Flow output and does not delegate pagination policy to the renderer.
+
+### 22.2 Boundary rulings
+
+1. Page identity is distinct from page placement: Core owns identity/order; E1 owns page-space geometry/placement; Page Flow computes content-to-page assignment and fragment placement.
+2. Semantic order is distinct from visual pagination: E7 owns logical hierarchy/order; Page Flow derives page sequence/continuation without changing semantic order.
+3. Measurement is distinct from aggregation: E2–E6 own measurement meaning and legal constraints; Page Flow aggregates results and applies page capacity. A shared typed protocol remains unproven.
+4. Fragment identity is subordinate to semantic identity: fragment references must preserve mapping to E7 IDs; they do not create replacement Question/Part identities.
+5. Derived layout is not automatically durable canonical state: Persistence owns durability; the persistence policy for page assignments, fragment maps and caches remains unresolved.
+6. Reflow proposal is not accepted mutation: Command & History orchestrates lifecycle, Core admits the candidate, and Persistence commits accepted state.
+7. Page Flow supplies layout to PDF & Print; PDF & Print owns output composition/rendering and print acceptance.
+
+### 22.3 Maturity disposition
+
+| Level | Round 2 audit boundary | Current disposition |
+|---|---|---|
+| L1 | Canonical page inputs, page capacity, basic assignment, owner-ID mapping, bounded overflow and safe revision-aware reflow boundary | **PARTIAL** — basic question measurement and whole-question reflow exist; canonical geometry/units, shared measurement hand-off and derived-state policy are not established |
+| L2 | Cross-engine typed measurement/break constraints, pagination, legal fragmentation/continuation, overflow, stale-result handling, integrated reflow lifecycle and recovery | **NOT MET** — these capabilities are not established by the inspected source baseline |
+| L3 | Measured scale/performance, determinism, resource bounds, diagnostics, recovery and output consistency against approved production criteria | **NOT ASSESSABLE AS APPROVED SCOPE** — production budgets and acceptance matrix are not defined |
+
+### 22.4 Edge dispositions
+
+- SYS-CORE-PF, SYS-CH-PF, SYS-PERS-PF and SYS-PF-OUT remain documented target relationships, not frozen interfaces.
+- PF-E1 remains a direct target edge; coordinate frame, units, origin/axis and precision remain open.
+- PF-E2…PF-E5 remain direct measurement/constraint target edges; shared typed protocol and adapters remain open.
+- PF-E6 remains CONDITIONAL / PROVISIONAL; no direct edge is approved by implication.
+- PF-E7 remains a direct semantic-flow target edge; E7 owns semantic identity/order and Page Flow owns fragmentation/continuation.
+- REQ-Q-005 remains PROPOSED and is not promoted to approved scope.
+
+### 22.5 Evidence and next round
+
+**Records reconciled:** Page Flow audit execution plan Round 2; shared-system/engine integration edge ledger §§1, 3.4, 4 and 5; independent four-system definition §§1–2 and Page Flow work-package section; Document Core final implementation-definition matrix.
+
+**Next:** Round 3 — L2 functional workflows. The audit will map measurement aggregation, pagination, fragmentation/continuation, overflow, invalidation/stale results, reflow proposal, commit/cancel and recovery. No contracts, OER, code, schema, tests, CI, build, APK, runtime/device, PDF or print work is authorized.
+
+**Five-system audit count remains:** 3/5 CLOSED at their declared audit/planning scope; Page Flow OPEN; PDF & Print NOT OPENED. Page Flow progress: **2/5 rounds = 40%**.
