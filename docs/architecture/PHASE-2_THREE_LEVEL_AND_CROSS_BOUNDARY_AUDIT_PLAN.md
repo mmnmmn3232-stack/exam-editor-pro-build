@@ -1114,3 +1114,62 @@ This mapping controls **when and what type of deliverable** is expected. It does
 | LEAK-L3-01 | Production proof treated as complete from specification/audit closure. | NO SUCH PROMOTION PERMITTED; evidence review continues in R5C. |
 
 **R5B result:** no confirmed level misplacement or L1/L2-to-L3 leakage was established in the controlling records. No level or ownership was moved. R5C will now classify L3 evidence obligations and their actual evidence states, without declaring technical acceptance.
+
+
+## 29. R5C — L3 proof obligations and evidence-state adjudication (2026-12-02)
+
+**Disposition: SUBROUND COMPLETE; R5 REMAINS IN PROGRESS pending final severity/prerequisite consolidation.** This pass compared the L3 allocation in the domain-qualified matrix §19.2, the current owner dispositions in parent §§18.1, 18.5, 18.6 and 54.1–54.3, and the owner-specific carry-forward records. It deliberately distinguishes specification evidence from execution and acceptance evidence.
+
+### 29.1 Evidence-state vocabulary applied
+
+The audit uses the following non-interchangeable states:
+1. **Specified:** requirement, boundary, criterion or acceptance target is documented.
+2. **Authored:** a test, fixture, procedure or evidence artifact has been created.
+3. **Executed:** the relevant test or procedure has actually run against the identified implementation/baseline.
+4. **CI-verified:** the required automated evidence passed in the relevant CI run.
+5. **Device/output-verified:** the required Android/device, PDF artifact, platform dispatch or physical-print evidence was actually inspected and recorded.
+6. **Owner-accepted:** the authorized owner accepted the required evidence for the stated scope.
+
+A later state cannot be inferred from an earlier state. Audit closure, owner approval of a specification, an authored test, a successful build or a historical PoC does not by itself establish L3 production acceptance.
+
+### 29.2 Owner-by-owner L3 evidence matrix
+
+| Owner | L3 proof obligation / acceptance domain | Current evidence disposition | L3 completion ruling |
+|---|---|---|---|
+| E1 — Page & Canvas | Advanced interaction/tools, complex transforms, large-scene performance and advanced rendering/interaction maturity. | Accepted specification baseline is READY; production implementation/integration and separate test, Android, PDF and print evidence remain open. | NOT ESTABLISHED; no L3 acceptance inferred. |
+| E2 — Text | Robustness, RTL/bidi and shaping fidelity, compatibility, performance/scale, and reliable editing/layout behavior. | Accepted specification baseline is READY; production implementation/integration and separate text/RTL, Android and output evidence remain open. | NOT ESTABLISHED; no L3 acceptance inferred. |
+| E3 — Mathematics & Matrix | Deterministic symbolic/matrix behavior, precision/solver maturity, integrated authoring/model lifecycle, renderer/output fidelity and maintainability. | Accepted specification baseline is READY; integrated production authoring/model lifecycle, matrix behavior, renderer/output integration and execution/device/PDF evidence remain open. Technology selection remains a separate deferred evaluation. | NOT ESTABLISHED; no L3 acceptance inferred. |
+| E4 — Geometry | Reliable construction/constraint behavior, precision, dependency integrity, transformations, performance and output/device fidelity. | Accepted specification baseline is READY; integrated production geometry behavior and separate test, Android, PDF and print evidence remain open. | NOT ESTABLISHED; no L3 acceptance inferred. |
+| E5 — Chemistry | Engineering maturity, reliability, deterministic behavior, compatibility and separately governed extensions beyond complete current L2 capability. | Functional/specification audit CLOSED; implementation, curriculum coverage, technology evaluation, executable tests, CI, Android/device, PDF/print and production acceptance remain open. | NOT ESTABLISHED; audit closure is not production acceptance. |
+| E6 — Assets | Production AssetId registry/lifecycle, managed storage/import, retention/deletion, backup/restore integrity, recovery, scale and device acceptance. | Functional/specification audit CLOSED; production registry/lifecycle, path migration, managed import, retention/deletion, backup/restore integrity, executable tests and runtime acceptance remain open. | NOT ESTABLISHED; accepted architecture contract is not execution proof. |
+| E7 — Exam & Question | Large-document performance, failure recovery, migration/compatibility, accessibility, diagnostics, deterministic output and future extensibility. | Functional/specification audit CLOSED; production implementation, executable tests, CI, integration and Android/device/PDF/print acceptance remain open. | NOT ESTABLISHED; audit closure is not production acceptance. |
+| Document Core | Production admission/no-bypass proof, exact candidate/receipt/revision binding, owner attestations, integrated evidence and Project Owner acceptance. | L3 is NOT ASSESSABLE AS APPROVED SCOPE; Core L1/L2 remain NOT MET and C-L2-A…E remain open. | NOT ASSESSABLE; do not claim L3 readiness or acceptance. |
+| Command & History | Production long-sequence, failure/resource-pressure, device and recovery validation, including History publication/restart behavior. | PHASE HOLD; IG-01…IG-08 open; production implementation/conformance not established; engine inverse/replay declarations remain 0/7 in the latest recorded G3 review. | NOT ESTABLISHED / BLOCKED BY PREREQUISITES. |
+| Persistence | Executed durability, corruption, recovery, performance, storage-limit and Android-target evidence, including backup/restore and commit-indeterminate recovery. | Production conformance NOT ESTABLISHED; executed acceptance evidence NOT PROVIDED/NOT RUN; formal audit closure is audit-only. | NOT ESTABLISHED. |
+| Page Flow | Measured pagination stability/scale, deterministic fragmentation/reflow and Android/PDF/print fidelity. | L3 NOT ASSESSABLE; approved quantitative criteria and execution evidence are not established; PF-CF-01…09 remain open. | NOT ASSESSABLE. |
+| PDF & Print | Independently inspected PDF artifacts, physical print, performance, resource cleanup, platform behavior and regression evidence. | L3 NOT ASSESSABLE; system remains NOT READY / NOT ACCEPTED; independent output/platform/print evidence remains open. | NOT ASSESSABLE / NOT ACCEPTED. |
+
+### 29.3 Prohibited evidence promotions detected and ruled out
+
+The audit explicitly rejects these invalid equivalences:
+- E1–E4 READY specification baseline ≠ production implementation or L3 acceptance.
+- E5–E7 functional/specification audit CLOSED ≠ implementation, CI, device, output or production acceptance.
+- Document Core bounded audit closure ≠ Core technical L1/L2/L3 closure.
+- Persistence formal audit closure ≠ production conformance.
+- Page Flow / PDF & Print bounded audit closure ≠ technical L1/L2/L3 completion.
+- Authored tests or acceptance criteria ≠ executed tests.
+- CI analysis/build success ≠ Android behavior, PDF fidelity or physical-print acceptance.
+- A successful PDF artifact ≠ successful platform dispatch or physical print.
+- Asset backup package specification ≠ verified clean-destination restore, cross-store atomicity or crash recovery.
+
+### 29.4 R5C findings
+
+| Finding ID | Finding | Disposition |
+|---|---|---|
+| EVID-L3-01 | L3 proof obligations exist across the owner domains but evidence maturity differs by source and owner. | PRESERVE OWNER-SPECIFIC STATES; no global L3 pass. |
+| EVID-L3-02 | Specification approval and bounded audit closure could be misreported as technical completion. | EXPLICITLY REJECTED; retain current owner statuses. |
+| EVID-L3-03 | Executed/CI/device/output/owner-acceptance evidence is absent, open, unprovided or not assessable for the reviewed L3 scopes. | CARRY FORWARD TO NAMED OWNERS; do not invent evidence. |
+| EVID-L3-04 | Command & History's L3 evidence is gated by Core technical closure and separate authorization. | BLOCKED / PHASE HOLD preserved. |
+| EVID-L3-05 | Page Flow and PDF & Print L3 are not assessable because their required measurable criteria/integration and evidence are not established. | NOT ASSESSABLE preserved. |
+
+**R5C result:** no L3 scope is promoted to complete by documentation alone. The evidence-state distinctions are explicit and traceable. R5D will classify severity, prerequisite gates and exact pre-implementation owner decisions, then adjudicate R5 closure.
