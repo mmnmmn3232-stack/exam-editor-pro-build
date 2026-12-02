@@ -2761,3 +2761,91 @@ This closes the Persistence G3 audit gate at its defined audit scope. It does no
 **Next permitted action:** Stop the Persistence G3 audit. Carry P-01–P-09 gaps into the consolidated shared-system implementation-priority roadmap only after the required remaining shared-system audits and owner review. Do not start implementation from this closure.
 
 **Change boundary:** Documentation-only. No application source, database, schema, assets, tests, CI, builds, APKs, device operations, or runtime state were changed or executed.
+
+
+---
+
+## G4 Round 1 — Serialization and schema source characterization (2026-12-02)
+
+**Gate:** G4 — Serialization, Schema & Lifecycle Coverage.  
+**Round status:** ROUND 1 COMPLETE — INITIAL SOURCE CHARACTERIZATION ONLY.  
+**Gate status:** G4 IN PROGRESS.  
+**Code baseline:** `26c8d605cc15e6157d83a03accb048e71d78f4b5` (the fixed Persistence audit baseline recorded in G3).  
+**Inspected sources:**  
+- `lib/models/exam_document.dart`
+- `lib/data/exam_database.dart`
+- `lib/data/backup_service.dart`
+- `lib/data/legacy_import_service.dart`
+- `test/exam_document_test.dart`
+- `test/models/exam_document_test.dart`
+- `test/exam_database_test.dart`
+- `test/legacy_document_fixtures_test.dart`
+- `test/fixtures/legacy_documents/README.md`
+
+**Method and boundary:** Read-only source and test-source inspection. No tests, CI, builds, APKs, database files, runtime workflows, device operations, or PDF/print operations were executed. Test source is recorded as authored assertions only, not as passing evidence.
+
+### 21.1 Version domains observed
+
+| Version domain | Source observation | Initial audit status |
+|---|---|---|
+| SQLite database version | `ExamDatabase.database` opens `professional_exam_editor_v1.db` with database version `2`; `onUpgrade` adds the `grade` column when `oldVersion < 2`. | Present in source; migration runtime outcome unverified |
+| Document schema version | `ExamDocument.schemaVersion` defaults to `1`; `toMap()` writes `schema_version`; `fromMap()` defaults a missing value to `1`. | Present in model; upgrade/version-dispatch behavior beyond this fallback not evidenced |
+| Backup format version | Backup export writes `format=professional_exam_editor_backup` and `version=1`; import accepts only that format/version. | Present in source; compatibility beyond v1 not evidenced |
+| Engine-payload version | No distinct engine-payload version field or dispatch path was identified in the inspected model/database/backup sources. | Unverified within this bounded source pass |
+| Canonicalization version | No distinct canonicalization version or canonical snapshot/fingerprint field was identified in the inspected sources. | Unverified within this bounded source pass |
+| Persistence Revision | No durable Revision field or expected-revision comparison appears in the inspected database/model write path. | Carry-forward from G3 P-02; not re-audited here |
+
+### 21.2 Serialization and reconstruction observations
+
+1. `ExamDocument.toMap()` stores document metadata in SQLite columns and stores pages plus sheet settings in a JSON `document_json` field.
+2. `ExamPage.toMap/fromMap` serializes page width, height, imported-PDF flag, and elements. No independent Page ID field is present in the inspected `ExamPage` model.
+3. `ExamElement.toMap/fromMap` serializes element ID, type, geometry, content, formatting, side labels, question-group identity, and segment indices/count.
+4. Numeric geometry is reconstructed through `num.toDouble()`; selected optional fields receive defaults when absent. Required element identity/type/geometry fields use casts without a general validation or unknown-field preservation layer in the inspected factory.
+5. `ExamSheetSettings.fromMap` supplies defaults for absent values and includes explicit legacy normalization for selected older header/time/year values. It also replaces certain recognized legacy header placeholders with the current default header.
+6. The inspected factories reconstruct known fields; no general mechanism to retain unrecognized future fields was identified in this source pass.
+
+**Initial finding:** Existing serialization covers a meaningful set of current document/page/element fields and includes selected legacy defaults, but the inspected code does not establish a versioned migration pipeline, preservation of unknown future fields, or canonical exact-snapshot proof. This is a source-level characterization, not a runtime loss/corruption claim.
+
+### 21.3 Backup, restore and legacy-import observations
+
+- Backup export serializes each document using `toMap()`, embeds bytes for image and PDF-background elements into `backup-image|...` payloads, and embeds a logo when its file exists. A missing referenced image/PDF asset throws during export; a missing logo is not treated the same way in the inspected path.
+- Backup import accepts only backup format v1, creates asset directories, writes restored asset files, rewrites asset paths, and then saves documents one by one through `ExamDatabase.save()`.
+- The inspected backup-import loop has no encompassing database transaction or rollback/compensation sequence covering all assets and all documents. A failure after earlier writes can therefore leave partial effects in the source-level sequence; actual runtime outcome was not exercised.
+- Backup restore passes the imported document map through `ExamDocument.fromMap()` and saves using the document ID carried by the backup. The database save uses SQLite `ConflictAlgorithm.replace`; explicit user-selected restore conflict behavior is not visible in this route.
+- Legacy import reads the old SQLite index and SharedPreferences XML, reconstructs question elements/pages, assigns IDs in the `legacy-<id>` namespace, and saves each imported document. Its source explicitly excludes legacy headers, logos, font paths, passwords and Tarwesah fields; this is a deliberate transformation in the inspected importer, not a general lossless migration.
+- Legacy fixtures are documented as synthetic, source-shaped regression inputs rather than authentic user database backups. Their paths are placeholders and do not establish that referenced external assets exist.
+
+### 21.4 Existing test-source coverage (not executed)
+
+The inspected test files contain assertions for:
+- document map round-trip of selected metadata, multiple pages, imported-PDF markers, text, sheet settings and logo path;
+- question continuation fragments retaining a shared `questionGroupId` and segment ordering;
+- side-label preservation;
+- default handling for legacy schema-v1 fields and omitted page dimensions;
+- fractional page/element geometry across repeated map round-trips;
+- selected imported-PDF page ordering and content;
+- SQLite save/read/reopen/update/delete behavior;
+- PDF attachment persistence in a PDF save/reopen test.
+
+These are test-source assertions only. No test result or runtime pass is claimed. The inspected tests do not, by themselves, establish full field-by-field preservation for every current or future engine payload, backup partial-failure recovery, asset rollback, migration failure recovery, unknown-field retention, or restore conflict resolution.
+
+### 21.5 Initial G4 finding register
+
+| ID | Topic | Initial status | Evidence / limitation |
+|---|---|---|---|
+| G4-S01 | Document map serialization | PARTIAL | Known document/page/element fields have explicit map conversion; no canonical/full-field proof |
+| G4-S02 | Page identity and ordering | UNVERIFIED / GAP CANDIDATE | Page order is represented by list position; no Page ID field in inspected model. Compare against approved Document Core page-identity decision before classifying as Missing |
+| G4-S03 | Document/database/backup version domains | PARTIAL | DB v2, document schema v1 and backup format v1 exist; broader migration/version compatibility not evidenced |
+| G4-S04 | Unknown/future field preservation | UNVERIFIED | No general unknown-field retention mechanism identified in inspected factories |
+| G4-S05 | Backup asset/document consistency | PARTIAL | Asset bytes are embedded/restored; import performs sequential asset writes and document saves without an encompassing rollback path in inspected source |
+| G4-S06 | Restore conflict behavior | UNVERIFIED / GAP CANDIDATE | Restore saves original IDs with replace semantics; compare with approved identity/relationship decision before final classification |
+| G4-S07 | Legacy compatibility | PARTIAL | Explicit v1 defaults and a legacy importer exist; importer deliberately excludes selected legacy metadata; authentic historical production fixtures are absent |
+| G4-S08 | Test evidence | SOURCE-ONLY | Relevant test sources exist; none were executed under current authorization |
+
+### 21.6 Round-1 limits and next action
+
+This round is deliberately limited to the core model, database, backup/restore, legacy importer, and their identified test sources. It does not yet reconcile every field and transformation against the approved Document Core / identity decisions, inspect all asset ownership paths, or complete delete/copy/replace lifecycle coverage.
+
+**Next round:** reconcile the observed page/document/element identity, ordering, restore conflict, legacy transformation and versioning behavior against the exact approved companion decisions and the Document Core audit records. Only after that authority cross-check should remaining G4 lifecycle/source coverage be expanded. Do not infer missing requirements from the model shape, and do not reopen G3.
+
+**Change boundary:** Documentation-only audit record. No application source, database, schema, asset, test, CI, build, APK, device, PDF, or print artifact was changed or executed.
