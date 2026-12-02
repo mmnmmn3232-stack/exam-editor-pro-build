@@ -2089,3 +2089,91 @@ The following locations were fetched at the fixed code baseline. Line numbers re
 - **Change boundary:** documentation-only. No application code, database, schema, tests, CI, builds, APKs, or device operations were changed or run.
 
 **Round-1 disposition:** BASELINE ITEM RESOLVED; INITIAL CODE LOCATIONS RECORDED; SOURCE-TO-OBLIGATION MAP STILL REQUIRES FINAL COMPLETENESS REVIEW. ROUND 1 NOT CLOSED. No P-01–P-09 conformance review is authorized by this addendum.
+
+
+---
+
+## G3 Round 1 — Final source-map reconciliation and exit decision (2026-12-02)
+
+**Decision: ROUND 1 CLOSED — OBLIGATION / AUTHORITY / EVIDENCE-SOURCE REGISTER ONLY.**  
+**G3 remains IN PROGRESS. P-01–P-09 conformance assessment has not started.**  
+This dated reconciliation supersedes the earlier open prerequisites in the Round-1 completeness review above. Historical entries are retained as the sequence of work, not silently rewritten.
+
+### 1. Two distinct baselines recorded
+
+| Baseline | Immutable reference | Purpose |
+|---|---|---|
+| Production code baseline | Commit `26c8d605cc15e6157d83a03accb048e71d78f4b5`; tree SHA `26c8d605cc15e6157d83a03accb048e71d78f4b5` | All implementation line references below are pinned to this code revision |
+| Documentation snapshot used for this exit review | Persistence-plan commit `0c5d6445a2e40a9d165eee8526f278fc67509678`; document blob SHA `0cb3d197e129b0ccffc39400bb0e1bb2e8361dd3` | Identifies the exact plan revision reviewed before this exit-decision update |
+
+The code baseline and documentation snapshot are intentionally separate. The current branch HEAD must not be substituted for the fixed code baseline. G0 §13.14-A remains the authority for the production baseline.
+
+### 2. Bounded production-source scan and exact known call sites
+
+The complete repository tree at the fixed code baseline was fetched: 114 tracked entries, `truncated=false`. All 19 production Dart files under `lib/` were fetched and scanned for Persistence service references, document serialization, database writes/deletes, backup/restore, legacy import, and PDF export. The following are the verified call sites and source symbols relevant to G3:
+
+| P-family | Exact source locations at code baseline | What is established for the source register | Still unverified / deferred |
+|---|---|---|---|
+| P-01 | `lib/data/exam_database.dart` `ExamDatabase.save` L47–51; callers: `lib/features/exams/exam_home_page.dart` `_create` L34–45, `lib/features/editor/exam_editor_page.dart` `_save` L91–110, `lib/data/backup_service.dart` `importBackup` L58–109 (save at L107), `lib/data/legacy_import_service.dart` `pickAndImport` L31–202 (save at L189) | Four producer/write routes are located in the scanned production Dart tree | No production Core admission/receipt binding was located in the 19-file `lib/` inventory. Exact accepted-candidate enforcement remains unverified; assess in P-01 |
+| P-02 | `lib/models/exam_document.dart` `ExamDocument` fields and `toMap/fromMap` L4–57; `lib/data/exam_database.dart` schema/open/upgrade L10–38 and `save` L47–51 | Model, schema, and write entry point are located | The approved Revision/CAS design must be compared with actual source in P-02; no conformance finding is made here |
+| P-03 | `lib/data/exam_database.dart` `save` L47–51; backup asset writes and subsequent document save in `lib/data/backup_service.dart` `importBackup` L58–109 | Database write and one multi-step asset/document restore route are located | Exact transaction boundary, rollback, staging, and cross-store compensation remain unverified; assess in P-03 |
+| P-04 | `lib/data/exam_database.dart` `save` L47–51; UI caller `lib/features/editor/exam_editor_page.dart` `_save` L91–123; backup and legacy caller locations above | Current save signature and identified caller error/success handling are located | Durable outcome reconciliation and Command & History acknowledgement/publication paths were not located in the production Dart inventory; record as unverified for P-04 |
+| P-05 | Backup retry/conflict path: `lib/data/backup_service.dart` `importBackup` L58–109; legacy identity assignment and save: `lib/data/legacy_import_service.dart` L31–202; replacement write: database L47–51 | Import/restore and replacement paths are located | General retry identity, operation-key/deduplication, and exactly-once effect evidence remain unverified; assess in P-05 |
+| P-06 | `lib/models/exam_document.dart` `ExamDocument.toMap/fromMap` L26–57; nested `ExamPage` and `ExamElement` serializers L170–240 | Primary document and nested model serialization locations are identified | Full payload/engine serializer inventory and approved canonicalization/fingerprint comparison remain for P-06 |
+| P-07 | `lib/data/exam_database.dart` database open/create/upgrade L10–38; `lib/data/backup_service.dart` `importBackup` L58–110; `lib/data/legacy_import_service.dart` `pickAndImport` L31–202 | Database initialization, backup restore, and legacy import/recovery-adjacent routes are located | Crash/restart recovery, partial-restore recovery, and last-known-good proof remain unverified; assess in P-07 |
+| P-08 | `lib/data/backup_service.dart` `exportBackup` L15–55 and `importBackup` L58–105; `lib/data/exam_pdf_export_service.dart` `export` and `_buildEmbeddedProjectPayload` L18–102; document asset references in `lib/models/exam_document.dart` L26–57 | Backup and PDF asset serialization/embedding routes are located | E6-owned asset-store entry points, reference lifecycle, cross-store consistency and compensation are not established by these Persistence-adjacent files; assess with E6 evidence in P-08 |
+| P-09 | Database deletion primitive `lib/data/exam_database.dart` `delete` L59–62; no caller of `ExamDatabase.delete` was found in the 19 production Dart files scanned; restore/replacement routes are listed under P-05 | Delete primitive and import/replace candidates are located; direct production delete-call absence is bounded to scanned `lib/` Dart files | Copy/duplicate, retention/purge, asset cleanup, and any non-Dart/platform or indirect delete routes remain unverified; assess in P-09 |
+
+**Additional producer/adjacent routes:** PDF import reconstruction in `lib/features/editor/exam_editor_page.dart` includes `ExamDocument.fromMap` at L274; PDF export is initiated at L315 and delegated to `ExamPdfExportService.export`. This is an adjacent document import/export path, not evidence that PDF export commits the document to Persistence.
+
+### 3. Existing test-source evidence map — source inspection only
+
+The fixed repository tree contains 20 Dart test files. The following five persistence/serialization/import-export test sources were fetched and their relevant assertions located. None was executed.
+
+| Test source | Exact relevant locations | Evidence category / limit |
+|---|---|---|
+| `test/exam_database_test.dart` | L30; save/reopen/update/delete assertions L53–80 | SQLite CRUD and reopen assertions; not executed and not proof of runtime behavior in this audit |
+| `test/exam_document_test.dart` | Round-trip L8–79; question identity L82–108; PDF attachment L123–147; side fields L149–171 | Model and embedded-PDF serialization assertions; not database transaction or crash-recovery proof |
+| `test/models/exam_document_test.dart` | Serialization L7–41; editable imported content L45–76; legacy defaults L78–101 | Model serialization/compatibility assertions; not executed |
+| `test/legacy_document_fixtures_test.dart` | Legacy round-trips L19–104; PDF page-size assertions L107–145 | Fixture compatibility and PDF serialization assertions; not backup-import service or recovery proof |
+| `test/exam_pdf_export_integration_test.dart` | Export and payload assertions L12–90 | PDF export and embedded asset-payload assertions; not cross-store commit atomicity |
+
+The other 15 test files in the complete tree are named under `test/engine_poc/`, `test/math_symbol_picker_test.dart`, `test/question_layout_test.dart`, `test/question_template_picker_test.dart`, and `test/widget_test.dart`. Their existence is inventoried, but they were not classified as Persistence evidence in this pass. Any relevant indirect assertion discovered later must be added to the P-specific evidence ledger. G0 §13.3 remains the complete test-file inventory and SHA record.
+
+### 4. Explicitly bounded unknowns and carry-forward owners
+
+| Unknown / not located in this source pass | Search boundary and evidence status | Carry-forward |
+|---|---|---|
+| Core admission receipt / accepted-candidate binding in production | Not located in the complete 19-file production Dart inventory; no claim is made about uninspected external/native/indirect integrations | P-01; Core owns admission authority, Persistence owns durable enforcement evidence |
+| Revision/CAS implementation and transaction enforcement | Model/schema/save locations identified; design authority exists, implementation conformance not assessed | P-02 / P-03; Persistence |
+| Command & History acknowledgement and indeterminate-outcome reconciliation | No corresponding production module/call path located in the scanned `lib/` tree | P-04; Persistence and Command & History boundary |
+| General retry/deduplication mechanism | Import/restore paths identified; no universal mechanism inferred | P-05; Persistence, with Core identity/receipt boundary |
+| Full canonical serializer/fingerprint coverage | Primary document/page/element serializers identified; other engine payload serializers not fully inventoried | P-06; Core/Persistence boundary |
+| Crash/restart recovery and platform-specific persistence behavior | Dart database open and import routes identified; native/platform source behavior not established by this G3 pass | P-07; Persistence |
+| E6 asset store and cross-store compensation | Persistence-adjacent backup/PDF paths identified; E6-owned lifecycle and failure recovery not established here | P-08; E6/Core/Persistence shared boundary |
+| Copy/duplicate, retention/purge and all delete routes | Database delete primitive found; no direct caller in scanned production Dart files; non-Dart and indirect routes remain outside this scan | P-09; lifecycle owners under approved ownership register |
+
+These are deliberately recorded as evidence gaps or bounded non-discoveries, not as new requirements and not as findings that the implementation is defective. The P-specific rounds must resolve what can be established and retain any remaining unknown with its owner.
+
+### 5. Round-1 exit criteria review
+
+| Exit item | Result | Basis |
+|---|---|---|
+| All nine obligations P-01–P-09 identified | PASS | Existing authority map and source-to-evidence table |
+| Authoritative sources mapped, or missing authority explicitly retained | PASS | Source verification addenda and explicit authority boundaries |
+| Production evidence locations identified at the fixed code baseline | PASS WITH BOUNDED UNKNOWNs | Full 19-file `lib/` Dart scan, exact symbols/call sites above, and unknown register |
+| Existing relevant test sources identified and their limits stated | PASS WITH BOUNDED UNKNOWNs | Complete 20-file test inventory; five relevant test sources inspected; remaining 15 explicitly classified by inventory location, not treated as proof |
+| Ten listed G3 failure scenarios mapped to P-family evidence targets | PASS | Earlier Round-1 scenario coverage table; no scenario added or removed |
+| Unresolved decisions, source gaps, ownership and later assessment route recorded | PASS | §4 above and approved ownership/architecture records |
+| Separate code and documentation baselines recorded | PASS | §1 above |
+| No P-specific conformance finding or new contract created | PASS | Scope boundary maintained throughout |
+
+**Round-1 exit decision:** All Round-1 deliverables are present. Remaining exact implementation behavior, indirect/platform routes, and runtime proof are explicitly bounded and assigned to the relevant P-specific assessment or dependency owner. These are not blockers to closing the *source-register round*; they remain blockers to any claim of P-family conformance and must be addressed in the later rounds.
+
+**ROUND 1: CLOSED — SOURCE REGISTER ONLY.**  
+**G3: IN PROGRESS / NOT CLOSED.**  
+**P-01–P-09: NOT YET ASSESSED.**
+
+### 6. Change boundary
+
+Documentation-only update. No application source, database, schema, assets, tests, CI, builds, APKs, or device operations were changed or executed. Test files were read only; no tests were run.
