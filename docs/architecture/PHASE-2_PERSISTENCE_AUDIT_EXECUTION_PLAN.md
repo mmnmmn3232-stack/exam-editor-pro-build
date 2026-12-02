@@ -1199,3 +1199,99 @@ The application source set shows path-based asset references inside document dat
 The negative findings are bounded to the complete tracked application Dart source set and the repository tree at the fixed baseline. Dynamic behavior inside dependencies, generated code, external/platform code, and device filesystem state was not inspected. No test was run to infer runtime behavior.
 
 **G1 remains IN PROGRESS.** Round 2 substantially closes the static Dart call-site and asset-route search boundary, but the gate is not closed: remaining indirect/external route candidates and the evidence reconciliation against all relevant source/architecture records must be completed before the G1 exit criterion is assessed. G2 remains unauthorized.
+
+
+## 16. G1 execution record — Round 3: Persistence ↔ E6 ↔ Document Core route reconciliation
+
+**Gate:** G1 — IN PROGRESS.  
+**Production code baseline:** `26c8d605cc15e6157d83a03accb048e71d78f4b5`.  
+**Documentation branch inspected:** `phase-2-engine-map`, before this update.  
+**Method:** read-only comparison of the fixed production source baseline against the existing E6 research, Document Core functional audit, and shared-system integration edge ledger. No production code or tests were changed or executed.
+
+### 16.1 Controlling architectural evidence distinguished from implementation evidence
+
+The existing E6 research records an owner-approved lifecycle decision dated 2026-11-19. It is not a new decision in this Persistence audit and is not reopened here. Its established target responsibilities include stable AssetId independent of filename/path, managed app-private bytes, metadata/integrity, explicit resolution states, interrupted-picker recovery, portability, reference-aware deletion, and failure-safe restore.
+
+The Document Core functional audit independently assigns:
+- Core: canonical document state, stable document/element identity, document graph/reference validation, and final acceptance/rejection.
+- E6: asset identity, physical storage, resolution, metadata, lifecycle, and garbage collection.
+- Persistence: durable storage/retrieval and persistence recovery mechanics.
+
+The same Core audit records its L1 authority as **NOT MET** and the overall Core audit as **OPEN**: no Core-owned invariant validator or sole production acceptance/rejection boundary is evidenced in the inspected current implementation. The intended authority chain is explicitly described as an architectural boundary, not a claim that the production call graph already follows it.
+
+The shared-system integration edge ledger identifies `SYS-CORE-PERS` as a critical intended edge (admitted candidate/receipt and expected base revision to Persistence; durable revision/commit outcome back), and `SYS-PERS-E6` as the intended cross-store edge (document metadata/references versus managed bytes/catalog, staging/promotion/compensation and manifest/restore). Both remain short of implementation proof; cross-store atomicity/recovery is explicitly unresolved.
+
+**Evidence classification:** the E6 lifecycle decision is an approved target specification; the Core/edge records describe authority and intended integration boundaries; the code findings below describe the actual fixed production baseline. None of these architectural records is treated as proof that the production implementation has adopted the target.
+
+### 16.2 Direct-write path versus the Core acceptance boundary
+
+At the fixed code baseline:
+- `ExamEditorPage._save()` constructs an `ExamDocument` from editor-local state and calls `ExamDatabase.instance.save(_document())` directly.
+- `ExamDatabase.save()` calls SQLite `insert` with `ConflictAlgorithm.replace`.
+- The home-page create route calls `ExamDatabase.save(doc)` before opening the editor.
+- Backup restore and legacy import also call `ExamDatabase.save(...)` directly.
+- The fixed `lib/` source inventory contains no production Document Core module or Core admission/receipt call in these routes.
+
+**G1 finding:** the inspected production persistence entry points do not demonstrate the intended Core-accepted-candidate hand-off. This is a source-level mismatch between the current call graph and the existing authority boundary, not a proposal to design that hand-off in this audit. Its obligation and failure implications are reserved for G2/G3; G1 records the route and owner boundary only.
+
+### 16.3 E6 asset ownership versus current Persistence representation
+
+The source and model establish:
+- `ExamElement.content` stores image and PDF-background absolute file paths as strings.
+- `ExamSheetSettings.logoPath` stores the custom-logo absolute path.
+- `ExamDocument.toMap()` serializes these values inside `document_json`.
+- SQLite stores document rows and JSON; no asset catalog/table or stable AssetId field is present in the inspected production model/database source.
+- `ExamDatabase.save()` replaces the document row and has no asset registry transaction or asset-reference coordination.
+- The E6 research states there is no production stable AssetId, asset catalog, or centralized resolver.
+
+**G1 finding:** Persistence currently serializes path references supplied by the document model; it does not own or coordinate a durable asset identity/catalog lifecycle. The physical files and their lifecycle remain E6-owned under the approved architecture. Storing the paths in SQLite does not transfer that ownership to Persistence.
+
+### 16.4 Route-by-route cross-system reconciliation
+
+| Route | Current production route evidence | Existing E6/Core boundary comparison | G1 disposition |
+|---|---|---|---|
+| Custom logo import | Gallery-only picker; copies to fixed app-wide `Branding/school_logo.<ext>`; stores absolute path; saves document | E6 target requires validated managed asset with stable ID and metadata; Core stores reference, not mutable path as sole identity | Current route is path-based and does not evidence target lifecycle |
+| Interrupted picker recovery | No `retrieveLostData()` call found in tracked application Dart sources | Explicitly required by the approved E6 lifecycle decision | Target obligation not evidenced in current source |
+| General page-image import | Image rendering branch exists; no connected production image picker-to-page-element creation route was established | E6 owns acquisition/storage; E1 owns placement/rendering; Core validates reference closure | Rendering support must not be mistaken for a production import route |
+| PDF page backgrounds | PDF importer writes PNG files to app-private PageImages and stores absolute paths in generic element content | E6 owns generated asset lifecycle; PDF & Print owns PDF extraction/rasterization; Core owns accepted document references | Distributed PDF/E6/Persistence route; no stable asset identity or coordinated commit evidenced |
+| Backup export | Backup service reads path-based assets and embeds bytes; missing page image/background causes an explicit error; missing logo is not handled by the same explicit failure branch | E6 supplies referenced asset manifest/bytes; backup is shared orchestration; Core references must remain valid | Partial portability behavior; manifest/identity-based E6 route absent |
+| Backup restore | Writes decoded assets to disk, rewrites paths, then saves each document sequentially | Existing edge ledger says restore must validate/stage assets before reference commit; unified cross-store compensation remains unproven | Write-before-document-save route confirmed; no unified asset/document commit or compensation evidenced |
+| Embedded-project PDF restore | Writes restored assets into a unique directory, rewrites paths, returns document, then editor adopts and saves it | Same E6/Core separation applies; Persistence must store Core-accepted state | Asset staging precedes direct editor save; no Core admission or compensating cleanup evidenced |
+| Logo replacement/reset | Reuses fixed destination for same extension; reset only clears stored path and saves | E6 requires reference-aware lifecycle and cleanup; a reference in another document must be considered | Cross-document alias/overwrite risk and unreferenced-file retention are supported by source |
+
+### 16.5 Specific cross-system findings
+
+**F-G1-16-A — Shared logo path aliasing.** The custom logo destination is app-wide and uses a fixed basename per extension. Separate document records can therefore hold the same physical path. Replacing that file through one document can change the bytes observed by another document that references the same path. This is a source-level aliasing risk already identified in E6 research; it is not a runtime reproduction.
+
+**F-G1-16-B — No demonstrated interrupted-picker recovery.** The approved E6 decision requires startup `retrieveLostData()` recovery through the normal validation/import route. No such call was found in the complete tracked application Dart source set at the fixed baseline. Platform/plugin behavior outside tracked app source was not inspected.
+
+**F-G1-16-C — Asset bytes and document references are committed separately.** Current import/restore paths write files and then call the document save path. The current database layer has no visible coordination with a stable asset catalog or a cross-store transaction. This confirms the route boundary; whether any individual interruption leaves a broken reference or orphan is a G3 failure-semantics question.
+
+**F-G1-16-D — Document Core acceptance is bypassed in observed production routes.** Editor, create, legacy-import, and backup-restore paths call the database directly. No production Core acceptance/receipt is present in the inspected call paths. The intended Core authority remains the approved architectural boundary; implementation absence is recorded without redefining that authority.
+
+**F-G1-16-E — Asset rendering is not equivalent to asset lifecycle coverage.** The generic image rendering branch does not establish a connected production image acquisition/insertion route, stable identity, reference tracking, or deletion lifecycle.
+
+### 16.6 G1 route and boundary register after Round 3
+
+| Finding ID | Reconciled result |
+|---|---|
+| P-G1-R01 Create | Direct create/save route traced; Core acceptance not present in the inspected production call path |
+| P-G1-R02 Open / list | SQLite row read and model reconstruction traced; path-based asset resolution occurs through consumers |
+| P-G1-R03 Edit / save | Editor-local model is serialized and directly upserted; Core admission/receipt not evidenced |
+| P-G1-R04 Document delete | Database primitive exists; no app-level caller found in the complete tracked Dart source set |
+| P-G1-R05 Duplicate / copy | No document duplicate/copy route found in the complete tracked Dart source set |
+| P-G1-R06 Page operations | Page add/delete and editor save traced; reorder route not found |
+| P-G1-R07 Legacy import | Direct document save after conversion; temporary legacy DB cleanup is present |
+| P-G1-R08 Backup export | Shared service embeds path-referenced asset bytes; no stable-ID manifest/catalog evidenced |
+| P-G1-R09 Backup restore | Asset writes precede sequential direct document saves; no Core admission or unified cross-store compensation evidenced |
+| P-G1-R10 Asset lifecycle | E6 owns lifecycle by approved decision; current source remains distributed/path-based |
+| P-G1-R11 PDF project import/export | Embedded assets restored to path-based files, then document saved through editor; no Core hand-off evidenced |
+| P-G1-R12 Recovery | No explicit app-level recovery route found; E6 interrupted-picker recovery requirement also not evidenced |
+
+### 16.7 Round 3 limits and next discovery boundary
+
+This round reconciles existing architecture records with production source routes. It does not re-audit E6 or Document Core, does not promote proposed Core requirements to approved requirements, and does not decide implementation order. No APIs, schemas, contracts, transaction protocols, or repair plans are created.
+
+The remaining G1 work is to reconcile all external and indirect persistence entry points that can affect this application baseline: plugin/platform lifecycle hooks, generated or dependency-owned behavior where it can be evidenced from repository manifests/source references, and all repository-level scripts/configuration that may create, replace, migrate, restore, or delete persistent state. The absence of platform source directories in the fixed tree remains a limitation and must be stated rather than guessed around.
+
+**G1 remains IN PROGRESS.** The application Dart routes and their E6/Core ownership boundaries are now substantially reconciled, but the remaining external/indirect route boundary and G1 evidence ledger must be completed before the gate exit criterion can be assessed. G2 remains unauthorized.
