@@ -1340,3 +1340,59 @@ Progress measures source coverage and reconciliation only; it does not represent
 `████████████░░░░░░░░` 58%
 
 Progress measures source coverage and reconciliation only; it does not represent implementation completion, technical closure, level completion or Phase 2/3 opening.
+
+## 13.22 R2 — Current production-source evidence versus PoC and approved target requirements batch 7 (2026-12-02)
+
+### Source reference
+
+| Source ID | Repository / ref | File | Blob SHA | Evidence boundary |
+|---|---|---|---|---|
+| SRC-NEW-030 | Build / phase-2-engine-map | Unified Register §§4.8, 5.8, 6.8, 7.8, 8.8, 9.12, 13–15 | fad9d8e21d58418df06087683ca045885ad5de95 | Read-only production-source findings, PoC/test distinctions, current E7 source audit and explicit evidence limitations |
+
+### Additional canonical inventory items
+
+| Inventory ID | Canonical item | Approval / phase classification | Domain candidate | Source and reconciliation |
+|---|---|---|---|---|
+| INV-NEW-102 | Current E1 production path has a fixed A4 Stack/Positioned scene and page tabs, not the approved generic page/canvas interaction engine | VERIFIED source gap; implementation under current Phase 2 E1 minimum and Phase 3 completion gates | E1, Core, CH, Persistence | Unified Register §4.8. Production has page-local x/y/width/height and raster capture; page count currently capped at three. No production camera pan/focal zoom, selection/hit-test, generic drag/move/resize, gesture arbitration, multi-select, snap/guides, lock/z-order, culling or accessibility path was evidenced. Standalone tools and canvas PoCs are not integrated production E1. |
+| INV-NEW-103 | Current E2 production text is a single-string RTL question editor with whole-question formatting, not a persisted rich TextBlock/TextRun engine | VERIFIED source gap; Phase 2 contract/evidence and Phase 3 production integration | E2, E1, E7, Page Flow, PDF & Print | Unified Register §5.8. Plain string, hard-coded RTL, whole-question font-size/bold/italic/alignment; no persisted paragraph direction, LTR exam content, run/range styles, inline formatting or explicit font resolution. Input line-height 1.55 versus render/measurement 1.45 is a source discrepancy not yet measured as a visual defect. Long questions are not fragmented; oversized questions are rejected. PDF is raster, not semantic text. |
+| INV-NEW-104 | Current E3 has a standalone TeX tool and generic renderer branch but no integrated create/open/edit workflow or typed versioned math model | VERIFIED source gap; Phase 2 technology/contracts, Phase 3 production capability | E3, E2, E1, E7, Core, PDF & Print | Unified Register §6.8. flutter_math_fork preview/renderer and TeX source can be stored in generic ExamElement, but no production navigation/result path to the standalone tool was found; no typed expression/AST/matrix schema, inline/display/direction metadata, constrained measurement, or semantic/vector PDF adapter. PoC tests are authored source only and unexecuted. |
+| INV-NEW-105 | Current E4 has a standalone four-shape drawing prototype and limited generic renderer, not the dynamic semantic geometry engine | VERIFIED source gap; Phase 2 contract/PoC and Phase 3 full dynamic 2D implementation | E4, E1, Core, CH, Persistence, PDF & Print | Unified Register §7.8. Standalone line/rectangle/circle/triangle drawing/move/resize and generic JSON payload; no integrated tool route, stable point/shape IDs, construction graph, constraints, measurements/units, robust predicates/intersections, semantic hit testing, dependency recompute or vector PDF output. PoC/test matrix is not executed production evidence. |
+| INV-NEW-106 | Current E5 has isolated reactant/product editor and simple formula display, not the approved C1–C4/F1–F4 chemistry engine | VERIFIED source gap; Phase 2 technology/contract gates and Phase 3 implementation | E5, E2, E7, Core, CH, Persistence, PDF & Print | Unified Register §8.8.1–8.8.4. Standalone reaction editor returns opaque JSON; formulas remain strings; subscript/superscript are preview heuristics; production renderer concatenates raw formula strings into basic LTR Text. No integrated workflow, typed formula parser, charge/state semantics, equation validation/balancing, chemistry diagnostics or semantic PDF output. |
+| INV-NEW-107 | Current E6 production asset behavior remains path-based and distributed; no production AssetId registry/resolver | VERIFIED source gap against accepted E6 contract; implementation remains Phase 3 | E6, Core, Persistence, CH, E1, E7, PDF & Print | Unified Register §9.12. Logo gallery copy is partially present; generic image/PDF background elements use paths; backup embeds path-keyed Base64. No stable AssetId, metadata catalog, general question/page image picker/camera flow, variants, reference graph, safe deletion/orphan reconciliation, 30-day retention service or complete restore-integrity implementation was evidenced. E6 spec closure does not mean production lifecycle exists. |
+| INV-NEW-108 | Current E7 production model remains generic ExamElement/questionGroupId; approved typed question aggregate, multi-image sequence, grading and numbering are not implemented | VERIFIED source gap; E7 audit closed at specification level only | E7, E1–E6, Core, CH, Persistence, Page Flow, PDF & Print | Unified Register §§13–15. Current fixed text templates are not the 90+ open-ended library; generic page image elements are not question-owned ordered content blocks; no multiple-image question flow, no canonical question order, no typed parent/child/part model, no optional integer marks/totals or numbering policy. Existing add/edit/delete is partial; move/reorder/copy/duplicate is absent in inspected UI. |
+| INV-NEW-109 | E7 has a confirmed side-label data-loss defect in question reconstruction and new-question creation; side labels are not proven canonical marks | CONFIRMED current-source defect; revalidate/fix under separately authorized implementation and acceptance gate | E7, Core, CH, Persistence | Unified Register §15.13.1–15.13.2. _logicalQuestions() reconstruction omits sideLabelRight/sideLabelLeft; new-question creation branch also omits both. This establishes loss of side-label strings, not necessarily loss of question marks. Legacy document grade is class/grade metadata; side labels are display fields. The current production model has no canonical question/part mark owner. |
+| INV-NEW-110 | Current E7 reflow generates one segment per question and rejects an oversized question; three-page cap is an implementation constraint, not approved semantic policy | VERIFIED source gap; Page Flow/E7 implementation and acceptance later | E7, E2, E1, Page Flow, Core, PDF & Print | Unified Register §15.13.1. _buildQuestionSegments() returns segmentIndex 0/segmentCount 1; an oversized question throws an instruction to shorten/reduce font. Existing page loop may move whole questions but does not fragment a single logical question. Current three-page cap is not an approved E7 domain rule. |
+| INV-NEW-111 | Existing PoC and authored tests must not be counted as production integration or passing evidence | APPROVED evidence discipline | E1–E7 and shared systems | Unified Register §§4.8–9.12/15.13. E1 canvas tests are standalone prototypes; E3/E4/E5 tools are not integrated with the production editor; E6 registry PoC is in-memory; E7 model PoC uses double marks and conflicts with integer-only approval. No current test execution is claimed by these source inspections. |
+| INV-NEW-112 | Current raster PDF export and embedded project JSON prove visual export/recovery only, not semantic engine output | VERIFIED source boundary; PDF & Print technical system NOT READY/NOT ACCEPTED | PDF & Print, E1–E7, Core, Page Flow, E6 | Unified Register §§8.8, 9.12, 15.13.4. RepaintBoundary captures page PNG into A4 PDF and attaches editable project JSON/Base64 assets. It does not prove selectable text, semantic question ordering/marks, typed math/geometry/chemistry, vector output, stable accepted-snapshot mapping or physical print fidelity. |
+| INV-NEW-113 | Generic serializer tests can preserve fields already present while editor reconstruction still loses them before save | VERIFIED evidence distinction | E7, Persistence, Core | Unified Register §15.13.9. Model round-trip tests preserve supplied segment metadata and side-label fields; they do not exercise lossy _logicalQuestions(), _buildQuestionSegments() or _edit() reconstruction. Authored tests do not invalidate a separate source-path loss defect. |
+
+### Production-evidence reconciliation notes
+
+1. These entries describe the inspected current production branch and are not new feature approvals. They are gap/evidence records against the already owner-approved target requirements.
+2. E1–E7 target specifications remain as approved/closed in their respective audit records; the source gaps above do not reopen the bounded audits by themselves. They become implementation and verification obligations under the approved roadmap and separate execution gates.
+3. A standalone tool page, generic renderer branch, model serialization test or PoC cannot be counted as an integrated user workflow. Production integration requires the main editor route, canonical typed source, shared mutation/admission lifecycle, persistence, save/reopen, offline and output acceptance.
+4. Side-label loss is confirmed, but semantics are not equivalent to the approved integer-only mark model. Do not call it a grade-loss defect until a separate canonical grade source is established; current source says document-level grade is class metadata.
+5. Current Page Flow supports a narrow whole-question reflow path only. No legal question fragmentation or continuation behavior is implied by legacy segment fields or test fixtures.
+6. The production-source snapshot is static evidence; no tests, CI, APK, Android device, PDF or physical print run was executed by these audit entries.
+
+### R2 progress after batch 7
+
+- Captured the current production implementation baseline separately from approved target requirements for E1–E7 and PDF & Print.
+- Distinguished standalone tools and PoC code from integrated production workflows.
+- Recorded the confirmed E7 side-label data-loss defect without misclassifying side labels as canonical marks.
+- Reconciled current generic model, three-page cap, whole-question-only reflow and raster PDF output with the approved target architecture.
+- Remaining R2 work: verify the current issue/PR/CI references supporting the production evidence where material; complete the detailed E7 and shared-system requirement crosswalk; compare all INV-OLD items with current owner-approved build requirements; final duplicate/supersession/omission/provenance audit.
+
+**R1 progress: 96% — IN PROGRESS (legacy source extraction complete; final cross-repository reconciliation pending).**  
+`███████████████████░` 96%
+
+**R2 progress: 90% — IN PROGRESS.**  
+`██████████████████░░` 90%
+
+**R0 progress: 70% — IN PROGRESS.**  
+`██████████████░░░░░░` 70%
+
+**Overall inventory progress: 62% — IN PROGRESS.**  
+`████████████░░░░░░░░` 62%
+
+Progress measures source coverage and reconciliation only; it does not represent implementation completion, technical closure, level completion or Phase 2/3 opening.
