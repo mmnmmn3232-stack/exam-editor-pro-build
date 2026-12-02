@@ -31,7 +31,7 @@ The plan's mandatory entry condition is completion of the bounded audits for Pag
 |---|---|---|---|
 | R0 | Entry gate, source baseline, scope and method setup | COMPLETE | Entry gate passed. Detailed cross-level and cross-boundary inspection has not yet been adjudicated. |
 | R1 | Source inventory and traceability baseline across all 12 architectural owners | COMPLETE | 12/12 owner domains located in the controlling register; specialist source set inventoried; one referenced E6 contract path unresolved and carried as a traceability gap. |
-| R2 | Vertical L1/L2/L3 placement audit | IN PROGRESS | R2A completed for E1–E4; candidate taxonomy and phase-mapping conflicts recorded for adjudication across all 12 owners. |
+| R2 | Vertical L1/L2/L3 placement audit | COMPLETE — PASS WITH TRACEABILITY RESERVATIONS | Domain-qualified allocation matrix covers all 12 owners; no confirmed misplacement requiring a level move. E7 cross-document Method D ratification remains a project-level carry-forward. |
 | R3 | Horizontal ownership and authority audit | NOT STARTED | — |
 | R4 | Cross-system / cross-engine edges, dependency direction and cycle audit | NOT STARTED | — |
 | R5 | Gaps, conflicts, omissions, leakage and deferred L3 evidence audit | NOT STARTED | — |
@@ -257,7 +257,7 @@ This document authorizes only the documentation-only audit and planning activity
 
 ### 12.3 Traceability gaps and cautions carried forward
 
-1. The consolidated register cites `PHASE-2_E6_ASSETS_ENGINE_ACCEPTED_CONTRACT.md`, but that exact filename was not retrievable at the expected `docs/architecture/` path on this branch (GitHub returned 404). A repository search for the exact filename also returned no result. Do not assume the contract is absent from the repository or recreate it; resolve its actual path/source before relying on it as a separate controlling artifact. The E6 specification and closure material already present in the consolidated register remain available for subsequent review.
+1. The consolidated register cites `PHASE-2_E6_ASSETS_ENGINE_ACCEPTED_CONTRACT.md`, but that exact filename was not retrievable at the expected `docs/architecture/` path on this branch (GitHub returned 404). The controlling owner-approved E6 lifecycle decision is, however, present and verified in `PHASE-2_ENGINE_MAP_RESEARCH.md` §46 (2026-11-19), and the approved level allocation/closure is in parent §§9.11.9–9.11.12. Therefore this is a stale/separate-artifact path discrepancy, not a missing E6 owner decision. Do not recreate the missing filename or treat it as an additional authority.
 2. `PHASE-2_SEVEN_ENGINE_FUNCTIONAL_AUDIT_REGISTER.md` is now a historical pointer to the consolidated register, not an independent current engine source. Avoid treating the pointer and consolidated content as two separate authorities.
 3. Research/draft documents and historical snapshots must be distinguished from owner-approved decisions and current controlling dispositions. The parent register's explicit source hierarchy and §18.1 control where an older progress snapshot conflicts with the latest disposition.
 4. Source inventory is not content-level validation. No conclusion is made in R1 that all level placements, owners, edge dependencies or acceptance gates are correct.
@@ -558,4 +558,79 @@ The five shared systems retain the separate L1/L2/L3 engineering-readiness defin
 - Continue to R3 only after the item-level vertical traceability pass has either confirmed placement or recorded every unresolved owner decision.
 
 **R2F result:** consolidated domain-level allocation baseline created. R2 is **not closed**; the decision-level matrix and final taxonomy/phase consistency checks remain outstanding.
+
+## 19. R2G — Vertical decision-allocation matrix and adjudication (2026-12-02)
+
+**Disposition: R2 COMPLETE — PASS WITH RECORDED TRACEABILITY RESERVATIONS.** This round consolidates the reviewed level content into a domain-qualified allocation matrix. It records the current correct level and the controlling requirement families/IDs. It does not change any level, owner, phase scope or implementation sequence.
+
+### 19.1 Engine Functional Level matrix — E1–E7
+
+| Owner | Level | Decisions / responsibility families assigned to this level | Controlling source / trace IDs | Placement adjudication |
+|---|---|---|---|---|
+| E1 | L1 — Foundation & Architecture | Minimum integrated page workspace; page-space geometry; coordinate transforms; camera/zoom/pan; basic hit testing/selection; interaction routing; move/resize; scene rendering; commit/cancel; multi-page presentation; Core/Command integration boundary. | Parent §4.2, L1 acceptance tests, §4.5 | Correct for minimum integrated foundation; READY baseline preserved. |
+| E1 | L2 — Complete Current Capabilities | Multi-selection/marquee; transform handles/bounds; alignment/snapping/guides; z-order; lock; gesture arbitration; camera bounds; invalidation/culling; multi-page scene management; touch ergonomics/accessibility; renderer separation/cache invalidation. | Parent §4.3, L2 acceptance tests | Correct as completion of foundational E1 capability; Phase 2 minimum implementation is not expanded to full L2. |
+| E1 | L3 — Engineering Maturity & Future Readiness | Lasso/advanced transforms; rotation/group transforms; advanced modes; large-scene optimization/spatial indexing/cache strategy. | Parent §4.4, L3 acceptance tests | Correct maturity/advanced scope; no promotion into Phase 2 minimum. |
+| E2 | L1 — Foundation & Architecture | Canonical editable text source; Arabic/English/mixed-script direction and shaping; basic editing/caret/selection/IME; constrained layout/wrapping/metrics; font fallback; save/restore and legacy adapter. | Parent §5.2, §5.5 | Correct minimum text foundation; E1 consumes metrics but does not own text semantics. |
+| E2 | L2 — Complete Current Capabilities | Structured blocks/runs; inline styles; advanced bidi/diacritics/kashida; deterministic measurement; command-integrated edits; selection formatting/clipboard/composition; Page Flow inputs; versioned text contract; renderer separation and semantic PDF source. | Parent §5.3, §5.5, REQ-TEXT-001…006 | Correct current-capability scope; approved partial text enlargement remains L3 per the existing allocation and must not be moved without a new decision. |
+| E2 | L3 — Engineering Maturity & Future Readiness | Character/span enlargement; advanced rich editing/typography; rich clipboard; complex editing; long-document optimization; advanced font management. | Parent §5.4, §5.6 | Correct advanced/maturity allocation; full production implementation remains Phase 3. |
+| E3 | L1 — Foundation & Architecture | Canonical expression/matrix model; parser/editor/renderer separation; typed operations/validation; offline/persistence boundaries; integration and technology-evaluation criteria. | Parent §6.2, §6.5–§6.9 | Correct foundation; Phase 2 architecture/PoC evidence is distinct from production implementation. |
+| E3 | L2 — Complete Current Capabilities | Complete current math expression editing/parsing, simplification/factorization/solving, matrix authoring and operations, rendering/measurement, save/restore, PDF source and accessibility. | Parent §6.3, L2 criteria/tests | Correct complete-current-capability allocation; production implementation remains Phase 3. |
+| E3 | L3 — Engineering Maturity & Future Readiness | Advanced symbolic domains/algorithms; large-expression/matrix performance; numerical robustness; CAS replaceability; advanced workflows/rendering/diagnostics/extensibility. | Parent §6.4, §6.9 | Correct maturity allocation; CAS/technology selection remains evidence-gated. |
+| E4 | L1 — Foundation & Architecture | Typed 2D geometry model; construction/constraint/dependency architecture; measurement/unit/precision/tolerance; transformation/rendering/interaction contracts; validation; layer/group and cross-engine contracts. | Geometry Research §B; parent §7.2 | Correct and owner-approved. |
+| E4 | L2 — Complete Current Capabilities | Complete dynamic 2D educational geometry: constructions, constraints/solving, dependent recomputation, measurements, transformations, vector rendering, interaction, snapping, validation, layers/groups and exam integration. | Geometry Research §C; parent §7.2 | Correct and owner-approved; dynamic construction is not deferred to L3. |
+| E4 | L3 — Engineering Maturity & Future Readiness | Numerical/solver/recomputation robustness; performance; print fidelity; integrity/compatibility; diagnostics; non-operational 3D architectural foundation only. | Geometry Research §D; parent §7.2 | Correct and owner-approved; operational 3D remains post-launch/separately approved. |
+| E5 | L1 — Foundation & Architecture | Integrated typed chemistry foundation: C1–C4 minimum, safe validation, mutation/history/Core integration, Persistence/recovery, host/text/question, output and offline baseline. | Parent §8.0-K.2; E5 L1 criteria/tests | Correct and explicitly owner-approved. |
+| E5 | L2 — Complete Current Capabilities | All approved F1–F4 release-one chemistry functionality across supported Grades 1–9, teacher workflows and curriculum-aware validation. | Parent §8.0-K.3; E5 L2 criteria/tests | Correct and explicitly owner-approved; no current-release function may be deferred to L3. |
+| E5 | L3 — Engineering Maturity & Future Readiness | L3-P production maturity and reliability; L3-A specialized chemistry extensions only after separate scope approval. | Parent §8.0-K.4, §8.12, §8.14.9 | Correct; L3-A is not an automatic release commitment. |
+| E6 | L1 — Foundation & Architecture | Stable AssetId/catalog; intake/validation; managed storage/staging; resolver; references; mutation safety; basic lifecycle/deletion/retention; minimum portability/offline. | Parent §9.11.2, §9.11.5; L1 tests | Correct and explicitly owner-approved. |
+| E6 | L2 — Complete Current Capabilities | Complete release-one teacher-facing asset workflows, full reference-safe operations and output integration. | Parent §9.11.3, §9.11.5; L2 tests | Correct and explicitly owner-approved; optional external links remain optional. |
+| E6 | L3 — Engineering Maturity & Future Readiness | Scale, fault recovery, Android compatibility, migration, integrity repair, lifecycle concurrency, output maturity and supportability. | Parent §9.11.4, §9.11.5; L3 tests | Correct and explicitly owner-approved; cloud/OCR/AI/new media remain separately governed candidates. |
+| E7 | L1 — Foundation & Architecture | Typed Test/Exam metadata; grade/subject/period/name validation; stable document/question/block identity; canonical question order; basic mixed-content question; legacy adapter; safe Core/Persistence/PDF baseline. | Parent §15.6 L1; E7-L1-T01…T13; Method D owner decision | Correct in substance; framework accepted for E7, formal cross-document ratification remains pending. |
+| E7 | L2 — Complete Current Capabilities | Full Test/Exam lifecycle; question composition/edit/copy/move/reorder; multiple images; marks/totals; numbering; parent/part structure; reflow; undo/redo; save/restore; offline and output integration. | Parent §15.6 L2; E7-L2-T01…T23 | Correct in substance; no approved release-one workflow may be displaced to L3. |
+| E7 | L3 — Engineering Maturity & Future Readiness | Large-document performance; failure recovery; migration; accessibility; integrity diagnostics; regression corpus; deterministic export; narrow extension seams. | Parent §15.6 L3; E7-L3-T01…T08 | Correct in substance; §15.6/§15.7 “proposal” labels need documentary reconciliation with the later Method D acceptance, not a new scope decision. |
+
+### 19.2 Shared-System Engineering Level matrix — five systems
+
+| Owner | Level | Decisions / responsibility families assigned to this level | Controlling source / trace IDs | Placement adjudication |
+|---|---|---|---|---|
+| Document Core | L1 | Scope/non-responsibilities; sole admission authority; Document/Page identity and graph boundary; candidate immutability/receipt foundation; owner validator declarations and invariant coordination. | Parent §56 shared-system level model; Core DC-L1-01…; §16 / DC-PLAN-01… | Correct as architecture/authority foundation. Technical L1 remains NOT MET. |
+| Document Core | L2 | Complete typed owner payload/validator integration; graph/reference closure; create/load/save/import/restore/copy/delete workflows; recovery and cross-owner admission/commit integration. | Core DC-L2-01…; C-L2-A…E; parent §18.1 | Correct as functional specification/feasibility. Technical L2 remains NOT MET. |
+| Document Core | L3 | Production admission/no-bypass proof; exact immutable candidate/receipt/revision binding; owner attestations; executable integrated evidence and Project Owner acceptance. | Core DC-L3-01…10 proposal-only/conditional; parent §18.1, CF-01…03 | Correct as production proof. L3 remains NOT ASSESSABLE AS APPROVED SCOPE. |
+| Command & History | L1 | Command ownership, inputs/results/errors/state transitions, history identity/order/grouping, undo/redo and atomicity/failure semantics. | CS01-L1-001…005 | Correct. Row-level unverified status does not reopen the closed audit. |
+| Command & History | L2 | Supported mutation coverage, compound workflows, Persistence/Page Flow/output integration, limits and save/reopen/recovery semantics. | CS01-L2-001…005; IG-01…08 | Correct. Implementation remains PHASE HOLD. |
+| Command & History | L3 | Production long-sequence, failure/resource-pressure, device and recovery validation. | CS01-L3-001…002 | Correct; evidence remains unverified. |
+| Persistence | L1 | Persisted model/serialization; document/storage identity and reference integrity; save/load semantics; atomicity; version policy. | CS02-L1-001…005 | Correct; storage ownership does not confer semantic ownership. |
+| Persistence | L2 | Full component round-trip; interruption/invalid-data recovery; document lifecycle; cross-system consistency; compatibility behavior. | CS02-L2-001…005; P-01…P-09; S-01…S-08 | Correct; retention/purge of the whole document remains a Project Owner decision. |
+| Persistence | L3 | Executed durability, corruption, recovery, performance, storage-limit and Android-target evidence. | CS02-L3-001…002 | Correct; production conformance not established. |
+| Page Flow | L1 | Page model/identity/order, ownership boundary, content association/movement and page boundary/overflow foundations. | CS03-L1-001…004; Page Flow audit §25 | Correct; current technical result PARTIAL. |
+| Page Flow | L2 | Page workflows, content flow, split/continuation, page breaks, preview/persistence/output consistency, edge cases and Command integration. | CS03-L2-001…005; PF-CF-01…09 | Correct; current technical result NOT MET. |
+| Page Flow | L3 | Measured pagination stability/scale and Android/PDF/print fidelity evidence. | CS03-L3-001…002; PF-CF-08/09 | Correct; not assessable until approved quantitative criteria and evidence exist. |
+| PDF & Print | L1 | Accepted snapshot/output boundary; page-size/orientation/margins/units/scaling; content/assets/fonts; artifact result/error/resource lifecycle; print hand-off boundary. | CS04-L1-001…005; PDF & Print §31.2 | Correct; current technical result PARTIAL. |
+| PDF & Print | L2 | Document-to-PDF fidelity; pagination/clipping/overflow; RTL/fonts; asset embedding; metadata/file validity; print settings and hand-off. | CS04-L2-001…006; CF-07 | Correct; current technical result NOT MET. |
+| PDF & Print | L3 | Independently inspected PDF artifacts, physical print, performance, resource cleanup and regression evidence. | CS04-L3-001…003; CF-11 | Correct; not assessable and NOT READY / NOT ACCEPTED. |
+
+### 19.3 Vertical misplacement and gap adjudication
+
+| Finding ID | Final disposition | Reason / carry-forward |
+|---|---|---|
+| VERT-E1E4-01 | **RESOLVED AS DOMAIN QUALIFICATION** | Method D applies to the seven engines; shared systems retain the separate engineering-readiness model in §56. Do not compare level names without taxonomy qualification. |
+| VERT-E1E4-02 | **CORRECTED / NO APPROVAL BLOCKER** | E1–E4 are READY and their accepted baselines preserved by parent §54.3. Older proposal/open wording is historical. Phase mapping is a separate axis. |
+| VERT-E3E4-03 | **RESOLVED** | E4's detailed owner-approved level/test specification is verified in Geometry Research §§B–F; E3's PoC and production evidence remain separate later gates. |
+| VERT-E5-01 / VERT-E5-02 | **PASS / PRESERVE** | E5 §8.0-K is the owner-approved controlling allocation; L3-A candidates remain separately governed. |
+| VERT-E6-01 | **PASS / PRESERVE** | E6 §9.11.9–§9.11.12 explicitly approve level allocation; controlling lifecycle decision exists in Engine Map Research §46. |
+| VERT-E6-02 | **DOWNGRADED TO REFERENCE-PATH DISCREPANCY** | The standalone filename was not found, but the owner-approved decision is present in research §46 and the level approval in §9.11. No missing decision is inferred. |
+| VERT-E7-01 / E7-APP-01 | **RESOLVED IN PRINCIPLE; RATIFICATION CARRY-FORWARD** | Method D was accepted for every engine including E7 on 2026-11-29; final cross-document consistency ratification remains pending. Reconcile stale “proposal” labels without reopening E7's closed audit. |
+| VERT-SYS-01 | **RESOLVED BY DOMAIN-SPECIFIC TAXONOMY** | Shared-system L1/L2/L3 are engineering-readiness gates; Method D is the engine functional-maturity framework. Keep the taxonomies separate in all matrices. |
+| VERT-DC-01, VERT-CH-01, VERT-PER-01, VERT-PF-01, VERT-OUT-01 | **PASS — CORRECTLY DISTINGUISHED** | Audit closure, specification approval, technical level status and production proof remain separate states. No L3 is complete by documentation alone. |
+
+### 19.4 R2 final ruling
+
+- The seven engines have a common Method D functional-maturity framework; the five shared systems have their own L1 architectural / L2 specification-and-feasibility / L3 production-proof framework.
+- Legacy Checkpoint Level 1/Level 2 is a third, separate roadmap concept and is excluded from both matrices.
+- The owner-approved roadmap determines the Phase 2 deliverable type and Phase 3 implementation timing; it does not silently move functional requirements between L1/L2/L3.
+- No confirmed decision/responsibility misplacement requiring a level move was established in the reviewed controlling records.
+- No level move, ownership change, contract creation, OER issuance, code/test/build work or production change was made.
+- The remaining E7 Method D cross-document ratification and stale label reconciliation are retained as a project-level consistency gate; they do not reopen E7's closed functional audit.
+
+**R2 result: COMPLETE — PASS WITH TRACEABILITY RESERVATIONS.** The vertical allocation is sufficiently classified to proceed to the horizontal ownership audit. The final item-level unified matrix will continue to be populated and cross-checked against the horizontal and edge ledgers; R2 closure does not mean the overall audit plan is complete.
 
