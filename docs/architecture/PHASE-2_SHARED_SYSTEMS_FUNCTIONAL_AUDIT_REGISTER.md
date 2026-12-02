@@ -2314,3 +2314,51 @@ These are approved design decisions, not production implementation proof.
 **Next:** final cross-gate reconciliation of G6 condition 4 / Contracts & Invariants, mapping all nine closure conditions to evidence and unresolved blockers. Do not start implementation or reopen completed gates without a concrete contradiction/missing trace.
 
 **Execution boundary:** audit/documentation only. No code, schema, API, contract freeze, tests, CI, build, APK, device, PDF or print work. Command & History remains PHASE HOLD; Phase 2.5 and Phase 3 remain unauthorized. Detailed evidence is in the Command & History execution plan Round 14.
+
+
+## G6 Round 15 — final condition-4 cross-gate reconciliation (2026-12-02)
+
+**Purpose:** final read-only reconciliation after C4-D1…D4. This entry checks all nine formal G6 closure conditions and the 16-sub-gate ledger against the controlling records. It does not authorize implementation.
+
+### 1. Nine-condition disposition
+
+| # | Closure condition | Result | Evidence and reconciliation |
+|---|---|---|---|
+| 1 | Functional scope | **PASS** | G1 route inventory and G4 Round 1D CH-L2-01…22 disposition cover scope and exclusions. |
+| 2 | Ownership | **PASS** | G2 ownership crosswalk and G5 eight-edge map preserve distinct authority across shared systems and E1–E7. |
+| 3 | Maturity levels | **PASS** | L1/L2 audit readiness is separated from L3 implementation/runtime/device/PDF/print verification. |
+| 4 | Contracts and invariants | **BLOCKED / NOT PASSED** | Exact Core/Persistence receipt/commit/revision/reconciliation contract, durable History delivery/ack/cursor/restart mechanism, joint Persistence/E6/CH cross-store protocol and engine-specific inverse/replay declarations remain incomplete. C4-D4 confirms compound atomicity/cursor mechanisms are not evidenced in the pinned production paths; E1–E7 delegate declarations remain 0/7. |
+| 5 | Acceptance specification | **PASS** | AC-CH-01…22 and the C4 gate records define future acceptance scenarios. No test execution is claimed. |
+| 6 | Dependencies | **PASS** | G5-CH-01…08 and G5 Round 3 map owners, dependencies, sequence and future evidence. |
+| 7 | Gaps and decisions | **PASS** | Open work is explicitly classified and assigned to future owners/gates; no unresolved project-owner policy decision blocks audit disposition. Technical gaps remain under condition 4. |
+| 8 | Evidence quality | **PASS** | Static source findings, approved owner policies, assistant-prepared drafts, acceptance specifications and unexecuted runtime evidence remain distinguished. No Present/Verified promotion. |
+| 9 | Owner approval | **PASS** | DEC-CH-G2-01/02, CH-POL-01…12 and G3 Bundles A/B/C retain their recorded approval status; approval is not treated as implementation proof or delegate attestation. |
+
+### 2. Sole remaining blocker — condition 4
+
+- **Core ↔ Persistence:** DC-PLAN-03 / PERS-PLAN-01 still require concrete receipt representation/verification/consumption, revision/CAS, commit linearization and authoritative indeterminate-outcome reconciliation.
+- **Persistence ↔ Command & History:** PERS-PLAN-01/04 and CH-PLAN-01/02 still require durable independent obligations, receiver deduplication/effect-before-ack, sender acknowledgement persistence, ordered contiguous cursor and restart reconciliation.
+- **Persistence ↔ E6 ↔ Command & History:** PERS-PLAN-03 / CH-PLAN-03 still require a joint cross-store stage/commit/finalize/compensate/recovery protocol and purge authority.
+- **E1–E7 ↔ Undo/Redo:** G3 worksheet and Seven-Engine Register contain the project-owner-approved semantic baseline, but actual engine-delegate declarations remain 0/7 and production inverse/replay/recompute/compound-failure behavior is unproven.
+
+**No ownership contradiction was found.** The unresolved issue is the absence of complete, mutually reconciled, enforceable contracts and required engine-specific declarations/evidence—not the absence of all architectural decisions.
+
+### 3. Final audit ledger
+
+- Group A: 4/4 reviewed; all PARTIAL.
+- Group B: 4/4 reviewed; all PARTIAL.
+- Group C: 4/4 reviewed; all PARTIAL.
+- Group D: 4/4 reviewed; all PARTIAL.
+- **16/16 reviewed; 0/16 passed/closed.**
+- G6 conditions 1, 2, 3, 5, 6, 7, 8 and 9 PASS at audit-planning level; condition 4 BLOCKED.
+- **G6 remains PARTIAL / OPEN. Command & History functional-audit closure is not declared.**
+- CS01-L1-002 and CS01-L1-005 remain blocked; CS01-L1-004 remains unverified for engine inverse/replay and commit-safe cursor behavior. No requirement is promoted to Present/Verified.
+- G4/G5 remain CLOSED for audit/specification only. Document Core remains OPEN (L1/L2 NOT MET).
+
+### 4. Final disposition
+
+The final cross-gate reconciliation is complete. No prior sub-gate is reopened absent concrete contradictory or new authoritative evidence. Condition 4 remains the sole G6 closure blocker, with future resolution assigned to the owner boundaries and references above.
+
+**Execution boundary:** audit/documentation only. No code, schema, API, contract freeze, migration, tests, CI, build, APK, device, PDF or print work. Command & History remains PHASE HOLD. Phase 2.5 and Phase 3 remain unauthorized.
+
+**Next:** hold at the completed Phase 2 audit boundary pending explicit authorization for the next stage. No autonomous implementation transition.
