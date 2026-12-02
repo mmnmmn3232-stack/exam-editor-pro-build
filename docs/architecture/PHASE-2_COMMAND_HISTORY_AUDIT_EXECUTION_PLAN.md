@@ -3818,14 +3818,14 @@ The current engine evidence remains distinct from project-owner approval: the pr
 
 - Condition 4 remains **BLOCKED / NOT PASSED**.
 - G6 remains **PARTIAL / OPEN — eight of nine closure conditions PASS; condition 4 BLOCKED**.
-- The 16-gate sub-ledger has **11/16 reviewed, 0/16 passed**.
-- Group A is fully reviewed: A1–A4 are PARTIAL. Group B is fully reviewed: B1–B4 are PARTIAL. Group C has C1–C3 reviewed PARTIAL; C4 remains pending. Group D remains unreviewed at 0/4.
+- The 16-gate sub-ledger has **12/16 reviewed, 0/16 passed**.
+- Group A is fully reviewed: A1–A4 are PARTIAL. Group B is fully reviewed: B1–B4 are PARTIAL. Group C is fully reviewed: C1–C4 are PARTIAL. Group D remains unreviewed at 0/4.
 - The decomposition and audit findings do not promote any requirement to Present/Verified and do not close Command & History.
 - Approved Bundles A/B/C, G3 closure, and G4/G5 audit closures remain unchanged.
 
 ### 5. Next bounded action
 
-Proceed with **C4-C4 — Reference & History Retention** only. Audit reachability protection for assets referenced by accepted documents, live session History, pending operations and delivery obligations; verify safe release/expiry boundaries and ensure cleanup cannot purge any still-reachable asset. Do not reopen C1 staging/integrity, C2 Commit/finalization or C3 compensation/recovery policy, and do not begin implementation.
+Proceed with **C4-D1 — Semantic Inverse** only. Audit each E1–E7 domain's canonical before/after representation, inverse ownership, identity preservation and exact restoration requirements for Undo. Keep replay, derived-state recomputation, compound atomicity/cursor and implementation as separate later gates. Do not reopen Group C policy or begin implementation.
 
 ### 6. Execution boundary
 
@@ -4298,3 +4298,108 @@ These are future implementation and acceptance obligations. No tests were author
 Audit and documentation only. No source code, schema, API, contract freeze, test authoring/execution, CI, build, APK, device, PDF or print work was performed or authorized. Command & History remains PHASE HOLD. Phase 2.5 and Phase 3 remain unauthorized.
 
 **Traceability:** G3 Rounds 27, 37, 45, 51–52; E6 accepted contract §§5–8 (main); Four Shared Systems Matrix PERS-PLAN-03; Shared System Engine Integration Edge Ledger CORE-E6, CH-E6 and PERS-E6; `lib/data/exam_database.dart`; `lib/data/backup_service.dart`; `lib/data/legacy_import_service.dart`; `lib/models/exam_document.dart`.
+
+
+## G6 — Round 10: C4-C4 Reference & History Retention audit (2026-12-02)
+
+**Gate:** C4-C4 — Reference & History Retention  
+**Disposition:** **PARTIAL — NOT PASSED**  
+**Progress:** 12/16 sub-gates reviewed; 0/16 passed/closed.
+
+### 1. Controlling retention policy
+
+The controlling sources are Project Owner-approved G3 Round 37 decision 7, Bundle C C1–C6 approved in G3 Round 45, G3 Rounds 49–52 delivery/History and evidence decisions, the Four Shared Systems Matrix CH-PLAN-02 / PERS-PLAN-03, the Shared System Engine Integration Edge Ledger CORE-E6 / CH-E6 / PERS-E6 and its G3 Round 51 reachability fixtures, and E6 accepted contract §§6–8 on `main`. These define policy and required proof, not production conformance.
+
+An asset is protected from purge while it is reachable from any of the following:
+- Any accepted document or semantic consumer relation, including multiple documents/questions sharing one AssetId.
+- Any live per-open-document-session Undo/Redo entry that may restore the old or new asset bytes after replace/delete.
+- Any pending operation, staged/finalization/compensation state, unresolved commit or recovery journal.
+- Any pending Request Result / History delivery obligation or other delivery state that can still require the asset or its canonical reference.
+- Any backup/export/restore operation using a consistent snapshot or still reading the asset.
+
+**History lifetime distinction:** the approved CH-PLAN-02 policy is in-memory History per open document session. Save preserves the current session stack; closing the document discards it; reopening starts with an empty stack; process restart does not restore the prior Undo/Redo stack. This does not erase independent durable delivery obligations: pending History Publication and its acknowledgements/cursor must still reconcile after restart, and protected asset reachability cannot be released merely because the UI session closed if an outstanding operation/delivery still depends on it.
+
+**E6 deletion/retention policy:** in-app deletion is logical deletion to E6 Deleted/trash with `deletedAt` and `purgeAfter`; retention is 30 calendar days from deletion timestamp, with expiry stored as an explicit UTC instant. During retention, restore revalidates byte existence/integrity. Manual permanent deletion requires destructive confirmation, but cannot override active references or unresolved/in-flight protection. After expiry, purge occurs on the first successful cleanup opportunity, not at a promised exact background time. Cleanup re-checks expiry and eligibility immediately before deletion. Never purge active-referenced assets, assets involved in import/export/backup/restore, or assets covered by unresolved recovery journals. Unexplained filesystem orphans are quarantined/reported rather than automatically deleted.
+
+### 2. Reachability and release matrix
+
+| Reachability source / transition | Required retention and release rule | Current evidence disposition |
+|---|---|---|
+| Accepted document or another consumer relation | Keep exact AssetId and bytes while any canonical relation exists. Removing one relation must not release a shared asset while another relation remains. | Accepted policy and integration edge; production AssetId catalog, normalized relation graph and FK enforcement are absent in inspected schema/model. |
+| Replace/delete while live Undo/Redo can restore old/new state | Preserve both old and new exact bytes for the full reachable History lifetime. Cleanup is allowed only after all relevant History reachability is ended and all other protections are clear. | Edge ledger explicitly defines this fixture; production Command & History/Undo/Redo and E6 retention integration are absent. |
+| Save within an open session | Saving does not discard the live session History stack or its asset reachability. | Session-lifetime policy approved; no production session History or asset pin/reference mechanism found. |
+| Close document session | Discard that session's in-memory Undo/Redo stack; this releases only the protection contributed by that stack, not document references, pending operations, unresolved commits or delivery obligations. | Owner policy approved; no production close/release coordinator or durable reachability accounting found. |
+| Reopen or process restart | Start a new empty Undo/Redo session; independently reconcile pending operations, History Publication, acknowledgements and cursor before enabling a new editable session. Preserve any asset dependencies of unresolved work. | Restart policy approved in G3 Rounds 41–50; no production delivery/reconciliation or session recovery module evidenced. |
+| Pending History Publication / delivery | Retain referenced resources until the durable delivery/acceptance state proves that the obligation no longer needs them; do not infer release from UI session closure or a local cursor alone. | Delivery semantics and reachability requirement accepted; durable outbox/inbox/ack/cursor and asset-obligation linkage absent in inspected production paths. |
+| Pending operation, COMMIT_INDETERMINATE or recovery journal | Retain all potentially reachable old/new/staged resources until authoritative Operation ID reconciliation and safe release. | Policy explicit in G3 and C3; no operation ledger or recovery journal in inspected production persistence. |
+| User moves an eligible asset to Deleted | Logical deletion only after active canonical references are removed; record deletion timestamp and expiry. Keep restorable bytes through retention and any independent reachability protection. | E6 contract defines Deleted lifecycle and 30-day retention; production lifecycle metadata/catalog/trash mechanism absent. |
+| Expiry/manual permanent deletion | Purge only after expiry or confirmed manual action AND a fresh check that no document, History, pending operation, delivery, recovery, or in-flight transfer can reach the asset. A protected item is deferred/quarantined, never force-deleted. | Contract specifies expiry/recheck and no-purge conditions; no production cleanup worker or reachability query is evidenced. |
+| Backup/export/restore snapshot | Pin or otherwise protect all bytes required by the consistent snapshot until the operation completes or safely aborts; cleanup cannot invalidate an active snapshot. | Contract requires consistent snapshot/coordinated quiescent point; production backup code reads path-based files but no pinning/coordination protocol is evidenced. |
+
+### 3. Authority and release proof
+
+- **E6** owns canonical AssetId identity, bytes, normalized reference accounting, Deleted lifecycle, retention metadata and cleanup execution.
+- **Each consuming engine E1–E7** owns the semantic relation and inverse/replay meaning; it must report relation deltas so E6 can preserve exact resource reachability.
+- **Command & History** owns live-session History reachability and must coordinate retain/release with E6. It cannot discard old bytes while an Undo/Redo entry can still restore them. Closing a session releases only that session's stack.
+- **Persistence** owns durable document relations, Operation ID outcomes and delivery obligations. E6 must not infer release from UI state or a filesystem scan; pending delivery/operation/recovery state is part of the protection decision.
+- **Document Core** ensures candidate reference closure at admission; it does not own byte retention or purge.
+- A reference counter alone is insufficient if it omits History, pending operations, delivery obligations or backup/restore snapshots. A filesystem scan alone is also insufficient.
+- The release decision must be revalidated immediately before destructive deletion, including concurrent reference additions, restore, Undo/Redo, backup and delivery state changes. Repeated cleanup must be idempotent.
+- The 30-calendar-day trash retention clock does not override a live reference or unresolved-operation hold. Once expiry has passed, a protected asset remains retained until it becomes eligible; purge then occurs at the first successful cleanup opportunity. No exact WorkManager execution time is promised.
+- No additional numeric grace period, permanent retention duration, or post-delivery history archive policy is invented here. The approved session History lifetime and durable delivery rules control; any broader archive semantics require an explicit owner decision.
+
+### 4. Source and evidence assessment
+
+**Accepted architecture/evidence-plan sources:**
+- E6 accepted contract §6: in-app delete is logical; `deletedAt` / `purgeAfter`; 30 calendar days; restore revalidates bytes/integrity; manual permanent delete requires confirmation; expiry purge occurs at the first successful cleanup opportunity; WorkManager plus foreground/startup checks re-evaluate expiry; never purge active references, in-progress import/export/backup/restore or unresolved recovery journal entries.
+- E6 accepted contract §8: database is authoritative for logical identity/references; filesystem is authoritative for byte existence; reconcile both directions; unexplained orphan files are quarantined and diagnosed, not automatically deleted; missing/corrupt/dangling states are explicit.
+- E6 accepted contract acceptance cases 4–6 and 13–14 require multi-document shared references, blocking deletion while references remain, 30-day expiry/restore behavior, concurrency between reference removal/trash/backup/restore, and repeated idempotent cleanup that never deletes referenced or in-flight assets.
+- CH-PLAN-02 and the owner-approved G3 decision synchronize per-open-session History: save preserves stack, close discards it, reopen starts empty, and restart does not restore prior Undo/Redo. G3 Rounds 41–50 independently require durable History Publication obligations, acknowledgements and cursor reconciliation across restart.
+- Integration Edge Ledger G3 Round 44 defines E6 ownership of stable AssetId/bytes/reference records/retention/cleanup; consumers own semantic relation/inverse; Command & History coordinates; Core validates graph closure. It explicitly forbids purge while any accepted document, History entry, pending operation, unresolved commit or delivery can reference the AssetId.
+- Integration Edge Ledger G3 Round 51's `History reachability → E6 cleanup` fixture requires old/new bytes to remain available throughout reachable History and pending work; no premature purge and no permanent orphan after all protecting references end. Integrated fixtures require E6 replacement/deletion while old and new assets remain reachable from Undo/Redo, then cleanup only after reachability ends.
+- The evidence package is an approved proof plan, not executed evidence; it requires exact commit/source/test/environment, reproducible fixtures, canonical expected/actual state and logs/artifacts.
+
+**Bounded production source findings:**
+- `lib/data/exam_database.dart` contains the `exams` table and basic CRUD, with no production AssetId catalog, normalized reference graph, reference-count/reachability query, Deleted lifecycle metadata, purge expiry index, History relation, pending-delivery relation or cleanup coordination.
+- `lib/models/exam_document.dart` stores asset paths in element `content` and a path-like `logoPath`; no stable AssetId semantic reference is evidenced in the inspected model.
+- `lib/features/editor/exam_editor_page.dart` is identified by the integration ledger as local widget-state editing with direct `ExamDatabase.save()` calls; the production tree has no Command & History/Undo/Redo module or session-stack lifecycle to pin/release old/new asset bytes.
+- `lib/data/backup_service.dart` reads asset files by path into Base64 during backup and restores them directly into final directories before sequential document saves. No snapshot pin, coordinated quiescent point, durable reference snapshot or cleanup barrier is evidenced.
+- `lib/data/legacy_import_service.dart` imports documents one by one through direct `ExamDatabase.save()` and has no shared operation/history/reference lifecycle integration.
+- The shared edge ledger explicitly records History reachability and E6 cleanup as a required edge/fixture, while its source baseline records stable AssetId/reference accounting and production Command & History as absent/PoC-only. Thus policy and fixtures exist, but production enforcement does not.
+- This is bounded static source review only. No tests were authored or executed; no runtime delete/undo/restart/expiry/concurrency behavior was simulated.
+
+### 5. Minimum future acceptance evidence required for PASS
+
+1. Demonstrate canonical normalized reference accounting for shared assets across documents/questions and prove removing one relation never releases bytes still referenced elsewhere.
+2. Execute replace/delete with old and new assets referenced by live Undo/Redo; prove both exact byte sequences remain available for inverse/replay and no cleanup can purge either prematurely.
+3. Prove save preserves live-session History reachability; close discards only that session's stack; reopen/restart creates an empty stack without releasing assets still protected by durable documents, pending operations or deliveries.
+4. Prove pending History Publication and Request Result/other delivery obligations retain any required assets until durable acceptance/acknowledgement and authoritative release; crash/restart and lost ACK must not cause early release.
+5. Prove Operation ID, COMMIT_INDETERMINATE and recovery-journal holds protect all potentially reachable old/new/staged resources until reconciliation.
+6. Prove trash semantics: block logical deletion while canonical references remain; record `deletedAt`/UTC `purgeAfter`; restore validates exact bytes/hash; manual permanent delete cannot bypass reference/in-flight/recovery protections.
+7. Prove exact 30-calendar-day expiry calculation, UTC persistence, timezone/clock changes and delayed WorkManager behavior; after expiry, purge only on a successful cleanup opportunity and only after a fresh eligibility check.
+8. Race reference add/remove, Undo/Redo, session close, pending delivery, backup/export/restore and cleanup; prove no TOCTOU early purge, reference underflow or loss of snapshot bytes.
+9. Prove unexplained orphans are quarantined/reported; prove repeated cleanup is idempotent and does not delete active, shared, in-flight or unresolved resources.
+10. Trace every producer, importer, restore, delete, replace and cleanup path through the same AssetId/reference/History lifecycle; prove no raw path or direct-save bypass.
+11. Preserve exact provenance for each test: commit SHA, source/test path, environment, fixture, canonical expected/actual state, logs/artifacts and explicit pass/fail.
+
+These are future implementation and acceptance obligations. No tests were authored or executed in this audit round.
+
+### 6. Gate verdict and progress
+
+**C4-C4 = PARTIAL / NOT PASSED.** The retention policy is substantially specified: per-document-session History reachability, close/reopen/restart lifetime, durable pending delivery protection, E6 logical Deleted/trash lifecycle, 30-calendar-day retention, reference/in-flight/recovery holds, fresh expiry checks, and conservative orphan quarantine are all defined. However, the inspected production implementation has no AssetId catalog or normalized reference graph, no production Command & History session stack/Undo/Redo, no link between History/delivery obligations and E6 asset reachability, no Deleted lifecycle metadata, and no cleanup/purge coordinator. The current path-based model and direct save/import/backup flows cannot demonstrate safe retention or release.
+
+- Group A: 4/4 reviewed; all PARTIAL.
+- Group B: 4/4 reviewed; all PARTIAL.
+- Group C: 4/4 reviewed; C1–C4 PARTIAL.
+- Group D: 0/4 reviewed.
+- Overall: **12/16 reviewed; 0/16 passed/closed.**
+- G6 remains **PARTIAL / OPEN**: eight of nine closure conditions PASS; condition 4 remains BLOCKED.
+- No previous gate is reopened. No requirement is promoted to Present/Verified.
+
+**Next bounded gate:** C4-D1 — Semantic Inverse. Audit E1–E7 canonical before/after representations, inverse ownership, stable identity restoration and exact Undo restoration requirements. Keep replay, derived-state recomputation, compound atomicity/cursor and implementation in their separate later gates. Do not reopen Group C policy or begin implementation.
+
+### 7. Execution boundary
+
+Audit and documentation only. No source code, schema, API, contract freeze, test authoring/execution, CI, build, APK, device, PDF or print work was performed or authorized. Command & History remains PHASE HOLD. Phase 2.5 and Phase 3 remain unauthorized.
+
+**Traceability:** G3 Rounds 37, 41–52; CH-PLAN-02; E6 accepted contract §§6–8 and acceptance cases 4–6, 13–14 (main); Four Shared Systems Matrix PERS-PLAN-03; Shared System Engine Integration Edge Ledger G3 Rounds 44 and 51, CORE-E6/CH-E6/PERS-E6; `lib/data/exam_database.dart`; `lib/models/exam_document.dart`; `lib/features/editor/exam_editor_page.dart`; `lib/data/backup_service.dart`; `lib/data/legacy_import_service.dart`.
