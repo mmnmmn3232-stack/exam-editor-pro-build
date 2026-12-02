@@ -16,14 +16,14 @@
 This section is the current first-read status. Older dated checkpoints below remain as historical evidence and must not override these later verified states.
 
 - **Phase structure:** Phase 1 CLOSED; Phase 2 OPEN; Phase 3 NOT STARTED; Phase 4 reserved for integration/operationalization. Phase 2.5 is abolished and is not a gate.
-- **Current workstream:** Phase 2–3 Comprehensive Decision & Feature Inventory, rounds 35–42. Rounds 35–41 are recorded in the controlling inventory and companion audits. Current recorded progress: R0 91%, R1 99%, R2 99%, overall 85%; these are inventory/source-reconciliation measures only.
+- **Current workstream:** Phase 2–3 Comprehensive Decision & Feature Inventory, rounds 35–45. Rounds 35–45 are recorded in the controlling inventory and companion audits. Current recorded progress: R0 91%, R1 99%, R2 99%, overall 85%; these are inventory/source-reconciliation measures only.
 - **Inventory scope:** 152 INV records and 195 SRC identifiers are retained. Source census, remaining historical/late-decision reconciliation, duplicate/supersession adjudication and final omission sweep remain open. Do not begin L1/L2/L3 allocation until the inventory is complete.
-- **Latest completed audit:** Round 41 verified 14/14 source pins and identified stale status statements in this handoff. See `audits/ROUND-41_SHARED_SYSTEMS_AND_HANDOFF_CHRONOLOGY_RECONCILIATION.md`.
-- **Current branch:** `phase-2-engine-map`; latest verified branch head after Round 41 is `e9e50f07ee0bf0b3ff12dc8574b98c77c5cd3733`.
+- **Latest completed audits:** Round 43 reconciled legacy branch feature source pins; Round 44 completed asset/font/dependency parity; Round 45 reconciled Phase 3/ADR phase-gate wording and corrected the current build-branch roadmap and ADR-001/ADR-002. See `audits/ROUND-43_LEGACY_BRANCH_FEATURE_SOURCE_PIN_RECONCILIATION.md`, `audits/ROUND-44_ASSET_FONT_AND_DEPENDENCY_PARITY_AUDIT.md`, and `audits/ROUND-45_PHASE_GATE_AND_MONETIZATION_ADR_RECONCILIATION.md`.
+- **Current branch:** `phase-2-engine-map`; latest verified branch head after Round 45 is `671e78c3df869ae258405e636178d0966535dfc1`.
 - **Build PR #2:** OPEN / DRAFT / UNMERGED as of 2026-12-03; current head `1b16ea901506bfaf7c35c567cef6df52904bac42`. Its 12-item grade-grid matrix remains a requirement/acceptance source within its explicit scope, but PR state does not establish merge or production acceptance.
 - **Coordinate decisions:** P1 DECIDED (top-left, +X right, +Y down); P2 DECIDED for explicitly versioned new schema (PDF points; schema v1 frozen/preserved); P3 mandatory non-destructive preservation/no automatic migration. P4 OPEN; P5 DEFERRED; P6/P7 OPEN; P8 BLOCKED pending independent PDF renderer and print evidence.
 - **Release control:** the minimum owner-controlled Remote Release & Update Gate remains a Phase 2 hard prerequisite before the first public APK. This does not revive Phase 2.5 or a standalone Monetization-Ready phase gate.
-- **Authorization boundary:** no L1/L2/L3 allocation, Phase 3 opening, implementation, schema/API freeze, test execution, merge or APK distribution has occurred through Round 41.
+- **Authorization boundary:** no L1/L2/L3 allocation, Phase 3 opening, implementation, schema/API freeze, test execution, merge or APK distribution has occurred through Round 45. Round 45 was documentation-only; the legacy repository remains unchanged.
 
 ---
 
