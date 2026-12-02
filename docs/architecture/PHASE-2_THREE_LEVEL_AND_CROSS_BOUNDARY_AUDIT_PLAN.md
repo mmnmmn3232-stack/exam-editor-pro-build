@@ -33,7 +33,7 @@ The plan's mandatory entry condition is completion of the bounded audits for Pag
 | R1 | Source inventory and traceability baseline across all 12 architectural owners | COMPLETE | 12/12 owner domains located; E6's standalone filename discrepancy was reconciled to the controlling owner-approved decision in Engine Map Research §46. |
 | R2 | Vertical L1/L2/L3 placement audit | COMPLETE — PASS WITH TRACEABILITY RESERVATIONS | Domain-qualified allocation matrix covers all 12 owners; no confirmed misplacement requiring a level move. E7 cross-document Method D ratification remains a project-level carry-forward. |
 | R3 | Horizontal ownership and authority audit | COMPLETE — PASS WITH DOCUMENTED BOUNDARIES | R3A–R3C plus owner-approved R3D completed; E5/E7 misattribution corrected; Persistence/Command & History/Document Core responsibilities for the backup container and workflow are assigned, with E6 asset authority preserved. Remaining interface and proof obligations carry into R4/R5; no contract or implementation was created. |
-| R4 | Cross-system / cross-engine edges, dependency direction and cycle audit | IN PROGRESS | R4A complete: primary mutation/admission/commit spine, asset side path, Backup/Restore ownership path, Page Flow and PDF & Print direction reviewed. No confirmed architectural dependency cycle in the approved conceptual graph; bidirectional outcome/reconciliation and conditional edges are classified. Detailed owner/consumer edge matrix and remaining engine-specific edges continue in R4B+. |
+| R4 | Cross-system / cross-engine edges, dependency direction and cycle audit | COMPLETE — PASS WITH NAMED INTERFACE / EVIDENCE CARRY-FORWARDS | R4A–R4C complete. Primary lifecycle and all CORE/CH/PERS/PF/OUT edge families reviewed; apparent cycles classified; historical edge statements reconciled against controlling decisions. No ownerless critical dependency or confirmed conceptual authority cycle remains. Conditional routes and technical interfaces/evidence remain assigned to named owners. |
 | R5 | Gaps, conflicts, omissions, leakage and deferred L3 evidence audit | NOT STARTED | — |
 | R6 | Parallelization, prerequisites and level-transition gates | NOT STARTED | — |
 | R7 | Consolidated matrices, success-condition verification and final adjudication | NOT STARTED | — |
@@ -981,3 +981,48 @@ No edge was promoted to production-verified status in R4B.
 The full specialist edge families have named semantic owners, consumers/coordinators and known prerequisite classes. The unresolved items are specific interface, conditionality, sequencing or evidence obligations; this pass found no new ownerless critical edge or authority cycle. Historical/legacy wording in the specialist ledger still needs a final controlling-source reconciliation before R4 can close.
 
 **R4B result: COMPLETE — PASS WITH NAMED CONDITIONAL / INTERFACE / EVIDENCE CARRY-FORWARDS.** Next: R4C — reconcile stale or superseded edge statements against the controlling owner-approved dependency map, confirm no material edge is omitted, and issue the R4 closure disposition if all edge families remain accounted for.
+
+
+## 26. R4C — Historical edge supersession, source consistency and R4 closure (2026-12-02)
+
+**Disposition: COMPLETE — R4 CROSS-SYSTEM / CROSS-ENGINE EDGE AUDIT CLOSED WITH NAMED CARRY-FORWARDS.** This pass reconciled the older detailed Shared-System ↔ Engine Integration Edge Ledger §§2–5 against the controlling Five Shared Systems Architecture Reconciliation §12.2–12.5, the consolidated parent register §§18.2–18.6 and the project-owner-approved Backup/Restore allocation in R3D. Historical records are preserved; only their current controlling interpretation is corrected.
+
+### 26.1 Supersession and interpretation crosswalk
+
+| Historical / older edge statement | Current controlling interpretation | Authority / evidence |
+|---|---|---|
+| PDF & Print universally consumes a known accepted DocumentRevision (edge ledger §2.6 and related older rows) | PDF & Print consumes one stable Core-accepted candidate/snapshot. A durable Persistence revision is associated when that selected snapshot is already saved; it is not a universal prerequisite. | Reconciliation §12.2, §12.4.1 and §12.4.7; parent §18.3 |
+| SYS-PERS-PF describes Persistence → Page Flow as the accepted-state read path | Page Flow consumes the Core-authorized accepted snapshot. Do not infer a direct Persistence → Page Flow data/authority edge; a saved revision may identify the snapshot but does not transfer canonical authority. | Reconciliation §12.2 accepted snapshot → Page Flow; parent §18.3; Core/Page Flow ownership map |
+| SYS-CORE-PF describes layout/result references returning to Core | Page Flow returns a derived projection to consumers. It reaches Core admission again only if an explicit user-accepted change creates a new canonical candidate through the normal mutation path. | Reconciliation §12.4.2; parent §18.3 |
+| SYS-CH-PF appears as an unconditional direct bidirectional interface | Command & History coordinates explicit user-committed page operations; Page Flow preview/reflow remains derived/transient. A direct protocol is not approved or production-verified. | Reconciliation §12.4.3; PF/CH owner boundaries |
+| PF-E1 bidirectional label could imply Page Flow writes canonical page geometry | E1 owns canonical page-space geometry/placement; Page Flow owns derived assignment/fragmentation and cannot rewrite E1 semantics. | Reconciliation §12.4.6; parent §18.2 |
+| PF-E3/PF-E4/PF-E5 may be read as universal direct edges | Their extent/constraint inputs are conditional on hosted content affecting pagination; E3/E4/E5 retain domain meaning. | Reconciliation §12.4.5 |
+| PF-E6 may be read as a settled direct resource edge | Conditional/provisional. E6 owns asset metadata/bytes; E7 owns question relation; E1 owns placement. Direct versus mediated resource hand-off remains unresolved. | Reconciliation §12.4.4; PF-E6 edge record |
+| PF-E7 fragmentation could imply Page Flow owns semantic question identity | E7 owns Question/Part identity/order/continuity; Page Flow owns visual fragmentation and maps fragments back to E7 identities. | Parent §18.2; edge ledger PF-E7; E7 approved scope |
+| Engine-to-Persistence rows could imply direct engine database writes | E1–E7 payloads reach Persistence only through the Core-admitted candidate; direct engine database writes are a bypass, not an intended edge. | Reconciliation §12.4.8; parent §§18.2–18.3 |
+| Transaction Consistency could imply Command & History owns every mechanism | Command & History coordinates the operation; Core, Persistence and E6 retain admission, storage and asset authorities respectively. | Reconciliation §12.4.9; parent §§18.2–18.5 |
+| “Shared Backup/Restore” could be treated as a separate owner/system | Backup/Restore is a workflow across existing owners. R3D assigns the outer container/package assembly to Persistence, operation coordination to Command & History, candidate admission to Core, and asset-domain manifest/lifecycle to E6. | Owner-approved plan §23; parent §§9.4, 18.2 and 18.5 |
+
+### 26.2 Completeness and cycle review
+
+- All five shared-system ↔ engine families in the specialist ledger were covered: CORE-E1…E7, CH-E1…E7, PERS-E6, PF-E1…E7 and OUT-E1…E7.
+- All shared-system spine edges were reviewed: SYS-CORE-CH, SYS-CORE-PERS, SYS-CH-PERS, SYS-CORE-PF, SYS-CH-PF, SYS-PERS-PF, SYS-PF-OUT, SYS-PERS-OUT and SYS-PERS-E6.
+- Backup/Restore is separately accounted for after R3D; it is not omitted merely because it is a workflow rather than a new system.
+- Every reviewed edge has a named owner and consumer/coordinator, or is explicitly conditional/provisional with the responsible owners named.
+- No direct engine-to-Persistence write edge, CH-to-Core bypass, automatic Page Flow canonical write, PDF-to-source mutation, or E6-to-document-reference bypass is an approved path.
+- No confirmed cycle exists in the approved conceptual authority/dependency graph. This is not a claim of production call-graph acyclicity; runtime verification remains outside this audit.
+
+### 26.3 R4 final disposition
+
+| R4 success check | Result |
+|---|---|
+| Every known integration point reviewed at architectural edge level | PASS |
+| Owner and consumer/coordinator identified | PASS; conditional edges remain explicitly qualified |
+| Dependency direction and predecessor/successor gates identified | PASS at conceptual architecture level |
+| Historical contradictions reconciled to controlling sources | PASS; historical text preserved with supersession crosswalk |
+| Circular authority/dependency path identified | None confirmed |
+| Critical ownerless dependency remains | None identified |
+| Unresolved interfaces and proof obligations retained with named owners | PASS |
+| Production call paths or implementation readiness claimed | NO |
+
+**R4 result: COMPLETE — PASS WITH NAMED INTERFACE / EVIDENCE CARRY-FORWARDS.** This closes the architecture-level edge inventory and direction audit only. R5 now begins: gaps, conflicts, omissions, level leakage and deferred L3 proof obligations. No technical implementation, contract freeze, OER, test, CI, build or production acceptance is authorized.
