@@ -3551,3 +3551,33 @@ No L1/L2/L3 allocation, API/schema freeze, code change, test authoring/execution
 `█████████████████░░░` 85%
 
 Progress measures source coverage and reconciliation only; it does not represent implementation completion, technical closure, L1/L2/L3 completion, Phase 2 closure, PR #2 merge or handset acceptance.
+
+
+## 13.51 R0/R1/R2 — Legacy phase/ADR supersession and source-path correction; batch 35 (2026-12-02)
+
+The detailed source adjudication is maintained in the companion audit record: [ROUND-35_LEGACY_PHASE_SUPERSESSION_AND_ADR_RECONCILIATION.md](audits/ROUND-35_LEGACY_PHASE_SUPERSESSION_AND_ADR_RECONCILIATION.md).
+
+### Findings
+
+1. **Phase 2.5 remains abolished.** The legacy Phase 3 roadmap copies and ADR-001/ADR-002 still contain obsolete Phase 2.5 and/or standalone Monetization-Ready pre-Phase-3 gate language. Those statements are superseded by the current four-phase project model; do not restore the stage or a separate gate.
+2. **ADR-001 product decisions survive, phase placement does not.** Trial/Base/Pro, central Entitlements, device controls, audit, security, offline limitations and local-data protection remain product direction. Full License Center/dashboard remains Phase 3 work; paid activation still requires explicit owner authorization. No licensing/payment/dashboard implementation is authorized by ADR-001 alone.
+3. **ADR-002's release invariant survives.** The minimum owner-controlled Remote Release & Update Gate remains Phase 2 and a hard prerequisite to the first public APK. Only its sentence retaining Phase 2.5 and the separate Monetization-Ready checkpoint is superseded.
+4. **Former Phase 2.5 work products are retained for later redistribution, not discarded:** feature traceability (current inventory), dependency planning, Phase 3 acceptance/evidence and legacy/teacher parity planning, deferred register, risk/technology review, schema/migration/backup/restore/offline/asset portability, release/signing recovery and monetization safeguards. No final level allocation is made here.
+5. **Source path correction:** SRC-OLD-004…007 now point to their actual `docs/architecture/` paths. SRC-OLD-007 is the discovery alias for the same historical Phase 2.5 artifact canonically pinned by SRC-OLD-059. IDs remain unchanged.
+6. Exact legacy/build branch and main blob snapshots are listed in the companion record. The old Phase 2.5 file is present only on legacy main; it returns 404 on the legacy feature branch and build branch. The Phase 3 roadmap and ADR copies are distinct snapshots and must not be treated as interchangeable.
+
+No new INV/SRC IDs, L1/L2/L3 allocation, API/schema freeze, code/test work, merge, APK distribution or phase transition occurred.
+
+### Progress after batch 35
+
+**R1 progress: 99% — IN PROGRESS.**  
+`███████████████████░` 99%
+
+**R2 progress: 99% — IN PROGRESS.**  
+`███████████████████░` 99%
+
+**R0 progress: 90% — IN PROGRESS.**  
+`██████████████████░░` 90%
+
+**Overall inventory progress: 85% — IN PROGRESS.**  
+`█████████████████░░░` 85%
