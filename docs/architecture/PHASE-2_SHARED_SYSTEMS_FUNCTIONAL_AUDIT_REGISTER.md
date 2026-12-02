@@ -2897,3 +2897,36 @@ The inspected call path does not carry an explicit Core admission receipt, Persi
 No L2/L3 verdict is made in Round 2. No ownership is transferred by implication. No contracts, OERs, code, tests, builds, runtime, generated PDF or print work was performed or authorized.
 
 **CS-04 progress: 2/5 rounds = 40%. Five-system audit/planning status remains 4/5 CLOSED = 80%, with PDF & Print OPEN.**
+
+
+## 29. CS-04 — PDF & Print Round 3: L2 workflows and cross-system hand-offs (2026-12-02)
+
+**Round status: COMPLETE / 5. L2 verdict: NOT MET.**
+
+### 29.1 Current export/print lifecycle
+
+The inspected editor path blocks export only when `_saving` is true, then iterates the in-memory editor page list, changes the selected page, waits for frame completion and captures each `RenderRepaintBoundary` to PNG. After capture it calls `_document()` and passes that document plus the independent image list to `ExamPdfExportService`. The service creates fixed-A4 raster pages, embeds an editable JSON project payload, writes a timestamp-named file, and returns it. The editor reads the file bytes and either returns them through `Printing.layoutPdf` or shares the file through `Share.shareXFiles`. The print callback ignores its requested page format. A catch displays a generic error and finally restores the selected page index if mounted.
+
+### 29.2 L2 gap inventory
+
+- **Accepted source/revision:** no Core admission receipt, immutable accepted candidate or Persistence revision is passed. Dirty state is not itself rejected; a save-in-flight guard only checks `_saving` at entry.
+- **Document/layout consistency:** images are captured before `_document()` is assembled; no common revision token binds the two. No Page Flow result or continuation mapping is passed.
+- **Semantic render hand-off:** no E1–E5/E7 renderer-neutral projection is passed; page pixels originate in editor UI.
+- **Assets:** local image/pdf-background/logo paths are read directly; existing files are embedded, missing paths are silently omitted. No AssetId resolver, integrity verification or explicit omission diagnostic is evidenced.
+- **Artifact lifecycle:** timestamp filename and direct write are present; temp-file/atomic publication, partial-write cleanup, collision/overwrite, retention and retry policy are not evidenced.
+- **Print/share:** print callback returns identical prebuilt bytes regardless of requested page format; no media/scaling/capability negotiation or platform completion evidence. Share result/cancellation lifecycle is not explicitly reconciled.
+- **Failure/recovery:** generic catch and page-index restoration exist; stage-specific error taxonomy, compensation, cleanup, retry/idempotency and recovery reconciliation are absent from inspected path.
+- **Resource behavior:** all page PNGs and final PDF bytes are held in memory; large-document limits and memory-pressure handling are not established.
+- **Source protection:** no intentional source mutation is visible in the output path, but failure non-destructiveness is not yet proven.
+
+### 29.3 Authored test boundary
+
+The authored but unexecuted service test checks output file existence, PDF signature, page count, embedded project JSON/document round-trip and one asset's embedded bytes. It does not test editor capture, revision/hand-off consistency, Page Flow or engine projections, missing/corrupt resources, failures/partial cleanup, cancellation, print format negotiation, share/print platform outcomes or physical printing.
+
+### 29.4 L2 verdict
+
+**L2 = NOT MET.** The implementation demonstrates a narrow happy path, not a revision-bound integrated export/print lifecycle. The principal missing hand-offs and recovery/acceptance obligations are recorded above. No L3 judgment is made here.
+
+No contracts/OERs/implementation/test/build/runtime/PDF-generation/print/device work was authorized or performed.
+
+**CS-04 progress: 3/5 rounds = 60%. Five-system audit/planning status remains 4/5 CLOSED = 80%, with PDF & Print OPEN.**
