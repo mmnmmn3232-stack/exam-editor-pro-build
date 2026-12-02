@@ -570,11 +570,11 @@ These are audit findings and evidence records only, not implementation deliverab
 ## 12. Approval state and next action
 
 **Plan status:** APPROVED — VERSION 1.2  
-**Audit status:** G0 — NOT STARTED
+**Audit status:** G0 — IN PROGRESS
 
 | Gate | Status at plan approval |
 |---|---|
-| G0 — Baseline | Not closed under this plan |
+| G0 — Baseline | IN PROGRESS — initial baseline and source inventory recorded in §13 |
 | G1 — Route Discovery | Preliminary discovery only |
 | G2 — Ownership | Not started |
 | G3 — Existing Obligations & Failure Semantics | Not started |
@@ -587,6 +587,81 @@ The next authorized audit action is **G0 only**: establish the code and document
 Approval of this plan does not authorize implementation, API/schema design, database changes, migrations, refactoring, tests, CI, builds, APK uploads, or device/PDF/print testing.
 
 ---
+
+
+## 13. G0 execution record — baseline and source inventory
+
+**Gate status:** IN PROGRESS — initial inventory recorded; do not begin G1 until the remaining G0 inventory checks and exit criterion are completed.
+
+### 13.1 Fixed repository baseline
+
+- Repository: `mmnmmn3232-stack/exam-editor-pro-build`
+- Branch: `phase-2-engine-map`
+- Baseline commit after the standing APK-upload rule was restored: `26c8d605cc15e6157d83a03accb048e71d78f4b5`
+- Repository tree SHA: `26c8d605cc15e6157d83a03accb048e71d78f4b5`; 142 entries; not truncated.
+- Plan version: 1.2. The plan content inspected before this execution-record update had blob SHA `8a9618295bb6e0bafc72c1ebcd0e3ed8593f830d`.
+- No application source, database contents, schema, or test files were modified during this G0 pass.
+
+### 13.2 Persistence source inventory — revision-bound
+
+| Source | Baseline blob SHA | G0 classification |
+|---|---|---|
+| `lib/data/exam_database.dart` | `5f30513263c4ba2f590436e06f084b65e43f0e5c` | Database access source |
+| `lib/data/backup_service.dart` | `304d595c89871e8f42ba301863e8a103be9b3a55` | Backup/restore source |
+| `lib/data/legacy_import_service.dart` | `aff4d54e89d826a980d6fb562aacc8a5ca6cdde9` | Legacy import source |
+| `lib/models/exam_document.dart` | `3c66573780d71ad7ac8b9b61fceddb81a7534cd1` | Document model and serialization source |
+| `lib/data/exam_pdf_export_service.dart` | `2070f34d6647238741094df9eb55190e0f90d0bc` | Adjacent output source; ownership not presumed to be Persistence |
+
+### 13.3 Related test and fixture inventory — not executed
+
+| Source | Baseline blob SHA | G0 classification |
+|---|---|---|
+| `test/exam_database_test.dart` | `ba6d2cb891d960a97018935f355ebd8c39875ae8` | Database tests |
+| `test/exam_document_test.dart` | `6f87656449f154dee4cc7c12bb12fcad7d62a3fb` | Document round-trip and related tests |
+| `test/models/exam_document_test.dart` | `21f4de3a05789a43b02aee0a233905d7a97c42fe` | Model tests |
+| `test/legacy_document_fixtures_test.dart` | `ebf8ab54522722b6b79cd331cf7d875cf7c18234` | Legacy fixture tests |
+| `test/exam_pdf_export_integration_test.dart` | `38739caf29deb4c6f44d1307b5ca15478440be9f` | Adjacent PDF integration tests |
+| `test/fixtures/legacy_documents/README.md` | `73e3affc899b156e6eb74618839a73491cbd129f` | Fixture documentation |
+| `test/fixtures/legacy_documents/legacy-custom-decimals.json` | `de81509f5c4719c0fe657edf133850be1766a5a7` | Legacy fixture |
+| `test/fixtures/legacy_documents/legacy-defaults.json` | `00226ed98f9ffce91d8bc4d1fef01cea89f711b0` | Legacy fixture |
+| `test/fixtures/legacy_documents/legacy-imported-multipage.pdf-pages.json` | `c8b0fbbf0d03196350b068d9d88f546603e988ad` | Legacy PDF-page fixture |
+| `test/fixtures/legacy_documents/legacy-imported-pdf.json` | `8357aa3bd5c15646f82eb8fc1dc5e34c608f512e` | Legacy PDF fixture |
+
+The complete repository tree contains **20 Dart test files**. This is an inventory count only; no test was run and no test result is inferred.
+
+### 13.4 Dependency and workflow inventory
+
+| Source | Baseline blob SHA | G0 finding |
+|---|---|---|
+| `pubspec.yaml` | `90cd5149b94b31d270a7475d94f574b289de20b6` | Declares `sqflite`, `path_provider`, `file_picker`, and `sqflite_common_ffi` among dependencies |
+| `.github/workflows/flutter-ci.yml` | `e01a6e4d104a55bf5c8cb36830aaf1855f9abc95` | Analyze, test, and APK build steps remain; APK artifact upload action removed |
+| `.github/workflows/e5-renderer-poc.yml` | `8bfe87b00f3da4bd35e3bb1b4e40276da9ddc517` | Existing workflow contains an explicit comment that artifact upload is disabled |
+
+### 13.5 Controlling and adjacent documents identified
+
+- `docs/architecture/PHASE-2_PERSISTENCE_AUDIT_EXECUTION_PLAN.md` — audit mandate and gate controls.
+- `docs/architecture/PHASE-2_SHARED_SYSTEMS_FUNCTIONAL_AUDIT_REGISTER.md` — shared-system requirement and dependency register; Persistence requirements CS02-L1-001…CS02-L1-005, CS02-L2-001…CS02-L2-005, and CS02-L3-001…CS02-L3-002 are recorded as Unverified in the inspected revision.
+- `docs/architecture/PHASE-2_DOCUMENT_CORE_FUNCTIONAL_AUDIT.md` — Core/Persistence boundary evidence.
+- `docs/architecture/PHASE-2_COMMAND_HISTORY_AUDIT_EXECUTION_PLAN.md` — adjacent system audit and existing integration questions.
+- `docs/architecture/DOCUMENT_ADMISSION_CONTRACT_PROPOSAL.md` and `docs/architecture/DOCUMENT_IDENTITY_AND_RELATIONSHIP_CONTRACT_PROPOSAL.md` — existing design records, not permission to create or implement new contracts.
+- `docs/architecture/PHASE-2_FOUR_SHARED_SYSTEMS_FINAL_IMPLEMENTATION_DEFINITION_MATRIX.md` and `docs/architecture/PHASE-2_REMAINING_FOUR_SYSTEMS_INDEPENDENT_COMPREHENSIVE_DEFINITION.md` — existing planning records, to be treated as evidence rather than new instructions to design/build.
+- `docs/architecture/PHASE-2_PDF_IMPORT_AND_PRINT_BOUNDARIES_RESEARCH.md` — adjacent PDF/Print research, still marked Draft.
+- `docs/requirements/REQUIREMENTS_SPEC.md` — repository copy is v1.1; the Document Core audit identifies an external v1.2 as the controlling approved requirements reference. The repository copy is therefore not silently promoted to controlling status.
+
+### 13.6 Existing CI record and APK-upload control
+
+The GitHub Actions run associated with the pre-correction documentation commit `2c0120195c725ecf75c51aeafb374dc09a777ed3` is run `46827354620`: Flutter CI failed at Analyze; Test and Build APK were skipped; Upload APK was skipped. This is an observed historical run, not a test executed as part of this audit.
+
+The project owner reconfirmed on 2026-12-02 that APK artifact upload is disabled as a standing rule. It may be re-enabled temporarily only when a phone test is needed and explicitly authorized. The upload action was removed from `.github/workflows/flutter-ci.yml` in commit `26c8d605cc15e6157d83a03accb048e71d78f4b5`. The workflow was re-read after the change; no `actions/upload-artifact` action remains in it. The change commit message included `[skip ci]`; no new CI run was triggered by that workflow edit.
+
+### 13.7 G0 limitations and remaining work
+
+- This is a source/document/test/CI inventory only. No runtime behavior, save/load semantics, failure handling, data integrity, migration behavior, or ownership conclusions have been assessed in G0.
+- The inventory is based on the complete, non-truncated repository tree and the named relevant files above. Remaining G0 work is to finish cross-referencing all candidate source and documentation paths, confirm the authoritative source boundary for any external requirement reference, and ensure each relevant item is either revision-bound or explicitly marked Unverified with its search boundary.
+- No tests, builds, CI workflows, database operations, device tests, or PDF/print tests were initiated by the audit.
+- No implementation, refactoring, API/schema design, contract construction, or migration work was performed.
+
+**G0 exit decision:** NOT CLOSED. Continue G0 inventory only. G1 behavioral/route discovery is not authorized until G0 is formally closed.
 
 ## Approval record
 
