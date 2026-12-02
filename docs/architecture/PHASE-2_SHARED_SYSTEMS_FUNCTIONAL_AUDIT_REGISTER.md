@@ -1933,3 +1933,22 @@ The initial dependency register is maintained in the Command & History execution
 **Initial finding:** owner boundaries and approved architecture principles are available, but enforceable end-to-end feasibility is not established. The critical candidate→Core decision→Persistence commit/revision→Command & History result/publication path remains technically unresolved; cross-resource DB/asset recovery is also unresolved. Page Flow and output must remain derived/read-only consumers rather than alternate canonical mutation authorities.
 
 No requirement is promoted to Present/Verified. G3 owner-approved decisions remain unchanged. G5 is an audit gate only: no implementation, tests, CI, build, APK, device, PDF or print work was performed or authorized.
+
+
+### CS-01 — G5 Round 2 controlling-contract reconciliation (2026-12-02)
+
+G5-CH-01…08 have been reconciled against DC-ADM-001, DAC-DC-001, DC-PLAN-01…08, the four-shared-system definition matrix, the shared-system↔engine edge ledger, the G3 inverse/replay worksheet and the seven-engine functional audit register.
+
+**Round 2 disposition by edge:**
+- Core admission: design-feasible; candidate/receipt/validator contract incomplete.
+- Persistence commit: design-feasible but critical; exact receipt/CAS commit and authoritative indeterminate-outcome reconciliation are not evidenced.
+- History publication: owner policy defined by Bundle B; durable mechanism/recovery remains unproven.
+- E1–E7 inverse/replay: partially specified; actual engine delegate declarations remain 0/7 in the recorded evidence intake.
+- Page Flow: architectural ownership is coherent; general typed measurement/fragmentation/revision-bound reflow contract remains incomplete.
+- E6: project-level AssetId/retention/compensation policy is approved; technical cross-store protocol, reference accounting and engine delegate attestation remain missing.
+- PDF & Print: read-only accepted-state consumption is the governing boundary; snapshot consistency, semantic output and physical acceptance remain unproven.
+- Import/restore: Core/E6/batch policy directions are defined; producer no-bypass, per-candidate result, conflict, retry and recovery details remain incomplete.
+
+**Cross-edge finding:** no ownership contradiction was found. The critical end-to-end chain remains immutable candidate → Core admission → Persistence exact-revision commit → authoritative result reconciliation → separate durable delivery/publication → safe History cursor transition. E6 cross-store recovery is a second critical integrity dependency. Page Flow and PDF & Print remain derived/read-only consumers and cannot create alternate canonical mutation paths.
+
+**G5 remains IN PROGRESS — NOT READY TO CLOSE.** This round is audit reconciliation, not technical proof. No requirement is promoted to Present/Verified; no engine declaration is inferred; no implementation, tests, CI, build, APK, device, PDF or print work was performed or authorized. Next: create the acceptance/dependency closure crosswalk for all eight edges and decide whether remaining items are execution-planning carry-forwards or unresolved owner decisions that prevent G5 audit closure.
