@@ -1490,3 +1490,205 @@ Assessment against that criterion:
 This is a route-discovery closure only. It means the material routes in the defined scope have been traced, or their absence and search boundaries have been recorded. It does **not** mean that the routes are correct, safe, atomic, complete, recoverable, compliant with existing architecture decisions, or ready for implementation. The direct-write/Core gap, asset lifecycle gaps, delete/duplicate gaps, recovery absence, and cross-store uncertainty remain open findings for their relevant later audit gates.
 
 **G0: CLOSED. G1: CLOSED. G2: NOT STARTED.** No G2 ownership adjudication, G3 failure-semantics assessment, G4 schema/lifecycle assessment, G5 integration assessment, or G6 overall Persistence audit closure is performed by this record. No design, API, schema, contract, implementation plan, code change, test, build, CI run, or device operation is authorized by closing G1. Any next gate requires a separate explicit continuation decision under the project audit controls.
+
+
+## 19. G2 execution record — Ownership & Architecture
+
+**Gate:** G2 — Ownership & Architecture.  
+**Assessment status:** **ASSESSMENT COMPLETE / EXIT CRITERION NOT MET.**  
+**Production code baseline:** `26c8d605cc15e6157d83a03accb048e71d78f4b5`.  
+**Documentation reference HEAD before this record:** `960c638d5f63718aa061ee069b159e415092afe3`.  
+**Plan blob immediately before this update:** `2a78501b5ea3f796a061202e989bbcbe94dff9d9`.  
+**Method:** five read-only assessment rounds, followed by a cross-round consistency review against the approved architecture decisions, the shared-system edge ledger, the Document Core evidence register, the engine map, and the Persistence/Command & History audit records. No application code, database, asset, test, build, CI workflow, or device operation was executed.
+
+### 19.1 G2 mandate and assessment boundary
+
+G2 was conducted to identify existing ownership, authority boundaries, and material ownership contradictions. It was an audit, not a design exercise. The five rounds did not create or approve APIs, schemas, interfaces, technical contracts, transaction protocols, recovery mechanisms, or implementation plans. Findings below describe the evidence and current gaps; they must not be interpreted as newly approved engineering requirements.
+
+The code baseline was fixed at `26c8d605cc15e6157d83a03accb048e71d78f4b5`. The documentation-only update at `960c638d5f63718aa061ee069b159e415092afe3` did not change application code. A comparison of the five principal production files against the fixed code baseline confirmed matching blob identities at the reference HEAD:
+
+| Production file | Blob SHA at code baseline and reference HEAD |
+|---|---|
+| `lib/models/exam_document.dart` | `3c66573780d71ad7ac8b9b61fceddb81a7534cd1` |
+| `lib/data/exam_database.dart` | `5f30513263c4ba2f590436e06f084b65e43f0e5c` |
+| `lib/data/backup_service.dart` | `304d595c89871e8f42ba301863e8a103be9b3a55` |
+| `lib/features/exams/exam_home_page.dart` | `e175fc5f509b62f0be48d6c944d03f4b05e84544` |
+| `lib/features/editor/exam_editor_page.dart` | `fa121a1df84291e5c92ce5b176aa2c25bf3540f5` |
+
+This establishes that the G2 findings refer to the same inspected production-code snapshot as G0/G1; it does not establish runtime behavior.
+
+### 19.2 Round 1 — Ownership inventory and approved-decision comparison
+
+The round compared the observed model and persistence paths with the existing records, including `PHASE-2_DOCUMENT_CORE_ADMISSION_AUTHORITY_DECISION.md` (DC-ADM-001), `DOCUMENT_IDENTITY_AND_RELATIONSHIP_CONTRACT_PROPOSAL.md` (DIR-DC-001), the Document Core precedence decision record, `PHASE-2_SHARED_SYSTEM_ENGINE_INTEGRATION_EDGE_LEDGER.md`, and `PHASE-2_DOCUMENT_CORE_EVIDENCE_TRACEABILITY_REGISTER.md`.
+
+| Identity/version concern | Architectural ownership recorded by the audit | Evidence-based production observation |
+|---|---|---|
+| Document ID | Document Core | UUID v4 creation is present; independent application-level uniqueness enforcement was not evidenced in the inspected routes |
+| Page ID | Document Core | `ExamPage` has no independent Page ID |
+| Page order | Document Core | Order is derived from list position; no independent order identity/field was evidenced |
+| Question/part identity | E7 | `questionGroupId` and visual split metadata exist, but do not establish a complete logical identity model |
+| Asset identity | E6 | No stable independent Asset ID was evidenced; paths and logo-related settings are used |
+| Document Revision | Persistence | No Revision field was evidenced in `ExamDocument` or the `exams` table |
+| Document Schema Version | Document Core | `schemaVersion` defaults to 1 |
+| Database Schema Version | Persistence | SQLite database version is 2, with an observed v1→v2 upgrade |
+| Engine payload version | Respective engine / shared versioning boundary | No explicit engine-payload version was evidenced in `ExamElement` |
+
+The inspected create/save routes do not show a Document Core admission gate. The precedence document is a proposal/sequence awaiting project-owner approval and was not treated as an approved implementation order. DC-ADM-001 and DIR-DC-001 were treated as approved architectural decisions for comparison, not as permission to implement.
+
+### 19.3 Round 2 — Core, Persistence, E6, and save-authority boundaries
+
+The round distinguished semantic acceptance, durable storage, and asset lifecycle responsibilities.
+
+**Ownership boundary established from the existing architecture records:**
+
+- **Document Core:** coordinates validation and owns the final candidate acceptance/rejection decision.
+- **E1–E7:** own semantic validation within their respective domains.
+- **Persistence:** owns durable transactions, storage integrity, persistence-level concurrency, and recovery/indeterminate storage outcomes. It must not independently declare document semantics valid.
+- **E6:** owns asset identity, binary content, metadata, references, and asset lifecycle.
+- **Command & History:** coordinates operation lifecycle and history publication; it is not the durable storage authority.
+
+**Observed production paths and gaps:**
+
+- `exam_editor_page.dart` constructs a document from local editor state and calls `ExamDatabase.save()` directly; no Core admission receipt/gate was evidenced in that path.
+- `backup_service.dart` reconstructs document data and writes asset files before invoking document persistence.
+- PDF import copies/creates files and page images before the complete document save is established.
+- The inspected paths do not prove that the exact candidate stored is the same candidate accepted by Core.
+- Image/background files are external to SQLite while their paths are serialized in document JSON. No stable AssetId/catalog or unified asset-state model (available/missing/corrupt) was evidenced.
+- No complete coordination evidence was found for staging-to-final asset promotion, compensation after a file write succeeds but document save fails, interrupted restore recovery, or safe deletion based on references across documents/history.
+
+Additional observed risk points include shared fixed-name logo files, PDF project restoration creating a new file per asset reference without demonstrated preservation of shared-asset identity, missing comprehensive compensation on PDF import failure, restore writing assets before the document, and database-row deletion without demonstrated asset-reference analysis. These are static source observations, not claims that a failure was reproduced on a device.
+
+### 19.4 Round 3 — Version domains and data lifecycle
+
+The audit kept the following concepts separate because they serve different ownership and lifecycle purposes:
+
+- Document Schema Version.
+- SQLite Database Schema Version.
+- Document Revision.
+- Candidate Identity.
+- Content Fingerprint.
+- Operation ID.
+- Engine Payload Version.
+
+Observed evidence:
+
+- `ExamDocument.schemaVersion` defaults to 1 and is stored in the database `schema_version` column; it was not evidenced inside `document_json`.
+- `fromMap()` does not show version-directed document transformation.
+- SQLite uses database version 2 and includes an observed v1→v2 migration adding the `grade` column.
+- No complete, evidenced document-schema migration chain was found.
+- Document Revision is absent from the inspected production model/table.
+- Candidate Identity, Content Fingerprint, and Operation ID were not evidenced as independent production fields/records in the inspected paths.
+- Explicit Engine Payload Version was not evidenced in `ExamElement`; the observed representation uses `type`, `content`, and general properties.
+- The Document Core evidence register classifies the schema-evolution criterion C-L2-C as PARTIAL / NOT MET.
+
+The round therefore records distinct version/identity gaps. It does not prescribe a versioning design or assert that unapproved technical details are already binding contracts.
+
+### 19.5 Round 4 — Ownership consistency across document lifecycle routes
+
+The round checked ownership and authority against create, edit, page, question, delete, restore, embedded PDF project, and legacy-import paths.
+
+| Lifecycle route | Observed behavior and ownership gap |
+|---|---|
+| Create | `ExamHomePage._create()` creates a UUID and saves directly to SQLite without an evidenced Core gate |
+| Edit | Editor builds `ExamDocument` from local state and saves directly; no accepted-candidate binding was evidenced |
+| Add page | Adds an `ExamPage` and saves; no independent Page ID was evidenced |
+| Delete page | Removes the page and its contents then saves; fate of logical questions spanning/associated with the page is not fully evidenced |
+| Delete question | Removes question-group elements then saves; no integrated History/Undo route was evidenced in the inspected path |
+| Delete document | A SQLite primitive exists, but no application-level caller was found in the inspected files; end-to-end deletion lifecycle remains unestablished |
+| Backup restore | `ConflictAlgorithm.replace` can replace a record with the same identity; no explicit conflict decision was evidenced, creating tension with DIR-DC-001's prohibition on silent identity replacement |
+| Embedded PDF project restore | Destination document identity is retained while pages/elements are taken from the source; a complete remapping of question/element identities and references was not evidenced |
+| Embedded project assets | A new file is created per asset reference; preservation of shared asset identity across multiple references was not evidenced |
+| Legacy import | A derived identifier is used and an existing row may be replaced on re-import; no Operation ID/source-operation history and compatibility-version record was evidenced |
+| Delete and asset cleanup | No complete reference-aware asset cleanup or protection against deleting an asset still used by another document was evidenced |
+| Cross-store writes | No unified coordination/compensation was evidenced for successful file write followed by failed document persistence |
+| Command & History integration | No complete production integration was evidenced for the inspected edit/delete lifecycle paths |
+
+These are evidence-bounded observations. They do not establish that every possible caller or runtime side effect was exhaustively exercised.
+
+### 19.6 Round 5 — Cross-round evidence reconciliation and ownership findings
+
+The final round reconciled the five G2 rounds against the following authoritative project records:
+
+- `PHASE-2_DOCUMENT_CORE_ADMISSION_AUTHORITY_DECISION.md`
+- `DOCUMENT_IDENTITY_AND_RELATIONSHIP_CONTRACT_PROPOSAL.md`
+- `PHASE-2_SHARED_SYSTEM_ENGINE_INTEGRATION_EDGE_LEDGER.md`
+- `PHASE-2_DOCUMENT_CORE_EVIDENCE_TRACEABILITY_REGISTER.md`
+- `PHASE-2_PERSISTENCE_AUDIT_EXECUTION_PLAN.md`
+- `PHASE-2_COMMAND_HISTORY_AUDIT_EXECUTION_PLAN.md`
+- `UPDATED_PHASE_2_ENGINE_MAP_RESEARCH.md`
+
+The ownership picture supported by the reviewed records is:
+
+| Concern | Responsible system/engine |
+|---|---|
+| Document identity, page identity, page order, final admission decision | Document Core |
+| Domain-specific semantic validation | E1–E7 within their respective scopes |
+| Question/part identity, semantic ordering, grades | E7 |
+| Asset identity, metadata, bytes, references, lifecycle | E6 |
+| Durable Revision, concurrency, transactions, persistence recovery | Persistence |
+| Operation coordination, Undo/Redo history | Command & History |
+| Visible page numbering, page flow, layout fragmentation | Page Flow |
+| Shared output generation | PDF & Print |
+
+The audit identified the following material gaps and contradictions:
+
+1. No unified Core admission gate is evidenced in the inspected production write paths.
+2. Independent Page ID is absent from the observed page model.
+3. Document Revision and compare-and-swap (CAS) behavior are not evidenced in the production model/storage path.
+4. Stable AssetId and a central asset registry/lifecycle are not evidenced.
+5. Coordination of asset writes with document references, including failure compensation/recovery, is not established.
+6. Document schema evolution and rejection/handling of unsupported versions are not fully evidenced.
+7. Restore identity conflict behavior via `ConflictAlgorithm.replace` is in tension with the approved no-silent-replacement decision in DIR-DC-001.
+8. Restore/import identity remapping and preservation of shared asset references are not fully evidenced.
+9. Unified integration of persisted edits/deletes with Command & History is not established in the inspected paths.
+10. Several lifecycle questions remain open, including missing/corrupt asset handling, page-identity migration, and historical compatibility.
+
+### 19.7 G2 exit-criterion assessment
+
+The G2 exit criterion in §5 requires that no essential responsibility be ownerless, no authority be ambiguously shared, and no material ownership contradiction remain unresolved.
+
+| Exit check | Assessment |
+|---|---|
+| Major ownership domains can be assigned from existing architecture records | PASS — Core, E1–E7, E6, Persistence, Command & History, Page Flow, and PDF & Print boundaries are identifiable |
+| Observed production paths conform to the recorded authority boundaries | NOT MET — direct persistence writes without evidenced Core admission remain |
+| Identity/version ownership is fully represented in production evidence | NOT MET — Page ID, Revision, stable AssetId, and explicit payload-version evidence are absent |
+| Cross-store asset/document lifecycle responsibility is unambiguous and operationally evidenced | NOT MET — coordination, compensation, reference-safe deletion, and recovery remain unresolved |
+| Restore and replacement behavior is consistent with approved identity decisions | NOT MET — silent replacement risk remains in tension with DIR-DC-001 |
+| Cross-system operation/history boundaries are fully evidenced | NOT MET — end-to-end Command & History integration is not established |
+| No material ownership contradiction remains unresolved | NOT MET — the contradictions and gaps above remain open |
+
+**G2 ASSESSMENT: COMPLETE. G2 EXIT CRITERION: NOT MET. G2 IS NOT CLOSED.**
+
+This status means the five assessment rounds and cross-round reconciliation are complete, but the gate's formal exit condition has not been satisfied. The findings must remain visible and be carried forward to the relevant later audit gates or explicit owner decisions. Completion of the assessment is not equivalent to resolving the findings, approving a design, or authorizing implementation.
+
+### 19.8 Carry-forward register — unresolved matters
+
+| Finding | Carry-forward subject | Audit disposition |
+|---|---|---|
+| G2-O01 | Bind Core admission to the exact persisted candidate | Open; assess existing obligations/failure semantics in G3 |
+| G2-O02 | Page ID and migration of existing page identity | Open; retain for relevant Core/schema/lifecycle review |
+| G2-O03 | Document Revision and stale/concurrent save behavior | Open; assess existing obligations in G3 |
+| G2-O04 | Asset identity/catalog and asset/document coordination | Open; carry to G3/G4/G5 as applicable |
+| G2-O05 | Missing/corrupt asset state and reference-safe deletion | Open; carry to lifecycle/integration assessment |
+| G2-O06 | Document schema compatibility and unsupported-version handling | Open; carry to G4 |
+| G2-O07 | Restore identity collision and silent replacement tension with DIR-DC-001 | Open; carry to G3/G4 |
+| G2-O08 | Identity remapping and shared-asset preservation on embedded restore | Open; carry to G4/G5 |
+| G2-O09 | Durable outcome boundary with Command & History | Open; carry to G3/G5 |
+| G2-O10 | Historical compatibility and operation provenance for legacy re-import | Open; carry to G4 |
+
+This register is a tracking summary of audit findings, not a new contract, implementation backlog, or approved solution.
+
+### 19.9 G2 evidence and limitations
+
+The code observations are tied to production baseline `26c8d605cc15e6157d83a03accb048e71d78f4b5`. The five production file blob SHAs are recorded in §19.1. The cross-document comparison used the project records listed in §19.6. No line-number citations are asserted here; the record identifies the exact source paths and baseline rather than inventing line ranges.
+
+The assessment was static and read-only. It did not execute tests, builds, CI, APK workflows, device operations, failure injection, concurrency tests, restore tests, or runtime verification. The findings describe what was and was not evidenced in the inspected repository snapshot; absence of source evidence is not represented as proof of a reproduced runtime failure.
+
+### 19.10 Gate state and authorization boundary
+
+- G0: CLOSED.
+- G1: CLOSED.
+- G2: **ASSESSMENT COMPLETE / EXIT CRITERION NOT MET / NOT CLOSED.**
+- G3: NOT STARTED.
+
+G3 is not started by this record. Any continuation requires a separate explicit decision under the audit controls. The work remains audit-only: no API, schema, contract, transaction protocol, recovery design, implementation plan, code change, test, build, CI run, APK artifact upload, or device operation is authorized by this G2 record. Design, contract definition, construction, and implementation remain deferred until audits of all five shared systems are complete and the project owner separately authorizes that next activity.
