@@ -1061,3 +1061,56 @@ The full specialist edge families have named semantic owners, consumers/coordina
 ### 27.3 Next scope
 
 R5B will inspect level leakage and evidence-state classification: distinguish engine Method D from shared-system engineering readiness and legacy checkpoints; verify that no L1/L2 prerequisite is incorrectly deferred to L3; and ensure L3 proof obligations are never marked complete by specification text, authored tests or audit closure alone.
+
+
+## 28. R5B — Level leakage and taxonomy separation adjudication (2026-12-02)
+
+**Disposition: SUBROUND COMPLETE; R5 REMAINS IN PROGRESS pending L3 evidence and final severity classification.** This pass reconciled the controlling taxonomy findings in R2D–R2F and the parent register's owner-approved Method D and phase mapping against the current status of all twelve owner domains.
+
+### 28.1 Three taxonomies — no silent equivalence
+
+| Taxonomy | Applies to | Meaning | Controlling rule |
+|---|---|---|---|
+| Engine Functional Maturity — Method D | E1–E7 | L1 Foundation & Architecture; L2 Complete Current Capabilities; L3 Engineering Maturity & Future Readiness | Common accepted framework for all seven engines. Formal cross-document consistency ratification remains a final carry-forward. |
+| Shared-System Engineering Readiness | Document Core, Command & History, Persistence, Page Flow, PDF & Print | L1 architectural foundation/authority; L2 complete functional and integration specification/feasibility; L3 production acceptance and operational maturity | Remains a separate taxonomy. Do not map an engine capability tier to a shared-system readiness gate merely because the label is the same. |
+| Legacy Checkpoint L1/L2 | Project implementation schedule | Phase 2 Legacy Architectural Impact Review and Phase 3 Functional Implementation / Legacy Parity / Teacher Workflow Acceptance checkpoints | Separate roadmap checkpoints; excluded from both L1/L2/L3 allocation matrices. |
+
+**Adjudication:** the taxonomy collision is resolved by domain qualification, not by changing any accepted level or merging all three taxonomies into one undifferentiated scale. Legacy Checkpoint L1/L2 remains separately labelled.
+
+### 28.2 Level placement and leakage checks
+
+| Owner group | Correct level interpretation | Leakage check | Result |
+|---|---|---|---|
+| E1 — Page & Canvas | Method D L1 minimum integrated page/canvas foundation; L2 complete foundational canvas/selection/transform/gesture/accessibility/rendering capabilities; L3 advanced tools, scale and advanced interaction maturity. | Phase 2 minimum real E1 implementation is a phase-deliverable exception, not a change to the functional meaning of L1/L2/L3. | NO MISPLACEMENT ESTABLISHED. Preserve READY specification baseline; production proof remains separate. |
+| E2 — Text | Method D L1 canonical text/RTL/IME/shaping/layout foundation; L2 complete current text editing/formatting/structure workflows; L3 robustness, compatibility, scale and maturity. | Do not defer required current text workflows to L3 merely because their implementation/evidence is later. | NO MISPLACEMENT ESTABLISHED. Preserve READY specification baseline. |
+| E3 — Mathematics & Matrix | Method D L1 typed math/matrix architecture and core editor foundation; L2 complete current symbolic/matrix capabilities; L3 numerical/solver determinism, performance, compatibility and engineering maturity. | Technology/library selection and production proof remain separate gates; they do not justify moving current math/matrix capabilities out of L2. | NO MISPLACEMENT ESTABLISHED. Preserve READY baseline and deferred technology evaluation. |
+| E4 — Geometry | Method D L1 construction/constraint foundation and architecture; L2 complete current geometry authoring, transformation and solution workflows; L3 robustness, performance, precision and compatibility maturity. | Solver/evidence details do not replace the complete current geometry capability scope. | NO MISPLACEMENT ESTABLISHED. Preserve READY baseline. |
+| E5 — Chemistry | Method D L1 integrated chemistry foundation; L2 complete approved current chemistry authoring/validation workflows; L3 engineering maturity and separately governed extensions. | Approved L2 chemistry functionality must not be displaced into L3; L3-A candidates remain separately governed. | NO MISPLACEMENT ESTABLISHED. Preserve accepted §8.0-K allocation. |
+| E6 — Assets | Method D L1 integrated safe asset foundation; L2 complete approved release-one teacher-facing asset workflows and required portability; L3 hardening, scale and separately governed extensions. | Required backup/restore portability and release-one asset behavior remain in L2; production proof is a later evidence gate, not a reason to demote capability. | NO MISPLACEMENT ESTABLISHED. Preserve accepted §9.11 allocation and R3D outer-container/E6-manifest boundary. |
+| E7 — Exam & Question | Method D L1 integrated exam/question foundation; L2 complete current authoring, hierarchy, reorder, marks, assets, save/restore and output workflows; L3 scale, recovery, compatibility and future-readiness maturity. | Current question/part workflows cannot be deferred to L3; unresolved split/continuation rules remain a specific L2 scope/interface question, not permission to transfer semantics to Page Flow. | NO MISPLACEMENT ESTABLISHED. Preserve accepted framework and record REQ-Q-005 as open. |
+| Document Core | Shared-System L1 architecture/authority/identity foundation; L2 complete functional workflows and integration feasibility; L3 production admission/no-bypass proof and owner acceptance. | L1/L2 are explicitly NOT MET; L3 is not assessable. Audit-definition closure must not be presented as technical level completion. | NO MISPLACEMENT ESTABLISHED. |
+| Command & History | Shared-System L1 operation/history semantics and authority; L2 supported workflows and integration; L3 production stress/failure/recovery evidence. | PHASE HOLD and open IG blockers remain; L3 proof cannot substitute for missing Core prerequisite or L2 integration. | NO MISPLACEMENT ESTABLISHED. |
+| Persistence | Shared-System L1 storage model/serialization/identity/atomicity foundations; L2 full round-trip, lifecycle and cross-system consistency; L3 executed durability/recovery/performance/platform proof. | Backup container ownership does not move semantic or asset ownership; audit closure is not production conformance. | NO MISPLACEMENT ESTABLISHED. |
+| Page Flow | Shared-System L1 page model/boundaries/ownership foundation; L2 complete pagination/fragmentation/reflow workflows and integrations; L3 measurable stability/scale and Android/PDF/print fidelity. | L1 PARTIAL and L2 NOT MET remain visible; do not treat L3 as a bucket for unfinished L2 integration. | NO MISPLACEMENT ESTABLISHED. |
+| PDF & Print | Shared-System L1 snapshot/output boundary and page/resource foundations; L2 complete semantic PDF/print workflows and fidelity; L3 independent output/platform/physical-print evidence and maturity. | L1 PARTIAL and L2 NOT MET remain visible; authored requirements do not establish L3 acceptance. | NO MISPLACEMENT ESTABLISHED. |
+
+### 28.3 Phase mapping is a separate axis
+
+The owner-approved roadmap mapping remains:
+- E1: minimum real integrated implementation is required in Phase 2; this does not mean full E1 completion.
+- E2–E7: Phase 2 covers research, architecture/specification, contracts when separately authorized, bounded PoCs and evidence; complete production implementation is assigned to Phase 3.
+- Shared systems remain within their approved Phase 2 research/specification/integration-planning scope; production proof remains a later authorized gate.
+
+This mapping controls **when and what type of deliverable** is expected. It does not change the functional level to which a capability belongs. No Phase 2/Phase 3 boundary was used to move an L1/L2 requirement into L3.
+
+### 28.4 R5B findings
+
+| Finding ID | Finding | Disposition |
+|---|---|---|
+| LEAK-TAX-01 | Engine Method D, shared-system engineering readiness and Legacy Checkpoint L1/L2 use similar labels but different semantics. | RESOLVED BY DOMAIN-QUALIFIED TAXONOMY; preserve separate matrices. |
+| LEAK-MD-01 | Method D formal cross-document consistency ratification remains pending. | CARRY-FORWARD; do not reopen owner acceptance of the framework. |
+| LEAK-PHASE-01 | Phase 2/Phase 3 deliverable mapping could be mistaken for level movement. | RESOLVED AS SEPARATE AXIS; no level changes. |
+| LEAK-L1L2-01 | Foundational/current capabilities incorrectly deferred to L3. | NO CONFIRMED INSTANCE in reviewed controlling allocations. |
+| LEAK-L3-01 | Production proof treated as complete from specification/audit closure. | NO SUCH PROMOTION PERMITTED; evidence review continues in R5C. |
+
+**R5B result:** no confirmed level misplacement or L1/L2-to-L3 leakage was established in the controlling records. No level or ownership was moved. R5C will now classify L3 evidence obligations and their actual evidence states, without declaring technical acceptance.
