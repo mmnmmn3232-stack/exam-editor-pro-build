@@ -36,7 +36,7 @@ The plan's mandatory entry condition is completion of the bounded audits for Pag
 | R4 | Cross-system / cross-engine edges, dependency direction and cycle audit | COMPLETE — PASS WITH NAMED INTERFACE / EVIDENCE CARRY-FORWARDS | R4A–R4C complete. Primary lifecycle and all CORE/CH/PERS/PF/OUT edge families reviewed; apparent cycles classified; historical edge statements reconciled against controlling decisions. No ownerless critical dependency or confirmed conceptual authority cycle remains. Conditional routes and technical interfaces/evidence remain assigned to named owners. |
 | R5 | Gaps, conflicts, omissions, leakage and deferred L3 evidence audit | COMPLETE — PASS WITH NAMED GATES / DEFERRED OBLIGATIONS | R5A–R5D complete. All identified gaps, conflicts, omissions, level-taxonomy distinctions and L3 proof obligations are classified with accountable owners, severity and prerequisite/later gates. No ownerless critical dependency or confirmed level misplacement remains. |
 | R6 | Parallelization, prerequisites and level-transition gates | COMPLETE — PASS WITH DEPENDENCY-BOUND PARALLELISM | R6A–R6C complete. Owner-local parallel lanes, hard prerequisites, conditional dependencies and authority-collision safeguards are documented. No implementation sequence or execution authorization is implied. |
-| R7 | Consolidated matrices, success-condition verification and final adjudication | NOT STARTED | — |
+| R7 | Consolidated matrices, success-condition verification and final adjudication | IN PROGRESS | R7A complete: all eight required outputs indexed to the controlling matrices, owner maps, edge/gap registers, parallelization matrix and transition gates. Stable allocation IDs assigned for all 12 owner domains × three levels. R7B will verify every success condition and issue the final audit judgment. |
 
 The round sequence is an audit-control structure, not an implementation sequence. Rounds may be refined only where doing so preserves every objective, required output and constraint in the approved plan. Any material change must be recorded with its reason and must not silently reduce scope.
 
@@ -1381,3 +1381,70 @@ The transition gates now distinguish owner-local level maturity from cross-syste
 R6 confirms that the project can distribute owner-local definition and evidence-planning work in parallel, but cannot parallelize across canonical admission, durable commit, compound asset recovery, user-committed page mutations or snapshot-bound output in ways that bypass their authority gates. The matrix is dependency-bound, not a calendar schedule.
 
 **R6 result: COMPLETE — PASS WITH DEPENDENCY-BOUND PARALLELISM.** R7 may now consolidate the final L1/L2/L3, ownership, edge, gap, decision, parallelization and transition-gate outputs, then verify every plan success condition. No implementation or verification work is authorized by this closure.
+
+
+## 34. R7A — Consolidated output matrices and traceability index (2026-12-02)
+
+**Disposition: SUBROUND COMPLETE; R7 REMAINS IN PROGRESS pending final success-condition verification and adjudication.** This pass consolidates, without rewriting or weakening owner-approved source specifications, the matrices and registers completed in R2–R6.
+
+### 34.1 Final L1/L2/L3 allocation matrix — stable record IDs
+
+The detailed responsibility-family content remains in §19.1 (seven engines) and §19.2 (five shared systems). The following stable allocation IDs identify every owner/taxonomy/level record. Each record's source IDs, placement adjudication and follow-up are supplied by the corresponding §19.1/§19.2 row and the linked owner/edge/gap records.
+
+| Owner domain | L1 allocation ID | L2 allocation ID | L3 allocation ID | Taxonomy |
+|---|---|---|---|---|
+| E1 — Page & Canvas | ALLOC-E1-L1 | ALLOC-E1-L2 | ALLOC-E1-L3 | Engine Functional Maturity — Method D |
+| E2 — Text | ALLOC-E2-L1 | ALLOC-E2-L2 | ALLOC-E2-L3 | Engine Functional Maturity — Method D |
+| E3 — Mathematics & Matrix | ALLOC-E3-L1 | ALLOC-E3-L2 | ALLOC-E3-L3 | Engine Functional Maturity — Method D |
+| E4 — Geometry | ALLOC-E4-L1 | ALLOC-E4-L2 | ALLOC-E4-L3 | Engine Functional Maturity — Method D |
+| E5 — Chemistry | ALLOC-E5-L1 | ALLOC-E5-L2 | ALLOC-E5-L3 | Engine Functional Maturity — Method D |
+| E6 — Assets | ALLOC-E6-L1 | ALLOC-E6-L2 | ALLOC-E6-L3 | Engine Functional Maturity — Method D |
+| E7 — Exam & Question | ALLOC-E7-L1 | ALLOC-E7-L2 | ALLOC-E7-L3 | Engine Functional Maturity — Method D |
+| Document Core | ALLOC-DC-L1 | ALLOC-DC-L2 | ALLOC-DC-L3 | Shared-System Engineering Readiness |
+| Command & History | ALLOC-CH-L1 | ALLOC-CH-L2 | ALLOC-CH-L3 | Shared-System Engineering Readiness |
+| Persistence | ALLOC-PER-L1 | ALLOC-PER-L2 | ALLOC-PER-L3 | Shared-System Engineering Readiness |
+| Page Flow | ALLOC-PF-L1 | ALLOC-PF-L2 | ALLOC-PF-L3 | Shared-System Engineering Readiness |
+| PDF & Print | ALLOC-PDF-L1 | ALLOC-PDF-L2 | ALLOC-PDF-L3 | Shared-System Engineering Readiness |
+
+**Coverage:** 12 owner domains × 3 levels = **36 stable allocation records**. Legacy Checkpoint L1/L2 is intentionally excluded because it is a separate roadmap taxonomy.
+
+### 34.2 Required field coverage for each allocation record
+
+| Required matrix field | Controlling location |
+|---|---|
+| Stable identifier | §34.1 ALLOC crosswalk, mapped to the detailed row in §19.1 or §19.2 |
+| Description / responsibility family | §19.1 engine matrix or §19.2 shared-system matrix |
+| System/engine and accountable owner | §19.1/§19.2 and horizontal owner matrix §20.1 |
+| Current level and correct level | Domain-qualified allocation in §19.1/§19.2; vertical adjudication §§19.3–19.4 and R5B §28 |
+| Related parties | Horizontal ownership matrix §20.1 and edge matrix §21.1 / R4 |
+| Dependencies / predecessor gates | R4 §§24–26 and transition-gate matrix §32.3 |
+| Status | Placement adjudication §§19.3–19.4; gap/evidence registers §§27–30 |
+| Authoritative reference | Trace IDs in §19.1/§19.2 plus parent register and owner-specific source records |
+| Follow-up action | Gap register §27, severity/gate matrix §30 and parallelization/gates §§31–33 |
+
+No source-level responsibility is silently replaced by a summary label. The stable IDs are an index to the source-backed responsibility families and their trace records.
+
+### 34.3 Eight required outputs — final consolidation index
+
+| Required output | Final controlling record(s) | Consolidation status |
+|---|---|---|
+| 1. Final L1/L2/L3 allocation matrix | §§19.1–19.4, §28, §34.1–34.2 | ASSEMBLED — 36 stable allocation IDs across 12 owners and two domain-qualified taxonomies |
+| 2. Unified ownership matrix | §20.1, R3D §23, parent §18.2 and §9.4 | ASSEMBLED — 12 owner domains; Backup/Restore split explicitly approved |
+| 3. Cross-system/cross-engine boundary and dependency register | §21.1, R4A–R4C §§24–26, specialist edge ledger §§3–5, parent §18.3 | ASSEMBLED — all edge families and shared-system spine reviewed |
+| 4. Missing/conflicting/deferred decision register | R3D §23.4, R5A §27, R5C §29, R5D §30, parent CF-01…CF-12 | ASSEMBLED — named owners, severity and gates |
+| 5. Decisions required before implementation | R5D §30.1–30.2 and R6B §32.3 | ASSEMBLED — critical/high/policy/consistency gates separated from later L3 proof |
+| 6. Safe parallel-work matrix | R6A §31.1–31.4 and R6C §33.1–33.3 | ASSEMBLED — owner-local parallelism with explicit non-parallelizable boundaries |
+| 7. Level-transition gates | R6B §32.1–32.4 | ASSEMBLED — Method D and shared-system gates kept separate |
+| 8. Final judgment on separation and ownership | R7B pending | NOT YET ISSUED |
+
+### 34.4 Open decisions retained rather than silently resolved
+
+- Formal cross-document Method D consistency ratification remains a Project Owner gate. The framework is accepted for E1–E7 and the consistency review has found no level misplacement; the domain-qualified matrix remains usable without merging taxonomies.
+- Whole-document retention/purge remains a separate Project Owner policy decision.
+- Persistence/E6 outer-container versus asset-manifest representation remains an unfrozen future interface obligation.
+- PF-E6 direct-versus-mediated resource hand-off remains conditional/provisional.
+- E7 question split/continuation policy (REQ-Q-005) remains proposed/open.
+- Engine inverse/replay declarations and L3 execution evidence remain owner-specific open obligations.
+- None of these open items is an unowned responsibility; each has a named owner and gate in §§27–32.
+
+**R7A result: COMPLETE — ALL EIGHT OUTPUTS INDEXED; FINAL JUDGMENT RESERVED FOR R7B.**
