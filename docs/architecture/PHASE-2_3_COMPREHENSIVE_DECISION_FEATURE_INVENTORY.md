@@ -3256,3 +3256,71 @@ This batch targeted the cross-boundary cluster in which E6 asset identity, impor
 `█████████████████░░░` 84%
 
 Progress measures source coverage and reconciliation only; it does not represent implementation completion, technical closure, level completion, Phase 2 closure or Issue #22 handset acceptance.
+
+
+## 13.48 R1/R2 — E7 question, marks, numbering and page-flow source-cluster adjudication; batch 32 (2026-12-02)
+
+### A. Scope and method
+
+This batch examined E7's approved product model against the current implementation findings, with special attention to the distinction between semantic question data, presentation projections, page-flow fragments and implementation evidence.
+
+- Re-fetched the current canonical inventory from `phase-2-engine-map`; all 152 INV-NEW records remain present.
+- Reviewed **18 targeted pair/cluster relationships** across E7, E1, E2–E6, Document Core, CH, Persistence, Page Flow and PDF & Print.
+- Compared authority, semantic object, lifecycle, data ownership, source-code path, acceptance meaning and evidence status. Similar words such as “question”, “grade”, “order” and “page” were not treated as proof of duplication.
+- This is a targeted E7 source-cluster pass, not a full re-review of the remaining 727 medium-band similarity candidates. The pool count is unchanged because no stable pair-ID export was available to subtract this sample safely.
+- No inventory IDs were created, deleted or renumbered.
+
+### B. Targeted adjudication
+
+| Reviewed pair / cluster | Adjudication | Rationale and disposition |
+|---|---|---|
+| INV-NEW-018 / INV-NEW-019 | **QUESTION-LIBRARY ENTRY/CATALOGUE VERSUS QUESTION AGGREGATE MODEL.** | INV-NEW-018 defines the open-ended library and four entry paths; INV-NEW-019 defines the structured Question/Part aggregate and ordered content. A question can be authored freely or selected from a library while still conforming to the same aggregate. Keep both; library extensibility must not create a second question schema. |
+| INV-NEW-019 / INV-NEW-057 | **GENERAL ORDERED MIXED-CONTENT AGGREGATE VERSUS IMAGE-SPECIFIC OWNERSHIP/PLACEMENT SPLIT.** | INV-NEW-019 permits interleaved typed blocks; INV-NEW-057 specifies image membership/order under E7, page-space placement under E1, asset identity/bytes under E6 and text under E2. Keep both; the image-specific contract refines one content-block kind without replacing the aggregate contract. |
+| INV-NEW-019 / INV-NEW-060 | **QUESTION SEMANTIC AGGREGATE VERSUS COPY/MOVE/RESTORE OPERATION IDENTITY POLICY.** | INV-NEW-019 defines the logical object and its parts/content; INV-NEW-060 governs identity and provenance when that object is moved, independently copied, duplicated or restored. Keep both; object shape does not determine operation-specific identity remapping. |
+| INV-NEW-020 / INV-NEW-021 | **MARK VALUE/DERIVATION SEMANTICS VERSUS PRESENTATION NUMBERING POLICY.** | INV-NEW-020 defines optional integer marks and derived totals; INV-NEW-021 defines optional displayed numbering styles and continuity/restart configuration. Both may be displayed beside a question but are independent data domains. Keep both; numbering must never become identity or mark authority. |
+| INV-NEW-021 / INV-NEW-058 | **DISPLAYED NUMBERING/ORDER PRESENTATION VERSUS MARK ASSOCIATION WITH STABLE LOGICAL IDENTITY.** | INV-NEW-021 makes numbering configurable and presentation-only; INV-NEW-058 protects mark association through movement/reorder/save/reopen. Keep both; renumbering a question must not transfer or recalculate its canonical mark by visual slot. |
+| INV-NEW-019 / INV-NEW-062 | **QUESTION CONTENT/PART STRUCTURE VERSUS UNRESOLVED LEGAL SPLIT/CONTINUATION POLICY.** | INV-NEW-019 establishes logical aggregate structure; INV-NEW-062 leaves the legal fragmentation of that aggregate across pages unresolved. Ordered parts do not automatically imply that a part or content block may be split. Keep both; Page Flow may derive visual fragments only under an explicit E7 split policy. |
+| INV-NEW-062 / INV-NEW-110 | **UNRESOLVED PRODUCT SPLIT POLICY VERSUS VERIFIED CURRENT IMPLEMENTATION LIMITATION.** | INV-NEW-062 says no legal split classes or continuation rules have been approved; INV-NEW-110 records that current code emits one segment and rejects oversized questions. Keep both; the implementation limitation does not settle the product policy, and a future implementation must not infer permission to split from the need to remove the limitation. |
+| INV-NEW-019 / INV-NEW-108 | **APPROVED TYPED QUESTION/MIXED-CONTENT TARGET VERSUS BROAD CURRENT-MODEL GAP.** | INV-NEW-019 is the owner-approved target model; INV-NEW-108 documents the current generic ExamElement/questionGroupId model and missing typed parts/content/marks/numbering. Keep both; requirement and source-gap evidence are different record classes. |
+| INV-NEW-108 / INV-NEW-110 | **QUESTION-DOMAIN MODEL GAP VERSUS PAGE-FLOW SEGMENTATION GAP.** | INV-NEW-108 concerns absent typed question aggregates and ordered content; INV-NEW-110 concerns the current one-segment-per-question pagination behavior and oversized-question rejection. Keep both; a typed E7 model is necessary but not sufficient to implement Page Flow fragmentation. |
+| INV-NEW-109 / INV-NEW-113 | **EDITOR RECONSTRUCTION DATA LOSS VERSUS SERIALIZER TEST COVERAGE LIMITATION.** | INV-NEW-109 identifies the lossy reconstruction/new-question source paths; INV-NEW-113 explains why serializer round-trip tests can pass when the editor drops fields before serialization. Keep both; the latter is an evidence-validity finding that explains, but does not duplicate, the source defect. |
+| INV-NEW-109 / INV-NEW-127 | **SIDE-LABEL RECONSTRUCTION OMISSION VERSUS NEW-QUESTION GRADE-ENTRY LOSS.** | INV-NEW-109 records omission of both side-label fields in logical-question reconstruction and the new-question branch; INV-NEW-127 isolates the new-question creation path where the entered value is dropped. Keep both as broad field-loss finding and separately testable creation-path defect; do not mislabel either as proof of canonical mark loss. |
+| INV-NEW-128 / INV-NEW-137 | **CURRENT-MAIN LEGACY GRADE MIGRATION GAP VERSUS DOCUMENT IDENTITY/RESTORE REMAPPING POLICY.** | INV-NEW-128 records absence of positional questionGrades-to-stable-question-ID migration in current main; INV-NEW-137 defines owner-issued identity, copy/import remapping and restore conflict policies. Keep both; the identity policy constrains a future migration but does not itself provide the legacy migration algorithm or evidence. |
+| INV-NEW-126 / INV-NEW-130 | **CURRENT-MAIN FREE-FORM MARK-SOURCE MISMATCH VERSUS PR #2 CANDIDATE IMPROVEMENT WITH THE SAME REMAINING ARCHITECTURAL GAP.** | INV-NEW-126 establishes that main's sideLabelLeft is free-form display text, not a typed canonical mark; INV-NEW-130 says PR #2 improves input validation and identity mapping but still derives marks from string sideLabelLeft. Keep both; PR #2 is a candidate mitigation, not closure of the canonical typed-mark requirement. |
+| INV-NEW-130 / INV-NEW-131 | **PR #2 TECHNICAL CANDIDATE VERSUS PR #1→PR #3 UI/MERGE-SEQUENCE REQUIREMENTS CONFLICT.** | INV-NEW-130 evaluates PR #2's dynamic grid, IDs and migration while noting its question-editor grade entry; INV-NEW-131 documents that PR #1's formatting-page fields disappeared by PR #3 while Issue #22 still describes formatting-page entry. Keep both; technical superiority of a candidate does not resolve the owner-facing input-location conflict. |
+| INV-NEW-131 / INV-NEW-132 | **GRADE-ENTRY LOCATION CHANGE VERSUS PROTECTED TEMPLATE HANDWRITING-AREA CONFLICT.** | INV-NEW-131 concerns where the grade is entered and the PR merge sequence; INV-NEW-132 concerns visible lower-strip/side-capsule values occupying regions whose legacy v1.2 requirements reserve them blank for handwriting. Keep both; one is a UI/interface contract conflict and the other is a template geometry/content conflict. |
+| INV-NEW-132 / INV-NEW-147 | **VERIFIED TEMPLATE-SPEC CONFLICT VERSUS OWNER-APPROVED BRANDING CONFIGURATION BOUNDARY.** | INV-NEW-132 records current rendered labels/capsules conflicting with legacy blank handwriting regions; INV-NEW-147 allows school identity, logo and watermark configuration while preserving protected geometry and handwriting fields. Keep both; branding approval cannot be used to authorize grade labels or repurpose protected writing regions. |
+| INV-NEW-133 / INV-NEW-131 | **APPROVED TOTAL-LABEL WORDING AMENDMENT VERSUS UNRESOLVED GRADE-ENTRY UI LOCATION.** | INV-NEW-133 resolves the phrase «الدرجة الكلية» in the later owner-attributed matrix but requires synchronization into controlling spec/Issue #22; INV-NEW-131 records the separate input-location discrepancy. Keep both; resolving the label wording does not resolve where teachers enter marks. |
+| INV-NEW-152 / INV-NEW-062 | **LEGACY MEASURED PAGE-COUNT CONFIGURATION VERSUS UNRESOLVED QUESTION FRAGMENTATION RULE.** | INV-NEW-152 prevents treating the legacy three-page/21-question measurement as a global product cap; INV-NEW-062 prevents inferring legal question splits. Keep both; page-count maximum and within-question split legality are independent product decisions and neither may be inferred from current implementation limits. |
+
+### C. Boundary and conflict findings
+
+1. **No additional duplicate canonical requirement was established** in these 18 relationships. The records occupy distinct layers: catalogue, semantic aggregate, field/value policy, presentation projection, operation identity, page-flow policy, source defect and acceptance evidence.
+2. E7 remains the semantic owner of Question/Part identity, hierarchy, content membership/order and canonical marks. E1 owns page-space placement and visual transforms; E2–E5 own specialist content semantics where applicable; E6 owns asset identity/bytes/lifecycle; Page Flow owns derived page fragments and pagination; Core validates document envelope/graph integrity; CH coordinates reversible operations; Persistence owns durable state.
+3. Displayed question numbers, page ordinals, list indices and visual positions remain projections, never persistent identities or canonical mark keys.
+4. The current-main findings INV-NEW-108…113 and INV-NEW-125…129 remain source findings, not implementation authorization. PR #2 records are draft-candidate evidence and do not alter main's verified source state.
+5. Issue #22's formatting-page grade-entry wording, the PR #3 editor-side grade-entry UI, and the protected-template blank handwriting rules remain separate unresolved reconciliation points. The later «الدرجة الكلية» wording does not settle those conflicts.
+6. The three-page legacy measurement and the unresolved split policy do not establish a global page cap or authorize arbitrary question fragmentation.
+7. No L1/L2/L3 assignment, schema freeze, code change or implementation authorization was made.
+
+### D. Verification and remaining work
+
+- Rechecked the current INV-NEW rows for all IDs referenced in this batch and the prior E7 pair-adjudication entries.
+- Preserved existing canonical pair adjudications, including INV-NEW-020/108/109/126, INV-NEW-058/059, INV-NEW-059/109/126 and INV-NEW-125/129; this batch adds complementary comparisons rather than overwriting their prior findings.
+- No canonical inventory row or source ID was changed; only this round's adjudication record is appended.
+- The 727 medium-band candidate pool remains reported as an unreviewed indexed pool; this targeted set has not been subtracted without stable pair identifiers.
+- Next priority: reconcile the E7/Issue #22/template chronology against exact owner-attributed source artifacts, then inspect Core↔CH↔Persistence inverse/replay and durable-commit failure clusters. Continue source-reference census and adversarial chronology before any level allocation.
+
+**R1 progress: 99% — IN PROGRESS.**  
+`███████████████████░` 99%
+
+**R2 progress: 99% — IN PROGRESS.**  
+`███████████████████░` 99%
+
+**R0 progress: 85% — IN PROGRESS.**  
+`█████████████████░░░` 85%
+
+**Overall inventory progress: 84% — IN PROGRESS (unchanged; source-reference census and chronology reconciliation remain controlling bottlenecks).**  
+`█████████████████░░░` 84%
+
+Progress measures inventory/source reconciliation only. It does not indicate implementation completion, technical closure, L1/L2/L3 completion, Phase 2 closure, PR merge, handset acceptance or Issue #22 trigger completion.
