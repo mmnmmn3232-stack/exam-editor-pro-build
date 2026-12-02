@@ -731,3 +731,24 @@ The following existing records were re-read or identified as relevant source mat
 - The adjacent architecture records above are identified by exact blob SHA; their technical contents have not been re-audited as part of this G0 addition.
 - The inventory does not determine whether any requirement is met, whether Persistence behavior conforms, or whether a proposed contract is approved.
 - Remaining G0 work: finish reconciling the complete set of candidate Persistence source/documentation paths against the repository tree and the audit scope; for every candidate either record its exact revision and classification or mark it `Unverified` with the search boundary. Then assess the formal G0 exit criterion. G1 remains unauthorized until a separate G0 closure decision is recorded.
+
+
+### 13.9 Repository-tree cross-reference — adjacent caller and asset-PoC candidates
+
+The current branch tree was re-read after the §13.8 documentation update:
+
+- Tree SHA / branch HEAD at this check: `59f174ca124f3de86c0538075657330166ed8e3c`.
+- Tree result: not truncated.
+- The filename-based candidate scan was limited to `lib/` and `test/` paths containing database, backup, restore, import, document, PDF, asset, storage, file, or editor terms. This is a discovery filter, not proof that no other call path exists.
+
+Additional candidates identified and revision-bound:
+
+| Source | Blob SHA | G0 classification |
+|---|---|---|
+| `lib/features/editor/exam_editor_page.dart` | `fa121a1df84291e5c92ce5b176aa2c25bf3540f5` | Adjacent editor producer/caller candidate; not classified as Persistence-owned |
+| `lib/app/exam_editor_app.dart` | `2d487d83ded880e8f77ffb92d171885e5f0ad48e` | App-level entry/context candidate; ownership and route role deferred to G1 |
+| `test/engine_poc/assets_registry_poc_test.dart` | `5b8e223c536ba8b33e686df10e4e817eb674525f` | Separate Assets PoC test candidate; test source only, not executed |
+
+The tree scan also reconfirmed the already inventoried Persistence sources, tests, and legacy fixtures listed in §§13.2–13.3. No behavior, call chain, ownership, or test outcome was inferred from filenames. Those questions remain outside G0.
+
+**G0 remains IN PROGRESS.** The filename-based scan is not the final completeness proof. The remaining inventory step is to reconcile source references and imports against the candidate list and record any additional paths or bounded search limitations, without tracing runtime routes (G1) or analyzing behavior.
