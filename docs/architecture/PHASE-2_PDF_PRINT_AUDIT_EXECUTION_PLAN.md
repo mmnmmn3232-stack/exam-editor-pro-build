@@ -240,3 +240,82 @@ The source shows a narrow happy-path export/print sequence, but the integrated l
 No L3 verdict is issued in Round 3. Round 4 will assess operational/output acceptance architecture, evidence classes and thresholds. No tests/builds/runtime/PDF generation/print dialogs/device actions were performed.
 
 **Progress: 3/5 rounds = 60%.**
+
+
+## 11. Round 4 — L3 operational evidence, output quality and acceptance architecture
+
+**Status: ROUND 4 COMPLETE / 5. L3 verdict: NOT ASSESSABLE — approved acceptance baseline and operational evidence are absent.**
+
+### 11.1 Evidence boundary and inspected sources
+
+Read-only inspection on `phase-2-engine-map` covered:
+- `lib/features/editor/exam_editor_page.dart` — capture orchestration, page presentation, element rendering and print/share hand-off.
+- `lib/data/exam_pdf_export_service.dart` — PDF composition, image placement, project attachment and file publication.
+- `lib/models/exam_document.dart` — page dimensions and output-related document settings.
+- `lib/widgets/exam_paper_template.dart` — fixed template, typography, text-slot fitting/clipping and logo rendering.
+- `test/exam_pdf_export_integration_test.dart` — authored service-level output/round-trip assertions.
+- Existing L1/L2 findings in this plan and the shared-system register.
+
+No generated PDF was produced or inspected; no tests, builds, runtime sessions, printer dialogs, device checks or physical print trials were run. Source observations below therefore do not claim measured output defects or successful operational behavior.
+
+### 11.2 Source-backed output-quality observations
+
+| Quality dimension | Source evidence | L3 implication |
+|---|---|---|
+| Page geometry and media | Editor preview is fixed at a 595×842 logical frame; `ExamPage` stores width/height, but the export service creates every output page as A4 with zero margins | Mixed/custom page size, orientation and page-box fidelity are not established |
+| Raster fidelity | Each visible page is captured as PNG from a `RepaintBoundary`; capture targets 2480 px width with a pixel-ratio clamp of 1–10; PDF places each image with `BoxFit.contain` | A nominal capture target exists, but effective DPI, sharpness, scaling, whitespace and parity have not been measured |
+| Text, RTL and fonts | Template text uses `NotoKufiArabic`, RTL direction, adaptive font shrinking and clipping to fixed slots; page content is rasterized with the widget tree | Glyph coverage, shaping, bidi, diacritics, line breaks, minimum readable size and clipping outcomes are unverified |
+| Math/chemistry/matrix/geometry | Editor renders these through widget/custom-paint paths; math has a textual fallback; chemistry/matrix parse failures also fall back to text | Semantic fidelity, fallback visibility, formula correctness and vector quality lack output-level proof |
+| Images, logos and PDF backgrounds | Preview uses local file/image widgets; payload collection embeds only locally existing paths and silently skips missing paths | Missing/corrupt asset behavior, color/orientation fidelity, source-PDF retention and output completeness are unverified |
+| Headers, watermark and template | Fixed background artwork and text slots are composed in the editor; watermark is conditionally rendered in the page widget | Preview/export parity and template positioning across devices and output media are unverified |
+| Page order and completeness | Editor iterates the current page list and captures one image per page; the authored test uses two supplied PNGs | Correctness under maximum page count, empty/overflowing content, long content and page-boundary cases is not evidenced |
+| Portable/editable payload | PDF receives a JSON attachment with document data and best-effort asset bytes; test checks one asset round-trip | Attachment interoperability, schema evolution, complete asset restoration and external-reader compatibility are not established |
+| Print behavior | Print callback returns the already-created bytes and ignores its requested page format | Paper-size negotiation, fit/scaling, orientation, duplex/color and printer-specific parity are unverified |
+| Reliability and resource limits | All page PNGs are accumulated, PDF bytes are materialized and read back; direct timestamped file write is used | Large-document memory ceiling, interrupted-write behavior, artifact integrity and recovery are unmeasured |
+| Diagnostics and user outcome | Generic catch presents an error string; share/print completion is not classified in the inspected path | Actionable diagnostics, cancellation distinction, completion receipts and support traceability are not established |
+
+### 11.3 L3 evidence matrix
+
+| Evidence class | Required proof before technical acceptance | Current status |
+|---|---|---|
+| Output correctness | Independently inspectable output proving page count/order, page boxes, no missing/duplicated content and no unintended clipping | NOT PROVIDED |
+| Visual fidelity | Preview-to-PDF comparison across representative content: Arabic/RTL, long text, math, chemistry, matrices, geometry, images, logos, watermarks and imported backgrounds | NOT PROVIDED |
+| Typography/accessibility | Font/glyph coverage, shaping, fallback visibility, readable-size and contrast criteria; text extraction/selectability only if required by approved product scope | NOT DEFINED / NOT PROVIDED |
+| Determinism/revision | Repeated output from the same accepted revision yields equivalent content; stale/dirty candidate rejection and exact revision traceability are proven | NOT PROVIDED |
+| Print acceptance | Defined media/scaling policy plus representative platform/printer evidence; physical print parity where required by approved scope | NOT DEFINED / NOT PROVIDED |
+| Resource/performance | Approved maximum document/page/resource profile, peak-memory and duration limits, and evidence at the declared boundary | NOT DEFINED / NOT PROVIDED |
+| Failure/recovery | Evidence for missing/corrupt resources, render failure, disk-full/partial write, cancellation, share/print failure and non-destructive source preservation | NOT PROVIDED |
+| Portability/interoperability | Attachment extraction/restoration, asset integrity, schema/version handling and behavior in supported PDF readers | PARTIAL AUTHORED TEST ONLY; NOT EXECUTED |
+| Diagnostics/traceability | Stage-specific outcome/error records correlated to exact source revision and output artifact | NOT PROVIDED |
+
+### 11.4 Acceptance architecture — unresolved authority, not invented thresholds
+
+L3 acceptance must be expressed as measurable criteria with an accountable approving authority and reproducible evidence. The audit does **not** invent numeric thresholds or assume that raster output, selectable text, physical printing, supported device matrix or maximum document size has already been approved.
+
+The later acceptance baseline must explicitly decide:
+1. Supported page sizes/orientations and whether mixed-size documents are in scope.
+2. Required visual parity and permissible clipping, scaling, whitespace and raster-resolution tolerances.
+3. Required Arabic/RTL, font, glyph, math, chemistry, matrix, geometry and asset fidelity.
+4. Whether PDF text/vector selectability is required or raster pages plus the editable attachment are acceptable.
+5. Supported PDF readers, operating systems, printer/media capabilities and whether physical print trials are mandatory.
+6. Maximum pages, content density, asset sizes, memory/time budgets and behavior at the declared limits.
+7. Repeatability, accepted-revision traceability, cancellation, failure recovery, artifact cleanup and source non-destruction.
+8. Required diagnostic detail, evidence retention and acceptance sign-off authority.
+
+These are acceptance questions and evidence obligations only. They are not contracts, OERs, implementation tasks or approval to execute verification.
+
+### 11.5 L3 verdict
+
+**L3 = NOT ASSESSABLE.** The source shows a raster capture route and a narrow portable-PDF service test design, but there is no approved quantitative output/operational acceptance baseline and no executed or independently inspected output, platform or printer evidence. The authored test is unexecuted and does not cover visual fidelity, operational limits or print outcomes. Accordingly, production/output acceptance is **NOT ESTABLISHED**; no measured defect is asserted solely from the absence of evidence.
+
+### 11.6 Round 4 boundary and next
+
+- L3 quality dimensions and evidence classes: mapped.
+- Source-backed observations: recorded separately from unmeasured outcomes.
+- Quantitative thresholds and acceptance authority: explicitly unresolved.
+- L3 verdict: NOT ASSESSABLE.
+- Next: Round 5 — reconcile L1/L2/L3, classify carry-forward obligations and adjudicate bounded audit closure.
+
+No contracts, OERs, schemas, implementation, refactoring, tests, CI, builds, runtime/device checks, PDF generation/inspection, printer dialogs or physical print trials were authorized or performed.
+
+**Progress: 4/5 rounds = 80%.**
