@@ -9,7 +9,7 @@
 > **Audit status at approval:** G0 — NOT STARTED  
 > **Approval date:** 2026-12-02
 
-> **Current audit status (2026-12-02): G5 — IN PROGRESS.** G0, G1, G3 and G4 are closed for audit purposes. G2 assessment is complete but its exit criterion remains unmet. G5 Rounds 1–7 are complete: owner/dependency mapping, source-route reconciliation, critical-edge review, approved SYS-PERS-PF and SYS-PERS-OUT policies, E1–E5/E7 edge reconciliation, and the integrated cross-system matrix are recorded in §§25–32. Round 7 identifies no critical dependency without a named owner and resolution path; several critical technical contracts and production proofs remain unresolved/unverified and are not thereby approved or complete. Round 8 G5 exit assessment has not started. G5 remains open. G6 has not started.
+> **Current audit status (2026-12-02): G5 — CLOSED FOR AUDIT PURPOSES.** G0, G1, G3, G4 and G5 are closed for audit purposes. G2 assessment is complete but its exit criterion remains unmet. G5 Rounds 1–8 are complete and the original G5 exit criterion is satisfied: every critical dependency is supported by the controlling documents/source records or is explicitly recorded as unresolved with an accountable owner and resolution path (§33). This is an audit/traceability closure only. Critical production integration, implementation conformance and executed acceptance evidence remain open and are not represented as complete. G6 has not started.
 >
 > **Current implementation disposition:** Production conformance is **NOT ESTABLISHED**. Material implementation gaps remain open across P-01–P-09 (P-03 and P-06 are partial; the remaining families are not demonstrated). G3 closure closes the audit gate only; it does not close Persistence, establish implementation readiness, close Document Core, or authorize design or implementation.
 >
@@ -3891,3 +3891,75 @@ Several critical dependencies remain **UNPROVEN**, particularly Core receipt/com
 Round 8 must verify the criterion against the integrated matrix, distinguish policy approval from production proof, and decide whether G5 can close for audit purposes or must remain open due to any critical dependency that still lacks sufficient documentary/source support or a credible owner/path. G5 closure, if achieved, will not mean implementation or runtime acceptance is complete.
 
 **Change boundary:** Documentation-only. No application source, database, schema, API, assets, tests, CI, build, APK, device, PDF or print activity was performed or authorized.
+
+
+
+## 33. G5 — Round 8: formal exit assessment against the original criterion (2026-12-02)
+
+**Gate:** G5 — Cross-System Integration & Feasibility.  
+**Round status:** **ROUND 8 COMPLETE — ORIGINAL G5 EXIT CRITERION SATISFIED.**  
+**Gate status:** **G5 CLOSED FOR AUDIT PURPOSES.**  
+**Scope:** Apply the exact exit criterion defined in §3 / the original G5 gate statement to the integrated dependency matrix in §32. This is a documentation and traceability closure assessment. It is not an implementation-conformance review, technical contract approval, or executed acceptance review.
+
+### 33.1 Controlling criterion and interpretation
+
+The original G5 exit criterion is:
+
+> Every critical dependency is supported by a document or source evidence, or recorded as unresolved with an owner and resolution path.
+
+The assessment therefore asks, for each critical dependency:
+1. Is the dependency represented in the integrated matrix and tied to an authoritative requirement, decision, source-audit record or integration-edge record?
+2. If its intended behavior is not established, is the gap explicitly marked unresolved/unproven?
+3. Are the accountable owner(s) and a concrete documentary resolution route identified?
+
+The criterion does **not** require every dependency to be implemented or runtime-proven. Conversely, a bare owner name without a recorded obligation, evidence reference and resolution route would not pass. The G5 assessment must not be confused with the stricter, separate G6 formal closure rules in §5.
+
+### 33.2 Critical dependency-by-dependency exit matrix
+
+| Critical dependency | Supporting documentary/source basis | Current disposition | Owner and resolution route | G5 criterion |
+|---|---|---|---|---|
+| **Engine-owned typed payloads and validation → Document Core** | Integration Edge Ledger §3.3 (no-direct-write rule and Core-mediated payload path); CORE-E1…E7 in §§3.1–3.2; Seven Engine Register §§13–15 and engine evidence audits §§19–23; Persistence §31. | Ownership boundary is decision-specified; production typed payload/admission integration remains unproven. | E1–E7 own domain meaning and payload evolution; Core owns admission. Resolve through the existing CORE-E1…E7 owner declarations and candidate-admission evidence; Persistence stores the admitted representation without interpreting semantics. | **PASS — documented; open proof has owner/path.** |
+| **Logical operation lifecycle → Core admission → Persistence commit → History publication** | Integration Edge Ledger §§3.1–3.2, §4 system spine, §§5–7 invariants/scenarios/open decisions; Command & History owner-approved policy addendum; Persistence §§25–28 and §32. | Ownership and selected policy boundaries are specified; production command lifecycle, publication, acknowledgement/deduplication and recovery remain unproven. | Command & History coordinates operation and history publication; Core owns admission; Persistence owns durable commit/revision. Resolve through the existing CH/Core/Persistence gates and their command lifecycle, commit-outcome and publication/recovery evidence. | **PASS — documented; open proof has owner/path.** |
+| **Exact Core-accepted candidate ↔ durable Persistence revision** | Document Core final implementation-definition matrix and DAC-DC-001 baseline; Integration Edge Ledger SYS-CORE-PERS / §§3.1–3.2 and cross-edge invariants; Persistence §§25–28 and §32. | The authority principle is specified; production receipt/fingerprint verification, exact-candidate commit, revision/CAS and indeterminate-commit reconciliation remain unproven. | Document Core owns candidate acceptance/identity; Persistence owns exact durable commit and revision; Command & History coordinates operation outcome. Resolve through the existing Core admission/receipt work and Persistence commit/revision/recovery obligations. | **PASS — documented; open proof has owner/path.** |
+| **E6 asset bytes/catalog/references ↔ document commit and recovery** | Integration Edge Ledger PERS-E6 in §3.3, CORE-E6 / CH-E6, EDGE-T06 and §§5–7; E6 audit records; Persistence §§25–28, §32. | Split ownership and stage/verify/promote plus reference-aware recovery direction are specified; production catalog, cross-store atomicity, compensation and restore proof remain unproven. | E6 owns AssetId/bytes/catalog/lifecycle; Core owns reference closure; Persistence owns database revision; Command & History coordinates compound operation/recovery. Resolve through PERS-E6/CORE-E6/CH-E6 and EDGE-T06 fault/recovery evidence. | **PASS — documented; open proof has owner/path.** |
+| **Canonical page state ↔ derived Page Flow layout** | Integration Edge Ledger PF-E1…PF-E7 in §3.4, EDGE-T04/T07 and §§5–7; Persistence §29 and §32. | Owner-approved classification is specified: Page identity/order and accepted user geometry/placement are canonical; reflow/fragments are derived; previews transient; cache is non-authoritative and revision-bound. Deterministic production layout and stale-result enforcement remain unproven. | Core owns page identity/order; E1 owns page geometry/placement; Page Flow owns derived layout; Persistence owns accepted-state durability/revision. Resolve through PF-E1…PF-E7 and EDGE-T04/T07 layout, identity and stale-result acceptance evidence. | **PASS — documented; open proof has owner/path.** |
+| **E2–E7 semantic measurements and fragmentation constraints → Page Flow** | Integration Edge Ledger PF-E2…PF-E7 in §3.4 and EDGE-T04/T07; Seven Engine Register §§13–15 and §§19–23; Persistence §31. | Engine ownership of semantic meaning/measurement is recorded; common adapters, legal break/fragment rules and deterministic integrated behavior remain open/unproven. | E2–E7 own domain semantics and measurement declarations; Page Flow owns aggregation, pagination and fragmentation; Core preserves logical identity. Resolve through the corresponding PF edge records and owner-specific mixed-content, overflow, continuation and reflow evidence. | **PASS — documented; open proof has owner/path.** |
+| **Accepted candidate snapshot ↔ matching Page Flow/engine projections ↔ PDF/Print** | Integration Edge Ledger OUT-E1…OUT-E7 in §3.5, EDGE-T05/T09 and §§5–7; Persistence §30 and §32. | The project-owner policy is approved: output may use the current Core-accepted candidate before durable save, provided a stable snapshot and matching layout/projections are used. Technical snapshot identity/binding and output fidelity remain unproven. | Core owns accepted candidate identity; Page Flow owns matching layout; engine owners provide semantic/render projections; PDF & Print owns output; Persistence owns durable revision only. Resolve through OUT-E1…OUT-E7, SYS-PERS-OUT and EDGE-T05/T09 evidence. | **PASS — documented; open proof has owner/path.** |
+| **Legacy generic document/question/image data → future typed graph/assets** | Persistence §§26 and 31; Seven Engine Register §§13.3–13.5 and §15.8; Integration Edge Ledger §§3.3–3.5 and §7; Four Shared Systems Matrix §§8–9. | Current generic/path-based representations and their limits are recorded; supported legacy versions, authentic corpus and migration policy remain deferred/unproven. | Persistence + Core + E6 + E7 + relevant domain engines. Resolve through an explicit supported-version/compatibility decision and provenance-backed legacy corpus, followed by owner-specific migration/round-trip evidence. | **PASS — explicitly deferred with owners and resolution route.** |
+| **Undo/redo reachability ↔ E6 asset retention and cleanup** | Integration Edge Ledger CH-E6/PERS-E6, EDGE-T06 and cross-edge invariants in §§3–7; Command & History approved session-history policy; Persistence §§25–28 and §32. | Ownership and session-history boundary are specified; resource reachability, retention coordination and crash-safe cleanup remain unproven. | Command & History owns operation/history reachability; E6 owns asset lifecycle; Persistence owns durable references/revision. Resolve through CH-E6/PERS-E6, inverse/replay declarations and reference-reachability/fault-recovery evidence. | **PASS — documented; open proof has owner/path.** |
+
+### 33.3 Separation of approval, evidence and proof
+
+The following statuses are deliberately kept distinct:
+
+- **Approved policy/owner decisions:** the ownership and authority boundaries; the Page Flow canonical-versus-derived classification in §29; and the pre-durable-save accepted-candidate output policy in §30. These establish intended responsibility and policy, not implementation.
+- **Documentary/source evidence:** current SQLite/JSON/path-based persistence and restore observations; generic page/text/question representations; standalone E3/E4/E5 authoring or renderer paths; and the controlling edge/requirement records cited above. Each establishes only its stated bounded fact.
+- **Implementation proof:** **NOT ESTABLISHED** for the critical integrated paths, including Core receipt-gated commit/revision, production Command & History publication/recovery, E6 cross-store consistency, typed E7 persistence, deterministic revision-bound Page Flow, and snapshot-bound PDF/Print projections.
+- **Executed acceptance evidence:** no new tests, CI, build, APK, device, PDF, printer or fault-injection activity was performed in this round. Authored tests and historical runs are not upgraded to passing evidence by this assessment.
+
+### 33.4 Exit decision
+
+**Result: PASS — the original G5 exit criterion is satisfied.**
+
+All critical dependencies in §32 are:
+- represented in the integrated lifecycle/dependency matrix;
+- supported by the controlling documents, recorded source audits or owner-approved decisions appropriate to the claim being made; and
+- where intended production behavior remains unresolved or unproven, explicitly recorded with accountable owner(s) and a documentary resolution path.
+
+No critical dependency was found to be ownerless, unsupported by the controlling audit record, or left without a resolution route. The earlier open technical items are not reclassified as implemented or accepted; they remain open implementation/verification obligations.
+
+**G5 is therefore CLOSED FOR AUDIT PURPOSES ONLY.** This closure means the cross-system integration obligations, evidence limits, ownership boundaries and resolution routes are sufficiently accounted for under the original G5 criterion. It does **not** mean:
+- Persistence or any other shared system is technically closed;
+- L1/L2/L3 requirements are met;
+- production integration or implementation conformance is proven;
+- technical APIs, schemas, transaction protocols or migrations are approved;
+- tests, CI, device, PDF, print or recovery acceptance has passed;
+- G2 is closed, G6 is complete, Document Core is closed, or implementation is authorized.
+
+### 33.5 Round-8 disposition and work boundary
+
+**ROUND 8: COMPLETE. G5: CLOSED FOR AUDIT PURPOSES.**
+
+**Next status:** G5 requires no further audit round under its original exit criterion. Its unresolved technical obligations remain in the dependency/owner registers and must be carried into the later consolidated implementation roadmap and their separately authorized design/verification gates. Do not reopen G5 merely because implementation proof is still pending; reopen only if new evidence reveals a critical dependency that was omitted, lacks authoritative support, or has no accountable resolution path.
+
+**Change boundary:** Documentation-only. No application source, database, schema, API, assets, tests, CI, build, APK, device, PDF, print or fault-injection activity was performed or authorized.
