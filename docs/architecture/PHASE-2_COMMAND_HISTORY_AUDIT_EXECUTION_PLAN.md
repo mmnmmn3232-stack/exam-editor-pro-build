@@ -3456,3 +3456,12 @@ The matrix accounts for all CH-G1-R01…R12 and separates observed source routes
 ## G4 Round 1B — policy adjudication package (2026-12-02)
 
 Added a consolidated recommended policy disposition to `PHASE-2_COMMAND_HISTORY_G4_MUTATION_COVERAGE_MATRIX.md`. It resolves the policy discussion into a coherent proposed baseline for CH-POL-01/02/03/05/06/08/11/12, preserves binding/derived CH-POL-04/07/09/10, and isolates remaining scope decisions for CH-L2-14/15/17/18/19 and restore workflows. This is a decision package, not assumed owner approval. G4 remains OPEN until the owner disposition and remaining coverage reconciliation are recorded. No implementation or tests.
+
+
+## G4 Round 1C — owner approval and scope adjudication (2026-12-02)
+
+**Project Owner decision: APPROVED without amendment.** The full CH-POL-01…CH-POL-12 policy baseline recorded in the G4 mutation coverage matrix is approved for the Phase 2 audit. DEC-CH-G2-02 remains binding and unchanged. This approval does not establish implementation or technical conformance.
+
+**Scope decisions:** CH-L2-14 document deletion and CH-L2-15 tool-output insertion are out of current evidenced scope unless a supported requirement and reachable workflow are established. CH-L2-12/13 backup and legacy restore remain batch workflow candidates, with all-or-nothing as the default expected outcome and any allowed partial outcome explicitly reported; detailed UX and technical atomicity/recovery belong to G5. CH-L2-17 question ordering/grading/grouping, CH-L2-18 page movement/reflow, and CH-L2-19 general image operations remain conditional coverage obligations, not claims of implemented routes. CH-L2-20 export/print reads the latest in-memory canonical candidate including unsaved edits, without implicit save or History mutation; integration mechanics belong to G5.
+
+**G4 status remains OPEN.** Policy adjudication is complete; only row-by-row exit reconciliation for CH-L2-01…CH-L2-22 remains. Each supported operation must map to acceptance scenarios and evidence methods; each excluded/deferred item must have a rationale and later-gate assignment. G5 and G6 remain NOT STARTED. Audit/specification only: no implementation, tests, CI, APK, device, PDF or print work is authorized.
