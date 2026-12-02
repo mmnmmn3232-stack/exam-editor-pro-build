@@ -570,9 +570,9 @@ These are audit findings and evidence records only, not implementation deliverab
 ## 12. Approval state and next action
 
 **Plan status:** APPROVED — VERSION 1.2  
-**Audit status:** G0 — IN PROGRESS
+**Audit status:** G0 — CLOSED (inventory gate only); G1 — NOT STARTED
 
-| Gate | Status at plan approval |
+| Gate | Status at plan approval (historical) |
 |---|---|
 | G0 — Baseline | IN PROGRESS — initial baseline and source inventory recorded in §13 |
 | G1 — Route Discovery | Preliminary discovery only |
@@ -582,7 +582,7 @@ These are audit findings and evidence records only, not implementation deliverab
 | G5 — Integration | Not started |
 | G6 — Closure | Not started |
 
-The next authorized audit action is **G0 only**: establish the code and documentation baselines and create the Persistence source inventory. Do not begin behavioral analysis or architectural decisions as part of G0.
+**Current gate state after the G0 closure record in §13.14:** G0 — CLOSED (inventory gate only); G1 — NOT STARTED. G1 Storage Route Discovery is not started by this closure and requires a separate explicit continuation decision. Do not begin behavioral analysis or architectural decisions without that decision.
 
 Approval of this plan does not authorize implementation, API/schema design, database changes, migrations, refactoring, tests, CI, builds, APK uploads, or device/PDF/print testing.
 
@@ -591,7 +591,7 @@ Approval of this plan does not authorize implementation, API/schema design, data
 
 ## 13. G0 execution record — baseline and source inventory
 
-**Gate status:** IN PROGRESS — initial inventory recorded; do not begin G1 until the remaining G0 inventory checks and exit criterion are completed.
+**Gate status:** CLOSED — inventory gate only, as reconciled in §13.14; G1 remains NOT STARTED and requires a separate continuation decision.
 
 ### 13.1 Fixed repository baseline
 
@@ -661,7 +661,7 @@ The project owner reconfirmed on 2026-12-02 that APK artifact upload is disabled
 - No tests, builds, CI workflows, database operations, device tests, or PDF/print tests were initiated by the audit.
 - No implementation, refactoring, API/schema design, contract construction, or migration work was performed.
 
-**G0 exit decision:** NOT CLOSED. Continue G0 inventory only. G1 behavioral/route discovery is not authorized until G0 is formally closed.
+**Historical G0 exit decision at initial inventory stage:** NOT CLOSED. This was superseded by the formal G0 exit assessment in §13.14, which records PASS and closes the inventory gate only.
 
 ## Approval record
 
@@ -792,7 +792,7 @@ The two `shared_preferences` references above are recorded separately and are no
 
 The scan covers Dart import/export/part declarations under `lib/` only. It does not prove absence of dynamic loading, indirect dependencies, platform-native storage paths, generated code, configuration-driven references, or non-Dart consumers. Those limitations remain explicit; no claim of complete runtime route coverage is made.
 
-**G0 status remains IN PROGRESS.** This pass improves the production source inventory but does not by itself close the gate.
+**Status when this subsection was recorded:** G0 remained IN PROGRESS. The later reconciliation and closure decision are recorded in §13.14.
 
 
 ### 13.11 Import-reference inventory across all test Dart files
@@ -822,7 +822,7 @@ One editor widget test, `test/widget_test.dart` (blob `f05f4889ed93616e78e6cf58a
 - PDF export integration candidate identified separately; PDF/Print remains an adjacent system boundary, not silently assigned to Persistence.
 - No test execution, assertion inspection, pass/fail claim, or behavioral inference was performed in this G0 pass.
 
-**G0 status remains IN PROGRESS.** The bounded import inventory now covers all 19 production Dart files and all 20 Dart test files present in the scanned branch tree. This closes only the import-declaration scan dimension; it does not yet prove completeness across non-Dart sources, generated files, platform code, configuration, or indirect/dynamic references.
+**Status when this subsection was recorded:** G0 remained IN PROGRESS. The bounded import inventory covers all 19 production Dart files and all 20 Dart test files present in the scanned branch tree. The later full G0 reconciliation, including non-Dart/configuration and explicit unknowns, is recorded in §13.14.
 
 
 ### 13.12 Non-Dart/configuration and legacy-recovery cross-reference
@@ -845,7 +845,7 @@ The repository-wide filename scan also found no additional active files named fo
 
 **Platform-source limitation:** Android/iOS native persistence sources were not established as part of this pass. A requested optional iOS manifest path was absent (404); that is recorded as a missing path, not interpreted as an empty platform source tree. Native platform source inventory remains unverified unless a later bounded tree inspection establishes its exact contents.
 
-**G0 status remains IN PROGRESS.** This section records dependency declarations and historical reference evidence only. No migration, schema, serialization, backup, restore, or runtime behavior was analyzed.
+**Status when this subsection was recorded:** G0 remained IN PROGRESS. This section records dependency declarations and historical reference evidence only. No migration, schema, serialization, backup, restore, or runtime behavior was analyzed. The subsequent G0 closure assessment is in §13.14.
 
 
 ### 13.13 Native platform directory check — bounded negative result
@@ -863,7 +863,7 @@ This resolves the earlier uncertainty about whether the current branch contains 
 
 The previous §13.12 note about the absent iOS manifest is superseded by this broader bounded tree result: the iOS root itself has no tracked blob paths in this branch tree.
 
-**G0 status remains IN PROGRESS.** Platform-root absence is now recorded as a verified repository-tree fact, not as an assumption.
+**Status when this subsection was recorded:** G0 remained IN PROGRESS. Platform-root absence is recorded as a verified repository-tree fact, not as an assumption. The subsequent G0 closure assessment is in §13.14.
 
 
 ### 13.14 G0 required-output reconciliation, contract inventory, evidence ledger, and unknowns
