@@ -2930,3 +2930,55 @@ The authored but unexecuted service test checks output file existence, PDF signa
 No contracts/OERs/implementation/test/build/runtime/PDF-generation/print/device work was authorized or performed.
 
 **CS-04 progress: 3/5 rounds = 60%. Five-system audit/planning status remains 4/5 CLOSED = 80%, with PDF & Print OPEN.**
+
+
+## 30. CS-04 — PDF & Print Round 4: L3 operational evidence, output quality and acceptance architecture (2026-12-02)
+
+**Round status: COMPLETE / 5. L3 verdict: NOT ASSESSABLE. Production/output acceptance: NOT ESTABLISHED.**
+
+### 30.1 Source evidence reviewed
+
+Read-only inspection covered:
+- `lib/features/editor/exam_editor_page.dart`: RepaintBoundary capture, current-page rendering, element widgets, raster capture and print/share callback.
+- `lib/data/exam_pdf_export_service.dart`: fixed-A4 PDF assembly, image placement, JSON attachment and direct timestamped file write.
+- `lib/models/exam_document.dart`: logical page width/height and sheet settings.
+- `lib/widgets/exam_paper_template.dart`: fixed A4 template artwork, RTL text slots, NotoKufiArabic text painter, adaptive font shrinking and clipping.
+- `test/exam_pdf_export_integration_test.dart`: authored two-page PDF signature/page-count/project-attachment/round-trip/asset assertions (not executed).
+
+### 30.2 L3 findings
+
+- **Geometry/media:** the editor's rendered page is a 595×842 logical frame; model page width/height are not reflected in the PDF service, which emits fixed A4 pages. Mixed-size/orientation/page-box fidelity is not established.
+- **Raster quality:** pages are captured as PNG with a 2480 px target width and a clamped pixel ratio, then placed using contain-fit. This is a source-level target, not measured DPI, sharpness, or preview/PDF parity.
+- **Typography and semantic visuals:** Arabic/RTL text is painted with NotoKufiArabic, fixed text slots, adaptive font reduction and clipping. Math, chemistry, matrices and geometry are rendered through editor widgets/custom painters; fallback paths exist. Glyph coverage, shaping, readability, mathematical fidelity and clipping outcomes have not been independently inspected.
+- **Assets/template:** background artwork, logos, watermarks, images and imported PDF backgrounds are rendered through editor widgets/local paths. Asset completeness, corruption/missing-resource outcomes, color/orientation and cross-platform parity remain unverified.
+- **Page completeness:** the editor captures the current page list; no independent evidence covers maximum-page, dense/long-content, empty-page, overflow or continuation cases.
+- **Print:** the callback returns prebuilt PDF bytes and ignores the requested page format. No media negotiation, scaling, printer capability or physical print evidence exists.
+- **Reliability/resources:** all PNGs and PDF bytes are materialized in memory; no approved page/asset ceiling, peak-memory or time budget, interrupted-write proof, or recovery evidence exists.
+- **Portability:** the authored test checks a narrow project attachment and one asset round-trip, but is not executed and does not prove external-reader interoperability or complete restoration.
+- **Diagnostics:** generic error display and no explicit stage-correlated outcome evidence are visible in the inspected path.
+
+These are evidence gaps and source-level divergences, not claims that an ungenerated PDF was visually defective.
+
+### 30.3 L3 evidence and acceptance matrix
+
+Required evidence classes: independently inspected output correctness; preview/PDF visual parity; Arabic/RTL/font and special-content fidelity; page geometry/order/completeness; asset integrity; accepted-revision determinism; platform/PDF-reader/print acceptance; bounded performance and memory; failure/cancellation/recovery; portable attachment restoration; stage-specific diagnostics and traceability.
+
+Current disposition:
+- Output/visual/typographic/asset/print evidence: **NOT PROVIDED**.
+- Determinism and exact accepted-revision evidence: **NOT PROVIDED**.
+- Quantitative performance/resource limits: **NOT DEFINED**.
+- Supported platform/printer matrix and physical-print requirement: **NOT DEFINED**.
+- Portability: **PARTIAL AUTHORED TEST ONLY — NOT EXECUTED**.
+- Failure/recovery and diagnostics evidence: **NOT PROVIDED**.
+
+### 30.4 Acceptance decisions intentionally left open
+
+No numeric threshold or product requirement is invented. Later approval must define supported page sizes/orientations; allowable scaling/clipping/whitespace and visual parity; typography and special-content fidelity; raster versus selectable/vector PDF expectations; supported readers/devices/printers; maximum page/content/asset profile and memory/time budgets; determinism and revision traceability; failure/cancellation/cleanup; and diagnostic/evidence retention and sign-off authority.
+
+### 30.5 L3 verdict and authorization boundary
+
+**L3 = NOT ASSESSABLE.** No approved quantitative acceptance baseline or executed/independently inspected output, runtime, platform or printer evidence exists. Production/output acceptance is **NOT ESTABLISHED**. This is not a measured visual-defect verdict.
+
+No contracts, OERs, schemas, implementation, tests, builds, runtime/device validation, PDF generation/inspection, printer dialogs or physical print trials were authorized or performed.
+
+**CS-04 progress: 4/5 rounds = 80%. Five-system audit/planning status remains 4/5 tracks CLOSED = 80%; PDF & Print remains OPEN pending Round 5.**
