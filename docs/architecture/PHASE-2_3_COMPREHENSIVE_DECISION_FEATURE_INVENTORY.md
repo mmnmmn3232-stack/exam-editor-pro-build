@@ -2961,3 +2961,95 @@ The earlier gap scan treated the absence of `INV-OLD-068` and `INV-OLD-069` as a
 `████████████████░░░░` 80%
 
 Progress measures source coverage and reconciliation only; it does not represent implementation completion, technical closure, level completion, Phase 2 closure or Issue #22 handset acceptance.
+
+
+## 13.44 R0/R1/R2 — Machine-assisted semantic duplicate scan, first adjudication and live PR/Issue/CI refresh; batch 28 (2026-12-02)
+
+### A. Scan scope and method
+
+The current canonical inventory was re-fetched from `phase-2-engine-map` and scanned independently of the reverse-provenance tables.
+
+- Canonical current inventory IDs found: **152/152** (`INV-NEW-001…152`); no missing ID in this range.
+- Candidate comparison used the canonical item title, approval/state classification, domain candidate and source/reconciliation description. A token-weighted similarity pass was used only to identify review candidates; similarity score is not a duplicate verdict.
+- High-similarity candidates were then manually compared against the controlling consolidated register sections and relevant source/PR/Issue evidence.
+- No canonical record was deleted or renumbered in this batch. Original IDs and provenance are preserved.
+
+### B. Adjudicated semantic clusters
+
+| Candidate cluster | Adjudication | Required treatment |
+|---|---|---|
+| INV-NEW-008 / INV-NEW-115 | **DUPLICATE POLICY RECORD — high confidence.** Both represent the same owner-approved Bundle B policy package: separate durable Request Result Delivery and History Publication, independent stable IDs/retry/recovery, revision ordering, no repeated Commit, and session behavior. INV-NEW-008 is the detailed canonical policy record; INV-NEW-115 is a later approval/status summary with the same policy substance. | Retain INV-NEW-008 as the single canonical policy record. Transfer/retain INV-NEW-115's owner-approval provenance and Round 42/Issue #19–20 references on INV-NEW-008, then mark INV-NEW-115 as a duplicate provenance pointer, not a second policy. Do not delete the ID. |
+| INV-NEW-014 / INV-NEW-085 | **PARTIAL DUPLICATE / SAME E4 PRODUCT SCOPE.** Both state that Release One is a complete dynamic 2D educational geometry engine. INV-NEW-014 additionally records the 3D pre-launch boundary and the broad ten-domain scope; INV-NEW-085 adds concise E4 ownership wording and explicit E1 placement separation. The controlling register §7.1–7.2 confirms these are one E4 functional scope with adjacent ownership boundaries, not two capabilities. | Keep INV-NEW-014 canonical. Incorporate any unique E4/E1 ownership clarification from INV-NEW-085 if not already represented in the controlling row; retain INV-NEW-085 as a traceability/refinement pointer, not an independent feature. Preserve INV-NEW-087 separately because it is the specific 3D boundary. |
+| INV-NEW-015 / INV-NEW-063 | **PARTIAL DUPLICATE / SAME E5 PRODUCT IDENTITY AND GRADE SCOPE.** Both define E5 as chemistry authoring and validation for Yemeni Grades 1–9, with ordinary text authoring retained. INV-NEW-015 is the controlling detailed redesign record for C1–C4/F1–F4, dependencies, shared curriculum and advisory validation; INV-NEW-063 repeats the product identity and grade boundary. The controlling register §8.0-A/C confirms one current E5 product scope. | Keep INV-NEW-015 canonical. Preserve any unique wording from INV-NEW-063 only if it adds a non-redundant constraint; otherwise classify INV-NEW-063 as a duplicate scope/provenance pointer. Do not remove the legacy E5 supersession history. |
+| INV-NEW-044 / INV-NEW-112 | **RELATED, NOT DUPLICATE.** INV-NEW-044 is the bounded PDF & Print system/readiness finding, including the full missing output and physical-print gates. INV-NEW-112 is a narrower source-level statement about the current RepaintBoundary raster PDF and embedded project JSON. | Keep both. Cross-reference INV-NEW-112 as implementation evidence supporting the broader INV-NEW-044 finding; do not count it as a second PDF capability. |
+| INV-NEW-120 / INV-NEW-124 | **RELATED EVIDENCE RECORDS, NOT TWO FEATURES.** Both concern PR #2. INV-NEW-120 describes the draft candidate's behavior and acceptance boundary; INV-NEW-124 records the exact-head CI run and Release APK artifact. The CI summary appears in both, but the evidence roles differ. | Keep INV-NEW-120 as the PR/candidate record and INV-NEW-124 as its exact CI/artifact evidence companion. Remove duplicated CI prose from one record during the later row-normalization pass and cross-link them. Neither record establishes merge, handset acceptance or Issue #22 trigger completion. |
+| INV-NEW-022 / INV-NEW-052 | **RELATED WITH AN OPEN RECONCILIATION, NOT DUPLICATE.** INV-NEW-022 records the owner-confirmed high-level private-versus-user-visible storage split. INV-NEW-052 records the unresolved conflict between the app-specific wording in the E6 contract and the Android/media user-visible categories. | Keep both. INV-NEW-052 is an explicit open conflict/gap record and must not be merged away or used to silently revise INV-NEW-022. |
+| INV-NEW-016 / INV-NEW-069 | **PARENT POLICY AND COMPONENT DETAIL, NOT DUPLICATE.** INV-NEW-016 defines the cross-cutting advisory/non-destructive validation policy; INV-NEW-069 specifies the C4 local, versioned curriculum-knowledge and explainable-finding behavior. | Keep both; identify INV-NEW-016 as the policy invariant and INV-NEW-069 as the C4 specialization. |
+| INV-NEW-073 / INV-NEW-140 | **DISTINCT TECHNOLOGY GATES.** INV-NEW-073 concerns E5 chemistry technology; INV-NEW-140 concerns E3 mathematics technology. Similar candidate libraries and WebView references do not make the domains equivalent. | Keep both; preserve separate corpora, evaluation criteria and engine ownership. |
+| INV-NEW-029 / INV-NEW-030 / INV-NEW-061 / INV-NEW-076 | **DISTINCT STATUS SCOPES, NOT DUPLICATE FEATURES.** INV-NEW-029 covers the five shared-system audit dispositions; INV-NEW-030 covers all seven engine status dispositions; INV-NEW-061 is E7's explicit closure record; INV-NEW-076 preserves the E1–E4 READY baseline. | Keep all, with their scope and chronology explicit. Do not collapse engine and shared-system taxonomies or treat status records as implementation features. |
+| INV-NEW-118 / INV-NEW-123 | **DISTINCT IMPLEMENTATION EVIDENCE AND RELEASE TRIGGER.** INV-NEW-118 records PR #1 merged implementation/CI evidence. INV-NEW-123 records the independent owner-designated handset-install/notification trigger, which CI and merge do not satisfy. | Keep both. The trigger remains unproven until owner-confirmed evidence exists. |
+| INV-NEW-125 / INV-NEW-129 | **DISTINCT SOURCE DEFECTS.** INV-NEW-125 is fixed-seven-per-page ordinal/index calculation under variable Page Flow; INV-NEW-129 is unconditional final-page six-slot reservation that can displace a seventh real question. | Keep both as separate defect and acceptance cases. |
+| INV-NEW-147 / INV-NEW-148 | **DISTINCT PRODUCT POLICY AND REPOSITORY PROVENANCE.** INV-NEW-147 defines owner-approved branding controls within the protected template; INV-NEW-148 records a verified binary/path delta for the default logo with acceptance unresolved. | Keep both; repository identity is not product approval. |
+| INV-NEW-008 / INV-NEW-009 / INV-NEW-145 | **RELATED, DIFFERENT POLICY SLICES.** INV-NEW-008 owns the two durable delivery obligations; INV-NEW-009 owns the in-memory live-session Undo/Redo lifecycle; INV-NEW-145 records the specific post-commit History-publication failure invariant and its still-open durable representation. | Keep all three with explicit parent/child or cross-reference links. Do not merge away the distinct session and post-commit failure obligations. |
+
+### C. First-pass deduplication outcome
+
+- **One high-confidence duplicate policy record:** INV-NEW-115 → INV-NEW-008.
+- **Two high-confidence partial duplicate scope records:** INV-NEW-085 → INV-NEW-014; INV-NEW-063 → INV-NEW-015.
+- **One evidence-overlap pair:** INV-NEW-120 / INV-NEW-124, retained as candidate versus CI/artifact evidence.
+- **Remaining reviewed high-similarity pairs:** retained as distinct policy, subsystem, defect, status, conflict or evidence records for the reasons stated above.
+- This is a first adjudication, not yet the final semantic closure. The row-level normalization and source-reference transfer for the three duplicate candidates must be completed and verified in a subsequent batch. No source requirement, owner decision, implementation finding or historical record is discarded.
+
+### D. Live GitHub PR, Issue and CI refresh
+
+The following state was checked directly against current repository metadata on 2026-12-02:
+
+**Pull requests**
+- PR #1 — merged/closed. Its merge and CI evidence remain historical implementation evidence; no handset-trigger proof is inferred.
+- PR #2 — OPEN / DRAFT / UNMERGED. Exact head `1b16ea901506bfaf7c35c567cef6df52904bac42`; push workflow run `45824714280` completed SUCCESS. It remains a candidate branch, not accepted main implementation.
+- PR #3 — merged/closed. Its merge and CI evidence remain separate from requirements reconciliation and handset acceptance.
+- PR #21 — OPEN / DRAFT / UNMERGED. Exact head `ed39dd40cca569f63c9ff960de8bff264747ef26`; pull_request workflow run `46708147175` completed SUCCESS. The push-event query returned no run; the pull_request-event query found the exact-head successful run. No merge authorization is implied.
+- PR #22 — OPEN / DRAFT / UNMERGED. Exact head `2d8031babb045acb15ce58fdf50975f7f4a4eba8`; no matching push or pull_request workflow run was returned for that head. It is the exceptional bounded Document Core/G3 prerequisite scope, not the legacy Issue #22 grade-grid package. Its own scope record explicitly keeps Core OPEN, L1/L2 NOT MET, CH PHASE HOLD and G3 NOT MET.
+
+**Owner issues and evidence requests**
+- Issue #19 remains OPEN. Its Round 42 owner comment approves Bundle B policy but leaves BLK-CH-G3-01/02 technical lifecycle, durable publication, deduplication, acknowledgement/cursor and crash/recovery evidence OPEN.
+- Issue #20 remains OPEN for technical reconciliation only. Its owner-policy question is RESOLVED by the explicit APPROVED Round 42 comment; do not create another policy issue or treat the issue as an unanswered owner-policy request.
+- OER Issues #4…#16 are present as OPEN issued requests. Their creation/issuance is not evidence receipt or technical acceptance. No owner evidence response was established by this refresh.
+- The separate PR #22 is not the old grade-grid Issue #22 and must not be conflated with it.
+
+**CI qualification**
+- PR #2's exact-head push run is PASS.
+- PR #21's exact-head pull_request run is PASS; its push-event query is empty, which is not evidence of a failed workflow.
+- PR #22 has no matching run in the queried push/pull_request events.
+- No CI result establishes merge, runtime/device behavior, PDF/print fidelity, owner acceptance or release-trigger completion.
+
+### E. Remaining semantic/source audit work
+
+1. Normalize the three duplicate candidate rows while preserving every original INV ID and source lineage.
+2. Re-run the semantic scan after normalization and inspect medium-similarity pairs plus cross-table references, not only the highest-scoring candidates.
+3. Verify every SRC-OLD/SRC-NEW source row against the complete repository/branch census and confirm each source has a disposition.
+4. Continue the adversarial conflict/supersession review, including chronology and explicit owner approval state.
+5. Complete the cross-repository Issue/PR/CI evidence refresh, including any newly updated comments, exact-head workflow runs and branch-only artifacts.
+6. Do not begin L1/L2/L3 allocation until these checks and the inventory's final source/evidence closure are complete.
+
+### F. Progress after batch 28
+
+- Canonical current inventory scan: 152/152 IDs detected; no missing current ID in the defined range.
+- Semantic candidate generation and first manual adjudication completed; three duplicate/partial-duplicate clusters identified for row normalization.
+- Controlling E4/E5 scope and storage sources rechecked; distinct policy/evidence/conflict clusters preserved.
+- Live PR #1/#2/#3/#21/#22, Issue #19/#20 and OER #4…#16 status refreshed; exact-head CI event type corrected for PR #21.
+- Remaining: row normalization, second-pass scan, full source-reference completeness, and complete cross-repository issue/PR/CI evidence closure.
+
+**R1 progress: 99% — IN PROGRESS.**  
+`███████████████████░` 99%
+
+**R2 progress: 99% — IN PROGRESS.**  
+`███████████████████░` 99%
+
+**R0 progress: 84% — IN PROGRESS.**  
+`████████████████░░░░` 84%
+
+**Overall inventory progress: 82% — IN PROGRESS.**  
+`████████████████░░░░` 82%
+
+Progress measures source coverage and reconciliation only; it does not represent implementation completion, technical closure, level completion, Phase 2 closure or Issue #22 handset acceptance.
