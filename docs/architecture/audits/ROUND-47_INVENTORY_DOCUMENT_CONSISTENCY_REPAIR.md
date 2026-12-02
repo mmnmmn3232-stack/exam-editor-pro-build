@@ -76,7 +76,7 @@ The post-repair scan must show:
 - 210 unique SRC definitions, with 94 SRC-OLD and 116 SRC-NEW.
 - Zero unresolved INV references other than the two explicitly documented unused INV-OLD-068/069 sequence gaps.
 - Zero unresolved SRC references.
-- No reference to `INV-NEW-163`.
+- No active canonical/crosswalk row retains the invalid current-namespace token. The exact pre-repair token is retained only in this audit report's historical explanation.
 - The crosswalk now points to the existing `INV-OLD-163` record.
 - Section 6 and Section 10 no longer state R1/R2 are NOT STARTED.
 - Section 7.2 no longer states that the consolidated register is empty.
@@ -96,3 +96,18 @@ No code or workflow changes; no test authoring or execution; no CI dispatch; no 
 ## 7. Next bounded work
 
 Proceed to Round 48: continue the staged inspection of remaining build-repository implementation/experiment branch trees and exact source/commit pins. Preserve the distinction between branch census and exhaustive tree review. Do not begin level allocation until the inventory's final omission and source-coverage gates are satisfied.
+
+
+## 8. Post-repair verification
+
+The controlling inventory was re-fetched after the Round 47 edits and scanned again. The final checks confirmed:
+
+- 318 unique INV definitions: 165 INV-OLD and 153 INV-NEW.
+- 211 unique SRC definitions after this audit report was registered: 94 SRC-OLD and 117 SRC-NEW.
+- Zero unresolved SRC references.
+- The only undefined INV references are INV-OLD-068 and INV-OLD-069, both explicitly adjudicated as intentional unused inventory-number gaps in §13.43.
+- The invalid cross-namespace reference was removed from the active INV-OLD-070 crosswalk and replaced by the defined INV-OLD-163 record. The old token appears in this report only as historical evidence of the correction.
+- The R0–R9 status tables and §7.2 register summary now agree with the documented inventory and progress state.
+- The Project Handoff was refreshed through Round 47, and the inventory's SRC-NEW-103 source pin was refreshed to the resulting handoff blob.
+
+No implementation, CI, test execution, merge, or phase transition occurred.
