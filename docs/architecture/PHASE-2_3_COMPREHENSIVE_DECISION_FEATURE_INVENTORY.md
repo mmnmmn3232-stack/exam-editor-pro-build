@@ -3190,3 +3190,69 @@ The second pass found two active prose locations that still treated INV-NEW-063 
 `█████████████████░░░` 84%
 
 Progress measures source coverage and reconciliation only; it does not represent implementation completion, technical closure, level completion, Phase 2 closure or Issue #22 handset acceptance.
+
+
+## 13.47 R1/R2 — E6/Core/Persistence source-and-acceptance cluster adjudication; batch 31 (2026-12-02)
+
+### A. Scope and method
+
+This batch targeted the cross-boundary cluster in which E6 asset identity, import, reference lifecycle, backup/restore, Document Core admission, Persistence durability and Command & History recovery share source material or acceptance dependencies. The purpose was to test for hidden duplicate requirements and authority collisions, not to re-run the full 767-pair similarity index.
+
+- Re-fetched the canonical inventory from `phase-2-engine-map`; the current register remains **152/152** records.
+- Reviewed **18 targeted pair/cluster relationships** selected by shared domain, source lineage, owner boundary or acceptance dependency. The reviewed set is listed below so the scope is auditable.
+- Compared the actual obligation represented by each record: owner, lifecycle stage, authority, input/output artifact, failure semantics, approval state and verification evidence.
+- This is a targeted domain/source-cluster pass. It is **not** a claim that all 727 remaining medium-band candidates have been reviewed, nor is the 727 counter reduced: the earlier similarity index did not publish a stable pair-ID export that would let this targeted sample be safely subtracted from that pool.
+- No inventory IDs were created, deleted or renumbered.
+
+### B. Targeted adjudication
+
+| Reviewed pair / cluster | Adjudication | Rationale and disposition |
+|---|---|---|
+| INV-NEW-035 / INV-NEW-046 | **DISTINCT DOCUMENT-GRAPH IDENTITY AND ASSET IDENTITY.** | INV-NEW-035 allocates identity/order authority across Core, E1, E6, E7 and Page Flow; INV-NEW-046 defines E6 AssetId and the asset record. AssetId is one owner-issued identity class inside the broader document identity graph. Keep both; Core graph validation must not mint or reinterpret AssetIds. |
+| INV-NEW-036 / INV-NEW-042 | **DISTINCT VERSIONING ARCHITECTURE AND PERSISTENCE CONFORMANCE STATUS.** | INV-NEW-036 separates DB, document schema, canonicalization, engine payload, validator and Persistence revision versions with owner-specific migrations. INV-NEW-042 records Persistence audit status and open proof. Keep both; an approved versioning direction does not establish migration/recovery conformance. |
+| INV-NEW-037 / INV-NEW-046 | **DISTINCT TYPED PAYLOAD VALIDATION AND ASSET RECORD CONTRACT.** | INV-NEW-037 allocates typed-payload validation to domain owners and envelope/graph validation to Core. INV-NEW-046 defines the E6-owned asset identity/metadata/reference model. Keep both; Core validates graph integrity but does not become the E6 asset validator. |
+| INV-NEW-038 / INV-NEW-048 | **DISTINCT OPERATION ROUTING BOUNDARY AND E6 IMPORT PROTOCOL.** | INV-NEW-038 separates producer, Core admission, CH coordination, Persistence commit and E6 staging/promotion/compensation across operation routes. INV-NEW-048 specifies the concrete safe import sequence before Core admits a reference. Keep both; the import protocol instantiates one owner workflow but does not replace the cross-operation lifecycle boundary. |
+| INV-NEW-046 / INV-NEW-047 | **ASSET IDENTITY CONTRACT VERSUS IMPORT-MODE POLICY.** | INV-NEW-046 says what identifies an asset and which metadata/reference semantics apply; INV-NEW-047 chooses import-by-copy as the default and defines optional external-link behavior. Keep both; changing import mode cannot change identity semantics. |
+| INV-NEW-047 / INV-NEW-048 | **IMPORT SOURCE POLICY VERSUS STAGING/VERIFICATION SAFETY CONTRACT.** | INV-NEW-047 governs durable independence from picker/provider URIs and optional EXTERNAL_LINK; INV-NEW-048 governs byte staging, signature/size checks, integrity and safe promotion. Keep both; source acquisition and managed-byte admission are separate acceptance surfaces. |
+| INV-NEW-048 / INV-NEW-049 | **IMPORT ATOMICITY/RECOVERY VERSUS REFERENCE-AWARE DELETION.** | INV-NEW-048 protects new asset creation and reference admission; INV-NEW-049 protects existing shared references, in-flight operations, undo/redo and orphan quarantine during removal. Keep both; opposite lifecycle directions require different failure and regression tests. |
+| INV-NEW-049 / INV-NEW-050 | **REFERENCE GRAPH SAFETY VERSUS ASSET TRASH RETENTION.** | INV-NEW-049 prevents unsafe deletion while active/in-flight/restorable references exist; INV-NEW-050 defines the 30-calendar-day UTC trash expiry and idempotent cleanup trigger. Keep both; expiry is conditional on reference and recovery safety, not an unconditional purge timer. |
+| INV-NEW-050 / INV-NEW-023 | **ASSET RETENTION VERSUS DELETED-PROJECT RETENTION.** | INV-NEW-050 governs E6 managed-asset trash; INV-NEW-023 governs the owner-confirmed Deleted-project lifecycle and independent PDF retention. Keep both; similar 30-day periods do not create one shared retention policy or resolve whole-document purge. |
+| INV-NEW-051 / INV-NEW-052 | **BACKUP CONTENT/RESTORE SAFETY CONTRACT VERSUS STORAGE-LOCATION RECONCILIATION.** | INV-NEW-051 requires consistent versioned manifest-plus-bytes backup and staged restore; INV-NEW-052 leaves the exact private/user-visible storage roots and scoped-storage mapping unresolved. Keep both; a complete portable package does not settle where live originals and exported copies reside. |
+| INV-NEW-051 / INV-NEW-054 | **GENERAL E6 BACKUP/RESTORE CONTRACT VERSUS BINDING LEVEL ACCEPTANCE SAFEGUARD.** | INV-NEW-051 states the technical package, snapshot, validation, staging and rollback contract. INV-NEW-054 explicitly prevents L1 acceptance by DB-only/manifest-only backup and adds stable-ID/byte integrity round-trip and L2 category coverage. Keep both; INV-NEW-054 is a stricter acceptance constraint, not a second backup design. |
+| INV-NEW-051 / INV-NEW-007 | **E6 ASSET-DOMAIN PACKAGE CONTRACT VERSUS CROSS-SYSTEM BACKUP/RESTORE WORKFLOW OWNERSHIP.** | INV-NEW-051 defines the E6 manifest and managed-byte requirements. INV-NEW-007 allocates the outer container/package to Persistence, lifecycle coordination to CH, candidate admission to Core, asset-domain content to E6 and semantic validation to engines. Keep both; neither alone defines the complete end-to-end restore path. |
+| INV-NEW-052 / INV-NEW-022 | **E6 STORAGE ROOT/VISIBILITY RECONCILIATION VERSUS GENERAL STORAGE CLASSIFICATION.** | INV-NEW-022 classifies private and user-visible storage categories and leaves path details open; INV-NEW-052 records the E6-specific apparent wording conflict between app-specific managed originals and Android/media user-visible categories. Keep both; resolve their shared path question through a single storage decision without erasing the broader classification. |
+| INV-NEW-053 / INV-NEW-054 | **E6 LEVEL-ALLOCATION AUDIT OUTPUT VERSUS A BINDING L1/L2 ACCEPTANCE RULE.** | INV-NEW-053 records the approved 39-test specification mapping and its audit status; INV-NEW-054 carries a specific non-negotiable L1 backup round-trip safeguard and L2 asset-category coverage. Keep both; mapped test counts do not prove that the tests are authored, executed or passed. |
+| INV-NEW-055 / INV-NEW-057 | **PIXEL-EDITING OWNERSHIP VERSUS MIXED-CONTENT QUESTION COMPOSITION.** | INV-NEW-055 allocates permitted pixel-level crop/rotate/flip/resize to E6, placement to E1 and question relationship to E7; INV-NEW-057 defines ordered mixed text/image content and leaves additional transforms/overlap/z-order details open. Keep both; E7 content order and E6 image manipulation are separate semantics. |
+| INV-NEW-056 / INV-NEW-044 | **PDF PAGE-IMAGE RESOURCE LIFECYCLE VERSUS OUTPUT-SYSTEM READINESS.** | INV-NEW-056 allocates parsing/extraction/rasterization to PDF & Print and retained generated-resource identity/lifecycle to E6; INV-NEW-044 records the broader current raster-output gap and missing semantic/vector/print acceptance. Keep both; the resource contract is one dependency, not evidence that the output system is ready. |
+| INV-NEW-058 / INV-NEW-059 | **MARK-TO-IDENTITY INTEGRITY VERSUS CANONICAL MARK/TOTAL MODEL.** | INV-NEW-058 protects the association of marks with stable Question/Part identity through create/reorder/save/reopen; INV-NEW-059 defines the single canonical optional integer mark source and derived totals. Keep both; identity-preservation scenarios and value/derivation rules require distinct acceptance coverage. |
+| INV-NEW-060 / INV-NEW-143 | **E6 ACCEPTED-CONTRACT FOLLOW-THROUGH VERSUS PERSISTENCE G2 CROSS-SYSTEM OBLIGATION REGISTER.** | INV-NEW-060 records E6 accepted-contract implementation carry-forwards; INV-NEW-143 groups Persistence G2-O01…O10 with named owners/routes across Core, E6, CH and Page Flow. Keep both; one is the E6 owner-specific backlog and the other is the Persistence-led cross-system reconciliation register. Cross-link shared obligations rather than duplicating their implementation ownership. |
+
+### C. Boundary and duplicate findings
+
+1. **No additional duplicate canonical requirement was established** in these 18 targeted relationships. Similar source language reflects lifecycle adjacency, not identical acceptance meaning.
+2. The principal boundary chain remains coherent: E6 owns AssetId, managed bytes, asset metadata, asset references and asset lifecycle; Core owns final candidate admission and document-graph integrity; Persistence owns durable document state and outer backup container/package; CH coordinates operation/history lifecycle; PDF & Print owns PDF extraction/rendering; E1/E7 retain their respective placement and question-content semantics.
+3. The apparent E6 storage-location inconsistency remains a genuine unresolved reconciliation (INV-NEW-052), not a duplicate and not resolved by the generic storage categories in INV-NEW-022.
+4. The two 30-day rules remain independent: asset trash expiry (INV-NEW-050) and Deleted-project lifecycle (INV-NEW-023). Neither resolves whole-document retention/purge (INV-NEW-010).
+5. The E6 39-test mapping (INV-NEW-053) remains a specification/traceability result only. INV-NEW-054's mandatory L1 round-trip is an acceptance safeguard, not execution evidence.
+6. No L1/L2/L3 assignment or implementation authorization was made.
+
+### D. Verification and remaining work
+
+- The source record table was checked against the live canonical rows; the 18 adjudications above preserve distinct record identities and role boundaries.
+- No canonical inventory row or source ID was changed in this batch; this is a semantic adjudication/logging update only.
+- The earlier 727 medium-band candidate count remains an unadjudicated pool count for reporting purposes because this targeted sample was not matched to a stable exported pair-ID list.
+- Next priority: continue domain/source clustering for E7 marks/question content and cross-system Core/CH/Persistence admission/replay; then complete the source-reference census and adversarial chronology review. Reconcile every targeted decision with source IDs and the full old/new repository branch evidence before level allocation.
+
+**R1 progress: 99% — IN PROGRESS.**  
+`███████████████████░` 99%
+
+**R2 progress: 99% — IN PROGRESS.**  
+`███████████████████░` 99%
+
+**R0 progress: 85% — IN PROGRESS.**  
+`█████████████████░░░` 85%
+
+**Overall inventory progress: 84% — IN PROGRESS (unchanged; source-reference census remains the controlling bottleneck).**  
+`█████████████████░░░` 84%
+
+Progress measures source coverage and reconciliation only; it does not represent implementation completion, technical closure, level completion, Phase 2 closure or Issue #22 handset acceptance.
