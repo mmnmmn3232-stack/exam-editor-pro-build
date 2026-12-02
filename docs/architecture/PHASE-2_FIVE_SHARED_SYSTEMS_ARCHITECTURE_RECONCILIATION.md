@@ -4,7 +4,7 @@
 **Date:** 2026-12-02  
 **Repository:** `mmnmmn3232-stack/exam-editor-pro-build`  
 **Branch:** `phase-2-engine-map`  
-**Status:** Round 1 of 3 complete — baseline and authority reconciliation; no implementation authorization  
+**Status:** Rounds 1–3 COMPLETE — bounded documentation-only architecture reconciliation CLOSED; no technical closure or implementation authorization  
 **Scope:** Document Core, Command & History, Persistence, Page Flow, PDF & Print, with E1–E7 as separately owned semantic/engine dependencies.
 
 ---
@@ -29,8 +29,8 @@ Existing owner decisions and approved boundaries remain controlling. This reconc
 | Round | Question | Deliverable | Status |
 |---|---|---|---|
 | 1 | Do the five systems' controlling ownership, authority and current dispositions agree across the existing records? | Source hierarchy, reconciled status baseline, stale-snapshot/conflict register | **COMPLETE** |
-| 2 | Are all cross-system dependency edges correctly directed, owned, conditional where necessary, and free of authority transfer or ownerless critical dependency? | Integrated edge matrix and dependency graph, with prerequisites and parallelizable areas | NOT STARTED |
-| 3 | Can the consolidated architecture be stated without unresolved ownership conflict, and can every technical obligation be assigned to a later gate without implying execution authorization? | Final architecture map, carry-forward register and bounded reconciliation disposition | NOT STARTED |
+| 2 | Are all cross-system dependency edges correctly directed, owned, conditional where necessary, and free of authority transfer or ownerless critical dependency? | Integrated edge matrix and dependency graph, with prerequisites and parallelizable areas | **COMPLETE** |
+| 3 | Can the consolidated architecture be stated without unresolved ownership conflict, and can every technical obligation be assigned to a later gate without implying execution authorization? | Final architecture map, carry-forward register and bounded reconciliation disposition | **COMPLETE** |
 
 The rounds are deliberately limited to three. If a material contradiction is found that cannot be settled from existing authoritative decisions, record it as unresolved and identify the decision owner; do not expand this work into contract design.
 
