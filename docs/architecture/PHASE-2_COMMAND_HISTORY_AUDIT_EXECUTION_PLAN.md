@@ -3399,8 +3399,8 @@ This section is the current controlling status and supersedes any earlier sessio
 | G1 — Runtime and mutation-route discovery | **CLOSED** | Static route discovery closed within the declared inspected source boundary; no runtime behavior inferred. |
 | G2 — L1 ownership and architecture | **CLOSED** | Owner boundaries and the approved mutation-authority/history-lifetime policies are defined at architecture level. |
 | G3 — L1 contracts and failure semantics | **CLOSED — PHASE 2 AUDIT ONLY** | Five former blockers are retained as implementation contracts with owners, dependencies, due points and future acceptance evidence. No technical conformance is claimed. |
-| G4 — L2 command coverage and history workflows | **IN PROGRESS — OPENED 2026-12-02** | Build the complete mutation-to-command/history treatment and workflow policy matrix. |
-| G5 — Cross-system integration and feasibility | **NOT STARTED** | Follow G4; do not reopen settled G3 owner decisions. |
+| G4 — L2 command coverage and history workflows | **CLOSED — 2026-12-02** | All 22 operation/workflow rows reconciled; audit/specification closure only. |
+| G5 — Cross-system integration and feasibility | **IN PROGRESS — OPENED 2026-12-02** | Reconcile cross-system contracts, dependency edges and bounded feasibility; do not reopen settled G3 owner decisions. |
 | G6 — Closure review | **NOT STARTED** | Apply the nine formal closure conditions after G4/G5. |
 
 ### B. Interpretation and status discipline
