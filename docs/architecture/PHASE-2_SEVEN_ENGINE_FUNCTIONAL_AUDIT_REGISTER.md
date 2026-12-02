@@ -7452,8 +7452,6 @@ It preserves L1/L2/L3 separation, the Core versus E1–E7/shared-system ownershi
 
 ---
 
----
-
 # 50. Governing architectural standard — Future Expansion Without Core Rebuild (OWNER-APPROVED — 2026-12-02)
 
 **Decision status: APPROVED.** The owner approves **Future Expansion Without Core Rebuild** as a governing architectural standard for E1–E7 and their shared-system integration boundaries.
