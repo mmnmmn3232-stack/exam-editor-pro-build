@@ -183,7 +183,7 @@ No item should be treated as fully inventoried unless it has a stable Inventory 
 
 ### 7.2 Inventory items
 
-Canonical items have been admitted to the consolidated register. The current register contains **318 unique INV records**: **165 INV-OLD** records (INV-OLD-001…067 and INV-OLD-070…167; INV-OLD-068/069 are intentionally unused numbering gaps, as resolved in §13.43) and **153 INV-NEW** records (INV-NEW-001…153). The source register contains **211 unique SRC identifiers**: 94 SRC-OLD and 117 SRC-NEW. Canonical rows and their provenance are distributed through the dated batches in §13.1–§13.63; legacy-to-current and reverse crosswalks are maintained in §13.28–§13.34 and §13.43. Round 47's machine-assisted scan found no unresolved SRC references and no unexplained missing INV references after correcting the single INV-NEW-163 namespace typo; the two INV-OLD numbering gaps are explicitly documented. These counts do not imply that every item is approved, implemented, or technically accepted: each item's approval, phase, evidence and implementation status remain individually classified.
+Canonical items have been admitted to the consolidated register. The current register contains **318 unique INV records**: **165 INV-OLD** records (INV-OLD-001…067 and INV-OLD-070…167; INV-OLD-068/069 are intentionally unused numbering gaps, as resolved in §13.43) and **153 INV-NEW** records (INV-NEW-001…153). The source register contains **211 unique SRC identifiers**: 94 SRC-OLD and 117 SRC-NEW. Canonical rows and their provenance are distributed through the dated batches in §13.1–§13.63; legacy-to-current and reverse crosswalks are maintained in §13.28–§13.34 and §13.43. Round 47's machine-assisted scan found no unresolved SRC references and no unexplained missing INV references after correcting the cross-namespace typo documented in §13.63; the two INV-OLD numbering gaps are explicitly documented. These counts do not imply that every item is approved, implemented, or technically accepted: each item's approval, phase, evidence and implementation status remain individually classified.
 
 ## 8. Duplicate, conflict and supersession controls
 
@@ -3780,7 +3780,7 @@ Detailed audit: [ROUND-47_INVENTORY_DOCUMENT_CONSISTENCY_REPAIR.md](audits/ROUND
 ### Repairs and adjudications
 
 - Corrected the stale §7.2 statement that no canonical inventory items had been admitted. The current register contains 318 unique INV IDs: 165 INV-OLD and 153 INV-NEW.
-- Corrected the single invalid cross-reference in INV-OLD-070 from `INV-NEW-163` to `INV-OLD-163`. The target is supported by the defined legacy document-management/preferences record, the legacy CRUD parity record, and the existing reverse crosswalk for INV-NEW-024. No new inventory ID was created.
+- Corrected the invalid cross-namespace cross-reference in INV-OLD-070 to the existing legacy item INV-OLD-163. The target is supported by the defined legacy document-management/preferences record, the legacy CRUD parity record, and the existing reverse crosswalk for INV-NEW-024. No new inventory ID was created.
 - Reconciled the original R0–R9 workstream status tables with the documented evidence. R0/R1/R2 remain IN PROGRESS at 91%/99%/99%; R3–R9 are PARTIAL with final closure pending. The 46 numbered audit batches are explicitly distinguished from the R0–R9 workstream labels.
 - Reconciled the round log with the same status model and retained blank completion dates because no workstream has been formally closed.
 
@@ -3790,14 +3790,14 @@ Detailed audit: [ROUND-47_INVENTORY_DOCUMENT_CONSISTENCY_REPAIR.md](audits/ROUND
 - Canonical SRC definitions after adding this audit report: **211** (94 SRC-OLD; 117 SRC-NEW).
 - All SRC references resolve to defined source IDs.
 - All INV references resolve after the correction, except INV-OLD-068/069, which remain intentionally undefined numbering gaps explicitly adjudicated in §13.43.
-- No INV-NEW-163 reference remains.
+- No active canonical/crosswalk row retains the invalid current-namespace token; the pre-repair token is retained only in the Round 47 audit narrative.
 - The 153 INV-NEW IDs are defined consecutively from 001 through 153. The legacy sequence is 001–067 and 070–167; the two gaps are not missing requirements.
 
 ### New source record
 
 | Source ID | Repository / ref | File | Blob SHA | Authority / evidence status |
 |---|---|---|---|---|
-| SRC-NEW-125 | Build / phase-2-engine-map | `docs/architecture/audits/ROUND-47_INVENTORY_DOCUMENT_CONSISTENCY_REPAIR.md` | `0f9f1ce63a69de8d91204e018ecb53cd55611094` | Round 47 bounded document-consistency and identifier/reference audit; documentation evidence only |
+| SRC-NEW-125 | Build / phase-2-engine-map | `docs/architecture/audits/ROUND-47_INVENTORY_DOCUMENT_CONSISTENCY_REPAIR.md` | `476ee569f154d343e40e59708bbf27ed7391d3e4` | Round 47 bounded document-consistency and identifier/reference audit with post-repair verification; documentation evidence only |
 
 ### Round 47 boundary and progress
 
