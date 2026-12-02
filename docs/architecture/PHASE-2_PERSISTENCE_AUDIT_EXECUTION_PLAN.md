@@ -752,3 +752,44 @@ Additional candidates identified and revision-bound:
 The tree scan also reconfirmed the already inventoried Persistence sources, tests, and legacy fixtures listed in §§13.2–13.3. No behavior, call chain, ownership, or test outcome was inferred from filenames. Those questions remain outside G0.
 
 **G0 remains IN PROGRESS.** The filename-based scan is not the final completeness proof. The remaining inventory step is to reconcile source references and imports against the candidate list and record any additional paths or bounded search limitations, without tracing runtime routes (G1) or analyzing behavior.
+
+
+### 13.10 Import-reference inventory across all production Dart files
+
+A repository-tree scan identified **19 Dart files under `lib/`** on tree/branch commit `3a37a8f69b177f7bf2af2a6a20f512e7206e9d92`. All 19 files were fetched at the same branch ref and their import/export/part declarations were checked for references to the inventoried Persistence files, the document model, and related storage packages.
+
+This is a static source-reference inventory only. It does not trace calls, read method bodies for behavioral conclusions, or establish runtime ownership.
+
+#### A. Additional production files referencing Persistence-adjacent sources
+
+| File | Blob SHA | Static reference observed | G0 classification |
+|---|---|---|---|
+| `lib/features/exams/exam_home_page.dart` | `e175fc5f509b62f0be48d6c944d03f4b05e84544` | Imports `exam_database.dart`, `legacy_import_service.dart`, and `exam_document.dart` | Additional Persistence-adjacent caller/entry candidate |
+| `lib/features/settings/settings_page.dart` | `e7b9c8ad07aca7045b009dd5b84506fa5c0da209` | Imports `backup_service.dart` | Backup-related caller candidate |
+| `lib/features/editor/exam_management_pages.dart` | `095fdc0d866dede7a8504f99395851847ead6b85` | Imports `exam_document.dart` | Document-model consumer candidate |
+| `lib/widgets/exam_paper_template.dart` | `bc7d4881af24563652dd44f3a6b6574e0b6ace84` | Imports `exam_document.dart` | Document-model consumer candidate |
+| `lib/app/app_locale.dart` | `f2b059614708b52cf50fcf48a8f5677333b8bf68` | Imports `shared_preferences` | Local app-preference storage candidate; not presumed to store exam documents |
+| `lib/app/app_theme.dart` | `cec19345213ff42148d4dedaee0baf657a37e263` | Imports `shared_preferences` | Local app-preference storage candidate; not presumed to store exam documents |
+
+Previously recorded files `exam_database.dart`, `backup_service.dart`, `legacy_import_service.dart`, `exam_document.dart`, `exam_pdf_export_service.dart`, `exam_editor_page.dart`, and `exam_editor_app.dart` remain in §§13.2, 13.8 and 13.9; their import declarations were rechecked in this pass.
+
+#### B. Negative result within the bounded production scan
+
+No additional `lib/` Dart file outside the already inventoried data/model/editor/app candidates imported any of these exact Persistence source paths or package names in its import declarations:
+
+- `exam_database.dart`
+- `backup_service.dart`
+- `legacy_import_service.dart`
+- `sqflite`
+- `path_provider`
+- `file_picker`
+- `exam_document.dart`
+- `exam_pdf_export_service.dart`
+
+The two `shared_preferences` references above are recorded separately and are not silently classified as exam-document persistence.
+
+#### C. Scope limitation
+
+The scan covers Dart import/export/part declarations under `lib/` only. It does not prove absence of dynamic loading, indirect dependencies, platform-native storage paths, generated code, configuration-driven references, or non-Dart consumers. Those limitations remain explicit; no claim of complete runtime route coverage is made.
+
+**G0 status remains IN PROGRESS.** This pass improves the production source inventory but does not by itself close the gate.
