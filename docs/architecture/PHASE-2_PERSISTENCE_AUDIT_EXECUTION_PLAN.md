@@ -9,7 +9,7 @@
 > **Audit status at approval:** G0 — NOT STARTED  
 > **Approval date:** 2026-12-02
 
-> **Current audit status (2026-12-02): G5 — CLOSED FOR AUDIT PURPOSES.** G0, G1, G3, G4 and G5 are closed for audit purposes. G2 assessment is complete but its exit criterion remains unmet. G5 Rounds 1–8 are complete and the original G5 exit criterion is satisfied: every critical dependency is supported by the controlling documents/source records or is explicitly recorded as unresolved with an accountable owner and resolution path (§33). This is an audit/traceability closure only. Critical production integration, implementation conformance and executed acceptance evidence remain open and are not represented as complete. G6 has not started.
+> **Current audit status (2026-12-02): G6 — IN PROGRESS (Round 1 complete).** G0, G1, G3, G4 and G5 are closed for audit purposes. G2 assessment is complete but its exit criterion remains unmet and G2 is not closed (§19.7). G5 Rounds 1–8 are complete and the original G5 exit criterion is satisfied (§33). G6 Round 1 has begun the formal criterion crosswalk; it has identified G2's unclosed status as the principal closure-reconciliation issue. No final G6 closure decision has been made. Critical production integration, implementation conformance and executed acceptance evidence remain open and are not represented as complete.
 >
 > **Current implementation disposition:** Production conformance is **NOT ESTABLISHED**. Material implementation gaps remain open across P-01–P-09 (P-03 and P-06 are partial; the remaining families are not demonstrated). G3 closure closes the audit gate only; it does not close Persistence, establish implementation readiness, close Document Core, or authorize design or implementation.
 >
@@ -3963,3 +3963,56 @@ No critical dependency was found to be ownerless, unsupported by the controlling
 **Next status:** G5 requires no further audit round under its original exit criterion. Its unresolved technical obligations remain in the dependency/owner registers and must be carried into the later consolidated implementation roadmap and their separately authorized design/verification gates. Do not reopen G5 merely because implementation proof is still pending; reopen only if new evidence reveals a critical dependency that was omitted, lacks authoritative support, or has no accountable resolution path.
 
 **Change boundary:** Documentation-only. No application source, database, schema, API, assets, tests, CI, build, APK, device, PDF, print or fault-injection activity was performed or authorized.
+
+
+## 34. G6 — Round 1: formal closure-criteria crosswalk and gate-state reconciliation (2026-12-02)
+
+**Gate:** G6 — Formal Closure Review.  
+**Round status:** **ROUND 1 COMPLETE — INITIAL CRITERION CROSSWALK RECORDED.**  
+**Gate status:** **G6 IN PROGRESS — NO CLOSURE DECISION.**  
+**Method:** Read-only reconciliation of the nine formal G6 criteria in §5 against the recorded G0–G5 gate dispositions, especially the G2 exit assessment (§19.7), G3 formal closure (§20), G4 closure (§24), and G5 exit assessment (§33). This round does not repeat the underlying audits or re-open closed gates.
+
+### 34.1 Gate-state snapshot
+
+| Gate | Recorded status | G6 treatment |
+|---|---|---|
+| G0 — Baseline & Audit Control | CLOSED | Accept recorded inventory closure and its explicit source-boundary limitations |
+| G1 — Storage Route Discovery | CLOSED | Accept the twelve route-family coverage and bounded negative findings recorded in §18 |
+| G2 — Ownership & Architecture | **ASSESSMENT COMPLETE / EXIT CRITERION NOT MET / NOT CLOSED** | **Critical reconciliation item.** Preserve the formal non-closure; do not silently promote it to CLOSED |
+| G3 — Existing Obligations & Failure Semantics | CLOSED | Accept §20 formal audit closure; P-01–P-09 implementation gaps remain carry-forward obligations |
+| G4 — Serialization, Schema & Lifecycle Coverage | CLOSED WITH EXPLICIT DEFERRALS | Accept §24; retain each owned deferral and its stated destination |
+| G5 — Cross-System Integration & Feasibility | CLOSED FOR AUDIT PURPOSES | Accept §33 under its original criterion; no production-conformance inference |
+
+### 34.2 Formal G6 criterion crosswalk
+
+| # | Formal closure criterion (§5) | Round-1 assessment | Basis / limitation |
+|---|---|---|---|
+| 1 | Reference baseline and evidence sources completely identified | **PASS — bounded** | G0 records the fixed code/document baselines and explicit limits for platform, dependency internals and external runtime state |
+| 2 | Storage, read, delete and restore routes covered | **PASS — bounded** | G1 covers the twelve route families; absent or unverified routes and search boundaries are recorded |
+| 3 | Ownership and authority boundaries defined without overlap | **HOLD — G2 NOT CLOSED** | Owner domains are identifiable, but G2 §19.7 formally records its exit criterion as NOT MET, including production-path authority deviations and unresolved identity, asset, restore and Command & History hand-offs. G6 must determine whether the outstanding items are audit-critical blockers or already-characterized implementation gaps that may be carried forward under criteria 8–9. It may not override G2's status by relabeling it closed |
+| 4 | Save, Revision and failure-outcome contracts characterized | **PASS — audit characterization only** | G3 assesses P-01–P-09 and records material gaps; approved design-level obligations are distinguished from production proof |
+| 5 | Serialization, upgrade and compatibility boundaries characterized | **PASS — with explicit deferrals** | G4 records schema/version domains, serialization limitations, legacy corpus and migration gaps with owners and destinations |
+| 6 | Asset integrity, restore and deletion requirements documented | **PASS — requirements/gaps documented** | G3/G4 and E6-related records identify asset ownership, lifecycle obligations, missing production proof and unresolved whole-document retention policy |
+| 7 | Critical dependencies with other systems documented | **PASS — audit traceability** | G5 §32–§33 provides the integrated dependency matrix and owner/resolution paths for all nine critical dependencies |
+| 8 | Every critical gap tied to an existing obligation, or explicitly recorded as undefined with an owner; no new contract authored | **PROVISIONAL PASS — subject to G2 reconciliation** | G3/G4/G5 record obligations, gaps, owners and deferrals; verify that none of the ten G2 carry-forward findings remains unclassified or ownerless in the consolidated view |
+| 9 | Decision, evidence, dependency and limitation registers complete | **PROVISIONAL PASS — within declared evidence boundary** | The relevant registers exist across G0–G5; Round 2 must verify cross-register consistency and ensure G2 findings are not lost between records |
+
+### 34.3 Principal issue identified
+
+G2 is not merely an old status label: §19.7 explicitly states **ASSESSMENT COMPLETE / EXIT CRITERION NOT MET / NOT CLOSED** and lists seven exit checks, five of which are NOT MET. Its ten carry-forward findings are recorded in §19.8. Later G3–G5 work has characterized many related obligations and dependencies, but that later work does not automatically satisfy or supersede the G2 gate's own exit criterion.
+
+The critical distinction for G6 is:
+
+- **Ownership definition:** the responsible domains and hand-off authorities are identifiable in the approved records.
+- **Observed conformance / operational evidence:** current production paths do not demonstrate those boundaries end-to-end; this remains unproven or contradicted by bounded source observations.
+- **Audit closure:** requires deciding whether each remaining G2 item is fully characterized and assigned as a permissible deferral, or whether it still represents an unclosed critical ownership/authority ambiguity under the original G2 exit criterion.
+
+No new ownership decision, technical contract, API, schema, mechanism or implementation requirement is created in this round.
+
+### 34.4 Round-1 disposition and next action
+
+**ROUND 1: COMPLETE.** The nine G6 criteria have an initial status mapping. Criteria 1, 2, 4, 5, 6 and 7 pass within their recorded evidence boundaries; criteria 8 and 9 are provisional; criterion 3 is held because G2 remains formally unclosed.
+
+**Next bounded action — G6 Round 2:** Reconcile G2-O01…G2-O10 individually against the later G3/G4/G5 findings and current owner/resolution registers. For each item, determine only whether it is (a) an unresolved ownership/authority ambiguity that blocks G6, or (b) a characterized implementation/evidence gap with an accountable owner and later destination. Do not re-audit source code, repeat G3/G4/G5, invent solutions, or alter G2's formal status. If the distinction cannot be made from existing records, record the exact missing decision/evidence and stop that item for owner direction.
+
+**Change boundary:** Documentation-only. No application source, database, schema, API, assets, tests, CI, build, APK, device, PDF, print or runtime operation was performed or authorized.
