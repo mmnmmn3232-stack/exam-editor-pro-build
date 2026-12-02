@@ -1588,3 +1588,68 @@ Progress measures source coverage and reconciliation only; it does not represent
 ██████████████░░░░░░░ 69%
 
 Progress measures source coverage and reconciliation only; it does not represent implementation completion, technical closure, level completion, Phase 2 closure or Issue #22 handset acceptance.
+
+
+## 13.26 R1/R2 — Issue #26 schedule-gate extraction and live issue/PR reference reconciliation batch 10 (2026-12-02)
+
+### Newly verified source reference
+
+| Source ID | Repository / ref | Record | Live evidence |
+|---|---|---|---|
+| SRC-OLD-051 | Legacy / main | GitHub Issue #26 — ROADMAP GATE | OPEN; created and last updated 2026-11-21; zero comments; complete body fetched on 2026-12-02 |
+| SRC-OLD-052 | Legacy / main | GitHub Issue #3 — template/layout defect tracker | OPEN; unchanged since 2026-11-17; zero comments; full body re-fetched on 2026-12-02 |
+| SRC-OLD-053 | Legacy / main | GitHub Issue #22 — GRADING_AND_MULTI_PAGE_TOTAL | OPEN; unchanged since 2026-11-21; zero comments; live status/body revalidated on 2026-12-02 |
+| SRC-OLD-054 | Legacy / main | GitHub PR #30 — read-only GitHub Actions artifact inventory | CLOSED 2026-11-24; administrative/tooling-only PR, not a product capability or feature authorization |
+
+### Additional canonical inventory item
+
+| Inventory ID | Canonical item | Approval / phase classification | Domain candidate | Source and reconciliation |
+|---|---|---|---|---|
+| INV-OLD-164 | Issue #26 is the non-skippable cross-domain schedule and release-readiness tracker; its Gate A–D checklist and immutable-template constraint must be reconciled with the current four-phase roadmap before execution claims | APPROVED TRACKING CONTROL; OPEN / UNCHECKED IN LIVE ISSUE; historical phase mapping requires current-roadmap reconciliation | E1–E7, Document Core, Command & History, Persistence, Page Flow, PDF & Print, Release Control | Issue #26 explicitly requires Gate A completion before Phase 3; Gate A covers seven-engine specifications/integration contracts, E3/E5 structured-content contracts and isolated WebView boundaries, Flutter-owned data flow/offline/lifecycle/failure handling, PDF/print independence from WebView, and complete Phase 2 documentation review. Gate B lists Flutter-native authoring, numbering/hierarchy, marks/totals, exam versions, page composition/overflow/preview, answer spaces, geometry, assets, Arabic/BiDi text, autosave/recovery/Undo/Redo, question library and pre-export validation. Gate C confines specialist WebView evaluation/integration to E3/E5 and requires structured offline/PDF fidelity. Gate D requires an independent offline A4 PDF pipeline, specialist-output fidelity, pagination/fonts/print-preview verification and end-to-end/regression evidence. The issue also makes the approved header/grading template immutable absent explicit prior owner permission and says the tracker stays open until every checkbox has implementation/test evidence; documents, engine existence or library selection alone do not close it. This record captures the cross-domain gate/tracker semantics, not a duplicate implementation record for each listed capability: those capabilities already appear in INV-OLD-091, INV-OLD-093 and the relevant Source 01/02/03 and PDF/Print entries. Issue #26's older Phase 2/Phase 3 gate wording is not authority to restore Phase 2.5 or override the current Phase 4 integration stage. The exact current-phase mapping is deferred to the final reconciliation; do not claim Gate A closed from document existence alone. |
+
+### Live Issue and PR crosswalk refresh
+
+| Repository / record | Live state verified 2026-12-02 | Reconciliation disposition |
+|---|---|---|
+| Legacy Issue #3 | OPEN; zero comments; body unchanged since 2026-11-17 | Retain the existing distinction: administrative issue remains open, while the later owner-confirmed BASELINE 01 practical correction is separate evidence. Do not create a duplicate defect item or infer that an open issue proves the old defect persists. |
+| Legacy Issue #22 | OPEN; zero comments; body unchanged since 2026-11-21 | Existing INV-OLD-127 and Issue #22 package record remain canonical. No owner comment or handset-install/notification evidence was found; the coupled grading/multi-page package and explicit build trigger remain deferred. |
+| Legacy Issue #26 | OPEN; zero comments; all Gate A–D checklist items unchecked in the fetched body | New INV-OLD-164 records the gate/tracker semantics. The unchecked boxes are administrative state, not proof that no work exists elsewhere; reconcile each gate against primary code, CI, device and document evidence before closure. |
+| Legacy PR #24 / #25 / #27 / #28 / #29 | All OPEN | Existing evidence records remain authoritative: #24/#25 diagnostic or corpus CI passes; #27 Run #899 Analyze/Test/Build pass with upload skipped; #28 Run #817 Analyze/Test/Build pass with upload failure; #29 E1 minimum-core remains draft/unmerged with Analyze/Test/Build pass and artifact upload failure. None is merged or handset-accepted on the basis of this status refresh. |
+| Legacy PR #30 | CLOSED 2026-11-24 | Administrative read-only artifact-inventory tooling only; exclude from product feature inventory and do not interpret closure as product acceptance. |
+| Build PR #1 / #3 | CLOSED | Existing exact-commit/merge evidence in INV-NEW-118/119 remains controlling; closure/merge is not Issue #22 handset-trigger evidence. |
+| Build PR #2 | OPEN | Existing INV-NEW-120 and correction INV-NEW-124 remain controlling: draft branch, exact-head CI and artifact evidence are recorded, but it is unmerged and not handset-accepted. |
+| Build PR #21 / #22 | Both OPEN | Existing INV-NEW-121/122 remain controlling: #21 is the CI-validated workflow correction; #22 is a bounded Core/G3 prerequisite scope, not general implementation or closure. |
+| Build Issues #4–#16 | All OPEN; #5–#11 have one Project Owner supplemental inverse/replay request comment; #16 has one routing request comment | These comments are requests, not owner/engine responses. No named delegates or response due dates are recorded. |
+| Build Issues #17–#18 | OPEN; zero comments | Exact-candidate commit proof and Document Core admission-receipt binding remain technically unresolved. |
+| Build Issues #19–#20 | OPEN; one Project Owner Round 42 decision comment each | Owner policy is resolved and approved; retain the issues only for technical reconciliation/evidence under BLK-CH-G3-01/02. Do not reopen policy or create duplicate issues. |
+
+### Duplicate, omission and supersession disposition
+
+1. **New item, not duplicate:** INV-OLD-164 records Issue #26 as a cross-domain gate/closure-control source. Its component capabilities are already represented in the engine/shared-system/feature records, so they are not copied into new feature IDs.
+2. **Issue #3:** no new inventory item. Existing source entry and Issue #3/Issue #22 distinction already preserve its open administrative status and the separate BASELINE 01 owner-confirmed correction.
+3. **Issue #22:** no new inventory item. Its current live status matches INV-OLD-127 and the existing Issue #22 trigger-control records.
+4. **Phase mapping:** Issue #26's older Gate A–D wording is retained as historical schedule evidence and must be mapped to the current Phase 2/3/4 structure. Phase 2.5 remains abolished; no old gate wording reinstates it.
+5. **PR status versus acceptance:** closed PR state, successful CI, successful APK artifact upload, draft implementation and physical handset acceptance are distinct evidence classes. No status refresh upgrades a draft PR to accepted production functionality.
+6. **No duplicate Round 42 decision:** Issues #19/#20 owner comments are already represented by INV-NEW-115/116. This refresh only reconfirms their live state and comment count.
+
+### Progress after batch 10
+
+- Extracted and classified the previously unrepresented Issue #26 schedule-gate tracker and its immutable-template/closure controls.
+- Revalidated live status and comments for legacy Issues #3/#22/#26, legacy PRs #24/#25/#27/#28/#29/#30, build PRs #1/#2/#3/#21/#22 and build Issues #4–#20.
+- Confirmed that the OER inverse/replay comments are requests, not evidence responses; confirmed Round 42 owner policy approval remains distinct from open technical evidence.
+- R1 remaining work: finish the complete item-by-item INV-OLD → INV-NEW disposition, selected branch-diff review, and final duplicate/supersession/provenance/omission audit.
+- R2 remaining work: complete the remaining shared-system and E7/PR crosswalks, then perform the same final disposition and adversarial duplicate/omission audit.
+
+**R1 progress: 98% — IN PROGRESS.**  
+`███████████████████░` 98%
+
+**R2 progress: 97% — IN PROGRESS.**  
+`███████████████████░` 97%
+
+**R0 progress: 70% — IN PROGRESS.**  
+`██████████████░░░░░░` 70%
+
+**Overall inventory progress: 70% — IN PROGRESS.**  
+`██████████████░░░░░░░` 70%
+
+Progress measures source coverage and reconciliation only; it does not represent implementation completion, technical closure, level completion, Phase 2 closure or Issue #22 handset acceptance.
