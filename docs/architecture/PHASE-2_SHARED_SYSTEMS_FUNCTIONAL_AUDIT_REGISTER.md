@@ -2209,3 +2209,34 @@ Atomic Commit + operation result + both obligations; stable sender obligation id
 **Progress:** 13/16 reviewed; 0/16 passed/closed. A 4/4; B 4/4; C 4/4; D 1/4. G6 PARTIAL / OPEN; condition 4 BLOCKED. **Next: C4-D2 — Replay Determinism.**
 
 **Execution boundary:** audit/documentation only. No code, schema, API, contract freeze, tests, CI, build, APK, device, PDF or print work. Command & History remains PHASE HOLD; Phase 2.5 and Phase 3 remain unauthorized. Detailed evidence is in G6 Round 11 of the Command & History execution plan.
+
+
+## G6 Round 12 — C4-D2 Replay Determinism audit (2026-12-02)
+
+**C4-D2 — Replay Determinism: PARTIAL / NOT PASSED.** Redo must reapply the same accepted logical operation to the same canonical targets and reproduce the accepted semantic outcome; it must not mint replacement identities, reinterpret the operation against a different target/base state, or rerun a semantic choice whose accepted result must be restored.
+
+**Approved replay targets by engine:**
+- **E1:** replay recorded accepted target geometry/order/lock attributes to the same element IDs; do not accumulate pointer deltas. Group transform is all-or-nothing.
+- **E2:** replay stable paragraph/run references; split/merge reuses the original IDs and restores logical caret/selection. Exact typing coalescing boundaries remain open; stale anchors are rejected rather than guessed.
+- **E3:** replay the same accepted AST and matrix structure, node/cell identities, dimensions, values and ordering. Precision/tolerance, AST identity granularity and solver determinism/version pinning remain open.
+- **E4:** replay the same construction/constraint/dependency graph and intended solution branch. Numerical tolerances and deterministic solver/recomputation policy remain open.
+- **E5:** replay accepted formula/equation components, coefficients, direction and teacher intent. Teacher-approved balance is restored as accepted; Redo must not rerun balancing and produce a different result.
+- **E6:** resolve the same AssetId/reference and retained bytes; do not re-import or mint a replacement asset. E6 remains resource/identity owner, not semantic owner.
+- **E7:** replay the same QuestionId, parts/hierarchy, logical order, marks and image relations. Move preserves identity; copy/duplicate reuses the identities created by the accepted original operation. Numbering/totals/pagination are derived recomputations, not semantic replay payload.
+
+**Shared operation identity:** Operation ID identifies the logical operation; Candidate ID identifies an immutable admission attempt; canonical fingerprint and DocumentRevision remain distinct. Eligible retry of the unchanged operation follows the approved same-ID rules. Changed candidate/base revision requires fresh identities/admission. COMMIT_INDETERMINATE requires authoritative reconciliation; blind retry is prohibited.
+
+**Production evidence at baseline `ca6cf736925e4960113492889c98c0a2c6743a3f`:**
+- `lib/models/exam_document.dart` blob `3f187ada91b1eeca2d02df80b0d4cf0d174358be`, lines 1–45 and 200–278: ordered page/element serialization but no canonical operation/replay record, page identity or replay metadata.
+- `lib/features/editor/exam_editor_page.dart` blob `f55f7d1c619ff615b962e69986304c176eeda1c8`, lines 793–831: `_buildQuestionSegments` creates a fresh UUID for a segment each time it builds it; lines 832–950 rebuild question segments and sort by current vertical position. Re-layout is not deterministic replay of an accepted operation.
+- Same editor blob, lines 421–445 and 995–1030: element replacement and page deletion use local state and direct save; no shared replay dispatcher or operation identity is evidenced.
+- `lib/features/editor/exam_tools_page.dart` blob `3e56fffaa25c04dedee59df732564ee8d45ac073`, lines 130–225: matrix payload is row/column counts plus ordered cell text; chemistry payload is composed from current component fields; geometry shapes mutate local state. Stable node/cell/construction identity and replay payload are not evidenced in these paths.
+- G3 inverse/replay worksheet Round 21 records that 21 bounded Dart test sources contained no Undo/Redo/History/replay test reference; the only inverse references were coordinate/viewport transforms. Those sources were inspected, not executed.
+
+**Disposition:** project-owner declarations define useful replay targets but are not executable attestations or implementation proof. Unresolved parameters include E2 typing coalescing, E3 precision/solver version, E4 numerical tolerance/solver policy and cross-boundary identity mechanics. Production Command & History replay is not evidenced. D2 remains PARTIAL; no tests were authored or executed and no requirement is promoted to Present/Verified.
+
+**Minimum future PASS evidence:** repeatable Undo/Redo fixtures for E1–E5/E7 that reproduce canonical fingerprints, identities and relationships; deterministic E3/E4 solver policy or replay of accepted canonical results; E5 accepted coefficients/intent restored without rebalancing; E6 same AssetId/bytes; E7 same question/part IDs/order; stale/conflict/rejected/indeterminate cases with no partial mutation or blind retry. Record exact source revision, operation/candidate, fixture, expected/actual state and logs.
+
+**Progress:** 14/16 reviewed; 0/16 passed/closed. A 4/4; B 4/4; C 4/4; D 2/4 (D1–D2 PARTIAL). G6 PARTIAL / OPEN; condition 4 BLOCKED. **Next: C4-D3 — Derived-State Recompute.**
+
+**Execution boundary:** audit/documentation only. No code, schema, API, contract freeze, tests, CI, build, APK, device, PDF or print work. Command & History remains PHASE HOLD; Phase 2.5 and Phase 3 remain unauthorized. Detailed evidence is in the Command & History execution plan Round 12.
