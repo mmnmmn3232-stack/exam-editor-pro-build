@@ -370,3 +370,55 @@ E5 and E6 provide explicit owner-approved level allocations with clear separatio
 
 **R2B result:** completed for E5–E7 content review; R2 overall remains open pending the five shared-system review and a cross-owner taxonomy/approval reconciliation.
 
+## 15. R2C — Vertical level-placement review: five shared systems (2026-12-02)
+
+**Disposition: SUBROUND COMPLETE; vertical audit R2 remains IN PROGRESS.** This pass inspected the common shared-system level definitions, the CS-01…CS-04 requirement-level matrices, Document Core's detailed implementation-definition matrix, and the controlling technical dispositions for all five systems. The review distinguishes audit/planning closure from whether a technical level has actually been met.
+
+### 15.1 Shared-system level model recorded in §56
+
+The integrated shared-system register defines:
+
+- **L1 — Architectural foundation:** scope/non-responsibilities, accountable owners, authoritative models/interfaces/events/invariants, state ownership, dependency direction, essential failure/integrity constraints and acceptance scenarios.
+- **L2 — Complete functional specification and feasibility:** supported workflows/state transitions, cross-system integration, boundary/recovery/regression cases, evidenced dependency/parallelization, feasibility evidence where needed, requirement-to-acceptance/evidence mapping and explicit unresolved dispositions.
+- **L3 — Production acceptance and operational maturity:** implementation conformance, passing automated/integration tests, device validation, PDF inspection, physical-print validation where applicable, performance/reliability/recovery/compatibility/regression thresholds and operational limitations.
+
+The same register explicitly states that L3 is a Phase 3 implementation/verification gate and cannot be declared complete in a Phase 2 documentation audit merely because criteria are written down. The CS-01…CS-04 tables allocate individual L1/L2/L3 requirement rows and evidence expectations.
+
+### 15.2 System-by-system placement and status
+
+| System | Recorded L1/L2/L3 treatment | Current technical disposition | Vertical audit result |
+|---|---|---|---|
+| Document Core | L1 architectural admission/identity foundation; L2 complete cross-owner workflows, graph/typed payload integration, lifecycle and feasibility; L3 production conformance/evidence. Detailed Core matrix separates L1 foundation from L2 integration and labels several L3 domains proposal-only/conditional. | L1 NOT MET; L2 NOT MET; L3 NOT ASSESSABLE AS APPROVED SCOPE. C-L2-A…E are approved scope boundaries only and remain OPEN. | Level categories are coherent with the shared-system maturity model. Preserve the distinction between approved boundary/scope and unmet technical gates. |
+| Command & History | CS-01 rows: L1 command/history ownership, operation/result/error/state-transition, history identity and undo/redo/failure semantics; L2 supported mutation coverage, compound workflows, cross-system behavior, resource/history limits and save/reopen/recovery; L3 production correctness, long sequences, failure/resource pressure and device evidence. | Functional audit CLOSED at planning level; implementation PHASE HOLD; IG-01…IG-08 remain OPEN; Core prerequisite and separate owner authorization remain. | The requirement taxonomy is sensible; row-level “Unverified” is not a reopened audit, nor is audit closure proof that L1/L2/L3 implementation is met. Keep the hold as a separate execution gate. |
+| Persistence | CS-02 rows: L1 persisted model/serialization, identity/reference integrity, save/load result/error semantics, atomicity and version policy; L2 full component round-trip, recovery, lifecycle, cross-system consistency and compatibility; L3 durability/corruption/recovery/performance/storage/device evidence. | Formal audit review CLOSED for audit purposes only; production conformance NOT ESTABLISHED; executed acceptance evidence not provided/run; whole-document retention/purge policy remains undefined. | Level taxonomy is coherent; do not convert audit review closure or authored criteria into production conformance. Whole-document retention/purge is an explicit owner decision, not a Persistence semantic ownership transfer. |
+| Page Flow | CS-03 and five-round findings: L1 page model/identity/order/ownership/content association/boundaries; L2 workflows, content flow, overflow, fragmentation/continuation and consistency with preview/persistence/output; L3 pagination stability, scale and device/PDF/print fidelity. | Bounded functional audit CLOSED; L1 PARTIAL; L2 NOT MET; L3 NOT ASSESSABLE AS APPROVED SCOPE; PF-CF-01…09 remain OPEN and PF-E6 conditional/provisional. | Correctly separates architecture, complete integration specification and later production proof. Do not mistake the closed audit for any level being met. |
+| PDF & Print | CS-04 and five-round findings: L1 accepted input snapshot/output boundary, page-box/coordinate/resource/print responsibilities; L2 document-to-PDF fidelity, pagination, RTL/fonts/assets/metadata and print hand-off workflows; L3 inspected PDF artifacts, physical-print evidence, performance and regression. | Bounded functional audit CLOSED; L1 PARTIAL; L2 NOT MET; L3 NOT ASSESSABLE; NOT READY / NOT ACCEPTED technically. | Correctly separates ownership architecture, integrated output specification and independent output/print proof. No output acceptance is implied. |
+
+### 15.3 Material vertical consistency issue
+
+The shared-system level vocabulary is not identical to the engine vocabulary. Shared systems explicitly use L1 as architectural foundation, L2 as complete functional specification/feasibility and L3 as production acceptance/operational maturity. Several engines instead use L1 as a minimum integrated capability, L2 as complete current/release-one capability and L3 as engineering maturity/future readiness. The two formulations overlap in intent but are not definitionally identical: in particular, “L2” may mean a completed functional specification for a shared system but a complete functional capability set for an engine.
+
+This is a **cross-owner taxonomy ambiguity**, not a license to rewrite either side. The approved D-method was not to be assumed as globally ratified merely because some engines use its wording. Before final allocation, the project must either:
+
+1. explicitly confirm that L1/L2/L3 are intentionally domain-specific classifications and document the distinction in the final matrix; or
+2. approve one common semantic definition and map every existing requirement to it without weakening approved scope.
+
+No such harmonization is performed in this subround. The choice belongs to the project owner and must be captured as an explicit decision if it changes interpretation, level placement or execution readiness.
+
+### 15.4 R2C findings
+
+| Finding ID | Finding | Affected owner(s) | Level impact | Status | Required follow-up |
+|---|---|---|---|---|---|
+| VERT-SYS-01 | Shared-system L1/L2/L3 semantics are not definitionally identical to several engine L1/L2/L3 capability tiers. | All five systems; E1–E7 | L1/L2/L3 | CRITICAL TAXONOMY QUESTION — UNRESOLVED | Obtain explicit project-owner ruling: domain-specific levels vs one common taxonomy; then map without altering scope. |
+| VERT-DC-01 | Core L1/L2 remain NOT MET; L3 is not assessable as approved scope. Approval of C-L2-A…E is scope-boundary approval only. | Document Core | L1/L2/L3 | CORRECTLY DISTINGUISHED | Preserve current statuses; no technical closure inferred. |
+| VERT-CH-01 | Command & History's functional audit closure coexists with PHASE HOLD and open IG-01…IG-08. | Command & History | L1/L2 prerequisites and L3 proof | CORRECTLY DISTINGUISHED | Maintain Core prerequisite and separate owner authorization gate. |
+| VERT-PER-01 | Persistence audit review closure does not establish production conformance; whole-document retention/purge remains undefined. | Persistence; Project Owner | L1/L2/L3 | CORRECTLY DISTINGUISHED; OWNER DECISION OPEN | Preserve Persistence data-storage ownership; route whole-document retention/purge to Project Owner. |
+| VERT-PF-01 | Page Flow bounded audit is closed while L1 is partial, L2 unmet and L3 not assessable. | Page Flow | L1/L2/L3 | CORRECTLY DISTINGUISHED | Carry PF-CF-01…09 to their named future gates. |
+| VERT-OUT-01 | PDF & Print bounded audit is closed while L1 is partial, L2 unmet and L3 not assessable. | PDF & Print | L1/L2/L3 | CORRECTLY DISTINGUISHED | Carry stable-snapshot, matching-projection, artifact and independent output acceptance obligations forward. |
+
+### 15.5 R2C conclusion
+
+The five shared systems consistently distinguish architectural foundations, complete functional/integration specification and production proof. Their current level statuses remain separate from bounded audit closure. The unresolved issue is the **cross-domain meaning of the level labels** when shared systems and engines are combined into one Phase 2 execution plan. Until the project owner decides whether the taxonomy is intentionally domain-specific or globally common, a single undifferentiated L1/L2/L3 matrix would risk false equivalence.
+
+**R2C result:** completed for the five shared-system level records; no level or ownership changes made. R2 overall remains open pending an explicit cross-owner taxonomy ruling and detailed traceability of the remaining engine/system decisions.
+
