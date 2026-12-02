@@ -191,3 +191,15 @@ The exact PR #22 head `2d8031babb045acb15ce58fdf50975f7f4a4eba8` has no push or 
 **Progress unchanged pending a documented calculation:** R0 91% | R1 99% | R2 99% | Overall 85% — IN PROGRESS.
 
 **Next focus:** continue the remaining branch/tree/source-pin and late-decision sweep, especially implementation/experiment branches whose file-level evidence is not yet reconciled. Do not begin L1/L2/L3 allocation.
+
+
+## 10. Post-save continuity verification
+
+- Refreshed `PROJECT_HANDOFF_AND_CONTINUITY.md` through Round 46, including the 153-item / 210-source count, branch census delta, exact-head CI distinction, and next permitted workstream.
+- Updated `SRC-NEW-103` to the new handoff blob.
+
+**Handoff blob SHA:** `7ac20adc78da4a7806dd93e88752135dcb477935`  
+**Inventory blob SHA after the source-pin refresh:** `1573c15c4443c0ab2033288d75bff005d834bc61`  
+**Inventory update commit:** `ddc798f62873cf64a58a532d4bb1d6c51124f0f5`.
+
+The next session must re-fetch the live branch HEAD before any write; no fixed post-round commit is treated as permanent.
