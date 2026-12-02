@@ -1,7 +1,7 @@
 # Phase 2 — Seven-Engine Functional Audit Register
 
 **Branch:** `phase-2-engine-map`  
-**Status:** Living audit register — in progress  
+**Status:** Living audit register — current engine dispositions reconciled; E7 and shared-system audit/evidence work remain open  
 **Purpose:** Record the functional audit of E1–E7 using one consistent method. Each engine entry records responsibilities, three capability levels, completion criteria, acceptance tests, dependencies, ownership boundaries, evidence, and decisions requiring owner approval.
 
 ## 1. Governing rules
@@ -36,15 +36,15 @@ Each engine entry must contain:
 
 ## 3. Audit status summary
 
-| Engine | Audit status | Level 1 | Level 2 | Level 3 | Evidence / open items |
+| Engine | Current functional-specification / audit disposition | Level 1 | Level 2 | Level 3 | Implementation / evidence boundary |
 |---|---|---|---|---|---|
-| E1 — Page & Canvas | Preliminary production-source audit recorded in §4.8; engine audit remains OPEN | Proposed | Proposed | Proposed for Phase 3 | Basic page scene/navigation exists; production camera, selection, transform, gesture arbitration and shared commit path not evidenced; coordinate/PDF contracts and execution evidence remain open |
-| E2 — Text | Preliminary production-source audit recorded in §5.8; engine audit remains OPEN | Proposed | Proposed | Proposed for Phase 3 | Plain-text RTL editing and whole-question styles exist; canonical direction/runs, inline formatting, IME/caret acceptance, font contract and semantic PDF parity remain open |
-| E3 — Mathematics & Matrix | Preliminary production-source audit recorded in §6.8; engine audit remains OPEN | Defined | Defined | Defined for Phase 3 | Standalone TeX tool and generic render branch exist but are not integrated; typed math/matrix schema, lifecycle, constrained layout and PDF adapter remain open |
-| E4 — Geometry | Preliminary production-source audit recorded in §7.8; engine audit remains OPEN | Defined | Defined | Defined | Standalone basic-shape tool and limited renderer exist; integrated semantic 2D construction engine, constraints, measurements, robust predicates and vector output remain open |
-| E5 — Chemistry | Functional/specification audit CLOSED; preliminary production-source evidence recorded in §8.8; implementation/evidence remain OPEN | Approved | Approved | Approved | C1–C4/F1–F4 specifications and traceability closed at specification level; current editor integration and chemistry semantics remain incomplete; curriculum/device/PDF and implementation gates remain open |
-| E6 — Assets | Functional/specification audit CLOSED; production-source reconciliation recorded in §9.12; implementation/evidence remain OPEN | Approved | Approved | Approved | Approved ID-based lifecycle is not implemented in production; app remains path-based; registry, managed image import, lifecycle, retention and restore-integrity gates remain open |
-| E7 — Exam & Question | Detailed functional audit consolidated in §15; production-source evidence and engine audit remain OPEN | Proposed | Proposed | Proposed | Generic elements/question fragments exist; approved typed question model, mixed content, media composition, marks/numbering and cross-engine integration remain open |
+| E1 — Page & Canvas | Owner-reviewed and approved baseline; preserve as ready. No E1 specification edits or re-audit are part of this status correction. | Approved baseline | Approved baseline | Approved Phase 3 baseline | Production integration, remaining source gaps, executable tests and Android/PDF/print acceptance remain separate implementation/evidence work. |
+| E2 — Text | Owner-reviewed and approved baseline; preserve as ready. No E2 specification edits or re-audit are part of this status correction. | Approved baseline | Approved baseline | Approved Phase 3 baseline | Production integration, rich-text/RTL details, executable tests and Android/PDF acceptance remain separate implementation/evidence work. |
+| E3 — Mathematics & Matrix | Owner-reviewed and approved three-level specification baseline; preserve as ready. Technology decisions such as CAS remain deferred to the designated evaluation gate. | Approved baseline | Approved baseline | Approved Phase 3 baseline | Integrated authoring, typed models, matrix behavior, renderer/output integration and execution evidence remain open implementation/evidence work. |
+| E4 — Geometry | Owner-reviewed and approved three-level specification baseline; preserve as ready. | Approved baseline | Approved baseline | Approved Phase 3 baseline | Integrated dynamic 2D construction, constraints, measurements, robust predicates, vector output and execution evidence remain open implementation/evidence work. |
+| E5 — Chemistry | Functional/specification audit CLOSED (2026-11-30); implementation and evidence remain OPEN. | Approved | Approved | Approved | C1–C4/F1–F4 specification and traceability closure is not implementation closure; curriculum, integration, device/PDF/print and execution gates remain open. |
+| E6 — Assets | Functional/specification audit CLOSED (2026-11-30); implementation and evidence remain OPEN. | Approved | Approved | Approved | ID-based lifecycle specification is approved; production remains path-based in the inspected source, so registry, managed import, migration, retention and restore-integrity work remain open. |
+| E7 — Exam & Question | Detailed functional audit OPEN. Owner-approved product requirements are recorded in §13; final L1/L2/L3 allocation and remaining detailed decisions are not yet approved. | Proposed | Proposed | Proposed | Typed production model, mixed-content/media lifecycle, marks/numbering, integration and execution/device/PDF evidence remain open. |
 
 ### Shared-system audit track (separate from the seven engines)
 
@@ -3622,6 +3622,7 @@ The detailed E7 audit adds E7-CORE-T01…T08 for: mark persistence on creation; 
 | E5 status and historical reconciliation | Corrected the stale E5 section status to CLOSED — specification audit only; marked conflicting §§8.1–8.9 material historical/non-controlling without deleting it; corrected curriculum and E6 transition wording so it authorizes only Phase 2 audit/planning, not implementation or Phase 2.5/Phase 3; recorded the reconciliation in §8.14.11. |
 | E5 renderer PoC CI evidence | Recorded the successful bounded Phase 2 renderer PoC run 46346332442 at commit `122e35df7ee2601ebffe4bdb41799e4f5be2b345`: 20 renderer corpus tests passed, isolated dependencies resolved, Android scaffold generated, 63.4 MB release APK built, and artifact `15344701061` uploaded with its SHA-256 digest. Closed only the PoC APK build/upload sub-gate for that run. Explicitly retained production renderer selection, physical-device/RTL/performance/offline/PDF/print verification, main-app integration, production-engine acceptance, and curriculum coverage as open; no Phase 3 start or production adoption implied. |
 | E6 functional audit | Reconciled the owner-approved 2026-11-19 ID-based asset lifecycle decision, the 2026-11-28 current-source audit, the prior in-memory registry PoC and its exact historical CI evidence; added E6 ownership, invariants, cross-engine boundaries, lifecycle flow, proposed L1/L2/L3 capability boundaries, acceptance tests, dependencies, open decisions and closure gates. Recorded the user's 2026-11-30 authorization to audit E6 and corrected current transition status while preserving earlier hold entries as historical snapshots. Proposed levels remain pending owner approval; no implementation or test pass is claimed. |
+| Current seven-engine status reconciliation — 2026-12-02 | Corrected the current summary to reflect the later owner-reviewed/approved and ready E1–E4 specification baselines without editing or reopening their detailed sections; preserved E5 and E6 as CLOSED at functional/specification-audit level only; retained E7 as OPEN with product requirements approved but final level allocation unresolved. Explicitly separated specification disposition from implementation and execution/acceptance evidence, and marked the 2026-11-30 §38 snapshot historical/superseded for current status. No implementation, tests, CI, build or runtime acceptance is claimed. |
 
 #### 8.14.11 Current-status and phase-boundary reconciliation — 2026-11-30
 
@@ -5409,7 +5410,9 @@ Document Core remains OPEN until its production mutation paths, stable identity/
 
 ---
 
-# 38. Three-Level Roadmap — Completed Audit vs Unknowns (2026-11-30)
+# 38. Three-Level Roadmap — Historical checkpoint: Completed Audit vs Unknowns (2026-11-30)
+
+**Status note (2026-12-02):** This is a dated historical checkpoint. Its E1–E4 proposed/open labels and E5/E6/E7 snapshots are superseded for current engine disposition by §54. Preserve this section as historical audit evidence; do not use its earlier E1–E4 labels to reopen their approved specifications. The production-source findings and evidence limitations recorded here remain historical observations, not claims of implementation completion.
 
 **Purpose:** Replace a simple status snapshot with an explicit distinction between (a) work completed at specification/audit level, (b) production behavior evidenced by source inspection, and (c) unknowns or evidence that remain open. This is a roadmap assessment only. It does not approve new contracts, implementation, test execution, CI, schema migration or a change in Phase 2 scope.
 
@@ -7527,3 +7530,40 @@ The matrix is acceptable when:
 **Implementation boundary:** documentation, contract design and justified architecture tests may be completed in Phase 2. Deferred product functionality remains assigned to its existing phase or a separate owner-approved plan. No production feature implementation is authorized by this standard alone.
 
 **Final rule:** build the extension foundations now where the known requirements justify them; implement the extensions only when their approved roadmap stage arrives. The objective is to avoid a foundational engine rebuild, not to prohibit all future internal refactoring.
+
+
+---
+
+# 54. Current seven-engine functional-audit status reconciliation — 2026-12-02
+
+**Purpose:** Establish one current, owner-aligned status view after the subsequent E1–E4 reviews and approvals and the specification-audit closures of E5 and E6. This section controls the current functional-specification/audit status wherever older dated snapshots in this register conflict with it.
+
+## 54.1 Current disposition
+
+| Engine | Current specification / functional-audit state | Approval boundary | What remains open |
+|---|---|---|---|
+| E1 — Page & Canvas | **READY — owner-reviewed and approved baseline** | Preserve the accepted three-level specification. This reconciliation does not edit, redesign or reopen E1. | Production implementation/integration and the separately required test, Android, PDF and print evidence. |
+| E2 — Text | **READY — owner-reviewed and approved baseline** | Preserve the accepted three-level specification. This reconciliation does not edit, redesign or reopen E2. | Production implementation/integration and the separately required text/RTL, Android, PDF and print evidence. |
+| E3 — Mathematics & Matrix | **READY — owner-reviewed and approved three-level baseline** | Preserve the accepted scope and level boundaries. CAS/library selection remains deferred to technology evaluation; this status update does not select a technology. | Integrated production authoring/model lifecycle, matrix behavior, renderer/output integration and the separately required execution/device/PDF evidence. |
+| E4 — Geometry | **READY — owner-reviewed and approved three-level baseline** | Preserve the accepted scope, exclusions and level boundaries. | Integrated production geometry behavior and the separately required test, Android, PDF and print evidence. |
+| E5 — Chemistry | **CLOSED — functional/specification audit (2026-11-30)** | The controlling closure and traceability record remains §8.14.9, read with §8.0 and the subsequent reconciliation entries. | Implementation, curriculum coverage, technology evaluation, executable tests, CI, Android/device, PDF/print and production acceptance. |
+| E6 — Assets | **CLOSED — functional/specification audit (2026-11-30)** | The owner-approved L1/L2/L3 specification and closure record remain in §9.11 and its closure/traceability entries. | Production AssetId registry/lifecycle, path-based migration, managed import, retention/deletion, backup/restore integrity, executable tests and runtime acceptance. |
+| E7 — Exam & Question | **OPEN — detailed functional audit** | Owner-approved product requirements in §13 remain binding within their stated scope. The proposed L1/L2/L3 allocation in §15 is not promoted to approved status by this entry. | Final level allocation and remaining detailed decisions; typed production model, ordered mixed content and media relations, grade/numbering lifecycle, cross-engine contracts and evidence. |
+
+## 54.2 Required distinction: specification status is not implementation status
+
+1. **E1–E4:** “READY” means their reviewed specification baselines and three-level definitions are to be treated as accepted and preserved. It does not mean their production implementations or runtime acceptance are complete.
+2. **E5–E6:** “CLOSED” means only that their functional/specification audits are closed. It does not close implementation, test execution, CI, curriculum/device/output or release-acceptance gates.
+3. **E7:** remains the only engine whose detailed functional audit and final level allocation remain open. Its already owner-approved product requirements are not to be treated as unapproved merely because the audit remains open.
+4. Across all seven engines, source inspection, authored test definitions, executed tests, CI verification and user-facing acceptance remain distinct evidence classes under §16. No historical CI result or PoC is promoted into current production acceptance by this status reconciliation.
+
+## 54.3 Preservation and supersession rules
+
+- This section supersedes earlier **current-status labels** that described E1–E4 as preliminary, proposed or awaiting owner approval, including the dated roadmap snapshot in §38 and the initial status row in §3 before this update.
+- The detailed E1–E4 sections and their accepted scope, levels, criteria, dependencies and decisions are preserved without rewriting them in this update. Their older OPEN/proposed wording is historical status text, not authority to reopen or alter the approved baselines.
+- E5 and E6 closure records remain controlling; no E5/E6 scope or level is reopened.
+- E7 remains open; no level allocation is silently approved.
+- The five shared systems remain a separate mandatory audit track. Their status is not inferred from the engine statuses, and this entry does not close or reclassify any shared system.
+- This is a documentation/status reconciliation only. It does not authorize production implementation, schema migration, dependency adoption, test authoring/execution, CI, APK builds or runtime/device/PDF/print acceptance.
+
+**Current engine-level conclusion:** E1–E4 are READY and preserved; E5–E6 are CLOSED at functional/specification-audit level; E7 remains OPEN. Implementation and acceptance evidence remain separate gates for every engine.
