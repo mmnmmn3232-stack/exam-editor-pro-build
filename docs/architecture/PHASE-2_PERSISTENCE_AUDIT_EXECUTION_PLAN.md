@@ -846,3 +846,21 @@ The repository-wide filename scan also found no additional active files named fo
 **Platform-source limitation:** Android/iOS native persistence sources were not established as part of this pass. A requested optional iOS manifest path was absent (404); that is recorded as a missing path, not interpreted as an empty platform source tree. Native platform source inventory remains unverified unless a later bounded tree inspection establishes its exact contents.
 
 **G0 status remains IN PROGRESS.** This section records dependency declarations and historical reference evidence only. No migration, schema, serialization, backup, restore, or runtime behavior was analyzed.
+
+
+### 13.13 Native platform directory check — bounded negative result
+
+A recursive repository tree check was performed at branch commit `084f243c4e16584290e06bc380cfe350ce86a9f5`. The response was not truncated. No tracked blob paths were present under any of these platform roots:
+
+- `android/`
+- `ios/`
+- `linux/`
+- `macos/`
+- `windows/`
+- `web/`
+
+This resolves the earlier uncertainty about whether the current branch contains tracked native platform source files in those conventional roots: none were present in the inspected tree. It does not establish that no platform-generated or externally configured persistence exists outside the repository, nor does it authorize environment/runtime inspection.
+
+The previous §13.12 note about the absent iOS manifest is superseded by this broader bounded tree result: the iOS root itself has no tracked blob paths in this branch tree.
+
+**G0 status remains IN PROGRESS.** Platform-root absence is now recorded as a verified repository-tree fact, not as an assumption.
