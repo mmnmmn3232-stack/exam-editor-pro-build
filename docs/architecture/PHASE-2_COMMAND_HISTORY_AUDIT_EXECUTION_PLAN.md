@@ -3560,3 +3560,57 @@ Parallel/derived consumers:
 **Next bounded audit action:** produce the G5 acceptance/dependency closure crosswalk: map every G5-CH-01…08 to exact DC/CH/PERS/PF/OUT criteria, Bundle A/B/C obligations, engine declaration state and evidence IDs; classify each as design settled, contract incomplete, source gap evidenced, owner response missing, or later verification only. Then decide whether G5 can close as execution-planning-sufficient with explicit carry-forward blockers, or whether an unresolved owner decision still prevents audit closure.
 
 No code, schema, API, migration, tests, CI, build, APK, device, PDF or print work was performed or authorized.
+
+
+## G5 Round 3 — acceptance/dependency closure crosswalk and audit disposition (2026-12-02)
+
+**Purpose:** Complete the G5 audit trail by mapping each integration edge to its controlling implementation-definition criteria, approved Bundle A/B/C obligations, accountable owners, known source/evidence status, and later acceptance proof. This is a planning/audit closure decision only.
+
+### 1. G5 acceptance/dependency crosswalk
+
+| Edge | Exact controlling criteria | Bundle / approved decision linkage | Accountable owners | Audit finding / carry-forward classification | Required later acceptance evidence |
+|---|---|---|---|---|---|
+| G5-CH-01 Core admission | DC-ADM-001; DAC-01 canonical snapshot/fingerprint; DAC-03 applicability manifest; DC-PLAN-01…03; CH-PLAN-01 | Bundle A; approved exact-candidate identity/receipt principles; DAC-03 policy | Document Core; E1–E7 validator owners; Command & History/producer integration | **DESIGN SETTLED; CONTRACT INCOMPLETE.** Sole Core authority is settled. Validator declarations, exact candidate/receipt contract, manifest/version governance and commit-time enforcement remain implementation contracts. No additional project-owner policy decision is required by this audit. | Candidate fingerprint and receipt binding; owner-validator applicability/version conformance; reject producer-forged N/A, changed/stale candidate and replay; prove every canonical producer route passes admission. |
+| G5-CH-02 Persistence commit | PERS-PLAN-01, PERS-PLAN-02, PERS-PLAN-04; DAC-02 revision/CAS; CH-PLAN-01; DC-PLAN-04…08 | Bundle A; approved Operation/Candidate identity, retry, conflict and indeterminate-result rules | Persistence; Document Core; Command & History | **DESIGN/POLICY SETTLED; TECHNICAL CONTRACT AND SOURCE GAP EVIDENCED.** Raw replacement save does not prove receipt verification, CAS, authoritative operation outcome or recovery. Schema/API choices remain later implementation decisions, not unresolved G5 owner policy. | Atomic receipt/CAS/write; durable Operation ID lookup; restart/process-interruption recovery; no blind retry; definitive committed/not-committed/indeterminate outcomes; duplicate-side-effect prevention. |
+| G5-CH-03 History publication | CH-PLAN-02; CH-PLAN-03; PERS-PLAN-01/04; approved Bundle B Round 42 and Round 50 interruption matrix | Bundle B; approved dual durable delivery, stable IDs, dedup, ack, ordering and recovery rules | Command & History; Persistence; History receiver/session owner | **OWNER POLICY SETTLED; MECHANISM/FEASIBILITY EVIDENCE DEFERRED.** Existing source audit found no durable outbox/inbox or cursor/ack mechanism. This is a known implementation gap, not a missing policy decision. | Atomic creation of separate result/history obligations with commit; dedup; durable ack; ordered revision acceptance; crash/restart recovery; no cursor advance before confirmed commit and required publication barrier. |
+| G5-CH-04 E1–E7 inverse/replay | CH-PLAN-02/03; seven-engine register §§4–9/15; G3 inverse/replay worksheet; approved engine semantic rounds | Bundle C; project-owner-approved E1–E7 semantic rules, including E6 Round 33 and E7 Round 34 | Each semantic engine owner E1–E7; Command & History; Core; Persistence; E6 for bytes only | **SEMANTIC POLICY SETTLED; ENGINE-SPECIFIC CONTRACT/OWNER ATTESTATION AND RUNTIME EVIDENCE DEFERRED.** Recorded actual delegate declaration intake is 0/7; do not confuse owner-approved project policy with delegate attestation. | Per-engine operation-family declaration; stable identity; semantic inverse/replay; derived-state recomputation; compound cross-engine atomicity and cursor stability; unavailable/stale participant rejection. |
+| G5-CH-05 Page Flow | PF-PLAN-01…04; CH-PLAN-01/02; Core page identity/order; E1 geometry; E7 semantic order | Bundle A admission/commit dependency; Bundle C where compound engine state participates | Page Flow; E1; Document Core; E2–E7 measurement/semantic owners; Command & History | **OWNERSHIP SETTLED; L2 CONTRACT INCOMPLETE.** No unresolved project-owner policy question identified. General typed measurement, fragmentation, invalidation, revision binding and recovery remain future contracts. Existing source evidence is question-only/partial. | Deterministic mixed-content measurement/pagination; legal break/continuation; stable semantic identity; no loss/duplication; cancel/no mutation; stale result rejection; reflow/undo/redo consistency. |
+| G5-CH-06 E6 assets | PERS-PLAN-03/04; CH-PLAN-03; DC-PLAN-06/07; E6 functional register; approved E6 Round 33; DAC-05 | Bundle C C1–C6 and approved proof matrix; DAC-05 stage/verify/promote/compensate | E6; Persistence; Command & History; consuming E1–E7 engine; Core | **OWNER POLICY SETTLED; CROSS-STORE TECHNICAL PROTOCOL AND SOURCE GAP EVIDENCED.** Stable AssetId, same-byte restoration and history reachability rules are approved. Reference accounting, staging state machine, compensation/recovery, purge authority and byte-integrity proof remain future technical contracts. | AssetId/byte integrity; shared-reference accounting; stage/promote/finalize/compensate interruption matrix; same-ID restore; no premature purge; DB/filesystem recovery; semantic relation restored by consumer engine. |
+| G5-CH-07 PDF & Print | OUT-PLAN-01…05; PF-PLAN-01…04; G4 CH-L2-20/21/22 read-only/output snapshot obligations | Bundle A stable accepted candidate/revision; no Bundle B publication or document mutation by output | PDF & Print; Page Flow; Core; engine render-projection owners | **READ-ONLY BOUNDARY SETTLED; OUTPUT CONTRACT/QUALITY EVIDENCE DEFERRED.** No unresolved mutation-authority decision. Snapshot consistency, mixed page boxes, semantic/vector fidelity, Arabic/font/asset output and physical acceptance remain later acceptance obligations. | Latest in-memory snapshot including unsaved edits; consistent revision/layout; no implicit save/history change; preview/export parity; text/vector/font/asset fidelity; visual corpus and separately authorized physical print. |
+| G5-CH-08 Import/restore | CH-PLAN-03; PERS-PLAN-02/03/04; DC-PLAN-01…08; DAC-05/07; G4 CH-L2-12/13 and CH-L2-16…19 | Bundle A Core/Persistence commit; Bundle C E6 asset lifecycle; DAC-07 independent per-candidate batch outcome policy | Import producer; Document Core; Persistence; E6; Command & History; legacy mapping owner | **BATCH/RESTORE POLICY SETTLED; PRODUCER/RECOVERY CONTRACT AND SOURCE GAP EVIDENCED.** Single-document restore is atomic; multi-document batch is independently committed with explicit partial outcomes. No further owner-policy choice is required to close this audit. | No-bypass producer inventory; preflight and authentic legacy fixtures; per-candidate result/count reconciliation; duplicate/conflict/version handling; idempotent resume; failure injection around asset and document commit; single-document prior-state preservation. |
+
+### 2. Bundle and dependency closure
+
+- **Bundle A (G3-01/-03/-05):** owner policy settled. G5-CH-01 and G5-CH-02 carry forward exact receipt/admission, CAS/commit, Operation ID outcome lookup and indeterminate reconciliation as implementation/verification obligations.
+- **Bundle B (G3-02):** owner policy and interruption matrix settled. G5-CH-03 carries forward durable dual-delivery mechanism, receiver dedup/ack and cursor recovery proof.
+- **Bundle C (G3-04):** owner policy and evidence package settled. G5-CH-04 and G5-CH-06 carry forward engine inverse/replay, AssetId/reference integrity, cross-store compensation and compound atomicity proof.
+- **Page Flow and PDF & Print:** PF-PLAN-01…04 and OUT-PLAN-01…05 are fully assigned planning criteria. Their remaining detail is implementation-contract/acceptance work, not a newly discovered owner-policy blocker.
+- **Import/restore:** CH-PLAN-03, PERS-PLAN-02/03/04 and DAC-05/07 assign the remaining producer, asset and recovery obligations.
+
+### 3. G5 exit-condition adjudication
+
+G5's purpose is cross-system integration/dependency and bounded feasibility audit, not proof that the target architecture is already implemented. The exit test is therefore whether every integration edge has: (1) a controlling authority/owner boundary; (2) an explicit dependency and upstream prerequisite; (3) a source/evidence status that does not overclaim; (4) every unresolved policy decision either settled or explicitly identified as a genuine owner decision; (5) a named accountable owner; and (6) a later acceptance/evidence obligation with a clear trigger.
+
+**Adjudication: all eight edges satisfy the audit-planning exit test.** No unresolved project-owner policy decision remains that prevents G5 audit closure. The remaining gaps are explicitly classified as technical contract completion, implementation, delegate attestation where applicable, or later verification. They are retained as carry-forward obligations under their existing controlling plans and Bundles A/B/C; they are not silently marked complete.
+
+### 4. Formal G5 audit disposition
+
+**G5 — CLOSED FOR PHASE 2 AUDIT / CROSS-SYSTEM INTEGRATION MAP COMPLETE (2026-12-02).**
+
+This closure means:
+- all eight integration edges are reconciled and assigned;
+- owner authority and dependency boundaries are consistent;
+- settled owner policies are preserved without reopening them;
+- source gaps and missing technical proof are explicitly carried forward;
+- future acceptance evidence and activation triggers are mapped.
+
+This closure does **not** mean:
+- technical feasibility has been demonstrated end-to-end;
+- Core/Persistence/Command & History/Page Flow/PDF & Print/E6 integrations are implemented;
+- E1–E7 delegate declarations have been received;
+- any requirement is Present/Verified;
+- tests, CI, builds, APK, device, PDF or print acceptance have passed.
+
+**Next gate:** G6 — closure review, not implementation. G6 must apply the formal closure conditions against the completed G4 and G5 audit records and confirm that all carry-forward obligations remain visible, owned and correctly classified. No Phase 2.5 or Phase 3 work is initiated by this transition.
+
+**Execution hold:** unchanged. No code, schema, API, migration, tests, CI, build, APK, device, PDF or print work was performed or authorized.
