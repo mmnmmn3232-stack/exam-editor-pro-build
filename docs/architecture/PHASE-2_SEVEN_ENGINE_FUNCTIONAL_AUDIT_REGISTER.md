@@ -3495,7 +3495,7 @@ For each test ID, the future evidence ledger must record: requirement row(s), te
 
 # 10. E7 — Exam & Question Engine
 
-**Audit status:** DRAFT — detailed functional audit written; the product requirements in §13 are owner-approved. The E7 level allocation and specification-audit closure remain OPEN.
+**Audit status:** CLOSED — functional/specification audit (2026-12-02), by explicit owner decision recorded in §55. The detailed audit and owner-approved product requirements are preserved; implementation and execution/acceptance evidence remain separate open gates.
 
 The detailed E7 functional audit is consolidated in §15 of this register.
 
@@ -3623,6 +3623,7 @@ The detailed E7 audit adds E7-CORE-T01…T08 for: mark persistence on creation; 
 | E5 renderer PoC CI evidence | Recorded the successful bounded Phase 2 renderer PoC run 46346332442 at commit `122e35df7ee2601ebffe4bdb41799e4f5be2b345`: 20 renderer corpus tests passed, isolated dependencies resolved, Android scaffold generated, 63.4 MB release APK built, and artifact `15344701061` uploaded with its SHA-256 digest. Closed only the PoC APK build/upload sub-gate for that run. Explicitly retained production renderer selection, physical-device/RTL/performance/offline/PDF/print verification, main-app integration, production-engine acceptance, and curriculum coverage as open; no Phase 3 start or production adoption implied. |
 | E6 functional audit | Reconciled the owner-approved 2026-11-19 ID-based asset lifecycle decision, the 2026-11-28 current-source audit, the prior in-memory registry PoC and its exact historical CI evidence; added E6 ownership, invariants, cross-engine boundaries, lifecycle flow, proposed L1/L2/L3 capability boundaries, acceptance tests, dependencies, open decisions and closure gates. Recorded the user's 2026-11-30 authorization to audit E6 and corrected current transition status while preserving earlier hold entries as historical snapshots. Proposed levels remain pending owner approval; no implementation or test pass is claimed. |
 | Current seven-engine status reconciliation — 2026-12-02 | Corrected the current summary to reflect the later owner-reviewed/approved and ready E1–E4 specification baselines without editing or reopening their detailed sections; preserved E5 and E6 as CLOSED at functional/specification-audit level only; retained E7 as OPEN with product requirements approved but final level allocation unresolved. Explicitly separated specification disposition from implementation and execution/acceptance evidence, and marked the 2026-11-30 §38 snapshot historical/superseded for current status. No implementation, tests, CI, build or runtime acceptance is claimed. |
+| E7 functional/specification audit closure — 2026-12-02 | Recorded the owner's explicit declaration that E7 is closed. Updated the current summary, §10, §15.11 and §54, while preserving the detailed E7 audit, approved product requirements and historical closure checklist. Closure is limited to the functional/specification audit; production implementation, executable tests, CI, integration and Android/device/PDF/print/release acceptance remain separate open gates. No implementation or test pass is claimed. |
 
 #### 8.14.11 Current-status and phase-boundary reconciliation — 2026-11-30
 
@@ -5189,7 +5190,7 @@ The audit deliberately leaves these unresolved:
 
 ## 15.11. Proposed audit disposition and closure gate
 
-**Current disposition: DRAFT / OPEN.** This is not an owner-approved E7 level allocation and not an audit closure.
+**Historical disposition at the time of drafting: DRAFT / OPEN. Superseded by the explicit owner closure recorded in §55 on 2026-12-02.** The original closure checklist is retained as historical audit material and does not represent a current OPEN status.
 
 E7 functional/specification audit may close only when:
 1. Responsibilities and exclusions are approved and consistent with E1–E6 and shared authorities.
@@ -7548,7 +7549,7 @@ The matrix is acceptable when:
 | E4 — Geometry | **READY — owner-reviewed and approved three-level baseline** | Preserve the accepted scope, exclusions and level boundaries. | Integrated production geometry behavior and the separately required test, Android, PDF and print evidence. |
 | E5 — Chemistry | **CLOSED — functional/specification audit (2026-11-30)** | The controlling closure and traceability record remains §8.14.9, read with §8.0 and the subsequent reconciliation entries. | Implementation, curriculum coverage, technology evaluation, executable tests, CI, Android/device, PDF/print and production acceptance. |
 | E6 — Assets | **CLOSED — functional/specification audit (2026-11-30)** | The owner-approved L1/L2/L3 specification and closure record remain in §9.11 and its closure/traceability entries. | Production AssetId registry/lifecycle, path-based migration, managed import, retention/deletion, backup/restore integrity, executable tests and runtime acceptance. |
-| E7 — Exam & Question | **OPEN — detailed functional audit** | Owner-approved product requirements in §13 remain binding within their stated scope. The proposed L1/L2/L3 allocation in §15 is not promoted to approved status by this entry. | Final level allocation and remaining detailed decisions; typed production model, ordered mixed content and media relations, grade/numbering lifecycle, cross-engine contracts and evidence. |
+| E7 — Exam & Question | **CLOSED — functional/specification audit (2026-12-02)** | Closure is established by the explicit owner decision in §55. Existing approved requirements and detailed audit decisions remain preserved; no scope is silently expanded. | Production implementation, executable tests, CI, integration and user-facing Android/device/PDF/print acceptance remain separate open gates. |
 
 ## 54.2 Required distinction: specification status is not implementation status
 
@@ -7562,8 +7563,41 @@ The matrix is acceptable when:
 - This section supersedes earlier **current-status labels** that described E1–E4 as preliminary, proposed or awaiting owner approval, including the dated roadmap snapshot in §38 and the initial status row in §3 before this update.
 - The detailed E1–E4 sections and their accepted scope, levels, criteria, dependencies and decisions are preserved without rewriting them in this update. Their older OPEN/proposed wording is historical status text, not authority to reopen or alter the approved baselines.
 - E5 and E6 closure records remain controlling; no E5/E6 scope or level is reopened.
-- E7 remains open; no level allocation is silently approved.
+- E7 functional/specification audit is closed by explicit owner decision (§55); implementation and acceptance remain separate gates.
 - The five shared systems remain a separate mandatory audit track. Their status is not inferred from the engine statuses, and this entry does not close or reclassify any shared system.
 - This is a documentation/status reconciliation only. It does not authorize production implementation, schema migration, dependency adoption, test authoring/execution, CI, APK builds or runtime/device/PDF/print acceptance.
 
-**Current engine-level conclusion:** E1–E4 are READY and preserved; E5–E6 are CLOSED at functional/specification-audit level; E7 remains OPEN. Implementation and acceptance evidence remain separate gates for every engine.
+**Current engine-level conclusion:** E1–E4 are READY and preserved; E5–E7 are CLOSED at functional/specification-audit level. Implementation and acceptance evidence remain separate gates for every engine.
+
+
+---
+
+# 55. Owner-declared E7 functional/specification audit closure — 2026-12-02
+
+**Owner decision: CLOSED.** The owner explicitly confirmed that the E7 — Exam & Question Engine functional audit is closed. This section records that decision as the controlling current disposition and supersedes earlier OPEN/DRAFT audit-status wording in §§3, 10 and 15.11 and the earlier E7 status in §54.
+
+## 55.1 Closure scope
+
+- E7's **functional/specification audit is CLOSED** as of 2026-12-02.
+- Preserve the detailed E7 audit material in §15 and the owner-approved product requirements in §13. This status correction does not delete, rewrite or reopen those decisions.
+- Preserve E7's scope and ownership boundaries as recorded. No additional feature, schema, dependency, implementation sequence or technology decision is introduced by this closure entry.
+- Earlier OPEN/DRAFT wording in §10 and §15.11 is historical and superseded for current audit status.
+
+## 55.2 Separate implementation and evidence gates
+
+Closing the functional/specification audit does **not** claim or imply that:
+- E7 production implementation or cross-engine integration is complete;
+- executable tests have been authored or executed, or that CI has passed;
+- Android/device behavior, PDF/print fidelity or release acceptance has been verified;
+- any unrecorded technical choice, schema migration or production implementation is authorized.
+
+Those matters remain governed by their respective implementation, verification and owner-authorization gates. Evidence must continue to be recorded using the classifications in §16.
+
+## 55.3 Current engine audit disposition
+
+- E1–E4: READY; preserve their accepted specification baselines.
+- E5–E7: functional/specification audits CLOSED.
+- Implementation and production acceptance remain separate from functional/specification audit closure for all engines.
+- The five shared systems remain a separate mandatory audit track and are not closed by this decision.
+
+**Authority:** Explicit owner decision, 2026-12-02. Documentation/status reconciliation only; no code, schema, test, CI, build or runtime behavior was changed.
