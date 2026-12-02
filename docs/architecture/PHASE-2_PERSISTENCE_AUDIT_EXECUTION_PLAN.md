@@ -2649,3 +2649,107 @@ This clarification changes status interpretation only. It does not change P-fami
 **Next permitted round:** Round 5 — review completeness across P-01–P-09, reconcile shared-system dependencies and ownership, check evidence/decision/blocker registers, and decide whether the G3 closure criteria can be met. This is an audit review only; it does not authorize implementation or closure by assumption.
 
 **Change boundary:** Documentation-only update. No application source, database, schema, assets, tests, CI, builds, APKs, or device operations were changed or executed.
+
+
+---
+
+## G3 Round 5 — P-01–P-09 coverage, dependency and formal closure review (2026-12-02)
+
+**Administrative status:** CLOSED — REVIEW COMPLETED.  
+**Code baseline:** 26c8d605cc15e6157d83a03accb048e71d78f4b5.  
+**Documentation branch:** phase-2-engine-map.  
+**Review scope:** Consolidate Rounds 1–4, apply the nine G3 formal closure criteria in §6, reconcile ownership/dependencies against the approved G2 closure and integration ledger, and record bounded unknowns. Read-only documentation/source review only. No tests, CI, builds, APKs, runtime experiments, device operations, or implementation changes were performed.
+
+### 1. P-01–P-09 consolidated assessment and accountable ownership
+
+| ID | Round result | Accountable ownership / boundary | Round-5 disposition |
+|---|---|---|---|
+| P-01 Accepted Candidate | NOT DEMONSTRATED — MATERIAL GAP | Document Core owns admission and exact-candidate acceptance; Persistence owns enforcement at durable commit; producers/orchestrators must use the approved route | Assessed; no production admission/receipt enforcement evidenced |
+| P-02 Revision & CAS | NOT DEMONSTRATED — MATERIAL GAP | Persistence owns durable Revision and expected-revision/CAS; Core supplies the accepted candidate/base context | Assessed; approved design exists, production Revision/CAS not evidenced |
+| P-03 Atomic Commit | PARTIAL — END-TO-END COMMIT NOT DEMONSTRATED | Persistence owns database transaction/durability; E6 owns asset staging and lifecycle; Core owns acceptance; coordinating systems own operation sequencing | Assessed; SQLite write exists, cross-store atomicity/compensation not evidenced |
+| P-04 Commit Outcome | NOT DEMONSTRATED — MATERIAL GAP | Persistence owns durable outcome and reconciliation; Command & History owns operation result/history publication and cursor | Assessed; no authoritative typed outcome or indeterminate reconciliation evidenced |
+| P-05 Idempotency | NOT DEMONSTRATED — MATERIAL GAP | Persistence owns durable duplicate-commit protection; producer/orchestrator owns stable operation context; Core/DIR policy governs identity and restore conflict; E6 owns asset duplicate effects | Assessed; same-ID replacement and repeated asset side effects remain |
+| P-06 Serialization Integrity | PARTIAL — CANONICAL INTEGRITY NOT DEMONSTRATED | Document Core owns canonical admitted document representation; E1–E7 own semantic payloads; Persistence stores the exact accepted snapshot | Assessed; selected round-trips exist, canonical exact-snapshot proof absent |
+| P-07 Recovery | NOT DEMONSTRATED — MATERIAL GAP | Persistence owns database and commit recovery; E6 owns asset recovery/compensation; Command & History owns operation/history reconciliation | Assessed; no application-level interrupted-operation recovery demonstrated |
+| P-08 Asset Consistency | NOT DEMONSTRATED — MATERIAL GAP | E6 owns AssetId, bytes, metadata, references and asset lifecycle; Core owns document-side reference integrity/admission; Persistence owns durable document state | Assessed; path-based distributed asset handling lacks demonstrated consistency/recovery |
+| P-09 Delete & Lifecycle | NOT DEMONSTRATED — MATERIAL GAP | Persistence owns durable document-row operations; Core/E7 own semantic document/question integrity; E6 owns asset retention/purge; Command & History protects reachable history; Project Owner decides product policy where no approved policy exists | Assessed; no end-to-end document lifecycle workflow evidenced |
+
+**Ownership conclusion:** No critical ownership contradiction or ownerless technical responsibility was found in the approved G2 closure and the cross-system records reviewed. Several responsibilities are joint hand-offs, not shared authority: Core accepts; Persistence commits; E6 manages assets; Command & History coordinates operation/history lifecycle. The current production gaps remain assigned to these owners and do not justify transferring one system's authority to another.
+
+**Unresolved policy boundary:** The reviewed approved sources do not establish a general retention duration or purge policy for whole exam documents. The E6 30-calendar-day Deleted/trash policy applies to E6-managed assets and must not be extended to exam documents by inference. Any whole-document retention/purge policy remains a Project Owner decision before it can become an implementation obligation. This is recorded as an explicit undefined policy item, not as a hidden Persistence requirement.
+
+### 2. Ten G3 failure-scenario coverage reconciliation
+
+| # | Required scenario from §5 G3 | Families | Assessment/evidence disposition |
+|---|---|---|---|
+| 1 | Failure before a transaction begins | P-03, P-04, P-07 | Covered by save/error-path and recovery assessment; no complete recovery outcome evidenced |
+| 2 | Failure during a write | P-03, P-04, P-07 | Covered by database and multi-step import/restore source review; cross-store recovery remains a material gap |
+| 3 | Successful write with lost success acknowledgement | P-04, P-05 | Covered by outcome/retry assessment; authoritative reconciliation not evidenced |
+| 4 | Re-submission of an operation already applied | P-04, P-05 | Covered by same-ID save, backup restore and legacy import review; operation-level deduplication not evidenced |
+| 5 | Attempt to save an old Revision | P-02, P-03 | Covered by model/schema/write-path inspection; no production Revision/CAS guard evidenced |
+| 6 | Two concurrent save attempts | P-02, P-03 | Covered by write-path and save-queue inspection; no durable expected-revision/concurrency guard evidenced |
+| 7 | Interruption while saving a document with assets | P-03, P-07, P-08 | Covered by PDF/backup/embedded-project asset-before-document paths; no journal/compensation/startup reconciliation evidenced |
+| 8 | Asset write succeeds but document write fails | P-03, P-07, P-08 | Covered by backup/PDF import sequence; no reference-aware compensation evidenced |
+| 9 | Document write succeeds but acknowledgement to coordinator fails | P-04, P-05 | Covered at the Persistence/Command & History boundary; production durable result and publication reconciliation not evidenced |
+| 10 | Backup restoration fails after partial restore | P-03, P-05, P-07, P-08, P-09 | Covered by backup restore path, asset writes, sequential document saves and identity conflict review; safe resume/rollback and explicit conflict choice not evidenced |
+
+**Scenario conclusion:** All ten scenarios explicitly listed by the governing G3 plan have a recorded family mapping, observed-source assessment, and evidence limitation. No scenario is silently marked passed merely because a relevant method or test source exists. No runtime failure is claimed to have been reproduced.
+
+### 3. Cross-system dependency and authority reconciliation
+
+| Dependency | Authority boundary confirmed | Current implementation/evidence status |
+|---|---|---|
+| Document Core ↔ Persistence | Core admission; Persistence exact durable commit, Revision/CAS and reconciliation | Material production gaps remain (P-01–P-04, P-06) |
+| Persistence ↔ Command & History | Persistence durable result/revision; Command & History operation/history publication, acknowledgement and cursor | Design/ownership boundary recorded; production durable hand-off/recovery not evidenced (P-04, P-05, P-07) |
+| Persistence ↔ E6 Assets | E6 bytes/AssetId/reference/lifecycle; Persistence document durability; Core document reference admission | Cross-store stage/commit/finalize/compensate/recovery not evidenced (P-03, P-07, P-08, P-09) |
+| Persistence ↔ E1 | E1 owns page/canvas interaction and visual semantics; Persistence stores accepted canonical state | No direct E1-to-database authority is intended; canonical page-state integration remains dependent on Core/Page Flow boundaries |
+| Persistence ↔ E2–E5 | Each engine owns its semantic payload; Core validates/adopts; Persistence stores the accepted snapshot | No direct engine-to-database write route was found in the bounded production Dart inventory; payload completeness/version proof remains with the relevant owners |
+| Persistence ↔ E7 | E7 owns question/part identity, ordering, grades and exam semantics; Core owns document graph acceptance | Existing model does not demonstrate the full approved semantic graph; persistence round-trip remains partial (P-06) |
+| Persistence ↔ Page Flow | Persistence stores accepted page/order state; Page Flow owns pagination/reflow and derived layout | Page identity/order and revision-bound derived-state boundary are recorded in the integration ledger; implementation integration remains unverified |
+| Persistence ↔ PDF & Print | Output consumes a selected accepted snapshot/revision; output failure must not mutate source | PDF embedded-project and asset paths are inspected; selected accepted-revision binding and complete resource consistency remain unverified |
+
+**Dependency conclusion:** The critical dependency map exists in the approved ownership closure and shared-system integration ledger. Its edges distinguish intended ownership from observed production integration. The ledger's open interfaces and acceptance evidence remain future implementation/verification obligations; they are not represented as existing production capabilities.
+
+### 4. Formal G3 closure-criteria assessment
+
+The nine criteria are taken from §6 of this approved Persistence plan. “PASS” below means the audit has sufficiently characterized the subject and its gaps for this gate; it does not mean the implementation passed conformance.
+
+| # | Formal criterion | Round-5 result | Basis |
+|---|---|---|---|
+| 1 | Reference baseline and evidence sources completely identified | PASS — bounded | Fixed code baseline is explicit; G0 inventory and source/test inventories are recorded. Platform/native source, dependency internals and external runtime state are explicitly outside the inspected evidence boundary. |
+| 2 | Storage, read, delete and restore routes covered | PASS | G1 route reconciliation covers all twelve route families; absent delete/copy/recovery routes are explicitly bounded, not assumed to exist. |
+| 3 | Ownership and authority boundaries defined without overlap | PASS | G2 closure and Round-5 crosswalk preserve Core, Persistence, E6, Command & History, engine, Page Flow and output ownership. No critical ownership contradiction remains in the reviewed records. |
+| 4 | Save, Revision and failure-outcome obligations characterized | PASS — implementation gaps remain | P-01–P-05 and P-07 assessed against approved DC-ADM-001/DAC-DC-001 and source; production enforcement/reconciliation gaps and owners are explicit. |
+| 5 | Serialization, upgrade and compatibility boundaries characterized | PASS — partial evidence recorded | P-06 and the G4 inventory distinguish database schemaVersion, document schemaVersion and approved canonicalization version; selected round-trip coverage and missing canonical/full-graph proof are explicit. |
+| 6 | Asset integrity, restore and deletion obligations documented | PASS — implementation gaps remain | P-03/P-07/P-08/P-09 and E6 ownership/policy are reconciled; byte/reference consistency and cross-store recovery gaps are explicit. |
+| 7 | Critical dependencies with other systems documented | PASS | Core, Command & History, E6, E1–E7, Page Flow and PDF & Print edges are cross-referenced to the approved integration ledger, with implementation evidence distinguished. |
+| 8 | Every critical gap tied to an existing obligation, or recorded as undefined with an owner; no new contract authored | PASS | P-01–P-09 findings are mapped to approved authority and owners. The unresolved whole-document retention/purge policy is explicitly marked undefined and assigned to Project Owner decision; no policy is inferred. |
+| 9 | Decision, evidence, dependency and limitation registers complete | PASS — within stated scope | Round 1 authority/evidence register, Rounds 2–4 source findings, G2 ownership closure, integration ledger, test-source limitations and platform/runtime boundaries are reconciled here. |
+
+**Closure interpretation:** The formal criteria require the audit to characterize obligations, evidence, differences, owners, dependencies and limitations. They do not require this audit to repair the implementation or to execute tests that are expressly prohibited by the current authorization. A material implementation gap can remain open after the audit closes when it is assessed, traceable, assigned and carried forward. An unassessed or critically ownerless gap would prevent closure; none was identified within the declared evidence boundary.
+
+### 5. Evidence limitations retained after closure
+
+The following remain explicitly unverified and are not upgraded to PASS/Present/Verified implementation status:
+
+- No tests were executed; authored test sources establish only the assertions they contain.
+- No CI, build, APK, runtime, crash/power-loss, device, PDF artifact, or physical-print verification was performed.
+- Native/platform behavior, dependency-internal behavior, external filesystem state and prior installed-app data were not inspected.
+- Static source inspection cannot prove actual runtime transaction outcomes, plugin recovery behavior, filesystem durability, concurrency behavior or crash consistency.
+- The bounded approved-source inventory does not claim to reconstruct every historical conversation or every repository revision; it uses the current controlling records and records the bounded search result.
+
+These limitations do not invalidate the audit disposition because they are identified evidence boundaries and remain mandatory carry-forward proof for the appropriate implementation/integration/acceptance stages. They must not be used to claim production conformance.
+
+### 6. Final G3 disposition
+
+**ROUND 5: CLOSED — REVIEW COMPLETED.**  
+**G3: CLOSED — EXISTING OBLIGATIONS & FAILURE-SEMANTICS AUDIT ONLY.**  
+**P-01–P-09: ALL ASSESSED; MATERIAL IMPLEMENTATION GAPS REMAIN OPEN.**  
+**Production conformance: NOT ESTABLISHED.**  
+**No implementation, API/schema freeze, migration, tests, CI, build, APK, device, PDF or print work is authorized by this closure.**
+
+This closes the Persistence G3 audit gate at its defined audit scope. It does not close the Persistence system, satisfy L1/L2 implementation maturity, close Document Core, or authorize design/implementation. The broader Phase 2 shared-system audit set and explicit project-owner transition approval remain separate controls.
+
+**Next permitted action:** Stop the Persistence G3 audit. Carry P-01–P-09 gaps into the consolidated shared-system implementation-priority roadmap only after the required remaining shared-system audits and owner review. Do not start implementation from this closure.
+
+**Change boundary:** Documentation-only. No application source, database, schema, assets, tests, CI, builds, APKs, device operations, or runtime state were changed or executed.
