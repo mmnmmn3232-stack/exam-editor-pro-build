@@ -198,3 +198,118 @@ This round reused the latest controlling documents and recorded source findings.
 Documentation-only architecture reconciliation. No contracts, APIs, schemas, OERs, issues, tasks, implementation order, code, tests, CI, builds, APKs, migrations, database/user-data operations, runtime/device checks, PDF generation/inspection, printer dialogs or physical printing were created, executed or authorized.
 
 **Progress: 1/3 reconciliation rounds = 33%.**
+
+
+## 12. Round 2 — integrated dependency-edge adjudication (2026-12-02)
+
+### 12.1 Adjudication rule
+
+Each relationship is classified separately along four axes:
+1. **Semantic/data owner** — authority over meaning and canonical source.
+2. **Coordinator/decision authority** — authority to orchestrate a lifecycle or accept a whole-document candidate.
+3. **Consumer** — may read/measure/project/derive, without acquiring write or semantic authority.
+4. **Evidence maturity** — architectural placement can be settled while exact interface, implementation and runtime behavior remain open.
+
+A directed dependency is not automatically a direct call. A mediated edge must not be implemented as an unauthorized bypass. A derived projection does not become canonical merely because another system consumes it.
+
+### 12.2 Reconciled dependency matrix
+
+| Edge / lifecycle | Correct direction and classification | Owner / authority boundary | Prerequisite, conditionality and status |
+|---|---|---|---|
+| Engine mutation intent → Command & History | E1–E7 → Command & History; intent/lifecycle input | Each engine owns domain meaning and inverse/replay semantics; Command & History coordinates logical operation | Applies to canonical user-intended mutations. Camera, selection, caret/IME composition, previews and unaccepted suggestions remain transient. Owner declarations/evidence remain open. |
+| Engine domain validation + candidate → Document Core | E1–E7 → Core; domain evidence and typed candidate contribution | Engine validates its domain; Core validates document-wide structure, identity and reference integrity and alone admits/rejects the complete candidate | Core's final decision is singular. An engine PASS is not document admission. Exact applicability/evidence binding remains open. |
+| Command & History → Document Core | Command & History → Core; operation context and immutable candidate hand-off | Command & History coordinates; Core decides admission | No Command & History bypass around Core. Operation ID, Candidate ID and content fingerprint are distinct; changed candidate requires fresh candidate identity/admission. Principle approved; enforcement unproven. |
+| Document Core → Persistence | Core-admitted exact immutable candidate + admission evidence → Persistence | Core owns admission; Persistence independently verifies the required binding and owns durable commit/revision | Persistence cannot accept a different/stale candidate or infer admission. CAS/commit outcome/reconciliation proof remains open. |
+| Persistence → Command & History | Persistence commit outcome/revision + durable publication obligation → Command & History | Persistence owns durable outcome; Command & History owns History semantics/publication | Commit success remains success if History publication is pending. Durable intent, independent delivery, idempotency and restart recovery are owner-approved policy but technically open. |
+| E6 ↔ Command & History | Conditional asset operation/staging/reference lifecycle ↔ coordinator | E6 owns AssetId, bytes, metadata and asset lifecycle; Command & History coordinates compound logical operation/history | Applies only to asset-affecting operations. History reachability protects bytes; exact cross-resource recovery remains open. |
+| E6 ↔ Persistence | Conditional cross-store asset catalog/metadata/bytes edge | E6 owns asset domain and bytes; Persistence owns document DB transaction/revision; Command & History coordinates end-to-end consistency; Core gates document reference admission | No ownership merger. Stage/verify/finalize/compensation and crash recovery remain open. E6 participation is conditional on assets. |
+| Accepted document snapshot → Page Flow | Core-authorized accepted snapshot (or explicitly selected stable accepted candidate) → Page Flow; mediated read/consume edge | Core owns canonical document/page identity and acceptance; Page Flow derives pagination/layout | Do not imply direct Persistence-to-Page-Flow access or a Page Flow writer. Durable revision is one possible snapshot identity, not mandatory for preview/output. |
+| E7 + E2 + E1 → Page Flow | E7 semantic flow rules, E2 text shaping/measurement, E1 page geometry/constraints → Page Flow; principal coordinated inputs | E7 owns question identity/group/order/continuity; E2 owns text shaping/measurement; E1 owns page frame/bounds/placement; Page Flow coordinates | This is the settled Page Flow ownership split (Engine Map Review 15). Page Flow cannot rewrite source semantics, text measurements or canonical page geometry. |
+| E3/E4/E5 → Page Flow | Conditional content-extent/constraint inputs when their hosted content affects pagination; exact mediation/interface not established | E3/E4/E5 retain math/geometry/chemistry semantics; Page Flow only consumes needed layout constraints | Do not infer one universal direct edge for all content. Typed measurement and split/atomicity policies remain open. |
+| E6 → Page Flow | Conditional resource-dimension/availability input, preferably mediated through the owning page/content projection unless owner review establishes otherwise | E6 owns bytes/metadata; E7 owns semantic asset relationship; E1 owns page placement | PF-E6 remains PROVISIONAL. No guessed dimensions or silent missing/corrupt asset behavior. Do not freeze a direct edge. |
+| Page Flow → consumer / Document Core | Page Flow → output/layout consumers as a derived projection; to Core only when a user action changes canonical document state and requires admission | Page Flow owns orchestration/derived layout, not semantic identity or final acceptance; Core accepts any changed canonical candidate | Automatic reflow/cache does not itself become a document mutation. Explicit user-accepted page breaks/placements may be canonical E1/Core data. Fragment identity remains derived and maps back to E7 IDs. |
+| Core-accepted snapshot + matching Page Flow + E1–E7 projections + E6 resources → PDF & Print | Inputs converge on PDF & Print; accepted candidate may be unsaved but stable | Core acceptance is the admission prerequisite; E1–E7 own semantic projections; Page Flow owns derived pagination; E6 owns asset bytes; PDF & Print owns composition/output | Snapshot must be one stable exact candidate and all projections must match it. Viewport/screenshots are excluded as canonical source. Output may proceed before Persistence durable save under approved policy. |
+| Persistence → PDF & Print | Optional durable revision association for an output based on saved state; not a universal prerequisite | Persistence attests durable revision only; it does not authorize document admission or select semantic meaning | If output is requested from a saved revision, bind it. If output is from current Core-accepted candidate, do not block solely because no durable revision exists. SYS-PERS-OUT's earlier “snapshot unresolved” wording is superseded by approved Persistence §30 policy. |
+| PDF & Print → platform print/share adapter | Composed artifact/output request → platform adapter; execution outcome returns to user/output lifecycle | PDF & Print owns artifact and output policy; platform adapter owns platform capability/dispatch outcome | PDF creation success is not proof of printer dispatch or physical print. Physical evidence remains separate and not assessed here. |
+| Backup/restore/import → E1–E7/E6 → Core → Persistence | Workflow transforms source into candidate; domain owners validate; E6 validates assets; Core accepts complete candidate; Persistence commits accepted result | Workflow/importer owns decoding/mapping only; domain owners retain semantics; Core alone admits; Persistence alone commits | Restore/import cannot bypass admission or directly make reconstructed state canonical. Cross-store asset recovery remains open. |
+
+### 12.3 Dependency graph — authoritative conceptual direction
+
+```text
+Canonical mutation:
+E1–E7 intent/domain validation
+          ↓
+Command & History (logical operation coordination)
+          ↓
+Document Core (whole-candidate admission)
+          ↓
+Persistence (exact admitted candidate commit / DocumentRevision)
+          ↓
+Command & History (durable result + History publication/recovery)
+
+Conditional asset side path:
+E6 (AssetId / bytes / metadata / stage)
+   ↔ Command & History (compound operation coordination)
+   ↔ Persistence (durable document/resource consistency)
+   ↑ Document Core gates document-reference admission
+
+Layout and output:
+Core-accepted stable snapshot
+   + E7 question semantics
+   + E2 text measurement
+   + E1 page constraints
+   + conditional E3/E4/E5 extents and E6 resources
+          ↓
+       Page Flow (derived pagination / fragmentation / reflow)
+          ↓
+PDF & Print composition ← matching E1–E7 projections + E6 managed resources
+          ↓
+PDF artifact / platform print-share dispatch
+```
+
+The diagram expresses dependency and authority direction, not synchronous call order or an approved transaction algorithm. Asset side effects are coordinated across owners; they do not form an alternate document-admission route.
+
+### 12.4 Material edge corrections against the older integration ledger
+
+The earlier edge ledger remains the historical detailed inventory. Its generic rows require the following controlling interpretation:
+
+1. **SYS-PERS-OUT:** no longer “snapshot choice unresolved.” The approved owner policy permits a stable Core-accepted candidate before durable save. Persistence revision binding is conditional on exporting a saved revision, not a mandatory export prerequisite.
+2. **SYS-CORE-PF:** not a Core-owned Page Flow command path. Core supplies accepted canonical identity/state; Page Flow consumes it and produces derived layout. A derived result returns to Core admission only if it is converted into a canonical document mutation.
+3. **SYS-CH-PF:** not established as an unconditional direct interface. Command & History coordinates user-committed logical page operations; Page Flow preview/reflow is derived and transient until an explicit canonical change is proposed. Direct protocol remains unverified.
+4. **PF-E6:** remains conditional/provisional. Asset dimension/availability may be mediated; no direct edge is approved.
+5. **PF-E3/PF-E4/PF-E5:** content extent may be required conditionally, but the settled principal Page Flow ownership split is E7/E2/E1. Do not infer universal direct adapters or split rules from the fact that those engines can appear in questions.
+6. **PF-E1:** E1 owns canonical page-space geometry and placement; Page Flow coordinates derived page assignment/fragmentation. A bidirectional table label must not imply Page Flow can rewrite E1's canonical geometry.
+7. **PDF & Print input:** replace “known accepted document revision” as a universal prerequisite with “one stable Core-accepted candidate/snapshot.” A durable DocumentRevision is attached when the chosen snapshot is already committed; otherwise the accepted candidate identity governs.
+8. **Engine → Persistence:** E1/E2/E3/E4/E5/E7 remain mediated through Core-admitted candidate; no direct engine database edge.
+9. **Transaction Consistency:** Command & History owns coordination, not all mechanisms or domain responsibilities. E6, Persistence and Core retain their asset, storage and admission authorities.
+
+These are reconciliations of already-approved policy and Review Entry 15 ownership decisions. They do not approve new interfaces or implementation.
+
+### 12.5 Conditionality, parallelism and non-parallelizable gates
+
+**Conditional edges:** E6 edges apply only where assets are referenced or modified; E3/E4/E5 layout inputs apply only to content that affects pagination; PF-E6 remains unresolved; durable Persistence revision is optional for output from an accepted unsaved candidate.
+
+**Work that is architecturally separable:** E1–E7 can prepare domain validation/projection/measurement evidence within their own ownership; E6 can establish asset integrity evidence; PDF & Print can establish output policy/fidelity requirements; Page Flow can establish derived layout requirements. These are parallel evidence lanes, not permission to freeze independent contracts.
+
+**Gates that cannot be bypassed or reordered semantically:**
+- No canonical mutation becomes accepted without Document Core.
+- No durable document state is committed without the exact Core-admitted candidate binding.
+- History publication/recovery follows the Persistence durable outcome and cannot re-run the mutation.
+- No Page Flow result may overwrite engine semantics or E1 canonical page geometry.
+- No output may consume a rejected, cancelled, stale or moving candidate; it must bind to one stable Core-accepted snapshot and matching projections.
+- Asset references cannot be treated as durable/valid until E6 integrity and Core reference admission are satisfied under the applicable operation policy.
+
+This is dependency ordering, not a project implementation schedule.
+
+### 12.6 Round 2 adjudication
+
+- Principal authority/data directions: **RECONCILED**.
+- Conditional versus mandatory edges: **CLASSIFIED**.
+- Mediated versus direct edges: **CLASSIFIED**.
+- Historical ledger conflicts with later owner decisions: **RESOLVED BY CONTROLLING INTERPRETATION**.
+- Unverified interface and runtime behavior: **RETAINED OPEN**, not promoted to confirmed.
+- Ownerless critical dependency: **NONE IDENTIFIED** in the reviewed architecture; technical obligations remain assigned to named owners.
+- New standalone system/engine required: **NO**.
+- New owner decision, contract, OER, API/schema freeze, implementation or verification: **NONE**.
+
+**Round 2: COMPLETE.**
