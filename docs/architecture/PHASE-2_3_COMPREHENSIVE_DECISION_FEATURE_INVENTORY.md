@@ -3053,3 +3053,59 @@ The following state was checked directly against current repository metadata on 
 `████████████████░░░░` 82%
 
 Progress measures source coverage and reconciliation only; it does not represent implementation completion, technical closure, level completion, Phase 2 closure or Issue #22 handset acceptance.
+
+
+## 13.45 R1/R2 — Duplicate-row normalization and provenance preservation; batch 29 (2026-12-02)
+
+### A. Canonical-row normalization completed
+
+The three duplicate/partial-duplicate candidates from batch 28 have now been normalized in the canonical inventory table without deleting or renumbering any record:
+
+| Canonical record | Duplicate pointer | Applied change |
+|---|---|---|
+| INV-NEW-008 | INV-NEW-115 | INV-NEW-008 remains the sole Bundle B policy record. Its source cell now explicitly identifies INV-NEW-115 as a duplicate approval/status provenance pointer. INV-NEW-115 now states that it carries Round 42 approval provenance only and is not a second policy. |
+| INV-NEW-014 | INV-NEW-085 | INV-NEW-014 remains the sole E4 Release-One dynamic 2D scope record and now explicitly records the E4 geometric-meaning / E1 page-canvas-placement boundary. INV-NEW-085 now remains only as a duplicate/refinement source pointer, preserving the detailed E4 source trace and the non-operational 3D boundary remains in the canonical scope. |
+| INV-NEW-015 | INV-NEW-063 | INV-NEW-015 remains the sole E5 current product-scope record. INV-NEW-063 now preserves the same product identity, Grades 1–9 scope and text-authoring fallback as a duplicate scope/provenance pointer, not an independent capability. |
+
+### B. Preservation and authority checks
+
+- All three duplicate pointers retain their original inventory IDs and source lineage; no row was deleted.
+- Bundle B approval provenance remains linked to the actual owner comments on Issues #19 and #20. Issue #19 remains technically open; Issue #20's owner-policy decision is resolved while technical reconciliation remains open.
+- E4 scope remains controlled by Unified Register §7.1–7.2; the 3D pre-launch restriction remains explicit and is not weakened by the duplicate-pointer treatment.
+- E5 scope remains controlled by Unified Register §8.0-A/C and the current C1–C4/F1–F4 redesign. Historical C1–C6 proposals remain superseded and are not reactivated.
+- The source inventory and reverse-crosswalk tables are unchanged in identity and still preserve the prior-to-current lineage.
+
+### C. Verification
+
+The updated live file was fetched again from `phase-2-engine-map`. Verified:
+- INV-NEW-008 identifies INV-NEW-115 as duplicate provenance only.
+- INV-NEW-014 identifies INV-NEW-085 as duplicate/refinement only and records E4/E1 ownership separation.
+- INV-NEW-063 explicitly points to INV-NEW-015 as duplicate scope only.
+- INV-NEW-085 and INV-NEW-115 carry explicit duplicate-of dispositions.
+- No source or inventory IDs were removed or renumbered.
+
+**Batch 29 Commit:** `c6f1673ea945677ea4c2c01bea2d07d09d664400`  
+**Verified inventory blob:** `481885c7cf028e678171bbd4efe09a4a35cde373`
+
+### D. Remaining work
+
+1. Run a second semantic scan after normalization and inspect medium-similarity candidates plus every cross-reference to INV-NEW-063/085/115.
+2. Confirm no other duplicate policy or product-scope records remain hidden behind different terminology.
+3. Complete source-reference census and disposition verification across both repositories and all inventoried legacy branches.
+4. Complete chronology/adversarial review for conflicts, supersession and owner approval state.
+5. Finish live PR/Issue/CI refresh, including exact-head runs and any new owner comments or artifacts.
+6. Keep L1/L2/L3 distribution blocked until the inventory is fully reconciled.
+
+**R1 progress: 99% — IN PROGRESS.**  
+`███████████████████░` 99%
+
+**R2 progress: 99% — IN PROGRESS.**  
+`███████████████████░` 99%
+
+**R0 progress: 84% — IN PROGRESS.**  
+`████████████████░░░░` 84%
+
+**Overall inventory progress: 83% — IN PROGRESS.**  
+`████████████████░░░░` 83%
+
+Progress measures source coverage and reconciliation only; it does not represent implementation completion, technical closure, level completion, Phase 2 closure or Issue #22 handset acceptance.
