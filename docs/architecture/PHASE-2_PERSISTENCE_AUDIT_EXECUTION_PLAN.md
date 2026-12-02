@@ -951,3 +951,164 @@ The G0 exit criterion in §5 is source identification and baseline binding, or e
 **G0 exit assessment: PASS — inventory gate only.** This closes the baseline/source-inventory gate; it does not assert that Persistence behavior is correct, complete, compliant, or architecturally sound.
 
 **G0 closure does not start G1 automatically.** G1 Storage Route Discovery is the next separate gate and requires an explicit continuation decision. No route tracing, behavior analysis, tests, builds, CI, database operations, device tests, API/schema design, contract construction, implementation, or migration work is authorized by this G0 closure.
+
+
+## 14. G1 execution record — Round 1: primary document and import/export routes
+
+**Gate:** G1 — IN PROGRESS.  
+**Code baseline:** `26c8d605cc15e6157d83a03accb048e71d78f4b5` (unchanged from G0).  
+**Method:** static source and call-chain inspection only. No tests, builds, CI, database operations, or device activity were performed.  
+**Boundary:** this round records the routes visible in the named baseline sources. It does not judge atomicity, recovery correctness, integrity, or compliance; those belong to later gates. No API, schema, contract, or target behavior is proposed.
+
+### 14.1 Revision-bound sources inspected in this round
+
+| Source | Blob SHA | Role in observed route |
+|---|---|---|
+| `lib/data/exam_database.dart` | `5f30513263c4ba2f590436e06f084b65e43f0e5c` | SQLite access: open, save, list, delete |
+| `lib/models/exam_document.dart` | `3c66573780d71ad7ac8b9b61fceddb81a7534cd1` | Document map/JSON serialization and reconstruction |
+| `lib/features/exams/exam_home_page.dart` | `e175fc5f509b62f0be48d6c944d03f4b05e84544` | Create, list/reload, open, legacy-import entry |
+| `lib/features/editor/exam_editor_page.dart` | `fa121a1df84291e5c92ce5b176aa2c25bf3540f5` | In-memory editing, save, page operations, PDF import |
+| `lib/data/backup_service.dart` | `304d595c89871e8f42ba301863e8a103be9b3a55` | Backup export/import |
+| `lib/features/settings/settings_page.dart` | `e7b9c8ad07aca7045b009dd5b84506fa5c0da209` | Backup UI entry points and user-facing outcomes |
+| `lib/data/legacy_import_service.dart` | `aff4d54e89d826a980d6fb562aacc8a5ca6cdde9` | Legacy database/preferences import |
+| `lib/data/exam_pdf_export_service.dart` | `2070f34d6647238741094df9eb55190e0f90d0bc` | Portable PDF project payload and embedded asset reads |
+| `lib/features/editor/exam_management_pages.dart` | `095fdc0d866dede7a8504f99395851847ead6b85` | Question management callbacks and page-settings UI |
+
+### 14.2 Route traces
+
+#### R-01 — Create a new exam
+
+- **Entry:** `ExamHomePage._create()`.
+- **Candidate construction:** creates an `ExamDocument` with a new UUID, default title/subject, and current timestamp.
+- **Write path:** awaits `ExamDatabase.instance.save(doc)` before opening `ExamEditorPage(document: doc)`.
+- **Durable write point:** `ExamDatabase.save()` obtains the SQLite database and calls `db.insert('exams', document.toMap(), conflictAlgorithm: ConflictAlgorithm.replace)`.
+- **Reconstruction:** `ExamDocument.toMap()` stores metadata columns and JSON containing pages and sheet settings.
+- **Core / Command & History:** neither is called in this observed path.
+- **Observed limitation:** the initial record is written before the editor route opens; the create handler has no local catch around that initial save.
+
+#### R-02 — List and open an existing exam
+
+- **Entry:** `ExamHomePage.initState()` → `_reload()`.
+- **Read path:** `ExamDatabase.all()` queries all rows ordered by `created_at DESC`, then maps each row through `ExamDocument.fromMap`.
+- **Open path:** `_open(doc)` passes the already-loaded object to `ExamEditorPage(document: doc)`; the editor initializes its controllers, pages, and sheet settings from that object.
+- **Refresh:** after the editor route returns, the home page calls `_reload()` again.
+- **Core / Command & History:** no call is visible in this route.
+- **Not established in this round:** concurrent external modification handling or stale-object reconciliation.
+
+#### R-03 — Edit and save an exam
+
+- **Candidate construction:** `ExamEditorPage._document()` constructs a fresh `ExamDocument` using the original widget document's ID, creation timestamp, and schema version, together with the current title, subject, pages, and sheet settings held by the editor.
+- **Entry points:** explicit Save button, metadata focus loss, and multiple editing operations call `_save()`; page/question edits also trigger quiet saves.
+- **Write path:** `_save()` awaits `ExamDatabase.instance.save(_document())`.
+- **Write semantics visible at the database boundary:** SQLite insert with `ConflictAlgorithm.replace`; the same ID replaces the existing row.
+- **Save coordination visible in the editor:** if a save is already in progress, `_saveQueued` is set; after the active save finishes, a queued save is attempted again.
+- **Success/failure surface:** non-quiet successful saves display a confirmation; caught save errors clear the saving flag and display an error message.
+- **Core / Command & History:** no admission or command-history call is visible in the inspected editor route.
+
+#### R-04 — Delete an exam
+
+- **Data-layer operation:** `ExamDatabase.delete(String id)` issues `db.delete('exams', where: 'id = ?', whereArgs: [id])`.
+- **Caller status:** the inspected home/editor/settings and management sources expose no call to this method. The home list UI shown in the baseline opens an exam; it does not expose an exam-delete action.
+- **G1 disposition:** the database deletion primitive is present, but an application-level delete route, its confirmation/entry point, and related asset cleanup are **not established** by the inspected call chain. Keep this as an explicit route gap; do not infer that deletion is implemented end-to-end.
+
+#### R-05 — Duplicate / copy an exam
+
+- No duplicate/copy entry point or call chain was identified in the inspected home, editor, management, database, or model sources.
+- **G1 disposition:** no material duplicate route established yet. Broader repository-wide call-site confirmation remains part of G1.
+
+#### R-06 — Page operations
+
+- **Add page:** `ExamEditorPage._addPage()` appends an empty `ExamPage` (maximum three pages), marks the editor dirty, and calls `_save(quiet: true)`.
+- **Delete page:** `_deleteCurrentPage()` prevents deleting the final remaining page, removes the selected page, adjusts the selected index, then awaits a quiet save.
+- **Question deletion:** the management page invokes the editor callback; the editor removes all segments matching the logical question group and triggers a save.
+- **Question edit/reflow:** `_edit()` rebuilds logical question groups and page element lists, then awaits a quiet save.
+- **Page reorder:** no page-reorder action was identified in the inspected editor UI or callbacks.
+- **Durable write point:** all these editor operations converge on R-03's `_save()` → `ExamDatabase.save()` path.
+- **Core / Command & History:** no such calls are visible in these paths.
+
+#### R-07 — Legacy import
+
+- **Entry:** `ExamHomePage._importLegacy()` → `LegacyImportService.pickAndImport()`.
+- **Inputs:** selected legacy `.db` and XML preferences files; the service requires a database and `saveX.xml`, with `save.xml` optional.
+- **Temporary source:** selected database bytes are written to a temporary file, opened read-only, and queried for the legacy `Tuall` table and rows.
+- **Candidate construction:** legacy rows and preference keys are converted into current `ExamDocument` / `ExamPage` / `ExamElement` objects. Imported document IDs use `legacy-<legacyId>`.
+- **Write path:** each converted document is passed to `ExamDatabase.instance.save(document)` within the row loop.
+- **Cleanup visible:** the legacy database is closed and the temporary database file is deleted in `finally`.
+- **Result:** imported document/question/skipped-document counts are returned to the home page.
+- **Core / Command & History:** no call is visible in the importer.
+- **Not established:** preservation or import of legacy external image/font/logo assets; the inspected conversion builds question elements from text and side labels.
+
+#### R-08 — Backup export
+
+- **Entry:** Settings UI `_export()` → `BackupService.exportBackup()`.
+- **Source read:** `ExamDatabase.instance.all()` loads all current documents.
+- **Portable payload:** each document's `toMap()` is copied; image and PDF-background element paths are read from the filesystem and replaced in the backup JSON with base64 markers. A present logo file is similarly embedded.
+- **Output:** a version-1 JSON payload is written under the app documents directory at `ProfessionalExamEditor/Backups`, then shared through `Share.shareXFiles`.
+- **Visible failure behavior:** missing image/PDF-background assets cause a `FileSystemException`; Settings catches and displays the error. A missing logo file does not take the same explicit throw path in the inspected code.
+- **Persistence boundary:** backup export reads document rows and referenced asset files; it does not write document rows.
+
+#### R-09 — Backup import / restore
+
+- **Entry:** Settings UI asks for confirmation, then calls `BackupService.importBackup()`.
+- **Input validation visible:** selected JSON is decoded and checked for the expected format marker, version 1, and a documents list.
+- **Asset restoration:** directories for general images, imported-PDF page images, and branding are created. Encoded asset markers are decoded and written to those directories; document paths are rewritten to the restored file paths.
+- **Document write:** each restored map is reconstructed with `ExamDocument.fromMap` and saved through `ExamDatabase.instance.save()`; same-ID rows are replaced by the database conflict mode.
+- **Result:** the service returns the number of imported documents; cancellation returns null.
+- **Observed route shape:** asset writes occur before the corresponding document save, and documents are processed sequentially. This records ordering only; failure atomicity and partial-restore consequences are deferred to G3.
+- **Core / Command & History:** no call is visible in the inspected restore path.
+
+#### R-10 — Asset paths and file ownership
+
+- **Custom logo:** editor copies the selected image into `ProfessionalExamEditor/Branding`; its path is stored in `ExamSheetSettings.logoPath`, then the containing document is saved through R-03.
+- **PDF import assets:** original PDF is copied into `ProfessionalExamEditor/ImportedPdf/Originals`; rendered/masked page images are written under `ImportedPdf/PageImages`; page elements store those image paths.
+- **Embedded PDF project restore:** embedded image/PDF-background assets are written under `ProfessionalExamEditor/RestoredAssets/<uuid>`; restored logo is also written there, and paths are substituted into the reconstructed document before the editor saves it.
+- **Backup:** asset bytes are embedded into backup JSON and restored into the separate Images, ImportedPdf/PageImages, and Branding folders.
+- **Observed limitation:** the document model stores file paths for these assets, while the database row stores the document map/JSON; the inspected routes do not show a central asset registry or a document-delete cleanup caller.
+- **Not established:** all possible image insertion paths and all non-editor consumers of these asset directories.
+
+#### R-11 — PDF project import/export
+
+- **Export:** `ExamEditorPage._exportPdf()` captures page images, then calls `ExamPdfExportService.export(document: _document(), pageImages: ..., outputDirectory: ...)`.
+- **Project payload:** export service serializes the editor document map and embeds an `exam_editor_project.json` attachment with a map of referenced asset paths to base64 bytes when those files exist.
+- **Output:** generated PDF is written under the editor's Exports directory. The export service does not write the PDF artifact or export metadata into `ExamDatabase`.
+- **Import:** `_importPdf()` copies the chosen original PDF into the app-owned Originals directory. If the PDF contains the editor project attachment, it reconstructs the document and assets; otherwise it extracts text and stores rendered page backgrounds as image files.
+- **Persistence:** after updating the editor's in-memory pages/title/subject/settings, the route calls `_save(quiet: true)`, which saves the current editor document ID. The embedded source document ID is not adopted by `_document()`, which uses `widget.document.id`.
+- **G1 boundary:** PDF import/export is an adjacent file/project route feeding or reading the document persistence path; the PDF file itself is not shown as a row in the exams table.
+
+#### R-12 — Recovery after interruption or failure
+
+- The inspected sources show error reporting and limited temporary-file cleanup in the legacy importer, but no distinct startup recovery/reconciliation route, pending-write journal, or document/asset recovery entry point was identified in this round.
+- **G1 disposition:** recovery route remains **Unverified / not located within the inspected sources**. Do not infer that no recovery behavior exists elsewhere until the remaining repository call-site and platform/configuration search is completed.
+
+### 14.3 Existing test evidence linked to the routes — not executed
+
+| Test source | Blob SHA | Route coverage visible from source |
+|---|---|---|
+| `test/exam_database_test.dart` | `ba6d2cb891d960a97018935f355ebd8c39875ae8` | SQLite create/save/list/reopen/update/delete sequence |
+| `test/exam_document_test.dart` | `6f87656449f154dee4cc7c12bb12fcad7d62a3fb` | Document map round-trip, multi-page/PDF-related model data, embedded project attachment behavior, side fields |
+| `test/models/exam_document_test.dart` | `21f4de3a05789a43b02aee0a233905d7a97c42fe` | Document model serialization cases |
+| `test/legacy_document_fixtures_test.dart` | `ebf8ab54522722b6b79cd331cf7d875cf7c18234` | Legacy document fixtures and PDF page-size fixtures; not the `LegacyImportService` route |
+| `test/widget_test.dart` | `f05f4889ed93616e78e6cf58ad611518b1d9a6e1` | Editor/widget-level candidate; route coverage requires assertion inspection |
+
+No backup-service integration test or direct legacy-import-service integration test was identified in the G0 test inventory. No test was executed in this round; the table describes source-level coverage candidates only.
+
+### 14.4 G1 findings and open trace gaps
+
+| Finding ID | Observed fact / gap | Status |
+|---|---|---|
+| P-G1-R01 | New exam is inserted before the editor opens | Traced |
+| P-G1-R02 | Open/list uses full-table query and reconstructs model from row JSON | Traced |
+| P-G1-R03 | Editor saves a newly constructed document using the original document ID | Traced |
+| P-G1-R04 | Database delete primitive exists, but application-level caller was not found in inspected entry/editor paths | Partial / caller search remains |
+| P-G1-R05 | Duplicate/copy route not found in inspected sources | Unverified |
+| P-G1-R06 | Page add/delete and question mutation converge on editor save; page reorder not found | Partial |
+| P-G1-R07 | Legacy importer converts external DB/XML data and saves documents individually | Traced |
+| P-G1-R08 | Backup export reads all rows and embeds referenced asset bytes in JSON | Traced |
+| P-G1-R09 | Backup restore writes assets, then saves documents one at a time | Traced; failure semantics deferred |
+| P-G1-R10 | Asset files are stored by path in document data and written to several app directories | Partial; full asset route inventory remains |
+| P-G1-R11 | PDF project payload is embedded in exported PDF; import restores/extracts into document state and saves current editor ID | Traced |
+| P-G1-R12 | No explicit recovery route located in inspected sources | Unverified |
+
+**Cross-system observation:** the inspected Persistence/editor route does not visibly call Document Core or Command & History. This is a bounded source observation, not a new ownership decision and not a claim that their architecture records are invalid.
+
+**G1 status: IN PROGRESS.** The primary create/open/edit/page/import/backup/PDF paths have an initial source trace. The gate exit criterion is not yet met: duplicate/delete call-site coverage, full asset entry points, recovery search boundaries, and any remaining non-Dart or indirect route candidates still require reconciliation. G2 and later gates remain unauthorized.
