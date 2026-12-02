@@ -1653,3 +1653,43 @@ Progress measures source coverage and reconciliation only; it does not represent
 `██████████████░░░░░░░` 70%
 
 Progress measures source coverage and reconciliation only; it does not represent implementation completion, technical closure, level completion, Phase 2 closure or Issue #22 handset acceptance.
+
+
+## 13.27 R2 — Issue #26 source-of-truth schedule cross-repository comparison and E5 technology-gate supersession batch 11 (2026-12-02)
+
+### Source comparison
+
+| Source ID | Repository / ref | File | Blob SHA | Finding |
+|---|---|---|---|---|
+| SRC-NEW-055 | Build / phase-2-engine-map | `docs/architecture/PHASE-2_IMPLEMENTATION_SCHEDULE_AND_GATES.md` | `561d3886b851bf27df75300a8cf23fc81b6f763a` | Current build-repository copy of the schedule referenced by legacy Issue #26; includes a later E5 redesign/technology-gate addendum dated 2026-11-30 |
+| SRC-OLD-055 | Legacy / phase-2-engine-map | `docs/architecture/PHASE-2_IMPLEMENTATION_SCHEDULE_AND_GATES.md` | `b623e39eb7c343589c62674117f897bc72e21043` | Older 2026-11-21/22 schedule copy; 145 lines and lacks the 2026-11-30 E5 addendum |
+
+The common 2026-11-21/22 schedule sections are materially aligned across the two repositories. The build-repository copy adds the E5 redesign/technology-gate section (lines 147–205); do not treat the older legacy copy linked by Issue #26 as containing that later amendment.
+
+### Conflict resolution and duplicate disposition
+
+1. **Issue #26 Gate C versus current E5 authority:** Issue #26's older checklist names JSME as an E5 evaluation candidate. The current build schedule's 2026-11-30 addendum, read together with Unified Register §8.0 and INV-NEW-063…075, explicitly excludes JSME from E5 release-one scope because molecular-structure editing is a separately governed L3-A extension. The current E5 Phase 2 gate remains mandatory, but it evaluates the approved C1–C4 formula/equation authoring scope; it does not require JSME or automatic WebView adoption.
+2. **Current E5 renderer gate:** the approved evidence comparison remains `flutter_math_fork` incumbent, `val_latex_flutter` native challenger, and `flutter_tex` Math2SVG separately from its WebView path. No package or renderer is selected. WebView is a conditional fallback only for a specifically evidenced unmet requirement and remains confined to E3/E5.
+3. **No new E5 feature IDs:** the addendum's current E5 scope, JSME supersession, candidate list, shared corpus and gate-disposition rule are already represented by INV-NEW-063…075 and the E5 research source. SRC-NEW-055 is added for provenance/cross-document authority; no duplicate capability or technology-decision record is created.
+4. **Issue #26 remains a tracking control, not the latest technical specification:** preserve its non-skippable Gate A–D and immutable-template closure rules, but apply current Unified Register and build-branch addenda wherever its older named technology or phase wording conflicts.
+5. **Phase structure:** older schedule text still mentions Phase 2.5 and the former monetization-ready checkpoint. Those references are historical/superseded under the current four-phase project structure. No schedule copy or Issue #26 checkbox wording revives Phase 2.5.
+
+### Progress after batch 11
+
+- Compared the exact schedule file linked as the source of truth by Issue #26 in both repositories and identified the later build-branch E5 addendum.
+- Reconciled the legacy JSME checklist wording against current owner-approved E5 scope and the existing E5 inventory IDs; no duplicate feature/technology item was created.
+- Confirmed that the remaining work is final source-to-inventory disposition and adversarial duplicate, supersession, omission and provenance review—not allocation to L1/L2/L3.
+
+**R1 progress: 98% — IN PROGRESS.**  
+`███████████████████░` 98%
+
+**R2 progress: 97% — IN PROGRESS.**  
+`███████████████████░` 97%
+
+**R0 progress: 70% — IN PROGRESS.**  
+`██████████████░░░░░░` 70%
+
+**Overall inventory progress: 70% — IN PROGRESS.**  
+`██████████████░░░░░░░` 70%
+
+Progress measures source coverage and reconciliation only; it does not represent implementation completion, technical closure, level completion, Phase 2 closure or Issue #22 handset acceptance.
