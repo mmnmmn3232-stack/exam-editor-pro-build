@@ -1,13 +1,29 @@
 # Exam Editor Pro — Project Handoff & Continuity Document
 
 **Document type:** Authoritative working handoff / continuity checkpoint  
-**Last updated:** 2026-11-30  
+**Last updated:** 2026-12-03  
 **Repository:** `mmnmmn3232-stack/exam-editor-pro-build`  
 **Working branch:** `phase-2-engine-map`  
 **Project phase:** Phase 2 — Engine Map & Technology Research  
 **Overall status:** In progress; Phase 1 closed; Phase 3 not started.
 
 > This document is the first-read checkpoint for resuming work in a new conversation. It records verified project direction and the known working state at the date above. When source files or GitHub state disagree with this document, inspect the repository and update this document; do not silently assume either is current.
+
+---
+
+## Current continuation checkpoint — 2026-12-03
+
+This section is the current first-read status. Older dated checkpoints below remain as historical evidence and must not override these later verified states.
+
+- **Phase structure:** Phase 1 CLOSED; Phase 2 OPEN; Phase 3 NOT STARTED; Phase 4 reserved for integration/operationalization. Phase 2.5 is abolished and is not a gate.
+- **Current workstream:** Phase 2–3 Comprehensive Decision & Feature Inventory, rounds 35–42. Rounds 35–41 are recorded in the controlling inventory and companion audits. Current recorded progress: R0 91%, R1 99%, R2 99%, overall 85%; these are inventory/source-reconciliation measures only.
+- **Inventory scope:** 152 INV records and 195 SRC identifiers are retained. Source census, remaining historical/late-decision reconciliation, duplicate/supersession adjudication and final omission sweep remain open. Do not begin L1/L2/L3 allocation until the inventory is complete.
+- **Latest completed audit:** Round 41 verified 14/14 source pins and identified stale status statements in this handoff. See `audits/ROUND-41_SHARED_SYSTEMS_AND_HANDOFF_CHRONOLOGY_RECONCILIATION.md`.
+- **Current branch:** `phase-2-engine-map`; latest verified branch head after Round 41 is `e9e50f07ee0bf0b3ff12dc8574b98c77c5cd3733`.
+- **Build PR #2:** OPEN / DRAFT / UNMERGED as of 2026-12-03; current head `1b16ea901506bfaf7c35c567cef6df52904bac42`. Its 12-item grade-grid matrix remains a requirement/acceptance source within its explicit scope, but PR state does not establish merge or production acceptance.
+- **Coordinate decisions:** P1 DECIDED (top-left, +X right, +Y down); P2 DECIDED for explicitly versioned new schema (PDF points; schema v1 frozen/preserved); P3 mandatory non-destructive preservation/no automatic migration. P4 OPEN; P5 DEFERRED; P6/P7 OPEN; P8 BLOCKED pending independent PDF renderer and print evidence.
+- **Release control:** the minimum owner-controlled Remote Release & Update Gate remains a Phase 2 hard prerequisite before the first public APK. This does not revive Phase 2.5 or a standalone Monetization-Ready phase gate.
+- **Authorization boundary:** no L1/L2/L3 allocation, Phase 3 opening, implementation, schema/API freeze, test execution, merge or APK distribution has occurred through Round 41.
 
 ---
 
@@ -309,7 +325,7 @@ When resuming:
 
 - Working branch remains `phase-2-engine-map`, HEAD `6b6dc27ff751292df5a0f6fa364143c4a4b6351d` (handoff checkpoint commit).
 - `main` HEAD is `584393bc48ee25e2b31fd08186d62026211382ad`.
-- PR #2 (official A4 template) is **merged**, not open. Merge commit: `67baae5b13df13cd434f2c850faeb003ddbc291`. Do not treat the old PR state in earlier conversation memory as current.
+- **SUPERSEDED / INCORRECT STATUS SNAPSHOT:** this dated checkpoint described PR #2 as merged and as an official A4-template PR. The live PR #2 is the E1 grade-grid correction and is OPEN / DRAFT / UNMERGED as of 2026-12-03; current head `1b16ea901506bfaf7c35c567cef6df52904bac42`. Use the current continuation checkpoint above and Round 41, not this historical status line.
 - `feature/official-exam-template` still exists at `ffdeb02fc5861d8d73c3cc2011d25ed7016667f8`; it is not the Phase 2 working branch.
 - The Phase 2 architecture documents and this handoff are present on `phase-2-engine-map`; the current `main` docs directory does not contain this architecture set. Continue on the dedicated Phase 2 branch.
 
@@ -460,7 +476,7 @@ A new review artifact is available: `PHASE-2_COORDINATE_UNIT_ANGLE_CONTRACT_REVI
 
 Important conflict recorded: Geometry PoC positive sweep currently follows Y-down screen coordinates, whereas geometry_kit Arc documents mathematical counter-clockwise sweep. The adapter and serialization frame must be explicit.
 
-P1–P8 are still open proposals, not approved decisions. No canonical migration, production implementation, dependency selection, test execution or Phase 3 work has occurred. Next: review each proposal against Document Core's actual schema and PDF & Print implementation, then define numeric/serialization bounds and owner sign-off before finalizing executable geometry fixtures.
+**SUPERSEDED STATUS SNAPSHOT:** the blanket statement that P1–P8 are all open is no longer current. The later Engineering Decision Record in `PHASE-2_COORDINATE_UNIT_ANGLE_CONTRACT_REVIEW.md` decides P1, P2 and P3; P4 remains open, P5 deferred, P6/P7 open and P8 blocked. See the current continuation checkpoint above. No implementation or migration completion is inferred.
 
 ### Additional contract review — Document Core and PDF & Print
 
@@ -617,7 +633,7 @@ The implementation feature list has been placed in Section 10.7 of the Phase 3 e
 - Paid activation is blocked until licensing, dashboard, security, data protection, release management, legacy parity, and teacher-workflow acceptance pass and the owner authorizes it.
 - Android update flow downloads and verifies the APK in-app, then invokes the official Android installer. Silent installation is not promised. Package name and signing identity must remain stable; versionCode must increase.
 - The owner must retain provider-account, stable endpoint, artifact-hosting, and signing-key control. Offline devices cannot receive new commands until they reconnect. Update/service failure must not delete or corrupt exams.
-- Phase 1 remains CLOSED; Phase 2 remains OPEN; Phase 2.5 remains a required exit/consolidation gate; Phase 3 remains NOT STARTED / DEFERRED. This is a documentation decision, not implementation evidence.
+- **SUPERSEDED:** the Phase 2.5 required-gate wording in this dated release-control note is historical residue. Current structure is Phase 1 CLOSED, Phase 2 OPEN, Phase 3 NOT STARTED, Phase 4 integration/operationalization; Phase 2.5 is abolished. The minimum Remote Release & Update Gate remains a Phase 2 prerequisite before the first public APK.
 
 
 ## Document Core architecture decision continuity — 2026-11-30
