@@ -2994,3 +2994,76 @@ DC-PLAN-08 requires a known accepted document state/version to be consumed by PD
 **Next — G4 Round 4 (final gate reconciliation):** consolidate G4-S01…S08 with the Round-3 lifecycle findings; check that every G4 scope item and every material route has an explicit evidence classification, owner, limitation and carry-forward destination; then assess the G4 exit criteria. G4 must remain OPEN if any required item is unassessed or lacks sufficient audit evidence. This final round is an audit sufficiency review only and cannot claim production conformance.
 
 **Change boundary:** Documentation-only. No application source, schema, database, assets, tests, CI, builds, APKs, device operations, PDF or print artifacts were changed or executed.
+
+
+## G4 Round 4 — Final evidence sufficiency and gate exit assessment (2026-12-02)
+
+**Gate:** G4 — Serialization, Schema & Lifecycle Coverage.  
+**Round status:** ROUND 4 COMPLETE — FINAL GATE RECONCILIATION.  
+**Gate disposition:** **G4 CLOSED — AUDIT EXIT CRITERION MET WITH EXPLICIT DEFERRED ITEMS.**  
+**Important qualification:** This closes the G4 audit assessment only. It does not mean the production implementation conforms, that runtime behavior has passed, or that deferred contracts and verification work are complete.  
+**Method:** Consolidation of G4 Rounds 1–3, the G4 §4.1–4.6 scope and exit criterion, and approved Document Core DC-PLAN-01…08. Read-only. No application source, tests, CI, build, APK, database, asset, PDF or print artifact was changed or executed.
+
+### 24.1 G4 exit criterion applied
+
+The controlling G4 exit criterion is:
+
+> Each data category has a clear save, restore, and compatibility policy, or a justified deferral with an owner and a later gate identified.
+
+The criterion is an audit-coverage and disposition criterion, not a production-conformance criterion. It permits explicit deferrals; it does not permit unclassified gaps, invented policies, or ownerless unresolved work.
+
+### 24.2 Consolidated G4-S01…S08 disposition
+
+| Finding | Consolidated evidence status | Accountable owner / boundary | Disposition and later destination |
+|---|---|---|---|
+| G4-S01 — Document serialization | PARTIAL. Known-field map conversion exists; complete canonical envelope, field-by-field preservation and exact accepted-candidate serialization are not evidenced. | Document Core owns envelope/field classification/canonical serialization; domain owners declare payloads; Persistence stores the accepted representation. | DEFERRED, owned. Core contract and owner payload declarations; cross-system proof in G5; formal evidence in G6. |
+| G4-S02 — Page identity and ordering | PAGE ID MISSING in inspected model against approved Core baseline. Current sequence is represented by list order; independent order and stable identity are not both represented. | Core owns Page identity, membership and order; Page Flow owns placement/reflow. | DEFERRED, owned. Core identity/graph work and Page Flow integration; G5 integration, G6 evidence review. |
+| G4-S03 — Version domains and schema evolution | PARTIAL. SQLite DB v2 and document schema v1 are present. Canonicalization, owner payload, validator/ruleset and Persistence Revision domains, deterministic adapters and migration/recovery evidence are not established. | Persistence owns DB schema migration and durable revision; Core owns document schema/canonicalization; E1–E7 own payload versions. | DEFERRED, owned by the respective authorities. Owner contracts and integration in G5; migration/compatibility proof in G6. |
+| G4-S04 — Unknown/future/malformed fields | UNVERIFIED / OPEN POLICY. Defaults and direct casts are observed; no general preservation/rejection/quarantine policy is evidenced. | Core owns document-envelope/version interpretation; engine owners own payload interpretation; Persistence owns physical DB migration. | EXPLICITLY DEFERRED by DC-PLAN-05 to Core and owner payload contracts. No behavior is invented. Carry to G5/G6. |
+| G4-S05 — Backup asset/document consistency | PARTIAL. Asset embedding/restoration exists; sequential writes are visible; complete cross-store transaction/compensation is not established here. | E6 owns asset identity, bytes, staging and lifecycle; Persistence owns durable document commit/recovery; Core owns document reference integrity. | DEFERRED, shared ownership explicit. E6/Persistence integration and failure evidence in G5/G6. G3 P-08/P-09 remain authoritative for prior failure semantics; not re-audited here. |
+| G4-S06 — Restore conflict and identity behavior | SOURCE REPLACE SEMANTICS PRESENT; approved detailed same-ID conflict behavior remains an unresolved owner/operation contract. Copy/remap route is not established. | Command & History owns orchestration; producer owns provenance; Core owns admission; Persistence commits; E6/E7 own their IDs/references/semantics. | EXPLICITLY DEFERRED under DC-PLAN-07. Restore/copy operation contracts and integrated proof in G5/G6. No replace/merge/append policy inferred. |
+| G4-S07 — Legacy compatibility | NOT ESTABLISHED. Importer and synthetic fixtures exist, but authentic historical corpus and complete legacy-to-new trace are absent; known exclusions remain documented. | Legacy importer/producer owns source transformation and provenance; Core owns accepted envelope/identity integrity; payload owners own their semantics. | REQ-DATA-005 remains APPROVED + VERIFY. Authentic corpus and compatibility trace deferred to later authorized verification, tracked through G5/G6. |
+| G4-S08 — Test and runtime evidence | SOURCE-ONLY. Relevant test source exists; no tests were executed, and no runtime, migration, restore, export or print result is claimed. | Each owning system supplies its own acceptance evidence; Persistence supplies durable round-trip/migration/recovery evidence. | EXPLICITLY DEFERRED to G6/formal acceptance and the later authorized verification phase. Current no-test/no-CI authorization remains respected. |
+
+### 24.3 Lifecycle route coverage reconciliation
+
+| Lifecycle category | Round-3 route disposition | Owner / follow-up |
+|---|---|---|
+| Create, open/load, edit/save | Basic routes present; direct persistence paths do not demonstrate the approved Core-admission/accepted-candidate hand-off. | Producer + Command & History + Core + Persistence; G5 |
+| Page add/delete/reorder | Add/delete source routes present; stable Page ID absent; dedicated reorder route not evidenced. | Core + Page Flow + Command & History; G5 |
+| Document delete | Database primitive present; application-level delete lifecycle/cross-owner effects not evidenced in the bounded scan. | Command & History + Core + E6/E7 + Persistence; G5 |
+| Embedded-project replace-content | Editor-level replacement and path-based asset extraction present; Core/E6 hand-offs and identity reconciliation not evidenced. | Producer + Core + E6 + Persistence; G5 |
+| Asset references | Filesystem paths serialized; approved stable AssetId/reference ownership is not demonstrated in these routes. | E6 + Core + Persistence; G5 |
+| PDF/export/print snapshot | Visual page captures and editable project payload are combined; a single accepted immutable snapshot/version binding is not evidenced. | Core + Persistence + Page Flow + PDF & Print; G5 |
+| Backup restore | Existing save/replace and asset restore behavior recorded; detailed conflict policy and full recovery evidence remain deferred. | Command & History + Core + Persistence + E6; G5/G6 |
+| Independent copy/duplicate | Complete independent identity remap route not established. | Command & History + Core + E6/E7 + Persistence; G5 |
+
+### 24.4 G4 exit decision
+
+**Decision: G4 CLOSED — AUDIT EXIT CRITERION MET WITH EXPLICIT DEFERRALS.**
+
+Basis:
+
+1. All eight registered G4 findings have a current evidence classification; none is left silently unassessed.
+2. The serialization, schema/versioning, restore, legacy, asset, delete/copy/replace and output lifecycle categories have been reconciled against the approved architecture baseline.
+3. Unresolved behaviors are explicitly marked as deferred rather than converted into invented policies. Their accountable owners and later destinations are recorded above.
+4. Test/runtime limitations are explicit. No source-only test assertion is promoted to a passing result.
+5. G3 P-01…P-09 remain carry-forward evidence and are not reopened by this closure.
+
+**Closure boundary:** G4 closure means the Persistence audit has completed its serialization/schema/lifecycle coverage assessment and has assigned its remaining work. It does not close G5 or G6, does not certify production conformance, and does not authorize implementation.
+
+### 24.5 Persistence gate status after G4
+
+| Gate | Status |
+|---|---|
+| G0 — Baseline & Audit Control | CLOSED |
+| G1 — Route Discovery | CLOSED |
+| G2 — Ownership & Architecture | ASSESSMENT COMPLETE; EXIT CRITERION NOT MET |
+| G3 — Existing Obligations & Failure Semantics | CLOSED |
+| G4 — Serialization, Schema & Lifecycle Coverage | **CLOSED — WITH EXPLICIT DEFERRALS** |
+| G5 — Cross-System Integration & Feasibility | NOT STARTED |
+| G6 — Formal Closure Review | NOT STARTED |
+
+**Next gate:** G5 — Cross-System Integration & Feasibility. Begin with an ownership-and-dependency map across Core, Command & History, E6, E1–E7, Page Flow and PDF & Print. Reuse the deferred items above; do not reopen G4 or repeat G3. G5 is an audit track only and remains subject to the no-code/no-tests/no-CI/no-build boundary.
+
+**Change boundary:** Documentation-only. No application source, schema, database, assets, tests, CI, builds, APKs, device operations, PDF or print artifacts were changed or executed.
