@@ -749,3 +749,13 @@ The matrix translates the standard into an engine-by-engine and shared-system as
 - This update is documentation-only. No engine level, functional scope, template, storage decision or implementation sequence was changed. No production code/schema/dependency, executable test, CI/build, migration, runtime/device, PDF or print verification was performed or claimed.
 
 **Next bounded action:** review the matrix's requirement classifications and traceability, then convert only the confirmed Phase 2 foundations into owner-assigned contract work packages while respecting the five-system prerequisites and existing execution order.
+
+
+## Official audit-path update — three-level and cross-boundary review opened (2026-12-02)
+
+- The prerequisite bounded audits for **Page Flow** and **PDF & Print** are both complete (five rounds each), as recorded in the controlling unified register's §56 and current status in §18.1.
+- The previously deferred **Phase 2 Three-Level Separation & Cross-System / Engine Boundary Audit** is now OPEN. Its working record is `PHASE-2_THREE_LEVEL_AND_CROSS_BOUNDARY_AUDIT.md`.
+- Round 1 established the controlling baseline, confirmed the entry gate, recorded the 12-owner authority map, and identified a material cross-track L1/L2/L3 taxonomy conflict requiring reconciliation before final execution waves can be declared.
+- This is documentation-only. No contracts, OERs, interface/schema freeze, code, tests, CI/build, migrations, runtime/device/PDF/print verification, technical closure or production acceptance are authorized or claimed.
+- The current technical dispositions of all five shared systems and seven engines remain unchanged. In particular, Page Flow and PDF & Print are audit-closed but not technically closed; Document Core remains technically OPEN; Command & History remains PHASE HOLD; Persistence production conformance remains unestablished.
+- **Next bounded action:** Round 2 owner-by-owner vertical allocation audit, starting with E1/E2/E3/E7 approval and classification status, then reconciling E4/E5/E6 and the five shared systems against the same cross-track taxonomy.
