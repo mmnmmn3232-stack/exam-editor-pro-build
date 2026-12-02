@@ -149,18 +149,20 @@ The rounds below define the audit procedure. Findings must be entered into the i
 
 | Round | Scope | Required output | Status |
 |---|---|---|---|
-| R0 | Establish repository identities, accessible branches/refs, baseline commits and source-document map | Repository/source baseline and access limitations | IN PROGRESS |
-| R1 | Legacy repository documentation and requirements | Complete legacy decision/feature extraction with source traceability | NOT STARTED |
-| R2 | Legacy repository implementation, assets, tests, history and branches | Legacy capability/evidence inventory; distinguish implemented from planned | NOT STARTED |
-| R3 | New repository project roadmap, requirements and global architecture | Phase 2/3 decisions and cross-project constraints | NOT STARTED |
-| R4 | E1–E7 engine specifications, research, decisions and PoCs | Engine-related item inventory, without L1/L2/L3 allocation | NOT STARTED |
-| R5 | Five shared systems and cross-boundary/integration records | Shared-system and cross-boundary item inventory | NOT STARTED |
-| R6 | Feature requests, video/reference-derived capabilities, UI/template, curriculum, PDF/print, migration and deferred packages | Product-feature and deferred-work inventory | NOT STARTED |
-| R7 | New repository source, tests, workflows, branches, commits and implementation evidence | Evidence crosswalk; identify gaps between decisions and current source | NOT STARTED |
-| R8 | Reconcile duplicates, superseded decisions, conflicts, omissions and phase assignments | Canonical consolidated inventory and unresolved-items register | NOT STARTED |
-| R9 | Completeness review against both repositories and all known project decision records | Inventory completeness verdict and handoff to L1/L2/L3 allocation | NOT STARTED |
+| R0 | Establish repository identities, accessible branches/refs, baseline commits and source-document map | Repository/source baseline and access limitations | IN PROGRESS — 91% |
+| R1 | Legacy repository documentation and requirements | Complete legacy decision/feature extraction with source traceability | IN PROGRESS — 99% |
+| R2 | Legacy repository implementation, assets, tests, history and branches | Legacy capability/evidence inventory; distinguish implemented from planned | IN PROGRESS — 99% |
+| R3 | New repository project roadmap, requirements and global architecture | Phase 2/3 decisions and cross-project constraints | PARTIAL — audit evidence recorded; final closure pending |
+| R4 | E1–E7 engine specifications, research, decisions and PoCs | Engine-related item inventory, without L1/L2/L3 allocation | PARTIAL — audit evidence recorded; final closure pending |
+| R5 | Five shared systems and cross-boundary/integration records | Shared-system and cross-boundary item inventory | PARTIAL — audit evidence recorded; final closure pending |
+| R6 | Feature requests, video/reference-derived capabilities, UI/template, curriculum, PDF/print, migration and deferred packages | Product-feature and deferred-work inventory | PARTIAL — audit evidence recorded; final closure pending |
+| R7 | New repository source, tests, workflows, branches, commits and implementation evidence | Evidence crosswalk; identify gaps between decisions and current source | PARTIAL — audit evidence recorded; final closure pending |
+| R8 | Reconcile duplicates, superseded decisions, conflicts, omissions and phase assignments | Canonical consolidated inventory and unresolved-items register | PARTIAL — audit evidence recorded; final closure pending |
+| R9 | Completeness review against both repositories and all known project decision records | Inventory completeness verdict and handoff to L1/L2/L3 allocation | PARTIAL — audit evidence recorded; final closure pending |
 
 The round sequence is an inventory sequence, not an implementation sequence.
+
+**Status interpretation:** R0–R9 are the original inventory workstreams in this table; they are not the same numbering as the 46 numbered audit batches recorded in §13. The numbered batches span multiple workstreams. R0 is 91% complete for source/repository reconciliation, R1 is 99%, and R2 is 99%; all remain IN PROGRESS. R3–R9 have substantive audit evidence recorded but remain PARTIAL pending their respective final reconciliation/closure checks. These percentages do not measure implementation completion.
 
 ## 7. Canonical inventory register
 
@@ -181,7 +183,7 @@ No item should be treated as fully inventoried unless it has a stable Inventory 
 
 ### 7.2 Inventory items
 
-No canonical items have yet been admitted to the consolidated register. R1 onward will add individually traceable records. Initial setup findings must not be mistaken for completed extraction.
+Canonical items have been admitted to the consolidated register. The current register contains **318 unique INV records**: **165 INV-OLD** records (INV-OLD-001…067 and INV-OLD-070…167; INV-OLD-068/069 are intentionally unused numbering gaps, as resolved in §13.43) and **153 INV-NEW** records (INV-NEW-001…153). The source register contains **211 unique SRC identifiers**: 94 SRC-OLD and 117 SRC-NEW. Canonical rows and their provenance are distributed through the dated batches in §13.1–§13.63; legacy-to-current and reverse crosswalks are maintained in §13.28–§13.34 and §13.43. Round 47's machine-assisted scan found no unresolved SRC references and no unexplained missing INV references after correcting the single INV-NEW-163 namespace typo; the two INV-OLD numbering gaps are explicitly documented. These counts do not imply that every item is approved, implemented, or technically accepted: each item's approval, phase, evidence and implementation status remain individually classified.
 
 ## 8. Duplicate, conflict and supersession controls
 
@@ -212,16 +214,18 @@ The agreed working relationship is Phase 2 = L1 + L2 and Phase 3 = L3, with L3 r
 
 | Round | Start date | Completion date | Status | Items added | Key findings / blockers |
 |---|---|---|---|---:|---|
-| R0 | 2026-12-02 | — | IN PROGRESS | 0 | Repository identities and initial source-document baseline established; full branch and tree coverage remains pending |
-| R1 | — | — | NOT STARTED | — | — |
-| R2 | — | — | NOT STARTED | — | — |
-| R3 | — | — | NOT STARTED | — | — |
-| R4 | — | — | NOT STARTED | — | — |
-| R5 | — | — | NOT STARTED | — | — |
-| R6 | — | — | NOT STARTED | — | — |
-| R7 | — | — | NOT STARTED | — | — |
-| R8 | — | — | NOT STARTED | — | — |
-| R9 | — | — | NOT STARTED | — | — |
+| R0 | 2026-12-02 | — | IN PROGRESS — 91% | 0 | Repository identities and initial source-document baseline established; full branch/tree coverage remains pending |
+| R1 | 2026-12-02 | — | IN PROGRESS — 99% | — | Legacy documentation/requirements extraction and legacy-to-current provenance crosswalks are recorded through batches 1–18; final source-omission review remains open |
+| R2 | 2026-12-02 | — | IN PROGRESS — 99% | — | Legacy implementation, branch, asset, test and current-source evidence has been reconciled in bounded batches; remaining branch-tree/source-pin review remains open |
+| R3 | 2026-12-02 | — | PARTIAL — closure pending | — | New-repository roadmap, phase-gate and global-architecture decisions are recorded in batches 1–46; final cross-source reconciliation remains open |
+| R4 | 2026-12-02 | — | PARTIAL — closure pending | — | E1–E7 specifications, research, PoCs and owner-approved baselines are inventoried; remaining evidence and branch-source checks remain open |
+| R5 | 2026-12-02 | — | PARTIAL — closure pending | — | Five shared systems and cross-boundary ledgers are reviewed; Document Core/Persistence remain technically OPEN, Command & History PHASE HOLD, and G3 NOT MET |
+| R6 | 2026-12-02 | — | PARTIAL — closure pending | — | Feature requests, templates, curriculum, PDF/print, migration and deferred capabilities are inventoried; final omission sweep remains open |
+| R7 | 2026-12-02 | — | PARTIAL — closure pending | — | Source, code, tests, workflows, branch and exact-head CI evidence has been inspected in bounded batches; remaining branch-tree review is not complete |
+| R8 | 2026-12-02 | — | PARTIAL — closure pending | — | Duplicate, supersession, conflict and provenance reconciliation is recorded across bounded clusters; final semantic/omission adjudication remains open |
+| R9 | 2026-12-02 | — | PARTIAL — closure pending | — | Completeness review is underway; the inventory has 318 INV and 211 SRC identifiers, but no final completeness verdict has been issued |
+
+**Round-log interpretation:** The R0–R9 rows track the original source/inventory workstreams. The numbered audit batches under §13 record subsequent bounded work across those streams. Blank completion dates are intentional: no workstream has been formally closed.
 
 ### 10.1 Change log
 
@@ -1810,7 +1814,7 @@ Progress measures source coverage and reconciliation only; it does not represent
 | INV-OLD-065 | PARTIAL — stability/recovery obligations are distributed across systems | INV-NEW-036/042/048/051; INV-NEW-008/009/040/045 | Failure atomicity, recovery and durable delivery/history are represented, but whole-document recovery, fault-injection, restart and long-running stability acceptance remain open. |
 | INV-OLD-066 | MATCH at architecture principle level; expansion contracts remain incomplete | INV-NEW-013/026/028/032 | Future expansion without Core rebuild, modular engines and the 15-domain platform direction are recorded. They do not authorize adding engines/features now; compatibility matrix traceability and extension contract tests remain open. |
 | INV-OLD-067 | PARTIAL — maintainability intent is implicit, not a measurable acceptance gate | INV-NEW-001…006/013/026/031 | Method D, ownership separation and cross-boundary architecture support maintainability, but no explicit maintainability checklist, dependency-cycle rule, module-size metric or refactoring acceptance gate was found. Keep the legacy planned status visible pending engineering-standard reconciliation. |
-| INV-OLD-070 | PARTIAL — legacy README capability claim, current CRUD/create flow differs | INV-NEW-024/025/089/100; INV-NEW-163 | Local project creation/storage is part of the product, but the README claim does not prove the current structured Test/Exam create flow or full document lifecycle. Keep project metadata separate from exported PDF and distinguish editable project from export. |
+| INV-OLD-070 | PARTIAL — legacy README capability claim, current CRUD/create flow differs | INV-NEW-024/025/089/100; INV-OLD-163 | Local project creation/storage is part of the product, but the README claim does not prove the current structured Test/Exam create flow or full document lifecycle. Keep project metadata separate from exported PDF and distinguish editable project from export. |
 | INV-OLD-071 | PARTIAL — legacy README claim; production gaps documented | INV-NEW-077/079/096/102/103/112 | A4/RTL editor and live preview are only a historical README claim. Current production evidence shows a constrained page scene, single-string RTL editor and raster output; the approved target is broader and remains unimplemented/partially evidenced. |
 | INV-OLD-072 | PARTIAL — generic legacy editing claim does not establish all current engine workflows | INV-NEW-077/079/102/103/104/105/106/108/111 | Legacy text/question/element selection and movement must be mapped by type to E1–E7 owners. Current production source has standalone prototypes and generic elements, not integrated typed authoring for every domain. |
 | INV-OLD-073 | PARTIAL — page CRUD claim does not establish complete page-flow acceptance | INV-NEW-011/043/077/110 | Legacy page creation/navigation/deletion is recorded as README presence only. Current page count/reflow behavior is limited; page deletion safety, minimum-page invariant, dynamic page flow, save/reopen and output mapping require direct implementation/test proof. |
@@ -3767,3 +3771,37 @@ Detailed audit: [ROUND-46_BRANCH_SOURCE_AND_CI_EVIDENCE_RECONCILIATION.md](audit
 - Round 46 was documentation/source reconciliation only. No CI was dispatched, no tests were authored/executed, no APK was built, no code/schema/API was changed, and no merge or legacy-repository write occurred.
 - No L1/L2/L3 allocation, Phase 3 opening, or Phase 2 closure occurred.
 - Progress percentages are unchanged because no approved calculation demonstrates a new cumulative percentage: **R0 91% | R1 99% | R2 99% | Overall 85% — IN PROGRESS.**
+
+
+## 13.63 R0/R1/R2 — Inventory register consistency repair; batch 47 (2026-12-03)
+
+Detailed audit: [ROUND-47_INVENTORY_DOCUMENT_CONSISTENCY_REPAIR.md](audits/ROUND-47_INVENTORY_DOCUMENT_CONSISTENCY_REPAIR.md).
+
+### Repairs and adjudications
+
+- Corrected the stale §7.2 statement that no canonical inventory items had been admitted. The current register contains 318 unique INV IDs: 165 INV-OLD and 153 INV-NEW.
+- Corrected the single invalid cross-reference in INV-OLD-070 from `INV-NEW-163` to `INV-OLD-163`. The target is supported by the defined legacy document-management/preferences record, the legacy CRUD parity record, and the existing reverse crosswalk for INV-NEW-024. No new inventory ID was created.
+- Reconciled the original R0–R9 workstream status tables with the documented evidence. R0/R1/R2 remain IN PROGRESS at 91%/99%/99%; R3–R9 are PARTIAL with final closure pending. The 46 numbered audit batches are explicitly distinguished from the R0–R9 workstream labels.
+- Reconciled the round log with the same status model and retained blank completion dates because no workstream has been formally closed.
+
+### Machine-assisted identifier audit
+
+- Canonical INV definitions: **318** (165 INV-OLD; 153 INV-NEW).
+- Canonical SRC definitions after adding this audit report: **211** (94 SRC-OLD; 117 SRC-NEW).
+- All SRC references resolve to defined source IDs.
+- All INV references resolve after the correction, except INV-OLD-068/069, which remain intentionally undefined numbering gaps explicitly adjudicated in §13.43.
+- No INV-NEW-163 reference remains.
+- The 153 INV-NEW IDs are defined consecutively from 001 through 153. The legacy sequence is 001–067 and 070–167; the two gaps are not missing requirements.
+
+### New source record
+
+| Source ID | Repository / ref | File | Blob SHA | Authority / evidence status |
+|---|---|---|---|---|
+| SRC-NEW-125 | Build / phase-2-engine-map | `docs/architecture/audits/ROUND-47_INVENTORY_DOCUMENT_CONSISTENCY_REPAIR.md` | `0f9f1ce63a69de8d91204e018ecb53cd55611094` | Round 47 bounded document-consistency and identifier/reference audit; documentation evidence only |
+
+### Round 47 boundary and progress
+
+- Documentation-only repair. No code, workflow, API/schema, migration, tests, CI, APK, merge, or legacy-repository change.
+- No L1/L2/L3 allocation, Phase 3 opening, Phase 2 closure, or implementation authorization.
+- Progress remains unchanged: **R0 91% | R1 99% | R2 99% | Overall 85% — IN PROGRESS.**
+- Next bounded action: Round 48 staged inspection of remaining build-repository implementation/experiment branch trees and exact source/commit pins.
