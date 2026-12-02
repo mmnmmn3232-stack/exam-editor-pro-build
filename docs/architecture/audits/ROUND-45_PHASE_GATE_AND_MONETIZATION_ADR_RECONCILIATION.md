@@ -144,3 +144,11 @@ Updated `PROJECT_HANDOFF_AND_CONTINUITY.md` so its first-read checkpoint reflect
 
 **Updated handoff blob SHA:** `8bef2fa3187dba6dd670718769a71c57b6e7b4b3`  
 **Post-handoff inventory blob SHA:** `b530781103efa5b8018241a3493b3cb668d4a982`.
+
+
+### Final handoff source-pin recheck
+
+The handoff's branch field now instructs the next session to re-fetch live HEAD rather than embedding a SHA that would become stale as the handoff and inventory metadata commits advance. `SRC-NEW-103` was updated to the final handoff blob.
+
+**Final handoff blob SHA:** `94fd6254762d23e69c137d7d5828a3cdc12a54f5`  
+**Final inventory blob SHA at this update:** `8c88ca6c92e1717102999f18e4c64387531deb67`.
