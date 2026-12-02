@@ -2408,3 +2408,126 @@ The remaining test files are predominantly engine PoCs and editor/UI-specific so
 **Next permitted round:** Proceed to P-05–P-07 only after recording this disposition; keep the same code baseline and evidence-only boundary.
 
 **Change boundary:** Documentation-only update. No application source, database, schema, assets, tests, CI, builds, APKs, or device operations were changed or executed.
+
+
+---
+
+## G3 Round 3 — P-05 to P-07 source assessment (2026-12-02)
+
+**Status:** ASSESSMENT COMPLETE — CLOSURE CRITERIA NOT MET.  
+**Code baseline:** `26c8d605cc15e6157d83a03accb048e71d78f4b5`.  
+**Documentation branch:** `phase-2-engine-map`.  
+**Method:** Static inspection of the complete tracked production Dart inventory, relevant serializers, import/restore/startup call chains, approved design records, and Persistence-relevant authored test sources. No test, CI, build, APK, or runtime operation was executed.
+
+### 1. P-05 — Idempotency and duplicate-effect prevention
+
+**Assessment: NOT DEMONSTRATED — MATERIAL GAP.**
+
+#### Production source evidence
+
+- `lib/data/exam_database.dart` `save` L47–51 inserts the supplied row using `ConflictAlgorithm.replace`. It accepts no operation identity, retry token, source provenance, expected existing identity, or deduplication result. A repeated save with the same document ID replaces the row; the method does not distinguish a retry of the same operation from a distinct conflicting restore.
+- `lib/data/backup_service.dart` `importBackup` L58–110 processes backup documents sequentially. For each asset, it creates a destination filename using the current microsecond timestamp and loop counter (L91); restored logos also receive a timestamp-based filename (L102). It then calls the raw database save (L107). Re-importing the same backup therefore has no visible stable operation key or asset deduplication: it writes new asset files and replaces same-ID document rows. The old restored files are not visibly reclaimed by this path.
+- The backup restore route does not present an explicit same-ID conflict outcome before replacement. This is in tension with owner-approved DIR-DC-001 §8 / §14.5: same-ID restore must explicitly choose replace-existing or recover-as-independent-copy; silent overwrite, merge, or duplicate same-ID record is not allowed by the approved design.
+- `lib/data/legacy_import_service.dart` assigns a deterministic document ID of `legacy-$legacyId` (L179) and deterministic question element IDs based on legacy ID and traversal index (L154). It then saves each document directly (L189). Repeating the same import can target and replace the same row, but there is no operation ID, receipt, deduplication ledger, or explicit conflict result. The newly assigned `createdAt: DateTime.now()` (L183) also means the repeated conversion is not an identical persisted snapshot even when the source rows are unchanged.
+- Legacy import commits documents one by one. If a later record fails, earlier saves are not rolled back by the inspected service. The temporary source database file is deleted in `finally` (L198–200), but that cleanup does not undo already committed application records.
+- `lib/features/editor/exam_editor_page.dart` embedded-project restore (L196–276) reads the source project's nested page/element IDs and returns the reconstructed content. The editor then saves that content under the active editor document identity. The inspected path does not show a complete old→new mapping for the imported Question/Part/Block/element relationships before adopting the source content. DIR-DC-001 §8 requires destination-owned IDs and full reference remapping for embedded-project replace-content; its approved identity rule is therefore not evidenced in this path.
+- Generic PDF import creates fresh element IDs and writes files before saving; it has no operation identity or deduplication/reconciliation boundary. Repeating the import can create additional file side effects and another save of the current document.
+
+#### Existing test-source evidence
+
+- `test/exam_database_test.dart` L67–78 asserts that saving a document with the same ID leaves one row and replaces its title. This proves current replacement behavior, not retry identity, operation deduplication, explicit conflict handling, or prevention of duplicate external side effects.
+- `test/exam_document_test.dart` and `test/legacy_document_fixtures_test.dart` exercise model/fixture round-trips, not repeated backup/legacy/PDF import operations.
+- No authored test source among the inspected Persistence-relevant tests demonstrates replay of an already-applied operation, stable operation identity, restore conflict selection, asset deduplication, or safe retry after a lost acknowledgement. No tests were run.
+
+#### Approved design boundary
+
+- DIR-DC-001 §8 and §14.5: restore/import/copy identity behavior, full old→new mapping, explicit same-ID restore conflict, and retry idempotency.
+- DIR-DC-001 §14.7: operation provenance includes source Document ID when present, operation ID, origin/source kind, timestamp, and mapping/compatibility version. This metadata is audit information, not proof of source authenticity.
+- DAC-DC-001 DAC-04: receipt is single-use with same-operation reconciliation; a replay cannot be treated as a fresh unrelated commit.
+- DAC-DC-001 DAC-07: multi-document import uses independent per-candidate admission/commit and explicit partial-success reporting; one-document restore is atomic. Batch-wide all-or-nothing behavior is not assumed.
+
+**P-05 conclusion:** The current implementation has same-ID row replacement and some deterministic legacy IDs, but these do not establish operation-level idempotency. Backup restore has repeatable file side effects and silent same-ID replacement; legacy import can partially commit; embedded-project content adoption lacks evidenced destination identity remapping. These are material source-level gaps against the approved design. No exact-once runtime claim is made.
+
+### 2. P-06 — Serialization integrity
+
+**Assessment: PARTIAL — ROUND-TRIP COVERAGE EXISTS; CANONICAL ADMISSION INTEGRITY NOT DEMONSTRATED.**
+
+#### Production source evidence
+
+- `lib/models/exam_document.dart` L4–57 serializes document identity, title, subject, creation time, schemaVersion, grade, ordered pages and sheet settings into a nested JSON payload. `ExamDocument.fromMap` reconstructs those fields.
+- `ExamPage.toMap/fromMap` L170–187 serializes page dimensions, imported-PDF flag, and ordered elements. The current page model has no stable Page ID; page identity/order is represented by its position in the list.
+- `ExamElement.toMap/fromMap` L191–240 serializes visual element ID/type, geometry, content, style, side labels, optional questionGroupId and segment metadata. Question identity is partly represented by visual element IDs and optional questionGroupId; this source model does not establish the full Document Core / E7 semantic graph or first-class Part ownership.
+- `ExamSheetSettings.toMap/fromMap` L59–169 explicitly maps known fields. Deserialization applies defaults for missing values and intentionally translates selected legacy placeholder values (including legacy header/time/semester defaults). This supports compatibility for the represented legacy cases, but it also means the current deserializer is not a byte-preserving or lossless preservation mechanism for arbitrary unknown/missing input fields.
+- The serializer/deserializer pair explicitly enumerates known fields. No separate canonical admission serializer, canonicalization version, SHA-256 fingerprint computation, or admitted-snapshot-versus-committed-readback verification was located in the inspected production Dart source.
+- The database stores document schemaVersion, but schemaVersion is a format-compatibility marker, not a canonicalization version or content fingerprint. The database upgrade callback only adds the `grade` column when upgrading from a version below 2; no document canonicalization/fingerprint migration is evidenced in this source.
+
+#### Existing test-source evidence
+
+- `test/exam_document_test.dart` L8–79 checks a document round-trip with imported pages, selected content and sheet settings; L82–120 checks question continuation group/segment identity; L149–169 checks side labels.
+- `test/legacy_document_fixtures_test.dart` L19–104 checks legacy defaults, decimal geometry, imported-PDF pages and repeated serialization round-trips; L107–145 checks PDF page-size behavior.
+- `test/models/exam_document_test.dart` L8–39 checks model round-trip, L43–76 checks editable OCR content, and L79–99 checks default settings for a legacy row.
+- These assertions are useful evidence that selected represented fields survive the exercised model conversions. They do not prove exhaustive field coverage, preservation of unknown fields, canonical equivalence, fingerprint correctness, or equality between the Core-admitted snapshot and the durable database payload.
+- No relevant authored test source demonstrates canonicalization-version handling, deterministic fingerprint vectors, unknown-field rejection/quarantine, or full accepted-snapshot read-back comparison. No tests were run.
+
+#### Approved design boundary
+
+- DAC-DC-001 OPEN-DAC-01 is resolved at design level: a dedicated versioned canonical representation (initially `exam-document-c14n-v1`) using RFC 8785 canonical JSON rules and SHA-256 over trusted canonical UTF-8 bytes; it must cover all persisted semantic fields and references, preserve list order, and remain distinct from document schemaVersion.
+- DAC-DC-001 §9.1 requires the receipt fingerprint to match the exact candidate content at commit. The current storage `toMap()` / nested `jsonEncode()` representation is expressly not the canonical admission representation.
+- DIR-DC-001 §§5, 7–8 and approved identity decisions require stable owner-scoped identities, explicit semantic order, and correct identity/reference mapping through restore/import/copy. Current model fields are not by themselves proof that the full approved graph is represented and preserved.
+
+**P-06 conclusion:** Existing model serialization and selected round-trip tests provide partial compatibility evidence. They do not demonstrate the approved canonical serialization/fingerprint boundary, complete semantic graph preservation, or exact admitted-to-persisted snapshot integrity. This is not a finding that every current round-trip loses data; it is a bounded finding that the required completeness and canonical integrity are not established.
+
+### 3. P-07 — Failure recovery and interrupted-operation recovery
+
+**Assessment: NOT DEMONSTRATED — MATERIAL GAP.**
+
+#### Production source evidence
+
+- `lib/data/exam_database.dart` L10–38 opens the SQLite database, creates the table/index, and upgrades schema version 1 to version 2 by adding `grade`. No pending-operation journal, recovery marker, integrity/reconciliation pass, rollback coordinator, or last-known-good restoration mechanism is present in this database service.
+- `lib/main.dart` L7–11 loads locale and theme preferences and starts the application. `lib/features/exams/exam_home_page.dart` L20–34 loads the document list through `ExamDatabase.all()`. The inspected startup chain does not perform a Persistence recovery preflight before displaying stored documents.
+- Backup restore writes files and then commits documents sequentially (`lib/data/backup_service.dart` L58–110). No compensating cleanup or resume/reconcile mechanism is visible if an asset write or later document save fails.
+- Legacy import saves converted documents sequentially and only guarantees temporary source-database cleanup in `finally` (`lib/data/legacy_import_service.dart` L198–200). The service has no visible batch checkpoint, rollback of earlier document saves, or recovery journal.
+- PDF import and embedded-project restore write app-owned files before the document save (`lib/features/editor/exam_editor_page.dart` L196–276 and L378–595). The inspected failure paths do not show a durable operation marker or a startup mechanism to identify and reconcile incomplete imports/assets.
+- The editor's `_save` catches persistence exceptions and reports an error, but no read-after-uncertain-outcome reconciliation is present in the inspected save path. This is relevant to recovery but does not establish that every caught exception is indeterminate.
+- A normal database close/reopen test exists; it is not a crash, process-kill, power-loss, partial-restore, or commit-indeterminate recovery test.
+
+#### Existing test-source evidence
+
+- `test/exam_database_test.dart` L30–65 verifies a successful save, read-back, close, and reopen against the same on-disk SQLite database. This establishes ordinary persistence across connection reopen only.
+- The model and legacy fixture tests exercise serialization/compatibility, not crash recovery.
+- `test/exam_pdf_export_integration_test.dart` exercises PDF export and embedded payload behavior, not import interruption or cross-store rollback.
+- No relevant authored test source inspected demonstrates failure injection at database/file stages, process restart after interruption, recovery of partial backup/legacy/PDF import, orphan cleanup, or reconciliation of an uncertain commit. No tests were run.
+
+#### Approved design boundary
+
+- DAC-DC-001 §§9.3, 10.4 and DAC-05 require explicit commit outcomes and reconciliation before retry when outcome is indeterminate; backup restore must stage/verify assets, coordinate Core admission and Persistence commit, and provide E6 reference-aware compensation/recovery.
+- DAC-DC-001 DAC-07 requires one-document restore atomicity and explicit partial-success reporting for multi-document import.
+- DIR-DC-001 §10 requires migration/recovery to preserve original data until verified transfer and rollback; repeated open/save/migration must be idempotent and retry-safe.
+- Persistence remains the owner of database durability, revision, transaction and recovery mechanics; E6 owns asset lifecycle/bytes and must coordinate cross-store compensation. The audit does not transfer either ownership boundary.
+
+**P-07 conclusion:** The current source has database initialization and ordinary document reload, plus limited cleanup of the temporary legacy input file. It does not demonstrate application-level recovery from interrupted document/asset operations, commit-indeterminate reconciliation, partial restore recovery, or last-known-good restoration. Platform/SQLite/dependency-internal recovery behavior is not inferred from the inspected Dart source.
+
+### 4. Round-3 consolidated disposition
+
+| ID | Final source assessment | Evidence conclusion |
+|---|---|---|
+| P-05 | **NOT DEMONSTRATED — MATERIAL GAP** | Same-ID replace is present; no operation-level idempotency or replay reconciliation. Backup restore recreates asset files and silently replaces same-ID rows; legacy import can partially commit; embedded restore has no evidenced destination-owned ID remapping |
+| P-06 | **PARTIAL — CANONICAL INTEGRITY NOT DEMONSTRATED** | Selected model/fixture round-trips exist; no canonical admission serializer/fingerprint or exact admitted-to-persisted snapshot verification. Current model does not establish complete Core/E7 semantic identity graph |
+| P-07 | **NOT DEMONSTRATED — MATERIAL GAP** | DB open/upgrade and normal reload exist; no app-level recovery journal/preflight/reconciliation or demonstrated interrupted-operation recovery |
+
+### 5. Round-3 exit review
+
+- P-05, P-06 and P-07 were assessed against the complete tracked production Dart boundary and the relevant authored test sources.
+- Approved design decisions were used as comparison criteria, not treated as evidence that the implementation exists.
+- No new idempotency mechanism, canonicalization/API, transaction protocol, recovery design, schema, or test plan was authored.
+- Ownership remains distinct: Persistence owns durable commit/revision/recovery; Core owns admission; E6 owns asset lifecycle and bytes; DIR-DC-001 governs identity mapping and restore conflicts.
+- Runtime crash/restart, fault-injection, and full restore acceptance remain unverified because no tests or runtime operations were authorized or performed.
+
+**ROUND 3: ASSESSMENT COMPLETE — CLOSURE CRITERIA NOT MET.**  
+**G3: IN PROGRESS / NOT CLOSED.**  
+**P-05–P-07: ASSESSED; MATERIAL IMPLEMENTATION GAPS REMAIN.**  
+**P-08–P-09: NOT ASSESSED IN THIS ROUND.**
+
+**Next permitted round:** Proceed to P-08 (Asset Consistency) and P-09 (Delete & Lifecycle) as the next G3 audit scope. Keep the same fixed code baseline and evidence-only boundary.
+
+**Change boundary:** Documentation-only update. No application source, database, schema, assets, tests, CI, builds, APKs, or device operations were changed or executed.
