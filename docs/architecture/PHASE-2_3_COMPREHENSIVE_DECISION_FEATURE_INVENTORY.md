@@ -292,3 +292,189 @@ The following source files were successfully fetched:
 - [ ] Complete the source map before declaring R0 closed.
 
 **R0 remains PARTIAL.** No L1/L2/L3 assignment has been made.
+
+
+## 13. R1 — Legacy repository documentation and requirements extraction (2026-12-02)
+
+**R1 status: IN PROGRESS — 60% (source discovery and first-pass extraction completed; remaining legacy documents, issue/PR history and cross-version reconciliation are pending).**
+
+### 13.1 Source set inspected in this round
+
+| Source ID | Path / record | Ref | Result |
+|---|---|---|---|
+| SRC-OLD-001 | `README.md` | `main` | Full text inspected; product principles, legacy-state claims, default template identity and roadmap extracted |
+| SRC-OLD-002 | `REQUIREMENTS_SPEC_v1.2.md` | `main` | Full 24,595-character document inspected; 69 REQ-* headings identified, approval tags, acceptance tests, open issues and GH-022 linkage extracted |
+| SRC-OLD-003 | GitHub Issue #22 — `GRADING_AND_MULTI_PAGE_TOTAL` | Issue #22 | Full issue body inspected; package identity, multi-page total behavior, acceptance and implementation trigger recorded |
+| SRC-OLD-004 | `PHASE-3_EXECUTION_ROADMAP.md` | `main` | Discovered and fetched; Phase 3 workstreams and Phase 2/Phase 3 boundary require full extraction in R1 continuation |
+| SRC-OLD-005 | `ADR-001-LICENSE-CENTER-AND-MONETIZATION.md` | `main` | Discovered and fetched; approved commercial/license model and pre-Phase-3 gate require full extraction |
+| SRC-OLD-006 | `ADR-002-PERMANENT-RELEASE-CONTROL-AND-IN-APP-UPDATES.md` | `main` | Discovered and fetched; permanent release-control invariant and Phase 2 minimum release gate identified |
+| SRC-OLD-007 | `PHASE-2_5_SCOPE_AND_EXIT_GATE.md` | `main` | Discovered; historical planned Phase 2.5 document conflicts with the later project decision abolishing Phase 2.5. Retain as superseded historical evidence, not current scope |
+| SRC-OLD-008 | `docs/project/PROJECT_AUDIT_REGISTER.md` | `main` | Discovered and fetched (158,533 characters); extensive item-level evidence, branch/PR/issue history and later amendments require staged extraction |
+| SRC-OLD-009 | `docs/project/PROJECT_HANDOFF_AND_AUDIT_REGISTER.md` | `main` | Discovered and fetched (120,969 characters); continuity decisions, phase boundaries, video feature split, teacher requests and monetization updates require staged extraction |
+| SRC-OLD-010 | `docs/legacy-app-recovery/README.md` | `main` | Recovered legacy behavior and migration directions identified |
+| SRC-OLD-011 | `docs/rebuild/EXAM_TEMPLATE_MEASUREMENT_MAP.md` | `main` | Template measurement baseline and protected geometry references identified |
+| SRC-OLD-012 | `docs/rebuild/DYNAMIC_QUESTION_SIDE_PANELS.md` | `main` | Side-panel rendering and geometry contract identified |
+| SRC-OLD-013 | `docs/rebuild/PROGRAMMATIC_A4_TEMPLATE.md` | `main` | Programmatic template architecture and legacy-template interpretation identified |
+| SRC-OLD-014 | `FONT-INVENTORY.md` | `main` | Twelve recovered font files and registration guidance identified |
+
+The source tree contains 83 entries and was fetched without truncation. It exposes additional source, test, workflow and documentation files for R2 and continued R1 review. The above list is not the full source census.
+
+### 13.2 Requirement register — v1.2
+
+The following rows are first-pass canonical inventory candidates extracted from every `REQ-*` heading in the approved v1.2 specification. The source approval label is preserved. The short description is an extraction aid; the original source remains authoritative for exact wording and all subclauses.
+
+| Inventory ID | Source requirement | Source approval label | Extracted scope (abridged) |
+|---|---|---|---|
+| INV-OLD-001 | REQ-UI-001: لغة الواجهة | APPROVED | [APPROVED] - اللغة الوحيدة لواجهة التطبيق هي العربية. - اتجاه الواجهة RTL إلزامي. - لا تظهر مصطلحات إنجليزية غير ضرورية في واجهة المستخدم. - يبقى دعم الإنجليزية متاحًا داخل محتوى الامتحانات. - يجب الفصل بين اتجاه الواجهة واتجاه محتوى المستند. |
+| INV-OLD-002 | REQ-UI-002: سهولة التحرير | PROPOSED | [PROPOSED] يجب أن تكون عمليات تحرير الامتحان واضحة، مع فصل أدوات التعديل المتخصصة عن الكتابة العادية، ومنع التعديلات العرضية على العناصر التي انتهى المعلم من ضبطها. |
+| INV-OLD-003 | REQ-UI-003: صفحة التنسيق | APPROVED – متطلب إضافي مسجل | [APPROVED – متطلب إضافي مسجل] يجب أن تتيح صفحة التنسيق ضبط البيانات والحقول المرتبطة بورقة الامتحان وفق الصلاحيات المحددة لكل عنصر. تشمل هذه الصفحة حقول درجات الأسئلة في شبكة الدرجات، وفق REQ-LAYOUT-003. لا يجوز أن تؤدي إضافة حقول الإدخال إلى تغيير هندسة شبكة الدرجات أو أبعاد خلاياها أو مواضعها. ##  |
+| INV-OLD-004 | REQ-DATA-001: نموذج المستند الموحد | PROPOSED | [PROPOSED] اعتماد نموذج مستند مركزي مستقل عن محرك PDF، يمثل المصدر الأساسي لمعلومات الامتحان. |
+| INV-OLD-005 | REQ-DATA-002: العلاقات بين الكيانات | PROPOSED | [PROPOSED] يجب أن يدعم النموذج الكيانات التالية: - Document: المستند. - Page: الصفحة. - Question: السؤال. - Element: عنصر داخل السؤال أو الصفحة. - Asset: الصور والخلفيات والموارد. - Style: خصائص التنسيق. - Template: القالب. - Font: معلومات الخطوط. العلاقات المبدئية: 'Document → Pages → Questions → E |
+| INV-OLD-006 | REQ-DATA-003: الهوية الثابتة | PROPOSED | [PROPOSED] يجب أن يمتلك كل مستند وصفحة وسؤال وعنصر معرفًا مستقرًا. تغيير ترتيب السؤال لا يغير هويته ولا يقطع علاقته بصوره أو تنسيقاته أو محتواه. |
+| INV-OLD-007 | REQ-DATA-004: حفظ التنسيقات | PROPOSED | [PROPOSED] يجب أن تكون خصائص التنسيق محفوظة ضمن نموذج البيانات، ومنها نوع الخط وحجمه واللون والمحاذاة والاتجاه والتباعد والحجم والموقع وخصائص الصور والخصائص الرياضية. |
+| INV-OLD-008 | REQ-DATA-005: توافق قاعدة البيانات | APPROVED + VERIFY | [APPROVED + VERIFY] - التطبيق القديم يستخدم SQLite. - توجد بيانات الأسئلة ضمن document_json. - يجب المحافظة على إمكانية قراءة الامتحانات القديمة. - يمكن إضافة خصائص جديدة إلى بنية JSON مع المحافظة على توافق البيانات القديمة. - يجب التحقق من المخطط الفعلي قبل اعتماد آلية الترحيل. - لا يجوز افتراض ضرو |
+| INV-OLD-009 | REQ-DATA-006: حفظ درجات الأسئلة | APPROVED – PLANNED | [APPROVED – PLANNED] يجب حفظ درجات الأسئلة التي يدخلها المعلم ضمن بيانات الامتحان، واستعادتها عند إعادة فتح المستند. يجب أن ترتبط كل درجة بالسؤال المقصود، وألا يؤدي تغيير ترتيب الأسئلة إلى فقدان ارتباط الدرجة بسؤالها. يجب حفظ مجموع الدرجات أو إعادة حسابه بطريقة موثوقة من القيم المحفوظة، مع منع اختلا |
+| INV-OLD-010 | REQ-PAGE-001: الحجم الأصلي | APPROVED + VERIFY | [APPROVED + VERIFY] حجم الصفحة الأصلي المستمد من القالب ثابت ومستقل عن حجم Canvas أو الشاشة. القيمة المستخدمة حاليًا في نموذج الصفحة ومحرك القالب: - العرض المنطقي: 595 نقطة. - الارتفاع المنطقي: 842 نقطة. هذه القيمة تمثل نظام الإحداثيات المستخدم حاليًا في الكود، ولا تكفي وحدها لإثبات القياس الفيزيائي |
+| INV-OLD-011 | REQ-PAGE-002: دعم A4 | APPROVED | [APPROVED] دعم مقاس A4 القياسي: - العرض: 210 مم. - الارتفاع: 297 مم. - الاتجاه الرأسي والأفقي. - الحفاظ على النسب والهوامش. يجب عدم تحويل المستند الأصلي تلقائيًا إلى A4 إذا كان حجمه مختلفًا. |
+| INV-OLD-012 | REQ-PAGE-003: نظام الإحداثيات | APPROVED | [APPROVED] يجب اعتماد نظام إحداثيات موحد للمستند، مرتبط بالصفحة الفعلية وليس بإحداثيات الشاشة. يجب دعم التحويل بين إحداثيات الصفحة وCanvas والمعاينة والتصدير والطباعة. |
+| INV-OLD-013 | REQ-PAGE-004: حماية القوالب | APPROVED | [APPROVED] - الحفاظ على الخلفيات الأصلية. - عدم تشويه الشعارات. - المحافظة على نسب الصور. - حماية مناطق الطباعة. - عدم تغيير مواضع العناصر دون قرار مقصود. - منع تمدد الخلفيات بطريقة تؤثر في تصميم القالب. |
+| INV-OLD-014 | REQ-PAGE-005: القالب المعتمد | APPROVED + VERIFY | [APPROVED + VERIFY] الخلفية المستخدمة حاليًا في الكود: 'assets/images/official_exam_template_v2.png' الشعار الافتراضي المستخدم حاليًا: 'assets/images/school_logoV2.jpg' يجب المحافظة على القالب المرجعي الأخير المعتمد، وعدم استبداله أو إعادة تصميمه دون موافقة صريحة. يجب التحقق من الملف الفعلي وأبعاده  |
+| INV-OLD-015 | REQ-PAGE-006: تثبيت أبعاد القالب | APPROVED | [APPROVED] يجب ألا تتغير هندسة القالب بسبب: - تغيير حجم الشاشة. - تغيير حجم نافذة التطبيق. - تغيير مستوى التكبير. - تغيير عدد الأسئلة. - إضافة حقول درجات. - إدراج صورة أو نص. - تغيير بيانات الترويسة. أي تغيير في المحتوى يجب أن يجري داخل المساحات المحددة له. ## 6. التحرير غير التدميري وPDF |
+| INV-OLD-016 | REQ-PDF-001: المحافظة على الأصل | APPROVED | [APPROVED] يجب الاحتفاظ بالمحتوى الأصلي وعدم إتلافه أثناء التحرير. لا يجوز تسطيح الصفحة أو تحويل جميع محتوياتها إلى صورة باعتباره السلوك الافتراضي. |
+| INV-OLD-017 | REQ-PDF-002: منظومة التحرير الهجينة | APPROVED مبدئيًا | [APPROVED مبدئيًا] تعتمد المعمارية المقترحة على: - Original + Overlay. - Selective Reconstruction. - Full Rendering. يحدد محرك التحرير الطريقة المناسبة وفق نوع المحتوى والعملية المطلوبة. |
+| INV-OLD-018 | REQ-PDF-003: Unified Renderer | APPROVED | [APPROVED] يجب توحيد مرجع العرض بين المعاينة وتصدير PDF والطباعة. |
+| INV-OLD-019 | REQ-PDF-004: الخطوط | APPROVED مبدئيًا + VERIFY | [APPROVED مبدئيًا + VERIFY] - توفير إدارة مركزية للخطوط. - تسجيل الخطوط الأصلية المستخدمة في التطبيق. - دعم اختيار خط لكل سؤال. - حفظ اختيار الخط ضمن بيانات السؤال. - ضمان تضمين الخطوط المطلوبة في PDF عندما تسمح تراخيصها بذلك. - اختبار ظهور الخطوط في المعاينة والتصدير والطباعة. يجب التحقق من ملفات ا |
+| INV-OLD-020 | REQ-PDF-005: التراجع والإعادة | APPROVED | [APPROVED] يجب توفير Undo/Redo مركزي لعمليات التحرير، مع المحافظة على سلامة المستند وتناسق حالته. ## 7. الصور والحروف المكبرة |
+| INV-OLD-021 | REQ-IMG-001: إدراج الصور | APPROVED | [APPROVED] يستطيع المعلم إدراج صورة داخل حقل السؤال. |
+| INV-OLD-022 | REQ-IMG-002: التحكم بالصورة | APPROVED | [APPROVED] يجب توفير التحريك والتكبير والتصغير وتغيير الأبعاد وتحديد الموقع بدقة والتحكم في النسبة وموضع الصورة داخل السؤال. |
+| INV-OLD-023 | REQ-IMG-003: تكبير الحروف المنفردة | APPROVED | [APPROVED] يجب دعم تكبير حرف واحد بصورة مستقلة عن بقية النص. |
+| INV-OLD-024 | REQ-IMG-004: وضع التعديل المستقل | APPROVED | [APPROVED] توفير واجهة مخصصة لتعديل الصور والحروف، تتضمن تحديد العنصر وتكبيره وتصغيره وتحريكه وضبط موقعه وتثبيت التعديل وقفل وضع التعديل والعودة إلى الكتابة العادية. ## 8. النصوص واللغات |
+| INV-OLD-025 | REQ-TEXT-001: دعم العربية | APPROVED | [APPROVED] يجب دعم النص العربي مع التشكيل والاتصال الصحيح للحروف واتجاه RTL. |
+| INV-OLD-026 | REQ-TEXT-002: دعم الإنجليزية | APPROVED | [APPROVED] يجب دعم الكتابة الإنجليزية داخل المستندات مع اتجاه LTR عند الحاجة، وألا يؤدي مزج اللغتين إلى انقلاب ترتيب الكلمات أو الرموز أو علامات الترقيم. |
+| INV-OLD-027 | REQ-TEXT-003: التنسيق المستقل | PROPOSED | [PROPOSED] دعم التنسيق المستقل لكل مقطع نصي. |
+| INV-OLD-028 | REQ-TEXT-004: محرك النص | PROPOSED | [PROPOSED] دراسة اعتماد Unicode Bidirectional Algorithm وHarfBuzz لتوحيد تشكيل النصوص وتخطيطها. |
+| INV-OLD-029 | REQ-TEXT-005: تكبير أجزاء النص | APPROVED | [APPROVED] يجب أن يستطيع المعلم تكبير جزء محدد أو حرف واحد دون التأثير على بقية النص. |
+| INV-OLD-030 | REQ-TEXT-006: المد العربي | APPROVED – VERIFY | [APPROVED – VERIFY] يجب دعم تمديد الحروف العربية باستخدام الكشيدة في المواضع الصحيحة، دون تشويه شكل الحرف أو تغيير حجمه الأساسي. يجب اختبار المد في بيانات الترويسة والعناوين والحقول التي تتطلب ملاءمة النص مع العرض المتاح. لا يجوز أن يؤدي المد إلى تداخل الحروف أو إفساد اتصالها أو تجاوز حدود الحقول. # |
+| INV-OLD-031 | REQ-MATH-001: العمليات الحسابية | APPROVED | [APPROVED] دعم إدراج العمليات الحسابية والرموز داخل الأسئلة. |
+| INV-OLD-032 | REQ-MATH-002: المعادلات | PROPOSED | [PROPOSED] دراسة دعم الجمع والطرح والضرب والقسمة والكسور والأسس والجذور والرموز الرياضية والمعادلات والمحاذاة الرياضية والأرقام العربية واللاتينية. ويشمل نطاق المحتوى الرياضي المناهج اليمنية من الصف الأول إلى الصف التاسع الأساسي، ومن الصف الأول الثانوي إلى الصف الثالث الثانوي. |
+| INV-OLD-033 | REQ-MATH-003: سلامة الطباعة | APPROVED | [APPROVED] يجب أن تظهر العمليات الرياضية بصورة صحيحة في المعاينة وPDF والطباعة. |
+| INV-OLD-034 | REQ-MATH-004: المتغيرات والرموز العربية | APPROVED | [APPROVED] يجب دعم المتغيرين س وص. |
+| INV-OLD-035 | REQ-MATH-005: مكتبة الرموز والبحث | APPROVED | [APPROVED] يجب توفير مكتبة للرموز والعناصر الرياضية الجاهزة، مع خاصية بحث تتيح للمعلم العثور على الرمز باسمه وإدراجه في مساحة التحرير. ## 10. إدارة الأسئلة وترتيبها |
+| INV-OLD-036 | REQ-Q-001: إعادة ترتيب الأسئلة | APPROVED | [APPROVED] يستطيع المعلم تغيير ترتيب الأسئلة. |
+| INV-OLD-037 | REQ-Q-002: تبديل سؤالين | APPROVED | [APPROVED] يستطيع المعلم تبديل موقع سؤالين حتى لو كانا من نوعين مختلفين دون إعادة كتابة محتواهما. |
+| INV-OLD-038 | REQ-Q-003: الحفاظ على المحتوى | APPROVED | [APPROVED] عملية التبديل يجب أن تحافظ على نص السؤال والصور والتنسيقات والدرجات وخصائص السؤال والعناصر التابعة له والمعرف الثابت. |
+| INV-OLD-039 | REQ-Q-004: إعادة الترقيم | APPROVED | [APPROVED] يجب إعادة حساب الترقيم وفق الترتيب الجديد دون تعديل الهوية الداخلية للسؤال. |
+| INV-OLD-040 | REQ-Q-005: تعدد الصفحات | PROPOSED | [PROPOSED] دراسة دعم نقل الأسئلة بين الصفحات مع معالجة المساحة المتاحة وتوزيع المحتوى. ## 11. التوافق مع التطبيق القديم |
+| INV-OLD-041 | REQ-LEGACY-001: عدم فقدان الوظائف | APPROVED | [APPROVED] يجب المحافظة على جميع الوظائف التي يقدمها التطبيق القديم. |
+| INV-OLD-042 | REQ-LEGACY-002: فحص الوظائف | APPROVED | [APPROVED] يجب إنشاء مصفوفة تتبع تربط وظيفة التطبيق القديم بتنفيذها في التطبيق الجديد والملف المسؤول واختبار إثبات وجودها وحالة التوافق. |
+| INV-OLD-043 | REQ-LEGACY-003: ترحيل البيانات | PROPOSED | [PROPOSED] دعم قراءة البيانات القديمة وترحيلها تدريجيًا مع المحافظة على النسخ الأصلية وسلامة البيانات. |
+| INV-OLD-044 | REQ-LEGACY-004: التحقق من عدم التراجع | APPROVED | [APPROVED] أي إصدار جديد يجب ألا يسقط وظيفة موجودة سابقًا دون موافقة صريحة. ## 12. التوسع المستقبلي: Pro والنقاط والإعلانات |
+| INV-OLD-045 | REQ-BIZ-001: الاستعداد لـ Pro | APPROVED من حيث الاستعداد | [APPROVED من حيث الاستعداد] يجب أن تسمح المعمارية بإضافة نظام اشتراكات Pro مستقبلًا دون إعادة تصميم نواة التحرير. |
+| INV-OLD-046 | REQ-BIZ-002: النقاط | APPROVED من حيث الاستعداد | [APPROVED من حيث الاستعداد] يجب أن تسمح البنية بإضافة نظام نقاط قابل للتتبع وإدارة العمليات المتعلقة به. |
+| INV-OLD-047 | REQ-BIZ-003: الإعلانات | APPROVED من حيث الاستعداد | [APPROVED من حيث الاستعداد] يجب فصل إدارة الإعلانات عن عمليات تحرير المستندات. |
+| INV-OLD-048 | REQ-BIZ-004: استقلال الخدمات | PROPOSED | [PROPOSED] تعطل خدمات الاشتراكات أو النقاط أو الإعلانات لا ينبغي أن يمنع فتح المستندات أو تحريرها أو حفظها. هذه الأنظمة ليست ضمن نطاق التنفيذ الحالي. ## 13. تصميم ورقة الامتحان الرسمية [APPROVED – مرجع التصميم الأخير] |
+| INV-OLD-049 | REQ-LAYOUT-001: الترويسة | Not explicitly tagged | تتكون الترويسة من ثلاثة مربعات: المربع الأيمن، ويتضمن الأسطر الرسمية التالية وفق القيم الافتراضية الحالية في نموذج البيانات: 1. الجمهورية اليمنية 2. وزارة التربية والتعليم 3. مكتب التربية والتعليم محافظة شبوة 4. إدارة التربية والتعليم مديرية الروضة 5. مدرسة الحذل للتعليم الأساسي المربع الأوسط: شعار  |
+| INV-OLD-050 | REQ-LAYOUT-002: بيانات الطالب | Not explicitly tagged | - اسم الطالب باللغة العربية في الجهة اليمنى. - Student Name باللغة الإنجليزية في الجهة اليسرى. - الحقلان متوازيان ومتناسقان. - يتركان فارغين ليكتب الطالب اسمه بالقلم. - لا يُطلب إدخال اسم الطالب داخل التطبيق. |
+| INV-OLD-051 | REQ-LAYOUT-003: شبكة الدرجات | APPROVED – تحديث 1.2 | [APPROVED – تحديث 1.2] تتكون شبكة الدرجات من 9 أعمدة × 3 صفوف، بإجمالي 27 مربعًا. ترتيب المربعات من اليمين إلى اليسار، صفًا بعد صف. / رقم المربع / المحتوى / السلوك / /---:/---/---/ / 1 / السؤال / عنوان ثابت / / 2 / الأول / عنوان ثابت / / 3 / الثاني / عنوان ثابت / / 4 / الثالث / عنوان ثابت / / 5 / ال |
+| INV-OLD-052 | REQ-LAYOUT-004: شريط التعليمات | Not explicitly tagged | يتكون الشريط من: - مربع السؤال على اليمين. - مربع الدرجة على اليسار. - مستطيل في الوسط يتضمن العبارة الافتراضية المعتمدة حرفيًا: **«أجب مستعينًا بالله على جميع الأسئلة الآتية:»** هذه الصياغة معتمدة وفق النسخة المرجعية، ويجب عدم استبدال كلمة «على» بكلمة «عن». تبقى الخانتان الجانبيتان فارغتين للكتابة  |
+| INV-OLD-053 | REQ-LAYOUT-005: مستطيلات الأسئلة | Not explicitly tagged | - مستطيلات عمودية على اليمين واليسار. - يتغير طول المستطيل حسب حجم السؤال. - الجهة اليمنى تكتب تلقائيًا رقم السؤال بصيغة: السؤال الأول، السؤال الثاني، السؤال الثالث، وهكذا. - الجهة اليسرى تبقى فارغة ليكتب المعلم الدرجة بنفسه. - يجب المحافظة على شكل المستطيلات السماوية العمودية وانحناء زواياها ومواقع |
+| INV-OLD-054 | REQ-LAYOUT-006: التذييل | Not explicitly tagged | - الجهة اليمنى: «معلم المادة» افتراضيًا. - الجهة اليسرى: «مدير المدرسة محسن هيثم العمري» افتراضيًا. - وسط الصفحة الواحدة: «مع تمنياتنا لكم بالتوفيق والنجاح». - عند تعدد الصفحات، تظهر عبارة «للأسئلة بقية في الورقة التالية» في الصفحات السابقة، وتظهر عبارة التوفيق في الصفحة الأخيرة فقط. |
+| INV-OLD-055 | REQ-LAYOUT-007: قابلية تعديل التصميم | Not explicitly tagged | جميع عناصر الترويسة وبيانات الطالب وشبكة الدرجات وشريط التعليمات ومستطيلات الأسئلة والتذييل قابلة للتعديل وفق طبيعة كل عنصر، دون الإخلال بالأبعاد الرسمية أو نسب القالب. |
+| INV-OLD-056 | REQ-LAYOUT-008: الشعار الافتراضي واستبداله | Not explicitly tagged | استخدام شعار المدرسة الموجود في المستودع بوصفه الشعار الافتراضي. المسار الحالي: 'assets/images/school_logoV2.jpg' إتاحة اختيار شعار بديل من معرض صور الهاتف. لا يؤدي استبدال الشعار إلى تغيير موضع منطقة الشعار أو أبعادها أو تصميم القالب. يجب التحقق من ظهور الشعار البديل بعد الحفظ وإعادة فتح الامتحان. |
+| INV-OLD-057 | REQ-LAYOUT-009: حقلا اسم الطالب | Not explicitly tagged | يظهر «اسم الطالب» باللغة العربية في الجهة اليمنى، وStudent Name باللغة الإنجليزية في الجهة اليسرى. يكون الحقلان متوازيين ومتناسقين في الأبعاد والمحاذاة، ويتركان فارغين ليكتب الطالب اسمه بالقلم. |
+| INV-OLD-058 | REQ-LAYOUT-010: المستطيلات السماوية العمودية | Not explicitly tagged | زوايا المستطيلات السماوية العمودية مستديرة ومنحنية وليست حادة. يجب المحافظة على شكل الانحناء ونصف قطر الزوايا والمواضع والأبعاد وفق القياس الفعلي للصورة الأصلية. لا يجوز استخدام تقديرات بصرية أو إحداثيات تخمينية بدل القياس من الصورة الأصلية. |
+| INV-OLD-059 | REQ-LAYOUT-011: وضوح النصوص وتطابق المخرجات | Not explicitly tagged | يجب أن تبقى النصوص العربية والإنجليزية والأرقام والرموز واضحة ومقروءة. يمنع تداخل النصوص مع الحدود أو الحقول أو الصور. يجب التحقق من تطابق المعاينة وملف PDF والطباعة بصريًا وقياسيًا. لا يكفي نجاح البناء أو اختبار الواجهة وحده لإثبات تطابق الطباعة. |
+| INV-OLD-060 | REQ-LAYOUT-012: المراجع البصرية للقالب | Not explicitly tagged | تستخدم صورتان مرجعيتان متكاملتان: - صورة القالب الفارغ مرجعًا هندسيًا. - صورة الامتحان المعبأ مرجعًا تطبيقيًا. لا يستعاض عن أحد المرجعين بالآخر. تظل القياسات الدقيقة مستخرجة من ملف الصورة الأصلي داخل المستودع، لا من تقديرات بصرية أو من نسخة شاشة. |
+| INV-OLD-061 | REQ-LAYOUT-013: حماية القالب المرجعي | APPROVED | [APPROVED] القالب الأخير المعتمد هو المرجع الثابت للتصميم. لا يجوز تغيير هندسة الورقة أو الترويسة أو الجداول أو الإطارات أو الخطوط أو توزيع المناطق أو أبعاد العناصر دون إذن صريح من المستخدم. التغييرات الوظيفية التي لا تغير شكل القالب يمكن تنفيذها وفق موافقة المستخدم وحدود التغيير المسموح بها. أي تعد |
+| INV-OLD-062 | REQ-NFR-001: الدقة | Not explicitly tagged | الحفاظ على مواقع العناصر وأحجامها ودقة القوالب. |
+| INV-OLD-063 | REQ-NFR-002: الأداء | Not explicitly tagged | يجب ألا تؤدي إضافة طبقات التحرير أو الصور إلى جعل العمليات اليومية غير عملية. |
+| INV-OLD-064 | REQ-NFR-003: سلامة البيانات | Not explicitly tagged | منع فقدان الأسئلة والصور والتنسيقات ودرجات الأسئلة أثناء الحفظ أو التعديل أو التصدير. |
+| INV-OLD-065 | REQ-NFR-004: الاستقرار | Not explicitly tagged | معالجة الأخطاء دون إتلاف المستند أو فقدان التعديلات السابقة. |
+| INV-OLD-066 | REQ-NFR-005: قابلية التوسع | Not explicitly tagged | إمكانية إضافة أنواع جديدة من الأسئلة والعناصر والمحركات والخدمات. |
+| INV-OLD-067 | REQ-NFR-006: قابلية الصيانة | PLANNED | فصل المسؤوليات ومنع تداخل محركات البيانات والعرض والتصدير والتحرير. ## 15. متطلبات الاختبار والقبول يجب ألا تعتبر أي ميزة مكتملة بمجرد وجود ملف أو دالة تحمل اسمها. يلزم إثبات كل متطلب باختبار مناسب. / المجال / اختبار القبول / /---/---/ / الورق / مطابقة الأبعاد الأصلية وA4 / / القوالب / مقارنة بصرية  |
+
+**Phase caution:** The v1.2 document metadata calls itself a Phase 2 execution/engineering requirements specification, but it includes a mix of approved product behavior, proposed architecture, legacy parity, functional implementation and acceptance evidence. Its metadata alone does not settle the later Phase 2/Phase 3 allocation. Each item remains a candidate for reconciliation against the newer Phase 2 roadmap and Phase 3 execution roadmap. No L1/L2/L3 placement is made here.
+
+### 13.3 README legacy-state and roadmap candidates
+
+| Inventory ID | Capability / statement | Source status | Source |
+|---|---|---|---|
+| INV-OLD-070 | إنشاء مستند امتحان مستقل وحفظه محليًا في SQLite | LEGACY-PRESENT (README claim) | README.md |
+| INV-OLD-071 | محرر صفحة A4 مع معاينة مباشرة واتجاه RTL | LEGACY-PRESENT (README claim) | README.md |
+| INV-OLD-072 | إضافة عناصر نصية وأسئلة وتحريرها وتحديدها وتحريكها وحذفها | LEGACY-PRESENT (README claim) | README.md |
+| INV-OLD-073 | إنشاء صفحات متعددة والتنقل والحذف مع إبقاء صفحة واحدة على الأقل | LEGACY-PRESENT (README claim) | README.md |
+| INV-OLD-074 | إدراج الصور من المعرض ونسخها لمساحة التطبيق المحلية | LEGACY-PRESENT (README claim) | README.md |
+| INV-OLD-075 | تخزين الصفحات والعناصر في JSON ذي schema version | LEGACY-PRESENT (README claim) | README.md |
+| INV-OLD-076 | اختبارات تسلسل المستند متعدد الصفحات واختبار واجهة المحرر | TEST-AUTHORED claim; execution status not proven by README | README.md |
+
+The README additionally lists the following roadmap capabilities, which must be retained as product-history candidates and checked against later approvals and the newer roadmap:
+- Structured tables and formatting controls / element resizing.
+- A formal A4 exam-paper template and its official header fields.
+- School identity settings, reusable school templates and independent watermark controls.
+- Reusable question templates: multiple choice, true/false, fill-in, explain why, define, compare, causes/results, solve problems, matching columns and open questions.
+- Editable math, chemistry, matrix and geometry authoring elements.
+- Header/watermark/logo asset management.
+- PDF export and print fidelity using text/vector output where possible.
+- Android APK build and verification.
+
+The README explicitly states that image insertion, tables, advanced scientific tools, PDF export and printing were not yet complete at the time represented by that document. These are historical status statements, not current status assertions.
+
+### 13.4 Issue #22 — package-level detail and reconciliation warning
+
+Issue #22 is titled **[البناء القادم] إضافة حقول درجات الأسئلة في صفحة التنسيق** and identifies the canonical package as `GRADING_AND_MULTI_PAGE_TOTAL`. Its body explicitly couples grade inputs with the multi-page overall-total behavior and says neither may be implemented or accepted independently.
+
+The issue specifies:
+- One grade input for each actual question, not a hard-coded seven inputs per page.
+- A one-page exam retains its seven question slots and existing total position.
+- In multi-page exams, the final question slot on the final page is replaced by the overall exam total (Q14 in a two-page exam; Q21 in a three-page exam).
+- The penultimate slot is labeled “المجموع”; the last slot displays the total across all actual questions and pages.
+- Integer-only grades, Arabic singular/plural wording, persistence/reopen, and an empty handwritten “الدرجة المستحقة” row.
+- No change to score-grid geometry, styling or template; no student-grade-management system.
+- The final accompanying wording for the overall total is explicitly unresolved in the issue body.
+- Implementation is subject to a limited functional unlock and the designated build trigger.
+
+**Material reconciliation required:** v1.2 REQ-LAYOUT-003 and its GH-022 summary describe seven fixed question-grade inputs and an eighth total cell; Issue #22 refines this to a dynamic per-actual-question model and a multi-page final-page replacement rule. These are not safely mergeable as identical specifications. Keep both source records and treat Issue #22 as a later, more specific package definition pending confirmation against the newer roadmap and user-approved project decisions.
+
+### 13.5 Historical phase-plan conflict
+
+The legacy repository contains `docs/architecture/PHASE-2_5_SCOPE_AND_EXIT_GATE.md`, which historically defines Phase 2.5 as a planned checkpoint between Phase 2 and Phase 3. The current project decision abolishes Phase 2.5. Therefore:
+- Preserve this file as historical evidence of the former plan.
+- Do not restore Phase 2.5 to the current phase structure.
+- Extract any still-valid requirements from it only after checking whether they were carried into Phase 2, Phase 3 or another approved record.
+- Mark superseded phase-placement text as historical/superseded, not as current project scope.
+
+### 13.6 R1 findings and unresolved items
+
+1. v1.2 is explicitly marked finally approved as a requirements document, but individual rows retain their own APPROVED / PROPOSED / VERIFY / PLANNED distinctions. Document-level approval does not promote every proposal to an approved requirement.
+2. The requirements document records 12 open technical/product matters (OPEN-001 through OPEN-012), including physical template dimensions, coordinate transforms, PDF technology, scanned-PDF/OCR scope, advanced mathematics, cross-page question movement, SQLite migration, fonts/licensing, Pro/points/ads, Undo/Redo boundaries and supported PDF types. Each must become a separately traceable inventory item.
+3. The README roadmap and v1.2 requirements overlap in areas such as school templates, math/science editors, PDF/print and question templates; they must be deduplicated only after source-level semantic comparison.
+4. Issue #22 expands the grade package beyond the abbreviated GH-022 requirements summary in v1.2.
+5. The Phase 2.5 file is superseded as a phase plan but may contain still-valid work packages; these require selective reconciliation.
+6. ADR-001 and ADR-002 introduce commercial, licensing, security, release-control and update requirements not fully represented in v1.2. Their full content must be extracted before R1 closes.
+7. The large Project Audit Register and Handoff Register contain many dated owner decisions and later corrections; their sections must be mined in chronological order to avoid using superseded snapshots.
+8. The recovered legacy app notes, measurement map, programmatic template and dynamic side-panel spec add behaviors and implementation constraints beyond the top-level requirements document.
+
+### 13.7 R1 remaining work
+
+- [ ] Extract the complete Phase 3 execution roadmap, including all engine, shared-system, feature-package and acceptance workstreams.
+- [ ] Extract ADR-001 and ADR-002 fully, including phase placement, explicit deferrals, release gates and security obligations.
+- [ ] Review the Phase 2.5 document for requirements that survived its cancellation.
+- [ ] Extract the relevant owner decisions chronologically from both project audit and handoff registers; identify superseded entries.
+- [ ] Extract the legacy recovery, template measurement, side-panel and font requirements in full.
+- [ ] Inspect relevant GitHub issues and pull requests, including Issue #3 and any records referenced by the authoritative documents.
+- [ ] Reconcile all candidate duplicates and conflicts; assign final inventory IDs.
+- [ ] Complete R1 source coverage and publish its final round progress line.
+
+**R1 progress: 60% — IN PROGRESS.**  
+**R0 progress: 70% — IN PROGRESS (repository identity and branch census recorded; default-branch/head/source-tree relationship and commit baseline still require verification).**
+
+### 13.8 Progress protocol
+
+At the end of every round, record:
+- round completion percentage;
+- overall inventory completion percentage;
+- completed source categories;
+- pending source categories and blockers;
+- number of new canonical items and conflicts discovered.
+
+Percentages measure inventory coverage, not implementation completion or project-phase completion.
