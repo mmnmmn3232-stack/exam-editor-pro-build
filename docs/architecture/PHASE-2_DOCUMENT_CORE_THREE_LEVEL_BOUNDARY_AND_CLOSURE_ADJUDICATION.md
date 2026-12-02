@@ -2,7 +2,7 @@
 
 **Project:** Exam Editor Pro  
 **Branch:** `phase-2-engine-map`  
-**Status:** PLANNING ONLY — ROUND 3 OF 6 COMPLETE  
+**Status:** PLANNING ONLY — ROUND 4 OF 6 COMPLETE  
 **Authority:** Project owner retains all approval authority.  
 **Scope restriction:** No implementation, contracts, build, tests, evidence requests, or production changes are authorized by this plan.
 
@@ -24,7 +24,7 @@ These are separate states and must never be reported as equivalent.
 | 1 of 6 | Establish level boundaries | L1/L2/L3 boundary baseline and exclusions | COMPLETE |
 | 2 of 6 | Allocate requirements | Criterion-to-level and owner/contributor matrix | COMPLETE |
 | 3 of 6 | Define closure conditions | Criterion-level acceptance and evidence matrix | COMPLETE |
-| 4 of 6 | Register gaps and deferred obligations | Gap, decision, evidence, contract-location, and execution-location registers | NOT STARTED |
+| 4 of 6 | Register gaps and deferred obligations | Gap, decision, evidence, contract-location, and execution-location registers | COMPLETE |
 | 5 of 6 | Establish no-bypass controls | Mandatory execution gates, dependencies, and stop conditions | NOT STARTED |
 | 6 of 6 | Final adjudication | Independent level rulings and owner decision package | NOT STARTED |
 
@@ -133,7 +133,7 @@ These boundaries must be mapped to their primary level and owners in Round 2. Th
 | L2 | NOT MET |
 | L3 | NOT ASSESSABLE AS APPROVED SCOPE |
 | C-L2-A…E | OPEN — SCOPE BOUNDARY ONLY |
-| This six-round adjudication plan | ROUND 3 OF 6 COMPLETE |
+| This six-round adjudication plan | ROUND 4 OF 6 COMPLETE |
 
 **No closure claim:** This document does not accept Document Core closure, does not declare any level technically closed, and does not authorize execution.
 
@@ -142,6 +142,7 @@ These boundaries must be mapped to their primary level and owners in Round 2. Th
 - **Round 1 of 6:** Established the separate purpose, scope, exclusions, current status, and cross-system boundary principles for L1, L2, and L3. Repository update verified on branch `phase-2-engine-map`.
 - **Round 2 of 6:** Allocated all 14 L1 and 20 L2 criteria to accountable owners or explicit split ownership; recorded all 10 L3 proposals without inventing implementation owners; preserved unresolved source-authority gaps.
 - **Round 3 of 6:** Defined criterion-level acceptance conditions, evidence classes, evidence producers and technical evidence-acceptance boundaries for all 14 L1 and 20 L2 criteria; documented conditional evidence only for the 10 unapproved L3 proposals.
+- **Round 4 of 6:** Registered the known criterion-level gaps, unresolved owner decisions, all 13 prepared-but-unissued OERs, verified governance-document locations, unestablished physical-contract locations, deferred evidence/execution artifact locations, dependencies and stop conditions.
 
 
 ## 9. Round 2 — Requirement allocation and ownership matrix
@@ -344,4 +345,181 @@ The 14 L1 and 20 L2 criteria now have criterion-specific acceptance conditions, 
 **Important limitation:** This is an evidence plan, not evidence. It does not change the existing technical dispositions: L1 NOT MET; L2 NOT MET; L3 NOT ASSESSABLE AS APPROVED SCOPE. It does not accept Document Core closure.
 
 **Round 4 input:** Register every currently known gap and each later decision, contract location, evidence request location, and implementation/test location against the exact criterion and owner. Keep all such work deferred and unissued.
+
+
+
+## 11. Round 4 — Gap, decision, contract, evidence and deferred-execution registers
+
+**Round objective:** Turn the Round 3 acceptance matrix and the controlling audit records into a traceable register of known gaps and deferred obligations. This section identifies where future work would be governed and recorded; it does not create, issue, approve or execute any of that work.
+
+### 11.1 Controlling disposition and evidence-intake baseline
+
+| Item | Current recorded state | Treatment in this register |
+|---|---|---|
+| Document Core | OPEN — NOT CLOSED | No status change |
+| L1 / L2 | NOT MET / NOT MET | Required proof remains outstanding |
+| L3 | NOT ASSESSABLE AS APPROVED SCOPE | Proposal only; no mandatory obligation |
+| C-L2-A…E | APPROVED — SCOPE BOUNDARY ONLY; all OPEN | Evidence gates, not new owners or implementation packages |
+| DIR-01…DIR-16 | OPEN proof obligations | Preserve their existing source and authority; do not imply implementation |
+| OPEN-DAC-03…07 | OPEN | Design/decision gaps remain open; physical schema/API/implementation is not approved by this register |
+| E6 | Specification-level audit CLOSED only | Production asset lifecycle evidence remains open; OPEN-DAC-05 remains open |
+| E7 | Audit OPEN | Semantic identity/grade evidence remains outstanding |
+| Command & History | PHASE HOLD | No transition or workstream start |
+| OER requests | 13 PREPARED — NOT ISSUED | No response window, deadline, non-response or owner failure is inferred |
+
+**Evidence intake rule:** The Round 7 intake record is the latest recorded evidence sweep. It found no formal owner response packages. E1 minimum-core CI and the draft/unmerged grade-grid PR are bounded supporting artifacts only; they do not satisfy the full E1 request, Core admission integration, Persistence receipt gating or PDF/Print acceptance. All other owner packages were not submitted. This is a record of the reviewed intake, not a claim that no artifact could ever exist outside the inspected sources.
+
+### 11.2 Known gap register — criterion and gate traceability
+
+Statuses below describe the current audit record, not a new live code inspection. **NOT EVIDENCED** means the required proof is absent from the reviewed closure package; it does not assert that no implementation exists anywhere. **NOT MET** is used only where the audit records a directly observed missing or bypassed capability.
+
+| Criteria | Known gap / outstanding obligation | Primary gate(s) | Current evidence disposition |
+|---|---|---|---|
+| DC-L1-01 | Generic document representation exists, but no integrated Core-owned canonical envelope/admission proof and approved invariant-to-envelope trace | C-L2-A, C-L2-C | PARTIAL SOURCE CONTEXT; NOT EVIDENCED for closure |
+| DC-L1-02 | Production stable Page identity is not established; E7 Question/Part identity graph is not evidenced | C-L2-B | NOT MET / NOT EVIDENCED by domain |
+| DC-L1-03 | Complete new/open/import/restore/deserialization convergence on a Core admission boundary is not demonstrated | C-L2-A, C-L2-E | NOT MET — route bypass findings recorded |
+| DC-L1-04 | Direct Persistence save/bypass paths were observed in the inspected route inventory; no complete no-bypass proof | C-L2-A, C-L2-E | NOT MET |
+| DC-L1-05 | Complete Core invariant catalogue tied to production validation and executed negative cases is absent | C-L2-A, C-L2-B | NOT EVIDENCED |
+| DC-L1-06 | Owner-typed payload/version coverage and deterministic unknown-type behavior are not fully integrated/evidenced | C-L2-A, C-L2-C | NOT EVIDENCED |
+| DC-L1-07 | E1 coordinate semantics and preservation need owner-bound, candidate-integrated proof; existing bounded E1 artifacts do not establish the full criterion | C-L2-B, C-L2-C | PARTIAL SUPPORT ONLY; NOT ACCEPTED |
+| DC-L1-08 | Serialization exists and synthetic/basic authored round-trip material is recorded, but deterministic Core serialization and executed exact-revision proof are not established | C-L2-C | PARTIAL SOURCE/AUTHORED MATERIAL; NOT EVIDENCED as executed closure proof |
+| DC-L1-09 | SQLite schema v2, DB v1→v2 edge and document marker/default 1 are observed; separate approved document-version policy and complete dispatch/migration proof remain absent | C-L2-C | PARTIAL SOURCE CONTEXT; NOT EVIDENCED for full criterion |
+| DC-L1-10 | No Core-issued candidate-bound admission receipt consumed by Persistence at an atomic commit boundary is evidenced | C-L2-A, C-L2-E | NOT MET |
+| DC-L1-11 | E6 specification-level ownership is established, but production asset lifecycle, integrity and Core-linked reference proof remain outstanding | C-L2-B, C-L2-E | NOT EVIDENCED; E6 specification closure is not production proof |
+| DC-L1-12 | Synthetic/source-shaped legacy fixtures do not establish authentic historical compatibility or non-destructive preservation across supported corpus | C-L2-C, C-L2-D | NOT EVIDENCED; authentic corpus absent |
+| DC-L1-13 | Structured deterministic Core accept/reject result and prior-state preservation are not established by production/executed evidence | C-L2-A | NOT EVIDENCED |
+| DC-L1-14 | No complete executed L1 suite tied to an exact integrated Core build/commit and all applicable routes is recorded | C-L2-A…E | NOT EVIDENCED |
+| DC-L2-01 | Complete E1–E7 typed/versioned payload contracts and Core envelope integration attestations are missing | C-L2-A, C-L2-C | NOT EVIDENCED |
+| DC-L2-02 | Stable Page identity and explicit Core-owned page order are not established in production | C-L2-B | NOT MET / NOT EVIDENCED |
+| DC-L2-03 | Stable semantic Question identity independent of fragments/index/order is not established; current optional grouping metadata is not a complete identity proof | C-L2-B | NOT MET / NOT EVIDENCED |
+| DC-L2-04 | Production Part hierarchy/identity and independent semantic order are not evidenced | C-L2-B | NOT EVIDENCED |
+| DC-L2-05 | Page Flow fragment-to-semantic-owner mapping and continuity evidence are incomplete | C-L2-B, C-L2-E | NOT EVIDENCED |
+| DC-L2-06 | Independent authoritative order across Document/Page, Question/Part and visual z-order is not fully evidenced | C-L2-B | NOT EVIDENCED |
+| DC-L2-07 | Integrated typed graph/reference validation and executed orphan/wrong-type/duplicate cases are absent | C-L2-B | NOT EVIDENCED |
+| DC-L2-08 | Production E6 AssetId lifecycle and Core reference-integrity evidence are absent | C-L2-B, C-L2-E | NOT EVIDENCED |
+| DC-L2-09 | Stable grade-to-Question/Part ownership and production persistence/reorder proof are absent; the draft grade-grid PR is bounded support only | C-L2-B, C-L2-E | PARTIAL SUPPORT ONLY; NOT ACCEPTED |
+| DC-L2-10 | Complete route-by-route operation semantics and integrated import/restore/replace/append/duplicate failure outcomes are not evidenced | C-L2-A, C-L2-E | NOT EVIDENCED |
+| DC-L2-11 | Complete old-to-new identity mapping and reference rewrite across all owner namespaces are not evidenced | C-L2-B, C-L2-D, C-L2-E | NOT EVIDENCED |
+| DC-L2-12 | Complete document-schema and owner-payload migration chain/support matrix/idempotence proof is absent; DB v1→v2 alone does not satisfy it | C-L2-C | PARTIAL SOURCE CONTEXT; NOT EVIDENCED |
+| DC-L2-13 | Authentic provenance-backed historical DB/document/backup corpus and end-to-end owner preservation reports are absent | C-L2-D | NOT PROVIDED in reviewed package |
+| DC-L2-14 | Deep snapshot immutability and aliasing-isolation execution evidence is absent | C-L2-A, C-L2-E | NOT EVIDENCED |
+| DC-L2-15 | Cross-system atomic mutation coordination, receipt-gated commit and staged E6 compensation/recovery evidence are absent | C-L2-A, C-L2-E | NOT MET / NOT EVIDENCED |
+| DC-L2-16 | Page Flow reflow/fragment regeneration with semantic identity preservation and Core admission is not evidenced end-to-end | C-L2-B, C-L2-E | NOT EVIDENCED |
+| DC-L2-17 | Restore crash/failure recovery with document+asset graph integrity and durable before/after evidence is absent | C-L2-D, C-L2-E | NOT EVIDENCED |
+| DC-L2-18 | Cross-owner deletion/retention behavior for semantic entities, assets and history is not fully evidenced; owner policy boundaries must remain distinct | C-L2-B, C-L2-E | NOT EVIDENCED |
+| DC-L2-19 | PDF/Print consumption of accepted canonical state and final output fidelity/physical print acceptance are not established | C-L2-E | PARTIAL SUPPORT ONLY; NOT ACCEPTED |
+| DC-L2-20 | Full integrated release-scope suite, exact revision, complete owner attestations and failure/recovery results are absent | C-L2-A…E | NOT PROVIDED / NOT EVIDENCED |
+| DC-L3-01…10 | No approved L3 scope, budget, owners or mandatory acceptance thresholds | Not applicable until promoted | NOT ASSESSABLE AS APPROVED SCOPE |
+
+**Cross-gate concentration:** C-L2-A is blocked by the absent integrated Core admission/receipt boundary; C-L2-B by production identity graph and owner reference evidence; C-L2-C by document/payload evolution and exact-revision execution proof; C-L2-D by authentic historical corpus and source-preservation proof; C-L2-E by complete producer-route/no-bypass and integrated lifecycle evidence. No single gate can be closed by substituting evidence from another gate.
+
+### 11.3 Unresolved decision register — project-owner decisions versus technical-owner decisions
+
+| Decision ID | Decision / unresolved matter | Decision authority | Dependency / boundary | Current disposition |
+|---|---|---|---|---|
+| DEC-01 | Whether to authorize a future evidence-fulfillment phase and which specific evidence/implementation/test activities may be performed | Project owner | Separate scope and authorization required; no implied permission from this plan | DEFERRED — NOT REQUESTED IN THIS ROUND |
+| DEC-02 | REQ-DATA-005 historical compatibility path: authorize provenance-backed authentic sample verification, or approve a narrowly bounded compatibility statement excluding unverified history | Project owner | Must precede any broad historical support claim; Persistence supplies DB/backup provenance, Core/domain owners supply mapping | OPEN — no choice inferred |
+| DEC-03 | Whether to promote any DC-L3-01…10 proposal into approved scope, with owner, budget and thresholds | Project owner | Separate explicit scope decision; must not block L1/L2 while unpromoted | NOT PROMOTED |
+| DEC-04 | Any waiver/deviation from an approved L1/L2 criterion | Project owner | Exact criterion, scope, rationale, residual risk, compensating control, accountable owner and revisit/expiry condition required | NONE RECORDED HERE |
+| DEC-05 | OPEN-DAC-03…07 decisions and any physical schema/API implications | Project owner, informed by the accountable technical owners | Existing design-only proposals do not authorize physical schema/API or implementation | OPEN; preserve source register |
+| DEC-06 | Concrete document schema/version/unknown-field policy within approved envelope scope | Core proposes; project owner approves boundary; Persistence separately owns DB schema | Do not conflate document schema, SQLite schema, engine payload versions, validator/ruleset versions or Persistence revision | OPEN / NOT FINALIZED |
+| DEC-07 | E1–E7 payload/validator contract versions and applicability declarations | Each respective domain owner; Core owns orchestration/applicability policy within approved baseline | No engine may self-declare away required validation; preserve owner semantics | OWNER EVIDENCE NOT RECEIVED |
+| DEC-08 | Persistence receipt verification, revision-CAS, transaction/read-back/recovery behavior | Persistence technical owner; project owner approves cross-system scope | Core owns admission; Persistence owns durable commit and recovery | NOT EVIDENCED |
+| DEC-09 | E6 asset restore/stage/promote/compensation behavior, including OPEN-DAC-05 | E6 technical owner; project owner approves any scope/waiver | E6 retains asset lifecycle authority; Core validates document references | OPEN / NOT EVIDENCED |
+| DEC-10 | Complete in-scope producer-route inventory and route ownership attestations | Each producer/system owner; Core coordinates the integrated inventory | Command & History remains on phase hold; no downstream transition | NOT COMPLETE |
+| DEC-11 | Integrated test coordinator designation for DC-L2-20 | Project owner | No named coordinator is invented; each owner remains responsible for own evidence | UNASSIGNED |
+| DEC-12 | Exact approved wording and criterion mapping for REQ-LEGACY-001/002/004 | Project owner/source authority via controlling requirements register | Existing records mark them APPROVED but the inspected source did not expose exact canonical wording; no mapping inferred | SOURCE TEXT / MAPPING NOT ESTABLISHED |
+| DEC-13 | Whether to promote REQ-DATA-001…004 or REQ-LEGACY-003 | Project owner | They remain PROPOSED; traceability does not promote them | NOT PROMOTED |
+| DEC-14 | How to treat approved planned REQ-DATA-006 in implementation sequencing | Project owner with E7/Persistence input | Status remains APPROVED — PLANNED; no execution implied | APPROVED — PLANNED; sequencing not authorized |
+
+### 11.4 Prepared owner-evidence request register — exact locations and issue status
+
+The authoritative prepared request instrument is:
+`docs/architecture/PHASE-2_DOCUMENT_CORE_ROUND_5_OWNER_EVIDENCE_REQUEST_REGISTER.md`
+
+Its Round 6 adversarial review is:
+`docs/architecture/PHASE-2_DOCUMENT_CORE_ROUND_6_ADVERSARIAL_REQUEST_REGISTER_AUDIT.md`
+
+The Round 7 intake and adjudication is:
+`docs/architecture/PHASE-2_DOCUMENT_CORE_ROUND_7_EVIDENCE_INTAKE_AND_ADJUDICATION.md`
+
+The final prior assessment is:
+`docs/architecture/PHASE-2_DOCUMENT_CORE_ROUND_8_FINAL_CLOSURE_ASSESSMENT.md`
+
+| Prepared request | Accountable role | Primary concern / gate coverage | Current state |
+|---|---|---|---|
+| OER-DC-01 | Document Core | Canonical envelope, invariants, candidate binding, sole admission, route convergence; C-L2-A and Core portions of B/C/E | PREPARED — NOT ISSUED |
+| OER-E1 | Page & Canvas | Page-space/coordinate semantics, Page ID consumption, placement and interaction; applicable B/E | PREPARED — NOT ISSUED; bounded existing artifacts are insufficient |
+| OER-E2 | Text | Typed text payload, TextBlock/TextRun and semantic references; applicable A/B/C/E | PREPARED — NOT ISSUED |
+| OER-E3 | Mathematics & Matrix | Math/matrix AST, semantic validation and payload evolution; applicable A/B/C | PREPARED — NOT ISSUED |
+| OER-E4 | Geometry | Typed geometry and domain validation; applicable A/B/C | PREPARED — NOT ISSUED |
+| OER-E5 | Chemistry | Approved C1–C4/F1–F4 domain scope and validator evidence; applicable A/B/C | PREPARED — NOT ISSUED |
+| OER-E6 | Assets | Asset identity, bytes, lifecycle, restore and integrity; applicable B/D/E | PREPARED — NOT ISSUED; specification closure does not close production evidence |
+| OER-E7 | Question & Content | Question/Part/Content Block identity/order, grades and mixed content; applicable B/C/E | PREPARED — NOT ISSUED |
+| OER-PER-01 | Persistence | Receipt-gated commit, revision CAS, transactions, read-back, recovery and historical DB evidence; A/C/D/E | PREPARED — NOT ISSUED |
+| OER-PF-01 | Page Flow | Fragment identity, reflow and semantic continuity; B/E | PREPARED — NOT ISSUED |
+| OER-CH-01 | Command & History | Operation orchestration/history lifecycle; E; explicitly phase-held | PREPARED — NOT ISSUED; PHASE HOLD |
+| OER-PDF-01 | PDF & Print | Accepted-state consumption and final PDF/print fidelity; E | PREPARED — NOT ISSUED |
+| OER-PO-01 | Project Owner | Scope/waiver decisions and final closure authority | PREPARED — NOT ISSUED |
+
+**Request boundary:** These are references to already prepared requests, not newly issued requests. Do not dispatch messages, create issues, set deadlines, infer named recipients, open response windows or interpret silence as non-compliance. Any future issuance requires a separate explicit project-owner decision.
+
+### 11.5 Contract and decision-document location register
+
+| Contract / record category | Current controlling location or status | What it governs | Boundary / unresolved point |
+|---|---|---|---|
+| Three-level criteria, ownership and acceptance matrix | This document §§4, 9–10 | L1/L2/L3 scope, criterion owners, acceptance/evidence rules | Planning/adjudication only; not an implementation contract |
+| Cross-gate evidence plan | `docs/architecture/PHASE-2_DOCUMENT_CORE_EVIDENCE_TRACEABILITY_REGISTER.md` §15 | C-L2-A…E evidence ownership, dependencies, provenance and acceptance | Existing evidence plan; no execution authorization |
+| Prepared owner requests | `docs/architecture/PHASE-2_DOCUMENT_CORE_ROUND_5_OWNER_EVIDENCE_REQUEST_REGISTER.md` | Owner-specific evidence scope and response content | PREPARED — NOT ISSUED |
+| Request adversarial audit | `docs/architecture/PHASE-2_DOCUMENT_CORE_ROUND_6_ADVERSARIAL_REQUEST_REGISTER_AUDIT.md` | Ownership correctness and request boundaries | Audit record; does not issue requests |
+| Evidence intake record | `docs/architecture/PHASE-2_DOCUMENT_CORE_ROUND_7_EVIDENCE_INTAKE_AND_ADJUDICATION.md` | Actual repository intake and bounded artifact adjudication | No formal owner packages; no inferred non-response |
+| Final prior closure assessment | `docs/architecture/PHASE-2_DOCUMENT_CORE_ROUND_8_FINAL_CLOSURE_ASSESSMENT.md` | Final prior sequence determination | NOT CLOSED; no Round 9 in that prior sequence |
+| Approved design baselines | Existing owner-approved DAC/DIR records referenced by the controlling audit and decision brief | Design decisions only within their approved boundaries | Exact standalone file path not verified in this round; do not invent a path or imply physical schema/API approval |
+| Physical Core schema/API/adapter contracts | No approved implementation-level contract location established by inspected records | Would define later implementation details if separately authorized | NOT CREATED / NOT APPROVED; no path assigned |
+| E1–E7 owner payload/validator contracts | Owner-specific authoritative locations are not fully identified in the inspected record | Typed payload/version and domain validator semantics | Request/attestation needed under separate authorization; no substitute contract invented |
+| Persistence technical contract | No approved physical receipt/transaction/CAS API contract location established here | Durable commit, revision, read-back and recovery | OPEN; design baseline does not authorize API/schema implementation |
+| E6 production lifecycle contract | Specification audit exists; OPEN-DAC-05 remains open | Asset stage/restore/promote/compensation | Specification-level closure only; production contract/evidence not closed |
+| L3 contracts | None | Conditional maturity proposals | NOT IN SCOPE unless promoted by project owner |
+
+### 11.6 Deferred execution and evidence-location register
+
+This table identifies where future proof would be produced or reviewed. It does not authorize creating these artifacts.
+
+| Deferred work package | Expected future artifact location/type | Accountable producer(s) | Precondition / current state |
+|---|---|---|---|
+| Core envelope/admission implementation and route convergence | Core production source paths; exact paths to be identified from the authorized source revision | Document Core and candidate-producing route owners | DEC-01 authorization; relevant approved contract; C-L2-A/E |
+| Core admission positive/negative and bypass tests | Core test suite and revision-bound CI/test artifacts | Core test owner plus route owners | Approved test scope and explicit test-execution authorization |
+| Identity graph and reference validation | Core/E1–E7/E6 production source and owner contract locations | Core and each ID/semantic owner | Ownership rules and owner evidence; C-L2-B |
+| Serialization/version dispatch and migration | Core document adapters/tests; Persistence DB migration artifacts; domain payload adapters | Core, Persistence, E1–E7, E6 | DEC-02/06/07 as applicable; approved version policy; C-L2-C |
+| Authentic legacy corpus and preservation comparison | Controlled corpus manifest, anonymized source samples, provenance and comparison reports | Persistence; Core; E6 and relevant payload owners | Explicit authorized acquisition/handling; owner-accepted compatibility range; C-L2-D |
+| Receipt-gated commit and recovery | Persistence source/tests, transaction/read-back logs, fault/recovery reports | Persistence; Core for admission receipt; E6 for asset side effects | Approved cross-system contract and explicit execution authorization; C-L2-A/E |
+| Import/copy/restore/duplicate and ID remapping | Producer/importer source/tests, mapping reports, graph-diff artifacts | Each producer/importer, E7/E6, Core | Approved operation semantics and explicit implementation/test authorization |
+| Page Flow fragment/reflow continuity | Page Flow source/tests and before/after semantic identity reports | Page Flow, E1, E7, Core | Owner contracts and explicit test authorization; C-L2-B/E |
+| Delete/retention/history | Owner-specific lifecycle policies, source/tests and recovery/retention reports | E7, E6, Command & History, Persistence, Core | Preserve approved project deletion and independent PDF retention boundaries; separate authorization |
+| PDF/Print parity and physical output | PDF renderer tests, generated artifact comparisons, device/printer evidence | PDF & Print with Core/E6/E7/Page Flow input attestations | Accepted-state contract and separate output/device acceptance authorization |
+| Full integrated release suite | Integrated test matrix, executed CI/report bundle, owner sign-offs and defect disposition | Each system owner; coordinator unassigned pending DEC-11 | All relevant dependencies and explicit integrated-test authorization |
+| L3 maturity evidence | No artifact location reserved | No owner assigned | Only after explicit L3 promotion and resourcing |
+
+### 11.7 Dependencies, blockers and stop conditions
+
+1. Do not start technical contract finalization until the relevant approved scope and technical owner are known; do not infer physical API/schema details from design baselines.
+2. Do not request or acquire authentic legacy data until provenance, handling and the DEC-02 compatibility path are explicitly authorized.
+3. Do not claim L1 admission closure before Core's sole decision boundary and every in-scope producer route are evidenced.
+4. Do not claim L2 commit closure before Persistence proves exact-candidate receipt verification, revision handling, transaction/read-back and recovery.
+5. Do not claim identity closure using visual fragment IDs, array positions, display numbers or optional grouping metadata as substitutes for stable semantic IDs.
+6. Do not claim asset closure from E6 specification approval; production asset lifecycle and recovery remain separate proof.
+7. Do not claim PDF/Print closure from renderer source or an E1 grade-grid handoff; accepted-state consumption and final output acceptance belong to PDF & Print.
+8. Do not use synthetic fixtures to claim authentic historical compatibility.
+9. Do not close a criterion with evidence owned by another system unless the correct owner has explicitly attested to its own contribution.
+10. Do not issue any OER, create a GitHub issue, assign a deadline, start Command & History, or execute implementation/tests/builds/CI/device/restore/PDF/print work under this planning authorization.
+11. Any criterion without exact evidence linkage, source revision or owner attribution remains NOT EVIDENCED / NOT PROVIDED, not PASS.
+12. L3 remains excluded from mandatory closure until a separate owner promotion decision.
+
+### 11.8 Round 4 disposition
+
+The known obligations are now organized into: (a) a criterion-linked gap register for all 14 L1 and 20 L2 criteria; (b) a separate conditional L3 disposition; (c) project and technical decision registers; (d) the 13 already-prepared but unissued owner requests; (e) verified locations for existing evidence-governance records and explicit NOT ESTABLISHED locations for physical contracts; and (f) deferred evidence/implementation/test artifact locations with dependencies and stop conditions.
+
+This register does not change the prior final technical determination: Document Core remains OPEN / NOT CLOSED; L1 NOT MET; L2 NOT MET; L3 NOT ASSESSABLE AS APPROVED SCOPE; C-L2-A…E OPEN; Command & History remains on PHASE HOLD. The earlier eight-round closure sequence remains final and has no Round 9. The present six-round boundary/adjudication plan is a separate documentation-only planning exercise; it does not reopen that old sequence or authorize evidence acquisition/execution.
+
+**Round 5 input:** Define explicit no-bypass controls and dependency/stop gates for any later authorized activity, without issuing requests or starting execution.
 
