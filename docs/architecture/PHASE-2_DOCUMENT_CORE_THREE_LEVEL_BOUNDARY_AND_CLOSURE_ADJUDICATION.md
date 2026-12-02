@@ -133,7 +133,7 @@ These boundaries must be mapped to their primary level and owners in Round 2. Th
 | L2 | NOT MET |
 | L3 | NOT ASSESSABLE AS APPROVED SCOPE |
 | C-L2-A…E | OPEN — SCOPE BOUNDARY ONLY |
-| This six-round adjudication plan | ROUND 2 OF 6 — IN PROGRESS |
+| This six-round adjudication plan | ROUND 2 OF 6 COMPLETE |
 
 **No closure claim:** This document does not accept Document Core closure, does not declare any level technically closed, and does not authorize execution.
 
