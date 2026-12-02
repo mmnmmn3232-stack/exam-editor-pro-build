@@ -791,3 +791,54 @@ Progress measures source coverage and reconciliation only; it does not represent
 `██████░░░░░░░░░░░░░░░` 29%
 
 Progress measures source coverage and reconciliation only; it does not represent implementation completion or phase closure.
+
+## 13.13 R1 — Requirements specification, protected template measurements and recovered legacy behavior batch 6 (2026-12-02)
+
+### Verified source references
+
+| Source ID | Repository / ref | File | Blob SHA | Source class |
+|---|---|---|---|---|
+| SRC-OLD-025 | Legacy / phase-2-engine-map | docs/requirements/REQUIREMENTS_SPEC.md v1.1 | 20bf11a6977187366e823523805e35c9335df4b4 | Approved requirements catalogue with mixed statuses (APPROVED/PROPOSED/VERIFY/OPEN) |
+| SRC-OLD-026 | Legacy / phase-2-engine-map | docs/requirements/EXAM_TEMPLATE_LAYOUT_REQUIREMENTS.md | bc9132ecf46e84b4d7aa4efbd0fcf32caf4a4fad | User-confirmed template behavior; implementation/measurement not established by this file |
+| SRC-OLD-027 | Legacy / main | docs/rebuild/EXAM_TEMPLATE_MEASUREMENT_MAP.md | 83c1de4ad9622eb5c24a9465edf118e863f3dc0f | Measured A4 template geometry and later page-dependent behavior |
+| SRC-OLD-028 | Legacy / main | docs/rebuild/DYNAMIC_QUESTION_SIDE_PANELS.md | a08453f78089f31da8a1469a8f723e1654e4dcac | Vector question side-panel rendering and sizing contract |
+| SRC-OLD-029 | Legacy / phase-2-engine-map | docs/legacy-app-recovery/README.md | 4b2ebff68c8448b6a36815aa740543fb9c099255 | Reverse-engineered legacy behaviors and migration safety |
+| SRC-OLD-030 | Legacy / phase-2-engine-map | docs/rebuild/PROGRAMMATIC_A4_TEMPLATE.md | d9db1af4a00476df1e5b22171a6c047703c5787a | Programmatic Flutter template approach and outstanding visual gates |
+
+### Additional canonical inventory items
+
+| Inventory ID | Canonical item | Approval / phase classification | Domain candidate | Source and reconciliation |
+|---|---|---|---|---|
+| INV-OLD-128 | Dynamic per-question side panels are independent vector capsules, not part of the page background | Existing verified design/implementation behavior in legacy main; preserve/validate in parity | E1, E2, E7, PDF & Print | DYNAMIC_QUESTION_SIDE_PANELS.md. Two independent vector capsules per logical question group, painted in a separate page-level layer between editable content and stationery. Page layout owns vertical position/height. Side labels reuse sideLabelRight/sideLabelLeft; paired panels share vertical center; height follows measured question height and minimum rotated-label width. Recalculate after text/font/wrapping/page reflow; render complete Arabic runs rotated, not stacked characters; PDF backgrounds remain separate. Tests cover labels, minimum height, expansion, pair alignment and calibrated coordinates. |
+| INV-OLD-129 | Official exam template has a measured 595×842 A4 coordinate map and protected page-dependent score-grid semantics | Verified measured geometry and recorded owner clarifications; preserve during parity and reconcile against current protected-template authority | E1, E7, Document Core, PDF & Print | EXAM_TEMPLATE_MEASUREMENT_MAP.md. Source asset official_exam_template_v2.png; outer frame, header panels, instruction band, lower strip, question area, footer and 9×3 score grid are measured in logical points. Seven ordinal labels continue across pages: page 1 = 1–7, page 2 = 8–14, page 3 = 15–21. Row labels remain stable; page 2/3 must not repeat page 1 ordinals. Student-name field appears only on page 1; Arabic right/English left; remains handwritten/blank. Bilingual exam-content setting is independent of app UI locale. |
+| INV-OLD-130 | Template and score-grid geometry must be treated as protected measured artwork; do not redraw/reposition from estimates | APPROVED preservation constraint; current implementation must be reconciled with active template decision | E1, E7, PDF & Print | EXAM_TEMPLATE_MEASUREMENT_MAP.md and EXAM_TEMPLATE_LAYOUT_REQUIREMENTS.md. Use actual reference asset/measurements, preserve grid/capsules/footer geometry and calibrated rounded cyan panels; verify preview and exported PDF visually. Header text baselines/logo placement still require calibration; CI alone is not visual approval. |
+| INV-OLD-131 | Legacy question editor behaviors to preserve include per-question font/style, cursor-based math-symbol insertion, and two adjacent side fields | VERIFIED legacy behavior; parity requirement subject to current product decisions | E2, E3, E7, E1 | Legacy recovery README. Legacy editor supports font-size selection (0–59), chooser for 12 bundled TTFs, bold/italic, right/center/left alignment per question, math-symbol insertion at current cursor, text/side fields/font size/line spacing/font asset/direction stored per question in JSON. Existing Flutter math-symbol picker was ported in the inspected branch; do not assume every legacy UI detail remains approved without current parity reconciliation. |
+| INV-OLD-132 | Legacy data migration must be explicit, non-destructive and schema-aware | APPROVED safety constraint; P2 Document Core/Persistence contracts and P3 migration/parity as scheduled | Document Core, Persistence, E7, E6 | Legacy recovery README and REQUIREMENTS_SPEC REQ-DATA-005 / REQ-LEGACY-003. Legacy SQLite/SharedPreferences structures differ; old DatabaseHelper upgrade drops a table and is explicitly unsafe to transplant. Read/import only through tested migration; preserve originals; do not assume old schema or data recoverability from APK alone. |
+| INV-OLD-133 | Official template requirements include replaceable logo, handwritten bilingual student-name labels, rounded cyan side panels and visual parity | APPROVED product requirements; exact implementation acceptance must use measured source geometry | E1, E7, E6, PDF & Print | EXAM_TEMPLATE_LAYOUT_REQUIREMENTS.md and Requirements Spec §§5/13. Existing logo occupies fixed area; gallery replacement must preserve area/fit; two parallel handwritten labels; cyan side panels rounded and flush; Arabic/English legibility and preview/PDF/print comparison. Some earlier detailed header/grid instructions conflict with later measured-template map; retain conflict for reconciliation rather than merging blindly. |
+| INV-OLD-134 | Requirements Spec v1.1 is a mixed-status catalogue, not blanket authorization to implement every listed item | APPROVED governance rule; Phase 1 requirements baseline; classify each item by its own status and later amendments | Cross-domain | REQUIREMENTS_SPEC.md §§2, 16–20. Explicit statuses distinguish APPROVED, PROPOSED, OPEN and VERIFY. Examples: central Document model and entity schema were PROPOSED in that version; Arabic/English content, independent image manipulation, character enlargement, math symbol search and several template rules are APPROVED; advanced equation coverage, text-run formatting and some migration behaviors remain proposed/verification items. Do not treat approval of the document as approval of every proposal or as technical acceptance. |
+| INV-OLD-135 | The requirements catalogue retains 12 technical open items requiring traceable verification | OPEN/VERIFY register; reconcile each with current architecture and closure evidence | Document Core, E1–E7, PDF & Print, Fonts, Persistence | REQUIREMENTS_SPEC.md §16. Includes exact template dimensions/file format, coordinate conversion, PDF engine, scanned-PDF/OCR scope, advanced equation level, question movement across pages, actual SQLite migration, font licensing/embedding, Pro/points/ads detail, Undo/Redo retention limits and supported PDF classes. Preserve unresolved items until current documents show a valid resolution and evidence. |
+
+### Critical template/source conflict register
+
+1. **Image background vs programmatic template:** Requirements Spec/Template Layout Requirements refer to the v2 background asset as authoritative artwork; PROGRAMMATIC_A4_TEMPLATE.md says the new app uses a programmatically drawn Flutter template and does not register a full-page background image. The later measurement map still references the v2 asset as measurement source/authority while also describing overlaid content and protected geometry. Do not assume these are identical architectures. Resolve against the current new-repository template contract and actual asset/render implementation before assigning final ownership or levels.
+2. **Student-name and score-grid structure:** Requirements Spec v1.1 defines a 9×3 grid with handwritten/blank cells and two student-name labels; the later measurement map specifies one handwritten bilingual name field on page 1 only and page-dependent ordinal labels, while PROGRAMMATIC_A4_TEMPLATE.md says the reference does not contain a student-name/upper grade matrix and removes that region. These records are not mutually consistent. The measurement map is later than the original v1.1 spec, but final precedence must be confirmed from the latest owner-approved template decision and actual baseline/asset; no silent synthesis.
+3. **Template identity:** Requirements Spec describes a selected v2 background and reference build 44305341359; the measurement map gives actual A4 geometry and source asset dimensions. Preserve exact source asset and baseline identity in the next reconciliation pass.
+4. **Legacy fonts:** twelve legacy fonts were bundled, but redistribution/licensing is unverified. Their existence is not permission to redistribute. Font choice and embedding remain gated by licensing and measured preview/PDF parity.
+
+### R1 progress after batch 6
+
+- Read the full requirements catalogue and template requirements, the measured template map, the dynamic side-panel contract, and legacy recovery notes.
+- Confirmed the old repository contains 35 branches and retrieved complete non-truncated trees for main (83 entries) and phase-2-engine-map (108 entries). The branch search cursor produced no additional results after the 35 returned entries; GitHub's branches API independently returned the same 35-branch collection.
+- Main and Phase 2 branch document trees differ: main carries project audit/handoff and rebuild measurement notes; phase-2-engine-map carries engine research, Phase 2/3 architecture and requirements. Absence from one branch is not treated as absence from the repository.
+- Remaining R1 work: inspect selected feature/legacy-parity branches and relevant source files, verify current build-repository counterparts for the template/requirements conflicts, and finish issue/PR/CI evidence and deduplication matrix.
+
+**R1 progress: 91% — IN PROGRESS.**  
+`██████████████████░░` 91%
+
+**R0 progress: 70% — IN PROGRESS.**  
+`██████████████░░░░░░` 70%
+
+**Overall inventory progress: 31% — IN PROGRESS.**  
+`██████░░░░░░░░░░░░░░░` 31%
+
+Progress measures source coverage and reconciliation only; it does not represent implementation completion or phase closure.
