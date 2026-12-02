@@ -386,6 +386,25 @@ The following is a dependency-aware architecture sequence, not permission to byp
 
 ---
 
+## 9.1 Requirement-to-source traceability
+
+The following references identify the controlling source for the material engine-level capabilities and cross-cutting work packages. Historical or superseded text must be read under the current authority rules in the referenced record.
+
+| Matrix area | Controlling source reference | Traceability note |
+|---|---|---|
+| E1 future selection, transforms, advanced interaction and large-scene maturity | `PHASE-2_SEVEN_ENGINE_FUNCTIONAL_AUDIT_REGISTER.md` §4.4–§4.5 | E1 L3 capability table and cross-engine ownership. |
+| E2 span enlargement, rich editing, typography, clipboard and long-document maturity | `PHASE-2_SEVEN_ENGINE_FUNCTIONAL_AUDIT_REGISTER.md` §5.4, §5.8.1 and §5.5 | TextBlock + TextRun conceptual decision and E2/E1/E7/PDF boundaries; roadmap §§91–97 assigns the three teacher requests' architecture/implementation timing. |
+| E3 additional symbolic domains, advanced algebra/matrices, CAS replaceability and performance | `PHASE-2_SEVEN_ENGINE_FUNCTIONAL_AUDIT_REGISTER.md` §6.4, §6.5 and §6.8 | L3 maturity/extension requirements and deferred technology/open-decision gates. |
+| E4 2D/3D boundary and excluded geometry domains | `PHASE-2_SEVEN_ENGINE_FUNCTIONAL_AUDIT_REGISTER.md` §7.2–§7.4; `PHASE-2_GEOMETRY_ENGINE_RESEARCH.md` sections C–G and its L3 criteria | The approved 3D foundation is non-operational; operational 3D is post-launch and separately approved. |
+| E5 current chemistry scope, secondary curriculum boundary, C1–C4 architecture and L3-A candidates | `PHASE-2_SEVEN_ENGINE_FUNCTIONAL_AUDIT_REGISTER.md` §8.0(A–G), §8.0-K.4, §8.14.7 and §8.14.9 | §8.0 is controlling; historical C1–C6 and superseded maturity text are not active requirements. |
+| E6 scale, reliability, migration, repair, concurrency and L3-A media/cloud candidates | `PHASE-2_SEVEN_ENGINE_FUNCTIONAL_AUDIT_REGISTER.md` §9.11.3–§9.11.6 and §9.11.12 | Current reconciled level allocation and candidate-only boundary supersede the earlier §9.6 draft. |
+| E7 extensible question kinds, large-document maturity and excluded future candidates | `PHASE-2_SEVEN_ENGINE_FUNCTIONAL_AUDIT_REGISTER.md` §15.4–§15.9, especially §15.6–§15.7 | Owner-approved product requirements and proposed level/acceptance material must retain their separate approval/evidence status; AI/cloud/collaboration/analytics/OCR/audio-video/plugin items remain candidates. |
+| Teacher-requested image editing, question move/swap and span enlargement | `PHASE-2_ROADMAP_PROGRESS_AUDIT.md` §§91–97 | Phase 2 architecture only; early Phase 3 implementation after E1/E2/E6/E7 contracts stabilize. |
+| Grading fields and multi-page total handset trigger | `PHASE-2_ROADMAP_PROGRESS_AUDIT.md` §99 | Explicitly held for the first upcoming handset build; do not schedule or implement before owner notice. |
+| Shared-system ownership, mutation, asset, Page Flow and output dependencies | `PHASE-2_SHARED_SYSTEMS_FUNCTIONAL_AUDIT_REGISTER.md` §18.1–§18.8 | Controlling integrated five-system map and CF-01…CF-12 carry-forward obligations. |
+| Document Core schema, identity, typed payload and migration gates | `PHASE-2_DOCUMENT_CORE_FINAL_IMPLEMENTATION_DEFINITION_MATRIX.md` §§2–6 | The matrix does not approve physical schema/API or close Core. |
+| Yemen multi-track curriculum, future 15-domain school platform and hybrid storage | Owner-approved project decisions in the project continuity record | These decisions are included as architecture constraints; their detailed contracts and data-governance artifacts remain to be consolidated into the relevant Phase 2 work packages. |
+
 ## 9. Controlling source records
 
 - `PHASE-2_SEVEN_ENGINE_FUNCTIONAL_AUDIT_REGISTER.md` §50 — Future Expansion Without Core Rebuild (owner-approved governing standard).
