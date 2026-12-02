@@ -3324,3 +3324,124 @@ This batch examined E7's approved product model against the current implementati
 `█████████████████░░░` 84%
 
 Progress measures inventory/source reconciliation only. It does not indicate implementation completion, technical closure, L1/L2/L3 completion, Phase 2 closure, PR merge, handset acceptance or Issue #22 trigger completion.
+
+
+## 13.49 R0/R1/R2 — E7 grade/template chronology reconciliation + Core/CH/Persistence commit-history cluster adjudication; batch 33 (2026-12-02)
+
+### A. Scope, source pinning and method
+
+This batch had two bounded workstreams:
+
+1. Reconcile the grade-entry/template conflict against the actual legacy Issue #22, Requirements v1.2, PR #1/PR #3 code snapshots and the later PR #2 candidate/acceptance evidence.
+2. Adjudicate the Core ↔ Command & History ↔ Persistence identity, commit, inverse/replay, dual-delivery and recovery relationships, with special attention to the distinction between a confirmed durable Commit and a failed/pending History Publication.
+
+Sources re-fetched or inspected in this batch:
+
+- Canonical inventory on `phase-2-engine-map`: 152 INV-NEW rows remain present; fetched blob SHA before this update: `1f249b8c169e6cf1393d3f725b01f24a82f887cc`.
+- Legacy `REQUIREMENTS_SPEC_v1.2.md` on the build repository's `main` baseline: blob `f2111fc2f8999d3a4c9b521140ccbfb56772cc9e`.
+- Actual legacy issue `Xhdkxnnd/exam-editor-pro#22`, title `[البناء القادم] إضافة حقول درجات الأسئلة في صفحة التنسيق`; it remains OPEN and has no comments.
+- PR #1 feature commit `5339652ba17e04fcdf2d2d44a838e3a04db199e8`; `exam_management_pages.dart` blob `15394619f219e26c59a359277d295cfe2a081f89`. The later recorded PR #1 merge/head snapshot `d6f0f6ce79f9c86ece6f0fc44f19d8103a290c43` resolves to the same file blob.
+- PR #3 head `ca6cf736925e4960113492889c98c0a2c6743a3f` and merge commit `a1ba40641e613c5533d28ab2fec94718613ccdf2`; the corresponding `exam_management_pages.dart` blob is `fcd670e093640db457153a303d9e596bfcc621f0`.
+- PR #2 exact draft head `1b16ea901506bfaf7c35c567cef6df52904bac42`; exact-head push workflow run `45824714280` completed successfully. PR #2 remains draft/unmerged and is not handset acceptance.
+- Command & History execution plan blob `db6db7f8a40399b40111ffcc25c6653da4a7215c`; Shared Systems Functional Audit Register blob `0d290c77d80d9ec4a3adfb3affea30597d7f4d30`; Shared-System ↔ Engine Edge Ledger blob `e7564922567901170b08726b17c6cd1d90164941`.
+- Live Issues #19/#20 and their Round 42 owner comments were fetched directly.
+
+This is a targeted chronology/source-cluster review, not a claim that the full legacy/build source census or all 727 remaining medium-band similarity candidates are closed. No inventory IDs were created, deleted or renumbered.
+
+### B. E7 grade-entry and protected-template chronology
+
+#### B1. Correct repository identity for “Issue #22”
+
+The grade package's legacy issue is **`https://github.com/Xhdkxnnd/exam-editor-pro/issues/22`**, canonical package ID `GRADING_AND_MULTI_PAGE_TOTAL`. It is not the current build repository's PR #22.
+
+The current build repository's `mmnmmn3232-stack/exam-editor-pro-build/pull/22` is a different item: the exceptional bounded Document Core/G3 unblock scope, currently draft/open and explicitly not technically closed. The shared number 22 is a repository-local identifier, not evidence that the two records are the same issue or concern the same feature.
+
+Disposition: preserve the legacy GH-022 reference for the grade package; do not cross-link it to build PR #22. Existing INV-NEW-122 remains the separate Core/G3 PR record.
+
+#### B2. Requirement and implementation chronology
+
+1. **Requirements v1.2 / GH-022:** GH-022 is marked `[PLANNED]` and points to the legacy repository Issue #22. It asks for one integer-only grade input per actual question in the formatting page, persisted/reloaded with the exam; the final-page reserved question slot is replaced by the overall total under the two-/three-page rules. It also keeps the third row `الدرجة المستحقة` blank for handwriting.
+2. **Protected template requirements:** REQ-LAYOUT-004 says both side boxes in the instruction strip remain blank for handwriting. REQ-LAYOUT-005 says the left question-side capsule remains blank for the teacher's handwritten grade. These are explicit template rules, not merely implementation notes.
+3. **PR #1 implementation snapshot:** the pinned `exam_management_pages.dart` blob `15394619f219e26c59a359277d295cfe2a081f89` contains `gradeFields`, `FilteringTextInputFormatter.digitsOnly`, dynamic field count from actual question/page counts, and persistence through `questionGrades`. This is implementation evidence for the formatting-page route, not an amendment to REQ-LAYOUT-004/005.
+4. **PR #3 implementation snapshot:** the merged `a1ba406...` snapshot changes the same file to blob `fcd670e093640db457153a303d9e596bfcc621f0`; `gradeFields` and the digits-only formatting-page inputs are absent. The settings page instead exposes editable lower-strip labels, while the question side-panel painter formats the question's left side-label as a visible grade capsule. The current `main` file resolves to that same blob. This confirms a code-level UI relocation/change, not a formally recorded product-spec amendment.
+5. **PR #2 candidate:** the draft branch's exact head/run confirms successful Analyze/Test/Release APK/artifact workflow evidence, but not merge, device acceptance, or owner acceptance of a changed template. The candidate does not supersede the current-main source snapshot.
+6. **Later owner-attributed 12-item matrix:** existing INV-NEW-133 records the later wording clarification for `الدرجة الكلية` and the single-/multi-page total placement. The clarification is narrower than the entire template contract: it does not explicitly amend the two blank instruction-strip boxes in REQ-LAYOUT-004, the blank left question-side capsule in REQ-LAYOUT-005, or GH-022's formatting-page input location. The controlling specification and live legacy Issue #22 therefore still require a controlled reconciliation. The matrix's recorded approval is not expanded beyond the clauses it expressly changes.
+
+#### B3. Chronology adjudication
+
+| Evidence pair / relationship | Adjudication | Result |
+|---|---|---|
+| Legacy GH-022 / build PR #22 | **DIFFERENT REPOSITORY RECORDS AND DIFFERENT SUBJECTS.** | Keep separate. The former is the grade package; the latter is the exceptional Core/G3 scope. Correct any ambiguous shorthand “Issue #22” by qualifying repository and PR/Issue type. |
+| REQ-LAYOUT-004 / PR #3 lower-strip labels | **APPROVED BLANK-HANDWRITING REQUIREMENT VERSUS LATER CODE POPULATION.** | Genuine unresolved spec/code conflict. Merged code is not an owner-approved amendment by itself. |
+| REQ-LAYOUT-005 / PR #3 side grade capsule | **APPROVED BLANK-HANDWRITING REQUIREMENT VERSUS VISIBLE GRADE-CAPSULE IMPLEMENTATION.** | Genuine unresolved spec/code conflict. Do not treat grade-capsule rendering as template approval. |
+| GH-022 formatting-page input / PR #1 settings-page gradeFields | **REQUIREMENT AND IMPLEMENTATION ALIGN AT THIS SNAPSHOT.** | The pinned PR #1 source implements the requested UI location and integer input/persistence route. This does not prove all acceptance cases or handset acceptance. |
+| GH-022 formatting-page input / PR #3 current-main side-label input | **IMPLEMENTATION RELOCATION WITHOUT EXPLICIT REQUIREMENT AMENDMENT.** | Keep INV-NEW-131 open. The code change cannot silently supersede the owner-facing interface requirement. |
+| PR #1 questionGrades / PR #3 sideLabelLeft capsule source | **DIFFERENT DATA PATHS/SEMANTICS; NOT EVIDENCE OF ONE CONTINUOUS CANONICAL MARK MODEL.** | PR #1 stores an ordered `questionGrades` list; PR #3 renders a legacy side-label field as a grade capsule while retaining the old list as legacy data. Neither establishes the approved typed Question/Part mark model. |
+| Later 12-item matrix / REQ-LAYOUT-004/005 | **NARROW WORDING/GRID ACCEPTANCE AMENDMENT, NOT A GLOBAL TEMPLATE REPLACEMENT.** | Keep the explicit blank-writing-area requirements until a source artifact expressly amends them. |
+| PR #2 passing exact-head CI / PR #2 product acceptance | **CI EVIDENCE VERSUS PRODUCT/DEVICE ACCEPTANCE.** | Run #45824714280 passed; PR remains draft/unmerged and no handset acceptance is evidenced. Do not promote its state. |
+
+**E7/template conclusion:** INV-NEW-131, INV-NEW-132 and INV-NEW-133 remain distinct and correctly unresolved in their respective scopes. No new duplicate was found. The repository-number collision is clarified; it does not close the grade-entry or protected-template conflicts.
+
+### C. Core / Command & History / Persistence targeted adjudication
+
+Reviewed **18 targeted pair/cluster relationships**. These are complementary to the earlier E6 and E7 domain-cluster rounds; they do not reopen or overwrite their adjudications.
+
+| Reviewed pair / cluster | Adjudication | Rationale and disposition |
+|---|---|---|
+| INV-NEW-006 / INV-NEW-038 | **CROSS-SYSTEM AUTHORITY MAP VERSUS CORE LIFECYCLE EXCLUSIONS/ROUTE RESPONSIBILITIES.** | INV-NEW-006 is the integrated authority sequence; INV-NEW-038 states Core is not dispatcher/transaction coordinator/output owner and separates producer, CH, Core, Persistence, E6, Page Flow and PDF & Print. Keep both: one is the overall boundary map, the other constrains Core's own lifecycle. |
+| INV-NEW-034 / INV-NEW-144 | **CORE RECEIPT BINDING VERSUS FOUR DISTINCT IDENTITY CLASSES.** | INV-NEW-034 binds an immutable candidate fingerprint and expected base revision to Core admission; INV-NEW-144 separates Operation/Request ID, Candidate ID, fingerprint and Persistence-owned DocumentRevision. Keep both: receipt contents do not collapse these identities or authorize treating a fingerprint as a revision. |
+| INV-NEW-034 / INV-NEW-136 | **RECEIPT/EXACT-CANDIDATE BASELINE VERSUS BROADER DAC-03…07 POLICY PACKAGE.** | INV-NEW-034 establishes the candidate/receipt binding principle; INV-NEW-136 adds validator applicability manifest, single-use/replay control, E6 staging/compensation, advisory warning policy and batch/restore semantics. Keep both; detailed policy refinement does not freeze the receipt API or prove implementation. |
+| INV-NEW-038 / INV-NEW-040 | **CORE OWNERSHIP EXCLUSIONS VERSUS CH OPERATION/HISTORY AUTHORITY.** | INV-NEW-038 says who performs each operation stage; INV-NEW-040 identifies CH's own orchestration, reversible command, session history and publication responsibilities plus its Core/Persistence dependencies. Keep both; CH coordination does not make CH the admission or durable-commit owner. |
+| INV-NEW-040 / INV-NEW-138 | **CH AUDIT/IMPLEMENTATION GATE STATUS VERSUS OWNER-APPROVED POLICY AND ACCEPTANCE-COVERAGE PACKAGE.** | INV-NEW-040 tracks IG-01…08 and the Phase HOLD; INV-NEW-138 tracks CH-POL-01…12 and CH-L2-01…22 audit/specification coverage, while explicitly retaining PHASE HOLD and 0/7 engine declarations. Keep both; a closed functional audit or approved policy baseline is not implementation authorization. |
+| INV-NEW-040 / INV-NEW-143 | **CH IMPLEMENTATION HOLD VERSUS PERSISTENCE G2 CROSS-SYSTEM CARRY-FORWARDS.** | INV-NEW-040 governs CH's implementation gates; INV-NEW-143 governs Persistence's ten cross-system obligations and owners. Keep both; no system's audit closure can discharge another system's technical carry-forwards. |
+| INV-NEW-041 / INV-NEW-117 | **APPROVED ENGINE SEMANTIC BASELINE VERSUS OUTSTANDING DELEGATE/ATTESTATION INTAKE.** | INV-NEW-041 defines the approved inverse/replay semantics and identity preservation; INV-NEW-117 records that engine-specific declarations/delegate responses remain outstanding. Keep both; the absence of delegate intake does not reopen the project-level semantic decision, and the policy baseline does not prove engine implementation. |
+| INV-NEW-041 / INV-NEW-138 | **ENGINE INVERSE/REPLAY CONTRACT PRINCIPLE VERSUS CH-WIDE COMMAND/POLICY ACCEPTANCE MATRIX.** | INV-NEW-041 allocates semantic inverse/replay to each engine; INV-NEW-138 defines CH orchestration and acceptance coverage. Keep both; CH cannot invent engine semantics or replace engine-owned inverse/replay adapters. |
+| INV-NEW-041 / INV-NEW-145 | **SEMANTIC REDO REPLAY VERSUS POST-COMMIT DELIVERY RETRY.** | INV-NEW-041 requires Redo to reapply the same accepted operation/targets/outcome without generating new identities or recomputing semantic choices. INV-NEW-145 says a History-delivery retry after Commit must not re-execute the document mutation. Keep both; Redo is a user-requested semantic operation, while delivery retry is recovery of an already committed operation. |
+| INV-NEW-008 / INV-NEW-009 | **DURABLE DELIVERY OBLIGATIONS VERSUS IN-MEMORY SESSION HISTORY LIFETIME.** | INV-NEW-008 requires durable Request Result and History Publication obligations across restart; INV-NEW-009 says the Undo/Redo stack itself is session-only, preserved on save, discarded on close/restart, and reinitialized empty after durable reconciliation. Keep both; durable publication records must not be confused with restoring the old Undo/Redo stack. |
+| INV-NEW-008 / INV-NEW-145 | **DUAL-DELIVERY POLICY VERSUS SPECIFIC POST-COMMIT FAILURE INVARIANT.** | INV-NEW-008 defines two independent durable channels, IDs, deduplication, acknowledgements, revision order and session/restart behavior. INV-NEW-145 isolates the core invariant that a confirmed Commit remains saved if History publication fails. Keep both as policy package and failure-specific invariant; no duplicate. |
+| INV-NEW-008 / INV-NEW-144 | **DELIVERY IDENTITIES VERSUS OPERATION/CANDIDATE/FINGERPRINT/REVISION IDENTITIES.** | INV-NEW-008 defines separate stable Delivery IDs for each obligation; INV-NEW-144 prevents collapsing those with Operation ID, Candidate ID, content fingerprint or DocumentRevision. Keep both; Delivery ID is a distinct delivery-attempt identity class with retry stability. |
+| INV-NEW-115 / INV-NEW-116 | **APPROVAL PROVENANCE POINTER VERSUS LIVE ISSUE-STATUS/TECHNICAL-RECONCILIATION RECORD.** | INV-NEW-115 is duplicate approval provenance only for canonical INV-NEW-008; INV-NEW-116 records that owner policy is resolved while BLK-CH-G3-01/02 remain open for technical evidence. Keep both; neither is a second Bundle B policy. |
+| INV-NEW-008 / INV-NEW-115 | **CANONICAL BUNDLE B POLICY VERSUS DUPLICATE APPROVAL POINTER.** | Issue #19/#20 Round 42 comments support INV-NEW-008; INV-NEW-115 retains the approval/status trail only. Keep the canonical record and provenance pointer without counting two policies. |
+| INV-NEW-136 / INV-NEW-143 | **CORE ADMISSION CONTRACT DESIGN DECISIONS VERSUS PERSISTENCE G2 OWNER/ROUTE REGISTER.** | INV-NEW-136 governs DAC-level admission/validator/asset/batch design principles; INV-NEW-143 tracks Persistence O01…O10, including exact Core admission hand-off, identity, revision, restore and durable outcome. Keep both; DAC acceptance does not close Persistence O01/O03/O07/O09 implementation proof. |
+| INV-NEW-143 / INV-NEW-145 | **PERSISTENCE G2 TECHNICAL CARRY-FORWARDS VERSUS OWNER-APPROVED POST-COMMIT POLICY.** | INV-NEW-143 names the O09 durable outcome boundary and ten technical obligations; INV-NEW-145 supplies the approved user-visible/behavioral rule for confirmed Commit plus pending History. Keep both; policy resolves the expected behavior but does not discharge the durable outbox, atomicity, deduplication, recovery or fault-injection obligations. |
+| INV-NEW-042 / INV-NEW-143 | **PERSISTENCE AUDIT STATUS VERSUS NAMED G2 TECHNICAL OBLIGATIONS.** | INV-NEW-042 records audit closure for planning and technical maturity not closed; INV-NEW-143 enumerates the ten cross-system carry-forwards. Keep both; the audit status is a disposition, not a substitute for the obligation register. |
+| INV-NEW-138 / INV-NEW-145 | **CH AUDIT/SPECIFICATION COVERAGE VERSUS ONE APPROVED FAILURE-POLICY INVARIANT.** | INV-NEW-138 contains the broad CH policy/acceptance map; INV-NEW-145 records the specific confirmed-Commit/failed-History rule and required durable obligation. Keep both; the specific invariant remains a separate traceable acceptance target. |
+
+### D. Source chronology and technical-state reconciliation
+
+1. **Bundle B is owner-approved, not awaiting a second policy decision.** The live Project Owner comments on build Issues #19 and #20 (Round 42, 2026-12-01) approve the full dual-delivery interruption/recovery package. Issue #19 remains open for CH/Persistence technical evidence. Issue #20's policy question is resolved; it remains open only for technical reconciliation. This matches INV-NEW-008, INV-NEW-115 and INV-NEW-116.
+2. **The approved failure sequence is unambiguous:** Core admission is not Persistence Commit; Persistence confirms the exact accepted candidate and durable revision; Request Result Delivery and History Publication are separate durable obligations; a confirmed Commit remains committed if History publication is pending/failed; delivery retry uses the same Delivery ID and never re-runs Commit.
+3. **Ordering and acknowledgement are normative:** receiver acceptance/effect must be durable before acknowledgement; sender acknowledgement must be durably recorded before publication completion/cursor advancement; the per-document cursor is the highest contiguous acknowledged DocumentRevision; gaps block later revisions.
+4. **Session History and durable publication are different lifecycles:** save preserves the current live-session Undo/Redo stack; close/restart discards it; after durable obligation reconciliation, a new session starts empty. Durable operation outcomes, obligations, receiver deduplication/acceptance and sender acknowledgements must survive as required for reconciliation.
+5. **COMMIT_INDETERMINATE belongs to the separate commit/reconciliation boundary:** reconcile using the same Operation ID; do not blindly retry, compensate, roll back, advance the cursor or claim final success/failure while outcome is unresolved.
+6. **Audit closure is not implementation closure:** CH's G6 functional audit is closed at Phase 2 audit/planning scope, but INV-NEW-040/138 retain PHASE HOLD and IG-01…IG-08. Persistence's G6 audit closure likewise does not close its ten G2 implementation/proof obligations (INV-NEW-042/143). Core technical closure remains a prerequisite.
+7. **Current production source is not compliant evidence:** the bounded source audit records a basic SQLite `ConflictAlgorithm.replace` save path, no production CH/history module, no durable dual-delivery outbox/inbox, no receiver deduplication/ack store and no History cursor/reconciliation mechanism. These are static source findings, not runtime failure-injection results. The approved policy remains future implementation/acceptance work.
+8. **No extra duplicate canonical requirement was established** in the 18 targeted comparisons. The earlier duplicate dispositions INV-NEW-008/115, INV-NEW-014/085 and INV-NEW-015/063 remain unchanged.
+
+### E. Explicit unresolved items and next actions
+
+- Grade-entry UI location remains unresolved between the legacy GH-022/v1.2 formatting-page requirement and PR #3's current-main side-label route.
+- REQ-LAYOUT-004/005 protected blank handwriting regions remain unresolved against PR #3's populated lower-strip labels and side grade capsule. No explicit owner-approved amendment was found in the re-fetched primary v1.2/Issue #22 evidence.
+- The later 12-item matrix's wording/grid amendments remain bounded to the clauses recorded in INV-NEW-133; do not infer broader template amendments.
+- Exact technical implementation remains open for Bundle B: atomic Commit plus two obligations, durable outbox/inbox, same-ID deduplication, effect-before-ack, sender acknowledgement persistence, contiguous cursor reconstruction, revision-gap handling, restart reconciliation, live-session mutation barrier and no-recommit proof.
+- Bundle A's exact Core receipt ↔ Persistence commit/CAS/read-back/COMMIT_INDETERMINATE mechanism remains open.
+- E1–E7 inverse/replay delegate declarations remain outstanding (0/7 in the controlling audit record); approved semantics do not count as received implementation declarations.
+- Continue the source-reference census, including all legacy source repositories/branches and every SRC-OLD/SRC-NEW mapping. Keep the remaining 727 medium-band similarity candidates unadjudicated unless a stable pair-ID export is obtained.
+
+No L1/L2/L3 allocation, API/schema freeze, code change, test authoring/execution, CI/build/device action or implementation authorization was made in this batch.
+
+### F. Progress after batch 33
+
+**R1 progress: 99% — IN PROGRESS.**  
+`███████████████████░` 99%
+
+**R2 progress: 99% — IN PROGRESS.**  
+`███████████████████░` 99%
+
+**R0 progress: 86% — IN PROGRESS.**  
+`█████████████████░░░` 86%
+
+**Overall inventory progress: 84% — IN PROGRESS.**  
+`█████████████████░░░` 84%
+
+Progress measures source coverage and reconciliation only. It does not represent implementation completion, technical closure, level completion, Phase 2 closure, PR #2 merge, handset acceptance or closure of Issues #19/#20.
