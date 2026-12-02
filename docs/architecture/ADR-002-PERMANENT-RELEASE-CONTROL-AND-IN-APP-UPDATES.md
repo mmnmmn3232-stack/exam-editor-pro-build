@@ -92,7 +92,7 @@ The temporary operating path must not require exposing a database service-role k
 - Maintain a release log: version, versionCode, artifact digest, release date, minimum supported version, mandatory/optional mode, and policy changes.
 - Provide a rollback procedure that lowers the minimum supported version only when the older version is known safe; never roll back versionCode or reuse a signing identity.
 
-## 8. Placement in the three project phases
+## 8. Placement in the current four-phase project model
 
 ### Phase 1 — Requirements
 Closed. This decision does not reopen Phase 1.
@@ -103,7 +103,7 @@ Add the minimum Remote Release & Update Gate as an early shared-system workstrea
 ### Phase 3 — Functional implementation, legacy parity, teacher acceptance, and commercialization
 During the free pilot, build the complete administration dashboard and License Center, finish the required legacy feature parity and teacher-workflow acceptance, and validate operational security. Integrate release management into the dashboard so the owner can manage releases from one place. Paid launch remains blocked until commercial readiness is accepted.
 
-The existing Phase 2.5 scope/exit review and mandatory Monetization-Ready Architecture checkpoint remain in force. They do not remove the Phase 2 requirement to deliver the minimum release gate before public distribution.
+Phase 2.5 is abolished, and no standalone Monetization-Ready Architecture checkpoint is required to open Phase 3. The minimum Remote Release & Update Gate remains a Phase 2 hard prerequisite before the first public APK. Paid launch remains separately blocked until commercial readiness is accepted and the Project Owner explicitly authorizes paid activation.
 
 ## 9. Release gates
 
