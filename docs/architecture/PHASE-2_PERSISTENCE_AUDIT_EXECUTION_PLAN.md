@@ -9,7 +9,7 @@
 > **Audit status at approval:** G0 — NOT STARTED  
 > **Approval date:** 2026-12-02
 
-> **Current audit status (2026-12-02): G6 — IN PROGRESS (Round 1 complete).** G0, G1, G3, G4 and G5 are closed for audit purposes. G2 assessment is complete but its exit criterion remains unmet and G2 is not closed (§19.7). G5 Rounds 1–8 are complete and the original G5 exit criterion is satisfied (§33). G6 Round 1 has begun the formal criterion crosswalk; it has identified G2's unclosed status as the principal closure-reconciliation issue. No final G6 closure decision has been made. Critical production integration, implementation conformance and executed acceptance evidence remain open and are not represented as complete.
+> **Current audit status (2026-12-02): G6 — IN PROGRESS (Round 2 complete).** G0–G5 are closed for audit purposes under their respective scope limits; G2's authoritative user-approved closure is recorded in §19.14 and the canonical G2 closure record. Earlier G2 non-closure wording in §§19.7–19.13 is historical and superseded. G6 Round 2 reconciled G2-O01…O10 against the approved ownership closure and later G3/G4/G5 records. All ten items have accountable owners and documented follow-up routes; this does not establish implementation conformance. G6 has not yet made its final closure decision. Critical production integration, implementation conformance and executed acceptance evidence remain open and are not represented as complete.
 >
 > **Current implementation disposition:** Production conformance is **NOT ESTABLISHED**. Material implementation gaps remain open across P-01–P-09 (P-03 and P-06 are partial; the remaining families are not demonstrated). G3 closure closes the audit gate only; it does not close Persistence, establish implementation readiness, close Document Core, or authorize design or implementation.
 >
@@ -3978,7 +3978,7 @@ No critical dependency was found to be ownerless, unsupported by the controlling
 |---|---|---|
 | G0 — Baseline & Audit Control | CLOSED | Accept recorded inventory closure and its explicit source-boundary limitations |
 | G1 — Storage Route Discovery | CLOSED | Accept the twelve route-family coverage and bounded negative findings recorded in §18 |
-| G2 — Ownership & Architecture | **ASSESSMENT COMPLETE / EXIT CRITERION NOT MET / NOT CLOSED** | **Critical reconciliation item.** Preserve the formal non-closure; do not silently promote it to CLOSED |
+| G2 — Ownership & Architecture | **CLOSED — ownership and architecture audit only** | Accept the authoritative user-approved closure in §19.14 and PHASE-2_OWNERSHIP_AND_ARCHITECTURE_AUDIT_CLOSURE_RECORD.md; implementation gaps remain deferred |
 | G3 — Existing Obligations & Failure Semantics | CLOSED | Accept §20 formal audit closure; P-01–P-09 implementation gaps remain carry-forward obligations |
 | G4 — Serialization, Schema & Lifecycle Coverage | CLOSED WITH EXPLICIT DEFERRALS | Accept §24; retain each owned deferral and its stated destination |
 | G5 — Cross-System Integration & Feasibility | CLOSED FOR AUDIT PURPOSES | Accept §33 under its original criterion; no production-conformance inference |
@@ -3989,30 +3989,82 @@ No critical dependency was found to be ownerless, unsupported by the controlling
 |---|---|---|---|
 | 1 | Reference baseline and evidence sources completely identified | **PASS — bounded** | G0 records the fixed code/document baselines and explicit limits for platform, dependency internals and external runtime state |
 | 2 | Storage, read, delete and restore routes covered | **PASS — bounded** | G1 covers the twelve route families; absent or unverified routes and search boundaries are recorded |
-| 3 | Ownership and authority boundaries defined without overlap | **HOLD — G2 NOT CLOSED** | Owner domains are identifiable, but G2 §19.7 formally records its exit criterion as NOT MET, including production-path authority deviations and unresolved identity, asset, restore and Command & History hand-offs. G6 must determine whether the outstanding items are audit-critical blockers or already-characterized implementation gaps that may be carried forward under criteria 8–9. It may not override G2's status by relabeling it closed |
+| 3 | Ownership and authority boundaries defined without overlap | **PASS — G2 CLOSED AT OWNERSHIP/ARCHITECTURE LEVEL** | The user-approved G2 closure record and §19.14 establish distinct owners for Core↔Persistence, Persistence↔E6, and Persistence↔Command & History; O05 and O08 were resolved at architecture level. Production-path conformance and operational coordination remain implementation/evidence gaps, not unresolved ownership ambiguity |
 | 4 | Save, Revision and failure-outcome contracts characterized | **PASS — audit characterization only** | G3 assesses P-01–P-09 and records material gaps; approved design-level obligations are distinguished from production proof |
 | 5 | Serialization, upgrade and compatibility boundaries characterized | **PASS — with explicit deferrals** | G4 records schema/version domains, serialization limitations, legacy corpus and migration gaps with owners and destinations |
 | 6 | Asset integrity, restore and deletion requirements documented | **PASS — requirements/gaps documented** | G3/G4 and E6-related records identify asset ownership, lifecycle obligations, missing production proof and unresolved whole-document retention policy |
 | 7 | Critical dependencies with other systems documented | **PASS — audit traceability** | G5 §32–§33 provides the integrated dependency matrix and owner/resolution paths for all nine critical dependencies |
-| 8 | Every critical gap tied to an existing obligation, or explicitly recorded as undefined with an owner; no new contract authored | **PROVISIONAL PASS — subject to G2 reconciliation** | G3/G4/G5 record obligations, gaps, owners and deferrals; verify that none of the ten G2 carry-forward findings remains unclassified or ownerless in the consolidated view |
-| 9 | Decision, evidence, dependency and limitation registers complete | **PROVISIONAL PASS — within declared evidence boundary** | The relevant registers exist across G0–G5; Round 2 must verify cross-register consistency and ensure G2 findings are not lost between records |
+| 8 | Every critical gap tied to an existing obligation, or explicitly recorded as undefined with an owner; no new contract authored | **PASS — Round 2 reconciliation complete** | G2-O01…O10 are mapped in §35 to their approved owner boundaries, later audit findings and follow-up routes; O05/O08 are resolved at architecture level while implementation proof remains deferred |
+| 9 | Decision, evidence, dependency and limitation registers complete | **PASS — within declared evidence boundary** | G0–G5 records, the canonical G2 closure record, the G5 dependency matrix and the bounded evidence limitations are cross-reconciled in §35; no source-only claim is promoted to runtime proof |
 
 ### 34.3 Principal issue identified
 
-G2 is not merely an old status label: §19.7 explicitly states **ASSESSMENT COMPLETE / EXIT CRITERION NOT MET / NOT CLOSED** and lists seven exit checks, five of which are NOT MET. Its ten carry-forward findings are recorded in §19.8. Later G3–G5 work has characterized many related obligations and dependencies, but that later work does not automatically satisfy or supersede the G2 gate's own exit criterion.
+G2's earlier non-closure status in §19.7 and the ten-item carry-forward summary in §19.8 are historical snapshots. The later authoritative addendum §19.14 and canonical user-approved closure record supersede that status. The closure resolved ownership/authority ambiguity; it did not repair or prove production behavior.
 
-The critical distinction for G6 is:
+The G6 distinction is therefore:
 
-- **Ownership definition:** the responsible domains and hand-off authorities are identifiable in the approved records.
-- **Observed conformance / operational evidence:** current production paths do not demonstrate those boundaries end-to-end; this remains unproven or contradicted by bounded source observations.
-- **Audit closure:** requires deciding whether each remaining G2 item is fully characterized and assigned as a permissible deferral, or whether it still represents an unclosed critical ownership/authority ambiguity under the original G2 exit criterion.
+- **Ownership definition:** PASS. Core, Persistence, E6 and Command & History boundaries are explicitly separated; the seven engines and five shared systems have assigned primary responsibilities.
+- **Observed conformance / operational evidence:** NOT ESTABLISHED for several production paths, including exact-candidate admission/commit, Revision/CAS, asset cross-store recovery and Command & History delivery/reconciliation.
+- **Audit closure:** G2 is closed within its stated ownership/architecture scope. The remaining implementation/evidence gaps must remain assigned to their owners and later verification routes; they do not reopen G2 by themselves.
 
-No new ownership decision, technical contract, API, schema, mechanism or implementation requirement is created in this round.
+No new ownership decision, technical contract, API, schema, mechanism or implementation requirement is created by this reconciliation.
 
 ### 34.4 Round-1 disposition and next action
 
-**ROUND 1: COMPLETE.** The nine G6 criteria have an initial status mapping. Criteria 1, 2, 4, 5, 6 and 7 pass within their recorded evidence boundaries; criteria 8 and 9 are provisional; criterion 3 is held because G2 remains formally unclosed.
+**ROUND 1: COMPLETE — STATUS CORRECTION REQUIRED AND APPLIED IN ROUND 2.** The initial crosswalk's criterion 3 HOLD and its provisional treatment of criteria 8–9 were based on an incomplete reading of the record: it failed to apply the later, authoritative G2 closure addendum §19.14. The canonical closure record confirms G2 CLOSED for ownership/architecture only. Round 2 records the correction and reconciles O01–O10 below.
 
-**Next bounded action — G6 Round 2:** Reconcile G2-O01…G2-O10 individually against the later G3/G4/G5 findings and current owner/resolution registers. For each item, determine only whether it is (a) an unresolved ownership/authority ambiguity that blocks G6, or (b) a characterized implementation/evidence gap with an accountable owner and later destination. Do not re-audit source code, repeat G3/G4/G5, invent solutions, or alter G2's formal status. If the distinction cannot be made from existing records, record the exact missing decision/evidence and stop that item for owner direction.
+**Change boundary:** Documentation-only. No application source, database, schema, API, assets, tests, CI, build, APK, device, PDF, print or runtime operation was performed or authorized.
+
+## 35. G6 — Round 2: G2-O01…O10 owner, evidence and carry-forward reconciliation (2026-12-02)
+
+**Gate:** G6 — Formal Closure Review.  
+**Round status:** **ROUND 2 COMPLETE — TEN OF TEN ITEMS RECONCILED.**  
+**Gate status:** **G6 IN PROGRESS — FINAL CROSS-REGISTER CHECK REMAINS.**  
+**Method:** Documentation-only reconciliation of the ten G2 carry-forward items against the authoritative G2 closure record, §19.14, G3 P-01…P-09, G4 S-01…S-08, and the G5 integrated dependency matrix (§33). No new source-code investigation, test execution, implementation design or owner decision was performed.
+
+### 35.1 Authority correction carried from Round 1
+
+The authoritative G2 disposition is **CLOSED — ownership and architecture audit only**, as recorded in §19.14 and PHASE-2_OWNERSHIP_AND_ARCHITECTURE_AUDIT_CLOSURE_RECORD.md (user-approved 2026-12-02). The old §19.7 status and intermediate §19.11–§19.13 cumulative statements are historical snapshots explicitly superseded by §19.14. Round 1's G2 non-closure interpretation was therefore incorrect and is corrected here. This correction does not change the historical findings or imply implementation repair.
+
+### 35.2 Ten-item reconciliation
+
+| G2 item | Approved owner / boundary | Later audit characterization and route | G6 classification |
+|---|---|---|---|
+| **O01 — Core admission and Persistence save** | Document Core owns final candidate acceptance and exact-candidate admission; Persistence owns durable storage/commit and Revision; Command & History coordinates the operation lifecycle | G3 P-01…P-04 assesses accepted-candidate binding, save outcomes and caller/operation paths; G5 records the Core→Persistence→History dependency and its remaining receipt/commit/publication proof | **OWNERSHIP RESOLVED; IMPLEMENTATION/EVIDENCE GAP CARRIED** |
+| **O02 — Page ID and migration** | Document Core owns Page identity, membership, uniqueness and canonical order; E1 owns page geometry/interaction; Page Flow owns derived pagination/fragments; Persistence stores accepted state | G4 S-01/S-02 and lifecycle route review record the absent stable Page ID and migration/reflow proof as deferred Core/engine/Persistence integration work; G5 records Core/Page Flow and identity dependencies | **OWNERSHIP RESOLVED; IDENTITY/MIGRATION EVIDENCE DEFERRED** |
+| **O03 — Document Revision and CAS** | Persistence owns durable Revision generation/sequence and storage concurrency; Core binds the expected revision to admission; Command & History coordinates operation outcome | G3 P-01/P-02/P-04 and P-05…P-07 assess Revision, stale-write, concurrency and recovery obligations; G5 records exact accepted-candidate↔durable-revision dependency with implementation proof open | **OWNERSHIP RESOLVED; REVISION/CAS IMPLEMENTATION GAP CARRIED** |
+| **O04 — Asset ID and asset catalog** | E6 owns AssetId, metadata, bytes/variants, catalog, references, integrity and lifecycle; Core owns document reference integrity; Persistence owns durable document storage | G3 P-08/P-09, G4 S-05 and G5 PERS-E6/CORE-E6/CH-E6 dependency records preserve catalog, reference, integrity, staging/finalization and recovery evidence as E6-led cross-system follow-up | **OWNERSHIP RESOLVED; ASSET CATALOG/INTEGRATION EVIDENCE DEFERRED** |
+| **O05 — Asset/document consistency** | E6 owns asset state/lifecycle; Core owns graph/reference validation and acceptance; Persistence owns durable document transaction/recovery; Command & History coordinates compound operations when applicable | G2-C4 and §19.14.2 resolve the ownership question. G3 P-08/P-09, G4 S-05 and G5 EDGE-T06 retain cross-store finalization, compensation, reference-safe cleanup and recovery as implementation evidence | **RESOLVED AT ARCHITECTURE LEVEL; IMPLEMENTATION DEFERRED** |
+| **O06 — Document schema compatibility and unsupported versions** | Core owns document-envelope/schema interpretation; each engine owns its typed payload/version semantics; Persistence owns physical database schema migration and durable storage compatibility | G4 S-03/S-04 and its compatibility/migration findings record schema domains, unknown/future/malformed-field policy and migration evidence as explicit deferrals to the relevant owners; G5 records legacy/typed-payload compatibility dependencies | **OWNERSHIP RESOLVED; COMPATIBILITY POLICY/PROOF DEFERRED WHERE UNSETTLED** |
+| **O07 — Restore identity collision and silent replacement** | Core owns semantic document identity/admission; Command & History owns restore operation orchestration; Persistence commits; each domain owner controls its identities | G3 P-05/P-09 and G4 S-06 record same-ID conflict, restore and replacement semantics; G2 closure requires explicit replace-existing or independent-copy outcome, not silent merge/replacement; G5 records restore/copy dependencies | **OWNERSHIP AND ARCHITECTURE POLICY RESOLVED; ROUTE CONFORMANCE DEFERRED** |
+| **O08 — Identity remapping and shared-asset preservation on embedded restore** | Core owns document identity/graph; each engine owns its semantic identities; E6 alone decides asset share-versus-copy and AssetId; Persistence stores accepted result; Command & History coordinates operation | G2-C4 and §19.14.3 resolve the architecture policy. G4 S-06/S-07 and G5 record complete remap, relinking, asset relationship and safe restore/copy proof as deferred | **RESOLVED AT ARCHITECTURE LEVEL; IMPLEMENTATION DEFERRED** |
+| **O09 — Durable outcome boundary with Command & History** | Persistence owns durable commit, Revision/CAS and recovery; Command & History owns operation lifecycle, reversible commands, Undo/Redo and History publication/cursor; Core owns admission | G3 P-04/P-07 and G5 operation→Core→Persistence→History dependency record acknowledgement, delivery, deduplication and restart reconciliation as unproven implementation evidence | **OWNERSHIP RESOLVED; DELIVERY/ACKNOWLEDGEMENT/RECOVERY EVIDENCE DEFERRED** |
+| **O10 — Historical compatibility and operation provenance for legacy re-import** | Legacy importer/producer owns source transformation and provenance; Core owns accepted envelope and identity integrity; payload owners own semantics; Persistence owns durable storage/schema migration | G4 S-07 records authentic historical corpus and complete legacy-to-new trace as not established; G5 records legacy generic document/question/image migration as explicitly deferred with owners and a resolution route | **OWNERSHIP RESOLVED; LEGACY CORPUS/PROVENANCE/COMPATIBILITY EVIDENCE DEFERRED** |
+
+### 35.3 Consolidated result
+
+- **10/10** G2 items have an explicit owner boundary and later audit/verification route.
+- **O05 and O08** are specifically resolved at the architecture/ownership level by G2-C4; their implementation proof remains deferred.
+- **O01–O04 and O06–O07 and O09–O10** are not ownerless. Their remaining technical behavior, policy detail where not yet approved, or implementation proof remains with the named system/producer and later audit route.
+- No item in this bounded reconciliation remains an unresolved ownership/authority contradiction.
+- This result does not assert that the underlying production behaviors are implemented, safe, complete or runtime-verified. It does not close Persistence implementation conformance, Document Core, any engine, or any acceptance requirement.
+
+### 35.4 G6 criteria update after Round 2
+
+| Criterion | Updated result |
+|---|---|
+| 1 — Baseline and evidence sources | PASS — bounded to declared source/runtime limits |
+| 2 — Storage/read/delete/restore route coverage | PASS — bounded route coverage and explicit absent/unverified routes |
+| 3 — Ownership and authority boundaries | **PASS — G2 is authoritatively CLOSED at ownership/architecture level** |
+| 4 — Save/Revision/failure obligations | PASS — characterized by G3; production gaps retained |
+| 5 — Serialization/schema/compatibility | PASS — characterized by G4 with explicit deferrals |
+| 6 — Asset integrity/restore/deletion | PASS — requirements, owners and gaps recorded |
+| 7 — Critical cross-system dependencies | PASS — G5 matrix and owner/resolution paths recorded |
+| 8 — Critical gaps mapped to obligations and owners | **PASS — G2-O01…O10 cross-reconciled** |
+| 9 — Decision/evidence/dependency/limitation registers | **PASS — cross-record reconciliation complete within the stated evidence boundary** |
+
+**Round-2 conclusion:** All nine formal G6 criteria now have a PASS assessment within the explicitly declared audit/evidence boundaries. The remaining work is one final G6 consistency and closure pass: verify that the top-level status, the historical/superseding G2 statements, and the G6 criterion crosswalk are mutually consistent, then record the formal G6 decision without converting any implementation gap into a passing implementation claim.
+
+**Next bounded action — G6 Round 3 (final review):** perform a documentation-only consistency check of §§5, 19.14, 33, 34 and 35; confirm the canonical G2 closure precedence and G5 closure scope; ensure all remaining production/acceptance gaps remain explicitly outside audit-closure claims; then issue a G6 close/not-close decision against the original nine criteria. Do not run tests, CI, builds, APKs, device operations or code changes.
 
 **Change boundary:** Documentation-only. No application source, database, schema, API, assets, tests, CI, build, APK, device, PDF, print or runtime operation was performed or authorized.
