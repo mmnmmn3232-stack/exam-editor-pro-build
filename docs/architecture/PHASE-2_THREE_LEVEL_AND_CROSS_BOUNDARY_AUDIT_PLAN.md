@@ -35,7 +35,7 @@ The plan's mandatory entry condition is completion of the bounded audits for Pag
 | R3 | Horizontal ownership and authority audit | COMPLETE — PASS WITH DOCUMENTED BOUNDARIES | R3A–R3C plus owner-approved R3D completed; E5/E7 misattribution corrected; Persistence/Command & History/Document Core responsibilities for the backup container and workflow are assigned, with E6 asset authority preserved. Remaining interface and proof obligations carry into R4/R5; no contract or implementation was created. |
 | R4 | Cross-system / cross-engine edges, dependency direction and cycle audit | COMPLETE — PASS WITH NAMED INTERFACE / EVIDENCE CARRY-FORWARDS | R4A–R4C complete. Primary lifecycle and all CORE/CH/PERS/PF/OUT edge families reviewed; apparent cycles classified; historical edge statements reconciled against controlling decisions. No ownerless critical dependency or confirmed conceptual authority cycle remains. Conditional routes and technical interfaces/evidence remain assigned to named owners. |
 | R5 | Gaps, conflicts, omissions, leakage and deferred L3 evidence audit | COMPLETE — PASS WITH NAMED GATES / DEFERRED OBLIGATIONS | R5A–R5D complete. All identified gaps, conflicts, omissions, level-taxonomy distinctions and L3 proof obligations are classified with accountable owners, severity and prerequisite/later gates. No ownerless critical dependency or confirmed level misplacement remains. |
-| R6 | Parallelization, prerequisites and level-transition gates | NOT STARTED | — |
+| R6 | Parallelization, prerequisites and level-transition gates | IN PROGRESS | R6A complete: safe parallel work lanes and non-parallelizable integration boundaries mapped without authorizing execution. R6B will formalize prerequisite order and level-transition gates. |
 | R7 | Consolidated matrices, success-condition verification and final adjudication | NOT STARTED | — |
 
 The round sequence is an audit-control structure, not an implementation sequence. Rounds may be refined only where doing so preserves every objective, required output and constraint in the approved plan. Any material change must be recorded with its reason and must not silently reduce scope.
@@ -1227,3 +1227,54 @@ The audit does not require every L3 execution test to pass before Phase 2 archit
 - No sixth shared system, eighth engine or ownerless critical dependency is required.
 
 **R5 result: COMPLETE — PASS WITH NAMED GATES / DEFERRED OBLIGATIONS.** R6 may proceed to safe parallelization, prerequisite ordering and level-transition gates. No contract, OER, code, tests, CI, build, migration, production change or technical acceptance is authorized.
+
+
+## 31. R6A — Safe parallel work lanes and non-parallelizable boundaries (2026-12-02)
+
+**Disposition: SUBROUND COMPLETE; R6 REMAINS IN PROGRESS pending prerequisite ordering and transition-gate adjudication.** This pass uses the owner map §§18.2–18.6, the approved phase mapping in R2D/R2F, the edge dependency decisions R4A–R4C, and the gap/prerequisite register R5D. It identifies architectural separability only; it does not authorize implementation, contract creation, OER issuance or testing.
+
+### 31.1 Parallel work-lane matrix
+
+| Lane ID | Owner / work domain | May proceed independently at planning/specification level | Must not proceed across this boundary without prerequisite |
+|---|---|---|---|
+| LANE-E1 | E1 — Page & Canvas | E1-owned page-space, canvas, interaction and minimum Phase 2 delivery definition; E1-owned tests/evidence planning. | Cannot redefine Core-owned Document/Page identity or Page Flow pagination; E1's minimum Phase 2 implementation remains a roadmap allocation, not authorized by this audit. |
+| LANE-E2 | E2 — Text | Text source/model, RTL/bidi, shaping, editing and measurement definition within E2 ownership. | Page Flow/PDF adapters must wait for stable typed measurement and semantic projection boundaries; no direct Persistence writes. |
+| LANE-E3 | E3 — Mathematics & Matrix | Math/matrix domain model, symbolic/matrix scope, validation and renderer-neutral projection research. | Page Flow and PDF integrations wait for typed extent/projection definitions; technology selection remains its own deferred evaluation gate. |
+| LANE-E4 | E4 — Geometry | Geometry construction, constraints, dependency model, validation and vector projection definition. | Page Flow/PDF consume E4-owned projections; they cannot take geometry semantics or rewrite E1 page-space geometry. |
+| LANE-E5 | E5 — Chemistry | Chemical source, formula/equation/reaction semantics, validation and output/measurement requirements. | Page Flow receives only applicable content extents; PDF consumes E5 projection; neither consumer owns chemistry semantics. |
+| LANE-E6 | E6 — Assets | Asset identity/catalog, managed storage, integrity, reference/lifecycle and asset-domain backup contribution. | Cross-store durability/restore requires Persistence, Core and CH boundaries; outer container is Persistence-owned; E6 does not own whole-document retention. |
+| LANE-E7 | E7 — Exam & Question | Question/Part identity, hierarchy, semantic order, marks, composition and owner-side multi-page policy definition. | Page Flow fragmentation must wait for E7 legal split/continuation policy; Core admission remains mandatory for canonical graph changes. |
+| LANE-CORE | Document Core | Core-owned envelope, identity, graph/reference invariants, admission rules and owner-validator inventory can be specified in parallel with engine domain definitions. | No canonical candidate can be accepted through another owner; integrated producer routes and final admission proof are gated on the required owner contributions. |
+| LANE-CH | Command & History | Existing operation/history requirements and owner boundary can be maintained as planning inputs; prerequisite and blocker inventory can be prepared. | Production integration remains PHASE HOLD until Core technical closure and separate Project Owner authorization. No command/History implementation or contract freeze is authorized here. |
+| LANE-PERS | Persistence | Storage model, serialization/versioning, revision/CAS, durability and outer backup-container responsibilities can be specified within Persistence ownership. | Exact candidate commit depends on Core admission/receipt; asset durability requires E6; workflow sequencing is coordinated by CH. No direct engine database writes. |
+| LANE-PF | Page Flow | Derived pagination model, measurement aggregation, overflow/reflow policy and acceptance criteria can be developed in parallel with engine-owned input definitions. | Integrated layout requires a stable Core-accepted source and applicable E1/E2/E7 inputs; E3/E4/E5/E6 remain conditional; explicit canonical page decisions route through CH/Core. |
+| LANE-OUT | PDF & Print | Output policy, page boxes, artifact lifecycle, renderer/resource requirements and independent acceptance criteria can be specified in parallel with owner projection definitions. | Integrated output requires one stable Core-accepted snapshot, matching Page Flow result, relevant E1–E7 projections and E6 resources. Persistence revision is optional for an accepted unsaved candidate. |
+| LANE-PLATFORM | UI / Android platform adapters | Capability inventory, permissions, print/share hand-off requirements and platform evidence planning can be prepared independently. | Platform dispatch occurs only after PDF & Print produces the artifact/request; platform result does not confer output composition or document authority. |
+
+### 31.2 Safe parallelism rules
+
+1. **Owner-local definition can proceed in parallel:** each engine may define its own semantic payload, validation, inverse/replay meaning and projection needs without waiting for another owner, provided it does not freeze a cross-owner interface.
+2. **Core and owner definitions can be developed in parallel:** Core can define document-wide invariants while E1–E7 define domain contributions. Final integrated admission requires both sides to reconcile.
+3. **Persistence and Core planning can proceed in parallel:** Persistence may define storage/revision responsibilities while Core defines admission. The exact durable commit gate cannot pass until candidate/receipt binding is established.
+4. **Page Flow and engine measurement definition can proceed in parallel:** Page Flow may define aggregation/fragmentation needs while E1/E2/E7 and conditional E3/E4/E5/E6 owners define their inputs. Integration waits for typed owner contributions and Core-accepted source.
+5. **PDF & Print and engine projection definition can proceed in parallel:** output policy and owner-specific projections can be specified independently. Final composition waits for matching snapshot, Page Flow and resources.
+6. **E6 and Persistence can specify their own sides in parallel:** E6 owns asset semantics and manifest contribution; Persistence owns the outer package envelope and durable storage. Their technical boundary must be reconciled before backup/restore integration.
+7. **Read-only derived/output lanes are not universally blocked by CH:** Page Flow calculation or PDF output from a stable accepted candidate need not be treated as a canonical mutation. Any user-accepted canonical page/content change must re-enter CH/Core admission.
+8. **L3 acceptance planning can be prepared in parallel:** actual L3 execution and acceptance remain later owner-specific gates and cannot be promoted by authored plans.
+
+### 31.3 Work that is not safely parallelizable
+
+- Candidate admission and durable commit: Core admission precedes Persistence commit for the exact same immutable candidate.
+- Command & History production mutation integration: waits for Core technical closure and separate authorization; Persistence outcome and History publication semantics must remain ordered.
+- Asset/document compound mutation: E6 asset staging, Core reference admission, Persistence durable consistency and CH operation coordination must be treated as one cross-owner lifecycle.
+- Backup/Restore acceptance: cannot be assembled from independently successful partial stores; outer package, E6 asset contribution, domain reconstruction, Core admission and Persistence commit must reconcile as one operation.
+- Canonical page mutation: E1/Core/CH ownership boundaries must be honored; Page Flow's automatic derived reflow is not a substitute.
+- Multi-page question fragmentation: E7 semantic split/continuation policy must precede Page Flow's derived fragment mapping.
+- PDF/Print final acceptance: requires snapshot-consistent layout, engine projections and resources; output success cannot be used as save/admission proof.
+- L3/production acceptance: cannot precede the actual implementation and execution evidence required by the relevant owner gate.
+
+### 31.4 R6A result and next scope
+
+The architecture supports substantial owner-local parallel planning/specification while retaining strict gates for canonical admission, durability, History, cross-store assets, derived pagination and output. Parallelism is conditional on preserving authority and snapshot boundaries; it is not permission to implement multiple lanes before their prerequisites.
+
+**R6A result: COMPLETE — PARALLEL LANES IDENTIFIED; EXECUTION NOT AUTHORIZED.** R6B will order the prerequisite gates and define explicit transition conditions between L1/L2/L3 within each domain taxonomy.
