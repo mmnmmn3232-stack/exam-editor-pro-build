@@ -2859,3 +2859,41 @@ Accepted snapshot/revision selection; Page Flow projection authority; Core/E1 pa
 No contracts, OERs, schemas, implementation, tests, CI, builds, runtime/device checks, PDF generation/inspection, print dialog, or physical printing were performed or authorized.
 
 **CS-04 progress: 1/5 rounds = 20%. Five-system audit/planning status remains 4/5 CLOSED = 80%; PDF & Print is now OPEN (not closed).** This is audit-track progress only, not technical completion.
+
+
+## 28. CS-04 — PDF & Print Round 2: L1 ownership and boundaries (2026-12-02)
+
+**Round status: COMPLETE / 5. L1 verdict: PARTIAL.**
+
+### 28.1 Accountable ownership
+
+PDF & Print owns canonical output projection/composition, page boxes and output geometry mapping, output fonts/resources, export artifact construction/lifecycle, print hand-off mechanics, and preview/export/print fidelity acceptance.
+
+It consumes rather than owns:
+- Document Core's admitted immutable document candidate and graph integrity;
+- Persistence's exact committed revision / durable accepted state;
+- Command & History's logical operation lifecycle and user intent;
+- Page Flow's authoritative pagination, placement, fragmentation and continuation mapping;
+- E1 page-space geometry and placement;
+- E2 text source/shaping/RTL/bidi semantics;
+- E3 typed math/matrix source;
+- E4 canonical geometry/vector semantics;
+- E5 typed chemistry semantics;
+- E6 managed asset identity/bytes/metadata (conditional concrete resolver);
+- E7 question/part/content hierarchy, marks, numbering and semantic order.
+
+The editor/UI may initiate the export/print intent and present outcomes, but is not the canonical renderer or semantic source. Platform printing/sharing plugins are output adapters, not sources of document truth.
+
+### 28.2 Current-vs-target divergence
+
+Source inspection confirms that `exam_editor_page.dart` currently iterates pages, changes selected page, waits for frame completion, captures `_paperKey` via `RenderRepaintBoundary` to PNG, and passes `_document()` plus the images to `ExamPdfExportService`. The service assembles fixed-A4 raster pages and embeds a JSON project payload; the editor then invokes printing or sharing.
+
+The inspected call path does not carry an explicit Core admission receipt, Persistence revision, Page Flow layout projection or E1–E7 semantic output projections. This differs from the intended §3.5 output-edge architecture.
+
+### 28.3 L1 verdict and boundary
+
+**L1 = PARTIAL.** The target system authority and ownership boundaries are documented, but the current implementation remains editor-coupled and raster-capture based; canonical accepted-state/revision binding, Page Flow geometry and semantic projection adapters, page-box mapping, font/resource resolution and the concrete E6 resolver remain unestablished.
+
+No L2/L3 verdict is made in Round 2. No ownership is transferred by implication. No contracts, OERs, code, tests, builds, runtime, generated PDF or print work was performed or authorized.
+
+**CS-04 progress: 2/5 rounds = 40%. Five-system audit/planning status remains 4/5 CLOSED = 80%, with PDF & Print OPEN.**
