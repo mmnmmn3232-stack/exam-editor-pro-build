@@ -3451,3 +3451,8 @@ The matrix accounts for all CH-G1-R01…R12 and separates observed source routes
 **Proposed workflow policy** is recorded, not yet owner-approved, except DEC-CH-G2-02 lifecycle behavior, which remains binding: save preserves in-memory history; close discards it; reopen starts a fresh history; histories are independent per open document/session. No numeric history limit is invented; measurement is deferred to Phase 3. No requirement is promoted to Present/Verified.
 
 **G4 status:** IN PROGRESS. Round 1A is a first-pass coverage baseline, not gate closure. Next: reconcile owner decisions and operation scope, then complete policy disposition and map cross-system details to G5. No code/schema/tests/CI/APK/device/PDF/print work performed.
+
+
+## G4 Round 1B — policy adjudication package (2026-12-02)
+
+Added a consolidated recommended policy disposition to `PHASE-2_COMMAND_HISTORY_G4_MUTATION_COVERAGE_MATRIX.md`. It resolves the policy discussion into a coherent proposed baseline for CH-POL-01/02/03/05/06/08/11/12, preserves binding/derived CH-POL-04/07/09/10, and isolates remaining scope decisions for CH-L2-14/15/17/18/19 and restore workflows. This is a decision package, not assumed owner approval. G4 remains OPEN until the owner disposition and remaining coverage reconciliation are recorded. No implementation or tests.
