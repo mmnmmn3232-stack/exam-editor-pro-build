@@ -721,3 +721,31 @@ The introduction and scope summary of the shared-system register were corrected:
 The reconciliation document and detailed shared-system/engine edge ledger remain preserved as independent specialist records. Their full chronological histories, edge-level evidence, and source-specific detail were not duplicated wholesale; the audit register now contains the integrated controlling map and carry-forward summary with explicit source references. No file was deleted or renamed.
 
 **Change boundary:** documentation-only. No contracts, OERs, interface/schema freezes, implementation, tests, CI/build, migrations, runtime/device checks, PDF inspection, physical printing or phase transition were created, executed or authorized.
+
+---
+
+## Owner-approved Future Expansion Without Core Rebuild — matrix authored (2026-12-02)
+
+The owner-approved governing standard is recorded in `PHASE-2_SEVEN_ENGINE_FUNCTIONAL_AUDIT_REGISTER.md` §50. The separate **Future Compatibility Matrix (E1–E7)** has now been authored:
+
+`docs/architecture/PHASE-2_FUTURE_COMPATIBILITY_MATRIX_E1-E7.md`
+
+The matrix translates the standard into an engine-by-engine and shared-system assessment. It distinguishes approved architecture requirements, approved deferred capabilities, specified maturity capabilities, unapproved candidates and open technical decisions. For each engine it records known future capabilities, the minimum Phase 2 foundation, Phase 3/post-launch/separate approval gates, cross-engine dependencies, compatibility risks and proposed architecture verification cases.
+
+### Key scope controls carried into the matrix
+
+- The seven-engine functional audit remains closed at 21 approved levels; this compatibility assessment does not reopen or change E1–E7 responsibilities or level boundaries.
+- The three teacher-requested features (question image editing, move/swap/reorder questions, and character/span enlargement) receive Phase 2 contract preparation only; implementation remains early Phase 3 after E1/E2/E6/E7 contracts stabilize.
+- Multi-page exam/page-flow compatibility is prepared architecturally; the separate grading and multi-page-total package remains held for the first upcoming handset build trigger, pending the owner's explicit notice.
+- Yemen multi-track curriculum support uses one shared content/reference foundation with curriculum/edition/year/track metadata; it does not create separate engine forks.
+- E4 operational 3D, E5 L3-A candidates, E6 L3-A candidates, E7 cloud/AI/collaboration/analytics/adaptive/OCR/audio-video/plugin candidates and the possible AI assistant outside E1–E7 retain their existing separate-approval boundaries.
+- The five shared systems remain distinct and their current technical dispositions/holds are unchanged.
+
+### Progress and evidence boundary
+
+- Future-compatibility matrix: **AUTHORED — INITIAL CONSOLIDATED PASS**.
+- Requirement-to-source traceability, detailed owner contracts and test authoring/execution: **OPEN**.
+- Phase 2: **OPEN**; Phase 3: **not started / remains gated by Phase 2 closure**.
+- This update is documentation-only. No engine level, functional scope, template, storage decision or implementation sequence was changed. No production code/schema/dependency, executable test, CI/build, migration, runtime/device, PDF or print verification was performed or claimed.
+
+**Next bounded action:** review the matrix's requirement classifications and traceability, then convert only the confirmed Phase 2 foundations into owner-assigned contract work packages while respecting the five-system prerequisites and existing execution order.
