@@ -3,7 +3,7 @@
 > **Document class:** Independent functional-audit and engineering-readiness register  
 > **Repository:** `mmnmmn3232-stack/exam-editor-pro-build`  
 > **Branch:** `phase-2-engine-map`  
-> **Status:** 3 of 5 shared-system audits CLOSED at their declared audit/planning scope: Document Core, Command & History, and Persistence. Page Flow and PDF & Print are NOT OPENED. This is audit closure only, not technical closure or production acceptance.  
+> **Status:** 3 of 5 shared-system audits CLOSED at their declared audit/planning scope: Document Core, Command & History, and Persistence. Page Flow is OPEN (Round 1 baseline discovery complete); PDF & Print is NOT OPENED. This is audit closure only, not technical closure or production acceptance.  
 > **Created:** 2026-12-01  
 > **Scope:** Document Core, Command & History, Persistence, Page Flow, and PDF & Print  
 > **Relationship to other records:** This register is independent of the seven-engine register. It incorporates a bounded copy of the completed-for-execution-planning Document Core audit-definition matrix while preserving the detailed Document Core companion records as authoritative evidence sources.
@@ -36,7 +36,7 @@ The five systems in this register are shared architectural systems, not addition
 | DC-00 | Document Core | **AUDIT CLOSED — bounded audit-definition and execution-planning scope complete (six rounds, 2026-12-02); technical closure remains OPEN: L1/L2 NOT MET, L3 not assessable as approved scope (see §16 and companion adjudication).** |
 | CS-01 | Command & History | **Functional audit CLOSED (2026-12-02, G6 Round 17); implementation PHASE HOLD.** Command semantics, state transitions, undo/redo, ordering, reversibility, and history boundaries |
 | CS-02 | Persistence | **Functional audit CLOSED for audit purposes only (2026-12-02, G6 Round 3); production conformance NOT ESTABLISHED.** Durable document state, serialization, save/load, identity, versioning, recovery, and integrity |
-| CS-03 | Page Flow | **NOT OPENED.** Page structure and ordering, flow/layout coordination, page boundaries, overflow, and page-level invariants |
+| CS-03 | Page Flow | **OPEN — Round 1 baseline discovery complete (2026-12-02).** Page structure and ordering, flow/layout coordination, page boundaries, overflow, and page-level invariants |
 | CS-04 | PDF & Print | **NOT OPENED.** Output contract, document-to-output mapping, PDF generation, print handoff, fidelity, and output validation |
 
 ### 2.1 Boundary with completed audits
@@ -47,7 +47,7 @@ The seven-engine audit remains recorded in the comprehensive register. Three sha
 - **Command & History:** Phase 2 functional audit formally CLOSED at G6 Round 17 (2026-12-02); 9/9 closure conditions and 16/16 audit sub-gates are complete at audit/planning level. Implementation remains PHASE HOLD; IG-01…IG-08 remain mandatory and open.
 - **Persistence:** functional audit CLOSED for audit purposes only at G6 Round 3 (2026-12-02); nine formal closure criteria passed within the declared evidence boundary. Production conformance and executed acceptance evidence remain NOT ESTABLISHED.
 
-**Not yet opened:** Page Flow and PDF & Print. They are the two remaining shared-system audit tracks. No inference of technical completion, implementation authorization, or production acceptance may be drawn from these audit dispositions.
+**Remaining unopened track:** PDF & Print. Page Flow has opened its bounded audit; Round 1 baseline discovery is recorded in the Page Flow execution plan. No inference of technical completion, implementation authorization, or production acceptance may be drawn from these audit dispositions.
 
 For each shared system:
 
@@ -2493,10 +2493,10 @@ This section incorporates the controlling closure outcomes from the two detailed
 | Document Core | **AUDIT CLOSED — six-round bounded audit/planning scope complete; technical status OPEN** | Preserve the bounded baseline; L1/L2 technical closure remains a separate prerequisite requiring implementation evidence and owner decision |
 | Command & History | Functional audit CLOSED | Do not reopen absent material contradictory evidence; carry IG-01…IG-08 into a separately authorized implementation stage |
 | Persistence | Functional audit CLOSED | Do not reopen absent material contradictory evidence; carry open production gaps and the Project Owner retention/purge decision forward |
-| Page Flow | NOT OPENED | Open a bounded functional audit only when separately authorized |
+| Page Flow | **OPEN — Round 1 complete** | Continue with Round 2 ownership and L1 foundation under the bounded audit plan |
 | PDF & Print | NOT OPENED | Open a bounded functional audit only when separately authorized |
 
-**Count:** 3/5 audit/planning tracks closed at their declared scope; 2/5 not yet opened. This count does not equate audit closure with technical closure, L1/L2/L3 completion, implementation, runtime verification, or production acceptance.
+**Count:** 3/5 audit/planning tracks closed at their declared scope; Page Flow OPEN; PDF & Print not yet opened. This count does not equate audit closure with technical closure, L1/L2/L3 completion, implementation, runtime verification, or production acceptance.
 
 ---
 
@@ -2525,7 +2525,7 @@ undefined
 
 | Date | Change | Evidence / source | Resulting status |
 |---|---|---|---|
-| 2026-12-02 | Recorded completion of Document Core's six-round bounded audit-definition/adjudication track as AUDIT CLOSED at planning scope; explicitly preserved its separate technical verdicts and open evidence gates | `PHASE-2_DOCUMENT_CORE_THREE_LEVEL_BOUNDARY_AND_CLOSURE_ADJUDICATION.md` Round 6 / §13; final implementation-definition matrix; branch `phase-2-engine-map` | 3/5 shared-system audits CLOSED at declared scope (Document Core, Command & History, Persistence); Page Flow and PDF & Print NOT OPENED; no technical closure or execution authorization |
+| 2026-12-02 | Recorded completion of Document Core's six-round bounded audit-definition/adjudication track as AUDIT CLOSED at planning scope; explicitly preserved its separate technical verdicts and open evidence gates | `PHASE-2_DOCUMENT_CORE_THREE_LEVEL_BOUNDARY_AND_CLOSURE_ADJUDICATION.md` Round 6 / §13; final implementation-definition matrix; branch `phase-2-engine-map` | 3/5 shared-system audits CLOSED at declared scope (Document Core, Command & History, Persistence); Page Flow OPEN (Round 1 complete); PDF & Print NOT OPENED; no technical closure or execution authorization |
 
 
 ## 21. CS-03 — Page Flow audit opened (2026-12-02)
