@@ -2240,3 +2240,34 @@ Atomic Commit + operation result + both obligations; stable sender obligation id
 **Progress:** 14/16 reviewed; 0/16 passed/closed. A 4/4; B 4/4; C 4/4; D 2/4 (D1–D2 PARTIAL). G6 PARTIAL / OPEN; condition 4 BLOCKED. **Next: C4-D3 — Derived-State Recompute.**
 
 **Execution boundary:** audit/documentation only. No code, schema, API, contract freeze, tests, CI, build, APK, device, PDF or print work. Command & History remains PHASE HOLD; Phase 2.5 and Phase 3 remain unauthorized. Detailed evidence is in the Command & History execution plan Round 12.
+
+
+## G6 Round 13 — C4-D3 Derived-State Recompute audit (2026-12-02)
+
+**C4-D3 — Derived-State Recompute: PARTIAL / NOT PASSED.** Accepted Undo/Redo must restore/reapply canonical semantic state first, then rebuild deterministic derived outputs from that source and declared inputs. Recompute is not permission to rewrite source, accepted teacher intent, identities or relationships. Caches are disposable and must be invalidatable/rebuildable.
+
+**Project-owner-approved design direction by engine:**
+- **E1:** refresh selected-set bounds, hit-test/spatial indexes, render invalidation and page-scene output; Page Flow consequences are delegated to Page Flow. Geometry/identity/hosted semantics remain canonical; camera and overlays are transient.
+- **E2:** recompute bidi, shaping, line metrics, wrapping, pagination inputs, selection geometry and caches from canonical source and approved font/layout inputs. Font fallback cannot mutate Unicode source.
+- **E3:** validate grammar/AST/matrix shape, then recompute evaluation, measurements, layout and rendering in deterministic order. Derived results cannot overwrite accepted mathematical source.
+- **E4:** recompute dependency order, constraints/solver, intersections, measurements, labels, bounds and vector rendering while preserving entity identities and intended branch.
+- **E5:** revalidate formulas/equations and refresh balancing/stoichiometric results, diagnostics, notation layout and labels. Accepted coefficients and teacher-intent decisions remain unchanged.
+- **E6:** regenerate/invalidate thumbnails and variants from verified originals; verify integrity and recompute authoritative reference reachability. Derived assets cannot replace originals.
+- **E7:** recompute visible numbering, question/part mark totals, hierarchy-derived presentation, text/image layout, page flow, pagination and overflow from canonical question structure and linked content. Ordinals/fragments/coordinates are not canonical identity/order.
+
+**Production evidence at baseline `ca6cf736925e4960113492889c98c0a2c6743a3f`:**
+- `lib/features/editor/question_layout.dart` blob `e99aa2f3d90f2556bcd69f4720fd48674fbdbf29`, lines 1–63: TextPainter derives text and side-label heights from content, font/style, width and direction.
+- `lib/features/editor/exam_editor_page.dart` blob `f55f7d1c619ff615b962e69986304c176eeda1c8`, lines 762–788 and 887–945: question edit measures content, derives ordinal labels and page positions, then rebuilds page layout; capacity rejection returns before state replacement. This is edit/reflow, not a post-Undo/Redo recompute pipeline.
+- `lib/features/editor/question_side_panels.dart` blob `4e93b0e38e7b2c4551908800b5927d9cf81ab7f7`, lines 65–215: visual fragments are coalesced into logical questions; numbering is derived across pages and groups are sorted by y-position. This legacy presentation logic does not establish stable canonical logical order or post-replay recomputation.
+- `lib/widgets/exam_grade_grid.dart` blob `<exam-grade-grid-blob>`, lines 1–240: derives score labels, numeric marks, page subtotals and whole-exam totals. This is a concrete partial helper, not proof of complete E7 mark ownership or history consistency.
+- `lib/widgets/exam_paper_template.dart` blob `9c011945b39ed1af07630b5381fbae467386dd35`, lines 340–376 and 470–510: renders derived grade labels/values from logical questions and page data.
+- `lib/models/exam_document.dart` blob `3f187ada91b1eeca2d02df80b0d4cf0d174358be`, lines 80–170 and 209–278: persists sheet settings, question grades, page/element geometry and content; no shared dependency graph, derived input/version stamps or cache invalidation lifecycle is represented in this model.
+- `lib/features/editor/exam_tools_page.dart` blob `3e56fffaa25c04dedee59df732564ee8d45ac073`, lines 130–225 and 239–323: math preview, chemistry equation preview, matrix serialization and geometry local painting exist as tool surfaces, not proof of accepted engine recomputation after Undo/Redo.
+
+**Disposition:** the legacy application contains some real derived calculations (question measurement/labels/reflow, score subtotals/totals and specialist previews). However, no shared deterministic post-replay recomputation coordinator, dependency/version model, cache invalidation/rebuild protocol or cross-engine failure policy is evidenced. E1 spatial indexes, E2 shaping parity, E3 AST dependency evaluation, E4 solver branch continuity, E5 diagnostics refresh, E6 variant/reference reachability and full E7 pagination/overflow remain unproven as a post-replay lifecycle. D3 remains PARTIAL; no tests were authored or executed and no requirement is promoted to Present/Verified.
+
+**Minimum future PASS evidence:** per-engine canonical input/derived output/dependency/invalidation inventory; post-Undo/Redo fixtures proving canonical fingerprints unchanged while derived outputs refresh; deterministic dependency ordering/version stamps; safe unavailable/stale/failure behavior; E6 variants from verified originals; E7 totals/numbering/page flow from stable logical structure; compare canonical and derived fingerprints separately. No tests were run in this audit.
+
+**Progress:** 15/16 reviewed; 0/16 passed/closed. A 4/4; B 4/4; C 4/4; D 3/4 (D1–D3 PARTIAL). G6 PARTIAL / OPEN; condition 4 BLOCKED. **Next: C4-D4 — Compound Atomicity & Cursor.**
+
+**Execution boundary:** audit/documentation only. No code, schema, API, contract freeze, tests, CI, build, APK, device, PDF or print work. Command & History remains PHASE HOLD; Phase 2.5 and Phase 3 remain unauthorized. Detailed evidence is in the Command & History execution plan Round 13.
