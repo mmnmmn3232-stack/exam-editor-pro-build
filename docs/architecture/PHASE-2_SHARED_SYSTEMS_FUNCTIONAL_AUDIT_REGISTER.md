@@ -2164,3 +2164,20 @@ Atomic Commit + operation result + both obligations; stable sender obligation id
 **Progress:** 11/16 reviewed; 0/16 passed/closed. Group A 4/4 (all PARTIAL); Group B 4/4 (all PARTIAL); Group C 3/4 (C1–C3 PARTIAL); Group D 0/4. Condition 4 remains BLOCKED; G6 remains PARTIAL / OPEN (eight of nine closure conditions PASS). **Next: C4-C4 — Reference & History Retention.**
 
 **Execution boundary:** audit/documentation only. No code, schema, API, tests, CI, build, APK or device work. Command & History remains PHASE HOLD. Phase 2.5 and Phase 3 remain unauthorized. Detailed evidence is in G6 Round 9 of the Command & History execution plan.
+
+
+## G6 Round 10 — C4-C4 Reference & History Retention audit (2026-12-02)
+
+**C4-C4 — Reference & History Retention: PARTIAL / NOT PASSED.** The accepted policy protects assets reachable from accepted documents/consumer relations, live per-session Undo/Redo, pending operations, unresolved commits/recovery journals, delivery obligations and active backup/export/restore snapshots. Old and new exact bytes must remain available while a live History entry can restore either version. Save preserves the session stack; close discards that stack; reopen/restart starts with an empty stack. This does not clear separate durable pending History Publication or other delivery obligations; those must reconcile independently before their asset protection can be released.
+
+**E6 deletion/retention policy:** in-app deletion is logical to Deleted/trash with `deletedAt` and `purgeAfter`; retention is 30 calendar days, stored as an explicit UTC expiry. Restore revalidates bytes/integrity. Manual permanent deletion requires confirmation but cannot override active references or in-flight/unresolved protection. After expiry, purge is attempted at the first successful cleanup opportunity, with expiry and eligibility rechecked immediately before deletion. Never purge assets with active references, in-progress import/export/backup/restore, unresolved recovery journals or pending History/delivery reachability. Unexplained orphans are quarantined/reported.
+
+**Authority:** E6 owns AssetId, bytes, normalized references, Deleted lifecycle and cleanup; consumers own semantic relation/inverse; Command & History owns live-session History reachability; Persistence owns durable document/operation/delivery state; Core validates candidate reference closure. A reference counter or filesystem scan alone cannot establish safe release.
+
+**Source findings:** `lib/data/exam_database.dart` has no production AssetId catalog, normalized reference graph, Deleted metadata, History/delivery linkage or cleanup coordinator. `lib/models/exam_document.dart` remains path-oriented. `lib/features/editor/exam_editor_page.dart` is local widget-state editing with direct save; production Command & History/Undo/Redo is absent. Backup reads path-based files and restore writes final files before sequential document saves; no snapshot pin/quiescence barrier is evidenced. Legacy import also saves documents directly. Static findings only; no runtime tests were performed.
+
+**Future PASS evidence:** shared-reference accounting; old/new byte retention across Undo/Redo; exact session close/reopen/restart release rules; pending delivery/operation retention across restart; COMMIT_INDETERMINATE and recovery holds; trash/restore/manual-delete protections; exact 30-day UTC expiry and delayed cleanup; concurrency/TOCTOU proof; orphan quarantine; idempotent cleanup; no producer bypass. No tests were authored or executed.
+
+**Progress:** 12/16 reviewed; 0/16 passed/closed. Group A 4/4 (all PARTIAL); Group B 4/4 (all PARTIAL); Group C 4/4 (C1–C4 PARTIAL); Group D 0/4. Condition 4 remains BLOCKED; G6 remains PARTIAL / OPEN (eight of nine closure conditions PASS). **Next: C4-D1 — Semantic Inverse.**
+
+**Execution boundary:** audit/documentation only. No code, schema, API, tests, CI, build, APK or device work. Command & History remains PHASE HOLD. Phase 2.5 and Phase 3 remain unauthorized. Detailed evidence is in G6 Round 10 of the Command & History execution plan.
