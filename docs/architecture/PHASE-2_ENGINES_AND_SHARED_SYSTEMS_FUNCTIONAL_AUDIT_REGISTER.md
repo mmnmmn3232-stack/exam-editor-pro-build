@@ -10802,7 +10802,9 @@ Source decode and mapping → owner-specific E1–E7/E6 validation and reconstru
                          ↔ Command & History operation/publication lifecycle
 ~~~
 
-No import/restore route may bypass Core admission or directly make reconstructed state canonical. Identity remap, E6 asset copy/share, and cross-store recovery remain governed by their respective owners.\n\n**Backup / Restore package boundary (owner-approved in the three-level audit R3D):** Command & History coordinates the operation lifecycle; Persistence owns the outer technical container format/version, physical package assembly/extraction and durable commit/recovery; E6 owns asset-specific manifest entries, AssetId, bytes, metadata, integrity and lifecycle; owner engines validate their semantic payloads; Document Core alone admits/rejects the reconstructed candidate. This is an authority map, not a frozen call graph or transaction protocol. Snapshot consistency, staging/promotion, compensation and crash/indeterminate recovery remain open technical obligations.
+No import/restore route may bypass Core admission or directly make reconstructed state canonical. Identity remap, E6 asset copy/share, and cross-store recovery remain governed by their respective owners.
+
+**Backup / Restore package boundary (owner-approved in the three-level audit R3D):** Command & History coordinates the operation lifecycle; Persistence owns the outer technical container format/version, physical package assembly/extraction and durable commit/recovery; E6 owns asset-specific manifest entries, AssetId, bytes, metadata, integrity and lifecycle; owner engines validate their semantic payloads; Document Core alone admits/rejects the reconstructed candidate. This is an authority map, not a frozen call graph or transaction protocol. Snapshot consistency, staging/promotion, compensation and crash/indeterminate recovery remain open technical obligations.
 
 #### 18.4 Canonical versus derived state
 
