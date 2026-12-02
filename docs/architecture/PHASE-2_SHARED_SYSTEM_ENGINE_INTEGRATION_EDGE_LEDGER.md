@@ -3,7 +3,7 @@
 **Date:** 2026-12-01  
 **Branch:** `phase-2-engine-map`  
 **Baseline HEAD before this ledger:** `bb597f3c531a4f6de5078722737d1e079a783cc0`  
-**Status:** INTEGRATION MAP — FIRST CONSOLIDATED PASS / PARTIAL  
+**Status:** DETAILED SPECIALIST EDGE LEDGER — FINAL FIVE-SYSTEM RECONCILIATION COMPLETE (3/3); historical edge evidence and technical verification obligations remain distinct/open  
 **Purpose:** Reconcile applicable interfaces between the five shared architectural systems and E1–E7 into one traceable edge ledger.  
 **Authority:** Existing owner-approved decisions and controlling architecture records only. This document records and cross-references them; it does not create new owner decisions, freeze APIs/schemas, change requirement states, or authorize implementation.
 
