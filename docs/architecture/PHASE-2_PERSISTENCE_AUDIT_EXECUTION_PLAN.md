@@ -1919,3 +1919,22 @@ Any next gate or design/implementation activity requires its own explicit projec
 
 **Change boundary:** Documentation-only synchronization of the Persistence audit record with the approved G2 closure. No application source, database, schema, assets, tests, CI, builds, APK workflows, or device operations were changed or executed.
 
+### Round-1 verified source inventory — continuation (2026-12-02)
+
+This continuation records the source-authority checks completed in this pass. It is a source-register update only; it does not assess implementation conformance or close Round 1.
+
+| Source | Verified status and exact relevant scope | G3 use / limitation |
+|---|---|---|
+| `docs/architecture/PHASE-2_DOCUMENT_CORE_ADMISSION_AUTHORITY_DECISION.md` (DC-ADM-001), §§1–7 | Owner-approved architectural principle. §1 separates Core admission from Persistence durable commit; §§2–4 define exact-candidate binding and producer-path coverage; §6 states required proof; §7 limits approval. | Authority for P-01 and related P-02/P-03 boundaries. Does not select concrete receipt/API, fingerprint, revision schema, transaction mechanism, or authorize implementation. |
+| `docs/architecture/DOCUMENT_ADMISSION_CONTRACT_PROPOSAL.md` (DAC-DC-001), §§1–4, 9.1–9.3, 12, 14, and “Owner-approved design decisions” / Round 1 approval | Owner-approved engineering design baseline, design only. §§14 and approval record settle OPEN-DAC-03…07 policy direction; OPEN-DAC-01/02 are resolved at design level. | Authority for design-level exact candidate, revision/CAS, commit outcomes, retry reconciliation, serialization fingerprint, E6 staging/compensation and batch policy. Implementation, owner-specific validator contracts, and evidence remain outstanding. |
+| `docs/architecture/DOCUMENT_IDENTITY_AND_RELATIONSHIP_CONTRACT_PROPOSAL.md` (DIR-DC-001), §§1–4, 8–11 | Project-owner-approved design baseline, implementation not authorized. §§3, 8 and 10–11 cover identity invariants, restore/copy/import/delete and retry-safe identity remapping; §§9–10 retain lifecycle/retention and compatibility open items. | Authority only for the explicitly approved identity/lifecycle design boundaries in P-05/P-06/P-09. Recommendations and open questions in the proposal are not approved requirements. |
+| `docs/architecture/PHASE-2_OWNERSHIP_AND_ARCHITECTURE_AUDIT_CLOSURE_RECORD.md`, §§2–3 | User-approved G2 closure, ownership/architecture only. §§3.2–3.4 establish Core↔Persistence, Persistence↔E6 and Persistence↔Command & History boundaries and carry implementation evidence forward. | Authority for owner assignment and carry-forward classification; not proof of conformance, runtime delivery, or cross-store atomicity. |
+| `docs/architecture/PHASE-2_SHARED_SYSTEM_ENGINE_INTEGRATION_EDGE_LEDGER.md`, §§1–2, 3.2, 3.6–3.7 | Integration map / partial consolidated pass. Its status vocabulary distinguishes approved principle/specification from unverified implementation; §2 sets the Core, Command & History, Persistence, E6 and output boundaries. | Cross-system context for P-04/P-08. A ledger row or required acceptance evidence is not proof that the path exists or passed. |
+| This Persistence plan, §§2, 5 (G3), 6, 19.14 and current G3 draft | Governing audit scope and recorded carry-forwards; G2 closure supersedes historical G2-not-closed wording as stated in §19.14. | Defines audit questions/scenarios and boundaries, not a new Persistence implementation contract. |
+
+**Source-discovery boundary:** This pass verified the named authority records and their status, and reconciled their exact section scopes with P-01–P-09. It did not establish that the repository contains no other approved decision or requirement. Remaining Round-1 work is to finish the bounded authority inventory against the applicable approved records and record any additional source or explicit “none found within inspected scope” result. Do not infer requirements from unapproved proposals, source code, tests, or audit questions.
+
+**Round-1 disposition remains:** SOURCE REGISTER IN PROGRESS — NOT COMPLETE. No P-01–P-09 conformance conclusion is made. Implementation evidence remains deferred to the subsequent P-specific rounds.
+
+**Change boundary:** Documentation-only source-register continuation. No application code, database, schema, assets, tests, CI, builds, APK workflows, or device operations were changed or executed.
+
