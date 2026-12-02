@@ -2320,3 +2320,69 @@ Progress measures source coverage and reconciliation only; it does not represent
 `██████████████░░░░░░░` 70%
 
 Progress measures source coverage and reconciliation only; it does not represent implementation completion, technical closure, level completion, Phase 2 closure or Issue #22 handset acceptance.
+
+
+## 13.36 R0/R1/R2 — Requirements v1.2 one-to-one audit and OPEN-001…012 traceability, batch 20 (2026-12-02)
+
+### Requirements-version comparison
+
+| Item | Authoritative legacy source | Build-branch copy | Audit result |
+|---|---|---|---|
+| Approved requirements baseline | `REQUIREMENTS_SPEC_v1.2.md`, legacy `main`, blob `f2111fc2f8999d3a4c9b521140ccbfb56772cc9e` | `docs/requirements/REQUIREMENTS_SPEC.md`, build `phase-2-engine-map`, blob `20bf11a6977187366d823523805e35c9335df4b4` | v1.2 is controlling; build copy is historical v1.1 and is not an equivalent replacement |
+| Number of requirement IDs | 67 unique REQ-* IDs | 62 unique REQ-* IDs | v1.1 copy omits five v1.2 requirement IDs |
+| Missing from v1.1 copy | REQ-UI-003; REQ-DATA-006; REQ-PAGE-006; REQ-TEXT-006; REQ-LAYOUT-013 | Not present | All five are present in the current inventory as INV-OLD-003, 009, 015, 030 and 061 respectively |
+| Inventory coverage | 67 v1.2 requirement IDs | 67 mapped legacy inventory rows INV-OLD-001…067 | One-to-one audit passed: all 67 requirement IDs occur exactly once as the primary REQ key in the inventory; no missing or multiply-mapped REQ IDs found |
+| Approval authority | v1.2 explicitly marked finally approved; controlled change rules in §§17–19 | v1.1 marked approved historically but lacks the five v1.2 updates | v1.1 must not supersede or downgrade v1.2; later owner amendments require controlled provenance and do not silently rewrite v1.2 |
+
+### One-to-one traceability of the 12 v1.2 open items
+
+| v1.2 open item | Existing inventory mapping | Current disposition |
+|---|---|---|
+| OPEN-001 — actual template dimensions | INV-OLD-010/014/015/058/060/062/129/148; INV-NEW-098/112 | PARTIAL: source/coordinate measurements exist, but exact artifact verification and physical-print measurement remain open. |
+| OPEN-002 — extension and final file | INV-OLD-014/016/017/018/060/152; INV-NEW-044/112 | OPEN: source PNG and current raster PDF behavior are recorded; final canonical template/import/export format policy and compatibility acceptance are not fully decided. |
+| OPEN-003 — coordinate conversion | INV-OLD-012/103/104/149; INV-NEW-012/035/077 | PARTIAL: P1 axes and P2 future unit are decided; adapters, legacy v1 preservation, P4 angle frame, P6 precision and PDF page mapping still require proof. |
+| OPEN-004 — suitable PDF engines | INV-OLD-018/019/033/102/110/152/153; INV-NEW-012/044/073/112 | OPEN: independent PDF & Print architecture is approved, but no final renderer/technology selection or complete fidelity proof is recorded. |
+| OPEN-005 — scanned PDF handling/OCR | INV-OLD-016/017/018/102/152/153; no exact current OCR inventory item | GAP: OCR/scanned-PDF support has no current owner-approved scope, acceptance criteria or technology decision. Do not infer OCR from PDF import, text extraction or future AI/platform expansion. |
+| OPEN-006 — advanced equations | INV-OLD-031/032/034/035/097; INV-NEW-082/083/063…075 | PARTIAL: current E3 algebra/matrix and E5 formula/equation scopes are separated; calculus is deferred and advanced symbolic scope remains bounded. The legacy broad phrase does not authorize unlimited equation/CAS support. |
+| OPEN-007 — moving questions between pages | INV-OLD-036…040/073/085/087/110/141; INV-NEW-011/043/060/062/091/110 | PARTIAL: whole-question movement/reflow is represented; legal question split/continuation remains unresolved. Issue #22 total placement is a separate coupled trigger-controlled package. |
+| OPEN-008 — SQLite migration details | INV-OLD-008/043/075/132; INV-NEW-036/042/051/128 | PARTIAL: deterministic non-destructive migration and backup contracts are approved; actual legacy schema adapters, authentic corpus coverage and end-to-end recovery proof remain open. |
+| OPEN-009 — fonts and embedding licenses | INV-OLD-019/030/062/145/159/162; INV-NEW-079/081/103/112 | PARTIAL: font references, fallback and output parity are E2/PDF concerns; legacy font files are candidates only. License/redistribution review, font embedding and kashida/metrics parity remain open. |
+| OPEN-010 — Pro, points and advertisements | INV-OLD-045…048; INV-NEW-100/134; SRC-OLD-057/SRC-NEW-057 | PARTIAL: Trial/Base/Pro and License Center direction are approved; ad SDK/network is explicitly deferred in ADR-001, and no current points/credits ledger or operational policy has been approved. |
+| OPEN-011 — Undo/Redo scope | INV-OLD-020; INV-NEW-008/009/040/041/045/115…117 | PARTIAL: Bundle B defines delivery/history separation and session behavior; CH remains Phase Hold and engine inverse/replay plus executable proof are open. |
+| OPEN-012 — supported PDF types | INV-OLD-016/017/018/033/102/110/112/152/153; INV-NEW-012/044/112 | GAP / OPEN: supported input/import/export PDF classes, scanned/vector/text handling, page boxes, encryption/password policy and failure behavior are not consolidated into a complete approved type matrix. |
+
+### Additional requirements-v1.2 findings
+
+1. The authoritative v1.2 file contains 67 requirement IDs, and the current inventory maps all 67 exactly once to INV-OLD-001…067. The v1.1 branch copy has only 62 and omits five approved v1.2 items; this is a repository mirror/version-control gap, not permission to use v1.1.
+2. v1.2 §16 has exactly 12 OPEN items. INV-OLD-135 already records the existence of this list; this batch adds the explicit OPEN-001…012 mapping and current disposition without creating 12 duplicate product requirements.
+3. v1.2 §17 requires controlled change records and prohibits changing approved requirements without explicit change approval. Later implementation behavior, including PR #3's UI relocation, is not itself a requirements amendment.
+4. v1.2 §18.1 records three explicit owner approvals: the exact instruction phrase, the exact school name, and integer-only marks. These remain distinct from technical implementation evidence.
+5. v1.2 §21 records GH-022 as PLANNED and locates grade fields in the formatting page. The later PR #1/PR #3 merge sequence and 12-item matrix do not by themselves eliminate the unresolved interface-location conflict; preserve it until an explicit controlled amendment is evidenced.
+6. The v1.2 file identifies BASELINE 01 commit `f9262d223f78e7f15d7898201ce00cb87fce2b2b` as the preserved reference. Do not modify that baseline or infer that current main/PR branches are equivalent to it.
+
+### Batch 20 reconciliation findings
+
+- Verified 67/67 requirement IDs against the authoritative v1.2 file and found an exact one-to-one inventory mapping.
+- Verified the five v1.2 requirements absent from the build-branch v1.1 copy.
+- Added explicit traceability for all 12 v1.2 open items; two remain true current traceability gaps (scanned-PDF/OCR and supported-PDF-type matrix), while the others are partially covered with named remaining proof.
+- Preserved the GH-022 formatting-page conflict and the three explicit owner approvals as controlling requirements provenance.
+- No new product feature IDs were created by this batch; it adds source and open-item traceability only.
+
+### Progress after batch 20
+
+- Requirements-source audit: complete for v1.2 identity, requirement-ID coverage, version discrepancy, three owner approvals, GH-022 and all 12 OPEN items.
+- Remaining: review current four-phase roadmap/closure authority and specialist sources; run final duplicate/current-record/source omissions checks; reconcile any final contradictions without allocating L1/L2/L3.
+
+**R1 progress: 98% — IN PROGRESS.**  
+`███████████████████░` 98%
+
+**R2 progress: 97% — IN PROGRESS.**  
+`███████████████████░` 97%
+
+**R0 progress: 70% — IN PROGRESS.**  
+`██████████████░░░░░░` 70%
+
+**Overall inventory progress: 70% — IN PROGRESS.**  
+`██████████████░░░░░░░` 70%
+
+Progress measures source coverage and reconciliation only; it does not represent implementation completion, technical closure, level completion, Phase 2 closure or Issue #22 handset acceptance.
