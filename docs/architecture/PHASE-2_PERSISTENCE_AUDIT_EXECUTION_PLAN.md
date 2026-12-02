@@ -1979,3 +1979,54 @@ This pass checked the remaining directly relevant architecture/audit records and
 **Round-1 completeness check:** The authority side is mapped for all nine obligation IDs. The evidence-source side now has an explicit inspection target for all nine IDs, with exact call-chain locations intentionally left open where not yet verified. Round 1 is **not complete**: before closure, perform a final completeness review against the full P-01–P-09 list and ensure every remaining source-location unknown is explicitly recorded. P-specific conformity assessment may begin only after that review closes Round 1.
 
 **Change boundary:** Documentation-only evidence-navigation map. No application code, database, schema, assets, tests, CI, builds, APK workflows, or device operations were changed or executed.
+
+
+### Round-1 completeness review — obligation and failure-scenario coverage (2026-12-02)
+
+**Review question:** Does the Round-1 register account for every P-01–P-09 obligation and every failure scenario explicitly listed under G3, without converting an audit question into a new requirement?
+
+#### A. Obligation coverage
+
+| ID | Authority source mapped | Later evidence target mapped | Unresolved items explicitly retained | Completeness result |
+|---|---|---|---|---|
+| P-01 | DC-ADM-001; DAC-DC-001 | Core admission, producer routes, Persistence write paths | Concrete production receipt/binding and full call chains | Covered as a Round-1 category |
+| P-02 | DAC-DC-001 OPEN-DAC-02; DC-ADM-001; G2 ownership closure | Model, schema/DAO, write paths, revision/CAS evidence | Baseline-specific implementation locations and assertions | Covered as a Round-1 category |
+| P-03 | DC-ADM-001; DAC-DC-001 §§9.1–9.3 and DAC-05 | Transaction/write boundaries, asset staging and compensation | Exact transaction and cross-store behavior | Covered as a Round-1 category |
+| P-04 | DAC-DC-001 §§9.3, 12; integration edge ledger | Persistence result paths and Command & History acknowledgement/publication | Actual runtime reconciliation and caller chain | Covered as a Round-1 category |
+| P-05 | DIR-DC-001 approved identity decisions; DAC-DC-001 DAC-04 | Retry, restore/import/copy, identity and conflict paths | General retry behavior and any operation-key mechanism not approved | Covered as a Round-1 category |
+| P-06 | DC-ADM-001; DAC-DC-001 OPEN-DAC-01 | Serializers, canonicalization/fingerprint, round-trip and snapshot evidence | Exact serializer inventory and implementation proof | Covered as a Round-1 category |
+| P-07 | DAC-DC-001 DAC-05; G2 closure record | Database open/error, recovery, restore and migration paths | Runtime crash/restart proof and unlocated recovery paths | Covered as a Round-1 category |
+| P-08 | G2 closure §§3.2–3.4; DAC-DC-001 DAC-05 | E6 asset paths, document references, staging/finalization/compensation | Cross-store consistency and failure recovery | Covered as a Round-1 category |
+| P-09 | DIR-DC-001 §§3, 8, 10–11; G2 closure §19.14.2 | Delete/copy/restore/import/replace and asset cleanup paths | Retention/purge authority and exact implementation paths | Covered as a Round-1 category |
+
+#### B. Required failure-scenario coverage
+
+| G3 scenario | Obligation(s) primarily implicated | Evidence target already mapped? |
+|---|---|---|
+| Failure before a transaction begins | P-03, P-04, P-07 | Yes — transaction entry, error/outcome path, recovery path |
+| Failure during a write | P-03, P-04, P-07 | Yes — write/transaction boundary and failure handling |
+| Successful write with lost success acknowledgement | P-04, P-05 | Yes — commit result, caller acknowledgement and retry reconciliation |
+| Re-submission of an operation already applied | P-05, P-04 | Yes — retry routes, identity/conflict handling and result reconciliation |
+| Attempt to save an old Revision | P-02, P-03 | Yes — expected-revision comparison and conditional write path |
+| Two concurrent save attempts | P-02, P-03 | Yes — concurrency guard and transaction boundary |
+| Interruption while saving a document with assets | P-03, P-07, P-08 | Yes — document/asset sequence, compensation and recovery |
+| Asset write succeeds but document write fails | P-03, P-07, P-08 | Yes — E6 staging/finalization and Persistence failure path |
+| Document write succeeds but acknowledgement to coordinator fails | P-04, P-05 | Yes — durable outcome, acknowledgement and reconciliation path |
+| Backup restoration fails after partial restore | P-03, P-05, P-07, P-08, P-09 | Yes — restore route, partial state, retry, asset and identity handling |
+
+#### C. Completeness determination and remaining blockers
+
+The obligation inventory covers all nine named G3 families, and the evidence-navigation map provides an inspection target for each. The ten G3 failure scenarios are also mapped to the relevant obligations and later evidence targets. No additional P-family or failure scenario is missing from the plan's explicit G3 lists.
+
+This is **category-level completeness only**. It does not mean that exact production symbols, call chains, test assertions, or runtime evidence have been located. Those belong to the P-specific inspection rounds and must be recorded against a pinned code baseline.
+
+Two Round-1 prerequisites remain open:
+
+1. **Baseline linkage:** The plan requires a separate code-baseline commit SHA and documentation-baseline SHA (G0 and evidence rules). The current Round-1 additions identify the branch and documentation revision, but do not yet record a verified code-baseline SHA for all later implementation evidence. This must be supplied from the approved G0 baseline record or explicitly marked unverified with its search boundary.
+2. **Exact evidence-source references:** The map names source families and known starting files, but complete repository paths/symbols/call chains for P-01–P-09 are not yet verified. These unknowns are now explicitly deferred to their respective P-specific rounds; they must not be represented as already located.
+
+**Round-1 disposition:** OBLIGATION AND SCENARIO COVERAGE REVIEW — PASS; ROUND 1 — STILL OPEN. The register is complete at the level of obligation categories and scenario coverage, but Round 1 cannot be closed until the code-baseline linkage is resolved/recorded and the remaining source-location unknowns are explicitly reconciled under the G0 evidence rules. No P-01–P-09 conformity assessment has begun.
+
+**Next permitted step:** Resolve the G0 baseline reference and record the evidence boundary. After that, perform the final Round-1 exit check. Do not begin P-01 assessment before Round 1 is formally complete.
+
+**Change boundary:** Documentation-only completeness review. No application code, database, schema, assets, tests, CI, builds, APK workflows, or device operations were changed or executed.
