@@ -2181,3 +2181,31 @@ Atomic Commit + operation result + both obligations; stable sender obligation id
 **Progress:** 12/16 reviewed; 0/16 passed/closed. Group A 4/4 (all PARTIAL); Group B 4/4 (all PARTIAL); Group C 4/4 (C1–C4 PARTIAL); Group D 0/4. Condition 4 remains BLOCKED; G6 remains PARTIAL / OPEN (eight of nine closure conditions PASS). **Next: C4-D1 — Semantic Inverse.**
 
 **Execution boundary:** audit/documentation only. No code, schema, API, tests, CI, build, APK or device work. Command & History remains PHASE HOLD. Phase 2.5 and Phase 3 remain unauthorized. Detailed evidence is in G6 Round 10 of the Command & History execution plan.
+
+
+## G6 Round 11 — C4-D1 Semantic Inverse audit (2026-12-02)
+
+**C4-D1 — Semantic Inverse: PARTIAL / NOT PASSED.** The project-owner-approved E1–E7 inverse declarations define the required restoration meaning and ownership, but the pinned production baseline does not evidence an engine-owned semantic inverse mechanism.
+
+**Semantic ownership adjudication:**
+- E1 restores accepted page-space geometry and persisted lock state while preserving element identities; grouped transforms are all-or-nothing.
+- E2 restores canonical text/source ranges, formatting, paragraph/run identities and logical caret/selection context; no guessed offsets or screen-coordinate identity.
+- E3 restores AST structure and matrix dimensions/cell identities/values/order; previews and pure computations are not source mutations.
+- E4 restores constructions, constraints, dependency graph, intended solution branch and transformations—not merely visible positions.
+- E5 restores formula/equation source, component relationships and teacher-intent decisions; accepted balancing is restored, not recomputed as a substitute for the accepted result.
+- E6 is **not** the semantic inverse owner; it preserves AssetId, bytes and reference availability for the owning engine to restore the asset relation.
+- E7 restores QuestionId, hierarchy/parts, logical order, content, marks and asset relations; move preserves identity while copy/duplicate creates independent identity.
+
+**Production evidence (baseline `ca6cf736925e4960113492889c98c0a2c6743a3f`):**
+- `lib/models/exam_document.dart` blob `3f187ada91b1eeca2d02df80b0d4cf0d174358be`, lines 1–45 and 200–278: generic document/page/element serialization; `ExamPage` has no page ID; `ExamElement` has a generic ID/type/content/geometry/group-segment shape, not typed semantic inverse data or before/after records.
+- `lib/features/editor/exam_editor_page.dart` blob `f55f7d1c619ff615b962e69986304c176eeda1c8`, lines 421–445: element-list replacement via widget state and direct save; lines 832–950: logical question/segment rebuild and direct save; lines 995–1030: page removal by index and direct save. These paths do not capture a semantic inverse.
+- `lib/features/editor/exam_tools_page.dart` blob `3e56fffaa25c04dedee59df732564ee8d45ac073`, lines 200–230: geometry-tool shapes mutate local widget state without a stable construction/constraint inverse.
+- This is bounded static inspection, not runtime evidence and not a claim about uninspected code.
+
+**Disposition:** semantic target and owner boundaries are clear enough for planning; production inverse payloads/behavior are not evidenced. A generic element snapshot would not be sufficient for text anchors, AST/matrix topology, geometry constraints/branches, chemical intent, question hierarchy or asset relations. D1 remains PARTIAL; no test or requirement is promoted to Present/Verified.
+
+**Minimum future PASS evidence:** domain fixtures prove exact before-state restoration and identity/reference preservation for E1–E5/E7; E6 proves bytes/AssetIds remain resolvable for restored relations; inverse candidate passes Core admission before accepted-state change; rejection leaves canonical state unchanged. No tests were authored or executed in this round.
+
+**Progress:** 13/16 reviewed; 0/16 passed/closed. A 4/4; B 4/4; C 4/4; D 1/4. G6 PARTIAL / OPEN; condition 4 BLOCKED. **Next: C4-D2 — Replay Determinism.**
+
+**Execution boundary:** audit/documentation only. No code, schema, API, contract freeze, tests, CI, build, APK, device, PDF or print work. Command & History remains PHASE HOLD; Phase 2.5 and Phase 3 remain unauthorized. Detailed evidence is in G6 Round 11 of the Command & History execution plan.
