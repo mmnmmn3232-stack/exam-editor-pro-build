@@ -9,7 +9,7 @@
 > **Audit status at approval:** G0 — NOT STARTED  
 > **Approval date:** 2026-12-02
 
-> **Current audit status (2026-12-02): G3 — CLOSED.** The five G3 rounds are complete and closed; P-01–P-09 have all been assessed; the ten required failure scenarios and cross-system dependencies have been reviewed; and the formal G3 closure criteria are recorded as met for audit purposes.
+> **Current audit status (2026-12-02): G5 — IN PROGRESS.** G0, G1, G3 and G4 are closed for audit purposes. G2 assessment is complete but its exit criterion remains unmet. G5 Round 1 has reconciled the existing cross-system owner/dependency map; detailed hand-off and feasibility reconciliation remain open. G6 has not started.
 >
 > **Current implementation disposition:** Production conformance is **NOT ESTABLISHED**. Material implementation gaps remain open across P-01–P-09 (P-03 and P-06 are partial; the remaining families are not demonstrated). G3 closure closes the audit gate only; it does not close Persistence, establish implementation readiness, close Document Core, or authorize design or implementation.
 >
@@ -3067,3 +3067,85 @@ Basis:
 **Next gate:** G5 — Cross-System Integration & Feasibility. Begin with an ownership-and-dependency map across Core, Command & History, E6, E1–E7, Page Flow and PDF & Print. Reuse the deferred items above; do not reopen G4 or repeat G3. G5 is an audit track only and remains subject to the no-code/no-tests/no-CI/no-build boundary.
 
 **Change boundary:** Documentation-only. No application source, schema, database, assets, tests, CI, builds, APKs, device operations, PDF or print artifacts were changed or executed.
+
+
+## 25. G5 — Cross-System Integration & Feasibility
+
+### G5 Round 1 — ownership and dependency map reconciliation (2026-12-02)
+
+**Gate:** G5 — Cross-System Integration & Feasibility.  
+**Round status:** ROUND 1 COMPLETE — OWNER / DEPENDENCY MAP RECONCILED.  
+**Gate status:** G5 IN PROGRESS — NOT READY TO CLOSE.  
+**Purpose:** Establish the authoritative cross-system boundary map for Persistence by reconciling the already-recorded owner decisions and integration edges. This is not a new architecture design, feasibility experiment, or contract-definition exercise.
+
+**Evidence baseline:** repository `mmnmmn3232-stack/exam-editor-pro` is NOT used. The active repository is `mmnmmn3232-stack/exam-editor-pro-build`, branch `phase-2-engine-map`. This round inspected the current Persistence plan, the Shared-System ↔ Engine Integration Edge Ledger, the Document Core final implementation-definition matrix, the Four Shared Systems final implementation-definition matrix, and the Command & History audit plan. The edge ledger is the controlling consolidated reference for the cross-system relationships summarized below.
+
+#### 25.1 Architectural boundary confirmed
+
+The architecture contains **five shared systems**: Document Core, Command & History, Persistence, Page Flow, and PDF & Print. They are not additional engines. **E1–E7 remain the seven engines** and retain their domain responsibilities. E6 is the asset-owning engine; it is not a sixth shared system.
+
+The owner boundaries relevant to Persistence remain:
+
+- **Document Core:** owns document structure, identity/graph integrity, semantic document-wide validation, and the final accept/reject decision for a candidate.
+- **Command & History:** owns logical operation orchestration, grouping, undo/redo and operation/history publication. It does not own durable database commit or recovery.
+- **Persistence:** owns durable storage, database/schema migration, durable revision/concurrency, exact accepted-state storage and persistence recovery. It does not own engine semantics or Core admission.
+- **E1–E7:** own their respective domain payload meaning, validation and payload-version obligations. They do not write directly to Persistence; their canonical payloads reach it through the Core-admitted document representation.
+- **E6 Assets:** owns AssetId, asset bytes, metadata, variants and asset lifecycle. Persistence owns the database side of document durability; the asset/document relationship is a coordinated cross-owner edge.
+- **Page Flow:** owns measurement aggregation, pagination, fragmentation, continuation and reflow. It consumes accepted document/page state and produces a derived layout projection; it does not become a second canonical document writer.
+- **PDF & Print:** owns output projection/composition, PDF/print mechanics and output fidelity. It consumes a selected accepted state/revision plus Page Flow and engine projections; output failure must not mutate canonical source state.
+
+No ownership contradiction was identified in this bounded reconciliation. This finding confirms consistency of the recorded owner map only; it does not prove that production code follows it.
+
+#### 25.2 Persistence integration edge register
+
+| Edge | Relationship and classification | Data / responsibility crossing the boundary | Current audit disposition |
+|---|---|---|---|
+| SYS-CORE-PERS | Document Core → Persistence; direct shared-system edge | Exact Core-admitted candidate, trusted admission/fingerprint context and expected base revision; Persistence returns durable revision and commit outcome for reconciliation. | **CRITICAL / OPEN.** The authority boundary is established. Concrete receipt verification/consumption, CAS/revision binding, exact-candidate commit proof and indeterminate-outcome reconciliation remain technically unresolved. |
+| SYS-CH-PERS | Command & History ↔ Persistence; direct shared-system edge | Operation identity, durable commit outcome/revision, and the signal needed for post-commit result/history publication and recovery. | **CRITICAL / OPEN.** Owner split is established. Durable publication, acknowledgement/deduplication, retry and restart recovery remain unresolved at the technical-contract/evidence level. |
+| PERS-E6 | Persistence ↔ E6; conditional direct cross-store edge, coordinated with Core and Command & History | Persistence database transaction/revision and document references; E6 AssetId, catalog metadata, managed bytes/variants, hashes and asset lifecycle. | **CRITICAL / OPEN.** Split ownership is established. Cross-store staging/promotion/compensation, restore consistency, orphan protection and crash/indeterminate recovery are not demonstrated. Existing source inspection records asset-file writes before SQLite save in the inspected restore path, without evidenced unified compensation. |
+| SYS-PERS-PF | Persistence → Page Flow / Page Flow reads accepted state; mediated read/derived-state edge | Durable accepted revision and persisted page/layout inputs; distinction between canonical page state and recomputable layout/cache data. | **OPEN / PARTIALLY DEFINED.** Ownership direction is recorded. Durable-versus-derived page/layout classification and revision-bound layout input/output association remain unresolved. |
+| SYS-PERS-OUT | Persistence → PDF & Print; accepted-state selection edge | Explicit accepted snapshot/revision selected for preview, export and print. | **OPEN.** The requirement to consume a known accepted state is recorded. Selection of current in-memory accepted candidate versus last durably saved state, and the exact snapshot hand-off, must follow the approved output/Command & History policy; do not infer a choice. |
+| PERS-E1/E2/E3/E4/E5/E7 | No direct engine → Persistence edge; mediated through Document Core | Versioned owner payloads included in the candidate admitted by Core; Persistence stores the exact accepted document representation. | **BOUNDARY ESTABLISHED.** Engine payload serialization/version migration belongs to each engine/Core boundary; database revision, transaction and database migration remain Persistence-owned. A direct engine-to-database write is a bypass, not an intended integration. |
+
+#### 25.3 Critical integration chain and secondary integrity dependency
+
+The consolidated critical path is:
+
+`Engine / producer mutation → Command & History coordination (where applicable) → Document Core admission → Persistence exact accepted-state commit → durable outcome/revision reconciliation → Command & History result/history publication`
+
+This sequence is an architectural dependency map, not an approved new protocol or proof of an existing production call chain. Each transition must remain distinguishable: proposal, Core acceptance, durable commit, and operation/history publication are not interchangeable states.
+
+A second critical integrity dependency runs across **E6 ↔ Persistence**, coordinated with Core and Command & History: asset staging and integrity must be reconciled with document-reference admission and durable commit, including cancellation, restore, compensation, orphan protection and indeterminate outcomes. The present source evidence does not establish a unified cross-store recovery mechanism.
+
+Page Flow and PDF & Print are downstream accepted-state consumers/projections. They must not create alternate canonical mutation or persistence paths. Their results need a clear association with the accepted source revision; the exact snapshot/layout binding remains open.
+
+#### 25.4 Feasibility classification — what this round can and cannot conclude
+
+| Question | Round-1 finding |
+|---|---|
+| Are the owner boundaries internally consistent? | **YES, at the recorded architecture/specification level.** No conflicting owner assignment was found in the inspected edge map. |
+| Is the intended integration topology identifiable? | **YES.** The direct, mediated, conditional and no-direct-edge relationships are recorded above. |
+| Is the end-to-end integration technically feasible and enforceable from existing contracts? | **NOT ESTABLISHED.** Critical receipt/commit/reconciliation and cross-store recovery details remain open. |
+| Does the current production implementation conform to this topology? | **NOT ESTABLISHED.** This round is based on architecture/decision records and bounded source observations already recorded in prior gates; it does not claim end-to-end runtime evidence. |
+| Are the remaining gaps ownerless? | **NO at the system-boundary level.** They remain assigned to the relevant system owners; detailed joint technical interfaces and acceptance evidence remain outstanding. |
+
+#### 25.5 Carry-forward register (no re-audit)
+
+| Carry-forward | Accountable owner(s) | Required later treatment |
+|---|---|---|
+| Exact accepted-candidate / receipt verification and durable revision/CAS reconciliation | Document Core + Persistence | Reconcile the existing DC-ADM-001 / DC-PLAN-03 and PERS-PLAN-01 obligations; do not define a new mechanism in this round. |
+| Commit outcome, durable delivery and History publication/recovery | Persistence + Command & History, with Core as admission authority | Reconcile the approved Bundle A/B policy boundaries and the relevant CH/Persistence plans. |
+| Asset/document cross-store lifecycle and recovery | E6 + Persistence + Command & History + Core | Carry forward the approved E6 ownership policy and existing G3 P-08/P-09 findings; do not repeat G3 failure analysis. |
+| Engine payload/version obligations | E1–E7 respective owners + Document Core | Keep each payload semantic and version owner-specific; do not create direct engine database access. |
+| Accepted revision and Page Flow state association | Persistence + Page Flow + Core | Classify canonical page inputs versus derived layout/cache outputs and identify the unresolved revision association. |
+| Output snapshot selection and hand-off | PDF & Print + Command & History + Persistence + Core | Reconcile the existing approved output policy and DC-PLAN-08; do not choose a snapshot policy by inference. |
+
+#### 25.6 Round-1 conclusion and next bounded action
+
+**Round 1 conclusion:** the owner/dependency topology is sufficiently identifiable and no ownership contradiction was found. However, the critical end-to-end integration is **not technically established**. The exact Core-admission-to-Persistence-commit boundary, Command & History publication/recovery, E6 cross-store integrity, revision-bound Page Flow state and output snapshot selection remain open.
+
+**Round 1 disposition: COMPLETE — MAP RECONCILED; G5 REMAINS OPEN.** This is not G5 closure, technical feasibility approval, production conformance, or implementation authorization.
+
+**Next bounded round:** trace the major lifecycle hand-offs (create/edit/save, page mutation/reflow, asset-bearing question changes, restore/import/replace, and preview/export/print) against the edges above. For each, distinguish documented target, observed source route, missing contract, owner, and later acceptance evidence. Reuse G3/G4 findings by reference; do not reopen their assessments or repeat their failure analysis.
+
+**Change boundary:** Documentation-only. No application code, schema, database, assets, tests, CI, build, APK, device, PDF or print activity was performed or authorized.
