@@ -100,3 +100,38 @@
 ## 7. Current round disposition
 
 This first-pass matrix accounts for all 12 G1 route IDs and separates confirmed source routes from coverage prompts and unverified product scope. It does **not** close G4: operation coverage and policy owner decisions remain to be reconciled, and G5 cross-system details remain deferred. No requirement is marked Present/Verified and no production implementation is implied.
+
+
+## G4 Round 1B — policy adjudication package (2026-12-02)
+
+This section converts the open workflow-policy discussion into one coherent recommended baseline for owner disposition. It does not claim owner approval merely because the audit is progressing.
+
+| Policy | Recommended disposition | Why this is the least-surprise safe rule | Boundary / later proof |
+|---|---|---|---|
+| CH-POL-01 Logical command unit | **Adopt:** one completed user-intent that changes canonical document state is one command; implementation setters and derived recalculation are not commands | Matches user-visible intent and prevents noisy/inconsistent history | Engine adapters must emit one typed mutation per completed intent; Phase 3 |
+| CH-POL-02 Compound action | **Adopt:** one gesture spanning multiple owners is one compound command; canonical outcome is all-or-nothing. No silent partial success | Prevents question-without-image, page-without-content, or half-applied cross-engine outcomes | G3 reconciliation/outbox and E6 compensation contracts remain prerequisites; G5 maps integration |
+| CH-POL-03 Coalescing | **Adopt:** coalesce only consecutive edits to the same semantic target/property during one continuous gesture; terminate at gesture completion, target change, command-type change, explicit commit boundary, or focus/session end | Keeps typing/dragging usable without merging distinct user actions | Gesture boundaries supplied by feature owners; Phase 3 UX integration |
+| CH-POL-04 Ordering | **Retain:** deterministic per-document-session order follows accepted commit/publication sequence; wall-clock timestamps are metadata only | Avoids clock ties/skew and preserves a single history cursor | G5 confirms cross-system ordering and publication recovery |
+| CH-POL-05 Redo branch | **Adopt:** after undo, a new command invalidates the redo branch only after that new command is authoritatively accepted and committed; rejected/failed/indeterminate command does not destroy redo | Avoids loss of redo on failed edits | Depends on G3 authoritative outcome/reconciliation |
+| CH-POL-06 Unavailable/stale inverse | **Adopt:** fail the entire undo/redo operation; preserve canonical document and cursor; show actionable failure; never skip a participant or partially replay | Prevents silent document corruption and cursor/document divergence | Engine inverse availability and asset retention proven in Phase 3 |
+| CH-POL-07 Asset retention | **Retain as mandatory:** all assets reachable from current state or retained history states stay available; cleanup only after no retained state can reference them | Required for exact undo/redo of media changes | E6 lifecycle contract G3-04; Phase 3 evidence |
+| CH-POL-08 Resource limits | **Adopt:** bounded history, but no fixed count/byte threshold in audit. Evict only oldest applied entries whose dependencies are proven safe; never evict entries needed by redo/current inverse. If safe retention cannot be guaranteed, reject recording of the new history operation with explicit user-visible limitation rather than corrupting state | Safe failure is preferable to lossy or broken history | Numeric budget and fallback UX require Phase 3 device measurements |
+| CH-POL-09 Lifecycle | **Already approved; unchanged:** save preserves session history; close discards it; reopen starts fresh; each open document/session has independent history | Binding DEC-CH-G2-02 | No re-approval |
+| CH-POL-10 Cursor safety | **Mandatory:** move cursor only after authoritative inverse/replay success; unresolved/indeterminate outcome blocks further history transitions until reconciled | Prevents cursor drift | G3 Bundles A/B |
+| CH-POL-11 Output snapshot | **Recommend:** export/print is read-only and captures the latest in-memory canonical candidate, including unsaved edits; it does not implicitly save or create a history entry | What the user sees in the editor is what the output should represent; implicit save would be surprising | Core/PDF owner to confirm snapshot API in G5 |
+| CH-POL-12 Restore batches | **Recommend:** one user-initiated restore is one batch boundary; preflight conflicts before applying. Default to all-or-nothing. If technical/product constraints require partial completion, it must be an explicit reported outcome with per-document results, never silent partial success | Avoids ambiguous mixed restore state | Backup/legacy owners + Persistence must decide actual atomicity and UX in G5 |
+
+### Consolidated owner disposition required
+
+The project owner can approve/reject the recommended product-level policies as one package: **CH-POL-01, 02, 03, 05, 06, 08, 11, 12**. CH-POL-04/07/09/10 are derived/mandatory constraints and are not reopened here. Rejection of an individual recommendation should identify only that policy ID and the replacement rule.
+
+### Remaining scope decisions (separate from policy approval)
+
+- CH-L2-14 document deletion: not proven reachable in inspected source; classify as **out of current evidenced scope** unless product owner explicitly requires it.
+- CH-L2-15 tool-output insertion: not proven reachable; classify as **out of current evidenced scope** unless an engine owner identifies an actual supported insertion workflow.
+- CH-L2-17 question reorder/renumber/grade/grouping, CH-L2-18 page move/reorder, CH-L2-19 general image operations: retain as **required capability coverage prompts** only where they are in approved product requirements; route/source evidence and exact UX remain unverified. Do not treat these prompts as proof of implementation.
+- CH-L2-12/13 restore: preserve as supported migration/restore workflow candidates; precise batch behavior remains G5 owner contract.
+ 
+### Round 1B disposition
+
+The policy set is now internally consistent and ready for one consolidated owner decision. G4 remains OPEN pending that decision and remaining operation-scope reconciliation. No code, tests, CI, APK or runtime behavior was changed or verified.
