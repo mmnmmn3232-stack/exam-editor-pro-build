@@ -1893,3 +1893,12 @@ This status block is controlling for the current audit session and supersedes ol
 
 **Next bounded action:** populate the operation coverage matrix from the existing G1 inventory and engine scope. Do not repeat G0/G1 discovery or reopen approved G2/G3 decisions.
 
+
+
+### G4 Round 1A — first-pass mutation coverage matrix (2026-12-02)
+
+A dedicated working matrix was created at `docs/architecture/PHASE-2_COMMAND_HISTORY_G4_MUTATION_COVERAGE_MATRIX.md` (commit `302c1d561bbd136d83960bd13307a29836b4b5d7`). It maps all CH-G1-R01…R12 into 22 operation/workflow rows and distinguishes source-backed routes from unverified scope prompts.
+
+The matrix records proposed command/undo/redo/grouping/failure/acceptance treatment, preserves the E1–E7 and E6/Page Flow/Core/Persistence ownership boundaries, and keeps cross-system technical contracts for G5/Phase 3. Document deletion, tool-result insertion, question ordering/grading, generic image operations, page moves, restore-batch behavior and output snapshot selection remain explicitly unverified or awaiting owner disposition where the source/approved decisions do not settle them.
+
+Only DEC-CH-G2-02 lifecycle behavior is treated as already approved. Other workflow policies are proposals, not owner-approved decisions. G4 remains IN PROGRESS; no requirement is promoted to Present/Verified and no implementation or tests were performed.
