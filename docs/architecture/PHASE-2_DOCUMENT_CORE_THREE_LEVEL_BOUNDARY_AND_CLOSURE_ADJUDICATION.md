@@ -2,7 +2,7 @@
 
 **Project:** Exam Editor Pro  
 **Branch:** `phase-2-engine-map`  
-**Status:** PLANNING ONLY — ROUND 4 OF 6 COMPLETE  
+**Status:** PLANNING ONLY — ROUND 5 OF 6 COMPLETE  
 **Authority:** Project owner retains all approval authority.  
 **Scope restriction:** No implementation, contracts, build, tests, evidence requests, or production changes are authorized by this plan.
 
@@ -25,7 +25,7 @@ These are separate states and must never be reported as equivalent.
 | 2 of 6 | Allocate requirements | Criterion-to-level and owner/contributor matrix | COMPLETE |
 | 3 of 6 | Define closure conditions | Criterion-level acceptance and evidence matrix | COMPLETE |
 | 4 of 6 | Register gaps and deferred obligations | Gap, decision, evidence, contract-location, and execution-location registers | COMPLETE |
-| 5 of 6 | Establish no-bypass controls | Mandatory execution gates, dependencies, and stop conditions | NOT STARTED |
+| 5 of 6 | Establish no-bypass controls | Mandatory execution gates, dependencies, and stop conditions | COMPLETE |
 | 6 of 6 | Final adjudication | Independent level rulings and owner decision package | NOT STARTED |
 
 Each round must update this same document. A round is complete only after its content is recorded and the repository update is verified. No additional discovery round is planned; a genuinely new issue must be logged as an exception, not silently expanded into the six-round scope.
@@ -133,7 +133,7 @@ These boundaries must be mapped to their primary level and owners in Round 2. Th
 | L2 | NOT MET |
 | L3 | NOT ASSESSABLE AS APPROVED SCOPE |
 | C-L2-A…E | OPEN — SCOPE BOUNDARY ONLY |
-| This six-round adjudication plan | ROUND 4 OF 6 COMPLETE |
+| This six-round adjudication plan | ROUND 5 OF 6 COMPLETE |
 
 **No closure claim:** This document does not accept Document Core closure, does not declare any level technically closed, and does not authorize execution.
 
@@ -522,4 +522,113 @@ The known obligations are now organized into: (a) a criterion-linked gap registe
 This register does not change the prior final technical determination: Document Core remains OPEN / NOT CLOSED; L1 NOT MET; L2 NOT MET; L3 NOT ASSESSABLE AS APPROVED SCOPE; C-L2-A…E OPEN; Command & History remains on PHASE HOLD. The earlier eight-round closure sequence remains final and has no Round 9. The present six-round boundary/adjudication plan is a separate documentation-only planning exercise; it does not reopen that old sequence or authorize evidence acquisition/execution.
 
 **Round 5 input:** Define explicit no-bypass controls and dependency/stop gates for any later authorized activity, without issuing requests or starting execution.
+
+
+
+## 12. Round 5 — Mandatory no-bypass controls, dependency gates and stop conditions
+
+**Purpose:** Define the controls that must govern any later, separately authorized work so that no producer, engine, shared system, evidence owner or project phase can bypass Document Core admission, substitute another owner's authority, or advance on incomplete proof. These are architectural/governance controls, not implementation instructions or authorization.
+
+### 12.1 Non-negotiable authority invariants
+
+| Control ID | Invariant | Accountable boundary | Required proof before any future closure claim |
+|---|---|---|---|
+| NB-01 — Single final admission authority | Document Core alone issues the final document-candidate admission outcome ACCEPTED or REJECTED. | Document Core | Production source trace and deterministic executed positive/negative evidence |
+| NB-02 — BLOCKED is not acceptance | BLOCKED means evaluation cannot be completed because required validation/context is unavailable, incomplete or errored. It issues no admission receipt and cannot be persisted as accepted. | Document Core; Persistence enforces commit boundary | Missing/error/stale validator cases; proof no receipt and no canonical commit |
+| NB-03 — Domain ownership is retained | E1–E7 validate their own domain semantics and attest only to their own payloads/identities. Core coordinates applicability and final document-level admission; it does not impersonate domain validators. | E1–E7 and Core | Versioned owner contracts/results and candidate-bound reports |
+| NB-04 — Commit authority is distinct | Core admission is not a database commit. Persistence alone owns durable storage, transactions, revision/concurrency control, read-back and recovery; it may commit only the exact candidate covered by a valid Core receipt. | Core + Persistence | Exact-candidate receipt-consumption, revision/CAS, atomicity, read-back and recovery evidence |
+| NB-05 — Candidate identity is immutable across decision and commit | Any mutation, replacement, stale revision, fingerprint mismatch, policy/version mismatch or replay invalidates the prior admission for commit purposes; re-evaluation is required under the approved design boundary. | Core issues/binds; Persistence verifies/consumes | Mutation-after-admission, stale/replay/mismatch and concurrent-write test results |
+| NB-06 — Every producer route is accountable | Every in-scope route that can create or alter canonical document state must be inventoried and traced producer → Core → Persistence, with owner attestations for intervening systems. | Each producer; Core coordinates; Persistence attests commit | Complete source inventory reconciled to exact revision and route-level proof; no untraced write route |
+| NB-07 — External side effects retain their owners | Asset staging/promotion/compensation belongs to E6; pagination/fragments to Page Flow; operation/history orchestration to Command & History; final PDF/print acceptance to PDF & Print; semantic question structures to E7. | Respective system owners | Owner-specific contracts/attestations and integrated recovery/output evidence |
+| NB-08 — Evidence cannot cross-claim | Source presence, authored tests, executed tests, CI, device acceptance, historical provenance and owner attestation are distinct evidence classes. One class cannot silently substitute for another. | Evidence producer and reviewer; project owner adjudicates closure | Revision-bound evidence packet with scope, provenance, result, limitations and correct owner |
+| NB-09 — No implicit scope promotion | Proposed requirements and L3 maturity proposals remain non-mandatory until explicit project-owner approval. | Project owner | Explicit recorded scope decision and updated criterion mapping |
+| NB-10 — No phase transition by technical convenience | Command & History remains on PHASE HOLD until Document Core is formally closed and the project owner explicitly authorizes transition. | Project owner | Accepted integrated closure package and separate transition decision |
+
+### 12.2 Route-level no-bypass control matrix
+
+The route list below is the audit-established minimum inventory, not a claim that it is necessarily exhaustive for a future source revision. The inventory must be reconciled against the exact authorized revision before any route-coverage claim.
+
+| Route / producer class | Required control path | Prohibited bypass / false equivalence | Required owner proof |
+|---|---|---|---|
+| New-document creation | Producer constructs isolated candidate → Core admission → Persistence exact-receipt commit | Direct database insert/save treated as accepted document | Create-path source trace; ACCEPTED/REJECTED/BLOCKED results; Persistence receipt check |
+| Editor mutation / save | Editor mutation produces candidate/revision → Core admission → Persistence commit | Widget/editor state or direct save treated as canonical acceptance | Save-path trace; immutable candidate binding; stale/mutation and revision-conflict outcomes |
+| Generic PDF import | Importer parses/builds candidate → relevant domain validation → Core admission → Persistence commit | Import parser success or PDF readability treated as document admission | Import route trace; malformed/partial/unsupported input outcomes; no-commit proof for rejected/BLOCKED |
+| Embedded editable-project PDF replace-content | Replace-content operation creates a new candidate with explicit source/target identity mapping → Core admission → Persistence commit | In-place content replacement or direct write bypassing Core | Exact route trace; identity/reference remapping; failure atomicity and prior-state preservation |
+| Legacy import | Legacy source is provenance/version checked → owner payload interpretation → Core admission → Persistence commit | Positional/index inference or synthetic fixtures treated as authentic compatibility proof | Authentic sample provenance; owner mapping/preservation; bounded compatibility disposition |
+| Backup restore | Persistence coordinates durable restore input; E6 validates/restores assets; relevant owners interpret payloads → Core admission of restored document candidate → coordinated durable completion under approved recovery design | Database restore success alone treated as valid document/asset graph; partial restore exposed as accepted | DB/backup provenance; E6 integrity; Core graph/admission; crash/failure compensation and read-back |
+| Copy / duplicate / append / reorder / delete and other mutating operations | Operation owner defines semantics; affected owner IDs/references are reconciled; resulting candidate passes Core admission before canonical commit | Reusing identifiers, silently remapping semantic identity, direct mutation or assuming command success equals admission | Complete operation inventory; owner identity rules; collision/remap/rollback and admission evidence |
+| Page Flow reflow / fragment regeneration | Page Flow computes presentation fragments while preserving semantic owner identity; resulting canonical changes, if any, follow the approved Core route | Fragment IDs, visual positions or pagination order used as semantic Question/Part identity | Page Flow fragment-to-owner mapping and before/after semantic continuity evidence |
+| PDF export / print | PDF & Print consumes a Core-admitted canonical snapshot and applies its own output acceptance | Exporting an arbitrary in-memory or unadmitted candidate; renderer success equated with final print acceptance | Accepted-snapshot binding; PDF artifact inspection; output/device/printer evidence where required |
+
+**Mandatory route rule:** No route is considered covered merely because it appears in a document, shares a service name, or passes through Persistence. Coverage requires a source-revision-bound trace of the actual candidate and the final admission/commit boundary. If a route cannot be traced, classify it as UNMAPPED / BLOCKED FOR CLOSURE; do not assume it is safe or out of scope.
+
+### 12.3 Required sequencing gates
+
+The following order is a dependency and review sequence. It is not a command to begin work. A later phase may proceed only when its prerequisites are evidenced and separately authorized.
+
+| Sequence gate | Entry condition | Required output / exit evidence | Stop condition |
+|---|---|---|---|
+| SG-0 — Scope and authorization | Project owner defines exact criteria, systems, source revision, permitted activities and exclusions | Recorded authorization and bounded work package | No explicit authorization, ambiguous scope or proposed requirement treated as approved → STOP |
+| SG-1 — Owner/contract readiness | Correct technical owners and applicable approved authority/contract versions are identified | Owner-to-contract/version map; unresolved decisions explicitly listed | Missing owner, conflicting authority, or unapproved physical schema/API assumptions → STOP |
+| SG-2 — Source and route baseline | Exact branch/commit and complete candidate-producing/write-path inventory are established | Revision-bound route register and producer-to-commit traces | Unknown write path, stale source baseline or direct bypass → STOP |
+| SG-3 — Domain validator readiness | Applicable E1–E7 validators, versions and owner responsibilities are known | Candidate-bound owner reports with explicit APPLICABLE / NOT APPLICABLE / UNAVAILABLE / ERROR semantics | Required validator missing, unavailable, stale, mismatched or ownerless → BLOCKED; no acceptance receipt |
+| SG-4 — Core admission readiness | Core invariants, canonical candidate/fingerprint, policy/version context and final outcomes are specified and implemented under authorization | Deterministic ACCEPTED/REJECTED; BLOCKED remains operational only; receipt bound to exact candidate | Invariant ambiguity, mutable candidate, incomplete required validation or no single decision point → STOP |
+| SG-5 — Persistence commit readiness | Persistence can verify the exact Core receipt and candidate revision under its own approved commit contract | Atomic commit, revision/CAS, read-back, consistency and recovery proof | Missing/invalid/replayed receipt, revision conflict, transaction uncertainty or failed read-back → no accepted commit; recovery/hold |
+| SG-6 — Cross-system side-effect readiness | Applicable E6 asset and other owner side effects have staging, integrity and compensation/recovery semantics | Owner-attested completion or safe rollback/reconciliation evidence | Partial asset/resource operation or unknown compensation state → STOP; do not report accepted completion |
+| SG-7 — Route and operation coverage | All in-scope routes and mutation classes have passed the same admission/commit controls | Route-by-route executed evidence, negative/bypass tests and prior-state preservation | Any untested, unmapped or bypassing route → C-L2-E remains OPEN |
+| SG-8 — Historical/version acceptance | Authentic corpus and supported-version boundaries are authorized and traceable | Provenance-backed owner comparison, preservation and bounded support statement | Synthetic-only corpus, unknown provenance or unapproved compatibility claim → C-L2-D remains OPEN |
+| SG-9 — Output acceptance | PDF & Print receives accepted canonical state and completes its own output criteria | Revision-bound PDF/print and required device/printer evidence | Renderer-only/CI-only evidence where physical output is required → output gate remains OPEN |
+| SG-10 — Integrated adjudication | All relevant gate evidence is complete, revision-bound and accepted by its technical owner | Criterion-by-criterion evidence matrix and residual-risk/exception record | Missing owner evidence, unaccepted exception or unresolved dependency → recommend NOT CLOSED |
+| SG-11 — Project-owner closure and phase transition | Integrated package is presented without overstated claims | Explicit project-owner decision on L1/L2/Document Core; separate decision for next phase | No owner decision or any mandatory criterion not MET → Document Core remains OPEN; Command & History remains on PHASE HOLD |
+
+### 12.4 Deterministic stop / fail-closed conditions
+
+Any one of the following conditions blocks the affected candidate, route or closure criterion. It must not be converted into a warning-only pass.
+
+1. **Missing required validator:** outcome is BLOCKED; no Core admission receipt.
+2. **Validator unavailable, errored or version-mismatched:** outcome is BLOCKED unless the approved applicability policy explicitly and validly classifies that validator as not applicable.
+3. **Candidate changed after validation:** prior result/receipt is unusable for the changed candidate; re-evaluation is required.
+4. **Candidate fingerprint, schema, policy, revision or owner-report binding mismatch:** reject the evidence for that candidate; no commit on the mismatched receipt.
+5. **Stale or replayed receipt:** Persistence must not treat it as authorization for a different candidate or revision.
+6. **Persistence revision/CAS conflict:** do not overwrite the newer canonical revision; surface conflict and require the approved reconciliation path.
+7. **Transaction outcome uncertain, read-back mismatch or partial commit:** do not claim success; enter the approved recovery/reconciliation path and preserve diagnostic evidence.
+8. **E6 staging/promotion or asset-integrity failure:** do not expose a document as fully accepted when its required resource graph is incomplete; use the approved compensation/recovery process.
+9. **Unmapped producer or direct-write route:** classify route coverage as incomplete; C-L2-E remains OPEN.
+10. **Identity collision, dangling/wrong-type reference or unapproved positional remapping:** block the affected candidate/operation; do not repair silently by guessing.
+11. **Unsupported document/payload version or unknown required field:** follow the approved explicit reject/preserve policy; never silently drop or reinterpret required data.
+12. **Unproven historical origin:** exclude the sample from claims of authentic compatibility; do not broaden the support range.
+13. **Owner evidence missing or outside owner authority:** mark NOT PROVIDED / NOT EVIDENCED; do not substitute Core's or another owner's assertion.
+14. **Test authored but not executed, CI partially skipped, or result on another revision:** do not claim execution pass or transfer the result to the target revision.
+15. **PDF/print output not inspected at the required level:** keep the relevant output criterion OPEN; source or automated renderer success is not physical-output acceptance.
+16. **L3 proposal not explicitly promoted:** keep it outside mandatory L1/L2 closure and do not use it to block approved scope.
+17. **Command & History work proposed before formal Core closure:** phase hold remains; no implementation, contract, test or transition begins.
+18. **Any scope, authority or authorization ambiguity:** stop the affected work and seek a project-owner decision; do not infer permission.
+
+### 12.5 Evidence and status transition controls
+
+- A criterion may move to **MET** only when its complete acceptance condition is supported by admissible evidence tied to the exact relevant source revision and accepted by the correct technical owner; the project owner retains final level/closure authority.
+- **PARTIAL** means some bounded evidence exists but at least one required condition remains unproven. It is not a pass.
+- **NOT EVIDENCED / NOT PROVIDED** describes the closure package, not necessarily the existence or absence of code outside the inspected scope.
+- **BLOCKED** describes inability to complete an evaluation/operation; it is not a final Core admission outcome and never authorizes persistence.
+- **OUT OF SCOPE** requires a traceable approved scope boundary; it cannot be assigned merely because evidence is inconvenient or missing.
+- A successful CI run proves only the workflow steps and tests that actually ran on its exact commit. Skipped, cancelled or unexecuted steps remain unproven.
+- A technical owner's acceptance is limited to that owner's domain. It does not close cross-owner gates or the project.
+- Only the project owner may accept a waiver or residual-risk exception, with exact criterion, bounded scope, rationale, residual risk, compensating control, accountable owner and revisit/expiry condition.
+- No evidence, gate, level or phase status changes automatically when a task is started, a contract is drafted, a request is issued or code is merged.
+
+### 12.6 Level-specific no-bypass implications
+
+| Level | Mandatory control | What cannot be used as a substitute | Current ruling remains |
+|---|---|---|---|
+| L1 | One deterministic Core admission authority; required domain validation; exact-candidate receipt/commit boundary; complete basic route convergence and criterion-level evidence | Generic model presence, direct save, authored-but-unexecuted tests, partial CI, visual/UI success or another owner's attestation | NOT MET |
+| L2 | Cross-owner identity/reference graph; versioned serialization/evolution; authentic legacy provenance; coordinated Persistence/E6/Page Flow/producer recovery; complete route/operation/output integration | L1-only evidence, synthetic history, database migration alone, E6 specification approval alone, renderer-only evidence | NOT MET |
+| L3 | Explicit promotion into approved scope with owner, resources, criteria and acceptance method | Aspirational maturity statements or treating proposed requirements as mandatory | NOT ASSESSABLE AS APPROVED SCOPE |
+
+### 12.7 Round 5 disposition
+
+Round 5 establishes the no-bypass invariants, minimum route controls, ordered dependency gates, deterministic stop conditions, evidence/status transition rules and level-specific implications. It does not assert that any control is implemented or verified in production. The prior source audit continues to record direct Persistence paths and the absence of a production single-admission integration; therefore C-L2-A and C-L2-E remain OPEN and NOT MET.
+
+No contract was created or approved; no OER was issued; no issue, task, deadline or owner assignment was created; no code, schema, tests, CI, build, APK, migration, database operation, backup/restore, runtime/device, PDF or print work was performed or authorized. Command & History remains on PHASE HOLD.
+
+**Round 6 input:** Final independent adjudication of L1/L2/L3, unresolved exceptions and the exact project-owner decision package, preserving all OPEN/NOT MET outcomes unless admissible evidence changes them.
 
