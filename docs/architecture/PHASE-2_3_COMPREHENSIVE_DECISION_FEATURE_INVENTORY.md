@@ -683,3 +683,56 @@ The two project registers and the Phase 2 roadmap were also fetched from their c
 `█████░░░░░░░░░░░░░░░` 27%
 
 Progress measures source coverage and reconciliation only; it does not represent implementation completion or phase closure.
+
+
+## 13.11 R1 — Engine evidence, Text Engine investigation and cross-engine contract extraction batch 4 (2026-12-02)
+
+### Source references
+
+This batch continues extraction from `SRC-OLD-015` (`PROJECT_AUDIT_REGISTER.md`, blob `99a4e017a9b2815d9b02fb504287358cc532b834`) and `SRC-OLD-017/018` (Phase 2 roadmap and engine-map research). It covers Audit Register §§15–21 and 26–33, including the item-level engine/system evidence ledger, P1–P8 contract disposition, Text Engine test/evidence status and the source-level bidi/measurement investigation.
+
+### Additional canonical inventory items
+
+| Inventory ID | Canonical item | Approval / phase classification | Domain candidate | Source and reconciliation |
+|---|---|---|---|---|
+| INV-OLD-095 | E1 product-owned finite-page workspace and viewport/interaction direction | P2 foundation; approved direction for bounded minimum E1, with full production completion in P3 | E1, Document Core | Audit Register §15.1 and Phase 2 roadmap owner-approved baseline. Native Flutter primitives/product-owned scene are the preferred direction; generic canvas/editor packages are not approved. Separate document page coordinates from ephemeral viewport/camera state. Minimum Phase 2 E1 acceptance is governed by INV-OLD-091. |
+| INV-OLD-096 | E2 native Flutter text baseline; richer persisted text model and PDF shaping remain open | Research direction, not final production approval; P2 research/contracts → P3 production | E2, Document Core, PDF & Print | Audit Register §§15.1, 17–21 and 29–33. Flutter Text/TextSpan/TextPainter/EditableText are baseline; Quill is a challenger only. No text package is selected. Persisted paragraph direction/runs/font metrics, cursor/IME/device behavior, kashida policy and preview/PDF parity remain open. |
+| INV-OLD-097 | E3 math renderer selection requires corpus-based comparison and source round-trip | OPEN / research only; P2 evaluation/contracts → P3 implementation | E3, PDF & Print | Audit Register §15.1 and engine-map research. `flutter_math_fork` is a baseline candidate; `val_latex` and other options require measured comparison. No renderer winner or production math model is approved. Required evidence includes fractions, matrices, nested expressions, RTL/mixed content, editable-source round-trip, Android release, PDF and licensing. |
+| INV-OLD-098 | E4 geometry correctness must not be delegated to an unverified third-party authority | APPROVED exclusion/guardrail; P2 research/contracts/tests → P3 production | E4 | Audit Register §§15.1 and 15.3; engine-map geometry research. `geometry_kit` is not approved as correctness authority; Ramanujan is excluded pending verifiable provenance. Product-owned intersection/degeneracy/metamorphic matrices are specifications, not passed tests. Angle frame and precision policy remain open. |
+| INV-OLD-099 | E5 chemistry renderer and notation approach remains unselected | OPEN / research only; P2 research/contracts/PoC → P3 implementation | E5, PDF & Print | Audit Register §15.1 and engine-map research. Candidate paths include existing `flutter_math_fork`, `flutter_tex`/MathJax and `val_latex`; no package is selected. Chemistry corpus, editable source preservation, offline/airplane-mode behavior, Android release, PDF/print and licensing evidence remain required. |
+| INV-OLD-100 | E6 product-owned asset registry direction is not yet lifecycle acceptance | APPROVED architecture direction with incomplete proof; P2 contract/PoC → P3 full lifecycle | E6, Persistence, Document Core | Audit Register §15.1 and engine-map §§38, 40, 42, 46. Stable ID-based ownership is preferred; authored portability tests do not prove gallery/device lifecycle, backup/restore, atomicity, cross-device portability or reference cleanup. See INV-OLD-092 for the detailed approved lifecycle contract. |
+| INV-OLD-101 | E7 typed question/domain model is the preferred semantic ownership direction | PLANNED architecture direction; P2 contracts/PoC → P3 production | E7, Document Core, Page Flow | Audit Register §15.1 and engine-map §§30, 32, 39, 40, 43. Requires typed question/fragment ownership, stable identity, serialization, numbering/marks/page flow, legacy fixtures and migration evidence. PoC/model tests are not production acceptance. |
+| INV-OLD-102 | PDF & Print must render canonical document data independently of editor viewport/widget capture | APPROVED target; current implementation is a blocking gap | PDF & Print, Document Core, E1–E7 | Audit Register §§4, 5, 15.2, 15.4 and 22. Main-branch export was raster capture on fixed A4; final approval requires independent vector/text-capable canonical rendering, page mapping/MediaBox, fonts, text extraction, cross-engine output and physical-print evidence. |
+| INV-OLD-103 | P1 — page coordinate frame: top-left origin, +X right, +Y down | DECIDED architecture contract; implementation adapters/tests remain open | Document Core, E1, E4, E2, PDF & Print | Audit Register §§3, 15.4 and Handoff §4. Independent of RTL and viewport. Shared conversions, round-trip, multi-page, hit-test and renderer acceptance remain required. |
+| INV-OLD-104 | P2 — future canonical unit is PDF points; schema v1 remains frozen | DECIDED for a future explicitly versioned schema; no migration authorized by this decision | Document Core, E1, PDF & Print | Audit Register §§3 and 15.4. Preserve all legacy schema-v1 values exactly; schema-v2 serializers/adapters/migration are not implied implemented. |
+| INV-OLD-105 | P3 — non-destructive legacy preservation invariant | APPROVED mandatory invariant; applies across P2 and P3 | Document Core, Persistence, E1–E7 | Audit Register §§3 and 15.4. Existing legacy content must remain readable/recoverable; no silent semantic reinterpretation or destructive migration. Must be proven by fixtures and recovery/migration tests. |
+| INV-OLD-106 | P4 — mathematical angle frame and signed-angle semantics | OPEN; P2 contract decision required before dependent production geometry | E4, Document Core, E1 | Audit Register §§3 and 15.4. Define local frame, direction, reflection and angle measurement semantics; do not assume a package default. |
+| INV-OLD-107 | P5 — arc serialization | DEFERRED; typed geometry schema decision required later | E4, Document Core | Audit Register §§3 and 15.4. No approved arc payload/serialization contract is established by the historical record. |
+| INV-OLD-108 | P6 — numeric precision, tolerance and rounding | OPEN; P2 contract decision required | E4, Document Core, PDF & Print | Audit Register §§3 and 15.4. Define finite/range validation, calculation precision, serialization bounds, scale-aware tolerance and PDF conversion error. |
+| INV-OLD-109 | P7 — persisted text direction/runs/metrics and preview/PDF parity | OPEN; P2 text contract/evidence requirement → P3 production fidelity | E2, Document Core, PDF & Print | Audit Register §§3 and 15.4. Direction, runs, font resolution/metrics and same-corpus preview/PDF parity are not proven by the legacy schema or the cited CI. |
+| INV-OLD-110 | P8 — independent PDF page mapping is a final-approval blocker | BLOCKED pending canonical renderer and output evidence | PDF & Print, Document Core, E1–E7 | Audit Register §§3 and 15.4. Raster capture embedded on fixed A4 is insufficient. Require document-driven page mapping, page boxes, fonts, text extraction, vector/output checks and physical print evidence. |
+| INV-OLD-111 | Mixed Arabic/Latin bidi punctuation at wrapped-line boundaries is a confirmed fixture-scoped Text Engine defect | VERIFY / defect evidence; P2 diagnosis and contract/test work, repair/acceptance later | E2, PDF & Print | Audit Register §§21, 26–29. T05-02/T05-03 screenshots show displaced sentence punctuation and decimal-version punctuation on wrapped LTR continuation lines. T05-04 is supporting mixed-script evidence, not a universal reproduction. Root cause was not confirmed; do not infer a specific framework/package fix. |
+| INV-OLD-112 | Text measurement/render parity has source-verified typography and width discrepancies, not a proven complete root cause | VERIFY / source evidence; P2 investigation and test specification | E2, Page Flow, PDF & Print | Audit Register §§29, 32–33. Measurement TextPainter omits inherited Arial/letterSpacing values observed in a production-equivalent render-context sample; measured width is 441 page units versus 437 rendered content units. These discrepancies are not proven to cause the bidi punctuation defect. |
+| INV-OLD-113 | Text Engine evidence must separate authored tests, exact-commit CI, handset, PDF and physical print | APPROVED evidence-control rule; P2 and P3 | E2, Test Infrastructure, PDF & Print | Audit Register §§15.6 and 20–21. The 34 authored text tests and CI success for exact PR #24 head do not establish all 102 planned corpus cases, physical Android cursor/IME/caret behavior, PDF shaping/extraction/font embedding or print acceptance. Do not generalize a green CI run beyond its exact SHA. |
+
+### Engine and cross-contract status carried forward
+
+- The historical evidence ledger reports all seven engine areas as OPEN at that snapshot; PoC/test sources and CI results are commit-scoped and do not mean production engines are complete.
+- P1/P2/P3 are recorded as decisions/invariants; P4/P6/P7 remain open; P5 is deferred; P8 is blocked. This disposition is historical source evidence and must be reconciled against the newer build repository's current shared-system and engine audit registers before level allocation.
+- The 10-step Phase 2 review ledger reports steps 1–9 complete as review activities and step 10 in progress. This is not a production implementation percentage or a Phase 2 closure decision.
+- The text screenshots and CI evidence are scoped to their exact fixtures/builds. No unrecorded handset, PDF or physical-print acceptance may be inferred.
+
+### R1 progress after batch 4
+
+This batch adds the legacy engine-evidence ledger, shared-system evidence, P1–P8 disposition and Text Engine investigation findings. Remaining R1 work includes mining any remaining dated owner amendments, checking referenced issue/PR evidence against live records, completing the legacy tree/branch source census, and reconciling all extracted items against the current new-repository architecture before R1 closure.
+
+**R1 progress: 83% — IN PROGRESS.**  
+`█████████████████░░░` 83%
+
+**R0 progress: 70% — IN PROGRESS.**  
+`██████████████░░░░░░` 70%
+
+**Overall inventory progress: 27% — IN PROGRESS.**  
+`█████░░░░░░░░░░░░░░░` 27%
+
+Progress measures source coverage and reconciliation only; it does not represent implementation completion or phase closure.
