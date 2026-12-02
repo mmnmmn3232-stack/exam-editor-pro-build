@@ -4536,3 +4536,79 @@ The accepted shared identity rules distinguish Operation ID (logical operation),
 - **Next:** C4-D3 — Derived-State Recompute. Audit how accepted Undo/Redo outcomes refresh derived layout, numbering, totals, measurements, diagnostics and dependency results without mutating canonical source. Keep compound atomicity/cursor/publication in their later gate.
 
 **Execution boundary:** audit/documentation only. No source code, schema, API, contract freeze, test authoring/execution, CI, build, APK, device, PDF or print work was performed or authorized. Command & History remains PHASE HOLD. Phase 2.5 and Phase 3 remain unauthorized.
+
+
+## G6 Round 13 — C4-D3 Derived-State Recompute audit (2026-12-02)
+
+**C4-D3 — Derived-State Recompute: PARTIAL / NOT PASSED.** This round audited what must be recalculated after an accepted Undo/Redo outcome, which source remains canonical, and whether the pinned production baseline evidences a coherent post-replay recomputation pipeline. No runtime or test execution was performed.
+
+### 1. Canonical-source boundary and derived-state taxonomy
+
+Derived state is a deterministic consequence of the accepted canonical source plus declared inputs. It may be cached for performance, but a cache is never an authority and must be safely invalidatable/rebuildable. Undo/Redo restores or reapplies canonical semantic state first; recomputation follows from that state. It must not silently rewrite source, accepted teacher intent, stable identities, or relationships.
+
+The project-owner-approved E1–E7 inverse/replay decisions recorded in the G3 worksheet provide the following derived-state direction. They are design approvals, not proof of implementation or engine-delegate runtime attestation:
+
+| Engine / owner | Derived state to refresh after accepted inverse/replay | Canonical data that must remain unchanged by recomputation |
+|---|---|---|
+| **E1 — Page & Canvas** | Selected-set bounds as transient interaction state; affected hit-test/spatial-index entries, render invalidation and page-scene output; relevant Page Flow consequences are delegated to Page Flow. | Element identities, page-space geometry/order/lock state and hosted E2–E7 semantic content. Camera, zoom, guides and previews are transient, not document source. |
+| **E2 — Text** | Bidi resolution, shaping, line metrics, wrapping, pagination inputs, selection geometry and render/layout caches from source and approved font/layout inputs. Preview/editor/PDF/print must use the same canonical text source; output checks remain separate. | Unicode text, diacritics, logical block/run/paragraph identities, formatting and logical anchors. Font fallback may affect rendering but cannot replace or normalize source. |
+| **E3 — Mathematics & Matrix** | Validate grammar/AST and matrix shape, then recompute evaluation, measurements, layout and rendering in deterministic dependency order. | Accepted expression/AST topology, node identities, matrix dimensions, cell identities/order/values and accepted source transformations. Computed values are not written back unless a separate user-accepted source mutation occurs. |
+| **E4 — Geometry** | Recompute dependency order, constraints/solver results, intersections, measurements, labels, bounds and vector rendering. Preserve branch/continuity identity. | Construction inputs, constraint/dependency graph, entity identities, parameters and intended solution branch. Derived measurements/results are not promoted to independent source values by replay. |
+| **E5 — Chemistry** | Revalidate formulas/equations; refresh balancing/stoichiometric results, diagnostics, notation layout and dependent labels. | Accepted formula/equation source, component identities/relationships, coefficients already accepted by the teacher and teacher-intent decisions. Revalidation cannot silently balance or correct the source. |
+| **E6 — Assets** | Regenerate or invalidate thumbnails/variants from verified originals; verify integrity and recompute authoritative reference reachability. | Original bytes, stable AssetId, original/derived relationships and reference obligations. A thumbnail/variant never silently replaces the original. |
+| **E7 — Exam & Question** | Recompute visible numbering, question/part mark totals, hierarchy-derived presentation, text/image layout, logical page flow, pagination and overflow from canonical question structure and linked content. | QuestionId/PartId, logical order, question tree, content/marks and asset relations. Displayed ordinal, page fragment, coordinates and pagination are never canonical question identity/order. |
+
+**Shared dependency rule:** recomputation follows the accepted canonical dependency graph and declared input versions. It must be deterministic for the same canonical source and same declared inputs. If a required dependency/input is missing, stale, invalid or unavailable, the derived result is marked unavailable/failed and surfaced; it must not be fabricated, silently substituted or used to partially mutate canonical source. Core admission and Persistence commit remain separate from derived refresh; derived rendering success cannot certify durable commit or move the History cursor.
+
+### 2. Production-source evidence at the pinned baseline
+
+Baseline: `ca6cf736925e4960113492889c98c0a2c6743a3f`. Findings below are bounded static inspection of the named files; they do not claim runtime replay behavior.
+
+| Evidence ID | Source and inspected range | Finding | Limitation |
+|---|---|---|---|
+| CH-D3-E01 | `lib/features/editor/question_layout.dart` lines 1–63; blob `e99aa2f3d90f2556bcd69f4720fd48674fbdbf29` | Uses Flutter `TextPainter` to derive question text height and vertical-label height from source, font/style, width and text direction. This is a concrete derived measurement calculation. | No post-Undo/Redo invalidation/version contract or cross-output parity evidence. |
+| CH-D3-E02 | `lib/features/editor/exam_editor_page.dart` lines 762–788 and 887–945; blob `f55f7d1c619ff615b962e69986304c176eeda1c8` | Question edit remeasures content, derives ordinal labels, calculates page placement/cursorY and rebuilds page element layout; rejected over-capacity layout returns before state replacement. | This is an edit/reflow route, not a post-replay derived-state pipeline. Segment IDs are regenerated by the builder (D2 finding); layout recomputation cannot serve as canonical replay. |
+| CH-D3-E03 | `lib/features/editor/question_side_panels.dart` lines 65–215; blob `4e93b0e38e7b2c4551908800b5927d9cf81ab7f7` | Coalesces visual fragments into logical questions, derives cross-page question labels from logical group identity/order, and sorts groups by vertical position. | Logical ordering is inferred from current page/y position in this legacy model; this does not prove a stable canonical order/dependency graph or recomputation after Undo/Redo. |
+| CH-D3-E04 | `lib/widgets/exam_grade_grid.dart` lines 1–240; blob `<exam-grade-grid-blob>` | Derives score-grid labels, numeric grade extraction, page subtotals and whole-exam totals from logical question labels/grades. | A deterministic helper exists for this template path, but there is no evidence it is wired to a canonical E7 history/replay pipeline or all question/part mark ownership cases. |
+| CH-D3-E05 | `lib/widgets/exam_paper_template.dart` lines 340–376 and 470–510; blob `9c011945b39ed1af07630b5381fbae467386dd35` | Template derives visible grade labels and values from all pages/logical questions and renders those derived values into the score grid. | Rendering-time recomputation is not proof of invalidation, accepted replay ordering, PDF/print parity or durable state correctness. |
+| CH-D3-E06 | `lib/models/exam_document.dart` lines 80–170 and 209–278; blob `3f187ada91b1eeca2d02df80b0d4cf0d174358be` | Persists sheet settings, question grade values, page/element geometry and content. It does not represent a shared derived-state dependency graph, input/version stamps, cache invalidation metadata or per-engine derived result lifecycle. | The generic model may support some current render-time derivation; absence is limited to this inspected model. |
+| CH-D3-E07 | `lib/features/editor/exam_tools_page.dart` lines 130–225 and 239–323; blob `3e56fffaa25c04dedee59df732564ee8d45ac073` | Math preview is rendered from current LaTeX; chemistry equation preview is assembled from current component fields; matrix payload stores row/column counts and cell text; geometry tool mutates and paints local shapes. | These are local preview/tool surfaces, not evidence of accepted E3/E4/E5 canonical engines, deterministic dependency recomputation or Undo/Redo refresh. |
+| CH-D3-E08 | Bounded inspection of `lib/models/exam_document.dart`, `lib/features/editor/exam_editor_page.dart`, `lib/features/editor/exam_tools_page.dart`, `lib/features/editor/question_side_panels.dart` and `lib/widgets/exam_grade_grid.dart` | Some derived presentation calculations exist (question height/labels, page reflow, score subtotals/totals, formula previews); no shared post-replay recomputation coordinator or E1–E7 dependency/cache invalidation lifecycle is evidenced. | Static inspection only; no runtime replay, cache invalidation or output comparison was performed. |
+
+### 3. D3 adjudication
+
+1. The project-owner-approved design decisions give clear source/derived boundaries for E1–E7, particularly E3 (evaluation/layout without source mutation), E4 (dependent geometry while preserving branch), E5 (revalidation/diagnostics without changing teacher intent), E6 (derived variants from originals), and E7 (numbering/totals/page flow from logical structure).
+2. The current legacy application has real derived calculations for text height, logical question labels, question reflow, score labels/subtotals/totals and specialist previews. These are useful existing behaviors and must not be discarded or misclassified as canonical source.
+3. Those calculations are not shown to be orchestrated after accepted Undo/Redo. There is no evidenced shared dependency graph, deterministic recompute ordering, input/version invalidation, cache rebuild protocol, or post-replay failure policy across the seven engines.
+4. Several current layout decisions use page/y position and rebuild visual question segments. That can derive the current presentation, but it is not a canonical logical-order authority and must not be used to mutate accepted question identity/order during future recomputation.
+5. The current score-grid helper extracts numeric marks from labels and derives page/whole-exam totals. This is a concrete partial capability, not proof of complete question/part mark ownership, history consistency or cross-page total correctness after inverse/replay.
+6. E1 spatial indexes/hit testing, E2 shaping parity, E3 AST evaluation dependencies, E4 constraint solver branch continuity, E5 diagnostic/balance refresh, E6 variant/reference reachability and full E7 pagination/overflow are not evidenced as a unified post-replay mechanism in the inspected production baseline.
+7. The G3 worksheet records actual project-owner approval for the engine-specific design decisions, but the approval is explicitly not implementation proof, test execution, API/schema freeze or engine-delegate runtime attestation.
+
+**D3 verdict: PARTIAL / NOT PASSED.** A subset of presentation-derived calculations exists in the legacy application, but the required deterministic, dependency-aware recomputation after accepted Undo/Redo is not evidenced across E1–E7. No basis exists to mark D3 Present/Verified.
+
+### 4. Minimum future evidence required for D3 PASS
+
+- For each engine E1–E7, provide a source-backed inventory of canonical inputs, derived outputs, dependency edges, invalidation triggers, declared external inputs/version stamps, and deterministic recompute order.
+- For each accepted inverse/replay fixture, prove canonical source/identity/relationship fingerprint remains exactly as admitted while derived outputs are rebuilt from that source.
+- E1: verify bounds, hit-test/spatial indexes, scene/render invalidation and Page Flow handoff; confirm transient camera/selection/preview are not persisted as canonical source.
+- E2: compare bidi/shaping/metrics/wrapping and pagination inputs from the same canonical text and font/layout inputs; prove font fallback does not mutate source and output discrepancies are surfaced.
+- E3: verify AST/shape validation and evaluation/layout order; prove computed values do not overwrite source absent explicit acceptance.
+- E4: verify dependency-order recomputation, constraints/intersections/measurements and intended branch continuity; missing or non-convergent dependencies produce an explicit unavailable/failure result without partial canonical mutation.
+- E5: verify formula/equation diagnostics and balancing/stoichiometric results refresh from accepted source; teacher-approved coefficients and intentional-error decisions remain unchanged.
+- E6: verify regenerated variants are derived only from integrity-checked originals and reference reachability includes accepted state, reachable history and in-flight operations before cleanup.
+- E7: verify question/part numbering, mark totals, hierarchy, layout, page flow and overflow from stable logical structure and links; displayed ordinals/page fragments never become source identity/order.
+- Repeat the same fixtures after Undo/Redo and document reopen where the relevant history lifetime permits; compare canonical and derived fingerprints separately. Include missing/stale dependencies, unavailable fonts/renderers/assets, invalid AST/constraints, overflow and recompute failure. Demonstrate safe stale-cache invalidation and no fabricated fallback values.
+- Record exact commit SHA, source/test paths, fixture, canonical input fingerprint, declared dependency versions, expected/actual derived outputs and failure behavior. These are future acceptance obligations; no tests were authored or executed in this audit.
+
+### 5. Progress and next gate
+
+- Group A: 4/4 reviewed; all PARTIAL.
+- Group B: 4/4 reviewed; all PARTIAL.
+- Group C: 4/4 reviewed; all PARTIAL.
+- Group D: 3/4 reviewed; D1, D2 and D3 PARTIAL.
+- Overall: **15/16 reviewed; 0/16 passed/closed.**
+- G6 remains **PARTIAL / OPEN**; condition 4 remains BLOCKED. No requirement is promoted to Present/Verified.
+- **Next:** C4-D4 — Compound Atomicity & Cursor. Audit the complete multi-engine Undo/Redo outcome boundary and the conditions under which the shared History cursor may move. Do not implement, freeze contracts, or execute tests.
+
+**Execution boundary:** audit/documentation only. No source code, schema, API, contract freeze, test authoring/execution, CI, build, APK, device, PDF or print work was performed or authorized. Command & History remains PHASE HOLD. Phase 2.5 and Phase 3 remain unauthorized.
