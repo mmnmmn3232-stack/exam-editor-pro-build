@@ -9,7 +9,7 @@
 > **Audit status at approval:** G0 — NOT STARTED  
 > **Approval date:** 2026-12-02
 
-> **Current audit status (2026-12-02): G5 — IN PROGRESS.** G0, G1, G3 and G4 are closed for audit purposes. G2 assessment is complete but its exit criterion remains unmet. G5 Round 1 has reconciled the existing cross-system owner/dependency map, and Round 2 has completed a bounded source-to-route hand-off trace; remaining integration and feasibility reconciliation remain open. G6 has not started.
+> **Current audit status (2026-12-02): G5 — IN PROGRESS.** G0, G1, G3 and G4 are closed for audit purposes. G2 assessment is complete but its exit criterion remains unmet. G5 Round 1 has reconciled the existing cross-system owner/dependency map; Round 2 completed the five source-to-route traces; Round 3 reconciled the later acceptance-evidence map for five critical edges. Remaining owner decisions and integrated feasibility proof remain open. G6 has not started.
 >
 > **Current implementation disposition:** Production conformance is **NOT ESTABLISHED**. Material implementation gaps remain open across P-01–P-09 (P-03 and P-06 are partial; the remaining families are not demonstrated). G3 closure closes the audit gate only; it does not close Persistence, establish implementation readiness, close Document Core, or authorize design or implementation.
 >
