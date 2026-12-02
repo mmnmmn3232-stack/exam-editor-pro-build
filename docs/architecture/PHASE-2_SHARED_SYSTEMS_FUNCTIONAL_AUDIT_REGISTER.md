@@ -1999,3 +1999,14 @@ CS01-L1-002 and CS01-L1-005 remain blocked by exact Core/Persistence/E6 contract
 This is a bounded audit blocker, not authorization to implement the missing mechanisms. The next review must inspect the current controlling Core, Persistence, E6 and engine-owner records for exact contract references. If those references do not exist, retain the blocker with its accountable owner and later gate rather than inventing contracts.
 
 **Execution boundary:** G4 and G5 remain closed as previously recorded. Document Core remains OPEN (L1/L2 NOT MET). Command & History remains PHASE HOLD. No code, schema, API, migration, tests, CI, build, APK, device, PDF or print work was performed or authorized. Phase 2.5 and Phase 3 remain unauthorized.
+
+
+## G6 Round 2 — controlling-contract reference reconciliation (2026-12-02)
+
+The bounded second pass located and reconciled the controlling references for condition 4 in the Core final implementation-definition matrix (DC-PLAN-02/03), Four Shared Systems final implementation-definition matrix (CH-PLAN-01…03 and PERS-PLAN-01…04), accepted E6 Assets contract on `main` §§3, 5–8 and 10–11, Seven-Engine Register §9.11, and G3 inverse/replay worksheet §§1–3.
+
+**Finding:** authoritative architecture and owner-policy records exist, including Core's conceptual exact-candidate receipt binding, Persistence's commit/revision ownership, the approved dual durable-delivery policy for operation results and History publication, and E6's accepted AssetId/reference/staging/integrity lifecycle. However, the controlling records explicitly leave material technical interfaces open: concrete Core receipt ↔ Persistence verifier/consumption and CAS/revision reconciliation; durable History obligation representation, acknowledgement/deduplication and restart recovery; joint Persistence/E6/Command & History cross-resource compensation; and actual E1–E7 inverse/replay declarations (still 0/7 received).
+
+**Condition 4 remains BLOCKED.** The second pass improves traceability by locating the authoritative sources, but a reference to a contract that is explicitly OPEN/deferred does not satisfy the requirement for a complete enforceable cross-owner contract. No ownership contradiction was found. No requirement is promoted to Present/Verified.
+
+**G6 remains PARTIAL / OPEN — eight conditions PASS, condition 4 BLOCKED.** G4 and G5 remain closed for audit/specification only. Document Core remains OPEN (L1/L2 NOT MET); Command & History remains PHASE HOLD. No implementation, code, schema, API, migration, tests, CI, build, APK, device, PDF or print activity was performed or authorized. Phase 2.5 and Phase 3 remain unauthorized. Detailed evidence, owner assignments and later triggers are recorded in the Command & History execution plan, G6 Round 2.
