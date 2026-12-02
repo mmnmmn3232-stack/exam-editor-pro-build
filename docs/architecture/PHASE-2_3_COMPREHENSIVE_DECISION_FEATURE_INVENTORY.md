@@ -3445,3 +3445,109 @@ No L1/L2/L3 allocation, API/schema freeze, code change, test authoring/execution
 `█████████████████░░░` 84%
 
 Progress measures source coverage and reconciliation only. It does not represent implementation completion, technical closure, level completion, Phase 2 closure, PR #2 merge, handset acceptance or closure of Issues #19/#20.
+
+
+## 13.50 R0/R1/R2 — Primary-source census checkpoint and PR #2 owner-approved 12-item matrix adjudication; batch 34 (2026-12-02)
+
+### A. Scope and source verification method
+
+This batch revalidated a bounded set of primary source references rather than treating the source-ID list as proof that every referenced path still resolves.
+
+- Re-fetched **9 primary architecture/product documents** across both repositories and compared each live blob SHA with its canonical SRC record.
+- Re-fetched the PR #2 acceptance matrix and the four source files represented by SRC-NEW-044 at the exact PR #2 head; compared their live blob SHAs with the recorded values.
+- Re-ran branch search for both repositories with page size 100 and followed the returned continuation cursors to exhaustion.
+- Re-ran the PR #2 base/head comparison to establish the exact changed-file scope.
+- Re-read the complete owner-attributed 12-item acceptance text and its later clarifications, not just the matrix heading or the first table.
+
+### B. Exact source-reference verification
+
+**Primary architecture/product references: 9/9 exact blob matches.**
+
+| Source ID | Repository/ref | Verified blob SHA | Result |
+|---|---|---|---|
+| SRC-NEW-067 | Build / phase-2-engine-map — consolidated Engines & Shared Systems Functional Audit Register | `fad9d8e21d58418df06087683ca045885ad5de95` | MATCH |
+| SRC-NEW-013 | Build / phase-2-engine-map — Document Core Final Implementation-Definition Matrix | `f0e5b129fb36b86831089dc04b04559da2219208` | MATCH |
+| SRC-NEW-014 | Build / phase-2-engine-map — Document Core Three-Level Boundary & Closure Adjudication | `d0a5446ace823494d59c57b4bd98e849996a6cf9` | MATCH |
+| SRC-NEW-087 | Build / phase-2-engine-map — Persistence Audit Execution Plan | `0c05bbcf59b5ef512bd2175f55d78107f4e82e90` | MATCH |
+| SRC-NEW-104 | Build / phase-2-engine-map — G3 Engine Inverse/Replay Evidence Worksheet | `4a1764f211481951f73dbaf1831a1a1ceffd8916` | MATCH |
+| SRC-OLD-036 | Legacy / main — Requirements Specification v1.2 | `f2111fc2f8999d3a4c9b521140ccbfb56772cc9e` | MATCH |
+| SRC-OLD-015 | Legacy / main — Project Audit Register | `99a4e017a9b2815d9b02fb504287358cc532b834` | MATCH |
+| SRC-OLD-016 | Legacy / main — Project Handoff & Audit Register | `7d8e54fddf0ba63b907ce2897ce9527a557eb6fe` | MATCH |
+| SRC-OLD-017 | Legacy / phase-2-engine-map — Phase 2 Roadmap Progress Audit | `97bf95cf1b88a28fbef06c2214145a348a54e0e3` | MATCH |
+
+**PR #2 head source references: 5/5 exact blob matches.**
+
+| Source ID / source group | Path at exact head `1b16ea901506bfaf7c35c567cef6df52904bac42` | Verified blob SHA | Result |
+|---|---|---|---|
+| SRC-NEW-044-A | `lib/widgets/exam_grade_grid.dart` | `788081a4e07ff5342a4d3fbc4711ac89d3b4cdc8` | MATCH |
+| SRC-NEW-044-B | `lib/widgets/exam_paper_template.dart` | `a6a351ace3c06efcb48bc38c37b51f84809284b4` | MATCH |
+| SRC-NEW-044-C | `lib/features/editor/exam_editor_page.dart` | `381bf30c27bf0535865506f5610f1bb8e2c57ae9` | MATCH |
+| SRC-NEW-044-D | `lib/features/editor/exam_management_pages.dart` | `4240690ef63243989245678c528b486cc4e7431f` | MATCH |
+| SRC-NEW-045 | `docs/qa/GRADE_GRID_12_ACCEPTANCE_MATRIX.md` | `274399d4c939f25b643c259b48ad95737973e5b8` | MATCH |
+
+The four SRC-NEW-044 hashes are therefore correctly accounted for: the third hash belongs to `exam_editor_page.dart`, not `question_side_panels.dart`. The exact PR #2 base/head comparison confirms **172 commits ahead and 20 changed files**; `question_side_panels.dart` is not among the changed files in that comparison. The earlier apparent hash/path mismatch was a provisional path-association error and is resolved; no source-reference defect is recorded.
+
+### C. Branch census refresh
+
+| Repository | Branches returned | Continuation | Final disposition |
+|---|---:|---|---|
+| Legacy `Xhdkxnnd/exam-editor-pro` | 35 | Followed cursor `MzU`; continuation returned zero additional branches and null cursor | 35 current branch names confirmed |
+| Build `mmnmmn3232-stack/exam-editor-pro-build` | 48 | Followed cursor `NDg`; continuation returned zero additional branches and null cursor | 48 current branch names confirmed |
+
+Branch counts match the earlier R0 baseline. Branch existence remains discovery evidence only; it does not imply merge, approval, current product scope or acceptance. This batch did not recursively enumerate every branch tree or re-fetch every branch-specific source file.
+
+### D. Full adjudication of SRC-NEW-045 — the owner-approved 12-item matrix
+
+The exact matrix source explicitly labels its 12-item text as **“النص المرجعي الحرفي المعتمد من المستخدم — 2026-11-26”**. It is a product/acceptance authority for the grade-grid behavior within its stated scope, even though it is stored on the draft PR #2 branch. Its approval as a requirement source must be kept separate from the PR's merge/implementation state.
+
+The complete source contains more than the wording clarification already captured in INV-NEW-133. It also contains:
+
+1. Dynamic grade-grid slots tied to actual logical questions; no pre-created phantom question slots.
+2. Blank values for ungraded questions, with null distinct from an explicitly entered zero.
+3. Dynamic question numbering and continuous ordinals across pages; no fixed jump to 8 or 15 when the previous page ended earlier.
+4. Grade association by stable Question ID / `questionGroupId`, not visual position or list index.
+5. Grade preservation across deletion, reorder and cross-page movement; deleted-question grade keys must not pollute totals.
+6. Page distribution by measured available space, with a seven-question theoretical maximum; the next complete logical question moves to the next page if it does not fit.
+7. A logical multi-segment question remains one unit and must not be split between pages; all parts with the same `questionGroupId` stay together.
+8. Integer-only grade values and safe migration of legacy positional `questionGrades` into stable question identities.
+9. Separate local page subtotal and whole-exam total: the local subtotal counts questions beginning on the current page; the whole-exam total counts all current logical questions across pages.
+10. One-page exams show `الدرجة الكلية` in the aggregate position. Multi-page first/middle pages show the local `المجموع`; the final page shows the local subtotal in the next unused question slot when one exists and the overall `الدرجة الكلية` in the aggregate cell.
+11. The actual approved template writing area has **six normal physical question rows**. A seventh is not a guaranteed printable grade-grid row; if a seventh question appears exceptionally/by teacher decision, the teacher enters its grade manually in the upper writing area. Do not displace a real question to make room for an aggregate label/value.
+12. Preserve the approved grid geometry, page dimensions, writing areas and reference design; no question may be hidden, removed or replaced to display a subtotal or overall total.
+
+The matrix also records a later owner clarification that the six-row physical-capacity rule governs the actual template, while seven remains the theoretical page-flow maximum. It closes the 12 acceptance items on the investigation branch, but explicitly distinguishes that branch-level acceptance evidence from merge/publication: PR #2 remains draft/unmerged. The exact-head workflow run `45824714280` passed Analyze, Test, Release APK build and artifact upload; this is still not physical handset acceptance or permission to merge.
+
+### E. Supersession and cross-reference corrections
+
+1. **Legacy GH-022 final-slot replacement is superseded within this defined grade-grid scope.** The legacy Issue #22 body says Q14/Q21 is removed/replaced by the overall total. The later owner-approved matrix prohibits sacrificing an actual question, places the local subtotal only in a free next question slot when available, and places the whole-exam total in the aggregate cell. Preserve the old Issue #22 text as historical evidence, but do not treat its Q14/Q21 replacement behavior as the current controlling rule.
+2. **The six-row physical-capacity clarification is controlling for the official template.** Six is the normal printable writing-row capacity; seven is only the theoretical Page Flow maximum. The seventh question is an exceptional/manual-grade case, not a requirement to invent a seventh printed grade capsule.
+3. **No global three-page cap is established.** The matrix tests one-, two- and three-page cases, but does not explicitly prohibit a fourth page. INV-NEW-152 remains open; the three-page measurement remains a legacy configuration, not a Document Core/page-count schema cap.
+4. **Grade-entry UI location remains unresolved.** The matrix defines what a grade field must do and how marks associate with questions, but it does not explicitly amend the legacy GH-022 requirement that the normal grade-entry fields are in the formatting page. PR #3's current-main side-label route remains a code/interface conflict, not an approved relocation.
+5. **REQ-LAYOUT-004/005 remain controlling for blank handwriting regions.** The matrix's instruction to preserve approved writing areas and template geometry does not expressly authorize populating the two instruction-strip side boxes or the left question-side handwriting capsule. Do not infer a template amendment from the grade-grid matrix.
+6. **No new inventory ID is required for the matrix as a separate feature.** Its 12 requirement clauses are already represented across existing records, principally INV-NEW-020/021/035/058/059/062/108/110/125/126/128/129/130/131/132/133/137/143/147/152. SRC-NEW-045 remains the primary source record. The matrix is an acceptance/authority source spanning existing items, not a thirteenth grade feature or a duplicate implementation.
+7. **Correction to Round 33's wording:** the Round 33 statement that the matrix's later amendments were “bounded to the clauses recorded in INV-NEW-133” was too narrow. The correct mapping is: INV-NEW-133 captures the `الدرجة الكلية` wording clarification; INV-NEW-129 captures the six-row/no-question-displacement/final-page implementation conflict; the wider 12-item source crosswalk spans the existing E7/Page Flow/identity/persistence records listed above. This correction supplements the historical Round 33 log; it does not rewrite that round.
+
+### F. Source-census limits and remaining work
+
+- The inventory currently contains **195 unique SRC IDs** in its source-reference tables: 94 SRC-OLD and 101 SRC-NEW (202 table occurrences including repeated references). This is a count of source identifiers recorded in the inventory, not a claim that all 195 primary objects were re-fetched in this batch.
+- This batch independently revalidated 14 exact file/blob references (9 primary architecture/product documents and 5 PR #2 sources), plus the 35/48 branch-name census and the PR #2 base/head comparison.
+- Remaining: recursively verify selected branch trees/commit pins where source records depend on them; verify the remaining SRC-OLD/SRC-NEW primary paths and historical branch snapshots; refresh live PR/Issue state where the source register has stale status; complete the final omission and supersession sweep.
+- The 727 medium-band semantic candidate pool remains unadjudicated as a complete set; no reduction is claimed.
+
+No L1/L2/L3 allocation, API/schema freeze, code change, test authoring/execution, merge, APK distribution or implementation authorization was made.
+
+### G. Progress after batch 34
+
+**R1 progress: 99% — IN PROGRESS.**  
+`███████████████████░` 99%
+
+**R2 progress: 99% — IN PROGRESS.**  
+`███████████████████░` 99%
+
+**R0 progress: 88% — IN PROGRESS.**  
+`██████████████████░░` 88%
+
+**Overall inventory progress: 85% — IN PROGRESS.**  
+`█████████████████░░░` 85%
+
+Progress measures source coverage and reconciliation only; it does not represent implementation completion, technical closure, L1/L2/L3 completion, Phase 2 closure, PR #2 merge or handset acceptance.
