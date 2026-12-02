@@ -823,3 +823,26 @@ One editor widget test, `test/widget_test.dart` (blob `f05f4889ed93616e78e6cf58a
 - No test execution, assertion inspection, pass/fail claim, or behavioral inference was performed in this G0 pass.
 
 **G0 status remains IN PROGRESS.** The bounded import inventory now covers all 19 production Dart files and all 20 Dart test files present in the scanned branch tree. This closes only the import-declaration scan dimension; it does not yet prove completeness across non-Dart sources, generated files, platform code, configuration, or indirect/dynamic references.
+
+
+### 13.12 Non-Dart/configuration and legacy-recovery cross-reference
+
+The repository-wide path scan (tree not truncated) found one additional Persistence-relevant documentation source outside the previously inventoried active Dart and test files:
+
+| File | Blob SHA | G0 classification |
+|---|---|---|
+| `docs/legacy-app-recovery/README.md` | `4b2ebff68c8448b6a36815aa740543fb9c099255` | Historical reverse-engineering/recovery notes; documents legacy SQLite and SharedPreferences data patterns and warns against reusing destructive legacy upgrade behavior. Not current production implementation evidence. |
+
+The README identifies the recovered legacy APK as a reverse-engineered reference and states that legacy question lists used SharedPreferences while exam metadata used SQLite. This is recorded strictly as historical migration context. It does not establish that the current Flutter application uses the same persistence representation.
+
+The active dependency manifest was re-read:
+
+| File | Blob SHA | G0 classification |
+|---|---|---|
+| `pubspec.yaml` | `90cd5149b94b31d270a7475d94f574b289de20b6` | Active dependency declaration; includes `sqflite`, `path_provider`, `shared_preferences`, `file_picker`, `sqflite_common_ffi` (development dependency), and related packages. Declaration alone does not prove runtime use or ownership. |
+
+The repository-wide filename scan also found no additional active files named for database/SQLite/schema migrations/storage/backup/restore beyond the inventoried data sources, tests, fixtures, architecture records and the legacy-recovery README. The scan is name/pattern based and is not a semantic proof that no other persistence-related file exists.
+
+**Platform-source limitation:** Android/iOS native persistence sources were not established as part of this pass. A requested optional iOS manifest path was absent (404); that is recorded as a missing path, not interpreted as an empty platform source tree. Native platform source inventory remains unverified unless a later bounded tree inspection establishes its exact contents.
+
+**G0 status remains IN PROGRESS.** This section records dependency declarations and historical reference evidence only. No migration, schema, serialization, backup, restore, or runtime behavior was analyzed.
