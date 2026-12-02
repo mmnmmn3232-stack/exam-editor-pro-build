@@ -3,7 +3,7 @@
 > **Document class:** Independent functional-audit and engineering-readiness register  
 > **Repository:** `mmnmmn3232-stack/exam-editor-pro-build`  
 > **Branch:** `phase-2-engine-map`  
-> **Status:** 4 of 5 shared-system audits CLOSED at their declared audit/planning scope: Document Core, Command & History, Persistence, and Page Flow (Page Flow closed on 2026-12-02 after five audit rounds; 9/9 bounded audit-closure conditions passed). PDF & Print is NOT OPENED and requires a separate audit authorization. This is audit closure only, not technical closure or production acceptance.  
+> **Status:** All five shared-system bounded functional audits are CLOSED at their declared audit/planning scope: Document Core (six-round audit-definition/adjudication), Command & History (G6 Round 17), Persistence (G6 Round 3), Page Flow (five rounds; 9/9 bounded closure conditions), and PDF & Print (five rounds). All five remain distinct from technical/system closure and production acceptance; their technical dispositions are recorded in §18.  
 > **Created:** 2026-12-01  
 > **Scope:** Document Core, Command & History, Persistence, Page Flow, and PDF & Print  
 > **Relationship to other records:** This register is independent of the seven-engine register. It incorporates a bounded copy of the completed-for-execution-planning Document Core audit-definition matrix while preserving the detailed Document Core companion records as authoritative evidence sources.
@@ -29,7 +29,7 @@ A completed audit is a readiness decision. It is not a claim that the implementa
 
 ## 2. Audited scope and explicit exclusions
 
-The five systems in this register are shared architectural systems, not additional engines. Current disposition: **four of the five shared-system audits are CLOSED at their declared audit/planning scope** — Document Core (six-round audit-definition/adjudication complete), Command & History, Persistence, and Page Flow (five-round bounded audit complete; 9/9 closure conditions passed at audit/planning level). **PDF & Print is the sole remaining unopened track.** This does not claim technical implementation or production verification; none of the audit closures constitutes technical or production acceptance.
+The five systems in this register are shared architectural systems, not additional engines. Current disposition: **all five shared-system audits are CLOSED at their declared bounded audit/planning scope** — Document Core (six-round boundary/adjudication plan complete; technical closure remains OPEN), Command & History (G6 Round 17), Persistence (G6 Round 3), Page Flow (five rounds; 9/9 bounded closure conditions), and PDF & Print (five rounds). None of these audit closures constitutes technical closure or production acceptance.
 
 | System ID | System | Primary audit concern |
 |---|---|---|
@@ -47,7 +47,7 @@ The seven-engine audit remains recorded in the comprehensive register. Three sha
 - **Command & History:** Phase 2 functional audit formally CLOSED at G6 Round 17 (2026-12-02); 9/9 closure conditions and 16/16 audit sub-gates are complete at audit/planning level. Implementation remains PHASE HOLD; IG-01…IG-08 remain mandatory and open.
 - **Persistence:** functional audit CLOSED for audit purposes only at G6 Round 3 (2026-12-02); nine formal closure criteria passed within the declared evidence boundary. Production conformance and executed acceptance evidence remain NOT ESTABLISHED.
 
-**Remaining unopened track:** PDF & Print. Page Flow has opened its bounded audit; Round 1 baseline discovery is recorded in the Page Flow execution plan. No inference of technical completion, implementation authorization, or production acceptance may be drawn from these audit dispositions.
+**Audit-track disposition:** all five bounded audits have reached their declared stopping points. PDF & Print's five-round closure is recorded in its execution plan §12.6. No inference of technical completion, implementation authorization, or production acceptance may be drawn from these audit dispositions.
 
 For each shared system:
 
@@ -3090,3 +3090,184 @@ The three-round bounded architecture reconciliation is complete. The controlling
 The map preserves the five-system/E1–E7 ownership split, canonical/derived state boundary, accepted-candidate lifecycle, conditional asset edges, Page Flow and PDF/Print snapshot dependencies, and import/restore boundaries. Every remaining obligation has named accountable owner(s) and a future gate. No critical ownerless dependency or additional system/engine was identified.
 
 **Bounded reconciliation progress: 3/3 = 100% — CLOSED.** This closes only the cross-system documentation reconciliation. It does not change Document Core OPEN, Command & History PHASE HOLD, Persistence production conformance NOT ESTABLISHED, Page Flow L1 PARTIAL/L2 NOT MET/L3 NOT ASSESSABLE, or PDF & Print NOT READY/NOT ACCEPTED. No contracts, OERs, interface/schema freeze, implementation, tests or verification are authorized.
+
+
+---
+
+## 18. Integrated five-system architecture, dependency map and controlling carry-forward register
+
+> **Integration status:** Consolidated from the completed five-system architecture reconciliation and the controlling portions of the shared-system/engine edge ledger on 2026-12-02. This section is the in-register reference for cross-system ownership, authority, lifecycle, canonical/derived state, dependency direction and CF-01…CF-12. The source records remain preserved as detailed specialist/history records; this section does not replace their chronological evidence.
+
+### 18.1 Current five-system disposition — controlling consolidated status
+
+| System | Bounded audit/planning disposition | Technical/system disposition | Controlling carry-forward |
+|---|---|---|---|
+| Document Core | Six-round three-level boundary/planning deliverable COMPLETE; earlier eight-round closure assessment remains final; no Round 9 | **OPEN / NOT CLOSED**; L1 NOT MET; L2 NOT MET; L3 NOT ASSESSABLE AS APPROVED SCOPE | C-L2-A…E OPEN; OER-DC-01…13 PREPARED — NOT ISSUED; owner evidence/acceptance and implementation proof absent |
+| Command & History | Functional audit CLOSED at G6 Round 17; 9/9 closure conditions and 16/16 audit sub-gates complete at planning level | Production implementation/conformance NOT ESTABLISHED | **PHASE HOLD**; IG-01…IG-08 mandatory and OPEN; Core prerequisite and separate owner authorization remain |
+| Persistence | G6 formal review CLOSED for audit purposes only; nine criteria passed within declared evidence boundary | Production conformance NOT ESTABLISHED; executed acceptance evidence NOT PROVIDED/NOT RUN | P-01…P-09, S-01…S-08 and G5/IG technical obligations remain; whole-document retention/purge policy undefined |
+| Page Flow | Five-round bounded functional audit CLOSED; 9/9 bounded closure conditions passed | L1 PARTIAL; L2 NOT MET; L3 NOT ASSESSABLE AS APPROVED SCOPE; production conformance NOT ESTABLISHED | PF-CF-01…PF-CF-09 OPEN; PF-E6 CONDITIONAL / PROVISIONAL |
+| PDF & Print | Five-round bounded functional audit CLOSED | L1 PARTIAL; L2 NOT MET; L3 NOT ASSESSABLE; **NOT READY / NOT ACCEPTED** | Stable snapshot binding, matching Page Flow/engine inputs, managed assets, renderer/artifact/print lifecycle and measurable acceptance remain open |
+
+**Interpretation:** bounded audit closure means the audit question has been adjudicated and remaining obligations have owners/routes. It does not mean implementation, runtime behavior, production conformance, L1/L2/L3 technical closure or output acceptance is complete.
+
+### 18.2 Consolidated ownership map
+
+| Owner | Owns | Consumes / coordinates with | Explicitly does not own |
+|---|---|---|---|
+| E1 | Canonical page-space geometry, page constraints and accepted placement semantics | Core admission; Page Flow derived assignment/fragmentation; PDF projection | Whole-document admission, pagination engine, persistence |
+| E2 | Text structure/semantics, shaping and measurement | Page Flow measurement; PDF semantic/render projection | Page identity/order, page pagination, document admission |
+| E3 | Mathematical domain meaning and validation | Conditional Page Flow extent/atomicity inputs; PDF projection | Generic layout orchestration, canonical page state |
+| E4 | Geometry/vector domain meaning and validation | Conditional Page Flow extents; PDF projection | E1 page-space ownership, generic pagination |
+| E5 | Chemistry domain meaning and validation | Conditional Page Flow extents; PDF projection | Generic pagination, asset lifecycle, output composition |
+| E6 | Asset identity, metadata, bytes, variants, integrity, references and asset lifecycle | Core graph/reference admission; Persistence durability; Command & History compound coordination; output resource resolution | Document admission, document database/revision, page layout |
+| E7 | Question/Part identity, hierarchy, order, continuity and applicable grading semantics | Page Flow question-level inputs; Core candidate admission; PDF projection | Page identity, text shaping, pagination, persistence |
+| Document Core | Document envelope/state, Core-owned Document/Page identity and canonical graph integrity; validation coordination; sole final candidate admission | E1–E7 owner validations; Command & History operation context; Persistence exact-candidate commit | Engine domain rules, history, durable commit, derived layout, rendering |
+| Command & History | Logical mutation lifecycle, operation coordination, Undo/Redo/history semantics and durable History publication/recovery | Core admission; Persistence commit outcome; E6 compound lifecycle; explicit user-committed Page Flow decisions | Candidate admission, durable document commit, engine semantics, automatic reflow, rendering |
+| Persistence | Durable document state, exact admitted-candidate commit, DocumentRevision/CAS, storage transactions and recovery | Core admission decision/candidate binding; Command & History coordination; E6 durable asset consistency | Admission authority, command meaning/history policy, asset identity, pagination |
+| Page Flow | Cross-engine measurement aggregation; derived pagination, fragmentation, continuation, overflow and reflow | Core-accepted source; principal E7/E2/E1 inputs; conditional E3/E4/E5/E6 inputs | Canonical identities/order, E1 geometry semantics, engine meaning, durable state |
+| PDF & Print | Output composition, page boxes, renderer/resources, artifact lifecycle, print/share hand-off and output fidelity | One stable Core-accepted snapshot; matching Page Flow and E1–E7 projections; E6 resources; optional Persistence revision association | Admission, durable save, source semantics, editor viewport, pagination ownership |
+| UI / platform adapters | User initiation/presentation and platform dispatch/capability outcomes | Command & History for mutations; PDF & Print for output hand-off | Canonical state, admission, semantic rendering authority |
+
+The five shared systems remain exactly five. E1–E7 remain seven separately owned engines. Transaction Consistency is coordinated through Command & History while Core, Persistence and E6 retain their respective admission, storage and asset authorities. Backup/Restore is a workflow spanning Command & History, Core, Persistence and E6, not a new system.
+
+### 18.3 Unified lifecycle and dependency direction
+
+**Canonical document mutation**
+
+~~~text
+E1–E7 intent and domain-owned validation
+                 ↓
+Command & History — logical operation coordination
+                 ↓
+Document Core — whole-candidate admission
+                 ↓
+Persistence — exact admitted candidate durable commit / DocumentRevision
+                 ↓
+Command & History — History publication, pending delivery and recovery
+~~~
+
+This is an authority/dependency sequence, not a frozen call graph or transaction protocol. E1–E7 do not write directly to Persistence. A successful Persistence commit remains successful if History publication fails; pending publication is retried/recovered idempotently, without rollback or mutation replay. While publication is pending, reads may continue while new mutations and Undo/Redo are suspended.
+
+**Asset lifecycle side path**
+
+~~~text
+E6 asset identity / bytes / metadata / staging / integrity
+       ↕ Command & History compound-operation coordination
+       ↕ Persistence durable storage consistency
+       ↕ Document Core document-reference graph admission
+~~~
+
+Each owner retains its own authority. Cross-store staging, promotion, compensation and crash-recovery mechanisms remain technical carry-forward obligations.
+
+**Page Flow and output**
+
+~~~text
+One stable Document Core-accepted candidate/snapshot
+       + E7 question semantics
+       + E2 text shaping/measurement
+       + E1 page geometry/constraints
+       + conditional E3/E4/E5 content extents
+       + conditional E6 resource dimensions/availability
+                         ↓
+                 Page Flow (derived layout)
+                         ↓
+PDF & Print composition ← matching E1–E7 projections + E6 managed resources
+                         ↓
+             artifact → platform print/share hand-off
+~~~
+
+A durable Persistence revision is associated when the selected snapshot is already saved; it is not a universal prerequisite for output. An accepted unsaved candidate is eligible only when one stable snapshot is selected and every dependent layout/projection/resource is bound to that same snapshot and applicable configuration. Output success is not save success.
+
+**Import / restore / copy**
+
+~~~text
+Source decode and mapping → owner-specific E1–E7/E6 validation and reconstruction
+                         → Document Core candidate admission
+                         → Persistence exact-candidate commit
+                         ↔ Command & History operation/publication lifecycle
+~~~
+
+No import/restore route may bypass Core admission or directly make reconstructed state canonical. Identity remap, E6 asset copy/share, and cross-store recovery remain governed by their respective owners.
+
+### 18.4 Canonical versus derived state
+
+| State | Classification | Authority / rule |
+|---|---|---|
+| Document and Page identity; canonical graph/reference relationships | Canonical | Document Core |
+| Question/Part identity, hierarchy, semantic order and continuity | Canonical domain state | E7; integrated into Core-admitted candidate |
+| Accepted page geometry/placement choices | Canonical when explicitly accepted | E1 semantics; Core admission; Persistence durability |
+| Engine-specific content and semantic payloads | Canonical domain state | Respective E1–E7 owner; admitted through Core |
+| Asset identity, metadata, bytes, variants and lifecycle | Canonical resource state | E6; document references additionally admitted by Core |
+| Durable document revision and storage state | Durable record | Persistence |
+| Command operation/history publication state | Operation/history state | Command & History |
+| Pagination, fragmentation, continuation, reflow and temporary preview layout | Derived/recomputable | Page Flow |
+| Layout cache | Derived cache | Must bind exact source revision and relevant layout/configuration version |
+| PDF artifact and print/share outcome | Output artifact/operation | PDF & Print and platform adapter; never substitutes for source admission or save |
+
+### 18.5 Settled decisions versus deferred obligations
+
+**Settled — do not silently reopen:**
+1. The architecture remains five shared systems plus E1–E7; no sixth shared system or eighth engine is required by this review.
+2. Document Core is sole final admission authority; E1–E7 retain domain validation.
+3. Persistence commits only the exact immutable/versioned candidate bound to valid Core admission.
+4. Command & History coordinates canonical mutations; Persistence commit and History publication are separate outcomes with idempotent pending publication/recovery.
+5. Session history is in-memory per open-document session; save preserves it, close discards it, reopen begins a new session.
+6. Page identity/order and accepted user-chosen page geometry/placement are canonical; pagination/reflow/fragmentation are derived.
+7. Page Flow's principal contributors are E7/E2/E1; E3/E4/E5 are conditional content-extent inputs; PF-E6 remains conditional/provisional.
+8. PDF/Print may use a stable Core-accepted unsaved candidate; matching projections/layout/resources must share that snapshot; durable revision is optional unless the chosen snapshot is already saved.
+9. E6 owns asset identity and lifecycle; Core owns document graph/reference admission; Persistence owns durable document storage.
+10. Whole-document retention/purge policy remains undefined and requires a separate Project Owner decision before implementation.
+
+**Deferred — requires later separately authorized gates:**
+- Document Core technical closure: candidate-bound admission evidence, owner attestations, production route/no-bypass proof, identity/relationship and serialization/evolution evidence, authentic legacy corpus, exact receipt and Persistence binding/recovery evidence, and Project Owner acceptance.
+- Command & History remains PHASE HOLD until Core technical closure and separate authorization; IG-01…IG-08 remain OPEN.
+- Persistence production conformance and executed evidence remain unestablished; revision/CAS, commit/reconciliation, backup/restore and storage recovery obligations remain with Persistence.
+- Page Flow PF-CF-01…09, L2 integration, measurable L3 acceptance/evidence and PF-E6 resolution remain open.
+- PDF & Print stable snapshot binding enforcement, matching upstream hand-offs, renderer/resource/artifact lifecycle, measurable acceptance and independent output/platform/print evidence remain open.
+- Cross-system asset staging/promotion/compensation/crash recovery; restore/copy/remap; output diagnostics/resource limits; platform support and acceptance baselines remain assigned to named owners.
+- Whole-document retention/purge decision remains with Project Owner.
+
+### 18.6 Consolidated carry-forward register CF-01…CF-12
+
+| ID | Carry-forward obligation | Accountable owner(s) | Required gate / dependency | Current disposition |
+|---|---|---|---|---|
+| CF-01 | Close Core L1/L2/L3 within approved scope; complete C-L2-A…E evidence and integrated admission decision proof | Document Core; E1–E7 and shared-system evidence owners; Project Owner acceptance | Core closure gate; owner evidence and acceptance | OPEN; Core NOT CLOSED |
+| CF-02 | Prove every canonical producer route is mediated and no direct Persistence bypass remains | Document Core + producer owners; Persistence validates commit boundary; Command & History owns mutation path | Core/Command integration gate | OPEN; no transition authorized |
+| CF-03 | Prove exact candidate immutability/version/fingerprint, admission receipt binding, Persistence commit/CAS/read-back/recovery | Document Core + Persistence | Core admission before durable commit | OPEN |
+| CF-04 | Establish Command & History operation lifecycle, session history, Undo/Redo, durable History publication/recovery and E1–E7 inverse/replay | Command & History + engine owners; Persistence/Core/E6 for their boundaries | After Core technical closure and separate Project Owner authorization | PHASE HOLD; IG-01…IG-08 OPEN |
+| CF-05 | Establish Persistence production conformance: exact revision/CAS, transaction integrity, backup/restore and crash/indeterminate recovery evidence | Persistence; Core and E6 at their authority boundaries | Exact Core-admitted candidate; separately authorized verification | NOT ESTABLISHED |
+| CF-06 | Resolve Page Flow integration/evidence, conditional E3/E4/E5 extent rules, PF-E6 behavior, cache invalidation and measurable acceptance | Page Flow + E1/E2/E3/E4/E5/E6/E7 as applicable | Stable accepted source; owner-specific inputs; Core admission for canonical changes | PF-CF-01…09 OPEN; PF-E6 provisional |
+| CF-07 | Establish PDF & Print stable snapshot binding, matching layout/semantic/resource projections, artifact lifecycle, renderer fidelity and platform/print acceptance | PDF & Print + Core, Persistence, Page Flow, E1–E7, E6 and platform adapters | Stable Core-accepted candidate; matching projections; approved output baseline | NOT READY / NOT ACCEPTED |
+| CF-08 | Complete E6 cross-store asset lifecycle, integrity/reference accounting, compensation and crash recovery | E6 + Persistence + Core + Command & History | Owner-specific asset rules; Core reference admission; durable storage coordination | OPEN / evidence incomplete |
+| CF-09 | Define import/restore/copy/remap identity rules and prove all routes use admission and coordinated durability | Producer/import owners + E1–E7/E6 + Core + Persistence + Command & History | Core admission and applicable asset lifecycle | OPEN |
+| CF-10 | Decide whole-document retention/purge policy | Project Owner; Persistence/E6 advise within their own scopes | Explicit owner decision before implementation | UNDEFINED |
+| CF-11 | Approve output formats/platforms, measurable quality/resource limits, diagnostics and independent acceptance baseline | Project Owner / product acceptance authority + PDF & Print + platform owners | Before output acceptance/production sign-off | OPEN |
+| CF-12 | Convert approved architecture into contracts/OER/interfaces/schemas and an implementation/verification sequence | Project Owner and named system/engine owners | Separate future authorization; Core/other prerequisite gates honored | NOT STARTED / NOT AUTHORIZED |
+
+This register assigns owners and gates only. It does not create tasks/issues, issue OERs, approve contracts, freeze interfaces/schemas, set deadlines, or authorize implementation, testing or verification.
+
+### 18.7 Specialist records retained as independent source/history
+
+The following records are intentionally **not copied wholesale** into this register:
+
+- `PHASE-2_FIVE_SHARED_SYSTEMS_ARCHITECTURE_RECONCILIATION.md`: full three-round reconciliation method, source hierarchy, conflict adjudication and complete round history. Its final map and CF register are now incorporated in §§18.1–18.6.
+- `PHASE-2_SHARED_SYSTEM_ENGINE_INTEGRATION_EDGE_LEDGER.md`: detailed edge-by-edge traceability, evidence/status vocabulary, cross-edge invariants, acceptance crosswalk, blocker history and G3 chronological decision/evidence rounds. The consolidated dependency directions and final corrections are incorporated above; the detailed edge ledger remains the specialist authority for edge-level traceability.
+- `PHASE-2_DOCUMENT_CORE_THREE_LEVEL_BOUNDARY_AND_CLOSURE_ADJUDICATION.md`, `PHASE-2_DOCUMENT_CORE_FINAL_IMPLEMENTATION_DEFINITION_MATRIX.md`, Core evidence/round records: authoritative detailed L1/L2/L3 allocation, evidence gates and Core adjudication.
+- `PHASE-2_COMMAND_HISTORY_AUDIT_EXECUTION_PLAN.md`, `PHASE-2_PERSISTENCE_AUDIT_EXECUTION_PLAN.md`, `PHASE-2_PAGE_FLOW_AUDIT_EXECUTION_PLAN.md`, and `PHASE-2_PDF_PRINT_AUDIT_EXECUTION_PLAN.md`: system-specific audit rounds, source findings, requirement/evidence detail and final bounded dispositions.
+- The seven-engine functional audit register remains separate; E1–E7 semantic ownership is summarized here but their engine audits are not merged into the five-system register.
+
+No source record is deleted, renamed, or declared obsolete by this integration. Where an older source contains an earlier progress snapshot, its historical value is preserved and the latest controlling disposition in §18.1 governs current status.
+
+### 18.8 Integration disposition and authorization boundary
+
+- Five-system audit/planning dispositions: **RECONCILED**.
+- Final ownership and authority map: **INCORPORATED**.
+- Cross-system and engine dependency directions: **INCORPORATED**.
+- Canonical/derived state and output snapshot policy: **INCORPORATED**.
+- Settled decisions versus deferred obligations: **SEPARATED**.
+- Carry-forward obligations CF-01…CF-12: **INCORPORATED**.
+- Detailed chronological and evidence ledgers: **RETAINED AS SPECIALIST SOURCE RECORDS**.
+- Technical closure / production acceptance of the five systems: **NOT CLAIMED**.
+- Contracts, OER issuance, interface/schema freeze, implementation, tests, builds, migrations or verification authorization: **NONE**.
+
+**This integration closes the documentation merge only. It does not close any system technically, authorize G3/Phase 3, or change any owner decision.**
