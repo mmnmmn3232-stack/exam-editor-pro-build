@@ -9,7 +9,7 @@
 > **Audit status at approval:** G0 — NOT STARTED  
 > **Approval date:** 2026-12-02
 
-> **Current audit status (2026-12-02): G5 — IN PROGRESS.** G0, G1, G3 and G4 are closed for audit purposes. G2 assessment is complete but its exit criterion remains unmet. G5 Round 1 has reconciled the existing cross-system owner/dependency map; detailed hand-off and feasibility reconciliation remain open. G6 has not started.
+> **Current audit status (2026-12-02): G5 — IN PROGRESS.** G0, G1, G3 and G4 are closed for audit purposes. G2 assessment is complete but its exit criterion remains unmet. G5 Round 1 has reconciled the existing cross-system owner/dependency map, and Round 2 has completed a bounded source-to-route hand-off trace; remaining integration and feasibility reconciliation remain open. G6 has not started.
 >
 > **Current implementation disposition:** Production conformance is **NOT ESTABLISHED**. Material implementation gaps remain open across P-01–P-09 (P-03 and P-06 are partial; the remaining families are not demonstrated). G3 closure closes the audit gate only; it does not close Persistence, establish implementation readiness, close Document Core, or authorize design or implementation.
 >
@@ -3149,3 +3149,222 @@ Page Flow and PDF & Print are downstream accepted-state consumers/projections. T
 **Next bounded round:** trace the major lifecycle hand-offs (create/edit/save, page mutation/reflow, asset-bearing question changes, restore/import/replace, and preview/export/print) against the edges above. For each, distinguish documented target, observed source route, missing contract, owner, and later acceptance evidence. Reuse G3/G4 findings by reference; do not reopen their assessments or repeat their failure analysis.
 
 **Change boundary:** Documentation-only. No application code, schema, database, assets, tests, CI, build, APK, device, PDF or print activity was performed or authorized.
+
+
+## 26. G5 — Round 2: lifecycle hand-off and source-route trace (2026-12-02)
+
+**Gate:** G5 — Cross-System Integration & Feasibility.  
+**Round status:** **ROUND 2 COMPLETE — FIVE LIFECYCLE ROUTES TRACED.**  
+**Gate status:** **G5 IN PROGRESS — NOT READY TO CLOSE.**  
+**Scope:** Static inspection of the five bounded lifecycle routes named in §25.6, against the active branch source and existing approved/documented ownership boundaries. This round records current source paths; it does not infer runtime behavior, invent a contract, or reopen G3/G4.
+
+**Source baseline:** `mmnmmn3232-stack/exam-editor-pro-build`, branch `phase-2-engine-map`. Inspected source files and blob SHAs:
+
+| Source | Blob SHA | Route relevance |
+|---|---|---|
+| `lib/features/exams/exam_home_page.dart` | `e175fc5f509b62f0be48d6c944d03f4b05e84544` | New-document creation and initial database write |
+| `lib/features/editor/exam_editor_page.dart` | `fa121a1df84291e5c92ce5b176aa2c25bf3540f5` | Editor-local mutation, save, page operations, PDF import, embedded-project restore, export and print hand-off |
+| `lib/data/exam_database.dart` | `5f30513263c4ba2f590436e06f084b65e43f0e5c` | SQLite schema/open, save, list and delete |
+| `lib/data/backup_service.dart` | `304d595c89871e8f42ba301863e8a103be9b3a55` | Portable backup and restore |
+| `lib/data/legacy_import_service.dart` | `aff4d54e89d826a980d6fb562aacc8a5ca6cdde9` | Legacy database/XML import |
+| `lib/data/exam_pdf_export_service.dart` | `2070f34d6647238741094df9eb55190e0f90d0bc` | PDF artifact creation and embedded project payload |
+| `docs/architecture/PHASE-2_FOUR_SHARED_SYSTEMS_FINAL_IMPLEMENTATION_DEFINITION_MATRIX.md` | `8a07cae281b5f74b1951717bd7ba3d11400a37e0` | Existing target boundaries and later acceptance requirements |
+| `docs/architecture/PHASE-2_SHARED_SYSTEM_ENGINE_INTEGRATION_EDGE_LEDGER.md` | `3bd1ce13efe80a7c1e213cfd00fb07a0255d8c3e` | Cross-system edge status and owner map |
+
+### 26.1 Classification rule
+
+Every finding below is separated into four categories:
+
+- **Documented target / approved policy:** an existing owner-approved principle or documented target. A target does not prove implementation.
+- **Source-observed route:** a static call/data path visible in the inspected source. It does not prove successful runtime behavior.
+- **Missing or unverified hand-off:** a required cross-system transition, identity binding, recovery rule or acceptance proof not established by the inspected source.
+- **Owner and later acceptance evidence:** the existing responsibility owner and the proof category required at a later authorized acceptance stage. These are not new contracts or newly approved requirements.
+
+### 26.2 Route R2-01 — create, edit and save
+
+**Documented target / approved policy**
+
+- Document Core owns the final accept/reject decision for a canonical candidate.
+- Persistence stores only the exact Core-admitted candidate and owns durable storage/revision/recovery.
+- Command & History coordinates the operation lifecycle and publishes the result/history only after the applicable durable outcome.
+- These are existing boundaries in §§2.1–2.2 and the SYS-CORE-PERS / SYS-CH-PERS edges; they are not evidence of the current production path.
+
+**Source-observed route**
+
+- `ExamHomePage._create()` constructs a new `ExamDocument` and calls `ExamDatabase.instance.save(doc)` before opening the editor (`exam_home_page.dart`, around lines 34–49).
+- `ExamEditorPage._document()` reconstructs an `ExamDocument` from the widget's original ID/createdAt/schemaVersion plus editor-local title, subject, pages and sheet settings (`exam_editor_page.dart`, around lines 87–95).
+- `_save()` calls `ExamDatabase.instance.save(_document())` directly (`exam_editor_page.dart`, around lines 97–124).
+- `ExamDatabase.save()` inserts the map using `ConflictAlgorithm.replace` (`exam_database.dart`, around lines 42–46). No revision/CAS parameter, Core admission receipt, immutable accepted snapshot, or commit result object is exposed by this method.
+
+**Missing / unverified hand-off**
+
+- No source-observed Command & History dispatch/admission hand-off in these routes.
+- No source-observed Document Core validation/acceptance call before the database write.
+- No source-observed proof that the row written is byte-for-byte / semantically the exact accepted candidate.
+- No durable document revision or expected-base-revision reconciliation is visible in this save API.
+- A successful return from `save()` is only the completion of this method call; it is not evidence of the target Core receipt, cross-system operation publication, or runtime crash recovery.
+
+**Owner and later acceptance evidence**
+
+- **Owners:** Command & History (operation coordination); Document Core (candidate admission); Persistence (durable commit, revision and recovery).
+- **Later evidence:** trace create/edit through the complete owner chain; prove rejected candidates cannot reach storage; bind the committed row to the exact admitted candidate and expected revision; demonstrate stale-write/conflict and indeterminate-commit handling; prove operation/history publication follows the durable outcome. Execution is deferred until separately authorized.
+
+**Route disposition:** **SOURCE PATH PRESENT; TARGET HAND-OFF NOT ESTABLISHED.**
+
+### 26.3 Route R2-02 — page mutation and question reflow
+
+**Documented target / approved policy**
+
+- Document Core owns canonical Document/Page identity and graph integrity.
+- Page Flow owns measurement aggregation, pagination, fragmentation, continuation and reflow; its output is a derived projection, not a second canonical document writer.
+- Persistence owns durable accepted page/document state, while canonical-versus-derived classification and revision-bound layout association remain open in edge `SYS-PERS-PF`.
+
+**Source-observed route**
+
+- `_setElements()` replaces the current `ExamPage` in the editor's local `_pages` list, marks the editor dirty and calls `_save()` (`exam_editor_page.dart`, around lines 351–357).
+- Question insertion and editing update editor-local elements. The question reflow routine rebuilds question groups across `_pages`, constructs replacement `ExamPage` objects and then calls `_save()` (`exam_editor_page.dart`, around lines 733–896).
+- Page creation appends an `ExamPage`; page deletion removes an item from `_pages`; both are followed by direct save (`exam_editor_page.dart`, around lines 924–974).
+- The inspected source does not show a distinct Page Flow service boundary in these paths. The page list order is represented by the in-memory list; the model/source audit records no stable Page ID in the current `ExamPage` representation.
+
+**Missing / unverified hand-off**
+
+- No evidence that page/question mutations are represented as Command & History operations or admitted by Document Core before persistence.
+- No stable canonical Page identity / revision association is evidenced in the inspected model-to-save path.
+- The local reflow routine is source-observed behavior, not proof of a complete Page Flow contract, deterministic cross-session output, or approved semantic-fragment identity.
+- No explicit distinction is evidenced in the save path between durable canonical page inputs and recomputable layout/cache output.
+- No revision binding between a persisted document and a Page Flow projection is established.
+
+**Owner and later acceptance evidence**
+
+- **Owners:** Document Core (Page identity/order and canonical graph); Page Flow (reflow/fragmentation); E1 and relevant content engines (their coordinate/measurement semantics); Persistence (durable accepted page state); Command & History (operation lifecycle).
+- **Later evidence:** page add/delete/reorder and question reflow traced through the approved lifecycle; stable identity preserved across reorder/reflow; accepted document revision associated with the derived layout; repeatable layout evidence for the same accepted input; no derived projection written as an alternate canonical source. No tests were run in this round.
+
+**Route disposition:** **EDITOR-LOCAL PAGE/REFLOW PATH PRESENT; SHARED PAGE-FLOW / CORE / COMMAND HAND-OFF NOT ESTABLISHED.**
+
+### 26.4 Route R2-03 — asset-bearing question/content changes
+
+**Documented target / approved policy**
+
+- E6 owns logical AssetId, asset metadata, managed bytes, variants, storage location and lifecycle.
+- Document Core owns document-reference integrity/admission; Persistence owns database durability/revision; the document/asset lifecycle is a coordinated cross-owner edge.
+- The E6/Persistence edge is **CRITICAL / OPEN**. The accepted asset policy distinguishes stable AssetId from filename, path, URI or content hash. The policy is a target specification, not production conformance evidence.
+
+**Source-observed route**
+
+- Custom logo selection copies the picked file into the app's `Branding` directory, stores the resulting absolute path in `ExamSheetSettings.logoPath`, marks the editor dirty and calls `_save()` (`exam_editor_page.dart`, around lines 127–163).
+- PDF import writes page-image files into `ImportedPdf/PageImages` before the corresponding `pdf_background` elements, whose `content` stores file paths, are saved with the document (`exam_editor_page.dart`, around lines 389–397 and 524–577).
+- The current document model serializes image/PDF-background paths inside element content and the logo path inside sheet settings; the inspected source does not expose a stable AssetId/catalog/reference service in these routes.
+- Backup/PDF portability code reads referenced files by path and embeds bytes keyed by the path or basename-derived backup marker; it does not demonstrate an E6-managed identity/reference catalog.
+
+**Missing / unverified hand-off**
+
+- Stable AssetId, normalized owner-to-asset reference relations, catalog transaction and managed-byte resolver are not evidenced in these production paths.
+- No single atomic transaction across file staging/promotion and SQLite document commit is evidenced.
+- Cancellation, failure after file creation but before document save, process interruption, orphan cleanup, shared-reference protection and commit-indeterminate recovery are not demonstrated.
+- The inspected route is consistent with the previously recorded finding that physical asset writes can precede the document database write; this round does not repeat G3 failure analysis or claim a new failure test.
+
+**Owner and later acceptance evidence**
+
+- **Owners:** E6 (asset identity/bytes/catalog/lifecycle); Persistence (database/document commit and recovery); Document Core (reference admission); Command & History (logical operation/cancel/undo lifecycle).
+- **Later evidence:** prove stable AssetId/reference round-trip; inject failure at each existing stage under an authorized test plan; verify no accepted reference points to missing bytes, no active reference is deleted, no orphan is silently adopted, and restore/undo can recover required assets. Cross-store acceptance must be joint E6/Persistence/Core/Command & History evidence.
+
+**Route disposition:** **PATH-BASED ASSET FILES PRESENT; E6 CATALOG AND CROSS-STORE INTEGRITY HAND-OFF NOT ESTABLISHED.**
+
+### 26.5 Route R2-04 — import, restore and replacement
+
+**Documented target / approved policy**
+
+- Import/restore are producers of candidate document state, not alternate authorities.
+- Document Core remains the final candidate admission boundary; Command & History owns the logical operation; Persistence owns durable commit; E6 owns asset bytes and lifecycle.
+- Existing target matrices require backup/restore to preserve document and referenced asset integrity, with joint asset/database recovery. They do not authorize this round to select a new conflict or identity policy.
+
+**Source-observed route**
+
+- **PDF import:** `_importPdf()` first copies the selected original PDF into app-owned `ImportedPdf/Originals`. For an embedded project, `_restoreEmbeddedProject()` writes extracted asset files under `RestoredAssets`, reconstructs an `ExamDocument`, and the caller replaces editor-local pages/title/subject/settings before direct `_save()`. For generic PDFs, rendered page PNGs are written under `PageImages`, then imported pages are added/replaced in local state and directly saved (`exam_editor_page.dart`, around lines 196–280 and 378–577).
+- **Backup restore:** `BackupService.importBackup()` decodes the backup, writes extracted image/PDF/logo files to their destination folders, rewrites path references and then calls `ExamDatabase.instance.save(ExamDocument.fromMap(map))` for each document (`backup_service.dart`, around lines 60–124).
+- **Legacy import:** `LegacyImportService.pickAndImport()` reads the selected legacy SQLite/XML data, constructs `ExamDocument` instances and saves each directly to `ExamDatabase` (`legacy_import_service.dart`, around lines 26–190).
+- The database save uses replacement conflict behavior for an existing primary key. The legacy importer explicitly uses a deterministic `legacy-${legacyId}` document ID and comments that re-import replaces that imported record.
+
+**Missing / unverified hand-off**
+
+- No common command/orchestration or Core-admission call is evidenced for the inspected PDF, backup and legacy import routes.
+- Backup restore performs file writes and database writes sequentially, per document; no unified all-or-nothing DB+filesystem transaction, compensation journal or restart recovery is evidenced.
+- PDF import preserves an app-owned original copy and may restore an embedded project, but this is not proof of canonical schema validation, asset identity integrity or atomic replacement.
+- Same-ID replacement behavior is observable at the SQLite conflict policy, but a complete owner-approved conflict policy for general restore/import (replace, skip, merge, remap, or reject) is not established by that observation.
+- A partial import/restore may leave extracted files or already-saved earlier documents if a later stage/document fails; this is a static consequence of the sequential code path, not an executed failure result.
+
+**Owner and later acceptance evidence**
+
+- **Owners:** Command & History (import/restore operation); Document Core (candidate validation/admission and identity graph); Persistence (database commit, import/restore durability and recovery); E6 (asset staging and lifecycle); E7 / domain engines (semantic identity and payload meaning).
+- **Later evidence:** clean-install round-trip for backup and embedded PDF project; authentic legacy corpus mapping; conflict/duplicate identity cases; asset manifest/reference verification; injected failures before/after file promotion and each database commit; proof of compensation/restart recovery and preservation of prior valid data. These acceptance categories are already represented in the shared-system matrices; no tests were executed here.
+
+**Route disposition:** **IMPORT/RESTORE ROUTES PRESENT; UNIFIED ADMISSION, IDENTITY AND CROSS-STORE RECOVERY NOT ESTABLISHED.**
+
+### 26.6 Route R2-05 — preview, export and print
+
+**Documented target / approved policy**
+
+- PDF & Print owns output composition/rendering and output fidelity.
+- It consumes a known accepted document state/version, Page Flow output and engine-owned render projections. It must not use the editor viewport as the canonical semantic source.
+- Persistence supplies the durable accepted state/revision selection; the exact snapshot selection and hand-off remain open in edge `SYS-PERS-OUT`.
+- The existing matrix classifies current raster export as a partial foundation, not a complete semantic renderer or output acceptance.
+
+**Source-observed route**
+
+- `_exportPdf()` iterates through editor-local `_pages`, changes the visible `_pageIndex`, captures each rendered editor page via `RenderRepaintBoundary.toImage()`, and passes those PNGs plus the current in-memory `_document()` to `ExamPdfExportService.export()` (`exam_editor_page.dart`, around lines 282–349).
+- `ExamPdfExportService.export()` creates A4 PDF pages containing the supplied PNGs, attaches an `exam_editor_project.json` payload with document data and path-keyed Base64 assets, then writes the PDF file (`exam_pdf_export_service.dart`, around lines 12–108).
+- Print uses the generated PDF bytes through `Printing.layoutPdf()` in the same editor export flow.
+- The inspected export route checks `_saving` but does not first load a persisted accepted snapshot/revision from Persistence or establish that the editor-local candidate has passed Core admission. It may therefore consume current in-memory editor state rather than the last durable row; this is a source-route distinction, not a claim about a particular user-visible runtime outcome.
+
+**Missing / unverified hand-off**
+
+- No explicit accepted snapshot/revision selection or Persistence read/receipt is visible in the export/print call path.
+- No Page Flow layout projection is passed to the export service; page output is captured from the current editor widget.
+- The exact rule for exporting current accepted-but-unsaved state versus last durably saved state remains unresolved; this round does not choose between them.
+- Raster page capture and a successful print API hand-off do not prove semantic PDF fidelity, reproducibility independent of viewport/widget rendering, or physical printer correctness.
+- The embedded editable project attachment is a portability convenience in the current source, not proof of a canonical independent backup/restore contract.
+
+**Owner and later acceptance evidence**
+
+- **Owners:** PDF & Print (artifact and output fidelity); Persistence (durable state/revision); Document Core (accepted-state identity); Page Flow (layout projection); E1–E7 (semantic/render projections); Command & History (operation state and publication boundary).
+- **Later evidence:** prove export and print use the explicitly selected accepted revision and corresponding Page Flow projection; compare editor preview, generated PDF and print output against the same approved fixtures; test independent rendering without relying on viewport screenshots; verify embedded project restore separately from visual PDF fidelity; physical-print evidence remains a distinct acceptance class.
+
+**Route disposition:** **RASTER EXPORT / PRINT HAND-OFF PRESENT; ACCEPTED-REVISION AND PAGE-FLOW INPUT BINDING NOT ESTABLISHED.**
+
+### 26.7 Consolidated route matrix
+
+| Route | Source-observed implementation | Main missing / unverified hand-off | Accountable owners | Round-2 disposition |
+|---|---|---|---|---|
+| R2-01 Create/edit/save | UI creates and edits `ExamDocument`; direct SQLite save/replace | Command coordination, Core admission receipt, exact accepted candidate, revision/CAS and durable outcome reconciliation | Command & History + Core + Persistence | **NOT ESTABLISHED** |
+| R2-02 Page mutation/reflow | Editor-local page list, question reflow, direct save | Canonical Page identity, Page Flow boundary, accepted-revision binding and canonical/derived split | Core + Page Flow + E1/E7 + Persistence + Command & History | **NOT ESTABLISHED** |
+| R2-03 Asset-bearing content | Path-based files copied/written before document save | Stable AssetId/catalog/reference relations and cross-store atomicity/recovery | E6 + Persistence + Core + Command & History | **NOT ESTABLISHED** |
+| R2-04 Import/restore/replace | PDF, backup and legacy routes reconstruct/write assets and directly save documents | Shared operation/admission boundary, conflict policy, cross-store compensation and restart recovery | Command & History + Core + Persistence + E6 + domain owners | **NOT ESTABLISHED** |
+| R2-05 Preview/export/print | Widget capture to PNG, A4 PDF generation, project attachment and print API hand-off | Accepted revision selection, Page Flow projection binding, independent output fidelity evidence | PDF & Print + Persistence + Core + Page Flow + engines + Command & History | **NOT ESTABLISHED** |
+
+### 26.8 Round-2 findings and feasibility conclusion
+
+1. **All five lifecycle route families have source-observed paths.** The repository is not devoid of create/save, page, asset, import/restore or output behavior.
+2. **The observed paths are predominantly editor-/service-local and direct.** The inspected production routes call the database directly or construct output from in-memory UI state; the intended shared-system chain is not evidenced end to end.
+3. **The highest-risk integration gap remains E6 ↔ Persistence.** File writes/copies and database document writes are separate sequential operations in the observed paths. The accepted split ownership is known, but the production catalog/identity and cross-store recovery hand-off is not established.
+4. **The output edge remains unresolved.** The export route consumes the visible editor widget and current in-memory document; no explicit durable accepted revision or Page Flow projection is bound to the artifact.
+5. **The page-flow edge remains unresolved.** Current local reflow code is not evidence of a complete shared Page Flow service or revision-bound derived projection.
+6. **No new owner conflict was discovered.** The source routes demonstrate conformance gaps against the already-recorded ownership boundaries; they do not justify transferring ownership or creating new interfaces.
+7. **No runtime claim is made.** Static source inspection does not establish that a particular save/import/export succeeds, nor that failure recovery works. No tests, CI, build, APK, device, PDF generation, or print activity was performed.
+
+**Round-2 conclusion:** The five major route families are traceable at source level, and the main gaps between current source behavior and the documented integration target are now localized. End-to-end integration feasibility remains **NOT ESTABLISHED** because Core admission, command orchestration, durable revision reconciliation, asset cross-store recovery, Page Flow revision binding and output snapshot selection are not evidenced as an integrated chain.
+
+**Round-2 disposition: COMPLETE — FIVE ROUTES TRACED; G5 REMAINS OPEN.** This does not close G5, G2, Persistence, Document Core, or any other shared-system audit. It does not authorize API/schema design, contract freeze, implementation, testing, or Phase 3.
+
+### 26.9 Next bounded action
+
+The next G5 round should reconcile the already-recorded acceptance/evidence expectations for the critical edges—not repeat the source tracing above and not reopen G3/G4:
+
+- SYS-CORE-PERS: accepted-candidate identity/receipt and durable revision evidence boundary.
+- SYS-CH-PERS: commit outcome to operation/history publication and restart/retry boundary.
+- PERS-E6: cross-store integrity and recovery evidence already required by the accepted E6 policy.
+- SYS-PERS-PF: canonical page inputs versus derived layout outputs and revision association.
+- SYS-PERS-OUT: accepted snapshot selection and output revision traceability.
+
+For each edge, record whether the later acceptance evidence is already specified, incomplete, or unassigned; retain owner decisions that remain open. Do not define the mechanism or choose unresolved policy in Persistence's audit.
+
+**Change boundary:** Documentation-only. No application source, database, schema, asset, test, CI, build, APK, device, PDF or print artifact was changed or generated by this round.
