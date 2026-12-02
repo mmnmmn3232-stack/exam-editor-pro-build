@@ -251,6 +251,36 @@ Derived output must not silently become a source of truth without a documented j
 
 **Objective:** Determine what save, atomicity, Revision, concurrency, and recovery obligations already exist in approved requirements and architecture decisions, then compare them with source evidence. Do not design or author a new Persistence contract, API, protocol, or target behavior. If the project has not defined an expected behavior, record that absence or ambiguity and identify who must decide it; do not fill the gap by invention.
 
+#### G3 working draft — Round 1: Obligations and evidence-source register
+
+**Status:** WORKING DRAFT — NOT APPROVED; G3 remains IN PROGRESS / NOT CLOSED.
+
+**Purpose of this round:** Establish the existing obligation set and identify the authoritative sources that will be used in the G3 assessment. This round does not assess production conformance, declare any P-01–P-09 finding, or create a new Persistence contract.
+
+**Authority rule:** Existing approved project decisions and requirements define obligations. Source code and tests are evidence of implementation or intended coverage, not authority to invent requirements. Where approved sources do not define expected behavior, record an ambiguity and its decision owner. Static inspection does not establish runtime behavior; tests are not to be executed under the current audit authorization.
+
+**Source register (initial; completeness to be confirmed during G3):**
+
+| Source class | Use in G3 | Authority / limitation |
+|---|---|---|
+| Approved Persistence audit plan, especially §§2, 5 (G3), 6 and 19.14 | Scope, P-01–P-09, required scenarios, boundaries, and carry-forward obligations | Governing audit plan; not a new implementation contract |
+| Approved Document Core admission authority decision (DC-ADM-001) | Core admission vs durable commit; accepted-candidate and expected-version obligations | Authoritative for the recorded Core/Persistence boundary; does not specify an unapproved mechanism |
+| Approved ownership/architecture closure record and shared-system integration edge ledger | Ownership, Revision/CAS, recovery, E6 and Command & History boundaries | Architecture/ownership evidence; does not prove production conformance |
+| Approved identity/relationship and other relevant system decisions | Identity, restore/copy, and cross-system obligations where they directly affect G3 | Use only the specific approved decision; unresolved details remain open |
+| Persistence production source at the recorded code baseline | Observed save, transaction, Revision, retry, recovery, asset and lifecycle behavior | Implementation evidence only; static inspection cannot prove runtime outcomes |
+| Existing test source and CI records | Identify assertions and evidence gaps for required scenarios | Source/record inspection only; no tests, CI, builds, APKs, or device operations run |
+| Prior G0–G2 inventories and findings | Baseline, route map, ownership decisions, and explicit carry-forwards | Reuse with their recorded scope and limitations; do not treat as proof of G3 behavior |
+
+**Round-1 work record:**
+- G3 scope and nine audit families are taken from the approved plan above.
+- G2 closure is limited to ownership/architecture. Its recorded implementation gaps remain evidence obligations for G3 and later gates; they are not treated as repaired.
+- The detailed obligation-to-source mapping, exact baseline references, and per-obligation evidence links remain to be populated during the subsequent P-01–P-09 rounds.
+- No P-01–P-09 conformance conclusion is made in this round.
+
+**Round-1 disposition:** SOURCE REGISTER STARTED — NOT COMPLETE. Continue only by mapping each existing obligation to its authoritative decision/source and then to observable implementation evidence. Keep unresolved or unsupported expectations explicitly unapproved.
+
+**Change boundary:** Documentation-only working draft. No application code, database, schema, assets, tests, CI, builds, APK workflows, or device operations were changed or executed.
+
 Nine audit families:
 
 | ID | Area | Governing question |
