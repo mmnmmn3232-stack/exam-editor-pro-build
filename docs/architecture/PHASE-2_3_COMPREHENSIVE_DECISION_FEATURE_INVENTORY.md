@@ -3581,3 +3581,16 @@ No new INV/SRC IDs, L1/L2/L3 allocation, API/schema freeze, code/test work, merg
 
 **Overall inventory progress: 85% — IN PROGRESS.**  
 `█████████████████░░░` 85%
+
+
+## 13.52 R0/R1/R2 — Source 02/03 feature coverage reconciliation; batch 36 (2026-12-02)
+
+Detailed crosswalk: [ROUND-36_VIDEO_SOURCE_02_03_FEATURE_COVERAGE_RECONCILIATION.md](audits/ROUND-36_VIDEO_SOURCE_02_03_FEATURE_COVERAGE_RECONCILIATION.md).
+
+- Reconciled legacy Handoff Source 02/03 against Phase 3 roadmap §§10.1–10.7 and INV-OLD-088/089/090/116/117 plus INV-NEW-093…098.
+- Universal edit-pencil interaction, stable table/column operations, matching-question («صل») baseline, independent question-vs-element insertion, navigation, display zoom and general PDF/share/print paths are represented.
+- Refine acceptance details: per-column text/numeric mode; dedicated table panel/keypad and editor affordances; first/second-page preview tabs; named external open/share examples; predefined/white backgrounds; explicit all-page settings propagation and exact header-edit boundaries.
+- Numeric aggregation remains undefined/unapproved. «صل» details beyond the verified baseline remain gated on the later reference. Protected-template changes require explicit owner approval.
+- No new feature ID is required; no implementation, tests, L1/L2/L3 allocation or phase transition occurred.
+
+**R0 90% | R1 99% | R2 99% | Overall 85% — IN PROGRESS.**
