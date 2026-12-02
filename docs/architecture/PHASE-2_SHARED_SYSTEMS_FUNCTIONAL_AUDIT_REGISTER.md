@@ -1865,8 +1865,8 @@ This status block is controlling for the current audit session and supersedes ol
 | G1 | **CLOSED** | Static mutation-route discovery complete within the declared source boundary. |
 | G2 | **CLOSED** | L1 ownership/architecture gate complete; DEC-CH-G2-01 and DEC-CH-G2-02 owner-approved. |
 | G3 | **CLOSED — PHASE 2 AUDIT ONLY** | Five former blockers reclassified as implementation contracts with owner, dependency, due point and future acceptance evidence. |
-| G4 | **IN PROGRESS — OPENED 2026-12-02** | L2 mutation coverage and history workflows. |
-| G5 | **NOT STARTED** | Cross-system integration and feasibility. |
+| G4 | **CLOSED — 2026-12-02** | All 22 operation/workflow rows reconciled; audit/specification closure only. |
+| G5 | **IN PROGRESS — OPENED 2026-12-02** | Cross-system integration, dependency reconciliation and bounded feasibility audit. |
 | G6 | **NOT STARTED** | Formal nine-condition closure review. |
 
 ### Binding decisions and retained implementation obligations
