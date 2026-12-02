@@ -4403,3 +4403,62 @@ These are future implementation and acceptance obligations. No tests were author
 Audit and documentation only. No source code, schema, API, contract freeze, test authoring/execution, CI, build, APK, device, PDF or print work was performed or authorized. Command & History remains PHASE HOLD. Phase 2.5 and Phase 3 remain unauthorized.
 
 **Traceability:** G3 Rounds 37, 41–52; CH-PLAN-02; E6 accepted contract §§6–8 and acceptance cases 4–6, 13–14 (main); Four Shared Systems Matrix PERS-PLAN-03; Shared System Engine Integration Edge Ledger G3 Rounds 44 and 51, CORE-E6/CH-E6/PERS-E6; `lib/data/exam_database.dart`; `lib/models/exam_document.dart`; `lib/features/editor/exam_editor_page.dart`; `lib/data/backup_service.dart`; `lib/data/legacy_import_service.dart`.
+
+
+## G6 Round 11 — C4-D1 Semantic Inverse audit (2026-12-02)
+
+**C4-D1 — Semantic Inverse: PARTIAL / NOT PASSED.** This round reviewed the canonical before/after meaning and inverse ownership for E1–E7 against the project-owner-approved inverse/replay declarations in the G3 evidence worksheet, then compared those requirements with the authoritative production-code baseline `ca6cf736925e4960113492889c98c0a2c6743a3f`. The declarations establish a sufficiently clear semantic target for planning, but the inspected production model/editor does not implement or preserve the required domain-aware inverse data.
+
+### 1. Accepted semantic inverse ownership and required restoration
+
+- **E1 Page & Canvas:** restore accepted page-space geometry and persisted lock state while retaining each element identity. Group/multi-element transforms are all-or-nothing; alignment restores final geometry, not a persistent constraint. E1 does not rewrite hosted E2–E7 semantic payloads.
+- **E2 Text:** restore exact canonical text/source ranges, formatting, paragraph/run identities and split/merge relationships. Restore logical caret/selection context; never use screen coordinates or guessed offsets as identity. Paste, committed IME, range formatting and split/merge follow approved user-intent grouping.
+- **E3 Mathematics & Matrix:** restore accepted AST/typed-expression structure and matrix dimensions, cell values, ordering and stable cell/node identities. Computation/preview is not a source mutation; accepted application is the reversible operation.
+- **E4 Geometry:** restore constructions, constraints, dependencies, transformations, measurements and group/layer relationships. Preserve construction identities and intended solution branch; do not replace semantic graph restoration with visible-position restoration.
+- **E5 Chemistry:** restore formula/equation source, component identities and relationships, plus teacher-intent decisions about warnings/intentional errors. Accepted balance/correction is restored as accepted; Undo/Redo must not rerun balancing or silently rewrite teacher content.
+- **E6 Assets:** **not the semantic inverse owner.** E6 preserves stable AssetIds, exact bytes and reference availability so the owning content engine can restore its relation. Attach/detach/replace history must retain old and new resources while reachable; physical cleanup is not semantic Undo.
+- **E7 Exam & Question:** restore stable QuestionId, hierarchy/parts, exact logical order, content, marks and image/asset relationships. Move preserves identity; copy/duplicate creates independent identity; derived numbering/totals are recalculated by their owners.
+
+**Shared-system boundary:** engine-owned semantic inverse is supplied by E1–E5/E7; E6 supplies asset identity/availability and retention safeguards; Command & History records and coordinates the inverse without inventing domain meaning; Document Core admits the complete inverse candidate; Persistence commits the exact admitted candidate. A database rollback, filesystem compensation or History cursor change is not a substitute for semantic inverse.
+
+### 2. Production-source evidence at the pinned baseline
+
+| Evidence ID | Source and inspected range | Finding | Limitation |
+|---|---|---|---|
+| CH-D1-E01 | `lib/models/exam_document.dart` lines 1–45, blob `3f187ada91b1eeca2d02df80b0d4cf0d174358be` | Document stores pages/settings and serializes the current envelope; no inverse/history representation is present in the model. | Model inspection does not prove every possible runtime path. |
+| CH-D1-E02 | `lib/models/exam_document.dart` lines 200–278, same blob | `ExamPage` has dimensions/import flag/elements but no page identity; `ExamElement` has a generic ID/type/geometry/content and basic formatting/group-segment fields, but no engine-specific typed inverse payload or before/after record. | Existing IDs are not proof of identity-safe restoration. |
+| CH-D1-E03 | `lib/features/editor/exam_editor_page.dart` lines 421–445, blob `f55f7d1c619ff615b962e69986304c176eeda1c8` | `_setElements` replaces the current page's element list through widget state and queues direct save; new elements receive IDs, but no prior state is captured for inverse. | Bounded to this editor path. |
+| CH-D1-E04 | `lib/features/editor/exam_editor_page.dart` lines 832–950, same blob | Question edit rebuilds logical question groups and page segments, then replaces `_pages` and saves. The inspected path has no semantic inverse record preserving the prior full question/segment graph. | Reflow behavior is observed; no runtime execution was performed. |
+| CH-D1-E05 | `lib/features/editor/exam_editor_page.dart` lines 995–1030, same blob | Page deletion removes the page by list index and saves; the inspected model exposes no page ID or page-level inverse snapshot. | Does not establish behavior of uninspected routes. |
+| CH-D1-E06 | `lib/features/editor/exam_tools_page.dart` lines 200–230, blob `3e56fffaa25c04dedee59df732564ee8d45ac073` | Geometry-tool shapes are mutated in local widget state; the inspected shape operations do not provide a stable semantic construction/constraint graph inverse. | This tool surface is not evidence of the full future E4 engine. |
+| CH-D1-E07 | Bounded scan of `lib/features/editor/exam_editor_page.dart` and `lib/features/editor/exam_tools_page.dart` | The inspected mutation paths use local `setState`, list replacement/removal and direct save; no Command/History/Undo/Redo or domain inverse mechanism is evidenced in these paths. | Absence is bounded to the inspected files/ranges and pinned baseline, not a claim about uninspected code. |
+
+### 3. D1 adjudication
+
+1. The project-owner-approved E1–E7 inverse declarations define the required semantic outcomes and ownership boundaries. They are design decisions, not engine-owner attestations or implementation proof.
+2. The production model has some element/group identifiers, but no page identity in the inspected `ExamPage`, no first-class typed payloads for E2–E5/E7, and no before-state/inverse representation. A generic element snapshot alone would not express graph, AST, text-anchor, chemical-intent or question/asset semantics.
+3. Existing editor flows demonstrate mutation and save, not semantic restoration. Rebuilding a question's visual segments or deleting a page does not provide a recoverable inverse unless the exact prior canonical state and relationships are retained.
+4. E6's duty is resource retention and resolvability; E6 must not be assigned the semantic meaning of restoring the consumer's content relation.
+5. Cross-engine operations require each participating engine's inverse contribution to be composed into one logical operation, but the composition/atomicity mechanics belong to later D gates and the shared-system integration gates. They are not frozen here.
+
+**D1 verdict: PARTIAL / NOT PASSED.** Semantic requirements and ownership are sufficiently explicit for planning, but no production semantic inverse mechanism is evidenced. The remaining gap is not a missing product decision to invent in this round; it is the absence of engine-owned inverse payload/behavior and the shared integration needed to apply it safely.
+
+### 4. Minimum future evidence required for D1 PASS
+
+- For each in-scope E1–E5/E7 operation family, show that the engine can describe the exact accepted before-state and restore it without losing canonical source, relationships or owner-issued identities.
+- Demonstrate inverse of edit, insert, delete, replace, reorder and structural operations using representative domain fixtures; include text ranges/anchors, AST topology, matrix cells, geometry constraints/branches, chemistry intent, and question hierarchy/order/marks.
+- Demonstrate E6 byte/AssetId availability for any inverse that restores an asset relation; prove the consumer engine, not E6, owns the semantic relation change.
+- Prove that inverse construction does not mutate the accepted source before Core admission, and that a rejected/blocked inverse candidate leaves the accepted document unchanged.
+- Record exact source revision, operation, fixture, expected canonical before-state, restored state, identity/reference assertions and evidence method. Executed tests are later verification evidence; none were run in this audit.
+
+### 5. Progress and next gate
+
+- Group A: 4/4 reviewed; all PARTIAL.
+- Group B: 4/4 reviewed; all PARTIAL.
+- Group C: 4/4 reviewed; all PARTIAL.
+- Group D: 1/4 reviewed; D1 PARTIAL.
+- Overall: **13/16 reviewed; 0/16 passed/closed.**
+- G6 remains **PARTIAL / OPEN**; condition 4 remains BLOCKED. No CS01 requirement is promoted to Present/Verified.
+- **Next:** C4-D2 — Replay Determinism. Review deterministic reapplication of the same accepted operation, distinct from semantic restoration. Do not broaden D1 into recomputation, cross-engine atomicity or cursor/publication behavior.
+
+**Execution boundary:** audit/documentation only. No code, schema, API, contract freeze, tests, CI, build, APK, device, PDF or print work. Command & History remains PHASE HOLD. Phase 2.5 and Phase 3 remain unauthorized.
