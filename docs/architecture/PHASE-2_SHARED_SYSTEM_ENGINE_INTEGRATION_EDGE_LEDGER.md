@@ -644,3 +644,18 @@ No ownerless critical dependency or additional architecture element was identifi
 **OWN-BR-01:** RESOLVED BY EXPLICIT PROJECT-OWNER DECISION. Backup/Restore remains a workflow across the existing owners, not a sixth shared system.
 
 This decision allocates ownership only. It does not create a contract/API/schema, issue an OER, define a transaction/recovery protocol, authorize implementation or promote any technical evidence status.
+
+
+## Three-level audit — R4A conceptual dependency-direction adjudication (2026-12-02)
+
+**R4A result: COMPLETE — PASS AT CONCEPTUAL DIRECTION SCOPE.** The Three-Level and Cross-Boundary Audit Plan §24 records the item-level summary and findings XBD-DIR-01…06 and XBD-CYCLE-01.
+
+The primary mutation path remains engine-owned intent → Command & History coordination → Document Core admission → Persistence durable commit → Command & History outcome/History publication. The returning Persistence outcome is an acknowledgement/publication edge, not a reverse write-authority edge.
+
+The E6/Command & History/Persistence/Core asset path remains a coordinated multi-owner consistency path. Backup/Restore follows the R3D owner split: Persistence owns the outer container and package assembly; Command & History coordinates the workflow; E6 owns asset-domain manifest content and asset lifecycle; Document Core admits the reconstructed candidate.
+
+Page Flow remains a derived consumer of one stable Core-accepted source plus owner-supplied inputs. A derived result re-enters Core only if a user explicitly accepts a canonical change through the normal mutation path. PDF & Print consumes matching snapshot-bound projections/resources; Persistence revision association remains optional when the accepted candidate is unsaved.
+
+**Cycle finding:** no confirmed cycle exists in the approved conceptual authority/dependency graph. Apparent bidirectional edges are outcome acknowledgement, multi-owner reconciliation, conditional resource supply, or a new candidate requiring fresh Core admission. This does not prove production call-graph acyclicity; R4B continues detailed engine-edge inspection.
+
+No interface, contract, schema, OER, implementation or production evidence was created or authorized.
