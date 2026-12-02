@@ -152,3 +152,48 @@ The policy baseline is owner-approved without amendment as recorded above. G4 re
 - **CH-L2-20 — output snapshot:** export/print reads the latest in-memory canonical candidate, including unsaved edits, and does not implicitly save or mutate History. Snapshot hand-off mechanics remain a G5 integration detail.
 
 **G4 remaining work:** complete the row-by-row exit reconciliation for CH-L2-01…CH-L2-22, ensuring each row is either in evidenced/approved scope or explicitly excluded/deferred with owner and later-gate assignment, and trace every supported operation to its acceptance scenario and evidence method. G4 remains OPEN until that reconciliation is recorded. This is still audit/specification work only; no implementation, test authoring/execution, CI, APK, device, PDF or print work is authorized.
+
+
+## G4 Round 1D — row-by-row exit reconciliation (2026-12-02)
+
+This reconciliation completes the coverage-classification and traceability pass for CH-L2-01…CH-L2-22. Source-backed means a route was found in the bounded G1 baseline; it does not mean Command & History, Core admission, or runtime behavior is implemented. Conditional means the operation is retained only where approved product scope requires it. Acceptance cases are specifications for later verification, not executed tests.
+
+| Row | Reconciled disposition | Owner / route basis | Acceptance and evidence method | Remaining assignment |
+|---|---|---|---|---|
+| CH-L2-01 | In scope; canonical create | Document lifecycle; G1-R01 | AC-01: trace create/save/identity; later undo-redo test | G5 Core/Persistence; runtime proof later |
+| CH-L2-02 | Session/navigation only; not canonical mutation | Home/editor; G1-R01/R02 context | AC-02: verify switching adds no mutation/history and histories remain isolated | Session lifecycle proof later |
+| CH-L2-03 | In scope; canonical metadata mutation | Editor metadata/save; G1-R02 | AC-03: trace changed fields/prior values; later round-trip/coalescing test | G5 Core/Persistence |
+| CH-L2-04 | In scope; canonical question creation | E7 + participating engines; G1-R03 | AC-04: stable question identity/order; later compound round-trip | G5 engine/Core/Persistence edges |
+| CH-L2-05 | In scope; canonical question edit | E7 + participating engines; G1-R03 | AC-05: trace editor submission/delta; later compound inverse/replay | G5 engine/Core/Persistence edges |
+| CH-L2-06 | In scope; canonical question deletion | E7; G1-R04 | AC-06: trace target/dependencies; later restore question and asset references | G5 E6 retention/recovery |
+| CH-L2-07 | In scope; canonical page creation | Page Flow; G1-R05 | AC-07: trace page identity/order; later add-undo-redo | G5 Page Flow/Core/Persistence |
+| CH-L2-08 | In scope; canonical page deletion | Page Flow; G1-R06 | AC-08: trace populated-page disposition; later exact round-trip/failure test | G5 Page Flow atomicity |
+| CH-L2-09 | In scope; canonical sheet-settings mutation | Sheet/template owner; G1-R07 | AC-09: trace canonical fields; later no-op and round-trip | G5 Core/Persistence |
+| CH-L2-10 | In scope; canonical asset-reference mutation | Settings owner + E6; G1-R07 | AC-10: separate reference from bytes; later byte/reference integrity test | G5 E6 AssetId/retention/cleanup |
+| CH-L2-11 | In scope; compound canonical import | Importer + Core/Page Flow/E6; G1-R08 | AC-11: trace import entry/candidate; later whole-document undo/failure test | G5 import admission/persistence/asset recovery |
+| CH-L2-12 | Batch workflow candidate; exact UX unresolved | Backup/Persistence; G1-R09 | AC-12: trace producer/per-document writes; later injected failure proves atomic or explicit partial result | G5 batch UX/conflicts/atomicity |
+| CH-L2-13 | Batch workflow candidate | Legacy importer + Core/Persistence; G1-R10 | AC-13: trace conversion/batch boundary; later duplicate/conflict/partial-failure matrix | G5 batch contract |
+| CH-L2-14 | Excluded from current evidenced scope | G1-R11: no caller found for delete API in inspected baseline lib Dart scope | No active AC; reopen only with supported requirement and reachable producer | No current assignment; reassess only if scope changes |
+| CH-L2-15 | Excluded from current evidenced scope | G1-R12: no tool-result caller/integration in inspected baseline source | No active AC; reopen only with evidenced insertion workflow and owner contract | No current assignment; reassess only if scope changes |
+| CH-L2-16 | Conditional E1-E7 coverage obligation; not a proven generic route | Each engine owns payload semantics; G1 does not prove production command participants | AC-16: later engine conformance and cross-engine inverse/replay fixtures | G3 Bundles A/C; G5 edge mapping; proof later |
+| CH-L2-17 | Conditional E7 coverage obligation; exact UX unverified | E7 owns semantic order/grades; no separate G1 route | AC-17: confirm approved scope, then later preserve IDs/order/marks in round-trip | E7 scope; G5 only cross-system edges |
+| CH-L2-18 | Conditional Page Flow obligation; explicit move route unproven | Page Flow; G1 proves add/delete and question reflow only | AC-18: separate explicit move from derived reflow; later cross-page round-trip | G5 Page Flow/Core/Persistence |
+| CH-L2-19 | Conditional E6/engine obligation; general image routes unverified | E6 owns asset lifecycle; G1 proves logo route only | AC-19: later producer trace and stable reference/byte identity | G5 E6/engine ownership |
+| CH-L2-20 | Read-only output; not a mutation/history command | PDF & Print; G1 identifies output as read path | AC-20: verify latest in-memory candidate incl. unsaved edits; no save/history mutation | G5 snapshot hand-off; output proof later |
+| CH-L2-21 | Required History workflow; production implementation not evidenced | Command & History; G3-R53 found no production command/history module in inspected tree | AC-21: later stale/failure/cursor/redo-branch tests against authoritative commit outcome | G3 Bundles A/B; G5 integration; implementation proof later |
+| CH-L2-22 | Required History policy workflow; production implementation not evidenced | Command & History; DEC-CH-G2-02 and approved G4 policies | AC-22: later ordering/gesture/resource/lifecycle test matrix | Numeric budget requires Phase 3 measurement; G3/G5 dependencies |
+
+### Reconciliation result
+
+- Source-backed canonical routes: CH-L2-01 and -03…-13. CH-L2-12/-13 remain batch workflow candidates; exact batch UX and atomicity belong to G5.
+- CH-L2-02 is session/navigation only. CH-L2-20 is read-only output; neither is a canonical mutation command.
+- CH-L2-16…-19 are conditional coverage obligations, not implementation claims.
+- CH-L2-14/-15 are excluded from current evidenced scope under the owner-approved Round 1C disposition.
+- CH-L2-21/-22 are required History workflows, but production implementation is not evidenced.
+- Each row now has a scope disposition, owner/route basis, acceptance reference or explicit non-activation reason, evidence method, and later assignment.
+
+### G4 exit assessment
+
+The G4-specific exit criteria are MET at the audit/specification level: all 22 rows have explicit dispositions; supported and conditional operation families have undo/redo or read-only treatment; exclusions have rationale; CH-POL-01…12 are approved and recorded; and technical/cross-system proof is assigned to G5 or a later implementation/verification stage. No acceptance case is represented as an executed test.
+
+**G4 disposition: CLOSED — L2 COVERAGE AND HISTORY WORKFLOW SPECIFICATION COMPLETE (2026-12-02).** This does not close G5/G6 or establish implementation or technical conformance. G5 remains NOT STARTED. Command & History implementation remains under the separate PHASE HOLD. No code, schema, API, migration, tests, CI, APK, device, PDF or print work was performed or authorized.
