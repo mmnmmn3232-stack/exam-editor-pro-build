@@ -3067,3 +3067,18 @@ Approved policy crosswalk:
 - E6 alone owns asset identity, bytes, metadata and lifecycle; Core owns document graph/reference admission; Persistence owns durable document storage.
 
 Round 1 status: **COMPLETE — 1/3 = 33%**. Round 2 will adjudicate dependency edges; Round 3 will produce the final integrated map and carry-forward disposition. No contract, OER, implementation or verification authorization is created.
+
+
+## 33. Five shared systems reconciliation — Round 2 dependency adjudication (2026-12-02)
+
+Round 2 of the standalone five-system reconciliation is complete. The integrated direction of mutation, admission, persistence, History publication, asset lifecycle, Page Flow and PDF/Print dependencies has been adjudicated against the owner-approved decisions and Engine Map Review Entry 15.
+
+Controlling clarifications:
+- E1–E7 own domain meaning; Command & History coordinates logical mutations; Document Core alone admits the whole candidate; Persistence alone commits durable document state.
+- Page Flow is a derived cross-engine capability principally coordinating E7 question semantics, E2 text measurement and E1 page constraints. E3/E4/E5 inputs are conditional where their content affects pagination; PF-E6 remains provisional.
+- Page Flow cannot rewrite canonical E1 page geometry or engine semantics. A reflow result is derived unless an explicit user action turns a page decision into a canonical candidate subject to Core admission.
+- PDF & Print may use a stable Core-accepted unsaved candidate. Persistence revision binding is conditional on exporting an already-saved snapshot; output success is not save proof.
+- SYS-CH-PF is not established as an unconditional direct interface; SYS-CORE-PF is a mediated accepted-state/derived-layout relationship.
+- E6 asset, Persistence storage and Core admission authorities remain separate; Command & History coordinates end-to-end transaction consistency.
+
+Round 2: **COMPLETE — 2/3 = 67%**. No new owner decision, interface freeze, contract, OER, implementation or verification authorization was created. Round 3 remains: final map and carry-forward adjudication.
