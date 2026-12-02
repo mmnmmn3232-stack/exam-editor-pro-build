@@ -628,3 +628,19 @@ A twelve-item carry-forward register assigns each remaining technical, evidence,
 No ownerless critical dependency or additional architecture element was identified. Existing audit closures and technical dispositions are preserved unchanged. No contract, OER, interface/schema freeze, implementation sequence, code, test, build, migration, runtime or output verification was created or authorized.
 
 **Round 3: COMPLETE — 3/3 = 100%.** Bounded architecture reconciliation CLOSED; all five systems' technical dispositions remain as previously recorded. See §13 of PHASE-2_FIVE_SHARED_SYSTEMS_ARCHITECTURE_RECONCILIATION.md and carry-forward register CF-01…CF-12.
+
+
+## Project-owner decision — Backup/Restore package/container authority (2026-12-02)
+
+**Decision status: APPROVED.** The prior open owner question for the outer archive/container format and package assembly is resolved by the project owner's explicit approval recorded in the Three-Level and Cross-Boundary Audit Plan §23 (R3D).
+
+- **Persistence:** accountable owner of the outer technical container format/version, physical archive serialization/assembly, extraction and package-level technical integrity.
+- **Command & History:** accountable owner of Backup/Restore operation lifecycle and workflow coordination; not the archive-format or package-assembly owner.
+- **Document Core:** sole authority for validation and final admission/rejection of the reconstructed canonical document candidate; not the container-format owner.
+- **E6:** retains AssetId, asset-domain manifest entries/semantics, metadata, bytes, integrity, references and asset lifecycle. No E6 ownership is transferred.
+
+**Manifest boundary:** Persistence owns the outer container/envelope; E6 owns the asset-specific manifest contribution and its meaning. The exact future representation between these contributions remains an open interface/design obligation and is not frozen here.
+
+**OWN-BR-01:** RESOLVED BY EXPLICIT PROJECT-OWNER DECISION. Backup/Restore remains a workflow across the existing owners, not a sixth shared system.
+
+This decision allocates ownership only. It does not create a contract/API/schema, issue an OER, define a transaction/recovery protocol, authorize implementation or promote any technical evidence status.
