@@ -469,3 +469,24 @@ This addendum supersedes only the earlier planning statements that described mut
 - The owner-approved policy does not alter the responsibility split: Command & History orchestrates; Core admits/rejects; Persistence commits/revises/recovers; E1–E7 own domain semantics and inverses; E6 owns asset identity/lifecycle and related compensation protocol.
 
 **G2 gate disposition:** CLOSED for L1 ownership and architecture only, following the Round 6 exit review in the Command & History execution plan. This is not functional audit closure or implementation authorization. CS01 requirements remain unverified as applicable. G3 is the next gate; exact Core/Persistence/E6-dependent contract work remains blocked. Command & History implementation remains PHASE HOLD.
+
+
+---
+
+## Reconciliation synchronization addendum — 2026-12-02
+
+The standalone `PHASE-2_FIVE_SHARED_SYSTEMS_ARCHITECTURE_RECONCILIATION.md` is now the current cross-system status crosswalk. This addendum does not rewrite the historical work-package definitions or source findings above.
+
+Apply these later controlling dispositions when reading earlier status snapshots in this matrix:
+
+- **Command & History:** G6 Round 17 closes its bounded Phase 2 functional audit/specification. Implementation remains **PHASE HOLD**; IG-01…IG-08 remain mandatory and OPEN. This supersedes only the earlier implication that the audit specification itself remains unfinished; it does not supersede source-level implementation gaps.
+- **Page Flow:** Round 5 closes its bounded functional audit. Technical status remains L1 PARTIAL / L2 NOT MET / L3 NOT ASSESSABLE AS APPROVED SCOPE; PF-CF-01…09 remain OPEN and PF-E6 CONDITIONAL / PROVISIONAL.
+- **PDF & Print:** Round 5 closes its bounded functional audit. Technical status remains L1 PARTIAL / L2 NOT MET / L3 NOT ASSESSABLE; production/output acceptance is NOT ESTABLISHED.
+- **Persistence:** G6 closes the formal review for audit purposes only. Production conformance and executed acceptance evidence remain NOT ESTABLISHED / NOT PROVIDED.
+- **Document Core:** its six-round boundary/planning deliverable is complete, but Core remains OPEN / NOT CLOSED; L1/L2 NOT MET; L3 NOT ASSESSABLE AS APPROVED SCOPE; C-L2-A…E remain OPEN pending evidence.
+
+The owner-approved SYS-PERS-PF canonical/derived classification and SYS-PERS-OUT accepted-snapshot policy in Persistence §§29–30 control over any generic reading of the lifecycle in §2.2: output may use a stable Core-accepted candidate before durable Persistence save; matching Page Flow and engine projections must bind to that same selected snapshot. Output completion is not durable-save proof.
+
+**Interpretation:** audit/planning closure and technical/system closure are separate. No system is declared production-ready by this synchronization. No contract, OER, interface freeze, implementation or verification is authorized.
+
+See the reconciliation document Round 1 for the source hierarchy, status-conflict register and three-round continuation plan.
