@@ -2849,3 +2849,92 @@ This round is deliberately limited to the core model, database, backup/restore, 
 **Next round:** reconcile the observed page/document/element identity, ordering, restore conflict, legacy transformation and versioning behavior against the exact approved companion decisions and the Document Core audit records. Only after that authority cross-check should remaining G4 lifecycle/source coverage be expanded. Do not infer missing requirements from the model shape, and do not reopen G3.
 
 **Change boundary:** Documentation-only audit record. No application source, database, schema, asset, test, CI, build, APK, device, PDF, or print artifact was changed or executed.
+
+
+---
+
+## G4 Round 2 — Reconciliation against approved Document Core identity, version and lifecycle decisions (2026-12-02)
+
+**Gate:** G4 — Serialization, Schema & Lifecycle Coverage.  
+**Round status:** ROUND 2 COMPLETE — CROSS-REFERENCE RECONCILIATION.  
+**Gate status:** G4 IN PROGRESS.  
+**Controlling references inspected:**
+- `docs/architecture/PHASE-2_SHARED_SYSTEMS_FUNCTIONAL_AUDIT_REGISTER.md` §16.
+- `docs/architecture/PHASE-2_DOCUMENT_CORE_FINAL_IMPLEMENTATION_DEFINITION_MATRIX.md`, DC-PLAN-01 and DC-PLAN-04…08.
+- `docs/architecture/PHASE-2_DOCUMENT_CORE_FUNCTIONAL_AUDIT.md`, especially the requirement approval table and legacy-compatibility boundary.
+- G4 Round 1 source inventory and findings in §21 above.
+
+**Method:** Compare Round-1 observations with the exact approved Document Core ownership/policy baselines and requirement approval states. This round does not create or freeze a physical schema, identifier encoding, rank-key algorithm, migration adapter, restore UI, or new behavior.
+
+### 22.1 Page and semantic identity reconciliation
+
+| Concern | Controlling decision / owner | Observed production representation | Round-2 assessment |
+|---|---|---|---|
+| Document identity | Core owns stable Document identity; Persistence stores it | `ExamDocument.id` exists and is persisted | PRESENT at basic model level; uniqueness/graph integrity and accepted-ID enforcement remain unverified |
+| Page identity | DIR-DC-001 / DC-PLAN-04: Core owns stable Page identity | `ExamPage` has width/height/import flag/elements, but no Page ID | MISSING in inspected model relative to the approved identity baseline |
+| Page membership and explicit order | Core owns Page membership/order; order must not be confused with visual coordinates | Pages are serialized as a list; no independent explicit order field was identified | PARTIAL: list sequence persists current order, but stable identity and independently represented order are absent |
+| Element identity | Domain owner determines element semantics; Core validates references | `ExamElement.id` is persisted | PRESENT as a generic element identifier only; it is not proof of E7 Question/Part identity |
+| Logical Question / Part identity | E7 owns semantic IDs/hierarchy/order; Core validates graph integrity | Generic element fields and `questionGroupId` / segment fields exist; no complete Question/Part/Content Block graph in the inspected model | MISSING / PARTIAL against the approved owner graph baseline; do not promote `questionGroupId` to canonical Question identity |
+| Visual fragments and placement | E1 / Page Flow own placement and fragment identity; must remain separate from semantic identity | `segmentIndex` / `segmentCount` and element coordinates exist | PARTIAL; source fields alone do not prove stable fragment identity or semantic linkage |
+
+**Disposition:** The lack of a stable Page ID is now a confirmed source-level gap against the approved Core identity baseline, not merely an open question. The absence of a separate order field is also confirmed in the inspected model; however, list sequence does preserve a current sequence, so the finding is **PARTIAL**, not total absence of ordering. The exact physical representation remains deliberately undecided.
+
+### 22.2 Versioning and serialization-policy reconciliation
+
+DC-PLAN-01 and DC-PLAN-05 distinguish the logical document envelope from physical JSON/SQLite choices and require separate version domains.
+
+| Required domain / behavior | Round-1 observation | Round-2 assessment |
+|---|---|---|
+| SQLite database version | DB version 2; migration adds `grade` for old versions | PRESENT as a separate SQLite version mechanism; migration runtime/legacy corpus coverage unverified |
+| Document schema version | `schemaVersion` v1 in document row/map | PRESENT at basic field level; deterministic version dispatch/adapter chain not evidenced |
+| Canonicalization identifier | No field or canonical byte pipeline identified | NOT PRESENT in inspected model/path relative to DC-PLAN-01/03/05 logical envelope baseline |
+| E1–E7 owner payload versions | No distinct payload-version declarations/fields identified | NOT PRESENT in inspected generic model; owner payload contracts remain external dependencies |
+| Validator/ruleset versions and validation context | No persisted validation context/version identified | NOT PRESENT in inspected model/path |
+| Persistence Revision | No durable Revision/expected-revision field in inspected model/write path | NOT PRESENT in inspected path; carried forward under G3 P-02, not re-opened here |
+| Unknown/malformed/unsupported input policy | `fromMap()` applies defaults and direct casts; no general explicit policy/dispatch found | PARTIAL / UNVERIFIED: current fallback behavior is observed; approved handling remains deferred in DC-PLAN-05 and must not be invented here |
+| Deterministic canonical serialization/fingerprint | Map/JSON conversion exists; no canonical byte/hash verification path identified | NOT PRESENT in inspected path against the logical canonicalization requirement; no runtime determinism claim made |
+
+**Important boundary:** Database v2 and document schema v1 are distinct version fields, which is a useful separation already present. This does not satisfy the broader approved requirement to distinguish canonicalization, owner payload, validator/ruleset and Persistence Revision domains. No physical schema or migration design is authorized by this finding.
+
+### 22.3 Restore, copy, replacement and legacy compatibility reconciliation
+
+The controlling lifecycle baseline is DC-PLAN-07 and the approved legacy requirements table in the Document Core functional audit.
+
+| Operation / requirement | Approved baseline | Observed source behavior | Assessment |
+|---|---|---|---|
+| Backup restore identity | Restore preserves identity only under an explicit same-record conflict policy | Backup import reconstructs the document map and calls `ExamDatabase.save`; the database save uses replace semantics for an existing ID | SOURCE BEHAVIOR PRESENT; policy alignment UNVERIFIED because no explicit same-record conflict decision is exposed in the inspected route |
+| Independent copy / duplicate | Copy must create new owner-issued IDs and rewrite references | No complete independent-copy/remap path was identified in the inspected Persistence sources | UNVERIFIED in this bounded pass; not classified Missing globally |
+| Legacy import identity | Must preserve provenance and use a traceable legacy-to-new mapping | Legacy importer assigns `legacy-<legacyId>` and re-import of the same legacy ID replaces that imported record | PARTIAL; deterministic legacy namespace is visible, but conflict/provenance and full owner-identity mapping are not established |
+| Legacy field/function compatibility | REQ-DATA-005 is APPROVED + VERIFY; REQ-LEGACY-001/002/004 are APPROVED; REQ-LEGACY-003 remains PROPOSED | Importer explicitly excludes legacy headers, logos, font paths, passwords and Tarwesah fields; fixtures are synthetic, not authentic production exports | COMPATIBILITY NOT ESTABLISHED. The importer documents exclusions, but there is no authentic legacy corpus or complete legacy-function-to-new-path trace in this evidence set |
+| Destructive migration / removal | No legacy function may be removed without explicit approval; no destructive migration inferred from proposed REQ-LEGACY-003 | No destructive migration was executed or inspected in this round | No violation or compliance claim made; retain as a mandatory later acceptance/change-control constraint |
+
+**Restore distinction:** SQLite replace semantics describe what the current save call does when IDs collide. They do not, by themselves, establish the approved product policy for whether restore should replace, reject, merge, or preserve a same-record identity. That policy remains unresolved in DC-PLAN-07 and must stay visible as an open owner/operation contract.
+
+**Legacy distinction:** Synthetic schema-v1 fixtures can demonstrate selected model defaults and map round-trips, but cannot establish compatibility with authentic historical SQLite/document_json records. REQ-DATA-005 therefore remains **APPROVED + VERIFY**, not passed.
+
+### 22.4 Consolidated G4 finding updates
+
+| ID | Round-1 topic | Round-2 disposition |
+|---|---|---|
+| G4-S01 | Document map serialization | PARTIAL — confirmed known-field map conversion; canonical/full-field proof absent |
+| G4-S02 | Page identity and ordering | PAGE ID MISSING in inspected model against approved Core baseline; ordering PARTIAL via list sequence only |
+| G4-S03 | Version domains | PARTIAL — DB/document versions present; canonicalization, payload, validator/ruleset and Persistence Revision domains not evidenced |
+| G4-S04 | Unknown/future field policy | UNVERIFIED / OPEN POLICY — defaults and direct casts observed; final preserve/reject/quarantine behavior is deferred in DC-PLAN-05 |
+| G4-S05 | Backup asset/document consistency | PARTIAL — sequential asset/document writes remain; no encompassing rollback proof |
+| G4-S06 | Restore conflict behavior | SOURCE REPLACE SEMANTICS PRESENT; approved same-record conflict policy unresolved |
+| G4-S07 | Legacy compatibility | NOT ESTABLISHED — synthetic fixtures and explicit importer exclusions do not satisfy authentic legacy compatibility proof |
+| G4-S08 | Test evidence | SOURCE-ONLY — tests authored, not executed; no upgrade/restore fault proof |
+
+### 22.5 Round-2 conclusion and next bounded action
+
+Round 2 establishes the controlling interpretation for the findings that were previously only candidates:
+
+1. Stable Page identity is an approved Core responsibility and is absent from the inspected production model.
+2. Page sequence is persisted by list order, but explicit independent order and stable Page identity are not represented.
+3. The current DB/document version fields are not a substitute for the distinct canonicalization, owner-payload, validator/ruleset and Persistence Revision domains in the approved logical baseline.
+4. Backup restore's replace behavior is observable, but its conformance to the still-unresolved same-record conflict policy cannot be declared.
+5. Legacy compatibility remains unverified until the approved old SQLite/document_json compatibility obligation is supported by authentic historical data and a complete trace; synthetic fixtures alone are insufficient.
+
+**Next round:** inspect the remaining G4 lifecycle coverage in the Persistence route inventory—especially create/open/save, page mutation/reorder, deletion, embedded-project replacement, asset references and output/export snapshots—and reconcile each route with the approved lifecycle ownership boundaries. Do not repeat G3 atomicity/recovery analysis; carry its P-01…P-09 findings forward by reference. Do not invent missing policies or implement fixes.
+
+**Change boundary:** Documentation-only. No application source, schema, database, assets, tests, CI, builds, APKs, device operations, PDF or print artifacts were changed or executed.
