@@ -3673,3 +3673,46 @@ This is not a request to implement the missing mechanisms during Phase 2 audit. 
 - No Phase 2.5 or Phase 3 work is initiated.
 
 **Next action:** conduct one bounded contract-reference reconciliation for condition 4 against the current controlling Core/Persistence/E6/engine records, then update this checklist with exact paths/sections and a pass/block decision.
+
+
+## G6 — Round 2: controlling-contract reference reconciliation (2026-12-02)
+
+**Scope:** Re-inspect the exact controlling Core, four-shared-system, E6, and E1–E7 inverse/replay records for the sole blocked closure condition (condition 4: contracts and invariants). Read-only document reconciliation on `phase-2-engine-map`; no code, tests, CI, build, APK, schema, API, migration, device, PDF, or print activity.
+
+### 1. Exact controlling references inspected
+
+| Boundary | Controlling source and exact reference | What is established | What remains open |
+|---|---|---|---|
+| Core admission | `PHASE-2_DOCUMENT_CORE_FINAL_IMPLEMENTATION_DEFINITION_MATRIX.md` §§2–3, especially DC-PLAN-02 and DC-PLAN-03 | Core alone admits/rejects; E1–E7 provide declarations; the receipt is conceptually bound to immutable candidate fingerprint, schema/ruleset/manifest/policy context and expected base revision. | The matrix explicitly defers concrete receipt/API representation, Persistence verifier/consumption and exact reconciliation mechanics to a joint Core–Persistence contract. This is not yet an enforceable frozen hand-off. |
+| Persistence commit/revision | `PHASE-2_FOUR_SHARED_SYSTEMS_FINAL_IMPLEMENTATION_DEFINITION_MATRIX.md` §4, PERS-PLAN-01…04 | Persistence owns exact accepted-candidate durability, revision, concurrency, restore and recovery; the source gap is explicitly recorded. | PERS-PLAN-01 leaves receipt/API shape, revision granularity, CAS strategy, idempotent retry and revision journal OPEN. PERS-PLAN-03 leaves the cross-resource DB/asset recovery protocol OPEN. |
+| History publication | Four-Systems Matrix §§3–4, CH-PLAN-01…03 and owner-approved History Publication Recovery / independent-delivery policy recorded in this execution plan (G3 Rounds 24–36) | Product-level policy now requires atomic creation of separate Request Result Delivery and History Publication obligations with the committed revision; ordered/idempotent delivery, durable acknowledgement and restart recovery; no repeated document commit. | The technical contract/mechanism remains unclosed: exact durable obligation representation, receiver deduplication/acknowledgement, ordering/cursor barrier, crash recovery and implementation evidence are not established. The approved policy is not a concrete persistence contract or proof. |
+| E6 asset lifecycle | `PHASE-2_E6_ASSETS_ENGINE_ACCEPTED_CONTRACT.md` on `main`, §§3, 5–8, 10–11; Seven-Engine Register §9.11 | Owner-approved E6 contract establishes immutable AssetId, normalized references, shared-reference deletion protection, staged byte verification, managed storage, restore staging, integrity and recoverable journal/state principles. E6 specification closure is not implementation closure. | The joint Persistence/Command & History protocol remains open: coordinated DB+filesystem interruption states, exact stage/promote/finalize/compensate transitions, history reachability, reference reconciliation and purge authority are not jointly frozen or evidenced. PERS-PLAN-03 retains this as OPEN. |
+| Engine inverse/replay | `PHASE-2_G3_ENGINE_INVERSE_REPLAY_EVIDENCE_WORKSHEET.md` §§1–3 and Seven-Engine Register §9 / relevant engine sections | Domain ownership is assigned to E1–E7; the worksheet distinguishes specified requirements from missing mechanics and test definitions. | Actual engine-owner declarations remain NOT RECEIVED (0/7). Assistant-prepared drafts/specifications are not owner attestations. Per-engine inverse/replay, identity, derived-state recomputation, compound failure and unavailable/stale outcomes are not established as owner contracts. |
+
+### 2. Reconciliation result
+
+The second pass found authoritative **design and policy references** for each boundary, but it did not find a complete set of enforceable, mutually reconciled integration contracts sufficient to pass condition 4:
+
+1. Core's candidate/receipt binding is a logical contract; its concrete Persistence verifier and receipt-consumption/reconciliation contract are expressly deferred.
+2. Persistence's own planning record expressly leaves commit receipt, CAS/revision, idempotency and journal details open.
+3. History publication has a stronger owner-approved policy than a mere conceptual ordering rule, including two distinct durable obligations; the durable record, receiver acknowledgement/deduplication and recovery mechanism remain technically unspecified/unproven.
+4. E6's accepted standalone lifecycle contract materially strengthens the asset boundary, but it does not close the joint document-commit/asset-lifecycle/History-compensation protocol. The four-system PERS-PLAN-03 and CH-PLAN-03 dependencies remain open.
+5. E1–E7 delegate declaration intake remains 0/7. No declaration is inferred from the functional register, approved capability allocation, worksheet draft or acceptance-test definition.
+
+**No ownership contradiction was found.** The gap is not absence of all architecture documentation; it is the absence of complete, enforceable cross-owner contracts and required engine attestations. This is material to command atomicity, commit reconciliation, History consistency and asset-reference integrity.
+
+### 3. Condition 4 adjudication
+
+**CONDITION 4 — BLOCKED / NOT PASSED.** The references are now located and reconciled, but they do not satisfy the condition's requirement for complete traceable contracts and invariants. A reference to an explicitly OPEN or deferred contract cannot be counted as closure evidence.
+
+**G6 remains PARTIAL / OPEN.** The nine-condition result remains eight PASS / one BLOCKED. No CS01 requirement is promoted to Present or Verified. No technical mechanism, API, schema, transaction technology, outbox, journal or delegate response is invented.
+
+### 4. Carry-forward ownership and trigger
+
+- Core + Persistence: close DC-PLAN-03 / PERS-PLAN-01 joint exact-candidate receipt, revision/CAS and authoritative indeterminate-outcome contract before integrated command commit design is frozen.
+- Persistence + Command & History: complete the durable result/history obligation, acknowledgement, deduplication, ordering and restart-reconciliation contract under the approved owner policy.
+- Persistence + E6 + Command & History: complete PERS-PLAN-03 / CH-PLAN-03 cross-resource staging, commit, compensation and recovery contract before restore/asset-bearing compound operations are treated as technically ready.
+- E1–E7 domain owners: provide actual inverse/replay declarations against the G3 worksheet before their respective engine operation families can be accepted as reversible.
+- Later implementation/verification gates must prove these contracts; this audit entry does not authorize that work.
+
+**Disposition:** G6 Round 2 contract-reference reconciliation completed; condition 4 remains blocked; G6 remains open. G4/G5 remain closed at audit/specification level. Document Core remains OPEN (L1/L2 NOT MET); Command & History implementation remains PHASE HOLD. No Phase 2.5 or Phase 3 work is initiated.
