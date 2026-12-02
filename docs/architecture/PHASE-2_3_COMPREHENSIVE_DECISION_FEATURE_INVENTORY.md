@@ -893,3 +893,60 @@ Progress measures source coverage and reconciliation only; it does not represent
 `███████░░░░░░░░░░░░░░` 33%
 
 Progress measures source coverage and reconciliation only; it does not represent implementation completion or phase closure.
+
+## 13.15 R1 — Controlling Requirements v1.2 and Phase 2 closure-gate extraction batch 8 (2026-12-02)
+
+### Controlling source correction
+
+The previous batch recorded branch-local Requirements Spec v1.1 as a historical requirements source. The actual controlling requirements authority is **REQUIREMENTS_SPEC_v1.2.md on legacy main**, blob SHA `f2111fc2f8999d3a4c9b521140ccbfb56772cc9e`. Phase 2 Final Closure Review §15.5 explicitly identifies v1.2 on main as the approved current authority and labels the branch-local v1.1 copy historical. All later reconciliation must use v1.2 where it differs from v1.1.
+
+| Source ID | Repository / ref | File | Blob SHA | Authority |
+|---|---|---|---|---|
+| SRC-OLD-036 | Legacy / main | REQUIREMENTS_SPEC_v1.2.md | f2111fc2f8999d3a4c9b521140ccbfb56772cc9e | APPROVED FINAL requirements authority, version 1.2 |
+| SRC-OLD-037 | Legacy / phase-2-engine-map | PHASE-2_FINAL_CLOSURE_REVIEW.md | 69417b9262eb2d8339dcddd8d8c25c01f9d474a9 | Historical Phase 2 closure evidence, twelve closure gates and owner-approved scope amendment |
+| SRC-OLD-038 | Legacy / phase-2-engine-map | PHASE-2_IMPLEMENTATION_SCHEDULE_AND_GATES.md | b623e39eb7c343589c62674117f897bc72e21043 | Approved timing/scope amendments for YouTube, WebView, teacher requests, Level 1/2 and grading package |
+| SRC-OLD-039 | Legacy / phase-2-engine-map | PHASE-2_ENGINE_MAP_RESEARCH.md | fb3a319732b93bed0c8ab76512c3df94273cc46a | Engine ownership, shared systems, PoC gates, draft contracts and technology evidence |
+
+### Additional canonical inventory items
+
+| Inventory ID | Canonical item | Approval / phase classification | Domain candidate | Source and reconciliation |
+|---|---|---|---|---|
+| INV-OLD-144 | Requirements Spec v1.2 is the controlling approved requirements baseline; v1.1 is historical | APPROVED governance/source precedence | Cross-domain | Requirements v1.2 on main and Final Closure Review §15.5. Version 1.2 consolidates the latest approved template, Issue #22 and three explicit owner approvals. The phase-2-engine-map copy of v1.1 must not override it. |
+| INV-OLD-145 | Arabic kashida extension for fitting text in designated fields | APPROVED + VERIFY; P2 Text Engine contract/corpus and evidence, implementation according to current roadmap | E2, Document Core, PDF & Print | REQ-TEXT-006 v1.2. Support correct Arabic elongation only at valid positions, without distorting glyphs or changing base font size; test header/title/field fit, joining, overlap and field-boundary overflow. |
+| INV-OLD-146 | Grade grid is fixed 9 columns × 3 rows with stable semantic roles and geometry | APPROVED protected-template behavior; Issue #22 coupling modifies only specified semantics | E7, E1, Document Core, PDF & Print | REQ-LAYOUT-003 v1.2. Row 1 fixed labels; row 2 has «درجة السؤال», seven integer grade inputs and calculated total; row 3 has «الدرجة المستحقة» and cells 20–27 entirely blank for handwritten marking. No defaults, decimals or geometry changes. Multi-page Issue #22 rule supersedes fixed seven inputs on the final page when Q14/Q21 is replaced; see INV-OLD-127. |
+| INV-OLD-147 | Three explicit v1.2 owner approvals: exact instruction phrase, school name and integer-only grades | APPROVED final product requirements | E2, E7, protected template | Requirements v1.2 §18.1. Instruction text is exactly «أجب مستعينًا بالله على جميع الأسئلة الآتية:» (must use «على», not «عن»); school name is exactly «مدرسة الحذل للتعليم الأساسي»; grade inputs accept integers only and reject decimal fractions. Preserve exact wording and school identity. |
+| INV-OLD-148 | Protected template geometry must remain invariant under content, screen, zoom and grade-input changes | APPROVED; no geometry mutation without explicit limited-scope unlock | E1, E7, Document Core, PDF & Print | REQ-PAGE-006 and REQ-LAYOUT-013 v1.2. Screen/window size, zoom, question count, grade fields, images/text and header data must not change template geometry; content stays within designated regions. Any paper/header/grid/frame/font/region geometry change requires explicit owner authorization. |
+| INV-OLD-149 | P1/P2 coordinate and schema compatibility: top-left page frame, PDF-point future schema, frozen v1 and no automatic migration | P1/P2 DECIDED; P3 preservation invariant; adapters/migration still require implementation and evidence | Document Core, E1, E4, PDF & Print, Persistence | Final Closure Review §§11/15. P1: top-left, +X right, +Y down; viewport/device transforms transient; RTL does not mirror page geometry; Y-up mathematical engine uses explicit reflection adapter. P2: PDF points (72 pt/in) for explicitly versioned future schema; Flutter logical rendering uses explicit 4/3 conversion before camera scale. Schema v1 values stay unchanged; no relabeling/scaling. Any future migration must be profile-aware, create a v2 copy/revision, retain original payload and refuse guessing if source physical dimensions unknown. |
+| INV-OLD-150 | E7 question bank items must be reusable independently from exam-specific placement | Research direction / proposed model, not final production schema; P2 architecture consideration → P3 as scoped | E7, Document Core, Persistence | Engine-map §39. Question-bank content is reusable; placement, order and marks belong to an exam instance. Canonical exam document remains single source of truth for preview/layout/export/answer-key variants; avoid parallel copies. Keep offline-first, stable IDs, versioned schema, validation and migration. |
+| INV-OLD-151 | Bounded first question-kind inventory and printable-exam scope | Candidate inventory; requires later validation and owner/product scope reconciliation | E7, E2, E3, E4, E5 | Engine-map §39. Candidate kinds: single-choice, multiple-select, true/false, fill-in, short-answer, essay/structured, matching, ordering and table-based questions. Evaluate each against paper layout and answer-key needs. Online quiz delivery, student sessions and grading analytics are outside present scope absent explicit requirements. |
+| INV-OLD-152 | PDF export has two separate outputs: rasterized visual PDF plus embedded portable editable-project payload | Verified legacy/new baseline limitation; P2 PDF/Print and Persistence redesign/evidence, P3 parity | PDF & Print, Document Core, Persistence, E6 | Engine-map §34/§36. Current path captures RepaintBoundary PNG (~2480px wide) into A4 PDF, then attaches exam_editor_project.json with document and Base64 assets using Syncfusion. Visual PDF text/geometry is raster, not selectable/vector; payload is a separate recovery/import path. Need vector/text PoC, text extraction/font embedding/page boxes, large-page memory, attachment schema validation, corruption/missing-file handling and round-trip/atomic restore. |
+| INV-OLD-153 | Shared PDF and storage acceptance must cover offline recovery, atomicity, backup/restore and multi-format page fidelity | APPROVED closure requirements / evidence gates | PDF & Print, Document Core, Persistence, E6, Test Infrastructure | Final Closure Review §§7/9 and Engine Map §§34/36. Separate DB version from document schema version; transactional save/import; interrupted writes; duplicate IDs; malformed JSON; missing/corrupt assets; autosave/process death; restore conflicts; size limits; atomic restore; A4/custom/imported/landscape MediaBox; selectable text/vector geometry; physical 100% print. |
+| INV-OLD-154 | Twelve Phase 2 closure gates are the actual closure checklist; ten-step ledger counts review activities only | APPROVED closure governance; Phase 2 remains open until evidence/explicit safe deferral and reviewed closure decision | E1–E7, Document Core, PDF & Print, shared systems | Final Closure Review §§9/13/15. Gates cover engine/PDF ownership and mutation boundaries; P1–P8 dispositions; Document Core/schema/IDs/history/persistence/backup/recovery/migration; technology/licenses/SDK/performance; geometry numerical policy/tests; Arabic/RTL/math/chemistry corpora; independent PDF renderer and print; Assets/migration; performance/memory/APK/recovery; implementation order/dependencies/acceptance; CI release build/artifact plus install/launch smoke; and explicit Phase 2 closure decision. Steps 1–9 complete as review activities do not mean these gates passed. |
+| INV-OLD-155 | E3/E5 bounded WebView proof-of-concept is a non-skippable Phase 2 exit gate | APPROVED restriction/gate; Phase 2 | E3, E5, Flutter application boundary | Phase 2 implementation schedule and Final Closure Review. After E3/E5 contracts, evaluate MathLive/KaTeX for Math and JSME or verified chemistry alternative; local/offline assets, lifecycle, structured round-trip, recovery/error handling, Android performance/resource use and feasibility. Complete and disposition before Phase 2 closes. WebView prohibited outside E3/E5; Flutter owns canonical state/data/persistence/assets/page/PDF orchestration. |
+| INV-OLD-156 | Technology selection must be evidence- and license-driven; no candidate package is approved by mention alone | APPROVED decision discipline; P2 research/PoCs | E1–E7, PDF & Print, Assets | Engine-map §§4, 10, 44–45. Compare product fit, maintenance, license, offline behavior, Android compatibility, APK/bundle/memory/performance, Arabic/RTL, editable source, PDF/print fidelity, canonical schema integration, dependency risk and reversibility. Require direct docs, shared PoC results and explicit accepted/rejected alternatives; marketing claims or widget mounting alone are insufficient. |
+
+### Reconciliation notes
+
+1. Requirements v1.2 supersedes v1.1 for current approved requirements. The v1.1 branch copy and its earlier template descriptions remain historical evidence only where v1.2 has not superseded them.
+2. The v1.2 single-page grid description and the coupled multi-page Issue #22 package must be read together: fixed geometry remains; grade input exists for each actual question; final Q14/Q21 slot is repurposed only for multi-page exams; one-page layout remains unchanged.
+3. The old engine map labels itself a draft and several engine contracts/technology directions are explicitly proposals. Do not promote its proposed model/technology choices to frozen contracts unless later owner approval or current new-repository authority confirms them.
+4. The historical Phase 2.5 language in the closure review/schedule is superseded by the current project decision abolishing Phase 2.5. The substantive closure checks remain only insofar as they map to the current four-phase model and do not recreate a standalone Phase 2.5 stage.
+5. The 12 closure gates are a different artifact from the ten-step review ledger; never treat completion of review steps as Phase 2 closure.
+
+### R1 progress after batch 8
+
+- Retrieved the controlling Requirements Spec v1.2 from legacy main and confirmed its authority over the v1.1 branch copy.
+- Extracted all v1.2 additions and exact owner-approved wording/grade constraints, plus P1/P2 schema preservation and the twelve Phase 2 closure gates.
+- Reviewed Phase 2 implementation schedule and engine-map research for non-skippable WebView, question-bank/domain boundaries, PDF/storage limitations and technology-selection discipline.
+- Remaining R1 work: compare these findings with the current new repository's seven-engine/shared-system audit registers and Phase 2 roadmap; inspect selected feature branch diffs for any unrepresented requirements; finalize source/provenance coverage and duplicate/conflict audit.
+
+**R1 progress: 96% — IN PROGRESS.**  
+`███████████████████░` 96%
+
+**R0 progress: 70% — IN PROGRESS.**  
+`██████████████░░░░░░` 70%
+
+**Overall inventory progress: 35% — IN PROGRESS.**  
+`███████░░░░░░░░░░░░░` 35%
+
+Progress measures source coverage and reconciliation only; it does not represent implementation completion or phase closure.
