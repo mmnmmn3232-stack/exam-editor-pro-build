@@ -3818,14 +3818,14 @@ The current engine evidence remains distinct from project-owner approval: the pr
 
 - Condition 4 remains **BLOCKED / NOT PASSED**.
 - G6 remains **PARTIAL / OPEN — eight of nine closure conditions PASS; condition 4 BLOCKED**.
-- The 16-gate sub-ledger has **6/16 reviewed, 0/16 passed**.
-- Group A is fully reviewed but all four gates are PARTIAL; Group B has B1 and B2 reviewed PARTIAL, with B3 and B4 pending; Groups C and D remain pending.
+- The 16-gate sub-ledger has **8/16 reviewed, 0/16 passed**.
+- Group A is fully reviewed: A1–A4 are PARTIAL. Group B is fully reviewed: B1–B4 are PARTIAL. Groups C and D remain unreviewed at 0/4 each.
 - The decomposition and audit findings do not promote any requirement to Present/Verified and do not close Command & History.
 - Approved Bundles A/B/C, G3 closure, and G4/G5 audit closures remain unchanged.
 
 ### 5. Next bounded action
 
-Proceed with **C4-B3 — History Publication** only. Review the controlling Bundle B / PERS-PLAN / CH-PLAN evidence for durable publication intent, per-document DocumentRevision ordering, receiver-side idempotent acceptance, durable acknowledgement, cursor advancement barrier, duplicate/gap/conflict handling, and separation from Request Result Delivery. Do not repeat C4-B1/B2 or reopen approved policy decisions.
+Proceed with **C4-C1 — Asset Staging & Integrity** only. Audit the E6 ↔ Persistence ↔ Command & History staging identity, exact-byte integrity, staged-resource durability, ownership and recovery boundary. Do not reopen A/B policy decisions or begin implementation.
 
 ### 6. Execution boundary
 
@@ -3922,3 +3922,92 @@ Group B now has three reviewed gates: B1 PARTIAL, B2 PARTIAL, B3 PARTIAL. C4-B4 
 Audit and documentation only. No code, schema, API, contract freeze, test authoring/execution, CI, build, APK or device work was performed or authorized. No implementation is started. Command & History remains PHASE HOLD. Phase 2.5 and Phase 3 remain unauthorized.
 
 **Traceability:** G3 Rounds 49–50 in this execution plan; Bundle B approval; Shared System Engine Integration Edge Ledger G3 Rounds 49–50; Four Shared Systems Matrix CH-PLAN-01/02 and 2026-12-01 authoritative decision synchronization; G3 bounded source audit; G6 Round 4.
+
+
+## G6 — Round 6: C4-B4 Restart Recovery audit (2026-12-02)
+
+**Gate:** C4-B4 — Restart Recovery  
+**Disposition:** **PARTIAL — NOT PASSED**  
+**Progress:** 8/16 sub-gates reviewed; 0/16 passed/closed.
+
+### 1. Controlling decisions and recovery boundary
+
+The review reconciles Project Owner-approved Bundle B / G3 Rounds 49–50, the Four Shared Systems Matrix CH-PLAN-02 and PERS-PLAN-04, and the Shared System Engine Integration Edge Ledger.
+
+1. **History session lifetime:** CH-PLAN-02 approves in-memory History per open-document session. Saving preserves the current live session's History; closing discards it; reopening starts a new empty History session. L1 does not require persisted History or restoration of the old Undo/Redo stack after process restart.
+2. **Durable recovery state:** this does not discard Persistence-owned durable document revisions, operation outcomes, Request Result Delivery obligations, History Publication obligations, receiver acceptance/deduplication records, sender acknowledgements or information needed to reconstruct the contiguous History cursor.
+3. **Restart ordering:** recover and reconcile pending durable obligations/acknowledgements before starting the new empty Undo/Redo session. Delivery retry uses the original Delivery ID and must never invoke document Commit.
+4. **Pending History:** while a live session has an unresolved History Publication obligation, the committed document remains committed; reads remain available, but mutations and Undo/Redo remain suspended until ordered History acceptance is durably acknowledged.
+5. **Ownership:** Persistence owns durable state, operation outcome lookup and recovery; the receiver owns durable deduplication/acceptance; the sender persists acknowledgements; Command & History consumes the reconciled result and starts a fresh session. Command & History does not own database recovery or restore the old in-memory stack.
+
+### 2. Restart recovery state-transition review
+
+| Crash/interruption point | Required restart behavior | Current evidence disposition |
+|---|---|---|
+| Before Persistence Commit is known to have completed | Reconcile by the same Operation ID. Recover the original result if COMMITTED; permit retry only after authoritative definitive NOT_COMMITTED and only under approved exact-identity rules; if COMMIT_INDETERMINATE, remain blocked without blind retry or compensation. REVISION_CONFLICT requires reload/rebase, new Operation/Candidate identities and fresh Core admission. | State policy is approved in Bundle A / G3 transition rules; durable operation lookup, commit linearization and completeness proof are not evidenced. |
+| After confirmed Commit but before either delivery is dispatched | The committed revision, operation result and both independent durable delivery obligations must already exist atomically. Resume dispatch from durable obligations; do not repeat Commit. | Bundle B defines required atomicity; production outbox and crash-recovery mechanism are not evidenced. |
+| Receiver durably accepted History but acknowledgement was lost before sender persistence | Retry the same History Delivery ID. Receiver returns the original durable acceptance without applying a duplicate History effect. | Same-ID deduplication policy is approved; receiver inbox and durable acceptance are not evidenced in production. |
+| Sender received acknowledgement but crashed before persisting it | Treat sender acknowledgement as unresolved; safely replay the same Delivery ID and rely on receiver deduplication. Do not infer durable sender acknowledgement from an in-memory response. | Required by durable-ack boundary; no sender ledger/ack persistence evidence. |
+| Sender acknowledgement is durable but History cursor update was interrupted | Reconstruct/advance the cursor idempotently from durable acknowledged revision records. Cursor remains the highest contiguous acknowledged revision; never skip a missing or unresolved N to advance N+1. | Policy is explicit in Bundle B; durable cursor and reconstruction mechanism are not evidenced. |
+| Crash occurs during reconciliation itself | Re-run reconciliation idempotently from durable operation, obligation, receiver-acceptance and sender-ack records. Repeated recovery must converge without duplicate Commit, duplicate History effect, lost obligation or cursor regression. | Idempotent recovery is a necessary invariant, but no implementation or crash-injection evidence exists. |
+| Request Result delivery succeeds/fails independently of History delivery | Reconcile each obligation by its own type and Delivery ID. One channel's acknowledgement must not stand in for the other; neither delivery retry may recommit the document. | Independent delivery is approved; production separation and recovery are not evidenced. |
+| Terminal no-save result or definitive NOT_COMMITTED | Recover/deliver Request Result only; do not create or publish a History entry. Preserve the authoritative final/non-final distinction and retry policy. | Policy is recorded; production no-save and restart route evidence is absent. |
+
+### 3. Session and availability consequences
+
+- The old in-memory Undo/Redo stack is intentionally discarded on process restart. Its restoration is not a missing requirement and must not be added as a condition for B4.
+- A new empty Undo/Redo session may begin only after required durable operation and delivery reconciliation is complete. A partially recovered obligation must not be hidden by starting an apparently healthy editable session.
+- During an unresolved History obligation in an already-open session, the approved rule is explicit: reads remain available; mutations and Undo/Redo are blocked until ordered History acknowledgement is durable.
+- The sources do not fully define the precise startup-time read-only presentation while reconciliation is running. This review does not assume the UI may expose an editable session before reconciliation, nor invent a stricter prohibition on reading an independently verified committed document. Startup read-availability remains a contract clarification; it does not alter the settled no-edit/no-Undo-Redo safety barrier.
+- After reconciliation, open the document from its durable committed revision and start a fresh empty session. Do not reconstruct the old session stack from delivery records.
+
+### 4. Source and evidence assessment
+
+**Authoritative policy evidence:**
+- Four Shared Systems Final Implementation-Definition Matrix, CH-PLAN-02: per-open-session in-memory History; save preserves live session History; close discards it; reopen starts empty; L1 does not require persisted History or process-restart restoration.
+- Shared System Engine Integration Edge Ledger, G3 Rounds 49–50: restart recovers pending obligations and acknowledgements, reconciles before a new empty Undo/Redo session, preserves the live-session pending-History mutation barrier, and prohibits Commit through delivery retry.
+- Command & History execution plan, G3 Bundle A and Bundle B / G6 Round 5: authoritative Operation ID outcome reconciliation; independent Request Result and History obligations; stable Delivery IDs; durable receiver acceptance and sender acknowledgement; contiguous cursor recovery.
+
+**Static source evidence inspected for this gate:**
+- lib/data/exam_database.dart: SQLite v2 with an exams table and basic save/read/delete operations. save() uses ConflictAlgorithm.replace; close() closes the cached database connection but does not implement operation-outcome reconciliation, durable delivery obligations, receiver deduplication, acknowledgements or History cursor recovery.
+- lib/data/backup_service.dart: backup export reads current documents; import restores assets and saves documents sequentially. This is a backup/import workflow, not a restart recovery coordinator or atomic operation/delivery journal.
+- The bounded production source paths reviewed for this audit do not evidence a production Command & History module, durable operation ledger, dual-delivery outbox/inbox, sender/receiver acknowledgement store, or History cursor/reconciliation service. This is a static source finding only, not a runtime test or a claim about uninspected code.
+
+**Finding:** owner-approved recovery policy and session-lifetime decisions are sufficiently clear to assess intended behavior. The enforceable cross-owner recovery protocol, durable records and technical proof are absent. PERS-PLAN-04 independently records that basic CRUD/backup evidence does not establish process-death, crash, revision-integrity or interruption recovery.
+
+### 5. Minimum future acceptance evidence required for PASS
+
+1. Kill/restart before Commit, during Commit and after Commit; prove authoritative COMMITTED / definitive NOT_COMMITTED / COMMIT_INDETERMINATE classification by Operation ID.
+2. Prove atomic persistence of committed revision, operation result and both delivery obligations, followed by restart dispatch without a second Commit.
+3. Crash after receiver History acceptance but before sender acknowledgement persistence; replay same Delivery ID and prove no duplicate History effect.
+4. Crash after sender receives acknowledgement but before it becomes durable; prove replay and reconciliation are safe.
+5. Crash after durable sender acknowledgement but before cursor advancement; rebuild the highest contiguous acknowledged cursor idempotently.
+6. Exercise N/N+1 gaps and out-of-order delivery; prove unresolved N blocks N+1 and cursor never skips a gap.
+7. Interrupt reconciliation repeatedly; prove convergence, no lost obligation, no duplicate Commit/effect, no cursor regression and no false success.
+8. Prove Request Result and History recover independently, with distinct Delivery IDs and no cross-acknowledgement.
+9. Prove terminal no-save/definitive non-commit creates Request Result only and no History publication.
+10. Prove the prior in-memory Undo/Redo stack is not restored after restart; after reconciliation the new session is empty.
+11. Prove unresolved History prevents mutation and Undo/Redo; preserve approved read availability during a live pending-History session, and explicitly define startup read behavior.
+12. Prove delivery retries and recovery never call the document Commit path.
+
+These are future implementation/acceptance obligations. No tests were authored or executed in this audit round.
+
+### 6. Gate verdict and progress
+
+**C4-B4 = PARTIAL / NOT PASSED.** The session-lifetime policy and required durable recovery outcomes are defined, but durable operation/obligation/acknowledgement/cursor mechanisms, startup recovery contract details and crash/restart evidence are not present. Owner approval of Bundle B is not implementation proof.
+
+- Group A: 4/4 reviewed; all PARTIAL.
+- Group B: 4/4 reviewed; B1–B4 all PARTIAL.
+- Group C: 0/4 reviewed.
+- Group D: 0/4 reviewed.
+- Overall: **8/16 reviewed; 0/16 passed/closed.**
+- G6 remains **PARTIAL / OPEN**: eight of nine closure conditions PASS; condition 4 remains BLOCKED.
+- No earlier gate is reopened. No requirement is promoted to Present/Verified.
+
+**Next bounded gate:** C4-C1 — Asset Staging & Integrity. It must inspect E6/Persistence/Command & History ownership of staged asset identity, exact-byte integrity and staging durability without reopening Bundle B.
+
+### 7. Execution boundary
+
+Audit and documentation only. No source code, schema, API, contract freeze, test authoring/execution, CI, build, APK, device, PDF or print work was performed or authorized. Command & History remains PHASE HOLD. Phase 2.5 and Phase 3 remain unauthorized.
+
+**Traceability:** Four Shared Systems Matrix CH-PLAN-02 and PERS-PLAN-04; Shared System Engine Integration Edge Ledger G3 Rounds 47–50; Command & History execution plan G3 Bundles A/B and G6 Round 5; lib/data/exam_database.dart; lib/data/backup_service.dart.
