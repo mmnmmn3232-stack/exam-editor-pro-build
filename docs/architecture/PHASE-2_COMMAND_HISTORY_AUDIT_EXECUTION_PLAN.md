@@ -3832,3 +3832,93 @@ Proceed with **C4-B3 — History Publication** only. Review the controlling Bund
 This round records audit decomposition and review results only. No repository source, schema, API, contract implementation, test, CI, build, APK, device, PDF or print work was performed or authorized. No contracts are frozen or installed. Command & History remains under PHASE HOLD. Phase 2.5 and Phase 3 remain unauthorized.
 
 **Traceability:** G6 Rounds 1–3 above; G3 Bundles A/B/C; G5-CH-01…08; DC-ADM-001 / DAC-DC-001; Four Shared Systems implementation-definition matrix (CH-PLAN-01…03; PERS-PLAN-01…04); G3 inverse/replay evidence worksheet; Seven-Engine Functional Audit Register §9.11; and source baseline `lib/data/exam_database.dart`.
+
+
+## G6 — Round 5: C4-B3 History Publication audit (2026-12-02)
+
+**Gate:** C4-B3 — History Publication  
+**Disposition:** **PARTIAL — NOT PASSED**  
+**Progress:** 7/16 sub-gates reviewed; 0/16 passed/closed.
+
+### 1. Controlling approved policy
+
+The controlling Bundle B policy is the Project Owner-approved Round 49/50 dual-delivery recovery matrix. This review applies that policy and does not reopen it.
+
+The required History Publication behavior is:
+
+1. A confirmed Persistence Commit atomically creates the durable document outcome, operation result, Request Result Delivery obligation and independent History Publication obligation; all exist or none exist.
+2. History Publication has its own immutable Delivery ID, obligation type, source Operation ID and committed DocumentRevision. Retries reuse the same identity.
+3. The History receiver deduplicates by obligation type + Delivery ID and durably records acceptance and the History effect before acknowledging.
+4. The sender durably persists the receiver acknowledgement before marking the obligation complete or advancing the History cursor.
+5. The per-document History cursor represents the highest contiguous acknowledged DocumentRevision. Revision N+1 must not pass unresolved N; gaps are held and reconciled, never skipped.
+6. If the receiver accepted the transition but the acknowledgement was lost, same-ID replay returns the original acceptance without repeating the History effect.
+7. If acknowledgement is durable but the cursor update was interrupted, the cursor is reconstructed/advanced idempotently from durable acknowledged revision records.
+8. A committed document remains committed while History Publication is pending. During the live session, reads remain available but further mutations and Undo/Redo are suspended until ordered History acceptance is durably acknowledged.
+9. On restart, pending publication obligations and acknowledgements are reconciled before a new session begins. The new session starts with empty in-memory Undo/Redo; the old in-memory stack is not restored.
+10. A terminal no-save outcome creates Request Result Delivery only, with no History Publication. Request Result Delivery and History Publication progress independently. Delivery retry must never invoke document Commit.
+
+### 2. Gate-specific review
+
+| Requirement | Audit finding | Disposition |
+|---|---|---|
+| Commit-to-History obligation atomicity | Approved as a required invariant; no production atomic Commit/outbox implementation is evidenced. | GAP |
+| Stable History Delivery ID and source correlation | Policy is approved; no production obligation record/issuer evidence is established. | GAP |
+| Receiver durable deduplication | Required key and effect-before-ack behavior are defined; no production inbox/dedup evidence is established. | GAP |
+| Durable receiver acceptance before acknowledgement | Approved requirement; no receiver persistence or failure evidence is established. | GAP |
+| Sender acknowledgement persistence | Approved requirement; no production durable acknowledgement evidence is established. | GAP |
+| Per-document revision ordering | Highest-contiguous-acknowledged-revision rule is approved; no implementation evidence for N/N+1 ordering or gap blocking is established. | GAP |
+| Cursor advancement/reconstruction | Cursor must not advance before durable ack; recovery after ack-before-cursor interruption is specified, but no production cursor persistence/reconstruction proof is present. | GAP |
+| Duplicate/lost-ack handling | Same-ID retry and original-acceptance replay are specified; no receiver/sender runtime evidence is present. | GAP |
+| Live-session mutation barrier | Policy is approved; no production enforcement evidence is present. | GAP |
+| Restart/session boundary | Reconcile pending obligations, then start a new empty Undo/Redo session; no restart reconciliation evidence is present. | GAP |
+| Independent dual-delivery behavior | Request Result and History are separate obligations; no production evidence proves independent progress and no cross-triggered Commit. | GAP |
+| Terminal no-save behavior | Request Result only, no History Publication; policy is approved but production route evidence is absent. | GAP |
+
+### 3. Source/evidence assessment
+
+The reviewed evidence establishes an approved technology-neutral policy, not a production implementation:
+
+- Command & History execution plan, G3 Round 49: approved dual-delivery invariants, interruption/recovery matrix and minimum evidence package.
+- Command & History execution plan, G3 Round 50: Project Owner approval without amendment; explicitly keeps BLK-CH-G3-02 OPEN pending technical proof.
+- Shared System Engine Integration Edge Ledger, G3 Rounds 49–50: same approved edge policy and explicit statement that approval does not prove production durability or authorize implementation.
+- Four Shared Systems Final Implementation-Definition Matrix, CH-PLAN-01/02 and authoritative decision synchronization: Command & History owns orchestration/history semantics; Persistence owns durable accepted-state commit; Core owns admission; engine owners own domain semantics. Per-open-session in-memory History is approved; close discards it and reopen starts empty. This does not remove the separate requirement to reconcile durable publication obligations and acknowledgements.
+- The bounded G3 source audit recorded no production Command & History/history/undo/redo module in the inspected branch and no durable dual-delivery outbox/inbox, Delivery ID, deduplication, acknowledgement or History publication cursor mechanism in the inspected production path. The editor mutation path used local widget state and direct database save. This is a static source observation, not a runtime test result.
+
+### 4. Explicit distinctions and non-findings
+
+- Do not interpret “History Publication” as requiring persistence/restoration of the old in-memory Undo/Redo stack across app restart; the approved session policy explicitly says otherwise.
+- Do require durable publication obligations, receiver acceptance/deduplication records and sender acknowledgements sufficient to reconcile delivery after restart.
+- Do not treat Request Result acknowledgement as History acknowledgement, or vice versa.
+- Do not roll back a confirmed document Commit merely because History publication is pending.
+- Do not advance the History cursor over a gap, unresolved earlier revision, or acknowledgement that is not durably recorded.
+- No new owner approval is required for the already approved Bundle B policy. The remaining work is enforceable contract definition and technical evidence at the implementation stage.
+
+### 5. Minimum future evidence required for PASS
+
+1. Atomicity evidence for Persistence Commit + operation result + both independent obligations.
+2. Stable History Delivery ID and durable sender/outbox record evidence.
+3. Receiver inbox/dedup evidence proving durable History effect before acknowledgement.
+4. Lost-ack and duplicate-dispatch evidence proving same-ID replay does not duplicate the effect.
+5. Sender acknowledgement durability evidence, including crash after receiver response but before local acknowledgement persistence.
+6. N/N+1 ordering, gap, duplicate, conflict and contiguous cursor proof.
+7. Crash after durable acknowledgement but before cursor update, followed by idempotent cursor reconstruction.
+8. Live-session pending-History mutation/Undo/Redo barrier evidence with reads remaining available.
+9. Restart reconciliation evidence followed by a new empty Undo/Redo session.
+10. Independent Request Result/History progress and terminal no-save fixtures.
+11. No-recommit proof: History delivery retry, timeout or restart never invokes document Commit.
+
+These are future implementation/acceptance obligations, not work performed in this audit round.
+
+### 6. Gate verdict and next action
+
+**C4-B3 = PARTIAL / NOT PASSED.** The policy is approved and sufficiently explicit for audit; enforceable sender/receiver/cursor contracts and production evidence are absent. This gate does not pass on the strength of owner approval alone.
+
+Group B now has three reviewed gates: B1 PARTIAL, B2 PARTIAL, B3 PARTIAL. C4-B4 — Restart Recovery is the next bounded review. It must focus on the full restart lifecycle and its relationship to (but must not duplicate) B3's publication ordering/acknowledgement rules.
+
+**G6 remains unchanged:** eight of nine closure conditions PASS; condition 4 BLOCKED; G6 PARTIAL / OPEN. The 16-gate ledger now records 7/16 reviewed and 0/16 passed/closed. No prior gate is reopened.
+
+### 7. Execution boundary
+
+Audit and documentation only. No code, schema, API, contract freeze, test authoring/execution, CI, build, APK or device work was performed or authorized. No implementation is started. Command & History remains PHASE HOLD. Phase 2.5 and Phase 3 remain unauthorized.
+
+**Traceability:** G3 Rounds 49–50 in this execution plan; Bundle B approval; Shared System Engine Integration Edge Ledger G3 Rounds 49–50; Four Shared Systems Matrix CH-PLAN-01/02 and 2026-12-01 authoritative decision synchronization; G3 bounded source audit; G6 Round 4.
