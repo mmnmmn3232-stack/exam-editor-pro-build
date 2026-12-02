@@ -2660,3 +2660,58 @@ Limitations: static source inspection only; authored tests not executed; no runt
 **Next:** Round 4 — cross-system and engine reconciliation across Core, E1–E7, Command & History, Persistence and PDF & Print; adjudicate dependency ownership, conditional edges, prerequisite order and exact carry-forward blockers.
 
 No contracts, OER, code, schema, migrations, tests, CI, builds, APKs, runtime/device, PDF or print work are authorized. Five-system audit count remains 3/5 closed at their declared audit/planning scope; Page Flow OPEN; PDF & Print NOT OPENED. Page Flow progress: **3/5 rounds = 60%**.
+
+
+## 24. CS-03 — Page Flow Round 4 cross-system and engine reconciliation (2026-12-02)
+
+**Disposition:** Round 4 COMPLETE — ownership/dependency reconciliation only. Page Flow remains OPEN; this is not technical closure, contract approval or implementation authorization.
+
+### 24.1 Reconciled ownership versus dependency
+
+- Document Core owns canonical Document/Page identity, page order, graph integrity and candidate admission. Page Flow consumes those identities and returns derived layout/fragment references; it does not mint IDs or admit candidates.
+- E1 owns page-space geometry, coordinate semantics and placement; Page Flow interprets capacity and assigns content to pages. Viewport/camera/gesture state is not canonical page geometry.
+- E2–E5 own their domain semantics, measurements, bounds, legal breaks and atomicity constraints. Page Flow aggregates supplied results and coordinates pagination; it cannot infer semantic metrics or invent breakpoints.
+- E6 owns AssetId, bytes, metadata and lifecycle; E7 owns semantic asset-to-question association. Page Flow may consume a resolved, versioned dimension/availability projection only after the route is owner-confirmed. **PF-E6 remains CONDITIONAL / PROVISIONAL**; no direct E6→Page Flow edge is approved by implication.
+- E7 owns Question/Part/Content Block identity, hierarchy, semantic order and marks. Page Flow owns visual fragmentation/continuation mapping and must preserve owner-issued identities. REQ-Q-005 remains PROPOSED.
+- Command & History owns logical mutation, preview/commit/cancel, undo/redo and replay. Page Flow supplies proposals/diagnostics; it does not own history or independently publish accepted mutations.
+- Persistence owns durable accepted state, revisions, transactions and recovery. Page Flow's layout/measurements are derived unless an explicit future policy declares selected data durable; the exact durable-versus-derived boundary remains OPEN.
+- PDF & Print owns output composition, page boxes, rendering, export/print mechanics and output acceptance. Page Flow supplies the layout/fragment projection for a known accepted revision.
+
+### 24.2 Edge dispositions
+
+| Edge | Disposition after Round 4 |
+|---|---|
+| SYS-CORE-PF | Target relationship; Core identity/admission versus Page Flow projection boundary is clear; stable Page ID and exact hand-off evidence remain open |
+| PF-E1 | Direct target; E1 geometry contract (frame/units/origin/axis/precision) remains open |
+| PF-E2…PF-E5 | Direct target edges; owner semantics retained; common typed measurement/break protocol and adapters remain open |
+| PF-E6 | **CONDITIONAL / PROVISIONAL**; direct versus E1/E7-mediated resource metadata hand-off requires E6 owner confirmation |
+| PF-E7 | Direct target; semantic identity/order owned by E7, fragmentation/continuation mapping by Page Flow; legal split rules open |
+| SYS-CH-PF | Target orchestration relationship; Command & History owns lifecycle; exact proposal/rollback hand-off open |
+| SYS-PERS-PF | Target durability/revision relationship; derived-versus-persisted layout policy and cache binding open |
+| SYS-PF-OUT | Target output relationship; Page Flow supplies layout, PDF & Print owns renderer/output acceptance |
+
+### 24.3 Prerequisite and sequencing ruling
+
+Owner declarations can proceed in parallel: Core Page identity/graph; E1 geometry; E2–E5 typed measurement/constraints; E6 asset metadata/lifecycle; E7 semantic identity/order. Page Flow integration depends on reconciliation of these inputs, not ownership transfer.
+
+The integrated lifecycle is ordered by authority: Command & History defines the logical operation and reversible preview/commit/cancel semantics; Page Flow calculates a proposal against identified candidate/source context; Core admits the candidate; Persistence commits the exact admitted candidate and returns durable revision/outcome. A pre-commit proposal is not an accepted durable state. PDF & Print then consumes a known accepted revision and its matching Page Flow projection.
+
+This avoids a false serial dependency in which Persistence must commit before Page Flow can calculate a preview, while preserving the exact accepted-revision boundary for durable layout and output.
+
+### 24.4 Open evidence and blockers
+
+Audit-level conclusions now settled: owner boundaries, dependency-versus-ownership distinction, direct-target/conditional classification, broad prerequisite order, and the no-ownership rules for Page Flow. Still requiring owner/source resolution before later gates: stable Page ID representation; E1 coordinate contract; E2–E5 measurement/break adapters; PF-E6 direct/mediated route; E7 legal fragmentation/continuation; Command & History proposal/rollback; Persistence derived/durable layout policy; PDF & Print accepted-snapshot/page-box mapping.
+
+Technical proof remains absent for production call paths, generated fragmentation/continuation, stale-result rejection, cancel/undo/recovery, exact revision consistency and PDF/print parity. No tests were executed.
+
+### 24.5 Level and progress disposition
+
+| Level | Round 4 disposition |
+|---|---|
+| L1 | **PARTIAL** |
+| L2 | **NOT MET** |
+| L3 | **NOT ASSESSABLE AS APPROVED SCOPE** |
+
+No ownership conflict requires transferring responsibility. PF-E6 and the listed owner hand-offs remain open evidence/contract gates. No contract, OER, implementation, test, build, runtime, PDF or print work is authorized.
+
+**Five-system audit count remains:** 3/5 CLOSED at their declared audit/planning scope; Page Flow OPEN; PDF & Print NOT OPENED. Page Flow progress: **4/5 rounds = 80%**.
