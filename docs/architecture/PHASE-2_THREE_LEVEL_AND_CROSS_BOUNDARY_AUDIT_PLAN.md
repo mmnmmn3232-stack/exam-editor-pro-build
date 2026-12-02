@@ -788,3 +788,19 @@ The edge-by-edge audit confirms the architecture's main ownership boundaries are
 
 **R3B result:** edge ownership review complete; R3 remains OPEN due OWN-BR-01. No ownership was changed and no contract/interface was frozen.
 
+## 22. R3C — Approved-reference correction of E5/E7 misattribution (2026-12-02)
+
+**Disposition: SUBROUND COMPLETE.** Following the full edge scan, the confirmed E7 §15.8 ownership misattribution was corrected in the controlling consolidated register using the already-approved ownership map. This is a documentation correction only; it does not change any owner or decision.
+
+- **Corrected file:** `docs/architecture/PHASE-2_ENGINES_AND_SHARED_SYSTEMS_FUNCTIONAL_AUDIT_REGISTER.md`
+- **Section:** §15.8, E5 Chemistry row.
+- **Before:** “E5 owns exam/question semantics”.
+- **After:** “E5 owns chemistry semantics; E7 owns exam/question semantics”.
+- **Controlling basis:** parent §18.2 (E5 chemistry domain meaning; E7 Question/Part identity, hierarchy, order, continuity and grading semantics), parent §§8.0-K and 15.4/15.8, and the E7 owner-approved product requirements.
+- **Commit:** `3602d0a81d071f332ccb9405bec161be280a0757`.
+- **Verification requirement:** re-fetch the corrected row and compare against §18.2 before treating the documentation defect as closed.
+
+**OWN-DOC-01 disposition:** CORRECTED BY APPROVED REFERENCE; no ownership transfer and no new approval required.
+
+R3 remains OPEN solely because OWN-BR-01 (Backup/Restore archive/container format and package orchestration owner) is unresolved. No contract, API, schema or implementation was created.
+
