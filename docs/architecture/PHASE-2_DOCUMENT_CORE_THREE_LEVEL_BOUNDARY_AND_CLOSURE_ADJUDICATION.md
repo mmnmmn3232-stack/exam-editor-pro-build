@@ -2,7 +2,7 @@
 
 **Project:** Exam Editor Pro  
 **Branch:** `phase-2-engine-map`  
-**Status:** PLANNING ONLY — ROUND 2 OF 6 COMPLETE  
+**Status:** PLANNING ONLY — ROUND 3 OF 6 COMPLETE  
 **Authority:** Project owner retains all approval authority.  
 **Scope restriction:** No implementation, contracts, build, tests, evidence requests, or production changes are authorized by this plan.
 
@@ -23,7 +23,7 @@ These are separate states and must never be reported as equivalent.
 |---:|---|---|---|
 | 1 of 6 | Establish level boundaries | L1/L2/L3 boundary baseline and exclusions | COMPLETE |
 | 2 of 6 | Allocate requirements | Criterion-to-level and owner/contributor matrix | COMPLETE |
-| 3 of 6 | Define closure conditions | Criterion-level acceptance and evidence matrix | NOT STARTED |
+| 3 of 6 | Define closure conditions | Criterion-level acceptance and evidence matrix | COMPLETE |
 | 4 of 6 | Register gaps and deferred obligations | Gap, decision, evidence, contract-location, and execution-location registers | NOT STARTED |
 | 5 of 6 | Establish no-bypass controls | Mandatory execution gates, dependencies, and stop conditions | NOT STARTED |
 | 6 of 6 | Final adjudication | Independent level rulings and owner decision package | NOT STARTED |
@@ -133,7 +133,7 @@ These boundaries must be mapped to their primary level and owners in Round 2. Th
 | L2 | NOT MET |
 | L3 | NOT ASSESSABLE AS APPROVED SCOPE |
 | C-L2-A…E | OPEN — SCOPE BOUNDARY ONLY |
-| This six-round adjudication plan | ROUND 2 OF 6 COMPLETE |
+| This six-round adjudication plan | ROUND 3 OF 6 — IN PROGRESS |
 
 **No closure claim:** This document does not accept Document Core closure, does not declare any level technically closed, and does not authorize execution.
 
@@ -141,6 +141,7 @@ These boundaries must be mapped to their primary level and owners in Round 2. Th
 
 - **Round 1 of 6:** Established the separate purpose, scope, exclusions, current status, and cross-system boundary principles for L1, L2, and L3. Repository update verified on branch `phase-2-engine-map`.
 - **Round 2 of 6:** Allocated all 14 L1 and 20 L2 criteria to accountable owners or explicit split ownership; recorded all 10 L3 proposals without inventing implementation owners; preserved unresolved source-authority gaps.
+- **Round 3 of 6:** Defined criterion-level acceptance conditions, evidence classes, evidence producers and technical evidence-acceptance boundaries for all 14 L1 and 20 L2 criteria; documented conditional evidence only for the 10 unapproved L3 proposals.
 
 
 ## 9. Round 2 — Requirement allocation and ownership matrix
@@ -228,4 +229,119 @@ The following are deliberately not silently resolved by this allocation:
 **Not a completion claim:** Allocation does not mean the criteria are approved, implemented, evidenced, accepted, or closed. Current technical statuses remain L1 NOT MET, L2 NOT MET, and L3 NOT ASSESSABLE AS APPROVED SCOPE.
 
 **Round 3 input:** Use this allocation as the ownership baseline when defining criterion-specific acceptance conditions, evidence types, evidence sources, evidence producers, and acceptance authority. Any ambiguity exposed there must be recorded as unresolved; do not silently reassign ownership.
+
+
+
+## 10. Round 3 — Criterion-level closure conditions and evidence rules
+
+**Round objective:** Define, for every registered criterion, the observable acceptance condition, the evidence that could prove it, the evidence-producing owner, and the authority that accepts the evidence for adjudication. This is a planning specification only. No evidence is requested or generated in this round; no test is authored or executed; no contract, implementation, or production change is authorized.
+
+### 10.1 Evidence and adjudication rules applying to all levels
+
+**Evidence classes**
+- **A — Normative/contract evidence:** approved, versioned contract or decision defining required behavior and ownership. Necessary where behavior or policy must be unambiguous; never proves production operation by itself.
+- **B — Source/architecture evidence:** traceable implementation and route inventory showing where behavior is enforced. Source presence alone does not prove runtime behavior.
+- **C — Executed verification evidence:** reproducible positive/negative tests with exact build/commit, environment, inputs, expected and actual results, and retained logs/artifacts.
+- **D — Production/operational evidence:** runtime traces, persisted records, transaction/recovery outcomes, or representative real data proving the deployed path behaves as required.
+- **E — Historical/corpus evidence:** authentic, appropriately anonymized legacy records/backups/exports with provenance, coverage description, and repeatable expected mappings.
+- **F — Owner attestation:** signed, bounded statement from the accountable owner identifying what was examined, the exact version/scope, exceptions, and evidence references. Attestation supplements artifacts; it does not replace executable proof where behavior must be tested.
+
+**Minimum evidence quality:** Every evidence item must identify criterion ID, owner, exact artifact/version/commit or environment, date, scope and exclusions, method, observed result, exceptions, and an immutable or retrievable reference. Screenshots or narrative claims without traceable underlying artifacts are corroborative only. Synthetic fixtures cannot establish authentic legacy compatibility. Authored-but-unexecuted tests are specifications, not execution evidence. Passing a component test does not establish cross-system integration.
+
+**Acceptance authority — two distinct meanings:**
+1. The **technical evidence owner** confirms that the evidence faithfully represents the behavior or data in that owner's domain. Shared criteria require each named owner to attest only to its own contribution.
+2. The **project owner** makes the final project-level adjudication and decides whether a level or Document Core closure is accepted. Document Core's runtime authority to admit/reject a document candidate is not the same thing as authority to approve its own audit evidence.
+
+No evidence can be self-accepted by the producing implementation team as final project closure. No silence or missing response is deemed approval or owner failure.
+
+**Criterion disposition vocabulary:** MET (all applicable conditions and evidence accepted); PARTIAL (some conditions evidenced, at least one remains open); NOT MET (required behavior absent or contradicted); NOT EVIDENCED (implementation/behavior may exist but proof is missing); BLOCKED (cannot be assessed until a named dependency/decision is resolved); NOT ASSESSABLE (scope or acceptance budget is not approved); OUT OF SCOPE (explicitly excluded). These states must not be collapsed into a binary green status.
+
+### 10.2 L1 — Minimum foundation: acceptance and evidence matrix
+
+| ID | Acceptance condition — what must be true | Required proof class / evidence | Evidence producer(s) | Technical evidence acceptance |
+|---|---|---|---|---|
+| DC-L1-01 | One canonical root envelope represents document identity, metadata, schema version, ordered pages and document-scoped settings without competing representations | A+B+C: approved envelope definition; source/route trace; round-trip and malformed-envelope results | Document Core; producers identify submitted shapes | Document Core owner for Core envelope; project owner for final adjudication |
+| DC-L1-02 | Document, Page and visual Element identities have explicit types, uniqueness scope, requiredness and reference rules; Page identity is not its array index | A+B+C: identity policy; model/schema and creation/import traces; duplicate/missing-ID positive-negative results | Core for Document/Page; relevant producer/engine owners for their created IDs | Each identity owner for its own IDs; Core for graph rules; project owner for final |
+| DC-L1-03 | New, opened and deserialized candidates enter the same Core admission path before becoming active canonical state | A+B+C+D: complete constructor/open/deserialize route inventory; source trace; route tests; runtime traces on supported entry points | Document Core and all candidate-producing/opening routes | Core accepts admission evidence; each producer confirms route coverage; project owner adjudicates |
+| DC-L1-04 | Every production mutation route submits the candidate to one Core accept/reject authority; no editor/import/restore route commits around it | A+B+C+D: exhaustive mutation-route inventory; bypass analysis; negative bypass tests; production traces or enforceable route controls | Core; Command & History; editor/import/restore producers; Persistence | Each route owner attests coverage; Core confirms gate; project owner adjudicates |
+| DC-L1-05 | Required fields, identity uniqueness, valid page membership, finite geometry, positive dimensions, supported discriminators and basic references have deterministic rules | A+B+C: invariant catalogue mapped to implementation; positive/negative test results with prior-state preservation | Core; E1 and relevant domain owners for semantic input constraints | Core for document-wide invariants; domain owners for their own constraints |
+| DC-L1-06 | Unsupported content is rejected or preserved under an explicit safe opaque rule; it is never silently reinterpreted as another type | A+B+C: discriminator/payload-version policy; unknown-type tests; retained payload comparison | Core for envelope behavior; E1–E7 for payload/version semantics | Core and relevant domain owners within their boundaries |
+| DC-L1-07 | Coordinate unit, origin, axes, precision, bounds and legacy defaults are explicit; existing dimensions are not silently reinterpreted | A+B+C+E: approved coordinate policy; conversion/source traces; fractional/custom/legacy fixtures and exact round-trip results | E1 for coordinate semantics; Core for document preservation; Persistence for stored source | E1 accepts coordinate meaning; Core/Persistence accept their respective preservation behavior |
+| DC-L1-08 | Supported canonical document state serializes/deserializes deterministically; malformed or unsupported input has defined reject/preserve behavior | A+B+C: canonical serialization rules; deterministic repeated round trips; malformed/unknown payload outcomes | Core; payload owners for payload serialization declarations | Core for document canonicalization; each payload owner for its payload |
+| DC-L1-09 | Document schema, payload versions and database schema have separate definitions and explicit compatibility/upgrade responsibilities | A: version ownership and compatibility policy; B+C: dispatch/migration traces and cross-version selection tests | Core for document schema; Persistence for DB schema; E1–E7 for payload versions | Each owner accepts its own version domain; project owner adjudicates cross-domain consistency |
+| DC-L1-10 | Persistence commits only the exact Core-accepted snapshot; commit failure cannot expose partially accepted canonical state | A+B+C+D: admission receipt/snapshot binding definition; source trace; mismatch/replay/failure tests; transaction and runtime records | Core for admission result; Persistence for durable commit; Command & History for operation coordination | Core accepts admission proof; Persistence accepts transaction proof; project owner adjudicates hand-off |
+| DC-L1-11 | A candidate cannot be accepted with a malformed or unresolved asset reference except under an explicit approved missing-asset state | A+B+C+D: asset-reference contract; AssetId/ownership lookup trace; missing/invalid asset tests and runtime evidence | E6 for asset registry/status/lifecycle; Core for admission check; Persistence for stored references | E6 accepts asset truth; Core accepts document gate; project owner adjudicates |
+| DC-L1-12 | Legacy fields are preserved or explicitly rejected; no silent deletion, coercion, or coordinate reinterpretation occurs | A+B+E+C: field mapping and unknown-field policy; authentic corpus/provenance; before/after structural comparisons and migration results | Core for document fields; Persistence for DB/backup source; E6 and engines for owned payloads/assets | Each source-domain owner accepts its mapping; project owner adjudicates overall compatibility |
+| DC-L1-13 | Core returns structured, deterministic acceptance/rejection information and rejected candidates leave prior accepted state unchanged | A+B+C: result/error taxonomy; caller/source trace; invalid-candidate and prior-state-preservation tests | Document Core; producers and Command & History as consumers | Core accepts result contract/behavior; callers confirm handling of their side |
+| DC-L1-14 | The complete L1 minimum suite is authored and executed against actual Core boundary, including positive, negative, serialization, save/reopen and bypass cases | A+C+D: approved test-to-criterion mapping; executed test report tied to exact build/commit; route coverage and retained artifacts | Core test owner plus each route/owner for its integration cases | Each technical owner validates its evidence; project owner accepts L1 exit adjudication |
+
+**L1 exit rule:** L1 can be MET only when every in-scope L1 criterion is MET, all applicable routes are inventoried, the common admission boundary is demonstrated, and required negative/integration evidence is executed and accepted. A paper contract or source-code inspection alone cannot close L1.
+
+### 10.3 L2 — Complete foundation and cross-owner integration: acceptance and evidence matrix
+
+| ID | Acceptance condition — what must be true | Required proof class / evidence | Evidence producer(s) | Technical evidence acceptance |
+|---|---|---|---|---|
+| DC-L2-01 | All in-scope E1–E7 payloads have approved typed/versioned envelopes; Core validates envelope integrity while domain semantics remain owner-controlled | A+B+C: owner-approved payload contracts; Core envelope traces; valid/invalid version tests per engine | E1–E7 individually; Core for envelope integration | Each engine accepts its payload semantics; Core accepts envelope behavior |
+| DC-L2-02 | Every Page has stable identity and explicit logical order independent of index and render position | A+B+C: page identity/order policy; persisted model traces; reorder/move/reopen tests | Core; Page Flow and E1 as consumers/dependencies | Core for identity/order; Page Flow/E1 for their use of it |
+| DC-L2-03 | Each logical Question has stable identity independent of fragments, page, coordinates, list index and display number | A+B+C: E7 Question identity contract; creation/move/reflow/save-reopen tests | E7; Core validates uniqueness/references | E7 accepts semantic identity; Core accepts graph integrity |
+| DC-L2-04 | Semantic Parts have stable IDs, explicit parent/owner links and independent order; visual fragments are not misclassified as Parts | A+B+C: E7 Part model and hierarchy rules; create/reorder/delete/fragment distinction tests | E7; Core validates document graph | E7 for Part semantics; Core for graph closure |
+| DC-L2-05 | Each visual fragment maps to exactly one semantic owner/page; reflow/regeneration does not change logical identity or grade ownership | A+B+C: Page Flow fragment contract; E7 owner continuity rules; multi-page reflow/regeneration tests | Page Flow and E7; E1 for spatial behavior; Core for candidate integrity | Page Flow/E7/E1 accept their own behavior; Core accepts graph integrity |
+| DC-L2-06 | Page, Question and Part order are authoritative and independent; coordinates and display numbers are projections, not semantic order | A+B+C: order ownership policy; reorder/move/renumber tests across save/reopen/reflow | Core for document/page order; E7 for Question/Part; E1/Page Flow for presentation | Each order owner accepts its semantics; Core accepts document-level structure |
+| DC-L2-07 | All document-local cross-domain references are closed and typed; Core validates graph integrity while owners validate domain-specific meaning | A+B+C: reference catalogue; graph validator trace; orphan/duplicate/wrong-type negative tests | Core plus E1–E7/E6 for reference declarations | Core for graph integrity; each owner for domain validity |
+| DC-L2-08 | Canonical content uses stable E6 AssetIds; Core checks reference validity while E6 owns bytes, variants, metadata and lifecycle | A+B+C+D: AssetId contract; document reference trace; missing/duplicate/unauthorized asset tests; runtime registry evidence | E6; Core; Persistence for stored reference | E6 accepts asset identity/lifecycle; Core accepts document linkage |
+| DC-L2-09 | Marks bind to stable Question/Part owners with one source of truth and approved derived-total behavior through structural changes | A+B+C: E7 grade ownership/mode rules; reorder/move/delete/round-trip and total consistency tests | E7; Core validates references; Persistence stores accepted state | E7 accepts grading semantics; Core/Persistence accept their own boundaries |
+| DC-L2-10 | Import, restore, restore-as-copy, replace, append/insert and duplicate have explicit identity, remapping, grade and asset semantics | A+B+C: operation contracts; route inventory; per-operation success/conflict/failure tests | Command & History and each producer/importer; E7/E6 for semantic/asset policies | Each operation owner and affected domain owner accepts its contribution; project owner adjudicates integrated result |
+| DC-L2-11 | Copy/import produces complete old-to-new mappings for all relevant owned IDs and rewrites every internal reference before acceptance; no source aliasing/collision remains | A+B+C: mapping algorithm/ownership rules; graph-diff reports; collision, alias and dangling-reference tests | Importing producer; E7/E6 and other ID owners for their namespaces; Core validates result | ID owner accepts mapping of its IDs; Core accepts resulting graph |
+| DC-L2-12 | Supported document versions have explicit migration chain, support matrix, future-version policy, non-destructive adapters and idempotence | A+B+C+E: migration policy; dispatcher/source trace; authentic versioned corpus; repeat-migration and unknown-version results | Core for document schema; Persistence for DB; E1–E7 for payload migrations; E6 for asset migration | Each migration owner accepts its domain; project owner adjudicates overall support claim |
+| DC-L2-13 | Authentic anonymized historical DB/backup/export corpus covers declared supported legacy shapes and semantic cases | E+C: corpus inventory/provenance/coverage; representative source records; expected-vs-actual migration and preservation reports | Persistence for DB/backup corpus; Core and domain owners for mapping; E6 for assets | Each source owner attests corpus and mapping coverage; project owner accepts compatibility claim |
+| DC-L2-14 | Accepted snapshots cannot be changed through caller-owned references, including nested collections/payloads | A+B+C: immutability/isolation contract; aliasing and post-acceptance mutation tests | Core; consumers that retain or transform snapshots | Core accepts snapshot isolation; project owner adjudicates |
+| DC-L2-15 | One logical mutation has coordinated semantics: Command & History orchestrates; Core accepts/rejects; Persistence commits; E6 side effects have recoverable failure outcomes | A+B+C+D: operation lifecycle/transaction boundary; injected failure tests at each stage; durable records and recovery traces | Command & History, Core, Persistence, E6 | Each owner accepts its stage; project owner accepts end-to-end atomicity claim |
+| DC-L2-16 | Page Flow consumes domain measurements and semantic order, generates fragments/page assignments, and submits a candidate without changing semantic identity | A+B+C: Page Flow integration contract; identity snapshots before/after; reflow and failure tests | Page Flow; E1 and E7; Core | Page Flow/E1/E7 accept layout and semantic behavior; Core accepts candidate integrity |
+| DC-L2-17 | Restore/import validates document+asset graph and recovers from partial failure without accepted partial document or dangling asset state | A+B+C+D: restore/recovery policy; crash/failure injection at stages; database and asset-store before/after evidence | Persistence, E6, importer/producer, Core, Command & History | Each owner accepts its recovery domain; project owner adjudicates integrated recovery |
+| DC-L2-18 | Delete/retention handles semantic owners, Parts, fragments, grades, assets and history under explicit owner policies without orphaning or silent reassignment | A+B+C: deletion/retention policies; dependency graph; delete/undo/retention and orphan-scan results | E7, E6, Page Flow, Command & History, Persistence; Core validates remaining graph | Each domain owner accepts its retention semantics; Core accepts graph integrity |
+| DC-L2-19 | PDF/Print output reflects accepted canonical content, hierarchy, numbering, marks and resolved assets consistently | A+B+C+D: renderer input contract; canonical-vs-output comparison corpus; export/preview/print verification artifacts | PDF & Print; Core supplies accepted state; E7/E6/Page Flow supply owned data | PDF & Print accepts output fidelity; source owners attest semantic inputs; project owner adjudicates release claim |
+| DC-L2-20 | Full release-scope acceptance covers create/edit/reorder/move/reflow/delete/import/restore/duplicate/migration/save-reopen and failure recovery across owners | A+C+D: approved integrated test matrix; executed end-to-end reports; exact build/commit/environment; owner sign-offs and defect disposition | Each participating owner for own routes; integrated test coordinator must be explicitly designated before execution | Each owner validates own evidence; project owner makes final L2 adjudication |
+
+**L2 exit rule:** L2 can be MET only when all applicable L1 prerequisites and all in-scope L2 criteria are MET, every cross-owner contribution is evidenced by its owner, authentic legacy coverage is accepted, and end-to-end failure/recovery and output evidence are accepted. A collection of individually passing engine tests is not sufficient without integrated route and lifecycle proof.
+
+### 10.4 L3 — Proposed maturity domains: evidence is conditional, not a closure obligation
+
+L3 has no approved acceptance budget, mandatory release scope, or assigned accountable owners. The following rows are only a planning placeholder for what evidence would be considered **if** the project owner separately promotes a domain. No L3 pass/fail judgement is made now.
+
+| ID | Proposed acceptance condition if promoted | Potential evidence if promoted | Owner status / acceptance |
+|---|---|---|---|
+| DC-L3-01 | Approved compatibility matrix, diagnostics, rollout/rollback and support window | A+B+C: governance policy, migration telemetry, staged rollout and rollback reports | No owner assigned; owner decision required |
+| DC-L3-02 | Detect and report malformed documents, missing assets, broken references and interrupted writes without silent destructive repair | B+C+D: diagnostic scan, recovery reports, non-destructive repair tests | No owner assigned; owner decision required |
+| DC-L3-03 | Agreed representative corpus meets explicit latency and memory budgets | Corpus definition, benchmark harness, reproducible benchmark results | No owner/budget assigned; owner decision required |
+| DC-L3-04 | Incremental validation produces outcomes equivalent to full validation | Equivalence specification, differential test corpus and executed results | No owner assigned; owner decision required |
+| DC-L3-05 | Structured error taxonomy, operation correlation and privacy-safe diagnostics support reproducible failure analysis | Logging/diagnostic policy, sample traces, privacy review and reproduction evidence | No owner assigned; owner decision required |
+| DC-L3-06 | Fault injection across crash, storage exhaustion, corrupt payload and asset-store failure yields deterministic safe recovery | Fault matrix, injected-failure logs, before/after durable-state evidence | No owner assigned; owner decision required |
+| DC-L3-07 | New payload/engine extensions cannot bypass Core or break supported prior documents | Extension policy, route inventory, compatibility and bypass tests | No owner assigned; owner decision required |
+| DC-L3-08 | Integrity scans report duplicate IDs, orphan references, unsupported versions and asset inconsistencies non-destructively | Scan specification, corpus reports, false-positive review and repeatability evidence | No owner assigned; owner decision required |
+| DC-L3-09 | If concurrent editing is approved, revision conflicts are explicit and do not silently overwrite semantic changes | Approved concurrency scope, conflict policy, concurrent-write tests and traces | Conditional; product owner must first approve scope |
+| DC-L3-10 | If archival/interchange is approved, export/import manifests verify identity and references without data loss | Approved interchange contract, integrity manifests, independent round-trip verification | Conditional; product owner must first approve scope |
+
+**L3 disposition:** NOT ASSESSABLE AS APPROVED SCOPE. These candidate conditions must not be used to block L1/L2 closure, and their absence must not be described as a failure.
+
+### 10.5 Evidence register and acceptance record required later
+
+Round 4 will place each missing evidence item in a deferred register with, at minimum:
+- criterion ID and level;
+- precise evidence artifact or result required;
+- accountable evidence producer and any contributing owners;
+- technical evidence acceptance owner;
+- project-level adjudication authority;
+- dependency/decision that must precede evidence production;
+- whether a contract, owner request, implementation, test execution, or production observation would later be needed;
+- explicit status: NOT REQUESTED, NOT PROVIDED, PROVIDED—PENDING REVIEW, ACCEPTED, REJECTED, or NOT APPLICABLE with rationale.
+
+No request, contract, test, or implementation is issued by creating that register.
+
+### 10.6 Round 3 disposition
+
+The 14 L1 and 20 L2 criteria now have criterion-specific acceptance conditions, evidence classes, evidence producers, and technical evidence-acceptance boundaries. The 10 L3 domains have conditional evidence descriptions only; they remain unapproved and unassessable. Where responsibility is split, acceptance is split by contribution and final adjudication remains with the project owner.
+
+**Important limitation:** This is an evidence plan, not evidence. It does not change the existing technical dispositions: L1 NOT MET; L2 NOT MET; L3 NOT ASSESSABLE AS APPROVED SCOPE. It does not accept Document Core closure.
+
+**Round 4 input:** Register every currently known gap and each later decision, contract location, evidence request location, and implementation/test location against the exact criterion and owner. Keep all such work deferred and unissued.
 
