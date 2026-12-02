@@ -33,7 +33,7 @@ The plan's mandatory entry condition is completion of the bounded audits for Pag
 | R1 | Source inventory and traceability baseline across all 12 architectural owners | COMPLETE | 12/12 owner domains located; E6's standalone filename discrepancy was reconciled to the controlling owner-approved decision in Engine Map Research §46. |
 | R2 | Vertical L1/L2/L3 placement audit | COMPLETE — PASS WITH TRACEABILITY RESERVATIONS | Domain-qualified allocation matrix covers all 12 owners; no confirmed misplacement requiring a level move. E7 cross-document Method D ratification remains a project-level carry-forward. |
 | R3 | Horizontal ownership and authority audit | COMPLETE — PASS WITH DOCUMENTED BOUNDARIES | R3A–R3C plus owner-approved R3D completed; E5/E7 misattribution corrected; Persistence/Command & History/Document Core responsibilities for the backup container and workflow are assigned, with E6 asset authority preserved. Remaining interface and proof obligations carry into R4/R5; no contract or implementation was created. |
-| R4 | Cross-system / cross-engine edges, dependency direction and cycle audit | NOT STARTED | — |
+| R4 | Cross-system / cross-engine edges, dependency direction and cycle audit | IN PROGRESS | R4A complete: primary mutation/admission/commit spine, asset side path, Backup/Restore ownership path, Page Flow and PDF & Print direction reviewed. No confirmed architectural dependency cycle in the approved conceptual graph; bidirectional outcome/reconciliation and conditional edges are classified. Detailed owner/consumer edge matrix and remaining engine-specific edges continue in R4B+. |
 | R5 | Gaps, conflicts, omissions, leakage and deferred L3 evidence audit | NOT STARTED | — |
 | R6 | Parallelization, prerequisites and level-transition gates | NOT STARTED | — |
 | R7 | Consolidated matrices, success-condition verification and final adjudication | NOT STARTED | — |
@@ -863,3 +863,62 @@ This is an authority allocation, not a frozen call graph, transaction protocol, 
 - No API, schema, interface, contract, OER, code, test, CI, build, migration, production change or technical acceptance was created or authorized.
 
 **R3 result: COMPLETE — PASS WITH DOCUMENTED INTERFACE / EVIDENCE CARRY-FORWARDS.** R4 may now begin with edge-by-edge dependency direction, cycle detection and cross-boundary prerequisites. R3 closure is an ownership-audit result only; it does not close any system technically or authorize implementation.
+
+
+## 24. R4A — Primary dependency direction and apparent-cycle adjudication (2026-12-02)
+
+**Disposition: SUBROUND COMPLETE; R4 CROSS-BOUNDARY AUDIT REMAINS IN PROGRESS.** This pass used the controlling dependency map in the parent register §18.3, the integrated reconciliation §§12.2–12.5 and §13.2, and the specialist edge ledger §§3–5 plus the approved Backup/Restore owner decision in §23/R3D. It is a conceptual architecture audit, not production call-graph verification.
+
+### 24.1 Primary cross-system dependency matrix
+
+| Edge / workflow | Direction and data crossing | Authority split | Dependency / disposition |
+|---|---|---|---|
+| Engine mutation intent → Command & History | E1–E7 submit domain-owned intent and validation contribution to Command & History | Each engine owns its semantic meaning and inverse/replay rules; Command & History owns logical operation coordination | Direction is consistent. Engine declarations and integrated proof remain open. |
+| Command & History → Document Core | Command & History hands off operation context and immutable candidate for whole-document admission | Command & History coordinates; Core alone accepts/rejects the candidate | Core admission is a mandatory gate; no CH or engine bypass. Exact candidate/receipt binding remains open. |
+| Document Core → Persistence | Core-admitted exact candidate and admission evidence are presented for durable commit | Core owns admission; Persistence owns durable commit, revision/CAS and storage recovery | Mandatory order. Persistence cannot substitute a different candidate or infer admission. Production proof remains open. |
+| Persistence → Command & History | Durable commit outcome/revision and publication obligation return to Command & History | Persistence owns durable outcome; Command & History owns History publication/recovery | This is an outcome/acknowledgement edge, not a reverse authority transfer. Durable delivery and restart recovery proof remain open. |
+| E6 ↔ Command & History ↔ Persistence, with Core admission | Asset staging/retention and asset references participate in compound operations; durable asset state is reconciled with document state | E6 owns AssetId/bytes/asset lifecycle; CH coordinates compound operation; Persistence owns durable document/storage transactions; Core admits document references | Cross-store atomicity, staging/promotion/compensation and crash recovery remain open. The multi-party coordination does not merge ownership. |
+| Backup/Restore | CH coordinates operation → Persistence reads/assembles outer container → E6 contributes/validates asset-domain content → owner engines validate domain payloads → Core admits candidate → Persistence commits exact admitted candidate → CH reconciles outcome | R3D ownership allocation applies; no owner gains another party's authority | Direction is coherent. Snapshot consistency, staged restore, cross-store recovery and indeterminate outcomes remain technical obligations. |
+| Core-accepted snapshot + E1/E2/E7 and conditional E3/E4/E5/E6 inputs → Page Flow | Canonical accepted source and owner-supplied measurements/resources flow into derived layout | Core owns canonical state; engines own semantics; Page Flow owns derived pagination/fragmentation | No direct Persistence-to-Page-Flow authority edge is inferred. PF-E6 and some adapters remain conditional/provisional. |
+| Page Flow → PDF & Print; engine projections/E6 resources → PDF & Print | Derived layout, semantic projections and resolved resources converge on output composition | Page Flow owns layout; E1–E7 own semantic projections; E6 owns resources; PDF & Print owns output | Inputs must bind to one stable Core-accepted snapshot. Matching projection contracts and output proof remain open. |
+| Persistence → PDF & Print | Optional durable revision association when selected snapshot is already saved | Persistence attests durable revision; PDF & Print owns output snapshot consumption | Not a universal prerequisite for output from a stable Core-accepted unsaved candidate. |
+
+### 24.2 Apparent cycles versus actual dependency cycles
+
+The reviewed conceptual graph contains **no confirmed architectural dependency cycle**. The following bidirectional or returning relationships are not cycles of ownership or authority:
+
+1. **Persistence → Command & History after commit:** this is a durable outcome/publication acknowledgement. Command & History does not become the storage owner, and Persistence does not become the History owner.
+2. **E6 / Command & History / Persistence / Core asset path:** this is coordinated multi-owner consistency across asset bytes, document references, operation lifecycle and durable storage. It is not permission for any party to bypass Core admission or absorb another party's domain.
+3. **Page Flow → Core when a user accepts a canonical change:** derived reflow remains non-canonical. Only an explicit user-accepted change becomes a new candidate and re-enters the ordinary Command & History → Core admission path. Automatic reflow does not feed itself back as a canonical mutation.
+4. **Platform output result → PDF & Print lifecycle:** the platform returns dispatch/capability outcomes; it does not acquire PDF composition or document-state authority.
+
+These distinctions must remain explicit in later interface and sequence specifications. A bidirectional relationship in an edge table must not be interpreted as unrestricted mutual writes or a circular dependency.
+
+### 24.3 Dependency invariants confirmed in this pass
+
+- No E1–E7 engine has a direct canonical write path to Persistence; the Core-admitted candidate boundary remains mandatory.
+- No Command & History path can bypass Document Core admission.
+- No Persistence commit may precede or replace Core admission.
+- No History publication/cursor advancement may be treated as the durable document commit itself.
+- No asset reference becomes accepted merely because E6 has staged bytes; Core must admit the document reference graph.
+- No Page Flow derived result becomes canonical without explicit user acceptance and Core admission.
+- No PDF & Print operation may mix projections/resources from different snapshots or infer source semantics from viewport pixels.
+- Backup/Restore is a workflow across existing owners, not an additional system.
+
+### 24.4 R4A findings
+
+| Finding ID | Finding | Disposition | Carry-forward |
+|---|---|---|---|
+| XBD-DIR-01 | Canonical mutation/admission/commit direction | CONSISTENT AT ARCHITECTURAL LEVEL | Exact receipt, immutable-candidate binding, CAS and commit-indeterminate proof remain open. |
+| XBD-DIR-02 | Persistence outcome → Command & History publication | CONSISTENT; NOT A CYCLE | Delivery identity, durable publication and restart reconciliation evidence remain open. |
+| XBD-DIR-03 | E6 cross-store asset path | OWNER SPLIT CLEAR; RECOVERY EDGE OPEN | Stage/promote/compensate, reference integrity and crash recovery remain open. |
+| XBD-DIR-04 | Backup/Restore path after R3D | OWNER SPLIT RESOLVED; TECHNICAL SEQUENCE OPEN | Snapshot consistency, package/member validation, staged promotion, Core admission and exact Persistence commit remain to be specified/proven later. |
+| XBD-DIR-05 | Page Flow derived input/output direction | CONSISTENT; CONDITIONAL EDGES RETAINED | PF-E6 route, typed measurements, revision binding and user-accepted canonical re-entry remain open. |
+| XBD-DIR-06 | PDF & Print convergence and optional Persistence revision | CONSISTENT | Stable snapshot binding, matching projections/resources, renderer and output acceptance evidence remain open. |
+| XBD-CYCLE-01 | Circular dependency search over the approved conceptual authority graph | NO CONFIRMED CYCLE | Continue detailed edge-by-edge review; this is not production call-graph proof. |
+
+### 24.5 R4A conclusion and next scope
+
+R4A establishes that the approved high-level authority/dependency graph is directionally coherent. The apparent returns in the mutation, asset and restore workflows are outcome/reconciliation or explicitly re-admitted new-candidate paths, not authority cycles. No dependency owner was changed and no edge was promoted to production-verified status.
+
+**R4A result: COMPLETE — PASS AT CONCEPTUAL DIRECTION SCOPE.** R4 remains OPEN. Next: R4B — item-level review of all shared-system ↔ engine edges (CORE-E1…E7, CH-E1…E7, PERS-E6, PF-E1…E7 and OUT-E1…E7), including prerequisites, conditionality, consumers, unresolved interface ownership and any edge that could create a cycle or bypass.
