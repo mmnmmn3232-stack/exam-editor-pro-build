@@ -1295,3 +1295,117 @@ This round reconciles existing architecture records with production source route
 The remaining G1 work is to reconcile all external and indirect persistence entry points that can affect this application baseline: plugin/platform lifecycle hooks, generated or dependency-owned behavior where it can be evidenced from repository manifests/source references, and all repository-level scripts/configuration that may create, replace, migrate, restore, or delete persistent state. The absence of platform source directories in the fixed tree remains a limitation and must be stated rather than guessed around.
 
 **G1 remains IN PROGRESS.** The application Dart routes and their E6/Core ownership boundaries are now substantially reconciled, but the remaining external/indirect route boundary and G1 evidence ledger must be completed before the gate exit criterion can be assessed. G2 remains unauthorized.
+
+
+## 17. G1 execution record — Round 4: Repository configuration, startup, dependency, and indirect route boundary
+
+**Gate:** G1 — IN PROGRESS.  
+**Production code baseline:** `26c8d605cc15e6157d83a03accb048e71d78f4b5`.  
+**Documentation branch head before this update:** `221c2ef6bcfd64b92dccfc3dd53162da879aaaa2`.  
+**Method:** read-only enumeration of the complete recursive repository tree at the fixed code baseline, followed by inspection of the application manifest, startup and home-page entry points, persistence-related services, both tracked GitHub Actions workflows, the isolated E5 PoC manifest, and repository ignore/configuration files. No workflow, script, test, build, dependency resolution, or application code was executed.
+
+### 17.1 Repository-wide inventory and platform boundary
+
+The recursive Git tree contains 142 entries and is not truncated. It includes the application source, assets, documentation, tests, an isolated E5 renderer PoC, and two GitHub Actions workflow files. No tracked `android/`, `ios/`, `web/`, `macos/`, `windows/`, or `linux/` platform source directory is present at this baseline. No tracked `pubspec.lock` is present. No separate root-level shell, PowerShell, Gradle, migration, database-maintenance, or asset-cleanup script was found in the enumerated tree.
+
+**Boundary:** this establishes the tracked repository contents at the fixed commit only. It does not establish what may exist in a developer's untracked working directory, generated build output, dependency cache, or a device filesystem.
+
+### 17.2 Startup and application re-entry
+
+The tracked startup chain is:
+
+1. `lib/main.dart` calls `WidgetsFlutterBinding.ensureInitialized()`.
+2. It awaits `AppLocale.load()` and `AppTheme.load()`.
+3. It calls `runApp(const ExamEditorApp())`.
+4. `ExamEditorApp` selects `ExamHomePage` as the home route.
+5. `ExamHomePage.initState()` calls `_reload()`, which reads all document rows through `ExamDatabase.instance.all()`.
+
+The startup path therefore restores two UI preferences (language and theme) and loads the document list from SQLite. It does not show a startup scan of asset directories, interrupted-picker recovery, database integrity/reconciliation pass, pending-operation journal replay, orphan cleanup, document/asset consistency repair, or other Persistence recovery entry point.
+
+The preference stores are limited in the inspected source to:
+- `app_language` — read/write through `SharedPreferences`.
+- `theme_mode` — read/write through `SharedPreferences`.
+
+These are UI preferences, not canonical exam-document storage. The source does not evidence that SharedPreferences participates in document save transactions.
+
+### 17.3 Dependency declarations and what they do not prove
+
+The root `pubspec.yaml` declares the following storage/file-related dependencies and constraints:
+
+| Dependency | Declared constraint | Source-level relevance |
+|---|---|---|
+| `sqflite` | `^2.4.2` | SQLite database access used by `ExamDatabase` |
+| `path` | `^1.9.1` | Path construction |
+| `path_provider` | `^2.1.5` | Application documents and temporary directories |
+| `shared_preferences` | `^2.3.5` | Language/theme preferences |
+| `image_picker` | `^1.1.2` | Image selection route identified in earlier rounds |
+| `file_picker` | `^10.3.10` | Backup and legacy-file selection |
+| `share_plus` | `^10.1.4` | Backup-file sharing |
+| `cross_file` | `^0.3.4+2` | File abstraction used by sharing |
+| `pdfx` | `^2.9.2` | PDF-related package dependency |
+| `syncfusion_flutter_pdf` | `^35.1.46` | PDF processing dependency |
+| `pdf` | `^3.11.3` | PDF generation dependency |
+| `printing` | `^5.14.2` | PDF printing/sharing integration |
+| `image` | `^4.5.4` | Image processing dependency |
+
+The separate `poc/e5_renderer/pubspec.yaml` declares Flutter, `flutter_math_fork`, and `val_latex_flutter`; it does not declare a separate database or file-persistence subsystem.
+
+No lockfile exists in the tracked baseline, so exact resolved package versions and transitive dependency versions cannot be established from this repository snapshot. Version constraints alone do not prove which package implementation was resolved in a prior build or what behavior occurred on a device.
+
+The application source uses `FilePicker` with `withData: true` in backup and legacy import, and `path_provider` for app documents and temporary storage. The source-level absence of `ImagePicker.retrieveLostData()` was already established in Round 3. This round does not infer plugin-internal behavior from package declarations and does not claim that a dependency cannot perform internal cleanup or recovery.
+
+### 17.4 Workflow and generated-platform boundary
+
+The tracked `.github/workflows/flutter-ci.yml` is configured for:
+- Pushes to `main` and `phase-2-engine-map`.
+- Pull requests targeting `main`.
+- Manual `workflow_dispatch`.
+
+Its job checks out the repository, installs Flutter stable, runs `flutter create --platforms=android .` to generate an Android scaffold, edits the generated Android compile SDK and app label, resolves dependencies, runs analysis and tests, and builds a release APK. The workflow contains an explicit comment that APK artifact upload is disabled by standing project rule; no artifact-upload step is present in the inspected workflow.
+
+The separate `.github/workflows/e5-renderer-poc.yml` is scoped to E5 PoC paths on `phase-2-engine-map` plus manual dispatch. It resolves the isolated PoC dependencies, runs its renderer tests, generates an Android scaffold inside the PoC directory, and builds a release APK. It also contains no artifact-upload step.
+
+**Persistence disposition:** neither workflow is an application runtime persistence route. However, the main workflow can generate an Android platform scaffold during CI even though platform directories are absent from the committed source tree. This generated CI workspace is not evidence of tracked Android manifest declarations, runtime permissions, provider configuration, or a production startup recovery hook. The workflows were inspected as text only; neither was triggered or run in this audit. No APK was built or uploaded.
+
+### 17.5 Repository-level mutation and maintenance surface
+
+Within the complete tracked tree, the only discovered automation scripts are inline shell/Python steps inside the two workflow YAML files. Their observed operations are Flutter project scaffolding, generated Gradle/manifest text edits, dependency resolution, analysis, tests, and APK builds. No script was found that directly opens the production SQLite database, migrates document rows, rewrites asset paths, deletes stored assets, restores backup contents, or performs application-data cleanup.
+
+The app-level data mutations remain the Dart routes already enumerated in Rounds 1–3: database create/update/delete primitives, editor saves, backup restore, legacy import, PDF import/restore, and asset file writes. Round 4 found no additional repository automation route that mutates production document or asset data.
+
+### 17.6 Round 4 findings
+
+**F-G1-17-A — No committed platform source/configuration.** The fixed repository tree has no platform directories. Android manifest permissions, content-provider declarations, native lifecycle hooks, and platform-specific database configuration cannot be verified from this baseline.
+
+**F-G1-17-B — Startup is preference-load plus database-list-load, not recovery.** The inspected startup chain loads locale/theme preferences and then the SQLite document list. No explicit Persistence/E6 recovery or reconciliation route is present in tracked app source.
+
+**F-G1-17-C — Dependency declarations do not close plugin behavior.** The required packages are declared, but no lockfile fixes their resolved versions in this baseline. Package-internal recovery, cache, permission, and native behavior remain outside the evidence established by the app manifest and Dart call sites.
+
+**F-G1-17-D — CI generates Android scaffolding dynamically.** The main workflow generates an Android project during CI, modifies generated configuration, then analyzes/tests/builds. This does not make generated platform files part of the production source baseline. The workflow has no APK artifact upload step and was not executed.
+
+**F-G1-17-E — No additional tracked maintenance script found.** Repository-wide enumeration found no separate migration, database editing, asset deletion, or restore script beyond the already traced application routes and workflow commands.
+
+### 17.7 G1 route register after Round 4
+
+| Finding ID | Round 4 disposition |
+|---|---|
+| P-G1-R01 Create | No new repository-level create route; existing app create path remains as traced |
+| P-G1-R02 Open / list | Startup list-load path confirmed; no recovery preflight before it |
+| P-G1-R03 Edit / save | No new external write route found |
+| P-G1-R04 Document delete | No script/automation caller found; app-level result from Round 2 unchanged |
+| P-G1-R05 Duplicate / copy | No script/automation copy route found; app-level result from Round 2 unchanged |
+| P-G1-R06 Page operations | No repository script or workflow mutates page data |
+| P-G1-R07 Legacy import | Existing app route remains the only discovered legacy import route |
+| P-G1-R08 Backup export | Existing app route remains the only discovered backup export route |
+| P-G1-R09 Backup restore | Existing app route remains the only discovered backup restore route |
+| P-G1-R10 Asset lifecycle | No additional asset maintenance/cleanup script found |
+| P-G1-R11 PDF project import/export | No additional repository automation route found |
+| P-G1-R12 Recovery | Startup inspected; no app-level recovery/reconciliation route found; platform/plugin internals remain outside evidence |
+
+### 17.8 Round 4 limitations and G1 status
+
+Round 4 inspected the complete tracked tree at the fixed baseline, root and PoC manifests, application startup/home route, locale/theme preference persistence, both workflow definitions, and the repository ignore/configuration file. It did not resolve dependencies, inspect package caches or downloaded plugin source, generate platform files, inspect a device, inspect untracked local files, run workflows, or execute tests/builds.
+
+The repository-level and tracked application-source discovery boundary is now substantially covered. The remaining uncertainty is not evidence of an additional route; it is the explicit limit of what can be established without platform sources, a dependency lockfile/package source, or authorized operational inspection. The final G1 closure pass must consolidate the four rounds, check every route family against the gate exit criterion, and list these limits without treating them as verified behavior.
+
+**G1 remains IN PROGRESS pending a formal route-coverage reconciliation. G2 has not started and remains unauthorized.** No application code, test, build, CI run, API, schema, contract, or implementation plan was created or executed in this round.
