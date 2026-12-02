@@ -3400,8 +3400,8 @@ This section is the current controlling status and supersedes any earlier sessio
 | G2 — L1 ownership and architecture | **CLOSED** | Owner boundaries and the approved mutation-authority/history-lifetime policies are defined at architecture level. |
 | G3 — L1 contracts and failure semantics | **CLOSED — PHASE 2 AUDIT ONLY** | Five former blockers are retained as implementation contracts with owners, dependencies, due points and future acceptance evidence. No technical conformance is claimed. |
 | G4 — L2 command coverage and history workflows | **CLOSED — 2026-12-02** | All 22 operation/workflow rows reconciled; audit/specification closure only. |
-| G5 — Cross-system integration and feasibility | **IN PROGRESS — OPENED 2026-12-02** | Reconcile cross-system contracts, dependency edges and bounded feasibility; do not reopen settled G3 owner decisions. |
-| G6 — Closure review | **NOT STARTED** | Apply the nine formal closure conditions after G4/G5. |
+| G5 — Cross-system integration and feasibility | **CLOSED — PHASE 2 AUDIT ONLY (2026-12-02)** | Eight integration edges reconciled, assigned and cross-mapped to controlling criteria and future acceptance obligations; no technical conformance claimed. |
+| G6 — Closure review | **IN PROGRESS — 2026-12-02** | Apply the nine formal closure conditions to the completed G4/G5 audit records and verify carry-forward traceability. |
 
 ### B. Interpretation and status discipline
 
@@ -3614,3 +3614,12 @@ This closure does **not** mean:
 **Next gate:** G6 — closure review, not implementation. G6 must apply the formal closure conditions against the completed G4 and G5 audit records and confirm that all carry-forward obligations remain visible, owned and correctly classified. No Phase 2.5 or Phase 3 work is initiated by this transition.
 
 **Execution hold:** unchanged. No code, schema, API, migration, tests, CI, build, APK, device, PDF or print work was performed or authorized.
+
+
+## G6 — formal Phase 2 closure review opened (2026-12-02)
+
+G4 and G5 are now closed at audit/specification level. G6 is opened solely to apply the nine formal closure conditions in the controlling Shared Systems Functional Audit Register, verify the final audit disposition and confirm that all technical gaps remain visible as owned carry-forward obligations. G6 is not implementation authorization and does not initiate Phase 2.5 or Phase 3.
+
+**Review boundaries:** reconcile the five-system register and individual system records; preserve each requirement's Present/Partial/Unverified/Verified evidence status without promotion by gate closure; verify owner/dependency/acceptance traceability; confirm unresolved technical work has an assigned later gate/trigger; distinguish audit readiness from product/implementation readiness.
+
+**No technical activity:** no code, API/schema, migration, tests, CI, build, APK, device, PDF or print work is performed or authorized.
