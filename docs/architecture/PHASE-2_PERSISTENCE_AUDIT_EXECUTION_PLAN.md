@@ -257,9 +257,11 @@ Derived output must not silently become a source of truth without a documented j
 
 **Objective:** Determine what save, atomicity, Revision, concurrency, and recovery obligations already exist in approved requirements and architecture decisions, then compare them with source evidence. Do not design or author a new Persistence contract, API, protocol, or target behavior. If the project has not defined an expected behavior, record that absence or ambiguity and identify who must decide it; do not fill the gap by invention.
 
-#### G3 working draft — Round 1: Obligations and evidence-source register
+#### G3 Round 1 — Historical working draft (superseded by formal G3 closure)
 
-**Status:** WORKING DRAFT — NOT APPROVED; G3 remains IN PROGRESS / NOT CLOSED.
+**Historical status at the time of this entry:** WORKING DRAFT — NOT APPROVED. This was the initial Round-1 working state only; it is retained as historical audit history and is not the current G3 status.
+
+**Superseding disposition (2026-12-02):** G3 was subsequently completed through Rounds 1–5 and formally closed in §20 (G3 Round 5 — P-01–P-09 coverage, dependency and formal closure review). The Round-5 closure record is authoritative for the final G3 disposition. This historical draft is not an open approval item and must not be read as contradicting or reopening G3.
 
 **Purpose of this round:** Establish the existing obligation set and identify the authoritative sources that will be used in the G3 assessment. This round does not assess production conformance, declare any P-01–P-09 finding, or create a new Persistence contract.
 
