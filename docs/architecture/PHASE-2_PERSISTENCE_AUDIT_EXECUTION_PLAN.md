@@ -2531,3 +2531,121 @@ The remaining test files are predominantly engine PoCs and editor/UI-specific so
 **Next permitted round:** Proceed to P-08 (Asset Consistency) and P-09 (Delete & Lifecycle) as the next G3 audit scope. Keep the same fixed code baseline and evidence-only boundary.
 
 **Change boundary:** Documentation-only update. No application source, database, schema, assets, tests, CI, builds, APKs, or device operations were changed or executed.
+
+
+---
+
+## G3 Round-status clarification — administrative closure vs conformance (2026-12-02)
+
+**Purpose:** Normalize the status vocabulary used for the completed G3 rounds without changing their technical findings, evidence limits, or the overall G3 gate.
+
+A round is an independently bounded audit work package. Its administrative closure records that the work and exit review for that scope are complete. It does **not** mean that the implementation conforms, that identified gaps have been repaired, or that G3 itself is closed.
+
+The following status convention controls the interpretation of the round history:
+
+| Round | Administrative disposition | Technical meaning |
+|---|---|---|
+| Round 1 — obligations and evidence-source register | **CLOSED — SCOPE COMPLETED** | The obligation/authority/source register is complete for its bounded purpose. It makes no P-01–P-09 conformance claim. |
+| Round 2 — P-01 to P-04 | **CLOSED — ASSESSMENT COMPLETED; GAPS RECORDED** | The assessment and exit review are complete. Material implementation gaps remain in P-01–P-04. |
+| Round 3 — P-05 to P-07 | **CLOSED — ASSESSMENT COMPLETED; GAPS RECORDED** | The assessment and exit review are complete. Material gaps remain in P-05 and P-07; P-06 remains partial. |
+
+**Status correction:** Earlier entries that state “ASSESSMENT COMPLETE — CLOSURE CRITERIA NOT MET” are retained as historical wording. For round administration, they are superseded by the explicit dispositions above: the round work is closed, while its technical findings remain open.
+
+**Overall gate status is unchanged:** G3: IN PROGRESS / NOT CLOSED. Round closure is not G3 closure. The material gaps, unresolved runtime evidence, and remaining cross-system assessment continue to block the formal G3 closure review.
+
+This clarification changes status interpretation only. It does not change P-family assessments, approved ownership, technical decisions, or the fixed code baseline.
+
+---
+
+## G3 Round 4 — P-08 Asset Consistency and P-09 Delete & Lifecycle (2026-12-02)
+
+**Administrative status:** ASSESSMENT COMPLETED; GAPS RECORDED.  
+**Code baseline:** 26c8d605cc15e6157d83a03accb048e71d78f4b5.  
+**Documentation branch:** phase-2-engine-map.  
+**Method:** Static inspection of all 19 tracked production Dart files under lib/, the relevant asset/backup/PDF/editor/database call chains, the approved E6 and Core/Persistence ownership records, and relevant authored test sources. No tests, CI, builds, APKs, device operations, or runtime experiments were executed.
+
+### 1. P-08 — Asset Consistency
+
+**Assessment: NOT DEMONSTRATED — MATERIAL GAP.**
+
+#### Production source evidence
+
+- The production document model stores external asset locations as filesystem path strings: image and PDF-background paths are carried in ExamElement.content; the optional custom logo is carried in ExamSheetSettings.logoPath. ExamDocument.toMap/fromMap serializes these path values into the document JSON.
+- ExamDatabase stores the document row and JSON payload. Its inspected schema contains no production asset catalog, stable AssetId, normalized asset-reference table, integrity metadata, or reference-accounting mechanism.
+- The complete 19-file production Dart scan found asset operations distributed across the editor, backup service, PDF export service, model and renderer. No centralized production asset registry/resolver, reference-aware lifecycle coordinator, consistency scan, or orphan quarantine/reconciliation path was located.
+- BackupService.exportBackup reads image and pdf_background files and throws when a non-empty referenced path does not exist (L24–34). The custom-logo branch behaves differently: if the logo path is non-empty but the file is missing, it silently leaves the local path in the exported document JSON rather than reporting the missing asset or embedding bytes (L37–45). This can produce a backup whose logo reference is not portable.
+- BackupService.importBackup writes restored image/PDF-background and logo bytes directly into their final application folders, rewrites document path references, and only then saves the document row (L58–110). The inspected route has no staged asset manifest, byte hash/size verification, stable AssetId/reference registration, operation journal, or compensating cleanup if a later asset write or document save fails. Re-import also creates new timestamp-based files.
+- The PDF embedded-project export path in ExamPdfExportService._buildEmbeddedProjectPayload includes an asset only when the referenced file exists (L72–101). Missing image/PDF-background/logo files are silently omitted from the embedded asset map while the serialized document can retain its original path. On import, _restoreEmbeddedProject rewrites a reference only when a matching encoded asset is present (L220–276); absent entries can therefore leave a path that belongs to the source device and does not resolve on the destination.
+- Generic PDF import copies the original PDF and writes raster page images under app-owned directories before the document is saved (exam_editor_page.dart, _importPdf, L378–595). Embedded-project restoration likewise writes restored assets before the caller saves the reconstructed document. The inspected paths do not show compensating cleanup for files already written when import/save later fails or exits early.
+- Custom logo selection copies the selected image to a shared fixed basename, Branding/school_logo.<extension> (exam_editor_page.dart, L130–160). Different documents can consequently retain the same path; replacing a logo with the same extension can overwrite bytes still referenced by another document. The “restore default logo” action clears the current document's logoPath and saves, but does not show reference-aware cleanup of the former file (L164–193).
+- Rendering checks whether some paths exist and can show a broken-image placeholder or omit a missing logo. Those display fallbacks do not establish document/asset consistency or repair the stored reference.
+
+#### Existing test-source evidence
+
+- test/exam_pdf_export_integration_test.dart checks that a selected image's bytes are embedded in an exported PDF project payload. It does not establish stable AssetId/reference accounting, missing/corrupt asset rejection, restore finalization, rollback, or recovery after interruption.
+- test/engine_poc/assets_registry_poc_test.dart is an in-memory research PoC. Its duplicate-ID, byte round-trip and missing-lookup assertions do not exercise production storage, filesystem staging, database references, or cross-store recovery.
+- Model and legacy-fixture tests round-trip path strings, not the existence or integrity of the files they name.
+- No inspected authored test demonstrates asset/document consistency under missing or corrupt files, partial restore, failed save, duplicate restore, logo aliasing, reference-safe deletion, or orphan cleanup. No tests were run.
+
+#### Approved ownership and design boundary
+
+- The G2 ownership closure record §§3.2–3.4 assigns AssetId, metadata, bytes, references, integrity and lifecycle to E6; document-side reference integrity/admission to Document Core; durable document storage and recovery to Persistence.
+- The approved E6 lifecycle record in the Seven-Engine Register §9 and the accepted cross-system decisions require stable asset identity, managed bytes, verified references, staged restore, reference-aware retention, and conservative cleanup. The approved E6 deletion policy distinguishes Deleted/trash retention from immediate permanent deletion and protects active references, pending operations, History and in-flight backup/restore work.
+- The integration edge ledger's E6/Persistence/Core edges require cross-store staging, commit/finalization, compensation and recovery. They do not assume that a SQLite transaction makes filesystem writes atomic.
+- These are owner-approved design/ownership obligations, not proof that the current production implementation provides them. Asset lifecycle remains E6-owned; this audit does not transfer it to Persistence.
+
+**P-08 conclusion:** Current production state is path-based and distributed. Some export/import paths copy bytes and update path references, but there is no demonstrated stable asset identity/reference catalog, consistent missing-asset policy, byte-integrity verification, cross-store recovery, or reference-aware cleanup. The observed missing-file handling is inconsistent across backup and embedded-PDF paths. P-08 is therefore NOT DEMONSTRATED — MATERIAL GAP.
+
+### 2. P-09 — Delete & Lifecycle
+
+**Assessment: NOT DEMONSTRATED — MATERIAL GAP.**
+
+#### Production source evidence
+
+- ExamDatabase.delete(String id) exists and deletes only the matching row from the SQLite exams table (exam_database.dart, L59–62). A complete scan of the 19 production Dart files found no direct caller of this method.
+- The home-screen document list exposes open/create/import actions but no document delete, archive, trash, restore, duplicate, or permanent-delete action (exam_home_page.dart, L1–196). No production document lifecycle coordinator or retention/purge worker was found in the inspected Dart source.
+- The database delete primitive has no visible coordination with E6 asset references or filesystem cleanup. If called, the row deletion alone does not establish whether referenced files remain needed, become orphaned, or are safe to remove.
+- The question-management page exposes a question-delete callback, but this is a content-editing action, not a document-level delete/trash workflow. The inspected production source does not demonstrate E6 reference release, History-aware asset retention, or cleanup/recovery for assets formerly referenced by deleted content.
+- There is no production document-copy/duplicate route in the inspected Dart inventory. Backup restore reuses the document IDs in the backup and calls raw save; because the database uses ConflictAlgorithm.replace, a same-ID restore can silently replace the existing row rather than presenting the explicit replace-existing versus recover-as-independent-copy choice required by DIR-DC-001.
+- Embedded-project import adopts imported page/element content under the current editor document ID. The earlier P-05 finding records that complete destination-owned identity remapping is not evidenced in this path. This is relevant lifecycle evidence, not a new identity rule.
+- No production Deleted/trash folder, deletedAt/expiry metadata, 30-day expiry enforcement, restore-from-trash operation, manual permanent-delete confirmation, or safe purge eligibility check was found in the tracked Dart source. The approved E6 asset Deleted/retention policy must not be mistaken for an implemented document-delete policy or for proof that any current cleanup is safe.
+
+#### Existing test-source evidence
+
+- test/exam_database_test.dart exercises direct deletion of a database row and confirms the row is absent. This establishes only the database primitive; it does not establish a production user workflow, asset-reference handling, trash/restore, retention, purge safety, duplicate/copy identity, or cross-system lifecycle behavior.
+- test/engine_poc/assets_registry_poc_test.dart is an in-memory PoC and does not test production deletion or reference-aware cleanup.
+- No inspected authored test demonstrates document delete/restore, asset retention through live History or pending operations, safe permanent purge, same-ID conflict selection, document duplication, or interrupted lifecycle recovery. No tests were run.
+
+#### Approved ownership and design boundary
+
+- DIR-DC-001 §§3, 8 and 10–11 establish identity and relationship preservation across restore/copy/import, explicit same-ID restore conflict handling, complete destination identity remapping, and no dangling references after deletion/undo/redo.
+- G2 ownership closure assigns asset deletion/retention and cleanup to E6; Core validates document graph/reference integrity; Persistence owns durable document storage and recovery; Command & History owns live History reachability and operation coordination.
+- The approved E6 policy's 30-calendar-day Deleted/trash retention and reference/in-flight protections apply to E6-managed assets. The inspected production source does not implement that policy. This does not establish a 30-day retention rule for whole exam documents.
+- Where the approved records do not settle a document-level retention or purge policy, this audit records that as unresolved rather than inventing one.
+
+**P-09 conclusion:** A database-row delete primitive exists, but no production caller or user-facing document lifecycle workflow was located. The primitive is not connected to asset-reference release, History protection, trash/restore, retention, or safe purge. Restore can silently replace a same-ID row, and copy/duplicate identity behavior is not demonstrated. P-09 is therefore NOT DEMONSTRATED — MATERIAL GAP.
+
+### 3. Round-4 consolidated disposition
+
+| ID | Final source assessment | Evidence conclusion |
+|---|---|---|
+| P-08 | **NOT DEMONSTRATED — MATERIAL GAP** | Path-based references; no production AssetId/catalog/reference accounting; inconsistent missing-asset handling; no demonstrated cross-store finalization, compensation, recovery, or safe cleanup |
+| P-09 | **NOT DEMONSTRATED — MATERIAL GAP** | Database delete primitive only, no production caller or document lifecycle UI; no asset-aware deletion/retention/purge; same-ID restore replacement and copy lifecycle remain unsafe or unverified |
+
+### 4. Round-4 exit review
+
+- P-08 and P-09 were assessed against the fixed code baseline and the complete tracked production Dart inventory.
+- Relevant E6, Document Core, Persistence and Command & History ownership boundaries were checked; no ownership transfer or new requirement was introduced.
+- Relevant authored test sources were inspected, and their limits are recorded. No tests were executed.
+- Asset lifecycle design decisions, including the E6 Deleted/retention policy, are distinguished from production implementation evidence.
+- The assessment records both existing partial primitives and material missing lifecycle behavior; no inference is made about uninspected platform/plugin internals or runtime behavior.
+- No code, database, schema, asset, API, test, CI, build, APK, or implementation change was made.
+
+**ROUND 4: CLOSED — ASSESSMENT COMPLETED; GAPS RECORDED.**  
+**G3: IN PROGRESS / NOT CLOSED.**  
+**P-08–P-09: ASSESSED; MATERIAL IMPLEMENTATION GAPS REMAIN.**  
+**P-01–P-09: ALL NINE FAMILIES HAVE NOW BEEN ASSESSED; FORMAL COVERAGE/DEPENDENCY REVIEW REMAINS.**
+
+**Next permitted round:** Round 5 — review completeness across P-01–P-09, reconcile shared-system dependencies and ownership, check evidence/decision/blocker registers, and decide whether the G3 closure criteria can be met. This is an audit review only; it does not authorize implementation or closure by assumption.
+
+**Change boundary:** Documentation-only update. No application source, database, schema, assets, tests, CI, builds, APKs, or device operations were changed or executed.
