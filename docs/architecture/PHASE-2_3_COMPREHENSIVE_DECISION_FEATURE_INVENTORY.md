@@ -3651,3 +3651,18 @@ Detailed audit: [ROUND-40_DOCUMENT_CORE_PERSISTENCE_G3_EVIDENCE_RECONCILIATION.m
 - No new IDs, level allocation, schema/API freeze, implementation/test execution, merge, APK distribution or phase transition.
 
 **R0 91% | R1 99% | R2 99% | Overall 85% — IN PROGRESS.**
+
+
+## 13.57 R0/R1/R2 — Shared-system source pins and handoff chronology reconciliation; batch 41 (2026-12-03)
+
+Detailed audit: [ROUND-41_SHARED_SYSTEMS_AND_HANDOFF_CHRONOLOGY_RECONCILIATION.md](audits/ROUND-41_SHARED_SYSTEMS_AND_HANDOFF_CHRONOLOGY_RECONCILIATION.md).
+
+- Re-fetched and verified **14/14 exact source pins**: SRC-NEW-091…103 (excluding 104–108) and SRC-NEW-109. All returned blob SHAs match the canonical source ledger.
+- Found three stale statements in SRC-NEW-103 (Project Handoff): build PR #2 is described as merged although live GitHub reports OPEN / DRAFT / UNMERGED; P1–P8 are described as all open although the later coordinate decision record settles P1, P2 and P3; and Phase 2.5 is still described as a required exit gate although it has been abolished.
+- Confirmed P1 = top-left/+X-right/+Y-down; P2 = PDF points for explicitly versioned new schema while v1 is frozen; P3 = mandatory non-destructive preservation/no automatic migration. P4 remains open, P5 deferred, P6/P7 open, and P8 blocked pending independent PDF renderer and print evidence.
+- SRC-NEW-098 remains useful for historical four-system work-package definitions; its synchronization addendum points to the five-system crosswalk and does not rewrite historical sections. Current architecture remains seven engines plus five shared systems.
+- SRC-NEW-101's early PDF & Print 3/5 and 4/5 progress snapshots are superseded by its later CS-04 Round 5 closure and final five-system reconciliation. All five bounded audits are closed for audit/planning purposes only; technical/production dispositions remain open as detailed in Round 41.
+- Preserved the distinction between PDF Import research proposals, Geometry owner-approved functional scope, authored test specifications, technology candidates, G2 architecture closure and production/technical acceptance.
+- No new INV/SRC IDs, level allocation, schema/API freeze, implementation/test execution, merge, APK distribution or phase transition.
+
+**R0 91% | R1 99% | R2 99% | Overall 85% — IN PROGRESS.**
