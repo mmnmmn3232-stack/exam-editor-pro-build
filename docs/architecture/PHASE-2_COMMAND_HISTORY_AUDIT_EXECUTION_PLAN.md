@@ -3362,3 +3362,26 @@ Read-only extraction of workflow job logs for run #921 (run ID `46659097612`), j
 **Testing clarification:** The next CI run, once explicitly authorized and the analyzer issue is correctly resolved, should first establish a clean baseline: Analyze → existing Flutter test suite → APK build. That baseline does not prove G3. G3 verification requires dedicated tests for (a) Operation/Candidate identity and Core receipt binding; (b) commit linearization and indeterminate-commit reconciliation; (c) atomic creation and independent recovery of both delivery obligations with durable dedup/ack/cursor ordering; (d) AssetId/byte integrity, reference reachability, cross-store crash recovery; and (e) E1–E7 inverse/replay plus compound all-or-nothing and cursor stability. These are required future tests, not tests currently present or executed.
 
 G3 blockers remain OPEN; G3 remains PARTIAL / IN PROGRESS — NOT MET.
+
+---
+
+## G3 audit closure — owner-approved classification
+
+**Decision:** G3 is **CLOSED for Phase 2 audit**. This closure is limited to audit completeness and does not assert implementation, test, CI, or production readiness. The five former blockers remain traceable as implementation contracts; their absence from production code or technical evidence is not an audit blocker under the approved audit rule.
+
+| Original ID | Required contract / deliverable | Contract owner(s) | Required by | Future acceptance evidence |
+|---|---|---|---|---|
+| BLK-CH-G3-01 | Deterministic commit-outcome lookup and reconciliation; authoritative Operation ID lookup, committed/not-committed proof, timeout/interruption recovery, and safe retry boundary. | Persistence, with Document Core and Command & History | Before the production save/commit path is enabled (L1 contract; implementation in its assigned execution level). | Tests prove recovery for committed, not-committed, and indeterminate outcomes without duplicate effects. |
+| BLK-CH-G3-02 | Durable coordination of document commit and History publication, including outbox/journal, deduplication, restart recovery, and publication failure handling. | Command & History + Persistence | Before production Undo/Redo and History publication are enabled. | Tests cover commit-success/publication-failure, replay, deduplication, and restart recovery. |
+| BLK-CH-G3-03 | Exact immutable candidate-to-receipt binding, including snapshot/fingerprint/revision representation and commit-time validation by Core. | Document Core + Persistence, with Command & History/producer integration | Before Command & History is connected to document admission and commit. | Tests reject stale or mismatched candidates and prove receipt identity matches the admitted candidate and base revision. |
+| BLK-CH-G3-04 | E6 asset lifecycle and compound-operation side-effect contract: stage/promote/compensate, plus defined partial outcomes for compound Undo/Redo. | E6 + Persistence + affected engines + Command & History | Before enabling the affected asset or compound operations in each engine. | Tests cover success, failure, compensation, partial completion, Undo, and Redo outcomes. |
+| BLK-CH-G3-05 | Identity and idempotency policy for retry, rebase, revision conflict, and duplicate suppression; preserve the approved identity rules. | Command & History + Document Core + Persistence | Before enabling retry/rebase/concurrency paths. | Tests prove no blind retry, duplicate suppression, fresh identities when candidate/base changes, and correct conflict handling. |
+
+**Dependency bundles retained:** Bundle A = G3-01/G3-03/G3-05; Bundle B = G3-02; Bundle C = G3-04. These are coordination groupings, not new scope or new design decisions.
+
+**Audit closure criteria recorded:** (1) required contract stated, (2) owner assigned, (3) dependencies identified, (4) latest required implementation point stated, and (5) future acceptance evidence defined. The technical evidence is deferred to implementation/verification; it is not required to close this audit.
+
+**Explicit non-claims:** No production implementation, code change, test run, CI pass, APK, or technical proof is claimed by this closure. Prior approved decisions and original blocker IDs remain intact.
+
+**Status:** `G3 — AUDIT CLOSED / IMPLEMENTATION CONTRACTS DEFERRED`.
+
