@@ -2708,3 +2708,68 @@ These are source-path evidence for INV-NEW-112/044 only. They do not establish s
 `██████████████░░░░░░░` 70%
 
 Progress measures source coverage and reconciliation only; it does not represent implementation completion, technical closure, level completion, Phase 2 closure or Issue #22 handset acceptance.
+
+
+## 13.41 R0/R1/R2 — README product decisions, dependency baseline, fonts and template/logo asset provenance, batch 25 (2026-12-02)
+
+### Newly verified root/configuration and asset source references
+
+| Source ID | Repository / ref | File or asset | Blob SHA | Authority / finding |
+|---|---|---|---|---|
+| SRC-OLD-060 | Legacy / main | `pubspec.yaml` | `7e839baf2536f905bdb1296ec49e1943a3a81ea9` | Legacy dependency and asset-registration baseline |
+| SRC-NEW-105 | Build / phase-2-engine-map | `pubspec.yaml` | `90cd5149b94b31d270a7475d94f574b289de20b6` | Current dependency/asset-registration baseline; package presence is not a future architecture approval |
+| SRC-NEW-106 | Build / phase-2-engine-map | `FONT-INVENTORY.md` | `a81727fc1c0c0fbeb834708e10b6abf2986efa32` | Inventory of twelve legacy TTF files extracted from the decompiled APK; font source/licensing not cleared |
+| SRC-OLD-061 | Legacy / main | `assets/images/official_exam_template_v2.png` | `73a1d5f8c1b2e9c47a0d6f34c8e9b2a1` | Template artifact used by the legacy repository |
+| SRC-NEW-107 | Build / phase-2-engine-map | `assets/images/official_exam_template_v2.png` | `73a1d5f8c1b2e9c47a0d6f34c8e9b2a1` | Same exact template blob as legacy; no binary template change between the two inspected refs |
+| SRC-OLD-062 | Legacy / main | `assets/images/school_logoV2.jpg` | `c4808c4a1e1d6f2b9b0c7c84c1b5a7e0` | Legacy default-logo asset; distinct path/blob |
+| SRC-NEW-108 | Build / phase-2-engine-map | `assets/images/school_logo.jpg` | `522ee3c47e6e5bbf8d45d8a3f9f5d44b` | Current default-logo asset; distinct path/blob; visual/semantic equivalence to legacy logo not established |
+| SRC-OLD-063 | Legacy / main | `README.md` | `3c9b64acf3e9953e4d0fa7ec5a02790e48c4e514` | Legacy product/feature/roadmap description; proposals and statements remain subordinate to later owner decisions |
+| SRC-NEW-109 | Build / phase-2-engine-map | `README.md` | `9353d1fd641955bbbd13bd4d2c1126127bdafd69` | Includes an owner-approved product-decision section dated 2026-11-30; source for question-kind catalogue, authoring model and template/branding direction |
+
+### New canonical README/product and asset records
+
+| Inventory ID | Canonical item | Approval / phase classification | Domain candidate | Source and reconciliation |
+|---|---|---|---|---|
+| INV-NEW-146 | The question library is open-ended and data-driven, with four equal entry paths and a broad seed catalogue of school question forms; type availability is not hard-locked to a single subject or grade | OWNER-APPROVED PRODUCT DIRECTION 2026-11-30; detailed type schema/print acceptance remain open | E7, E2/E3/E4/E5, curriculum context | SRC-NEW-109; INV-NEW-018/019/027/092. Seed forms include single/multiple choice, true/false, correct/incorrect, word/term/image selection, fill-in-the-blank, tables, sequences/steps, diagrams, matching, classification/grouping/ordering, odd-one-out, essay, language, calculation, equations/inequalities/proofs, measurement/unit conversion/formula application, graphs, image labeling, maps/timelines and historical/analytical questions. This is an extensible seed catalogue, not an exhaustive closed list or authorization for every type in every grade/subject. Every type must use the typed E7 model and applicable specialist engine only where needed; ordinary text authoring must remain possible. |
+| INV-NEW-147 | School identity fields, school-template presets, top-logo replacement and watermark controls are independently configurable within the protected official template; branding changes must not alter page geometry or protected handwriting fields | OWNER-APPROVED PRODUCT DIRECTION 2026-11-30; template geometry remains protected | E1, E2, Document Core, E6, Page Flow, PDF & Print | SRC-NEW-109/059/107/108; INV-OLD-049…061/147/148; INV-NEW-096/098/132/133. School name, year/term, logo and watermark are content/configuration values, not permission to redraw/reposition the official template. The top logo and watermark are independent controls; the default school identity and asset content still require exact visual/provenance confirmation. Any saved school preset must preserve the fixed template, reserved writing areas, 9×3 grid and owner-approved text/mark rules. |
+| INV-NEW-148 | The official template PNG is byte-identical across legacy and build repositories, but the default logo path/blob changed; the change is not an approved template/logo amendment until asset identity is verified | VERIFIED REPOSITORY DELTA; PRODUCT ACCEPTANCE OPEN | E6 Assets, protected template, PDF & Print | SRC-OLD-061/SRC-NEW-107 confirm identical template SHA; SRC-OLD-062/SRC-NEW-108 confirm different logo filenames and blob SHAs. The old pubspec references `school_logoV2.jpg`; the build pubspec references `school_logo.jpg`. The repository metadata proves a binary/path change, not whether the two images depict the same official emblem or whether the new default was owner-approved. Do not infer visual equivalence or silently overwrite the logo. |
+| INV-NEW-149 | Existing dependency declarations are a snapshot of current implementation, not technology approval for future engine architecture | VERIFIED IMPLEMENTATION BASELINE; FUTURE ADOPTION NOT APPROVED BY PRESENCE ALONE | E2/E3/E4/E5, PDF & Print, Android host | SRC-OLD-060/SRC-NEW-105; INV-NEW-139/140/141/142. Current pubspec includes `pdf`, `pdfx`, `syncfusion_flutter_pdf`, `printing`, `flutter_math_fork`, `file_picker`, `image_picker`, `xml` and other runtime packages. Syncfusion PDF 35.1.46 and flutter_math_fork 0.7.4 are existing dependencies/incumbent baselines; their presence does not approve them as the final PDF renderer, math renderer, chemistry renderer or semantic source of truth. No WebView dependency is present in the inspected pubspec. The old/new pubspecs share the same principal dependency versions; the material declared asset difference is the school-logo path. |
+| INV-NEW-150 | Offline-first authoring and the commercial License Center are separate boundaries: core editing/save/restore must not depend on network; the free public pilot has no activation/subscription requirement; later Base is one-time/permanent and Pro is optional monthly/annual through the separate License Center | OWNER-APPROVED PRODUCT MODEL; operational entitlement/API settings and paid launch remain gated | App core, License Center, Release Control | SRC-NEW-109/057/056; INV-NEW-070/100/134. README wording "no server/no subscription" must be read as no mandatory server/subscription for core editing and the free public pilot, not as a permanent ban on the separate License Center. ADR-001 explicitly requires connectivity for initial license activation/redemption, local signed-certificate verification after activation, a proposed (not final) 30-day offline grace, permanent Base, optional monthly/annual Pro, and readiness-gated paid launch. No payment gateway, ad SDK, paid hosting, billing method or automatic upgrade is approved. |
+
+### README and repository-delta conflict reconciliation
+
+1. **README authority:** the 2026-11-30 owner-approved product decisions in the build README are current product direction where they do not conflict with the controlling v1.2 requirements and later owner decisions. The legacy README's unapproved roadmap/proposal text is historical.
+2. **Question-kind catalogue:** the README seed list expands the open-ended Question Library; it does not replace E7's typed schema, create an exhaustive closed catalogue, or approve all question types for every curriculum track.
+3. **Template personalization:** editable school metadata/logo/watermark and reusable presets are bounded by the immutable measured template. They cannot change geometry, the fixed grade grid, handwriting spaces or exact owner-approved wording without a controlled amendment.
+4. **Logo provenance:** the official template image is identical in both repositories, but the logo asset is not. The content difference has not been visually established in this source audit; the filename/blob change alone is not approval to replace the default.
+5. **Fonts:** all twelve legacy TTF assets are present in both repositories with matching file identities; the current pubspec registers only `nasa_soft160.ttf` under the Noto Kufi Arabic font family. The remaining font files are not automatically approved for redistribution or PDF embedding. License, source, naming and output-metric review remain open.
+6. **Offline versus licensing:** the core authoring workflow remains offline-capable; the separate License Center uses server-backed activation/entitlements. The free public pilot requires no activation code/subscription; after readiness, Base is permanent and Pro optional. This resolves the ambiguous README wording without removing either approved decision.
+7. **Dependency presence:** Syncfusion and flutter_math_fork are current implementation dependencies, not final architecture selections. Their use in existing code does not override the native-first/corpus-based technology gates or the independent semantic PDF target.
+
+### Batch 25 reconciliation findings
+
+- Added the new owner-approved README question-kind catalogue and template/branding direction as INV-NEW-146/147.
+- Confirmed the official template PNG is identical across repositories, but the default-logo asset changed in path and blob; recorded this as an unresolved provenance/acceptance delta in INV-NEW-148.
+- Added the current dependency/font baseline and separated installed packages from future technology approval.
+- Clarified the offline-first core versus server-backed License Center and free-pilot versus later Base/Pro model in INV-NEW-150.
+- Preserved the 12-font license/embedding gap and avoided copying owner personal contact details from the README into the inventory.
+
+### Progress after batch 25
+
+- New/legacy README, both pubspecs, font inventory, template PNG and default-logo asset provenance reviewed.
+- Question-type catalogue, template personalization, dependency baseline and licensing/offline boundary cross-mapped.
+- Remaining source audit: complete repository file/path census for all relevant directories and branches, inspect the final unresolved system/source artifacts, refresh live Issue/PR/CI evidence, then run final semantic duplicate/supersession/omission audit.
+
+**R1 progress: 98% — IN PROGRESS.**  
+`███████████████████░` 98%
+
+**R2 progress: 97% — IN PROGRESS.**  
+`███████████████████░` 97%
+
+**R0 progress: 70% — IN PROGRESS.**  
+`██████████████░░░░░░` 70%
+
+**Overall inventory progress: 70% — IN PROGRESS.**  
+`██████████████░░░░░░░` 70%
+
+Progress measures source coverage and reconciliation only; it does not represent implementation completion, technical closure, level completion, Phase 2 closure or Issue #22 handset acceptance.
