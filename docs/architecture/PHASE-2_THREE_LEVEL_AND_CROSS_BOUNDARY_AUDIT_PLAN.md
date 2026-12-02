@@ -34,7 +34,7 @@ The plan's mandatory entry condition is completion of the bounded audits for Pag
 | R2 | Vertical L1/L2/L3 placement audit | COMPLETE — PASS WITH TRACEABILITY RESERVATIONS | Domain-qualified allocation matrix covers all 12 owners; no confirmed misplacement requiring a level move. E7 cross-document Method D ratification remains a project-level carry-forward. |
 | R3 | Horizontal ownership and authority audit | COMPLETE — PASS WITH DOCUMENTED BOUNDARIES | R3A–R3C plus owner-approved R3D completed; E5/E7 misattribution corrected; Persistence/Command & History/Document Core responsibilities for the backup container and workflow are assigned, with E6 asset authority preserved. Remaining interface and proof obligations carry into R4/R5; no contract or implementation was created. |
 | R4 | Cross-system / cross-engine edges, dependency direction and cycle audit | COMPLETE — PASS WITH NAMED INTERFACE / EVIDENCE CARRY-FORWARDS | R4A–R4C complete. Primary lifecycle and all CORE/CH/PERS/PF/OUT edge families reviewed; apparent cycles classified; historical edge statements reconciled against controlling decisions. No ownerless critical dependency or confirmed conceptual authority cycle remains. Conditional routes and technical interfaces/evidence remain assigned to named owners. |
-| R5 | Gaps, conflicts, omissions, leakage and deferred L3 evidence audit | IN PROGRESS | R5A complete: cross-owner gap/omission baseline assembled from the controlling parent register, owner-specific statuses, Method D/phase mapping and R4 edge carry-forwards. No new ownerless critical dependency found. R5B will adjudicate level leakage and L3 evidence-state distinctions item by item. |
+| R5 | Gaps, conflicts, omissions, leakage and deferred L3 evidence audit | COMPLETE — PASS WITH NAMED GATES / DEFERRED OBLIGATIONS | R5A–R5D complete. All identified gaps, conflicts, omissions, level-taxonomy distinctions and L3 proof obligations are classified with accountable owners, severity and prerequisite/later gates. No ownerless critical dependency or confirmed level misplacement remains. |
 | R6 | Parallelization, prerequisites and level-transition gates | NOT STARTED | — |
 | R7 | Consolidated matrices, success-condition verification and final adjudication | NOT STARTED | — |
 
@@ -1173,3 +1173,57 @@ The audit explicitly rejects these invalid equivalences:
 | EVID-L3-05 | Page Flow and PDF & Print L3 are not assessable because their required measurable criteria/integration and evidence are not established. | NOT ASSESSABLE preserved. |
 
 **R5C result:** no L3 scope is promoted to complete by documentation alone. The evidence-state distinctions are explicit and traceable. R5D will classify severity, prerequisite gates and exact pre-implementation owner decisions, then adjudicate R5 closure.
+
+
+## 30. R5D — Gap severity, pre-implementation decisions and gate classification (2026-12-02)
+
+**Disposition: COMPLETE — R5 GAP / CONFLICT / OMISSION AUDIT CLOSED WITH NAMED GATES.** This pass consolidates R5A–R5C and the controlling carry-forward register CF-01…CF-12. Severity is assigned by architectural impact and prerequisite position, not by whether an implementation task is convenient to start.
+
+### 30.1 Severity and prerequisite matrix
+
+| Gate ID | Severity | Decision / prerequisite | Accountable owner(s) | Must be satisfied before | Current state |
+|---|---|---|---|---|---|
+| GATE-01 | CRITICAL — canonical authority | Document Core candidate admission, identity/reference closure, immutable candidate and admission evidence | Document Core; E1–E7 supply domain declarations; Project Owner acceptance | Any integrated canonical mutation path or durable acceptance | Core L1/L2 NOT MET; L3 NOT ASSESSABLE; C-L2-A…E OPEN |
+| GATE-02 | CRITICAL — durable integrity | Persistence exact admitted-candidate binding, revision/CAS, atomic commit, read-back and indeterminate recovery | Persistence + Document Core; Command & History coordinates operation | Any production durable canonical commit | Production conformance NOT ESTABLISHED; executed acceptance evidence NOT PROVIDED/NOT RUN |
+| GATE-03 | CRITICAL — operation lifecycle | Command & History operation lifecycle, History publication/recovery, engine inverse/replay declarations and compound operation handling | Command & History + E1–E7; Core/Persistence/E6 at their boundaries | Integrated mutations and Undo/Redo; only after Core technical closure and separate authorization | PHASE HOLD; IG-01…IG-08 OPEN; latest recorded engine declarations 0/7 |
+| GATE-04 | HIGH — backup/restore integration | Outer container/asset-manifest representation, snapshot consistency, staged restore, promotion/compensation and exact Core/Persistence boundary | Persistence + E6 + Core + Command & History | Backup/Restore implementation and acceptance | Owner allocation approved in R3D; interface and technical recovery remain open |
+| GATE-05 | HIGH — pagination integration | Typed measurement/break inputs, revision binding, overflow/fragment rules and conditional asset resource route | Page Flow + E1/E2/E3/E4/E5/E6/E7 as applicable | Integrated Page Flow implementation/acceptance | PF-CF-01…09 OPEN; PF-E6 conditional/provisional; L2 NOT MET |
+| GATE-06 | HIGH — multi-page question behavior | Legal question/part split, continuation, minimum fragment and semantic identity mapping | E7 + Page Flow; Core for accepted graph | Multi-page question fragmentation and teacher-facing acceptance | REQ-Q-005 PROPOSED; split/continuation policy unresolved |
+| GATE-07 | HIGH — output integration | One stable Core-accepted snapshot, matching Page Flow/engine projections, E6 resource resolution and artifact/print lifecycle | PDF & Print + Core + Page Flow + E1–E7 + E6 + platform adapters | Integrated PDF/Print output acceptance | NOT READY / NOT ACCEPTED; L2 NOT MET; L3 NOT ASSESSABLE |
+| GATE-08 | OWNER POLICY — scoped prerequisite | Whole-document retention/purge policy; do not infer from E6's 30-day asset trash policy | Project Owner; Persistence/E6 advise within their scopes | Any whole-document retention/purge implementation | UNDEFINED |
+| GATE-09 | PROJECT CONSISTENCY — final planning gate | Formal cross-document Method D consistency ratification and traceability reconciliation | Project Owner; preserve prior engine approvals | Final unified level matrix and final Phase 2 implementation plan | Framework accepted for E1–E7; formal cross-document consistency ratification pending |
+| GATE-10 | LATER ACCEPTANCE — L3 proof | Executed tests, CI, device/output, recovery, performance and owner-acceptance evidence appropriate to each owner | Each system/engine owner; Project Owner acceptance where required | L3/production acceptance, not merely the start of architecture/specification work | NOT ESTABLISHED / NOT ASSESSABLE by owner-specific status; no blanket L3 pass |
+
+### 30.2 Pre-implementation decisions versus later proof
+
+**Must be resolved in architecture/specification before the affected implementation lane is authorized:**
+- Core admission and exact candidate boundary.
+- Persistence commit/reconciliation and the outer container/asset-manifest interface.
+- Command & History coordination and its prerequisite/hold.
+- Page Flow measurement/fragmentation policies, including conditional edges.
+- E7 question split/continuation semantics before multi-page question implementation.
+- PDF & Print stable snapshot and matching projection/resource rules.
+- Whole-document retention/purge policy before implementing that policy.
+- Final Method D cross-document consistency ratification before final unified level allocation is signed off.
+
+**Must remain later L3/production proof and must not be falsely pulled into specification closure:**
+- Executed integration and failure-injection evidence.
+- CI results tied to the actual implementation revision.
+- Android/device/provider evidence.
+- Independently inspected PDF artifacts and physical-print evidence.
+- Durability, corruption, recovery, performance, resource-limit and scale measurements.
+- Owner acceptance of the required evidence.
+
+The audit does not require every L3 execution test to pass before Phase 2 architecture planning can finish. It requires those proof obligations to be explicitly assigned and gated so they cannot be mistaken for completed work.
+
+### 30.3 R5 final findings
+
+- No confirmed decision/responsibility was found in a wrong L1/L2/L3 level requiring an unauthorized move.
+- Engine Method D, shared-system engineering readiness and Legacy Checkpoint L1/L2 remain separate taxonomies.
+- No approved current L1/L2 capability was found to have been silently deferred to L3.
+- L3 production proof is not complete merely because its requirements, tests or audit records exist.
+- All remaining critical/high/policy/consistency/later-proof gaps have named accountable owners and prerequisite gates.
+- The former Backup/Restore ownerless gap is resolved by R3D; the remaining manifest interface is a named Persistence/E6 obligation.
+- No sixth shared system, eighth engine or ownerless critical dependency is required.
+
+**R5 result: COMPLETE — PASS WITH NAMED GATES / DEFERRED OBLIGATIONS.** R6 may proceed to safe parallelization, prerequisite ordering and level-transition gates. No contract, OER, code, tests, CI, build, migration, production change or technical acceptance is authorized.
