@@ -2010,3 +2010,20 @@ The bounded second pass located and reconciled the controlling references for co
 **Condition 4 remains BLOCKED.** The second pass improves traceability by locating the authoritative sources, but a reference to a contract that is explicitly OPEN/deferred does not satisfy the requirement for a complete enforceable cross-owner contract. No ownership contradiction was found. No requirement is promoted to Present/Verified.
 
 **G6 remains PARTIAL / OPEN — eight conditions PASS, condition 4 BLOCKED.** G4 and G5 remain closed for audit/specification only. Document Core remains OPEN (L1/L2 NOT MET); Command & History remains PHASE HOLD. No implementation, code, schema, API, migration, tests, CI, build, APK, device, PDF or print activity was performed or authorized. Phase 2.5 and Phase 3 remain unauthorized. Detailed evidence, owner assignments and later triggers are recorded in the Command & History execution plan, G6 Round 2.
+
+
+## G6 Round 3 — condition 4 evidence-standard correction (2026-12-02)
+
+**Disposition: CONDITION 4 BLOCKED / NOT PASSED.** This entry corrects the preliminary interpretation that owner-approved G3 Bundles A/B/C plus G3/G5 audit closure were sufficient to pass condition 4. They are not sufficient by themselves: approved policy/design and assignment of future work do not equal complete, traceable cross-owner contracts and invariants.
+
+**What is approved and remains settled:** Bundle A (Core/Persistence candidate, commit and retry policy), Bundle B (independent Request Result and History delivery policy), Bundle C (E6 lifecycle and E1–E7 inverse/replay semantic baseline). These owner decisions are not reopened. G3/G5 audit closures remain valid within their declared scope of audit completeness, ownership, dependencies, implementation triggers and future acceptance evidence.
+
+**What still blocks condition 4:**
+1. **Core ↔ Persistence:** joint enforceable exact-candidate receipt verification/consumption, revision/CAS and authoritative reconciliation contract (DC-PLAN-03 / PERS-PLAN-01).
+2. **Persistence ↔ Command & History:** complete durable obligation, receiver deduplication/acknowledgement, ordered cursor barrier and restart-recovery contract (PERS-PLAN-01/04; CH-PLAN-01/02).
+3. **Persistence ↔ E6 ↔ Command & History:** joint cross-store stage/commit/finalize/compensate/recovery and purge-authority protocol (PERS-PLAN-03; CH-PLAN-03).
+4. **E1–E7 inverse/replay:** engine-specific declarations and traceable inverse/replay invariants remain outstanding. The recorded 0/7 delegate declaration intake does not negate the project-owner approvals; it records the distinct missing engine-specific declarations/evidence.
+
+**Evidence discipline:** G5 Round 3 itself classifies these edges as contract/mechanism/attestation deferred. Acceptance specifications and future test requirements are not executed evidence and do not close the contract/invariant condition. No requirement is promoted to Present or Verified.
+
+**Corrected status:** G6 remains **PARTIAL / OPEN — eight conditions PASS, condition 4 BLOCKED**. Remaining items are explicit future execution/verification gates. No implementation, test authoring/execution, CI, build, APK, device, PDF or print work is authorized. Phase 2.5 and Phase 3 remain unauthorized. This entry supersedes any preliminary conversational statement that condition 4 had passed; it does not change approved owner decisions or G3/G5 audit closure.
