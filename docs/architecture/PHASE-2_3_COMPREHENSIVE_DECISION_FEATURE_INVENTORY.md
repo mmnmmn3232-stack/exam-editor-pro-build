@@ -2464,3 +2464,83 @@ Progress measures source coverage and reconciliation only; it does not represent
 `██████████████░░░░░░░` 70%
 
 Progress measures source coverage and reconciliation only; it does not represent implementation completion, technical closure, level completion, Phase 2 closure or Issue #22 handset acceptance.
+
+
+## 13.38 R0/R2 — Future Compatibility Matrix and consolidated engine-register source reconciliation, batch 22 (2026-12-02)
+
+### Newly verified controlling source references
+
+| Source ID | Repository / ref | File | Blob SHA | Authority and boundary |
+|---|---|---|---|---|
+| SRC-NEW-066 | Build / phase-2-engine-map | `docs/architecture/PHASE-2_FUTURE_COMPATIBILITY_MATRIX_E1-E7.md` | `f1ebf3123fb4b51d9fd27a76b2818775211bbf03` | Initial compatibility matrix; future capabilities, deferred work packages, shared-system dependencies, candidate boundaries and risk register. Status is INITIAL MATRIX AUTHORED — OWNER REVIEW / REQUIREMENT TRACEABILITY AND CONTRACT DETAIL REMAIN OPEN; it does not independently approve new scope or implementation. |
+| SRC-NEW-067 | Build / phase-2-engine-map | `docs/architecture/PHASE-2_ENGINES_AND_SHARED_SYSTEMS_FUNCTIONAL_AUDIT_REGISTER.md` | `fad9d8e21d58418df06087683ca045885ad5de95` | Current consolidated 10,903-line register containing the seven-engine audit in §§1–55 and the five-shared-system audit in §56; controlling owner specifications, approvals, maturity, detailed evidence and current statuses. |
+| SRC-NEW-068 | Build / phase-2-engine-map | `docs/architecture/PHASE-2_SEVEN_ENGINE_FUNCTIONAL_AUDIT_REGISTER.md` | `0d691edac9da4f7ffeaa2c4a5648328582fe5fa9` | Pointer-only file. It explicitly states that it is superseded by SRC-NEW-067 and contains no engine audit content. Do not cite it as the substantive current register. |
+
+### Corrected register-source authority
+
+1. The former path `PHASE-2_SEVEN_ENGINE_FUNCTIONAL_AUDIT_REGISTER.md` is a short pointer/stub, not the current seven-engine register. The substantive current authority is the consolidated `PHASE-2_ENGINES_AND_SHARED_SYSTEMS_FUNCTIONAL_AUDIT_REGISTER.md` (SRC-NEW-067).
+2. Earlier source IDs SRC-NEW-020/021/022 and other "Unified Register" references resolve to the same consolidated blob SHA `fad9d8e21d58418df06087683ca045885ad5de95`; this batch records the canonical path and avoids treating the pointer stub as a second audit.
+3. The Future Compatibility Matrix (SRC-NEW-066) is a planning/traceability layer over approved engine decisions. Its "specified maturity capability", "approved deferred requirement", "approved pre-launch future-readiness requirement", "candidate", "excluded" and "post-launch" labels must remain distinct. It does not convert a candidate into a product commitment.
+4. The matrix explicitly states that Phase 2.5 is cancelled. This aligns with the current four-phase owner decision and supersedes historical Phase 2.5 language in the older ADRs, schedule and roadmap snapshots.
+
+### Future capability crosswalk — all seven engines
+
+| Matrix owner | Capability items present in the source | Existing canonical inventory mapping | Disposition |
+|---|---|---|---|
+| E1 — Page & Canvas | Lasso/freeform selection; element rotation; advanced group transforms; advanced editing/interaction modes; large-scene performance/spatial indexing/cache; multi-page scene presentation | INV-NEW-076/077/078; INV-NEW-011/043/062; SRC-NEW-067 §§4.4–4.5 | MATCH. First five are specified E1 maturity capabilities for later implementation after identity/transform/hit-test/gesture contracts. Multi-page scene is an approved architectural compatibility requirement in Phase 2; production pagination follows the current roadmap and Page Flow gates. |
+| E2 — Text | Independent character/span enlargement; advanced rich formatting/contextual controls; rich clipboard; advanced typography/font management; complex mixed-script editing/long-document optimization | INV-NEW-079/080/081/091/103; SRC-NEW-067 §§5.4/5.5/5.8 | MATCH. Span enlargement remains the approved deferred teacher feature with early Phase 3 timing. Other items are specified E2 maturity capabilities; typography remains license/fallback/PDF-evidence gated. |
+| E3 — Mathematics & Matrix | Additional symbolic domains/advanced algebra; advanced matrix algorithms; CAS replaceability; large-expression/matrix performance and numerical robustness; advanced editor workflows/rendering | INV-NEW-073/082/083/104; SRC-NEW-067 §§6.4–6.8 | MATCH. These are E3 maturity/technology-extension requirements, not permission to select a CAS or add calculus. Calculus remains explicitly deferred; adapter/correctness/performance evidence remains open. |
+| E4 — Geometry | Non-operational 3D architectural foundation; operational 3D geometry; excluded loci/theorem-proof/CAD/projective/non-Euclidean systems | INV-NEW-014/085/086/087/088/105; SRC-NEW-067 §§7.2–7.4 | MATCH. Pre-launch 3D is architecture/schema verification only, with no operational UI/renderer/construction. Operational 3D is post-launch and requires separate approval. Listed advanced domains are excluded from current pre-launch scope. |
+| E5 — Chemistry | Specialized molecular-structure editors; apparatus/experiment drawing; advanced typed quantitative chemistry; secondary-stage curriculum; full chemistry bank and AI generation | INV-NEW-015/063…075/106; SRC-NEW-067 §8.0-K.4 and §8.14.7 | MATCH. These remain L3-A or outside-release-one candidates as individually classified; ordinary textual questions remain authorable. No candidate is an automatic E5 L2/L3 closure requirement or a release-one dependency. |
+| E6 — Assets | Large/high-resolution media and large backups; process-death/disk-full/permission-loss/partial-write recovery; storage/catalog migration and legacy path adapters; integrity/repair/relink/lifecycle concurrency; cloud sync/remote libraries/OCR/AI image/audio-video/new media classes | INV-NEW-046…056/053/054/107/135; SRC-NEW-067 §9.11 | MATCH for specified L3 hardening and migration capabilities; candidate boundary retained separately in INV-NEW-135. Large-scale/recovery/repair work is later maturity, not proof of current production behavior. Cloud/remote/OCR/AI/media-class items are not approved. |
+| E7 — Exam & Question | Additional question kinds/assessment formats; large exams/high image counts/complex mixed content/multi-page regression; cloud question bank; collaboration; analytics/adaptive assessment; AI question generation/OCR authoring; audio/video and dynamic plugin marketplace | INV-NEW-018/019/020/021/027/028/058/061/062/108/135; SRC-NEW-067 §§13–15 | MATCH for the typed extensibility seam and large-document maturity; future question kinds require separate product approval. The listed cloud/collaboration/analytics/adaptive/AI/OCR/audio-video/plugin capabilities remain candidates, not Phase 3 commitments. |
+
+### New canonical inventory item — candidate-only future extension boundary
+
+| Inventory ID | Canonical item | Approval / phase classification | Domain candidate | Source and reconciliation |
+|---|---|---|---|---|
+| INV-NEW-135 | Future E5/E6/E7 and AI/service extensions remain individually gated candidates; none is an automatic release-one, L2, L3-P or Phase 3 commitment | CANDIDATE / NOT APPROVED unless an explicit owner-approved source above states otherwise | E5, E6, E7, AI/service boundary, product architecture | Future Compatibility Matrix §§3.5–3.7 and §6; consolidated register §§8.0-K.4/8.14.7/9.11/15.6–15.7. E5: molecular structures, apparatus/experiment diagrams, advanced typed quantitative chemistry, secondary-stage content and full question-bank/AI generation remain separately governed/outside release one. E6: cloud sync/sharing, remote libraries, OCR/scanning, AI image processing, audio/video and new media classes are L3-A candidates only. E7: cloud question bank, collaboration, analytics/adaptive assessment, AI generation/OCR authoring, audio/video and dynamic plugin marketplace require separate approval. A possible AI assistant (sometimes called E8 in discussion) is outside E1–E7 and is not an eighth engine; provider-independent architecture may be preserved, but no provider/model, pricing, quotas, billing, AI authoring or production feature is approved. Any future candidate must pass product, ownership, privacy/security, data, offline, licensing, acceptance and explicit owner-approval gates. |
+
+### Cross-engine and shared-system matrix crosswalk
+
+| Future compatibility item | Existing inventory mapping | Disposition |
+|---|---|---|
+| Image editing inside a question | INV-NEW-055/091/094 | MATCH; Phase 2 contracts, early Phase 3 implementation after E1/E2/E6/E7 contracts stabilize. |
+| Move/swap/reorder questions | INV-NEW-035/058/060/091 | MATCH; identity/content/marks/assets/order/undo/reflow contracts first, then early Phase 3 implementation. |
+| Character/span enlargement | INV-NEW-080/091 | MATCH; Phase 2 TextBlock/TextRun and RTL/output contracts, early Phase 3 implementation. |
+| Multi-page exams and page/question continuity | INV-NEW-011/043/062/110 | MATCH; Phase 2 compatibility architecture; production implementation at current approved roadmap gate. |
+| Grading fields and multi-page total | INV-NEW-099/123/133 | MATCH; held for first upcoming handset build after explicit owner notice; no early scheduling or implementation. |
+| Yemen multi-track curriculum | INV-NEW-015/027/063/069/070 | MATCH; shared content/reference foundation with track/edition/year metadata, not engine forks. |
+| Future 15-domain school platform | INV-NEW-013/026/028 | MATCH; future architecture compatibility only, no current platform implementation. |
+| Shared-system readiness and non-bypass | INV-NEW-002/006/007/008/009/010/011/012/029/033…045; CF-01…CF-12 | MATCH; five shared systems remain distinct, their technical states and carry-forwards remain as previously recorded. |
+| AI assistant/provider-independent boundary | INV-OLD-079; INV-NEW-026/028/135 | MATCH/REFINEMENT; not an eighth engine; no provider or production capability selected. |
+
+### Batch 22 reconciliation findings
+
+1. Added the missing Future Compatibility Matrix source reference and the canonical consolidated engine/shared-system register path.
+2. Confirmed the old standalone seven-engine register path is a pointer-only file; current engine and shared-system authority is the consolidated register blob.
+3. Cross-mapped every E1–E7 future capability row and every cross-engine deferred package to existing inventory records, creating only one new candidate-boundary record (INV-NEW-135) for future E5/E6/E7/AI candidates that otherwise lacked a single explicit status record.
+4. Preserved the difference between specified L3 maturity capabilities, approved deferred product requirements, non-operational 3D architecture-only scope, post-launch operational 3D, L3-A candidates and explicitly excluded domains.
+5. Confirmed Phase 2.5 cancellation directly in the Future Compatibility Matrix; no old roadmap or ADR reference can reinstate it.
+6. No L1/L2/L3 allocation of the inventory has been performed. Existing ALLOC-* records remain source evidence only.
+
+### Progress after batch 22
+
+- Future Compatibility Matrix source and all seven engine capability sections: cross-mapped.
+- Consolidated engine/shared-system register path and pointer-stub status: verified.
+- Candidate-only E5/E6/E7/AI extension boundary: explicitly recorded in INV-NEW-135.
+- Remaining source audit: inspect the remaining specialist Core/CH/Persistence/Page Flow/PDF/Print/E6 contract and research files for source-specific decisions not already carried into the consolidated register; perform final semantic duplicate/status/supersession checks and revalidate live issue/PR evidence.
+
+**R1 progress: 98% — IN PROGRESS.**  
+`███████████████████░` 98%
+
+**R2 progress: 97% — IN PROGRESS.**  
+`███████████████████░` 97%
+
+**R0 progress: 70% — IN PROGRESS.**  
+`██████████████░░░░░░` 70%
+
+**Overall inventory progress: 70% — IN PROGRESS.**  
+`██████████████░░░░░░░` 70%
+
+Progress measures source coverage and reconciliation only; it does not represent implementation completion, technical closure, level completion, Phase 2 closure or Issue #22 handset acceptance.
