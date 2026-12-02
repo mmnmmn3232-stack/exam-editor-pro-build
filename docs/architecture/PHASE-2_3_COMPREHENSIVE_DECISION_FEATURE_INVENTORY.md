@@ -3679,3 +3679,17 @@ Detailed record: [ROUND-42_HANDOFF_CURRENT_STATE_CORRECTION.md](audits/ROUND-42_
 - No new INV/SRC IDs, level allocation, implementation, schema/API freeze, test execution, merge, APK distribution or phase transition.
 
 **R0 91% | R1 99% | R2 99% | Overall 85% — IN PROGRESS.**
+
+
+## 13.59 R0/R1/R2 — Legacy branch feature source-pin reconciliation; batch 43 (2026-12-03)
+
+Detailed audit: [ROUND-43_LEGACY_BRANCH_FEATURE_SOURCE_PIN_RECONCILIATION.md](audits/ROUND-43_LEGACY_BRANCH_FEATURE_SOURCE_PIN_RECONCILIATION.md).
+
+- Re-fetched and verified **6/6 exact legacy source pins**: SRC-OLD-089…094. All returned blob SHAs match the canonical source ledger.
+- SRC-OLD-089 contains authored Arabic ordinal/continuation and divider-geometry tests; no execution or device acceptance is inferred.
+- SRC-OLD-090/091 confirm branch-local exam-language persistence independent of application locale and authored English-label tests; this is not proof of current-product integration or complete English/PDF parity.
+- SRC-OLD-092 contains experimental fixed-seven page-ordinal arithmetic. It remains branch-only and is superseded for official-template capacity by the owner-approved six-physical-row rule; seven remains only the theoretical Page Flow maximum.
+- SRC-OLD-093/094 contain experimental side-label sizing, logical-fragment grouping and styling. They do not amend the protected official template or approve the experiment's colors.
+- No new INV/SRC IDs, test execution, implementation, level allocation, merge, APK distribution or phase transition.
+
+**R0 91% | R1 99% | R2 99% | Overall 85% — IN PROGRESS.**
