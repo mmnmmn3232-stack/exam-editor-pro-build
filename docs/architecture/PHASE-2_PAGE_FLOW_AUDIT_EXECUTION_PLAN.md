@@ -4,7 +4,7 @@
 > **Repository:** `mmnmmn3232-stack/exam-editor-pro-build`  
 > **Branch:** `phase-2-engine-map`  
 > **System:** CS-03 — Page Flow  
-> **Status:** OPEN — Rounds 1–2 complete; ownership and L1 foundation adjudicated at audit/planning level only  
+> **Status:** OPEN — Rounds 1–3 complete; baseline, ownership/L1 and L2 workflow adjudication recorded at audit/planning level only  
 > **Date opened:** 2026-12-02
 
 ## 1. Purpose and boundary
@@ -189,3 +189,76 @@ For audit purposes, L1 is the minimum safe architectural foundation, not a requi
 No contracts are frozen or issued. No OER is issued. No code, schema, migration, tests, CI, build, APK, runtime/device, PDF or physical-print work is authorized.
 
 **Next:** Round 3 — L2 functional workflows: measurement aggregation, pagination, fragmentation/continuation, overflow, invalidation/stale results, reflow proposal and recovery scenarios.
+
+
+## 8. Round 3 — L2 functional workflow adjudication (2026-12-02)
+
+### 8.1 Source evidence reviewed
+
+Round 3 re-inspected the active-branch source and authored fixtures:
+
+- `lib/features/editor/exam_editor_page.dart`: `_measureQuestionHeight`, `_buildQuestionSegments`, `_logicalQuestions`, question edit/reflow path, and PDF capture path.
+- `lib/features/editor/question_layout.dart`: `QuestionLayout.measureHeight`.
+- `lib/models/exam_document.dart`: `ExamPage`, `ExamElement`, serialization fields.
+- `test/question_layout_test.dart`.
+- `test/exam_document_test.dart`.
+- `PHASE-2_REMAINING_FOUR_SYSTEMS_INDEPENDENT_COMPREHENSIVE_DEFINITION.md`, PF-PLAN-01…04.
+- Shared-system/engine integration edge ledger, §3.4 and §4.
+
+No test command was executed. Test files are treated as authored evidence only.
+
+### 8.2 Direct source observations
+
+1. `QuestionLayout.measureHeight` uses Flutter `TextPainter` with a supplied width, font size, bold/italic style, RTL direction and fixed line-height/vertical padding. This establishes a local text-height measurement helper for questions, not a shared engine measurement protocol.
+2. `_measureQuestionHeight` applies that helper to question body width and separately measures the two side labels, then uses the larger height. The inspected question layout is therefore more than a raw character-count estimate, but remains editor/question-specific.
+3. `_buildQuestionSegments` measures the complete logical question, rejects it if it exceeds the configured single-page question area, and otherwise returns exactly one element with `segmentIndex=0` and `segmentCount=1`. No splitting algorithm or legal-break selection is present in this builder.
+4. The question reflow path reconstructs logical question groups, orders groups from page traversal and vertical position, orders prepared parts by `segmentIndex`, concatenates their text, and rebuilds page element lists. It places whole generated segments across the available pages.
+5. The reflow path has a bounded three-page condition. If the rebuilt flow exceeds that limit, it reports an error and returns before replacing `_pages` or invoking the save at the end of that path. This is a narrow local safeguard, not a general overflow, rollback or recovery protocol.
+6. Reflow is initiated from the question-edit path and calls the editor's local state update and `_save(quiet: true)`. It is not evidenced as an independent Page Flow service or as a Command & History/Core/Persistence coordinated accepted-state lifecycle.
+7. `ExamPage` stores width, height, imported-PDF flag and elements, but the inspected model has no explicit stable Page ID field. `ExamElement` has an element ID and optional question-group/segment metadata. This is a model-level observation; canonical Page identity remains Core-owned and its complete representation must be reconciled separately.
+8. `ExamElement` serializes `questionGroupId`, `segmentIndex` and `segmentCount`. The authored round-trip test constructs two already-prepared fragments and proves those fields/content survive serialization. It does not prove fragment generation, legal split selection, page-flow continuation, or reflow maintenance.
+9. `question_layout_test.dart` contains authored checks for explicit lines, natural wrapping and positive measurements under bold/italic styling. It contains no cross-engine measurement, legal-break, fragmentation, overflow, stale-result, cancellation, or recovery scenario.
+10. The current PDF capture path captures each editor page through a `RepaintBoundary`; the output architecture is separately owned by PDF & Print. For Page Flow, this reinforces the need for a revision-bound layout hand-off and canonical page geometry rather than treating the screen capture as proof of pagination/output parity.
+
+### 8.3 L2 workflow matrix — required behavior versus evidence
+
+| Workflow | Required Page Flow responsibility | Current source evidence | Audit finding / level |
+|---|---|---|---|
+| Measurement aggregation | Collect owner-produced, typed, revision-bound measurements and constraints in common units | Local question text/side-label measurement only | **L2 NOT MET**; shared protocol and E2–E6 adapters absent from evidence |
+| Pagination/page assignment | Assign supported content to pages using canonical capacity, page identity and stable semantic order | Whole-question reflow across editor pages; three-page bound | **Partial specialized behavior**; not general cross-engine pagination |
+| Fragmentation | Select only owner-approved legal breakpoints; produce ordered page fragments mapped to stable semantic IDs | Builder always returns one segment; oversized question rejected | **L2 NOT MET**; operational fragmentation not present in inspected path |
+| Continuation | Preserve semantic identity/order and express continuation across pages without loss/duplication | Fragment metadata exists; prepared-fragment serialization fixture exists | **Not functionally established**; no generated continuation behavior or policy evidence |
+| Overflow / atomic content | Distinguish splittable from atomic content; define deterministic outcomes for no-fit/oversized items | Over-height question rejected; reflow refuses beyond three pages | **Narrow local rejection only**; general policy not established |
+| Invalidation / stale measurements | Bind measurements/layout to source and constraint revisions; invalidate affected results and reject stale asynchronous responses | No shared version-bound measurement/invalidation protocol found in inspected path | **L2 NOT MET** |
+| Reflow proposal / preview | Calculate proposed layout without mutating accepted state | Existing edit path calculates rebuilt lists before replacing local page state; no general preview API evidenced | **Partial local calculation only** |
+| Commit / cancel / undo | Coordinate one logical accepted mutation and reversible cancellation through Command & History/Core/Persistence | Local `setState` followed by direct `_save`; no common coordinated lifecycle evidenced | **L2 NOT MET**; ownership belongs to shared systems, not Page Flow |
+| Failure preservation / recovery | Preserve last accepted layout on failure; diagnose; retry/recompute deterministically against valid revision | Three-page overflow returns before replacing local page list/save in this path | **Narrow safeguard observed**; no general recovery protocol |
+| Output hand-off | Supply deterministic layout/page mapping tied to accepted revision to PDF & Print | No revision-bound Page Flow output contract evidenced; PDF path captures editor widgets | **L2 NOT MET**; PDF renderer remains PDF & Print-owned |
+
+### 8.4 Workflow boundary rulings
+
+1. **Measurement aggregation:** Page Flow receives measurements; E2–E6 remain authoritative for measurement meaning, source version and legal break/atomic constraints. A shared measurement protocol is a prerequisite, not an assumed capability.
+2. **Pagination:** Page Flow may assign semantic content to page slots and compute visual placement. It must consume Core-owned page identity/order and E1-owned page-space geometry; the current absence of an explicit Page ID in the inspected `ExamPage` model is an evidence gap to carry forward, not permission for Page Flow to invent canonical identity.
+3. **Fragmentation:** Page Flow may coordinate fragment boundaries only where the content owner supplies legal break opportunities and E7/Core identity mapping remains intact. It may not split or rewrite domain source on its own.
+4. **Continuation:** continuation is a relationship between visual fragments and one stable semantic source, not a new question or part. Segment metadata is representational evidence only until generation, ordering, continuation and reflow are established.
+5. **Overflow:** the current reject behavior is a valid narrow policy for the inspected single-page question path. It does not settle the general product policy for atomic content, splittable content, no-fit remainder, page limits or user-directed overrides.
+6. **Invalidation:** stale measurement/layout rejection must be revision- and constraint-aware. No claim is made that every measurement requires recomputation; dependency/invalidation granularity remains a later design decision.
+7. **Reflow lifecycle:** Page Flow calculates a proposal and diagnostics. Command & History owns operation semantics and reversibility; Core owns admission; Persistence owns durable commit and recovery. Page Flow must not absorb those responsibilities.
+8. **Recovery:** local early-return preservation is positive evidence for one overflow branch only. It is not proof of transaction rollback, accepted-state preservation across asynchronous failures, restart recovery or undo/redo.
+9. **Output:** Page Flow supplies a stable page/fragment projection for a known accepted revision. PDF & Print owns composition, rendering and output acceptance; viewport capture is not a canonical layout contract.
+
+### 8.5 Round 3 adjudication
+
+- **L1 remains PARTIAL.** Local question measurement and whole-question placement exist, but the canonical page identity/geometry inputs, common units, owner hand-offs and derived-state boundary remain incomplete.
+- **L2 remains NOT MET.** General cross-engine measurement, operational fragmentation/continuation, broad overflow policy, revision-aware invalidation, integrated reflow lifecycle/recovery and output hand-off are not established.
+- **L3 remains NOT ASSESSABLE AS APPROVED SCOPE.** No approved scale/performance budgets, production determinism criteria, diagnostics targets or environment matrix are available.
+- **Positive evidence retained:** text wrapping/style-sensitive measurement; whole-question redistribution; stable question-group/segment serialization fields; prepared-fragment round-trip; local rejection that avoids replacing the page list on the inspected overflow path.
+- **Evidence limitations retained:** source inspection only; authored tests not executed; no runtime/device/PDF/print validation.
+
+### 8.6 Round 3 disposition
+
+**Round 3 complete — L2 functional workflows adjudicated at audit/planning level.** The audit distinguishes the existing specialized question reflow from the missing general Page Flow capability. No existing field or authored fixture is promoted into proof of operational fragmentation.
+
+No contracts are frozen or issued. No OER is issued. No code, schema, migration, tests, CI, build, APK, runtime/device, PDF or physical-print work is authorized.
+
+**Next:** Round 4 — cross-system and engine reconciliation: resolve dependency ownership and prerequisite order across Core, E1–E7, Command & History, Persistence and PDF & Print; adjudicate conditional edges and identify exact carry-forward blockers.
