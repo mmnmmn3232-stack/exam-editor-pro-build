@@ -2526,3 +2526,19 @@ undefined
 | Date | Change | Evidence / source | Resulting status |
 |---|---|---|---|
 | 2026-12-02 | Recorded completion of Document Core's six-round bounded audit-definition/adjudication track as AUDIT CLOSED at planning scope; explicitly preserved its separate technical verdicts and open evidence gates | `PHASE-2_DOCUMENT_CORE_THREE_LEVEL_BOUNDARY_AND_CLOSURE_ADJUDICATION.md` Round 6 / §13; final implementation-definition matrix; branch `phase-2-engine-map` | 3/5 shared-system audits CLOSED at declared scope (Document Core, Command & History, Persistence); Page Flow and PDF & Print NOT OPENED; no technical closure or execution authorization |
+
+
+## 21. CS-03 — Page Flow audit opened (2026-12-02)
+
+**Disposition:** OPEN — bounded functional audit; Round 1 baseline discovery complete. This is audit/planning only and does not change the prior three-system closure count.
+
+- Supporting record: `PHASE-2_PAGE_FLOW_AUDIT_EXECUTION_PLAN.md`, Round 1.
+- Preliminary maturity: L1 PARTIAL; L2 NOT MET; L3 NOT ASSESSABLE AS APPROVED SCOPE. These are baseline positions pending five-round adjudication, not a final closure verdict.
+- Source baseline: question-height measurement and whole-question reflow exist in `lib/features/editor/exam_editor_page.dart`; `_buildQuestionSegments()` returns one segment and rejects over-height questions. The current reflow is editor-coupled and has a three-page cap.
+- Fragment identity fields exist in `ExamElement`, and a document round-trip test preserves a manually constructed two-fragment fixture. This is serialization evidence only, not proof of generated or operational fragmentation.
+- Cross-engine measurement, fragmentation/continuation, overflow, revision-bound reflow, stale-result handling, durable-versus-derived layout state and PDF mapping remain open for audit.
+- Ownership remains separated: Core owns Document/Page identity/order and admission; E1 owns page-space geometry/placement and viewport transforms; E2–E6 retain domain/asset measurement semantics; E7 owns semantic Question/Part/content identity and order; Page Flow owns pagination/reflow/fragments; Command & History owns mutation lifecycle; Persistence owns durable state; PDF & Print owns output.
+- PF-E6 remains conditional/provisional. REQ-Q-005 remains proposed and is not approved by implication.
+- No contracts, OER, code, tests, CI, build, migration, runtime/device, PDF or print work is authorized.
+
+**Five-system audit count:** 3/5 CLOSED at declared audit/planning scope; Page Flow OPEN; PDF & Print NOT OPENED. Audit progress remains **3/5 = 60%** until Page Flow reaches its own audit closure.
