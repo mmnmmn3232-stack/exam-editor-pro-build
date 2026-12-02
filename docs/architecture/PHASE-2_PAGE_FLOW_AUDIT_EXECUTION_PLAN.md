@@ -346,3 +346,6 @@ The reconciled order is a dependency graph with parallel owner work, not a singl
 L1 remains **PARTIAL**; L2 remains **NOT MET**; L3 remains **NOT ASSESSABLE AS APPROVED SCOPE**.
 
 **Next:** Round 5 — evidence adjudication and audit disposition: reconcile all five rounds' evidence grades, blockers, level verdicts, closure criteria and exact carry-forward conditions. Do not infer technical closure from completion of this audit plan.
+
+
+**Round progress:** Page Flow audit **4/5 rounds = 80%**. Five-system audit count remains **3/5 systems closed = 60%**; Page Flow remains OPEN and PDF & Print has not been opened.
