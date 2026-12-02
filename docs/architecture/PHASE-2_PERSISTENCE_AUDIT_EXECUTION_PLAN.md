@@ -670,3 +670,64 @@ The project owner approved this Persistence Audit Execution Plan, version 1.0, o
 On 2026-12-02, the project owner approved the controlling clarification recorded in version 1.1: **the purpose is audit only—to establish what exists and what obligations apply (what we have and what we are responsible for). The audit must not implement, design, or build contracts.** Version 1.1 supersedes version 1.0 for all subsequent audit work.
 
 On 2026-12-02, the project owner added the cross-system sequencing condition in version 1.2: **design, implementation, construction, and contract definition for the shared systems must wait until audits of all five shared systems are complete**—Document Core / Schema, Command & History, Persistence, Export / Print, and Test Infrastructure. Completing those audits is a prerequisite only; it does not itself authorize subsequent work, which still requires explicit project-owner approval. Version 1.2 supersedes version 1.1.
+
+
+### 13.8 Requirements authority and cross-document source binding
+
+**Purpose:** close the G0 source-identification question for the controlling requirements reference and bind the principal adjacent architecture records to exact repository revisions. This remains inventory/provenance work only; no Persistence behavior was analyzed.
+
+#### A. Controlling Requirements Specification v1.2 — recovered exact source
+
+The immutable external pointer was verified against the actual file:
+
+- Historical/read-only repository: `Xhdkxnnd/exam-editor-pro`.
+- Exact commit recorded by the approved Document Core working audit §46: `c19c812240860829660ee26c32b1469bb970260c`.
+- File: `REQUIREMENTS_SPEC_v1.2.md`.
+- Blob SHA verified from the file: `f2111fc2f8999d3a4c9b521140ccbfb56772cc9e`.
+- Exact pinned source URL: https://github.com/Xhdkxnnd/exam-editor-pro/blob/c19c812240860829660ee26c32b1469bb970260c/REQUIREMENTS_SPEC_v1.2.md
+- Controlling sections identified by the approved Core authority record: §2 (status definitions), §4 (REQ-DATA-001…006), §11 (REQ-LEGACY-001…004), §§17–19 (change control and approval/implementation separation), and §20 (version history).
+- Source-control decision: Document Core working audit §46 explicitly records owner approval to retain v1.2 as an immutable external pointer; do not modify the historical repository or copy a duplicate v1.2 file into the active build repository.
+
+The historical repository was accessed only to verify this exact referenced document and its blob identity. It remains historical/read-only and is not an implementation or active project baseline.
+
+#### B. Active build repository copy — earlier snapshot
+
+- Active repository: `mmnmmn3232-stack/exam-editor-pro-build`.
+- Branch: `phase-2-engine-map`.
+- Path: `docs/requirements/REQUIREMENTS_SPEC.md`.
+- File header and version history identify it as v1.1.
+- Blob SHA: `20bf11a6977187366d823523805e35c9335df4b4`.
+- Classification: earlier in-repository snapshot; not the controlling source for current requirement IDs/statuses where v1.2 governs.
+
+No replacement, copy, or modification of either requirements file was made.
+
+#### C. Additional adjacent architecture records — revision-bound inventory
+
+The following existing records were re-read or identified as relevant source material. Their presence is recorded for later authorized gates; this list does not authorize contract design or treat proposals as approved implementation contracts.
+
+| Record | Blob SHA | G0 classification |
+|---|---|---|
+| `docs/architecture/PHASE-2_DOCUMENT_CORE_AUDIT_WORKING.md` | `e309ba8ee047ae024a860b8091a7f246cd6f21b0` | Core working audit; §§45–46 record requirement-source provenance and owner approval |
+| `docs/architecture/PHASE-2_DOCUMENT_CORE_EVIDENCE_TRACEABILITY_REGISTER.md` | `bbca414120ef2619f4761ce73971e8df58bd231f` | Core evidence/traceability companion |
+| `docs/architecture/DOCUMENT_CORE_IMPLEMENTATION_PRECEDENCE_DECISION.md` | `e7ace803971a5e8c309592e691dd0ca148f95a09` | Existing Core precedence decision |
+| `docs/architecture/PHASE-2_DOCUMENT_CORE_ADMISSION_AUTHORITY_DECISION.md` | `dc241c7732998dca1f04369a2f167cb8726c7e01` | Existing Core authority decision |
+| `docs/architecture/PHASE-2_DOCUMENT_CORE_FINAL_IMPLEMENTATION_DEFINITION_MATRIX.md` | `f0e5b129fb36b86831089dc04b04559da2219208` | Existing Core planning/definition record |
+| `docs/architecture/PHASE-2_SEVEN_ENGINE_FUNCTIONAL_AUDIT_REGISTER.md` | `071e9ccfb3ad2b81114afe9800732b6b77568074` | Engine responsibility and audit traceability reference, including E6 |
+| `docs/architecture/PHASE-2_SHARED_SYSTEM_ENGINE_INTEGRATION_EDGE_LEDGER.md` | `3bd1ce13efe80a7c1e213cfd00fb07a0255d8c3e` | Existing cross-system/engine relationship record |
+| `docs/architecture/PHASE-2_ENGINE_MAP_RESEARCH.md` | `fb3a319732b93bed0c8ab76512c3df94273cc46a` | Existing engine-map research record |
+| `docs/architecture/PHASE-2_COMMAND_HISTORY_AUDIT_EXECUTION_PLAN.md` | `55976af98e50a6d728505749c6402eda588c6053` | Adjacent Command & History audit record; not reopened |
+| `docs/architecture/PHASE-2_COMMAND_HISTORY_G4_MUTATION_COVERAGE_MATRIX.md` | `9c3f1f7e7dc033f1f053250bb6b9e2abe21782d7` | Adjacent Command & History evidence matrix; not reopened |
+| `docs/architecture/PHASE-2_FOUR_SHARED_SYSTEMS_FINAL_IMPLEMENTATION_DEFINITION_MATRIX.md` | `8a07cae281b5f74b1951717bd7ba3d11400a37e0` | Existing shared-system planning record; evidence only |
+| `docs/architecture/PHASE-2_REMAINING_FOUR_SYSTEMS_INDEPENDENT_COMPREHENSIVE_DEFINITION.md` | `84c01c8bce60d3f2b6f398129f1c51488f6bd5cc` | Existing shared-system planning record; evidence only |
+| `docs/architecture/PHASE-2_PDF_IMPORT_AND_PRINT_BOUNDARIES_RESEARCH.md` | `6b7a175acd5eb19a9d5059320db1cf4717a50f18` | Adjacent PDF/Print research; Draft status retained |
+| `docs/architecture/PHASE-2_IMPLEMENTATION_SCHEDULE_AND_GATES.md` | `561d3886b851bf27df75300a8cf23fc81b6f763a` | Existing schedule/gate record; not an authorization to execute |
+| `docs/architecture/PHASE-2_ROADMAP_PROGRESS_AUDIT.md` | `4ced018f45c38847d93ed37113900125900c0c1f` | Existing roadmap progress record |
+| `docs/architecture/PROJECT_HANDOFF_AND_CONTINUITY.md` | `863aa836f3918b66721d1bf2d2e9d92455cf5ba2` | Existing handoff/continuity record |
+
+#### D. G0 boundary and remaining inventory work
+
+- The v1.2 source identity and its approved immutable-pointer treatment are now directly verified and revision-bound.
+- The active v1.1 copy is explicitly classified as an earlier snapshot.
+- The adjacent architecture records above are identified by exact blob SHA; their technical contents have not been re-audited as part of this G0 addition.
+- The inventory does not determine whether any requirement is met, whether Persistence behavior conforms, or whether a proposed contract is approved.
+- Remaining G0 work: finish reconciling the complete set of candidate Persistence source/documentation paths against the repository tree and the audit scope; for every candidate either record its exact revision and classification or mark it `Unverified` with the search boundary. Then assess the formal G0 exit criterion. G1 remains unauthorized until a separate G0 closure decision is recorded.
