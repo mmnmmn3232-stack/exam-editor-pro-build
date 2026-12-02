@@ -3618,3 +3618,19 @@ Detailed record: [ROUND-38_LEGACY_TEMPLATE_AND_RECOVERY_SOURCE_PIN_AUDIT.md](aud
 - No new IDs, level allocation or implementation/test authorization.
 
 **R0 91% | R1 99% | R2 99% | Overall 85% — IN PROGRESS.**
+
+
+## 13.55 R0/R1/R2 — Legacy parity evidence, minimum E1 contract and historical phase-gate reconciliation; batch 39 (2026-12-03)
+
+Detailed audit: [ROUND-39_LEGACY_PARITY_E1_AND_HISTORICAL_GATE_RECONCILIATION.md](audits/ROUND-39_LEGACY_PARITY_E1_AND_HISTORICAL_GATE_RECONCILIATION.md).
+
+- Re-fetched and verified **8/8 exact legacy source pins**: SRC-OLD-015/016/025/026/031/032/037/038. All returned blob SHAs match the inventory ledger.
+- Corrected a lookup alias during verification: SRC-OLD-031 exists at `rebuild/feature-parity-audit`, not the shortened `feature/parity-audit`; the exact recorded SHA matches, so no SRC record change is needed.
+- SRC-OLD-031 remains reverse-engineering/parity evidence, not proof of complete old-app behavior or runtime acceptance. Image round-trip/cancel safety, long-question pagination, force-close recovery, PDF/print fidelity and dependent-file cleanup remain explicitly untested or unresolved.
+- Legacy document deletion may leave dependent SharedPreferences and image/file artifacts; treat this as a migration/data-lifecycle risk, not behavior to reproduce blindly.
+- SRC-OLD-032 defines minimum E1 ownership, page-local coordinate invariants, transient camera state, single-element interaction and the E2 integration exit gate. It does not establish full E1 completion; physical Android and exact CI evidence remain separate gates.
+- SRC-OLD-025/026 are requirements/template evidence, not implementation or print-fidelity proof. Later approved v1.2 and owner decisions supersede only the clauses they explicitly replace.
+- SRC-OLD-037/038 are historical closure/schedule sources. The old Q14/Q21 replacement and seven-row grade-grid clauses in SRC-OLD-038 remain superseded by the owner-approved 12-item matrix; do not revive them. Phase 2.5 remains abolished.
+- No new INV/SRC IDs, level allocation, schema/API freeze, implementation/test execution, merge, APK distribution or phase transition.
+
+**R0 91% | R1 99% | R2 99% | Overall 85% — IN PROGRESS.**
