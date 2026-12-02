@@ -203,3 +203,11 @@ The exact PR #22 head `2d8031babb045acb15ce58fdf50975f7f4a4eba8` has no push or 
 **Inventory update commit:** `ddc798f62873cf64a58a532d4bb1d6c51124f0f5`.
 
 The next session must re-fetch the live branch HEAD before any write; no fixed post-round commit is treated as permanent.
+
+
+### Inventory cross-link completion
+
+Added the final source cross-links from the question identity/reorder item, G3 policy/evidence item and PR #22 exceptional-scope item to the new Round 46 source records.
+
+**Final inventory blob SHA:** `5ab01928fe0d9c543cd829d9f6136325b7d5beae`  
+**Inventory update commit:** `7d309f3e84f82370414805191e9ff7a8235d1aa6`.
