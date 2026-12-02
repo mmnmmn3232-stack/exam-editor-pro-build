@@ -2982,3 +2982,64 @@ No numeric threshold or product requirement is invented. Later approval must def
 No contracts, OERs, schemas, implementation, tests, builds, runtime/device validation, PDF generation/inspection, printer dialogs or physical print trials were authorized or performed.
 
 **CS-04 progress: 4/5 rounds = 80%. Five-system audit/planning status remains 4/5 tracks CLOSED = 80%; PDF & Print remains OPEN pending Round 5.**
+
+
+## 31. CS-04 — PDF & Print Round 5: L1/L2/L3 reconciliation and final adjudication (2026-12-02)
+
+**Round status: COMPLETE / 5. Bounded functional audit: CLOSED WITH OPEN TECHNICAL FINDINGS. Technical/system closure: NOT GRANTED.**
+
+### 31.1 Final level verdicts
+
+- **L1 = PARTIAL:** target ownership is documented, but implementation-level authority hand-offs and concrete output boundaries remain unestablished.
+- **L2 = NOT MET:** no revision-bound integrated path carries the exact admitted candidate, committed Persistence revision, Page Flow result, semantic E1–E5/E7 projections and managed E6 resources through robust artifact and print/share lifecycle.
+- **L3 = NOT ASSESSABLE:** no approved measurable acceptance baseline or executed independent output/runtime/platform/printer evidence exists.
+
+Aggregate technical status: **NOT READY / NOT ACCEPTED.** These verdicts are independent and must not be averaged or substituted for one another.
+
+### 31.2 Final boundary map
+
+- **L1:** ownership and authority allocation. PDF & Print owns output composition, page boxes/output mapping, output resources, artifact lifecycle, print hand-off and fidelity acceptance. It consumes upstream authoritative inputs.
+- **L2:** cross-system hand-offs and lifecycle correctness. Core admission, Persistence revision, Page Flow layout/continuation, E1–E5/E7 semantic projections, E6 managed assets, artifact publication, print/share outcomes and failure recovery must form one coherent flow.
+- **L3:** approved measurable acceptance criteria and reproducible evidence. It does not decide upstream ownership or invent contracts.
+
+No leakage is permitted: L1 allocation is not proof of integration; L2 happy path is not proof of quality; absence of L3 evidence is not a measured defect.
+
+### 31.3 Consolidated ownership and carry-forward obligations
+
+| Owner | Required future obligation |
+|---|---|
+| Document Core | Exact admitted immutable candidate and admission receipt |
+| Persistence | Exact committed revision/snapshot and dirty/in-flight reconciliation |
+| Page Flow | Authoritative page assignment, geometry, fragmentation and continuation |
+| E1 | Canonical page-space geometry/placement and units |
+| E2 | Text shaping, RTL/bidi and font requirements/projection |
+| E3 | Typed math/matrix projection |
+| E4 | Canonical geometry/vector projection |
+| E5 | Typed chemistry projection |
+| E6 | Managed asset identity/bytes/metadata, integrity and missing/corrupt handling |
+| E7 | Question/part hierarchy, marks, numbering and semantic order |
+| PDF & Print | Composition, page boxes, renderer/resources, artifact publication, diagnostics, print policy and fidelity acceptance |
+| Command & History | Applicable user-intent/operation lifecycle only; no implied ownership of output composition or document mutation |
+| Editor/UI | Initiate and present; not canonical semantic source or renderer |
+| Platform adapters | Print/share execution and outcome/capability reporting |
+| Product/acceptance authority | Approve output model, supported formats/platforms, measurable quality/resource limits and sign-off baseline |
+
+This is a responsibility map, not an approved contract/OER/schema or execution authorization.
+
+### 31.4 Technical blockers and deferred work
+
+Technical closure remains blocked by L1's partial implementation boundary, L2's missing integrated authoritative hand-offs/lifecycle and L3's absent acceptance baseline/evidence.
+
+Carry-forward work includes future contract/OER/schema design; renderer strategy and semantic adapters; managed asset resolution; atomic artifact lifecycle and recovery; diagnostics/resource limits; test/CI/build/runtime verification; independent PDF and cross-platform inspection; and print trials where required by approved scope. None is marked complete or executed by this audit.
+
+### 31.5 Closure ruling
+
+**The five-round bounded audit is CLOSED.** The current source baseline, limitations, verdicts, owner map and carry-forward obligations are documented. No additional audit-only round is required to state the present finding.
+
+**The PDF & Print system is NOT technically closed, NOT production-ready and NOT accepted.** The audit closure must not be represented as implementation completion, output-quality approval or print certification.
+
+Reopen this audit only if new source evidence changes a finding, a material scope/authority decision changes, or authorized verification evidence requires adjudication. Implementation and verification must proceed only under separate authorization.
+
+No contracts, OERs, schemas, implementation, tests, builds, runtime/device checks, PDF generation/inspection, printer dialogs or physical printing were performed or authorized.
+
+**CS-04 audit progress: 5/5 = 100%. Bounded audit CLOSED; technical/system closure NOT GRANTED.**
