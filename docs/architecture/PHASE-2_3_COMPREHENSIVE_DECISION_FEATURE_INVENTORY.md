@@ -2255,3 +2255,68 @@ Progress measures source coverage and reconciliation only; it does not represent
 `██████████████░░░░░░░` 70%
 
 Progress measures source coverage and reconciliation only; it does not represent implementation completion, technical closure, level completion, Phase 2 closure or Issue #22 handset acceptance.
+
+
+## 13.35 R0/R1/R2 — Adversarial source-authority audit: release control, License Center, and requirements v1.2 (2026-12-02)
+
+### Newly verified primary sources
+
+| Source ID | Repository / ref | File | Blob SHA | Authority and finding |
+|---|---|---|---|---|
+| SRC-OLD-056 | Legacy / main | `docs/architecture/ADR-002-PERMANENT-RELEASE-CONTROL-AND-IN-APP-UPDATES.md` | `7343cb346377b30058b7a37e5d52c7c8098efb28` | Approved permanent release-control/update principle; minimum Remote Release & Update Gate is a Phase 2 hard prerequisite before the first public APK; implementation explicitly pending |
+| SRC-NEW-056 | Build / phase-2-engine-map | Same ADR-002 path | `7343cb346377b30058b7a37e5d52c7c8098efb28` | Byte-identical copy of the legacy ADR-002; contains the same approved release gate and the same stale Phase 2.5/Monetization-Ready wording |
+| SRC-OLD-057 | Legacy / main | `docs/architecture/ADR-001-LICENSE-CENTER-AND-MONETIZATION.md` | `4bf3cd112abe0976d59217ce185380944d2da2f3` | User-approved Trial/Base/Pro and License Center product decisions; older phase placement requires reconciliation |
+| SRC-NEW-057 | Build / phase-2-engine-map | Same ADR-001 path | `29817c84416251667c69089caaf0b9084a70500a` | Updated copy with narrower status/phase wording; still contains obsolete Phase 2.5 and mandatory pre-Phase-3 checkpoint references |
+| SRC-OLD-058 | Legacy / main root | `REQUIREMENTS_SPEC_v1.2.md` | `f2111fc2f8999d3a4c9b521140ccbfb56772cc9e` | Authoritative approved Requirements Specification v1.2; 838 lines; includes explicit approval and controlled-change rules, grade-grid semantics and GH-022 package |
+| SRC-NEW-058 | Build / phase-2-engine-map | `docs/requirements/REQUIREMENTS_SPEC.md` | `20bf11a6977187366d823523805e35c9335df4b4` | Branch-local v1.1 copy; historical, not the controlling approved v1.2 baseline |
+| SRC-NEW-059 | Build / phase-2-engine-map | `docs/requirements/EXAM_TEMPLATE_LAYOUT_REQUIREMENTS.md` | `bc9132ecf46e84b4d7aa4efbd0fcf32caf4a4fad` | Complementary user-confirmed template requirements; explicitly not a measured layout specification or implementation/test report |
+| SRC-NEW-060 | Build / phase-2-engine-map | `docs/architecture/PHASE-2_FINAL_CLOSURE_REVIEW.md` | `920c3f188407ae650f25d08bd9207f04c66d465f` | Historical closure snapshot; its 2026-11-19 baseline/status statements must be reconciled against later 2026-12-02 engine/shared-system registers and roadmap updates |
+| SRC-NEW-061 | Build / phase-2-engine-map | `docs/architecture/PHASE-2_ROADMAP_PROGRESS_AUDIT.md` | `72104d7db78a3a85293ac8401b9063de4c817ab8` | Chronological roadmap with old Phase 2.5 insertion history and later corrections; historical sections are not independently controlling over the current four-phase owner decision |
+| SRC-OLD-059 | Legacy / main | `docs/architecture/PHASE-2_5_SCOPE_AND_EXIT_GATE.md` | `7145ade7cd0d7c22c4ce3590bf0f33d756f108f0` | Historical Phase 2.5 scope/exit artifact; retained for provenance only after the owner abolished Phase 2.5 |
+
+### Corrected release-control crosswalk
+
+| Inventory ID | Corrected disposition | Controlling source and reconciliation |
+|---|---|---|
+| INV-OLD-121 | **MATCH — not a current-source gap** | ADR-002 in both repositories explicitly approves a permanent owner-controlled remote release/update path for every distributable Android release. Its minimum Remote Release & Update Gate is a Phase 2 hard prerequisite before the first public APK. The previous batch 15 "GAP" classification is superseded by this source discovery. |
+| INV-NEW-134 | **NEW CANONICAL CURRENT RECORD — approved release invariant; implementation pending** | No version may be publicly distributed without an owner-controlled HTTPS policy endpoint, remotely managed version/minimum-version and optional/mandatory policy, safe APK download/integrity/package/signature checks, Android installer handoff, offline/failure/recovery behavior, stable package/signing continuity and release tests. The minimum gate belongs in Phase 2; the full License Center/dashboard remains Phase 3 during the free pilot; paid launch is readiness-driven and requires explicit owner authorization. This is a release-control workstream, not an eighth engine and not permission to implement/deploy/bill now. |
+| INV-NEW-100 | **SOURCE ENRICHMENT — no duplicate License Center record created** | ADR-001 in both repositories supports the Trial/Base/Pro entitlement model, device policy, manual payment, dashboard, offline/data protection, security and readiness-driven paid launch. Retain INV-NEW-100 as the canonical product work package; add the ADR sources to its provenance. |
+| INV-OLD-126 | **HISTORICAL CI POLICY SNAPSHOT — not the current release-control requirement** | The old "artifact upload disabled" statement concerns a specific earlier workflow state and is superseded as a current universal claim by the later exact-head PR #2 run/artifact evidence in INV-NEW-124. It does not alter the ADR-002 release gate. |
+
+### Critical supersession and source-authority findings
+
+1. **Phase 2.5 is abolished.** ADR-001, ADR-002, the legacy Phase 2.5 scope/exit file, and historical portions of the roadmap still mention Phase 2.5 and/or a mandatory Monetization-Ready checkpoint after Phase 2. Those phase/checkpoint references are historical and superseded by the current owner-approved four-phase structure. Do not restore Phase 2.5 or insert a separate pre-Phase-3 monetization phase. The underlying approved product decisions remain valid only where they do not conflict with the current roadmap.
+2. **ADR-002's Phase 2 release gate survives the phase correction.** The minimum Remote Release & Update Gate remains a Phase 2 hard prerequisite for the first public APK. The full License Center and dashboard remain Phase 3; no paid activation is permitted before commercial readiness and explicit owner authorization.
+3. **ADR-001 is not an unconditional monetization gate.** Its Trial/Base/Pro model and paid-readiness safeguards remain product direction. Its former phase 2.5 / mandatory Monetization-Ready checkpoint placement is superseded. No licensing implementation, paid hosting, billing, payment processing or dashboard deployment is authorized by the ADR alone.
+4. **Requirements authority discrepancy:** the controlling approved baseline is `REQUIREMENTS_SPEC_v1.2.md` on legacy `main` (SRC-OLD-058). The build branch contains only a `docs/requirements/REQUIREMENTS_SPEC.md` v1.1 copy (SRC-NEW-058), which must not replace or silently downgrade v1.2. The v1.2 file is not present in the inspected build-branch root. Keep the v1.2 source as the authority for requirements/template decisions; a mirrored copy may be considered only through a separately controlled repository update.
+5. **Template companion file is not measurement authority.** SRC-NEW-059 records user-confirmed field roles and visual constraints but explicitly requires measurements from the actual v2 image asset. Do not infer geometry from prose or approximate screenshots.
+6. **Closure-document precedence:** SRC-NEW-060 is a historical closure snapshot, not the current final status authority. Use the current roadmap, current seven-engine register, current shared-system register, and 2026-12-02 three-level/cross-boundary records for present dispositions. Historical CI/branch snapshots must remain commit-scoped.
+7. **No duplicate License Center record:** ADR-001 enriches INV-NEW-100; ADR-002 requires a distinct new INV-NEW-134 because the minimum Phase 2 release-control gate is a separate deliverable from the Phase 3 License Center.
+
+### Batch 19 reconciliation findings
+
+- Corrected the false release-control gap from batch 15 using the primary ADR-002 source present in both repositories.
+- Added INV-NEW-134 for the Phase 2 minimum Remote Release & Update Gate, with explicit separation from the Phase 3 License Center.
+- Added the authoritative v1.2 requirements source and documented the branch-local v1.1 copy discrepancy; no requirements file was overwritten or copied.
+- Marked obsolete Phase 2.5 and mandatory Monetization-Ready checkpoint wording as historical/superseded while preserving non-conflicting product and release-control decisions.
+- Identified the older final-closure review as a historical snapshot rather than the current technical-status authority.
+
+### Progress after batch 19
+
+- Source-authority audit has covered the primary release-control ADR, License Center ADR, controlling v1.2 requirements, branch-local v1.1 copy, template companion requirements, final closure snapshot and chronological Phase 2 roadmap.
+- The previous INV-OLD-121 gap classification is explicitly superseded; its current canonical mapping is INV-NEW-134.
+- Remaining adversarial audit: compare the v1.2 requirement sections against all old requirement IDs and later owner amendments; inspect the current four-phase roadmap/closure checklist and remaining specialist source documents; verify all duplicate, supersession and missing-source candidates; then update the final inventory disposition without allocating levels.
+
+**R1 progress: 98% — IN PROGRESS.**  
+`███████████████████░` 98%
+
+**R2 progress: 97% — IN PROGRESS.**  
+`███████████████████░` 97%
+
+**R0 progress: 70% — IN PROGRESS.**  
+`██████████████░░░░░░` 70%
+
+**Overall inventory progress: 70% — IN PROGRESS.**  
+`██████████████░░░░░░░` 70%
+
+Progress measures source coverage and reconciliation only; it does not represent implementation completion, technical closure, level completion, Phase 2 closure or Issue #22 handset acceptance.
