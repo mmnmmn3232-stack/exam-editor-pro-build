@@ -618,3 +618,13 @@ Key corrections:
 - Engine payloads reach Persistence through Core-admitted candidates; no direct E1/E2/E3/E4/E5/E7 database edge.
 
 No API, schema, direct call path, transaction mechanism or implementation sequence is frozen by this addendum. Existing row statuses remain evidence statuses; this interpretation does not convert target edges into production-verified integrations.
+
+## Five-system reconciliation — Round 3 final map and carry-forward (2026-12-02)
+
+Round 3 completes the bounded three-round reconciliation. The integrated architecture map consolidates all five shared systems and E1–E7, canonical-versus-derived state, canonical mutation/admission/commit/History lifecycle, conditional asset lifecycle, Page Flow and PDF/Print snapshot flow, and import/restore/copy boundaries.
+
+A twelve-item carry-forward register assigns each remaining technical, evidence, acceptance and owner-decision obligation to its accountable owner(s) and prerequisite gate. Document Core remains the hard blocker for the integrated canonical mutation path; Command & History remains PHASE HOLD pending Core technical closure and separate authorization. Independent owner evidence lanes may be prepared without bypassing that blocker.
+
+No ownerless critical dependency or additional architecture element was identified. Existing audit closures and technical dispositions are preserved unchanged. No contract, OER, interface/schema freeze, implementation sequence, code, test, build, migration, runtime or output verification was created or authorized.
+
+**Round 3: COMPLETE — 3/3 = 100%.** Bounded architecture reconciliation CLOSED; all five systems' technical dispositions remain as previously recorded. See §13 of PHASE-2_FIVE_SHARED_SYSTEMS_ARCHITECTURE_RECONCILIATION.md and carry-forward register CF-01…CF-12.
