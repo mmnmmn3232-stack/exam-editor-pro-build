@@ -2,7 +2,7 @@
 
 **Project:** Exam Editor Pro  
 **Branch:** `phase-2-engine-map`  
-**Status:** PLANNING ONLY — ROUND 5 OF 6 COMPLETE  
+**Status:** PLANNING ONLY — SIX-ROUND ADJUDICATION COMPLETE; TECHNICAL CLOSURE OPEN  
 **Authority:** Project owner retains all approval authority.  
 **Scope restriction:** No implementation, contracts, build, tests, evidence requests, or production changes are authorized by this plan.
 
@@ -26,7 +26,7 @@ These are separate states and must never be reported as equivalent.
 | 3 of 6 | Define closure conditions | Criterion-level acceptance and evidence matrix | COMPLETE |
 | 4 of 6 | Register gaps and deferred obligations | Gap, decision, evidence, contract-location, and execution-location registers | COMPLETE |
 | 5 of 6 | Establish no-bypass controls | Mandatory execution gates, dependencies, and stop conditions | COMPLETE |
-| 6 of 6 | Final adjudication | Independent level rulings and owner decision package | NOT STARTED |
+| 6 of 6 | Final adjudication | Independent level rulings and owner decision package | COMPLETE |
 
 Each round must update this same document. A round is complete only after its content is recorded and the repository update is verified. No additional discovery round is planned; a genuinely new issue must be logged as an exception, not silently expanded into the six-round scope.
 
@@ -133,7 +133,7 @@ These boundaries must be mapped to their primary level and owners in Round 2. Th
 | L2 | NOT MET |
 | L3 | NOT ASSESSABLE AS APPROVED SCOPE |
 | C-L2-A…E | OPEN — SCOPE BOUNDARY ONLY |
-| This six-round adjudication plan | ROUND 5 OF 6 COMPLETE |
+| This six-round adjudication plan | COMPLETE — 6 OF 6 ROUNDS |
 
 **No closure claim:** This document does not accept Document Core closure, does not declare any level technically closed, and does not authorize execution.
 
@@ -632,3 +632,78 @@ No contract was created or approved; no OER was issued; no issue, task, deadline
 
 **Round 6 input:** Final independent adjudication of L1/L2/L3, unresolved exceptions and the exact project-owner decision package, preserving all OPEN/NOT MET outcomes unless admissible evidence changes them.
 
+
+
+## 13. Round 6 — Independent level adjudication and project-owner decision package
+
+**Adjudication date:** 2026-12-02  
+**Adjudication basis:** This six-round plan on `phase-2-engine-map`, the Document Core Working Audit, and the Final Implementation-Definition & Dependency Matrix. This is a documentary adjudication of the evidence/status already recorded in those controlling artifacts; it is not a fresh production verification, evidence campaign, or substitute for owner approval.
+
+### 13.1 Independent rulings
+
+| Level | Scope under adjudication | Ruling | Basis and limitation |
+|---|---|---|---|
+| **L1 — Minimum Integrated Foundation** | 14 criteria | **NOT MET** | The controlling audit records production gaps in the canonical envelope, stable identity baseline, common admission boundary, deterministic serialization, version separation, and exact accepted-snapshot hand-off. The implementation-definition matrix records direct persistence paths and no evidenced production single-admission integration. No accepted, executed, revision-bound evidence package is recorded that satisfies all 14 criteria. |
+| **L2 — Complete Foundation and Cross-owner Integration** | 20 criteria | **NOT MET** | L2 depends on complete Core identity/graph integrity and owner-bound integration across E1–E7, E6, Persistence, Command & History, Page Flow, producers and PDF & Print. The controlling matrix records material production gaps and unresolved owner/contract dependencies. C-L2-A…E remain OPEN — SCOPE BOUNDARY ONLY; none is promoted to MET by this planning exercise. |
+| **L3 — Production Maturity and Future Readiness** | 10 proposal-only domains | **NOT ASSESSABLE AS APPROVED SCOPE** | The controlling matrix classifies these domains as conditional/proposal-only. No explicit owner promotion into mandatory scope is recorded. This is neither a pass nor a failure and must not be used to block L1/L2 closure. |
+
+**Aggregate disposition:** Document Core remains **OPEN — NOT CLOSED**. L1 and L2 are NOT MET. L3 is NOT ASSESSABLE AS APPROVED SCOPE. There is no defensible basis in the inspected records to declare ALL LEVELS CLOSED.
+
+### 13.2 Cross-boundary adjudication
+
+| Boundary | Independent disposition | Reason |
+|---|---|---|
+| C-L2-A — Canonical envelope and admission | OPEN | Core's final admission authority is approved as a design principle, but production route convergence and admission evidence are not established. |
+| C-L2-B — Identity and relationship integrity | OPEN | Core and external-owner identity/reference responsibilities are allocated, but complete production graph and lifecycle proof is not recorded. |
+| C-L2-C — Serialization and schema evolution | OPEN | Canonical document representation and version boundaries are defined at planning level; production implementation and owner payload/database migration evidence are not established. |
+| C-L2-D — Legacy compatibility and source preservation | OPEN | Authentic historical-source provenance and complete owner-bound preservation/migration proof are not established. The historical 38-family to 44-criterion mapping remains NOT ESTABLISHED. |
+| C-L2-E — Candidate validation and final acceptance | OPEN | Producer-to-Core-to-Persistence convergence, exact-candidate receipt consumption and complete route-level evidence are not established. |
+
+C-L2-A…E remain scope boundaries and traceability controls, not five additional levels, five new Core-owned implementation packages, or proof of closure.
+
+### 13.3 Consolidated exceptions and unresolved matters
+
+| Exception | Current classification | Consequence for this adjudication | Permitted disposition |
+|---|---|---|---|
+| EX-01 — L1 production proof | NOT EVIDENCED / NOT MET | L1 cannot be closed | Retain NOT MET; evidence belongs to a separately authorized implementation/verification gate |
+| EX-02 — L2 cross-owner and lifecycle proof | NOT EVIDENCED / NOT MET | L2 cannot be closed | Retain NOT MET; preserve owner boundaries and dependencies |
+| EX-03 — L3 scope authority | NOT PROMOTED | L3 cannot be treated as mandatory or passed | Keep proposal-only; promotion requires a separate explicit owner decision |
+| EX-04 — Historical 38-family / 44-criterion crosswalk | NOT ESTABLISHED | Historical traceability limitation remains | Record as bounded exception; do not infer missing requirements or create extra work packages |
+| EX-05 — OER-DC-01…13 | PREPARED — NOT ISSUED | No owner evidence responses are available through these requests | Keep unissued; this round does not authorize issuance |
+| EX-06 — Physical contract/API/schema locations and details | NOT ESTABLISHED / DEFERRED | No physical contract is established or approved by the planning records | Keep in the appropriate later contract-design location; do not create contracts here |
+| EX-07 — Field-level and cross-owner design decisions | OPEN / DEFERRED TO CONTRACT DESIGN | Implementation detail cannot be treated as settled beyond approved logical boundaries | Preserve the existing owner-decision and dependency records; no new decisions inferred |
+| EX-08 — Executed test, CI, device, restore, PDF and print evidence | NOT PERFORMED / NOT EVIDENCED IN THIS AUDIT | No production acceptance can be claimed | Keep as later acceptance obligations where applicable; do not run them in this round |
+
+These exceptions do not justify another Document Core audit round. They are either already bounded planning/contract dependencies or technical proof obligations that belong to separately authorized implementation and acceptance work.
+
+### 13.4 Project-owner decision package
+
+The following is the decision package for the project owner. It separates decisions that can be made now from work that is not authorized by this adjudication.
+
+**Recommended owner determinations:**
+
+1. **Acknowledge completion of the six-round boundary/adjudication plan** as a documentation and planning deliverable only. This does not close Document Core technically.
+2. **Retain the independent level rulings:** L1 = NOT MET; L2 = NOT MET; L3 = NOT ASSESSABLE AS APPROVED SCOPE.
+3. **Retain Document Core = OPEN — NOT CLOSED** and C-L2-A…E = OPEN.
+4. **Retain OER-DC-01…13 = PREPARED — NOT ISSUED.** No request is issued by this plan.
+5. **Do not infer approval** of any proposed requirement, L3 domain, physical schema, API, contract, migration or implementation detail from planning completeness.
+6. **Preserve the phase hold:** Command & History remains on PHASE HOLD; this document does not authorize a phase transition.
+7. **Treat the implementation-definition matrix as the planning hand-off baseline** and stop expanding the Document Core audit absent a material owner decision that changes scope, ownership, dependencies, contracts or acceptance.
+
+**Not requested from the owner in this round:** approval to implement, create contracts, issue OERs, execute tests/builds, inspect runtime/device behavior, migrate data, perform restore, or validate PDF/print output. Those activities remain outside this authorization.
+
+### 13.5 Final six-round disposition
+
+- Round 1 — Level boundaries: COMPLETE.
+- Round 2 — Requirement and owner allocation: COMPLETE.
+- Round 3 — Acceptance and evidence definitions: COMPLETE.
+- Round 4 — Gaps, decisions and deferred-work registers: COMPLETE.
+- Round 5 — No-bypass controls and stop conditions: COMPLETE.
+- Round 6 — Independent adjudication and owner decision package: COMPLETE.
+
+**Planning deliverable:** COMPLETE — 6/6 rounds.  
+**Document Core technical closure:** OPEN — NOT CLOSED.  
+**L1:** NOT MET. **L2:** NOT MET. **L3:** NOT ASSESSABLE AS APPROVED SCOPE.  
+**Execution authorization:** NONE. **OER issuance:** NONE. **Phase transition:** NOT AUTHORIZED.
+
+No contracts, evidence requests, code, tests, builds, migrations, runtime/device checks, backup/restore operations, PDF/print checks, or production changes were created, issued, executed, or authorized in Round 6.
