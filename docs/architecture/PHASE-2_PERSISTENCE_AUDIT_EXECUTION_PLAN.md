@@ -2308,3 +2308,103 @@ Documentation-only update. No application source, database, schema, assets, test
 **Next permitted step:** Complete the P-01–P-04 call-chain and evidence-gap reconciliation, then decide whether Round 2 is assessment-complete and whether its exit criterion is met. Do not advance to the P-05–P-07 round until the formal Round-2 disposition is recorded.
 
 **Change boundary:** Documentation-only audit update. No application source, database, schema, assets, tests, CI, builds, APKs, or device operations were changed or executed.
+
+
+---
+
+## G3 Round 2 — P-01 to P-04 call-chain reconciliation and disposition (2026-12-02)
+
+**Status:** ASSESSMENT COMPLETE — CLOSURE CRITERIA NOT MET.  
+**Code baseline:** `26c8d605cc15e6157d83a03accb048e71d78f4b5`.  
+**Documentation branch:** `phase-2-engine-map`.  
+**Method:** Static inspection of the complete baseline `lib/` Dart inventory, relevant call chains and selected existing test sources; no execution.
+
+### 1. Complete production write-path reconciliation
+
+The baseline Git tree was fetched recursively with `truncated=false`: 142 entries, including all 19 production Dart files under `lib/` and all 20 Dart test files under `test/`.
+
+A source scan across all 19 production Dart files for database write primitives and document-save call sites located:
+
+| Write / route | Observed location | Reconciliation |
+|---|---|---|
+| SQLite document insert | `lib/data/exam_database.dart` `ExamDatabase.save` L47–51 | The only production document-row insert located; raw `ExamDocument` input, replace semantics |
+| SQLite document delete | `lib/data/exam_database.dart` L59–62 | Delete primitive exists; no direct caller found in the 19-file production Dart inventory |
+| New document | `lib/features/exams/exam_home_page.dart` `_create` L34–45 | Direct call to raw `ExamDatabase.save` |
+| Editor save and editor-originated mutations | `lib/features/editor/exam_editor_page.dart` `_save` L97–123 and its callers | One central raw-save call; covers ordinary edits and editor-originated import/reconstruction flows |
+| Legacy Import | `lib/data/legacy_import_service.dart` L31–202, document save L189 | Direct raw-save call for each converted document |
+| Backup Restore | `lib/data/backup_service.dart` L58–110, document save L107 | Direct raw-save call after extracting/repointing assets |
+| PDF / portable-project import | `lib/features/editor/exam_editor_page.dart` `_importPdf` L378–595; embedded project path L220–276 | Not a fifth direct database API: it is an additional producer route through editor state and `_save`; it was missing from the earlier route-level description and is added below |
+
+No other production Dart document-row insert/update/delete primitive or direct `ExamDatabase.save` caller was located in this bounded complete `lib/` scan. This is not a claim about uninspected native/platform code or behavior outside the repository baseline.
+
+### 2. Additional P-01 and P-03 route evidence — PDF import
+
+The editor's PDF import path creates persistent filesystem side effects before its document save:
+
+- `_importPdf` creates app-owned `ImportedPdf/Originals` and `ImportedPdf/PageImages` directories, copies the selected original PDF into `Originals`, and writes rendered page-background PNG files (L378–595).
+- When a PDF contains an embedded editable project, `_restoreEmbeddedProject` writes extracted image/PDF-background assets and an optional logo under an app-owned `RestoredAssets` directory (L220–276). The reconstructed document is then assigned to editor state and passed to `_save`.
+- The generic PDF extraction path similarly writes page images before updating editor state and calling `_save`.
+- The inspected `_importPdf` catch path reports an import error but does not show cleanup of the copied original PDF or page/embedded assets already written before the failure. An early return after unmount also has no visible compensation in the inspected route.
+
+**P-01 impact:** These PDF-derived document candidates are another producer route and must be included in the approved Core admission coverage when this path is assessed against DC-ADM-001. The route currently reaches the same raw editor save path; no Core admission/receipt hand-off was found in the production Dart inventory.
+
+**P-03 impact:** The earlier P-03 assessment was incomplete in describing the observed multi-step asset/document routes. In addition to Backup Restore, PDF import and embedded-project restoration write app-owned assets before the document row is saved. The inspected paths do not evidence a coordinated document/asset commit or compensation for those already-written files when later work or document saving fails. This is a static source observation, not proof that a particular failure occurred at runtime. It does not imply that the individual SQLite insert is non-atomic.
+
+**Legacy Import boundary:** Legacy Import writes the selected legacy database bytes to a temporary file and deletes that temporary file in its `finally` block. It then saves converted documents sequentially. The source therefore evidences per-document direct saves and possible partial progress if a later row fails; the approved sources inspected here do not establish a batch-wide all-or-nothing requirement. Record this behavior without inventing one.
+
+### 3. P-04 caller outcome reconciliation — additional finding
+
+The editor's `_save` method catches save exceptions and does not rethrow them to its caller (L97–123). It displays a save-error snackbar, then returns normally.
+
+Consequently, the two PDF import success paths can report success even when their document save failed:
+
+- Embedded-project restore awaits `_save(quiet: true)` and then displays “تمت استعادة مشروع الامتحان وعناصره من ملف PDF.”
+- Generic PDF import awaits `_save(quiet: true)` and then displays the “تم استيراد جميع الصفحات” success message.
+- Since `_save` absorbs the database exception, these callers cannot distinguish a completed durable save from a failed save through the awaited return. The success message is therefore not reliable evidence of a committed document.
+- When `_save` is already running, a subsequent call sets `_saveQueued` and returns before the queued save completes; the import caller can also proceed to its success message before that queued save has durably completed.
+
+This strengthens P-04 beyond the previously recorded absence of a typed outcome: an observed caller path can publish a success indication without establishing that the corresponding document save completed. This is a source-level control-flow finding, not an assertion that a user necessarily encountered it.
+
+The create route still awaits the raw save without a local catch/reconciliation path. Legacy Import and Backup Restore still return aggregate counts rather than per-document durable outcomes. No Command & History production reconciliation path was located in the complete 19-file production Dart inventory.
+
+### 4. Relevant test-source reconciliation
+
+The complete baseline contains 20 Dart test files. The Persistence-relevant sources inspected for this round include:
+
+| Test source | What its authored assertions cover | What they do not establish |
+|---|---|---|
+| `test/exam_database_test.dart` L30–80 | SQLite save/read-back, close/reopen, same-ID replacement, delete | Core admission, receipt enforcement, CAS, concurrency, failure injection, indeterminate outcome |
+| `test/exam_document_test.dart` L8–79, 82–120, 123–147, 149–171 | Model round-trip, logical-question identity fields, embedded PDF payload and side fields | Durable commit, exact admitted snapshot, transaction/recovery |
+| `test/models/exam_document_test.dart` L7–99 | Model serialization, editable imported content and legacy defaults | Database admission or commit behavior |
+| `test/legacy_document_fixtures_test.dart` L19–104 | Legacy fixture deserialization and repeated serialization round-trips | Legacy import service's multi-record failure behavior or durable commit |
+| `test/exam_pdf_export_integration_test.dart` L12–90 | PDF export, embedded project payload and embedded asset bytes | PDF import cleanup, save failure propagation, cross-store rollback |
+| `test/widget_test.dart` | Editor/template rendering and visible content | Durable save outcomes or persistence failure behavior |
+
+The remaining test files are predominantly engine PoCs and editor/UI-specific sources; their complete names and inventory remain recorded in G0. No relevant source inspected here adds a receipt/CAS/concurrency/indeterminate-commit or asset-compensation proof. No test was executed.
+
+### 5. Final Round-2 assessment
+
+| ID | Final Round-2 source assessment | Evidence conclusion |
+|---|---|---|
+| P-01 | **NOT DEMONSTRATED — MATERIAL GAP** | Create, editor, Legacy Import, Backup Restore and PDF/embedded-project import routes reach raw Persistence save without evidenced Core admission/receipt enforcement |
+| P-02 | **NOT DEMONSTRATED — MATERIAL GAP** | No approved DocumentRevision representation, expected-base-revision comparison or CAS guard appears in the inspected model/schema/write path |
+| P-03 | **PARTIAL — END-TO-END COMMIT NOT DEMONSTRATED** | SQLite row insert exists; Backup Restore and PDF import create assets before document save without evidenced cross-store compensation/reconciliation; no inference that the SQLite statement itself is non-atomic |
+| P-04 | **NOT DEMONSTRATED — MATERIAL GAP** | No typed durable result/revision or indeterminate reconciliation; editor import callers can display success after `_save` swallowed a save failure or returned while a save was queued |
+
+**Approved design clarification:** The owner-approved DAC-DC-001 later resolves the design-level Revision model as Persistence-owned `DocumentRevision=(generationId, sequence)` with atomic expected-base-revision comparison (OPEN-DAC-02 disposition in the proposal). The earlier §9.2 text that described the mechanism as open must be read together with that later owner-approved resolution. Physical schema/API details remain implementation-design matters. This audit does not reopen or replace that decision.
+
+**Round-2 exit review:**
+- All P-01–P-04 producer and caller paths found in the complete production Dart inventory are now accounted for, including PDF/embedded-project import.
+- The relevant existing test-source evidence and its limits are recorded; no tests were run.
+- The approved obligations and design-level authority are distinguished from production evidence.
+- Material gaps and their ownership are explicit: Core admission boundary (P-01); Persistence Revision/CAS (P-02); Persistence/E6 asset coordination and recovery (P-03); Persistence and Command & History outcome/reconciliation boundary (P-04).
+- No implementation fix, new contract, API, schema, or test plan was authored.
+
+**ROUND 2: ASSESSMENT COMPLETE — CLOSURE CRITERIA NOT MET.**  
+**G3: IN PROGRESS / NOT CLOSED.**  
+**P-01–P-04: ASSESSED; MATERIAL IMPLEMENTATION GAPS REMAIN.**  
+**P-05–P-09: NOT ASSESSED IN THIS ROUND.**
+
+**Next permitted round:** Proceed to P-05–P-07 only after recording this disposition; keep the same code baseline and evidence-only boundary.
+
+**Change boundary:** Documentation-only update. No application source, database, schema, assets, tests, CI, builds, APKs, or device operations were changed or executed.
