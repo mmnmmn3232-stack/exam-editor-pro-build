@@ -2027,3 +2027,26 @@ The bounded second pass located and reconciled the controlling references for co
 **Evidence discipline:** G5 Round 3 itself classifies these edges as contract/mechanism/attestation deferred. Acceptance specifications and future test requirements are not executed evidence and do not close the contract/invariant condition. No requirement is promoted to Present or Verified.
 
 **Corrected status:** G6 remains **PARTIAL / OPEN — eight conditions PASS, condition 4 BLOCKED**. Remaining items are explicit future execution/verification gates. No implementation, test authoring/execution, CI, build, APK, device, PDF or print work is authorized. Phase 2.5 and Phase 3 remain unauthorized. This entry supersedes any preliminary conversational statement that condition 4 had passed; it does not change approved owner decisions or G3/G5 audit closure.
+
+
+## G6 Round 4 — condition 4 decomposition and Command & History progress synchronization (2026-12-02)
+
+The Command & History execution plan now records the detailed decomposition and sub-gate findings for G6 condition 4. This register carries the controlling status summary; the execution plan is the detailed evidence ledger.
+
+**Condition 4 decomposition:** 16 sub-gates across four boundaries:
+- **A — Document Core ↔ Persistence:** C4-A1 Core Admission Contract; C4-A2 Admission Receipt Binding; C4-A3 Commit & Revision; C4-A4 Retry & Reconciliation.
+- **B — Persistence ↔ Command & History:** C4-B1 Command Commit Identity; C4-B2 Request Result Delivery; C4-B3 History Publication; C4-B4 Restart Recovery.
+- **C — E6 ↔ Persistence ↔ Command & History:** C4-C1 Asset Staging & Integrity; C4-C2 Commit & Finalization; C4-C3 Compensation & Recovery; C4-C4 Reference & History Retention.
+- **D — E1–E7 ↔ Undo/Redo:** C4-D1 Semantic Inverse; C4-D2 Semantic Replay; C4-D3 Derived State & Dependencies; C4-D4 Compound Atomicity & Cursor.
+
+The eight cross-cutting criteria (authority, identity, atomicity, idempotency, ordering, failure semantics, recovery and evidence traceability) apply across these gates; they are not additional sub-gates.
+
+**Progress and disposition:** 6/16 sub-gates reviewed; 0/16 passed/closed. C4-A1 through C4-A4 have each been reviewed and remain PARTIAL. C4-B1 and C4-B2 have each been reviewed and remain PARTIAL. C4-B3 and C4-B4 have not yet been reviewed. Groups C and D have not yet been reviewed. “Reviewed” is progress only and must not be interpreted as PASS.
+
+**Key findings:** Core's sole admission authority, the receipt-binding policy, Persistence's revision/CAS ownership, the retry/reconciliation state policy, distinct operation/candidate/fingerprint/revision/delivery identities, and Bundle B's independent Request Result and History delivery policy are settled at policy/design level. Enforceable interfaces, commit-boundary receipt/CAS enforcement, authoritative durable operation lookup, durable outbox/inbox and acknowledgement, ordered History publication/cursor barrier, and crash/restart evidence remain incomplete. The inspected save baseline in `lib/data/exam_database.dart` uses `ConflictAlgorithm.replace`; it does not establish the approved commit/revision contract. No implementation or test status is inferred.
+
+**Next bounded audit:** C4-B3 — History Publication. The review must examine durable publication intent, DocumentRevision ordering, receiver-side idempotent acceptance, durable acknowledgement, cursor advancement barrier, gap/duplicate/conflict reconciliation, and strict separation from Request Result Delivery.
+
+**G6 disposition is unchanged:** eight of nine closure conditions PASS; condition 4 BLOCKED; G6 PARTIAL / OPEN. The 16 sub-gates are a detailed audit ledger, not a replacement for the nine-condition closure test. Approved Bundles A/B/C and G3/G4/G5 audit closures are unchanged. No requirement is promoted to Present/Verified.
+
+**Execution boundary:** audit documentation only. No code, schema, API, contract freezing, tests, CI, build, APK, device, PDF or print work was performed or authorized. Command & History remains PHASE HOLD. Phase 2.5 and Phase 3 remain unauthorized. See the Command & History execution plan, G6 Round 4, for the full six-gate evidence record and remaining-gate criteria.
