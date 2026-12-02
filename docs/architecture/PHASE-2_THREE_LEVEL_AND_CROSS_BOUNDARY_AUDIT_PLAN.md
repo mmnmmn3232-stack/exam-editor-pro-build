@@ -480,3 +480,35 @@ The previous concern that E1/E2 remain unapproved is corrected. The actual mater
 
 **R2D result:** reconciliation pass complete; R2 overall remains open pending E7 approval-source check and conversion of all twelve domains into an item-level vertical allocation matrix.
 
+## 17. R2E — E7 Method D approval traceability correction (2026-12-02)
+
+**Disposition: SUBROUND COMPLETE.** The prior-conversation decision record was checked because the current E7 section labels its three-level content a proposal and §55 closes the audit without restating every level boundary.
+
+### 17.1 Recovered owner decision
+
+The project owner accepted the three fixed Method D levels for **every engine, explicitly including E7**, in the 2026-11-29 conversation at approximately 17:24 (user decision: acceptance of the three fixed levels for all engines). The accepted framework is:
+
+- **L1 — Foundation & Architecture**
+- **L2 — Complete Current Capabilities**
+- **L3 — Engineering Maturity & Future Readiness**
+
+The E7 application of that framework was recorded as L1 architecture/models/contracts/interfaces/validation/foundation tests; L2 all required current-release operational functions; L3 engineering maturity, reliability, performance, compatibility, maintainability and future extensibility.
+
+### 17.2 Qualification that remains binding
+
+The recovered decision record also preserves the later/associated qualification that formal project-wide ratification of Method D remains conditional on a final consistency review against the approved roadmap, consolidated audit register and Phase 2 closure criteria. Therefore:
+
+- It is incorrect to say E7 has no owner-approved level framework.
+- It is also incorrect to claim the final cross-document Method D consistency ratification is already complete.
+- E7's §15.6 detailed boundaries substantively map to Method D, but their “proposal” wording and test-specification status must be reconciled in the final traceability matrix; this audit will not silently rewrite §15.6 or alter E7's closed audit status.
+
+### 17.3 Corrections to earlier findings
+
+- VERT-E7-01 and E7-APP-01 are superseded to the extent they imply that no owner acceptance exists. Their corrected status is **OWNER-ACCEPTED FRAMEWORK; FORMAL CROSS-DOCUMENT RATIFICATION PENDING**.
+- The remaining E7 task is traceability and consistency adjudication, not requesting the user to approve the three level names again.
+- R2A's E1/E2 approval concern remains corrected by §16.1; E1–E4 are READY under §54.3.
+
+### 17.4 R2E result
+
+E7 is included in the accepted Method D framework. The final common-level consistency review remains a project-level gate affecting all twelve owner domains. No level content, owner or scope was changed.
+
