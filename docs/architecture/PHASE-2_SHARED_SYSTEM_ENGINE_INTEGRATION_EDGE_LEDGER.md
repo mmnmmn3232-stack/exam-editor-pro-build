@@ -675,3 +675,14 @@ The edge-family review confirms:
 No approved bypass or new ownerless critical edge was identified. PF-E6 direct-versus-mediated hand-off, E7 fragmentation policy, engine inverse/replay declarations, cross-store recovery, typed adapters and output proof remain open at their named owners. No edge was promoted to production-verified status.
 
 R4 remains open for R4C reconciliation of historical/superseded edge wording and final edge-inventory completeness.
+
+
+## Three-level audit — R4C historical edge supersession and closure (2026-12-02)
+
+**R4 result: COMPLETE — PASS WITH NAMED INTERFACE / EVIDENCE CARRY-FORWARDS.** The Three-Level and Cross-Boundary Audit Plan §26 records the supersession crosswalk and closure checks.
+
+The current controlling interpretation supersedes older edge wording that implied: a mandatory saved revision for all PDF output; a direct Persistence-to-Page Flow source path; an unconditional direct CH↔Page Flow interface; Page Flow authority over E1 canonical geometry; universal E3/E4/E5 pagination edges; a settled direct PF-E6 route; or direct engine-to-Persistence writes. Page Flow remains derived, PDF & Print consumes one stable Core-accepted snapshot, and each domain owner retains its own authority. Backup/Restore ownership is governed by the explicit R3D decision.
+
+All specialist edge families and shared-system spine edges have been reviewed. No ownerless critical dependency or confirmed cycle in the approved conceptual authority graph remains. Conditional routes, interface maturity and production proof are preserved as open obligations with named owners. Historical text remains available for traceability and is not silently deleted or rewritten.
+
+No production call-graph acyclicity, implementation readiness, technical closure or acceptance is claimed. No contract, API/schema freeze, OER, code, test, CI, build, migration or production change was authorized.
