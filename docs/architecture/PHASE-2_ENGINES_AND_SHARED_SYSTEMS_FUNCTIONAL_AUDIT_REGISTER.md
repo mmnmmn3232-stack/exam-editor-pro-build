@@ -5078,7 +5078,7 @@ All IDs below are test definitions only. They are not claimed authored or execut
 | E2 Text | Text source, shaping, bidi, layout and measurement | Question text slots and semantic reading order | E2 owns text behavior |
 | E3 Mathematics & Matrix | Typed math/matrix objects and measurements | Question content-slot relationships | E3 owns math semantics |
 | E4 Geometry | Typed geometry objects and measurements | Question content-slot relationships | E4 owns geometry semantics |
-| E5 Chemistry | Typed chemistry objects and measurements | Question content-slot relationships | E5 owns exam/question semantics |
+| E5 Chemistry | Typed chemistry objects and measurements | Question content-slot relationships | E5 owns chemistry semantics; E7 owns exam/question semantics |
 | E6 Assets | AssetId resolution, availability and lifecycle outcomes | Question-owned ordered asset references and usage metadata | E6 owns bytes and asset lifecycle; E7 owns relations |
 | Document Core | Admission/revision/final-acceptance contract | Proposed typed document/question mutations | Core alone accepts/rejects canonical state |
 | Command & History | Command grouping and undo/redo protocol | Logical question and image-relation intents | Shared coordinator owns history |
