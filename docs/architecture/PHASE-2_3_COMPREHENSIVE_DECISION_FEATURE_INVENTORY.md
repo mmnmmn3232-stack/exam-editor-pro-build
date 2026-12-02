@@ -959,18 +959,18 @@ The build repository was independently inventoried at branch head phase-2-engine
 
 | Source ID | Repository / ref | File | Blob SHA | Purpose |
 |---|---|---|---|---|
-| SRC-NEW-001 | Build / phase-2-engine-map | PHASE-2_ENGINES_AND_SHARED_SYSTEMS_FUNCTIONAL_AUDIT_REGISTER.md | fad9d8e21d58418df06087683ca045885ad5de95 | Current consolidated engine/shared-system audit, owner decisions, status and carry-forwards |
-| SRC-NEW-002 | Build / phase-2-engine-map | PHASE-2_ROADMAP_PROGRESS_AUDIT.md | 72104d7db78a3a85293ac8401b9063de4c817ab8 | Phase 2 scope and phase mapping |
-| SRC-NEW-003 | Build / phase-2-engine-map | PHASE-2_THREE_LEVEL_AND_CROSS_BOUNDARY_AUDIT_PLAN.md | b7294095242d3f1277d01819a508135091b15fd6 | R0–R7 allocation, ownership, dependency, gap, parallelization and transition audit |
-| SRC-NEW-004 | Build / phase-2-engine-map | PHASE-2_THREE_LEVEL_AND_CROSS_BOUNDARY_AUDIT.md | 9915e62478e1c4b8076146f920da4c6851e935a5 | Short Round 1 baseline record |
+| SRC-NEW-002 | Build / phase-2-engine-map | PHASE-2_ENGINES_AND_SHARED_SYSTEMS_FUNCTIONAL_AUDIT_REGISTER.md | fad9d8e21d58418df06087683ca045885ad5de95 | Current consolidated engine/shared-system audit, owner decisions, status and carry-forwards |
+| SRC-NEW-001 | Build / phase-2-engine-map | PHASE-2_ROADMAP_PROGRESS_AUDIT.md | 72104d7db78a3a85293ac8401b9063de4c817ab8 | Phase 2 scope and phase mapping |
+| SRC-NEW-004 | Build / phase-2-engine-map | PHASE-2_THREE_LEVEL_AND_CROSS_BOUNDARY_AUDIT_PLAN.md | b7294095242d3f1277d01819a508135091b15fd6 | R0–R7 allocation, ownership, dependency, gap, parallelization and transition audit |
+| SRC-NEW-065 | Build / phase-2-engine-map | PHASE-2_THREE_LEVEL_AND_CROSS_BOUNDARY_AUDIT.md | 9915e62478e1c4b8076146f920da4c6851e935a5 | Short Round 1 baseline record |
 | SRC-NEW-005 | Build / phase-2-engine-map | PHASE-2_FUTURE_COMPATIBILITY_MATRIX_E1-E7.md | f1ebf3123fb4b51d9fd27a76b2818775211bbf03 | Future Expansion Without Core Rebuild matrix |
 | SRC-NEW-006 | Build / phase-2-engine-map | PHASE-2_FIVE_SHARED_SYSTEMS_ARCHITECTURE_RECONCILIATION.md | 0354b730e442b56075f0b21278830640ce0f3e8a | Five-system ownership and CF-01…CF-12 reconciliation |
 | SRC-NEW-007 | Build / phase-2-engine-map | PHASE-2_SHARED_SYSTEM_ENGINE_INTEGRATION_EDGE_LEDGER.md | e7564922567901170b08726b17c6cd1d90164941 | Detailed cross-engine/system edge families |
 | SRC-NEW-008 | Build / phase-2-engine-map | UPDATED_PHASE_2_ENGINE_MAP_RESEARCH.md | 3ef5f08b08daba553895f27c36a8a0a2c2318fa0 | Consolidated E1–E6 research |
 | SRC-NEW-009 | Build / phase-2-engine-map | PHASE-3_EXECUTION_ROADMAP.md | f780fa2a2b4250653e2c7bfd6b74eda3b85aba62 | Phase 3 implementation/parity/teacher workflow roadmap |
-| SRC-NEW-010 | Build / phase-2-engine-map | PHASE-2_DOCUMENT_CORE_FINAL_IMPLEMENTATION_DEFINITION_MATRIX.md | pending direct source read | Core implementation-definition and admission gates |
-| SRC-NEW-011 | Build / phase-2-engine-map | PHASE-2_COMMAND_HISTORY_AUDIT_EXECUTION_PLAN.md | pending direct source read | Command & History blockers and evidence |
-| SRC-NEW-012 | Build / phase-2-engine-map | PHASE-2_GEOMETRY_ENGINE_RESEARCH.md | pending direct source read | E4 approved dynamic 2D scope, 3D boundary and tests |
+| SRC-NEW-010 | Build / phase-2-engine-map | PHASE-2_DOCUMENT_CORE_FINAL_IMPLEMENTATION_DEFINITION_MATRIX.md | verified; duplicate preliminary pointer — canonical source SRC-NEW-013 | Core implementation-definition and admission gates |
+| SRC-NEW-011 | Build / phase-2-engine-map | PHASE-2_COMMAND_HISTORY_AUDIT_EXECUTION_PLAN.md | verified; duplicate preliminary pointer — canonical source SRC-NEW-015 | Command & History blockers and evidence |
+| SRC-NEW-012 | Build / phase-2-engine-map | PHASE-2_GEOMETRY_ENGINE_RESEARCH.md | verified; duplicate preliminary pointer — canonical source SRC-NEW-027 | E4 approved dynamic 2D scope, 3D boundary and tests |
 
 ### Additional canonical inventory items — current build repository
 
