@@ -1284,3 +1284,59 @@ Progress measures source coverage and reconciliation only; it does not represent
 `███████████░░░░░░░░░` 53%
 
 Progress measures source coverage and reconciliation only; it does not represent implementation completion, technical closure, level completion or Phase 2 closure.
+
+## 13.21 R2 — Current Phase 3 roadmap, Source 01/02/03 and License Center reconciliation batch 6 (2026-12-02)
+
+### Source reference
+
+| Source ID | Repository / ref | File | Blob SHA | Scope |
+|---|---|---|---|---|
+| SRC-NEW-029 | Build / phase-2-engine-map | PHASE-3_EXECUTION_ROADMAP.md | f780fa2a2b4250653e2c7bfd6b74eda3b85aba62 | Current consolidated Phase 3 work packages, legacy parity, teacher requests, YouTube Sources 01/02/03, License Center |
+
+### Additional canonical inventory items
+
+| Inventory ID | Canonical item | Approval / phase classification | Domain candidate | Source and reconciliation |
+|---|---|---|---|---|
+| INV-NEW-089 | Phase 3 remains a closed planning document; it is the functional implementation, legacy parity and teacher-workflow acceptance phase | APPROVED planning status; Phase 3 NOT OPENED | E1–E7, shared systems | Phase 3 roadmap §§1/9. Implementation must be incremental and dependency-driven; native Flutter work proceeds as contracts stabilize, Math/Chemistry specialist work only after E3/E5 contracts and gates. The current four-phase project model controls: Phase 2 closure precedes Phase 3; Phase 2.5 is abolished; Phase 4 remains the later integration phase. Do not obey the roadmap's stale Phase 2.5 or monetization-ready gate language. |
+| INV-NEW-090 | Level 2 legacy parity is a Phase 3 workstream with feature-level traceability and evidence | APPROVED planning scope; P3 | E1–E7 and shared systems | Phase 3 roadmap §2. Each legacy feature traces evidence → Level 1 architectural review → implementation/equivalent → acceptance. Preserve behavior/data/relationships/assets; verify save/reopen, persistence, pagination, preview/PDF/print, integration/regression. UI presence alone is not parity. Do not repeat Level 1 unless new material architecture findings arise. |
+| INV-NEW-091 | The three teacher-requested features are early Phase 3 work packages after E1/E2/E6/E7 contracts stabilize | APPROVED timing and scope; P2 architecture preparation → early P3 implementation | E1, E2, E6, E7, Core, CH, Persistence, Page Flow, PDF & Print | Phase 3 roadmap §3 and current continuity decisions. (1) Dedicated image-edit mode inside a question: resize/reposition, confirm/exit, return to text mode, lock against accidental movement; E6 pixel operations remain allowlisted. (2) Move/swap complete question entities preserving text, formatting, assets, math, chemistry, geometry, child parts, options, marks, answer keys and relationships; update canonical numbering/score references/totals. (3) Independently enlarge selected character/span while preserving RTL/BiDi, mixed content, wrapping, selection, persistence and output. All have P2 contracts and separate P3 acceptance. |
+| INV-NEW-092 | Source 01 contains eight Phase 3 implementation packages | APPROVED roadmap scope; P2 architectural preparation → P3 implementation | E7, E3, E4, E5, E1, PDF & Print | Phase 3 roadmap §4. Question Builder; RTL Math Editor; Matrix Generator; approved C1–C4/F1–F4 Chemistry Editor; Geometry Canvas coordinated with E1; Multi-Version Exams with answer-key/relationship integrity; Header & Layout integrated with protected template only; A4 PDF Export & Print. Each package needs owner, dependencies, acceptance criteria and evidence. |
+| INV-NEW-093 | Source 02 table editor is a structured editable object with row/column/cell operations and rich formatting | APPROVED Phase 3 planning scope; P2 contracts → P3 implementation | E1, E2, E7, Command & History, Persistence, PDF & Print | Phase 3 roadmap §§10.1/10.5. Create row/column count; add/remove; select a specific column; insert before; delete; copy complete structured column; replace target column; explicit cell confirm/cancel; borders/color/thickness, rounded corners, background, font family/size/weight/color, alignment, spacing/padding and relative insertion. Numeric aggregation remains unapproved until exact semantics are confirmed. Preserve RTL, editability, save/reopen, pagination and output. |
+| INV-NEW-094 | Shared edit-pencil confirmation is universal across every question type | APPROVED interaction requirement; early P3 after E1/E2/E7 interaction contracts | E1, E2, E7, E6 where applicable | Phase 3 roadmap §§10.2/10.6. Single tap selects only; selection reveals pencil/edit affordance; explicit press enters edit mode. Applies to text, images, tables and question objects, not only matching questions. Content-specific controls remain specialized. |
+| INV-NEW-095 | Matching-question («صل») authoring workflow is a Phase 3 work package within E7/table integration | APPROVED planning scope; detailed controls validated against source and later reference | E7, E1, E2, PDF & Print | Phase 3 roadmap §10.6. Build question/header, insert two-column matching table, configure rows/columns (video example: 2 columns × 5 rows), add rows from bottom control; add/insert/delete content relative to surrounding content; preserve common edit-pencil flow, table formatting, save/reopen, RTL, preview/PDF/print. Do not infer undocumented capabilities from icons; ambiguous “صل” details remain gated on later reference. |
+| INV-NEW-096 | Source 03 common editor/page controls include insertion, page navigation, display zoom, PDF/share/print and page settings | APPROVED planning scope subject to protected-template constraints and exact UI confirmation | E1, E2, E7, PDF & Print, platform adapters | Phase 3 roadmap §10.7. Distinguish new independent question from paragraph/element insertion; relative insertion; page button/swipe navigation; display scale distinct from document dimensions; editor/preview zoom; PDF page selection/open-in-app/print/share; page settings for header/question box/seat number/decorative elements/ruling. Settings in source apply to all pages. Each item needs acceptance and protected-template compatibility review. |
+| INV-NEW-097 | Earlier Source 02 first-screen requirement (PDF filename only) is superseded by owner-confirmed Test/Exam creation workflow | HISTORICAL / SUPERSEDED | E7, Core, Persistence | Phase 3 roadmap §10.3 conflicts with owner-confirmed current create flow in Unified Register §10.1 (INV-NEW-024). Current controlling requirement is Test/Exam → grade → grade-filtered subject → period → unique name, with editable project and PDF as separate deliverables. Do not require only a PDF filename or omit structured metadata. |
+| INV-NEW-098 | Source 03 header/background/display-setting requests do not override the protected template | APPROVED protected-template constraint; specific setting behavior needs explicit scope reconciliation | E1, E7, PDF & Print | Phase 3 roadmap §§4/6/10.7 and current Requirements v1.2/template owner decisions. Header & Layout means integration only; no geometry/font/color/typography/placement/background/score-grid changes without explicit owner authorization. Editable text fields or page-wide decorations must be reconciled against the latest protected-template specification before implementation; the source video alone is not authorization. |
+| INV-NEW-099 | Issue #22 grading fields and multi-page total remain one coupled package held for the first owner-notified handset build | OWNER-APPROVED trigger; implementation explicitly deferred | E7, Page Flow, Core, Persistence, PDF & Print | Phase 3 roadmap §6 and current owner trigger. One-page exams remain unchanged; multi-page final Q14/Q21 slot becomes total; penultimate cell says «المجموع»; exact accompanying Arabic label remains undecided. Do not advance, split or include in an earlier build before explicit owner notice. |
+| INV-NEW-100 | License Center is a Phase 3 commercialization work package; paid launch is readiness-driven, not a fixed-date task | APPROVED product direction; fixed 7–10-day estimate is superseded | Shared Entitlements, admin web dashboard, API/database, Flutter integration, Release Control | Phase 3 roadmap §11 and ADR-001/owner amendment. Admin-issued Trial; permanent Base; optional monthly/annual Pro; central entitlements; device caps/transfer/revocation; manual payment confirmation; Arabic RTL mobile-first web dashboard; signed certificates/Android Keystore; offline grace and data protection. Initial no-cost pilot stack is a target subject to quotas/availability. Do not use the older 7–10 working-day estimate as a commitment; paid launch requires all licensing/security/privacy/device/parity/teacher acceptance and explicit owner activation. |
+| INV-NEW-101 | Phase 3 implementation is not opened by roadmap consolidation or inventory work | APPROVED phase-control rule | All work packages | Phase 3 roadmap §§1/9 and current project continuity. Roadmap can be updated as a closed planning artifact; implementation begins only when the owner explicitly opens Phase 3 and current entry gates are satisfied. No work is authorized by inventory classification. |
+
+### Phase 3 roadmap conflict and scope reconciliation
+
+1. The current roadmap still contains older Phase 2.5 and monetization-ready checkpoint language in §§1/6/10.4. The current project decision abolishing Phase 2.5 and the current four-phase model supersede those references. Keep substantive technical safeguards only where they map to Phase 2 or Phase 3 current gates; do not recreate Phase 2.5.
+2. The old roadmap's "first screen requires only PDF filename" requirement is superseded by the owner-confirmed Test/Exam creation workflow in the current unified register.
+3. The roadmap's 7–10 working-day License Center estimate is historical planning only. Later owner direction withdrew a fixed dashboard target and made paid launch readiness-driven.
+4. Source 03 header/background/page-wide settings are subordinate to the protected template. Do not treat them as authority to redesign the header, grid, colors, geometry or background.
+5. The three teacher-requested features and Issue #22 are distinct: the first three are early Phase 3 work after contracts stabilize; Issue #22 remains on its separate first-owner-notified handset-build trigger.
+6. Phase 3's eight Source 01 packages are implementation work packages, not proof that Phase 3 is open or that every package has a frozen UI/technical design.
+
+### R2 progress after batch 6
+
+- Read the current consolidated Phase 3 roadmap and reconciled Source 01/02/03, teacher features, protected template, multi-page total and License Center.
+- Identified and classified stale roadmap requirements: Phase 2.5/monetization-ready gate language, PDF-filename-only creation screen, fixed License Center estimate, and page/header settings that conflict with the protected template.
+- Preserved the current owner-confirmed create flow, four-phase project structure, first-handset-build trigger and Phase 3 closed-planning status.
+- Remaining R2 work: complete specialist system source review and current issue/PR/CI evidence check; cross-reference all INV-OLD and INV-NEW records to the 36 existing allocation records; final duplicate/supersession/omission/provenance audit; reconcile the inventory document's own progress and source-control summary.
+
+**R1 progress: 96% — IN PROGRESS (legacy source extraction complete; final cross-repository reconciliation pending).**  
+`███████████████████░` 96%
+
+**R2 progress: 82% — IN PROGRESS.**  
+`████████████████░░░░` 82%
+
+**R0 progress: 70% — IN PROGRESS.**  
+`██████████████░░░░░░` 70%
+
+**Overall inventory progress: 58% — IN PROGRESS.**  
+`████████████░░░░░░░░` 58%
+
+Progress measures source coverage and reconciliation only; it does not represent implementation completion, technical closure, level completion or Phase 2/3 opening.
