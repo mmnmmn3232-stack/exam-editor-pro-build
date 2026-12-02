@@ -56,4 +56,38 @@ The initial execution window is the project owner's requested 30-minute decision
 
 The fastest valid route is not to waive Core or to bypass it in Command & History. It is to establish the smallest shared Core admission/receipt boundary first, then prove that all known producer routes converge on it and that Persistence commits only the exact admitted candidate. Owner-specific validation and external lifecycle obligations remain with their approved owners; missing owner attestations remain explicit blockers rather than being fabricated.
 
-**Status at creation:** AUTHORIZED SCOPE — EXECUTION NOT YET PROVEN; Core OPEN; G3 PHASE HOLD.
+## 8. Bounded contract reconciliation — completed 2026-12-02
+
+The existing DAC proposal was inspected. It already contains the following approved design baseline; this exception does not reopen or alter it:
+
+- **Canonical candidate:** construct an isolated candidate snapshot after explicit schema/compatibility interpretation and before lossy defaults; canonical UTF-8 bytes use the approved canonicalization identifier and SHA-256 fingerprint. Producer-supplied hashes are not trusted.
+- **Revision/CAS:** Persistence owns a fresh generation identifier and monotonic sequence. The expected base revision is bound to admission and checked atomically with the database write. Schema version, persistence revision and canonicalization version remain distinct.
+- **Admission receipt:** Core issues an opaque, exact-candidate-bound capability containing candidate/document identity, schema and canonicalization context, fingerprint, expected revision, validator manifest and attestations, operation identity and nonce. Persistence verifies and consumes it once at the commit boundary; retry/reconciliation follows the approved operation identity.
+- **Validator applicability:** Core derives the trusted, versioned E1–E7 applicability manifest from the candidate. Missing, unknown, mismatched or unavailable required validation is BLOCKED, never silently treated as N/A/PASS.
+- **Assets:** E6 stages/verifies/promotes assets and owns reference-safe compensation/recovery; Core checks candidate references; Persistence owns the document transaction. No fictional cross-store atomicity is assumed.
+- **Outcomes:** ACCEPTED and REJECTED are final admission decisions; BLOCKED is an operational inability to complete evaluation and produces no admission receipt.
+
+OPEN-DAC-01/02 are resolved at design level only; DAC-03…07 design resolutions were owner-approved. None is implementation proof or authorizes bypassing owner validators, Persistence guarantees or E6 lifecycle responsibilities.
+
+### Remaining blockers that cannot be collapsed into one Core-only code change
+
+1. **Owner-bound inputs:** thirteen OER requests remain PREPARED — NOT ISSUED. The versioned applicability manifest cannot be considered production-complete by inventing E1–E7 validator contracts or supported payload/version declarations.
+2. **Integrated Core/Persistence implementation:** no production admission/receipt/commit-verifier path is present in the inspected app. A document-only change cannot supply the exact-candidate transaction guarantee.
+3. **Producer convergence:** create, editor, Legacy Import and Backup Restore must all submit through the same admission boundary; PDF import inherits editor save. Existing raw-save entry points must no longer be an accepted-state bypass.
+4. **Cross-owner identity and asset evidence:** E1/E6/E7 identity inputs, E6 asset registry/staging/recovery and authentic legacy compatibility evidence remain separate owner-bound proof obligations.
+5. **Executable evidence:** authored requirements or a green baseline are insufficient. Exact-commit tests must cover receipt/candidate mismatch, mutation after admission, replay, stale revision, concurrent writers, route bypass, graph/reference failures and recovery.
+
+### Fastest valid execution order
+
+A. Issue/obtain the already-prepared owner-bound evidence inputs and freeze only the applicability declarations required by the supported candidate scope.  
+B. Implement the minimum Core candidate snapshot/canonical fingerprint/admission result/receipt boundary together with Persistence's atomic revision-and-receipt verifier.  
+C. Route every known producer through that boundary; make raw accepted-state persistence inaccessible to producer code.  
+D. Execute the focused positive/negative/concurrency/recovery suite on this exact branch and attach logs/artifacts.  
+E. Reassess C-L2-A…E against the Round 8 closure conditions; only then can the project owner decide Core closure and release the G3 PHASE HOLD.
+
+**30-minute finding:** the contract reconciliation is complete, but the technical closure cannot truthfully be completed within this window from the available repository evidence. The blockers above require owner-bound inputs, production implementation across Core/Persistence/producers, and executed acceptance evidence. The scope remains open and bounded; no implementation or Core/G3 closure is claimed.
+
+## 9. Status
+
+**AUTHORIZED SCOPE — CONTRACT RECONCILIATION COMPLETE; TECHNICAL EXECUTION NOT YET PROVEN.**  
+Document Core remains OPEN; L1/L2 NOT MET; Command & History remains PHASE HOLD; G3 remains NOT MET.
