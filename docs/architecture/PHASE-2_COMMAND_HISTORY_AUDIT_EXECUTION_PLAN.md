@@ -3745,3 +3745,90 @@ The second pass found authoritative **design and policy references** for each bo
 **G6 remains PARTIAL / OPEN — eight conditions PASS, condition 4 BLOCKED.** No implementation status is inferred, and no requirement is promoted to Present or Verified. The unresolved items remain explicit future execution/verification gates; no implementation, test authoring/execution, CI, build, APK, device, PDF or print work is authorized by this audit entry. Phase 2.5 and Phase 3 remain unauthorized.
 
 **Supersession:** This Round 3 adjudication supersedes any preliminary conversational statement that condition 4 had passed. It does not alter the approved G3 Bundles A/B/C, G3 audit closure, G4/G5 audit closures, or any engine-owner policy decision.
+
+
+## G6 — Round 4: condition 4 decomposition and sub-gate audit ledger (2026-12-02)
+
+**Purpose:** preserve the actual bounded decomposition and completed reviews of G6 condition 4 (Contracts & Invariants). This entry supersedes any conversational progress summary that omits the six completed sub-gate reviews. It does not change the Round 3 condition-4 blocker adjudication.
+
+### 1. Condition 4 decomposition
+
+Condition 4 is decomposed into four cross-owner boundaries, each with four auditable sub-gates (16 total):
+
+| Group | Boundary | Sub-gates |
+|---|---|---|
+| A | Document Core ↔ Persistence | C4-A1 Core Admission Contract; C4-A2 Admission Receipt Binding; C4-A3 Commit & Revision; C4-A4 Retry & Reconciliation |
+| B | Persistence ↔ Command & History | C4-B1 Command Commit Identity; C4-B2 Request Result Delivery; C4-B3 History Publication; C4-B4 Restart Recovery |
+| C | E6 ↔ Persistence ↔ Command & History | C4-C1 Asset Staging & Integrity; C4-C2 Commit & Finalization; C4-C3 Compensation & Recovery; C4-C4 Reference & History Retention |
+| D | E1–E7 ↔ Undo/Redo | C4-D1 Semantic Inverse; C4-D2 Semantic Replay; C4-D3 Derived State & Dependencies; C4-D4 Compound Atomicity & Cursor |
+
+The eight cross-cutting checks—authority, identity, atomicity, idempotency, ordering, failure semantics, recovery, and evidence traceability—are evaluation criteria applied across the 16 sub-gates; they are not an additional fifth group or eight extra gates.
+
+**Counting rule:** “reviewed” means the bounded audit has examined the gate and issued a disposition. It does not mean PASS. “PARTIAL” is not a closed gate. The 16-gate dashboard is an audit-progress ledger, not evidence of implementation or test execution.
+
+### 2. Completed sub-gate reviews
+
+**Audit progress: 6/16 reviewed. Passed/closed sub-gates: 0/16.**
+
+| Sub-gate | Review result | Settled policy/design | Remaining gap preventing PASS |
+|---|---|---|---|
+| C4-A1 — Core Admission Contract | **PARTIAL** | Document Core is the sole ACCEPT/REJECT authority; engines retain specialist domain validation; producers cannot admit their own candidates; admission is distinct from persistence. Candidate outcome categories and canonical candidate/fingerprint/revision concepts are defined in the approved design baseline. | The concrete enforceable Core interface and validator contracts, receipt-to-candidate enforcement at the save boundary, and complete producer-route/no-bypass evidence are not established. |
+| C4-A2 — Admission Receipt Binding | **PARTIAL** | Receipt policy binds the decision to the issuing Core, document, candidate, schema/canonicalization identity, SHA-256 fingerprint, expected base revision, policy/manifest and validator context, operation/correlation identity, and single-use/nonce controls. Reuse against another candidate/document/fingerprint is disallowed. | Concrete receipt representation/API, commit-boundary verification and consumption, durable consumption record, and post-interruption reconciliation are not established. |
+| C4-A3 — Commit & Revision | **PARTIAL** | Persistence owns durable save and DocumentRevision; revision is (generationId, sequence); updates require atomic expected-revision/CAS; create requires absence proof; recreation uses a new generation to avoid ABA; successful commit must bind the accepted candidate and receipt. | The enforceable transaction and commit linearization point, commit-time receipt/CAS checks, atomic durable operation/result/history obligations, concurrency/failure proof, and implementation evidence are absent. The inspected save baseline in `lib/data/exam_database.dart` uses SQLite `ConflictAlgorithm.replace` and does not evidence the approved revision/receipt contract. |
+| C4-A4 — Retry & Reconciliation | **PARTIAL** | Operation identity remains stable for a valid retry; committed operations return their original outcome/revision; definitive non-commit, blocked, revision conflict and `COMMIT_INDETERMINATE` have distinct handling; blind retry is prohibited; conflict requires a newly based candidate and fresh Core admission. | Authoritative durable Operation ID lookup, ledger-completeness proof, committed/not-committed/indeterminate reconciliation, interruption recovery, idempotency evidence, and correct recovery after later writers are not established. |
+| C4-B1 — Command Commit Identity | **PARTIAL** | Operation ID, Candidate ID, content fingerprint, DocumentRevision and Delivery ID are distinct identities with separate meanings/owners. One logical operation retains its identity across safe retries; reuse of an Operation ID with a different candidate is rejected; Command & History coordinates but does not admit or durably commit. | A concrete Command Envelope and identity-generation/uniqueness contract, production linkage to the Core receipt and Persistence result, authoritative result recovery, and complete evidence against direct producer bypass are not established. |
+| C4-B2 — Request Result Delivery | **PARTIAL** | Request Result Delivery is distinct from History Publication. Each has an independent stable Delivery ID, receiver, acknowledgement, retry and recovery state, while both originate from the same Operation ID and successful Persistence commit. Duplicate delivery must not repeat effects; final non-commit outcomes have result delivery but no History publication. | Durable outbox/obligation creation with Commit, receiver-side inbox/deduplication, durable acknowledgement, independent retry/recovery, and interruption/duplicate-delivery evidence are not established. |
+
+#### C4-A1 — review detail
+
+The approved authority split and design baseline are present, including the Core-only admission decision and the distinction between specialist engine validation and document-wide admission. The design uses canonical candidate identity/fingerprint and expected revision concepts. The gate remains PARTIAL because the concrete enforceable interface, validator declaration/version contracts, save-boundary receipt enforcement and complete producer-path coverage have not been established. A design decision is not treated as a frozen API or implementation proof.
+
+#### C4-A2 — review detail
+
+The receipt's intended binding fields and single-use/replay restrictions are defined at policy/design level. The gate remains PARTIAL because a policy describing what must be bound does not establish a concrete representation, an authoritative verifier at the Persistence commit boundary, atomic consumption with successful commit, or durable reconciliation after interruption.
+
+#### C4-A3 — review detail
+
+Persistence ownership, revision semantics, CAS, generation change and the requirement to commit only the exact Core-accepted candidate are settled design constraints. The inspected `lib/data/exam_database.dart` baseline has SQLite schema version 2 and a `save(ExamDocument)` path using `ConflictAlgorithm.replace`; that source observation does not implement or prove the approved CAS/receipt/atomic-obligation contract. The gate remains PARTIAL; no source was changed and no test was run.
+
+#### C4-A4 — review detail
+
+The approved state distinctions include `COMMITTED`, retryable and terminal `NOT_COMMITTED`, `BLOCKED`, `REVISION_CONFLICT`, and `COMMIT_INDETERMINATE`. Absence of an operation record alone is not proof of non-commit; reconciliation must establish ledger completeness. A successful old operation must retain its original result/revision even if a later writer has committed. These rules remain future technical obligations because the authoritative lookup, ledger, crash-recovery and idempotency evidence is not established.
+
+#### C4-B1 — review detail
+
+The identity model deliberately does not collapse Operation ID, Candidate ID, fingerprint, DocumentRevision and Delivery ID. The unresolved items are the concrete command envelope, identity creation/uniqueness, end-to-end linkage to the accepted candidate and durable commit result, and evidence that supported mutation routes cannot bypass the governed path.
+
+#### C4-B2 — review detail
+
+The requester-facing result and History transition are separate durable obligations, not one delivery or one acknowledgement. A delivery retry must reuse the same Delivery ID and must not cause another document Commit. A History-publication failure after successful commit does not undo the saved document; the pending History obligation is reconciled independently under the approved Bundle B policy. The outbox/inbox, receiver acknowledgement and recovery mechanisms remain unproven.
+
+### 3. Remaining sub-gates and current disposition
+
+| Sub-gate | Status | Next audit question |
+|---|---|---|
+| C4-B3 — History Publication | **NOT YET REVIEWED** | Is committed History publication durable, ordered by DocumentRevision, idempotently accepted and acknowledged before the History cursor advances? |
+| C4-B4 — Restart Recovery | NOT YET REVIEWED | Can pending result/History obligations be reconciled after restart without duplicate Commit, skipped revisions or restoration of a prior session stack contrary to DEC-CH-G2-02? |
+| C4-C1…C4-C4 | NOT YET REVIEWED | Are asset staging/integrity, commit/finalization, compensation/recovery and reference/retention/purge authority jointly specified across E6, Persistence and Command & History? |
+| C4-D1…C4-D4 | NOT YET REVIEWED | Are engine-specific inverse/replay declarations, derived-state recomputation/dependencies, and compound atomicity/cursor rules traceable across E1–E7? |
+
+The current engine evidence remains distinct from project-owner approval: the project-level semantic baseline is approved, while the engine-specific delegate declaration intake remains 0/7 in the referenced evidence record. This is not a request for seven human signatures and does not reopen the approved owner decisions.
+
+### 4. Current G6 condition-4 and gate status
+
+- Condition 4 remains **BLOCKED / NOT PASSED**.
+- G6 remains **PARTIAL / OPEN — eight of nine closure conditions PASS; condition 4 BLOCKED**.
+- The 16-gate sub-ledger has **6/16 reviewed, 0/16 passed**.
+- Group A is fully reviewed but all four gates are PARTIAL; Group B has B1 and B2 reviewed PARTIAL, with B3 and B4 pending; Groups C and D remain pending.
+- The decomposition and audit findings do not promote any requirement to Present/Verified and do not close Command & History.
+- Approved Bundles A/B/C, G3 closure, and G4/G5 audit closures remain unchanged.
+
+### 5. Next bounded action
+
+Proceed with **C4-B3 — History Publication** only. Review the controlling Bundle B / PERS-PLAN / CH-PLAN evidence for durable publication intent, per-document DocumentRevision ordering, receiver-side idempotent acceptance, durable acknowledgement, cursor advancement barrier, duplicate/gap/conflict handling, and separation from Request Result Delivery. Do not repeat C4-B1/B2 or reopen approved policy decisions.
+
+### 6. Execution boundary
+
+This round records audit decomposition and review results only. No repository source, schema, API, contract implementation, test, CI, build, APK, device, PDF or print work was performed or authorized. No contracts are frozen or installed. Command & History remains under PHASE HOLD. Phase 2.5 and Phase 3 remain unauthorized.
+
+**Traceability:** G6 Rounds 1–3 above; G3 Bundles A/B/C; G5-CH-01…08; DC-ADM-001 / DAC-DC-001; Four Shared Systems implementation-definition matrix (CH-PLAN-01…03; PERS-PLAN-01…04); G3 inverse/replay evidence worksheet; Seven-Engine Functional Audit Register §9.11; and source baseline `lib/data/exam_database.dart`.
