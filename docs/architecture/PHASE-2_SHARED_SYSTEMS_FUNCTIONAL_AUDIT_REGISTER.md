@@ -2400,3 +2400,18 @@ IG-08 Cross-owner reconciliation of concrete Core/Persistence/E6/engine interfac
 These are execution requirements only; this entry does not authorize implementation, test execution, CI, build, APK, device, PDF or print work.
 
 **Preserved holds:** Document Core remains independently OPEN (L1/L2 NOT MET); Command & History implementation remains PHASE HOLD pending separate authorization and prerequisite Core technical closure. Phase 2.5 and Phase 3 remain unauthorized.
+
+
+## G6 Round 17 — formal closure announcement recorded (2026-12-02)
+
+**Official audit disposition: CLOSED — PHASE 2 FUNCTIONAL AUDIT (Command & History).** This records the formal closure announcement after the corrected Round 16 adjudication; it does not create a new implementation or verification claim.
+
+- G6 condition 4: **PASS at Phase 2 audit/planning level**.
+- G6 closure conditions: **9/9 PASS at audit/planning level**.
+- Command & History sub-gates: **16/16 audit-disposition complete**.
+- Mandatory future implementation gates: **IG-01…IG-08 remain OPEN and non-bypassable**.
+- Implemented/runtime-verified sub-gates claimed: **0/16**.
+
+**Boundary preserved:** Document Core remains independently OPEN (L1/L2 NOT MET). Command & History implementation remains PHASE HOLD pending prerequisite Core technical closure and separate explicit authorization. No API/schema/contract freeze, migration, code, tests, CI, build, APK, device, PDF or print work is authorized. Phase 2.5 and Phase 3 remain unauthorized.
+
+Round 16 contains the substantive gate-by-gate re-adjudication and implementation carry-forward criteria. Round 17 records the formal announcement only. Historical Round 3–15 production-conformance findings remain intact and are superseded only as to whether the Phase 2 functional audit itself is closed.
