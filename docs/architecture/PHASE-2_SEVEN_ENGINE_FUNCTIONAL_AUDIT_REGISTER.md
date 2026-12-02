@@ -7451,3 +7451,81 @@ It preserves L1/L2/L3 separation, the Core versus E1–E7/shared-system ownershi
 
 
 ---
+
+---
+
+# 50. Governing architectural standard — Future Expansion Without Core Rebuild (OWNER-APPROVED — 2026-12-02)
+
+**Decision status: APPROVED.** The owner approves **Future Expansion Without Core Rebuild** as a governing architectural standard for E1–E7 and their shared-system integration boundaries.
+
+## 50.1 Purpose
+
+The current release must remain a focused exam editor. Its architecture must nevertheless accommodate the known, explicitly identified post-release capabilities without requiring a foundational rewrite of an engine, replacement of its canonical data model, destructive migration of existing user content, or redesign of shared-system ownership boundaries.
+
+This is a forward-compatibility requirement, not authorization to implement deferred features now. It does not promise that unknown future requirements can never require internal redesign; it requires that known and foreseeable extensions are not needlessly blocked by current decisions.
+
+## 50.2 Mandatory design rules
+
+1. **Stable identity:** persistent entities and cross-engine references use stable, owner-controlled identities. Identity must not depend on array position, visible numbering, coordinates, filenames, or transient UI state.
+2. **Versioned evolution:** persisted payloads, schemas, serialized engine content, and cross-engine contracts have explicit versioning and a defined compatibility/migration policy. Unknown or newer data must not be silently discarded or rewritten to defaults.
+3. **Explicit extension points:** known future domains and content variants are introduced through declared, testable extension points or adapters rather than scattered engine-specific conditionals.
+4. **Ownership preservation:** each engine remains authoritative for its own semantics. Shared systems coordinate lifecycle, document acceptance, persistence, assets, page flow and output through explicit contracts; no engine bypasses those authorities.
+5. **Semantic/rendering separation:** canonical authored meaning and source data remain distinguishable from derived layout, preview, rendering, viewport, export and other transient state.
+6. **Non-destructive evolution:** adding a capability must preserve existing documents, assets, references, ordering and user-authored source. Migration must be deterministic, recoverable, versioned and testable.
+7. **Offline and lifecycle continuity:** future connected, subscription-based or service-backed capabilities must not make core authoring, access to owned data, or recovery dependent on an active subscription or network connection unless a separately approved product decision explicitly defines otherwise.
+8. **Bounded implementation:** establish only the minimum architectural foundation justified by identified future requirements. Do not add speculative abstractions, ship inactive UI, select vendors prematurely, or implement deferred product functionality as part of this standard.
+9. **Evidence, not assertion:** each material extension point must have an architecture test, contract test, schema/serialization test or migration test appropriate to its risk. A design note alone is not proof that extension is possible.
+
+## 50.3 Required application to E1–E7
+
+For each engine, a separate future-compatibility assessment must record:
+
+- the known future capability and its source/approval status;
+- whether it is a committed requirement, an approved deferral, a candidate, or an unapproved idea;
+- the engine and shared-system owners affected;
+- the minimum foundation required now, with the exact contract/data-model/identity/versioning implications;
+- the functionality explicitly deferred and its planned delivery phase or approval gate;
+- compatibility risks to existing documents and assets;
+- the architecture or migration tests that demonstrate the extension path;
+- any unresolved decision that genuinely blocks freezing the affected contract.
+
+The assessment must cover cross-engine consequences, not only the engine named by a feature. A capability may require coordinated contracts across E1–E7, Document Core, Command & History, Persistence, Page Flow, Assets and PDF & Print.
+
+## 50.4 Known future scope and treatment
+
+Known future capabilities already recorded in this register and related owner-approved project decisions are inputs to the assessment. Examples include, without changing their existing approval status:
+
+- advanced page/canvas interactions and large-document handling;
+- richer text spans and formatting, including approved character/span enlargement;
+- additional mathematical domains and future computation/rendering adapters;
+- the non-operational 3D architectural foundation, with operational 3D remaining post-launch and separately approved;
+- specialized chemistry editors, advanced scientific capabilities and later curriculum expansion;
+- larger asset collections, lifecycle/recovery and media-heavy documents;
+- future question/content types, cloud question-bank capabilities, collaboration, analytics and other separately approved product extensions;
+- a possible future AI-assistant capability outside the seven-engine count, whose provider, commercial and operational design remains subject to separate approval.
+
+This list is an assessment input, not a blanket approval of the listed features. Existing exclusions, phase assignments, owner approvals and candidate-only classifications remain controlling.
+
+## 50.5 Relationship to the approved engine audit
+
+This standard does **not** reopen or alter the functional audit of E1–E7, their approved responsibilities, their L1/L2/L3 boundaries, acceptance criteria, dependencies, or the established seven-engine count. It is a distinct architecture-compatibility check against known future requirements.
+
+Any proposed change to an already approved engine boundary or contract must be isolated, supported by a demonstrated incompatibility, and submitted for owner approval before the controlling specification is changed. The standard must not be used as a reason to silently expand release-one scope or to move deferred functionality into an earlier phase.
+
+## 50.6 Required deliverable and exit conditions
+
+A consolidated **Future Compatibility Matrix (E1–E7)** is required as a separate, traceable Phase 2 planning artifact and must link each future requirement to its owner, current approval state, minimum present-day foundation, deferred implementation gate, and verification evidence.
+
+The matrix is acceptable when:
+
+- every known, material future capability in scope has been classified;
+- no current engine or shared-system contract unnecessarily blocks those capabilities;
+- required foundations are assigned to the correct Phase 2 work package;
+- deferred implementation is explicitly kept out of the current release;
+- data compatibility, migration, recovery and ownership risks have a disposition;
+- architecture tests are defined for the critical extension points;
+- unresolved owner decisions are visible rather than silently assumed.
+
+**Implementation boundary:** documentation, contract design and justified architecture tests may be completed in Phase 2. Deferred product functionality remains assigned to its existing phase or a separate owner-approved plan. No production feature implementation is authorized by this standard alone.
+
+**Final rule:** build the extension foundations now where the known requirements justify them; implement the extensions only when their approved roadmap stage arrives. The objective is to avoid a foundational engine rebuild, not to prohibit all future internal refactoring.
