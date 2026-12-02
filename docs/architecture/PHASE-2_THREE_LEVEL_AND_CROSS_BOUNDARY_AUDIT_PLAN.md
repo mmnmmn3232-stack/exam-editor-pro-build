@@ -324,3 +324,49 @@ R2A identifies no authorized basis to move a decision or change an owner. It doe
 
 **R2A result:** completed for E1–E4 content review; no level or ownership changes made; R2 overall remains open. The next subround must inspect E5–E7, including superseded historical material versus current controlling boundaries, then the five shared systems.
 
+## 14. R2B — Vertical level-placement review: E5–E7 (2026-12-02)
+
+**Disposition: SUBROUND COMPLETE; vertical audit R2 remains IN PROGRESS.** This pass inspected the controlling replacement E5 levels, E6 approved level allocation and closure record, and E7 three-level capability proposal together with the owner-declared functional/specification audit closure. Historical/superseded sections were treated as historical and not as current scope authority.
+
+### 14.1 E5 — Chemistry
+
+- **Controlling source:** parent register §8.0-K, explicitly titled replacement E5 L1/L2/L3 boundaries and owner-approved 2026-11-29. The replacement supersedes historical E5 level material wherever it conflicts.
+- **L1:** integrated, safe and recoverable foundation: versioned typed chemical source, C1–C4 foundation, safe validation classifications, shared mutation lifecycle, Persistence/recovery, host/text/question integration, semantic output baseline and offline foundation.
+- **L2:** complete approved F1–F4 release-one capability across supported Grades 1–9, including teacher-facing workflows, curriculum-aware validation and release-quality integration. The owner decision explicitly prohibits deferring any current-release chemistry function to L3.
+- **L3:** production maturity (L3-P) including measured performance/scale, reliability/recovery, compatibility/migration, validation maturity, rendering/output fidelity, accessibility, observability and maintainability. Specialized operational structures/apparatus/advanced quantitative chemistry remain L3-A candidates requiring separate approval; they are not automatic scope.
+- **Placement assessment:** **CONSISTENT WITH THE COMMON MATURITY INTENT**, with a strong explicit separation between minimum integrated foundation, complete current release, and production hardening. The L3-P vs L3-A distinction must remain visible; acceptance-test definitions are not execution evidence.
+- **Owner/approval:** level boundaries and exit gates explicitly owner-approved (§8.0-K.6); closure remains specification-level only (§8.14.9 and §8.12 controls).
+
+### 14.2 E6 — Assets
+
+- **Controlling source:** parent register §9.11, especially the recommended L1/L2/L3 definitions, contract-to-level mapping, owner approval record §9.11.9 and closure §9.11.12. Earlier §9.6 is explicitly superseded by §9.11.
+- **L1:** integrated managed-asset foundation: stable AssetId/catalog, common intake and validation, managed durable storage/staging, central resolution, typed references, mutation safety, minimum trash/restore/deletion/retention lifecycle, baseline backup/restore, offline behavior and ownership boundaries.
+- **L2:** complete approved release-one teacher-facing asset workflows, including reference-safe editing and output integration. Optional external links are not a mandatory shipped feature unless separately selected.
+- **L3:** production maturity for scale, fault recovery, compatibility, migration, integrity repair, lifecycle concurrency, output and supportability. Cloud sync, OCR, AI media processing and new media classes are separately governed candidates, not automatic commitments.
+- **Placement assessment:** **CONSISTENT WITH THE COMMON MATURITY INTENT**. The explicit owner approval of L1/L2/L3 allocation and the 39-test traceability closure establish specification allocation, not implementation/test execution.
+- **Traceability caveat:** the exact separately named accepted-contract file was not found at the expected path during R1. The consolidated register itself identifies the owner-approved lifecycle decision in `PHASE-2_ENGINE_MAP_RESEARCH.md` §46 as controlling; use that cited source and resolve the file-path discrepancy before relying on a separate artifact reference.
+
+### 14.3 E7 — Exam & Question
+
+- **Current three-level content:** §15.6 defines L1 as integrated exam/question foundation, L2 as complete release-one question authoring, and L3 as production maturity/future readiness. The capability split is substantively coherent: L1 establishes typed document/question identity, ordering, basic mixed content and safe round-trip; L2 completes teacher-facing workflows, question composition, marks/numbering, multi-image handling and integration; L3 hardens performance, recovery, migration, accessibility, diagnostics and extension seams.
+- **Evidence/approval status:** the section is expressly titled a three-level capability proposal, and its acceptance-test specification is also marked proposed (§15.7). The owner-declared closure in §55 closes the E7 functional/specification audit, preserves existing decisions and product requirements, and separates implementation/evidence gates; it does not expressly state that the L1/L2/L3 allocation itself was individually approved.
+- **Placement assessment:** **SUBSTANTIVELY PLAUSIBLE; APPROVAL TRACEABILITY UNRESOLVED**. Do not infer that owner closure of the functional audit automatically converted every proposed level boundary/test in §15.6–§15.7 into a separately approved allocation. Equally, do not reopen the closed E7 audit or alter its content without an explicit new owner decision. Record the exact approval question for the project-owner decision gate if it materially affects execution planning.
+- **Boundary evidence:** E7 owns question identity, hierarchy/order, content structure and grading semantics; E1 owns page-space interaction; E2/E3/E4/E5 own their semantic content; E6 owns asset bytes/lifecycle while E7 owns question-to-asset relationships; Core alone admits canonical document state; Page Flow derives pagination; PDF & Print owns output composition.
+
+### 14.4 R2B findings
+
+| Finding ID | Finding | Affected owner(s) | Level impact | Status | Required follow-up |
+|---|---|---|---|---|---|
+| VERT-E5-01 | E5 replacement boundaries and exit gates are explicitly owner-approved; historical levels are superseded. | E5 | L1/L2/L3 | CONSISTENT / APPROVED | Preserve §8.0-K as controlling; never resurrect historical allocation. |
+| VERT-E5-02 | L3-A chemistry extensions are candidates only, not release-one commitments or automatic L3-P requirements. | E5 | L3 | CORRECTLY SEPARATED | Retain separate owner-scope gate. |
+| VERT-E6-01 | E6 L1/L2/L3 allocation is explicitly owner-approved and test-mapped; acceptance/closure is specification-level only. | E6 | L1/L2/L3 | CONSISTENT / APPROVED | Preserve §9.11.9 and §9.11.12; do not infer execution evidence. |
+| VERT-E6-02 | The named standalone accepted-contract path is unresolved, although the controlling decision is cited in the engine-map research record. | E6 | Cross-level traceability | OPEN TRACEABILITY GAP | Resolve actual source path and reconcile citation; do not recreate or replace by assumption. |
+| VERT-E7-01 | E7's level content is marked proposal; §55 closes the functional/specification audit but does not expressly record a separate L1/L2/L3 allocation approval. | E7 | L1/L2/L3 | UNRESOLVED APPROVAL TRACEABILITY | Preserve closed audit; identify whether existing explicit owner approval exists, otherwise list a narrow owner decision for the later decision gate. |
+| VERT-E7-02 | E7 L1/L2/L3 scope has a clear foundation/current-release/maturity shape, with L3 future features constrained. | E7 | L1/L2/L3 | SUBSTANTIVELY COHERENT; NOT YET CERTIFIED | Cross-check against all shared-system interfaces and approved product requirements. |
+
+### 14.5 R2B conclusion
+
+E5 and E6 provide explicit owner-approved level allocations with clear separation of current-release scope from maturity or separately governed extensions. E7's substantive split appears coherent, but the record inspected does not provide an equally explicit approval statement for its level allocation; the audit closure decision must not be stretched beyond its recorded wording. No owner or level has been changed.
+
+**R2B result:** completed for E5–E7 content review; R2 overall remains open pending the five shared-system review and a cross-owner taxonomy/approval reconciliation.
+
