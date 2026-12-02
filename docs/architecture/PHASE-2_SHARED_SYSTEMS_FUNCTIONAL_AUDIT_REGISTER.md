@@ -3,7 +3,7 @@
 > **Document class:** Independent functional-audit and engineering-readiness register  
 > **Repository:** `mmnmmn3232-stack/exam-editor-pro-build`  
 > **Branch:** `phase-2-engine-map`  
-> **Status:** 3 of 5 shared-system audits CLOSED at their declared audit/planning scope: Document Core, Command & History, and Persistence. Page Flow is OPEN (Rounds 1–2 complete: baseline, ownership and L1 foundation adjudicated); PDF & Print is NOT OPENED. This is audit closure only, not technical closure or production acceptance.  
+> **Status:** 3 of 5 shared-system audits CLOSED at their declared audit/planning scope: Document Core, Command & History, and Persistence. Page Flow is OPEN (Rounds 1–3 complete: baseline, ownership/L1 and L2 workflows adjudicated); PDF & Print is NOT OPENED. This is audit closure only, not technical closure or production acceptance.  
 > **Created:** 2026-12-01  
 > **Scope:** Document Core, Command & History, Persistence, Page Flow, and PDF & Print  
 > **Relationship to other records:** This register is independent of the seven-engine register. It incorporates a bounded copy of the completed-for-execution-planning Document Core audit-definition matrix while preserving the detailed Document Core companion records as authoritative evidence sources.
@@ -2593,4 +2593,70 @@ undefined
 
 **Next:** Round 3 — L2 functional workflows. The audit will map measurement aggregation, pagination, fragmentation/continuation, overflow, invalidation/stale results, reflow proposal, commit/cancel and recovery. No contracts, OER, code, schema, tests, CI, build, APK, runtime/device, PDF or print work is authorized.
 
-**Five-system audit count remains:** 3/5 CLOSED at their declared audit/planning scope; Page Flow OPEN; PDF & Print NOT OPENED. Page Flow progress: **2/5 rounds = 40%**.
+**Five-system audit count remains:** 3/5 CLOSED at their declared audit/planning scope; Page Flow OPEN; PDF & Print NOT OPENED. Page Flow progress: **3/5 rounds = 60%**.
+
+## 23. CS-03 — Page Flow Round 3 L2 functional workflow adjudication (2026-12-02)
+
+**Disposition:** Round 3 COMPLETE — L2 workflow audit only. Page Flow remains OPEN; this is not technical closure or implementation authorization.
+
+### 23.1 Source evidence
+
+Re-inspected:
+- `lib/features/editor/exam_editor_page.dart`: question measurement, segment builder, logical question grouping, edit/reflow path and PDF capture.
+- `lib/features/editor/question_layout.dart`: TextPainter-based question height measurement.
+- `lib/models/exam_document.dart`: ExamPage/ExamElement representation and serialization.
+- `test/question_layout_test.dart` and `test/exam_document_test.dart`.
+- Independent four-system definition PF-PLAN-01…04 and shared-system/engine integration edge ledger §3.4/§4.
+
+No tests were executed; test files remain authored evidence only.
+
+### 23.2 Workflow findings
+
+| Workflow | Source-backed evidence | Round 3 disposition |
+|---|---|---|
+| Measurement aggregation | Local question text and side-label height measurement only | General typed cross-engine measurement protocol NOT ESTABLISHED |
+| Pagination | Whole-question redistribution across editor pages, with a three-page bound | Specialized behavior exists; general cross-engine pagination NOT ESTABLISHED |
+| Fragmentation | `_buildQuestionSegments()` returns exactly one segment; over-height question is rejected | Operational fragmentation NOT ESTABLISHED |
+| Continuation | Segment fields serialize; authored fixture preserves two pre-created fragments | Generation/continuation/reflow behavior NOT ESTABLISHED |
+| Overflow | Over-height question rejected; three-page overflow returns before local page-list replacement/save in that path | Narrow local rejection safeguard only; general policy NOT ESTABLISHED |
+| Invalidation/stale results | No shared revision-bound measurement/layout invalidation protocol found | NOT ESTABLISHED |
+| Reflow preview | Rebuilt page lists are calculated before local state replacement | Local calculation only; general preview lifecycle NOT ESTABLISHED |
+| Commit/cancel/undo | Local editor state update and `_save(quiet: true)` | Coordinated Command & History/Core/Persistence lifecycle NOT ESTABLISHED |
+| Recovery | One overflow path returns before replacing page list; no general recovery protocol evidenced | Narrow safeguard only; general recovery NOT ESTABLISHED |
+| PDF hand-off | No revision-bound Page Flow output contract evidenced; current export captures editor widget pages | Layout/output mapping remains OPEN; renderer belongs to PDF & Print |
+
+### 23.3 Additional source observations
+
+1. QuestionLayout.measureHeight uses TextPainter with width, font size, bold/italic style, RTL direction and fixed line-height/padding. This is local question measurement, not a common engine protocol.
+2. _measureQuestionHeight combines body and side-label heights.
+3. _buildQuestionSegments rejects content exceeding the configured question area and otherwise emits one segment (segmentIndex=0, segmentCount=1).
+4. The reflow path groups logical questions, orders prepared parts by segment index, concatenates content, and moves whole generated segments between pages.
+5. The current model's ExamPage has width/height, imported-PDF flag and elements, but no explicit stable Page ID field. This is a model-level source observation; Core remains owner of canonical Page identity.
+6. ExamElement contains element ID and optional question-group/segment metadata. The round-trip fixture proves serialization of already-prepared fragments only.
+7. The authored layout tests cover explicit lines, wrapping and style-sensitive positive measurements; they do not cover fragmentation, continuation, stale-result handling, overflow recovery or integrated lifecycle.
+8. In the inspected overflow branch, the local rebuilt list is rejected before replacing _pages or reaching the save call. This is positive but narrow evidence and does not establish general rollback/recovery.
+
+### 23.4 Boundary and maturity rulings
+
+- Page Flow consumes E2–E6 measurements and constraints; it does not become their measurement authority.
+- Page Flow assigns content to Core-owned page identities using E1-owned page-space geometry; it cannot mint canonical Page IDs.
+- Page Flow coordinates legal fragments only from owner-approved break opportunities and preserves E7 semantic identity/order.
+- Segment metadata is not proof of generated fragmentation or continuation.
+- Page Flow proposes layout; Command & History owns operation lifecycle/reversibility, Core owns admission, and Persistence owns durable commit/recovery.
+- Page Flow supplies a revision-bound layout projection; PDF & Print owns output composition/rendering and acceptance.
+
+| Level | Round 3 disposition |
+|---|---|
+| L1 | **PARTIAL** — local question measurement and whole-question placement exist; canonical page identity/geometry inputs, common units, owner hand-offs and derived-state boundary remain incomplete |
+| L2 | **NOT MET** — general cross-engine measurement, operational fragmentation/continuation, general overflow, revision-aware invalidation, integrated reflow lifecycle/recovery and output hand-off are not established |
+| L3 | **NOT ASSESSABLE AS APPROVED SCOPE** — production scale/performance budgets, determinism criteria, diagnostics targets and environment matrix are not approved |
+
+### 23.5 Evidence limitations and next round
+
+Positive evidence: text wrapping/style-sensitive measurement; whole-question redistribution; question-group/segment serialization fields; prepared-fragment round-trip; local overflow rejection before replacing the page list.
+
+Limitations: static source inspection only; authored tests not executed; no runtime/device/PDF/physical-print validation.
+
+**Next:** Round 4 — cross-system and engine reconciliation across Core, E1–E7, Command & History, Persistence and PDF & Print; adjudicate dependency ownership, conditional edges, prerequisite order and exact carry-forward blockers.
+
+No contracts, OER, code, schema, migrations, tests, CI, builds, APKs, runtime/device, PDF or print work are authorized. Five-system audit count remains 3/5 closed at their declared audit/planning scope; Page Flow OPEN; PDF & Print NOT OPENED. Page Flow progress: **3/5 rounds = 60%**.
