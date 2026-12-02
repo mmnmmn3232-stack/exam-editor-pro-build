@@ -1693,3 +1693,85 @@ The common 2026-11-21/22 schedule sections are materially aligned across the two
 `██████████████░░░░░░░` 70%
 
 Progress measures source coverage and reconciliation only; it does not represent implementation completion, technical closure, level completion, Phase 2 closure or Issue #22 handset acceptance.
+
+
+## 13.28 R1/R2 — Item-by-item legacy-to-current crosswalk, records INV-OLD-001…040, batch 12 (2026-12-02)
+
+### Crosswalk method and scope
+
+This is the first explicit record-level disposition pass. It preserves the original legacy IDs and approval states; a semantic match does not upgrade a PROPOSED item to approved, and a newer implementation candidate does not become the canonical architecture merely because it exists in a branch. "Partial" means the current inventory captures the governing direction but does not yet prove an equivalent complete requirement, contract or accepted implementation. "Gap" means no sufficiently precise current INV-NEW equivalent was found in this pass. These are inventory-reconciliation statuses, not L1/L2/L3 allocations.
+
+### INV-OLD-001…040 disposition
+
+| Legacy ID | Current disposition | Current record(s) / evidence | Reconciliation result and remaining obligation |
+|---|---|---|---|
+| INV-OLD-001 | GAP — no direct equivalent | INV-NEW-079/080 cover document text direction and mixed-script content, not the application's global UI language | Preserve as an application-wide requirement: Arabic-only UI, RTL UI chrome, and English permitted in exam content are separate from document paragraph direction. Do not claim E2's RTL support satisfies UI localization. |
+| INV-OLD-002 | PARTIAL; legacy state remains PROPOSED | INV-NEW-094; INV-NEW-077/079; INV-NEW-091 | Explicit select-then-edit-pencil interaction is captured, as are generic E1 interaction and the teacher's image/text workflows. The broader usability proposal (clear tool separation and protection from accidental edits) needs a bounded interaction checklist; its original PROPOSED state is not upgraded. |
+| INV-OLD-003 | CONFLICT / PARTIAL | INV-NEW-131/126/127/130/133; Issue #22; INV-NEW-119 | Legacy requirement places grade inputs in the formatting page. PR #1 had formatting-page fields, PR #3 moved input to the question editor, and PR #2 remains an unmerged alternative. The later 12-item wording amendment does not resolve this UI-location conflict. Preserve the requirement and source history; owner-level interface reconciliation remains open. |
+| INV-OLD-004 | PARTIAL; legacy state remains PROPOSED | INV-NEW-033…039 | Document Core is now the canonical envelope/admission authority, but the legacy proposal alone did not define the approved current Core API/schema. Do not use this old proposal as a second competing source of truth. |
+| INV-OLD-005 | PARTIAL; legacy state remains PROPOSED | INV-NEW-033…038; INV-NEW-035/037; INV-NEW-046/057/058/060 | The proposed Document/Page/Question/Element/Asset/Style/Template/Font relationship graph is now distributed across domain-owned typed payloads, stable identities and asset references. Exact entity schema and cross-domain graph remain contract work; do not assume the old generic Element graph is the accepted model. |
+| INV-OLD-006 | MATCH — governing principle refined | INV-NEW-034/035/046/058/060 | Stable identity is now semantic-domain-owned; page fragments and visible numbering are not identity. AssetId is immutable; question/part identity anchors marks and relationships. Physical ID encoding remains open. |
+| INV-OLD-007 | PARTIAL — source/style persistence is decomposed | INV-NEW-036/037/079/080/082; INV-NEW-046/057 | Text runs, typed math/chemistry/geometry payloads and asset references are domain-owned and versioned. The legacy flat list of formatting attributes is not a complete current schema; exact style inheritance, font resolution and serialization remain to be reconciled by owner contracts. |
+| INV-OLD-008 | PARTIAL — compatibility direction accepted, migration details open | INV-NEW-036/042/051/128 | Deterministic non-destructive migrations and staged backup/restore are accepted principles. The live PR #2 legacy questionGrades migration is a branch-specific candidate, not proof that current main or the canonical Core migration contract is complete. Preserve schema inspection and old-document read/recovery tests as obligations. |
+| INV-OLD-009 | MATCH at requirement level; implementation/source conflict remains | INV-NEW-020/058/059/109/126…130 | Optional integer-only marks belong to stable logical question/part identities; totals are derived. Current main's free-form sideLabelLeft, new-question omission and legacy positional mapping gaps remain recorded. PR #2 is a candidate, not accepted canonical implementation. |
+| INV-OLD-010 | PARTIAL — coordinate model aligned; physical provenance still needs proof | INV-NEW-012/077; INV-OLD-149; P1/P2 | Page-space coordinates are independent of screen/canvas. The legacy 595×842 logical value is not by itself proof of physical A4 dimensions or a universal output unit. Preserve the distinction between legacy schema v1 and future PDF-point schema. |
+| INV-OLD-011 | PARTIAL — output format is present, full page contract not closed | INV-NEW-012/044/112; INV-NEW-096 | A4 PDF/print is a target output, but orientation, margins, source-page preservation and physical print fidelity require explicit acceptance. A4 export does not authorize converting every original document/page to A4. |
+| INV-OLD-012 | MATCH — canonical page coordinate direction refined | INV-OLD-149; P1/P2; INV-NEW-012/077 | Top-left origin, +X right and +Y down are the current coordinate convention; future schema uses PDF points while v1 stays frozen. Screen/canvas transforms remain presentation-only. |
+| INV-OLD-013 | MATCH — non-destructive template protection | INV-NEW-098/132; INV-OLD-148 | Protected-template geometry and original preservation are controlling constraints. Content, zoom, viewport, grade entry and page count must not silently mutate protected geometry. Any authorized template amendment requires explicit owner provenance. |
+| INV-OLD-014 | PARTIAL — exact reference asset/version provenance still needs closure | INV-NEW-098/132; INV-OLD-148; INV-OLD-161 | The protected template is controlling, but the old path names alone do not establish that the current reference image/blob, dimensions and licensed logo are the accepted immutable artifact. Keep source-file and visual-reference verification separate from the general template invariant. |
+| INV-OLD-015 | MATCH — invariant retained with a sharper protected-template boundary | INV-NEW-098; INV-OLD-148; INV-NEW-132/133 | Screen, viewport, zoom and content changes must not alter template geometry. Conflicting merged-code behavior remains a source finding, not a spec amendment. |
+| INV-OLD-016 | MATCH at principle level; output implementation differs | INV-OLD-157/161; INV-NEW-036/044/112 | Original source must remain recoverable and editable; default destructive flattening is not accepted. Current raster PDF is only visual output and its embedded project payload does not establish semantic editability or preservation by itself. |
+| INV-OLD-017 | HISTORICAL PROPOSAL / PARTIAL; no accepted single hybrid algorithm | INV-NEW-033/037/044/112 | Original+Overlay, Selective Reconstruction and Full Rendering remain historical strategy labels, not an approved universal editing pipeline. Current authority is typed canonical source plus independently rendered output; preserve any useful non-destructive behavior without adopting the old three-mode proposal as architecture. |
+| INV-OLD-018 | PARTIAL — visual consistency retained, literal single-renderer formulation superseded | INV-NEW-012/044/112 | Preview/PDF/print must agree on one accepted snapshot, page mapping, layout/projections, fonts and resources. PDF & Print must render independently from canonical data; it must not capture editor widgets or depend on the same UI renderer. |
+| INV-OLD-019 | PARTIAL — font inventory and licensing/metrics remain open | INV-OLD-162/159; INV-NEW-081/112 | Central font resolution, per-run/font references and output fidelity are required; twelve legacy TTF assets are candidates only and redistribution is not cleared. Verify font licensing, fallback, shaping and preview/PDF/print metrics before adoption. |
+| INV-OLD-020 | MATCH at architecture level; production proof open | INV-NEW-008/009/040/041/045 | Command & History owns reversible operations; delivery and publication are distinct from document Commit. Engine-owned inverse/replay semantics and durable crash/restart behavior remain evidence gates. No claim of a production-wide Undo/Redo implementation is made. |
+| INV-OLD-021 | MATCH — image content and asset lifecycle are represented | INV-NEW-046…057/060; INV-NEW-091 | Images are question-owned ordered content and E6 owns managed asset identity/import/lifecycle. The exact authoring picker and production insertion path remain implementation/acceptance work. |
+| INV-OLD-022 | PARTIAL — image manipulation is bounded, not unrestricted | INV-NEW-055/091; INV-NEW-077; INV-NEW-046…056 | Image editing is a teacher-requested workflow and E6 operations are allowlisted with original preservation. Generic E1 transforms do not authorize E6 pixel edits or unrestricted crop/rotate/filter behavior. |
+| INV-OLD-023 | MATCH / duplicate semantic source | INV-NEW-080/091 | Character/span enlargement is a single approved deferred capability with RTL/BiDi, mixed-content, wrapping, persistence and output obligations. This legacy item substantially overlaps INV-OLD-029; preserve both source IDs but link them as one canonical requirement. |
+| INV-OLD-024 | MATCH — dedicated editing mode refined | INV-NEW-091/094/055 | Image-edit mode must be explicit and reversible; selection is distinct from entering edit mode, and image operations remain within E6's approved allowlist. |
+| INV-OLD-025 | MATCH at document-content level; tests/coverage open | INV-NEW-079/080/159 | Arabic shaping, RTL paragraphs/runs, caret/selection and mixed-script rendering are E2-owned. This does not satisfy the separate Arabic-only global UI requirement in INV-OLD-001. |
+| INV-OLD-026 | MATCH at document-content level; tests/coverage open | INV-NEW-079/080/159 | LTR English content and mixed Arabic/Latin BiDi are required; exact run direction, punctuation behavior, font fallback and PDF parity remain evidence gates. |
+| INV-OLD-027 | PARTIAL; legacy state remains PROPOSED | INV-NEW-080/081 | TextBlock/TextRun is the accepted conceptual direction for independent run formatting. The exact persisted range/style payload and editor interaction are not yet a finalized schema/API. |
+| INV-OLD-028 | PARTIAL; legacy state remains PROPOSED; no library choice | INV-NEW-079/080/159 | E2 is the accepted text-engine owner and native Flutter primitives are the current baseline direction. The legacy mention of Unicode Bidi Algorithm/HarfBuzz is not a dependency approval; no separate shaping library is selected by this record. |
+| INV-OLD-029 | MATCH / duplicate semantic source | INV-NEW-080/091 | Same canonical character/span enlargement requirement as INV-OLD-023. Maintain both provenance links and one future acceptance trace; do not implement or count it twice. |
+| INV-OLD-030 | PARTIAL — explicit typography acceptance gap | INV-NEW-081/159; INV-OLD-145/159 | Kashida remains a named legacy requirement and a test-coverage concern. Advanced typography maturity and the diagnostic corpus do not prove correct kashida insertion/measurement in every required field. Keep explicit Arabic joining, width, BiDi and PDF/print fixtures open. |
+| INV-OLD-031 | PARTIAL — E3/E5 domain split required | INV-NEW-082/083/063…075 | Basic mathematical notation belongs to E3; chemical formula/reaction notation belongs to E5. The legacy broad "arithmetic operations" label must be mapped to exact supported curriculum operations rather than treated as an unlimited CAS scope. |
+| INV-OLD-032 | PARTIAL — scope is separated by engine and curriculum | INV-NEW-082/083/063…075 | Mathematical equations and matrices are E3; chemical equations are E5 C2/C3. The legacy proposal spans primary and secondary grades, while E5 release one is Grades 1–9 and E3 calculus is explicitly deferred. Exact E3 curriculum coverage needs a separate source/approval reconciliation. |
+| INV-OLD-033 | MATCH at output requirement level; current output is insufficient | INV-NEW-012/044/112; INV-NEW-074 | Math output must remain correct through preview, PDF and print. The current raster export does not establish semantic math output, selectable text, vector fidelity or physical print acceptance. |
+| INV-OLD-034 | MATCH — Arabic math variables retained | INV-NEW-082/083 | Arabic variables س and ص are within E3's mathematical content requirements; verify parsing, shaping, direction and output with explicit fixtures. |
+| INV-OLD-035 | PARTIAL — symbol library/search not separately specified | INV-NEW-082/083; INV-NEW-092 | E3 owns typed mathematical semantics and the Phase 3 RTL Math Editor package, but a curated symbol catalogue, localized search/indexing and insertion UX are not explicitly closed by the current crosswalk. Keep as a traceable functional detail pending E3 acceptance-matrix confirmation. |
+| INV-OLD-036 | MATCH — reorder with identity preservation | INV-NEW-035/058/060 | Reordering changes canonical order/presentation, not stable question identity, asset relationships or marks. |
+| INV-OLD-037 | MATCH — swap is a question-level operation | INV-NEW-060/091 | Swap/move operates on complete logical question entities, not fragments or visible list positions; the teacher-requested feature includes mixed question types. |
+| INV-OLD-038 | MATCH — preservation invariant made explicit | INV-NEW-046/057/058/060 | Preserve text, ordered images, formatting/domain payloads, marks, child parts, options, answer keys, assets, provenance and relationships under explicit copy/move policies. |
+| INV-OLD-039 | MATCH — numbering is a projection, not identity | INV-NEW-021/035/058 | Recalculate displayed numbering after reorder while preserving stable identity and all identity-based references. |
+| INV-OLD-040 | PARTIAL — pagination and cross-page movement do not imply legal question splitting | INV-NEW-011/043/062/099/110 | Whole-question page movement/reflow is distinguished from page count and question fragmentation. Split/continuation policy remains unresolved; Issue #22 multi-page totals are a separate owner-triggered package and do not define general pagination semantics. |
+
+### Batch 12 reconciliation findings
+
+1. **No new feature IDs were created in this batch.** The existing current records are sufficient for the matched/partial items; INV-OLD-001 and INV-OLD-035 are explicit traceability gaps requiring a later source/contract pass.
+2. **Duplicate legacy provenance retained:** INV-OLD-023 and INV-OLD-029 describe the same character/span-enlargement capability. They remain separate historical source records linked to one canonical requirement and one acceptance trace.
+3. **Approval status preserved:** legacy PROPOSED items INV-OLD-002/004/005/006/007/027/028/032/040 are not promoted merely because later architecture has related concepts. Their current authority must come from the newer owner-approved records.
+4. **Important conflicts retained, not silently resolved:** formatting-page grade entry versus later question-editor placement (INV-OLD-003); legacy hybrid rendering strategies versus current typed Core/independent PDF renderer (INV-OLD-017/018); template source artifact provenance (INV-OLD-014); and legacy broad math/curriculum wording versus current E3/E5 scope (INV-OLD-031/032).
+5. **No L1/L2/L3 allocation is performed here.** This batch is only a legacy-to-current record disposition.
+
+### Progress after batch 12
+
+- Completed first explicit item-by-item crosswalk for INV-OLD-001…040 against the current INV-NEW register.
+- Identified two precise current traceability gaps (global Arabic UI policy and searchable math-symbol catalogue) without inventing approvals.
+- Preserved the formatting-page grade-entry conflict, rendering-strategy supersession and template artifact provenance as open reconciliation work.
+- Linked duplicate legacy span-enlargement records without deleting either source ID.
+- Remaining crosswalk: INV-OLD-041…164, followed by adversarial checks for unmapped INV-NEW items, duplicate current records, contradictory approvals, source omissions and stale evidence.
+
+**R1 progress: 98% — IN PROGRESS.**  
+`███████████████████░` 98%
+
+**R2 progress: 97% — IN PROGRESS.**  
+`███████████████████░` 97%
+
+**R0 progress: 70% — IN PROGRESS.**  
+`██████████████░░░░░░` 70%
+
+**Overall inventory progress: 70% — IN PROGRESS.**  
+`██████████████░░░░░░░` 70%
+
+Progress measures source coverage and reconciliation only; it does not represent implementation completion, technical closure, level completion, Phase 2 closure or Issue #22 handset acceptance.
