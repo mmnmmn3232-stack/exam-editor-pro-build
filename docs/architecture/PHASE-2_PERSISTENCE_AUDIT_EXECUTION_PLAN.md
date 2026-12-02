@@ -594,3 +594,4 @@ The project owner approved this Persistence Audit Execution Plan, version 1.0, o
 
 On 2026-12-02, the project owner approved the controlling clarification recorded in version 1.1: **the purpose is audit only—to establish what exists and what obligations apply (what we have and what we are responsible for). The audit must not implement, design, or build contracts.** Version 1.1 supersedes version 1.0 for all subsequent audit work.
 
+On 2026-12-02, the project owner added the cross-system sequencing condition in version 1.2: **design, implementation, construction, and contract definition for the shared systems must wait until audits of all five shared systems are complete**—Document Core / Schema, Command & History, Persistence, Export / Print, and Test Infrastructure. Completing those audits is a prerequisite only; it does not itself authorize subsequent work, which still requires explicit project-owner approval. Version 1.2 supersedes version 1.1.
