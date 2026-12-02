@@ -3634,3 +3634,20 @@ Detailed audit: [ROUND-39_LEGACY_PARITY_E1_AND_HISTORICAL_GATE_RECONCILIATION.md
 - No new INV/SRC IDs, level allocation, schema/API freeze, implementation/test execution, merge, APK distribution or phase transition.
 
 **R0 91% | R1 99% | R2 99% | Overall 85% — IN PROGRESS.**
+
+
+## 13.56 R0/R1/R2 — Document Core, Persistence and G3 inverse/replay authority reconciliation; batch 40 (2026-12-03)
+
+Detailed audit: [ROUND-40_DOCUMENT_CORE_PERSISTENCE_G3_EVIDENCE_RECONCILIATION.md](audits/ROUND-40_DOCUMENT_CORE_PERSISTENCE_G3_EVIDENCE_RECONCILIATION.md).
+
+- Re-fetched and verified **7/7 exact source pins**: SRC-NEW-013/014/067/087/104/106 and SRC-NEW-045 at its exact PR #2 head.
+- SRC-NEW-013/014 confirm Document Core's planning handoff is complete, while Core remains OPEN, L1/L2 NOT MET, L3 NOT ASSESSABLE AS APPROVED SCOPE, C-L2-A…E OPEN, OER-DC-01…13 prepared but not issued, and Command & History on PHASE HOLD.
+- SRC-NEW-087 confirms Persistence G6 is CLOSED FOR AUDIT PURPOSES ONLY (9/9 bounded audit criteria), while production conformance is NOT ESTABLISHED and executed acceptance is NOT PROVIDED/NOT RUN. Whole-document retention/purge remains an explicit Project Owner decision; E6's 30-day asset trash policy does not apply to whole documents by inference.
+- SRC-NEW-104 distinguishes Project Owner approvals of E1–E7 semantic inverse/replay decisions (Rounds 28–34) and shared operation identity/reconciliation (Round 35) from the worksheet's engine-owner declaration intake, which remains 0/7. G3 remains PARTIAL / IN PROGRESS — NOT MET; BLK-CH-G3-01 and BLK-CH-G3-05 remain OPEN / CRITICAL.
+- SRC-NEW-067 is the current consolidated register (seven-engine §§1–55; five-shared-system §56); SRC-NEW-068 is pointer-only. The owner-approved architecture remains seven engines plus five distinct shared systems.
+- The three-level/cross-boundary audit closure in SRC-NEW-067 §18.9 is documentation/planning closure, not technical closure, interface freeze, implementation or production acceptance.
+- SRC-NEW-106 inventories 12 extracted TTFs and the Noto Kufi Arabic family match; licensing/redistribution rights remain uncleared.
+- SRC-NEW-045 is verified at PR #2 exact head. Its historical 87-test CI result is head/run-specific and does not establish physical printer output or current branch CI.
+- No new IDs, level allocation, schema/API freeze, implementation/test execution, merge, APK distribution or phase transition.
+
+**R0 91% | R1 99% | R2 99% | Overall 85% — IN PROGRESS.**
