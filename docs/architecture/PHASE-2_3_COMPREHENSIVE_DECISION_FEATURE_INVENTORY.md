@@ -1040,3 +1040,70 @@ The build repository was independently inventoried at branch head phase-2-engine
 `████████░░░░░░░░░░░░` 38%
 
 Progress measures source coverage and reconciliation only; it does not represent implementation completion, audit closure, level completion or Phase 2 closure.
+
+## 13.17 R2 — Shared-system specialist plans and Core/History/Persistence/Page Flow/PDF boundaries batch 2 (2026-12-02)
+
+### Additional verified source references
+
+| Source ID | Repository / ref | File | Blob SHA | Audit disposition |
+|---|---|---|---|---|
+| SRC-NEW-013 | Build / phase-2-engine-map | PHASE-2_DOCUMENT_CORE_FINAL_IMPLEMENTATION_DEFINITION_MATRIX.md | f0e5b129fb36b86831089dc04b04559da2219208 | Final for execution-planning handoff; Core technical status OPEN |
+| SRC-NEW-014 | Build / phase-2-engine-map | PHASE-2_DOCUMENT_CORE_THREE_LEVEL_BOUNDARY_AND_CLOSURE_ADJUDICATION.md | d0a5446ace823494d59c57b4bd98e849996a6cf9 | Six-round planning deliverable complete; Core technical closure OPEN |
+| SRC-NEW-015 | Build / phase-2-engine-map | PHASE-2_COMMAND_HISTORY_AUDIT_EXECUTION_PLAN.md | db6db7f8a40399b40111ffcc25c6653da4a7215c | G6 audit closure recorded; implementation PHASE HOLD |
+| SRC-NEW-016 | Build / phase-2-engine-map | PHASE-2_PERSISTENCE_AUDIT_EXECUTION_PLAN.md | 0c05bbcf59b5ef512bd2175f55d78107f4e82e90 | G6 closed for audit purposes only; production conformance NOT ESTABLISHED |
+| SRC-NEW-017 | Build / phase-2-engine-map | PHASE-2_PAGE_FLOW_AUDIT_EXECUTION_PLAN.md | 3c832f5f3707aa39b8e05ce6b04d22bb56281149 | Five-round bounded audit closed; L1 partial/L2 not met/L3 not assessable |
+| SRC-NEW-018 | Build / phase-2-engine-map | PHASE-2_PDF_PRINT_AUDIT_EXECUTION_PLAN.md | 4b4bf36af2ffc81630908ec7ac8f65f148195480 | Five-round bounded audit closed; NOT READY/NOT ACCEPTED |
+
+### Additional canonical inventory items
+
+| Inventory ID | Canonical item | Approval / phase classification | Domain candidate | Source and reconciliation |
+|---|---|---|---|---|
+| INV-NEW-033 | Document Core owns one logical canonical envelope and the sole final admission decision | APPROVED architectural authority; physical schema/API not approved | Document Core, E1–E7, E6, Persistence | Core Matrix DC-PLAN-01/02. Envelope includes stable Document identity, Core-owned metadata, stable Pages/order, E7 semantic graph, owner-typed payloads, E6 AssetIds, accepted E1/Page Flow placement where persisted, schema/payload/canonicalization/validation context and Persistence revision. Core alone returns ACCEPTED/REJECTED; missing/unknown required validators or declarations fail closed as BLOCKED. BLOCKED is not commit-eligible. |
+| INV-NEW-034 | Core admission receipt binds an immutable exact candidate to canonical fingerprint and expected base revision | OWNER-APPROVED design baseline; detailed API/implementation remains open | Document Core + Persistence + Command & History | Core Matrix DC-PLAN-03. Canonicalization target exam-document-c14n-v1 using RFC 8785 canonical JSON and SHA-256 over trusted canonical UTF-8 bytes; receipt binds candidate fingerprint, schema/ruleset/manifest/policy context and expected base revision. Persistence owns DocumentRevision generation/sequence, atomic expected-revision compare/write and commit reconciliation. Fingerprint and revision are distinct; changed candidate/base cannot reuse an old admission. This is a design baseline, not a frozen API or implemented code. |
+| INV-NEW-035 | Identity and order ownership is split by semantic domain; page fragments and visible numbering are never identity | APPROVED design baseline; physical ID encoding/order algorithm remains open | Core, E1, E6, E7, Page Flow | Core Matrix DC-PLAN-04. Core owns Document/Page identity, Page membership/order and graph integrity; E7 owns Question/Part/child/content-block identities, hierarchy/order; E6 owns AssetIds/references; E1/Page Flow own placement/fragment identity/layout. Identity must not derive from array index, page position, coordinates, fragment index or displayed number. Core validates graph/uniqueness but does not mint/redefine external owner IDs. |
+| INV-NEW-036 | Version domains remain separate and migrations are deterministic, non-destructive and owner-specific | APPROVED design direction; exact unknown-field policy and migration adapters remain open | Core, Persistence, E1–E7, E6 | Core Matrix DC-PLAN-05. SQLite DB version, document schema version, canonicalization ID, engine payload versions, validator/ruleset versions and Persistence revision are distinct. Core owns document schema/envelope interpretation; Persistence owns DB migrations/storage; each engine owns payload migrations. No blanket opaque-preservation promise: unknown/malformed/newer content follows explicit reject/preserve/quarantine policy; no silent defaults or reinterpretation. |
+| INV-NEW-037 | Typed domain payloads remain owner-validated; Core validates envelope and cross-document graph only | APPROVED ownership boundary; typed schemas/validator APIs remain open | E1–E7, Core, Page Flow | Core Matrix DC-PLAN-06. Core does not implement engine semantics. E1 page geometry/interaction; E2 text/bidi/shaping; E3 math/matrix; E4 geometry; E5 chemistry/advisory scientific findings; E6 assets; E7 question/part/grade/numbering; Page Flow pagination/fragments. Each owner declares payload type/version/validator/applicability; Core checks typed envelope and graph/reference integrity. |
+| INV-NEW-038 | Core lifecycle is not a transaction coordinator, asset manager, operation dispatcher or output owner | APPROVED ownership boundary; route-specific implementation evidence remains open | Core, Command & History, Persistence, E6, E7, Page Flow, PDF & Print | Core Matrix DC-PLAN-07/08. Producer builds candidate; Core admits/rejects; CH coordinates command/undo/redo; Persistence commits; E6 stages/promotes/compensates assets; E7 owns semantic copy/delete/grade behavior; Page Flow reflows; PDF & Print renders accepted state. Create/open/edit/save/page replace/project replacement/restore/import/copy/reorder/delete/export remain distinct operations with explicit provenance. |
+| INV-NEW-039 | Document Core technical maturity remains L1 NOT MET, L2 NOT MET, L3 NOT ASSESSABLE; C-L2-A…E are scope boundaries only and remain open | AUDIT SUFFICIENT FOR EXECUTION PLANNING; NOT TECHNICALLY CLOSED | Document Core | Core Matrix §§3–7 and six-round adjudication. L1 requires envelope/identity/admission/serialization/receipt/accepted-state hand-off; L2 adds owner payload/validator integration, producer routes and migration; L3 proposal-only. Thirteen owner evidence requests remain PREPARED — NOT ISSUED. No API/schema/implementation/test/CI/device/output work is authorized by this matrix. |
+| INV-NEW-040 | Command & History audit is closed for planning, but implementation remains PHASE HOLD behind Core closure and separate authorization | AUDIT CLOSED ONLY; IG-01…IG-08 OPEN | Command & History, Core, Persistence, E1–E7, E6 | CH Audit Execution Plan G6 Round 17 and Unified Register §56. CH owns operation lifecycle, session history, undo/redo, reversible command coordination and History publication; engines own semantic inverse/replay; Core owns admission; Persistence owns durable outcome. All eight implementation gates remain mandatory and open. No implementation or contract freeze follows from audit closure. |
+| INV-NEW-041 | Engine inverse/replay semantics remain engine-owned; deterministic replay must reuse accepted identities and outcomes | OWNER-APPROVED design declarations; executable implementation/evidence absent | E1–E7, Command & History | CH G6 rounds 11–14 and unified register G3. Undo restores semantic state; Redo re-applies the same accepted operation, same targets/identities and accepted outcome, not a newly generated ID or recomputed semantic choice. E5 redo restores teacher-approved coefficients without rerunning balancing; E6 reuses AssetId/bytes; E7 restores Question/Part/order/marks. Derived recomputation is separate from canonical replay. No replay tests were run by the audit. |
+| INV-NEW-042 | Persistence audit is closed for audit purposes only; production conformance remains NOT ESTABLISHED | G6 audit CLOSED; technical maturity/implementation not closed | Persistence, Core, CH, E6 | Persistence Audit Plan §36 and Unified Register §56. Core admission precedes exact-candidate durable commit; Persistence owns DocumentRevision/CAS/transactions/recovery and outer backup container; E6 owns asset registry/manifest/bytes/lifecycle; CH coordinates operations. Ten G2 carry-forward items have named owners/routes, but revision/CAS, atomic asset/document operations, recovery, legacy corpus and commit proof remain open. Whole-document retention/purge is undefined. |
+| INV-NEW-043 | Page Flow current behavior is only specialized whole-question reflow; it is not a complete cross-engine pagination system | Bounded audit CLOSED; L1 PARTIAL/L2 NOT MET/L3 NOT ASSESSABLE | Page Flow, E1, E2, E7, conditional E3/E4/E5/E6 | Page Flow Audit Plan §10. Existing path moves whole questions across pages, maximum three pages, one segment per question; oversized questions are rejected. Missing general typed measurement/break protocol, fragmentation/continuation, overflow, revision-bound invalidation, reflow lifecycle, recovery and stable output mapping. REQ-Q-005 remains PROPOSED; PF-E6 direct/mediated resource route remains conditional/provisional. PF-CF-01…09 remain open. |
+| INV-NEW-044 | PDF & Print current output is editor-coupled raster capture; semantic/vector output and physical print acceptance remain unproven | Bounded audit CLOSED; L1 PARTIAL/L2 NOT MET/L3 NOT ASSESSABLE; NOT READY/NOT ACCEPTED | PDF & Print, Core, Persistence, Page Flow, E1–E7, E6 | PDF & Print Audit Plan §12. Current visual PDF captures page widget PNGs and places them on fixed A4; embedded editable project JSON is a separate recovery payload and does not make visible PDF semantic/editable. Page-specific boxes, stable accepted snapshot, matching Page Flow/engine projections, font/asset resolution, artifact lifecycle, text extraction/vector output and physical print remain open. No output/print verification was performed. |
+| INV-NEW-045 | Shared-system bounded audit closure must never be represented as technical or production closure | APPROVED evidence/status rule | All five shared systems | Unified Register §56 and specialist plans. Audit closure means the audit questions, owners and carry-forwards are dispositioned. It does not imply implementation, L1/L2/L3 pass, runtime, CI, device, PDF/print or production acceptance. |
+
+### Current-build open carry-forwards and unresolved decisions
+
+| Carry-forward | Owner(s) | Current disposition |
+|---|---|---|
+| Formal Method D cross-document consistency ratification | Project Owner | OPEN |
+| Whole-document retention/purge policy | Project Owner, advised by Persistence/E6 | UNDEFINED; decide before document-level retention/purge design |
+| Persistence outer container vs E6 asset-manifest technical representation | Persistence + E6 | Ownership settled; interface/schema not frozen |
+| PF-E6 direct vs mediated asset-dimension/availability hand-off | E6 + Page Flow, E1/E7 as applicable | CONDITIONAL / PROVISIONAL |
+| E7 question split/continuation policy (REQ-Q-005) | E7 + Page Flow | PROPOSED / OPEN |
+| Engine inverse/replay declarations and CH integration | E1–E7 + Command & History | Design declarations exist; executable/production proof remains open |
+| L3 production acceptance | Each engine/system owner | Requires implementation, tests, CI/device/output/recovery evidence and owner acceptance |
+| Core C-L2-A…E and exact receipt/commit hand-off | Core + Persistence + producer owners | Scope boundary approved; technical proof/implementation open |
+| E6 cross-store stage/promote/compensate/recovery | E6 + Persistence + Core + CH | OPEN |
+| PDF & Print accepted-snapshot and semantic projection hand-off | PDF & Print + Core + Page Flow + E1–E7 + E6 | OPEN / NOT READY |
+
+### R2 progress after batch 2
+
+- Read the complete Core implementation-definition matrix and the bounded audit dispositions for Core, Command & History, Persistence, Page Flow and PDF & Print.
+- Captured the exact Core admission/receipt/revision/identity/version boundaries and the distinction between audit closure and technical readiness.
+- Reconciled the shared-system owner map with the detailed carry-forward obligations and preserved conditional/proposed items rather than upgrading them to approved features.
+- Remaining R2 work: complete the detailed E5 C1–C4 and E6/E7 owner-decision extraction; inspect remaining engine-specific approved specifications and evidence registers; verify current issue/PR/CI records that materially support statuses; compare every legacy inventory item against current build authority; then run duplicate, supersession, omission and provenance audits.
+
+**R1 progress: 96% — IN PROGRESS (legacy source extraction complete; final cross-repository reconciliation pending).**  
+`███████████████████░` 96%
+
+**R2 progress: 45% — IN PROGRESS.**  
+`█████████░░░░░░░░░░░` 45%
+
+**R0 progress: 70% — IN PROGRESS.**  
+`██████████████░░░░░░` 70%
+
+**Overall inventory progress: 42% — IN PROGRESS.**  
+`████████░░░░░░░░░░░░` 42%
+
+Progress measures source coverage and reconciliation only; it does not represent implementation completion, technical closure, level completion or Phase 2 closure.
