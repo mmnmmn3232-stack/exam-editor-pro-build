@@ -2719,10 +2719,10 @@ Progress measures source coverage and reconciliation only; it does not represent
 | SRC-OLD-060 | Legacy / main | `pubspec.yaml` | `7e839baf2536f905bdb1296ec49e1943a3a81ea9` | Legacy dependency and asset-registration baseline |
 | SRC-NEW-105 | Build / phase-2-engine-map | `pubspec.yaml` | `90cd5149b94b31d270a7475d94f574b289de20b6` | Current dependency/asset-registration baseline; package presence is not a future architecture approval |
 | SRC-NEW-106 | Build / phase-2-engine-map | `FONT-INVENTORY.md` | `a81727fc1c0c0fbeb834708e10b6abf2986efa32` | Inventory of twelve legacy TTF files extracted from the decompiled APK; font source/licensing not cleared |
-| SRC-OLD-061 | Legacy / main | `assets/images/official_exam_template_v2.png` | `73a1d5f8c1b2e9c47a0d6f34c8e9b2a1` | Template artifact used by the legacy repository |
-| SRC-NEW-107 | Build / phase-2-engine-map | `assets/images/official_exam_template_v2.png` | `73a1d5f8c1b2e9c47a0d6f34c8e9b2a1` | Same exact template blob as legacy; no binary template change between the two inspected refs |
-| SRC-OLD-062 | Legacy / main | `assets/images/school_logoV2.jpg` | `c4808c4a1e1d6f2b9b0c7c84c1b5a7e0` | Legacy default-logo asset; distinct path/blob |
-| SRC-NEW-108 | Build / phase-2-engine-map | `assets/images/school_logo.jpg` | `522ee3c47e6e5bbf8d45d8a3f9f5d44b` | Current default-logo asset; distinct path/blob; visual/semantic equivalence to legacy logo not established |
+| SRC-OLD-061 | Legacy / main | `assets/images/official_exam_template_v2.png` | `3751010b35e52c53ff93a226e3ebecd30ebc2d34` | Template artifact used by the legacy repository |
+| SRC-NEW-107 | Build / phase-2-engine-map | `assets/images/official_exam_template_v2.png` | `3751010b35e52c53ff93a226e3ebecd30ebc2d34` | Same exact template blob as legacy; no binary template change between the two inspected refs |
+| SRC-OLD-062 | Legacy / main | `assets/images/school_logoV2.jpg` | `c480cfc2d7b9d0b46a774271a7b0c8701d694057` | Legacy default-logo asset; distinct path/blob |
+| SRC-NEW-108 | Build / phase-2-engine-map | `assets/images/school_logo.jpg` | `522ee1df7728d2e5681bee5ed9ed2ae6e3495776` | Current default-logo asset; distinct path/blob; visual/semantic equivalence to legacy logo not established |
 | SRC-OLD-063 | Legacy / main | `README.md` | `3c9b64acf3e9953e4d0fa7ec5a02790e48c4e514` | Legacy product/feature/roadmap description; proposals and statements remain subordinate to later owner decisions |
 | SRC-NEW-109 | Build / phase-2-engine-map | `README.md` | `9353d1fd641955bbbd13bd4d2c1126127bdafd69` | Includes an owner-approved product-decision section dated 2026-11-30; source for question-kind catalogue, authoring model and template/branding direction |
 
