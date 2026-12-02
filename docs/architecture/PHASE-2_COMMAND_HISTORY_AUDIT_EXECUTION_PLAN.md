@@ -3716,3 +3716,32 @@ The second pass found authoritative **design and policy references** for each bo
 - Later implementation/verification gates must prove these contracts; this audit entry does not authorize that work.
 
 **Disposition:** G6 Round 2 contract-reference reconciliation completed; condition 4 remains blocked; G6 remains open. G4/G5 remain closed at audit/specification level. Document Core remains OPEN (L1/L2 NOT MET); Command & History implementation remains PHASE HOLD. No Phase 2.5 or Phase 3 work is initiated.
+
+
+## G6 — Round 3: condition 4 evidence-standard correction (2026-12-02)
+
+**Disposition: CONDITION 4 REMAINS BLOCKED / NOT PASSED.** This round corrects the preliminary reassessment that treated the approved G3 Bundles A/B/C and G3 audit closure as sufficient to pass condition 4. That interpretation was too broad and is superseded by this entry.
+
+### 1. Correct distinction applied
+
+- G3 Rounds 39–52 establish owner-approved policy and technology-neutral design direction for candidate/commit identity, dual History delivery, E6 asset lifecycle, and E1–E7 semantic inverse/replay. These approvals are valid and are not reopened.
+- G3 audit closure and G5 Round 3 establish that remaining obligations have named owners, dependencies, implementation triggers and future acceptance evidence. This is sufficient to close those audit-planning activities; it does not mean every cross-owner technical contract/invariant required by G6 condition 4 is already complete.
+- The G5 crosswalk explicitly classifies G5-CH-01/-02 as contract incomplete or technical contract/source gap; G5-CH-03 as mechanism/feasibility deferred; G5-CH-04 as engine-specific contract/attestation deferred; and G5-CH-06 as cross-store technical protocol deferred.
+- The engine worksheet's 0/7 delegate declaration intake is not evidence that project-owner semantic decisions are absent. It remains a separate missing engine-specific declaration/evidence item and must not be conflated with owner approval.
+
+### 2. Condition 4 boundary-by-boundary result
+
+| Boundary | Owner-approved policy/design | Remaining condition-4 gap |
+|---|---|---|
+| Document Core ↔ Persistence | Exact-candidate identity and receipt principles approved; Core/Persistence authority split assigned. | Joint enforceable receipt-consumption, verifier, revision/CAS and authoritative reconciliation contract remains deferred (DC-PLAN-03 / PERS-PLAN-01). |
+| Persistence ↔ Command & History | Operation identity, retry/rebase policy and dual-delivery recovery policy approved. | Durable obligation representation, acknowledgement/deduplication, cursor/order barrier and restart-recovery contract remain to be completed and reconciled (PERS-PLAN-01/04; CH-PLAN-01/02). |
+| Persistence ↔ E6 ↔ Command & History | Asset identity, reference, staging, integrity and History-aware retention principles approved. | Joint cross-store stage/commit/finalize/compensate/recovery and purge-authority protocol remains open (PERS-PLAN-03; CH-PLAN-03). |
+| E1–E7 inverse/replay | Project-owner semantic baseline approved for all seven engines. | Engine-specific declarations and traceable inverse/replay invariants remain outstanding; delegate declaration intake is recorded as 0/7. |
+
+### 3. Corrected G6 adjudication
+
+**CONDITION 4 — BLOCKED / NOT PASSED.** Approved policy/design, audit assignment of future work, and acceptance-test definitions do not substitute for the complete traceable cross-owner contracts and invariants required by this condition. Conversely, the remaining gaps do not invalidate the approved owner decisions or the G3/G5 audit closures within their stated scope.
+
+**G6 remains PARTIAL / OPEN — eight conditions PASS, condition 4 BLOCKED.** No implementation status is inferred, and no requirement is promoted to Present or Verified. The unresolved items remain explicit future execution/verification gates; no implementation, test authoring/execution, CI, build, APK, device, PDF or print work is authorized by this audit entry. Phase 2.5 and Phase 3 remain unauthorized.
+
+**Supersession:** This Round 3 adjudication supersedes any preliminary conversational statement that condition 4 had passed. It does not alter the approved G3 Bundles A/B/C, G3 audit closure, G4/G5 audit closures, or any engine-owner policy decision.
