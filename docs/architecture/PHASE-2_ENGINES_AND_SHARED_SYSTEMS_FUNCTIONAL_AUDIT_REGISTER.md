@@ -10887,3 +10887,13 @@ No source record is deleted, renamed, or declared obsolete by this integration. 
 
 **This integration closes the documentation merge only. It does not close any system technically, authorize G3/Phase 3, or change any owner decision.**
 
+#### 18.9 Three-level separation and cross-boundary audit plan
+
+The project-owner-approved audit plan is maintained as a linked, independently versioned living document:
+
+- [PHASE-2_THREE_LEVEL_AND_CROSS_BOUNDARY_AUDIT_PLAN.md](PHASE-2_THREE_LEVEL_AND_CROSS_BOUNDARY_AUDIT_PLAN.md)
+- Scope: L1/L2/L3 allocation, horizontal ownership, cross-system/cross-engine boundaries, gaps, dependencies, safe parallelization and transition gates across the five shared systems and E1–E7.
+- Entry gate: **PASS** — Page Flow and PDF & Print bounded audits each completed five rounds and are CLOSED at their declared audit scope; see §§25–26, §31 and controlling disposition §18.1.
+- Current plan status: **R0 COMPLETE; overall audit OPEN**. Detailed adjudication and all remaining outputs are not yet complete.
+- Update control: the linked plan is updated at the end of every audit round. This parent register retains the controlling link and high-level status; do not infer technical closure, production acceptance, or implementation authorization from audit progress.
+- Authorization boundary: documentation-only audit and planning. The prohibitions in the linked plan and the project's governing decisions remain in force.
