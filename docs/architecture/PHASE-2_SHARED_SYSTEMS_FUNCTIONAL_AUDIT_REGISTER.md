@@ -2050,3 +2050,40 @@ The eight cross-cutting criteria (authority, identity, atomicity, idempotency, o
 **G6 disposition is unchanged:** eight of nine closure conditions PASS; condition 4 BLOCKED; G6 PARTIAL / OPEN. The 16 sub-gates are a detailed audit ledger, not a replacement for the nine-condition closure test. Approved Bundles A/B/C and G3/G4/G5 audit closures are unchanged. No requirement is promoted to Present/Verified.
 
 **Execution boundary:** audit documentation only. No code, schema, API, contract freezing, tests, CI, build, APK, device, PDF or print work was performed or authorized. Command & History remains PHASE HOLD. Phase 2.5 and Phase 3 remain unauthorized. See the Command & History execution plan, G6 Round 4, for the full six-gate evidence record and remaining-gate criteria.
+
+
+## G6 Round 5 — C4-B3 History Publication audit (2026-12-02)
+
+**C4-B3 — History Publication: PARTIAL / NOT PASSED.** The approved Bundle B policy is sufficiently explicit, but enforceable sender/receiver/cursor contracts and production evidence are absent.
+
+### Controlling policy
+
+Project Owner-approved G3 Round 49/50 requires: atomic creation at confirmed Commit of the document outcome, operation result and two independent delivery obligations; immutable per-obligation Delivery IDs; receiver deduplication by obligation type + Delivery ID with durable History effect before acknowledgement; sender acknowledgement persistence before completion/cursor advancement; per-document highest-contiguous-acknowledged-revision ordering; no skipping N to publish N+1; same-ID replay after lost acknowledgement without duplicate effect; independent Request Result and History progress; terminal no-save Request Result only; and no document recommit during delivery retry.
+
+For a pending History obligation, the committed document remains saved. During the live session, reads remain available while mutations and Undo/Redo are suspended until ordered History acceptance is durably acknowledged. On restart, pending obligations/acknowledgements are reconciled and a new empty in-memory Undo/Redo session begins. This does **not** require restoration of the old session's in-memory History stack.
+
+### Review findings
+
+The approved policy is not production proof. No reviewed production evidence establishes:
+- atomic Commit/outbox creation of the History obligation;
+- stable production History Delivery ID and durable sender record;
+- receiver inbox/deduplication and durable effect-before-ack;
+- durable sender acknowledgement;
+- per-document N/N+1 ordering, gap blocking and contiguous cursor;
+- idempotent cursor reconstruction after ack-before-cursor interruption;
+- duplicate/lost-ack recovery;
+- live-session mutation/Undo/Redo barrier enforcement;
+- restart reconciliation and independent dual-delivery progress;
+- terminal no-save route behavior and no-recommit on delivery retry.
+
+The bounded G3 source audit recorded no production Command & History/history/undo/redo module or durable outbox/inbox, delivery, acknowledgement and History cursor mechanism in the inspected production path. This is a static source observation, not a runtime test result.
+
+### Required future acceptance evidence
+
+Atomic Commit + operation result + both obligations; stable sender obligation identity; receiver durable dedup and effect-before-ack; lost-ack same-ID replay; sender acknowledgement persistence; N/N+1 ordering, gaps and contiguous cursor; ack-before-cursor crash reconstruction; live-session pending-History barrier; restart reconciliation into a new empty History session; independent Request Result/History progress; terminal no-save Request Result only; and proof that delivery retry never invokes Commit.
+
+**Next:** C4-B4 — Restart Recovery. Review the complete restart sequence, durable obligation/ack recovery, session reset, read/mutation availability, and prevention of duplicate Commit or History transitions, without repeating B3's policy review.
+
+**Progress:** 7/16 sub-gates reviewed; 0/16 passed/closed. Group A 4/4 reviewed; Group B 3/4 reviewed; Groups C and D 0/4 each. Condition 4 remains BLOCKED; G6 remains PARTIAL / OPEN (eight of nine closure conditions PASS). No previous gate is reopened.
+
+**Execution boundary:** documentation/audit only. No implementation, API/schema change, contract freeze, tests, CI, build, APK or device work. Command & History remains PHASE HOLD; Phase 2.5 and Phase 3 remain unauthorized. Full gate detail is in G6 Round 5 of the Command & History execution plan.
