@@ -5,7 +5,7 @@
 > **Branch:** phase-2-engine-map  
 > **System ID:** CS-01  
 > **Controlling register:** docs/architecture/PHASE-2_SHARED_SYSTEMS_FUNCTIONAL_AUDIT_REGISTER.md  
-> **Plan status:** READY FOR CONTROLLED AUDIT DISCOVERY — NOT AN IMPLEMENTATION AUTHORIZATION  
+> **Plan status:** CLOSED — PHASE 2 FUNCTIONAL AUDIT (G6 Round 17, 2026-12-02); retained as the detailed audit evidence/history record. Implementation remains PHASE HOLD and is not authorized.  
 > **Created:** 2026-12-01
 
 ---
