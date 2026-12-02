@@ -30,7 +30,7 @@ The plan's mandatory entry condition is completion of the bounded audits for Pag
 | Round | Scope | Status | Result / carry-forward |
 |---|---|---|---|
 | R0 | Entry gate, source baseline, scope and method setup | COMPLETE | Entry gate passed. Detailed cross-level and cross-boundary inspection has not yet been adjudicated. |
-| R1 | Source inventory and traceability baseline across all 12 architectural owners | NOT STARTED | — |
+| R1 | Source inventory and traceability baseline across all 12 architectural owners | COMPLETE | 12/12 owner domains located in the controlling register; specialist source set inventoried; one referenced E6 contract path unresolved and carried as a traceability gap. |
 | R2 | Vertical L1/L2/L3 placement audit | NOT STARTED | — |
 | R3 | Horizontal ownership and authority audit | NOT STARTED | — |
 | R4 | Cross-system / cross-engine edges, dependency direction and cycle audit | NOT STARTED | — |
@@ -216,3 +216,57 @@ Do not erase prior round records. Corrections must be appended or explicitly ver
 This document authorizes only the documentation-only audit and planning activity described above, following the verified entry gate. It does not authorize contracts, OER issuance, code changes, tests, CI, builds, migrations, production changes, technical closure, production acceptance, or changes to approved ownership.
 
 **Current disposition:** R0 COMPLETE; overall audit OPEN; no final architectural judgment issued.
+
+## 12. R1 — Source inventory and traceability baseline (2026-12-02)
+
+**Disposition: COMPLETE as a source-inventory round.** This round establishes where the current owner-domain records and cross-boundary sources are located. It does not yet adjudicate the correctness of each L1/L2/L3 allocation, ownership decision or integration edge; those are the subjects of R2–R5.
+
+### 12.1 Controlling consolidated source
+
+| Source | Branch | Blob SHA at inspection | Coverage / use |
+|---|---|---|---|
+| `docs/architecture/PHASE-2_ENGINES_AND_SHARED_SYSTEMS_FUNCTIONAL_AUDIT_REGISTER.md` | `phase-2-engine-map` | `230856a64a61b0b0653d371356e7d74afdaa7636` | Controlling consolidated register; seven engine records and integrated five-system audit in §56; current five-system disposition in §18.1; ownership/dependency map and CF-01…CF-12 in §§18.2–18.6. |
+| `docs/architecture/PHASE-2_SHARED_SYSTEM_ENGINE_INTEGRATION_EDGE_LEDGER.md` | `phase-2-engine-map` | `c63e634ac7b94c09553b404fa14ea1dbde64a621` | Specialist cross-system ↔ engine edge ledger; edge records for Core, Command & History, Persistence, Page Flow and PDF & Print. |
+| `docs/architecture/PHASE-2_FIVE_SHARED_SYSTEMS_ARCHITECTURE_RECONCILIATION.md` | `phase-2-engine-map` | `0354b730e442b56075f0b21278830640ce0f3e8a` | Three-round reconciliation, source hierarchy, five-system ownership baseline and reconciled authority/policy decisions. |
+| `docs/architecture/PHASE-2_FUTURE_COMPATIBILITY_MATRIX_E1-E7.md` | `phase-2-engine-map` | `f1ebf3123fb4b51d9fd27a76b2818775211bbf03` | Cross-engine foundations and future compatibility obligations for E1–E7. |
+| `docs/architecture/PHASE-2_ENGINE_MAP_RESEARCH.md` | `phase-2-engine-map` | `fb3a319732b93bed0c8ab76512c3df94273cc46a` | Engine map and technology research baseline; draft/research source, not a substitute for owner-approved decisions. |
+| `docs/architecture/PHASE-2_DOCUMENT_CORE_FINAL_IMPLEMENTATION_DEFINITION_MATRIX.md` | `phase-2-engine-map` | `f0e5b129fb36b86831089dc04b04559da2219208` | Core implementation-definition and dependency matrix. |
+| `docs/architecture/PHASE-2_DOCUMENT_CORE_THREE_LEVEL_BOUNDARY_AND_CLOSURE_ADJUDICATION.md` | `phase-2-engine-map` | `d0a5446ace823494d59c57b4bd98e849996a6cf9` | Core-specific L1/L2/L3 boundary, decisions and unresolved items. |
+| `docs/architecture/PHASE-2_COMMAND_HISTORY_AUDIT_EXECUTION_PLAN.md` | `phase-2-engine-map` | `db6db7f8a40399b40111ffcc25c6653da4a7215c` | Command & History authority, mandatory hold, audit and technical obligations. |
+| `docs/architecture/PHASE-2_PERSISTENCE_AUDIT_EXECUTION_PLAN.md` | `phase-2-engine-map` | `0c05bbcf59b5ef512bd2175f55d78107f4e82e90` | Persistence authority, audit boundaries and production-conformance obligations. |
+| `docs/architecture/PHASE-2_PAGE_FLOW_AUDIT_EXECUTION_PLAN.md` | `phase-2-engine-map` | `3c832f5f3707aa39b8e05ce6b04d22bb56281149` | Page Flow audit rounds, ownership baseline, findings and open integration requirements. |
+| `docs/architecture/PHASE-2_PDF_PRINT_AUDIT_EXECUTION_PLAN.md` | `phase-2-engine-map` | `4b4bf36af2ffc81630908ec7ac8f65f148195480` | PDF & Print audit rounds, ownership baseline, findings and open output obligations. |
+| `docs/architecture/PHASE-2_IMPLEMENTATION_SCHEDULE_AND_GATES.md` | `phase-2-engine-map` | `561d3886b851bf27df75300a8cf23fc81b6f763a` | Existing level/phase interpretation and scheduling constraints; must be reconciled, not silently overridden. |
+
+### 12.2 Owner-domain coverage located
+
+| Owner domain | Controlling location | Inventory result |
+|---|---|---|
+| E1 — Page & Canvas | Parent register §4 and supporting E1 evidence sections | Located |
+| E2 — Text | Parent register §5 and supporting E2 evidence sections | Located |
+| E3 — Mathematics & Matrix | Parent register §6 and supporting E3 evidence sections | Located |
+| E4 — Geometry | Parent register §7 and supporting E4 evidence sections | Located |
+| E5 — Chemistry | Parent register §8 and supporting E5 L1/L2/L3 traceability sections | Located |
+| E6 — Assets | Parent register §9 and supporting E6 evidence/closure sections | Located; separate accepted-contract reference needs path resolution |
+| E7 — Exam & Question | Parent register §§10 and 15, including owner-declared closure | Located |
+| Document Core | Parent register §56 and Core specialist boundary/implementation-definition records | Located |
+| Command & History | Parent register §56 and Command & History audit execution plan | Located |
+| Persistence | Parent register §56 and Persistence audit execution plan | Located |
+| Page Flow | Parent register §56 and Page Flow audit execution plan | Located |
+| PDF & Print | Parent register §56 and PDF & Print audit execution plan | Located |
+
+### 12.3 Traceability gaps and cautions carried forward
+
+1. The consolidated register cites `PHASE-2_E6_ASSETS_ENGINE_ACCEPTED_CONTRACT.md`, but that exact filename was not retrievable at the expected `docs/architecture/` path on this branch (GitHub returned 404). A repository search for the exact filename also returned no result. Do not assume the contract is absent from the repository or recreate it; resolve its actual path/source before relying on it as a separate controlling artifact. The E6 specification and closure material already present in the consolidated register remain available for subsequent review.
+2. `PHASE-2_SEVEN_ENGINE_FUNCTIONAL_AUDIT_REGISTER.md` is now a historical pointer to the consolidated register, not an independent current engine source. Avoid treating the pointer and consolidated content as two separate authorities.
+3. Research/draft documents and historical snapshots must be distinguished from owner-approved decisions and current controlling dispositions. The parent register's explicit source hierarchy and §18.1 control where an older progress snapshot conflicts with the latest disposition.
+4. Source inventory is not content-level validation. No conclusion is made in R1 that all level placements, owners, edge dependencies or acceptance gates are correct.
+
+### 12.4 R1 result and next round
+
+- Owner domains located in the controlling register: **12/12** (E1–E7 plus five shared systems).
+- Core cross-boundary sources inventoried: **12** listed records above.
+- Explicit traceability issue: **1** E6 accepted-contract path unresolved; carried forward, not silently closed.
+- R1 completion: **PASS for inventory scope**.
+- R2 entry: begin substantive vertical audit of the actual L1/L2/L3 content for all twelve owner domains, using the controlling register and owner-specific specialist records. Do not limit review to headings; record each material decision/responsibility in the unified matrix.
+
