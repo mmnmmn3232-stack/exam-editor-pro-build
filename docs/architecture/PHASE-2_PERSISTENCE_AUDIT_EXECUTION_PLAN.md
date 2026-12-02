@@ -1,0 +1,578 @@
+# PHASE 2 — Persistence Audit Execution Plan
+
+> **Document class:** Approved audit-planning document; audit-only  
+> **Plan version:** 1.0  
+> **Approval status:** APPROVED  
+> **Repository:** `mmnmmn3232-stack/exam-editor-pro-build`  
+> **Branch:** `phase-2-engine-map`  
+> **Reference register:** `docs/architecture/PHASE-2_SHARED_SYSTEMS_FUNCTIONAL_AUDIT_REGISTER.md`  
+> **Audit status at approval:** G0 — NOT STARTED  
+> **Approval date:** 2026-12-02
+
+## 1. Purpose and intended outcome
+
+This plan governs an independent functional audit of Persistence. Its purpose is not merely to inspect SQLite or confirm that saving currently works. It must establish that Persistence performs its durable-storage responsibility without taking authority from Document Core, Command & History, the engines, Page Flow, or the Assets system.
+
+The audit must produce evidence-based answers to these questions:
+
+- Which state is Persistence authorized to store?
+- How does it prove that the persisted data is exactly the candidate accepted by Document Core?
+- How are document identity, Revision, and concurrency handled?
+- How is data integrity maintained across failed saves and restores?
+- How are database, document, and engine-payload versions evolved?
+- How are assets, pages, elements, and cross-system relationships preserved?
+- Can a persisted document be restored without unintended loss or mutation?
+- How does Persistence integrate with Command & History, Page Flow, PDF & Print, and E1–E7?
+
+**Target outcome:**  
+`AUDIT SUFFICIENT FOR EXECUTION PLANNING — STOP EXPANDING PERSISTENCE AUDIT`
+
+This outcome is an audit-readiness decision only. It does not mean Persistence has been implemented, operationally verified, or authorized for implementation.
+
+## 2. Non-negotiable boundaries and authority
+
+### 2.1 Document Core
+
+- Document Core is the authority that accepts or rejects a candidate.
+- Persistence does not decide semantic validity of document content.
+- Persistence must not independently invent document or page identity where that identity belongs to Core.
+- Persistence must establish that the data it stores corresponds to the accepted candidate.
+- Persistence must not silently transform an accepted candidate into a materially different state while storing it.
+
+### 2.2 Command & History
+
+- Command & History coordinates the operation lifecycle.
+- Persistence owns durable storage, persistence-level Revision/concurrency behavior, storage transactions, and recovery from indeterminate persistence outcomes.
+- Persistence does not publish Undo/Redo history records or define reversal semantics.
+- A save request is not proof that an operation has been durably committed.
+- History publication/cursor movement must respect the outcome boundary established by the approved Command & History audit.
+
+### 2.3 Engines and other shared systems
+
+| Party | Responsibility in relation to Persistence |
+|---|---|
+| E1–E7 | Define the semantic data owned by each engine and its persistence/restore requirements |
+| E6 Assets | Asset identity, bytes, metadata, references, and lifecycle |
+| Page Flow | Durable page state and ordering; distinction between canonical content and derived layout |
+| PDF & Print | Define the document state consumed to produce output |
+| Document Core | Document structure, identity, and candidate-acceptance decision |
+| Command & History | Operation coordination and change history |
+
+A storage location does not confer domain ownership. Persistence must not absorb another system's responsibility merely because that system's data is stored through Persistence.
+
+### 2.4 Execution prohibition
+
+This plan authorizes audit planning and, after approval, evidence inspection only. It does not authorize:
+
+- API design, schema design, or contract freeze.
+- Database or document-file modification.
+- Migrations or refactoring.
+- Implementation of new transaction or recovery mechanisms.
+- Running tests, CI, builds, or APK workflows.
+- Device, PDF, or print testing.
+- Finalizing a storage design before dependency review and explicit project-owner approval.
+
+## 3. Audit scope
+
+### In scope
+
+- Discovery of all read, write, delete, restore, and import routes.
+- Data ownership and storage responsibility for each data category.
+- Accepted-candidate and durable-commit boundaries.
+- Revision, concurrency, and compare-and-swap (CAS).
+- SQLite transactions and atomicity as currently implemented and as required.
+- Document serialization and reconstruction.
+- Database, document, and engine-payload versioning.
+- Legacy-document compatibility.
+- Backup, restore, and legacy import.
+- Asset integrity and consistency with document references.
+- Delete, duplicate, import, and replacement behavior.
+- Failure recovery and indeterminate outcomes.
+- Integration with shared systems and engines.
+- Evidence requirements and future acceptance criteria.
+
+### Out of scope
+
+- Implementing or repairing Persistence.
+- Final API or JSON/SQLite schema design.
+- Implementing Document Core.
+- Re-auditing Command & History.
+- Repeating individual E1–E7 investigations.
+- Adopting new backup or retention policy without an owner decision.
+- Operational performance measurement on a device before explicit authorization.
+
+## 4. Audit control model
+
+The audit consists of seven sequential gates. A gate cannot be skipped because a possible implementation solution has been identified. An unresolved question must not be converted into an implicit decision.
+
+| Gate | Name | Purpose |
+|---|---|---|
+| G0 | Baseline & Audit Control | Fix the reference baseline and inventory authoritative sources |
+| G1 | Storage Route Discovery | Discover all persistence read/write/delete/import/restore routes |
+| G2 | Ownership & Architecture | Establish data ownership and authority boundaries |
+| G3 | Persistence Contracts & Failure Semantics | Examine required save, atomicity, Revision, and recovery behavior |
+| G4 | Serialization, Schema & Lifecycle Coverage | Examine serialization, upgrades, compatibility, and lifecycle coverage |
+| G5 | Cross-System Integration & Feasibility | Examine integration with Core, Command & History, E6, Page Flow, engines, and output |
+| G6 | Formal Closure Review | Apply formal audit-closure criteria |
+
+## 5. Gate procedures
+
+### G0 — Baseline & Audit Control
+
+**Objective:** Ensure all evidence is tied to a specific repository revision.
+
+Required work:
+
+- Record repository, branch, and commit SHA.
+- Identify the code baseline separately from the documentation baseline.
+- Inventory Persistence source files.
+- Inventory data models and serialization code.
+- Inventory backup, restore, and import code.
+- Inventory database and compatibility tests without executing them.
+- Inventory relevant Document Core, Command & History, E6, and Page Flow records.
+- Create an evidence ledger for every finding.
+
+Required outputs:
+
+- Baseline Record.
+- Source Inventory.
+- Test Inventory.
+- Contract Inventory.
+- Evidence Ledger.
+- Unknowns Register.
+
+**Exit criterion:** Every relevant source is identified and tied to the baseline, or explicitly marked `Unverified` with the search boundary recorded. G1 must not begin before G0 is formally closed.
+
+### G1 — Storage Route Discovery
+
+**Objective:** Establish what the current baseline actually does before judging what it should do.
+
+Route families to inspect:
+
+| Route family | Trace requirements |
+|---|---|
+| Create | New-document creation and first durable save |
+| Open / Load | Read path and document reconstruction |
+| Edit / Save | Candidate creation and subsequent persistence |
+| Delete | Document deletion and related side effects |
+| Duplicate / Copy | Copy behavior and identity assignment |
+| Page Operations | Page add, delete, reorder, and persistence |
+| Import | External document/data import |
+| Backup / Restore | Backup creation and restoration |
+| Legacy Migration | Conversion of older stored data |
+| Assets | Asset bytes, metadata, references, and recovery |
+| PDF Project | Persistence of project data associated with PDF input |
+| Recovery | Recovery after failure or interruption |
+
+Trace call chains, not merely occurrences of methods named `save()`, `insert()`, or similar.
+
+For each route, record:
+
+- Entry point.
+- Data source.
+- Document identity.
+- Candidate construction path.
+- Whether Document Core is involved.
+- Whether Command & History is involved.
+- Durable write point.
+- Success behavior.
+- Failure behavior.
+- Effects on assets and related data.
+
+**Exit criterion:** All material route families are documented, or undiscovered routes are explicitly identified with the search limits and evidence gaps recorded.
+
+### G2 — Ownership & Architecture
+
+**Objective:** Establish responsibility boundaries and prevent authority overlap.
+
+#### A. Document ownership
+
+Determine who owns:
+
+- Document ID.
+- Page ID.
+- Revision.
+- Document schema version.
+- Database version.
+- Engine-payload version.
+
+#### B. Data ownership
+
+For every field or data group, determine:
+
+- Who defines its meaning?
+- Who validates its semantics?
+- Who owns changes to it?
+- Who serializes it?
+- Who restores it?
+- Who determines its fate when a document is deleted?
+
+#### C. Save authority
+
+Keep these states distinct:
+
+1. Candidate created by a product component or engine.
+2. Candidate accepted by Document Core.
+3. Candidate durably persisted by Persistence.
+4. Operation outcome published to Command & History.
+
+These states are not interchangeable.
+
+#### D. Derived data
+
+Classify data as:
+
+- `Canonical / Persisted`
+- `Derived / Recomputable`
+- `Transient / Session-only`
+- `External Asset`
+
+Derived output must not silently become a source of truth without a documented justification and decision by its owner.
+
+**Exit criterion:** No essential responsibility is ownerless; no authority is ambiguously shared; and no material ownership contradiction remains unresolved.
+
+### G3 — Persistence Contracts & Failure Semantics
+
+**Objective:** Examine required behavior under normal and failure conditions without designing APIs.
+
+Nine audit families:
+
+| ID | Area | Governing question |
+|---|---|---|
+| P-01 | Accepted Candidate | How is it proven that Persistence stores exactly the candidate accepted by Core? |
+| P-02 | Revision & CAS | How is an older version prevented from overwriting a newer one? |
+| P-03 | Atomic Commit | What are the atomicity boundaries of a document save? |
+| P-04 | Commit Outcome | How are success, failure, and indeterminate outcomes distinguished? |
+| P-05 | Idempotency | How are duplicate effects prevented when an operation is retried? |
+| P-06 | Serialization Integrity | How is integrity across serialization and reconstruction established? |
+| P-07 | Recovery | How is a trustworthy state recovered after interruption or failure? |
+| P-08 | Asset Consistency | How are references to incomplete or missing assets prevented? |
+| P-09 | Delete & Lifecycle | How are delete, copy, replacement, and retention handled? |
+
+Required failure scenarios:
+
+- Failure before a transaction begins.
+- Failure during a write.
+- Successful write with lost success acknowledgement.
+- Re-submission of an operation already applied.
+- Attempt to save an old Revision.
+- Two concurrent save attempts.
+- Application interruption while saving a document with assets.
+- Asset write succeeds but document write fails.
+- Document write succeeds but acknowledgement to the coordinating system fails.
+- Backup restoration fails after only part of its contents has been restored.
+
+**Exit criterion:** Every material scenario has a defined expected behavior, decision owner, and verifiable outcome. Any unresolved critical scenario remains a blocker.
+
+### G4 — Serialization, Schema & Lifecycle Coverage
+
+**Objective:** Establish whether persistence coverage includes all project data and its lifecycle.
+
+#### 4.1 Document serialization
+
+Inspect:
+
+- Field completeness.
+- Identity stability.
+- Relationship preservation.
+- Page ordering.
+- Element data preservation.
+- Decimal precision.
+- Optional fields.
+- Unknown fields.
+
+#### 4.2 Schema evolution
+
+Keep these version domains separate:
+
+- SQLite Database Version.
+- Document Schema Version.
+- Engine Payload Version.
+- Canonicalization Version.
+- Persistence Revision.
+
+Inspect:
+
+- Upgrade paths and migration ordering.
+- Idempotency of upgrades.
+- Rollback or recovery after a failed upgrade.
+- Unsupported data.
+- Future-version documents.
+- Prevention of silent field/data loss.
+
+#### 4.3 Backup & Restore
+
+Inspect:
+
+- Document identity on restore.
+- Identity collision with an existing document.
+- Replace-versus-copy policy.
+- Restoration of all assets.
+- Reference integrity.
+- Partial restore behavior.
+- Reporting of failed items.
+- Retry behavior without duplicate effects.
+
+#### 4.4 Legacy compatibility
+
+Inspect:
+
+- Supported legacy versions.
+- Known legacy sources.
+- Documented transformations.
+- Missing-data handling without invented values.
+- Unknown information without silent dropping.
+- Isolation of corrupt or unsupported data according to an approved policy.
+
+#### 4.5 Asset persistence
+
+Inspect the shared responsibility between Persistence and E6 for:
+
+- Asset ID.
+- Asset metadata.
+- Asset bytes.
+- References.
+- Staging.
+- Promotion.
+- Compensation.
+- Recovery.
+- Retention.
+- Safe purge.
+
+Neither Persistence nor E6 may unilaterally settle shared lifecycle policy.
+
+#### 4.6 Delete, copy & replace
+
+Inspect:
+
+- Deleting a document without leaving broken references.
+- Copying a document without unintended identity sharing.
+- Replacing content without losing required assets.
+- Preserving page/element relationships.
+- Policy for older copies and retained data.
+
+**Exit criterion:** Each data category has a clear save, restore, and compatibility policy, or a justified deferral with an owner and a later gate identified.
+
+### G5 — Cross-System Integration & Feasibility
+
+**Objective:** Establish that Persistence can integrate with other systems without taking over their authority.
+
+| Relationship | Question to resolve |
+|---|---|
+| Persistence ↔ Document Core | What evidence binds the accepted candidate to the persisted data? |
+| Persistence ↔ Command & History | When is an operation durably saved so its outcome may be published to History? |
+| Persistence ↔ E6 | How are document data and asset files kept consistent? |
+| Persistence ↔ E1 | Which page data is persisted and which is recalculated? |
+| Persistence ↔ E2–E5 | How is engine-owned data persisted without Persistence interpreting its semantics? |
+| Persistence ↔ E7 | How are question identity, relationships, and grades preserved? |
+| Persistence ↔ Page Flow | How is page ordering persisted, and which layout results are derived? |
+| Persistence ↔ PDF & Print | Which document state is consumed by export and print? |
+
+Cross-system scenarios to inspect:
+
+- Edit a question, Undo, save, and reopen.
+- Move a question to another page, then reopen.
+- Edit an image-dependent element, save, and reopen.
+- Delete a document containing assets.
+- Restore a document and its assets.
+- Export PDF after an edit that has not been saved.
+- Persistence fails after Core has accepted a candidate.
+
+Do not fabricate a complete dependency matrix across every system and engine. Record relationships only where supported by actual evidence or an authoritative decision.
+
+**Exit criterion:** Every critical dependency is supported by a document or source evidence, or recorded as unresolved with an owner and resolution path.
+
+### G6 — Formal Closure Review
+
+**Objective:** Apply audit-closure criteria rather than treating completion of searching as closure.
+
+Proposed formal closure criteria:
+
+| # | Closure criterion |
+|---|---|
+| 1 | Reference baseline and evidence sources are completely identified |
+| 2 | Storage, read, delete, and restore routes are covered |
+| 3 | Ownership and authority boundaries are defined without overlap |
+| 4 | Save, Revision, and failure-outcome contracts are characterized |
+| 5 | Serialization, upgrade, and compatibility boundaries are characterized |
+| 6 | Asset integrity, restore, and deletion requirements are documented |
+| 7 | Critical dependencies with other systems are documented |
+| 8 | Every critical gap has a verifiable future acceptance criterion |
+| 9 | Decision, evidence, dependency, and limitation registers are complete |
+
+Closure rules:
+
+- Every critical criterion must pass.
+- Only non-critical matters may be deferred, with an owner and reason.
+- Any unresolved critical gap prevents audit closure.
+- The existence of code or a written test is not proof that the behavior works.
+- Audit closure does not close L1/L2/L3 requirements or authorize implementation.
+
+## 6. Requirement and gate traceability
+
+Map existing `CS02-L1/L2/L3` requirements to the gates while preserving their original identifiers and official statuses. Do not invent successful statuses.
+
+| Level | Area | Primary audit gate | Future acceptance evidence |
+|---|---|---|---|
+| L1 | Storage ownership and boundaries | G2 | Ownership Map |
+| L1 | Accepted candidate and save | G3 | Core–Persistence Contract |
+| L1 | Revision and concurrency | G3 | CAS/Concurrency Acceptance |
+| L1 | Atomicity and recovery | G3 | Failure Semantics |
+| L1 | Asset boundaries | G2/G3 | E6–Persistence Contract |
+| L2 | Route coverage | G1/G4 | Route Coverage Matrix |
+| L2 | Serialization and restore | G4 | Round-trip Coverage |
+| L2 | Compatibility and upgrades | G4 | Compatibility Matrix |
+| L2 | System integration | G5 | Cross-System Scenarios |
+| L3 | Durability and recovery | Later authorized verification | Fault/Recovery Results |
+| L3 | Performance and storage limits | Later authorized verification | Measured Device Evidence |
+
+A planning gate does not permit any requirement to be marked `Verified` or `Met`.
+
+## 7. Decision register
+
+Each decision must have a unique ID, status, owner, and evidence.
+
+| ID | Decision to investigate |
+|---|---|
+| DEC-PERS-001 | Persistence data-responsibility boundaries |
+| DEC-PERS-002 | Relationship between Revision and document identity |
+| DEC-PERS-003 | Verification of the Core-accepted candidate |
+| DEC-PERS-004 | Atomic commit boundaries |
+| DEC-PERS-005 | Indeterminate commit and reconciliation policy |
+| DEC-PERS-006 | Concurrency and conflicting writes |
+| DEC-PERS-007 | Separation of database, document, and payload versions |
+| DEC-PERS-008 | Legacy and unsupported-document policy |
+| DEC-PERS-009 | Document and asset restoration |
+| DEC-PERS-010 | Delete, copy, replacement, and retention |
+| DEC-PERS-011 | Relationship with Command & History |
+| DEC-PERS-012 | State consumed by PDF & Print |
+
+Decision statuses must distinguish:
+
+- Confirmed by existing decision.
+- Evidence-confirmed current behavior.
+- Proposed recommendation.
+- Owner decision required.
+- Blocked by dependency.
+- Deferred.
+
+A technically plausible implementation is not, by itself, an approved decision.
+
+## 8. Evidence model and verification statuses
+
+Evidence categories:
+
+| Category | Evidence type | What it establishes |
+|---|---|---|
+| A | Approved Decision | A decision approved by the project owner |
+| B | Source Evidence | Presence of a source-level path or behavior |
+| C | Test Evidence | Existence and, separately, execution result of a test |
+| D | Integration Evidence | Evidence of integration between systems |
+| E | CI Evidence | Result of a specific CI run |
+| F | Device Evidence | Observed behavior on a target device |
+| G | Recovery/Fault Evidence | Observed recovery under specified failure conditions |
+
+Every finding must record:
+
+- Evidence ID.
+- Source.
+- Repository path or document section.
+- Commit SHA.
+- Relevant symbol or section.
+- What the evidence proves.
+- What it does not prove.
+- Confidence level.
+- Related requirements.
+
+Example: `ConflictAlgorithm.replace` is evidence of a replacement strategy on key conflict. It does not prove Revision control or prevention of lost updates.
+
+Keep the evidence categories distinct. Do not treat a source declaration, test definition, CI result, device observation, and recovery result as interchangeable.
+
+## 9. Audit round tracking
+
+After every round, update a single tracking record:
+
+| Field | Required content |
+|---|---|
+| Round ID | Round number |
+| Gate | Current gate |
+| Question | Question addressed |
+| Scope | Files and routes inspected |
+| Evidence | New evidence |
+| Findings | Findings |
+| Decisions | Decisions resolved |
+| Blockers | Blocking issues |
+| Unknowns | Unverified matters |
+| Gate Status | Current gate status |
+| Next Action | One specific next step |
+
+Do not move to a new subject until the current question's result is recorded and its completion status is explicit.
+
+## 10. Stop, defer, and escalate rules
+
+**Continue investigation when:**
+
+- Routes remain uninspected.
+- Two authoritative documents conflict.
+- Source evidence has not been mapped to requirements.
+- An architectural dependency affects Persistence boundaries.
+
+**Defer when:**
+
+- A decision depends on an unresolved Document Core contract.
+- A decision depends on an E6 asset policy that has not been approved.
+- Verification requires operational testing that has not been authorized.
+- The matter does not block current audit closure and can safely be assigned to a later gate.
+
+**Raise a blocker and stop the affected decision when:**
+
+- Data-loss exposure cannot be bounded.
+- The persisted data cannot be shown to match the Core-accepted candidate.
+- The outcome of an indeterminate save cannot be established.
+- System authorities conflict.
+- A critical document/asset restoration gap exists.
+- Resolution requires a new project-owner decision.
+
+## 11. Required final audit outputs
+
+The audit is not complete until the following records exist:
+
+- Persistence Baseline Record.
+- Storage Route Inventory.
+- Ownership & Authority Map.
+- Persistence Contract Register.
+- Serialization & Schema Matrix.
+- Backup & Recovery Matrix.
+- Asset Consistency Register.
+- Cross-System Dependency Ledger.
+- Evidence Ledger.
+- Decision & Blocker Register.
+- Formal Closure Report.
+
+These are audit records, not implementation deliverables.
+
+## 12. Approval state and next action
+
+**Plan status:** APPROVED — VERSION 1.0  
+**Audit status:** G0 — NOT STARTED
+
+| Gate | Status at plan approval |
+|---|---|
+| G0 — Baseline | Not closed under this plan |
+| G1 — Route Discovery | Preliminary discovery only |
+| G2 — Ownership | Not started |
+| G3 — Contracts | Not started |
+| G4 — Schema & Lifecycle | Not started |
+| G5 — Integration | Not started |
+| G6 — Closure | Not started |
+
+The next authorized audit action is **G0 only**: establish the code and documentation baselines and create the Persistence source inventory. Do not begin behavioral analysis or architectural decisions as part of G0.
+
+Approval of this plan does not authorize implementation, API/schema design, database changes, migrations, refactoring, tests, CI, builds, APK uploads, or device/PDF/print testing.
+
+---
+
+## Approval record
+
+The project owner approved this Persistence Audit Execution Plan, version 1.0, on 2026-12-02, and authorized its publication as a new, dedicated Persistence document on branch `phase-2-engine-map`.
+
