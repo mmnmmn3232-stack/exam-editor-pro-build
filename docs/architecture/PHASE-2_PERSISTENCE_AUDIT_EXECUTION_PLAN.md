@@ -1741,3 +1741,41 @@ G3 is not started by this record. Any continuation requires a separate explicit 
 **G2-C1 cumulative status:** 2 of 10 findings reconciled. G2 remains `ASSESSMENT COMPLETE / EXIT CRITERION NOT MET / NOT CLOSED`; no gate closure decision is made by this individual round.
 
 **Change boundary:** Documentation-only audit record. No application code, database, schema, assets, tests, CI, builds, APK workflows or device operations were changed or executed.
+
+### 19.13 G2-C1 Exit Reconciliation — Round 3: Document Revision and CAS (G2-O03)
+
+**Scope:** Reconcile G2-O03 only: establish the approved owner of Document Revision and compare the existing production model/storage behavior with the already-recorded revision, concurrency, and stale-write obligations. This is an evidence assessment only; it does not define a Revision algorithm, CAS API, transaction protocol, schema, or implementation design.
+
+**Reference baseline:** production code baseline `26c8d605cc15e6157d83a03accb048e71d78f4b5`; branch `phase-2-engine-map`.
+
+**Authoritative architecture evidence reviewed:**
+- `DOCUMENT_IDENTITY_AND_RELATIONSHIP_CONTRACT_PROPOSAL.md` §4 assigns **Revision** to Persistence and states that Core binds the expected revision to admission while Persistence owns generation/sequence and durable concurrency. The document is a project-owner-approved design baseline, not implementation evidence or authorization to implement.
+- `PHASE-2_DOCUMENT_CORE_ADMISSION_AUTHORITY_DECISION.md` (DC-ADM-001) §§1–3 assigns Persistence storage integrity, durable transactions, concurrency control and technical consistency. It requires candidate revision/version binding and commit-time concurrency/transaction semantics that prevent a check-then-write race (TOCTOU). It explicitly leaves the exact revision model and transaction/API mechanism unresolved.
+- `PHASE-2_SHARED_SYSTEM_ENGINE_INTEGRATION_EDGE_LEDGER.md` §2 assigns Persistence exact admitted-candidate storage and durable revision/commit/recovery; Core admission and durable commit remain separate authorities.
+
+**Production source evidence reviewed:**
+- `lib/models/exam_document.dart`, blob `3c66573780d71ad7ac8b9b61fceddb81a7534cd1`: `ExamDocument` contains `schemaVersion` (default 1), but no Document Revision field. `schema_version` is serialized as document schema metadata; it is not evidence of a mutable document Revision or concurrency token.
+- `lib/data/exam_database.dart`, blob `5f30513263c4ba2f590436e06f084b65e43f0e5c`: the `exams` table has no Revision column. `save(ExamDocument)` calls `db.insert('exams', document.toMap(), conflictAlgorithm: ConflictAlgorithm.replace)`. The inspected method has no expected-Revision argument, stale-version predicate, compare-and-swap condition, or read/compare/write guard.
+- `test/exam_database_test.dart`, blob `ba6d2cb891d960a97018935f355ebd8c39875ae8`: the existing SQLite integration test explicitly expects a second save with the same document ID to replace the row. It covers create/save/reopen/update/delete, but contains no stale-write rejection, expected-Revision mismatch, CAS, or concurrent-save assertion. The test source was inspected only; it was not executed.
+- The previously traced editor, backup-restore and legacy-import routes converge on `ExamDatabase.save()`; the existing route record describes backup restore as replacing same-ID rows. No alternate Revision-aware production write path was evidenced in the inspected route set.
+
+**Ownership reconciliation:**
+- Document Core owns candidate admission and binds the accepted candidate to its expected revision/version; this does not make Core the durable Revision generator or storage concurrency owner.
+- Persistence owns durable Revision generation/sequence and the storage-level concurrency decision. It must preserve the distinction between an accepted candidate and a durably committed candidate.
+- Command & History coordinates operation lifecycle and history publication; it does not own durable Revision or replace Persistence's commit decision.
+- Therefore, the owner boundary is explicit in the approved architecture records. The absence of Revision/CAS in the inspected production path is an implementation/conformance and evidence gap, not an ownerless-responsibility finding.
+
+**Finding — G2-O03:**
+1. **Ownership clarity:** PASS. Revision generation/sequence and durable concurrency are assigned to Persistence; Core's role is expected-revision/candidate binding.
+2. **Production Revision representation:** NOT EVIDENCED. No Document Revision field or database Revision column appears in the inspected model/table.
+3. **Stale-write prevention / CAS:** NOT EVIDENCED. The inspected save path performs unconditional same-ID replacement without an expected-version comparison.
+4. **Concurrent-save safety / TOCTOU prevention:** NOT EVIDENCED in the inspected production path. No source evidence demonstrates an atomic conditional write or equivalent guard.
+5. **Test evidence:** INSUFFICIENT. Existing test source verifies replacement semantics, not stale-write rejection or concurrent conflict behavior. No tests were run.
+6. **Scope limitation:** This is a static, baseline-bound source assessment. It does not claim that a race or data-loss incident was reproduced at runtime, nor does it prove the behavior of uninspected external/platform components.
+
+**G2-C1 disposition for G2-O03:** `NOT A G2 OWNERSHIP-CLARITY BLOCKER`; classify as `PRODUCTION IMPLEMENTATION / CONCURRENCY-EVIDENCE GAP — CARRY TO G3`. G3 must assess the already-existing stale-save, Revision/CAS and TOCTOU obligations against production behavior and available evidence. No new protocol, API, schema, algorithm, test, or implementation plan is created by this round.
+
+**G2-C1 cumulative status:** 3 of 10 findings reconciled (G2-O01, G2-O02, G2-O03). This individual round does not close G2 or satisfy its exit criterion. Remaining findings and the formal gate assessment remain open.
+
+**Change boundary:** Documentation-only audit record. No application code, database, schema, assets, tests, CI, builds, APK workflows or device operations were changed or executed.
+
