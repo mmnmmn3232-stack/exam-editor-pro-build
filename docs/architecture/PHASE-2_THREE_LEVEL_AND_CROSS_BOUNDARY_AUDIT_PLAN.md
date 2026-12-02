@@ -1278,3 +1278,55 @@ The audit does not require every L3 execution test to pass before Phase 2 archit
 The architecture supports substantial owner-local parallel planning/specification while retaining strict gates for canonical admission, durability, History, cross-store assets, derived pagination and output. Parallelism is conditional on preserving authority and snapshot boundaries; it is not permission to implement multiple lanes before their prerequisites.
 
 **R6A result: COMPLETE — PARALLEL LANES IDENTIFIED; EXECUTION NOT AUTHORIZED.** R6B will order the prerequisite gates and define explicit transition conditions between L1/L2/L3 within each domain taxonomy.
+
+
+## 32. R6B — Prerequisite order and level-transition gate definitions (2026-12-02)
+
+**Disposition: SUBROUND COMPLETE; R6 REMAINS IN PROGRESS pending final parallelization/gate consistency review.** The gates below are architectural transition criteria, not a global waterfall schedule. Method D levels describe engine capability completeness; shared-system levels describe engineering readiness. Neither taxonomy is to be collapsed into the other, and level names alone do not impose an implementation order.
+
+### 32.1 Level-transition gates — seven engines (Method D)
+
+| Gate ID | Transition | Minimum evidence / exit condition | Owner and guard |
+|---|---|---|---|
+| ENG-G12 | L1 → L2: Foundation & Architecture to Complete Current Capabilities | Owner-approved domain model, identities, canonical source, validation responsibilities, invariants, typed boundaries, dependency map, failure/cancellation semantics and a feasible architecture baseline; no unresolved foundational ownership gap. | Each E1–E7 owner; peer consumers review only their boundary. |
+| ENG-G23 | L2 → L3: Complete Current Capabilities to Engineering Maturity & Future Readiness | Every approved current/release capability is functionally complete and integrated; required workflows are not displaced into L3; measurable quality/reliability/performance/compatibility criteria and an evidence plan exist. | Each E1–E7 owner; Project Owner governs separately scoped extensions. |
+| ENG-G3A | L3 acceptance | Implemented capability passes owner-specific executed tests, relevant CI, device/output/performance/recovery evidence and required owner acceptance. | Each engine owner; no specification or authored-test-only promotion. |
+
+**Phase qualification:** E1's approved minimum real integrated implementation in Phase 2 is a phase-deliverable exception, not a redefinition of Method D. E2–E7 Phase 2 outputs remain research/architecture/specification/PoC/evidence; complete production implementation remains Phase 3. This phase mapping does not move functional requirements between Method D levels.
+
+### 32.2 Level-transition gates — five shared systems (engineering readiness)
+
+| Gate ID | Transition | Minimum evidence / exit condition | Owner and guard |
+|---|---|---|---|
+| SYS-G12 | L1 → L2: Architectural Foundation to Complete Functional Specification | Single accountable owner for each responsibility; canonical/derived and authority boundaries explicit; dependencies and no-bypass rules known; L1 foundation and critical design choices sufficiently defined to specify complete workflows. | Each shared-system owner; project-level ownership changes require explicit approval. |
+| SYS-G23 | L2 → L3: Complete Specification/Feasibility to Production Proof | Complete current functional workflows and integrations specified; feasibility and measurable acceptance criteria established; critical prerequisites and failure/recovery paths assigned; no current capability silently deferred to L3. | Each shared-system owner; cross-system prerequisites honored. |
+| SYS-G3A | L3 production acceptance | Actual implementation is tested and evidenced: executed tests, relevant CI, recovery/failure injection, Android/device, PDF artifact/print/platform evidence, performance/resource measurements and owner acceptance as applicable. | Each system owner and Project Owner acceptance authority; audit closure is not technical closure. |
+
+### 32.3 Cross-system prerequisite gates — ordered by authority, not by team convenience
+
+| Gate ID | Required predecessor / condition | Next permitted architectural state | Accountable owner(s) | Current disposition |
+|---|---|---|---|---|
+| XG-01 | Final cross-document Method D consistency review and preservation of separate shared-system/legacy taxonomies | Sign off the final domain-qualified L1/L2/L3 matrix | Project Owner; all 12 owner records are inputs | Pending final consistency ratification; accepted engine framework is not reopened. |
+| XG-02 | Owner-local E1–E7 domain definitions and required typed validation/projection declarations | Reconcile complete Core candidate envelope and owner validation applicability | E1–E7 + Document Core | Specifications/evidence vary; no interface freeze authorized. |
+| XG-03 | Document Core L1/L2 foundation and admission boundary, with owner contributions | Permit the integrated canonical mutation/admission path to proceed to Persistence boundary | Document Core + E1–E7; Project Owner acceptance | Core L1/L2 NOT MET; C-L2-A…E OPEN. |
+| XG-04 | Exact Core-admitted immutable candidate and admission evidence bound to the same expected base revision | Permit Persistence exact-candidate durable commit and revision/recovery proof | Persistence + Document Core | Production conformance NOT ESTABLISHED. |
+| XG-05 | Core technical closure plus separate Project Owner authorization; Persistence commit outcome semantics and engine-owned inverse/replay declarations reconciled | Permit Command & History production mutation/Undo/Redo integration | Command & History + Core + Persistence + E1–E7; E6 for asset side effects | PHASE HOLD; IG-01…IG-08 OPEN; no implementation authorization here. |
+| XG-06 | E6 asset-domain manifest/content plus Persistence outer container boundary, consistent snapshot, Core reference admission and CH operation coordination | Permit integrated backup/restore round-trip and cross-store recovery work | Persistence + E6 + Core + Command & History | Ownership approved R3D; interface and technical recovery remain open. |
+| XG-07 | Stable Core-accepted source plus E1/E2/E7 principal inputs and applicable E3/E4/E5/E6 inputs; owner-specific measurement/break policies | Permit integrated Page Flow derivation and acceptance | Page Flow + E1–E7/E6 as applicable; Core source authority | PF L2 NOT MET; PF-CF-01…09 OPEN; PF-E6 conditional. |
+| XG-08 | One stable Core-accepted snapshot, matching Page Flow result, applicable E1–E7 projections and E6 resources | Permit integrated PDF & Print composition/output acceptance | PDF & Print + Core + Page Flow + E1–E7 + E6 | NOT READY / NOT ACCEPTED; L2 NOT MET. |
+| XG-09 | Actual implementation and owner-specific measurable L3 criteria, with all applicable prerequisite gates passed | Permit L3 evidence execution and owner acceptance | Each owner; Project Owner where required | Later acceptance gate; not a Phase 2 documentation closure. |
+
+### 32.4 Conditional and non-blocking dependencies
+
+- Persistence revision is not a universal prerequisite for Page Flow preview or PDF output from a stable Core-accepted unsaved candidate. It is associated when the selected snapshot is already saved.
+- E3/E4/E5 Page Flow inputs are conditional on hosted content affecting pagination; E6 Page Flow resource input remains conditional/provisional.
+- Command & History is mandatory for canonical user mutations and explicit user-committed page operations, but not a universal prerequisite for read-only derived layout or output from an already accepted stable candidate.
+- Whole-document retention/purge policy is a prerequisite only for implementing document-level retention/purge behavior; it does not redefine E6's asset trash policy.
+- The E6/Persistence manifest interface is a prerequisite for backup/restore integration, not for unrelated engine-local work.
+- L3 execution evidence is a later production-acceptance gate; it must be planned now but is not a prerequisite to complete Phase 2 architecture planning.
+
+### 32.5 R6B result and next scope
+
+The transition gates now distinguish owner-local level maturity from cross-system integration prerequisites. The order is dependency-driven: Core admission precedes Persistence commit; Command & History production integration remains held until Core technical closure and separate authorization; backup/restore, Page Flow and PDF & Print each have explicit owner-input gates; L3 proof follows actual implementation.
+
+**R6B result: COMPLETE — PREREQUISITE AND LEVEL-TRANSITION GATES DEFINED.** R6C will test the parallel-work matrix against these gates, identify conflicts/unsafe concurrency, and finalize the parallelization output.
