@@ -3693,3 +3693,18 @@ Detailed audit: [ROUND-43_LEGACY_BRANCH_FEATURE_SOURCE_PIN_RECONCILIATION.md](au
 - No new INV/SRC IDs, test execution, implementation, level allocation, merge, APK distribution or phase transition.
 
 **R0 91% | R1 99% | R2 99% | Overall 85% — IN PROGRESS.**
+
+
+## 13.60 R0/R1/R2 — Asset, font and dependency parity audit; batch 44 (2026-12-03)
+
+Detailed audit: [ROUND-44_ASSET_FONT_AND_DEPENDENCY_PARITY_AUDIT.md](audits/ROUND-44_ASSET_FONT_AND_DEPENDENCY_PARITY_AUDIT.md).
+
+- Re-fetched and verified **7/7 exact registered source pins**: SRC-OLD-060…062 and SRC-NEW-105…108.
+- The official template PNG is byte-identical across legacy/build repositories (same Git blob SHA). This does not establish Flutter rendering, PDF parity or print acceptance.
+- Compared the two default-logo images visually and by blob identity: the broad school-emblem composition is similar, but the assets differ in binary, background and framing. Official identity/default selection and owner approval remain OPEN; neither asset was overwritten.
+- Compared both pubspec manifests: principal runtime dependency versions remain unchanged; build adds `sqflite_common_ffi` under dev_dependencies and changes the school-logo asset path. Presence of a package does not approve future engine/PDF technology.
+- Individually compared all **12 font files** across both repositories: 12/12 blob SHAs and sizes match. The two filenames `font.ttf` and `nasa_soft44.ttf` share one binary blob in both repositories.
+- Font provenance is APK extraction; license/source/redistribution/embedding/commercial rights remain NOT ESTABLISHED. Noto Kufi Arabic family-name matching does not establish license clearance.
+- No new INV/SRC IDs, logo approval, license grant, dependency selection, print certification, test execution, level allocation, Phase 3 opening or implementation.
+
+**R0 91% | R1 99% | R2 99% | Overall 85% — IN PROGRESS.**
