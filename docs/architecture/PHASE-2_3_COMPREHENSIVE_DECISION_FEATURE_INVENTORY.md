@@ -1848,3 +1848,85 @@ Progress measures source coverage and reconciliation only; it does not represent
 `██████████████░░░░░░░` 70%
 
 Progress measures source coverage and reconciliation only; it does not represent implementation completion, technical closure, level completion, Phase 2 closure or Issue #22 handset acceptance.
+
+
+## 13.30 R1/R2 — Item-by-item legacy-to-current crosswalk, records INV-OLD-077…120, batch 14 (2026-12-02)
+
+### INV-OLD-077…120 disposition
+
+| Legacy ID | Current disposition | Current record(s) / evidence | Reconciliation result and remaining obligation |
+|---|---|---|---|
+| INV-OLD-077 | MATCH — seven-engine capability/ownership map retained | INV-NEW-001/005/006/014/015/018/029/076…088 | The current owner-domain map and engine responsibility boundaries refine the old visible capability map. Shared systems remain separate and do not become extra engines. Verify all user-visible capabilities against their semantic owner; do not equate engine count with the number of subsystems. |
+| INV-OLD-078 | MATCH — shared systems are first-class architectural owners | INV-NEW-002/006/007/029/033…045 | Core, CH, Persistence, Page Flow, PDF & Print and other shared foundations have explicit boundaries and maturity states. Backup/Restore is a cross-system workflow, not an extra shared system. |
+| INV-OLD-079 | MATCH — no eighth engine by default | INV-NEW-001/005/026/028 | The seven-engine architecture remains the approved baseline. Future domains/platform capabilities do not automatically create another engine; a future engine requires a distinct owner decision and compatibility review. |
+| INV-OLD-080 | HISTORICAL PROPOSAL / NOT APPROVED AS RELEASE SCOPE | INV-NEW-089/090/101; INV-NEW-102…113 | The proposed first-update package is not a current release authorization. Its substantive quality/persistence/output concerns are already represented in approved engine/system requirements, but the exact update bundle and release sequence were never approved by this item. |
+| INV-OLD-081 | HISTORICAL PROPOSAL / FUTURE SCOPE NOT COMMITTED | INV-NEW-018/027/028; INV-NEW-089/090 | Question bank and curriculum metadata are current directions, but a full assessment blueprint, automated balanced selection, multiple forms and coverage scoring are not approved as first-release features by this record. Keep as a future candidate requiring separate scope approval. |
+| INV-OLD-082 | MATCH — two distinct legacy-audit tracks retained | INV-NEW-004/089/090/101 | Phase 2 architectural-impact review and Phase 3 feature parity are separate. The current four-phase structure controls; do not revive Phase 2.5 or treat a closed planning audit as implementation acceptance. |
+| INV-OLD-083 | MATCH — teacher workflow acceptance set decomposed into individual work packages | INV-NEW-091/093/094/095/096 | The teacher-requested image editing, question move/swap, text-span enlargement, shared edit interaction, table and page controls are separately traceable. Do not collapse Issue #22's trigger-controlled grade package into this set. |
+| INV-OLD-084 | MATCH — dedicated in-question image edit mode | INV-NEW-055/091/094 | Image selection/editing is explicit and reversible; original asset preservation and E6 allowlisted operations constrain it. The interaction requirement is not proof of production implementation. |
+| INV-OLD-085 | MATCH — complete question move/swap semantics | INV-NEW-035/058/060/091 | Operate on the complete logical question, preserving stable identity, ordered mixed content, child parts, marks, answer keys, assets and references. Canonical numbering/totals are derived after order changes. |
+| INV-OLD-086 | MATCH — character/span enlargement | INV-NEW-080/091 | Same canonical feature as INV-OLD-023/029. It remains deferred to early Phase 3 after the relevant contracts stabilize; no duplicate feature or premature implementation is authorized. |
+| INV-OLD-087 | MATCH — separate trigger-controlled multi-page total package | INV-NEW-099/123; INV-OLD-050/053/054; INV-NEW-133 | One-page exams remain unchanged; only the designated final-page question slot is replaced by the overall total under the approved template behavior. It remains deferred until the first owner-notified handset-install build trigger; merged PR/CI alone does not activate it. |
+| INV-OLD-088 | MATCH — universal edit-state interaction | INV-NEW-094; INV-NEW-077/079/018 | Selection is not edit mode; the shared pencil action enters edit mode across supported question types, while specialized content retains its own controls. Acceptance must test consistent state transitions and accidental-movement protection. |
+| INV-OLD-089 | MATCH — structured editable table capability | INV-NEW-093/116; INV-NEW-094 | Table, row, column and cell identities/operations, formatting and explicit confirmation are captured. Numeric aggregation remains unapproved; preserve RTL, editability, persistence, pagination and output acceptance. |
+| INV-OLD-090 | MATCH — shared editing interface and global page controls | INV-NEW-094/096/098 | Shared edit affordance and page navigation/settings are recorded, constrained by the protected template. Display zoom is distinct from document dimensions; page-wide settings do not authorize protected-template redesign. |
+| INV-OLD-091 | MATCH — controlling Phase 2/Phase 3 implementation boundary | INV-NEW-004/076…101; INV-NEW-089/101 | Phase 2 includes a real bounded E1 minimum plus architecture/contracts/research for E2–E7; full production capabilities are Phase 3. The four-phase model and current roadmap supersede stale phase wording elsewhere. |
+| INV-OLD-092 | MATCH — E6 AssetId registry and lifecycle direction | INV-NEW-022/046…056/057 | Stable AssetId, import-by-copy, staged verified import, relationship-aware deletion, 30-day trash and manifest-plus-bytes backup are captured. A registry PoC or spec closure is not full production lifecycle acceptance. |
+| INV-OLD-093 | MATCH — WebView boundary and evidence gate | INV-NEW-073/084; INV-NEW-015 | WebView is restricted to bounded math/chemistry specialist surfaces (E3/E5) only, while Flutter/Dart retains application and canonical document authority. No WebView package or renderer is approved merely by this boundary. |
+| INV-OLD-094 | PARTIAL — original draft contracts superseded by more precise current ownership contracts | INV-NEW-006/033…045/041/072/079/082/084 | The old draft input/output/ownership/mutation/export contract set is not approved as written. Current contracts split canonical admission, typed payload validation, history, persistence, page flow and output authority. Do not copy draft API assumptions or treat old contract wording as approved. |
+| INV-OLD-095 | MATCH — E1 finite-page workspace and viewport baseline | INV-NEW-076/077/078/102 | Finite page scene, camera/viewport, page coordinates, hit testing and generic interaction are E1-owned. Current production-source gap remains documented in INV-NEW-102; the minimum E1 branch is not yet accepted production. |
+| INV-OLD-096 | PARTIAL — native Flutter is the baseline direction, persisted rich-text contract/output parity remain open | INV-NEW-079/080/081/103/159 | Flutter-native text primitives are the current baseline, but persisted TextBlock/TextRun payload, shaping/metrics, font resolution and PDF parity remain contract/evidence work. This is not approval of Quill, HarfBuzz or another library. |
+| INV-OLD-097 | PARTIAL — renderer evaluation is a bounded evidence gate, not a winner selection | INV-NEW-073/082; INV-OLD-158/159 | E3 requires corpus-based rendering/source round-trip comparison and PDF fidelity. No renderer/CAS package is selected by the legacy shortlist; compare candidates under current E3 criteria only. |
+| INV-OLD-098 | MATCH — geometry correctness remains owned and independently validated | INV-NEW-014/085/086/088 | E4 owns geometric semantics and correctness; unverified third-party libraries cannot be the authority for geometry truth. Numerical tolerances and solver behavior remain explicit contract/evidence obligations. |
+| INV-OLD-099 | PARTIAL — E5 current redesign supersedes the old broad renderer/notation framing | INV-NEW-015/063…075/073 | Current E5 is C1–C4/F1–F4 for Grades 1–9 with advisory validation and offline operation. Technology candidates remain unselected; historical C1–C6 and JSME requirements are superseded where they conflict. |
+| INV-OLD-100 | MATCH — E6 registry direction distinguished from lifecycle proof | INV-NEW-046…056; INV-NEW-107 | AssetId registry is the accepted direction, but the current production code remains path-based/distributed and lacks the full accepted lifecycle. Keep the verified production gap and the target contract separate. |
+| INV-OLD-101 | MATCH — typed question/domain model remains the semantic direction | INV-NEW-018…021/035/037/057…062/108 | E7 owns typed question aggregates, parts, ordered mixed content, marks and numbering policy. Current production generic ExamElement is not equivalent; production gap remains recorded. |
+| INV-OLD-102 | MATCH — independent semantic PDF & Print renderer | INV-NEW-012/044/112 | PDF & Print consumes a stable Core-accepted snapshot and renders canonical typed content independently of editor widgets/viewport. Current raster capture is a blocking gap; physical print acceptance remains open. |
+| INV-OLD-103 | MATCH — P1 coordinate frame | INV-OLD-149; INV-NEW-012/077 | Top-left origin, +X right, +Y down. This is the same P1 decision already recorded later; preserve both provenance links rather than creating a duplicate architecture decision. |
+| INV-OLD-104 | MATCH — P2 future unit and frozen schema v1 | INV-OLD-149; INV-NEW-036/012 | Future explicitly versioned schema uses PDF points; legacy v1 remains frozen and no automatic migration is implied. This is the same P2 decision in INV-OLD-149. |
+| INV-OLD-105 | MATCH — P3 non-destructive preservation invariant | INV-OLD-149/157/161; INV-NEW-036/045/051/112 | Legacy content must remain recoverable; migration and output must not silently flatten or destroy source. This duplicates the later P3 source record; keep provenance and one canonical invariant. |
+| INV-OLD-106 | OPEN — P4 angle frame/sign convention remains unresolved | INV-NEW-014/086/088; INV-OLD-149 | E4 geometry requirements include explicit angles and numerical correctness, but the exact mathematical angle frame and signed-angle convention remain undecided. Do not infer clockwise/counterclockwise sign from screen coordinates. |
+| INV-OLD-107 | DEFERRED — P5 arc serialization | INV-NEW-014/086/087; INV-OLD-149 | Arc support is a future typed geometry schema decision, not a current release-one primitive guarantee. Preserve the deferral and avoid committing to an unapproved serialization shape. |
+| INV-OLD-108 | OPEN — P6 precision/tolerance/rounding | INV-NEW-014/086/088; INV-OLD-149 | E4 requires centralized dimension-aware tolerances and deterministic numerical behavior, but exact global precision/rounding thresholds remain open and must be measured/approved. |
+| INV-OLD-109 | PARTIAL — P7 text persistence/metrics and output parity | INV-NEW-079/080/081/103/159; INV-OLD-149 | Persisted paragraph/run direction, metrics, font resolution and PDF parity remain explicit E2 contract/evidence obligations. This is the same P7 source later summarized in INV-OLD-149. |
+| INV-OLD-110 | BLOCKED — P8 independent PDF page mapping | INV-NEW-012/044/112; INV-OLD-149 | Final output page mapping depends on canonical rendering and stable page/layout/resource correspondence. The old blocker remains valid; do not mark resolved because a raster PDF exists. |
+| INV-OLD-111 | PARTIAL — confirmed fixture-scoped BiDi defect, not a global root-cause conclusion | INV-OLD-158/159; INV-NEW-103/159 | Wrapped-line Arabic/Latin punctuation issue is limited to the reproduced fixture. Keep the exact reproduction and CI/device/PDF distinctions; do not generalize the defect beyond evidence. |
+| INV-OLD-112 | PARTIAL — source discrepancies recorded, root cause not proven | INV-OLD-158/159; INV-NEW-103/159 | Text measurement/render width and typography discrepancies remain diagnostic observations. The source trace and passing diagnostic suite do not prove one complete root cause or production repair. |
+| INV-OLD-113 | MATCH — evidence classes remain separate | INV-NEW-111; INV-OLD-158/159/160 | Authored tests, exact-commit CI, APK artifact, physical handset, PDF and physical print are distinct evidence levels. A green workflow or uploaded artifact cannot be upgraded to handset/output acceptance. |
+| INV-OLD-114 | MATCH — eight Source 01 implementation packages | INV-NEW-092 | The eight packages remain Phase 3 implementation work, not Phase 2 implementation scope or proof of Phase 3 opening. Each requires owner, dependencies, acceptance and evidence. |
+| INV-OLD-115 | MATCH — Level 2 legacy parity is Phase 3 | INV-NEW-090/089/101 | Preserve the traceable evidence → implementation/equivalent → acceptance path after Phase 2 entry gates. Do not repeat Level 1 unless new architecture evidence materially changes. |
+| INV-OLD-116 | MATCH — Source 02 structured table workflow | INV-NEW-093/094 | Stable table/row/column/cell operations and edit confirmation are captured; preserve the no-numeric-aggregation-without-approval constraint. |
+| INV-OLD-117 | MATCH — Source 03 common editor/page workflow | INV-NEW-096/098 | Page navigation, insertion, display zoom, preview/PDF/share/print and page settings are captured subject to protected-template and platform-adapter boundaries. |
+| INV-OLD-118 | MATCH — License Center product model | INV-NEW-100/026/028 | Trial/Base/Pro and entitlement direction are captured as a Phase 3 product work package; do not convert it into a fixed-date paid launch or current Phase 2 implementation. |
+| INV-OLD-119 | MATCH — License Center security/offline/data-protection constraints | INV-NEW-100; INV-NEW-036/051 | Signed entitlements, offline grace, device limits, data protection and safe local behavior remain readiness constraints. Specific cryptographic/API/security acceptance and implementation proof must still be checked against the current License Center source. |
+| INV-OLD-120 | PARTIAL — zero-cost pilot is a target, not a guaranteed provisioned stack | INV-NEW-100 | Provider quotas, availability, free-tier changes and operational limits must be revalidated when Phase 3 is opened. Do not promise free infrastructure or treat the historical stack as an approved current deployment. |
+
+### Batch 14 reconciliation findings
+
+1. **Repeated source decisions:** INV-OLD-103/104/105/109 duplicate the later P1/P2/P3/P7 consolidation in INV-OLD-149. Preserve each source location but link them to one canonical decision per topic.
+2. **Teacher-requested work is not duplicate implementation:** INV-OLD-084…090 map to the approved Phase 3 packages, but their contracts belong in Phase 2 and implementation remains gated by the current roadmap.
+3. **Text and geometry open points remain open:** P4/P5/P6/P7/P8 and the TextPainter observations are not closed by the current engine specifications or diagnostic CI alone.
+4. **License Center readiness is not launch authorization:** product model, security constraints and zero-cost pilot target remain separate from paid-launch readiness and actual provider provisioning.
+5. **No L1/L2/L3 allocation is performed here.** This batch only reconciles the original legacy inventory records against the current register.
+
+### Progress after batch 14
+
+- Completed item-by-item disposition for INV-OLD-077…120.
+- Linked duplicate P1/P2/P3/P7 provenance to the later consolidated cross-engine decision record.
+- Reconfirmed the current phase split for teacher features, Source 01/02/03 and License Center.
+- Preserved the P4/P5/P6/P8 and text-parity evidence boundaries as unresolved/deferred rather than falsely closing them.
+- Remaining crosswalk: INV-OLD-121…164, then reverse-map every INV-NEW record and perform the final duplicate/supersession/omission/provenance audit.
+
+**R1 progress: 98% — IN PROGRESS.**  
+`███████████████████░` 98%
+
+**R2 progress: 97% — IN PROGRESS.**  
+`███████████████████░` 97%
+
+**R0 progress: 70% — IN PROGRESS.**  
+`██████████████░░░░░░` 70%
+
+**Overall inventory progress: 70% — IN PROGRESS.**  
+`██████████████░░░░░░░` 70%
+
+Progress measures source coverage and reconciliation only; it does not represent implementation completion, technical closure, level completion, Phase 2 closure or Issue #22 handset acceptance.
