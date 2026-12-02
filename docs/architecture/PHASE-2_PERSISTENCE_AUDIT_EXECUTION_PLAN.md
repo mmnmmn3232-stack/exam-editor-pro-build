@@ -1409,3 +1409,84 @@ Round 4 inspected the complete tracked tree at the fixed baseline, root and PoC 
 The repository-level and tracked application-source discovery boundary is now substantially covered. The remaining uncertainty is not evidence of an additional route; it is the explicit limit of what can be established without platform sources, a dependency lockfile/package source, or authorized operational inspection. The final G1 closure pass must consolidate the four rounds, check every route family against the gate exit criterion, and list these limits without treating them as verified behavior.
 
 **G1 remains IN PROGRESS pending a formal route-coverage reconciliation. G2 has not started and remains unauthorized.** No application code, test, build, CI run, API, schema, contract, or implementation plan was created or executed in this round.
+
+
+## 18. G1 execution record — Round 5: Final route-coverage reconciliation and gate exit assessment
+
+**Gate:** G1 — formal exit assessment.  
+**Production code baseline:** `26c8d605cc15e6157d83a03accb048e71d78f4b5`.  
+**Documentation HEAD before this update:** `3bcb38576d6ce4bdf014b50796dffc37f0f876d9`.  
+**Method:** reconcile the twelve route families in §5 against Rounds 1–4, re-enumerate the complete tracked production Dart source set at the fixed baseline, scan all production Dart files for persistence/file-operation call sites, and recheck the code-vs-documentation compare boundary. Read-only inspection only; no application code, database, asset, test, build, CI, or device operation was executed.
+
+### 18.1 Search-boundary count correction
+
+The Round 2 record in §15.1 stated that the tracked application source set contained 18 Dart files under `lib/`. A fresh recursive-tree enumeration at the fixed baseline returns **19** tracked `.dart` files under `lib/` and 20 tracked Dart test files under `test/`. The 18-file count in §15.1 was therefore an inventory-count error and is corrected by this reconciliation.
+
+All 19 production Dart files were fetched at the fixed code baseline and scanned for database access, save/delete calls, file/directory creation and mutation, picker/recovery calls, preferences, and persistence service references. The additional source inventory did not reveal a new document persistence, import, restore, deletion, duplicate, or asset-write route beyond those already traced. The application-level route conclusions below are therefore based on the corrected 19-file boundary, not the earlier count of 18.
+
+The complete tracked tree remains non-truncated. The 20 test Dart files were inventoried at G0; tests remain unexecuted. The absence of platform source directories, the absent root lockfile, and the limits around dependency-owned/native behavior remain as stated in §17.
+
+### 18.2 Final route-family coverage matrix
+
+| # | Route family | Final evidence-based disposition | Coverage |
+|---|---|---|---|
+| 1 | Create | `ExamHomePage._create()` creates a document and saves it through `ExamDatabase.save()` before opening the editor; direct database write, no Core/Command & History call evidenced | Traced |
+| 2 | Open / Load | Startup/home reload reads rows through `ExamDatabase.all()`, reconstructs `ExamDocument`, and passes the loaded object to the editor; no recovery preflight evidenced | Traced |
+| 3 | Edit / Save | Editor constructs a document from local editor state and directly calls `ExamDatabase.save()`; save queue behavior is visible in the editor; Core admission is not evidenced | Traced |
+| 4 | Delete | SQLite document-delete primitive exists; no application-level caller found in the corrected 19-file production Dart scan; question deletion is a different operation | Primitive only; end-to-end route not found and bounded |
+| 5 | Duplicate / Copy | No document duplicate/copy entry point or call chain found in the corrected production source boundary; file copies for assets are not document duplication | Route not found and bounded |
+| 6 | Page Operations | Page add/delete and question mutation/reflow lead to editor save; page reorder route not found in inspected UI/callbacks | Add/delete traced; reorder not found and bounded |
+| 7 | Import | Legacy DB/XML import and PDF import (including embedded editor-project restoration and generic PDF page extraction) are traced; no additional production import route surfaced in the corrected source scan | Traced within tracked app source |
+| 8 | Backup / Restore | Backup export reads document rows and referenced assets into JSON; restore writes assets then saves reconstructed documents sequentially; no Core admission or unified cross-store commit evidenced | Traced |
+| 9 | Legacy Migration | Legacy database is copied to a temporary file, opened read-only, converted rows are saved individually, and temporary DB cleanup occurs in `finally`; legacy external assets are not shown as imported | Traced |
+| 10 | Assets | Logo, PDF originals, rendered page backgrounds, embedded-project assets, and backup assets have their write/read paths enumerated; document references remain absolute paths; no stable AssetId/catalog/central cleanup route evidenced | Traced for observed routes; lifecycle gaps recorded |
+| 11 | PDF Project | PDF export writes a PDF file and embeds editor-project JSON/assets; import either restores that payload or extracts page backgrounds, then saves the current editor document | Traced |
+| 12 | Recovery | No explicit app-level startup recovery, interrupted-picker recovery, pending-operation journal, asset/document reconciliation, or orphan cleanup route found in tracked app source; platform/plugin internals remain outside evidence | No route found within stated boundary; external behavior unverified |
+
+### 18.3 Cross-cutting route observations retained for later gates
+
+The route inventory establishes the following current-state facts without attempting to resolve their design or failure semantics:
+
+- Editor/create/import/restore paths write document rows directly through the database layer; a Core-accepted candidate/receipt is not evidenced in these production call paths.
+- The database row contains serialized document data with absolute asset paths; the inspected production model/database source does not show a stable asset identity or asset catalog.
+- Asset file writes and document-row writes occur as separate operations in the observed import/restore paths. Their interruption consequences, atomicity, idempotency, and recovery obligations remain for G3/G4/G5 as appropriate.
+- Document deletion has a data-layer primitive but no discovered app-level caller; duplicate/copy and page reorder routes were not found.
+- Startup loads preferences and the SQLite document list but does not show an explicit recovery/reconciliation phase.
+- Existing tests are evidence candidates only. Their presence does not prove route behavior, and none was executed.
+
+These are route and evidence findings. They do not create new requirements, assign new ownership, define failure policy, or prescribe an implementation.
+
+### 18.4 Search limitations and explicit unknowns
+
+The following boundaries remain unverified and are carried forward rather than treated as discovered application routes:
+
+1. **Platform/native source:** no tracked platform directories exist at the fixed baseline. Native manifests, provider declarations, lifecycle callbacks, and platform-specific database behavior cannot be inspected here.
+2. **Dependency internals:** the root `pubspec.lock` is absent. Exact resolved dependency versions and package-internal behavior (including temporary picker cache handling and native recovery) are not established by the manifest.
+3. **Generated build output:** CI can generate an Android scaffold, but generated files were not produced or inspected; the workflow was not run.
+4. **External runtime state:** no device filesystem, installed application data, SQLite database, operating-system cache, or untracked working-tree state was inspected.
+5. **Dynamic/external consumers:** the search establishes the tracked repository call-site boundary, not hypothetical external consumers or runtime behavior not represented in tracked source.
+6. **Operational outcomes:** no failure injection, concurrency exercise, crash/restart test, restore test, or runtime verification was performed. These are not G1 route-discovery prerequisites and remain outside the current authorization.
+
+### 18.5 G1 exit-criterion assessment
+
+The G1 exit criterion in §5 requires that all material route families be documented, or that undiscovered routes be explicitly identified with their search limits and evidence gaps recorded.
+
+Assessment against that criterion:
+
+| Exit check | Result |
+|---|---|
+| All twelve defined route families accounted for | PASS — each is traced or explicitly bounded as not found |
+| Create/open/edit durable read/write paths identified | PASS |
+| Delete and duplicate/copy gaps bounded against the corrected full production Dart tree | PASS |
+| Page add/delete/reorder status distinguished | PASS |
+| Import, backup, restore, legacy, PDF, and asset file routes reconciled | PASS |
+| Recovery search boundary and missing route recorded | PASS |
+| Repository workflows/configuration and startup path included | PASS |
+| Platform, dependency, generated-output, and external-runtime limits explicit | PASS |
+| Evidence tied to fixed code baseline; no runtime behavior inferred from tests or dependency declarations | PASS |
+
+**G1 EXIT ASSESSMENT: PASS — STORAGE ROUTE DISCOVERY CLOSED.**
+
+This is a route-discovery closure only. It means the material routes in the defined scope have been traced, or their absence and search boundaries have been recorded. It does **not** mean that the routes are correct, safe, atomic, complete, recoverable, compliant with existing architecture decisions, or ready for implementation. The direct-write/Core gap, asset lifecycle gaps, delete/duplicate gaps, recovery absence, and cross-store uncertainty remain open findings for their relevant later audit gates.
+
+**G0: CLOSED. G1: CLOSED. G2: NOT STARTED.** No G2 ownership adjudication, G3 failure-semantics assessment, G4 schema/lifecycle assessment, G5 integration assessment, or G6 overall Persistence audit closure is performed by this record. No design, API, schema, contract, implementation plan, code change, test, build, CI run, or device operation is authorized by closing G1. Any next gate requires a separate explicit continuation decision under the project audit controls.
