@@ -2177,3 +2177,134 @@ These are deliberately recorded as evidence gaps or bounded non-discoveries, not
 ### 6. Change boundary
 
 Documentation-only update. No application source, database, schema, assets, tests, CI, builds, APKs, or device operations were changed or executed. Test files were read only; no tests were run.
+
+
+---
+
+## G3 Round 2 — P-01 to P-04 initial source assessment (2026-12-02)
+
+**Status:** WORK IN PROGRESS — NOT CLOSED.  
+**Scope:** Accepted-candidate admission, Revision/CAS, atomic commit, and commit outcome.  
+**Evidence baseline:** Production code commit `26c8d605cc15e6157d83a03accb048e71d78f4b5` (G0 fixed baseline).  
+**Authority baseline:** DC-ADM-001 and owner-approved design baseline DAC-DC-001, as identified in Round 1.  
+**Boundary:** Static source and existing test-source inspection only. No tests, CI, build, APK, device operation, or code change.
+
+### 1. P-01 — Accepted Candidate
+
+**Approved obligation**
+- DC-ADM-001 §§1–4: Core alone issues the final admission decision; producers cannot self-certify; Persistence must commit only the exact candidate bound to valid Core admission.
+- DAC-DC-001 §§2, 5–7, 9–10: the accepted snapshot/receipt must be bound to the exact candidate, and all four producer families (create, editor mutation, Legacy Import, Backup Restore) must pass through Core.
+- The approved design does not require a particular Dart API or receipt representation to be inferred from the existing source.
+
+**Observed production source**
+- `lib/data/exam_database.dart`, `ExamDatabase.save`, L47–51: accepts a raw `ExamDocument` and passes `document.toMap()` directly to SQLite. There is no receipt/admitted-candidate parameter in this method.
+- `lib/features/exams/exam_home_page.dart`, `_create`, L34–45: constructs a new `ExamDocument` and calls `ExamDatabase.instance.save(doc)` directly.
+- `lib/features/editor/exam_editor_page.dart`, `_save`, L91–110: constructs the current document snapshot and calls the same raw save method directly.
+- `lib/data/legacy_import_service.dart`, `pickAndImport`, L31–202 (document save at L189): converts a legacy record into an `ExamDocument` and saves it directly.
+- `lib/data/backup_service.dart`, `importBackup`, L58–109 (document save at L107): reconstructs a document from backup data and saves it directly after asset extraction.
+- The fixed-baseline scan fetched all 19 production Dart files under `lib/`; no production Document Core admission coordinator or admission-receipt hand-off was located in that scanned production tree. This is a bounded source discovery result, not a claim about uninspected external/platform code.
+
+**Assessment**
+- **NOT DEMONSTRATED / MATERIAL GAP AGAINST APPROVED DESIGN.** The four named producer families are visibly connected to a raw-document Persistence write, and the Persistence API itself does not express an admission capability.
+- This is stronger than a mere missing test: the inspected public save signature and its direct callers show no receipt-gated boundary on these paths.
+- The source does not establish that the exact candidate accepted by Core is the one committed; in the inspected production tree, no Core admission step is evidenced at all.
+- This assessment does not prescribe an implementation solution or declare the final project architecture closed.
+
+**Existing test-source evidence**
+- `test/exam_database_test.dart` L30–80 exercises raw save, read-back, close/reopen, same-ID replacement and delete. It contains no admission receipt, Core acceptance, or bypass assertion.
+- `test/exam_document_test.dart` L8–79 exercises model serialization round-trip; it is not admission evidence.
+- These are authored test sources only; neither was executed in this audit.
+
+**Carry-forward:** Confirm the complete write-call graph and record this finding in the P-01 evidence ledger. The 19-file production Dart scan is the stated boundary; no assumption is made about non-Dart/native integrations.
+
+### 2. P-02 — Revision & Compare-and-Swap
+
+**Approved obligation**
+- DAC-DC-001 owner-approved OPEN-DAC-02 / “Persisted revision and compare-and-swap” and §9.2 establish the design baseline: Persistence-owned `DocumentRevision = (generationId, sequence)`, expected-base-revision comparison, and conflict rather than silent stale overwrite.
+- DC-ADM-001 §3 requires concurrency/transaction semantics preventing a check-then-write race. The concrete database mechanism remains a design choice, not a pre-existing implementation fact.
+
+**Observed production source**
+- `lib/models/exam_document.dart` L4–57: `ExamDocument` carries `id`, metadata, `schemaVersion`, pages and sheet settings; no persisted `DocumentRevision`, generation ID, sequence, expected base revision, or admission receipt field is present in this model.
+- `lib/data/exam_database.dart` L10–38: the `exams` table stores `id`, title, subject, grade, created_at, schema_version and document_json; no Revision/generation/sequence column is defined in the inspected schema or upgrade path.
+- `ExamDatabase.save` L47–51 uses `ConflictAlgorithm.replace` on the document ID. The inspected method has no expected-revision argument, conditional update predicate, or compare-and-swap check.
+- The baseline source inventory found no other production Dart write method that adds a Revision/CAS check to this save path.
+
+**Assessment**
+- **NOT DEMONSTRATED / MATERIAL GAP AGAINST APPROVED DESIGN.** The approved Revision/CAS design is not represented in the inspected model, schema, or save signature. The current same-ID write is replacement-based and does not show stale-write rejection.
+- A same-ID replacement test is not a CAS test. It proves the intended replacement behavior of the current API, not protection from an older writer overwriting a newer revision.
+- No claim is made about SQLite's internal statement atomicity; the finding concerns the absence of the approved application-level expected-revision comparison and concurrency guard in the inspected path.
+
+**Existing test-source evidence**
+- `test/exam_database_test.dart` L53–80 proves save/read-back/reopen and same-ID replacement assertions at source level. No concurrent writers, stale base revision, or conflict preservation scenario appears in that test.
+- Test source was read only; no execution result is claimed.
+
+**Carry-forward:** Record schema/model/write-path inventory and verify whether any indirect writer or migration path exists beyond the fixed 19-file `lib/` scan. No Revision/CAS mechanism is inferred from the row ID or SQLite replace mode.
+
+### 3. P-03 — Atomic Commit
+
+**Approved obligation**
+- DC-ADM-001 §§1, 3 and 6–7 assign durable transaction/storage integrity to Persistence and require race-safe commit verification.
+- DAC-DC-001 §§9.1–9.3 and DAC-05 establish commit-bound receipt/revision verification and recovery/asset coordination as approved design direction. They do not claim that SQLite and filesystem writes share one atomic transaction.
+
+**Observed production source**
+- `lib/data/exam_database.dart` L47–51: the document save consists of obtaining the database and issuing one `insert` with `ConflictAlgorithm.replace`. No explicit multi-step transaction, receipt/revision check, or cross-store participant is visible in this method.
+- `lib/data/backup_service.dart` `importBackup`, L58–109: creates asset directories; iterates backup documents; writes image/PDF/logo files to the filesystem; rewrites document asset paths; then calls `ExamDatabase.instance.save(...)`. The function processes documents sequentially.
+- In the inspected backup import function, the filesystem writes precede the corresponding document row save. No compensating deletion/rollback for already-written assets is visible in the fetched function when a later parse/write/database step fails.
+- The document DB schema and save method do not show a transaction that includes those filesystem operations.
+
+**Assessment**
+- **PARTIAL / NOT DEMONSTRATED FOR THE FULL SAVE OPERATION.** A single SQLite insert is present, but the source does not demonstrate the approved end-to-end atomicity boundary across candidate verification, document commit, and asset staging/finalization.
+- Backup restore is a concrete multi-step route in which asset files may be written before the document row is committed. The inspected path does not evidence compensation for a later failure. This is a static failure-path gap, not proof that a specific failure occurred at runtime.
+- Do not describe the individual SQLite statement as non-atomic; the unresolved issue is the larger logical operation and its cross-store side effects.
+
+**Existing test-source evidence**
+- `test/exam_database_test.dart` covers normal CRUD/reopen only.
+- `test/exam_pdf_export_integration_test.dart` L12–90 covers PDF output and embedded asset payload assertions, not backup-restore rollback or document/asset transaction atomicity.
+- No fault-injection or partial-restore recovery assertion was identified in the five Persistence-relevant test sources inspected during Round 1. This is a bounded test-source observation, not a claim about uninspected tests or executed results.
+
+**Carry-forward:** Trace all side effects and failure boundaries for the P-03 save/restore paths, including E6 ownership and recovery coordination. Keep database transaction scope distinct from filesystem compensation.
+
+### 4. P-04 — Commit Outcome
+
+**Approved obligation**
+- DAC-DC-001 §§9.3 and 12 distinguish `COMMITTED`, definitive non-commit outcomes, revision conflict, storage failure, and `COMMIT_INDETERMINATE`.
+- The shared-system integration edge ledger §§4 and 7 identifies the Persistence/Core commit outcome and Command & History publication/reconciliation boundary as critical. A successful admission is not a successful durable commit; a durable commit is not automatically proof that History publication completed.
+
+**Observed production source**
+- `ExamDatabase.save` L47–51 returns `Future<void>`. The method does not return a typed durable outcome, committed Revision, conflict result, or indeterminate status. Database exceptions can propagate from the awaited insert, but a thrown exception is not itself a complete durable-outcome classification.
+- `ExamEditorPage._save` L91–123 catches an error and displays a generic “Could not save” message; on normal completion it displays “Exam saved on this device.” The caller does not receive a committed revision or a structured result for reconciliation.
+- `ExamHomePage._create` L34–45 awaits raw save before navigating; the inspected method has no local catch or explicit indeterminate-outcome reconciliation.
+- `BackupService.importBackup` L58–110 returns an integer count after the loop; a thrown error interrupts the method. The count does not distinguish admitted, committed, conflicted, failed, or indeterminate records.
+- `LegacyImportService.pickAndImport` returns aggregate imported/skipped counts after direct saves. Its result does not expose a separate durable commit outcome per candidate.
+- The complete fixed-baseline production Dart inventory contains no located Command & History production module/call path providing a post-commit acknowledgement/publication reconciliation for these save calls. This remains a bounded discovery result.
+
+**Assessment**
+- **NOT DEMONSTRATED / MATERIAL GAP AGAINST APPROVED DESIGN.** The current Persistence API and identified callers do not represent the approved commit outcome distinctions. Normal completion is treated as success; exceptions are surfaced or propagated, but no explicit indeterminate state or reconciliation path is evidenced.
+- The editor's success snackbar is evidence of the caller's interpretation of a normally completed Future, not independent proof of the exact committed revision or successful History publication.
+- No claim is made that every thrown SQLite error is indeterminate; the issue is that the current API does not distinguish the categories required by the approved design.
+
+**Existing test-source evidence**
+- `test/exam_database_test.dart` verifies normal completion and read-back. It does not inject a lost acknowledgement, simulate a commit-indeterminate outcome, or verify caller reconciliation.
+- No source-level assertion for durable-commit/Command & History publication recovery was identified in the inspected Persistence-relevant test sources.
+
+**Carry-forward:** Verify all callers' success/error handling and any indirect coordinator path. Reconcile the Persistence outcome with the Command & History integration boundary without creating a new result contract in this audit.
+
+### 5. Round-2 interim summary — P-01 to P-04
+
+| ID | Interim static-source disposition | Main observed gap |
+|---|---|---|
+| P-01 | NOT DEMONSTRATED | Raw `ExamDocument` save is directly called by create, editor, legacy import and backup restore; no Core admission/receipt enforcement located in the fixed production Dart tree |
+| P-02 | NOT DEMONSTRATED | No persisted Revision field/column, expected-base-revision argument, or CAS predicate in inspected model/schema/write path |
+| P-03 | PARTIAL / NOT DEMONSTRATED END-TO-END | Single SQLite insert exists; no evidence of full candidate/asset transaction or compensation for backup asset writes before document save |
+| P-04 | NOT DEMONSTRATED | `Future<void>` save and aggregate import counts do not represent typed durable outcomes or indeterminate-commit reconciliation |
+
+**Evidence classification and caution**
+- These are static-source assessments at the fixed code baseline. They are not runtime findings, executed-test results, or a claim that the entire application has been exercised.
+- Existing test source is authored evidence only. No tests or CI were run.
+- Approved architecture/design remains the authority for expected behavior; the observed implementation is compared with it, not used to invent new obligations.
+- P-01 to P-04 interim dispositions do not close Round 2. Complete caller/call-chain reconciliation, inspect any remaining relevant source/test records, and review the evidence limits before the Round-2 exit decision.
+- P-05 to P-09 remain untouched by this round and are not being assessed here.
+
+**Next permitted step:** Complete the P-01–P-04 call-chain and evidence-gap reconciliation, then decide whether Round 2 is assessment-complete and whether its exit criterion is met. Do not advance to the P-05–P-07 round until the formal Round-2 disposition is recorded.
+
+**Change boundary:** Documentation-only audit update. No application source, database, schema, assets, tests, CI, builds, APKs, or device operations were changed or executed.
