@@ -3818,14 +3818,14 @@ The current engine evidence remains distinct from project-owner approval: the pr
 
 - Condition 4 remains **BLOCKED / NOT PASSED**.
 - G6 remains **PARTIAL / OPEN — eight of nine closure conditions PASS; condition 4 BLOCKED**.
-- The 16-gate sub-ledger has **9/16 reviewed, 0/16 passed**.
-- Group A is fully reviewed: A1–A4 are PARTIAL. Group B is fully reviewed: B1–B4 are PARTIAL. Group C has C1 reviewed PARTIAL; C2–C4 remain pending. Group D remains unreviewed at 0/4.
+- The 16-gate sub-ledger has **10/16 reviewed, 0/16 passed**.
+- Group A is fully reviewed: A1–A4 are PARTIAL. Group B is fully reviewed: B1–B4 are PARTIAL. Group C has C1 and C2 reviewed PARTIAL; C3–C4 remain pending. Group D remains unreviewed at 0/4.
 - The decomposition and audit findings do not promote any requirement to Present/Verified and do not close Command & History.
 - Approved Bundles A/B/C, G3 closure, and G4/G5 audit closures remain unchanged.
 
 ### 5. Next bounded action
 
-Proceed with **C4-C2 — Commit & Finalization** only. Audit the coordinated boundary between verified staged E6 assets and Persistence's accepted document revision: when references become durable, the ordering/atomicity boundary, finalization ownership, and recovery of interrupted commit/finalize outcomes. Do not reopen C1 identity/integrity policy or begin implementation.
+Proceed with **C4-C3 — Compensation & Recovery** only. Audit definitive non-commit compensation, COMMIT_INDETERMINATE retention/reconciliation, interrupted finalization recovery, idempotency by Operation ID, and safe rollback/cleanup boundaries. Do not reopen C1 staging/integrity or C2 Commit/finalization ordering, and do not begin implementation.
 
 ### 6. Execution boundary
 
@@ -4105,3 +4105,102 @@ These are bounded static source observations, not runtime/device test results an
 Audit and documentation only. No source code, schema, API, contract freeze, test authoring/execution, CI, build, APK, device, PDF or print work was performed or authorized. Command & History remains PHASE HOLD. Phase 2.5 and Phase 3 remain unauthorized.
 
 **Traceability:** PHASE-2_E6_ASSETS_ENGINE_ACCEPTED_CONTRACT.md §§1–5, 7–10 (main); Four Shared Systems Matrix PERS-PLAN-03; Shared System Engine Integration Edge Ledger CORE-E6, CH-E6 and PERS-E6; lib/models/exam_document.dart; lib/data/backup_service.dart; lib/data/exam_database.dart; lib/data/legacy_import_service.dart; test/engine_poc/assets_registry_poc_test.dart.
+
+
+## G6 — Round 8: C4-C2 Commit & Finalization audit (2026-12-02)
+
+**Gate:** C4-C2 — Commit & Finalization  
+**Disposition:** **PARTIAL — NOT PASSED**  
+**Progress:** 10/16 sub-gates reviewed; 0/16 passed/closed.
+
+### 1. Controlling approved boundary
+
+The controlling decisions are G3 Round 37 (Project Owner approval of the consolidated identity/commit/asset lifecycle contract), Bundle C C2 in the Command & History execution plan, the Round 51 verification package approved in Round 52, Four Shared Systems Matrix PERS-PLAN-03, and the PERS-E6 / CORE-E6 / CH-E6 integration edges. These sources settle policy; they do not establish production implementation.
+
+The approved logical sequence is:
+
+**validate source → stage durable bytes → verify bytes/metadata/integrity → issue stable AssetId and candidate-bound reference report → Core admission → Persistence Commit of the accepted document plus durable asset catalog/reference state → E6 finalization/promotion → conservative cleanup.**
+
+Required boundaries:
+- Before Core acceptance, staged bytes are provisional; they cannot become a permanent accepted-document reference.
+- Core admission is bound to the exact immutable candidate and all AssetIds/reference relations it uses. Persistence may commit only that exact candidate and its corresponding asset catalog/reference delta.
+- The logical Commit boundary includes the accepted document revision and the durable asset catalog/reference state. The cross-store protocol must make the combined outcome recoverable; SQLite transaction atomicity is not assumed to include filesystem bytes.
+- E6 finalizes/promotes only after Persistence confirms COMMITTED. Finalization is keyed to the original Operation ID and is idempotent.
+- A post-Commit finalization failure does not undo or repeat the document mutation. The document remains committed and the finalization obligation remains recoverable; conflicting mutations remain blocked according to the shared-system barrier until the resource/history relationship is safe.
+- COMMIT_INDETERMINATE is not a commit and not a non-commit decision: retain staged and old/new resources, reconcile by Operation ID, and prohibit destructive cleanup or blind retry until authoritative outcome is known.
+- Compensation of staged/uncommitted resources after definitive NOT_COMMITTED, and broader crash/recovery/cleanup behavior, are adjudicated in C3. This C2 audit records the hand-off conditions but does not pre-empt C3.
+
+### 2. Commit and finalization state-transition review
+
+| State / interruption | Required authoritative behavior | Current evidence disposition |
+|---|---|---|
+| Candidate not yet admitted | Staged bytes remain provisional; no permanent document reference. Cancel/reject cannot leave accepted reference relations. | Approved policy; no production candidate-bound AssetId/reference report or enforced admission barrier evidenced. |
+| Core ACCEPTED, before Persistence Commit | Persistence verifies exact candidate, receipt, expected base revision and matching asset/reference delta; then performs the logical all-or-nothing Commit. | Approved exact-candidate/receipt policy; production verifier, revision/CAS and asset catalog/reference transaction absent in inspected paths. |
+| Persistence Commit confirmed | Accepted document/revision, operation result, exact receipt consumption and asset catalog/reference delta are durably committed at the same logical boundary; no dangling reference. | Required policy is explicit; current save path is a raw SQLite replace with no revision/receipt or asset relation commit. |
+| Commit succeeded, E6 finalization not yet started | Document remains committed. Finalization obligation is durable/queryable and E6 resumes by the same Operation ID. | Approved lifecycle policy; no production finalization obligation/worker or operation-keyed resume path evidenced. |
+| Finalization partially completes or fails | Do not roll back/repeat document Commit. Keep the obligation pending, preserve required resources and retry finalization idempotently; block conflicting mutations while the unresolved resource/history relationship requires it. | Policy approved; no durable finalization state, idempotency evidence or mutation barrier found in inspected production paths. |
+| Process stops after Commit but before finalization acknowledgement | On restart, query the authoritative Operation ID outcome, resume the same finalization, and verify the exact AssetId/bytes/reference state; never issue a second document Commit. | Policy defined; no operation lookup/finalization journal/restart recovery evidence. |
+| Commit outcome is COMMIT_INDETERMINATE | Retain staged and old/new resources. Reconcile by Operation ID. Do not finalize as committed, compensate as non-committed, purge, retry Commit blindly or report final success/failure. | G3 transition policy approved; current persistence source has no authoritative operation ledger/outcome reconciliation. |
+| Definitive NOT_COMMITTED | Only after authoritative proof may the flow proceed to C3 compensation; no accepted document reference or partial commit may remain. | Boundary approved; definitive proof and compensation mechanism are not evidenced. |
+| Required asset missing/corrupt/mismatched before Commit | Reject the whole candidate/restore before Commit; no partial reference delta, dangling AssetId or silent substitute. | Policy and negative evidence plan approved; production resolver/validator/commit gate not evidenced. |
+
+### 3. Owner responsibilities and no-bypass rules
+
+- **E6:** issues and owns AssetId, managed bytes, metadata, integrity, reference lifecycle and finalization/promotion. It must not declare an asset final merely because bytes were staged.
+- **Document Core:** admits/rejects the exact candidate and validates reference closure. It does not issue AssetIds, manage bytes or commit the database.
+- **Persistence:** owns the durable document revision, commit linearization, operation outcome and durable asset catalog/reference delta at the logical Commit boundary. Core ACCEPTED alone is not proof of persistence.
+- **Command & History:** coordinates the compound operation and consumes authoritative outcomes; it does not independently commit files/database or bypass Core.
+- **Consumers E1–E7:** own semantic relations/inverse intent. They use stable AssetIds, not filesystem paths as canonical identity.
+- A raw save, filesystem copy, successful rename, UI callback or Core ACCEPTED receipt alone cannot be presented as proof that the compound document-plus-asset Commit/finalization completed.
+
+### 4. Source and evidence assessment
+
+**Authoritative policy/evidence-plan sources:**
+- Command & History plan G3 Round 37, decision 3: one atomic Persistence Commit includes accepted document state, new DocumentRevision, final operation outcome, exact Core receipt consumption and both independent delivery obligations.
+- G3 Round 37, decision 7 and Bundle C C2: Persistence commits the accepted document and durable asset catalog/reference state at the Commit boundary; E6 finalizes only after confirmed Commit; recovery is keyed by Operation ID; no assumption that SQLite transaction includes filesystem bytes.
+- Bundle C C2 explicitly states that post-Commit finalization failure leaves the document committed and does not repeat Commit; COMMIT_INDETERMINATE retains staged and old/new resources; definitive non-commit compensation is separate.
+- Round 51/52 evidence package requires actual durable state snapshots and fault injection across stage, verify, admission, Commit, finalization, compensation and cleanup; approval of that evidence plan is not proof of passing it.
+- Four Shared Systems Matrix PERS-PLAN-03 identifies current sequential restore as not atomic DB+file commit and requires rollback/compensation evidence while preserving pre-existing usable documents.
+- Integration edges CORE-E6, CH-E6 and PERS-E6 define stable AssetId/reference admission, no permanent reference on preview/cancel, and split E6/Persistence ownership; PERS-E6 remains BLOCKED / UNVERIFIED for concrete cross-store transaction/recovery.
+
+**Static production source findings:**
+- lib/data/exam_database.dart: SQLite schema v2 with the exams table; save(ExamDocument) calls db.insert with ConflictAlgorithm.replace. The inspected class has no Core receipt verifier, expected-revision/CAS check, operation ledger, asset catalog/reference transaction, commit result lookup or finalization state.
+- lib/data/backup_service.dart: importBackup decodes Base64 assets and writes them directly into final image/PDF/branding directories, rewrites document JSON to filesystem paths, and then calls ExamDatabase.save for each document. This is sequential file-write-then-document-save behavior, not the approved staged→admitted→atomic logical Commit→post-Commit finalization protocol. The inspected flow has no durable operation ID, candidate-bound reference report, post-Commit finalization record, or recovery/compensation journal.
+- The current production document model/path references remain path-oriented in the bounded source audit; no production AssetId catalog or normalized asset-reference schema was evidenced. The in-memory asset registry PoC is explicitly research-only and cannot prove durable Commit/finalization.
+- The source inspection is bounded static evidence only. No tests, builds, device operations or runtime failure injection were performed in this audit.
+
+### 5. Minimum future acceptance evidence required for PASS
+
+1. Trace a real compound operation from E6 stage/verify through AssetId/reference report, exact Core admission, Persistence Commit, and E6 finalization, with stable Operation/Candidate/Asset identities.
+2. Prove Persistence commits the exact admitted document revision and durable asset catalog/reference delta at one logical Commit boundary; stale/mismatched receipt, candidate, base revision or asset delta must produce no durable effect.
+3. Capture durable before/after state for document revision, operation result, receipt consumption, asset metadata/bytes and reference relations; prove no accepted reference can point to absent/unregistered bytes.
+4. Inject failures immediately before and after Persistence Commit and prove COMMITTED / definitive NOT_COMMITTED / COMMIT_INDETERMINATE are classified authoritatively by Operation ID.
+5. Crash after confirmed Commit but before E6 finalization; prove restart resumes finalization by the same Operation ID without a second document Commit.
+6. Interrupt finalization at every sub-step; prove idempotent convergence, no duplicate promotion/identity reassignment, no lost obligation and no rollback of the committed document.
+7. Prove COMMIT_INDETERMINATE retains all potentially reachable staged/old/new resources and blocks destructive cleanup until reconciliation.
+8. Prove missing, corrupt, checksum-mismatched, undecodable or metadata-inconsistent assets reject the whole candidate before Commit, with no partial reference delta.
+9. Prove preview/cancel/rejection creates no permanent document reference and leaves no untracked durable final asset.
+10. Prove all direct producer/save routes are either migrated to the shared admission/commit/finalization lifecycle or explicitly classified and prevented from bypassing it.
+11. Preserve the distinction between C2 and C3: C2 proves commit/finalization ordering and post-Commit resume; C3 separately proves definitive-noncommit compensation, broader crash recovery and cleanup.
+
+These are future implementation/acceptance obligations. No tests were authored or executed in this audit round.
+
+### 6. Gate verdict and progress
+
+**C4-C2 = PARTIAL / NOT PASSED.** The owner-approved logical Commit and post-Commit finalization sequence is explicit, including the exact-candidate Core boundary, Persistence's document-plus-asset-reference Commit, E6 finalization only after confirmed Commit, and retention during COMMIT_INDETERMINATE. However, the inspected production implementation is still raw SQLite replace plus sequential filesystem restore; it does not evidence the required receipt-bound commit, asset catalog/reference transaction, durable finalization obligation, Operation ID recovery or no-bypass integration.
+
+- Group A: 4/4 reviewed; all PARTIAL.
+- Group B: 4/4 reviewed; all PARTIAL.
+- Group C: 2/4 reviewed; C1 and C2 PARTIAL, C3–C4 pending.
+- Group D: 0/4 reviewed.
+- Overall: **10/16 reviewed; 0/16 passed/closed.**
+- G6 remains **PARTIAL / OPEN**: eight of nine closure conditions PASS; condition 4 remains BLOCKED.
+- No previous gate is reopened. No requirement is promoted to Present/Verified.
+
+**Next bounded gate:** C4-C3 — Compensation & Recovery. Audit definitive non-commit compensation, COMMIT_INDETERMINATE retention/reconciliation, interrupted finalization recovery, idempotency by Operation ID and safe rollback/cleanup boundaries. Do not reopen C1/C2 policy or begin implementation.
+
+### 7. Execution boundary
+
+Audit and documentation only. No source code, schema, API, contract freeze, test authoring/execution, CI, build, APK, device, PDF or print work was performed or authorized. Command & History remains PHASE HOLD. Phase 2.5 and Phase 3 remain unauthorized.
+
+**Traceability:** Command & History execution plan G3 Round 37, Bundle C C2, G3 Rounds 51–52; Four Shared Systems Matrix PERS-PLAN-03; Shared System Engine Integration Edge Ledger CORE-E6, CH-E6 and PERS-E6; lib/data/exam_database.dart; lib/data/backup_service.dart; lib/models/exam_document.dart; test/engine_poc/assets_registry_poc_test.dart.
