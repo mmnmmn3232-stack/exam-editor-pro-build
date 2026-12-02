@@ -3818,14 +3818,14 @@ The current engine evidence remains distinct from project-owner approval: the pr
 
 - Condition 4 remains **BLOCKED / NOT PASSED**.
 - G6 remains **PARTIAL / OPEN — eight of nine closure conditions PASS; condition 4 BLOCKED**.
-- The 16-gate sub-ledger has **10/16 reviewed, 0/16 passed**.
-- Group A is fully reviewed: A1–A4 are PARTIAL. Group B is fully reviewed: B1–B4 are PARTIAL. Group C has C1 and C2 reviewed PARTIAL; C3–C4 remain pending. Group D remains unreviewed at 0/4.
+- The 16-gate sub-ledger has **11/16 reviewed, 0/16 passed**.
+- Group A is fully reviewed: A1–A4 are PARTIAL. Group B is fully reviewed: B1–B4 are PARTIAL. Group C has C1–C3 reviewed PARTIAL; C4 remains pending. Group D remains unreviewed at 0/4.
 - The decomposition and audit findings do not promote any requirement to Present/Verified and do not close Command & History.
 - Approved Bundles A/B/C, G3 closure, and G4/G5 audit closures remain unchanged.
 
 ### 5. Next bounded action
 
-Proceed with **C4-C3 — Compensation & Recovery** only. Audit definitive non-commit compensation, COMMIT_INDETERMINATE retention/reconciliation, interrupted finalization recovery, idempotency by Operation ID, and safe rollback/cleanup boundaries. Do not reopen C1 staging/integrity or C2 Commit/finalization ordering, and do not begin implementation.
+Proceed with **C4-C4 — Reference & History Retention** only. Audit reachability protection for assets referenced by accepted documents, live session History, pending operations and delivery obligations; verify safe release/expiry boundaries and ensure cleanup cannot purge any still-reachable asset. Do not reopen C1 staging/integrity, C2 Commit/finalization or C3 compensation/recovery policy, and do not begin implementation.
 
 ### 6. Execution boundary
 
@@ -4204,3 +4204,97 @@ These are future implementation/acceptance obligations. No tests were authored o
 Audit and documentation only. No source code, schema, API, contract freeze, test authoring/execution, CI, build, APK, device, PDF or print work was performed or authorized. Command & History remains PHASE HOLD. Phase 2.5 and Phase 3 remain unauthorized.
 
 **Traceability:** Command & History execution plan G3 Round 37, Bundle C C2, G3 Rounds 51–52; Four Shared Systems Matrix PERS-PLAN-03; Shared System Engine Integration Edge Ledger CORE-E6, CH-E6 and PERS-E6; lib/data/exam_database.dart; lib/data/backup_service.dart; lib/models/exam_document.dart; test/engine_poc/assets_registry_poc_test.dart.
+
+
+## G6 — Round 9: C4-C3 Compensation & Recovery audit (2026-12-02)
+
+**Gate:** C4-C3 — Compensation & Recovery  
+**Disposition:** **PARTIAL — NOT PASSED**  
+**Progress:** 11/16 sub-gates reviewed; 0/16 passed/closed.
+
+### 1. Controlling recovery and compensation policy
+
+The controlling sources are Project Owner-approved G3 Round 37 decision 7 and Bundle C C1–C6 (approved in G3 Round 45), the Bundle C evidence matrix in Rounds 51–52, the E6 accepted contract §§5–8 on `main`, PERS-PLAN-03, and the CORE-E6 / CH-E6 / PERS-E6 integration edges. They establish required behavior, not implementation evidence.
+
+**Non-commit compensation:** E6 may compensate/delete staged or uncommitted resources only after Persistence authoritatively proves definitive NOT_COMMITTED for the same Operation ID and establishes that no accepted document reference or other protected relation exists. A timeout, process death, missing operation row without proven lookup completeness, or failed response is not proof of non-commit. COMMIT_INDETERMINATE forbids compensation and destructive cleanup.
+
+**Committed outcome:** if Commit is confirmed, the document remains committed. Recovery resumes incomplete E6 finalization by the same Operation ID; it must not reverse the document mutation, create a second Commit, or compensate resources required by the accepted document.
+
+**Storage reconciliation:** the database is authoritative for logical AssetId identity and references; the filesystem is authoritative for byte existence. Recovery compares both directions. Missing managed bytes, dangling database records, checksum mismatch and invalid references are explicit integrity states. Unexplained orphan files are quarantined/reported, not automatically deleted. Cleanup must re-check that no active reference, in-progress operation, unresolved recovery journal or protected History/delivery reachability exists.
+
+### 2. Recovery state and failure matrix
+
+| Failure / observed state | Required safe behavior | Current evidence disposition |
+|---|---|---|
+| Failure during source read, decode, validation or staging before Commit | Preserve existing valid data; discard only isolated temporary staging known to belong to the failed attempt; no permanent document reference may remain. | E6 contract requires safe staging cleanup and preservation; current restore writes directly to final directories, so no isolated staging boundary is evidenced. |
+| Low storage or interrupted write | Stop the attempt without replacing/deleting the prior valid asset; retain enough durable state to identify partial temporary content and clean/quarantine it safely on recovery. | Contract requires low-storage handling and interrupted-import recovery; no production staging journal or interruption cleanup was found in inspected paths. |
+| Definitive NOT_COMMITTED, authoritatively proven by Operation ID | Apply compensation only to resources owned by that exact attempt; remove provisional metadata/relations transactionally, then clean staged bytes safely. Preserve shared, pre-existing and otherwise reachable assets. Retry only under the approved exact identity/context policy or start a new attempt after rebase. | Policy approved; no authoritative operation ledger, compensation coordinator, resource-to-operation ownership record or proof of safe compensation is evidenced. |
+| COMMIT_INDETERMINATE / process or transport failure before outcome is known | Preserve staged and old/new bytes and all possibly reachable metadata. Reconcile by Operation ID. No blind Commit retry, rollback, compensation, purge or final success/failure claim. | Policy approved in G3 Rounds 27/37/48; inspected Persistence implementation has no durable operation lookup/reconciliation mechanism. |
+| Confirmed COMMITTED, but E6 finalization/promotion is incomplete | Keep document committed; resume the same finalization idempotently by Operation ID. Do not rerun document Commit or delete required bytes. | Required behavior is explicit; no durable finalization/recovery obligation or restart worker is evidenced. |
+| Crash during finalization or cleanup | Re-run reconciliation idempotently from durable operation, asset catalog, reference and file state. Repeated recovery must converge without duplicate promotion, loss of committed bytes or deletion of reachable assets. | E6 contract requires crash-safe/idempotent recovery; no implementation or fault-injection evidence is present. |
+| Database record exists but managed file is missing/corrupt | Mark an explicit integrity failure; preserve metadata/diagnostics and prevent silent use/substitution. Restore exact bytes from a verified backup or require relink/repair under owner policy; do not fabricate a replacement identity. | E6 contract requires explicit missing/corrupt states; no production AssetId resolver/catalog or repair workflow is evidenced. |
+| File exists but no corresponding database asset record/reference | Treat as unexplained orphan; quarantine and record diagnostics. Do not auto-delete based only on a path scan or presumed zero references. | E6 contract explicitly requires conservative orphan quarantine; no production reconciliation/quarantine mechanism is evidenced. |
+| Database reference points to invalid/missing AssetId or violates foreign-key/reference closure | Surface explicit dangling-reference integrity state; reject affected candidate/restore before Commit and avoid partial repair. | Contract requires normalized relations and integrity checks; production asset relation schema and FK enforcement are not evidenced. |
+| Repeated recovery/cleanup invocation | Same Operation ID and cleanup intent must converge idempotently; no double compensation, reference underflow, duplicate purge or removal of another operation's resources. | Idempotency is an accepted requirement; no durable operation-scoped cleanup identity or repeated-recovery evidence exists. |
+
+### 3. Authority, scope and destructive-action barriers
+
+- **Persistence** is the authority for COMMITTED, definitive NOT_COMMITTED, REVISION_CONFLICT and COMMIT_INDETERMINATE. E6 cannot infer document commit status from file presence, absence, rename success or local metadata.
+- **E6** owns the identity and lifecycle of assets and executes resource-level compensation only after the authoritative outcome and reachability checks permit it.
+- **Command & History** coordinates the operation and preserves the approved mutation/Undo/Redo barriers while the outcome or History relationship is unresolved; it does not invent a compensating document mutation.
+- **Document Core** owns admission/reference-closure validation. A rejected or unadmitted candidate must not leave permanent accepted-document references.
+- A destructive action requires both authoritative non-commit/eligibility and proof that the target resource is not reachable from accepted documents, live History, pending operations, unresolved commits or delivery obligations. A reference counter or filesystem scan alone is insufficient.
+- The approved E6 contract's cleanup/Deleted lifecycle does not authorize force deletion of active/in-flight assets. Expiry and cleanup must re-check eligibility at execution time; crash during delete/restore must be recoverable and idempotent.
+- No numeric grace period, retry schedule, retention interval, journal technology or recovery UX is invented in this audit. Those remain governed by the accepted contract and any explicit later owner decision.
+
+### 4. Source and evidence assessment
+
+**Accepted architecture/evidence-plan sources:**
+- G3 Round 37 decision 7: E6 finalizes only after confirmed Commit; compensation is allowed only after definitive proof of no Commit; staged assets remain retained during COMMIT_INDETERMINATE; cleanup is forbidden while any document, History entry, pending operation or delivery obligation may reference the asset.
+- G3 Round 45 approves Bundle C C1–C6, including recoverable stage/finalize/compensate/GC boundaries. G3 Rounds 51–52 require fault injection at each transition and proof of same-Operation-ID recovery, preservation of old/new resources during indeterminate outcomes and conservative cleanup.
+- E6 accepted contract §5 requires promotion through atomic rename where available or a recoverable staged protocol, transactional metadata/reference creation, preservation of prior valid data, metadata rollback and safe temporary cleanup. It explicitly says AtomicFile alone does not make a multi-file operation plus database transaction atomic.
+- E6 accepted contract §§6–8 require reference-protected deletion, no purge during active references or in-progress/unresolved recovery, idempotent startup/foreground cleanup checks, crash-safe delete/restore, database/filesystem bidirectional reconciliation, explicit missing/corrupt/dangling states, and quarantine/reporting rather than automatic deletion of unexplained orphan files.
+- PERS-PLAN-03 requires restore to validate and stage first, leave the pre-existing document usable on failure, and inject failures across read/decode/validation/staging/promotion/DB commit/finalization. The cross-resource recovery mechanism and compensation remain OPEN.
+
+**Bounded production source findings:**
+- `lib/data/exam_database.dart` exposes basic SQLite CRUD; `save()` performs `db.insert('exams', ..., ConflictAlgorithm.replace)`. The inspected class has no durable operation ledger, authoritative outcome lookup, asset catalog/reference tables, compensation journal, or database/filesystem reconciliation.
+- `lib/data/backup_service.dart` writes decoded backup assets directly into final image/PDF/branding directories using `writeAsBytes(..., flush: true)` and then saves documents sequentially. There is no per-operation staging namespace, journal, rollback of already-written assets, or compensation after a later document save failure in the inspected path. The sequence can therefore leave files written without the corresponding saved document; this is a static control-flow risk, not a reproduced runtime failure.
+- `lib/data/legacy_import_service.dart` writes a temporary legacy database file and deletes that temporary DB in `finally`, but the imported documents are saved one by one through `ExamDatabase.save()`. The inspected route has no shared Operation ID, Core admission, asset ownership journal or cross-store compensation. This is a producer bypass gap, not proof that all legacy data operations fail.
+- The E6 accepted contract and source audit of C1/C2 establish that production AssetId catalog, normalized references and managed staging/finalization are not evidenced. Consequently, no production recovery mechanism can currently be shown to identify and safely compensate only the resources belonging to a failed operation.
+- No tests were authored or executed, no CI/build/device work was performed, and no runtime crash or low-storage behavior was simulated.
+
+### 5. Minimum future acceptance evidence required for PASS
+
+1. Demonstrate authoritative operation outcome lookup and completeness by Operation ID across process restart, including COMMITTED, definitive NOT_COMMITTED, REVISION_CONFLICT and COMMIT_INDETERMINATE; prove absence of a row is not misclassified without completeness evidence.
+2. For definitive NOT_COMMITTED, prove compensation is scoped to the exact operation's staged assets and provisional metadata/reference delta; preserve all pre-existing, shared and otherwise reachable assets.
+3. For COMMIT_INDETERMINATE, inject process death/timeouts around the commit boundary and prove no compensation, purge or blind retry occurs until authoritative reconciliation resolves the outcome.
+4. For confirmed COMMITTED with interrupted finalization, restart and resume the same Operation ID idempotently without repeating document Commit or losing accepted bytes.
+5. Inject interruption/low storage at every staging, promotion, metadata, commit, finalization, compensation and cleanup boundary; prove the previous valid dataset remains usable and recovery converges.
+6. Prove database/filesystem reconciliation in both directions: referenced asset with missing/corrupt bytes, valid bytes with no catalog record, dangling AssetId/reference, hash mismatch and inconsistent metadata.
+7. Prove unexplained orphan files are quarantined and diagnosed, not automatically deleted; prove referenced, in-flight and unresolved-operation resources cannot be purged.
+8. Prove cleanup re-checks reachability/eligibility immediately before destructive action and remains idempotent under repeated invocation and concurrent restore/reference changes.
+9. Prove metadata/reference rollback and file cleanup cannot remove an asset shared by another document or an asset needed by live History, pending operation or delivery.
+10. Trace all producers/import/restore/delete routes through the same governed lifecycle; prove no direct save or filesystem path bypass can evade operation ownership and compensation.
+11. Preserve separate evidence for C2 finalization and C4 retention: C3 proves failure recovery/compensation; it does not redefine commit order or long-term History retention.
+
+These are future implementation and acceptance obligations. No tests were authored or executed in this audit round.
+
+### 6. Gate verdict and progress
+
+**C4-C3 = PARTIAL / NOT PASSED.** Recovery and compensation policy is sufficiently explicit: definitive non-commit is the only basis for compensation; COMMIT_INDETERMINATE retains all potentially reachable resources; confirmed Commit resumes finalization without repeating document mutation; database/filesystem inconsistencies are explicit integrity states; unexplained orphans are quarantined rather than automatically deleted. However, inspected production paths lack an authoritative operation ledger/reconciliation, AssetId catalog/reference graph, operation-scoped compensation journal, staging/recovery protocol and bidirectional filesystem/database repair/quarantine mechanism. The current backup restore writes files directly to final directories and then saves documents sequentially, while legacy import saves documents directly through basic CRUD.
+
+- Group A: 4/4 reviewed; all PARTIAL.
+- Group B: 4/4 reviewed; all PARTIAL.
+- Group C: 3/4 reviewed; C1, C2 and C3 PARTIAL; C4 pending.
+- Group D: 0/4 reviewed.
+- Overall: **11/16 reviewed; 0/16 passed/closed.**
+- G6 remains **PARTIAL / OPEN**: eight of nine closure conditions PASS; condition 4 remains BLOCKED.
+- No previous gate is reopened. No requirement is promoted to Present/Verified.
+
+**Next bounded gate:** C4-C4 — Reference & History Retention. Audit reachability protection for assets referenced by accepted documents, live session History, pending operations and delivery obligations; verify safe release/expiry boundaries and ensure cleanup cannot purge any still-reachable asset. Do not reopen C1–C3 policy or begin implementation.
+
+### 7. Execution boundary
+
+Audit and documentation only. No source code, schema, API, contract freeze, test authoring/execution, CI, build, APK, device, PDF or print work was performed or authorized. Command & History remains PHASE HOLD. Phase 2.5 and Phase 3 remain unauthorized.
+
+**Traceability:** G3 Rounds 27, 37, 45, 51–52; E6 accepted contract §§5–8 (main); Four Shared Systems Matrix PERS-PLAN-03; Shared System Engine Integration Edge Ledger CORE-E6, CH-E6 and PERS-E6; `lib/data/exam_database.dart`; `lib/data/backup_service.dart`; `lib/data/legacy_import_service.dart`; `lib/models/exam_document.dart`.
