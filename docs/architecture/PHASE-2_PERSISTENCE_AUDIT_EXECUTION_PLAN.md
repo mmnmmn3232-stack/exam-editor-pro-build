@@ -9,6 +9,12 @@
 > **Audit status at approval:** G0 — NOT STARTED  
 > **Approval date:** 2026-12-02
 
+> **Current audit status (2026-12-02): G3 — CLOSED.** The five G3 rounds are complete and closed; P-01–P-09 have all been assessed; the ten required failure scenarios and cross-system dependencies have been reviewed; and the formal G3 closure criteria are recorded as met for audit purposes.
+>
+> **Current implementation disposition:** Production conformance is **NOT ESTABLISHED**. Material implementation gaps remain open across P-01–P-09 (P-03 and P-06 are partial; the remaining families are not demonstrated). G3 closure closes the audit gate only; it does not close Persistence, establish implementation readiness, close Document Core, or authorize design or implementation.
+>
+> **Current work boundary:** Do not reopen G3 or repeat its completed assessment. Preserve its findings as carry-forward items for the consolidated roadmap after the remaining shared-system audits. No application code, database, schema, tests, CI, build, APK, device, PDF, or print work is authorized by this status update.
+
 ## 1. Purpose and intended outcome
 
 This plan governs an independent functional audit of Persistence. Its purpose is not merely to inspect SQLite or confirm that saving currently works. It must establish what Persistence currently contains and does, what responsibilities and obligations apply to it, what is missing or deficient, and where its boundaries lie relative to Document Core, Command & History, the engines, Page Flow, and the Assets system.
