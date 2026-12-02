@@ -1922,3 +1922,14 @@ The mutation coverage matrix now contains a consolidated recommended policy base
 The controlling G4 matrix now reconciles all CH-L2-01…CH-L2-22 rows with explicit scope classification, owner/route basis, acceptance reference or non-activation reason, evidence method, and later-gate assignment. Source-backed routes, session/read-only operations, conditional engine obligations, exclusions, and required-but-not-implemented History workflows remain distinct. Acceptance scenarios are not executed tests.
 
 **G4: CLOSED — L2 COVERAGE AND HISTORY WORKFLOW SPECIFICATION COMPLETE.** This closes only the Phase 2 audit/specification gate. G5 and G6 remain NOT STARTED. Command & History implementation remains under the separate PHASE HOLD. No code, schema, API, migration, tests, CI, APK, device, PDF or print work was performed or authorized.
+
+
+### CS-01 — G5 Round 1 cross-system integration and feasibility audit opened (2026-12-02)
+
+**Gate status: G5 IN PROGRESS.** G4 is CLOSED — L2 coverage and History workflow specification complete. This round begins the bounded cross-system integration audit and supersedes the stale G4/G5 status snapshot above; historical G4 round notes remain preserved.
+
+The initial dependency register is maintained in the Command & History execution plan, G5 Round 1, IDs G5-CH-01…08. It covers: (1) Command & History ↔ Document Core exact-candidate admission; (2) Command & History ↔ Persistence commit/revision/recovery; (3) durable History publication; (4) E1–E7 semantic inverse/replay; (5) Page Flow and derived reflow; (6) E6 asset identity/lifecycle/compensation; (7) PDF & Print snapshot consumption; and (8) import/backup/legacy restore across Core, Persistence, E6 and engines.
+
+**Initial finding:** owner boundaries and approved architecture principles are available, but enforceable end-to-end feasibility is not established. The critical candidate→Core decision→Persistence commit/revision→Command & History result/publication path remains technically unresolved; cross-resource DB/asset recovery is also unresolved. Page Flow and output must remain derived/read-only consumers rather than alternate canonical mutation authorities.
+
+No requirement is promoted to Present/Verified. G3 owner-approved decisions remain unchanged. G5 is an audit gate only: no implementation, tests, CI, build, APK, device, PDF or print work was performed or authorized.
