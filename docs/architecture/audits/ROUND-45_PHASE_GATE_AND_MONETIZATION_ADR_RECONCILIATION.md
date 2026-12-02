@@ -129,3 +129,10 @@ This round did not open Phase 3, authorize implementation, allocate the comprehe
 - Overall inventory: **85% — IN PROGRESS**
 
 Percentages remain unchanged: this bounded documentation correction resolves stale phase-gate wording in three working documents but does not close the remaining source census, semantic candidate pool, or final completeness/omission review.
+
+
+### Inventory narrative correction
+
+The current inventory's ADR-001 summary in the initial source synthesis was also corrected: it no longer describes formal pre-Phase-3 checkpoint sign-off as required, and it no longer treats the former Monetization-Ready checkpoint as a candidate governance gate. Monetization safeguards are retained within Phase 2 architecture/system gates and paid-launch readiness within Phase 3 commercial acceptance. The former Phase 2.5 production-licensing deferral wording was normalized to the current Phase 2 boundary. Historical round logs and source snapshots remain unchanged.
+
+**Post-correction inventory blob SHA:** `5ba29e7f8df63a295625b4dbbbeb62d2627fbeef`.
