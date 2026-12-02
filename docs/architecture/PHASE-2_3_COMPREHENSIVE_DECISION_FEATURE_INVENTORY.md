@@ -3606,3 +3606,15 @@ Detailed adjudication: [ROUND-37_SOURCE01_AND_GRADE_ROADMAP_SUPERSESSION.md](aud
 - Phase 2.5 language in roadmap §8 remains superseded per Round 35. Phase 3 stays closed.
 
 **R0 90% | R1 99% | R2 99% | Overall 85% — IN PROGRESS.**
+
+
+## 13.54 R0/R1/R2 — Legacy template/recovery source-pin verification; batch 38 (2026-12-02)
+
+Detailed record: [ROUND-38_LEGACY_TEMPLATE_AND_RECOVERY_SOURCE_PIN_AUDIT.md](audits/ROUND-38_LEGACY_TEMPLATE_AND_RECOVERY_SOURCE_PIN_AUDIT.md).
+
+- Verified 6/6 exact blob pins: SRC-OLD-027/028/029/030/061 and SRC-NEW-106.
+- Official template binary SRC-OLD-061 and SRC-NEW-107 is identical across inspected legacy/build refs; this does not prove rendered-output acceptance.
+- Measurement map is legacy geometry evidence, not a global page cap; side-panel spec does not override REQ-LAYOUT-005 handwriting protection; programmatic template note is not authority to redesign the protected artwork; extracted fonts remain licensing-unverified.
+- No new IDs, level allocation or implementation/test authorization.
+
+**R0 91% | R1 99% | R2 99% | Overall 85% — IN PROGRESS.**
