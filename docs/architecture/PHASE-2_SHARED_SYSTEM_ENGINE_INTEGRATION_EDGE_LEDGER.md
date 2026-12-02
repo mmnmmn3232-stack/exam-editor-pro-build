@@ -600,3 +600,21 @@ Read-only extraction of workflow job logs for run #921 (run ID `46659097612`), j
 **Testing clarification:** The next CI run, once explicitly authorized and the analyzer issue is correctly resolved, should first establish a clean baseline: Analyze → existing Flutter test suite → APK build. That baseline does not prove G3. G3 verification requires dedicated tests for (a) Operation/Candidate identity and Core receipt binding; (b) commit linearization and indeterminate-commit reconciliation; (c) atomic creation and independent recovery of both delivery obligations with durable dedup/ack/cursor ordering; (d) AssetId/byte integrity, reference reachability, cross-store crash recovery; and (e) E1–E7 inverse/replay plus compound all-or-nothing and cursor stability. These are required future tests, not tests currently present or executed.
 
 G3 blockers remain OPEN; G3 remains PARTIAL / IN PROGRESS — NOT MET.
+
+
+---
+
+## Five-system reconciliation — Round 2 edge adjudication (2026-12-02)
+
+The controlling interpretation of the older edge inventory is now recorded in `PHASE-2_FIVE_SHARED_SYSTEMS_ARCHITECTURE_RECONCILIATION.md`, §12. Use that section where a generic edge label in this ledger could imply an authority transfer or mandatory direct interface.
+
+Key corrections:
+- SYS-PERS-OUT follows the owner-approved accepted-snapshot policy: output may use a stable Core-accepted candidate before durable save; Persistence revision is conditional on the selected saved snapshot.
+- SYS-CORE-PF is a mediated accepted-state input to Page Flow and derived-layout return; Page Flow does not own canonical page identity/geometry or bypass Core admission for canonical changes.
+- SYS-CH-PF is not an established unconditional direct interface. Derived preview/reflow is not a document mutation; explicit user-committed canonical changes remain under Command & History and Core.
+- PF-E6 remains conditional/provisional. PF-E3/E4/E5 content extent inputs are conditional; do not infer universal direct adapters.
+- E7/E2/E1 are the settled principal Page Flow ownership contributors. E7 owns question semantics, E2 text shaping/measurement, E1 page geometry/placement; Page Flow coordinates derived pagination.
+- PDF & Print consumes one stable Core-accepted candidate/snapshot plus matching Page Flow, engine projections and E6 resources. A durable DocumentRevision is not a universal precondition.
+- Engine payloads reach Persistence through Core-admitted candidates; no direct E1/E2/E3/E4/E5/E7 database edge.
+
+No API, schema, direct call path, transaction mechanism or implementation sequence is frozen by this addendum. Existing row statuses remain evidence statuses; this interpretation does not convert target edges into production-verified integrations.
