@@ -2645,7 +2645,7 @@ Progress measures source coverage and reconciliation only; it does not represent
 | SRC-NEW-100 | Build / phase-2-engine-map | `docs/architecture/PHASE-2_OWNERSHIP_AND_ARCHITECTURE_AUDIT_CLOSURE_RECORD.md` | `65917a8e888276ba0915380629586b1e270ae9fa` | User-approved G2 ownership/architecture audit closure 2026-12-02; does not approve APIs, implementation order, G3, or technical conformance |
 | SRC-NEW-101 | Build / phase-2-engine-map | `docs/architecture/PHASE-2_SHARED_SYSTEMS_FUNCTIONAL_AUDIT_REGISTER.md` | `0d290c77d80d9ec4a3adfb3affea30597d7f4d30` | Standalone five-system functional register with §18 final authority/CF-01…12; same final integration is incorporated into consolidated register §56 |
 | SRC-NEW-102 | Build / phase-2-engine-map | `docs/architecture/UPDATED_PHASE_2_ENGINE_MAP_RESEARCH.md` | `3ef5f08b08daba553895f27c36a8a0a2c2318fa0` | Five architecture-map closure questions PASS; architecture map CLOSED as baseline only; no API/schema/contract, implementation or execution order approved |
-| SRC-NEW-103 | Build / phase-2-engine-map | `docs/architecture/PROJECT_HANDOFF_AND_CONTINUITY.md` | `863aa836f3918b66721d1bf2d2e9d92455cf5ba2` | Handoff last updated 2026-11-30 with later Dec 1 owner decisions; preserve chronology, but later Dec 2 system audit dispositions control where status snapshots differ |
+| SRC-NEW-103 | Build / phase-2-engine-map | `docs/architecture/PROJECT_HANDOFF_AND_CONTINUITY.md` | UPDATED IN ROUND 42 — see Round 42 exact post-update blob SHA | Current first-read checkpoint refreshed 2026-12-03; historical PR #2, P1–P8 and Phase 2.5 statements explicitly marked superseded |
 | SRC-NEW-104 | Build / phase-2-engine-map | `docs/architecture/PHASE-2_G3_ENGINE_INVERSE_REPLAY_EVIDENCE_WORKSHEET.md` | `4a1764f211481951f73dbaf1831a1a1ceffd8916` | G3 Round 7 inverse/replay worksheet; E1–E7 owner declarations NOT RECEIVED; audit worksheet only, not owner response, contract, implementation or test execution |
 | SRC-NEW-023 | Build / phase-2-engine-map | `docs/architecture/PHASE-2_CHEMISTRY_ENGINE_RESEARCH.md` | `b6dab310ab6fd8f4f12f74ce8e219150457c0364` | E5 bounded technology/corpus gate; no renderer/package/WebView dependency selected; historical Phase 2.5 tail references are superseded |
 
@@ -3664,5 +3664,18 @@ Detailed audit: [ROUND-41_SHARED_SYSTEMS_AND_HANDOFF_CHRONOLOGY_RECONCILIATION.m
 - SRC-NEW-101's early PDF & Print 3/5 and 4/5 progress snapshots are superseded by its later CS-04 Round 5 closure and final five-system reconciliation. All five bounded audits are closed for audit/planning purposes only; technical/production dispositions remain open as detailed in Round 41.
 - Preserved the distinction between PDF Import research proposals, Geometry owner-approved functional scope, authored test specifications, technology candidates, G2 architecture closure and production/technical acceptance.
 - No new INV/SRC IDs, level allocation, schema/API freeze, implementation/test execution, merge, APK distribution or phase transition.
+
+**R0 91% | R1 99% | R2 99% | Overall 85% — IN PROGRESS.**
+
+
+## 13.58 R0/R1/R2 — Current handoff checkpoint correction; batch 42 (2026-12-03)
+
+Detailed record: [ROUND-42_HANDOFF_CURRENT_STATE_CORRECTION.md](audits/ROUND-42_HANDOFF_CURRENT_STATE_CORRECTION.md).
+
+- Corrected the first-read Project Handoff after Round 41 found stale current-state statements. Updated last-modified date and added a current checkpoint covering the four-phase structure, inventory progress, branch head, PR #2 state, coordinate decisions and release-control gate.
+- Explicitly marked three superseded statements: PR #2 described as merged/official-template PR (live PR is OPEN/DRAFT/UNMERGED E1 grade-grid correction); P1–P8 described as all open (P1/P2 decided, P3 preservation invariant); and Phase 2.5 described as a required gate (abolished).
+- Preserved the Remote Release & Update Gate as a Phase 2 prerequisite before first public APK; it does not restore Phase 2.5 or a separate Monetization-Ready gate.
+- Updated SRC-NEW-103 to point to the corrected handoff snapshot. Exact post-update blob SHA is verified in the Round 42 post-save check.
+- No new INV/SRC IDs, level allocation, implementation, schema/API freeze, test execution, merge, APK distribution or phase transition.
 
 **R0 91% | R1 99% | R2 99% | Overall 85% — IN PROGRESS.**
