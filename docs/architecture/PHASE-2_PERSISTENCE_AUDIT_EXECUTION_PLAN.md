@@ -290,7 +290,7 @@ The map records only the authoritative basis located so far. The full source inv
 **Round-1 work record:**
 - G3 scope and nine audit families are taken from the approved plan above.
 - G2 closure is limited to ownership/architecture. Its recorded implementation gaps remain evidence obligations for G3 and later gates; they are not treated as repaired.
-- The detailed obligation-to-source mapping, exact baseline references, and per-obligation evidence links remain to be populated during the subsequent P-01–P-09 rounds.
+- An initial obligation-to-authority map for P-01–P-09 is now recorded above. Exact source-section citations, baseline-specific source links, and any additional approved obligations remain to be verified; implementation evidence is deferred to the subsequent P-01–P-09 rounds.
 - No P-01–P-09 conformance conclusion is made in this round.
 
 **Round-1 disposition:** SOURCE REGISTER STARTED — NOT COMPLETE. Continue only by mapping each existing obligation to its authoritative decision/source and then to observable implementation evidence. Keep unresolved or unsupported expectations explicitly unapproved.
