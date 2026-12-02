@@ -1850,3 +1850,46 @@ Read-only extraction of workflow job logs for run #921 (run ID `46659097612`), j
 **Testing clarification:** The next CI run, once explicitly authorized and the analyzer issue is correctly resolved, should first establish a clean baseline: Analyze → existing Flutter test suite → APK build. That baseline does not prove G3. G3 verification requires dedicated tests for (a) Operation/Candidate identity and Core receipt binding; (b) commit linearization and indeterminate-commit reconciliation; (c) atomic creation and independent recovery of both delivery obligations with durable dedup/ack/cursor ordering; (d) AssetId/byte integrity, reference reachability, cross-store crash recovery; and (e) E1–E7 inverse/replay plus compound all-or-nothing and cursor stability. These are required future tests, not tests currently present or executed.
 
 G3 blockers remain OPEN; G3 remains PARTIAL / IN PROGRESS — NOT MET.
+
+---
+
+## Authoritative CS-01 gate synchronization and G4 entry — 2026-12-02
+
+This status block is controlling for the current audit session and supersedes older status snapshots in this register where they conflict. Historical round records are retained unchanged.
+
+### Current Command & History gate status
+
+| Gate | Status | Meaning |
+|---|---|---|
+| G0 | **CLOSED** | Baseline and audit controls complete within the recorded scope. |
+| G1 | **CLOSED** | Static mutation-route discovery complete within the declared source boundary. |
+| G2 | **CLOSED** | L1 ownership/architecture gate complete; DEC-CH-G2-01 and DEC-CH-G2-02 owner-approved. |
+| G3 | **CLOSED — PHASE 2 AUDIT ONLY** | Five former blockers reclassified as implementation contracts with owner, dependency, due point and future acceptance evidence. |
+| G4 | **IN PROGRESS — OPENED 2026-12-02** | L2 mutation coverage and history workflows. |
+| G5 | **NOT STARTED** | Cross-system integration and feasibility. |
+| G6 | **NOT STARTED** | Formal nine-condition closure review. |
+
+### Binding decisions and retained implementation obligations
+
+- **DEC-CH-G2-01:** every change to canonical persisted document state must pass through the governed Command & History mutation path; no silent producer bypass.
+- **DEC-CH-G2-02:** independent in-memory Undo/Redo history per open document/session; save does not clear it; close discards it; reopen starts a new history; persisted History restoration after process restart is not an L1 requirement.
+- **G3 contracts:** BLK-CH-G3-01…05 remain traceable implementation obligations, not open Phase 2 audit blockers. Bundle A = -01/-03/-05; Bundle B = -02; Bundle C = -04. Their approved owner decisions remain settled; technical implementation and verification remain future work.
+- No requirement is promoted to Present/Verified merely by gate closure or owner approval. The source/CI evidence and its limitations remain recorded in the historical rounds.
+- No code, schema, API, migration, test, CI, APK, device, PDF or print work is authorized by this audit synchronization.
+
+### G4 Round 1 — L2 coverage audit opened
+
+**Question:** What operation families must be covered by Command & History, and what explicit undo/redo, grouping, lifecycle, resource and failure disposition is required for each?
+
+**Inputs:** CH-G1-R01…R12 route inventory; approved G2 decisions; G3 Bundles A/B/C; E1–E7 engine scope; shared-system responsibility boundaries.
+
+**Required coverage domains:** document lifecycle; metadata; question/content operations; page and flow operations; sheet settings and assets; E1–E7 engine-produced content; PDF/embedded-project/backup/legacy import and restore; output snapshot selection; Undo/Redo controls.
+
+**Required matrix fields:** operation ID, owner, producer/entry point, source evidence or Unverified, required command contract, affected canonical state, Core admission, Persistence hand-off, undo and redo policy, grouping/compound rule, failure/cursor outcome, acceptance case, owner approval requirement, implementation level/due point, and evidence status.
+
+**G4 policies to specify:** logical command unit; compound action semantics; repeated-action coalescing; deterministic ordering; redo-branch behavior after a new command; unavailable/stale inverse participants and assets; history resource limits; and save/close/reopen/document-switch behavior consistent with DEC-CH-G2-02.
+
+**G4 exit:** every in-scope canonical mutation family is mapped or explicitly excluded with rationale and owner; undo/redo disposition and workflow policies are explicit; material behavior maps to acceptance scenarios and evidence methods; cross-system details are assigned to G5 or a named later gate. This is a specification/audit exit, not implementation or technical verification.
+
+**Next bounded action:** populate the operation coverage matrix from the existing G1 inventory and engine scope. Do not repeat G0/G1 discovery or reopen approved G2/G3 decisions.
+
