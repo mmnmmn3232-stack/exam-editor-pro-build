@@ -2087,3 +2087,29 @@ Atomic Commit + operation result + both obligations; stable sender obligation id
 **Progress:** 7/16 sub-gates reviewed; 0/16 passed/closed. Group A 4/4 reviewed; Group B 3/4 reviewed; Groups C and D 0/4 each. Condition 4 remains BLOCKED; G6 remains PARTIAL / OPEN (eight of nine closure conditions PASS). No previous gate is reopened.
 
 **Execution boundary:** documentation/audit only. No implementation, API/schema change, contract freeze, tests, CI, build, APK or device work. Command & History remains PHASE HOLD; Phase 2.5 and Phase 3 remain unauthorized. Full gate detail is in G6 Round 5 of the Command & History execution plan.
+
+
+## G6 Round 6 — C4-B4 Restart Recovery audit (2026-12-02)
+
+**C4-B4 — Restart Recovery: PARTIAL / NOT PASSED.** The owner-approved policy distinguishes session-scoped in-memory Undo/Redo from durable Persistence recovery. The previous History stack is discarded on process restart; durable operation outcomes, independent delivery obligations, receiver acceptance/deduplication, sender acknowledgements and contiguous History cursor state must be reconciled before a new empty session begins.
+
+**Controlling decisions:** Four Shared Systems Matrix CH-PLAN-02 approves in-memory History per open-document session: save preserves the current session, close discards it, and reopen starts empty. Shared System Engine Integration Edge Ledger G3 Rounds 49–50 requires pending obligations/acknowledgements to be recovered and reconciled before the new session, preserves the live-session pending-History rule (reads available; mutations and Undo/Redo blocked), and prohibits document Commit during delivery retry. PERS-PLAN-04 requires recovery across app restart/process death but records that existing CRUD/backup evidence does not establish crash recovery.
+
+**Restart interruption findings:**
+- Before/around Commit: reconcile by Operation ID. Recover the original COMMITTED result; retry only after authoritative definitive NOT_COMMITTED under approved identity rules; preserve COMMIT_INDETERMINATE without blind retry/compensation; REVISION_CONFLICT requires reload/rebase and fresh identities/admission.
+- After Commit/before dispatch: resume from the two independently durable obligations created atomically with Commit; do not recommit.
+- Receiver accepted but acknowledgement lost: replay the same Delivery ID and return the original acceptance without duplicate History effect.
+- Sender received acknowledgement but had not persisted it: treat it as unresolved and safely replay the same ID; an in-memory response is not durable acknowledgement.
+- Acknowledgement persisted but cursor update interrupted: reconstruct the highest contiguous acknowledged revision idempotently; never skip a gap.
+- Crash during reconciliation: repeat recovery idempotently from durable records until convergence, without duplicate Commit/effect, lost obligation, cursor regression or false success.
+- Request Result and History remain independent; terminal no-save outcomes produce Request Result only.
+
+**Source assessment:** Static inspection of lib/data/exam_database.dart shows SQLite v2 basic document CRUD, ConflictAlgorithm.replace save behavior and connection close, but no operation ledger, delivery obligations, acknowledgements or History cursor/recovery coordinator. lib/data/backup_service.dart performs backup export and sequential asset/document import; it does not establish restart reconciliation or atomic delivery recovery. These are static source findings, not runtime test results. No production recovery mechanism or crash/restart proof was found in the bounded paths reviewed.
+
+**Important boundary:** do not require restoration of the old in-memory Undo/Redo stack. Do require durable recovery of operation/delivery state. The precise startup read-only presentation during reconciliation is not fully defined by the sources and remains a contract clarification; no editable session may start before required reconciliation completes.
+
+**Future PASS evidence:** failure injection at every Commit/dispatch/receiver-ack/sender-ack/cursor/reconciliation cut point; authoritative outcome lookup; atomic Commit+two-obligation persistence; same-ID replay and deduplication; independent delivery recovery; contiguous cursor reconstruction; no-recommit; no-save routing; and proof that restart opens a new empty History session only after reconciliation. No tests were authored or executed.
+
+**Progress:** 8/16 reviewed; 0/16 passed/closed. Group A 4/4 reviewed (all PARTIAL); Group B 4/4 reviewed (all PARTIAL); Groups C and D 0/4. Condition 4 remains BLOCKED; G6 remains PARTIAL / OPEN (eight of nine closure conditions PASS). **Next: C4-C1 — Asset Staging & Integrity.**
+
+**Execution boundary:** audit/documentation only. No code, schema, API, tests, CI, build, APK or device work. Command & History remains PHASE HOLD. Phase 2.5 and Phase 3 remain unauthorized. Detailed evidence is in G6 Round 6 of the Command & History execution plan.
