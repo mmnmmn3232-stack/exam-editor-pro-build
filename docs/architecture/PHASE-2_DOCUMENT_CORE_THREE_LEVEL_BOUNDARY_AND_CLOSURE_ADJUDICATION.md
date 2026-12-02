@@ -2,7 +2,7 @@
 
 **Project:** Exam Editor Pro  
 **Branch:** `phase-2-engine-map`  
-**Status:** PLANNING ONLY — ROUND 1 OF 6  
+**Status:** PLANNING ONLY — ROUND 1 OF 6 COMPLETE  
 **Authority:** Project owner retains all approval authority.  
 **Scope restriction:** No implementation, contracts, build, tests, evidence requests, or production changes are authorized by this plan.
 
@@ -21,7 +21,7 @@ These are separate states and must never be reported as equivalent.
 
 | Round | Stage | Required output | Status |
 |---:|---|---|---|
-| 1 of 6 | Establish level boundaries | L1/L2/L3 boundary baseline and exclusions | IN PROGRESS |
+| 1 of 6 | Establish level boundaries | L1/L2/L3 boundary baseline and exclusions | COMPLETE |
 | 2 of 6 | Allocate requirements | Criterion-to-level and owner/contributor matrix | NOT STARTED |
 | 3 of 6 | Define closure conditions | Criterion-level acceptance and evidence matrix | NOT STARTED |
 | 4 of 6 | Register gaps and deferred obligations | Gap, decision, evidence, contract-location, and execution-location registers | NOT STARTED |
@@ -139,4 +139,4 @@ These boundaries must be mapped to their primary level and owners in Round 2. Th
 
 ## 8. Change log
 
-- **Round 1 of 6:** Established the separate purpose, scope, exclusions, current status, and cross-system boundary principles for L1, L2, and L3. Repository update pending verification.
+- **Round 1 of 6:** Established the separate purpose, scope, exclusions, current status, and cross-system boundary principles for L1, L2, and L3. Repository update verified on branch `phase-2-engine-map`.
