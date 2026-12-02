@@ -2362,3 +2362,41 @@ The final cross-gate reconciliation is complete. No prior sub-gate is reopened a
 **Execution boundary:** audit/documentation only. No code, schema, API, contract freeze, migration, tests, CI, build, APK, device, PDF or print work. Command & History remains PHASE HOLD. Phase 2.5 and Phase 3 remain unauthorized.
 
 **Next:** hold at the completed Phase 2 audit boundary pending explicit authorization for the next stage. No autonomous implementation transition.
+
+
+## G6 Round 16 — corrected Command & History audit closure (2026-12-02)
+
+**Supersedes the prior Round 15 condition-4 BLOCKED disposition for Phase 2 audit closure only.** The prior assessment conflated missing production implementation/evidence with incomplete functional-audit specification. The 16 sub-gates were created to resolve G6 condition 4 at the audit/planning level, not to require implementation during Phase 2.
+
+### Re-adjudication
+
+- **Group A — Core ↔ Persistence:** A1–A4 audit-closed. Admission authority, candidate/receipt binding principles, revision/CAS ownership, commit/retry/reconciliation rules are defined in the approved Bundle A and Core/Persistence decision baseline.
+- **Group B — Persistence ↔ Command & History:** B1–B4 audit-closed. Operation/Candidate/Revision/Delivery identity separation, independent Request Result and History obligations, durable ordering/acknowledgement invariants, cursor gap rules and restart/session policy are defined in approved Bundles A/B.
+- **Group C — E6 ↔ Persistence ↔ Command & History:** C1–C4 audit-closed. Asset identity/staging/integrity, commit/finalization, compensation/recovery, reachability/retention and purge authority are defined in the accepted E6 contract, Bundle C and cross-system owner decisions.
+- **Group D — E1–E7 ↔ Undo/Redo:** D1–D4 audit-closed. Approved engine semantic inverse/replay baselines, derived-state recomputation boundaries, compound atomicity and commit-safe cursor invariants are documented.
+
+**Count:** 16/16 reviewed and audit-disposition complete; 16/16 have explicit mandatory implementation carry-forward criteria; 0/16 are claimed implemented or runtime-verified.
+
+### G6 condition 4 revised result
+
+At Phase 2 audit scope, Contracts & Invariants is satisfied by named authority, reconciled technology-neutral contracts, explicit identities/transitions/failure/recovery invariants, owner-approved policy, and traceable implementation acceptance gates. Concrete receipt/API representations, physical transaction/outbox/journal mechanisms, engine adapters, and runtime/fault-injection proof belong to the later authorized implementation stage. Their absence must not be mistaken for missing audit decisions.
+
+- **Condition 4: PASS at Phase 2 audit/planning level.**
+- **G6: 9/9 conditions PASS at audit/planning level.**
+- **Command & History functional audit: CLOSED.**
+- Production conformance remains unverified; no Present/Verified implementation status is inferred.
+
+### Mandatory implementation gates — remain OPEN and non-bypassable
+
+IG-01 Core/Persistence exact receipt, revision/CAS, commit linearization and authoritative Operation ID reconciliation.  
+IG-02 Durable independent Request Result/History delivery, stable Delivery IDs, receiver dedup/effect-before-ack, sender acknowledgement and contiguous cursor.  
+IG-03 Restart reconciliation, no duplicate Commit/effect, no blind retry, live-session barrier and new empty History session.  
+IG-04 E6 verified staging, AssetId/reference integrity, cross-store commit/finalization, compensation/recovery, retention and safe purge.  
+IG-05 E1–E7 engine-owned inverse/replay/recompute contributions and stable semantic identity/relationships.  
+IG-06 Compound all-or-nothing candidate admission and cursor advancement only after durable contiguous acknowledgement.  
+IG-07 Deterministic automated acceptance, fault injection, restart/resource tests and producer no-bypass proof.  
+IG-08 Cross-owner reconciliation of concrete Core/Persistence/E6/engine interfaces before any API/schema/storage freeze or implementation merge.
+
+These are execution requirements only; this entry does not authorize implementation, test execution, CI, build, APK, device, PDF or print work.
+
+**Preserved holds:** Document Core remains independently OPEN (L1/L2 NOT MET); Command & History implementation remains PHASE HOLD pending separate authorization and prerequisite Core technical closure. Phase 2.5 and Phase 3 remain unauthorized.
