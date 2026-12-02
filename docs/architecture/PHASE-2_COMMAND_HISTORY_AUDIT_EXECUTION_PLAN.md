@@ -4836,3 +4836,12 @@ These are mandatory execution entry/exit criteria, not work authorized by this a
 - Phase 2.5 and Phase 3 remain unauthorized.
 
 **Final disposition:** Phase 2 Command & History functional audit is closed for planning. All 16 sub-gates are closed at the audit-specification level. The eight implementation gates above remain mandatory and open for their future authorized stage.
+
+
+## G6 Round 17 — formal closure record (2026-12-02)
+
+Following the Round 16 corrected adjudication, the project records the formal announcement that the **Phase 2 Command & History functional audit is CLOSED**. This is an audit/planning closure only: G6 condition 4 is PASS at that level, all 16 sub-gates have completed audit disposition, and all eight implementation gates IG-01…IG-08 remain mandatory, OPEN and non-bypassable for the later authorized execution stage.
+
+This declaration does not assert implementation, test, runtime, or production conformance. Document Core remains independently OPEN (L1/L2 NOT MET); Command & History implementation remains on PHASE HOLD pending prerequisite Core technical closure and separate explicit authorization. No API/schema/contract freeze, migration, implementation, tests, CI, build, APK, device, PDF or print work is authorized. Phase 2.5 and Phase 3 remain unauthorized.
+
+**Controlling disposition:** Round 17 formally records the closure announcement; Round 16 remains the substantive evidence and adjudication. Historical Round 3–15 findings remain preserved as historical production-conformance assessments and are superseded only for the Phase 2 audit/planning closure question.
