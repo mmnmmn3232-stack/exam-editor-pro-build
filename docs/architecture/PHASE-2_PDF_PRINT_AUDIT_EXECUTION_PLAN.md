@@ -102,3 +102,83 @@ No final level verdict is issued in Round 1. Existing source shows a narrow impl
 - Next: Round 2 — ownership and L1 boundary analysis.
 
 **Progress: 1/5 rounds = 20%.**
+
+
+## 9. Round 2 — L1 ownership and responsibility boundaries
+
+**Status: ROUND 2 COMPLETE / 5. L1 verdict: PARTIAL.**
+
+### 9.1 L1 system authority
+
+PDF & Print is the sole owner of the canonical output projection/composition boundary and output-specific mechanics:
+- PDF page composition, page boxes, output coordinate mapping and page ordering as consumed from canonical Page Flow output.
+- Font/resource resolution for output, font embedding/fallback and output diagnostics.
+- Export artifact construction, serialization/attachment policy, file creation and output lifecycle.
+- Print document hand-off and output-specific print configuration/behavior.
+- Preview/export/print fidelity and output acceptance evidence.
+
+This ownership does not confer authority over the canonical source document, semantic engine payloads, pagination decisions, asset catalog lifecycle, or durable document revisions.
+
+### 9.2 L1 ownership allocation
+
+| Concern | Accountable owner | PDF & Print boundary |
+|---|---|---|
+| Candidate admission, document graph and canonical document identity | Document Core | Consume only the exact admitted candidate/state reference; never admit or mutate source |
+| Durable accepted revision, commit/recovery and revision identity | Persistence | Consume a known committed revision or explicitly authorized immutable accepted snapshot; never assign document revisions |
+| Logical export/print user intent and operation lifecycle, cancellation/history where applicable | Command & History | Participate as the output operation consumer; output is not a source mutation and must not create a document edit |
+| Page assignment, pagination, fragmentation and continuation mapping | Page Flow | Consume the authoritative page/layout result; do not recalculate pagination from editor viewport |
+| Page coordinate frame, dimensions and placement | E1 | Consume canonical page-space geometry; exclude viewport/camera/zoom/pan/selection/overlays |
+| Text source, shaping semantics, RTL/bidi and text measurement/projection | E2 | Consume renderer-neutral semantic projection; own PDF composition and font embedding, not text semantics |
+| Math/matrix source and semantic structure | E3 | Consume typed renderer-neutral projection; own output representation/fallback diagnostics |
+| Geometry paths and vector semantics | E4 | Consume canonical vector/geometry projection; own PDF vector composition |
+| Chemistry source/structure and domain semantics | E5 | Consume typed renderer-neutral projection; own output representation and diagnostics |
+| Asset identity, bytes, metadata, variants and lifecycle | E6 | Resolve/use assets for output; own output embedding/rasterization/composition, not asset catalog or source-byte lifecycle. Edge remains conditional pending concrete resolver |
+| Question/Part/content hierarchy, marks, numbering and semantic order | E7 | Consume accepted semantic graph; do not infer order from screen/list index |
+| Export destination, artifact naming, sharing/printing platform adapters | PDF & Print | Own output mechanics and outcome/diagnostic contract; platform plugin is an adapter, not the source of document truth |
+| Editor UI, preview interaction and toolbar invocation | Editor/UI | May initiate user intent and display progress/results; must not be canonical renderer or own semantic capture pipeline |
+
+### 9.3 Current implementation versus target ownership
+
+**Source-observed current path:**
+- `exam_editor_page.dart` owns the export orchestration: it iterates through editor pages, changes the selected page, waits for a frame, locates `_paperKey` as a `RenderRepaintBoundary`, captures PNGs and passes those images with `_document()` to the export service.
+- `ExamPdfExportService` owns PDF file assembly, fixed A4 page creation, attachment of the editable JSON payload and best-effort local asset collection.
+- The editor invokes `Printing.layoutPdf` or `Share.shareXFiles` and presents success/failure messages.
+- The inspected path does not pass a Core admission receipt, Persistence revision, Page Flow layout projection or engine-owned semantic output projections.
+
+**Architectural target:**
+PDF & Print owns a renderer/output pipeline consuming the exact accepted document state/revision, Page Flow's authoritative layout and E1–E7 projections. The editor is an intent/UI adapter only. This target is documented in the shared integration edge ledger §3.5 and is not yet established by the inspected production path.
+
+### 9.4 Explicit non-ownership rules
+
+PDF & Print must not:
+- create, admit, canonicalize or mutate the source document;
+- assign document/page/question/part/asset identities;
+- decide semantic question/part order, marks, text, math, chemistry or geometry meaning;
+- recalculate Page Flow pagination from screenshots or viewport state;
+- own E6 asset catalog, managed bytes or asset lifecycle;
+- commit document state, assign Persistence revisions or bypass Core/Persistence;
+- treat a successful PDF byte/file creation or print-dialog hand-off as proof of visual/semantic/physical output acceptance.
+
+Output failure must be non-destructive to accepted source state and managed assets. Output artifact retention is distinct from editable-project retention and from Persistence backup/recovery.
+
+### 9.5 L1 adequacy and verdict
+
+**L1 = PARTIAL.**
+
+Rationale:
+- System-level authority and the intended E1–E7 / shared-system ownership boundaries are explicitly documented in the integration edge ledger and Core definition matrix.
+- The current implementation does not honor the intended boundary: editor UI owns page capture and export orchestration; PDF service consumes raster captures; no accepted-revision or Page Flow projection binding is evidenced.
+- Page boxes/units, canonical geometry mapping, semantic projection adapters, font/resource resolution and the conditional E6 resolver are not yet concretely established.
+- No owner should be reassigned by implication. These are implementation/integration gaps against the target ownership, not permission to transfer authority to the editor or PDF library.
+
+No L2 or L3 verdict is issued in this round. Those levels remain for Rounds 3 and 4.
+
+### 9.6 Round 2 completion and next
+
+- L1 ownership map: documented.
+- Current-versus-target responsibility divergence: documented.
+- Non-ownership and source-state protection boundaries: documented.
+- L1 verdict: PARTIAL.
+- L2 workflows and lifecycle remain unadjudicated.
+
+**Progress: 2/5 rounds = 40%.**
