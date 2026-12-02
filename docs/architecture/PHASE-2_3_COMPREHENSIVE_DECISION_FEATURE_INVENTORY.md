@@ -240,3 +240,55 @@ The inventory is complete only when:
 - The project owner can proceed to the L1/L2/L3 allocation stage without reconstructing missing decisions from memory.
 
 **This document must remain OPEN until the above criteria are met.**
+
+
+## 12. R0 — Repository identity and branch-access baseline (2026-12-02)
+
+**R0 status: PARTIAL — repository identity and branch access verified; complete ref/commit baseline and file-tree census remain open.**
+
+### 12.1 Repository identity and access
+
+| Repository | Confirmed identity | Read access | Working reference |
+|---|---|---|---|
+| Legacy/source | `Xhdkxnnd/exam-editor-pro` | Confirmed using the linked account with access to the owner's private repository | `main` |
+| New/build | `mmnmmn3232-stack/exam-editor-pro-build` | Confirmed | `phase-2-engine-map` |
+
+The legacy repository was initially inaccessible through the new/build repository's linked GitHub account, but its files and branches were successfully fetched through the separate linked account that has access to the legacy repository. This is an access-path distinction, not evidence that the legacy repository is missing.
+
+### 12.2 Branch census
+
+- Legacy repository: GitHub branch search returned **35 branches**. The returned page included `main`, `phase-2-engine-map`, `feature/*`, `phase-2/*`, `experiment/*`, `fix/*`, `work/*`, `reference/*`, `rollback/*`, and other named branches. These branches are source material for subsequent feature-history and decision-history rounds; they must not all be assumed to represent current approved scope.
+- New/build repository: initial branch search returned **48 branch entries**; a continuation request using the returned cursor produced no further entries. The set includes `main`, `phase-2-engine-map`, `source/main`, architecture, feature, experiment, diagnostic, fix, PoC/test-starter and work branches. The active inventory branch remains `phase-2-engine-map`.
+
+Branch names alone do not prove that their content is current, merged, approved or unique. Later rounds must inspect branch purpose, commit history and relevant file content before extracting decisions.
+
+### 12.3 Initial source fetch verification
+
+The following source files were successfully fetched:
+
+- Legacy `main:README.md` — blob SHA `3c9b64acf3e9953e4d0fa7ec5a02790e48c4e514`.
+- Legacy `main:REQUIREMENTS_SPEC_v1.2.md` — blob SHA `f2111fc2f8999d3a4c9b521140ccbfb56772cc9e`.
+- New/build `phase-2-engine-map:docs/architecture/PHASE-2_ENGINES_AND_SHARED_SYSTEMS_FUNCTIONAL_AUDIT_REGISTER.md` — fetched successfully; the complete source is large and requires domain-scoped extraction in R3–R5.
+- New/build `phase-2-engine-map:docs/architecture/PHASE-2_ROADMAP_PROGRESS_AUDIT.md` — blob SHA `72104d7db78a3a85293ac8401b9063de4c817ab8`.
+- New/build `phase-2-engine-map:docs/architecture/PHASE-2_SHARED_SYSTEM_ENGINE_INTEGRATION_EDGE_LEDGER.md` — blob SHA `e7564922567901170b08726b17c6cd1d90164941`.
+- New/build `phase-2-engine-map:docs/architecture/PHASE-2_THREE_LEVEL_AND_CROSS_BOUNDARY_AUDIT_PLAN.md` — fetched successfully; detailed extraction is deferred to the appropriate rounds.
+- This inventory document was created and re-fetched successfully from the target branch.
+
+### 12.4 R0 findings that must be carried into later rounds
+
+1. The legacy README records the earlier product state, approved default exam-sheet identity/layout requirements, offline-first principles, existing multi-page and image behavior, and an initial product roadmap. Each statement must be separated into historical implementation, approved requirement and future roadmap item.
+2. Legacy Requirements Specification v1.2 explicitly distinguishes APPROVED, PROPOSED, OPEN, VERIFY, IMPLEMENTED and PLANNED. Its labels must be preserved when extracting items; a proposed item must not be promoted to approved.
+3. The new roadmap records Phase 2 architectural preparation for legacy features and teacher-requested features, and separately records a reference-derived eight-capability package. These packages must be extracted item by item in R3/R6, not collapsed into generic feature labels.
+4. The new architecture register and integration ledger contain extensive engine/system decisions and later adjudications. They are not substitutes for the legacy requirements or branch history.
+5. Branch inventories expose additional historical work areas (for example pagination, template fidelity, vector PDF, text/RTL, question formatting and legacy import). Their presence is a discovery lead only; each must be checked against source content and owner approval.
+
+### 12.5 R0 exit gaps
+
+- [ ] Record default branch, latest commit SHA and relevant baseline commit for each repository.
+- [ ] Establish whether the new repository's `source/main` is the imported legacy history and identify its exact relationship to the legacy `main`.
+- [ ] Inspect complete repository file trees and identify all documentation, requirements, feature specifications, PoCs, tests and workflow files.
+- [ ] Identify branches with unique decision/feature material and branches already merged or superseded.
+- [ ] Establish the issue/PR history sources available for explicit owner decisions.
+- [ ] Complete the source map before declaring R0 closed.
+
+**R0 remains PARTIAL.** No L1/L2/L3 assignment has been made.
