@@ -319,3 +319,90 @@ These are acceptance questions and evidence obligations only. They are not contr
 No contracts, OERs, schemas, implementation, refactoring, tests, CI, builds, runtime/device checks, PDF generation/inspection, printer dialogs or physical print trials were authorized or performed.
 
 **Progress: 4/5 rounds = 80%.**
+
+
+## 12. Round 5 — L1/L2/L3 reconciliation and bounded audit adjudication
+
+**Status: ROUND 5 COMPLETE / 5. Bounded audit disposition: CLOSED WITH OPEN TECHNICAL FINDINGS. Technical/system closure: NOT GRANTED.**
+
+### 12.1 Reconciled level verdicts
+
+| Level | Question answered | Final verdict | Meaning |
+|---|---|---|---|
+| L1 — ownership/boundaries | Who owns output responsibilities and who supplies authoritative inputs? | **PARTIAL** | Target ownership is identified, but implementation boundaries and required authority hand-offs are not established |
+| L2 — workflows/integration | Are accepted source, revision, layout, semantic projections, assets and output lifecycle integrated end to end? | **NOT MET** | Inspected path is editor-coupled raster capture with missing authoritative cross-system hand-offs and lifecycle guarantees |
+| L3 — operational/output acceptance | Is output quality and operational fitness proven against an approved measurable baseline? | **NOT ASSESSABLE** | Baseline and independent runtime/output/print evidence are absent |
+
+These are independent verdicts, not a maturity score. L2 does not inherit L1's partial status; L3 does not turn into a failure verdict merely because evidence is absent. The aggregate technical status is **NOT READY / NOT ACCEPTED**.
+
+### 12.2 Boundary reconciliation — no level leakage
+
+- L1 owns the allocation of authority and responsibility: PDF & Print owns canonical output composition, output artifact lifecycle, page-box/output mapping, output resource/font handling, print hand-off and output fidelity acceptance. It consumes upstream authorities; it does not replace them.
+- L2 owns the correctness of hand-offs and lifecycle sequencing: exact admitted Document Core candidate, exact Persistence revision, Page Flow layout/continuation result, E1–E5/E7 semantic projections, E6 managed asset resolution, and coherent artifact/print/share/failure lifecycle.
+- L3 owns proof and acceptance: approved criteria, measurable limits, reproducible evidence and sign-off. L3 does not define upstream ownership or invent implementation contracts.
+- UI initiates and presents; it is not source-of-truth renderer. Platform print/share adapters execute hand-offs; they do not define document semantics.
+- Export/print is an output action. Do not silently model it as a document mutation command. Command & History involvement is limited to the applicable user-intent/operation lifecycle, if its approved architecture requires it.
+
+### 12.3 Consolidated obligation register by accountable owner
+
+| Accountable owner | Carry-forward obligation | Evidence/closure condition |
+|---|---|---|
+| Document Core | Supply an exact admitted immutable candidate and admission decision/receipt to output | Output source is demonstrably the admitted candidate; no editor-local substitute |
+| Persistence | Supply the exact committed revision/snapshot and reconcile dirty or in-flight save state | Candidate and revision are bound and traceable; stale/uncommitted source cannot be silently exported |
+| Page Flow | Supply authoritative page assignment, geometry, fragmentation and continuation mapping | Exported page sequence and placement correspond to the authoritative layout result |
+| E1 | Supply canonical page-space geometry/placement projection and units | Geometry mapping to output page boxes is explicit and evidenced |
+| E2 | Supply text, shaping, RTL/bidi and font requirements/projection | Arabic and multilingual rendering evidence meets approved criteria |
+| E3 | Supply typed math/matrix projection | Representative formulas/matrices render correctly or fail visibly under approved policy |
+| E4 | Supply canonical geometry/vector projection | Geometry fidelity and scaling are demonstrated |
+| E5 | Supply typed chemistry projection | Formula, symbols and layout fidelity are demonstrated |
+| E6 | Supply managed asset identity, bytes and metadata through an authoritative resolver | Missing/corrupt assets are detected and handled by explicit policy; integrity is verifiable |
+| E7 | Supply question/part/content hierarchy, marks, numbering and semantic order | Output ordering and semantic completeness match the authoritative structure |
+| PDF & Print | Own composition, page boxes, renderer/resource strategy, artifact construction/publication, output diagnostics, print policy and fidelity acceptance | Coherent revision-bound output path, artifact lifecycle and approved acceptance evidence |
+| Command & History | Preserve applicable user intent/operation lifecycle without taking ownership of output composition or treating export as document mutation | Export/print lifecycle association is explicit only to the extent required by approved architecture |
+| Editor/UI | Initiate output request and present progress/result/cancellation without supplying canonical content semantics | UI is not a hidden source of output truth |
+| Platform adapters | Execute print/share request and expose supported outcomes/capabilities | Adapter outcomes are reconciled; physical print claims require actual evidence |
+| Product/acceptance authority (to be designated/confirmed) | Approve supported formats, devices, quality thresholds, resource budgets, required PDF semantics and sign-off criteria | A versioned, approved and measurable acceptance baseline exists |
+
+This table assigns responsibility at the architectural boundary; it does not create or approve contracts, schemas, OERs or implementation work.
+
+### 12.4 Cross-level dependency and non-substitution rules
+
+1. L1 ownership statements do not prove L2 integration.
+2. L2 happy-path execution does not prove L3 output quality or operational acceptance.
+3. A service-level PDF signature/page-count/attachment test cannot substitute for editor orchestration, exact-revision binding, Page Flow or semantic projection evidence.
+4. A successful visual sample cannot substitute for artifact atomicity, missing-resource policy, failure recovery or print adapter evidence.
+5. A print dialog opening cannot prove physical print fidelity or completion.
+6. The editable JSON attachment is not a substitute for canonical PDF page correctness or semantic/vector output unless the product acceptance authority explicitly approves that output model.
+7. Missing evidence is classified as NOT PROVIDED/NOT ASSESSABLE, not as a measured defect. Source-level divergences remain recorded as findings.
+
+### 12.5 Closure blockers versus deferred implementation/verification obligations
+
+**Prevent technical/system closure now:**
+- L1 remains PARTIAL: implementation-level ownership hand-offs and concrete output boundary are not established.
+- L2 is NOT MET: accepted revision, Page Flow, semantic engine projections, managed assets and robust artifact/print lifecycle are not integrated/evidenced.
+- L3 is NOT ASSESSABLE: acceptance baseline and independent evidence do not exist.
+
+**Permitted to carry forward after bounded audit closure:**
+- Contract/OER/schema design and implementation of each owner hand-off.
+- Renderer strategy decision (raster/vector/hybrid) and semantic projection adapters.
+- Managed asset resolver and missing/corrupt resource policy.
+- Atomic publication, cleanup, cancellation, retries, diagnostics and resource limits.
+- Execution and expansion of tests, CI/build/runtime checks, PDF inspection, cross-platform/PDF-reader checks and physical print trials.
+- Product decisions and quantitative thresholds listed in §11.4.
+
+These are not optional in the sense of being technically satisfied; they are deferred obligations that must be placed into their owners' future authorized workstreams. No obligation is marked done by this audit.
+
+### 12.6 Final adjudication
+
+**PDF & Print bounded functional audit: CLOSED.** All five planned audit rounds are complete, source evidence and limitations are recorded, level verdicts are explicit, ownership/carry-forward obligations are mapped, and no further audit-only question remains necessary to state the current disposition.
+
+**PDF & Print technical/system status: OPEN — NOT READY / NOT ACCEPTED.** L1 PARTIAL, L2 NOT MET, L3 NOT ASSESSABLE. The audit closure must not be represented as implementation completion, production readiness, output quality approval or print certification.
+
+The audit can be reopened only if new source evidence changes a finding, a material scope/authority decision changes, or an authorized verification result requires adjudication. Future implementation and verification belong to separately authorized workstreams; they are not part of this audit closure.
+
+### 12.7 Authorization boundary and final progress
+
+No contracts, OERs, schemas, implementation, refactoring, tests, CI, builds, runtime/device checks, PDF generation/inspection, printer dialogs or physical printing were performed or authorized.
+
+**CS-04 audit progress: 5/5 rounds = 100%.**
+**Track disposition: bounded audit CLOSED; technical/system closure NOT GRANTED.**
