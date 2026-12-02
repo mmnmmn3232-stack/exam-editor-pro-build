@@ -2271,3 +2271,46 @@ Atomic Commit + operation result + both obligations; stable sender obligation id
 **Progress:** 15/16 reviewed; 0/16 passed/closed. A 4/4; B 4/4; C 4/4; D 3/4 (D1–D3 PARTIAL). G6 PARTIAL / OPEN; condition 4 BLOCKED. **Next: C4-D4 — Compound Atomicity & Cursor.**
 
 **Execution boundary:** audit/documentation only. No code, schema, API, contract freeze, tests, CI, build, APK, device, PDF or print work. Command & History remains PHASE HOLD; Phase 2.5 and Phase 3 remain unauthorized. Detailed evidence is in the Command & History execution plan Round 13.
+
+
+## G6 Round 14 — C4-D4 Compound Atomicity & Cursor audit (2026-12-02)
+
+**C4-D4 — Compound Atomicity & Cursor: PARTIAL / NOT PASSED.** This is the final Group D gate. It checks all-or-nothing composition of one logical operation across participating engines/resources and the strict authority/order for History cursor movement. It does not repeat semantic inverse, deterministic replay or derived recomputation.
+
+**Required boundary:**
+1. Participating engines prepare and validate their own semantic inverse/replay contributions; none may independently accept a subset.
+2. Compose the complete immutable candidate and submit it to Document Core, the sole admission authority.
+3. Persistence commits only the exact admitted candidate and supplies the authoritative durable outcome/revision.
+4. Publish the History effect under the independent durable delivery protocol. Move the cursor only after durable sender acknowledgement and only to the highest contiguous acknowledged revision.
+
+Core admission is not Persistence Commit. A local save response is not an authoritative commit receipt. A confirmed document Commit is not undone merely because History publication is pending. COMMIT_INDETERMINATE blocks retry/compensation/cursor movement until authoritative reconciliation. Request Result and History Publication are independent obligations; neither acknowledgement substitutes for the other.
+
+**Approved E1–E7 compound-operation invariants:**
+- E1 multi-element transforms are all-or-nothing; any missing, stale, locked or incompatible member rejects the complete transform.
+- E2 a logical edit is one operation; stale logical references reject the whole operation.
+- E3 compound edits spanning expression nodes/matrix cells are one history unit; invalid required references reject all.
+- E4 construction/constraint/dependency/group operations preserve relationships and intended branch; invalid geometry/conflicts reject all.
+- E5 linked formula/equation edits matching one teacher intent are one operation; no partial chemical state.
+- E6 asset/reference changes cannot leave broken references or partially applied document state; old/new bytes remain protected while reachable.
+- E7 question/part/content/marks/assets/cross-engine changes matching one user action are one operation; no partial question tree or dangling relation.
+These are approved design decisions, not production implementation proof.
+
+**Production evidence at baseline `ca6cf736925e4960113492889c98c0a2c6743a3f`:**
+- `lib/data/exam_database.dart` blob `e9eb91619ab7817757e94d1aa5e3c9672ec3082a`, lines 1–64: SQLite v2 basic CRUD; `save` uses `ConflictAlgorithm.replace`, returns `Future<void>`, and exposes no Operation/Candidate identity, revision, receipt, outcome lookup or reconciliation.
+- `lib/features/editor/exam_editor_page.dart` blob `f55f7d1c619ff615b962e69986304c176eeda1c8`, lines 35–124: document editing is local widget state; `_save` uses local `_saving/_saveQueued` and calls raw database save. This is not a shared compound coordinator or History cursor protocol.
+- `lib/models/exam_document.dart` blob `3f187ada91b1eeca2d02df80b0d4cf0d174358be`, lines 1–45 and 209–278: serializes pages/elements and generic content/geometry, without an operation envelope, candidate/receipt binding, revision, inverse composition, History entry or cursor.
+- G3 Round 19 bounded scan of 19 production Dart files found no explicit application transaction/batch/savepoint, revision/CAS, durable operation ledger, outbox, idempotency store or commit reconciliation in the inspected production scope.
+- G3 Rounds 49–50 / G6 Rounds 5–6 recorded no production Command & History/Undo/Redo module, durable dual-delivery outbox/inbox, receiver deduplication, sender acknowledgement store or History cursor/reconciliation service in the bounded source paths.
+- `lib/data/backup_service.dart` and `lib/data/legacy_import_service.dart` bounded findings: restore/import write files and/or save documents sequentially; the inspected paths do not evidence an enclosing all-or-nothing application protocol. These findings are route-specific, not claims about uninspected code.
+
+**Failure-state rules applied:** invalid engine contribution or stale target rejects the complete candidate; Core rejection leaves canonical state and cursor unchanged; definitive Persistence non-commit cannot advance cursor; COMMIT_INDETERMINATE requires same-Operation-ID reconciliation and forbids blind retry/compensation/cursor movement; confirmed Commit with pending History publication remains committed but holds further live-session mutations/Undo/Redo until ordered durable acknowledgement; lost acknowledgement uses same Delivery ID; cursor recovery is idempotent and contiguous; N+1 cannot pass unresolved N; restart reconciles durable obligations before starting a new empty in-memory History session.
+
+**Verdict:** design/policy boundaries are sufficiently explicit, but the pinned production source does not evidence shared compound operation coordination, exact-candidate Core receipt binding, authoritative Persistence outcome/reconciliation, durable dual-delivery outbox/inbox, receiver deduplication, sender acknowledgement persistence, ordered cursor or crash recovery. D4 remains PARTIAL / NOT PASSED.
+
+**Minimum future PASS evidence:** cross-engine compound fixtures with one Operation ID and immutable Candidate ID; inject invalid participant and prove no subset mutation; exact Core receipt binding; Persistence outcome reconciliation across all four states; atomic Commit + operation result + two independent obligations; receiver durable effect-before-ack and same-ID dedup; sender durable ack before contiguous cursor; N/N+1 gap and crash recovery; live-session mutation barrier; restart to new empty History session; no-Commit delivery retry; E6 asset retention/compensation/finalization; all producer routes through shared boundary. Require durable snapshots and reproducible fault-injection evidence. No tests were authored or executed.
+
+**Group D disposition:** D1, D2, D3 and D4 are all PARTIAL. Group D is **4/4 reviewed; 0/4 passed**. Groups A/B/C are each 4/4 reviewed and remain PARTIAL. Overall: **16/16 reviewed; 0/16 passed/closed**. G6 remains PARTIAL / OPEN; condition 4 remains BLOCKED. Completing the audit ledger is not closure of Command & History.
+
+**Next:** final cross-gate reconciliation of G6 condition 4 / Contracts & Invariants, mapping all nine closure conditions to evidence and unresolved blockers. Do not start implementation or reopen completed gates without a concrete contradiction/missing trace.
+
+**Execution boundary:** audit/documentation only. No code, schema, API, contract freeze, tests, CI, build, APK, device, PDF or print work. Command & History remains PHASE HOLD; Phase 2.5 and Phase 3 remain unauthorized. Detailed evidence is in the Command & History execution plan Round 14.
