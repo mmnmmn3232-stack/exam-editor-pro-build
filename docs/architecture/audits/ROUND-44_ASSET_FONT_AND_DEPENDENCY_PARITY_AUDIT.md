@@ -87,7 +87,7 @@ All twelve font files listed by `FONT-INVENTORY.md` were individually fetched fr
 | `nasa_soft44.ttf` | `9fa22c9bb7d5a3633724c64d05e57c9e196f6a21` | 92,448 |
 | `nasa_soft55.ttf` | `44ade9396589d95afb0e81fa11f2ccf30d573cfe` | 45,448 |
 | `s4_5904295987102353672.ttf` | `6233869d7678c603eb8f602100109ed57fc07221` | 48,296 |
-| `u4_5899792387474983078.ttf` | `52779af3322c35d8dfa5cdc828865b2e34c3637b` | 45,952 |
+| `u4_5899792387474983078.ttf` | `52779af3322c35d8dfa5cdc828865b2e34c3637b` | 45,200 |
 
 The duplicate blob identity between `font.ttf` and `nasa_soft44.ttf` is also present in both repositories; retain the filenames/aliases rather than treating them as two distinct font binaries.
 
