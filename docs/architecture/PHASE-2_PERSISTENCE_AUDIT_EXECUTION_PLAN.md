@@ -1779,3 +1779,81 @@ G3 is not started by this record. Any continuation requires a separate explicit 
 
 **Change boundary:** Documentation-only audit record. No application code, database, schema, assets, tests, CI, builds, APK workflows or device operations were changed or executed.
 
+## 19.14 G2 closure reconciliation — authoritative addendum (2026-12-02)
+
+**Purpose:** Synchronize this Persistence audit record with the subsequently completed, user-approved G2 — Ownership & Architecture closure. This addendum is documentation reconciliation only. It does not alter the historical evidence or claim that implementation gaps have been repaired.
+
+**Authority and precedence:** The canonical gate-level disposition is recorded in [PHASE-2_OWNERSHIP_AND_ARCHITECTURE_AUDIT_CLOSURE_RECORD.md](PHASE-2_OWNERSHIP_AND_ARCHITECTURE_AUDIT_CLOSURE_RECORD.md), approved on 2026-12-02. Where the earlier assessment in §§19.7–19.10, or the cumulative status text in individual §§19.11–19.13, says that G2 is not closed or that its exit criterion is not met, that wording is a historical snapshot and is superseded by this addendum and the canonical closure record. The source observations in those earlier sections remain historical evidence; they are not erased or reclassified as repaired.
+
+### 19.14.1 Final G2 gate status
+
+| Gate | Final result | Meaning |
+|---|---|---|
+| G2-C1 — Exit Reconciliation | COMPLETE — 10/10 | O01–O10 reconciled; implementation gaps remain assigned to later gates |
+| G2-C2 — Critical Boundary Reconciliation | CLEAR — 3/3 | Core↔Persistence, Persistence↔E6, and Persistence↔Command & History have distinct owners |
+| G2-C3 — Ownership Completeness | PASS | Seven engines, five shared systems, and cross-cutting responsibilities reviewed |
+| G2-C4 — Exit Criteria Verification | PASS | O05 and O08 resolved at architecture/ownership level; implementation proof deferred |
+| G2-C5 — Closure Record | APPROVED | User-approved closure record exists in the repository |
+
+**Final disposition: G2 — OWNERSHIP & ARCHITECTURE AUDIT: CLOSED.** Closure is limited to ownership, authority boundaries, and architecture. It does not establish production conformance, implementation completeness, operational safety, or implementation order.
+
+### 19.14.2 O05 — Asset/document consistency
+
+**Architecture/ownership disposition:** `RESOLVED AT ARCHITECTURE LEVEL — IMPLEMENTATION DEFERRED`.
+
+- E6 owns AssetId, asset metadata, managed bytes/variants, asset references, integrity domain, and asset lifecycle.
+- Document Core owns document-graph/reference validation and final candidate acceptance.
+- Persistence owns durable document/database storage, storage transactions, and persistence recovery.
+- Command & History coordinates a compound operation where its operation lifecycle requires it; this does not transfer asset or storage ownership.
+
+**Remaining implementation evidence — not an unresolved ownership decision:**
+- Consistency across asset staging/finalization, Core acceptance, and durable document commit.
+- Missing/corrupt asset handling and detection of dangling or invalid references.
+- Reference-safe deletion and protection against deleting an asset while live or unresolved references remain.
+- Failure compensation and recovery when asset writes succeed but document persistence fails, or when restore is interrupted.
+
+**Owners and later gates:** E6 owns asset lifecycle and asset-state evidence; Persistence owns durable transaction/recovery evidence; Document Core owns admission and document-reference integrity evidence. Assess the relevant failure/atomicity obligations in Persistence G3, asset serialization/restore/lifecycle coverage in G4, and cross-system coordination in G5, together with the corresponding E6 and Document Core audit gates. No single system may be assumed to guarantee cross-store atomicity by itself.
+
+### 19.14.3 O08 — Identity remapping during restore/import/copy
+
+**Architecture/ownership disposition:** `RESOLVED AT ARCHITECTURE LEVEL — IMPLEMENTATION DEFERRED`.
+
+- Restoring the same document preserves its identities.
+- A same-ID conflict requires an explicit replace-existing or recover-as-independent-copy outcome; silent merge or replacement is not permitted.
+- Replacing destination content preserves the destination Document ID and assigns new identities to transferred document-owned content.
+- Copy/import constructs a complete old-to-new identity map before persistence and re-links dependent relationships.
+- Each domain owner issues identities for its own entities; E6 alone decides whether assets are shared under existing AssetIds or copied under new AssetIds.
+- Persistence stores the resulting accepted state; storage responsibility does not make it the issuer or semantic owner of those identities.
+
+**Remaining implementation evidence — not an unresolved ownership decision:**
+- Complete remapping across all owned entities and dependent/cross-owner references on every applicable restore/import/copy route.
+- No stale source IDs, unintended aliases, duplicate IDs, or dangling relationships after transfer.
+- Correct E6 share-versus-copy behavior and preservation of asset relationships.
+- Safe failure and retry behavior without partial remaps, duplicate effects, or silent replacement.
+
+**Owners and later gates:** Document Core owns Document identity and document-graph acceptance; each engine owns identities in its semantic domain; E6 owns AssetId and asset share/copy decisions; Persistence owns durable storage and recovery. Assess serialization, compatibility, and restore/import coverage in G4 and cross-system behavior in G5, alongside the relevant Core, E6, and engine audits. Do not infer an implementation algorithm, ID encoding, or automatic asset-copy policy from the architectural decision alone.
+
+### 19.14.4 Critical boundary results relevant to Persistence
+
+G2-C2 found the following boundaries CLEAR:
+
+1. **Document Core ↔ Persistence:** Core owns semantic validation and final candidate acceptance; Persistence owns durable storage, durable Revision/CAS, migrations, and persistence recovery. The absence of an enforced Core admission gate in inspected production paths remains an implementation/conformance gap.
+2. **Persistence ↔ E6 Assets:** E6 owns asset identity, metadata, bytes, variants, references, integrity, and lifecycle; Persistence owns database transactions and durable Revision. Cross-store finalization, compensation, and recovery remain implementation work.
+3. **Persistence ↔ Command & History:** Persistence owns durable commit, Revision/CAS, storage, and persistence recovery; Command & History owns operation lifecycle, reversible commands, Undo/Redo, history publication, and cursor. Delivery/acknowledgement/reconciliation implementation evidence remains open.
+
+These findings establish separated ownership. They do not certify that the current production paths implement the required coordination.
+
+### 19.14.5 Carry-forward and audit boundary
+
+The earlier G2 findings remain visible as implementation/evidence work, not open ownership blockers. In particular, O05 and O08 must remain tracked with the owners and later gates stated above; they must not be marked functionally implemented or operationally verified.
+
+This addendum does not:
+- start Persistence G3 or any other gate;
+- authorize APIs, schemas, contracts, transaction/recovery designs, code changes, migrations, tests, builds, CI, APK workflows, or device operations;
+- decide the implementation order of the engines or shared systems;
+- close the deferred grade-grid issues.
+
+Any next gate or design/implementation activity requires its own explicit project-owner authorization under the existing audit controls.
+
+**Change boundary:** Documentation-only synchronization of the Persistence audit record with the approved G2 closure. No application source, database, schema, assets, tests, CI, builds, APK workflows, or device operations were changed or executed.
+
