@@ -1902,3 +1902,8 @@ A dedicated working matrix was created at `docs/architecture/PHASE-2_COMMAND_HIS
 The matrix records proposed command/undo/redo/grouping/failure/acceptance treatment, preserves the E1–E7 and E6/Page Flow/Core/Persistence ownership boundaries, and keeps cross-system technical contracts for G5/Phase 3. Document deletion, tool-result insertion, question ordering/grading, generic image operations, page moves, restore-batch behavior and output snapshot selection remain explicitly unverified or awaiting owner disposition where the source/approved decisions do not settle them.
 
 Only DEC-CH-G2-02 lifecycle behavior is treated as already approved. Other workflow policies are proposals, not owner-approved decisions. G4 remains IN PROGRESS; no requirement is promoted to Present/Verified and no implementation or tests were performed.
+
+
+### G4 Round 1B — policy adjudication package (2026-12-02)
+
+The mutation coverage matrix now contains a consolidated recommended policy baseline for logical command unit, compound atomicity, coalescing boundaries, deterministic ordering, redo-branch disposal, unavailable inverse behavior, asset retention, resource limits, session lifecycle, cursor safety, output snapshot semantics and restore batches. Product-level recommendations are explicitly distinguished from already approved DEC-CH-G2-02 and G3-derived constraints. G4 remains OPEN pending owner disposition and remaining scope reconciliation; no implementation or tests.
