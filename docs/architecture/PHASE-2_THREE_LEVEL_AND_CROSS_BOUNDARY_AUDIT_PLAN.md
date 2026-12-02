@@ -422,3 +422,61 @@ The five shared systems consistently distinguish architectural foundations, comp
 
 **R2C result:** completed for the five shared-system level records; no level or ownership changes made. R2 overall remains open pending an explicit cross-owner taxonomy ruling and detailed traceability of the remaining engine/system decisions.
 
+## 16. R2D — Level taxonomy, approval hierarchy and phase mapping reconciliation (2026-12-02)
+
+**Disposition: SUBROUND COMPLETE; R2 vertical review is substantially inspected but remains OPEN pending owner-level taxonomy disposition and detailed crosswalk completion.** This pass reconciled the level wording against the latest controlling engine-status rules, the owner-approved Phase 2 roadmap and the separate legacy Level 1/Level 2 checkpoint schedule.
+
+### 16.1 Correction to R2A — E1/E2 approval status
+
+R2A cited older E1/E2 passages that described their level split as subject to owner review. That wording is historical and is explicitly superseded by parent register §54.3, which states that E1–E4 are READY, their accepted specification baselines are to be preserved, and earlier OPEN/proposed/awaiting-owner-approval wording is historical status text rather than current authority.
+
+**Corrected disposition:** E1 and E2 are not currently classified as awaiting initial owner approval. Their accepted specification baselines are READY. The remaining issue is not whether to reopen their approval, but whether the level semantics and their mapping to the owner-approved phase schedule are represented consistently across all owner domains. R2A finding VERT-E1E4-02 is therefore narrowed: remove the approval-pending implication; retain only the phase/level interpretation and cross-document traceability check.
+
+### 16.2 Three distinct concepts that must not be conflated
+
+The inspected records use the words “Level 1” and “Level 2” for more than one purpose:
+
+1. **Engine functional maturity levels (L1/L2/L3):** capability allocations within E1–E7. Examples include E1 minimum/full foundation/advanced; E3/E4 Foundation & Architecture / Complete Current Capabilities / Engineering Maturity & Future Readiness; E5/E6 integrated foundation / complete release-one capability / production maturity; E7 integrated foundation / complete release-one authoring / production maturity.
+2. **Shared-system engineering levels (L1/L2/L3):** §56 defines L1 as architectural foundation, L2 as complete functional specification and feasibility, and L3 as production acceptance and operational maturity.
+3. **Legacy compatibility checkpoints named Level 1 and Level 2:** `PHASE-2_IMPLEMENTATION_SCHEDULE_AND_GATES.md` §“Official plan clarification — Level 1 and Level 2” defines Level 1 as the Phase 2 Legacy Architectural Impact Review and Level 2 as the Phase 3 Functional Implementation, Legacy Parity & Teacher Workflow Acceptance. These are roadmap checkpoints, **not** the engine/system L1/L2 maturity levels.
+
+The same labels therefore cannot be interpreted without their taxonomy/domain qualifier. The final matrices must identify whether a row is an engine functional level, a shared-system engineering level, or a legacy compatibility checkpoint. No silent equivalence is permitted.
+
+### 16.3 Owner-approved Phase 2 / Phase 3 mapping
+
+The owner-approved baseline in `PHASE-2_ROADMAP_PROGRESS_AUDIT.md` (2026-11-24, controlling scope) states:
+
+- E1: minimum real, integrated, testable implementation is required in Phase 2; this is the minimum E1 delivery, not full E1 completion.
+- E2–E7: Phase 2 covers research, architecture/contracts, bounded PoCs, dependency/technology review and evidence; complete production implementation is assigned to Phase 3.
+- The five shared systems, PDF & Print and cross-cutting architecture remain Phase 2 research/specification/integration-planning responsibilities as specified in the roadmap; production proof remains at later gates.
+
+This approved phase mapping governs **when and what kind of work is delivered**. It does not automatically redefine the functional level of an engine. In particular, a capability listed under E2–E7 L1/L2 may require Phase 2 specification/PoC evidence while its complete production implementation remains Phase 3. E1 is the explicit exception for its approved minimum real Phase 2 implementation.
+
+### 16.4 R2D findings
+
+| Finding ID | Finding | Affected domains | Status | Required treatment |
+|---|---|---|---|---|
+| TAX-01 | Engine L1/L2/L3 and shared-system L1/L2/L3 have overlapping but non-identical definitions. | E1–E7; five systems | OPEN — requires explicit taxonomy interpretation | Preserve each approved source definition; present domain-qualified levels in the matrix. Ask for owner ruling only if one common semantic definition is required to produce an unambiguous execution plan. |
+| TAX-02 | “Level 1 / Level 2” in the implementation schedule refers to legacy audit/implementation checkpoints, not the engine/system L1/L2/L3 maturity taxonomy. | Project roadmap; all owners | RESOLVED AS A DISTINCTION | Always label these as “Legacy Checkpoint L1/L2”; never mix them into the L1/L2/L3 allocation matrix. |
+| TAX-03 | E1–E4 current approval status is READY/accepted; older proposed/open wording in their detailed entries is superseded by §54.3. | E1–E4 | RESOLVED BY CONTROLLING STATUS RULE | Correct the R2A implication; do not reopen or re-approve E1–E4. |
+| PHASE-01 | Owner-approved roadmap requires minimum real E1 implementation in Phase 2, while full production implementation of E2–E7 is Phase 3; Phase 2 outputs for E2–E7 are research/contracts/PoCs/evidence. | E1–E7 | APPROVED BASELINE — MUST GOVERN | Map each level requirement to Phase 2 deliverable type vs Phase 3 implementation/proof without moving the requirement's functional level. |
+| E7-APP-01 | E7 level allocation is expressed as a proposal in §15.6, while §55 closes the functional/specification audit without a separate explicit sentence approving each level boundary. | E7 | OPEN APPROVAL TRACEABILITY QUESTION | Search for an existing explicit owner decision before asking for any new decision; preserve the closed audit and do not infer approval solely from closure. |
+
+### 16.5 Recommended audit representation (no owner decision imposed)
+
+For the remaining rounds, use separate fields in the unified matrix:
+
+- **Domain taxonomy:** Engine Functional Level / Shared-System Engineering Level / Legacy Checkpoint.
+- **Level:** L1, L2 or L3 only within that taxonomy.
+- **Functional scope status:** approved, proposed, superseded or unresolved.
+- **Phase deliverable:** Phase 2 architecture/specification/PoC/minimum implementation, or Phase 3 production implementation/verification.
+- **Evidence state:** specified, authored, executed, CI-verified, device/output-verified, owner-accepted.
+
+This is a recording method, not a change to any approved requirement, level or ownership.
+
+### 16.6 R2D conclusion
+
+The previous concern that E1/E2 remain unapproved is corrected. The actual material issue is a **taxonomy collision** between engine capability levels and shared-system engineering-readiness levels, plus the need to keep the separately named legacy checkpoints distinct. The owner-approved Phase 2 roadmap supplies the implementation timing baseline and must be reflected without changing functional level allocation. E7's explicit level-approval traceability remains to be checked against prior owner decisions.
+
+**R2D result:** reconciliation pass complete; R2 overall remains open pending E7 approval-source check and conversion of all twelve domains into an item-level vertical allocation matrix.
+
