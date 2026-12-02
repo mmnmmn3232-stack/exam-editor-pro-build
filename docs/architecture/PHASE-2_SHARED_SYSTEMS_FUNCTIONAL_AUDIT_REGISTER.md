@@ -3043,3 +3043,27 @@ Reopen this audit only if new source evidence changes a finding, a material scop
 No contracts, OERs, schemas, implementation, tests, builds, runtime/device checks, PDF generation/inspection, printer dialogs or physical printing were performed or authorized.
 
 **CS-04 audit progress: 5/5 = 100%. Bounded audit CLOSED; technical/system closure NOT GRANTED.**
+
+
+## 32. Five shared systems — cross-document reconciliation Round 1 (2026-12-02)
+
+The standalone `PHASE-2_FIVE_SHARED_SYSTEMS_ARCHITECTURE_RECONCILIATION.md` records Round 1 of a three-round documentation-only reconciliation across Document Core, Command & History, Persistence, Page Flow and PDF & Print.
+
+Round 1 reconciles the authoritative ownership map, approved admission/History/Persistence/Page Flow/output policies, current bounded-audit dispositions, and stale historical progress statements. It does not reopen any bounded system audit or infer technical closure.
+
+Controlling current disposition:
+- Document Core: planning/boundary work complete; system OPEN / NOT CLOSED; L1/L2 NOT MET; L3 NOT ASSESSABLE AS APPROVED SCOPE; C-L2-A…E OPEN.
+- Command & History: bounded functional audit CLOSED at planning level; implementation PHASE HOLD; IG-01…IG-08 OPEN.
+- Persistence: formal audit review CLOSED for audit purposes only; production conformance NOT ESTABLISHED; whole-document retention/purge policy UNDEFINED pending Project Owner decision.
+- Page Flow: bounded functional audit CLOSED; L1 PARTIAL / L2 NOT MET / L3 NOT ASSESSABLE AS APPROVED SCOPE; PF-CF-01…09 OPEN; PF-E6 CONDITIONAL / PROVISIONAL.
+- PDF & Print: bounded functional audit CLOSED; L1 PARTIAL / L2 NOT MET / L3 NOT ASSESSABLE; NOT READY / NOT ACCEPTED technically.
+
+Approved policy crosswalk:
+- Document Core is the sole final admission authority; E1–E7 retain domain validation.
+- Persistence stores only the exact candidate bound to a valid Core admission decision.
+- Command & History coordinates canonical mutations; Persistence commit and History publication remain distinct outcomes.
+- Page identity/order and accepted user-chosen page geometry/placement are canonical; pagination/reflow/fragments are derived and recomputable, with retained caches bound to exact source revision/configuration.
+- Preview/export/print may use a stable Core-accepted candidate before durable save; Page Flow and engine projections must match that exact snapshot. Output success is not durable-save proof.
+- E6 alone owns asset identity, bytes, metadata and lifecycle; Core owns document graph/reference admission; Persistence owns durable document storage.
+
+Round 1 status: **COMPLETE — 1/3 = 33%**. Round 2 will adjudicate dependency edges; Round 3 will produce the final integrated map and carry-forward disposition. No contract, OER, implementation or verification authorization is created.
