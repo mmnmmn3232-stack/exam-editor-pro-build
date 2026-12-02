@@ -9,7 +9,7 @@
 
 Phase 3 is the functional implementation, legacy parity, and teacher-workflow acceptance phase. Level 1 was moved into Phase 2 as a Legacy Architectural Impact Review; Level 2 consumes Level 1 findings and must not repeat the architectural review from scratch unless new findings materially change architecture.
 
-Phase 3 opens only after the following sequence is complete and documented: (1) Phase 2 closure, (2) Phase 2.5 Application Feature Consolidation & Scope Review and its exit gate, and (3) the mandatory Monetization-Ready Architecture checkpoint immediately before Phase 3. The schedule and ADR-001 remain authoritative for gate details.
+Phase 3 may open only after the approved Phase 2 closure criteria and required Phase 2 exit gates are satisfied, and the Project Owner explicitly opens Phase 3. Phase 2.5 is abolished. No standalone Monetization-Ready Architecture checkpoint is a Phase 3 entry gate. Commercial readiness remains a separate prerequisite for paid activation, not for opening Phase 3.
 
 Implementation is incremental and dependency-driven; it does not wait for all seven engines or both specialist editors to finish:
 - Flutter-native work proceeds as its responsible contracts stabilize.
@@ -32,7 +32,7 @@ Level 2 is a Phase 3 implementation and acceptance workstream, not a separate pr
 
 ## 3. Teacher-requested features — early Phase 3 work packages
 
-These three features have architecture/contracts preparation in Phase 2. Implement early in Phase 3 after the responsible contracts stabilize. They must remain visible as separate work packages and must not be skipped or moved into an ad-hoc Phase 2.5.
+These three features have architecture/contracts preparation in Phase 2. Implement early in Phase 3 after the responsible contracts stabilize. They must remain visible as separate work packages and must not be skipped or displaced from their approved Phase 3 scope.
 
 ### 3.1 Image editing inside a question
 Provide a dedicated image-edit mode for resizing and repositioning within the question field. On confirmation/exit, return to text-edit mode and lock the image against accidental touch movement; re-enter image editing only through explicit action. Acceptance covers bounds, cancel/confirm, interaction-state separation, save/reopen, and output/export behavior.
@@ -86,7 +86,7 @@ The approved multi-page total behavior applies only to exams with more than one 
 - Exact Arabic wording for the overall-total value label remains undecided and must not be selected without approval.
 - No extra circle/line beneath the grid; no unrelated template redesign.
 
-This behavior is scheduled together with Issue #22 — question grade inputs — in the first applicable implementation build after the required Phase 2/Phase 2.5 gates. Track it as an explicit acceptance sub-item under **GRADING_AND_MULTI_PAGE_TOTAL**; neither component may be skipped or deferred beyond the other. Acceptance includes page capacity, numbering, grade-entry counts, aggregation, persistence/reopen, and PDF/print.
+This behavior remains paired with Issue #22 — question grade inputs — under **GRADING_AND_MULTI_PAGE_TOTAL**. Its implementation is held for the first applicable handset build and must not be advanced before the Project Owner's explicit notice. Phase 3 must also have been opened and its relevant contracts stabilized. Neither component may be skipped or separated from the other. Acceptance includes page capacity, numbering, grade-entry counts, aggregation, persistence/reopen, and PDF/print.
 
 ## 7. Cross-work-package acceptance and evidence
 
@@ -104,7 +104,7 @@ Evidence and status must be recorded per package. Do not claim completion withou
 - Flutter remains canonical; WebView is confined to E3/E5.
 - The approved header/grade template cannot be changed without prior explicit user approval, except the specifically approved final-page total-cell semantics above.
 - Multi-page overall total is not a one-page behavior.
-- Phase 2.5 is not a fixed mandatory phase for new features; only the agreed checkpoint/gates apply. Do not use it to defer work already scheduled.
+- Phase 2.5 is abolished and is not a phase, workstream, checkpoint, or gate. Formerly proposed work is assigned to Phase 2 or Phase 3 according to its nature and approved scope.
 - Future school-management modules remain outside Phase 3 exam-editor parity.
 
 ## 9. Document control
@@ -143,7 +143,7 @@ The first screen requires only the PDF filename (required). Subject and grade ar
 
 
 ### 10.4 Implementation timing and dependency order
-After Phase 2 closure and the Phase 2.5 consolidation/exit gate, start these as early Phase 3 native Flutter work as their contracts stabilize. Establish the shared edit-pencil interaction before building individual edit flows. The table editor is early Phase 3 across E1/E2/E7 and PDF & Print; it does not depend on Math/Chemistry WebView unless a verified dependency arises. Detailed “صل” implementation remains gated on reviewing the user's later video. These additions must be tracked in this single Phase 3 roadmap, not separate documents.
+After Phase 2 closure and explicit Phase 3 opening, start these as early Phase 3 native Flutter work as their contracts stabilize. Establish the shared edit-pencil interaction before building individual edit flows. The table editor is early Phase 3 across E1/E2/E7 and PDF & Print; it does not depend on Math/Chemistry WebView unless a verified dependency arises. Detailed “صل” implementation remains gated on reviewing the user's later video. These additions must be tracked in this single Phase 3 roadmap, not separate documents.
 
 
 ### 10.5 Source 02 Section 2 — explicit column operations work package
