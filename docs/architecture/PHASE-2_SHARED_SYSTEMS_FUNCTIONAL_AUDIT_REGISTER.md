@@ -1952,3 +1952,14 @@ G5-CH-01…08 have been reconciled against DC-ADM-001, DAC-DC-001, DC-PLAN-01…
 **Cross-edge finding:** no ownership contradiction was found. The critical end-to-end chain remains immutable candidate → Core admission → Persistence exact-revision commit → authoritative result reconciliation → separate durable delivery/publication → safe History cursor transition. E6 cross-store recovery is a second critical integrity dependency. Page Flow and PDF & Print remain derived/read-only consumers and cannot create alternate canonical mutation paths.
 
 **G5 remains IN PROGRESS — NOT READY TO CLOSE.** This round is audit reconciliation, not technical proof. No requirement is promoted to Present/Verified; no engine declaration is inferred; no implementation, tests, CI, build, APK, device, PDF or print work was performed or authorized. Next: create the acceptance/dependency closure crosswalk for all eight edges and decide whether remaining items are execution-planning carry-forwards or unresolved owner decisions that prevent G5 audit closure.
+
+
+### CS-01 — G5 Round 3 acceptance/dependency crosswalk and formal audit closure (2026-12-02)
+
+The G5 crosswalk maps all eight edges G5-CH-01…08 to exact controlling criteria: DC-ADM-001/DAC/DC-PLAN; CH-PLAN-01…03; PERS-PLAN-01…04; PF-PLAN-01…04; OUT-PLAN-01…05; G4 mutation rows; and approved Bundles A/B/C. Every edge now has accountable owners, a source/evidence classification, unresolved technical obligations, and later acceptance proof.
+
+**Exit adjudication:** no unresolved project-owner policy decision remains that prevents audit closure. Bundle A (exact candidate/receipt, CAS and outcome reconciliation), Bundle B (durable dual delivery and History recovery), and Bundle C (E6 lifecycle plus engine inverse/replay) retain their approved policy baselines. Their technical mechanisms and proof remain future obligations. Page Flow, PDF & Print, and import/restore likewise retain explicit criteria and acceptance obligations.
+
+**Formal status: G5 — CLOSED FOR PHASE 2 AUDIT / CROSS-SYSTEM INTEGRATION MAP COMPLETE (2026-12-02).** This is an audit-planning closure only. It does not demonstrate end-to-end technical feasibility or implementation, does not promote requirements to Present/Verified, and does not claim engine delegate declarations, tests, CI, builds, APK, device, PDF or print acceptance.
+
+**Next gate: G6 — closure review.** G6 reviews formal closure conditions and carry-forward traceability only. No Phase 2.5 or Phase 3 work is initiated. Execution hold remains unchanged.
