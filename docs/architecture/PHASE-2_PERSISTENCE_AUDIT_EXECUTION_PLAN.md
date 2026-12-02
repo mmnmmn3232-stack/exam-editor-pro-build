@@ -27,7 +27,7 @@ The audit must produce evidence-based answers to these questions:
 - How does Persistence integrate with Command & History, Page Flow, PDF & Print, and E1–E7?
 
 **Target outcome:**  
-`AUDIT SUFFICIENT FOR EXECUTION PLANNING — STOP EXPANDING PERSISTENCE AUDIT`
+`AUDIT SUFFICIENT TO ACCOUNT FOR PERSISTENCE — STOP EXPANDING THE AUDIT`
 
 This outcome is an audit-readiness decision only. It does not mean Persistence has been implemented, operationally verified, or authorized for implementation.
 
@@ -577,7 +577,7 @@ These are audit findings and evidence records only, not implementation deliverab
 | G0 — Baseline | Not closed under this plan |
 | G1 — Route Discovery | Preliminary discovery only |
 | G2 — Ownership | Not started |
-| G3 — Contracts | Not started |
+| G3 — Existing Obligations & Failure Semantics | Not started |
 | G4 — Schema & Lifecycle | Not started |
 | G5 — Integration | Not started |
 | G6 — Closure | Not started |
@@ -590,5 +590,5 @@ Approval of this plan does not authorize implementation, API/schema design, data
 
 ## Approval record
 
-The project owner approved this Persistence Audit Execution Plan, version 1.0, on 2026-12-02, and authorized its publication as a new, dedicated Persistence document on branch `phase-2-engine-map`.
+The project owner approved this Persistence Audit Execution Plan, version 1.0, on 2026-12-02, and authorized its publication as a new, dedicated Persistence document on branch `phase-2-engine-map`.\n\nOn 2026-12-02, the project owner approved the controlling clarification recorded in version 1.1: **the purpose is audit only—to establish what exists and what obligations apply (what we have and what we are responsible for). The audit must not implement, design, or build contracts.** Version 1.1 supersedes version 1.0 for all subsequent audit work.
 
