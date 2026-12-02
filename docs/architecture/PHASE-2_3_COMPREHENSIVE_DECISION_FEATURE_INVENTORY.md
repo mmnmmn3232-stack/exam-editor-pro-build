@@ -2885,3 +2885,79 @@ A live comparison of all **34 non-main legacy branches** against legacy `main` f
 `████████████████░░░░` 78%
 
 Progress measures source coverage and reconciliation only; it does not represent implementation completion, technical closure, level completion, Phase 2 closure or Issue #22 handset acceptance.
+
+
+## 13.43 R0/R1/R2 — Reverse crosswalk of INV-NEW-134…152 and explicit disposition of INV-OLD-165…167; numbering-gap namespace correction, batch 27 (2026-12-02)
+
+### A. Reverse crosswalk — current records INV-NEW-134…152
+
+The following table closes the reverse-crosswalk range left after batch 24. A legacy reference is recorded as provenance/semantic lineage, not as proof that the older item had the same approval state or technical detail. "No direct legacy equivalent" is an intentional result where the current record is a later owner policy, new shared-system design, or research boundary.
+
+| Current ID | Legacy provenance / closest INV-OLD lineage | Reverse disposition | Reconciliation and limitation |
+|---|---|---|---|
+| INV-NEW-134 | INV-OLD-045/048/121/122 | MATCH / REFINEMENT | The permanent remote release-control invariant and distinct free-pilot/paid-launch gates have direct lineage in ADR-002 and the legacy release-control decisions. Current owner-controlled HTTPS policy endpoint, version/minimum-version rules, APK integrity/signature/install flow and explicit Phase 2 minimum gate are more precise current requirements. The old wording does not authorize release/deployment or billing. |
+| INV-NEW-135 | INV-OLD-045…048/079/081 | PARTIAL LINEAGE + NEW FUTURE-COMPATIBILITY GOVERNANCE | Old Pro/modularity, future service, and Assessment Design candidates are related, but there is no old equivalent for the full E5/E6/E7/AI extension compatibility matrix or its individual approval gates. The AI/provider-independent boundary is new architecture governance, not an approved feature or eighth engine. |
+| INV-NEW-136 | INV-OLD-004…008/043/132/153 | MATCH / DESIGN REFINEMENT | Core schema/envelope, migration and preservation requirements provide the lineage. DAC-03…07 is a later owner-approved policy decomposition; exact API, schema, validator versions, receipt implementation and tests remain unapproved/open. Do not promote the earlier generic Document Core proposal into the DAC contract. |
+| INV-NEW-137 | INV-OLD-006…009/036…039/043/132 | MATCH / DESIGN REFINEMENT | Stable identity, question/part marks, order independence and migration/preservation have legacy lineage. DIR-DC-001 adds explicit owner-issued identity, copy/import remapping, restore-conflict and provenance policies. Concrete schema/algorithms/proof remain open. |
+| INV-NEW-138 | INV-OLD-020/043/044/153 | PARTIAL LINEAGE; NEW OWNER-APPROVED SHARED POLICY | Reversible mutation and no-regression requirements are old lineage. CH-POL-01…12 and the G4/G6 audit coverage are later owner-approved specification policy, not a legacy feature and not implementation evidence. CH-POL-12 remains open; IG-01…08 and E1–E7 inverse/replay declarations remain open. |
+| INV-NEW-139 | INV-OLD-025…030/145/158…160 | PARTIAL / TECHNOLOGY AND EVIDENCE REFINEMENT | Arabic/English/BiDi, typography and kashida requirements plus diagnostic CI records are the legacy lineage. Native Flutter as baseline, Quill as isolated challenger, and separate PDF shaping adapter evaluation are current bounded research decisions; no editor or shaping package is approved for production. |
+| INV-NEW-140 | INV-OLD-031…035/155/156 | PARTIAL / TECHNOLOGY GATE REFINEMENT | Mathematical notation, Arabic variables, symbol search and technology-selection discipline are the lineage. The current bounded comparison and separation of Math2SVG from WebView paths refine that scope; no renderer, CAS or package is selected, and calculus/unlimited CAS is not authorized. |
+| INV-NEW-141 | INV-OLD-010/012…015/058/085…088/149 | PARTIAL / PRODUCT-OWNED CORRECTNESS REFINEMENT | Geometry and coordinate requirements are the lineage. The current owner-approved E4 scope keeps semantic correctness product-owned and third-party libraries as references/adapters; no library is accepted as correctness authority and the authored intersection matrix is not executed evidence. |
+| INV-NEW-142 | INV-OLD-131/132/152/153; OPEN-005/OPEN-012 | NO DIRECT APPROVED LEGACY EQUIVALENT — NEW RESEARCH PROPOSAL | Legacy import/migration and PDF output obligations are adjacent but do not constitute an approved arbitrary-PDF import subsystem. Preserve PDF visual source, semantic reconstruction and OCR as separate capabilities. No parser, import schema or OCR scope is approved; the research remains NOT APPROVED / NOT CLOSED. |
+| INV-NEW-143 | INV-OLD-008/043/075/132/153 | MATCH / PERSISTENCE CARRY-FORWARD REFINEMENT | Legacy migration, restore, asset and PDF integrity obligations are the lineage. G2-O01…O10 make cross-system routes explicit; Persistence G6 closes audit characterization only. Production conformance and executed acceptance remain unproven; whole-document retention/purge remains undefined. |
+| INV-NEW-144 | INV-OLD-006/008/009/020/036/043 | PARTIAL LINEAGE + NEW OWNER-APPROVED IDENTITY SEPARATION | Stable IDs, migration, command/history and persisted document state are related legacy concerns. The four-way separation of Operation/Request ID, Candidate ID, canonical fingerprint and DocumentRevision is a new owner-approved design policy; exact formats, algorithms, APIs and retry matrix remain unapproved. |
+| INV-NEW-145 | INV-OLD-020/043/044/153 | PARTIAL LINEAGE + NEW OWNER-APPROVED FAILURE POLICY | Reversible operations, durable state and recovery are the lineage. The post-commit History-publication failure policy is a later owner decision; its outbox/atomicity/deduplication/restart-recovery representation and executable acceptance remain open. |
+| INV-NEW-146 | INV-OLD-041/042/081/150/151 and INV-OLD-092/093/095 | PARTIAL / OWNER-APPROVED PRODUCT DIRECTION REFINEMENT | Legacy parity, Assessment Design and reusable question-bank research provide lineage. The open-ended data-driven library and four entry paths are a newer owner-approved direction; seed catalogue is not exhaustive, and no question kind is automatically available for every subject/grade. |
+| INV-NEW-147 | INV-OLD-049…061/133/147/148 | MATCH / TEMPLATE REQUIREMENT REFINEMENT | Legacy school identity, logo, student-name labels, score grid and protected-template requirements are direct lineage. Current policy separates branding controls from fixed geometry and clarifies one shared writing field with bilingual labels; exact default asset and visual acceptance remain open. |
+| INV-NEW-148 | INV-OLD-014/056/060/061/133/148 | PARTIAL / REPOSITORY PROVENANCE FINDING | Legacy logo/template references and protected-template invariants are related. The byte-identical official template PNG and changed default-logo path/blob are a new repository comparison finding; binary identity does not prove emblem visual equivalence or owner approval. No silent logo replacement is permitted. |
+| INV-NEW-149 | INV-OLD-016…019/028/033/073/156/166 | PARTIAL / IMPLEMENTATION SNAPSHOT, NOT TECHNOLOGY APPROVAL | Legacy output, fonts and candidate technology references are related. Current pubspec declarations establish dependency presence only; they do not select final PDF/math/chemistry renderers or approve a semantic source of truth. INV-OLD-166 remains an unmerged PoC, not production adoption evidence. |
+| INV-NEW-150 | INV-OLD-045…048/121/122 | PARTIAL / OWNER-APPROVED PRODUCT MODEL REFINEMENT | Pro readiness, service separation, release-control and free-pilot decisions provide lineage. The clarified offline-first core, free pilot, permanent Base and optional Pro License Center model is a later owner-approved product policy; activation details, grace period, billing and paid launch remain gated as recorded. |
+| INV-NEW-151 | INV-OLD-025…030/145/158…160 | MATCH / TEST-EVIDENCE REFINEMENT | Text, BiDi, kashida and diagnostic PR requirements provide direct lineage. The 102-case plan, 34 authored tests and exact-head CI evidence are evidence-state detail, not full corpus, handset, PDF or print acceptance. |
+| INV-NEW-152 | INV-OLD-040/073/087/129/141/127 | OPEN SCOPE CONFLICT / NO OWNER RESOLUTION FOUND | Legacy page-count and template measurements show three pages/21 questions; the Issue #22 package specifies known one/two/three-page grade-grid behavior. Neither source establishes a global three-page maximum. Do not impose a three-page cap on Core or Page Flow absent explicit owner resolution. |
+
+### B. Explicit legacy-to-current disposition — INV-OLD-165…167
+
+| Legacy ID | Current match / related records | Disposition | Exact result |
+|---|---|---|---|
+| INV-OLD-165 | INV-NEW-147/148; INV-NEW-098/132; SRC-OLD-067/073 and SRC-NEW-107/108 | MATCH AS A PROVENANCE DISTINCTION; NOT A TEMPLATE-IMPLEMENTATION MATCH | The legacy app's programmatic XML/Java layout and the current protected official PNG are different artifacts and different implementation histories. Preserve the old fact for Phase 3 parity, while the current PNG remains governed by the current protected-template owner decision. Never describe the PNG as the legacy app's original full-page background. |
+| INV-OLD-166 | INV-NEW-044/112/142/149; SRC-OLD-079/080 | LEGACY-ONLY POC; NO APPROVED CURRENT IMPLEMENTATION EQUIVALENT | The vector/searchable PDF exporter is a branch-only candidate with authored test source, no PR/merge and no exact-head CI acceptance. Current independent PDF & Print requirements and PDF Import research are adjacent but not equivalent. Keep the PoC as comparative evidence only; do not promote Syncfusion usage, embedded JSON or font behavior to current architecture. |
+| INV-OLD-167 | INV-NEW-098/112/132/147/148; SRC-OLD-068/081/083/087/092–094 | SUPERSEDED / UNMERGED ALTERNATIVES | Programmatic/vector A4 branches do not supersede the owner-protected template and independent PDF renderer. Preserve any measured detail only after independent verification against the controlling source artwork. No branch/PR authorizes a template redesign, purple styling or RepaintBoundary PDF capture. |
+
+### C. Inventory-number namespace correction — INV-OLD-068 / INV-OLD-069
+
+The earlier gap scan treated the absence of `INV-OLD-068` and `INV-OLD-069` as a possible missing-record warning. Source inspection now resolves the apparent ambiguity:
+
+- The identifiers `SRC-OLD-068` and `SRC-OLD-069` are valid **source-reference IDs**, not inventory IDs. They refer respectively to the unmerged programmatic A4 template branch document and the dynamic side-panel audit document.
+- Those source references are explicitly recorded in the batch-26 source table and mapped to existing INV-OLD-128/129/133 and INV-OLD-167.
+- No canonical inventory items numbered INV-OLD-068 or INV-OLD-069 are defined in the current register. This is an unused numbering gap, not evidence of an omitted decision or feature. Do not create placeholder or invented records to fill it.
+- The actual legacy inventory item sequence is INV-OLD-001…067 followed by INV-OLD-070…167; all defined items in that sequence have an explicit legacy-to-current disposition in batches 12–15 and 27.
+
+### D. Duplicate and approval-state controls
+
+1. **No new canonical feature IDs created:** this batch adds reverse-provenance links and dispositions only. It does not duplicate current product capabilities.
+2. **Current policy versus legacy lineage:** INV-NEW-136…145 include later owner-approved design/failure policies. Their older lineage does not make the detailed current policy historically approved; current owner approval dates and evidence boundaries remain controlling.
+3. **Candidate/research-only records:** INV-NEW-142 and INV-OLD-166 remain proposals/PoCs, not approved capabilities or technology choices.
+4. **Open scope conflict:** INV-NEW-152 remains unresolved; three-page legacy measurements do not become a product-wide cap.
+5. **Provenance is not equivalence:** INV-OLD-165 and INV-OLD-167 are not the same template implementation. INV-OLD-166 is not the same thing as PDF Import.
+6. **No level allocation:** this batch completes reverse-provenance for current IDs 134…152 and explicit mapping for old IDs 165…167. It does not allocate any item to L1/L2/L3.
+
+### E. Progress after batch 27
+
+- Legacy-to-current coverage: every defined INV-OLD item from 001…067 and 070…167 now has an explicit disposition; the unused 068/069 sequence gap is explained by the separate SRC-OLD namespace.
+- Current-to-legacy coverage: INV-NEW-001…152 now has a reverse-provenance disposition, including explicit new-policy/research records with no direct legacy equivalent.
+- Status distinctions preserved: full match, partial/refinement, gap/no direct equivalent, conflict/open scope, duplicate provenance, historical proposal, superseded branch alternative, and candidate-only evidence remain distinct.
+- Remaining final checks: rerun a machine-assisted ID/semantic duplicate scan, verify source-reference completeness against the branch/source census, and refresh current PR/Issue/CI evidence before declaring the inventory fully reconciled.
+
+**R1 progress: 99% — IN PROGRESS.**  
+`███████████████████░` 99%
+
+**R2 progress: 98% — IN PROGRESS.**  
+`███████████████████░` 98%
+
+**R0 progress: 82% — IN PROGRESS.**  
+`████████████████░░░░` 82%
+
+**Overall inventory progress: 80% — IN PROGRESS.**  
+`████████████████░░░░` 80%
+
+Progress measures source coverage and reconciliation only; it does not represent implementation completion, technical closure, level completion, Phase 2 closure or Issue #22 handset acceptance.
