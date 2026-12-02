@@ -2013,3 +2013,84 @@ Progress measures source coverage and reconciliation only; it does not represent
 `██████████████░░░░░░░` 70%
 
 Progress measures source coverage and reconciliation only; it does not represent implementation completion, technical closure, level completion, Phase 2 closure or Issue #22 handset acceptance.
+
+
+## 13.32 R1/R2 — Reverse crosswalk of current records INV-NEW-001…045 to legacy provenance, batch 16 (2026-12-02)
+
+### Reverse crosswalk: INV-NEW-001…045
+
+| Current ID | Legacy provenance / disposition | Reverse-match result |
+|---|---|---|
+| INV-NEW-001 | INV-OLD-077/079/091/094 | PARTIAL lineage: seven-engine ownership and no-eighth-engine decisions pre-existed; Method D is a newer owner-approved engineering methodology with no exact legacy equivalent. Formal cross-document ratification remains open. |
+| INV-NEW-002 | INV-OLD-078 | MATCH: shared systems as first-class architectural owners refine the old platform-foundations requirement. |
+| INV-NEW-003 | INV-OLD-082/115 | PARTIAL: the separation of Phase 2 architectural review and Phase 3 legacy parity is present; the explicit third taxonomy is a newer governance clarification. |
+| INV-NEW-004 | INV-OLD-082/091/115 | MATCH: phase placement and maturity level are independent; current four-phase structure refines the old phase boundary. |
+| INV-NEW-005 | INV-OLD-077/078/094 | NEW DETAIL: twelve owner domains and 36 stable allocation records are an audit/planning artifact, not an old product feature or technical closure. |
+| INV-NEW-006 | INV-OLD-004…007/077/078/094 | PARTIAL: unified model, identity, relationships and ownership are older concerns; the explicit separation of mutation, admission, persistence, pagination and output authority is a newer architecture decision. |
+| INV-NEW-007 | INV-OLD-043/051/074/075/132/153 | NEW DETAIL: the old sources mention backup/restore and migration, but do not establish Backup/Restore as a cross-system workflow with split ownership rather than a separate system. |
+| INV-NEW-008 | INV-OLD-020/127 | NEW OWNER POLICY: old Undo/Redo and Issue #22 do not specify the independent durable Request Result Delivery and History Publication obligations approved in Bundle B. |
+| INV-NEW-009 | INV-OLD-020 | NEW OWNER POLICY: the old central Undo/Redo requirement does not define per-live-session in-memory history or restart reconciliation/fresh-session behavior. |
+| INV-NEW-010 | INV-OLD-043/064/065/132 | GAP IN LEGACY PROVENANCE: whole-document retention/purge policy is a new unresolved owner decision, not equivalent to asset trash or legacy data migration. |
+| INV-NEW-011 | INV-OLD-040/073/087/102/141 | MATCH/REFINEMENT: pagination/page flow is cross-engine derived behavior, not an eighth engine or canonical page-geometry owner. |
+| INV-NEW-012 | INV-OLD-016/018/033/059/102/110/112/152/153 | MATCH/REFINEMENT: output fidelity and preservation are legacy requirements; stable Core-accepted snapshot, resource/projection matching and independent output renderer are newer precise contracts. |
+| INV-NEW-013 | INV-OLD-045/048/066/079 | PARTIAL: extensibility and service isolation are older directions; the explicit Future Expansion Without Core Rebuild standard is a new governing architecture constraint. |
+| INV-NEW-014 | INV-OLD-098/106/107/108/151 | PARTIAL: geometry correctness and 3D/arc/tolerance open points have legacy lineage; complete dynamic 2D educational geometry and architecture-only pre-launch 3D are owner-approved scope refinements. |
+| INV-NEW-015 | INV-OLD-031/032/093/099/155/156 | PARTIAL / SUPERSESSION: math/chemistry content and WebView restrictions have legacy lineage; E5 C1–C4/F1–F4, Grades 1–9 and advisory validation are a newer redesign that supersedes conflicting historical C1–C6/JSME scope. |
+| INV-NEW-016 | INV-OLD-105/113/156 | NEW DETAIL: non-destructive, explainable, advisory chemistry validation is a specific owner-approved E5 behavior not explicitly present in the legacy list. |
+| INV-NEW-017 | INV-OLD-032/093/099 | NEW DETAIL: automatic balancing with coefficients-only changes and separate balance-check is a specific release-one E5 operation; legacy equation support does not imply it. |
+| INV-NEW-018 | INV-OLD-072/081/083/150/151 | PARTIAL: legacy question authoring/bank and Assessment Design proposal are related; four equal entry paths and an open-ended data-driven library are newer owner-approved E7 scope. |
+| INV-NEW-019 | INV-OLD-005/006/038/072/085/101/108/137 | MATCH/REFINEMENT: structured question/part aggregates and ordered mixed content refine the old generic entity and preservation requirements. |
+| INV-NEW-020 | INV-OLD-009/051/087/127/146/147 | MATCH/REFINEMENT: mark entry and totals are legacy requirements; optional integer-only marks at question/part/section/exam levels are a newer explicit canonical rule. |
+| INV-NEW-021 | INV-OLD-006/039/085/101/146 | MATCH/REFINEMENT: numbering is a presentation projection, distinct from persistent identity. |
+| INV-NEW-022 | INV-OLD-056/074/075/138/140 | PARTIAL: import-by-copy and user-managed assets have legacy lineage; the hybrid Android/media storage model and AssetId-not-path rule are newer owner-confirmed details. |
+| INV-NEW-023 | INV-OLD-070/136/140/163 | NEW DETAIL: 30-day editable-project retention and restore/permanent-delete lifecycle are not established by legacy CRUD/delete-with-confirmation behavior. |
+| INV-NEW-024 | INV-OLD-070/139/163 | PARTIAL: create/editable project metadata has legacy lineage; Test versus Exam, grade-filtered subjects and structured period metadata are newer owner-confirmed requirements. |
+| INV-NEW-025 | INV-OLD-016/070/075/152 | MATCH/REFINEMENT: project and PDF are distinct artifacts; legacy embedded-project-in-PDF behavior is recorded as baseline evidence, not the target lifecycle. |
+| INV-NEW-026 | INV-OLD-045/048/066/079 | PARTIAL: future extensibility and service separation have lineage; no fixed engine maximum and AI as post-Release-1 candidate are new owner-approved clarifications. |
+| INV-NEW-027 | INV-OLD-032/081/150/151 | PARTIAL: broad Yemeni curriculum scope appears in legacy requirements; one shared multi-track data foundation with track/edition/year metadata is a newer owner-approved architecture direction. |
+| INV-NEW-028 | INV-OLD-045/048/066/079/081 | NEW DETAIL: 15-domain future school-platform expansion is a forward compatibility constraint, not a legacy approved implementation scope. |
+| INV-NEW-029 | INV-OLD-078/082/091/094/102/153/154 | MATCH/REFINEMENT: audit closure of five shared systems is a later planning result. It does not supersede technical readiness or implementation evidence. |
+| INV-NEW-030 | INV-OLD-077/082/091/094/154/155 | NEW STATUS RECONCILIATION: current READY/CLOSED specification states are later audit results, not legacy requirements and not production acceptance. |
+| INV-NEW-031 | INV-OLD-082/091/094/154 | NEW AUDIT OUTPUT: R0–R7 documentation-only cross-boundary audit completion has no direct legacy feature equivalent. |
+| INV-NEW-032 | INV-OLD-066/077/079/094 | PARTIAL: future extensibility and contracts are legacy themes; the Future Compatibility Matrix is a newer planning artifact with detail still open. |
+| INV-NEW-033 | INV-OLD-004/005/006/077/094 | MATCH/REFINEMENT: unified document model and stable relationships are legacy lineage; Core's sole logical canonical envelope and final admission authority are newer precise ownership decisions. |
+| INV-NEW-034 | INV-OLD-004/006/008/043/094 | NEW DETAIL: immutable exact candidate, canonical fingerprint and expected base revision admission receipt are not specified by the legacy inventory. |
+| INV-NEW-035 | INV-OLD-005/006/036/038/039/085/101 | MATCH/REFINEMENT: semantic identity/order ownership and the rule that fragments/visible numbering are not identity refine legacy stable IDs and reorder preservation. |
+| INV-NEW-036 | INV-OLD-008/043/064/075/132/153 | MATCH/REFINEMENT: schema compatibility and non-destructive migration are legacy requirements; separated version domains and owner-specific deterministic migration are newer contracts. |
+| INV-NEW-037 | INV-OLD-005/007/031/032/101/105 | PARTIAL: typed domain ownership is a newer formalization of legacy entities/styles/math and preservation. Exact schemas and validators remain open. |
+| INV-NEW-038 | INV-OLD-004/005/017/018/094 | NEW DETAIL: explicit exclusions from Core lifecycle (transaction coordinator, asset manager, dispatcher, output owner) are newer boundary decisions. |
+| INV-NEW-039 | INV-OLD-082/091/094/154 | NEW STATUS: Core L1/L2/L3 maturity assessment and C-L2-A…E scope boundaries are audit outcomes, not old feature requirements or technical closure. |
+| INV-NEW-040 | INV-OLD-020/077/078/094/105/113 | PARTIAL: central Undo/Redo is legacy lineage; CH planning closure, Phase Hold behind Core and separate authorization are newer governance/status decisions. |
+| INV-NEW-041 | INV-OLD-020/038/041/043/060 | PARTIAL: legacy Undo/Redo and preservation imply reversible operations; engine-owned exact inverse/replay semantics and stable accepted outcomes are newer contracts. |
+| INV-NEW-042 | INV-OLD-008/043/064/065/075/132/153 | MATCH/REFINEMENT: data integrity/recovery and migration are legacy obligations; the explicit audit-closed but production-conformance-not-established status is new evidence qualification. |
+| INV-NEW-043 | INV-OLD-040/073/087/102/110/141 | MATCH/REFINEMENT: multi-page behavior is legacy; the explicit current whole-question-only reflow limitation and partial maturity status are current production findings. |
+| INV-NEW-044 | INV-OLD-016/018/033/059/102/110/112/152/153 | MATCH/REFINEMENT: PDF fidelity/preservation are legacy requirements; current raster-capture gap and not-ready status are later source-audit evidence. |
+| INV-NEW-045 | INV-OLD-042/044/076/113/143/154/161 | MATCH — evidence/status discipline: legacy test/parity rules support the current prohibition on equating audit closure with production acceptance. |
+
+### Batch 16 reconciliation findings
+
+1. **New-only policy/architecture detail is legitimate:** Bundle B delivery/history policy, Core admission receipt, explicit Core exclusions, retention/purge unresolved state and the 12-domain/36-allocation audit output have no exact legacy feature equivalent. They must remain because they were later owner-approved or are current audit findings, not be forced into old requirement wording.
+2. **Partial lineage is not duplication:** many current decisions refine older requirements (stable identity, marks, output, migration, geometry and parity). Keep one current canonical decision while preserving all older source provenance.
+3. **No legacy requirement was found that authorizes the new-only technical details by itself.** Their authority is the newer owner-approved current register and source documents.
+4. **No L1/L2/L3 allocation is performed here.** This is reverse provenance matching only.
+
+### Progress after batch 16
+
+- Completed reverse provenance matching for INV-NEW-001…045.
+- Separated legacy lineage from new owner policy, audit outputs and newly formalized contracts.
+- Identified the need to keep whole-document retention/purge, Bundle B, admission receipt and Core lifecycle exclusions as distinct current-only records.
+- Remaining reverse crosswalk: INV-NEW-046…133, then adversarial duplicate/supersession/omission/provenance review.
+
+**R1 progress: 98% — IN PROGRESS.**  
+`███████████████████░` 98%
+
+**R2 progress: 97% — IN PROGRESS.**  
+`███████████████████░` 97%
+
+**R0 progress: 70% — IN PROGRESS.**  
+`██████████████░░░░░░` 70%
+
+**Overall inventory progress: 70% — IN PROGRESS.**  
+`██████████████░░░░░░░` 70%
+
+Progress measures source coverage and reconciliation only; it does not represent implementation completion, technical closure, level completion, Phase 2 closure or Issue #22 handset acceptance.
