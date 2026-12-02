@@ -3,7 +3,7 @@
 > **Document class:** Independent functional-audit and engineering-readiness register  
 > **Repository:** `mmnmmn3232-stack/exam-editor-pro-build`  
 > **Branch:** `phase-2-engine-map`  
-> **Status:** Document Core audit-definition record consolidated; the other four shared-system audits remain in progress and evidence-unverified  
+> **Status:** Consolidated disposition: 3 of 5 shared-system audit tracks are closed at their declared audit/planning scope (Document Core audit-definition baseline; Command & History functional audit; Persistence functional audit); Page Flow and PDF & Print have not yet been opened.  
 > **Created:** 2026-12-01  
 > **Scope:** Document Core, Command & History, Persistence, Page Flow, and PDF & Print  
 > **Relationship to other records:** This register is independent of the seven-engine register. It incorporates a bounded copy of the completed-for-execution-planning Document Core audit-definition matrix while preserving the detailed Document Core companion records as authoritative evidence sources.
@@ -29,19 +29,25 @@ A completed audit is a readiness decision. It is not a claim that the implementa
 
 ## 2. Audited scope and explicit exclusions
 
-The five systems in this register are shared architectural systems, not additional engines. Document Core is included as a completed audit-definition baseline; the remaining four systems are the active audit targets.
+The five systems in this register are shared architectural systems, not additional engines. Current disposition: Document Core's bounded audit-definition work is complete for execution planning; Command & History and Persistence functional audits are closed for Phase 2 audit/planning purposes; Page Flow and PDF & Print are not yet opened. This is not a claim that any of the three closed tracks is technically implemented or production-verified.
 
 | System ID | System | Primary audit concern |
 |---|---|---|
 | DC-00 | Document Core | Completed audit-definition baseline for execution planning; technical implementation and L1/L2/L3 evidence gates remain open (see §16) |
-| CS-01 | Command & History | Command semantics, state transitions, undo/redo, ordering, reversibility, and history boundaries |
-| CS-02 | Persistence | Durable document state, serialization, save/load, identity, versioning, recovery, and integrity |
-| CS-03 | Page Flow | Page structure and ordering, flow/layout coordination, page boundaries, overflow, and page-level invariants |
-| CS-04 | PDF & Print | Output contract, document-to-output mapping, PDF generation, print handoff, fidelity, and output validation |
+| CS-01 | Command & History | **Functional audit CLOSED (2026-12-02, G6 Round 17); implementation PHASE HOLD.** Command semantics, state transitions, undo/redo, ordering, reversibility, and history boundaries |
+| CS-02 | Persistence | **Functional audit CLOSED for audit purposes only (2026-12-02, G6 Round 3); production conformance NOT ESTABLISHED.** Durable document state, serialization, save/load, identity, versioning, recovery, and integrity |
+| CS-03 | Page Flow | **NOT OPENED.** Page structure and ordering, flow/layout coordination, page boundaries, overflow, and page-level invariants |
+| CS-04 | PDF & Print | **NOT OPENED.** Output contract, document-to-output mapping, PDF generation, print handoff, fidelity, and output validation |
 
 ### 2.1 Boundary with completed audits
 
-The seven-engine audit remains recorded in the comprehensive register. Document Core's audit-definition work reached **AUDIT SUFFICIENT FOR EXECUTION PLANNING — STOP EXPANDING** and its final implementation-definition matrix is copied into §16 below. This consolidation does not claim Document Core technical closure: its L1/L2 status remains NOT MET, L3 remains NOT ASSESSABLE AS APPROVED SCOPE, and its implementation/evidence gates remain open.
+The seven-engine audit remains recorded in the comprehensive register. Three shared-system tracks have reached their declared audit/planning stopping points:
+
+- **Document Core:** bounded audit-definition work reached **AUDIT SUFFICIENT FOR EXECUTION PLANNING — STOP EXPANDING**; its implementation-definition matrix is copied into §16. This is not technical closure: L1/L2 remain NOT MET, L3 remains NOT ASSESSABLE AS APPROVED SCOPE, and technical/evidence gates remain open.
+- **Command & History:** Phase 2 functional audit formally CLOSED at G6 Round 17 (2026-12-02); 9/9 closure conditions and 16/16 audit sub-gates are complete at audit/planning level. Implementation remains PHASE HOLD; IG-01…IG-08 remain mandatory and open.
+- **Persistence:** functional audit CLOSED for audit purposes only at G6 Round 3 (2026-12-02); nine formal closure criteria passed within the declared evidence boundary. Production conformance and executed acceptance evidence remain NOT ESTABLISHED.
+
+**Not yet opened:** Page Flow and PDF & Print. They are the two remaining shared-system audit tracks. No inference of technical completion, implementation authorization, or production acceptance may be drawn from these audit dispositions.
 
 For each shared system:
 
@@ -201,7 +207,7 @@ Priority definitions:
 
 ## 6. Shared-system audit registers
 
-The initial requirements below are investigation prompts, not assertions that the feature exists or is missing. All statuses remain **Unverified** until evidence is recorded.
+The requirement tables retain their implementation/evidence status vocabulary. For the two audit-closed systems (CS-01 and CS-02), an individual row marked **Unverified** means production implementation or runtime evidence was not established; it does **not** reopen the completed audit/planning disposition. Page Flow and PDF & Print remain unopened, and their initial rows are prompts rather than findings.
 
 ### 6.1 CS-01 — Command & History
 
@@ -209,7 +215,11 @@ The initial requirements below are investigation prompts, not assertions that th
 
 **Explicit boundary questions:** Which component is authoritative for document state? Are commands the only permitted mutation path or do controlled exceptions exist? What is a history entry? What constitutes one undoable user action? Which operations are reversible, non-reversible, grouped, or excluded?
 
-**Controlled audit execution plan (live working record):** [PHASE-2_COMMAND_HISTORY_AUDIT_EXECUTION_PLAN.md](PHASE-2_COMMAND_HISTORY_AUDIT_EXECUTION_PLAN.md) is the mandatory, continuously maintained execution record for every Command & History audit round. Update it at the end of **each round** with the current gate, bounded question, inspected revision and scope, evidence IDs, affected requirement statuses, decisions, blockers, unknowns, next action, and exact exit condition. The plan defines G0–G6, requirement-to-gate mapping, evidence/session controls, escalation rules, and the nine-condition closure review. The controlling register must also be updated in the same round whenever a requirement status, decision, blocker, dependency, or closure disposition changes; keep the two records consistent. The plan does not authorize implementation and preserves the Document Core technical hold.
+**Merged audit disposition (authoritative):** **CLOSED — PHASE 2 FUNCTIONAL AUDIT**, formally announced in G6 Round 17 (2026-12-02), following the substantive corrected adjudication in Round 16. All 9/9 G6 closure conditions passed at audit/planning level; all 16/16 sub-gates reached audit disposition; 0/16 are claimed implemented or runtime-verified. The detailed [Command & History Audit Execution Plan](PHASE-2_COMMAND_HISTORY_AUDIT_EXECUTION_PLAN.md) is retained as the supporting evidence/history record, not as a live open audit track.
+
+**Implementation boundary:** IG-01…IG-08 remain mandatory, OPEN and non-bypassable. Document Core remains independently OPEN (L1/L2 NOT MET); Command & History implementation remains PHASE HOLD pending prerequisite Core technical closure and separate explicit owner authorization. No API/schema/contract freeze, migration, code, tests, CI, build, APK, device, PDF or print work is authorized by this closure.
+
+**Requirement-table interpretation:** the row-level Unverified labels below are not rewritten as implementation PASS. They describe implementation/evidence status and do not negate the closed audit/planning disposition.
 
 | ID | Level | Requirement to investigate | Acceptance evidence required | Status |
 |---|---|---|---|---|
@@ -252,6 +262,12 @@ Current source findings:
 **Implementation hold:** Document Core technical status remains OPEN; Command & History remains PHASE HOLD. No production implementation/refactoring, schema-v1 change, migration, template change, or API freeze is authorized.
 
 ### 6.2 CS-02 — Persistence
+
+**Audit disposition:** **CLOSED FOR AUDIT PURPOSES ONLY — G6 Round 3 (2026-12-02).** The nine formal closure criteria passed within the declared audit/evidence boundary. Production conformance is **NOT ESTABLISHED**; executed acceptance evidence was not provided/run under the recorded authorization. The detailed [Persistence Audit Execution Plan](PHASE-2_PERSISTENCE_AUDIT_EXECUTION_PLAN.md) is retained as the supporting evidence/history record, not as an open audit track.
+
+**Outstanding carry-forward:** production integration and implementation gaps remain open. Whole-document retention/purge policy remains **UNDEFINED — Project Owner decision required** before document-level retention/purge behavior is designed or implemented. The E6 asset-trash policy must not be generalized to whole documents. This audit closure does not close Document Core, authorize implementation/schema/migration/tests/CI/build/device/PDF/print work, or claim production acceptance.
+
+**Requirement-table interpretation:** the row-level Unverified labels below do not reopen the audit; they preserve the distinction between audit closure and implementation/runtime evidence.
 
 **Responsibility to establish:** define durable storage and retrieval of the authoritative document state, including serialization boundaries, identity, compatibility, save/load semantics, integrity, and recovery. Do not silently assume Persistence owns domain validation or presentation layout.
 
@@ -457,11 +473,12 @@ This stopping rule means **sufficient audit coverage for reliable engineering pl
 
 ## 13. Overall Phase 2 readiness decision
 
-The four active shared-system audits are not, by themselves, the whole Phase 2 closure decision. The overall Phase 2 inventory must consider:
+The shared-system audit set now has three completed audit/planning dispositions and two not-yet-opened tracks. This is not, by itself, the whole Phase 2 closure decision. The overall Phase 2 inventory must consider:
 
 - the completed seven-engine audit and its authoritative record;
 - the Document Core audit-definition baseline consolidated in §16, together with its still-open technical and evidence gates;
-- the four active shared-system audits in this document;
+- the closed Command & History and Persistence audit records, including their open implementation carry-forwards;
+- the two not-yet-opened shared-system audits: Page Flow and PDF & Print;
 - cross-boundary contracts and dependencies among those domains;
 - required technical feasibility assessments and evidence;
 - explicit owner decisions and deferred items.
@@ -472,7 +489,7 @@ Do not claim Phase 2 closure solely because this document is closed. Do not clai
 
 ## 14. Work sequence
 
-1. Treat the copied Document Core matrix in §16 as the baseline; do not reopen its bounded discovery work absent a material contradiction. Inspect repository contracts and implementation paths for Command & History, Persistence, Page Flow, and PDF & Print.
+1. Treat the copied Document Core matrix in §16 as the baseline; do not reopen its bounded discovery work absent a material contradiction. Treat Command & History and Persistence as audit-closed, preserving their implementation carry-forwards without reopening their audits. The remaining unopened audit tracks are Page Flow and PDF & Print.
 2. Establish scope and ownership for each system before filling detailed requirement statuses.
 3. Reuse the copied Document Core implementation-definition matrix and linked companion records; do not reopen or silently reinterpret its approved ownership boundaries.
 4. Build the cross-system data-flow and dependency map from evidence.
@@ -498,9 +515,19 @@ Any change to a requirement, contract reference, status, dependency, or closure 
 
 ## Current audit conclusion
 
-This document is the consolidated audit register for the **five shared architectural systems**. Document Core is carried forward as an audit-definition baseline sufficient for execution planning; Command & History, Persistence, Page Flow, and PDF & Print remain the four active audit tracks. No claim is made that Document Core has met L1/L2 or that any active system has passed L1, L2, or L3.
+This document is the consolidated audit register for the **five shared architectural systems**. Its current disposition is **3 audit/planning tracks closed, 2 tracks not yet opened**:
 
-The seven engines remain in the comprehensive register. The next valid action is evidence-based inspection of the four active shared systems, using the copied Document Core matrix and its companion records as the authoritative Core boundary and dependency baseline.
+| System | Audit disposition | Technical / implementation status |
+|---|---|---|
+| Document Core | Bounded audit-definition complete; sufficient for execution planning | OPEN technically; L1/L2 NOT MET; L3 not assessable as approved scope |
+| Command & History | Functional audit CLOSED — G6 Round 17, 2026-12-02 | Implementation PHASE HOLD; IG-01…IG-08 OPEN; 0/16 sub-gates claimed implemented/runtime-verified |
+| Persistence | Functional audit CLOSED for audit purposes — G6 Round 3, 2026-12-02 | Production conformance NOT ESTABLISHED; executed acceptance evidence not provided/run |
+| Page Flow | NOT OPENED | No audit disposition or implementation claim |
+| PDF & Print | NOT OPENED | No audit disposition or implementation claim |
+
+The seven engines remain recorded in the comprehensive register. The next audit tracks to open, when separately authorized, are **Page Flow and PDF & Print**. Command & History and Persistence execution plans are incorporated here by their controlling dispositions, carry-forward obligations, and direct supporting references; their detailed histories remain available in the linked plans. Document Core's copied matrix and companion records remain the authoritative Core boundary and dependency baseline.
+
+This 3/2 count is an audit-status classification only. It does not claim that Document Core, Command & History, or Persistence is implemented or production-verified, and it does not authorize implementation or a new audit phase.
 
 **No production implementation, schema-v1 change, migration, template change, or production approval is authorized by this audit register.**
 
@@ -2415,3 +2442,66 @@ These are execution requirements only; this entry does not authorize implementat
 **Boundary preserved:** Document Core remains independently OPEN (L1/L2 NOT MET). Command & History implementation remains PHASE HOLD pending prerequisite Core technical closure and separate explicit authorization. No API/schema/contract freeze, migration, code, tests, CI, build, APK, device, PDF or print work is authorized. Phase 2.5 and Phase 3 remain unauthorized.
 
 Round 16 contains the substantive gate-by-gate re-adjudication and implementation carry-forward criteria. Round 17 records the formal announcement only. Historical Round 3–15 production-conformance findings remain intact and are superseded only as to whether the Phase 2 functional audit itself is closed.
+
+
+---
+
+## 19. Consolidated Command & History and Persistence audit dispositions
+
+This section incorporates the controlling closure outcomes from the two detailed execution plans into the shared-systems register. The execution plans remain preserved as detailed evidence/history records; this section is the concise cross-system status source for the five-system register.
+
+### 19.1 CS-01 — Command & History (G6 Round 17)
+
+**Disposition:** CLOSED — PHASE 2 FUNCTIONAL AUDIT (2026-12-02).
+
+- G6 closure conditions: **9/9 PASS** at audit/planning level.
+- Sub-gates: **16/16 audit-disposition complete**.
+- Implementation/runtime-verified sub-gates claimed: **0/16**.
+- Mandatory implementation gates **IG-01…IG-08 remain OPEN and non-bypassable**:
+  - IG-01: exact Core/Persistence candidate-receipt binding, revision/CAS, commit linearization and authoritative Operation-ID reconciliation.
+  - IG-02: durable independent Request Result and History delivery obligations, stable Delivery IDs, receiver deduplication/effect-before-ack, sender acknowledgement and contiguous cursor.
+  - IG-03: restart reconciliation, no duplicate commit/effect, no blind retry, live-session barrier and new empty History session.
+  - IG-04: E6 verified staging, AssetId/reference integrity, cross-store commit/finalization, compensation/recovery, retention and safe purge.
+  - IG-05: E1–E7 engine-owned inverse/replay/recompute contributions and stable semantic identity/relationships.
+  - IG-06: compound all-or-nothing candidate admission and cursor advancement only after durable contiguous acknowledgement.
+  - IG-07: deterministic automated acceptance, fault injection, restart/resource tests and producer no-bypass proof.
+  - IG-08: cross-owner reconciliation of concrete Core/Persistence/E6/engine interfaces before API/schema/storage freeze or implementation merge.
+
+**Authority boundary:** Document Core remains the sole final candidate-admission authority. Command & History owns operation orchestration and history semantics; Persistence owns durable commit/revision and storage recovery; E6 owns asset lifecycle; engines retain their domain semantics. Command & History implementation remains PHASE HOLD pending prerequisite Document Core technical closure and separate explicit project-owner authorization.
+
+**Supporting record:** [PHASE-2_COMMAND_HISTORY_AUDIT_EXECUTION_PLAN.md](PHASE-2_COMMAND_HISTORY_AUDIT_EXECUTION_PLAN.md), especially G6 Rounds 16–17. Round 16 is the substantive gate-by-gate adjudication; Round 17 records the formal announcement.
+
+### 19.2 CS-02 — Persistence (G6 Round 3)
+
+**Disposition:** CLOSED FOR AUDIT PURPOSES ONLY (2026-12-02).
+
+- Formal G6 criteria: **9/9 PASS** within the declared evidence boundaries.
+- G0–G5 retain their recorded scope-limited dispositions.
+- Production conformance: **NOT ESTABLISHED**.
+- Executed acceptance evidence: **NOT PROVIDED / NOT RUN** under the recorded authorization.
+- The audit found no unassessed or ownerless critical gap within its declared boundary; remaining implementation/integration gaps are carried forward rather than treated as successful implementation.
+- Whole-document retention/purge policy remains **UNDEFINED — Project Owner decision required** before designing or implementing document-level retention/purge behavior. E6's asset-trash policy applies only to E6-managed assets and must not be generalized to whole documents.
+
+**Authority boundary:** Document Core decides candidate admission; Persistence verifies and durably stores the exact admitted candidate and owns storage integrity, revision/CAS, transactions and persistence recovery. Persistence does not take over semantic validation, command/history semantics, Page Flow, or PDF/Print responsibilities.
+
+**Supporting record:** [PHASE-2_PERSISTENCE_AUDIT_EXECUTION_PLAN.md](PHASE-2_PERSISTENCE_AUDIT_EXECUTION_PLAN.md), especially §36 and G6 formal closure.
+
+### 19.3 Remaining shared-system audit queue
+
+| System | Current audit state | Next permitted audit action |
+|---|---|---|
+| Document Core | Audit-definition baseline complete for execution planning; technical status OPEN | Preserve the bounded baseline; technical closure remains a separate prerequisite and requires its own evidence/owner decision |
+| Command & History | Functional audit CLOSED | Do not reopen absent material contradictory evidence; carry IG-01…IG-08 into a separately authorized implementation stage |
+| Persistence | Functional audit CLOSED | Do not reopen absent material contradictory evidence; carry open production gaps and the Project Owner retention/purge decision forward |
+| Page Flow | NOT OPENED | Open a bounded functional audit only when separately authorized |
+| PDF & Print | NOT OPENED | Open a bounded functional audit only when separately authorized |
+
+**Count:** 3/5 audit/planning tracks closed at their declared scope; 2/5 not yet opened. This count does not equate audit closure with technical closure, L1/L2/L3 completion, implementation, runtime verification, or production acceptance.
+
+---
+
+## 20. Change-control update — consolidation of closed audit records
+
+| Date | Change | Evidence / source | Resulting status |
+|---|---|---|---|
+| 2026-12-02 | Merged the controlling Command & History G6 Round 17 disposition and Persistence G6 Round 3 disposition into this shared-systems register; corrected the top-level system status, work sequence, and current audit conclusion; preserved row-level implementation evidence as distinct from audit closure | `PHASE-2_COMMAND_HISTORY_AUDIT_EXECUTION_PLAN.md` G6 Rounds 16–17; `PHASE-2_PERSISTENCE_AUDIT_EXECUTION_PLAN.md` §36; branch `phase-2-engine-map` | 3/5 audit/planning tracks closed at declared scope; Page Flow and PDF & Print not opened; no implementation authorization or production-conformance claim |
