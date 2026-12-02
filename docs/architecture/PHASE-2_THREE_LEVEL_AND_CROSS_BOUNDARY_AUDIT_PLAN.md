@@ -30,9 +30,9 @@ The plan's mandatory entry condition is completion of the bounded audits for Pag
 | Round | Scope | Status | Result / carry-forward |
 |---|---|---|---|
 | R0 | Entry gate, source baseline, scope and method setup | COMPLETE | Entry gate passed. Detailed cross-level and cross-boundary inspection has not yet been adjudicated. |
-| R1 | Source inventory and traceability baseline across all 12 architectural owners | COMPLETE | 12/12 owner domains located in the controlling register; specialist source set inventoried; one referenced E6 contract path unresolved and carried as a traceability gap. |
+| R1 | Source inventory and traceability baseline across all 12 architectural owners | COMPLETE | 12/12 owner domains located; E6's standalone filename discrepancy was reconciled to the controlling owner-approved decision in Engine Map Research §46. |
 | R2 | Vertical L1/L2/L3 placement audit | COMPLETE — PASS WITH TRACEABILITY RESERVATIONS | Domain-qualified allocation matrix covers all 12 owners; no confirmed misplacement requiring a level move. E7 cross-document Method D ratification remains a project-level carry-forward. |
-| R3 | Horizontal ownership and authority audit | IN PROGRESS | R3A completed the consolidated ownership baseline and identified one confirmed documentation misattribution (E5/E7) plus an unresolved Backup/Restore package-orchestration owner boundary. |
+| R3 | Horizontal ownership and authority audit | IN PROGRESS | R3A–R3C completed; E5/E7 misattribution corrected against approved references; Backup/Restore package-orchestration owner boundary remains unresolved. |
 | R4 | Cross-system / cross-engine edges, dependency direction and cycle audit | NOT STARTED | — |
 | R5 | Gaps, conflicts, omissions, leakage and deferred L3 evidence audit | NOT STARTED | — |
 | R6 | Parallelization, prerequisites and level-transition gates | NOT STARTED | — |
@@ -266,7 +266,7 @@ This document authorizes only the documentation-only audit and planning activity
 
 - Owner domains located in the controlling register: **12/12** (E1–E7 plus five shared systems).
 - Core cross-boundary sources inventoried: **12** listed records above.
-- Explicit traceability issue: **1** E6 accepted-contract path unresolved; carried forward, not silently closed.
+- E6 traceability: standalone filename not found at the cited path, but the controlling owner-approved lifecycle decision is present in Engine Map Research §46; only the standalone path discrepancy remains.
 - R1 completion: **PASS for inventory scope**.
 - R2 entry: begin substantive vertical audit of the actual L1/L2/L3 content for all twelve owner domains, using the controlling register and owner-specific specialist records. Do not limit review to headings; record each material decision/responsibility in the unified matrix.
 
