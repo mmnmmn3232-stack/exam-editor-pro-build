@@ -3623,3 +3623,53 @@ G4 and G5 are now closed at audit/specification level. G6 is opened solely to ap
 **Review boundaries:** reconcile the five-system register and individual system records; preserve each requirement's Present/Partial/Unverified/Verified evidence status without promotion by gate closure; verify owner/dependency/acceptance traceability; confirm unresolved technical work has an assigned later gate/trigger; distinguish audit readiness from product/implementation readiness.
 
 **No technical activity:** no code, API/schema, migration, tests, CI, build, APK, device, PDF or print work is performed or authorized.
+
+
+---
+
+## G6 — Round 1: nine-condition closure review (2026-12-02)
+
+**Gate status: PARTIAL / NOT READY TO CLOSE.** This round applies the nine conditions in the controlling Shared Systems Register §11 to the Command & History audit record. It is an audit-readiness judgment only; it does not change requirement implementation status or authorize technical work.
+
+### 1. Nine-condition review
+
+| # | Closure condition | Result | Evidence and bounded finding |
+|---|---|---|---|
+| 1 | Functional scope | **PASS** | G1 Round 2 route-surface reconciliation and G4 Round 1D disposition CH-L2-01…22 identify evidenced, conditional, excluded and read-only operation families. |
+| 2 | Ownership | **PASS** | G2 Round 2 cross-system ownership reconciliation and G5 Round 3 eight-edge crosswalk preserve Core, Persistence, engines, E6, Page Flow, PDF & Print and Command & History authority boundaries. |
+| 3 | Maturity levels | **PASS** | CS01 L1/L2 requirements and L3 acceptance domains are mapped in §§5–6; G6 planning is separated from Phase 3 execution/device/output evidence. |
+| 4 | Contracts and invariants | **BLOCKED** | The conceptual command lifecycle, history invariants, failure matrix and G5 dependency edges are traceable, but exact Core admission/receipt ↔ Persistence commit/revision/reconciliation contracts, durable history-publication mechanism, E6 compensation protocol and engine inverse/replay declarations remain incomplete. Actual engine delegate declarations remain 0/7. These are material interfaces/invariants, not cosmetic details. |
+| 5 | Acceptance specification | **PASS** | CS01 L1/L2 requirements map to G1/G3/G4/G5 outputs and AC-CH-01…22; L3 has explicit later execution evidence requirements. These are specifications, not executed tests. |
+| 6 | Dependencies | **PASS** | G5 Round 3 maps all eight integration edges, controlling criteria, Bundles A/B/C, owners, critical dependencies and later acceptance evidence. |
+| 7 | Gaps and decisions | **PASS** | Remaining technical gaps are explicitly classified and assigned to Core/Persistence, Command & History, engine owners, E6, Page Flow and PDF & Print, with later contract/implementation/verification triggers. No unresolved project-owner policy decision was identified as preventing G5 closure. |
+| 8 | Evidence quality | **PASS** | Source inspection, approved design/policy, authored acceptance scenarios and unexecuted runtime/device/output verification remain distinct. No requirement is promoted to Present/Verified by G4/G5 closure. |
+| 9 | Owner approval | **PASS** | DEC-CH-G2-01/02 and CH-POL-01…12 have explicit owner approval; G5 Round 3 records settled owner policies and preserves technical obligations without inventing approval for interfaces or implementation. |
+
+### 2. Requirement-level closure implications
+
+- **CS01-L1-001:** architecture boundary is defined; source conformance remains unverified.
+- **CS01-L1-002 and CS01-L1-005:** remain technically blocked at the exact contract/failure-semantics boundary by Core/Persistence and E6 dependencies.
+- **CS01-L1-003:** minimum history identity, order, grouping boundary and per-session association are defined; detailed runtime behavior remains unverified.
+- **CS01-L1-004:** G4 defines approved undo/redo policy and acceptance scenarios, but engine inverse/replay and commit-safe cursor behavior remain unproven.
+- **CS01-L2-001…005:** coverage and workflow policies are specified; cross-system mechanisms and execution evidence remain assigned to their owners and later gates.
+- **CS01-L3-001…002:** Phase 3 execution/measurement requirements only; not a Phase 2 execution obligation.
+
+All CS01 requirement statuses in the controlling register remain **Unverified** unless separately classified there; this review does not upgrade them.
+
+### 3. G6 disposition
+
+**G6 remains PARTIAL / OPEN.** Conditions 1, 2, 3, 5, 6, 7, 8 and 9 pass at the audit-planning level. Condition 4 is BLOCKED because material authoritative integration contracts and engine/E6 declarations are not yet complete or traceable as enforceable owner contracts. The plan's closure rule requires all nine conditions to pass; therefore Command & History functional-audit closure is not declared.
+
+This is not a request to implement the missing mechanisms during Phase 2 audit. The next bounded review is to verify whether the controlling Core, Persistence, E6 and engine-owner records now contain the exact contract references needed to discharge condition 4. If they do not, preserve the blocker and its owner/gate; do not fabricate interface details or relax the closure rule.
+
+### 4. Authorization and next action
+
+- G4: CLOSED — L2 coverage/history workflow specification.
+- G5: CLOSED — cross-system integration map.
+- G6: PARTIAL / OPEN — nine-condition review.
+- Document Core technical status: OPEN; L1/L2 NOT MET.
+- Command & History implementation: PHASE HOLD.
+- No code, schema, API, migration, tests, CI, build, APK, device, PDF or print activity was performed or authorized.
+- No Phase 2.5 or Phase 3 work is initiated.
+
+**Next action:** conduct one bounded contract-reference reconciliation for condition 4 against the current controlling Core/Persistence/E6/engine records, then update this checklist with exact paths/sections and a pass/block decision.
