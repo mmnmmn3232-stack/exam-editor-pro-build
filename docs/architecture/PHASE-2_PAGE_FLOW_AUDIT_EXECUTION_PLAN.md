@@ -349,3 +349,86 @@ L1 remains **PARTIAL**; L2 remains **NOT MET**; L3 remains **NOT ASSESSABLE AS A
 
 
 **Round progress:** Page Flow audit **4/5 rounds = 80%**. Five-system audit count remains **3/5 systems closed = 60%**; Page Flow remains OPEN and PDF & Print has not been opened.
+
+
+## 10. Round 5 — evidence adjudication and final audit disposition (2026-12-02)
+
+### 10.1 Evidence hierarchy applied
+
+The five-round adjudication distinguishes:
+- **Observed production-source behavior:** the inspected editor path measures text questions, moves whole questions between pages, rejects an oversized question, and has a narrow three-page overflow guard. These are bounded positive findings, not general Page Flow capability.
+- **Authored test/serialization evidence:** layout tests describe basic text measurement/wrapping; document fixtures preserve pre-created segment metadata. Tests were not executed, and prepared-fragment round-trip does not prove fragment generation.
+- **Architectural records/approved specifications:** establish intended ownership and target relationships, not production call paths or runtime conformance.
+- **Missing/conditional evidence:** no common typed cross-engine measurement/break protocol, operational fragmentation/continuation, general overflow policy, revision-bound invalidation, integrated reversible reflow/recovery, durable-versus-derived layout policy, or accepted-revision PDF hand-off was demonstrated. PF-E6 remains conditional/provisional.
+
+No test, build, runtime, device, PDF or physical-print validation was performed during this audit.
+
+### 10.2 Five-round closure-condition adjudication
+
+| Audit condition | Disposition | Basis |
+|---|---|---|
+| 1. Scope and system responsibility | PASS — audit definition complete | Page Flow responsibility and exclusions are bounded; no expansion into engine semantics, history, persistence or rendering |
+| 2. Ownership and level separation | PASS — audit definition complete | Core, E1–E7 and shared-system boundaries reconciled; L1/L2/L3 leakage explicitly prevented |
+| 3. Source-backed baseline and evidence grading | PASS — evidence classified, not implementation passed | Positive narrow behavior separated from authored fixtures, design targets and missing production proof |
+| 4. Functional workflows and edge reconciliation | PASS — audit disposition complete | Measurement through output workflows mapped; target/conditional edges and dependency order reconciled |
+| 5. Gaps, blockers and accountable carry-forward | PASS — all material gaps assigned | PF-GAP-01…09 and edge-level unresolved matters retained with owner/gate; no blocker is silently marked resolved |
+| 6. Acceptance and evidence requirements | PASS — future acceptance specified | Required owner/source declarations, revision binding, fragmentation, lifecycle, recovery and output evidence identified |
+| 7. Requirement authority and change control | PASS — authority preserved | REQ-Q-005 remains PROPOSED; no new requirement, contract, API or OER is approved by this audit |
+| 8. L1/L2/L3 verdicts | PASS — verdicts adjudicated | L1 PARTIAL; L2 NOT MET; L3 NOT ASSESSABLE AS APPROVED SCOPE |
+| 9. Scope exclusions and authorization boundary | PASS — no execution implied | No contracts, OER, implementation, tests, builds, runtime/device, PDF/print or phase transition authorized |
+
+**Audit closure result: 9/9 conditions PASS at the bounded audit/planning level.** PASS means that each audit question has an explicit, evidence-qualified disposition and accountable carry-forward; it does not mean that Page Flow behavior or implementation conforms.
+
+### 10.3 Final maturity verdict — technical status remains OPEN
+
+| Level | Final verdict | Reason |
+|---|---|---|
+| L1 | **PARTIAL** | Local question measurement and whole-question placement exist, but canonical Page identity/geometry hand-off, common measurement input boundary, semantic mapping and derived-state/revision boundary are not evidenced as an integrated foundation |
+| L2 | **NOT MET** | General cross-engine measurement, generated fragmentation/continuation, legal break protocol, general overflow, stale-result invalidation, integrated preview/commit/cancel/undo/recovery and output hand-off are not established |
+| L3 | **NOT ASSESSABLE AS APPROVED SCOPE** | No approved quantitative scale/performance, determinism, diagnostics, resource, device or output acceptance thresholds were found |
+
+**Final technical conclusion:** Page Flow is not technically closed or production-ready on the evidence reviewed. The narrow existing question reflow must not be represented as a complete general Page Flow system.
+
+### 10.4 Mandatory carry-forward register — not resolved by audit closure
+
+| Carry-forward ID | Owner(s) | Required before the relevant later gate |
+|---|---|---|
+| PF-CF-01 — canonical Page and geometry boundary | Document Core + E1 + Page Flow (+ PDF & Print for output parity) | Stable Core Page identity/reference representation; E1 frame/origin/axis/units/precision; page boxes/margins/mixed-size mapping |
+| PF-CF-02 — typed measurement and legal-break declarations | E2–E5 + Page Flow | Owner-defined typed measurement/break constraints, common units/normalization, source/constraint revision binding and adapters |
+| PF-CF-03 — asset dimension/availability route | E6 + E7 + Page Flow; E1 if mediation is selected | Explicit owner-confirmed direct or mediated PF-E6 route; intrinsic dimensions/orientation and missing/corrupt behavior; no guessed metadata |
+| PF-CF-04 — semantic fragmentation and continuation | E7 + relevant E2–E5 owners + Core + Page Flow | Legal split classes, fragment-to-stable-semantic-ID mapping, no loss/duplication, continuation labels/order; preserve REQ-Q-005 as PROPOSED unless separately approved |
+| PF-CF-05 — reflow operation lifecycle | Command & History + Page Flow + Core | Candidate/source binding, preview/commit/cancel/undo semantics, proposal failure and rollback boundary, Core admission hand-off |
+| PF-CF-06 — durable versus derived layout | Document Core + Persistence + Page Flow | Decide which page/layout data is canonical/persisted versus recomputed/cache-only; bind retained state/cache to exact source and constraint revisions |
+| PF-CF-07 — output hand-off | Page Flow + Persistence + PDF & Print + E1–E7 | Select exact accepted snapshot/revision; map Page Flow layout to output page boxes and semantic/resource projections; prove viewport independence and output parity |
+| PF-CF-08 — L3 acceptance scope | Page Flow owner + project owner + PDF & Print/device stakeholders | Explicitly approve measurable performance, determinism, memory/resource, diagnostics, device/printer and output-fidelity thresholds before L3 assessment |
+| PF-CF-09 — technical verification package | All named owners by lane | Source call-path evidence; executed deterministic tests; stale/failure/recovery cases; integrated no-loss/no-duplication; exact-revision and PDF/print evidence under a separately authorized verification gate |
+
+**Carry-forward control:** these are identified obligations and acceptance prerequisites, not contracts, implementation tasks, issued OERs or execution authorization. No owner may bypass another owner's declaration or acceptance boundary.
+
+### 10.5 Final edge disposition
+
+- SYS-CORE-PF: target relationship; canonical identity/admission versus derived layout boundary settled conceptually; stable ID and exact hand-off proof remain open.
+- PF-E1: direct target; geometry declaration and common page units remain open.
+- PF-E2…PF-E5: direct target; owner semantics are clear; shared measurement/break adapters and proof remain open.
+- PF-E6: **CONDITIONAL / PROVISIONAL; not approved as a direct edge.**
+- PF-E7: direct target; semantic identity/order versus visual fragmentation boundary clear; legal split/continuation policy open.
+- SYS-CH-PF: orchestration dependency; Command & History owns lifecycle, concrete proposal/rollback integration open.
+- SYS-PERS-PF: durability/revision dependency; durable-versus-derived layout/cache policy open.
+- SYS-PF-OUT: output dependency; Page Flow supplies layout, PDF & Print owns composition/rendering/acceptance.
+
+No unresolved ownership conflict requires reassigning Page Flow's responsibilities. Remaining blockers are specific owner declarations, interfaces and technical evidence, not a reason to reopen broad ownership discovery absent material contradictory evidence.
+
+### 10.6 Formal bounded-audit closure
+
+**OFFICIAL DISPOSITION: CLOSED — PAGE FLOW FUNCTIONAL AUDIT / BOUNDED PHASE 2 AUDIT-PLANNING SCOPE (2026-12-02).**
+
+- Five of five planned audit rounds completed.
+- Audit closure conditions: **9/9 PASS** at audit/planning level.
+- Technical maturity: **L1 PARTIAL / L2 NOT MET / L3 NOT ASSESSABLE AS APPROVED SCOPE**.
+- Production conformance and runtime acceptance: **NOT ESTABLISHED**.
+- PF-E6: **CONDITIONAL / PROVISIONAL**.
+- Mandatory carry-forward items: **PF-CF-01…PF-CF-09 remain OPEN** for their later owner/contract/verification gates.
+- No contracts/API/schema are frozen; no OER is issued; no code, tests, CI, build, APK, runtime/device, PDF/print work or phase transition is authorized.
+- Reopen this bounded audit only for material contradictory source evidence, a project-owner decision changing scope/ownership, or a newly discovered material ownerless requirement. Do not reopen it merely because the carried implementation/verification work remains outstanding.
+
+The next system-level audit queue is PDF & Print, which remains NOT OPENED and requires its own bounded authorization. This closure does not start that audit automatically.
