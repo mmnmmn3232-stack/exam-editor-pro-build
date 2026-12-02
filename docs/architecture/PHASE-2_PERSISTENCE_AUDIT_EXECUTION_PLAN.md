@@ -1938,3 +1938,21 @@ This continuation records the source-authority checks completed in this pass. It
 
 **Change boundary:** Documentation-only source-register continuation. No application code, database, schema, assets, tests, CI, builds, APK workflows, or device operations were changed or executed.
 
+### Round-1 authority inventory — bounded cross-record check (2026-12-02)
+
+This pass checked the remaining directly relevant architecture/audit records and the repository's top-level documentation directories for additional approved Persistence authority. The check is bounded to the current `phase-2-engine-map` records identified below; it is not a claim that every historical conversation or every repository file has been exhaustively reviewed.
+
+| Record | What it establishes for G3 | Authority classification |
+|---|---|---|
+| `DOCUMENT_CORE_IMPLEMENTATION_PRECEDENCE_DECISION.md`, §§3.5, 4–5, 7, 11–12 | Persistence stores accepted state; it does not independently validate or accept mutations. The Core-admission principle is reiterated, while migration/recovery and document/asset consistency remain future definition/evidence work. | Historical sequencing/precedence record plus explicitly approved DC-ADM-001 reference. Use the current DC-ADM-001 and DAC-DC-001 for controlling admission details; do not treat the earlier research findings as new Persistence requirements. |
+| `PHASE-2_FOUR_SHARED_SYSTEMS_FINAL_IMPLEMENTATION_DEFINITION_MATRIX.md`, §§2.1–2.2 and 4 (PERS-PLAN-01 onward) | Consolidates Persistence ownership and implementation-definition obligations: accepted-state commit, revision/concurrency, serialization, recovery, migration, backup/restore, and cross-system boundaries. | Audit/implementation-definition matrix, not an independent owner-approved technical contract. Its requirements trace to REQ-DATA-005 and approved Core/ownership decisions; open decisions remain open. |
+| `PHASE-2_SHARED_SYSTEMS_FUNCTIONAL_AUDIT_REGISTER.md`, §§3, 4, 6.2, 7–8 | Defines CS-02 audit scope, evidence discipline, requirement IDs, cross-system questions, and required acceptance evidence. It labels the relevant requirements/dependencies unverified. | Governing shared-system audit register for scope and traceability; not proof of behavior or authority to invent a transaction/recovery policy. |
+| `PHASE-2_COMMAND_HISTORY_AUDIT_EXECUTION_PLAN.md`, §§2, 5, 7–8 and G0/G1 discovery record | Establishes the Command & History boundary with Persistence and records unresolved save/reopen, history-lifetime, stale-state and cross-system questions. | Adjacent-system audit plan. Its unresolved questions are not approved Persistence decisions; use only to identify cross-system obligations and owners. |
+| `docs/requirements/REQUIREMENTS_SPEC.md` and `docs/requirements/EXAM_TEMPLATE_LAYOUT_REQUIREMENTS.md` | The inspected requirement files do not establish additional Persistence commit, revision/CAS, serialization, recovery, asset-consistency or retention policy beyond the architecture/audit records already listed. | User/product requirements context only; no additional G3 authority found in these two files. |
+
+**Bounded inventory result:** No additional approved Persistence-specific decision was identified in the directly relevant architecture records and the two requirement files inspected in this pass. The sources that do govern G3 are now cross-referenced above and in the P-01–P-09 map. This is a bounded result, not an assertion that no other decision exists anywhere in repository history or uninspected material.
+
+**Remaining Round-1 boundary:** The authority inventory is sufficiently mapped to proceed to source/evidence mapping, but Round 1 is not declared complete here: the register still needs the final source-to-observable-evidence references and an explicit completeness review against the full P-01–P-09 obligation list. No implementation conformance assessment is made in this pass.
+
+**Change boundary:** Documentation-only authority inventory. No application code, database, schema, assets, tests, CI, builds, APK workflows, or device operations were changed or executed.
+
