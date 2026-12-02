@@ -842,3 +842,54 @@ Progress measures source coverage and reconciliation only; it does not represent
 `██████░░░░░░░░░░░░░░░` 31%
 
 Progress measures source coverage and reconciliation only; it does not represent implementation completion or phase closure.
+
+## 13.14 R1 — Legacy feature-parity branch and selected feature-branch census batch 7 (2026-12-02)
+
+### Additional source references
+
+| Source ID | Repository / ref | File / evidence | Blob or commit | Evidence boundary |
+|---|---|---|---|---|
+| SRC-OLD-031 | Legacy / rebuild/feature-parity-audit | docs/rebuild/FEATURE_PARITY_AUDIT.md | fedd3d2fcd75fb8d72ca5467177ef5a6576f6135 | Detailed reverse-engineered feature inventory; APK source/manifest/resource evidence; explicit untested items |
+| SRC-OLD-032 | Legacy / feature/e1-minimum-core | docs/architecture/E1_MINIMUM_CORE_CONTRACT.md | 47db6d70f0b6a189b9fd30cee94b4138403ac159 | Minimum E1 boundary and acceptance gate; implementation on feature branch only |
+| SRC-OLD-033 | Legacy / feature branches | branch API + recursive Git trees | 35 branches; trees verified for main (83 entries), phase-2-engine-map (108), E1 minimum (89), parity audit (51), exact template (50), legacy import (49), math picker (48), question formatting (39), side-panel preservation (68), automatic pagination (41) | Branch census and selected feature branch contents; branch existence is not merge or acceptance evidence |
+| SRC-OLD-034 | Legacy / PR #24, #27, #28 | Live pull request metadata | #24, #27, #28 all OPEN / DRAFT / UNMERGED at retrieval | Exact PR state, scope and evidence qualification |
+| SRC-OLD-035 | Legacy / Issue #22 | Live issue metadata/body | Issue #22 OPEN; updated 2026-11-21 | Coupled grading/multi-page-total package; owner trigger remains separate |
+
+### Additional canonical inventory items
+
+| Inventory ID | Canonical item | Approval / phase classification | Domain candidate | Source and reconciliation |
+|---|---|---|---|---|
+| INV-OLD-136 | Legacy document library: list/grid, create, rename, open, delete-with-confirmation, search/filter and result count | VERIFIED legacy behavior; parity acceptance in P3; data contract/migration preparation earlier | E7, Document Core, Persistence | Feature Parity Audit HomeActivity. Grid/list presentation has configurable 1–4 columns; search matches three document metadata fields, not question text in the inspected path. Create/edit document metadata and delete require confirmation. Preserve CRUD/data integrity; do not reproduce old security/storage defects. |
+| INV-OLD-137 | Legacy question editor: three text fields, per-question formatting, quick-insert templates and math-symbol insertion at caret | VERIFIED legacy behavior; parity acceptance in P3; E2/E3/E7 contracts prepared in P2 | E2, E3, E7, Document Core | Feature Parity Audit EnterOneActivity. Question field plus two adjacent text fields; left/center/right alignment; bold/italic; font and size selection; line/style metadata; insert snippets/symbols at current cursor/selection; save/edit round-trip. Quick snippets include Quran memorization, interpretation, tajweed and question patterns (true/false, MCQ, fill blank, define). These are text insertion templates, not answer grading. Full symbol catalogue remains incompletely extracted. |
+| INV-OLD-138 | Legacy question media workflow includes multiple question images, camera/gallery intake, preview/delete, edit restoration and cancel/failure protection | Historical feature-branch evidence; P3 parity candidate subject to source/behavior revalidation | E6, E7, E1, Persistence, PDF & Print | Feature Parity Audit cites work/multi-image-questions commit bb53ca272fb51b6e469d1c66abc9f3d4df65842d and Actions #34. Report states multiple gallery images, camera capture, preview/delete, path restoration on edit, old-image protection on cancel/failure, rendering in page 1/2 and raster PDF. No physical handset or print acceptance; branch is not in the current 35-branch list, so this is retained as historical report evidence, not a currently reachable live branch. |
+| INV-OLD-139 | Legacy exam metadata/header editor and PDF document workflow | VERIFIED source behavior; parity acceptance in P3 | E7, E1, E6, PDF & Print, Persistence | Feature Parity Audit TarwesahActivity/ExzamVActivity. Header contains seven primary text fields (one split into two subfields), including institutional text, grade/subject/date/time/period, exam title, instructions, question/grade captions, continuation/end message and teacher name; logo can be replaced/restored. PDF is generated for one or two data-bearing pages, then can be opened/shared as application/pdf. Modern Android storage APIs must replace the old fixed /sdcard path. |
+| INV-OLD-140 | Legacy security/settings and file-management utilities require safe replacement, not literal porting | VERIFIED legacy behavior plus mandatory safety/architecture guardrail; P2 security/storage contracts, P3 parity | Persistence, platform services, E6, Document Core | Feature Parity Audit. Password screen supports setup/change and a recovery prompt, but old arithmetic/static password transformation is not an acceptable security design. Grid columns and UI color are saved preferences. FileUtil contains image decode/sample, crop/rotate/resize/skew/filter/brightness/contrast/JPEG orientation/camera-file utilities; port only workflows actually used, not every helper as a separate user feature. |
+| INV-OLD-141 | Legacy page/PDF workflow proves one/two-page display, ViewPager navigation and page-specific PDF drawing, but not unlimited pagination or automatic long-question reflow | VERIFIED bounded legacy behavior; P3 parity/acceptance and architecture compatibility | E1, E7, Document Core, PDF & Print | Feature Parity Audit ExzamVActivity. First and second page use separate stored question lists/keys; ViewPager and page indicator; PDF draws first page and second only when data exists. Long-question automatic transfer, unlimited pages, cross-page question movement and print fidelity are not established by this evidence. |
+| INV-OLD-142 | E1 minimum core is a finite page workspace with transform-aware interaction, but it does not own document schema, persistence, text, pagination, PDF or undo/redo | APPROVED minimum E1 contract on feature branch; P2 minimum E1 acceptance, remaining E1 maturity later | E1, Document Core, E2, E7 | E1_MINIMUM_CORE_CONTRACT.md. Page-local 595×842 units, top-left origin, +X right/+Y down; RTL never mirrors page geometry; transient viewport scale/translation; forward/inverse transforms; focal-point zoom; page-space hit testing; single selection/move/resize within bounds; minimum 24-unit element dimensions; empty-page pan and two-finger pinch; preview-only geometry and one canonical host commit on gesture end. Schema-v1 values remain unchanged. Exit requires automated coordinate/gesture tests, analyzer/build, physical Android gesture evidence, invariant that camera changes do not mutate document coordinates, and successful E2 host integration. Contract explicitly says this initial core does not close full E1. |
+| INV-OLD-143 | Legacy feature-parity completion requires evidence per feature, not UI presence or APK build alone | APPROVED parity governance rule; P3 | E1–E7, shared systems, Test Infrastructure | FEATURE_PARITY_AUDIT.md. Each legacy feature must be documented with source evidence, implementation owner, acceptance test and status (not checked / found in legacy / in progress / ported-unverified / ported-tested / improved-tested / absent only after proof). APK decompilation, static tests and build success do not prove handset, recovery, PDF or physical-print behavior. |
+
+### Selected branch census observations
+
+- GitHub branches API returned 35 branches. A second page request returned no additional branches; GitHub REST /branches?per_page=100 independently returned the same 35 entries.
+- Complete recursive tree snapshots were obtained for legacy main (83 paths) and phase-2-engine-map (108 paths); neither tree was truncated.
+- Selected feature branch trees were inspected. The E1 minimum contract exists on feature/e1-minimum-core; the parity audit exists on rebuild/feature-parity-audit; template/import/math-symbol/pagination/side-panel implementations are represented on distinct feature branches. Their contents are historical/branch-local until compared with the current target branch; branch names and authored tests do not prove merged or accepted behavior.
+- Live PR #24 (Text Engine corpus), #27 (RenderParagraph/TextPainter diagnostic) and #28 (inherited letterSpacing diagnostic) were all OPEN, DRAFT and UNMERGED at retrieval. Their bodies explicitly limit evidence: #24 shared 102-case corpus remains open and physical Android/PDF/print gates remain; #27/#28 are diagnostic-only and make no production fix/root-cause claim.
+- Live Issue #22 remains OPEN. Its complete body is recorded under INV-OLD-127; no implementation or issue closure is inferred.
+
+### R1 progress after batch 7
+
+- Added the legacy parity audit and the minimum E1 contract as source-backed entries.
+- Inspected all 35 returned branches and ten selected recursive trees, including branch-local docs and implementation/test paths.
+- Verified live status of the three referenced diagnostic/Text PRs and Issue #22; retained exact evidence limitations and unmerged status.
+- Remaining R1 work: inspect selected branch diffs/commits for unique requirements not represented in docs, reconcile legacy main vs feature branch vs phase-2-engine-map snapshots, compare all 143 inventory items with the current build repository's engine/shared-system registers, then run the final duplicate/conflict/provenance audit.
+
+**R1 progress: 94% — IN PROGRESS.**  
+`███████████████████░` 94%
+
+**R0 progress: 70% — IN PROGRESS.**  
+`██████████████░░░░░░` 70%
+
+**Overall inventory progress: 33% — IN PROGRESS.**  
+`███████░░░░░░░░░░░░░░` 33%
+
+Progress measures source coverage and reconciliation only; it does not represent implementation completion or phase closure.
