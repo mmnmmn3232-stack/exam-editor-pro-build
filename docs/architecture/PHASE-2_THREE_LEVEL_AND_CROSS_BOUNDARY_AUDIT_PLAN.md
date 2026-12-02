@@ -717,3 +717,74 @@ The initial CS-03 L1 prompt row in §56 says “Define page model, identity, ord
 
 **R3A result:** consolidated ownership baseline complete; one confirmed documentation misattribution and one critical Backup/Restore owner gap found. R3 remains OPEN pending review of all detailed edge records and a decision on OWN-BR-01. No ownership was changed.
 
+## 21. R3B — Edge-by-edge ownership and authority reconciliation (2026-12-02)
+
+**Disposition: SUBROUND COMPLETE; R3 remains OPEN because OWN-BR-01 still lacks an explicit owner disposition.** This pass inspected every edge family in the authoritative Shared-System ↔ Engine Integration Edge Ledger §§3–5 and compared it with the consolidated owner map. It distinguishes owner identity from interface maturity and evidence status.
+
+### 21.1 Edge ownership matrix
+
+| Edge family | Owning party / responsibility split | Consuming party / coordinator | Ownership disposition | Open matter (not an ownership transfer) |
+|---|---|---|---|---|
+| CORE-E1 | E1 owns page-space geometry, persisted placement semantics and E1 payload/identity; Core owns envelope, document/page graph and final candidate admission. | Document Core | CONSISTENT | E1 coordinate frame/unit/precision and complete typed payload/validator declaration remain provisional. |
+| CORE-E2 | E2 owns canonical text source, TextBlock/TextRun semantics, direction/style/font metadata and text validation; Core owns document-wide envelope/graph admission. | Document Core | CONSISTENT | Final typed Core adapter/validator contract and integrated proof remain open. |
+| CORE-E3 | E3 owns typed math/matrix source, identity, version and mathematical validity; Core owns envelope and whole-document admission. | Document Core | CONSISTENT | Exact typed payload/version/validator declaration remains owner contract work. |
+| CORE-E4 | E4 owns typed geometry, relations, constraints, measurements and geometric meaning; Core owns envelope/graph integrity and final admission. | Document Core | CONSISTENT | Concrete Core typed adapter and execution remain open. |
+| CORE-E5 | E5 owns chemical formula/equation/structure semantics and validation; Core owns document graph/admission; E7 owns question relationship. | Document Core | CONSISTENT | Typed round-trip, version/context binding and warning-vs-invalid handling evidence remain open. |
+| CORE-E6 | E6 issues AssetId and owns bytes/metadata/variants/reference lifecycle; Core validates document graph/reference closure. | Core ↔ E6 | CONSISTENT | ID/catalog/transaction details, staged rollback, restore and missing/corrupt handling remain open. |
+| CORE-E7 | E7 owns Question/Part/Content Block IDs, hierarchy, semantic order, marks/grade and question-to-fragment relationships; Core validates the whole graph and admits the candidate. | Document Core | CONSISTENT | Detailed typed graph/grade mapping and proof remain open. |
+| CH-E1…E7 | Each engine owns its domain operation semantics and inverse/replay meaning; E6 additionally owns asset byte staging/retention side effects. | Command & History owns logical operation, grouping, preview/commit/cancel, Undo/Redo and History publication/recovery. Core admission and Persistence commit remain separate. | CONSISTENT | Engine-specific inverse/replay declarations and integrated proof remain open; G3 -04 remains open. |
+| PERS-E6 | E6 owns AssetId/catalog/file bytes/variants/reference lifecycle; Persistence owns database transaction, document revision and durable document storage. | Persistence ↔ E6, coordinated with Core and CH | CONSISTENT | Cross-store stage/promote/compensate, commit-indeterminate reconciliation and crash recovery remain blocked/unverified. |
+| PERS-E1/E2/E3/E4/E5/E7 | No direct engine-to-database edge. Engines provide versioned semantic payloads through a Core-admitted candidate. | Persistence consumes exact admitted candidate. | CONSISTENT — NO-DIRECT-EDGE RULE | Any direct engine database write is a bypass, not an intended integration. |
+| PF-E1 | E1 owns canonical page-space geometry/placement; Page Flow owns page capacity, assignment and fragment orchestration. | Page Flow | CONSISTENT | Common coordinate frame/unit/precision and revision-bound stale-layout handling remain open. |
+| PF-E2 | E2 owns shaping, text measurement and legal text breaks; Page Flow aggregates measurement/capacity. | Page Flow | CONSISTENT | Shared typed measurement protocol, units, async cancellation and cache invalidation remain open. |
+| PF-E3 | E3 owns math/matrix semantics, bounds and atomicity constraints; Page Flow owns placement/aggregation. | Page Flow | CONSISTENT | Measurement/break adapter and atomicity rules remain open. |
+| PF-E4 | E4 owns geometry meaning/bounds/constraints; Page Flow owns page capacity and derived fragment placement. | Page Flow | CONSISTENT | Common units and fragment policy remain open. |
+| PF-E5 | E5 owns chemistry meaning/source and typed dimensions; E7 retains question semantics/order; Page Flow places/aggregates. | Page Flow | CONSISTENT | Unified measurement/break protocol and stale-result handling remain open. |
+| PF-E6 | E6 owns AssetId/bytes/orientation/availability; Page Flow may consume intrinsic-dimension/resource metadata. | Page Flow via direct or mediated E6/E1/E7 route | CONDITIONAL / PROVISIONAL | Decide direct versus mediated resource hand-off; do not freeze an interface or guess dimensions for missing/corrupt assets. |
+| PF-E7 | E7 owns semantic Question/Part/content identity/order; Page Flow owns visual fragmentation/continuation and fragment-to-semantic mapping. | Page Flow | CONSISTENT | Legal split/continuation policy and REQ-Q-005 remain unresolved/proposed. |
+| OUT-E1 | E1 supplies canonical page geometry/placement; PDF & Print owns output page boxes, mapping and composition. | PDF & Print | CONSISTENT | Page units/boxes and independent semantic renderer remain open. |
+| OUT-E2 | E2 supplies canonical text source/order/shaping/RTL/font requirements; PDF & Print owns page composition and font embedding. | PDF & Print | CONSISTENT | Final adapter, font licensing/embedding and selectable-text acceptance remain open. |
+| OUT-E3 | E3 supplies canonical math/matrix semantics and renderer-neutral projection; PDF & Print owns output composition. | PDF & Print | CONSISTENT | Renderer-neutral projection and fidelity tolerance remain open. |
+| OUT-E4 | E4 supplies typed vector geometry; PDF & Print owns output mapping/composition/print. | PDF & Print | CONSISTENT | Actual adapter and structural/visual proof remain open. |
+| OUT-E5 | E5 supplies typed chemistry semantics/projection; PDF & Print owns page/output composition. | PDF & Print | CONSISTENT | Implementation, PDF/print tests and physical fidelity remain unverified. |
+| OUT-E6 | E6 supplies resolved bytes/AssetId/integrity/orientation; PDF & Print owns embedding/composition and output lifecycle. | PDF & Print | CONSISTENT | Exact resolver and output proof remain open. |
+| OUT-E7 | E7 supplies logical question/part order, marks, numbering and content membership; Page Flow supplies output page mapping; PDF & Print owns composition. | PDF & Print | CONSISTENT | Semantic graph/Page Flow integration and output proof remain open. |
+| SYS-CORE-CH | CH owns operation context/orchestration; Core owns admission/receipt and canonical graph integrity. | CH ↔ Core | CONSISTENT | Exact receipt binding and operation-result association remain open. |
+| SYS-CORE-PERS | Core owns admission/receipt; Persistence owns exact candidate commit/revision/CAS/recovery. | Core → Persistence; outcome reconciled back | CONSISTENT | Receipt verifier, CAS/transaction and indeterminate-commit recovery remain critical. |
+| SYS-CH-PERS | CH owns logical operation and History publication; Persistence owns durable commit/outcome/revision. | CH ↔ Persistence | CONSISTENT | Durable commit / pending History publication / retry-idempotency evidence remains open. |
+| SYS-CORE-PF | Core supplies accepted candidate and canonical Page identity/order; Page Flow returns derived layout/fragment references. | Core → Page Flow | CONSISTENT | Stable Page ID representation and exact revision binding remain open. |
+| SYS-CH-PF | CH owns user operation lifecycle; Page Flow calculates proposed reflow and diagnostics. | CH ↔ Page Flow | CONSISTENT | Proposal payload and preview/commit/cancel/rollback boundary remain unverified. |
+| SYS-PERS-PF | Persistence owns durable state/revision; Page Flow owns derived layout; Core defines canonical graph. | Persistence → Page Flow read context | CONSISTENT | Durable-versus-derived layout policy, revision binding and cache invalidation remain open. |
+| SYS-PF-OUT | Page Flow owns page assignment/fragment/continuation projection; PDF & Print owns output composition. | Page Flow → PDF & Print | CONSISTENT | Exact accepted snapshot/page-box mapping and parity remain open. |
+| SYS-PERS-OUT | Core defines accepted candidate; Persistence provides durable revision when snapshot is saved; PDF & Print selects/consumes the output snapshot. | Persistence/Core/PDF & Print, with CH for operation context | CONSISTENT | Saved-versus-unsaved snapshot selection policy and exact binding remain open. |
+| SYS-PERS-E6 | E6 owns asset bytes/catalog/lifecycle; Persistence owns DB transaction/revision; CH coordinates compound mutation; Core admits references. | Persistence ↔ E6 | CONSISTENT | Cross-store atomicity/recovery remains open. |
+
+### 21.2 Ownership versus interface/evidence status
+
+The edge ledger contains numerous **PROVISIONAL**, **DOCUMENTED TARGET**, **UNVERIFIED** and **BLOCKED** labels. These do not automatically indicate ownerless responsibility or duplicate ownership. In the reviewed edge families:
+
+- Most owner splits are explicit even where a concrete interface, typed adapter, inverse/replay declaration or production proof is missing.
+- PF-E6 is the clearest conditional direct/mediated edge: the data owner is E6 and the consumer/coordinator is Page Flow, but the exact route is unresolved.
+- PERS-E6 is a conditional cross-store edge with a settled ownership split (E6 files/catalog; Persistence DB/revision); transaction/recovery mechanics remain unproven.
+- CH-E1…E7 have known semantic owners and a known coordinator; the missing engine declarations are contract/evidence obligations, not a transfer of domain meaning to CH.
+- SYS-CH-PF, SYS-PERS-PF and SYS-PERS-OUT have named participants and known responsibility splits; their exact lifecycle/snapshot policies remain unresolved.
+
+### 21.3 R3B findings
+
+| Finding ID | Finding | Disposition |
+|---|---|---|
+| OWN-EDGE-01 | CORE-E1…E7 preserve engine semantic ownership and Core's sole admission authority. | PASS — no ownership overlap found. |
+| OWN-EDGE-02 | CH-E1…E7 preserve engine-owned inverse/replay meaning and CH coordination. | PASS — owner split clear; declarations/proof remain open. |
+| OWN-EDGE-03 | PERS-E6 and the no-direct-edge rule preserve Persistence storage authority without semantic ownership leakage. | PASS — no ownership transfer; cross-store protocol remains open. |
+| OWN-EDGE-04 | PF-E1…E7 preserve E1 geometry, E2–E5 domain measurement, E6 asset identity, E7 semantics and Page Flow aggregation/fragmentation. | PASS with PF-E6 conditional route and PF-E7 legal split policy carried forward. |
+| OWN-EDGE-05 | OUT-E1…E7 preserve engine semantic projections, E6 resource ownership, Page Flow layout and PDF & Print output ownership. | PASS — no source-of-truth or pagination ownership leakage found. |
+| OWN-EDGE-06 | SYS-CORE-CH/PERS, SYS-CH-PERS, SYS-CORE-PF, SYS-CH-PF, SYS-PERS-PF, SYS-PF-OUT and SYS-PERS-OUT preserve distinct authority stages. | PASS — interface/snapshot decisions remain open but have named parties. |
+| OWN-BR-01 | Backup/Restore archive format/package orchestration is described as owned by a “Shared Backup/Restore” actor but the final five-system owner map calls it a workflow spanning CH/Core/Persistence/E6; no explicit package-format owner decision was found. | OPEN — critical owner decision; blocks R3 closure. |
+| OWN-DOC-01 | E7 §15.8 misattributes exam/question semantics to E5. | CONFIRMED documentation contradiction; correction is grounded in approved E5/E7 ownership records. |
+
+### 21.4 R3B conclusion
+
+The edge-by-edge audit confirms the architecture's main ownership boundaries are coherent. The open technical interfaces and proofs must not be mistaken for ownership changes. The only confirmed contradictory owner statement is the E5/E7 misattribution in E7 §15.8. The only critical potentially ownerless responsibility identified in this pass is the outer Backup/Restore package/archive authority. R3 cannot be closed until that narrow owner boundary is explicitly resolved or formally dispositioned as outside the Phase 2 execution scope with a named accountable owner and later gate.
+
+**R3B result:** edge ownership review complete; R3 remains OPEN due OWN-BR-01. No ownership was changed and no contract/interface was frozen.
+
