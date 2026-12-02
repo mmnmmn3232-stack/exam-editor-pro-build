@@ -3,7 +3,7 @@
 > **Document class:** Independent functional-audit and engineering-readiness register  
 > **Repository:** `mmnmmn3232-stack/exam-editor-pro-build`  
 > **Branch:** `phase-2-engine-map`  
-> **Status:** 3 of 5 shared-system audits CLOSED at their declared audit/planning scope: Document Core, Command & History, and Persistence. Page Flow is OPEN (Rounds 1–3 complete: baseline, ownership/L1 and L2 workflows adjudicated); PDF & Print is NOT OPENED. This is audit closure only, not technical closure or production acceptance.  
+> **Status:** 4 of 5 shared-system audits CLOSED at their declared audit/planning scope: Document Core, Command & History, Persistence, and Page Flow (Page Flow closed on 2026-12-02 after five audit rounds; 9/9 bounded audit-closure conditions passed). PDF & Print is NOT OPENED and requires a separate audit authorization. This is audit closure only, not technical closure or production acceptance.  
 > **Created:** 2026-12-01  
 > **Scope:** Document Core, Command & History, Persistence, Page Flow, and PDF & Print  
 > **Relationship to other records:** This register is independent of the seven-engine register. It incorporates a bounded copy of the completed-for-execution-planning Document Core audit-definition matrix while preserving the detailed Document Core companion records as authoritative evidence sources.
@@ -29,14 +29,14 @@ A completed audit is a readiness decision. It is not a claim that the implementa
 
 ## 2. Audited scope and explicit exclusions
 
-The five systems in this register are shared architectural systems, not additional engines. Current disposition: **three of the five shared-system audits are CLOSED at their declared audit/planning scope** — Document Core (six-round audit-definition/adjudication complete), Command & History, and Persistence. Page Flow and PDF & Print are NOT OPENED. This does not claim technical implementation or production verification. This is not a claim that any of the three closed tracks is technically implemented or production-verified.
+The five systems in this register are shared architectural systems, not additional engines. Current disposition: **four of the five shared-system audits are CLOSED at their declared audit/planning scope** — Document Core (six-round audit-definition/adjudication complete), Command & History, Persistence, and Page Flow (five-round bounded audit complete; 9/9 closure conditions passed at audit/planning level). **PDF & Print is the sole remaining unopened track.** This does not claim technical implementation or production verification; none of the audit closures constitutes technical or production acceptance.
 
 | System ID | System | Primary audit concern |
 |---|---|---|
 | DC-00 | Document Core | **AUDIT CLOSED — bounded audit-definition and execution-planning scope complete (six rounds, 2026-12-02); technical closure remains OPEN: L1/L2 NOT MET, L3 not assessable as approved scope (see §16 and companion adjudication).** |
 | CS-01 | Command & History | **Functional audit CLOSED (2026-12-02, G6 Round 17); implementation PHASE HOLD.** Command semantics, state transitions, undo/redo, ordering, reversibility, and history boundaries |
 | CS-02 | Persistence | **Functional audit CLOSED for audit purposes only (2026-12-02, G6 Round 3); production conformance NOT ESTABLISHED.** Durable document state, serialization, save/load, identity, versioning, recovery, and integrity |
-| CS-03 | Page Flow | **OPEN — Rounds 1–2 complete (2026-12-02): baseline discovery, ownership and L1 foundation adjudicated at audit/planning level.** Page structure and ordering, flow/layout coordination, page boundaries, overflow, and page-level invariants |
+| CS-03 | Page Flow | **AUDIT CLOSED — bounded Phase 2 audit/planning scope (2026-12-02; five rounds complete; 9/9 closure conditions PASS).** Technical maturity remains L1 PARTIAL, L2 NOT MET, L3 NOT ASSESSABLE AS APPROVED SCOPE; production conformance NOT ESTABLISHED. Page structure and ordering, flow/layout coordination, page boundaries, overflow, and page-level invariants |
 | CS-04 | PDF & Print | **NOT OPENED.** Output contract, document-to-output mapping, PDF generation, print handoff, fidelity, and output validation |
 
 ### 2.1 Boundary with completed audits
@@ -207,7 +207,7 @@ Priority definitions:
 
 ## 6. Shared-system audit registers
 
-The requirement tables retain their implementation/evidence status vocabulary. For the two audit-closed systems (CS-01 and CS-02), an individual row marked **Unverified** means production implementation or runtime evidence was not established; it does **not** reopen the completed audit/planning disposition. Page Flow and PDF & Print remain unopened, and their initial rows are prompts rather than findings.
+The requirement tables retain their implementation/evidence status vocabulary. For the two audit-closed systems (CS-01 and CS-02), an individual row marked **Unverified** means production implementation or runtime evidence was not established; it does **not** reopen the completed audit/planning disposition. Page Flow is audit-closed at its bounded audit/planning scope; PDF & Print remains unopened. The initial Page Flow rows are historical prompts superseded by §25, while PDF & Print initial rows remain prompts rather than findings.
 
 ### 6.1 CS-01 — Command & History
 
