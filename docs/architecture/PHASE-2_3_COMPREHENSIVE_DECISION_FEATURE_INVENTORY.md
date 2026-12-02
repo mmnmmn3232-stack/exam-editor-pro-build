@@ -3594,3 +3594,15 @@ Detailed crosswalk: [ROUND-36_VIDEO_SOURCE_02_03_FEATURE_COVERAGE_RECONCILIATION
 - No new feature ID is required; no implementation, tests, L1/L2/L3 allocation or phase transition occurred.
 
 **R0 90% | R1 99% | R2 99% | Overall 85% — IN PROGRESS.**
+
+
+## 13.53 R0/R1/R2 — Source 01 package coverage and stale grade-grid roadmap clauses; batch 37 (2026-12-02)
+
+Detailed adjudication: [ROUND-37_SOURCE01_AND_GRADE_ROADMAP_SUPERSESSION.md](audits/ROUND-37_SOURCE01_AND_GRADE_ROADMAP_SUPERSESSION.md).
+
+- Source 01's eight packages are all represented by INV-NEW-092; retain engine-specific acceptance in the relevant engine/system records. E5's current C1–C4/F1–F4 scope supersedes the older broad “structure editing” wording.
+- **New conflict recorded:** Phase 3 roadmap §6 still instructs replacing final-page Q14/Q21 and preserving seven one-page slots. The later owner-approved 12-item matrix supersedes those clauses: six normal physical rows, no displacement of a real question, local subtotal only in a free slot, and whole-exam total in the aggregate cell.
+- Affected existing records: INV-NEW-129/133/152; no new feature ID. Grade-entry UI location and blank-handwriting template conflicts remain separate.
+- Phase 2.5 language in roadmap §8 remains superseded per Round 35. Phase 3 stays closed.
+
+**R0 90% | R1 99% | R2 99% | Overall 85% — IN PROGRESS.**
