@@ -967,7 +967,7 @@ The build repository was independently inventoried at branch head phase-2-engine
 | SRC-NEW-006 | Build / phase-2-engine-map | PHASE-2_FIVE_SHARED_SYSTEMS_ARCHITECTURE_RECONCILIATION.md | 0354b730e442b56075f0b21278830640ce0f3e8a | Five-system ownership and CF-01…CF-12 reconciliation |
 | SRC-NEW-007 | Build / phase-2-engine-map | PHASE-2_SHARED_SYSTEM_ENGINE_INTEGRATION_EDGE_LEDGER.md | e7564922567901170b08726b17c6cd1d90164941 | Detailed cross-engine/system edge families |
 | SRC-NEW-008 | Build / phase-2-engine-map | UPDATED_PHASE_2_ENGINE_MAP_RESEARCH.md | 3ef5f08b08daba553895f27c36a8a0a2c2318fa0 | Consolidated E1–E6 research |
-| SRC-NEW-009 | Build / phase-2-engine-map | PHASE-3_EXECUTION_ROADMAP.md | f780fa2a2b4250653e2c7bfd6b74eda3b85aba62 | Phase 3 implementation/parity/teacher workflow roadmap |
+| SRC-NEW-009 | Build / phase-2-engine-map | PHASE-3_EXECUTION_ROADMAP.md | 2a0729819c912e8411d0473b2c5a0de59b67e438 | Phase 3 closed planning roadmap; four-phase entry rule reconciled; Phase 2.5 abolished; no standalone Monetization-Ready Phase 3 entry gate; paid-launch readiness remains separate |
 | SRC-NEW-010 | Build / phase-2-engine-map | PHASE-2_DOCUMENT_CORE_FINAL_IMPLEMENTATION_DEFINITION_MATRIX.md | verified; duplicate preliminary pointer — canonical source SRC-NEW-013 | Core implementation-definition and admission gates |
 | SRC-NEW-011 | Build / phase-2-engine-map | PHASE-2_COMMAND_HISTORY_AUDIT_EXECUTION_PLAN.md | verified; duplicate preliminary pointer — canonical source SRC-NEW-015 | Command & History blockers and evidence |
 | SRC-NEW-012 | Build / phase-2-engine-map | PHASE-2_GEOMETRY_ENGINE_RESEARCH.md | verified; duplicate preliminary pointer — canonical source SRC-NEW-027 | E4 approved dynamic 2D scope, 3D boundary and tests |
@@ -1291,7 +1291,7 @@ Progress measures source coverage and reconciliation only; it does not represent
 
 | Source ID | Repository / ref | File | Blob SHA | Scope |
 |---|---|---|---|---|
-| SRC-NEW-029 | Build / phase-2-engine-map | PHASE-3_EXECUTION_ROADMAP.md | f780fa2a2b4250653e2c7bfd6b74eda3b85aba62 | Current consolidated Phase 3 work packages, legacy parity, teacher requests, YouTube Sources 01/02/03, License Center |
+| SRC-NEW-029 | Build / phase-2-engine-map | PHASE-3_EXECUTION_ROADMAP.md | 2a0729819c912e8411d0473b2c5a0de59b67e438 | Current consolidated Phase 3 work packages, legacy parity, teacher requests, YouTube Sources 01/02/03 and License Center; current phase gates reconciled in Round 45 |
 
 ### Additional canonical inventory items
 
@@ -2264,9 +2264,9 @@ Progress measures source coverage and reconciliation only; it does not represent
 | Source ID | Repository / ref | File | Blob SHA | Authority and finding |
 |---|---|---|---|---|
 | SRC-OLD-056 | Legacy / main | `docs/architecture/ADR-002-PERMANENT-RELEASE-CONTROL-AND-IN-APP-UPDATES.md` | `7343cb346377b30058b7a37e5d52c7c8098efb28` | Approved permanent release-control/update principle; minimum Remote Release & Update Gate is a Phase 2 hard prerequisite before the first public APK; implementation explicitly pending |
-| SRC-NEW-056 | Build / phase-2-engine-map | Same ADR-002 path | `7343cb346377b30058b7a37e5d52c7c8098efb28` | Byte-identical copy of the legacy ADR-002; contains the same approved release gate and the same stale Phase 2.5/Monetization-Ready wording |
+| SRC-NEW-056 | Build / phase-2-engine-map | Same ADR-002 path | `b8d868a56cbd2f3522d616d2153672daef4ae245` | Corrected four-phase placement; permanent remote release-control invariant and Phase 2 pre-public-APK gate retained; Phase 2.5 and standalone Monetization-Ready entry checkpoint explicitly abolished |
 | SRC-OLD-057 | Legacy / main | `docs/architecture/ADR-001-LICENSE-CENTER-AND-MONETIZATION.md` | `4bf3cd112abe0976d59217ce185380944d2da2f3` | User-approved Trial/Base/Pro and License Center product decisions; older phase placement requires reconciliation |
-| SRC-NEW-057 | Build / phase-2-engine-map | Same ADR-001 path | `29817c84416251667c69089caaf0b9084a70500a` | Updated copy with narrower status/phase wording; still contains obsolete Phase 2.5 and mandatory pre-Phase-3 checkpoint references |
+| SRC-NEW-057 | Build / phase-2-engine-map | Same ADR-001 path | `817ab461be92e8b482a1b6fb7a8f2949d0b42fda` | Corrected four-phase placement; Trial/Base/Pro and License Center product direction retained; Phase 3 entry separated from paid-launch readiness; no standalone Monetization-Ready entry checkpoint |
 | SRC-OLD-058 | Legacy / main root | `REQUIREMENTS_SPEC_v1.2.md` | `f2111fc2f8999d3a4c9b521140ccbfb56772cc9e` | Authoritative approved Requirements Specification v1.2; 838 lines; includes explicit approval and controlled-change rules, grade-grid semantics and GH-022 package |
 | SRC-NEW-058 | Build / phase-2-engine-map | `docs/requirements/REQUIREMENTS_SPEC.md` | `20bf11a6977187366d823523805e35c9335df4b4` | Branch-local v1.1 copy; historical, not the controlling approved v1.2 baseline |
 | SRC-NEW-059 | Build / phase-2-engine-map | `docs/requirements/EXAM_TEMPLATE_LAYOUT_REQUIREMENTS.md` | `bc9132ecf46e84b4d7aa4efbd0fcf32caf4a4fad` | Complementary user-confirmed template requirements; explicitly not a measured layout specification or implementation/test report |
@@ -3706,5 +3706,20 @@ Detailed audit: [ROUND-44_ASSET_FONT_AND_DEPENDENCY_PARITY_AUDIT.md](audits/ROUN
 - Individually compared all **12 font files** across both repositories: 12/12 blob SHAs and sizes match. The two filenames `font.ttf` and `nasa_soft44.ttf` share one binary blob in both repositories.
 - Font provenance is APK extraction; license/source/redistribution/embedding/commercial rights remain NOT ESTABLISHED. Noto Kufi Arabic family-name matching does not establish license clearance.
 - No new INV/SRC IDs, logo approval, license grant, dependency selection, print certification, test execution, level allocation, Phase 3 opening or implementation.
+
+**R0 91% | R1 99% | R2 99% | Overall 85% — IN PROGRESS.**
+
+
+## 13.61 R0/R1/R2 — Phase-gate and monetization ADR reconciliation; batch 45 (2026-12-03)
+
+Detailed audit: [ROUND-45_PHASE_GATE_AND_MONETIZATION_ADR_RECONCILIATION.md](audits/ROUND-45_PHASE_GATE_AND_MONETIZATION_ADR_RECONCILIATION.md).
+
+- Revalidated the branch checkpoint against the handoff Commit: `phase-2-engine-map` was identical to `188cb4fd34cd3eb4ca81c31c47b9bac3249e01ea` before Round 45 edits.
+- Re-fetched the legacy `main` and `phase-2-engine-map` copies and the current build copies of the Phase 3 roadmap, ADR-001 and ADR-002. The legacy snapshots remain historical evidence and were not modified.
+- Confirmed the current four-phase model from the Project Handoff and Phase 2 Roadmap. Phase 2.5 is abolished; Phase 3 entry requires Phase 2 closure and explicit Project Owner opening.
+- Distinguished Phase 3 entry from paid activation: commercial readiness remains a separate paid-launch gate; the minimum Remote Release & Update Gate remains a Phase 2 hard prerequisite before the first public APK.
+- Corrected the current build-branch Phase 3 roadmap, ADR-001 and ADR-002. Their updated source pins are recorded under SRC-NEW-009/029/056/057. Legacy source pins and historical Round 35 evidence remain unchanged.
+- Preserved INV-NEW-089 and INV-NEW-100; no new inventory IDs were created. The Issue #22 handset-build owner-notification trigger remains in force.
+- No Phase 3 opening, implementation, L1/L2/L3 allocation, API/schema freeze, test/CI execution, APK build or paid activation occurred.
 
 **R0 91% | R1 99% | R2 99% | Overall 85% — IN PROGRESS.**
