@@ -3438,3 +3438,16 @@ This section is the current controlling status and supersedes any earlier sessio
 
 **Next bounded action:** populate and reconcile the mutation-to-command/history matrix against the G1 route inventory and E1–E7 operation declarations. Do not repeat baseline discovery, reopen G2 decisions, or re-litigate G3 Bundles A/B/C.
 
+
+
+## G4 Round 1A — first-pass mutation coverage matrix (2026-12-02)
+
+Created the dedicated working matrix at `docs/architecture/PHASE-2_COMMAND_HISTORY_G4_MUTATION_COVERAGE_MATRIX.md` (commit `302c1d561bbd136d83960bd13307a29836b4b5d7`).
+
+The matrix accounts for all CH-G1-R01…R12 and separates observed source routes from unverified scope prompts. It currently contains 22 operation/workflow rows covering document lifecycle, metadata, question content, pages, sheet settings/assets, PDF/embedded import, backup/legacy batches, engine-owned content E1–E7, page-flow operations, output snapshot selection, Undo/Redo and history policy.
+
+**Important boundaries:** CH-G1-R11 document deletion remains unverified because no caller was found in the inspected Dart scope; CH-G1-R12 tool-output insertion remains unverified because no caller was found. Reordering/grading/general image/page-move families are recorded as coverage obligations, not asserted current routes. Backup/legacy batch semantics and restore scope remain owner decisions. Engine inverse/replay remains engine-owned and deferred for conformance evidence.
+
+**Proposed workflow policy** is recorded, not yet owner-approved, except DEC-CH-G2-02 lifecycle behavior, which remains binding: save preserves in-memory history; close discards it; reopen starts a fresh history; histories are independent per open document/session. No numeric history limit is invented; measurement is deferred to Phase 3. No requirement is promoted to Present/Verified.
+
+**G4 status:** IN PROGRESS. Round 1A is a first-pass coverage baseline, not gate closure. Next: reconcile owner decisions and operation scope, then complete policy disposition and map cross-system details to G5. No code/schema/tests/CI/APK/device/PDF/print work performed.
