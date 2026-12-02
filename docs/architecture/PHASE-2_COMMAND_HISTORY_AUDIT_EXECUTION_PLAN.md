@@ -4769,3 +4769,70 @@ The final cross-gate reconciliation is complete. There is no basis to reopen A/B
 **No transition to implementation is authorized by this result.** Command & History remains PHASE HOLD. No code, schema, API, contract freeze, migration, test authoring/execution, CI, build, APK, device, PDF or print work was performed or authorized. Phase 2.5 and Phase 3 remain unauthorized.
 
 **Next action:** hold at the completed Phase 2 audit boundary pending explicit authorization for the next stage. Do not start implementation or Phase 2.5/Phase 3 autonomously.
+
+
+## G6 — Round 16: corrected audit-closure adjudication for condition 4 and the 16 sub-gates (2026-12-02)
+
+**Disposition: CONDITION 4 PASSES AT THE PHASE 2 FUNCTIONAL-AUDIT / EXECUTION-PLANNING LEVEL. Command & History functional audit is CLOSED. This is not implementation, runtime, test, or production closure.** This round supersedes the Round 3–15 conclusion that condition 4 must remain blocked solely because implementation mechanisms and runtime evidence are absent. It preserves all source findings and all implementation gaps.
+
+### 1. Correction to the previous assessment
+
+The previous adjudication applied a production-conformance standard to a Phase 2 functional audit. That was too strict for the authorized stage and inconsistent with this plan's stated target: an audit sufficient to produce a reliable engineering implementation plan, without freezing physical APIs/schemas or implementing the system.
+
+The 16 sub-gates were created to decompose and resolve condition 4 across four ownership boundaries. They were not intended to require the production mechanisms to be built during the audit. Their audit-level exit test is whether the normative behavior, authority, identities, invariants, transition/failure/recovery rules, owners, dependencies, and future acceptance evidence are sufficiently defined to prevent material ambiguity in the implementation plan.
+
+A gate may therefore be **audit-closed with implementation evidence deferred**. This must not be represented as implementation PASS, source conformance, or runtime verification.
+
+### 2. Re-adjudication of all 16 sub-gates
+
+| Group | Sub-gates | Audit-level result | Implementation/verification carry-forward |
+|---|---|---|---|
+| A — Core ↔ Persistence | A1 Admission authority; A2 receipt binding; A3 commit/revision; A4 retry/reconciliation | **4/4 AUDIT-CLOSED** — Core-only admission, immutable candidate/receipt binding principles, Persistence revision/CAS authority, commit ordering, operation identity and indeterminate reconciliation rules are defined in the approved Bundle A and related Core/Persistence decisions. | Concrete receipt/API representation, commit-boundary verifier/consumption, physical transaction/CAS implementation, durable operation ledger, and fault/restart proof remain mandatory. |
+| B — Persistence ↔ Command & History | B1 operation/commit identity; B2 Request Result; B3 History publication; B4 restart recovery | **4/4 AUDIT-CLOSED** — distinct Operation/Candidate/Revision/Delivery identities, independent result and History obligations, stable delivery identity, receiver dedup/effect-before-ack, sender acknowledgement before contiguous cursor, no-skip ordering, no-recommit retry, live-session barrier and new empty session after restart are defined in approved Bundles A/B and owner decisions. | Concrete command envelope, durable outbox/inbox and acknowledgements, receiver/sender implementations, cursor persistence/reconstruction, startup reconciliation and crash-injection proof remain mandatory. |
+| C — E6 ↔ Persistence ↔ Command & History | C1 staging/integrity; C2 commit/finalization; C3 compensation/recovery; C4 references/History retention | **4/4 AUDIT-CLOSED** — E6 asset identity/ownership, verified staging, exact-candidate commit boundary, post-confirmed-commit finalization, compensation only after definitive non-commit, retention during indeterminate outcomes, reference reachability, History/in-flight holds, trash/expiry and conservative orphan handling are defined by the accepted E6 contract, Bundle C and cross-system decisions. | Production AssetId catalog/reference graph, staging and integrity pipeline, joint DB/filesystem commit/finalize journal, compensation/recovery/quarantine, History reachability integration and purge enforcement remain mandatory. |
+| D — E1–E7 ↔ Undo/Redo | D1 semantic inverse; D2 semantic replay; D3 derived-state recompute; D4 compound atomicity/cursor | **4/4 AUDIT-CLOSED** — owner-approved semantic restoration/replay baselines for E1–E7, identity/relationship preservation, deterministic accepted-result replay, source-vs-derived-state separation, all-or-nothing compound operations and commit-safe contiguous cursor rules are specified. | Engine adapter/delegate implementation, stable domain payloads, deterministic recomputation, compound fixtures, identity/fingerprint checks and failure-injection evidence remain mandatory. |
+
+**Final count:** 16/16 reviewed and audit-disposition complete; 16/16 have explicit implementation carry-forward criteria; 0/16 have been claimed as implemented or runtime-verified. The historical PARTIAL labels correctly describe the absence of production conformance at the time of inspection; they must no longer be used to imply that the Phase 2 audit specification itself is unfinished.
+
+### 3. Condition 4 — revised closure standard and result
+
+For this Phase 2 audit, condition 4 is satisfied when each cross-owner boundary has:
+1. a named authority/owner and no contradictory ownership;
+2. normative, technology-neutral contracts for identity, admission, commit, delivery, ordering, atomicity, failure and recovery;
+3. explicit invariants and prohibited transitions (including no blind retry, no partial compound acceptance, no cursor gap-skipping, no premature asset purge);
+4. a reconciled owner-approved policy/design baseline;
+5. traceable dependencies, unresolved implementation details, and non-bypassable acceptance evidence for the later implementation stage.
+
+All five criteria are met by the approved G3 Bundles A/B/C, the Core/Persistence decisions, the accepted E6 contract, the E1–E7 semantic baseline and the C4-A…D gate reviews. The physical representation of receipts, transaction/journal/outbox structures, concrete APIs, engine adapters and runtime proof are implementation deliverables—not reasons to leave the functional audit open—provided they remain explicit mandatory gates and are not silently assumed complete.
+
+**Condition 4: PASS — Phase 2 audit/planning scope.**  
+**G6: 9/9 closure conditions PASS at audit/planning scope.**  
+**Command & History functional audit: CLOSED.**
+
+This disposition does not promote any production requirement to Present/Verified and does not claim that the current repository implements the approved design.
+
+### 4. Mandatory implementation gates — cannot be bypassed
+
+Before Command & History can be implemented or accepted, the implementation plan must require, at minimum:
+
+- **IG-01 Core/Persistence:** exact-candidate receipt verification and single-use consumption at the commit boundary; authoritative revision/CAS and linearization; durable Operation ID outcome lookup; complete COMMIT_INDETERMINATE reconciliation.
+- **IG-02 History delivery:** atomic durable creation of the operation result and two independent delivery obligations; stable Delivery IDs; receiver durable deduplication/effect-before-ack; sender durable acknowledgement; per-document contiguous cursor and gap blocking.
+- **IG-03 Restart/recovery:** idempotent reconciliation at every interruption point; no duplicate Commit/effect; no blind retry; live-session mutation/Undo/Redo barrier; new empty History session only after durable obligations are reconciled.
+- **IG-04 E6 cross-store lifecycle:** verified staging and immutable AssetId; joint document/reference commit boundary; post-commit finalization; operation-scoped compensation only after definitive non-commit; indeterminate retention; reference/History/in-flight reachability; safe purge and orphan quarantine.
+- **IG-05 E1–E7 semantic participation:** each engine must provide its approved inverse/replay/recompute contribution, stable identity/reference behavior, and compound-operation failure semantics; E6 owns bytes/lifecycle while consumers own semantic relations.
+- **IG-06 Compound operation/cursor:** one logical Operation ID and immutable candidate across participants; no subset mutation; Core admission before canonical acceptance; Persistence authoritative result before History publication; cursor advances only after durable acknowledgement and only contiguously.
+- **IG-07 Evidence:** automated deterministic acceptance tests, fault injection at commit/delivery/recovery/resource boundaries, restart tests, source-revision-bound reports, and proof that every supported producer route uses the governed boundary without bypass.
+- **IG-08 Cross-owner reconciliation:** the concrete Core, Persistence, E6 and engine contracts must be reconciled before any API/schema/storage freeze or implementation merge. Any unresolved interface conflict blocks that implementation slice.
+
+These are mandatory execution entry/exit criteria, not work authorized by this audit. They must not be weakened because the Phase 2 audit is now closed.
+
+### 5. Preserved status and authorization boundary
+
+- The inspected production baseline remains unchanged and does not demonstrate the approved Command & History, Core/Persistence receipt/commit, durable delivery, E6 lifecycle or engine Undo/Redo mechanisms.
+- No test was authored or executed by this re-adjudication; no implementation PASS is claimed.
+- Document Core remains independently OPEN (L1/L2 NOT MET). The separate Core technical-closure and owner-acceptance hold remains in force.
+- Command & History implementation remains PHASE HOLD until the required separate authorization and prerequisite Core closure.
+- No schema/API/contract freeze, migration, implementation, test execution, CI, build, APK, device, PDF or print work is authorized here.
+- Phase 2.5 and Phase 3 remain unauthorized.
+
+**Final disposition:** Phase 2 Command & History functional audit is closed for planning. All 16 sub-gates are closed at the audit-specification level. The eight implementation gates above remain mandatory and open for their future authorized stage.
