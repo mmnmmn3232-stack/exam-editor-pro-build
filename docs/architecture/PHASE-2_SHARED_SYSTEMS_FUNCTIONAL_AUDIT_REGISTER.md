@@ -2813,3 +2813,49 @@ The separate [Page Flow Closure Adequacy Challenge](PHASE-2_PAGE_FLOW_CLOSURE_AD
 No contracts, OERs, implementation, tests, builds, runtime/device validation, PDF generation, print validation or phase transition were authorized or performed.
 
 **Challenge progress: 1/1 review pass = 100%. Five-system audit/planning status remains 4/5 CLOSED = 80%; PDF & Print NOT OPENED.** These percentages do not represent technical or production completion.
+
+
+## 27. CS-04 — PDF & Print Round 1 baseline discovery (2026-12-02)
+
+**Disposition:** ROUND 1 COMPLETE / 5. PDF & Print audit is now OPEN. This is a source/document baseline only; no technical acceptance or implementation authorization is implied.
+
+### 27.1 Scope and five-round route
+
+The bounded audit route is:
+1. Baseline discovery and scope.
+2. L1 ownership, responsibility boundaries and inputs/outputs.
+3. L2 export/print workflows, lifecycle, failure/recovery and cross-system hand-offs.
+4. L3 operational/output acceptance, evidence classes and thresholds.
+5. Cross-level reconciliation, carry-forward obligations and bounded closure adjudication.
+
+The detailed plan is recorded in `PHASE-2_PDF_PRINT_AUDIT_EXECUTION_PLAN.md`.
+
+### 27.2 Source-backed baseline
+
+Inspected `exam_editor_page.dart`, `exam_pdf_export_service.dart`, `exam_document.dart`, and the authored PDF export integration test.
+
+- The editor selects each page in the widget tree and captures its `RepaintBoundary` as PNG; the capture path targets 2480 px width using a clamped pixel ratio.
+- It passes the in-memory `_document()` and the separately captured image list to `ExamPdfExportService.export`.
+- The service emits one fixed A4, zero-margin PDF page per image, using contain-fit image placement.
+- It embeds `exam_editor_project.json` containing serialized project data and best-effort Base64 copies of locally readable image, PDF-background and logo paths.
+- The editor sends the generated PDF bytes to `Printing.layoutPdf` or shares the saved file.
+- The authored integration test checks a two-page PDF signature, page count, embedded project attachment and an asset round-trip. It was not executed in this audit.
+
+### 27.3 Initial boundary observations
+
+- The inspected export method has no explicit accepted-revision identifier or Page Flow layout-projection input.
+- Visible PDF pages are raster captures; the embedded JSON payload is a separate editable-project convenience, not semantic text/vector output.
+- The document model permits page width/height, but the inspected export service fixes every PDF page to A4.
+- Missing local asset paths are skipped by the inspected payload builder; an explicit resource-failure/diagnostic policy is not established here.
+- The print plugin hand-off exists; physical printer behavior, media negotiation and actual printed fidelity are not evidenced.
+- These observations are a bounded baseline, not yet a complete audit verdict across all paths.
+
+### 27.4 Open questions carried into later rounds
+
+Accepted snapshot/revision selection; Page Flow projection authority; Core/E1 page units and page boxes; E2–E7 semantic/vector/raster projections; imported-PDF handling; font/glyph/RTL fidelity; asset integrity and missing-resource behavior; preview/export/print parity; paper size/orientation/scaling/color/duplex behavior; dirty/in-flight save consistency; cancellation/partial-file cleanup; diagnostics; output retention versus editable-project retention; approved L1/L2/L3 acceptance criteria.
+
+### 27.5 Round 1 boundary and progress
+
+No contracts, OERs, schemas, implementation, tests, CI, builds, runtime/device checks, PDF generation/inspection, print dialog, or physical printing were performed or authorized.
+
+**CS-04 progress: 1/5 rounds = 20%. Five-system audit/planning status remains 4/5 CLOSED = 80%; PDF & Print is now OPEN (not closed).** This is audit-track progress only, not technical completion.
