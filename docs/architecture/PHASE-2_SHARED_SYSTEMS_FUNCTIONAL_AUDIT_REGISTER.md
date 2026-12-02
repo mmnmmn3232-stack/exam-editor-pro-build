@@ -2783,3 +2783,33 @@ All nine carry-forward items remain OPEN. They are not issued contracts, OERs or
 - PDF & Print remains **NOT OPENED** and requires separate bounded audit authorization.
 
 **Five-system audit/planning count: 4/5 tracks CLOSED (80%); PDF & Print NOT OPENED.** This percentage describes audit-track closure only, not technical system completion.
+
+
+## 26. CS-03 — Page Flow closure adequacy challenge (2026-12-02)
+
+**OFFICIAL DISPOSITION: ADEQUATE WITH A DOCUMENTATION RESERVATION.** The bounded Page Flow audit remains CLOSED; its original 9/9 audit/planning closure result is retained.
+
+The separate [Page Flow Closure Adequacy Challenge](PHASE-2_PAGE_FLOW_CLOSURE_ADEQUACY_CHALLENGE.md) reviewed the five-round plan, source baseline, model, authored tests, integration edge ledger, four-system definition and Core implementation-definition matrix.
+
+### 26.1 Review findings
+
+- The actual Page Flow implementation locus was inspected: `exam_editor_page.dart` question measurement/reflow and `question_layout.dart`. No separate PageFlow service/module exists in the repository tree.
+- Existing model/test evidence was correctly bounded: segment metadata and prepared-fragment serialization do not prove generated fragmentation; authored tests were not executed.
+- Cross-system ownership, PF-E6 conditional status, REQ-Q-005 proposed status and L1/L2/L3 separation remain coherent.
+- The original source inventory omitted `lib/data/exam_pdf_export_service.dart` and `test/exam_pdf_export_integration_test.dart`. This challenge inspected both. The service consumes editor-captured page images and an ExamDocument, creates A4 visual pages and embeds the editable payload; it has no explicit accepted-revision/Page Flow layout-projection input. Its authored integration test checks portable two-page export and payload/asset round-trip only. This omission is a traceability/documentation gap; the added evidence confirms rather than overturns the original revision-bound output hand-off finding.
+- The original Round 5 was an internal final adjudication, not an independent challenge of the audit's own adequacy. This separate desk review supplies that second-pass scrutiny; it does not claim external reviewer independence or runtime verification.
+
+### 26.2 Adequacy decision and effect
+
+- **Adequacy: PASS WITH RESERVATION.**
+- Original Page Flow audit: **CLOSED — unchanged**.
+- Original audit closure conditions: **9/9 PASS — unchanged**.
+- L1 **PARTIAL** / L2 **NOT MET** / L3 **NOT ASSESSABLE AS APPROVED SCOPE** — unchanged.
+- PF-CF-01…PF-CF-09 remain OPEN.
+- PF-E6 remains CONDITIONAL / PROVISIONAL; REQ-Q-005 remains PROPOSED.
+- No reopening is required: the supplemental source evidence does not contradict the findings or reveal a material ownerless requirement.
+- PDF & Print remains NOT OPENED and requires separate owner authorization.
+
+No contracts, OERs, implementation, tests, builds, runtime/device validation, PDF generation, print validation or phase transition were authorized or performed.
+
+**Challenge progress: 1/1 review pass = 100%. Five-system audit/planning status remains 4/5 CLOSED = 80%; PDF & Print NOT OPENED.** These percentages do not represent technical or production completion.
