@@ -1169,3 +1169,60 @@ Progress measures source coverage and reconciliation only; it does not represent
 `█████████░░░░░░░░░░░` 46%
 
 Progress measures source coverage and reconciliation only; it does not represent implementation completion, technical closure, level completion or Phase 2 closure.
+
+## 13.19 R2 — E5 C1–C4 functional redesign, curriculum scope and technology gates batch 4 (2026-12-02)
+
+### Source references
+
+| Source ID | Repository / ref | File | Blob SHA | Authority |
+|---|---|---|---|---|
+| SRC-NEW-022 | Build / phase-2-engine-map | Unified Register §8.0 and §8.0-K | fad9d8e21d58418df06087683ca045885ad5de95 | Owner-approved E5 current redesign, C1–C4/F1–F4 and replacement L1/L2/L3 |
+| SRC-NEW-023 | Build / phase-2-engine-map | PHASE-2_CHEMISTRY_ENGINE_RESEARCH.md | b6dab310ab6fd8f4f12f74ce8e219150457c0364 | Current chemistry technology candidates, corpus and bounded PoC gates |
+| SRC-NEW-024 | Build / phase-2-engine-map | Unified Register §§8.0-A…K | fad9d8e21d58418df06087683ca045885ad5de95 | Detailed component and integration acceptance specifications |
+
+### Additional canonical inventory items
+
+| Inventory ID | Canonical item | Approval / phase classification | Domain candidate | Source and reconciliation |
+|---|---|---|---|---|
+| INV-NEW-063 | E5 is a chemistry authoring and scientific-validation engine for Yemeni curriculum Grades 1–9 | OWNER-APPROVED current product scope; secondary curriculum excluded from release one | E5 | Unified Register §8.0-A. The target is to author any chemistry question in the in-scope curriculum, regardless of question type or presentation. Lack of a specialist tool must never prevent ordinary textual authoring. Curriculum tracks/editions/year and reference-data governance remain data/content work, not engine forks. |
+| INV-NEW-064 | Current E5 decomposition is C1 Chemical Editor, C2 Formula Processor, C3 Equation Processor, C4 Validation Engine | OWNER-APPROVED 2026-11-29; historical C1–C6 superseded | E5 | Unified Register §8.0-F and §8.0 authority rule. C1 owns editing orchestration; C2 formula semantics; C3 equation/reaction semantics; C4 scientific validation. Historical molecular structure, diagrams/apparatus and quantitative chemistry domains are retained for traceability only and are not release-one components. |
+| INV-NEW-065 | E5 release-one functional scope is F1–F4; F5 feedback/reporting belongs to shared application service | OWNER-APPROVED | E5 + shared feedback service | Unified Register §8.0-C/H. F1 write/edit chemistry questions; F2 insert/edit formulas and symbols; F3 create/edit equations; F4 scientific validation/actionable warnings. F5 is not E5-owned or a core E5 release gate; network submission is optional and may queue locally while offline. |
+| INV-NEW-066 | C1 uses one primary question editor with inline typed chemical objects and an optional replaceable specialist surface | OWNER-APPROVED C1 specification | C1, E2, E7, C2/C3/C4, Core, CH | Unified Register §8.0 C1. Ordinary Arabic/Latin question text stays in one primary editor; formulas/equations are typed inline objects at the selected anchor; specialist surface is invoked only for richer supported operations and is never a second canonical editor. Unsupported content remains ordinary text. Preserve text/selection/anchor when entering/returning; preview/confirm/cancel; no editor-local persistence or canonical-state writes. |
+| INV-NEW-067 | C2 formula model preserves typed structure, element/group identity, subscripts, superscripts and ionic charges | OWNER-APPROVED C2 specification; implementation and corpus evidence open | C2, E2, E3 where explicitly delegated, Core, PDF & Print | Unified Register §8.0 C2 and K.2. Support formula source and structure including element symbols, grouping/brackets, atom-count subscripts, charge superscripts, positive/negative multi-magnitude ionic charges and supported state/notation. Preserve editable typed source independent of renderer/TeX/HTML. |
+| INV-NEW-068 | C3 equation/reaction processing separates parse, scientific check and balance operations | OWNER-APPROVED C3 specification | C3, C2, C4, E2, E7, CH, Core | Unified Register §8.0 C3 and K.2–K.3. Typed reactants/products, coefficients, arrows/direction and supported conditions; parse, check and balance are separate operations. Automatic balancing is a proposed result, not silent rewrite; only coefficients may change, preserving formulas/species/charge/source. Teacher accepts/rejects; redo restores accepted coefficients and does not rerun the balancer. |
+| INV-NEW-069 | C4 scientific validation uses local, versioned curriculum knowledge and explainable findings | OWNER-APPROVED C4 specification; complete textbook coverage remains an L2 evidence gate | C4, E5, E2, E7, Document Core | Unified Register §8.0 C4 and K.2–K.3. Findings distinguish confirmed error, warning/needs review, unsupported and ambiguous; severity/status and rule provenance are explicit. Validation is advisory/non-destructive; no silent correction or blocking ordinary authoring. Teacher can mark intentionally incorrect content or accept a proposed correction through explicit reversible shared mutation. |
+| INV-NEW-070 | E5 core authoring, supported formula/equation processing, validation, preview/save/restore and output work offline | OWNER-APPROVED release-one invariant | E5, Persistence, E6 if used, PDF & Print | Unified Register §8.0-D and K.2–K.3. Essential knowledge/reference data is local and versioned. Network is optional for feedback/update checks only; no mandatory renewal or network-dependent runtime. |
+| INV-NEW-071 | E5 L1/L2/L3 boundaries are owner-approved: L1 minimum integrated foundation, L2 all F1–F4 release-one capability, L3 maturity and separate extensions | OWNER-APPROVED 2026-11-29 | E5 | Unified Register §8.0-K. L1: canonical typed source, coherent authoring, supported formulas/equations, local deterministic validation, shared mutation/save/restore/offline/output contracts. L2: every approved F1–F4 workflow across Grades 1–9 and selected track/edition/year, all mandatory integrations, curriculum coverage, CI/device/PDF/print evidence. No release-one function may be deferred to L3. L3 hardens scale/reliability/compatibility/validation/output; specialized tools remain L3-A only with separate approval. |
+| INV-NEW-072 | E5 mandatory and conditional dependencies are explicitly classified | OWNER-APPROVED release-one dependency baseline | E5, E1–E7, Core, CH, Persistence, PDF & Print | Unified Register §8.0-H/K. Mandatory: C1–C4, Flutter/Dart host, E2, E7, Document Core, CH, Persistence, PDF & Print and curriculum context/local knowledge. E1 is required for final visual/layout acceptance but may proceed in parallel and is not a chemistry-semantic blocker. E3/E6 are conditional, not release-one blockers unless an approved use case needs them. Feedback/F5 is optional. WebView and chemistry packages/renderers are not approved dependencies. |
+| INV-NEW-073 | E5 technology selection is a bounded evidence gate; no renderer, chemistry package or WebView is selected | APPROVED technology-selection discipline; no dependency adoption | E5, Flutter/Dart, PDF & Print | PHASE-2_CHEMISTRY_ENGINE_RESEARCH.md. Retain flutter_math_fork as incumbent baseline; compare val_latex_flutter as pure-Dart chemistry/RTL challenger and flutter_tex Math2SVG separately. Build shared corpus, inspect license/dependency tree/SDK, offline assets, source round-trip, Android release performance/memory/APK, PDF output and recovery. If a native candidate passes, close E5 WebView evaluation as not required; if not, isolate a WebView PoC to the exact failed requirement. No adoption before measured evidence. |
+| INV-NEW-074 | E5 acceptance suites are approved specifications, not test execution evidence | OWNER-APPROVED test specification | E5 | Unified Register §8.0 C1–C4 and integration. C1-T01…T15; C2-T01…T17; C3-T01…T20; C4 suite; E5-I01…I20. Performance thresholds/reference devices remain open where not baselined. No test is authored/executed/passed merely because expected outcomes are approved. |
+| INV-NEW-075 | Historical E5 C1–C6, old L1/L2/L3, technology and dependency statements are explicitly superseded | OWNER-APPROVED conflict-resolution rule 2026-11-30 | E5 | Unified Register §8.0 authority rule and §8.14.9. Preserve old decisions/test IDs/evidence for provenance, visibly mark HISTORICAL—SUPERSEDED—NOT CURRENTLY APPROVED where conflicting. Retain only requirements explicitly mapped to C1–C4 and non-conflicting with current owner decisions. Do not use old material to reopen current scope. |
+
+### E5 reconciliation notes
+
+1. The current build repository's §8.0 is the controlling E5 authority. Legacy C1–C6 and older E5 level allocations are superseded where they conflict.
+2. E5 C1–C4 and F1–F4 specifications and replacement maturity boundaries are owner-approved. Their audit closure and approved test specifications do not imply implementation, CI, Android/device, PDF or print success.
+3. The current research note still contains a historical tail reference to Phase 2.5 and a monetization-ready architecture gate. Those phrases are superseded by the current project decision abolishing Phase 2.5 and by the current four-phase roadmap. Retain the underlying technology-evaluation work only at its current Phase 2 gate; do not resurrect a Phase 2.5 or monetization-ready gate.
+4. The earlier WebView restriction remains: if WebView is ever required, it is confined to math/chemistry specialist editors. Current E5 technology research does not approve WebView as a dependency and requires native candidates to be evaluated first.
+5. Curriculum source discovery is not the same as validated curriculum coverage. Complete F4 coverage requires named textbook editions, track/year applicability, local knowledge provenance and test evidence; unsupported content remains authorable as text.
+
+### R2 progress after batch 4
+
+- Extracted the owner-approved C1–C4/F1–F4 redesign, detailed component responsibilities, acceptance suite identifiers and replacement maturity boundaries.
+- Confirmed E5 release-one curriculum scope (Grades 1–9), offline-first requirements, advisory validation and conditional E3/E6 dependencies.
+- Reconciled the technology gate: no chemistry package, renderer or WebView dependency is selected; candidate evaluation remains bounded and evidence-driven.
+- Remaining R2 work: inspect E1–E4 and E7 current owner specifications/test traceability, verify E6/CH/Persistence/Page Flow/PDF source-specific carry-forwards against their detailed registers, and perform the final cross-repository item-by-item disposition.
+
+**R1 progress: 96% — IN PROGRESS (legacy source extraction complete; final cross-repository reconciliation pending).**  
+`███████████████████░` 96%
+
+**R2 progress: 64% — IN PROGRESS.**  
+`█████████████░░░░░░░` 64%
+
+**R0 progress: 70% — IN PROGRESS.**  
+`██████████████░░░░░░` 70%
+
+**Overall inventory progress: 49% — IN PROGRESS.**  
+`██████████░░░░░░░░░░` 49%
+
+Progress measures source coverage and reconciliation only; it does not represent implementation completion, technical closure, level completion or Phase 2 closure.
