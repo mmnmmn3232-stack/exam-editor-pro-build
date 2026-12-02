@@ -1866,8 +1866,8 @@ This status block is controlling for the current audit session and supersedes ol
 | G2 | **CLOSED** | L1 ownership/architecture gate complete; DEC-CH-G2-01 and DEC-CH-G2-02 owner-approved. |
 | G3 | **CLOSED — PHASE 2 AUDIT ONLY** | Five former blockers reclassified as implementation contracts with owner, dependency, due point and future acceptance evidence. |
 | G4 | **CLOSED — 2026-12-02** | All 22 operation/workflow rows reconciled; audit/specification closure only. |
-| G5 | **IN PROGRESS — OPENED 2026-12-02** | Cross-system integration, dependency reconciliation and bounded feasibility audit. |
-| G6 | **NOT STARTED** | Formal nine-condition closure review. |
+| G5 | **CLOSED — PHASE 2 AUDIT ONLY (2026-12-02)** | Eight integration edges reconciled and cross-mapped; technical contracts and verification remain carry-forward obligations. |
+| G6 | **IN PROGRESS — 2026-12-02** | Formal nine-condition closure review of G4/G5 and carry-forward traceability. |
 
 ### Binding decisions and retained implementation obligations
 
@@ -1963,3 +1963,8 @@ The G5 crosswalk maps all eight edges G5-CH-01…08 to exact controlling criteri
 **Formal status: G5 — CLOSED FOR PHASE 2 AUDIT / CROSS-SYSTEM INTEGRATION MAP COMPLETE (2026-12-02).** This is an audit-planning closure only. It does not demonstrate end-to-end technical feasibility or implementation, does not promote requirements to Present/Verified, and does not claim engine delegate declarations, tests, CI, builds, APK, device, PDF or print acceptance.
 
 **Next gate: G6 — closure review.** G6 reviews formal closure conditions and carry-forward traceability only. No Phase 2.5 or Phase 3 work is initiated. Execution hold remains unchanged.
+
+
+### CS-01 — G6 formal closure review opened (2026-12-02)
+
+G4 and G5 are closed for Phase 2 audit/specification only. G6 is now IN PROGRESS to apply the nine formal closure conditions, review the five-system register and carry-forward obligations, and issue the overall Phase 2 audit disposition. G6 does not authorize implementation or Phase 2.5/Phase 3 work. Requirement evidence statuses must not be promoted by gate closure; technical gaps remain assigned to their future owners and acceptance triggers. No code, tests, CI, build, APK, device, PDF or print work is authorized.
