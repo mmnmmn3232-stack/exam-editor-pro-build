@@ -1,7 +1,7 @@
 # PHASE 2 — Persistence Audit Execution Plan
 
 > **Document class:** Approved audit-planning document; audit-only  
-> **Plan version:** 1.1  
+> **Plan version:** 1.2  
 > **Approval status:** APPROVED  
 > **Repository:** `mmnmmn3232-stack/exam-editor-pro-build`  
 > **Branch:** `phase-2-engine-map`  
@@ -43,7 +43,7 @@ The sole purpose of this work is to discover, classify, and report:
 
 The audit must **not** create, design, negotiate, freeze, or implement new APIs, schemas, interfaces, technical contracts, transaction protocols, recovery mechanisms, or implementation plans. It must not turn a discovered gap into a newly invented requirement. Where an obligation is unclear or absent from authoritative records, record it as an ambiguity, gap, or owner decision required—not as an approved contract.
 
-Existing contracts and requirements may be located, quoted, compared, and assessed as evidence. Audit registers may summarize findings and obligations, but they are not new engineering contracts. Any later design or contract-definition activity requires a separate explicit authorization after this audit.
+Existing contracts and requirements may be located, quoted, compared, and assessed as evidence. Audit registers may summarize findings and obligations, but they are not new engineering contracts. No design, contract definition, construction, or implementation may begin after completing the Persistence audit alone. These activities are deferred until the audits of **all five shared systems** are complete: Document Core / Schema, Command & History, Persistence, Export / Print, and Test Infrastructure. Completion of all five audits is a prerequisite—not automatic permission. Design, contract definition, construction, and implementation still require a separate explicit project-owner authorization after the five-system audit set is complete.
 
 ## 2. Non-negotiable boundaries and authority
 
@@ -569,7 +569,7 @@ These are audit findings and evidence records only, not implementation deliverab
 
 ## 12. Approval state and next action
 
-**Plan status:** APPROVED — VERSION 1.1  
+**Plan status:** APPROVED — VERSION 1.2  
 **Audit status:** G0 — NOT STARTED
 
 | Gate | Status at plan approval |
