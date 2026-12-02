@@ -271,6 +271,22 @@ Derived output must not silently become a source of truth without a documented j
 | Existing test source and CI records | Identify assertions and evidence gaps for required scenarios | Source/record inspection only; no tests, CI, builds, APKs, or device operations run |
 | Prior G0–G2 inventories and findings | Baseline, route map, ownership decisions, and explicit carry-forwards | Reuse with their recorded scope and limitations; do not treat as proof of G3 behavior |
 
+**Initial obligation-to-authority map (source discovery remains open):**
+
+| G3 family | Existing authoritative basis identified so far | Boundary / unresolved item |
+|---|---|---|
+| P-01 Accepted Candidate | DC-ADM-001 §§1–4: Core is final accept/reject authority; Persistence stores only the exact candidate bound to valid admission; producer paths include create, edit, legacy import and backup restore. | Detailed admission/receipt API and verification mechanism are explicitly unresolved. |
+| P-02 Revision & CAS | DC-ADM-001 §§1, 3; approved ownership/architecture records assign durable Revision/concurrency to Persistence and expected-version binding to Core. | Exact Revision model and concurrency mechanism are not selected; assess only existing obligation and evidence. |
+| P-03 Atomic Commit | DC-ADM-001 §§1, 3 assigns durable transaction/storage integrity to Persistence and requires race-preventing commit semantics for candidate binding. | Exact transaction boundary/mechanism is not selected; asset/document cross-store atomicity is not presumed. |
+| P-04 Commit Outcome | Approved boundary records separate Core admission, Persistence durable commit, and Command & History operation/history publication. | Detailed success/failure/indeterminate result contract and acknowledgement/reconciliation behavior require source discovery; do not invent. |
+| P-05 Idempotency | Approved identity/relationship decision §14.1 approves explicit restore conflict outcomes and retry-safe identity remapping as a policy boundary; the Persistence plan lists duplicate-effect scenarios. | Operation-key representation, deduplication mechanism, and behavior for other retries are not established by this source alone. |
+| P-06 Serialization Integrity | DC-ADM-001 §§1, 3 requires exact admitted candidate/version to match committed data; approved identity/relationship decisions establish identity/reference preservation obligations for relevant lifecycle paths. | Serialization format, canonicalization/fingerprint and round-trip proof must be located in approved sources; no mechanism is selected here. |
+| P-07 Recovery | Approved ownership/architecture closure and integration ledger assign Persistence durable storage/recovery responsibility; Persistence plan §5 G3 names failure/interruption scenarios. | Recovery policy/mechanism and runtime recoverability remain to be evidenced or recorded as unresolved. |
+| P-08 Asset Consistency | Approved G2 closure addendum §19.14.2 assigns AssetId/bytes/metadata/reference lifecycle to E6, document graph/reference admission to Core, and durable document storage/recovery to Persistence. | Cross-store finalization, compensation, missing/corrupt asset handling and recovery remain implementation-evidence obligations; no single-system atomicity is assumed. |
+| P-09 Delete & Lifecycle | Approved identity/relationship decision §14.1 records same-ID restore outcomes, copy identity remapping, semantic deletion boundaries, and distinct restore/replace-content semantics. | Retention duration/purge policy and unresolved lifecycle details are not settled by the identity decision; identify their owner rather than infer a policy. |
+
+The map records only the authoritative basis located so far. The full source inventory, exact file/section citations for each obligation, and any additional approved requirements must be verified before Round 1 is considered complete. The companion identity/relationship record is used only for the items explicitly marked owner-approved; its remaining proposals are not treated as decisions.
+
 **Round-1 work record:**
 - G3 scope and nine audit families are taken from the approved plan above.
 - G2 closure is limited to ownership/architecture. Its recorded implementation gaps remain evidence obligations for G3 and later gates; they are not treated as repaired.
