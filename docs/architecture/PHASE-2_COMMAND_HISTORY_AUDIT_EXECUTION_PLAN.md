@@ -3818,14 +3818,14 @@ The current engine evidence remains distinct from project-owner approval: the pr
 
 - Condition 4 remains **BLOCKED / NOT PASSED**.
 - G6 remains **PARTIAL / OPEN — eight of nine closure conditions PASS; condition 4 BLOCKED**.
-- The 16-gate sub-ledger has **8/16 reviewed, 0/16 passed**.
-- Group A is fully reviewed: A1–A4 are PARTIAL. Group B is fully reviewed: B1–B4 are PARTIAL. Groups C and D remain unreviewed at 0/4 each.
+- The 16-gate sub-ledger has **9/16 reviewed, 0/16 passed**.
+- Group A is fully reviewed: A1–A4 are PARTIAL. Group B is fully reviewed: B1–B4 are PARTIAL. Group C has C1 reviewed PARTIAL; C2–C4 remain pending. Group D remains unreviewed at 0/4.
 - The decomposition and audit findings do not promote any requirement to Present/Verified and do not close Command & History.
 - Approved Bundles A/B/C, G3 closure, and G4/G5 audit closures remain unchanged.
 
 ### 5. Next bounded action
 
-Proceed with **C4-C1 — Asset Staging & Integrity** only. Audit the E6 ↔ Persistence ↔ Command & History staging identity, exact-byte integrity, staged-resource durability, ownership and recovery boundary. Do not reopen A/B policy decisions or begin implementation.
+Proceed with **C4-C2 — Commit & Finalization** only. Audit the coordinated boundary between verified staged E6 assets and Persistence's accepted document revision: when references become durable, the ordering/atomicity boundary, finalization ownership, and recovery of interrupted commit/finalize outcomes. Do not reopen C1 identity/integrity policy or begin implementation.
 
 ### 6. Execution boundary
 
@@ -4011,3 +4011,97 @@ These are future implementation/acceptance obligations. No tests were authored o
 Audit and documentation only. No source code, schema, API, contract freeze, test authoring/execution, CI, build, APK, device, PDF or print work was performed or authorized. Command & History remains PHASE HOLD. Phase 2.5 and Phase 3 remain unauthorized.
 
 **Traceability:** Four Shared Systems Matrix CH-PLAN-02 and PERS-PLAN-04; Shared System Engine Integration Edge Ledger G3 Rounds 47–50; Command & History execution plan G3 Bundles A/B and G6 Round 5; lib/data/exam_database.dart; lib/data/backup_service.dart.
+
+
+## G6 — Round 7: C4-C1 Asset Staging & Integrity audit (2026-12-02)
+
+**Gate:** C4-C1 — Asset Staging & Integrity  
+**Disposition:** **PARTIAL — NOT PASSED**  
+**Progress:** 9/16 sub-gates reviewed; 0/16 passed/closed.
+
+### 1. Controlling ownership and accepted asset policy
+
+The controlling owner-approved source is PHASE-2_E6_ASSETS_ENGINE_ACCEPTED_CONTRACT.md on main (2026-11-30), reconciled with PERS-PLAN-03, the CORE-E6 / CH-E6 / PERS-E6 edges in the Shared System Engine Integration Edge Ledger, and the Four Shared Systems definition matrix.
+
+- E6 is the sole owner of logical AssetId, asset metadata, managed bytes, variants, storage location/lifecycle, integrity and reference lifecycle. Consumers persist stable AssetIds; filesystem paths and transient picker URIs are not durable identity.
+- Each logical asset has an immutable collision-resistant AssetId. Filename, path, URI, database row position and content hash are not identity. Equal SHA-256 values do not silently merge logical assets or their references.
+- E6 managed originals live in app-owned persistent storage outside cache, addressed by opaque relative storage keys. The filesystem is authoritative for byte existence; the database is authoritative for logical identity and references.
+- References are normalized owner-to-asset relations. A manually maintained reference count is not the sole deletion guard; active relations must protect shared assets from deletion.
+- Import-by-copy is the default. External links, if offered, are a distinct storage class and must retain explicit missing/revoked states rather than pretending to be managed copies.
+
+### 2. Required staging and integrity sequence
+
+The accepted E6 contract specifies the following sequence for a managed import:
+
+1. Validate the user's selection and access rights.
+2. Stream bytes into a unique temporary staging file; do not buffer large files wholly in memory.
+3. Enforce resource/size limits and validate actual MIME/content signature, not filename extension alone.
+4. Compute byte length and SHA-256 while streaming.
+5. Flush and close the staged file, then verify the staged content.
+6. Promote it to its final managed location using same-volume atomic rename where available; otherwise use an explicitly recoverable staged protocol.
+7. Create the asset record and required reference relations transactionally only after final content has been verified.
+8. On failure, preserve previously valid data, roll back metadata and safely clean temporary staging data.
+
+AtomicFile or an equivalent primitive may protect a suitable single-file replacement, but it does not make a multi-file operation and database transaction atomic. The cross-resource journal/recovery protocol remains a separate requirement.
+
+### 3. C1 boundary and cross-owner hand-off
+
+| Concern | Required invariant | Owner / boundary | Audit disposition |
+|---|---|---|---|
+| Logical identity | AssetId is immutable and independent of name/path/hash; duplicate IDs are rejected. | E6 | Policy accepted; production catalog/issuer not evidenced. |
+| Byte staging | Temporary, unique, app-controlled staging; source URI is not retained as managed identity. | E6 | Policy accepted; production staging protocol not evidenced. |
+| Content integrity | Actual type/signature, size and SHA-256 are checked against the staged/final bytes. | E6 | Policy accepted; production verification and persisted integrity metadata not evidenced. |
+| Promotion readiness | No document reference may become durable before required bytes are verified and resolvable in managed storage. | E6, consumed by Core/Persistence | Principle accepted; concrete cross-owner hand-off/receipt remains open. |
+| Metadata/reference integrity | Asset metadata and owner relations are persisted consistently; references are not inferred from a path string or counter alone. | E6 owns asset catalog/relations; Persistence owns DB transaction | Ownership split accepted; production catalog/normalized relation schema not evidenced. |
+| Failure containment | Failed/cancelled staging cannot damage existing valid assets or leave accepted references to absent/unregistered bytes. | E6 with Persistence and Command & History coordination | Required behavior accepted; cross-store recovery/compensation mechanism is not evidenced and is further adjudicated in C2/C3. |
+
+Scope guard: C1 assesses identity, staging and byte-integrity readiness. The exact accepted-document commit/finalization boundary belongs to C2; compensation and crash recovery belong to C3; long-term reference/history retention belongs to C4. C1 does not decide or implement those later gates.
+
+### 4. Source and evidence assessment
+
+**Accepted architecture evidence:**
+- E6 accepted contract §§1–5 defines ownership, immutable AssetId, import-by-copy, normalized references, app-specific persistent storage, staged streaming, size/type/signature checks, byte length/SHA-256, flush/verify, promotion and record/reference creation only after verification.
+- E6 accepted contract §§6–8 defines reference-protected deletion, retention, database/filesystem authority split, bidirectional reconciliation, conservative orphan quarantine and explicit missing/corrupt/dangling integrity states.
+- Four Shared Systems Matrix PERS-PLAN-03 assigns Persistence database durability and E6 asset identity/bytes/catalog/reference lifecycle; Command & History coordinates; Core admits the candidate. It explicitly classifies current sequential restore writes as not proving a cross-resource transaction or compensation protocol.
+- Shared System Engine Integration Edge Ledger CORE-E6 requires stable AssetId references and E6 resolution/integrity before Core admits the candidate; CH-E6 requires staged-byte coordination and no permanent reference on preview/cancel; PERS-E6 records split ownership but marks the concrete cross-store transaction/recovery BLOCKED / UNVERIFIED.
+
+**Static production source findings:**
+- lib/models/exam_document.dart and the reviewed production model path retain asset references as path strings in element content; the reviewed ExamDatabase schema contains the exams table but no production asset catalog or normalized asset-reference relation table.
+- lib/data/backup_service.dart exports embedded path-keyed Base64 content. Restore decodes and writes asset files directly into final directories before saving each document to SQLite; it does not evidence a unique temporary staging protocol, content-signature validation, persisted byte length/SHA-256 verification, AssetId issuance, normalized reference commit, or a cross-store journal.
+- lib/data/legacy_import_service.dart is a legacy producer path and was previously source-audited as calling ExamDatabase.save directly. This remains a bypass/producer integration gap, not evidence of the E6-managed asset boundary.
+- test/engine_poc/assets_registry_poc_test.dart contains a research-only in-memory PoC registry with duplicate-ID rejection, byte round-trip and missing-ID lookup. Its own comments state it is not the production asset schema; it does not prove durable catalog, filesystem staging, hash verification, reference accounting or crash safety. No tests were run in this audit.
+
+These are bounded static source observations, not runtime/device test results and not claims about uninspected code. No production E6 asset catalog, managed staging pipeline or enforceable E6↔Persistence hand-off was evidenced in the inspected paths.
+
+### 5. Material gaps and future PASS evidence
+
+1. Production AssetId issuer/catalog with immutable identity, collision handling and durable metadata.
+2. Production app-private persistent managed-original storage with opaque relative keys and separate staging/trash/derivative namespaces.
+3. Streaming stage implementation with unique temporary names, bounded size/resource use, safe filename handling and interruption cleanup.
+4. Actual content type/signature validation, byte-length calculation and SHA-256 verification against staged/final bytes; integrity metadata durably associated with the asset.
+5. Promotion protocol with atomic rename where supported and explicit recoverable behavior where not supported.
+6. Production normalized asset-reference relations and foreign-key/integrity enforcement; proof that references are not committed before verified bytes are resolvable.
+7. E6-to-Core/Persistence hand-off evidence proving the candidate's AssetIds resolve to registered, verified assets and that no direct path/URI identity bypass exists.
+8. Failure evidence for interrupted import, low storage, corrupt/truncated bytes, MIME/signature mismatch, hash mismatch, duplicate IDs/names, missing managed files, dangling records and unexplained orphan files.
+9. Proof that failed/cancelled staging preserves previous valid data, creates no durable document reference, and cleans/quarantines temporary or orphaned content without deleting referenced/in-flight assets.
+10. Cross-store atomicity, commit/finalization and compensation evidence is required in C2/C3, not silently treated as part of a C1 pass.
+
+### 6. Gate verdict and progress
+
+**C4-C1 = PARTIAL / NOT PASSED.** The E6 identity, staging and integrity policy is accepted and detailed enough to define the intended behavior. However, the inspected production source does not establish a durable AssetId catalog, managed staging/verification pipeline, normalized reference graph, or enforceable E6↔Core/Persistence hand-off. The in-memory PoC and accepted architecture contract are not production implementation evidence.
+
+- Group A: 4/4 reviewed; all PARTIAL.
+- Group B: 4/4 reviewed; all PARTIAL.
+- Group C: 1/4 reviewed; C1 PARTIAL, C2–C4 pending.
+- Group D: 0/4 reviewed.
+- Overall: **9/16 reviewed; 0/16 passed/closed.**
+- G6 remains **PARTIAL / OPEN**: eight of nine closure conditions PASS; condition 4 remains BLOCKED.
+- No previous gate is reopened. No requirement is promoted to Present/Verified.
+
+**Next bounded gate:** C4-C2 — Commit & Finalization. Examine when verified E6 assets and references become durable with the Core-admitted document revision, the Persistence/E6 atomicity boundary, and the finalization receipt/state. Do not redo C1 identity/hash/staging policy or begin implementation.
+
+### 7. Execution boundary
+
+Audit and documentation only. No source code, schema, API, contract freeze, test authoring/execution, CI, build, APK, device, PDF or print work was performed or authorized. Command & History remains PHASE HOLD. Phase 2.5 and Phase 3 remain unauthorized.
+
+**Traceability:** PHASE-2_E6_ASSETS_ENGINE_ACCEPTED_CONTRACT.md §§1–5, 7–10 (main); Four Shared Systems Matrix PERS-PLAN-03; Shared System Engine Integration Edge Ledger CORE-E6, CH-E6 and PERS-E6; lib/models/exam_document.dart; lib/data/backup_service.dart; lib/data/exam_database.dart; lib/data/legacy_import_service.dart; test/engine_poc/assets_registry_poc_test.dart.
