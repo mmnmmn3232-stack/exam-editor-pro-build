@@ -659,3 +659,19 @@ Page Flow remains a derived consumer of one stable Core-accepted source plus own
 **Cycle finding:** no confirmed cycle exists in the approved conceptual authority/dependency graph. Apparent bidirectional edges are outcome acknowledgement, multi-owner reconciliation, conditional resource supply, or a new candidate requiring fresh Core admission. This does not prove production call-graph acyclicity; R4B continues detailed engine-edge inspection.
 
 No interface, contract, schema, OER, implementation or production evidence was created or authorized.
+
+
+## Three-level audit — R4B item-level shared-system ↔ engine edge adjudication (2026-12-02)
+
+**R4B result: COMPLETE — PASS WITH NAMED CONDITIONAL / INTERFACE / EVIDENCE CARRY-FORWARDS.** The Three-Level and Cross-Boundary Audit Plan §25 records the family-by-family adjudication of CORE-E1…E7, CH-E1…E7, PERS-E6, PF-E1…E7 and OUT-E1…E7.
+
+The edge-family review confirms:
+- E1–E7 own domain payloads, semantics and validation; Core alone admits the complete document candidate.
+- Engines provide operation intent and inverse/replay meaning; Command & History coordinates the logical operation and History lifecycle.
+- Persistence consumes the exact Core-admitted candidate; E6 retains AssetId, asset bytes and lifecycle. No direct E1–E5/E7 database edge is authorized.
+- Page Flow consumes E1/E2/E7 principal inputs and conditional E3/E4/E5/E6 inputs, while retaining derived layout/fragmentation authority only.
+- PDF & Print consumes one stable Core-accepted snapshot, matching Page Flow and engine projections, and E6 resources; it owns output composition and artifact lifecycle.
+
+No approved bypass or new ownerless critical edge was identified. PF-E6 direct-versus-mediated hand-off, E7 fragmentation policy, engine inverse/replay declarations, cross-store recovery, typed adapters and output proof remain open at their named owners. No edge was promoted to production-verified status.
+
+R4 remains open for R4C reconciliation of historical/superseded edge wording and final edge-inventory completeness.
