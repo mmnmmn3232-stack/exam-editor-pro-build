@@ -2030,3 +2030,62 @@ Two Round-1 prerequisites remain open:
 **Next permitted step:** Resolve the G0 baseline reference and record the evidence boundary. After that, perform the final Round-1 exit check. Do not begin P-01 assessment before Round 1 is formally complete.
 
 **Change boundary:** Documentation-only completeness review. No application code, database, schema, assets, tests, CI, builds, APK workflows, or device operations were changed or executed.
+
+
+---
+
+## G3 Round 1 — Baseline and initial implementation-location reconciliation (2026-12-02)
+
+**Status:** WORKING DRAFT — ROUND 1 REMAINS OPEN. This addendum resolves the baseline-SHA item and records precise, baseline-bound candidate locations for the initial P-01–P-09 evidence map. It does not assess conformance, establish runtime behavior, or close any P-family.
+
+### A. Code baseline confirmed
+
+The fixed production code baseline is the G0 baseline recorded in §§13.1 and 13.14-A:
+
+`26c8d605cc15e6157d83a03accb048e71d78f4b5`
+
+The current branch `phase-2-engine-map` was compared against that commit. GitHub compare reports 29 commits ahead, zero behind, and only two changed paths:
+- `docs/architecture/PHASE-2_OWNERSHIP_AND_ARCHITECTURE_AUDIT_CLOSURE_RECORD.md` (added)
+- `docs/architecture/PHASE-2_PERSISTENCE_AUDIT_EXECUTION_PLAN.md` (modified)
+
+No production source, test, dependency manifest, workflow, or fixture path differs from the fixed code baseline in this comparison. The code baseline therefore remains valid for source inspection; the current branch HEAD is a documentation revision, not a replacement code baseline.
+
+**Evidence:** G0 §§13.1, 13.14-A; current compare `26c8d605cc15e6157d83a03accb048e71d78f4b5...phase-2-engine-map`.
+
+### B. Exact baseline-bound candidate source locations
+
+The following locations were fetched at the fixed code baseline. Line numbers refer to that commit, not to the moving documentation HEAD.
+
+| P-family / route | Exact baseline source location | What the location identifies | Evidence limit |
+|---|---|---|---|
+| P-01 Accepted Candidate | `lib/data/exam_database.dart` L47–51; callers include `lib/data/backup_service.dart` L107 and `lib/data/legacy_import_service.dart` L189 | The current save entry point and two identified import/restore callers | Does not show Core admission, receipt binding, or exact accepted-candidate enforcement |
+| P-02 Revision & CAS | `lib/data/exam_database.dart` L47–51; database initialization L10–38 | Current persistence write and database setup are identified for targeted review | No Revision/CAS behavior is established by this location inventory; absence requires bounded route/source analysis, not inference from this method alone |
+| P-03 Atomic Commit | `lib/data/exam_database.dart` L47–51; schema/open/upgrade setup L10–38 | Current document write call and database initialization/migration entry points | Does not establish transaction scope, atomicity across assets, or failure behavior |
+| P-04 Commit Outcome | `lib/data/exam_database.dart` L47–51; import callers in backup L107 and legacy import L189 | Current save API returns `Future<void>`; identified caller boundaries | Signature alone does not establish durable acknowledgement, definitive failure, or indeterminate-outcome handling |
+| P-05 Idempotency | `lib/data/exam_database.dart` L47–51; backup import loop/call L58–109; legacy import/save L31–202 | Current replacement write and identified repeated import paths | Does not establish operation identity, deduplication, or retry reconciliation |
+| P-06 Serialization Integrity | `lib/models/exam_document.dart` L26–57; `lib/data/exam_database.dart` L47–51 | Document map/JSON serialization and reconstruction, plus the storage write | Does not establish canonicalization, fingerprint verification, or round-trip integrity |
+| P-07 Recovery | `lib/data/backup_service.dart` L58–110; `lib/data/legacy_import_service.dart` L31–202; `lib/data/exam_database.dart` L10–38 | Existing backup import, legacy import, and DB open/upgrade entry points | Does not establish crash recovery, interruption recovery, or restoration to a verified last-known-good state |
+| P-08 Asset Consistency | `lib/data/backup_service.dart` L15–55 and L58–105; `lib/models/exam_document.dart` L26–57 | Backup asset extraction/reconstruction and document serialization paths | Does not establish cross-store atomicity, asset ownership, integrity verification, or compensation |
+| P-09 Delete & Lifecycle | `lib/data/exam_database.dart` L59–62; backup import L58–110; legacy import L31–202 | Current document delete method and import/replacement paths | Does not establish lifecycle policy, retention, purge, copy semantics, or all callers |
+
+**Revision-bound source identities (from G0 §13.2):**
+
+| Source | Baseline blob SHA |
+|---|---|
+| `lib/data/exam_database.dart` | `5f30513263c4ba2f590436e06f084b65e43f0e5c` |
+| `lib/data/backup_service.dart` | `304d595c89871e8f42ba301863e8a103be9b3a55` |
+| `lib/data/legacy_import_service.dart` | `aff4d54e89d826a980d6fb562aacc8a5ca6cdde9` |
+| `lib/models/exam_document.dart` | `3c66573780d71ad7ac8b9b61fceddb81a7534cd1` |
+| `lib/data/exam_pdf_export_service.dart` | `2070f34d6647238741094df9eb55190e0f90d0bc` (adjacent output source; ownership is not presumed) |
+
+### C. Round-1 reconciliation
+
+- **Baseline SHA:** RESOLVED — fixed code baseline confirmed from G0.
+- **Code/documentation separation:** RECONFIRMED — current branch changes after the baseline are limited to two architecture documents.
+- **Initial implementation locations:** IDENTIFIED — baseline-bound candidate files and line ranges are now recorded for P-01–P-09.
+- **Conformance findings:** NOT MADE — these references identify where subsequent targeted inspection should begin; they are not proof that any obligation is met or violated.
+- **Remaining source-map work:** verify any additional direct/indirect callers and cross-system source references needed to make the obligation-to-evidence map complete. Keep route tracing within the later authorized route-discovery scope; do not turn this round into P-01 behavior assessment.
+- **Tests:** inventory only; none executed.
+- **Change boundary:** documentation-only. No application code, database, schema, tests, CI, builds, APKs, or device operations were changed or run.
+
+**Round-1 disposition:** BASELINE ITEM RESOLVED; INITIAL CODE LOCATIONS RECORDED; SOURCE-TO-OBLIGATION MAP STILL REQUIRES FINAL COMPLETENESS REVIEW. ROUND 1 NOT CLOSED. No P-01–P-09 conformance review is authorized by this addendum.
