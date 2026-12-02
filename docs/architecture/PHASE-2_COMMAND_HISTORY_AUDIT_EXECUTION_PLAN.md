@@ -4612,3 +4612,109 @@ Baseline: `ca6cf736925e4960113492889c98c0a2c6743a3f`. Findings below are bounded
 - **Next:** C4-D4 — Compound Atomicity & Cursor. Audit the complete multi-engine Undo/Redo outcome boundary and the conditions under which the shared History cursor may move. Do not implement, freeze contracts, or execute tests.
 
 **Execution boundary:** audit/documentation only. No source code, schema, API, contract freeze, test authoring/execution, CI, build, APK, device, PDF or print work was performed or authorized. Command & History remains PHASE HOLD. Phase 2.5 and Phase 3 remain unauthorized.
+
+
+## G6 Round 14 — C4-D4 Compound Atomicity & Cursor audit (2026-12-02)
+
+**Gate:** C4-D4 — Compound Atomicity & Cursor  
+**Disposition:** **PARTIAL / NOT PASSED**  
+**Progress:** 16/16 sub-gates reviewed; 0/16 passed/closed.
+
+### 1. Scope and controlling boundaries
+
+D4 is the final gate in Group D. It evaluates whether a single accepted user intent that spans multiple semantic engines and/or shared resources is treated as one complete outcome, and whether the History cursor changes only after the required authoritative checkpoints. It does not redo D1 semantic inverse, D2 deterministic replay, or D3 derived recomputation.
+
+The audit separates four events that must never be conflated:
+
+1. **Engine semantic preparation:** each participating engine supplies its own domain-correct inverse/replay contribution and validates its own preconditions. This stage does not itself make a document change accepted.
+2. **Compound candidate composition and Core admission:** all participating changes and reference relationships are composed into one immutable candidate. Document Core is the sole authority that admits or rejects the complete candidate. A rejected/invalid candidate must not leave a subset accepted.
+3. **Persistence Commit:** Persistence commits the exact Core-admitted candidate and returns an authoritative outcome/revision. Core admission is not durable commit; a UI save response or successful local computation is not a commit receipt.
+4. **History publication and cursor:** the accepted operation/history effect is published under the approved delivery protocol. Cursor movement is downstream of durable acknowledgement and per-document ordering; it is not an engine-side side effect and cannot be inferred from a successful inverse/replay calculation.
+
+A confirmed document Commit is not rolled back merely because History publication is pending. Conversely, a pending/failed/indeterminate Commit or unresolved History obligation cannot be represented as a completed Undo/Redo with the cursor advanced.
+
+### 2. Controlling project-owner-approved invariants
+
+The following decisions are already recorded in the G3 worksheet and approved policy bundles; D4 applies them without reopening their product-level direction:
+
+- **E1:** multi-element transforms and group/multi-selection inverse/replay are all-or-nothing. A missing, stale, changed, locked or constraint-incompatible target rejects the whole compound transform. Alignment records final geometry, not a persistent constraint.
+- **E2:** a logical edit spanning its text structures is one operation; stale logical references reject the whole operation. Split/merge identity and logical caret/selection restoration remain stable.
+- **E3:** a compound mathematical edit spanning multiple nodes/cells is one history unit; any invalid required node/cell/reference rejects the whole operation. Computation remains derived unless explicitly accepted into source.
+- **E4:** construction, constraint/dependency, transformation and group/layer compound changes preserve relationships and branch identity; invalid geometry, conflicting constraints or missing references reject the complete operation.
+- **E5:** formula/equation edits that form one teacher-intended action are one logical operation; linked chemical content cannot be left partially changed. Accepted coefficients and teacher intent are restored as accepted, not regenerated.
+- **E6:** asset/reference changes must not leave broken references or partially applied document changes. Asset bytes and references remain protected while reachable from accepted state, live History, pending operations or delivery obligations.
+- **E7:** question changes involving question/parts/content/marks/assets/cross-engine relationships are one logical operation. No partial question tree, dangling reference or split accepted state is allowed.
+- **Core/Persistence/CH:** Core admits the complete immutable candidate; Persistence owns durable Commit and authoritative outcome/reconciliation; Command & History owns orchestration/cursor; engines own semantic meaning. A History cursor is not advanced on Core admission alone, an unconfirmed save, or an in-memory receiver response.
+
+The approved Bundle B publication rules further require atomic creation at confirmed Commit of the document outcome, operation result, Request Result obligation and independent History Publication obligation; stable Delivery IDs; durable receiver acceptance before acknowledgement; sender-side durable acknowledgement before completion/cursor movement; and a highest-contiguous-acknowledged-revision cursor that cannot skip gaps. Request Result and History obligations progress independently. Delivery retry never recommits the document.
+
+### 3. Production evidence at the pinned baseline
+
+Baseline: `ca6cf736925e4960113492889c98c0a2c6743a3f`. This is static source inspection and previously documented bounded source review; no runtime failure injection or tests were run.
+
+| Evidence ID | Source | Finding | D4 implication / limit |
+|---|---|---|---|
+| CH-D4-E01 | `lib/data/exam_database.dart` blob `e9eb91619ab7817757e94d1aa5e3c9672ec3082a`, lines 1–64 | SQLite v2 stores exam rows; `save(ExamDocument)` inserts with `ConflictAlgorithm.replace` and returns `Future<void>`. No Operation ID, Candidate ID, expected revision, receipt, commit outcome lookup, multi-step transaction coordinator or reconciliation is represented in this API. | A basic row write is not evidence of Core-admitted exact-candidate commit, multi-engine compound atomicity or an authoritative commit result. |
+| CH-D4-E02 | `lib/features/editor/exam_editor_page.dart` blob `f55f7d1c619ff615b962e69986304c176eeda1c8`, lines 35–124 | Editor state is held in widget-local `_pages`, settings and controllers. `_save` serializes calls only through local `_saving/_saveQueued` flags and then calls the raw database save. | Local save queuing is not a shared operation coordinator, cross-engine compound transaction, Core admission barrier or History cursor protocol. |
+| CH-D4-E03 | `lib/models/exam_document.dart` blob `3f187ada91b1eeca2d02df80b0d4cf0d174358be`, lines 1–45 and 209–278 | Document serialization stores page/element arrays and generic content/geometry; it contains no operation envelope, candidate/receipt binding, revision, inverse composition, History entry or cursor state. | The inspected canonical model does not evidence a compound CH representation or cursor authority. |
+| CH-D4-E04 | Command & History execution plan G3 Round 19, bounded 19-file production scan | No explicit application-level database transaction/batch, savepoint, durable operation ledger, revision/CAS, outbox, idempotency store or commit reconciliation was found in the inspected production Dart scope. | No production persistence mechanism is evidenced for all-or-none cross-boundary candidate commit or indeterminate-outcome recovery. |
+| CH-D4-E05 | Command & History execution plan G6 Rounds 5–6 / G3 Rounds 49–50 | The bounded source audit found no production Command & History/Undo/Redo module, durable dual-delivery outbox/inbox, receiver deduplication, sender acknowledgement store or History cursor/reconciliation service. | Approved cursor and publication policy has no corresponding production enforcement in the inspected paths. |
+| CH-D4-E06 | `lib/data/backup_service.dart`, bounded source review recorded in G3 Round 19 and C4-C2/C3 | Backup restore writes extracted files and saves reconstructed documents sequentially; the inspected route has no enclosing batch transaction or complete rollback/compensation protocol. | A real compound restore route is not all-or-nothing across document and file state in the evidence reviewed. This is route-specific evidence, not a claim about every possible storage operation. |
+| CH-D4-E07 | `lib/data/legacy_import_service.dart`, bounded source review recorded in G3 Round 19 | Legacy documents are saved one by one through direct `ExamDatabase.save()`, without an enclosing application transaction or shared Core/CH admission route in the inspected method. | A multi-document import batch does not evidence the approved compound boundary; scope and partial-result policy remain separately governed by the route requirements. |
+
+### 4. Compound transition and failure adjudication
+
+| Condition | Required D4 behavior | Current evidence |
+|---|---|---|
+| One participating engine cannot build/validate its inverse or replay contribution | Reject the complete compound candidate; do not apply the valid subset. | Per-engine all-or-nothing design decisions are approved; no shared production composition mechanism evidenced. |
+| A target/reference is missing, stale, locked, or incompatible | Reject the whole logical operation; preserve accepted canonical state and cursor. | Design direction exists across E1–E7; no cross-engine runtime evidence. |
+| Core rejects the composed candidate | No accepted document mutation, no History success publication and no cursor movement. | Core authority is approved; enforceable production receipt/admission path is not evidenced. |
+| Core admits, but Persistence returns definitive NOT_COMMITTED | No durable document success; preserve prior accepted state/cursor; compensation only under authoritative non-commit rules where resources are involved. | Policy exists; current raw save path does not expose authoritative outcome classification. |
+| Persistence returns COMMIT_INDETERMINATE | Preserve potentially reachable old/new resources; reconcile by the same Operation ID. No blind retry, rollback, compensation, cursor movement or final success/failure claim. | Policy is explicit; no production operation lookup/reconciliation ledger evidenced. |
+| Persistence confirms Commit, History publication has not been durably acknowledged | Document remains committed; keep History obligation pending. During a live session, reads remain available but further mutations and Undo/Redo are suspended until ordered acknowledgement. Do not move the cursor early. | Bundle B policy is approved; no production durable outbox/inbox/ack/cursor barrier evidenced. |
+| Receiver accepted but acknowledgement was lost | Retry the same Delivery ID; receiver returns the original durable acceptance without duplicating the History effect. | Same-ID policy approved; receiver deduplication not evidenced in production. |
+| Sender acknowledgement is durable but cursor update was interrupted | Reconstruct cursor idempotently from durable acknowledgements; advance only to the highest contiguous acknowledged revision. | Required rule approved; cursor persistence/reconstruction mechanism absent in inspected production. |
+| Revision N is unresolved and N+1 is ready | Hold N+1; never skip a gap. | Ordering rule approved; no production ordered publication mechanism evidenced. |
+| Request Result delivery succeeds while History delivery fails, or vice versa | Track each obligation independently; neither acknowledgement substitutes for the other and neither delivery retry invokes Commit. | Independent delivery policy approved; production implementation absent. |
+| Process restarts with pending durable obligations | Reconcile operations, obligations, receiver acceptance and acknowledgements first; then start a new empty in-memory History session. Do not restore the previous session stack. | Restart policy approved; no production recovery coordinator evidenced. |
+
+### 5. D4 verdict
+
+**C4-D4 = PARTIAL / NOT PASSED.**
+
+The design/policy side is materially defined: each engine owns its semantic contribution; compound operations are all-or-nothing; Core alone admits the complete candidate; Persistence alone confirms durable outcome; and the History cursor is downstream of durable acknowledgement and contiguous revision ordering. The approved restart policy also clearly distinguishes the in-memory Undo/Redo stack from durable publication obligations.
+
+However, the pinned production baseline does not evidence the shared compound operation coordinator, exact-candidate Core receipt path, authoritative Persistence commit/reconciliation, durable dual-delivery outbox/inbox, receiver deduplication, sender acknowledgement persistence, ordered cursor or crash recovery. The editor uses local widget state and raw SQLite replace; inspected import/restore paths include sequential writes without an evidenced all-or-nothing application protocol. Therefore the final D gate cannot pass.
+
+### 6. Minimum future evidence required for D4 PASS
+
+1. A source-backed operation trace for a compound action spanning at least two semantic engines and, where applicable, E6 assets: one Operation ID, immutable Candidate ID, exact participating engine contributions, canonical fingerprint and target DocumentRevision.
+2. Prove every engine validates its contribution before the complete candidate is admitted; inject one invalid/missing/stale participant and show the whole operation is rejected with no canonical subset mutation.
+3. Prove Core admits/rejects the exact immutable candidate once, and the receipt is bound to that candidate and its identity.
+4. Prove Persistence commits exactly that candidate/revision and can authoritatively reconcile COMMITTED, definitive NOT_COMMITTED, REVISION_CONFLICT and COMMIT_INDETERMINATE by Operation ID.
+5. Inject failures before and after Commit and prove no false success, blind retry, rollback after confirmed Commit, or cursor movement on indeterminate/non-commit.
+6. Prove the confirmed Commit atomically creates the operation result plus independent Request Result and History Publication obligations, or creates none.
+7. Prove receiver durable deduplication by obligation type + Delivery ID, durable History effect before acknowledgement, same-ID replay after lost acknowledgement and no duplicate effect.
+8. Prove sender acknowledgement is durable before completion/cursor advancement; inject crash after acknowledgement and before cursor update and reconstruct the cursor idempotently.
+9. Exercise N/N+1 ordering, duplicate, gap, out-of-order, conflict and repeated reconciliation; prove cursor equals highest contiguous durably acknowledged revision and never regresses/skips.
+10. Prove pending History blocks subsequent mutations and Undo/Redo in the live session while preserving the approved read behavior; prove restart reconciliation precedes a new empty session.
+11. Prove Request Result and History Publication progress independently, terminal no-save produces no History entry, and delivery retries never invoke document Commit.
+12. Include E6 cross-store cases: staged/old/new assets remain available through inverse/replay and unresolved operations; definitive non-commit compensation and confirmed-commit finalization obey C4-C3/C2 rules.
+13. Trace all mutation/import/restore producers through the same admission/commit/history boundary; classify and block any direct-save bypass.
+14. Provide reproducible crash/fault-injection fixtures and durable state snapshots at each boundary, with exact source/test commit, identities, expected/actual canonical state, cursor and obligation records. No tests were authored or executed in this audit.
+
+### 7. Group D closure and overall progress
+
+- D1 Semantic Inverse: PARTIAL.
+- D2 Replay Determinism: PARTIAL.
+- D3 Derived-State Recompute: PARTIAL.
+- D4 Compound Atomicity & Cursor: PARTIAL.
+- **Group D: 4/4 reviewed; 0/4 passed.**
+- Groups A, B and C: each 4/4 reviewed; all remain PARTIAL.
+- **Overall: 16/16 reviewed; 0/16 passed/closed.**
+- G6 remains **PARTIAL / OPEN**; condition 4 (Contracts & Invariants) remains **BLOCKED**. Review completion is not gate closure.
+- Group D is now fully reviewed at audit level. This does not close Command & History or authorize G6 closure.
+
+**Next bounded action:** perform a final cross-gate reconciliation of G6 condition 4 / Contracts & Invariants, mapping all nine closure conditions to their evidence and unresolved blockers. Do not reopen completed gate analysis unless the reconciliation finds a concrete contradiction or missing traceability item. Do not start implementation.
+
+**Execution boundary:** audit and documentation only. No source code, schema, API, contract freeze, test authoring/execution, CI, build, APK, device, PDF or print work was performed or authorized. Command & History remains PHASE HOLD. Phase 2.5 and Phase 3 remain unauthorized.
