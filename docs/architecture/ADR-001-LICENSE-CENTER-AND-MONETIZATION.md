@@ -2,8 +2,8 @@
 
 **Project:** Exam Editor Pro  
 **Decision date:** 2026-11-23  
-**Status:** User-approved product decisions; architecture checkpoint pending formal gate review  
-**Applies to:** Phase 2.5 exit / mandatory pre-Phase-3 checkpoint; implementation work package in Phase 3  
+**Status:** User-approved product direction; detailed architecture and implementation remain separately gated  
+**Applies to:** Phase 3 License Center product direction and paid-launch readiness; Phase 2 release-control dependency remains separately governed by ADR-002  
 **Scope:** Documentation and architecture only. No application, backend, dashboard, payment, or licensing code is authorized by this ADR.
 
 ---
@@ -132,13 +132,16 @@ Minimum capabilities:
 9. Manage admin roles and permissions.
 10. View operational and sales summaries.
 
-## 8. Delivery placement in the three project phases
+## 8. Delivery placement under the current four-phase project model
 
 - **Phase 1 — Requirements:** closed; no reopening.
-- **Phase 2 — Seven engines and shared systems:** continue current work. Add the minimum Remote Release & Update Gate as an early shared-system workstream and hard prerequisite for the first public APK. This is not the full License Center and does not activate subscriptions.
-- **Phase 2.5 — Application Feature Consolidation & Scope Review:** after Phase 2 closure, complete the scope/exit gate and incorporate this ADR into the consolidated roadmap.
-- **Mandatory Monetization-Ready Architecture checkpoint:** immediately before Phase 3, after Phase 2 and Phase 2.5 gates are complete. Review this ADR against all seven engines, identity/permissions, storage, backup/restore, migration, offline operation, ads boundary, and data protection. Phase 3 cannot open until this checkpoint is signed off.
-- **Phase 3 — Functional Implementation, Legacy Parity & Teacher Workflow Acceptance:** build the complete mobile-first Arabic RTL administration dashboard and License Center during the free pilot, after the minimum release-control gate is operational. Complete licensing, user/device administration, Base/Pro/trial entitlements, audit, and reporting before paid public launch. This work package must not displace legacy parity and teacher-workflow acceptance.
+- **Phase 2 — Engines and shared systems:** continue the approved architecture and inventory work. The minimum Remote Release & Update Gate remains a Phase 2 workstream and a hard prerequisite for the first public APK. It is not the full License Center and does not activate subscriptions.
+- **Phase 3 — Functional implementation, legacy parity, teacher acceptance and commercialization:** the complete mobile-first Arabic RTL administration dashboard and License Center are Phase 3 work packages. Their implementation is sequenced after the relevant architecture/contracts stabilize and after Phase 3 is explicitly opened. This work must not displace legacy parity or teacher-workflow acceptance.
+- **Phase 4 — Integration and operationalization:** the broader integration/operationalization of the seven engines remains assigned to Phase 4; this ADR does not create a separate licensing phase or redefine that scope.
+
+**Phase 3 entry rule:** Phase 3 requires Phase 2 closure and explicit Project Owner opening. Phase 2.5 is abolished. No standalone Monetization-Ready Architecture checkpoint is required to open Phase 3.
+
+**Paid-launch rule:** paid activation remains separately blocked until the commercial-readiness requirements in this ADR/ADR-002 are satisfied and the Project Owner explicitly authorizes activation. This paid-launch gate does not control Phase 3 entry. This work package must not displace legacy parity and teacher-workflow acceptance.
 
 ### Delivery timing and free-pilot operating model
 - The former 7–10-working-day target is withdrawn; it is not a deadline or launch condition.
@@ -157,7 +160,7 @@ Until separately authorized and scheduled:
 - Pro Lifetime commercial launch.
 - Paid hosting, custom domain, paid database, or automatic plan upgrades.
 - Full school/organization billing and seat-management workflows.
-- Any production licensing implementation during Phase 2 or Phase 2.5.
+- Any production licensing implementation during Phase 2.
 
 ## 10. Gate acceptance checklist
 
@@ -170,6 +173,6 @@ Until separately authorized and scheduled:
 - [ ] Verify no payment or ad dependency is introduced into core editing/saving.
 - [ ] Confirm free-tier constraints and zero-billing guardrails before provisioning.
 - [ ] Update Phase 3 roadmap and project handoff.
-- [ ] Record formal checkpoint sign-off before opening Phase 3.
+- [ ] Record Phase 2 closure and explicit Project Owner authorization before opening Phase 3. Separately record commercial-readiness acceptance and explicit authorization before paid activation.
 
-**Decision summary:** Exam Editor Pro sells a permanent Base license once, offers admin-issued limited trials, and sells optional monthly/annual Pro. The License Center is a mobile-first web dashboard plus a server API, not a second Android app. The initial target is a zero-cost pilot stack, with no billing method or paid upgrade enabled. Architecture is prepared at the pre-Phase-3 gate; implementation is a Phase 3 commercialization work package.
+**Decision summary:** Exam Editor Pro sells a permanent Base license once, offers admin-issued limited trials, and sells optional monthly/annual Pro. The License Center is a mobile-first web dashboard plus a server API, not a second Android app. The initial target is a zero-cost pilot stack, with no billing method or paid upgrade enabled. Architecture safeguards are prepared within the approved Phase 2 work and relevant system gates; implementation is a Phase 3 commercialization work package. Paid activation remains subject to its separate commercial-readiness gate.
