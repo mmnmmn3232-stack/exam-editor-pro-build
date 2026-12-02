@@ -31,7 +31,7 @@ The plan's mandatory entry condition is completion of the bounded audits for Pag
 |---|---|---|---|
 | R0 | Entry gate, source baseline, scope and method setup | COMPLETE | Entry gate passed. Detailed cross-level and cross-boundary inspection has not yet been adjudicated. |
 | R1 | Source inventory and traceability baseline across all 12 architectural owners | COMPLETE | 12/12 owner domains located in the controlling register; specialist source set inventoried; one referenced E6 contract path unresolved and carried as a traceability gap. |
-| R2 | Vertical L1/L2/L3 placement audit | NOT STARTED | — |
+| R2 | Vertical L1/L2/L3 placement audit | IN PROGRESS | R2A completed for E1–E4; candidate taxonomy and phase-mapping conflicts recorded for adjudication across all 12 owners. |
 | R3 | Horizontal ownership and authority audit | NOT STARTED | — |
 | R4 | Cross-system / cross-engine edges, dependency direction and cycle audit | NOT STARTED | — |
 | R5 | Gaps, conflicts, omissions, leakage and deferred L3 evidence audit | NOT STARTED | — |
@@ -269,4 +269,58 @@ This document authorizes only the documentation-only audit and planning activity
 - Explicit traceability issue: **1** E6 accepted-contract path unresolved; carried forward, not silently closed.
 - R1 completion: **PASS for inventory scope**.
 - R2 entry: begin substantive vertical audit of the actual L1/L2/L3 content for all twelve owner domains, using the controlling register and owner-specific specialist records. Do not limit review to headings; record each material decision/responsibility in the unified matrix.
+
+## 13. R2A — Vertical level-placement review: E1–E4 (2026-12-02)
+
+**Disposition: SUBROUND COMPLETE; vertical audit R2 remains IN PROGRESS.** This pass inspected the actual level capability tables, completion criteria, acceptance-test sections, cross-engine boundaries and recorded phase/evidence statements for E1–E4 in the controlling register. It did not approve a reclassification, move a requirement, change ownership or infer implementation readiness.
+
+### 13.1 Source basis
+
+- Parent register §§4–7: E1–E4 level definitions, capability tables, acceptance tests, cross-engine boundaries, open decisions and audit dispositions.
+- Parent register §1 governing rules: levels classify functional completeness, not implementation sequence; L1/L2 ordering remains undecided pending dependency audit; L3 planning assignment is Phase 3 while architectural requirements are considered in Phase 2.
+- `PHASE-2_IMPLEMENTATION_SCHEDULE_AND_GATES.md`, especially its official Level 1 / Level 2 clarification: a separate phase/timing interpretation exists and must be reconciled against engine-level functional classification rather than silently overridden.
+
+### 13.2 E1 — Page & Canvas
+
+- **Current recorded placement:** L1 minimum page/workspace, page-space geometry, transforms, camera, basic selection/interaction/rendering and shared mutation integration; L2 broader selection/transforms, gesture arbitration, accessibility, renderer separation, invalidation/culling and multi-page scene management; L3 advanced editing modes, rotation/group transforms and large-scene optimization.
+- **Positive boundary evidence:** E1 explicitly excludes question semantics, text shaping, math/chemistry/geometry meaning, assets, canonical document acceptance, persistence and PDF output; its cross-engine table assigns those domains to their respective owners. L1 also explicitly prohibits direct Persistence writes or bypassing Document Core (§4.5; L1 table).
+- **Placement concern:** the L1/L2 feature split is explicitly described as subject to owner review, and the timing/order of L1/L2 is intentionally undecided (§4.7). L2 includes performance/accessibility/renderer capabilities while L3 contains advanced optimization; the distinction may be coherent, but the approved target profiles and quantitative thresholds are not uniformly evidenced in this record.
+- **Disposition:** **UNRESOLVED OWNER-APPROVAL / LEVEL-BOUNDARY VALIDATION**, not a proven misclassification. Preserve the existing split pending comparison with the approved roadmap and owner-approved requirements.
+
+### 13.3 E2 — Text
+
+- **Current recorded placement:** L1 editable canonical text source, Arabic/English and mixed-direction rendering, basic editing/caret/selection/IME, constrained layout, metrics, font resolution and legacy read/restore; L2 structured blocks/runs, richer bidi/diacritics/kashida, deterministic measurement, command integration, paste/formatting and semantic PDF source; L3 advanced range formatting, typography, rich clipboard, complex editing, long-document optimization and advanced font management.
+- **Positive boundary evidence:** canonical text source and shaping remain E2-owned; E1 consumes metrics/renderable output; Command & History coordinates edits; Core retains final candidate acceptance; Persistence stores; PDF & Print owns output generation (§5.5 and integration subsections).
+- **Placement concern A:** the entry calls its overall conclusion proposed and awaiting owner review (§5.7). Several requirements have mixed approval states; for example, partial text enlargement is approved but its feature implementation is classified Level 3 (§5.6). This needs explicit confirmation that the approved product requirement and the level assignment are compatible.
+- **Placement concern B:** the E2 entry warns that the existing Phase 2 roadmap places research/contracts/PoC in Phase 2 and full production implementation of the complete Level 2 capability set in Phase 3 (§5.7). The implementation schedule separately labels Level 1 as Phase 2 legacy architectural impact review and Level 2 as Phase 3 functional implementation. The level taxonomy and delivery-phase mapping must be kept distinct and reconciled before execution planning.
+- **Disposition:** **UNRESOLVED OWNER-APPROVAL / PHASE-MAPPING RECONCILIATION**. No feature is moved between levels in this pass.
+
+### 13.4 E3 — Mathematics & Matrix
+
+- **Current recorded placement:** L1 Foundation & Architecture; L2 Complete Current Capabilities; L3 Engineering Maturity & Future Readiness (§6.2–§6.4).
+- **Positive boundary evidence:** the levels separate architectural/domain contracts and integration foundations from the complete current math/matrix editing and operation set, then from advanced symbolic domains, performance, numerical robustness, replaceability and extensibility. E3 retains math semantics; E1 owns page interaction/coordinates; E2 ordinary text; E7 question organization; Core acceptance; Command & History mutation lifecycle; Persistence durability; PDF & Print output (§6.5).
+- **Phase/evidence boundary:** the record states Phase 2 includes requirements, contracts, technology evaluation, PoC design/execution and evidence review, while production implementation of complete L2 and L3 maturity belongs to Phase 3 (§6.8/§6.9). PoC and execution evidence are explicitly not established by merely listing acceptance criteria.
+- **Disposition:** **PROVISIONALLY CONSISTENT WITH THE D-METHOD SHAPE**, subject to final cross-owner reconciliation; no L1/L2/L3 closure or technical proof is inferred.
+
+### 13.5 E4 — Geometry
+
+- **Current recorded placement:** owner-approved L1 Foundation & Architecture; L2 Complete Current Capabilities; L3 Engineering Maturity & Future Readiness (§7.2). Operational 3D is explicitly post-launch and requires a separate owner-approved plan.
+- **Positive boundary evidence:** E4 owns geometric meaning, typed geometry, predicates and relations; E1 owns page-space/camera and generic interaction; E2 owns text source/shaping while E4 owns label anchors/relationships; E3 supplies shared math services where contracted; E6 owns external asset identity/lifecycle; E7 owns question identity/order; Core remains sole final document acceptance authority; PDF & Print owns output/page mapping (§7.5).
+- **Placement concern:** the detailed acceptance-test specification is referenced in the geometry research document, not duplicated in the consolidated entry. Its existence and owner-approved status are recorded, but this R2A pass did not independently re-fetch that research file's complete test tables. That content-level cross-reference remains to be inspected during detailed matrix population.
+- **Disposition:** **OWNER-APPROVED LEVEL BOUNDARIES LOCATED; DETAILED TRACEABILITY CROSS-CHECK PENDING**. No 3D or other future scope is promoted into L1/L2.
+
+### 13.6 Cross-engine vertical findings from E1–E4
+
+| Finding ID | Finding | Affected owner(s) | Level impact | Status | Required follow-up |
+|---|---|---|---|---|---|
+| VERT-E1E4-01 | Level naming and semantics are not expressed uniformly: E1/E2 use minimum/full-foundation/advanced capability tiers; E3/E4 use Foundation & Architecture / Complete Current Capabilities / Engineering Maturity & Future Readiness; shared systems use a different L1/L2/L3 formulation in §56. | E1–E4; cross-check E5–E7 and five systems | L1/L2/L3 | UNRESOLVED — candidate taxonomy inconsistency, not yet adjudicated | Compare all twelve owner definitions and governing D-method decision record before proposing harmonization. |
+| VERT-E1E4-02 | E1/E2 level boundaries are not both explicitly owner-approved in their controlling engine entries, and L1/L2 timing is separately constrained by the implementation schedule. | E1, E2; project-level phase mapping | L1/L2 | UNRESOLVED | Resolve approval state and distinguish capability level from delivery phase; do not infer a new implementation order. |
+| VERT-E1E4-03 | Acceptance criteria and test specifications are not execution evidence; E3 PoC/runtime evidence and E4 detailed test cross-reference remain outstanding. | E3, E4 | L1/L2/L3 evidence boundary | CORRECT DISTINCTION REQUIRED | Carry all proof obligations to their proper later evidence gates; do not mark levels technically complete. |
+| VERT-E1E4-04 | E4's operational 3D scope is explicitly post-launch and separately governed. | E4 | L3 / post-launch boundary | CORRECTLY GUARDED | Preserve; no expansion of Phase 2 scope. |
+
+### 13.7 R2A conclusion
+
+R2A identifies no authorized basis to move a decision or change an owner. It does identify a material **cross-owner level-taxonomy consistency question** and an **E1/E2 approval/phase-mapping question** that must be resolved before final L1/L2/L3 allocation can be certified. E3/E4 provide the clearest current examples of the D-method structure, but that does not automatically make them a project-wide governing precedent.
+
+**R2A result:** completed for E1–E4 content review; no level or ownership changes made; R2 overall remains open. The next subround must inspect E5–E7, including superseded historical material versus current controlling boundaries, then the five shared systems.
 
