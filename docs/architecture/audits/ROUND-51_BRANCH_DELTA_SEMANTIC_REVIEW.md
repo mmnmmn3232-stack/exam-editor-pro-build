@@ -92,7 +92,7 @@ The branch-only implementation is not the current `phase-2-engine-map` implement
 
 ## 6. New source pins
 
-The source pins below identify the Build-repository branch snapshot. The same seven implementation/test blobs listed in §3 were also fetched from the legacy repository; the side-panel and grid source blobs already match legacy records `SRC-OLD-094` and `SRC-OLD-092`. Additional legacy pins for the branch's editor/template/management and grid/panel tests are recorded separately in the cumulative register.
+The source pins below identify the Build-repository branch snapshot. The same seven implementation/test blobs listed in §3 were also fetched from the legacy repository; the side-panel and grid source blobs already match legacy records `SRC-OLD-094` and `SRC-OLD-092`. The remaining five Legacy file/test pins are listed in §6.1 and in the cumulative register.
 
 | Source ID | Repository / ref | File / evidence | Blob SHA | Evidence status |
 |---|---|---|---|---|
@@ -109,6 +109,19 @@ The source pins below identify the Build-repository branch snapshot. The same se
 | SRC-NEW-192 | Build / phase-2/native-flutter-test-starter-verify | `docs/architecture/PHASE-2_SHARED_TEXT_TEST_CORPUS.md` | `76bdd3f0be0b151e1deb235aae28d0121afc830a` | Test design only; explicitly not executed |
 | SRC-NEW-193 | Build / phase-2/textpainter-parity-isolation | `docs/ROOT_CAUSE_INVESTIGATION.md` | `dc0cbc968e9f157812b7ba97746f916d4fee69d6` | Diagnostic investigation; root cause remains unconfirmed |
 | SRC-NEW-194 | Build / phase-2/textpainter-parity-isolation | `test/engine_poc/production_bidi_wrap_reproduction_test.dart` | `4fcf989242eda4345875d6d45157de897e6a49d6` | Authored diagnostic fixture tests; no universal/production acceptance claim |
+
+### 6.1 Legacy repository source pins
+
+
+### Legacy repository source pins — Round 51
+
+| Source ID | Repository / ref | File | Blob SHA | Evidence status |
+|---|---|---|---|---|
+| SRC-OLD-097 | Legacy / phase-2/native-flutter-test-starter-verify | `lib/features/editor/exam_editor_page.dart` | `a88a8bc4c8b53c22fdd5c90bf4592d1c5cea96c5` | Same source blob as Build branch; branch-only editor integration |
+| SRC-OLD-098 | Legacy / phase-2/native-flutter-test-starter-verify | `lib/widgets/exam_paper_template.dart` | `bf0263ae8fa30319a7ba853260e62b277494361a` | Same source blob as Build branch; branch-only template projection |
+| SRC-OLD-099 | Legacy / phase-2/native-flutter-test-starter-verify | `lib/features/editor/exam_management_pages.dart` | `caf366347279c8e797b28056e986d4d0cee3db42` | Same source blob as Build branch; add/edit/delete question screen |
+| SRC-OLD-100 | Legacy / phase-2/native-flutter-test-starter-verify | `test/question_side_panels_test.dart` | `73d799642a3cdfccc665b0af4fe0642fe24a9189` | Same authored test blob as Build branch; not an acceptance claim |
+| SRC-OLD-101 | Legacy / phase-2/native-flutter-test-starter-verify | `test/exam_grade_grid_test.dart` | `68da0983c16a84dbe6767afcf87bb26fac32653c` | Same authored test blob as Build branch; label/cell geometry only |
 
 ## 7. Boundaries and next action
 
