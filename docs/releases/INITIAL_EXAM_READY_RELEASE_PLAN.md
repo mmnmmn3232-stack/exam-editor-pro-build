@@ -120,3 +120,18 @@ correct or release-ready.
   pages after three pages. Confirm whether this is an approved temporary
   constraint or a release blocker during the workflow audit; do not silently
   change the full-product page-flow decisions.
+
+- 2026-12-03: Owner designated both grade defects in
+  `docs/grades-investigation-document-core-handoff.md` as mandatory initial
+  release blockers. Added a dedicated grade-integrity decision record.
+- 2026-12-03: Release-branch source inspection confirms that
+  `ExamElement.questionGroupId` is optional and used as a grouping convention;
+  `sideLabelLeft` / `sideLabelRight` are generic text fields; the current
+  `ExamSheetSettings` model has no typed `questionGrades` or
+  `questionGradeLabels` fields. The question-create fallback also omits
+  `sideLabelLeft`. This is a source inspection only, not runtime reproduction.
+- 2026-12-03: Grade integrity is now a release gate: newly entered question
+  grades must survive create/edit/reflow/reorder/delete/save/reopen and remain
+  associated with the same stable logical question identity. Positional legacy
+  grade data and arbitrary side-label strings must be preserved without
+  speculative index-based reassignment.
