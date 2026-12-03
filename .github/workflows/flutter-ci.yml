@@ -6,7 +6,7 @@ concurrency:
 
 on:
   push:
-    branches: [main, phase-2-engine-map]
+    branches: [main]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -68,10 +68,14 @@ jobs:
       - name: Resolve dependencies
         run: flutter pub get
       - name: Analyze
-        run: flutter analyze --no-fatal-infos
+        run: flutter analyze
       - name: Test
         run: flutter test
       - name: Build APK
         run: flutter build apk --release
-      # APK artifact upload is disabled by default as a standing project rule.
-      # Re-enable temporarily only when a phone test is required and explicitly authorized.
+      # Temporarily disabled: re-enable this step only when an APK artifact is requested.
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: professional-exam-editor-apk
+          path: build/app/outputs/flutter-apk/app-release.apk

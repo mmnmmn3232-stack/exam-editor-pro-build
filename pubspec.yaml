@@ -29,11 +29,10 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^5.0.0
-  sqflite_common_ffi: ^2.3.4+4
 flutter:
   uses-material-design: true
   assets:
-    - assets/images/school_logo.jpg
+    - assets/images/school_logoV2.jpg
     - assets/images/official_exam_template_v2.png
   fonts:
     - family: NotoKufiArabic

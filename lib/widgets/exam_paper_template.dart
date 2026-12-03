@@ -1,8 +1,12 @@
 import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
+import '../app/app_locale.dart';
 import '../models/exam_document.dart';
+import '../features/editor/question_side_panels.dart';
+import 'exam_grade_grid.dart';
 
+/// Build verification: duplicated trailing source removed.
 /// A4 exam sheet using the supplied artwork as a fixed background.
 /// Text and question content are rendered as independent foreground layers.
 class ExamPaperTemplate extends StatelessWidget {
@@ -13,6 +17,9 @@ class ExamPaperTemplate extends StatelessWidget {
     required this.pageNumber,
     required this.totalPages,
     this.page = const ExamPage(),
+    this.allPages = const [],
+    this.isEnglish = false,
+    this.questionCount = 21,
   });
 
   final ExamSheetSettings settings;
@@ -20,9 +27,14 @@ class ExamPaperTemplate extends StatelessWidget {
   final int pageNumber;
   final int totalPages;
   final ExamPage page;
+  final List<ExamPage> allPages;
+  final bool isEnglish;
+  final int questionCount;
 
   @override
-  Widget build(BuildContext context) => LayoutBuilder(
+  Widget build(BuildContext context) {
+    final isEnglishUi = AppLocale.languageCode.value == 'en';
+    return LayoutBuilder(
     builder: (context, constraints) => Stack(
       fit: StackFit.expand,
       children: [
@@ -44,6 +56,8 @@ class ExamPaperTemplate extends StatelessWidget {
             settings.semester,
             settings.academicYear,
             settings.instruction,
+            if (!isEnglish) settings.lowerStripQuestionLabel,
+            if (!isEnglish) settings.lowerStripGradeLabel,
             settings.examTime,
             'مدير المدرسة: ${settings.managerName}',
             'معلم المادة: ${settings.teacherName}',
@@ -54,7 +68,11 @@ class ExamPaperTemplate extends StatelessWidget {
             'صفحة $pageNumber من $totalPages',
             ...page.elements
                 .where((element) => element.type == 'question')
-                .map((element) => element.content),
+                .expand((element) => [
+                      element.content,
+                      element.sideLabelRight,
+                      element.sideLabelLeft,
+                    ]),
           ].where((value) => value.trim().isNotEmpty).join('، '),
           child: CustomPaint(
             painter: _TemplateTextLayer(
@@ -63,19 +81,24 @@ class ExamPaperTemplate extends StatelessWidget {
               pageNumber: pageNumber,
               totalPages: totalPages,
               page: page,
+              allPages: allPages,
+              isEnglish: isEnglish,
+              isEnglishUi: isEnglishUi,
+              questionCount: questionCount,
             ),
           ),
         ),
         Positioned(
-          left: constraints.maxWidth * 254 / 595,
-          top: constraints.maxHeight * 22 / 842,
-          width: constraints.maxWidth * 87 / 595,
-          height: constraints.maxHeight * 54 / 842,
+          left: constraints.maxWidth * 237.5 / 595,
+          top: constraints.maxHeight * 42.5 / 842,
+          width: constraints.maxWidth * 120 / 595,
+          height: constraints.maxHeight * 84 / 842,
           child: _buildLogo(),
         ),
       ],
     ),
   );
+  }
 
   Widget _buildLogo() {
     final path = settings.logoPath;
@@ -90,7 +113,7 @@ class ExamPaperTemplate extends StatelessWidget {
   }
 
   Widget _buildDefaultLogo() => Image.asset(
-    'assets/images/school_logo.jpg',
+    'assets/images/school_logoV2.jpg',
     fit: BoxFit.contain,
     errorBuilder: (_, __, ___) => const SizedBox.shrink(),
   );
@@ -107,6 +130,7 @@ class _TemplateTextSlot {
     this.weight = FontWeight.w600,
     this.maxLines = 1,
     this.minimumFontSize = 7.2,
+    this.textDirection = TextDirection.rtl,
   });
 
   final Rect rect;
@@ -117,6 +141,7 @@ class _TemplateTextSlot {
   final FontWeight weight;
   final int maxLines;
   final double minimumFontSize;
+  final TextDirection textDirection;
 }
 
 class _TemplateTextLayer extends CustomPainter {
@@ -126,6 +151,10 @@ class _TemplateTextLayer extends CustomPainter {
     required this.pageNumber,
     required this.totalPages,
     required this.page,
+    required this.allPages,
+    required this.isEnglish,
+    required this.isEnglishUi,
+    required this.questionCount,
   });
 
   final ExamSheetSettings settings;
@@ -133,18 +162,181 @@ class _TemplateTextLayer extends CustomPainter {
   final int pageNumber;
   final int totalPages;
   final ExamPage page;
+  final List<ExamPage> allPages;
+  final bool isEnglish;
+  final bool isEnglishUi;
+  final int questionCount;
 
   static const _ink = Color(0xFF30245E);
-  static const _titleInk = Color(0xFF39804A);
 
   String get _footerMessage => pageNumber < totalPages
       ? 'للأسئلة بقية في الورقة التالية'
       : 'مع تمنياتنا لكم بالتوفيق والنجاح';
 
+  /// Adds restrained Arabic kashida at valid joining boundaries.
+  /// This expands the word horizontally without scaling or distorting glyphs.
+  String _withKashida(String value, {int interval = 2}) {
+    if (value.isEmpty) return value;
+    const rightJoiningOnly = <int>{
+      0x0622, 0x0623, 0x0624, 0x0625, 0x0627, 0x0629,
+      0x062F, 0x0630, 0x0631, 0x0632, 0x0648, 0x0671,
+      0x0672, 0x0673, 0x0675, 0x0676, 0x0677, 0x0688,
+      0x0691, 0x0698, 0x06C0, 0x06C3, 0x06C4, 0x06C5,
+      0x06C6, 0x06C7, 0x06C8, 0x06C9, 0x06CA, 0x06CB,
+      0x06CD, 0x06CF, 0x06D2, 0x06D3,
+    };
+    bool isArabicLetter(int rune) =>
+        (rune >= 0x0621 && rune <= 0x064A) ||
+        (rune >= 0x066E && rune <= 0x06D3);
+    final runes = value.runes.toList(growable: false);
+    final result = StringBuffer();
+    var eligibleCount = 0;
+    for (var i = 0; i < runes.length; i++) {
+      result.writeCharCode(runes[i]);
+      if (i == runes.length - 1) continue;
+      final current = runes[i];
+      final next = runes[i + 1];
+      if (isArabicLetter(current) &&
+          isArabicLetter(next) &&
+          !rightJoiningOnly.contains(current)) {
+        eligibleCount++;
+        if (eligibleCount % interval == 0) result.write('\u0640');
+      } else if (current == 0x0020) {
+        eligibleCount = 0;
+      }
+    }
+    return result.toString();
+  }
+
+  /// Adds kashida at valid Arabic joining boundaries until the text occupies
+  /// the requested width. Glyph size and panel geometry remain unchanged.
+  String _stretchArabicToWidth(
+    String value, {
+    required double targetWidth,
+    required double fontSize,
+  }) {
+    if (value.trim().isEmpty) return value;
+    const rightJoiningOnly = <int>{
+      0x0622, 0x0623, 0x0624, 0x0625, 0x0627, 0x0629,
+      0x062F, 0x0630, 0x0631, 0x0632, 0x0648, 0x0671,
+      0x0672, 0x0673, 0x0675, 0x0676, 0x0677, 0x0688,
+      0x0691, 0x0698, 0x06C0, 0x06C3, 0x06C4, 0x06C5,
+      0x06C6, 0x06C7, 0x06C8, 0x06C9, 0x06CA, 0x06CB,
+      0x06CD, 0x06CF, 0x06D2, 0x06D3,
+    };
+    bool isArabicLetter(int rune) =>
+        (rune >= 0x0621 && rune <= 0x064A) ||
+        (rune >= 0x066E && rune <= 0x06D3);
+    final runes = value.runes.toList(growable: false);
+    final joinPositions = <int>[
+      for (var i = 0; i < runes.length - 1; i++)
+        if (isArabicLetter(runes[i]) &&
+            isArabicLetter(runes[i + 1]) &&
+            !rightJoiningOnly.contains(runes[i]))
+          i,
+    ];
+    if (joinPositions.isEmpty) return value;
+
+    final additions = List<int>.filled(runes.length, 0);
+    String compose() {
+      final result = StringBuffer();
+      for (var i = 0; i < runes.length; i++) {
+        result.writeCharCode(runes[i]);
+        for (var j = 0; j < additions[i]; j++) {
+          result.write('\u0640');
+        }
+      }
+      return result.toString();
+    }
+
+    double measure(String text) {
+      final painter = TextPainter(
+        text: TextSpan(
+          text: text,
+          style: TextStyle(
+            fontSize: fontSize,
+            fontWeight: FontWeight.w800,
+            fontFamily: 'NotoKufiArabic',
+          ),
+        ),
+        textDirection: TextDirection.rtl,
+        maxLines: 1,
+      )..layout(maxWidth: targetWidth * 2);
+      return painter.width;
+    }
+
+    var result = value;
+    var cursor = 0;
+    // A hard cap prevents over-stretching very short labels.
+    for (var attempt = 0; attempt < 48; attempt++) {
+      if (measure(result) >= targetWidth * 0.88) break;
+      additions[joinPositions[cursor % joinPositions.length]]++;
+      cursor++;
+      result = compose();
+    }
+    return result;
+  }
+
+  List<_TemplateTextSlot> _headerFieldSlots({
+    required double top,
+    required String rawText,
+    required String defaultLabel,
+    String fallbackValue = '',
+  }) {
+    final colonIndex = rawText.contains(':')
+        ? rawText.indexOf(':')
+        : rawText.indexOf('：');
+    final label = colonIndex >= 0
+        ? rawText.substring(0, colonIndex + 1).trim()
+        : defaultLabel;
+    final value = colonIndex >= 0
+        ? rawText.substring(colonIndex + 1).trim()
+        : fallbackValue.trim();
+    const panelLeft = 45.0;
+    const halfWidth = 91.5;
+    const rowHeight = 16.0;
+    return [
+      _TemplateTextSlot(
+        rect: Rect.fromLTWH(panelLeft + halfWidth, top, halfWidth, rowHeight),
+        text: _stretchArabicToWidth(label, targetWidth: halfWidth - 8, fontSize: 9.2),
+        fontSize: 9.2,
+        minimumFontSize: 7.2,
+        alignment: TextAlign.right,
+        weight: FontWeight.w800,
+      ),
+      _TemplateTextSlot(
+        rect: Rect.fromLTWH(panelLeft, top, halfWidth, rowHeight),
+        text: _stretchArabicToWidth(value, targetWidth: halfWidth - 8, fontSize: 9.2),
+        fontSize: 9.2,
+        minimumFontSize: 6.2,
+        alignment: TextAlign.right,
+        weight: FontWeight.w700,
+      ),
+    ];
+  }
+
   List<_TemplateTextSlot> _buildSlots() {
-    final leftSubject = subject.trim().isEmpty
-        ? settings.subjectLabel
-        : '${settings.subjectLabel} ${subject.trim()}';
+    final subjectValue = subject.trim();
+    final subjectLabel = settings.subjectLabel.trim();
+    final bareSubjectLabel = subjectLabel
+        .replaceAll(':', '')
+        .replaceAll('：', '')
+        .trim();
+    final normalizedSubject = subjectValue == subjectLabel ||
+            subjectValue == bareSubjectLabel
+        ? ''
+        : subjectLabel.isNotEmpty && subjectValue.startsWith(subjectLabel)
+            ? subjectValue.substring(subjectLabel.length).trim()
+            : subjectValue;
+    final explicitSubject = subjectLabel.contains(':')
+        ? subjectLabel.substring(subjectLabel.indexOf(':') + 1).trim()
+        : '';
+    final leftSubject = explicitSubject.isNotEmpty
+        ? subjectLabel
+        : normalizedSubject.isEmpty
+            ? settings.subjectLabel
+            : '${settings.subjectLabel} $normalizedSubject';
+    final examTitle = settings.examTitle.trim();
 
     final headers = settings.headerLines.isEmpty
         ? const [
@@ -155,92 +347,127 @@ class _TemplateTextLayer extends CustomPainter {
             'مدرسة الحذل للتعليم الأساسي',
           ]
         : settings.headerLines;
+    final gradeGridLabels = ExamGradeGridLayout.labelsForPage(
+      pageNumber,
+      totalPages: totalPages,
+      questionCount: questionCount,
+      isEnglish: false,
+      questionTitle: 'السؤال',
+      totalTitle: 'المجموع',
+      overallTitle: 'الدرجة الكلية',
+      questionMarkTitle: 'درجة السؤال',
+      obtainedMarkTitle: 'الدرجة المستحقة',
+    );
+    final sourcePages = allPages.isEmpty ? [page] : allPages;
+    final logicalQuestions = QuestionSidePanelsPainter.logicalQuestions(
+      sourcePages.expand((sourcePage) => sourcePage.elements),
+    );
+    final capsuleGradeLabels = logicalQuestions
+        .map((question) => ExamGradeGridLayout.formatGradeLabel(
+              question.sideLabelLeft,
+              isEnglish: isEnglish,
+            ))
+        .toList(growable: false);
+    final gradeGridValues = ExamGradeGridLayout.valuesForPage(
+      pageNumber,
+      totalPages: totalPages,
+      questionGrades: settings.questionGrades,
+      questionGradeLabels: capsuleGradeLabels,
+      totalTitle: settings.gradeTotalTitle,
+    );
 
     return [
-      // Right institutional panel. The Republic name is rendered as text too.
+      // Right institutional panel: keep all five official lines inside the
+      // measured right header rectangle. The background artwork owns the box.
       for (var i = 0; i < 5; i++)
         _TemplateTextSlot(
-          rect: Rect.fromLTWH(390, 27 + i * 16, 168, 15),
+          rect: Rect.fromLTWH(367, 39 + i * 19, 182, 17),
           text: i < headers.length ? headers[i] : '',
-          fontSize: i == 4 ? 9.2 : 9.6,
+          fontSize: i == 4 ? 9.0 : 9.4,
           color: _ink,
           alignment: TextAlign.center,
           weight: FontWeight.w700,
+          minimumFontSize: 7.4,
         ),
 
-      // Left information panel, aligned inside the printed top-left box.
+      // Left header panel: exam type, grade, subject, date, and duration.
+      // All five fields stay within the measured left header rectangle.
       _TemplateTextSlot(
-        rect: const Rect.fromLTWH(36, 25, 169, 16),
-        text: settings.gradeLabel,
-        fontSize: 10.2,
+        rect: const Rect.fromLTWH(45, 39, 183, 25),
+        text: _withKashida(examTitle, interval: 5),
+        fontSize: 9.4,
         color: _ink,
-      ),
-      _TemplateTextSlot(
-        rect: const Rect.fromLTWH(36, 43, 169, 16),
-        text: leftSubject,
-        fontSize: 10.2,
-        color: _ink,
-      ),
-      _TemplateTextSlot(
-        rect: const Rect.fromLTWH(36, 61, 169, 16),
-        text: settings.semester.isEmpty
-            ? 'الفصل الدراسي:'
-            : 'الفصل الدراسي: ${settings.semester}',
-        fontSize: 10.2,
-        color: _ink,
-      ),
-      _TemplateTextSlot(
-        rect: const Rect.fromLTWH(36, 79, 169, 16),
-        text: settings.dateLabel,
-        fontSize: 10.2,
-        color: _ink,
-      ),
-      _TemplateTextSlot(
-        rect: const Rect.fromLTWH(36, 97, 169, 16),
-        text: settings.examTime.isEmpty
-            ? 'الزمن:'
-            : 'الزمن: ${settings.examTime}',
-        fontSize: 10.2,
-        color: _ink,
-      ),
-
-      // The exam title belongs in the central logo panel, not the student-name area.
-      _TemplateTextSlot(
-        rect: const Rect.fromLTWH(220, 79, 151, 31),
-        text: settings.examTitle,
-        fontSize: 9.2,
-        color: _titleInk,
         alignment: TextAlign.center,
         weight: FontWeight.w800,
         maxLines: 2,
-        minimumFontSize: 7.8,
+        minimumFontSize: 8.2,
+      ),
+      ..._headerFieldSlots(
+        top: 65,
+        rawText: settings.gradeLabel,
+        defaultLabel: 'الصف:',
+      ),
+      ..._headerFieldSlots(
+        top: 82,
+        rawText: leftSubject,
+        defaultLabel: 'المادة:',
+        fallbackValue: normalizedSubject,
+      ),
+      ..._headerFieldSlots(
+        top: 99,
+        rawText: settings.dateLabel,
+        defaultLabel: 'التاريخ:',
+      ),
+      ..._headerFieldSlots(
+        top: 116,
+        rawText: settings.examTime.isEmpty
+            ? 'الزمن:'
+            : 'الزمن: ${settings.examTime}',
+        defaultLabel: 'الزمن:',
       ),
 
-      // The strip below the header is reserved for the academic year only.
-      _TemplateTextSlot(
-        rect: const Rect.fromLTWH(35, 121, 524, 22),
-        text: settings.academicYear.trim().isEmpty
-            ? ''
-            : 'العام الدراسي: ${settings.academicYear}',
-        fontSize: 10.5,
-        color: _titleInk,
-        alignment: TextAlign.center,
-        weight: FontWeight.w800,
-        maxLines: 1,
-        minimumFontSize: 8.0,
-      ),
+      // The first band below the header is reserved for the student's name.
+      // Show its label on the appropriate side, only on page one; the writing
+      // area itself remains blank for the student to fill by hand.
+      if (pageNumber == 1)
+        _TemplateTextSlot(
+          rect: const Rect.fromLTWH(43.710, 144.171, 507.580, 23.023),
+          text: isEnglish ? 'Student Name:' : settings.studentNameLabel,
+          fontSize: 9.5,
+          alignment: isEnglish ? TextAlign.left : TextAlign.right,
+          textDirection: isEnglish ? TextDirection.ltr : TextDirection.rtl,
+          weight: FontWeight.w800,
+        ),
 
-      // The original sheet has a single instruction strip, not a student
-      // identification / grading matrix.
+      // The existing lower-strip side boxes use the paired editable labels
+      // only for Arabic exam sheets. Their geometry and center instruction
+      // remain unchanged; English exam sheets leave both boxes empty.
+      if (!isEnglish) ...[
+        _TemplateTextSlot(
+          rect: const Rect.fromLTRB(492.828, 238.457, 551.837, 262.577),
+          text: settings.lowerStripQuestionLabel,
+          fontSize: 8.2,
+          color: _ink,
+          alignment: TextAlign.center,
+          weight: FontWeight.w800,
+          minimumFontSize: 6.0,
+          textDirection: TextDirection.rtl,
+        ),
+        _TemplateTextSlot(
+          rect: const Rect.fromLTRB(42.617, 237.909, 101.625, 262.577),
+          text: settings.lowerStripGradeLabel,
+          fontSize: 8.2,
+          color: _ink,
+          alignment: TextAlign.center,
+          weight: FontWeight.w800,
+          minimumFontSize: 6.0,
+          textDirection: TextDirection.rtl,
+        ),
+      ],
+
+      // Keep the official instruction phrase in the center box unchanged.
       _TemplateTextSlot(
-        rect: const Rect.fromLTWH(35, 145, 62, 25),
-        text: 'الدرجة',
-        fontSize: 9.0,
-        alignment: TextAlign.center,
-        weight: FontWeight.w800,
-      ),
-      _TemplateTextSlot(
-        rect: const Rect.fromLTWH(98, 145, 400, 25),
+        rect: const Rect.fromLTRB(104.904, 238.457, 490.096, 262.577),
         text: settings.instruction,
         fontSize: 9.5,
         alignment: TextAlign.center,
@@ -248,13 +475,34 @@ class _TemplateTextLayer extends CustomPainter {
         maxLines: 2,
         minimumFontSize: 8.0,
       ),
-      _TemplateTextSlot(
-        rect: const Rect.fromLTWH(499, 145, 60, 25),
-        text: 'السؤال',
-        fontSize: 9.0,
-        alignment: TextAlign.center,
-        weight: FontWeight.w800,
-      ),
+
+      // The 9 x 3 score grid. Logical cell order is RTL, row by row.
+      for (var index = 0; index < 27; index++)
+        if (gradeGridLabels[index].isNotEmpty)
+          _TemplateTextSlot(
+            rect: ExamGradeGridLayout.cellRect(index),
+            text: gradeGridLabels[index],
+            fontSize: 8.2,
+            color: _ink,
+            alignment: TextAlign.center,
+            weight: FontWeight.w800,
+            minimumFontSize: 6.0,
+            textDirection: TextDirection.rtl,
+          ),
+
+      // Entered marks and computed total occupy row two; row three stays blank.
+      for (var index = 10; index < 18; index++)
+        if (gradeGridValues[index].isNotEmpty)
+          _TemplateTextSlot(
+            rect: ExamGradeGridLayout.cellRect(index),
+            text: gradeGridValues[index],
+            fontSize: 7.8,
+            color: _ink,
+            alignment: TextAlign.center,
+            weight: FontWeight.w800,
+            minimumFontSize: 5.8,
+            textDirection: TextDirection.rtl,
+          ),
 
       // Footer cells.
       _TemplateTextSlot(
@@ -293,7 +541,7 @@ class _TemplateTextLayer extends CustomPainter {
           height: 1.12,
         ),
       ),
-      textDirection: TextDirection.rtl,
+      textDirection: slot.textDirection,
       textAlign: slot.alignment,
       maxLines: slot.maxLines,
       ellipsis: null,
@@ -310,7 +558,9 @@ class _TemplateTextLayer extends CustomPainter {
     canvas.clipRect(slot.rect);
     final dx = slot.alignment == TextAlign.center
         ? (slot.rect.width - painter.width) / 2
-        : 2.0;
+        : slot.alignment == TextAlign.right
+            ? slot.rect.width - painter.width - 2.0
+            : 2.0;
     painter.paint(
       canvas,
       Offset(
@@ -337,9 +587,11 @@ class _TemplateTextLayer extends CustomPainter {
         .where((element) => element.type == 'question')
         .toList()
       ..sort((a, b) => a.y.compareTo(b.y));
+    // Match the prominent outer frame weight while keeping all separator
+    // coordinates and the fixed template artwork unchanged.
     final paint = Paint()
-      ..color = const Color(0xFF21152A)
-      ..strokeWidth = 2.2
+      ..color = const Color(0xFF9B1DBE)
+      ..strokeWidth = 3.0
       ..strokeCap = StrokeCap.square;
     for (var index = 0; index < questions.length - 1; index++) {
       final current = questions[index];
@@ -348,7 +600,19 @@ class _TemplateTextLayer extends CustomPainter {
       final gap = next.y - bottom;
       final y = gap > 8 ? bottom + gap / 2 : next.y - 3;
       if (y > current.y && y < next.y + next.height) {
-        canvas.drawLine(Offset(49, y), Offset(546, y), paint);
+        // Join the horizontal question separator to the fixed outer frame.
+        // The side rules are drawn by QuestionSidePanelsPainter and meet this
+        // line at x=70 and x=522. Capsule geometry remains untouched.
+        // Match the measured inner edges of the template's outer frame.
+        // Shared calibrated bounds keep separators flush with the frame,
+        // student-name band, and score-grid outer edges.
+        const frameLeft = 43.710;
+        const frameRight = 551.290;
+        canvas.drawLine(
+          Offset(frameLeft, y),
+          Offset(frameRight, y),
+          paint,
+        );
       }
     }
   }
@@ -359,5 +623,8 @@ class _TemplateTextLayer extends CustomPainter {
       oldDelegate.subject != subject ||
       oldDelegate.pageNumber != pageNumber ||
       oldDelegate.totalPages != totalPages ||
-      oldDelegate.page != page;
+      oldDelegate.page != page ||
+      oldDelegate.isEnglish != isEnglish ||
+      oldDelegate.isEnglishUi != isEnglishUi ||
+      oldDelegate.questionCount != questionCount;
 }

@@ -9,6 +9,8 @@ import 'package:image_picker/image_picker.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:pdfx/pdfx.dart' as pdfx;
 import 'package:syncfusion_flutter_pdf/pdf.dart' as sfpdf;
+import 'package:pdf/pdf.dart';
+import 'package:pdf/widgets.dart' as pw;
 import 'package:flutter/rendering.dart';
 import 'package:flutter_math_fork/flutter_math.dart';
 import 'package:printing/printing.dart';
@@ -18,11 +20,11 @@ import 'package:path_provider/path_provider.dart';
 import 'package:uuid/uuid.dart';
 import '../../app/app_locale.dart';
 import '../../data/exam_database.dart';
-import '../../data/exam_pdf_export_service.dart';
 import '../../models/exam_document.dart';
 import 'exam_management_pages.dart';
 import '../../widgets/exam_paper_template.dart';
 import 'question_layout.dart';
+import 'question_side_panels.dart';
 import 'math_symbol_picker.dart';
 import 'question_template_picker.dart';
 
@@ -42,8 +44,25 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
   late final FocusNode _subjectFocus;
   late List<ExamPage> _pages;
   late ExamSheetSettings _sheetSettings;
+  late String _examLanguage;
   int _pageIndex = 0;
   ExamPage get _page => _pages[_pageIndex];
+  int get _questionCount {
+    final groupIds = <String>{};
+    var ungroupedCount = 0;
+    for (final element in _pages.expand((page) => page.elements)) {
+      if (element.type != 'question') {
+        continue;
+      }
+      final groupId = element.questionGroupId;
+      if (groupId == null || groupId.isEmpty) {
+        ungroupedCount++;
+      } else {
+        groupIds.add(groupId);
+      }
+    }
+    return groupIds.length + ungroupedCount;
+  }
   bool _saving = false;
   bool _saveQueued = false;
   bool _dirty = false;
@@ -58,6 +77,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     _subjectFocus = FocusNode()..addListener(_saveMetadataOnBlur);
     _pages = List<ExamPage>.of(widget.document.pages);
     _sheetSettings = widget.document.sheetSettings;
+    _examLanguage = widget.document.examLanguage;
     if (widget.startWithPdfImport) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) _importPdf(replaceCurrentPage: true);
@@ -92,6 +112,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     schemaVersion: widget.document.schemaVersion,
     pages: _pages,
     sheetSettings: _sheetSettings,
+    examLanguage: _examLanguage,
   );
 
   Future<void> _save({bool quiet = false}) async {
@@ -149,6 +170,12 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
           academicYear: _sheetSettings.academicYear,
           instruction: _sheetSettings.instruction,
           examTime: _sheetSettings.examTime,
+          gradeQuestionTitle: _sheetSettings.gradeQuestionTitle,
+          gradeTotalTitle: _sheetSettings.gradeTotalTitle,
+          gradeQuestionMarkTitle: _sheetSettings.gradeQuestionMarkTitle,
+          gradeObtainedMarkTitle: _sheetSettings.gradeObtainedMarkTitle,
+
+          questionGrades: _sheetSettings.questionGrades,
           studentNameLabel: _sheetSettings.studentNameLabel,
           managerName: _sheetSettings.managerName,
           teacherName: _sheetSettings.teacherName,
@@ -180,6 +207,12 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
         academicYear: _sheetSettings.academicYear,
         instruction: _sheetSettings.instruction,
         examTime: _sheetSettings.examTime,
+          gradeQuestionTitle: _sheetSettings.gradeQuestionTitle,
+          gradeTotalTitle: _sheetSettings.gradeTotalTitle,
+          gradeQuestionMarkTitle: _sheetSettings.gradeQuestionMarkTitle,
+          gradeObtainedMarkTitle: _sheetSettings.gradeObtainedMarkTitle,
+
+          questionGrades: _sheetSettings.questionGrades,
         studentNameLabel: _sheetSettings.studentNameLabel,
         managerName: _sheetSettings.managerName,
         teacherName: _sheetSettings.teacherName,
@@ -191,6 +224,45 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
       _dirty = true;
     });
     await _save(quiet: true);
+  }
+
+  Future<String> _buildEmbeddedProjectPayload() async {
+    final documentMap = _document().toMap();
+    final documentJson = jsonDecode(documentMap['document_json']! as String)
+        as Map<String, dynamic>;
+    final assets = <String, String>{};
+    final pages = documentJson['pages'] as List<dynamic>? ?? const [];
+    for (final rawPage in pages) {
+      final page = rawPage as Map<String, dynamic>;
+      final elements = page['elements'] as List<dynamic>? ?? const [];
+      for (final rawElement in elements) {
+        final element = rawElement as Map<String, dynamic>;
+        final type = element['type']?.toString();
+        final path = element['content']?.toString() ?? '';
+        if ((type == 'image' || type == 'pdf_background') &&
+            path.isNotEmpty && !assets.containsKey(path)) {
+          final file = File(path);
+          if (await file.exists()) {
+            assets[path] = base64Encode(await file.readAsBytes());
+          }
+        }
+      }
+    }
+    // A custom school logo is stored in sheet_settings rather than as a
+    // page element, so it must be embedded separately for portable recovery.
+    final logoPath = _sheetSettings.logoPath;
+    if (logoPath != null && logoPath.isNotEmpty && !assets.containsKey(logoPath)) {
+      final logoFile = File(logoPath);
+      if (await logoFile.exists()) {
+        assets[logoPath] = base64Encode(await logoFile.readAsBytes());
+      }
+    }
+    return jsonEncode({
+      'format': 'exam-editor-project',
+      'version': 1,
+      'document': documentMap,
+      'assets': assets,
+    });
   }
 
   Future<ExamDocument?> _restoreEmbeddedProject(List<int> pdfBytes) async {
@@ -282,8 +354,8 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
   Future<void> _exportPdf({bool printAfter = false}) async {
     if (_saving) return;
     final originalPage = _pageIndex;
+    final pdf = pw.Document();
     try {
-      final pageImages = <Uint8List>[];
       for (var index = 0; index < _pages.length; index++) {
         if (!mounted) return;
         if (_pageIndex != index) {
@@ -291,60 +363,58 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
           await WidgetsBinding.instance.endOfFrame;
         }
         final object = _paperKey.currentContext?.findRenderObject();
-        if (object is! RenderRepaintBoundary) {
-          throw StateError('تعذر تجهيز صفحة الامتحان');
-        }
-        // Capture each page at approximately 300 DPI, independent of preview zoom.
-        final pixelRatio = (2480.0 / object.size.width)
-            .clamp(1.0, 10.0)
-            .toDouble();
+        if (object is! RenderRepaintBoundary) throw StateError('تعذر تجهيز صفحة الامتحان');
+        // Export at approximately 300 DPI regardless of the on-screen preview scale.
+        // The capture remains a raster page, but fine text and diagrams retain
+        // substantially more detail when printed or zoomed.
+        final pixelRatio = (2480.0 / object.size.width).clamp(1.0, 10.0).toDouble();
         final image = await object.toImage(pixelRatio: pixelRatio);
-        try {
-          final data = await image.toByteData(format: ui.ImageByteFormat.png);
-          if (data == null) throw StateError('تعذر تحويل الصفحة');
-          pageImages.add(data.buffer.asUint8List());
-        } finally {
-          image.dispose();
-        }
+        final data = await image.toByteData(format: ui.ImageByteFormat.png);
+        image.dispose();
+        if (data == null) throw StateError('تعذر تحويل الصفحة');
+        final png = data.buffer.asUint8List();
+        pdf.addPage(pw.Page(pageFormat: PdfPageFormat.a4, margin: pw.EdgeInsets.zero,
+          build: (_) => pw.Center(child: pw.Image(pw.MemoryImage(png), fit: pw.BoxFit.contain))));
       }
-
+      final visualBytes = await pdf.save();
+      final projectPayload = await _buildEmbeddedProjectPayload();
+      final portablePdf = sfpdf.PdfDocument(inputBytes: visualBytes);
+      late final List<int> bytes;
+      try {
+        portablePdf.attachments.add(sfpdf.PdfAttachment(
+          'exam_editor_project.json',
+          utf8.encode(projectPayload),
+          description: 'Editable exam project data for Exam Editor',
+          mimeType: 'application/json',
+        ));
+        bytes = await portablePdf.save();
+      } finally {
+        portablePdf.dispose();
+      }
       final root = await getApplicationDocumentsDirectory();
-      final folder = Directory(
-        p.join(root.path, 'ProfessionalExamEditor', 'Exports'),
-      );
-      final file = await ExamPdfExportService.export(
-        document: _document(),
-        pageImages: pageImages,
-        outputDirectory: folder,
-      );
-      final bytes = await file.readAsBytes();
+      final folder = Directory(p.join(root.path, 'ProfessionalExamEditor', 'Exports'));
+      await folder.create(recursive: true);
+      final file = File(p.join(folder.path, 'exam_${DateTime.now().millisecondsSinceEpoch}.pdf'));
+      await file.writeAsBytes(bytes, flush: true);
       if (!mounted) return;
       if (printAfter) {
-        await Printing.layoutPdf(
-          onLayout: (_) async => Uint8List.fromList(bytes),
-          name: 'exam.pdf',
-        );
+        await Printing.layoutPdf(onLayout: (_) async => Uint8List.fromList(bytes), name: 'exam.pdf');
       } else {
-        await Share.shareXFiles(
-          [XFile(file.path)],
-          text: 'نسخة PDF من الامتحان',
-        );
+        await Share.shareXFiles([XFile(file.path)], text: 'نسخة PDF من الامتحان');
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(content: Text('تم حفظ PDF: ${file.path}')),
           );
         }
       }
-    } catch (error) {
+    } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('تعذر تصدير PDF: $error')),
+          SnackBar(content: Text('تعذر تصدير PDF: $e')),
         );
       }
     } finally {
-      if (mounted && _pageIndex != originalPage) {
-        setState(() => _pageIndex = originalPage);
-      }
+      if (mounted && _pageIndex != originalPage) setState(() => _pageIndex = originalPage);
     }
   }
 
@@ -361,17 +431,24 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     final question = type == 'question';
     final previousQuestions = _page.elements.where((item) => item.type == 'question').toList()
       ..sort((a, b) => a.y.compareTo(b.y));
-    final nextY = previousQuestions.isEmpty ? 185.0
-        : previousQuestions.last.y + previousQuestions.last.height + 14.0;
+    final nextY = previousQuestions.isEmpty ? _questionStartY
+        : previousQuestions.last.y + previousQuestions.last.height + _questionGap;
     final element = ExamElement(
       id: _uuid.v4(), type: type, x: question ? 58 : 42,
-      y: question ? nextY : 185 + _page.elements.length * 62.0,
-      width: question ? 475 : 500, height: question ? 54 : 42,
+      y: question ? nextY : _questionStartY + _page.elements.length * 62.0,
+      width: question ? _questionWidth : 500, height: question ? 54 : 42,
       fontSize: question ? 18 : null,
+      textAlignment: question && _examLanguage == 'en' ? 'left' : 'right',
       content: '',
     );
-    _setElements([..._page.elements, element]);
-    await _edit(element);
+    if (question) {
+      // Do not persist an empty placeholder. _edit performs the complete
+      // three-page reflow and commits only after capacity validation.
+      await _edit(element);
+    } else {
+      _setElements([..._page.elements, element]);
+      await _edit(element);
+    }
   }
 
 
@@ -411,6 +488,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
           _title.text = embeddedProject.title;
           _subject.text = embeddedProject.subject;
           _sheetSettings = embeddedProject.sheetSettings;
+          _examLanguage = embeddedProject.examLanguage;
           _pageIndex = 0;
           
           _dirty = true;
@@ -648,85 +726,65 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
       } catch (_) { return Text(element.content, style: TextStyle(color: Colors.black, fontSize: 10 * scale)); }
     }
     final alignment = element.textAlignment == 'center' ? TextAlign.center
-        : element.textAlignment == 'left' ? TextAlign.left : TextAlign.right;
+        : element.textAlignment == 'left' ||
+            (element.type == 'question' && _examLanguage == 'en')
+            ? TextAlign.left : TextAlign.right;
     final style = TextStyle(color: Colors.black,
       fontSize: (element.fontSize ?? (element.type == 'question' ? 15 : 12)) * scale,
       fontWeight: element.isBold ? FontWeight.w800 : FontWeight.normal,
       fontStyle: element.isItalic ? FontStyle.italic : FontStyle.normal,
       height: element.type == 'question' ? 1.45 : 1.2);
     if (element.type == 'question') {
-      Widget sideBox(String value) => Container(
-        width: 48 * scale,
-        height: double.infinity,
-        alignment: Alignment.center,
-        padding: EdgeInsets.symmetric(horizontal: 2 * scale, vertical: 3 * scale),
-        decoration: BoxDecoration(
-          color: const Color(0xFFE7F8FC),
-          border: Border.all(color: const Color(0xFF69C6D8), width: 1 * scale),
-          borderRadius: BorderRadius.circular(2 * scale),
-        ),
-        child: Text(
-          value,
-          textAlign: TextAlign.center,
-          textDirection: TextDirection.rtl,
-          softWrap: true,
-          overflow: TextOverflow.visible,
-          style: TextStyle(
-            color: const Color(0xFF174B58),
-            fontSize: 9.5 * scale,
-            height: 1.05,
-            fontWeight: FontWeight.w700,
+      // The paired cyan capsules are painted independently at page level.
+      // Keep the question text in the clear central column between them.
+      return Padding(
+        padding: EdgeInsets.symmetric(horizontal: 14 * scale),
+        child: SizedBox(
+          width: double.infinity,
+          child: Text(
+            element.content,
+            textDirection: _examLanguage == 'en' ? TextDirection.ltr : TextDirection.rtl,
+            textAlign: alignment,
+            style: style,
           ),
         ),
       );
-      return Row(
-        textDirection: TextDirection.rtl,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          sideBox(element.sideLabelRight),
-          SizedBox(width: 4 * scale),
-          Expanded(child: Text(element.content, textDirection: TextDirection.rtl,
-            textAlign: alignment, style: style)),
-          SizedBox(width: 4 * scale),
-          sideBox(element.sideLabelLeft),
-        ],
-      );
     }
-    return Text(element.content, textDirection: TextDirection.rtl,
+    return Text(element.content, textDirection: _examLanguage == 'en' ? TextDirection.ltr : TextDirection.rtl,
       textAlign: alignment, style: style);
   }
 
-  static const double _questionStartY = 185.0;
-  static const double _questionBottomY = 758.0;
-  static const double _questionGap = 14.0;
+  // Questions begin immediately below the measured lower instruction strip
+  // and stop before the measured footer band.
+  static const double _questionStartY = 265.5;
+  static const double _questionBottomY = 770.737;
+  static const double _questionGap = 18.0;
   static const double _questionWidth = 475.0;
 
   double _measureQuestionHeight(String value, double fontSize, {
     required bool isBold, required bool isItalic,
+    required String questionNumberLabel,
     String sideLabelRight = '', String sideLabelLeft = '',
   }) {
+    final textDirection = _examLanguage == 'en'
+        ? TextDirection.ltr : TextDirection.rtl;
     final contentHeight = QuestionLayout.measureHeight(
       value,
       fontSize,
-      maxWidth: _questionWidth - 104,
+      maxWidth: _questionWidth - 34,
       isBold: isBold,
       isItalic: isItalic,
+      textDirection: textDirection,
+      textAlign: _examLanguage == 'en' ? TextAlign.left : TextAlign.right,
     );
-    double measureSideLabel(String label) {
-      if (label.trim().isEmpty) return 0;
-      final painter = TextPainter(
-        text: TextSpan(
-          text: label,
-          style: const TextStyle(fontSize: 9.5, height: 1.05,
-            fontWeight: FontWeight.w700),
-        ),
-        textDirection: TextDirection.rtl,
-      )..layout(maxWidth: 44);
-      return painter.height;
-    }
-    final rightHeight = measureSideLabel(sideLabelRight);
-    final leftHeight = measureSideLabel(sideLabelLeft);
-    final sideHeight = (rightHeight > leftHeight ? rightHeight : leftHeight) + 6;
+    final rightHeight = QuestionLayout.measureVerticalLabelHeight(
+      sideLabelRight, textDirection: textDirection);
+    final leftHeight = QuestionLayout.measureVerticalLabelHeight(
+      sideLabelLeft, textDirection: textDirection);
+    final numberHeight = QuestionLayout.measureVerticalLabelHeight(
+      questionNumberLabel, textDirection: textDirection);
+    final sideHeight = [rightHeight, leftHeight, numberHeight]
+        .reduce((a, b) => a > b ? a : b);
     return contentHeight > sideHeight ? contentHeight : sideHeight;
   }
 
@@ -739,10 +797,12 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     required bool isBold,
     required bool isItalic,
     required String alignment,
+    required String questionNumberLabel,
     String sideLabelRight = '', String sideLabelLeft = '',
   }) {
     final height = _measureQuestionHeight(content, fontSize,
       isBold: isBold, isItalic: isItalic,
+      questionNumberLabel: questionNumberLabel,
       sideLabelRight: sideLabelRight, sideLabelLeft: sideLabelLeft);
     final maxHeight = _questionBottomY - _questionStartY - 8;
     if (height > maxHeight) {
@@ -759,29 +819,14 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
   }
 
   List<ExamElement> _logicalQuestions() {
-    final groups = <String, List<ExamElement>>{};
+    final questions = <ExamElement>[];
     for (final page in _pages) {
       final pageQuestions = page.elements
           .where((element) => element.type == 'question').toList()
         ..sort((a, b) => a.y.compareTo(b.y));
-      for (final element in pageQuestions) {
-        final key = element.questionGroupId ?? element.id;
-        (groups[key] ??= <ExamElement>[]).add(element);
-      }
+      questions.addAll(pageQuestions);
     }
-    final result = <ExamElement>[];
-    for (final entry in groups.entries) {
-      final parts = entry.value..sort((a, b) => a.segmentIndex.compareTo(b.segmentIndex));
-      final first = parts.first;
-      result.add(ExamElement(
-        id: entry.key, type: 'question', x: first.x, y: first.y,
-        width: first.width, height: parts.fold<double>(0, (sum, part) => sum + part.height),
-        content: parts.map((part) => part.content).join(),
-        fontSize: first.fontSize, isBold: first.isBold, isItalic: first.isItalic,
-        textAlignment: first.textAlignment, questionGroupId: entry.key,
-      ));
-    }
-    return result;
+    return QuestionSidePanelsPainter.logicalQuestions(questions);
   }
 
   Future<void> _edit(ExamElement element) async {
@@ -800,8 +845,8 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
         initialBold: source.isBold,
         initialItalic: source.isItalic,
         initialAlignment: source.textAlignment,
-        initialSideLabelRight: source.sideLabelRight,
         initialSideLabelLeft: source.sideLabelLeft,
+        isEnglish: _examLanguage == 'en',
         title: 'تحرير السؤال',
       )),
     );
@@ -817,7 +862,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
           width: _questionWidth, height: 0, content: result.text,
           fontSize: result.fontSize, isBold: result.isBold,
           isItalic: result.isItalic, textAlignment: result.textAlignment,
-          sideLabelRight: result.sideLabelRight, sideLabelLeft: result.sideLabelLeft,
+          sideLabelLeft: result.sideLabelLeft,
           questionGroupId: groupId,
         ));
         inserted = true;
@@ -831,7 +876,6 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
         width: _questionWidth, height: 0, content: result.text,
         fontSize: result.fontSize, isBold: result.isBold,
         isItalic: result.isItalic, textAlignment: result.textAlignment,
-        sideLabelLeft: result.sideLabelLeft,
         questionGroupId: groupId,
       ));
     }
@@ -842,7 +886,10 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
           .where((item) => item.type != 'question').toList());
     var pageIndex = 0;
     var cursorY = _questionStartY;
-    for (final question in orderedGroups) {
+    for (var questionIndex = 0; questionIndex < orderedGroups.length; questionIndex++) {
+      final question = orderedGroups[questionIndex];
+      final ordinalLabel = QuestionSidePanelsPainter.questionNumberLabel(
+        questionIndex + 1, isEnglish: _examLanguage == 'en');
       List<ExamElement> segments;
       try {
         segments = _buildQuestionSegments(
@@ -851,7 +898,8 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
           fontSize: question.fontSize ?? 15,
           isBold: question.isBold, isItalic: question.isItalic,
           alignment: question.textAlignment,
-          sideLabelRight: question.sideLabelRight, sideLabelLeft: question.sideLabelLeft,
+          questionNumberLabel: ordinalLabel,
+          sideLabelLeft: question.sideLabelLeft,
         );
       } on StateError catch (error) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -1063,13 +1111,35 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
                       pageNumber: _pageIndex + 1,
                       totalPages: _pages.length,
                       page: _page,
+                      allPages: _pages,
+                      isEnglish: _examLanguage == 'en',
+                      questionCount: _questionCount,
                     )),
+                  if (!_page.isImportedPdf)
+                    Positioned.fill(
+                      child: IgnorePointer(
+                        child: QuestionSidePanels(
+                          questions: _page.elements
+                              .where((element) => element.type == 'question')
+                              .toList(),
+                          isEnglish: _examLanguage == 'en',
+                          questionLabels:
+                              QuestionSidePanelsPainter.questionLabelsForPage(
+                            _pages,
+                            _pageIndex,
+                            isEnglish: _examLanguage == 'en',
+                          ),
+                        ),
+                      ),
+                    ),
                   for (final element in _page.elements)
                     Positioned(left: element.x * scale, top: element.y * scale,
                       width: element.width * scale, height: element.height * scale,
                       child: GestureDetector(
                         child: Container(
-                          alignment: Alignment.centerRight, padding: EdgeInsets.all(5 * scale),
+                          alignment: element.type == 'question' && _examLanguage == 'en'
+                              ? Alignment.centerLeft : Alignment.centerRight,
+                          padding: EdgeInsets.all(5 * scale),
                           decoration: const BoxDecoration(),
                           child: element.type == 'image'
                             ? Image.file(File(element.content), fit: BoxFit.contain,
@@ -1083,12 +1153,15 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
             )),
           );
         })),
-        Container(color: Colors.white, padding: const EdgeInsets.fromLTRB(8, 7, 8, 10),
-          child: Row(children: [
-            Expanded(child: _tool(Icons.quiz_outlined, 'إدارة الأسئلة', _manageQuestions)),
-            const SizedBox(width: 8),
-            Expanded(child: _tool(Icons.tune, 'تنسيق الورقة', _editSheetSettings)),
-          ])),
+        SafeArea(
+          top: false,
+          child: Container(color: Colors.white, padding: const EdgeInsets.fromLTRB(8, 7, 8, 10),
+            child: Row(children: [
+              Expanded(child: _tool(Icons.quiz_outlined, 'إدارة الأسئلة', _manageQuestions)),
+              const SizedBox(width: 8),
+              Expanded(child: _tool(Icons.tune, 'تنسيق الورقة', _editSheetSettings)),
+            ])),
+        ),
       ]),
     ),
   );
@@ -1100,6 +1173,8 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
           initial: _sheetSettings,
           onPickLogo: _pickExamLogo,
           onRemoveLogo: _restoreDefaultLogo,
+          questionCount: _questionCount,
+          pageCount: _pages.length,
         ),
       ),
     );
@@ -1115,6 +1190,11 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
         academicYear: result.academicYear,
         instruction: result.instruction,
         examTime: result.examTime,
+        gradeQuestionTitle: result.gradeQuestionTitle,
+        gradeTotalTitle: result.gradeTotalTitle,
+        gradeQuestionMarkTitle: result.gradeQuestionMarkTitle,
+        gradeObtainedMarkTitle: result.gradeObtainedMarkTitle,
+        questionGrades: result.questionGrades,
         studentNameLabel: result.studentNameLabel,
         managerName: result.managerName,
         teacherName: result.teacherName,
@@ -1136,27 +1216,40 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
 
 
 class _QuestionEditResult {
-  const _QuestionEditResult(this.text, this.fontSize, this.isBold, this.isItalic, this.textAlignment, this.sideLabelRight, this.sideLabelLeft);
+  const _QuestionEditResult(
+    this.text,
+    this.fontSize,
+    this.isBold,
+    this.isItalic,
+    this.textAlignment,
+    this.sideLabelLeft,
+  );
   final String text;
   final double fontSize;
   final bool isBold;
   final bool isItalic;
   final String textAlignment;
-  final String sideLabelRight;
   final String sideLabelLeft;
 }
 
 class _QuestionEditorPage extends StatefulWidget {
-  const _QuestionEditorPage({required this.initialText, required this.initialFontSize,
-    required this.initialBold, required this.initialItalic, required this.initialAlignment,
-    required this.initialSideLabelRight, required this.initialSideLabelLeft, required this.title});
+  const _QuestionEditorPage({
+    required this.initialText,
+    required this.initialFontSize,
+    required this.initialBold,
+    required this.initialItalic,
+    required this.initialAlignment,
+    required this.initialSideLabelLeft,
+    required this.isEnglish,
+    required this.title,
+  });
   final String initialText;
   final double initialFontSize;
   final bool initialBold;
   final bool initialItalic;
   final String initialAlignment;
-  final String initialSideLabelRight;
   final String initialSideLabelLeft;
+  final bool isEnglish;
   final String title;
   @override
   State<_QuestionEditorPage> createState() => _QuestionEditorPageState();
@@ -1168,7 +1261,6 @@ class _QuestionEditorPageState extends State<_QuestionEditorPage> {
   late bool _isBold;
   late bool _isItalic;
   late String _alignment;
-  late final TextEditingController _rightSideController;
   late final TextEditingController _leftSideController;
   TextAlign get _textAlign => _alignment == 'center' ? TextAlign.center
       : _alignment == 'left' ? TextAlign.left : TextAlign.right;
@@ -1179,16 +1271,16 @@ class _QuestionEditorPageState extends State<_QuestionEditorPage> {
     _fontSize = widget.initialFontSize.clamp(12.0, 28.0).toDouble();
     _isBold = widget.initialBold;
     _isItalic = widget.initialItalic;
-    _alignment = widget.initialAlignment;
-    _rightSideController = TextEditingController(text: widget.initialSideLabelRight);
+    _alignment = widget.isEnglish && widget.initialAlignment == 'right'
+        ? 'left' : widget.initialAlignment;
     _leftSideController = TextEditingController(text: widget.initialSideLabelLeft);
   }
   @override
-  void dispose() { _controller.dispose(); _rightSideController.dispose(); _leftSideController.dispose(); super.dispose(); }
+  void dispose() { _controller.dispose(); _leftSideController.dispose(); super.dispose(); }
   void _save() {
     Navigator.of(context).pop(_QuestionEditResult(
       _controller.text, _fontSize, _isBold, _isItalic, _alignment,
-      _rightSideController.text, _leftSideController.text));
+      _leftSideController.text));
   }
 
   Future<void> _insertMathSymbol() async {
@@ -1227,7 +1319,7 @@ class _QuestionEditorPageState extends State<_QuestionEditorPage> {
 
   @override
   Widget build(BuildContext context) => Directionality(
-    textDirection: TextDirection.rtl,
+    textDirection: widget.isEnglish ? TextDirection.ltr : TextDirection.rtl,
     child: Scaffold(
       backgroundColor: const Color(0xFFF4F6FA),
       appBar: AppBar(
@@ -1245,15 +1337,10 @@ class _QuestionEditorPageState extends State<_QuestionEditorPage> {
         Padding(
           padding: const EdgeInsets.fromLTRB(14, 8, 14, 0),
           child: Row(children: [
-            Expanded(child: TextField(controller: _rightSideController,
-              textAlign: TextAlign.center, textDirection: TextDirection.rtl,
-              decoration: const InputDecoration(labelText: 'الحقل الجانبي الأيمن',
-                isDense: true, border: OutlineInputBorder()))),
-            const SizedBox(width: 10),
             Expanded(child: TextField(controller: _leftSideController,
-              textAlign: TextAlign.center, textDirection: TextDirection.rtl,
-              decoration: const InputDecoration(labelText: 'الحقل الجانبي الأيسر',
-                isDense: true, border: OutlineInputBorder()))),
+              textAlign: TextAlign.center, textDirection: widget.isEnglish ? TextDirection.ltr : TextDirection.rtl,
+              decoration: InputDecoration(labelText: widget.isEnglish ? 'Grade' : 'الدرجة',
+                isDense: true, border: const OutlineInputBorder()))),
           ]),
         ),
         Container(
@@ -1308,12 +1395,12 @@ class _QuestionEditorPageState extends State<_QuestionEditorPage> {
           child: TextField(
             controller: _controller, autofocus: true, expands: true, minLines: null, maxLines: null,
             keyboardType: TextInputType.multiline, textInputAction: TextInputAction.newline,
-            textDirection: TextDirection.rtl, textAlign: _textAlign,
+            textDirection: widget.isEnglish ? TextDirection.ltr : TextDirection.rtl, textAlign: _textAlign,
             textAlignVertical: TextAlignVertical.top, scrollPadding: const EdgeInsets.all(24),
             style: TextStyle(fontSize: _fontSize, height: 1.55, color: const Color(0xFF172033),
               fontWeight: _isBold ? FontWeight.w800 : FontWeight.normal,
               fontStyle: _isItalic ? FontStyle.italic : FontStyle.normal),
-            decoration: const InputDecoration(hintText: 'اكتب نص السؤال هنا...',
+            decoration: InputDecoration(hintText: widget.isEnglish ? 'Enter question text...' : 'اكتب نص السؤال هنا...',
               border: InputBorder.none, contentPadding: EdgeInsets.zero),
           ),
         )),

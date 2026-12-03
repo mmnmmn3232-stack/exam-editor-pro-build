@@ -15,6 +15,8 @@ void main() {
           'مدرسة: .........................',
         ],
         examTime: 'ساعتان',
+        lowerStripQuestionLabel: 'بند السؤال',
+        lowerStripGradeLabel: 'بند الدرجة',
         studentNameLabel: 'اسم الطالب:',
         logoPath: '/local/exam_logo.png',
       ),
@@ -33,10 +35,12 @@ void main() {
     expect(restored.pages[1].elements.single.content, 'السؤال الثاني');
     expect(restored.sheetSettings.headerLines[0], 'الجمهورية اليمنية');
     expect(restored.sheetSettings.examTime, '');
+    expect(restored.sheetSettings.lowerStripQuestionLabel, 'بند السؤال');
+    expect(restored.sheetSettings.lowerStripGradeLabel, 'بند الدرجة');
     expect(restored.sheetSettings.studentNameLabel, 'اسم الطالب:');
     expect(restored.sheetSettings.logoPath, '/local/exam_logo.png');
     expect(restored.sheetSettings.examTitle,
-        'امتحان نهاية الفصل الدراسي الأول');
+        'امتحان نهاية الفصل الدراسي الأول 2027/2026 م');
     expect(restored.sheetSettings.showWatermark, isFalse);
     expect(restored.schemaVersion, 1);
   });
@@ -93,7 +97,7 @@ void main() {
       'مدرسة الحذل للتعليم الأساسي',
     ]);
     expect(restored.sheetSettings.logoPath, isNull);
-    expect(restored.sheetSettings.examTitle, 'امتحان نهاية الفصل الدراسي الأول');
+    expect(restored.sheetSettings.examTitle, 'امتحان نهاية الفصل الدراسي الأول 2027/2026 م');
     expect(restored.sheetSettings.watermarkOpacity, 0.08);
     expect(restored.sheetSettings.showWatermark, isFalse);
   });

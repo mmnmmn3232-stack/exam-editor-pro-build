@@ -11,6 +11,7 @@ class ExamDocument {
     this.grade = '',
     this.pages = const [ExamPage()],
     this.sheetSettings = const ExamSheetSettings(),
+    this.examLanguage = 'ar',
   });
 
   final String id;
@@ -22,6 +23,9 @@ class ExamDocument {
   final String grade;
   final List<ExamPage> pages;
   final ExamSheetSettings sheetSettings;
+  /// Language and reading direction of question content; independent of app UI locale.
+  final String examLanguage;
+  bool get isEnglish => examLanguage == 'en';
 
   Map<String, Object?> toMap() => {
     'id': id,
@@ -33,6 +37,7 @@ class ExamDocument {
     'document_json': jsonEncode({
       'pages': pages.map((p) => p.toMap()).toList(),
       'sheet_settings': sheetSettings.toMap(),
+      'exam_language': examLanguage,
     }),
   };
 
@@ -50,6 +55,7 @@ class ExamDocument {
       sheetSettings: ExamSheetSettings.fromMap(
         raw['sheet_settings'] as Map<String, dynamic>?,
       ),
+      examLanguage: (raw['exam_language'] as String?) == 'en' ? 'en' : 'ar',
     );
   }
 }
@@ -68,11 +74,18 @@ class ExamSheetSettings {
     this.gradeLabel = 'الصف:',
     this.subjectLabel = 'المادة:',
     this.dateLabel = 'التاريخ:',
-    this.examTitle = 'امتحان نهاية الفصل الدراسي الأول',
+    this.examTitle = 'امتحان نهاية الفصل الدراسي الأول 2027/2026 م',
     this.semester = '',
     this.academicYear = '',
-    this.instruction = 'أجب مستعيناً بالله عن جميع الأسئلة الآتية:',
+    this.instruction = 'أجب مستعينًا بالله على جميع الأسئلة الآتية:',
     this.examTime = '',
+    this.lowerStripQuestionLabel = 'السؤال',
+    this.lowerStripGradeLabel = 'الدرجة',
+    this.gradeQuestionTitle = 'السؤال',
+    this.gradeTotalTitle = 'المجموع',
+    this.gradeQuestionMarkTitle = 'درجة السؤال',
+    this.gradeObtainedMarkTitle = 'الدرجة المستحقة',
+    this.questionGrades = const [],
     this.studentNameLabel = 'اسم الطالب:',
     this.managerName = 'محسن هيثم العمري',
     this.teacherName = '',
@@ -91,6 +104,15 @@ class ExamSheetSettings {
   final String academicYear;
   final String instruction;
   final String examTime;
+  /// Editable labels for the two fixed side boxes beside the instruction.
+  final String lowerStripQuestionLabel;
+  final String lowerStripGradeLabel;
+  final String gradeQuestionTitle;
+  final String gradeTotalTitle;
+  final String gradeQuestionMarkTitle;
+  final String gradeObtainedMarkTitle;
+  /// Integer-only marks keyed by visible question order; null means not entered.
+  final List<int?> questionGrades;
   final String studentNameLabel;
   final String managerName;
   final String teacherName;
@@ -109,6 +131,13 @@ class ExamSheetSettings {
     'academic_year': academicYear,
     'instruction': instruction,
     'exam_time': examTime,
+    'lower_strip_question_label': lowerStripQuestionLabel,
+    'lower_strip_grade_label': lowerStripGradeLabel,
+    'grade_question_title': gradeQuestionTitle,
+    'grade_total_title': gradeTotalTitle,
+    'grade_question_mark_title': gradeQuestionMarkTitle,
+    'grade_obtained_mark_title': gradeObtainedMarkTitle,
+    'question_grades': questionGrades,
     'student_name_label': studentNameLabel,
     'manager_name': managerName,
     'teacher_name': teacherName,
@@ -150,12 +179,21 @@ class ExamSheetSettings {
       subjectLabel: map['subject_label'] as String? ?? 'المادة:',
       dateLabel: map['date_label'] as String? ?? 'التاريخ:',
       examTitle: map['exam_title'] as String? ??
-          'امتحان نهاية الفصل الدراسي الأول',
+          'امتحان نهاية الفصل الدراسي الأول 2027/2026 م',
       semester: (map['semester'] as String? ?? '') == 'الأول' ? '' : map['semester'] as String? ?? '',
       academicYear: (map['academic_year'] as String? ?? '') == '1448هـ' ? '' : map['academic_year'] as String? ?? '',
       instruction: map['instruction'] as String? ??
           'أجب مستعيناً بالله عن جميع الأسئلة الآتية:',
       examTime: (map['exam_time'] as String? ?? '') == 'ساعتان' ? '' : map['exam_time'] as String? ?? '',
+      lowerStripQuestionLabel: map['lower_strip_question_label'] as String? ?? 'السؤال',
+      lowerStripGradeLabel: map['lower_strip_grade_label'] as String? ?? 'الدرجة',
+      gradeQuestionTitle: map['grade_question_title'] as String? ?? 'السؤال',
+      gradeTotalTitle: map['grade_total_title'] as String? ?? 'المجموع',
+      gradeQuestionMarkTitle: map['grade_question_mark_title'] as String? ?? 'درجة السؤال',
+      gradeObtainedMarkTitle: map['grade_obtained_mark_title'] as String? ?? 'الدرجة المستحقة',
+      questionGrades: (map['question_grades'] as List<dynamic>? ?? const [])
+          .map((value) => value is int ? value : value is num && value == value.roundToDouble() ? value.toInt() : int.tryParse(value?.toString() ?? ''))
+          .toList(),
       studentNameLabel: map['student_name_label'] as String? ?? 'اسم الطالب:',
       managerName: map['manager_name'] as String? ?? 'محسن هيثم العمري',
       teacherName: map['teacher_name'] as String? ?? '',
