@@ -18,9 +18,10 @@ Implement the four UI corrections requested after the user successfully tested t
 - [x] Isolated branch created from tested grade-fix head `3b46e2a686d40728d5d9c5e48e5a63dca900ea68`.
 - [x] Three source files updated.
 - [ ] Review exact diff and confirm no unrelated changes.
-- [ ] Run formatter/analyzer/tests and build APK through GitHub Actions.
+- [ ] Run formatter/analyzer/tests and build APK through GitHub Actions. The workflow is configured for `workflow_dispatch` on this feature branch; automatic `push`/`pull_request` runs are limited to `main`, so a manual workflow dispatch is required.
 - [ ] User verifies on phone: TT inside border, compact spacing, Arabic grade direction, add-question plus on right, and home menu order/position.
 - [ ] No merge until CI passes and phone verification is reported by the user.
 
 ## Branch
 `fix/question-editor-layout-and-home-actions`
+\n\n## CI dispatch note\nThe workflow file `.github/workflows/flutter-ci.yml` confirms that feature branches do not automatically start a run on push or pull request. The workflow must be started manually from Actions with this branch selected. No CI result or new APK is claimed yet.\n
