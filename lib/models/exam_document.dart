@@ -12,6 +12,8 @@ class ExamDocument {
     this.pages = const [ExamPage()],
     this.sheetSettings = const ExamSheetSettings(),
     this.examLanguage = 'ar',
+    this.documentType = 'exam',
+    this.testMonth,
   });
 
   final String id;
@@ -25,6 +27,10 @@ class ExamDocument {
   final ExamSheetSettings sheetSettings;
   /// Language and reading direction of question content; independent of app UI locale.
   final String examLanguage;
+  /// `test` for a monthly test, `exam` for a semester exam.
+  final String documentType;
+  /// Month label for monthly tests; null for semester exams and legacy documents.
+  final String? testMonth;
   bool get isEnglish => examLanguage == 'en';
 
   Map<String, Object?> toMap() => {
@@ -38,6 +44,8 @@ class ExamDocument {
       'pages': pages.map((p) => p.toMap()).toList(),
       'sheet_settings': sheetSettings.toMap(),
       'exam_language': examLanguage,
+      'document_type': documentType,
+      'test_month': testMonth,
     }),
   };
 
@@ -56,6 +64,8 @@ class ExamDocument {
         raw['sheet_settings'] as Map<String, dynamic>?,
       ),
       examLanguage: (raw['exam_language'] as String?) == 'en' ? 'en' : 'ar',
+      documentType: (raw['document_type'] as String?) == 'test' ? 'test' : 'exam',
+      testMonth: raw['test_month'] as String?,
     );
   }
 }
