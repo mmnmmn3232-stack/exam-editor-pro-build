@@ -137,7 +137,7 @@ void main() {
     final values = ExamGradeGridLayout.valuesForPage(
       1,
       totalPages: 1,
-      questionGrades: const [99, 99, 99],
+      questionGrades: const [5, null, 7, null, null, 2, null],
       questionGradeLabels: const [
         '5',
         'نصف درجة',
