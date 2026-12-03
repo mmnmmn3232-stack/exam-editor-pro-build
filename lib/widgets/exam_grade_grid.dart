@@ -91,7 +91,7 @@ class ExamGradeGridLayout {
   static int? numericGradeFromLabel(String label) {
     final value = label
         .trim()
-        .replaceAll(RegExp(r'[\\u0640\\s]+'), '')
+        .replaceAll(RegExp(r'[\u0640\s]+'), '')
         .replaceAll('ة', 'ه');
 
     // Word-only Arabic grade labels are valid numeric grades too.
@@ -105,7 +105,7 @@ class ExamGradeGridLayout {
     }
 
     // Preserve support for labels that begin with Arabic, Persian, or Latin digits.
-    final match = RegExp(r'^\\s*([0-9٠-٩۰-۹]+)(?:\\s|$)')
+    final match = RegExp(r'^\s*([0-9٠-٩۰-۹]+)(?:\s|$)')
         .firstMatch(label);
     if (match == null) return null;
     final normalized = match.group(1)!.runes.map((rune) {
