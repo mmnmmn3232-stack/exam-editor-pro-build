@@ -4087,3 +4087,24 @@ Detailed audit: [ROUND-54_LEGACY_BRANCH_AND_CROSS_REPO_IDENTITY_RECONCILIATION.m
 | Source ID | Repository / ref | File | Blob SHA | Authority / evidence status |
 |---|---|---|---|---|
 | SRC-NEW-197 | Build / phase-2-engine-map | `docs/architecture/audits/ROUND-54_LEGACY_BRANCH_AND_CROSS_REPO_IDENTITY_RECONCILIATION.md` | `71beacb5f17bb6642beb1b1ba22d8a4dd7a633bc` | Legacy branch census and five exact cross-repository blob checks; documentation-only, no implementation/acceptance promotion |
+
+
+## 13.71 R0/R1/R2 — E1 branch and cross-repository evidence reconciliation; batch 55 (2026-12-03)
+
+Detailed audit: [ROUND-55_E1_CROSS_REPOSITORY_EVIDENCE_RECONCILIATION.md](audits/ROUND-55_E1_CROSS_REPOSITORY_EVIDENCE_RECONCILIATION.md).
+
+- Round 55 checked the E1 branch family across both repositories. The Legacy E1 branch search returns only `feature/e1-minimum-core`; the named Build branches `feature/e1-workspace-clean`, `feature/e1-camera-system-acceptance` and `feature/e1-safe-area-grades` are not present in the enumerated Legacy branch refs.
+- The Legacy and Build `feature/e1-minimum-core` branches are diverged historical lines (Legacy 214 ahead/224 behind; Build 237 ahead/1285 behind relative to their respective current comparison bases). These counts are branch history, not acceptance.
+- Four exact cross-repository blob identities were fetched and confirmed: E1 minimum-core contract SHA `47db6d70f0b6a189b9fd30cee94b4138403ac159`; page coordinate system `6950f7d787a01876c30e377832a2d3bc9b68beaf`; transient camera controller `a0461394c488ca604dd5cb12b3b017ccbf5afa51`; page canvas `f85d840837b4ce6fc49768439be0ed8a8454932f`. Existing source pins SRC-OLD-032/065, SRC-OLD-082 and SRC-NEW-132/133 remain sufficient; no duplicate source IDs were added.
+- Semantic reconciliation retains INV-OLD-142 as the minimum E1 boundary: finite 595×842 page-local geometry, RTL-independent page axes, transient camera state, inverse-transform hit testing, bounded selection/move/resize and preview-to-single-host-commit. The minimum-core contract excludes document schema/persistence, text engine, question semantics, pagination, PDF and Undo/Redo; authored tests are not passing evidence, and Android/device plus exact-commit acceptance gates remain.
+- Build-only owner-approved camera acceptance SRC-NEW-116 adds explicit zoom bounds, fit/reset commands, camera/gesture lifecycle and evidence requirements. Build-only workspace design SRC-NEW-112/113 adds immutable question ownership, separate imageElementId/assetId, fixed paper regions, question-bounded non-overlapping images, locked-by-default interaction and explicit image-edit mode; E6 retains durable asset lifecycle. These are complementary design layers, not proof of implementation or permission to expand the minimum E1 exit gate.
+- **New canonical INV records: 0. New underlying feature-source pins: 0.** One new source record pins this audit report: SRC-NEW-198.
+- INV register remains **322** unique records (165 INV-OLD; 157 INV-NEW). SRC register becomes **294** unique identifiers (104 SRC-OLD; 190 SRC-NEW). Progress remains **R0 91% | R1 99% | R2 99% | Overall 85% — IN PROGRESS**; no percentages are recomputed and no workstream closure is claimed.
+- No application code, tests, workflows, dependencies, assets, database, schema, API, migration, merge or CI dispatch was changed or executed. No L1/L2/L3 allocation, phase transition, E1 acceptance, Document Core closure, Command & History unhold or G3 closure occurred.
+- **Next bounded action: Round 56 — reconcile remaining non-E1 branch-specific deltas and source provenance against the cumulative inventory, then reassess which R0–R9 workstreams have sufficient evidence for closure.** No implementation or level allocation without explicit owner authorization.
+
+### Round 55 — new source pin (2026-12-03)
+
+| Source ID | Repository / ref | File | Blob SHA | Authority / evidence status |
+|---|---|---|---|---|
+| SRC-NEW-198 | Build / phase-2-engine-map | `docs/architecture/audits/ROUND-55_E1_CROSS_REPOSITORY_EVIDENCE_RECONCILIATION.md` | `f6a0e61730b22cc4eb416d3d6c0f3e9270cab173` | E1 branch/source identity and acceptance-boundary reconciliation; documentation-only, no implementation/acceptance promotion |
