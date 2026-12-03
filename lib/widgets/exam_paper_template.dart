@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter/material.dart' as flutter;
+import 'package:material_ui/material_ui.dart' as flutter;
 import '../app/app_locale.dart';
 import '../models/exam_document.dart';
 import '../features/editor/question_side_panels.dart';
