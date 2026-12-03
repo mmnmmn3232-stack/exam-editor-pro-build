@@ -78,17 +78,41 @@ class ExamGradeGridLayout {
 
   /// Formats a grade exactly as it is shown in the question capsule.
   static String formatGradeLabel(String rawGrade, {bool isEnglish = false}) {
-    final value = rawGrade.trim();
-    if (value.isEmpty) return '';
-    final grade = int.tryParse(value);
-    if (grade == null) return value;
+    final grade = numericGradeFromLabel(rawGrade);
+    if (grade == null) return '';
     if (isEnglish) return '$grade ${grade == 1 ? 'mark' : 'marks'}';
     return formatTotal(grade);
   }
 
+  /// Normalizes newly entered or legacy grade values to an integer string.
+  /// Invalid free-form text is rejected instead of being displayed as a grade.
+  static String normalizeGradeInput(String rawGrade) =>
+      numericGradeFromLabel(rawGrade)?.toString() ?? '';
+
+  /// Accepts an empty editing value or a complete integer in Latin, Arabic,
+  /// or Persian digits. Invalid pasted values (including decimals) are rejected.
+  static bool isValidIntegerGradeInput(String value) =>
+      RegExp(r'^[0-9٠-٩۰-۹]*$').hasMatch(value);
+
   /// Extracts a leading integer for totals while retaining the original
   /// free-form label for display. Supports Arabic and Persian digits.
   static int? numericGradeFromLabel(String label) {
+    final value = label
+        .trim()
+        .replaceAll(RegExp(r'[\u0640\s]+'), '')
+        .replaceAll('ة', 'ه');
+
+    // Word-only Arabic grade labels are valid numeric grades too.
+    switch (value) {
+      case 'درجه':
+      case 'درجهواحده':
+        return 1;
+      case 'درجتان':
+      case 'درجتين':
+        return 2;
+    }
+
+    // Preserve support for labels that begin with Arabic, Persian, or Latin digits.
     final match = RegExp(r'^\s*([0-9٠-٩۰-۹]+)(?:\s|$)')
         .firstMatch(label);
     if (match == null) return null;
@@ -121,29 +145,22 @@ class ExamGradeGridLayout {
     final isFinalMultiPage = totalPages > 1 && pageNumber == totalPages;
     final questionSlots = isFinalMultiPage ? 6 : 7;
     final pageGrades = <int>[];
-    final allNumericGrades = questionGradeLabels == null
-        ? questionGrades.whereType<int>().toList()
-        : questionGradeLabels
-            .map(numericGradeFromLabel)
-            .whereType<int>()
-            .toList();
+    // Arithmetic always uses integer values. Display labels are presentation-only.
+    final allNumericGrades = questionGrades.whereType<int>().toList();
 
     for (var slot = 0; slot < questionSlots; slot++) {
       final gradeIndex = firstGradeIndex + slot;
+      final grade = gradeIndex < questionGrades.length
+          ? questionGrades[gradeIndex]
+          : null;
       if (questionGradeLabels != null) {
         if (gradeIndex < questionGradeLabels.length) {
-          final label = questionGradeLabels[gradeIndex].trim();
-          values[10 + slot] = formatGradeLabel(label);
-          final numericGrade = numericGradeFromLabel(label);
-          if (numericGrade != null) pageGrades.add(numericGrade);
+          values[10 + slot] = formatGradeLabel(questionGradeLabels[gradeIndex]);
         }
-      } else if (gradeIndex < questionGrades.length) {
-        final grade = questionGrades[gradeIndex];
-        if (grade != null) {
-          values[10 + slot] = grade.toString();
-          pageGrades.add(grade);
-        }
+      } else if (grade != null) {
+        values[10 + slot] = formatGradeLabel(grade.toString());
       }
+      if (grade != null) pageGrades.add(grade);
     }
 
     final hasPageGrade = pageGrades.isNotEmpty;
@@ -164,13 +181,17 @@ class ExamGradeGridLayout {
     return values;
   }
 
-  static String formatTotal(int total) => '$total ${gradeUnit(total)}';
+  static String formatTotal(int total) {
+    if (total == 1) return 'درجة واحدة';
+    if (total == 2) return 'درجتان';
+    return '$total ${gradeUnit(total)}';
+  }
 
   static String gradeUnit(int value) {
-    final lastTwo = value.abs() % 100;
-    if (lastTwo == 1) return 'درجة واحدة';
-    if (lastTwo == 2) return 'درجتان';
-    if (lastTwo >= 3 && lastTwo <= 10) return 'درجات';
+    final absolute = value.abs();
+    if (absolute == 1) return 'درجة واحدة';
+    if (absolute == 2) return 'درجتان';
+    if (absolute >= 3 && absolute <= 10) return 'درجات';
     return 'درجة';
   }
 

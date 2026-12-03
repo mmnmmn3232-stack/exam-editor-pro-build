@@ -1,10 +1,10 @@
 import 'dart:convert';
-import 'dart:typed_data';
 import 'dart:io';
 import 'dart:ui' as ui;
 
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:pdfx/pdfx.dart' as pdfx;
@@ -27,6 +27,7 @@ import 'question_layout.dart';
 import 'question_side_panels.dart';
 import 'math_symbol_picker.dart';
 import 'question_template_picker.dart';
+import '../../widgets/exam_grade_grid.dart';
 
 class ExamEditorPage extends StatefulWidget {
   const ExamEditorPage({super.key, required this.document, this.startWithPdfImport = false});
@@ -1274,14 +1275,16 @@ class _QuestionEditorPageState extends State<_QuestionEditorPage> {
     _isItalic = widget.initialItalic;
     _alignment = widget.isEnglish && widget.initialAlignment == 'right'
         ? 'left' : widget.initialAlignment;
-    _leftSideController = TextEditingController(text: widget.initialSideLabelLeft);
+    _leftSideController = TextEditingController(
+      text: ExamGradeGridLayout.normalizeGradeInput(widget.initialSideLabelLeft),
+    );
   }
   @override
   void dispose() { _controller.dispose(); _leftSideController.dispose(); super.dispose(); }
   void _save() {
     Navigator.of(context).pop(_QuestionEditResult(
       _controller.text, _fontSize, _isBold, _isItalic, _alignment,
-      _leftSideController.text));
+      ExamGradeGridLayout.normalizeGradeInput(_leftSideController.text)));
   }
 
   Future<void> _insertMathSymbol() async {
@@ -1336,28 +1339,68 @@ class _QuestionEditorPageState extends State<_QuestionEditorPage> {
       ),
       body: SafeArea(child: Column(children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(14, 8, 14, 0),
-          child: Row(children: [
-            Expanded(child: TextField(controller: _leftSideController,
-              textAlign: TextAlign.center, textDirection: widget.isEnglish ? TextDirection.ltr : TextDirection.rtl,
-              decoration: InputDecoration(labelText: widget.isEnglish ? 'Grade' : 'الدرجة',
-                isDense: true, border: const OutlineInputBorder()))),
-          ]),
-        ),
-        Container(
-          margin: const EdgeInsets.fromLTRB(14, 12, 14, 8),
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: const Color(0xFFE1E6EF))),
-          child: Row(children: [
-            const Icon(Icons.text_fields, color: Color(0xFF53657D)),
-            const SizedBox(width: 10), const Text('حجم الخط'), const Spacer(),
-            IconButton(onPressed: _fontSize <= 12 ? null : () => setState(() => _fontSize = (_fontSize - 1).clamp(12, 28).toDouble()),
-              icon: const Icon(Icons.remove)),
-            Text(_fontSize.toStringAsFixed(0), style: const TextStyle(fontWeight: FontWeight.bold)),
-            IconButton(onPressed: _fontSize >= 28 ? null : () => setState(() => _fontSize = (_fontSize + 1).clamp(12, 28).toDouble()),
-              icon: const Icon(Icons.add)),
-          ]),
+          padding: const EdgeInsets.fromLTRB(14, 8, 14, 8),
+          child: Directionality(
+            textDirection: TextDirection.rtl,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Expanded(
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(color: const Color(0xFFE1E6EF)),
+                    ),
+                    child: Row(children: [
+                      const Icon(Icons.text_fields, color: Color(0xFF53657D)),
+                      const SizedBox(width: 8),
+                      const Text('حجم الخط'),
+                      const Spacer(),
+                      IconButton(
+                        visualDensity: VisualDensity.compact,
+                        padding: EdgeInsets.zero,
+                        constraints: const BoxConstraints.tightFor(width: 30, height: 32),
+                        onPressed: _fontSize <= 12 ? null : () => setState(() => _fontSize = (_fontSize - 1).clamp(12, 28).toDouble()),
+                        icon: const Icon(Icons.remove),
+                      ),
+                      Text(_fontSize.toStringAsFixed(0), style: const TextStyle(fontWeight: FontWeight.bold)),
+                      IconButton(
+                        visualDensity: VisualDensity.compact,
+                        padding: EdgeInsets.zero,
+                        constraints: const BoxConstraints.tightFor(width: 30, height: 32),
+                        onPressed: _fontSize >= 28 ? null : () => setState(() => _fontSize = (_fontSize + 1).clamp(12, 28).toDouble()),
+                        icon: const Icon(Icons.add),
+                      ),
+                    ]),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: TextField(
+                    controller: _leftSideController,
+                    keyboardType: TextInputType.number,
+                    inputFormatters: [
+                      TextInputFormatter.withFunction((oldValue, newValue) =>
+                        ExamGradeGridLayout.isValidIntegerGradeInput(newValue.text)
+                            ? newValue
+                            : oldValue),
+                    ],
+                    textAlign: TextAlign.center,
+                    textDirection: TextDirection.ltr,
+                    decoration: InputDecoration(
+                      labelText: widget.isEnglish ? 'Grade' : 'الدرجة',
+                      isDense: true,
+                      filled: true,
+                      fillColor: Colors.white,
+                      border: const OutlineInputBorder(),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
         ),
         Container(
           margin: const EdgeInsets.symmetric(horizontal: 14),

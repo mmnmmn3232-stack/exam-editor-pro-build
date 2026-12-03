@@ -362,16 +362,24 @@ class _TemplateTextLayer extends CustomPainter {
     final logicalQuestions = QuestionSidePanelsPainter.logicalQuestions(
       sourcePages.expand((sourcePage) => sourcePage.elements),
     );
+    final capsuleGradeValues = logicalQuestions
+        .map((question) => ExamGradeGridLayout.numericGradeFromLabel(
+              question.sideLabelLeft,
+            ))
+        .toList(growable: false);
     final capsuleGradeLabels = logicalQuestions
         .map((question) => ExamGradeGridLayout.formatGradeLabel(
               question.sideLabelLeft,
               isEnglish: isEnglish,
             ))
         .toList(growable: false);
+    final gradeValues = logicalQuestions.isEmpty
+        ? settings.questionGrades
+        : capsuleGradeValues;
     final gradeGridValues = ExamGradeGridLayout.valuesForPage(
       pageNumber,
       totalPages: totalPages,
-      questionGrades: settings.questionGrades,
+      questionGrades: gradeValues,
       questionGradeLabels: capsuleGradeLabels,
       totalTitle: settings.gradeTotalTitle,
     );
