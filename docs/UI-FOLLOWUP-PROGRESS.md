@@ -50,3 +50,11 @@ The workflow file `.github/workflows/flutter-ci.yml` confirms that feature branc
 - [x] Page-tab colors softened to a modern blue-grey palette.
 - [ ] Run GitHub Actions manually on this feature branch and inspect the resulting APK.
 - [ ] User verifies the updated header, menu, and page tabs on the phone.
+
+
+## Homepage title refinement (2026-12-04)
+- Replaced the homepage AppBar title "محرر الامتحانات" with "إمتحاناتي" (English: "My Exams").
+- Centered the title explicitly, independent of RTL/LTR layout direction.
+- Styled the header with a deep slate background, high-contrast bold title, increased toolbar height, subtle border, rounded lower corners, and elevation/shadow to distinguish it from the system status area and page content.
+- No homepage actions, exam-list behavior, database behavior, or create/upload flows were changed.
+- [ ] Build and visually verify on the user's phone.
