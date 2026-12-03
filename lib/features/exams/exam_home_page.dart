@@ -315,7 +315,9 @@ class _ExamHomePageState extends State<ExamHomePage> {
           ),
           actions: const [SizedBox(width: 8)],
         ),
-        floatingActionButtonLocation: FloatingActionButtonLocation.startFloat,
+        floatingActionButtonLocation: english
+            ? FloatingActionButtonLocation.endFloat
+            : FloatingActionButtonLocation.startFloat,
         floatingActionButton: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
