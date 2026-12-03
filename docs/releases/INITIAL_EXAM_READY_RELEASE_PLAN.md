@@ -107,3 +107,16 @@ correct or release-ready.
 - 2026-12-03: Inspected the app entry point, README, document model, SQLite
   database, editor, paper template, PDF export service, and two test files.
 - 2026-12-03: Added this release-only plan and a README release-status section.
+
+- 2026-12-03: Added `.github/workflows/initial-release-validation.yml` to run
+  Flutter analysis, tests, release APK build, and APK artifact upload on pushes
+  to this isolated branch. A workflow run has not yet been observed for the
+  workflow commit, so CI execution is still unverified.
+- 2026-12-03: Confirmed the editor already contains PDF capture/export and
+  Android print/share actions. These are implementation-presence findings;
+  physical page geometry, rendering quality, and device printing remain
+  unverified release gates.
+- 2026-12-03: Initial inspection found the editor currently disables adding
+  pages after three pages. Confirm whether this is an approved temporary
+  constraint or a release blocker during the workflow audit; do not silently
+  change the full-product page-flow decisions.
