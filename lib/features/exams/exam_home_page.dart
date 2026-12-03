@@ -119,6 +119,8 @@ class _ExamHomePageState extends State<ExamHomePage> {
     await _reload();
   }
 
+  // Kept for legacy-import compatibility; intentionally no longer exposed in the home menu.
+  // ignore: unused_element
   Future<void> _importLegacy() async {
     try {
       final result = await LegacyImportService.pickAndImport();
@@ -189,9 +191,10 @@ class _ExamHomePageState extends State<ExamHomePage> {
             ),
           ),
           actions: const [SizedBox(width: 8)],        ),
+        floatingActionButtonLocation: FloatingActionButtonLocation.startFloat,
         floatingActionButton: Column(
           mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.end,
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             AnimatedSize(
               duration: const Duration(milliseconds: 220),
@@ -214,19 +217,14 @@ class _ExamHomePageState extends State<ExamHomePage> {
                           },
                         ),
                         _menuOption(
-                          icon: Icons.add_rounded,
-                          label: AppLocale.text('إنشاء امتحان جديد', 'Create new exam'),
-                          onTap: () { setState(() => _actionsExpanded = false); _create(); },
-                        ),
-                        _menuOption(
                           icon: Icons.upload_file_rounded,
                           label: AppLocale.text('رفع ملف', 'Upload file'),
                           onTap: () { setState(() => _actionsExpanded = false); _uploadFile(); },
                         ),
                         _menuOption(
-                          icon: Icons.settings_backup_restore_rounded,
-                          label: AppLocale.text('استيراد بيانات التطبيق القديم', 'Restore old app data'),
-                          onTap: () { setState(() => _actionsExpanded = false); _importLegacy(); },
+                          icon: Icons.add_rounded,
+                          label: AppLocale.text('إنشاء امتحان جديد', 'Create new exam'),
+                          onTap: () { setState(() => _actionsExpanded = false); _create(); },
                         ),
                         const SizedBox(height: 12),
                       ],
