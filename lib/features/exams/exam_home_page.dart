@@ -182,15 +182,34 @@ class _ExamHomePageState extends State<ExamHomePage> {
       child: Scaffold(
         appBar: AppBar(
           automaticallyImplyLeading: false,
-          title: Text(
-            AppLocale.text('محرر الامتحانات', 'Exam Editor'),
-            style: const TextStyle(
-              fontSize: 21,
-              fontWeight: FontWeight.w800,
-              letterSpacing: 0.1,
+          centerTitle: true,
+          toolbarHeight: 70,
+          backgroundColor: const Color(0xFF303B49),
+          foregroundColor: Colors.white,
+          elevation: 8,
+          shadowColor: Colors.black38,
+          surfaceTintColor: Colors.transparent,
+          shape: const RoundedRectangleBorder(
+            borderRadius: BorderRadius.vertical(
+              bottom: Radius.circular(18),
+            ),
+            side: BorderSide(
+              color: Color(0xFF465568),
+              width: 0.8,
             ),
           ),
-          actions: const [SizedBox(width: 8)],        ),
+          title: Text(
+            AppLocale.text('إمتحاناتي', 'My Exams'),
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              fontSize: 23,
+              fontWeight: FontWeight.w900,
+              letterSpacing: 0.2,
+              color: Colors.white,
+            ),
+          ),
+          actions: const [SizedBox(width: 8)],
+        ),
         floatingActionButtonLocation: FloatingActionButtonLocation.startFloat,
         floatingActionButton: Column(
           mainAxisSize: MainAxisSize.min,
