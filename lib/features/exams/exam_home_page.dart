@@ -47,75 +47,170 @@ class _ExamHomePageState extends State<ExamHomePage> {
   };
 
   Future<void> _create() async {
+    final documentType = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('اختر نوع المستند'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, 'test'), child: const Text('اختبار')),
+          TextButton(onPressed: () => Navigator.pop(ctx, 'exam'), child: const Text('امتحان')),
+        ],
+      ),
+    );
+    if (documentType == null || !mounted) return;
+
     final language = await showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('اختر لغة الامتحان'),
+        title: const Text('اختر لغة المستند'),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, 'ar'), child: const Text('امتحان عربي')),
-          TextButton(onPressed: () => Navigator.pop(ctx, 'en'), child: const Text('English exam')),
+          TextButton(onPressed: () => Navigator.pop(ctx, 'ar'), child: const Text('عربي')),
+          TextButton(onPressed: () => Navigator.pop(ctx, 'en'), child: const Text('English')),
         ],
       ),
     );
     if (language == null || !mounted) return;
+
     final name = TextEditingController();
-    final year = TextEditingController(text: '2026/2027');
-    String? grade, subject, semester, error;
+    final year = TextEditingController(text: documentType == 'exam' ? '2026/2027' : '2026');
+    String? grade, subject, semester, month, error;
+    const months = <String>[
+      'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
+      'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر',
+    ];
     final details = await showDialog<Map<String, String>>(
-      context: context, barrierDismissible: false,
-      builder: (ctx) => StatefulBuilder(builder: (ctx, setDialog) => AlertDialog(
-        title: const Text('بيانات الامتحان الجديد'),
-        content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
-          DropdownButtonFormField<String>(
-            value: grade, isExpanded: true, decoration: const InputDecoration(labelText: 'الصف'),
-            items: _subjectsByGrade.keys.map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
-            onChanged: (v) => setDialog(() { grade = v; subject = null; error = null; }),
+      context: context,
+      barrierDismissible: false,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDialog) => AlertDialog(
+          title: Text(documentType == 'test' ? 'بيانات الاختبار الجديد' : 'بيانات الامتحان الجديد'),
+          content: SingleChildScrollView(
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              DropdownButtonFormField<String>(
+                value: grade,
+                isExpanded: true,
+                decoration: const InputDecoration(labelText: 'الصف'),
+                items: _subjectsByGrade.keys.map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
+                onChanged: (v) => setDialog(() { grade = v; subject = null; error = null; }),
+              ),
+              const SizedBox(height: 10),
+              DropdownButtonFormField<String>(
+                value: subject,
+                isExpanded: true,
+                decoration: const InputDecoration(labelText: 'المادة'),
+                items: (grade == null ? const <String>[] : _subjectsByGrade[grade]!)
+                    .map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
+                onChanged: grade == null ? null : (v) => setDialog(() { subject = v; error = null; }),
+              ),
+              const SizedBox(height: 10),
+              if (documentType == 'test') ...[
+                DropdownButtonFormField<String>(
+                  value: month,
+                  isExpanded: true,
+                  decoration: const InputDecoration(labelText: 'شهر الاختبار'),
+                  items: months.map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
+                  onChanged: (v) => setDialog(() { month = v; error = null; }),
+                ),
+                const SizedBox(height: 10),
+                TextField(
+                  controller: year,
+                  keyboardType: TextInputType.number,
+                  decoration: const InputDecoration(labelText: 'السنة'),
+                ),
+              ] else ...[
+                DropdownButtonFormField<String>(
+                  value: semester,
+                  decoration: const InputDecoration(labelText: 'الفترة الدراسية'),
+                  items: const [
+                    DropdownMenuItem(value: 'الأول', child: Text('الفصل الأول')),
+                    DropdownMenuItem(value: 'الثاني', child: Text('الفصل الثاني')),
+                  ],
+                  onChanged: (v) => setDialog(() { semester = v; error = null; }),
+                ),
+                const SizedBox(height: 10),
+                TextField(
+                  controller: year,
+                  decoration: const InputDecoration(labelText: 'العام الدراسي'),
+                ),
+              ],
+              const SizedBox(height: 10),
+              TextField(
+                controller: name,
+                decoration: InputDecoration(
+                  labelText: documentType == 'test' ? 'اسم الاختبار / ملف PDF' : 'اسم الامتحان / ملف PDF',
+                ),
+              ),
+              if (error != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: Text(error!, style: TextStyle(color: Theme.of(ctx).colorScheme.error)),
+                ),
+            ]),
           ),
-          const SizedBox(height: 10),
-          DropdownButtonFormField<String>(
-            value: subject, isExpanded: true, decoration: const InputDecoration(labelText: 'المادة'),
-            items: (grade == null ? const <String>[] : _subjectsByGrade[grade]!).map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
-            onChanged: grade == null ? null : (v) => setDialog(() { subject = v; error = null; }),
-          ),
-          const SizedBox(height: 10),
-          TextField(controller: name, decoration: const InputDecoration(labelText: 'اسم الامتحان / ملف PDF')),
-          const SizedBox(height: 10),
-          DropdownButtonFormField<String>(
-            value: semester, decoration: const InputDecoration(labelText: 'الفصل الدراسي'),
-            items: const [DropdownMenuItem(value: 'الأول', child: Text('الفصل الأول')), DropdownMenuItem(value: 'الثاني', child: Text('الفصل الثاني'))],
-            onChanged: (v) => setDialog(() { semester = v; error = null; }),
-          ),
-          const SizedBox(height: 10),
-          TextField(controller: year, decoration: const InputDecoration(labelText: 'العام الدراسي')),
-          if (error != null) Padding(padding: const EdgeInsets.only(top: 8), child: Text(error!, style: TextStyle(color: Theme.of(ctx).colorScheme.error))),
-        ])),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('إلغاء')),
-          FilledButton(onPressed: () async {
-            final examName = name.text.trim(), academicYear = year.text.trim();
-            if (grade == null || subject == null || examName.isEmpty || semester == null || academicYear.isEmpty) {
-              setDialog(() => error = 'أكمل جميع البيانات المطلوبة.'); return;
-            }
-            if (await ExamDatabase.instance.titleExists(examName)) {
-              if (ctx.mounted) setDialog(() => error = 'هذا الاسم مستخدم بالفعل. أدخل اسماً آخر.'); return;
-            }
-            if (ctx.mounted) Navigator.pop(ctx, {'title': examName, 'grade': grade!, 'subject': subject!, 'semester': semester!, 'year': academicYear});
-          }, child: const Text('إنشاء الامتحان')),
-        ],
-      )),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('إلغاء')),
+            FilledButton(
+              onPressed: () async {
+                final documentName = name.text.trim();
+                final periodYear = year.text.trim();
+                final invalidFileName = RegExp(r'[\\/:*?"<>|]').hasMatch(documentName);
+                if (grade == null ||
+                    subject == null ||
+                    documentName.isEmpty ||
+                    periodYear.isEmpty ||
+                    (documentType == 'test' ? month == null : semester == null)) {
+                  setDialog(() => error = 'أكمل جميع البيانات المطلوبة.');
+                  return;
+                }
+                if (invalidFileName) {
+                  setDialog(() => error = 'استخدم اسماً صالحاً لملف PDF، دون / أو \\ أو رموز أسماء الملفات المحظورة.');
+                  return;
+                }
+                if (await ExamDatabase.instance.titleExists(documentName)) {
+                  if (ctx.mounted) setDialog(() => error = 'هذا الاسم مستخدم بالفعل بين الاختبارات والامتحانات المحفوظة.');
+                  return;
+                }
+                if (ctx.mounted) {
+                  Navigator.pop(ctx, {
+                    'title': documentName,
+                    'grade': grade!,
+                    'subject': subject!,
+                    'period': documentType == 'test' ? month! : semester!,
+                    'year': periodYear,
+                    'month': month ?? '',
+                  });
+                }
+              },
+              child: Text(documentType == 'test' ? 'إنشاء الاختبار' : 'إنشاء الامتحان'),
+            ),
+          ],
+        ),
+      ),
     );
-    name.dispose(); year.dispose();
+    name.dispose();
+    year.dispose();
     if (details == null || !mounted) return;
+
     final doc = ExamDocument(
-      id: const Uuid().v4(), title: details['title']!, subject: details['subject']!,
-      grade: details['grade']!, createdAt: DateTime.now(), examLanguage: language,
-      sheetSettings: ExamSheetSettings(semester: details['semester']!, academicYear: details['year']!),
+      id: const Uuid().v4(),
+      title: details['title']!,
+      subject: details['subject']!,
+      grade: details['grade']!,
+      createdAt: DateTime.now(),
+      examLanguage: language,
+      documentType: documentType,
+      testMonth: details['month']!.isEmpty ? null : details['month'],
+      sheetSettings: ExamSheetSettings(
+        semester: documentType == 'exam' ? details['period']! : '',
+        academicYear: details['year']!,
+      ),
     );
     await ExamDatabase.instance.save(doc);
     if (!mounted) return;
     await Navigator.of(context).push(MaterialPageRoute(builder: (_) => ExamEditorPage(document: doc)));
     await _reload();
   }
+
   Future<void> _uploadFile() async {
     final doc = ExamDocument(
       id: const Uuid().v4(),
