@@ -1033,7 +1033,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
       backgroundColor: const Color(0xFFF0F1F3),
       appBar: AppBar(
         systemOverlayStyle: const SystemUiOverlayStyle(
-          statusBarColor: Color(0xFF252A31),
+          statusBarColor: Color(0xFF20252B),
           statusBarIconBrightness: Brightness.light,
           statusBarBrightness: Brightness.dark,
           systemNavigationBarColor: Color(0xFF30363E),
@@ -1041,13 +1041,14 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
         ),
         automaticallyImplyLeading: false,
         centerTitle: true,
-        toolbarHeight: 64,
+        toolbarHeight: 68,
         backgroundColor: const Color(0xFF30363E),
         foregroundColor: Colors.white,
         elevation: 3,
         shadowColor: const Color(0x44000000),
-        shape: const Border(
-          bottom: BorderSide(color: Color(0xFF46515D), width: 1),
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(bottom: Radius.circular(14)),
+          side: BorderSide(color: Color(0xFF46515D), width: 0.8),
         ),
         leading: IconButton(
           tooltip: AppLocale.text('رجوع', 'Back'),
@@ -1075,6 +1076,9 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
           PopupMenuButton<String>(
             tooltip: AppLocale.text('إدارة الأوراق', 'Manage pages'),
             icon: const Icon(Icons.more_vert_rounded, size: 27),
+            color: const Color(0xFF30363E),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+            elevation: 8,
             onSelected: (action) {
               if (action == 'add') _addPage();
               if (action == 'delete') _deleteCurrentPage();
@@ -1133,7 +1137,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
           height: 46,
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
           decoration: const BoxDecoration(
-            color: Color(0xFFDCE5EC),
+            color: Color(0xFFE8EEF3),
             border: Border(
               bottom: BorderSide(color: Color(0xFFC6D2DC), width: 1),
             ),
@@ -1153,12 +1157,12 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
                           color: _pageIndex == index
-                              ? const Color(0xFF607D8B)
+                              ? const Color(0xFF536F84)
                               : Colors.transparent,
                           borderRadius: BorderRadius.circular(9),
                           border: Border.all(
                             color: _pageIndex == index
-                                ? const Color(0xFF607D8B)
+                                ? const Color(0xFF536F84)
                                 : Colors.transparent,
                           ),
                         ),
@@ -1167,7 +1171,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
                           style: TextStyle(
                             color: _pageIndex == index
                                 ? Colors.white
-                                : const Color(0xFF455A64),
+                                : const Color(0xFF607583),
                             fontWeight: _pageIndex == index
                                 ? FontWeight.w700
                                 : FontWeight.w500,
