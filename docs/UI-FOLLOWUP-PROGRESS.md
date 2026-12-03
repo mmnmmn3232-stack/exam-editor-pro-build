@@ -70,3 +70,15 @@ The workflow file `.github/workflows/flutter-ci.yml` confirms that feature branc
 - The selected grade is preserved in the document when the editor saves; semester and academic year are stored in sheet settings.
 - Added case-insensitive duplicate-title checking against saved exam records.
 - No build, workflow dispatch, APK generation, or merge was performed.
+
+## Monthly tests and semester exams (2026-12-04)
+- Added an explicit document-type choice before entering the document details: monthly Test or semester Exam.
+- Both types require grade (initial release grades 1–9 only), grade-specific subject, unique non-empty name, and year.
+- Monthly tests require a month and calendar year; semester exams require first/second semester and academic year.
+- Document type and monthly test month are persisted as independent document metadata in the existing JSON payload; legacy documents without these fields continue to load as semester exams.
+- The same document title remains the editor display name and PDF filename. New names containing filesystem-reserved filename characters are rejected instead of silently rewritten, preserving the entered filename.
+- The home plus menu is explicitly positioned on the physical right edge in both Arabic and English layouts.
+- No secondary grades were added. No paper dimensions, official template, question/page operations, legacy import service, or existing database records were changed.
+- [ ] Run formatter/analyzer/tests and release APK build using GitHub Actions.
+- [ ] User verifies both creation paths, PDF filename, and all approved UI details on the phone.
+- [ ] Do not merge before CI success and user phone verification.
