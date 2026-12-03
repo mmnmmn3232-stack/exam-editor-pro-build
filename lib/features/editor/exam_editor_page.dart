@@ -876,6 +876,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
         width: _questionWidth, height: 0, content: result.text,
         fontSize: result.fontSize, isBold: result.isBold,
         isItalic: result.isItalic, textAlignment: result.textAlignment,
+        sideLabelLeft: result.sideLabelLeft,
         questionGroupId: groupId,
       ));
     }
