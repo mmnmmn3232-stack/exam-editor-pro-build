@@ -1382,7 +1382,10 @@ class _QuestionEditorPageState extends State<_QuestionEditorPage> {
                     controller: _leftSideController,
                     keyboardType: TextInputType.number,
                     inputFormatters: [
-                      FilteringTextInputFormatter.allow(RegExp(r'[0-9٠-٩۰-۹]')),
+                      TextInputFormatter.withFunction((oldValue, newValue) =>
+                        ExamGradeGridLayout.isValidIntegerGradeInput(newValue.text)
+                            ? newValue
+                            : oldValue),
                     ],
                     textAlign: TextAlign.center,
                     textDirection: TextDirection.ltr,
