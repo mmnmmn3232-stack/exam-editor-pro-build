@@ -4020,3 +4020,19 @@ Detailed audit: [ROUND-51_BRANCH_DELTA_SEMANTIC_REVIEW.md](audits/ROUND-51_BRANC
 | SRC-OLD-101 | Legacy / phase-2/native-flutter-test-starter-verify | `test/exam_grade_grid_test.dart` | `68da0983c16a84dbe6767afcf87bb26fac32653c` | Same authored test blob as Build branch; label/cell geometry only |
 
 
+
+ 
+## 13.68 R0/R1/R2 — text branch evidence and CI reconciliation; batch 52 (2026-12-03)
+
+Detailed audit: [ROUND-52_TEXT_BRANCH_EVIDENCE_RECONCILIATION.md](audits/ROUND-52_TEXT_BRANCH_EVIDENCE_RECONCILIATION.md).
+
+- Round 52 reconciles the production BiDi reproduction, shared text corpus and Text Engine v1.2 branch evidence with exact PR/CI state. It is not a renderer selection, contract approval, production repair or test execution.
+- PR #23 is CLOSED/DRAFT/UNMERGED and explicitly superseded by PR #24. PR #24 remains OPEN/DRAFT/UNMERGED; exact head `e282615785abcab664a15226419d1d388d8a1a8b` has completed-success Run #532. PR #25 remains OPEN/DRAFT/UNMERGED; exact head `bea8f7cc15ccb48d904c3723009518712811ccc8` has completed-success Run #583.
+- The shared text corpus remains **102 planned cases / 10 suites / Not run**. PR #24's smaller authored test suite passing on its exact head does not promote the full 102-case matrix or physical Android/PDF/print gates.
+- The production BiDi test is a reconstructed diagnostic fixture. Its assertions check widget existence and positive height while logging geometry; it does not assert the correct punctuation side or establish root cause. Existing INV-OLD-111/112 remain unchanged: fixture-scoped defect and source-level measurement discrepancy, with complete root cause unconfirmed.
+- Build Text Engine v1.2 Run #5 / ID 45608019567 was verified as completed-success on exact commit `81f621169e7b6fc858f3e5a499a931a4a8501230` under the push event. The contract remains a proposal, not an approved production contract.
+- The app's `pdf: ^3.11.3` dependency remains unchanged. The `pdf_text_shaper` candidate's `pdf ^3.13.0` requirement remains a compatibility/evaluation gate already represented by SRC-NEW-097; no dependency upgrade or renderer selection is made.
+- Existing records reconciled: INV-OLD-096, INV-OLD-111…113 and INV-OLD-134. Existing source records revalidated: SRC-OLD-044/045/071/072 and SRC-NEW-097/150/154.
+- New source records: SRC-OLD-102…104 and SRC-NEW-195. INV register remains **322** unique records (165 INV-OLD; 157 INV-NEW). SRC register becomes **291** unique identifiers (104 SRC-OLD; 187 SRC-NEW). Progress remains **R0 91% | R1 99% | R2 99% | Overall 85% — IN PROGRESS**; no percentage recalculation is claimed.
+- No code, tests, workflow, dependencies, schema/API, database, asset, merge, manual CI dispatch, renderer choice, L1/L2/L3 allocation or phase transition occurred.
+- Next bounded action: Round 53 — continue semantic review of remaining unpinned feature-bearing branch and commit deltas, deduplicating repeated source blobs across both repositories and reconciling the remaining R0–R9 workstreams.
