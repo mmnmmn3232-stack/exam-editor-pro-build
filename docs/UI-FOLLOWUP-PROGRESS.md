@@ -106,3 +106,19 @@ The workflow file `.github/workflows/flutter-ci.yml` confirms that feature branc
 - [ ] Start a fresh full CI run against the correction commit; confirm Analyze, all tests, APK build, and artifact upload.
 - [ ] User installs and verifies the APK on the phone.
 - [ ] Do not merge before successful CI and the user's phone verification.
+
+## UI corrections from phone screenshot — delete dialog and notices (2026-12-04)
+- Updated `_deleteCurrentPage` confirmation dialog in `lib/features/editor/exam_editor_page.dart`:
+  - Forces right-to-left direction regardless of the app language.
+  - Aligns the title "حذف الصفحة" to the right.
+  - Uses an explicit RTL action row: "إلغاء" first on the right, then "حذف" on the left.
+  - Keeps the existing confirm/cancel return values and delete behavior unchanged.
+- Added a shared editor notice SnackBar builder and routed all existing editor-page notices through it:
+  - Floating, centered horizontal capsule with dark background and fully rounded ends.
+  - Content width follows the message's intrinsic width, constrained to the available screen width.
+  - Small bottom offset (18 logical pixels), transparent SnackBar surface, white text, 3-second duration.
+  - Existing notice messages and success/error conditions are retained.
+- Commits: dialog/notices `25cfbf72fe00440ef54a8d371fcc312cc49b2e57`; call-site correction `8b3a42a0385518aad691d929b3ad19ec72887704`; explicit RTL action row `e894e34d830148c8b022d1a0a90de65e7b6e9672`.
+- [ ] Run Flutter analysis, tests, and APK build against the updated branch head.
+- [ ] User verifies the dialog order/alignment and notice placement/width on the phone.
+- [ ] Do not merge before CI passes and user approval.
