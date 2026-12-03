@@ -115,6 +115,8 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     pages: _pages,
     sheetSettings: _sheetSettings,
     examLanguage: _examLanguage,
+    documentType: widget.document.documentType,
+    testMonth: widget.document.testMonth,
   );
 
   Future<void> _save({bool quiet = false}) async {
@@ -396,8 +398,11 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
       final root = await getApplicationDocumentsDirectory();
       final folder = Directory(p.join(root.path, 'ProfessionalExamEditor', 'Exports'));
       await folder.create(recursive: true);
-      final safeTitle = _title.text.trim().replaceAll(RegExp(r'[\\/:*?"<>|]'), '_');
-      final file = File(p.join(folder.path, '${safeTitle.isEmpty ? 'امتحان' : safeTitle}.pdf'));
+      final exportTitle = _title.text.trim();
+      if (exportTitle.isEmpty || RegExp(r'[\\/:*?"<>|]').hasMatch(exportTitle)) {
+        throw StateError('اسم المستند غير صالح لاسم ملف PDF. عدّل الاسم أولاً.');
+      }
+      final file = File(p.join(folder.path, '${exportTitle}.pdf'));
       await file.writeAsBytes(bytes, flush: true);
       if (!mounted) return;
       if (printAfter) {
