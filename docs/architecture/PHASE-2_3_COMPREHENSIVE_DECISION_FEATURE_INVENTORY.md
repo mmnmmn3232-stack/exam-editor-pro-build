@@ -3911,3 +3911,80 @@ Detailed audit: [ROUND-49_ENGINE_BRANCH_EVIDENCE_RECONCILIATION.md](audits/ROUND
 - No code, test, workflow, schema, API, migration, database, dependency, or legacy-repository file was changed. No tests/CI/builds were run manually. No L1/L2/L3 reallocation or phase transition occurred.
 - Progress remains **R0 91% | R1 99% | R2 99% | Overall 85% — IN PROGRESS**.
 - Next bounded action: Round 50 — Source of Truth → Document Core authority and data-lineage distinction.
+
+
+## 13.66 R0/R1/R2 — application, PoC and test source-omission reconciliation; batch 50 (2026-12-03)
+
+Detailed audit: [ROUND-50_APP_AND_POC_SOURCE_OMISSION_RECONCILIATION.md](audits/ROUND-50_APP_AND_POC_SOURCE_OMISSION_RECONCILIATION.md).
+
+- Round 50 follows the project owner's correction that the controlling task is the inventory of features and decisions. The planned Source of Truth → Document Core investigation is not the scope of this round.
+- The review pinned the build repository's phase-2 test tree, the isolated E5 renderer PoC and workflow, application locale/theme/settings, home screen, SQLite database, backup service, standalone ExamToolsPage and emblem source.
+- Main and phase-2 refs differ: main ExamHomePage includes exam-content language selection; phase-2 ExamHomePage is an earlier generic flow. The SQLite main/phase-2 sources also differ by the phase-2 close helper used by the FFI test.
+- AppLocale's Arabic/English UI switch and LTR/RTL switching conflict with approved REQ-UI-001 (Arabic-only UI and mandatory RTL). This is recorded as an implementation conflict, not a changed requirement. ExamLanguage remains a separate exam-content setting and is not conflated with AppLocale.
+- System/Light/Dark appearance mode is present as source-observed application behavior; no owner-approved requirement was found.
+- BackupService is JSON v1 with Base64 image/page-background/logo embedding, internal app paths and sequential merge/replace restore. It is not the approved future AssetId/atomic package contract and does not include the original imported PDF from the separate Originals folder.
+- ExamToolsPage has Math, Chemistry, Geometry and Matrix authoring UI but is not connected to the primary ExamEditorPage flow. It is not counted as a production feature. The separate E5 val_latex_flutter PoC is a technology-evaluation candidate only.
+- The 11 engine PoC tests and synthetic legacy fixtures are now pinned. Their presence does not establish production integration. The old baseline mhchem test and revised build-branch test are different; the newer build-branch version has no exact-head CI evidence.
+- Exact CI reconciliation: legacy Run #843 passed Analyze/Test/Build but failed APK artifact upload; build main Run #555 passed Analyze/Test/Build; build phase-2-engine-map exact head has no run. The earlier Run #1279 failed Analyze on a prior commit, not the exact current head.
+- No approved architecture decision or engine status changed. No implementation authorization was created.
+
+### New canonical inventory records
+
+| Inventory ID | Canonical item | Status | Domains | Evidence and disposition |
+|---|---|---|---|---|
+| INV-NEW-154 | The app-level Arabic/English language preference and LTR/RTL switching are present in code but conflict with the approved Arabic-only RTL application UI requirement | VERIFIED IMPLEMENTATION CONFLICT; NOT AN APPROVED REQUIREMENT | Application UI, Localization, Accessibility | SRC-NEW-173/174/176/177/168; compare INV-OLD-001. Keep app UI locale separate from the owner-approved exam-content language in INV-OLD-129. Do not silently adopt or rewrite the Arabic-only decision. |
+| INV-NEW-155 | Application appearance preference supports System, Light and Dark modes and persists the selection | LEGACY-PRESENT / SOURCE-VERIFIED; NO OWNER-APPROVED REQUIREMENT FOUND | Application Settings, UI | SRC-NEW-173/175/176/177. Record as current code behavior only; do not elevate to an approved product requirement or architecture decision without owner confirmation. |
+| INV-NEW-156 | Current backup implementation is JSON v1 with inline Base64 assets and sequential merge/replace restore, not the target AssetId/atomic package contract | LEGACY-PRESENT / SOURCE-VERIFIED IMPLEMENTATION; TARGET CONFORMANCE NOT ESTABLISHED | Persistence, E6, Backup/Restore | SRC-NEW-172/170/171; relates to INV-NEW-022/042 and INV-OLD-153. Preserve exact current behavior and its partial-restore/original-PDF limitations; do not adopt it as the future backup contract. |
+| INV-NEW-157 | Standalone ExamToolsPage contains Math, Chemistry, Geometry and Matrix authoring UI but is not wired into the primary ExamEditorPage flow | UNWIRED CODE ARTIFACT; NOT PRODUCTION-INTEGRATED OR APPROVED | E3, E4, E5, E7 | SRC-NEW-178 and SRC-NEW-165; relates to INV-NEW-073/082/111 and INV-OLD-097/098. The render branches in ExamEditorPage do not establish a reachable authoring workflow. |
+
+### Existing-record addenda
+
+- INV-OLD-001: add the AppLocale/SettingsPage evidence as a current-code conflict with Arabic-only UI/RTL. Do not alter the approved requirement.
+- INV-OLD-129: main ExamHomePage's exam-language choice is exam-content language and remains distinct from app UI locale.
+- INV-NEW-024: main ExamHomePage still does not implement the structured Test/Exam metadata flow; the language dialog alone does not satisfy it.
+- INV-OLD-136 and INV-OLD-163: the current main document list does not show the legacy search, rename or delete-confirmation workflow.
+- INV-OLD-008 and INV-NEW-036: pin the SQLite database version-2 grade-column migration separately from document schema version 1; the current FFI test does not test migration.
+- INV-NEW-022, INV-NEW-042 and INV-OLD-153: pin the current internal-path JSON/Base64 backup implementation as a legacy snapshot, not target storage/restore acceptance.
+- INV-NEW-108 and INV-NEW-110: continuation-fragment serialization tests do not close typed E7 aggregate or actual fragmentation gaps.
+- INV-NEW-111: legacy phase-2 Run #843 passed Analyze/Test/Build but failed artifact upload; build phase-2 current head has no run; main Run #555 success does not include phase-2-only PoCs or E5 renderer project.
+- INV-NEW-073 and INV-OLD-097: add the isolated val_latex_flutter E5 renderer comparison and the revised mhchem baseline test as research evidence only; no renderer winner is selected.
+- INV-NEW-149: keep the logo path and FFI dependency difference scoped to the exact refs; current build main has the V2 logo and no FFI dev dependency, while build phase-2 has school_logo.jpg and FFI test support.
+- INV-NEW-152: the editor's three-page cap remains an implementation constraint, not an approved global product limit.
+
+### New source records
+
+| Source ID | Repository / ref | File or exact evidence | Blob / commit pin | Authority / evidence status |
+|---|---|---|---|---|
+| SRC-OLD-095 | Legacy / phase-2-engine-map | test/engine_poc/math_renderer_poc_test.dart | bbc166c66d44b5f1376141dd88dbb0d7f84a2c96 | Older baseline test variant; its mhchem corpus only tested widget mounting/no uncaught exception, not explicit parser support |
+| SRC-OLD-096 | Legacy / phase-2-engine-map | GitHub Actions Run #843 (ID 45276140809) | Commit 27b93826711765e24bc46d777c784fb9f69f3b9f | Exact-head Analyze/Test/Build passed; artifact upload failed; full test command ran on this legacy branch snapshot |
+| SRC-NEW-165 | Build / phase-2-engine-map | Recursive Git tree: test/ (23 blobs) | Tree SHA 10bae62c35b614c3e79e9477844200843a70ce2f | Pins the phase-2 test and fixture corpus; includes 11 engine PoC tests and legacy document fixtures; exact file-level details are listed in Round 50 report |
+| SRC-NEW-166 | Build / phase-2-engine-map | Recursive Git tree: poc/e5_renderer/ (4 blobs) | Tree SHA 8ff9b3dcc24ba75b382712285440e23fcbde2764 | Isolated E5 renderer comparison project; candidate/research only |
+| SRC-NEW-167 | Build / phase-2-engine-map | .github/workflows/e5-renderer-poc.yml | 8bfe87b00f3da4bd35e3bb1b4e40276da9ddc517 | Isolated PoC workflow; no exact-head run found |
+| SRC-NEW-168 | Build / main | lib/features/exams/exam_home_page.dart | dd30d18e0a90a5b2e44562cde7631f0349cf51f6 | Current main home/create flow and exam-language selector; identical blob in legacy main |
+| SRC-NEW-169 | Build / phase-2-engine-map | lib/features/exams/exam_home_page.dart | e175fc5f509b62f0be48d6c944d03f4b05e84544 | Earlier home flow without exam-language selector; identical blob in legacy phase-2-engine-map |
+| SRC-NEW-170 | Build / main | lib/data/exam_database.dart | e9eb91619ab7817757e94d1aa5e3c9672ec3082a | Current main SQLite version-2 schema and grade migration; no close helper |
+| SRC-NEW-171 | Build / phase-2-engine-map | lib/data/exam_database.dart | 5f30513263c4ba2f590436e06f084b65e43f0e5c | Phase-2 SQLite source with the same schema/migration plus close helper used by FFI tests; identical blob in legacy phase-2-engine-map |
+| SRC-NEW-172 | Build / main | lib/data/backup_service.dart | 304d595c89871e8f42ba301863e8a103be9b3a55 | Current backup JSON v1 and Base64 asset implementation; identical blob across inspected legacy/build refs |
+| SRC-NEW-173 | Build / main | lib/features/settings/settings_page.dart | e7b9c8ad07aca7045b009dd5b84506fa5c0da209 | Current settings UI for app language, appearance and backup; identical blob across inspected refs |
+| SRC-NEW-174 | Build / main | lib/app/app_locale.dart | f2b059614708b52cf50fcf48a8f5677333b8bf68 | Arabic/English preference and persistence; identical blob across inspected refs |
+| SRC-NEW-175 | Build / main | lib/app/app_theme.dart | cec19345213ff42148d4dedaee0baf657a37e263 | System/Light/Dark preference and persistence; identical blob across inspected refs |
+| SRC-NEW-176 | Build / main | lib/main.dart | 48243ff4b135e60e246602047866d19de860614a | Loads locale and theme preferences before runApp |
+| SRC-NEW-177 | Build / main | lib/app/exam_editor_app.dart | 2d487d83ded880e8f77ffb92d171885e5f0ad48e | Binds locale/theme to MaterialApp and root ExamHomePage; identical blob across inspected refs |
+| SRC-NEW-178 | Build / main | lib/features/editor/exam_tools_page.dart | 3e56fffaa25c04dedee59df732564ee8d45ac073 | Standalone Math/Chemistry/Geometry/Matrix authoring page; not imported/called by the primary ExamEditorPage; identical blob across inspected refs |
+| SRC-NEW-179 | Build / main | lib/features/editor/yemen_emblem.dart | 7a4919c684447c1df0b518d7d4fd98668ffa752a | Source-only emblem painter; not imported by the inspected primary editor/template path; identical blob across inspected refs |
+| SRC-NEW-180 | Build / phase-2-engine-map | test/engine_poc/math_renderer_poc_test.dart | d29b8612fccc14d7c526a4fe72a3bc10aa099770 | Revised baseline test explicitly distinguishes ordinary TeX rendering from unsupported direct mhchem input; no exact-head build-repository CI run |
+| SRC-NEW-181 | Build / main | GitHub Actions Run #555 (ID 46458641273) | Commit e6682a63c0315f8b7e9871314d283da3a3a10ec9 | Exact-main-head Analyze/Test/Build all SUCCESS; does not include phase-2-only engine PoCs or E5 renderer project |
+
+### Register totals and progress
+
+- INV register: **322** unique records (165 INV-OLD; 157 INV-NEW).
+- SRC register: **269** unique identifiers (96 SRC-OLD; 173 SRC-NEW).
+- All new source refs are pinned to exact refs and blob/tree/commit evidence.
+- Progress remains unchanged pending recomputation across all remaining branch and commit deltas: **R0 91% | R1 99% | R2 99% | Overall 85% — IN PROGRESS**.
+
+### Boundary and next action
+
+- This batch changed only the cumulative inventory and added the Round 50 audit report. No application code, test, workflow, asset, dependency manifest, database, schema, API or architecture-progress file was changed.
+- No architecture decision, renderer selection, backup contract, feature approval, L1/L2/L3 allocation or phase transition was created.
+- The inventory remains OPEN. Round 50 closes only the application/PoC/test source-omission tranche described here.
+- Next bounded action: **Round 51 — continue the feature/decision inventory by semantically reviewing remaining unpinned feature-bearing branch and commit deltas.** Do not switch back to the Source of Truth → Document Core investigation unless the project owner explicitly reopens that scope.
