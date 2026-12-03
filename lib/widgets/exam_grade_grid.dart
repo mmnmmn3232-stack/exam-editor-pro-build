@@ -78,13 +78,16 @@ class ExamGradeGridLayout {
 
   /// Formats a grade exactly as it is shown in the question capsule.
   static String formatGradeLabel(String rawGrade, {bool isEnglish = false}) {
-    final value = rawGrade.trim();
-    if (value.isEmpty) return '';
-    final grade = int.tryParse(value);
-    if (grade == null) return value;
+    final grade = numericGradeFromLabel(rawGrade);
+    if (grade == null) return '';
     if (isEnglish) return '$grade ${grade == 1 ? 'mark' : 'marks'}';
     return formatTotal(grade);
   }
+
+  /// Normalizes newly entered or legacy grade values to an integer string.
+  /// Invalid free-form text is rejected instead of being displayed as a grade.
+  static String normalizeGradeInput(String rawGrade) =>
+      numericGradeFromLabel(rawGrade)?.toString() ?? '';
 
   /// Extracts a leading integer for totals while retaining the original
   /// free-form label for display. Supports Arabic and Persian digits.
@@ -156,7 +159,7 @@ class ExamGradeGridLayout {
       } else if (gradeIndex < questionGrades.length) {
         final grade = questionGrades[gradeIndex];
         if (grade != null) {
-          values[10 + slot] = grade.toString();
+          values[10 + slot] = formatGradeLabel(grade.toString());
           pageGrades.add(grade);
         }
       }
@@ -183,10 +186,10 @@ class ExamGradeGridLayout {
   static String formatTotal(int total) => '$total ${gradeUnit(total)}';
 
   static String gradeUnit(int value) {
-    final lastTwo = value.abs() % 100;
-    if (lastTwo == 1) return 'درجة واحدة';
-    if (lastTwo == 2) return 'درجتان';
-    if (lastTwo >= 3 && lastTwo <= 10) return 'درجات';
+    final absolute = value.abs();
+    if (absolute == 1) return 'درجة واحدة';
+    if (absolute == 2) return 'درجتان';
+    if (absolute >= 3 && absolute <= 10) return 'درجات';
     return 'درجة';
   }
 
