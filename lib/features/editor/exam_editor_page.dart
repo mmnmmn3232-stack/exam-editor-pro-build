@@ -131,15 +131,15 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
       if (!mounted) { return; }
       setState(() { _saving = false; _dirty = _saveQueued; });
       if (!quiet && !_saveQueued) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(AppLocale.text('تم حفظ الامتحان على الجهاز', 'Exam saved on this device'))),
+        ScaffoldMessenger.of(context).show_noticeSnackBar(
+          _noticeSnackBar(content: Text(AppLocale.text('تم حفظ الامتحان على الجهاز', 'Exam saved on this device'))),
         );
       }
     } catch (error) {
       if (!mounted) return;
       setState(() => _saving = false);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('${AppLocale.text('تعذر الحفظ', 'Could not save')}: $error')),
+      ScaffoldMessenger.of(context).show_noticeSnackBar(
+        _noticeSnackBar(content: Text('${AppLocale.text('تعذر الحفظ', 'Could not save')}: $error')),
       );
     }
     if (mounted && _saveQueued) {
@@ -193,8 +193,8 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
       await _save(quiet: true);
     } catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('تعذر استبدال الشعار: $error')),
+      ScaffoldMessenger.of(context).show_noticeSnackBar(
+        _noticeSnackBar(content: Text('تعذر استبدال الشعار: $error')),
       );
     }
   }
@@ -410,15 +410,15 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
       } else {
         await Share.shareXFiles([XFile(file.path)], text: 'نسخة PDF من الامتحان');
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('تم حفظ PDF: ${file.path}')),
+          ScaffoldMessenger.of(context).show_noticeSnackBar(
+            _noticeSnackBar(content: Text('تم حفظ PDF: ${file.path}')),
           );
         }
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('تعذر تصدير PDF: $e')),
+        ScaffoldMessenger.of(context).show_noticeSnackBar(
+          _noticeSnackBar(content: Text('تعذر تصدير PDF: $e')),
         );
       }
     } finally {
@@ -503,8 +503,8 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
         });
         await _save(quiet: true);
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('تمت استعادة مشروع الامتحان وعناصره من ملف PDF.')),
+          ScaffoldMessenger.of(context).show_noticeSnackBar(
+            _notice_noticeSnackBar(content: Text('تمت استعادة مشروع الامتحان وعناصره من ملف PDF.')),
           );
         }
         return;
@@ -662,8 +662,8 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
       });
       await _save(quiet: true);
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
+        ScaffoldMessenger.of(context).show_noticeSnackBar(
+          _noticeSnackBar(
             content: Text(
               'تم استيراد جميع الصفحات وعددها ${importedPages.length}. '
               'الصفحات ذات النص الرقمي: $pagesWithText، '
@@ -674,8 +674,8 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
       }
     } catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('تعذر استيراد ملف PDF: $error')),
+      ScaffoldMessenger.of(context).show_noticeSnackBar(
+        _noticeSnackBar(content: Text('تعذر استيراد ملف PDF: $error')),
       );
     }
   }
@@ -911,8 +911,8 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
           sideLabelLeft: question.sideLabelLeft,
         );
       } on StateError catch (error) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(error.message)),
+        ScaffoldMessenger.of(context).show_noticeSnackBar(
+          _noticeSnackBar(content: Text(error.message)),
         );
         return;
       }
@@ -923,8 +923,8 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
         }
         if (pageIndex >= rebuilt.length) {
           if (pageIndex >= 3) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('تجاوزت الأسئلة مساحة الصفحات الثلاث؛ لم يُحفظ التعديل ولم يُحذف أي محتوى.')),
+            ScaffoldMessenger.of(context).show_noticeSnackBar(
+              _notice_noticeSnackBar(content: Text('تجاوزت الأسئلة مساحة الصفحات الثلاث؛ لم يُحفظ التعديل ولم يُحذف أي محتوى.')),
             );
             return;
           }
@@ -981,8 +981,8 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
 
   void _addPage() {
     if (_pages.length >= 3) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('الحد الأقصى للامتحان ثلاث صفحات.')),
+      ScaffoldMessenger.of(context).show_noticeSnackBar(
+        _notice_noticeSnackBar(content: Text('الحد الأقصى للامتحان ثلاث صفحات.')),
       );
       return;
     }
@@ -1001,26 +1001,66 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     setState(() { _pageIndex = index; });
   }
 
+  SnackBar _noticeSnackBar({required Widget content}) {
+    return SnackBar(
+      content: Center(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxWidth: MediaQuery.sizeOf(context).width - 48,
+          ),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: const Color(0xFF263238),
+              borderRadius: BorderRadius.circular(40),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+              child: DefaultTextStyle.merge(
+                style: const TextStyle(color: Colors.white, fontSize: 14),
+                child: content,
+              ),
+            ),
+          ),
+        ),
+      ),
+      behavior: SnackBarBehavior.floating,
+      backgroundColor: Colors.transparent,
+      elevation: 0,
+      padding: EdgeInsets.zero,
+      margin: const EdgeInsets.only(bottom: 18),
+      duration: const Duration(seconds: 3),
+    );
+  }
+
   Future<void> _deleteCurrentPage() async {
     if (_pages.length <= 1) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('يجب أن يحتوي الامتحان على ورقة واحدة على الأقل.')),
+      ScaffoldMessenger.of(context).show_noticeSnackBar(
+        _notice_noticeSnackBar(content: Text('يجب أن يحتوي الامتحان على ورقة واحدة على الأقل.')),
       );
       return;
     }
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('حذف الصفحة'),
-        content: Text('هل تريد حذف الورقة ${_pageIndex + 1} وجميع محتوياتها؟'),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('إلغاء')),
-          FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: Colors.red),
-            onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('حذف'),
+      builder: (dialogContext) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: AlertDialog(
+          title: const Align(
+            alignment: Alignment.centerRight,
+            child: Text('حذف الصفحة'),
           ),
-        ],
+          content: Text('هل تريد حذف الورقة ${_pageIndex + 1} وجميع محتوياتها؟'),
+          actions: [
+            FilledButton(
+              style: FilledButton.styleFrom(backgroundColor: Colors.red),
+              onPressed: () => Navigator.pop(dialogContext, true),
+              child: const Text('حذف'),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, false),
+              child: const Text('إلغاء'),
+            ),
+          ],
+        ),
       ),
     );
     if (confirmed != true || !mounted) return;
