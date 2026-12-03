@@ -218,3 +218,12 @@ automated tests, a successful Android build, and device/PDF checks.
 This is a release track, not a replacement roadmap. All approved engines,
 shared systems, maturity levels, legacy parity requirements, and full-version
 decisions remain preserved for continued development after the initial release.
+
+- A branch-scoped GitHub Actions workflow has been added to run analysis,
+  automated tests, and a release APK build. Its first actual run is not yet
+  confirmed; a workflow file alone is not evidence of a successful build.
+- Source inspection also found PDF export and print/share actions already wired
+  into the editor. Their physical output and real-device behavior remain
+  subject to release verification.
+- The current editor UI appears to cap an exam at three pages. This is under
+  audit and is not being treated as an approved full-product limit.
