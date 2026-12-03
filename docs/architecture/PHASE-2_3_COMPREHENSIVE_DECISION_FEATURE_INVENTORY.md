@@ -4036,3 +4036,13 @@ Detailed audit: [ROUND-52_TEXT_BRANCH_EVIDENCE_RECONCILIATION.md](audits/ROUND-5
 - New source records: SRC-OLD-102…104 and SRC-NEW-195. INV register remains **322** unique records (165 INV-OLD; 157 INV-NEW). SRC register becomes **291** unique identifiers (104 SRC-OLD; 187 SRC-NEW). Progress remains **R0 91% | R1 99% | R2 99% | Overall 85% — IN PROGRESS**; no percentage recalculation is claimed.
 - No code, tests, workflow, dependencies, schema/API, database, asset, merge, manual CI dispatch, renderer choice, L1/L2/L3 allocation or phase transition occurred.
 - Next bounded action: Round 53 — continue semantic review of remaining unpinned feature-bearing branch and commit deltas, deduplicating repeated source blobs across both repositories and reconciling the remaining R0–R9 workstreams.
+
+### Round 52 — new source pins (2026-12-03)
+
+| Source ID | Repository / ref | File / evidence | Blob / commit | Authority / evidence status |
+|---|---|---|---|---|
+| SRC-OLD-102 | Legacy / phase-2/production-bidi-wrap-reproduction | `test/engine_poc/production_bidi_wrap_reproduction_test.dart` | `b2abcd0dbf6f7412619b00ceb7b7ee6e7e09ee6d` | Diagnostic-only fixture test; same blob in Build repository |
+| SRC-OLD-103 | Legacy / phase-2/text-engine-v1.2 | `docs/architecture/PHASE-2_TEXT_ENGINE_CONTRACT_DRAFT.md` | `8e53443d522a53e0fd32ff24afea2e9e890675a1` | Proposal only; same blob as Build SRC-NEW-150 |
+| SRC-OLD-104 | Legacy / PR #23 | Closed draft PR; superseded by PR #24 | Head branch `phase-2/native-flutter-test-starter` | No merge; retained for PR lineage only |
+| SRC-NEW-195 | Build / phase-2/production-bidi-wrap-reproduction | `test/engine_poc/production_bidi_wrap_reproduction_test.dart` | `b2abcd0dbf6f7412619b00ceb7b7ee6e7e09ee6d` | Diagnostic-only fixture test; same blob as Legacy SRC-OLD-102 |
+
