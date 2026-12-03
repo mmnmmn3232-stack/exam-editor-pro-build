@@ -58,3 +58,15 @@ The workflow file `.github/workflows/flutter-ci.yml` confirms that feature branc
 - Styled the header with a deep slate background, high-contrast bold title, increased toolbar height, subtle border, rounded lower corners, and elevation/shadow to distinguish it from the system status area and page content.
 - No homepage actions, exam-list behavior, database behavior, or create/upload flows were changed.
 - [ ] Build and visually verify on the user's phone.
+
+
+## Initial-release exam creation and Yemen basic curriculum (2026-12-04)
+- Replaced immediate placeholder exam creation with a required-details dialog after the language choice.
+- Initial release scope is limited to basic grades 1–9. Secondary grades are intentionally excluded.
+- Grade-to-subject mapping follows the owner-provided curriculum list: grades 1–3 have five subjects; grade 4 adds Social Education; grades 5–6 list History, Geography, and National Education separately; grades 7–9 additionally include English.
+- The subject selector remains unavailable until a grade is selected and then displays only that grade's mapped subjects.
+- Creation requires grade, subject, unique non-empty exam name, semester, and academic year. No document is saved and the editor is not opened until validation succeeds.
+- The entered exam name is used as the document display name and exported PDF filename. Subsequent exports use the current title.
+- The selected grade is preserved in the document when the editor saves; semester and academic year are stored in sheet settings.
+- Added case-insensitive duplicate-title checking against saved exam records.
+- No build, workflow dispatch, APK generation, or merge was performed.
