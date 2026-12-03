@@ -183,7 +183,7 @@ No item should be treated as fully inventoried unless it has a stable Inventory 
 
 ### 7.2 Inventory items
 
-Canonical items have been admitted to the consolidated register. The current register contains **318 unique INV records**: **165 INV-OLD** records (INV-OLD-001…067 and INV-OLD-070…167; INV-OLD-068/069 are intentionally unused numbering gaps, as resolved in §13.43) and **153 INV-NEW** records (INV-NEW-001…153). The source register contains **211 unique SRC identifiers**: 94 SRC-OLD and 117 SRC-NEW. Canonical rows and their provenance are distributed through the dated batches in §13.1–§13.63; legacy-to-current and reverse crosswalks are maintained in §13.28–§13.34 and §13.43. Round 47's machine-assisted scan found no unresolved SRC references and no unexplained missing INV references after correcting the cross-namespace typo documented in §13.63; the two INV-OLD numbering gaps are explicitly documented. These counts do not imply that every item is approved, implemented, or technically accepted: each item's approval, phase, evidence and implementation status remain individually classified.
+Canonical items have been admitted to the consolidated register. The current register contains **318 unique INV records**: **165 INV-OLD** records (INV-OLD-001…067 and INV-OLD-070…167; INV-OLD-068/069 are intentionally unused numbering gaps, as resolved in §13.43) and **153 INV-NEW** records (INV-NEW-001…153). The source register contains **249 unique SRC identifiers**: 94 SRC-OLD and 155 SRC-NEW. Canonical rows and their provenance are distributed through the dated batches in §13.1–§13.63; legacy-to-current and reverse crosswalks are maintained in §13.28–§13.34 and §13.43. Round 47's machine-assisted scan found no unresolved SRC references and no unexplained missing INV references after correcting the cross-namespace typo documented in §13.63; the two INV-OLD numbering gaps are explicitly documented. These counts do not imply that every item is approved, implemented, or technically accepted: each item's approval, phase, evidence and implementation status remain individually classified.
 
 ## 8. Duplicate, conflict and supersession controls
 
@@ -2218,9 +2218,9 @@ Progress measures source coverage and reconciliation only; it does not represent
 | INV-NEW-119 | INV-OLD-051…054/087/127/146/147/148 | NEW IMPLEMENTATION/CI EVIDENCE: PR #3 merged behavior and CI are later source facts; visible template changes still conflict with protected v1.2 unless a controlled owner amendment exists. |
 | INV-NEW-120 | INV-OLD-095/142/157 are related only at E1/page-workspace level | SUPERSEDED STATUS CLAIM: this record's "no current-head CI run found" is corrected by INV-NEW-124, which records the exact-head push run and uploaded artifact. Keep INV-NEW-120 for PR scope/draft status, and the stale CI sentence has now been corrected in the primary row; INV-NEW-124 retains the exact-head artifact evidence. |
 | INV-NEW-121 | INV-OLD-094/095/142 are only architectural lineage; build PR #21 is new evidence | NEW LIVE IMPLEMENTATION EVIDENCE: PR #21 is an open draft workflow correction with passing application-only checks; it is not a legacy feature and not production acceptance. |
-| INV-NEW-122 | INV-OLD-004/094/102 are only broad Core/PDF lineage; build PR #22 is new evidence | NEW LIVE IMPLEMENTATION EVIDENCE: bounded Core/G3 prerequisite scope is owner-authorized but draft/unmerged and technically open. |
+| INV-NEW-122 | INV-OLD-004/094/102 are only broad Core/PDF lineage; build PR #22 is new evidence; SRC-NEW-129 | NEW LIVE IMPLEMENTATION EVIDENCE: bounded Core/G3 prerequisite scope is owner-authorized but draft/unmerged and technically open. PR #22 has no exact-head CI run; Core remains OPEN and G3 NOT MET. |
 | INV-NEW-123 | INV-OLD-087/127 | MATCH: the owner-notified handset-install trigger is independent from build/merge/CI evidence; this is a sharpened release-control safeguard. |
-| INV-NEW-124 | INV-OLD-095/142/157 are only broad E1 lineage; build PR #2 exact-head run is new evidence | NEW CORRECTIVE CI EVIDENCE: exact PR #2 head passed Analyze/Test/Build and uploaded a Release APK Artifact. It corrects INV-NEW-120's stale no-run/no-artifact checkpoint but does not imply merge or handset acceptance. |
+| INV-NEW-124 | INV-OLD-095/142/157 are only broad E1 lineage; build PR #2 exact-head run is new evidence; SRC-NEW-153 | NEW CORRECTIVE CI EVIDENCE: exact PR #2 head passed Analyze/Test/Build and uploaded a Release APK Artifact in Run #198. It corrects INV-NEW-120's stale no-run/no-artifact checkpoint but does not imply merge or handset acceptance. |
 | INV-NEW-125 | INV-OLD-040/073/087/109/110/141/146 | NEW VERIFIED CURRENT-MAIN DEFECT: fixed seven-per-page ordinal arithmetic conflicts with variable Page Flow ordinals and the approved no-skip question sequence. |
 | INV-NEW-126 | INV-OLD-009/051/053/087/127/146/147 | NEW VERIFIED CURRENT-MAIN ARCHITECTURE MISMATCH: free-form sideLabelLeft is not a typed canonical Question/Part mark; retain the protected blank-field conflict and typed mark requirement. |
 | INV-NEW-127 | INV-OLD-009/038/064/075/127/132 | NEW VERIFIED CURRENT-MAIN DEFECT: grade input can be lost on new-question creation; the older persistence requirement supplies the expected behavior, but not this code-path proof. |
@@ -2649,7 +2649,7 @@ Progress measures source coverage and reconciliation only; it does not represent
 | SRC-NEW-100 | Build / phase-2-engine-map | `docs/architecture/PHASE-2_OWNERSHIP_AND_ARCHITECTURE_AUDIT_CLOSURE_RECORD.md` | `65917a8e888276ba0915380629586b1e270ae9fa` | User-approved G2 ownership/architecture audit closure 2026-12-02; does not approve APIs, implementation order, G3, or technical conformance |
 | SRC-NEW-101 | Build / phase-2-engine-map | `docs/architecture/PHASE-2_SHARED_SYSTEMS_FUNCTIONAL_AUDIT_REGISTER.md` | `0d290c77d80d9ec4a3adfb3affea30597d7f4d30` | Standalone five-system functional register with §18 final authority/CF-01…12; same final integration is incorporated into consolidated register §56 |
 | SRC-NEW-102 | Build / phase-2-engine-map | `docs/architecture/UPDATED_PHASE_2_ENGINE_MAP_RESEARCH.md` | `3ef5f08b08daba553895f27c36a8a0a2c2318fa0` | Five architecture-map closure questions PASS; architecture map CLOSED as baseline only; no API/schema/contract, implementation or execution order approved |
-| SRC-NEW-103 | Build / phase-2-engine-map | `docs/architecture/PROJECT_HANDOFF_AND_CONTINUITY.md` | `de5d0508ed78e5e9bc174b14df33d1d4756515f9` | Current first-read checkpoint refreshed through Round 47; records corrected inventory totals/statuses, exact-head CI evidence boundaries, and the Round 48 next action; Phase 2.5 abolished |
+| SRC-NEW-103 | Build / phase-2-engine-map | `docs/architecture/PROJECT_HANDOFF_AND_CONTINUITY.md` | `10675d3768ad1be8ccb683a9eb4ad17f8997c9c2` | Current first-read checkpoint refreshed through Round 48; records 249 source IDs, full branch-tree census, exact-head CI failures #1278/#1279, and Round 49 next action; Phase 2.5 abolished |
 | SRC-NEW-104 | Build / phase-2-engine-map | `docs/architecture/PHASE-2_G3_ENGINE_INVERSE_REPLAY_EVIDENCE_WORKSHEET.md` | `4a1764f211481951f73dbaf1831a1a1ceffd8916` | G3 Round 7 inverse/replay worksheet; E1–E7 owner declarations NOT RECEIVED; audit worksheet only, not owner response, contract, implementation or test execution |
 | SRC-NEW-023 | Build / phase-2-engine-map | `docs/architecture/PHASE-2_CHEMISTRY_ENGINE_RESEARCH.md` | `b6dab310ab6fd8f4f12f74ce8e219150457c0364` | E5 bounded technology/corpus gate; no renderer/package/WebView dependency selected; historical Phase 2.5 tail references are superseded |
 
@@ -3797,11 +3797,96 @@ Detailed audit: [ROUND-47_INVENTORY_DOCUMENT_CONSISTENCY_REPAIR.md](audits/ROUND
 
 | Source ID | Repository / ref | File | Blob SHA | Authority / evidence status |
 |---|---|---|---|---|
-| SRC-NEW-125 | Build / phase-2-engine-map | `docs/architecture/audits/ROUND-47_INVENTORY_DOCUMENT_CONSISTENCY_REPAIR.md` | `476ee569f154d343e40e59708bbf27ed7391d3e4` | Round 47 bounded document-consistency and identifier/reference audit with post-repair verification; documentation evidence only |
+| SRC-NEW-125 | Build / phase-2-engine-map | `docs/architecture/audits/ROUND-47_INVENTORY_DOCUMENT_CONSISTENCY_REPAIR.md` | `934a374566b441f69a7a5663b320f7f97bd4d1c6` | Round 47 bounded document-consistency and identifier/reference audit with post-repair verification; amended to record automatic push Run #1278 accurately; documentation evidence only |
 
 ### Round 47 boundary and progress
 
-- Documentation-only repair. No code, workflow, API/schema, migration, tests, CI, APK, merge, or legacy-repository change.
+- Documentation-only repair. No code, workflow, API/schema, migration, test file, APK, merge, or legacy-repository change was made. No CI was manually dispatched; GitHub automatically triggered push Run #1278 on the resulting head, which failed at Analyze; Test and Build were skipped and no artifact was produced.
 - No L1/L2/L3 allocation, Phase 3 opening, Phase 2 closure, or implementation authorization.
 - Progress remains unchanged: **R0 91% | R1 99% | R2 99% | Overall 85% — IN PROGRESS.**
 - Next bounded action: Round 48 staged inspection of remaining build-repository implementation/experiment branch trees and exact source/commit pins.
+
+
+## 13.64 R0/R1/R2 — Complete build-branch tree/blob census, missing source pins and automatic CI reconciliation; batch 48 (2026-12-03)
+
+Detailed audit: [ROUND-48_BUILD_BRANCH_TREE_AND_SOURCE_PIN_AUDIT.md](audits/ROUND-48_BUILD_BRANCH_TREE_AND_SOURCE_PIN_AUDIT.md).
+
+### Branch census and comparison
+
+- All **48** build-repository branch refs were enumerated and their recursive trees retrieved; all responses reported `truncated=false`.
+- The working branch tree at the preflight head contained **138 blob files**. All 47 other branch trees were compared against it by path and blob SHA; every non-working branch had at least one path/content delta.
+- Tree comparison is complete. Semantic review of every changed source file is not complete; branch-local code and tests remain evidence, not merged behavior.
+- Branch-only source gaps were filled for the architecture foundation, exceptional Core/G3 scope, E1 minimum core, Page Flow, grading/persistence diagnostics, Text Engine and branch-specific workflows.
+- Existing sources were not duplicated: E1 workspace/camera sources SRC-NEW-111…118; PDF/G3 sources SRC-NEW-110 and SRC-NEW-119…124; grade-grid acceptance matrix SRC-NEW-045; E6 contract SRC-NEW-019; shared text corpus/contract SRC-OLD-071/072; root-cause report SRC-OLD-070; parity/PDF exporter/side-panel sources remain under their existing IDs.
+- No new INV was created. All discovered evidence maps to existing requirement/decision clusters. INV-NEW-122 now links to SRC-NEW-129; INV-NEW-124 links to the exact PR #2 Run #198 record SRC-NEW-153.
+
+### Exact CI and PR state
+
+- E1 minimum-core branch Run #34 / ID 45694447757: SUCCESS on exact commit `fb91be3670de059308895f881663fa6d9fd0a69e`; Analyze, Test, Release APK build and artifact upload passed. Physical Android gesture acceptance remains outstanding.
+- SQLite diagnostic branch Run #1 / ID 45775519415: SUCCESS on exact commit `e0161e4bbcd1845bdf8e456e7a573be25edb1299`; isolated SQLite close/reopen test only.
+- Grade-grid PR #2 Run #198 / ID 45824714280: SUCCESS on exact PR head `1b16ea901506bfaf7c35c567cef6df52904bac42`; Analyze, complete test suite, APK build and artifact upload passed. PR #2 remains OPEN/DRAFT/UNMERGED; physical Android visual acceptance remains outstanding.
+- Text Engine v1.2 Run #5 / ID 45608019567: SUCCESS on exact branch head; the contract remains a draft and is not thereby approved.
+- TextPainter parity Run #6 / ID 45608027618: FAILURE at Test; Analyze passed; Build skipped; no artifact.
+- Exceptional Core PR #22 remains OPEN/DRAFT/UNMERGED; no exact-head push or pull_request run was found.
+- Current working branch automatic Run #1278 / ID 46994886084 failed at Analyze on `59ec1ed9e0f33d5518c9a3cc033a1f861f4e0d87`; Test/Build skipped.
+- Automatic Run #1279 / ID 47030732764 failed at Analyze on report-creation commit `e698868725726a13e6a5252d4749412cf657f90b`; Test/Build skipped. Both were automatic push runs, not manually dispatched. Run-specific failure annotations were not retrieved.
+
+### New source records
+
+The following source records were added or refreshed in this batch:
+
+| Source ID | Repository / ref | File or exact evidence | Blob / commit pin | Authority / evidence status |
+|---|---|---|---|---|
+| SRC-NEW-126 | Build / architecture/modular-editor-foundation | `docs/architecture/ARCHITECTURE_PROGRESS.md` | `23cf1bbc73a940177752305dcd91f9dc2cb87cb3` | Historical 2026-11-27 architecture checkpoint; explicitly approved decisions remain distinct from proposals; reconcile against later Phase 2 decisions; supports Core ownership/snapshot records |
+| SRC-NEW-127 | Build / architecture/modular-editor-foundation | `docs/architecture/DOCUMENT_CORE_CONTRACT_ROADMAP.md` | `ca220006c25de755c3c451b0fcb9700210f86b9b` | Ten-part Document Core contract design roadmap; Part 1 in progress at its checkpoint; organizational roadmap only, not additional approval or implementation authorization |
+| SRC-NEW-128 | Build / architecture/modular-editor-foundation | `docs/architecture/PROJECT_HANDOFF.md` | `88a22905ef0f3bc3432f9905818379ff223de284` | Historical short handoff directing readers to ARCHITECTURE_PROGRESS and DOCUMENT_CORE_CONTRACT_ROADMAP; superseded as first-read checkpoint by current Project Handoff |
+| SRC-NEW-129 | Build / exception/document-core-g3-unblock-2026-12-02 | `docs/architecture/EXCEPTIONAL_DOCUMENT_CORE_G3_UNBLOCK_SCOPE.md` | `3b562356c1da31cb92550ee96e709a4ae0a2e87a` | PR #22 bounded exceptional Core/G3 scope; OPEN/DRAFT/UNMERGED, no exact-head CI; Core OPEN and G3 NOT MET; source states owner authorization but is not technical closure |
+| SRC-NEW-130 | Build / main | `docs/grades-investigation-document-core-handoff.md` | `e40a6bcd926e6199d6f25c4bfe38261bc58418c2` | Grade/sideLabelLeft investigation handoff; fallback branch omission is distinct from unproven ordinary creation-path loss; no repair authorization; relates to INV-NEW-058/109/126/128 |
+| SRC-NEW-131 | Build / feature/e1-minimum-core | `docs/project/E1_MINIMUM_CORE_HANDOFF.md` | `1f195e8cee0761474b9b464de119825d08be98ef` | E1 acceptance boundary and physical-device checks; historical Run #9 pending snapshot superseded by exact-head Run #34; physical Android acceptance remains required |
+| SRC-NEW-132 | Build / feature/e1-minimum-core | `lib/features/editor/canvas/canvas_viewport_controller.dart` | `a0461394c488ca604dd5cb12b3b017ccbf5afa51` | Branch-local E1 transient camera controller; not serialized into canonical ExamDocument; supports INV-OLD-142 and E1 transform boundaries |
+| SRC-NEW-133 | Build / feature/e1-minimum-core | `lib/features/editor/canvas/page_coordinate_system.dart` | `6950f7d787a01876c30e377832a2d3bc9b68beaf` | Branch-local E1 page-local coordinate mapping and viewport transforms; schema-v1 values remain unchanged; supports INV-OLD-142 |
+| SRC-NEW-134 | Build / feature/e1-minimum-core | `test/canvas_viewport_controller_test.dart` | `d2b4dd6fd905fb7e1480146eca2c919586d673c2` | Authored viewport focal-zoom/pan tests; exact E1 branch Run #34 succeeded; not physical-device evidence |
+| SRC-NEW-135 | Build / feature/e1-minimum-core | `test/page_coordinate_system_test.dart` | `254ee8a2d61a7c18cd7c456773c5eac28ed392fb` | Authored page/viewport transform round-trip tests; exact E1 branch Run #34 succeeded; not device acceptance |
+| SRC-NEW-136 | Build / feature/e1-minimum-core | `test/page_canvas_test.dart` | `eaeb1d89331d09e59cf64247d75d7d75f2604a3b` | Authored PageCanvas interaction/widget tests; exact E1 branch Run #34 succeeded; current working branch does not contain this branch implementation |
+| SRC-NEW-137 | Build / diagnostic/isolate-sqlite-close-reopen; fix/e1-grade-grid-12-requirements | `lib/features/editor/question_page_flow.dart` | `9eb8de0f6950d22595c14d310745e731e2d03cd9` | Branch-local whole-question pagination planner with page/question caps; candidate evidence only, reconcile with approved Page Flow/E7 contracts before any port |
+| SRC-NEW-138 | Build / diagnostic/isolate-sqlite-close-reopen; fix/e1-grade-grid-12-requirements | `test/question_page_flow_test.dart` | `2fdff1b55e9a61a6e1bad6a487271da8c8177309` | Authored Page Flow planner tests; included in PR #2 exact-head Run #198 complete test suite; branch-local, not current-branch acceptance |
+| SRC-NEW-139 | Build / diagnostic/isolate-sqlite-close-reopen; fix/e1-grade-grid-12-requirements | `test/integration/exam_database_totals_integration_test.dart` | `fecd6f9cc105f8b8dd1ffda2b20abf82c5d937f8` | SQLite close/reopen totals integration test; isolated Run #1 passed and PR #2 Run #198 complete test suite passed on their exact commits |
+| SRC-NEW-140 | Build / fix/e1-grade-grid-12-requirements | `test/integration/exam_editor_ui_integration_test.dart` | `6044012f0adef18c4a0d3d11aa6f61eaf235642e` | Branch-local editor UI integration test; included in exact PR #2 Run #198; no merge or handset acceptance implied |
+| SRC-NEW-141 | Build / fix/e1-grade-grid-12-requirements | `test/integration/question_pagination_grade_grid_integration_test.dart` | `e17045b3419b79c92bb5bf75379c23154865b45d` | Branch-local pagination/grade-grid integration test; included in exact PR #2 Run #198; candidate acceptance evidence only |
+| SRC-NEW-142 | Build / fix/e1-grade-grid-12-requirements | `test/integration/exam_editor_pending_save_close_diagnostic_test.dart` | `fb7daf72411d2cf00eea365eec72f73876bf2700` | Branch-local delayed-save/close diagnostic test; included in exact PR #2 Run #198; not evidence of current-branch behavior |
+| SRC-NEW-143 | Build / fix/e1-grade-grid-12-requirements | `test/exam_grade_grid_test.dart` | `9112f5af1f7463d8627de26c08edd14fa8836f2b` | Branch-local grade-grid unit tests; included in exact PR #2 Run #198; acceptance matrix remains separately pinned as SRC-NEW-045 |
+| SRC-NEW-144 | Build / fix/e1-grade-grid-12-requirements | `test/exam_paper_visual_consistency_test.dart` | `185a52121bfbfbf5cceafc1b794c546a8a757b58` | Automated viewport/zoom page-geometry consistency test; included in exact PR #2 Run #198; not physical Android visual acceptance |
+| SRC-NEW-145 | Build / diagnostic/isolate-sqlite-close-reopen | `.github/workflows/diagnose-db-isolation.yml` | `c99340f49613c49ea404f81b409db22364d59e4c` | Branch-only diagnostic workflow runs the isolated SQLite close/reopen test; no general CI or product acceptance scope |
+| SRC-NEW-146 | Build / diagnostic/letter-spacing-source-capture | `test/letter_spacing_source_diagnostic_test.dart` | `1a9038aeb000877d8b530f6392605f679d107bc8` | Authored source-capture diagnostic for inherited render style versus TextPainter style; no exact-head CI run found |
+| SRC-NEW-147 | Build / phase-2/native-flutter-test-starter | `test/engine_poc/native_text_engine_corpus_test.dart` | `28c618084879392d865c1843272e0fe4d78a1ef1` | Authored native Flutter text corpus tests; no exact-head CI run found; does not complete the shared 102-case corpus or device/PDF/print gates |
+| SRC-NEW-148 | Build / phase-2/textpainter-parity-isolation | `test/engine_poc/production_bidi_wrap_reproduction_test.dart` | `4fcf989242eda4345875d6d45157de897e6a49d6` | Branch-local production-shaped BiDi wrap reproduction test; parity branch Run #6 failed at Test stage, so no passing acceptance claim |
+| SRC-NEW-149 | Build / phase-2/textpainter-parity-isolation | `docs/offset_probe_deltas_run705.csv` | `06e1c2820ca067053f68a82f0d0fe760d721dd63` | Diagnostic offset-probe measurements for Run #705; data evidence, not a standalone root-cause or production-fix proof |
+| SRC-NEW-150 | Build / phase-2/text-engine-v1.2 | `docs/architecture/PHASE-2_TEXT_ENGINE_CONTRACT_DRAFT.md` | `8e53443d522a53e0fd32ff24afea2e9e890675a1` | Distinct v1.2 branch revision of the Text Engine contract draft; not approved. SRC-OLD-072 remains correct for the separate shared-text-test-corpus branch revision |
+| SRC-NEW-151 | Build / feature/e1-minimum-core | `GitHub Actions Run #34 (ID 45694447757)` | `Commit fb91be3670de059308895f881663fa6d9fd0a69e` | SUCCESS: Analyze, Test, Release APK build and artifact upload on this branch head only; no physical Android gesture acceptance |
+| SRC-NEW-152 | Build / diagnostic/isolate-sqlite-close-reopen | `GitHub Actions Run #1 (ID 45775519415)` | `Commit e0161e4bbcd1845bdf8e456e7a573be25edb1299` | SUCCESS: isolated SQLite close/reopen diagnostic only; not full Flutter CI |
+| SRC-NEW-153 | Build / fix/e1-grade-grid-12-requirements | `GitHub Actions Run #198 (ID 45824714280)` | `Commit 1b16ea901506bfaf7c35c567cef6df52904bac42` | SUCCESS: Analyze, complete test suite, Release APK build and artifact upload; PR #2 remains OPEN/DRAFT/UNMERGED and Android visual acceptance remains outstanding |
+| SRC-NEW-154 | Build / phase-2/text-engine-v1.2 | `GitHub Actions Run #5 (ID 45608019567)` | `Commit 81f621169e7b6fc858f3e5a499a931a4a8501230` | SUCCESS on exact branch head; CI success does not approve the Text Engine contract draft or establish device/PDF/print acceptance |
+| SRC-NEW-155 | Build / phase-2/textpainter-parity-isolation | `GitHub Actions Run #6 (ID 45608027618)` | `Commit baa5d809fca8b3485f2169b48f5b641d0010853f` | FAILURE at Test stage; Analyze passed; Build skipped; no artifact; no specific individual test is identified as the sole cause |
+| SRC-NEW-156 | Build / fix/ci-isolate-root-analysis-2026-12-01 | `.github/workflows/controlled-apk-artifact-cleanup.yml` | `9e4d18bde87d6fcc8ad0cb886b47e4af84bd8a18` | Branch-only manually dispatched cleanup workflow; default validate-only and explicit deletion confirmation; never run in this audit and not copied to working branch |
+| SRC-NEW-157 | Build / maintenance/artifact-audit-2026-11-24 | `.github/workflows/artifact-audit.yml` | `51c81be5cf1a852eeda2995f47d00ad87ec3f023` | Branch-only read-only artifact inventory workflow; not run and not copied to working branch |
+| SRC-NEW-158 | Build / phase-2-engine-map | `.github/workflows/flutter-ci.yml` | `e01a6e4d104a55bf5c8cb36830aaf1855f9abc95` | Current working-branch CI workflow; root-level flutter analyze; unchanged during Rounds 47–48 |
+| SRC-NEW-159 | Build / fix/ci-isolate-root-analysis-2026-12-01 | `.github/workflows/flutter-ci.yml` | `7f5630010a7aec9bdd96f95b830962444e34e7ac` | Unverified workflow candidate splitting analysis into lib and test; push trigger is main only; no run found for branch head; not adopted |
+| SRC-NEW-160 | Build / phase-2-engine-map | `GitHub Actions Run #1278 (ID 46994886084)` | `Commit 59ec1ed9e0f33d5518c9a3cc033a1f861f4e0d87` | Automatic push run after Round 47 docs; FAILURE at Analyze, Test/Build skipped, no artifact; run-specific error annotation not retrieved |
+| SRC-NEW-161 | Build / work/header-reference-alignment | `.github/workflows/flutter-quality.yml` | `a7c2605c92d3ceaaad3c91956af24751623a8552` | Branch-only quality workflow for PR/main/work branch; no exact-head run found; not current working-branch workflow |
+| SRC-NEW-162 | Build / phase-2-engine-map | `GitHub Actions Run #1279 (ID 47030732764)` | `Commit e698868725726a13e6a5252d4749412cf657f90b` | Automatic push run after Round 48 report creation; FAILURE at Analyze, Test/Build skipped, no artifact; latest observed CI run before final documentation reconciliation |
+| SRC-NEW-163 | Build / phase-2-engine-map | `docs/architecture/audits/ROUND-48_BUILD_BRANCH_TREE_AND_SOURCE_PIN_AUDIT.md` | `f207b21c70180428da65e3c840dfaa5387898b4d` | Round 48 complete 48-branch tree census, path/blob comparison, source-pin reconciliation and exact-head CI evidence; documentation audit only |
+
+### Register totals and progress
+
+- INV register remains **318** unique records: 165 INV-OLD and 153 INV-NEW.
+- SRC register is now **249** unique identifiers: 94 SRC-OLD and 155 SRC-NEW.
+- All SRC references resolve; the only undefined INV references remain the intentionally unused INV-OLD-068/069 numbering gaps.
+- Progress remains unchanged: **R0 91% | R1 99% | R2 99% | Overall 85% — IN PROGRESS.**
+
+### Boundary and next action
+
+- No code, test, workflow, API/schema, database, dependency, or legacy-repository file was changed.
+- No test command was executed by Round 48. No manual CI dispatch occurred; GitHub's automatic push workflows ran #1278/#1279 and failed at Analyze before Test/Build.
+- The final multi-file documentation reconciliation uses `[skip ci]` to avoid a third redundant root-level analysis run on documentation-only edits. This does not change the current failed CI status or claim a passing check.
+- No merge, implementation authorization, L1/L2/L3 allocation, Phase 2 closure, Phase 3 opening, or Phase 2.5 revival occurred.
+- Next: Round 49 E1–E7 functional audit closure pass, using these new source pins and preserving the distinction between accepted contracts, branch-local code, authored tests, exact-head CI and physical acceptance.

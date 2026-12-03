@@ -164,7 +164,11 @@ After Round 47's final documentation commit, GitHub automatically triggered the 
 
 Round 47 did not manually dispatch CI, but its documentation pushes did cause this automatic run. Therefore the Round 47 statement that no CI was performed requires qualification. The failure annotation for Run #1278 was not independently retrieved; do not claim it has the identical diagnostic as the earlier Run #1265 without the run-specific log. The current branch CI state is **FAILED**, not green.
 
-Run #1278 is registered as SRC-NEW-160. The current workflow and unverified candidate workflow are registered as SRC-NEW-158/159.
+Run #1278 is registered as SRC-NEW-160. Run #1279 / ID `47030732764` was automatically triggered by the Round 48 report-creation commit `e698868725726a13e6a5252d4749412cf657f90b`; it also failed at Analyze, with Test/Build skipped and no artifact. Its exact-head record is SRC-NEW-162. The current workflow and unverified candidate workflow are registered as SRC-NEW-158/159.
+
+### 3.8 Final documentation reconciliation boundary
+
+The final multi-file audit reconciliation is documentation-only. Its commit message uses GitHub's `[skip ci]` convention to avoid a third redundant root-level analysis run on documentation-only edits. This does not repair the workflow or change the failed status of the latest automatic run (#1279); no tests/build are claimed.
 
 ## 4. Existing sources deliberately not duplicated
 
@@ -182,7 +186,7 @@ The stale Phase 2.5 scope file found in older branch trees remains superseded. I
 
 ## 5. New source-register additions
 
-SRC-NEW-126…161 register the branch-only documents, code/test files, workflows and exact CI evidence described above. SRC-NEW-162 is this Round 48 report. The total register becomes **248 unique SRC IDs**: 94 SRC-OLD and 154 SRC-NEW. The INV register remains **318 unique IDs**: 165 INV-OLD and 153 INV-NEW.
+SRC-NEW-126…162 register the branch-only documents, code/test files, workflows and exact CI evidence described above. SRC-NEW-163 is this Round 48 report. The total register becomes **249 unique SRC IDs**: 94 SRC-OLD and 155 SRC-NEW. The INV register remains **318 unique IDs**: 165 INV-OLD and 153 INV-NEW.
 
 No new INV was justified by this branch census. Newly discovered code and tests are evidence for existing requirement clusters; they are not automatically new requirements or approved implementation.
 
@@ -198,7 +202,7 @@ Round 48 completes the 48-branch recursive tree census and path/blob comparison.
 
 - No product source code or test file was modified.
 - No test command was executed by this audit.
-- No CI workflow was manually dispatched; the automatic Run #1278 occurred because GitHub's push trigger ran after Round 47 commits.
+- No CI workflow was manually dispatched. Automatic push Run #1278 on the Round 47 final head and Run #1279 on the Round 48 report-creation head both failed at Analyze; Test and Build were skipped and no artifact was produced.
 - No workflow fix was applied.
 - No APK was built or downloaded by this audit.
 - No branch was merged or deleted.

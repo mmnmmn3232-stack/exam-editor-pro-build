@@ -91,7 +91,7 @@ These percentages measure inventory/source reconciliation only. They do not esta
 
 ## 6. Explicit non-actions
 
-No code or workflow changes; no test authoring or execution; no CI dispatch; no APK build; no dependency selection; no API/schema freeze; no migration; no merge; no change to the legacy repository; no L1/L2/L3 allocation; no Phase 3 opening; no revival of Phase 2.5.
+No code or workflow changes; no test authoring or test-suite execution; no manual CI dispatch; no APK build; no dependency selection; no API/schema freeze; no migration; no merge; no change to the legacy repository; no L1/L2/L3 allocation; no Phase 3 opening; no revival of Phase 2.5. GitHub did automatically run Analyze on the final push (Run #1278); it failed before Test/Build, so no test suite or APK build ran.
 
 ## 7. Next bounded work
 
@@ -110,4 +110,16 @@ The controlling inventory was re-fetched after the Round 47 edits and scanned ag
 - The R0–R9 status tables and §7.2 register summary now agree with the documented inventory and progress state.
 - The Project Handoff was refreshed through Round 47, and the inventory's SRC-NEW-103 source pin was refreshed to the resulting handoff blob.
 
-No implementation, CI, test execution, merge, or phase transition occurred.
+No implementation, test-suite execution, merge, or phase transition occurred. No CI was manually dispatched. Automatic push Run #1278 (ID `46994886084`) ran on `59ec1ed9e0f33d5518c9a3cc033a1f861f4e0d87` and failed at Analyze; Test/Build were skipped and no artifact was produced. The run-specific failure annotation was not retrieved, so its exact diagnostic is not asserted here.
+
+
+## 9. Automatic CI clarification discovered after Round 47
+
+The final Round 47 documentation push triggered the existing `phase-2-engine-map` push workflow automatically. This was not a manual dispatch.
+
+- Run #1278 / ID `46994886084`.
+- Exact head: `59ec1ed9e0f33d5518c9a3cc033a1f861f4e0d87`.
+- Conclusion: FAILURE at Analyze; Test and Build skipped; no artifact.
+- Workflow blob remained `e01a6e4d104a55bf5c8cb36830aaf1855f9abc95`.
+
+The earlier statement that no CI was dispatched remains true only in the manual-dispatch sense. It must not be read as meaning that no automatic CI run occurred.
