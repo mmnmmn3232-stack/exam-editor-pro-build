@@ -111,6 +111,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     subject: _subject.text.trim(),
     createdAt: widget.document.createdAt,
     schemaVersion: widget.document.schemaVersion,
+    grade: widget.document.grade,
     pages: _pages,
     sheetSettings: _sheetSettings,
     examLanguage: _examLanguage,
@@ -395,11 +396,12 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
       final root = await getApplicationDocumentsDirectory();
       final folder = Directory(p.join(root.path, 'ProfessionalExamEditor', 'Exports'));
       await folder.create(recursive: true);
-      final file = File(p.join(folder.path, 'exam_${DateTime.now().millisecondsSinceEpoch}.pdf'));
+      final safeTitle = _title.text.trim().replaceAll(RegExp(r'[\\/:*?"<>|]'), '_');
+      final file = File(p.join(folder.path, '${safeTitle.isEmpty ? 'امتحان' : safeTitle}.pdf'));
       await file.writeAsBytes(bytes, flush: true);
       if (!mounted) return;
       if (printAfter) {
-        await Printing.layoutPdf(onLayout: (_) async => Uint8List.fromList(bytes), name: 'exam.pdf');
+        await Printing.layoutPdf(onLayout: (_) async => Uint8List.fromList(bytes), name: '${_title.text.trim().isEmpty ? 'امتحان' : _title.text.trim()}.pdf');
       } else {
         await Share.shareXFiles([XFile(file.path)], text: 'نسخة PDF من الامتحان');
         if (mounted) {
