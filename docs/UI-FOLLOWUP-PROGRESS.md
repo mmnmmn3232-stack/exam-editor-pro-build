@@ -35,3 +35,18 @@ Implement the requested UI corrections following the user's successful phone tes
 
 ## CI dispatch note
 The workflow file `.github/workflows/flutter-ci.yml` confirms that feature branches do not automatically start a run on push or pull request. The workflow must be started manually from Actions with this branch selected. No CI result or new APK is claimed yet.
+
+
+## Exam editor screen polish (2026-12-04)
+- The status bar and exam title bar are visually separated using two close charcoal tones; the title bar matches the Android bottom navigation bar, has a subtle lower border/radius, and is slightly taller.
+- The title remains centered and displays the exam title when present, otherwise the neutral placeholder "اسم الامتحان". The pre-creation exam-name entry flow is intentionally not changed pending the user's later explanation.
+- Page management is accessed from one vertical three-dot menu; it contains text actions only: "إضافة ورقة" and "حذف الورقة". The add action remains disabled at the three-page limit, and delete retains its existing confirmation.
+- The page strip uses a calm pale blue-grey background with a muted slate-blue selected tab instead of a strong red.
+- Existing page dimensions, paper template, page content, and editing actions are unchanged.
+
+## Verification for this round
+- [x] Existing source already contained centered dynamic exam title and the single three-dot page-management menu with text options; these were checked and retained.
+- [x] Header/status/navigation colors and visual separation polished.
+- [x] Page-tab colors softened to a modern blue-grey palette.
+- [ ] Run GitHub Actions manually on this feature branch and inspect the resulting APK.
+- [ ] User verifies the updated header, menu, and page tabs on the phone.
