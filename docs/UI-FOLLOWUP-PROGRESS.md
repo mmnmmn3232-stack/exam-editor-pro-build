@@ -94,3 +94,15 @@ The workflow file `.github/workflows/flutter-ci.yml` confirms that feature branc
 - [ ] Run formatter/analyzer/tests and build APK on the updated feature branch.
 - [ ] User installs and verifies the resulting APK.
 - [ ] Do not merge before successful CI and the user's phone verification.
+
+## CI run 1309 — test failure diagnosis and correction (2026-12-04)
+- Workflow run 1309 checked the correct branch head `7a080cd576cd4b193bc7906ab28a90bef7c4970d`.
+- Flutter analysis passed with `No issues found!`.
+- Tests reported 47 passed and 1 failed. The only failure was `editor renders the supplied Yemen A4 exam background` at `test/widget_test.dart:26`; the finder expected Flutter's `Image` widget for `assets/images/official_exam_template_v2.png`.
+- Root cause: `exam_paper_template.dart` imported `material_ui.dart` unprefixed, causing its `Image` symbol to shadow the Flutter Material `Image` type that the widget test inspects.
+- Correction committed: added a prefixed Flutter Material import and explicitly used `flutter.Image.asset` / `flutter.Image.file` for the official background and logo. Rendering behavior and asset paths are unchanged.
+- Correction commit: `ad1d2b0682e1e789e7b53dcd2b2bb60855b9e5da`.
+- Run 1309 produced no APK because the test step failed; Build APK and Upload APK were skipped and the run had no artifacts.
+- [ ] Start a fresh full CI run against the correction commit; confirm Analyze, all tests, APK build, and artifact upload.
+- [ ] User installs and verifies the APK on the phone.
+- [ ] Do not merge before successful CI and the user's phone verification.
