@@ -1057,7 +1057,10 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
               : Icons.arrow_forward_rounded),
         ),
         title: Text(
-          _title.text.isEmpty ? AppLocale.text('امتحان', 'Exam') : _title.text,
+          (_title.text.isEmpty ||
+                  _title.text == AppLocale.text('امتحان جديد', 'New exam'))
+              ? AppLocale.text('اسم الامتحان', 'Exam name')
+              : _title.text,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           textAlign: TextAlign.center,
