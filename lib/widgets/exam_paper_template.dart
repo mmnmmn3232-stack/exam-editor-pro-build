@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart' as flutter;
 import '../app/app_locale.dart';
 import '../models/exam_document.dart';
 import '../features/editor/question_side_panels.dart';
@@ -39,7 +40,7 @@ class ExamPaperTemplate extends StatelessWidget {
       fit: StackFit.expand,
       children: [
         Positioned.fill(
-          child: Image.asset(
+          child: flutter.Image.asset(
             'assets/images/official_exam_template_v2.png',
             fit: BoxFit.fill,
             errorBuilder: (_, __, ___) => const SizedBox.expand(),
@@ -103,7 +104,7 @@ class ExamPaperTemplate extends StatelessWidget {
   Widget _buildLogo() {
     final path = settings.logoPath;
     if (path != null && path.isNotEmpty && File(path).existsSync()) {
-      return Image.file(
+      return flutter.Image.file(
         File(path),
         fit: BoxFit.contain,
         errorBuilder: (_, __, ___) => _buildDefaultLogo(),
@@ -112,7 +113,7 @@ class ExamPaperTemplate extends StatelessWidget {
     return _buildDefaultLogo();
   }
 
-  Widget _buildDefaultLogo() => Image.asset(
+  Widget _buildDefaultLogo() => flutter.Image.asset(
     'assets/images/school_logoV2.jpg',
     fit: BoxFit.contain,
     errorBuilder: (_, __, ___) => const SizedBox.shrink(),
