@@ -87,7 +87,7 @@ class _ExamHomePageState extends State<ExamHomePage> {
           content: SingleChildScrollView(
             child: Column(mainAxisSize: MainAxisSize.min, children: [
               DropdownButtonFormField<String>(
-                value: grade,
+                initialValue: grade,
                 isExpanded: true,
                 decoration: const InputDecoration(labelText: 'الصف'),
                 items: _subjectsByGrade.keys.map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
@@ -95,7 +95,7 @@ class _ExamHomePageState extends State<ExamHomePage> {
               ),
               const SizedBox(height: 10),
               DropdownButtonFormField<String>(
-                value: subject,
+                initialValue: subject,
                 isExpanded: true,
                 decoration: const InputDecoration(labelText: 'المادة'),
                 items: (grade == null ? const <String>[] : _subjectsByGrade[grade]!)
@@ -105,7 +105,7 @@ class _ExamHomePageState extends State<ExamHomePage> {
               const SizedBox(height: 10),
               if (documentType == 'test') ...[
                 DropdownButtonFormField<String>(
-                  value: month,
+                  initialValue: month,
                   isExpanded: true,
                   decoration: const InputDecoration(labelText: 'شهر الاختبار'),
                   items: months.map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
@@ -119,7 +119,7 @@ class _ExamHomePageState extends State<ExamHomePage> {
                 ),
               ] else ...[
                 DropdownButtonFormField<String>(
-                  value: semester,
+                  initialValue: semester,
                   decoration: const InputDecoration(labelText: 'الفترة الدراسية'),
                   items: const [
                     DropdownMenuItem(value: 'الأول', child: Text('الفصل الأول')),
@@ -411,42 +411,6 @@ class _ExamHomePageState extends State<ExamHomePage> {
                       );
                     },
                   ),
-      ),
-    );
-  }
-}
-
-
-class _ExamLanguageChoice extends StatelessWidget {
-  const _ExamLanguageChoice({
-    required this.title, required this.subtitle, required this.icon, required this.onTap,
-  });
-  final String title;
-  final String subtitle;
-  final IconData icon;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Material(
-      color: scheme.surfaceContainerHighest.withValues(alpha: 0.55),
-      borderRadius: BorderRadius.circular(20),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(20),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 17),
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Icon(icon, size: 28, color: scheme.primary),
-            const SizedBox(height: 10),
-            Text(title, textAlign: TextAlign.center,
-                style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14)),
-            const SizedBox(height: 5),
-            Text(subtitle, textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 10, color: scheme.onSurfaceVariant)),
-          ]),
-        ),
       ),
     );
   }
