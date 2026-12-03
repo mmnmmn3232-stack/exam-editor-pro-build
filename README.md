@@ -158,3 +158,63 @@ flutter analyze
 flutter test
 flutter run
 ```
+
+
+## Initial exam-ready release — 2026-12-03
+
+Work for the time-critical initial release is isolated on branch
+`release/initial-exam-ready-2026-12-03`. The `main` branch, the legacy/source repository, and the
+approved full-product roadmap are not modified by this release work.
+
+### Release objective
+
+Deliver a dependable, installable Android release for teachers' immediate exam
+workflows, then continue the complete Exam Editor Pro roadmap without deleting
+or downgrading approved capabilities.
+
+### Non-negotiable release requirements
+
+- Create, edit, save, reopen, and delete exam documents reliably.
+- Preserve the approved physical exam-sheet dimensions and background artwork;
+  device size and zoom must not alter printed page geometry.
+- Support the essential Arabic/RTL and English text workflow, question editing,
+  page handling, and image placement needed for real exam papers.
+- Produce and validate print-ready PDF output and verify it on an Android device.
+- Include a remotely controlled, centrally governed release policy from the
+  first distributed build. It must support a minimum supported version and a
+  forced-update state for the later final release.
+- Verify update metadata authenticity and downloaded package integrity; never
+  embed a private signing key or administrative secret in the application.
+- Preserve local exam documents across app updates. Test failed downloads,
+  interrupted installation, recovery, and the Android installation-confirmation
+  flow. The app must not claim it can silently install APK updates on ordinary
+  Android devices.
+- Keep this work on this branch until separately reviewed; do not merge into
+  `main` or the legacy repository as part of the one-week release.
+
+### Current verified baseline at branch creation
+
+The branch was created from `phase-2-engine-map`. Repository files show an
+existing Flutter application with SQLite document storage, a multi-page editor,
+a fixed exam-sheet artwork layer, image insertion, and a PDF export service.
+The repository README's prior status text is not sufficient proof of current
+behavior; every release capability must be confirmed by source inspection,
+automated tests, a successful Android build, and device/PDF checks.
+
+### Work status
+
+- [x] Create isolated release branch.
+- [x] Confirm existing app entry point, document model, database, editor, and
+      PDF export service are present.
+- [ ] Audit actual user flows and existing automated tests.
+- [ ] Establish a passing baseline CI run and Android APK artifact.
+- [ ] Close critical exam creation/edit/save/reopen/PDF/print gaps.
+- [ ] Implement and test the remote release-policy and forced-update path.
+- [ ] Verify the APK and PDF on a real Android device.
+- [ ] Publish the initial release only after the release gates pass.
+
+### Scope control
+
+This is a release track, not a replacement roadmap. All approved engines,
+shared systems, maturity levels, legacy parity requirements, and full-version
+decisions remain preserved for continued development after the initial release.
