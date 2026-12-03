@@ -81,8 +81,8 @@ class ExamGradeGridLayout {
     final grade = numericGradeFromLabel(rawGrade);
     if (grade == null) return '';
     if (isEnglish) return '$grade ${grade == 1 ? 'mark' : 'marks'}';
-    if (grade == 1) return 'درجة واحدة';
-    if (grade == 2) return 'درجتان';
+    if (grade == 1) return '1 درجة واحدة';
+    if (grade == 2) return '2 درجتان';
     return formatTotal(grade);
   }
 
