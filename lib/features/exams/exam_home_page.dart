@@ -34,78 +34,88 @@ class _ExamHomePageState extends State<ExamHomePage> {
     });
   }
 
+  static const Map<String, List<String>> _subjectsByGrade = {
+    'الأول الأساسي': ['القرآن الكريم', 'التربية الإسلامية', 'اللغة العربية (القراءة والكتابة)', 'الرياضيات', 'العلوم'],
+    'الثاني الأساسي': ['القرآن الكريم', 'التربية الإسلامية', 'اللغة العربية (القراءة والكتابة)', 'الرياضيات', 'العلوم'],
+    'الثالث الأساسي': ['القرآن الكريم', 'التربية الإسلامية', 'اللغة العربية (القراءة والكتابة)', 'الرياضيات', 'العلوم'],
+    'الرابع الأساسي': ['القرآن الكريم', 'التربية الإسلامية', 'اللغة العربية', 'الرياضيات', 'العلوم', 'التربية الاجتماعية'],
+    'الخامس الأساسي': ['القرآن الكريم', 'التربية الإسلامية', 'اللغة العربية', 'الرياضيات', 'العلوم', 'التاريخ', 'الجغرافيا', 'التربية الوطنية'],
+    'السادس الأساسي': ['القرآن الكريم', 'التربية الإسلامية', 'اللغة العربية', 'الرياضيات', 'العلوم', 'التاريخ', 'الجغرافيا', 'التربية الوطنية'],
+    'السابع الأساسي': ['القرآن الكريم', 'التربية الإسلامية', 'اللغة العربية', 'اللغة الإنجليزية', 'الرياضيات', 'العلوم', 'التاريخ', 'الجغرافيا', 'التربية الوطنية'],
+    'الثامن الأساسي': ['القرآن الكريم', 'التربية الإسلامية', 'اللغة العربية', 'اللغة الإنجليزية', 'الرياضيات', 'العلوم', 'التاريخ', 'الجغرافيا', 'التربية الوطنية'],
+    'التاسع الأساسي': ['القرآن الكريم', 'التربية الإسلامية', 'اللغة العربية', 'اللغة الإنجليزية', 'الرياضيات', 'العلوم', 'التاريخ', 'الجغرافيا', 'التربية الوطنية'],
+  };
+
   Future<void> _create() async {
-    final examLanguage = await showDialog<String>(
+    final language = await showDialog<String>(
       context: context,
-      barrierDismissible: true,
-      builder: (dialogContext) => Dialog(
-        backgroundColor: Colors.transparent,
-        insetPadding: const EdgeInsets.symmetric(horizontal: 24),
-        child: Container(
-          padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
-          decoration: BoxDecoration(
-            color: Theme.of(dialogContext).colorScheme.surface,
-            borderRadius: BorderRadius.circular(28),
-            boxShadow: const [BoxShadow(color: Color(0x26000000), blurRadius: 28, offset: Offset(0, 12))],
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 58, height: 58,
-                decoration: BoxDecoration(
-                  color: Theme.of(dialogContext).colorScheme.primaryContainer,
-                  borderRadius: BorderRadius.circular(19),
-                ),
-                child: Icon(Icons.translate_rounded, size: 30,
-                    color: Theme.of(dialogContext).colorScheme.primary),
-              ),
-              const SizedBox(height: 16),
-              const Text('اختر لغة الامتحان', textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
-              const SizedBox(height: 6),
-              Text('حدد لغة واتجاه مساحة الأسئلة', textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 12,
-                      color: Theme.of(dialogContext).colorScheme.onSurfaceVariant)),
-              const SizedBox(height: 22),
-              Row(
-                textDirection: TextDirection.rtl,
-                children: [
-                  Expanded(child: _ExamLanguageChoice(
-                    title: 'امتحان عربي', subtitle: 'من اليمين إلى اليسار',
-                    icon: Icons.format_textdirection_r_to_l_rounded,
-                    onTap: () => Navigator.pop(dialogContext, 'ar'),
-                  )),
-                  const SizedBox(width: 12),
-                  Expanded(child: _ExamLanguageChoice(
-                    title: 'English exam', subtitle: 'Left to right',
-                    icon: Icons.format_textdirection_l_to_r_rounded,
-                    onTap: () => Navigator.pop(dialogContext, 'en'),
-                  )),
-                ],
-              ),
-            ],
-          ),
-        ),
+      builder: (ctx) => AlertDialog(
+        title: const Text('اختر لغة الامتحان'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, 'ar'), child: const Text('امتحان عربي')),
+          TextButton(onPressed: () => Navigator.pop(ctx, 'en'), child: const Text('English exam')),
+        ],
       ),
     );
-    if (examLanguage == null || !mounted) return;
-    final now = DateTime.now();
+    if (language == null || !mounted) return;
+    final name = TextEditingController();
+    final year = TextEditingController(text: '2026/2027');
+    String? grade, subject, semester, error;
+    final details = await showDialog<Map<String, String>>(
+      context: context, barrierDismissible: false,
+      builder: (ctx) => StatefulBuilder(builder: (ctx, setDialog) => AlertDialog(
+        title: const Text('بيانات الامتحان الجديد'),
+        content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
+          DropdownButtonFormField<String>(
+            value: grade, isExpanded: true, decoration: const InputDecoration(labelText: 'الصف'),
+            items: _subjectsByGrade.keys.map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
+            onChanged: (v) => setDialog(() { grade = v; subject = null; error = null; }),
+          ),
+          const SizedBox(height: 10),
+          DropdownButtonFormField<String>(
+            value: subject, isExpanded: true, decoration: const InputDecoration(labelText: 'المادة'),
+            items: (grade == null ? const <String>[] : _subjectsByGrade[grade]!).map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
+            onChanged: grade == null ? null : (v) => setDialog(() { subject = v; error = null; }),
+          ),
+          const SizedBox(height: 10),
+          TextField(controller: name, decoration: const InputDecoration(labelText: 'اسم الامتحان / ملف PDF')),
+          const SizedBox(height: 10),
+          DropdownButtonFormField<String>(
+            value: semester, decoration: const InputDecoration(labelText: 'الفصل الدراسي'),
+            items: const [DropdownMenuItem(value: 'الأول', child: Text('الفصل الأول')), DropdownMenuItem(value: 'الثاني', child: Text('الفصل الثاني'))],
+            onChanged: (v) => setDialog(() { semester = v; error = null; }),
+          ),
+          const SizedBox(height: 10),
+          TextField(controller: year, decoration: const InputDecoration(labelText: 'العام الدراسي')),
+          if (error != null) Padding(padding: const EdgeInsets.only(top: 8), child: Text(error!, style: TextStyle(color: Theme.of(ctx).colorScheme.error))),
+        ])),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('إلغاء')),
+          FilledButton(onPressed: () async {
+            final examName = name.text.trim(), academicYear = year.text.trim();
+            if (grade == null || subject == null || examName.isEmpty || semester == null || academicYear.isEmpty) {
+              setDialog(() => error = 'أكمل جميع البيانات المطلوبة.'); return;
+            }
+            if (await ExamDatabase.instance.titleExists(examName)) {
+              if (ctx.mounted) setDialog(() => error = 'هذا الاسم مستخدم بالفعل. أدخل اسماً آخر.'); return;
+            }
+            if (ctx.mounted) Navigator.pop(ctx, {'title': examName, 'grade': grade!, 'subject': subject!, 'semester': semester!, 'year': academicYear});
+          }, child: const Text('إنشاء الامتحان')),
+        ],
+      )),
+    );
+    name.dispose(); year.dispose();
+    if (details == null || !mounted) return;
     final doc = ExamDocument(
-      id: const Uuid().v4(),
-      title: AppLocale.text('امتحان جديد', 'New exam'),
-      subject: AppLocale.text('المادة', 'Subject'),
-      createdAt: now,
-      examLanguage: examLanguage,
+      id: const Uuid().v4(), title: details['title']!, subject: details['subject']!,
+      grade: details['grade']!, createdAt: DateTime.now(), examLanguage: language,
+      sheetSettings: ExamSheetSettings(semester: details['semester']!, academicYear: details['year']!),
     );
     await ExamDatabase.instance.save(doc);
     if (!mounted) return;
-    await Navigator.of(context).push(MaterialPageRoute(
-      builder: (_) => ExamEditorPage(document: doc),
-    ));
+    await Navigator.of(context).push(MaterialPageRoute(builder: (_) => ExamEditorPage(document: doc)));
     await _reload();
   }
-
   Future<void> _uploadFile() async {
     final doc = ExamDocument(
       id: const Uuid().v4(),
