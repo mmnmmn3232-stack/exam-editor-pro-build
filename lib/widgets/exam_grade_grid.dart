@@ -145,29 +145,22 @@ class ExamGradeGridLayout {
     final isFinalMultiPage = totalPages > 1 && pageNumber == totalPages;
     final questionSlots = isFinalMultiPage ? 6 : 7;
     final pageGrades = <int>[];
-    final allNumericGrades = questionGradeLabels == null
-        ? questionGrades.whereType<int>().toList()
-        : questionGradeLabels
-            .map(numericGradeFromLabel)
-            .whereType<int>()
-            .toList();
+    // Arithmetic always uses integer values. Display labels are presentation-only.
+    final allNumericGrades = questionGrades.whereType<int>().toList();
 
     for (var slot = 0; slot < questionSlots; slot++) {
       final gradeIndex = firstGradeIndex + slot;
+      final grade = gradeIndex < questionGrades.length
+          ? questionGrades[gradeIndex]
+          : null;
       if (questionGradeLabels != null) {
         if (gradeIndex < questionGradeLabels.length) {
-          final label = questionGradeLabels[gradeIndex].trim();
-          values[10 + slot] = formatGradeLabel(label);
-          final numericGrade = numericGradeFromLabel(label);
-          if (numericGrade != null) pageGrades.add(numericGrade);
+          values[10 + slot] = formatGradeLabel(questionGradeLabels[gradeIndex]);
         }
-      } else if (gradeIndex < questionGrades.length) {
-        final grade = questionGrades[gradeIndex];
-        if (grade != null) {
-          values[10 + slot] = formatGradeLabel(grade.toString());
-          pageGrades.add(grade);
-        }
+      } else if (grade != null) {
+        values[10 + slot] = formatGradeLabel(grade.toString());
       }
+      if (grade != null) pageGrades.add(grade);
     }
 
     final hasPageGrade = pageGrades.isNotEmpty;
