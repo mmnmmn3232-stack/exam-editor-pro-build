@@ -526,7 +526,12 @@ class ExamQuestionsPage extends StatelessWidget {
     textDirection: TextDirection.rtl,
     child: Scaffold(
       appBar: AppBar(title: const Text('إدارة أسئلة الامتحان')),
-      floatingActionButton: FloatingActionButton.extended(onPressed: () { Navigator.pop(context); onAdd(); }, icon: const Icon(Icons.add), label: const Text('إضافة سؤال')),
+      floatingActionButtonLocation: FloatingActionButtonLocation.startFloat,
+      floatingActionButton: FloatingActionButton(
+        tooltip: 'إضافة سؤال',
+        onPressed: () { Navigator.pop(context); onAdd(); },
+        child: const Icon(Icons.add),
+      ),
       body: questions.isEmpty
         ? const Center(child: Text('لا توجد أسئلة حتى الآن'))
         : ListView.separated(
