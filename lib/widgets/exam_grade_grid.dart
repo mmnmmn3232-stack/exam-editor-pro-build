@@ -89,6 +89,11 @@ class ExamGradeGridLayout {
   static String normalizeGradeInput(String rawGrade) =>
       numericGradeFromLabel(rawGrade)?.toString() ?? '';
 
+  /// Accepts an empty editing value or a complete integer in Latin, Arabic,
+  /// or Persian digits. Invalid pasted values (including decimals) are rejected.
+  static bool isValidIntegerGradeInput(String value) =>
+      RegExp(r'^[0-9٠-٩۰-۹]*$').hasMatch(value);
+
   /// Extracts a leading integer for totals while retaining the original
   /// free-form label for display. Supports Arabic and Persian digits.
   static int? numericGradeFromLabel(String label) {
