@@ -15,7 +15,7 @@ void main() {
       final values = ExamGradeGridLayout.valuesForPage(
         1, totalPages: 1, questionGrades: [1, 2, 3, 4, 5, 6, 7],
       );
-      expect(values.skip(10).take(7), ['1 درجة واحدة', '2 درجتان', '3 درجات', '4 درجات', '5 درجات', '6 درجات', '7 درجات']);
+      expect(values.skip(10).take(7), ['درجة واحدة', 'درجتان', '3 درجات', '4 درجات', '5 درجات', '6 درجات', '7 درجات']);
       expect(values[17], '28 درجة');
       expect(values[16], '7 درجات');
       expect(labels[18], 'الدرجة المستحقة');
@@ -34,7 +34,7 @@ void main() {
       final values = ExamGradeGridLayout.valuesForPage(
         1, totalPages: 2, questionGrades: grades,
       );
-      expect(values.skip(10).take(7), ['1 درجة واحدة', '2 درجتان', '3 درجات', '4 درجات', '5 درجات', '6 درجات', '7 درجات']);
+      expect(values.skip(10).take(7), ['درجة واحدة', 'درجتان', '3 درجات', '4 درجات', '5 درجات', '6 درجات', '7 درجات']);
       expect(values[17], '28 درجة');
       expect(values[16], '7 درجات');
     });
@@ -127,8 +127,8 @@ void main() {
   });
 
   test('Arabic wording handles singular, dual and plural totals', () {
-    expect(ExamGradeGridLayout.formatTotal(1), '1 درجة واحدة');
-    expect(ExamGradeGridLayout.formatTotal(2), '2 درجتان');
+    expect(ExamGradeGridLayout.formatTotal(1), 'درجة واحدة');
+    expect(ExamGradeGridLayout.formatTotal(2), 'درجتان');
     expect(ExamGradeGridLayout.formatTotal(3), '3 درجات');
     expect(ExamGradeGridLayout.formatTotal(11), '11 درجة');
   });
@@ -155,7 +155,7 @@ void main() {
       '7 درجات',
       '',
       '',
-      '2 درجتان',
+      'درجتان',
       '',
     ]);
     expect(values[17], '14 درجة');
@@ -175,8 +175,8 @@ void main() {
     expect(ExamGradeGridLayout.isValidIntegerGradeInput('۲۰'), isTrue);
     expect(ExamGradeGridLayout.isValidIntegerGradeInput('1.5'), isFalse);
     expect(ExamGradeGridLayout.isValidIntegerGradeInput('درجة'), isFalse);
-    expect(ExamGradeGridLayout.formatGradeLabel('1'), '1 درجة واحدة');
-    expect(ExamGradeGridLayout.formatGradeLabel('2'), '2 درجتان');
+    expect(ExamGradeGridLayout.formatGradeLabel('1'), 'درجة واحدة');
+    expect(ExamGradeGridLayout.formatGradeLabel('2'), 'درجتان');
     expect(ExamGradeGridLayout.formatGradeLabel('5'), '5 درجات');
     expect(ExamGradeGridLayout.formatTotal(11), '11 درجة');
   });
@@ -189,7 +189,7 @@ void main() {
       questionGradeLabels: const ['1', '2', '5', '3'],
     );
     expect(values.skip(10).take(4), [
-      '1 درجة واحدة', '2 درجتان', '5 درجات', '3 درجات',
+      'درجة واحدة', 'درجتان', '5 درجات', '3 درجات',
     ]);
     expect(values[17], '11 درجة');
   });
