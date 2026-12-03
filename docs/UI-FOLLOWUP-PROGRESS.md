@@ -122,3 +122,13 @@ The workflow file `.github/workflows/flutter-ci.yml` confirms that feature branc
 - [ ] Run Flutter analysis, tests, and APK build against the updated branch head.
 - [ ] User verifies the dialog order/alignment and notice placement/width on the phone.
 - [ ] Do not merge before CI passes and user approval.
+
+## CI run 1310 — analyzer failure and correction (2026-12-04)
+- Run: `47227928421`, branch `fix/question-editor-layout-and-home-actions`, tested commit `ca5db2ea482832d34b473228153cd904cce3ce4d`.
+- The Analyze step failed before tests/build. The sole reported issue was an informational deprecation promoted to failure: importing `package:flutter/material.dart` directly is deprecated in this project; use `package:material_ui/material_ui.dart`.
+- Correction: changed the prefixed import in `lib/widgets/exam_paper_template.dart` from Flutter Material to the project's `material_ui` package. Kept the explicit `flutter.Image.asset/file` references through the alias so the widget test can identify the package's exported Image widget without a deprecated import.
+- Correction commit: `263e3e1c4dedf945631cbad2eccb8b15814a64be`.
+- Run 1310 produced no APK: Analyze failed; Test and Build APK were skipped; no artifacts were uploaded.
+- [ ] Run full CI against the correction commit and verify Analyze, tests, APK build, and artifact upload.
+- [ ] User installs and verifies the APK on the phone.
+- [ ] Do not merge before successful CI and user's phone verification.
