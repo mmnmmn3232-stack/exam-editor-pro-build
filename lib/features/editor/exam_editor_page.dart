@@ -1032,61 +1032,151 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     child: Scaffold(
       backgroundColor: const Color(0xFFF0F1F3),
       appBar: AppBar(
-        backgroundColor: Colors.white, foregroundColor: Colors.black87, elevation: 1,
-        title: Text(_title.text.isEmpty ? AppLocale.text('امتحان', 'Exam') : _title.text,
-          style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 17)),
+        systemOverlayStyle: const SystemUiOverlayStyle(
+          statusBarColor: Color(0xFF252A31),
+          statusBarIconBrightness: Brightness.light,
+          statusBarBrightness: Brightness.dark,
+          systemNavigationBarColor: Color(0xFF30363E),
+          systemNavigationBarIconBrightness: Brightness.light,
+        ),
+        automaticallyImplyLeading: false,
+        centerTitle: true,
+        toolbarHeight: 64,
+        backgroundColor: const Color(0xFF30363E),
+        foregroundColor: Colors.white,
+        elevation: 3,
+        shadowColor: const Color(0x44000000),
+        shape: const Border(
+          bottom: BorderSide(color: Color(0xFF46515D), width: 1),
+        ),
+        leading: IconButton(
+          tooltip: AppLocale.text('رجوع', 'Back'),
+          onPressed: () => Navigator.of(context).maybePop(),
+          icon: Icon(AppLocale.languageCode.value == 'en'
+              ? Icons.arrow_back_rounded
+              : Icons.arrow_forward_rounded),
+        ),
+        title: Text(
+          _title.text.isEmpty ? AppLocale.text('امتحان', 'Exam') : _title.text,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          textAlign: TextAlign.center,
+          style: const TextStyle(
+            color: Colors.white,
+            fontWeight: FontWeight.w800,
+            fontSize: 19,
+            letterSpacing: 0.2,
+          ),
+        ),
         actions: [
           PopupMenuButton<String>(
-            tooltip: 'تصدير أو طباعة',
+            tooltip: AppLocale.text('إدارة الأوراق', 'Manage pages'),
+            icon: const Icon(Icons.more_vert_rounded, size: 27),
+            onSelected: (action) {
+              if (action == 'add') _addPage();
+              if (action == 'delete') _deleteCurrentPage();
+            },
+            itemBuilder: (_) => [
+              PopupMenuItem(
+                value: 'add',
+                enabled: _pages.length < 3,
+                child: Text(AppLocale.text('إضافة ورقة', 'Add page')),
+              ),
+              PopupMenuItem(
+                value: 'delete',
+                child: Text(AppLocale.text('حذف الورقة', 'Delete page')),
+              ),
+            ],
+          ),
+          PopupMenuButton<String>(
+            tooltip: AppLocale.text('تصدير أو طباعة', 'Export or print'),
             icon: const Icon(Icons.ios_share_outlined),
             onSelected: (action) {
               if (action == 'pdf') _exportPdf();
               if (action == 'print') _exportPdf(printAfter: true);
             },
-            itemBuilder: (_) => const [
+            itemBuilder: (_) => [
               PopupMenuItem(value: 'pdf', child: ListTile(
-                leading: Icon(Icons.picture_as_pdf, color: Colors.red),
-                title: Text('تصدير PDF'), contentPadding: EdgeInsets.zero)),
+                leading: const Icon(Icons.picture_as_pdf_outlined),
+                title: Text(AppLocale.text('تصدير PDF', 'Export PDF')),
+                contentPadding: EdgeInsets.zero,
+              )),
               PopupMenuItem(value: 'print', child: ListTile(
-                leading: Icon(Icons.print_outlined),
-                title: Text('طباعة'), contentPadding: EdgeInsets.zero)),
+                leading: const Icon(Icons.print_outlined),
+                title: Text(AppLocale.text('طباعة', 'Print')),
+                contentPadding: EdgeInsets.zero,
+              )),
             ],
           ),
-          IconButton(tooltip: AppLocale.text('حفظ', 'Save'),
-            onPressed: _saving ? null : () => _save(), icon: const Icon(Icons.save_outlined)),
+          IconButton(
+            tooltip: AppLocale.text('حفظ', 'Save'),
+            onPressed: _saving ? null : () => _save(),
+            icon: const Icon(Icons.save_outlined),
+          ),
         ],
       ),
       body: Column(children: [
-        Container(color: Colors.white, child: Row(children: [
-          const Spacer(),
-          IconButton(onPressed: _deleteCurrentPage, tooltip: 'حذف الصفحة الحالية',
-            icon: const Icon(Icons.delete_outline, color: Colors.red)),
-          IconButton(
-            onPressed: _pages.length >= 3 ? null : _addPage,
-            tooltip: _pages.length >= 3 ? 'وصلت إلى الحد الأقصى: ثلاث صفحات' : 'إضافة صفحة',
-            icon: const Icon(Icons.note_add_outlined),
+        if (_dirty)
+          Container(
+            alignment: AlignmentDirectional.centerEnd,
+            padding: const EdgeInsetsDirectional.only(end: 14, top: 3, bottom: 3),
+            color: const Color(0xFFF0F1F3),
+            child: const Text(
+              'غير محفوظ',
+              style: TextStyle(color: Color(0xFF8A6D3B), fontSize: 11),
+            ),
           ),
-          if (_dirty) const Padding(padding: EdgeInsets.symmetric(horizontal: 8),
-            child: Text('غير محفوظ', style: TextStyle(color: Colors.deepOrange, fontSize: 11))),
-        ])),
-        Container(height: 38, color: const Color(0xFFE00000), child: Row(children: [
-          for (var index = 0; index < _pages.length; index++)
-            Expanded(child: InkWell(
-              onTap: () => _selectPage(index),
-              child: Container(
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  border: Border(bottom: BorderSide(
-                    color: _pageIndex == index ? Colors.white : Colors.transparent,
-                    width: 3,
-                  )),
+        Container(
+          height: 46,
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+          decoration: const BoxDecoration(
+            color: Color(0xFFDCE5EC),
+            border: Border(
+              bottom: BorderSide(color: Color(0xFFC6D2DC), width: 1),
+            ),
+          ),
+          child: Row(children: [
+            for (var index = 0; index < _pages.length; index++)
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 3),
+                  child: Material(
+                    color: Colors.transparent,
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(9),
+                      onTap: () => _selectPage(index),
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 180),
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: _pageIndex == index
+                              ? const Color(0xFF607D8B)
+                              : Colors.transparent,
+                          borderRadius: BorderRadius.circular(9),
+                          border: Border.all(
+                            color: _pageIndex == index
+                                ? const Color(0xFF607D8B)
+                                : Colors.transparent,
+                          ),
+                        ),
+                        child: Text(
+                          AppLocale.text('الورقة ${index + 1}', 'Page ${index + 1}'),
+                          style: TextStyle(
+                            color: _pageIndex == index
+                                ? Colors.white
+                                : const Color(0xFF455A64),
+                            fontWeight: _pageIndex == index
+                                ? FontWeight.w700
+                                : FontWeight.w500,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
                 ),
-                child: Text('الورقة ${index + 1}',
-                  style: TextStyle(color: Colors.white,
-                    fontWeight: _pageIndex == index ? FontWeight.bold : FontWeight.normal)),
               ),
-            )),
-        ])),
+          ]),
+        ),
         Expanded(child: LayoutBuilder(builder: (context, constraints) {
           final scale = ((constraints.maxWidth - 24) / 595).clamp(0.45, 1.0);
           return SingleChildScrollView(padding: const EdgeInsets.all(12),
