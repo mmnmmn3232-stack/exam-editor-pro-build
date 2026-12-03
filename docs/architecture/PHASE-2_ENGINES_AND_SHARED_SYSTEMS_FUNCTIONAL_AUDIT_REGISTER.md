@@ -10900,3 +10900,41 @@ The project-owner-approved audit plan is maintained as a linked, independently v
 - Current plan status: **R0–R7 COMPLETE; THREE-LEVEL / CROSS-BOUNDARY AUDIT CLOSED — PASS WITH NAMED OWNER DECISIONS, INTERFACE CARRY-FORWARDS AND L3 PROOF GATES**. The project owner approved Persistence ownership of the outer Backup/Restore container format/version and technical package assembly, Command & History ownership of workflow coordination, and Document Core ownership of reconstructed-candidate admission; E6 retains asset-domain manifest/metadata/bytes and lifecycle. OWN-BR-01 is resolved. R4A found no confirmed cycle in the approved conceptual dependency graph; apparent return edges are outcome/reconciliation or explicit new-candidate admission paths, not authority loops. R4B reviewed CORE-E1…E7, CH-E1…E7, PERS-E6, PF-E1…E7 and OUT-E1…E7; R4C reconciled historical edge wording against the controlling dependency map. R5A–R5D consolidated system/engine gaps, confirmed no ownerless critical dependency or omitted owner domain, preserved the separate level taxonomies and phase mapping, found no confirmed level misplacement, and classified L3 proof obligations, severity and prerequisite/later gates without promoting specification/audit closure to technical acceptance. R6A–R6C completed the owner-local parallel lanes, prerequisite order, level-transition gates and authority-collision checks. R7A indexed all eight required outputs and assigned 36 stable allocation IDs across the twelve owner domains. R7B verified all seven audit success conditions and closed the documentation-only audit with named Project Owner decisions, interface obligations and L3 proof gates. No technical closure or implementation authorization is implied. The E5/E7 misattribution in §15.8 remains corrected against approved ownership records (commit `3602d0a`). No contract, schema, interface freeze or implementation was made.
 - Update control: the linked plan is updated at the end of every audit round. This parent register retains the controlling link and high-level status; do not infer technical closure, production acceptance, or implementation authorization from audit progress.
 - Authorization boundary: documentation-only audit and planning. The prohibitions in the linked plan and the project's governing decisions remain in force.
+
+
+---
+
+# 57. Round 49 — E1–E7 branch-evidence reconciliation (2026-12-03)
+
+**Disposition: COMPLETE — evidence reconciliation only.** Detailed record: [ROUND-49_ENGINE_BRANCH_EVIDENCE_RECONCILIATION.md](audits/ROUND-49_ENGINE_BRANCH_EVIDENCE_RECONCILIATION.md).
+
+## 57.1 Status authority and terminology
+
+- Current engine specification / functional-audit status remains controlled by §54 and the owner-declared E7 closure in §55: E1–E4 READY; E5–E7 CLOSED.
+- The per-engine four-axis evidence snapshots in §§19–25 are a separate record of production source, authored tests, exact CI execution and user-facing acceptance. Their evidence gaps are not erased by the specification status in §54 or the owner declaration in §55.
+- The three-level/cross-boundary audit plan is COMPLETE at R7B. Round 49 does not reopen it.
+- No technical implementation or production acceptance is inferred.
+
+## 57.2 New branch-evidence reconciliation
+
+| Engine / boundary | New evidence pins | Reconciliation |
+|---|---|---|
+| E1 — Page & Canvas | SRC-NEW-131…136, SRC-NEW-151; existing SRC-NEW-111…118 | Branch-local viewport controller, page-coordinate mapping and tests; Run #34 passed on its exact E1 branch commit. Not merged/current-branch integration or physical-device acceptance. |
+| E2 — Text | SRC-NEW-146…150, SRC-NEW-154/155; existing SRC-OLD-070…072 | Diagnostic/corpus/parity tests and a separate v1.2 draft. Run #5 passed on its branch; parity Run #6 failed at Test. The contract remains unapproved and no technology is selected. |
+| E3 — Mathematics & Matrix | No new engine-specific source pin in Round 48 | Existing E3 specification and four-axis evidence remain controlling; no status change. |
+| E4 — Geometry | No new engine-specific source pin in Round 48 | Existing E4 specification and four-axis evidence remain controlling; no status change. |
+| E5 — Chemistry | No new engine-specific source pin in Round 48 | Existing E5 closure and isolated PoC evidence remain controlling; production integration and acceptance remain open. |
+| E6 — Assets | No new E6 AssetId/lifecycle implementation pin; SQLite diagnostic SRC-NEW-139/145 are not E6 proof | Existing E6 contract/closure remain controlling; production asset registry/lifecycle and acceptance remain open. |
+| E7 — Exam & Question / Page Flow boundary | SRC-NEW-130, SRC-NEW-137…144, SRC-NEW-153 | Grade investigation narrows a fallback-branch omission but does not prove normal-path loss. Page Flow remains shared-system ownership. PR #2 exact-head CI passed but PR remains OPEN/DRAFT/UNMERGED; no handset/PDF/print acceptance. |
+
+## 57.3 Cross-boundary and non-promotion rules
+
+- E1 owns page/viewport transforms; E7 owns question semantics, marks and numbering; Page Flow owns whole-question placement/reflow.
+- E2 owns text shaping/layout semantics; E1 owns page placement; PDF & Print owns output assembly/fidelity.
+- The transient E1 camera state is not canonical document state. Branch-local coordinate code does not prove current Document Core ingress/commit lifecycle.
+- Branch CI, PoC tests and APK artifacts remain pinned to their exact branches/commits. They are not promoted to current-branch or physical acceptance.
+- PR #2 and PR #22 remain OPEN/DRAFT/UNMERGED. No merge is inferred.
+
+## 57.4 Final disposition
+
+No specification status changed. No requirement or engine was added. The Round 49 report is the controlling evidence-reconciliation record; implementation and user-facing acceptance gates remain open as described in §54, §§19–25 and the shared-system register §56.

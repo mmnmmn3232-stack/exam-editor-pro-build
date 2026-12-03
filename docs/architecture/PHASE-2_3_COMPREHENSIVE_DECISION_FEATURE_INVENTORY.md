@@ -3889,4 +3889,25 @@ The following source records were added or refreshed in this batch:
 - No test command was executed by Round 48. No manual CI dispatch occurred; GitHub's automatic push workflows ran #1278/#1279 and failed at Analyze before Test/Build.
 - The final multi-file documentation reconciliation uses `[skip ci]` to avoid a third redundant root-level analysis run on documentation-only edits. This does not change the current failed CI status or claim a passing check.
 - No merge, implementation authorization, L1/L2/L3 allocation, Phase 2 closure, Phase 3 opening, or Phase 2.5 revival occurred.
-- Next: Round 49 E1–E7 functional audit closure pass, using these new source pins and preserving the distinction between accepted contracts, branch-local code, authored tests, exact-head CI and physical acceptance.
+- Next: Round 50 — Source of Truth → Document Core authority and data-lineage distinction. Round 49 reconciled newly pinned branch evidence across E1–E7 without changing specification status or claiming implementation/acceptance closure.
+
+
+## 13.65 R0/R1/R2 — E1–E7 branch-evidence reconciliation; batch 49 (2026-12-03)
+
+Detailed audit: [ROUND-49_ENGINE_BRANCH_EVIDENCE_RECONCILIATION.md](audits/ROUND-49_ENGINE_BRANCH_EVIDENCE_RECONCILIATION.md).
+
+- Round 49 reconciles the branch-only evidence registered in SRC-NEW-126…163 against each engine's current audit disposition.
+- No new requirement was created. No engine specification or approved level boundary was reopened.
+- Current specification / functional-audit status remains E1–E4 READY and E5–E7 CLOSED, controlled by the consolidated engine register §§54–55.
+- The four-axis implementation-evidence snapshots in §§19–25 remain a separate evidence track; Round 49 does not promote branch-local code, authored tests, exact-branch CI, or APK artifacts into current-branch production/device/PDF/print acceptance.
+- E1 evidence: SRC-NEW-131…136 and SRC-NEW-151. E2 evidence: SRC-NEW-146…150 and SRC-NEW-154/155. E7/Page Flow/grade evidence: SRC-NEW-130 and SRC-NEW-137…144, with exact PR #2 CI in SRC-NEW-153. E3/E4/E5 received no new engine-specific source pin in the Round 48 census. E6's SQLite diagnostic sources are not treated as proof of the E6 AssetId lifecycle.
+- New source record:
+
+| Source ID | Repository / ref | File | Blob SHA | Authority / evidence status |
+|---|---|---|---|---|
+| SRC-NEW-164 | Build / phase-2-engine-map | `docs/architecture/audits/ROUND-49_ENGINE_BRANCH_EVIDENCE_RECONCILIATION.md` | `47fca87c68573c8fbf9558aa5cd7046c3e9a5b33` | Per-engine reconciliation of Round 48 branch-only evidence against the current seven-engine specification and four-axis evidence records; documentation-only, no implementation or acceptance promotion |
+
+- INV remains **318** (165 INV-OLD; 153 INV-NEW). SRC becomes **250** (94 SRC-OLD; 156 SRC-NEW). All source references must resolve after this addition.
+- No code, test, workflow, schema, API, migration, database, dependency, or legacy-repository file was changed. No tests/CI/builds were run manually. No L1/L2/L3 reallocation or phase transition occurred.
+- Progress remains **R0 91% | R1 99% | R2 99% | Overall 85% — IN PROGRESS**.
+- Next bounded action: Round 50 — Source of Truth → Document Core authority and data-lineage distinction.
