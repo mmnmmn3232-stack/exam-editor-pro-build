@@ -1,6 +1,7 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart' as material;
 import 'package:professional_exam_editor/features/editor/exam_editor_page.dart';
 import 'package:professional_exam_editor/models/exam_document.dart';
 import 'package:professional_exam_editor/widgets/exam_paper_template.dart';
@@ -28,7 +29,7 @@ void main() {
     expect(find.byType(CustomPaint), findsWidgets);
     expect(
       find.byWidgetPredicate((widget) =>
-        widget is Image &&
+        widget is material.Image &&
         widget.image is AssetImage &&
         (widget.image as AssetImage).assetName ==
             'assets/images/official_exam_template_v2.png'),
@@ -38,7 +39,7 @@ void main() {
     // The bundled school logo is the default header logo unless the user
     // chooses a replacement image from the gallery.
     expect(find.byWidgetPredicate((widget) =>
-      widget is Image && widget.image is AssetImage &&
+      widget is material.Image && widget.image is AssetImage &&
       (widget.image as AssetImage).assetName == 'assets/images/school_logoV2.jpg'), findsOneWidget);
   });
   testWidgets('exam template applies every editable heading field', (tester) async {
