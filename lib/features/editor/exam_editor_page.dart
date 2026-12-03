@@ -402,7 +402,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
       if (exportTitle.isEmpty || RegExp(r'[\\/:*?"<>|]').hasMatch(exportTitle)) {
         throw StateError('اسم المستند غير صالح لاسم ملف PDF. عدّل الاسم أولاً.');
       }
-      final file = File(p.join(folder.path, '${exportTitle}.pdf'));
+      final file = File(p.join(folder.path, '$exportTitle.pdf'));
       await file.writeAsBytes(bytes, flush: true);
       if (!mounted) return;
       if (printAfter) {
