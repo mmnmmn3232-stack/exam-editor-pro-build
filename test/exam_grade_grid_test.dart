@@ -169,6 +169,12 @@ void main() {
     expect(ExamGradeGridLayout.normalizeGradeInput('5 درجات'), '5');
     expect(ExamGradeGridLayout.normalizeGradeInput('درجتان'), '2');
     expect(ExamGradeGridLayout.normalizeGradeInput('نصف درجة'), '');
+    expect(ExamGradeGridLayout.isValidIntegerGradeInput(''), isTrue);
+    expect(ExamGradeGridLayout.isValidIntegerGradeInput('20'), isTrue);
+    expect(ExamGradeGridLayout.isValidIntegerGradeInput('٢٠'), isTrue);
+    expect(ExamGradeGridLayout.isValidIntegerGradeInput('۲۰'), isTrue);
+    expect(ExamGradeGridLayout.isValidIntegerGradeInput('1.5'), isFalse);
+    expect(ExamGradeGridLayout.isValidIntegerGradeInput('درجة'), isFalse);
     expect(ExamGradeGridLayout.formatGradeLabel('1'), '1 درجة واحدة');
     expect(ExamGradeGridLayout.formatGradeLabel('2'), '2 درجتان');
     expect(ExamGradeGridLayout.formatGradeLabel('5'), '5 درجات');
