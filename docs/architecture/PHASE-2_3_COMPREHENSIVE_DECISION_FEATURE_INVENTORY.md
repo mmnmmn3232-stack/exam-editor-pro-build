@@ -4067,3 +4067,23 @@ Detailed audit: [ROUND-53_BUILD_BRANCH_DELTA_RECONCILIATION.md](audits/ROUND-53_
 | Source ID | Repository / ref | File | Blob SHA | Authority / evidence status |
 |---|---|---|---|---|
 | SRC-NEW-196 | Build / phase-2-engine-map | `docs/architecture/audits/ROUND-53_BUILD_BRANCH_DELTA_RECONCILIATION.md` | `aaf6db4e90d4f95fcbc65a51266b72d2c0d070e6` | 39-ref build-branch delta reconciliation; semantic conclusions explicitly bounded to inspected source files and existing pinned evidence; documentation-only, no implementation/acceptance promotion |
+
+
+## 13.70 R0–R9 — legacy branch and cross-repository identity reconciliation; batch 54 (2026-12-03)
+
+Detailed audit: [ROUND-54_LEGACY_BRANCH_AND_CROSS_REPO_IDENTITY_RECONCILIATION.md](audits/ROUND-54_LEGACY_BRANCH_AND_CROSS_REPO_IDENTITY_RECONCILIATION.md).
+
+- Round 54 enumerated 35 refs in the legacy repository and compared the 34 non-base refs against `phase-2-engine-map`: 32 are diverged and two (`feature/question-formatting-controls`, `fix/arabic-template-overflow`) are behind with no ahead-only delta.
+- Five exact cross-repository blob checks succeeded: legacy importer SRC-OLD-075; vector PDF exporter SRC-OLD-079; exact-template variant SRC-OLD-087; header-alignment variant SRC-OLD-083; and legacy feature-parity audit SRC-OLD-067. Each fetched Legacy blob SHA exactly matches its existing inventory pin and the corresponding Build source inspected in Round 53.
+- These matches establish source identity only. They do not establish merge, PR acceptance, passing CI, current-branch integration, device/PDF/print acceptance or owner approval.
+- Existing canonical records remain controlling: INV-OLD-131/132 for partial legacy migration; INV-OLD-166 and INV-NEW-142 for vector-PDF PoC versus PDF-import/output boundaries; INV-OLD-167 and INV-NEW-147/148 for competing template variants and protected-template provenance.
+- No new canonical INV item or duplicate legacy source pin was needed. One new source record pins this Round 54 report: SRC-NEW-197.
+- INV register remains **322** unique records (165 INV-OLD; 157 INV-NEW). SRC register becomes **293** unique identifiers (104 SRC-OLD; 189 SRC-NEW). Progress remains **R0 91% | R1 99% | R2 99% | Overall 85% — IN PROGRESS**; percentages are not recalculated and no R0–R9 closure is claimed.
+- No application code, tests, workflows, dependencies, assets, database, schema, API, migration, merge or CI dispatch was changed or executed. No L1/L2/L3 allocation, phase transition, Document Core closure, Command & History unhold or G3 closure occurred.
+- **Next bounded action: Round 55 — reconcile remaining cross-repository branch-specific source deltas not covered by the existing exact pins, then refresh the R0–R9 evidence map without changing approved scope.**
+
+### Round 54 — new source pin (2026-12-03)
+
+| Source ID | Repository / ref | File | Blob SHA | Authority / evidence status |
+|---|---|---|---|---|
+| SRC-NEW-197 | Build / phase-2-engine-map | `docs/architecture/audits/ROUND-54_LEGACY_BRANCH_AND_CROSS_REPO_IDENTITY_RECONCILIATION.md` | `71beacb5f17bb6642beb1b1ba22d8a4dd7a633bc` | Legacy branch census and five exact cross-repository blob checks; documentation-only, no implementation/acceptance promotion |
