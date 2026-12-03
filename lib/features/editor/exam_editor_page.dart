@@ -1343,7 +1343,7 @@ class _QuestionEditorPageState extends State<_QuestionEditorPage> {
           child: Directionality(
             textDirection: TextDirection.rtl,
             child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 Expanded(
                   child: Container(
