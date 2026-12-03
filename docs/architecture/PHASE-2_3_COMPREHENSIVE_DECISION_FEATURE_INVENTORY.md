@@ -4046,3 +4046,24 @@ Detailed audit: [ROUND-52_TEXT_BRANCH_EVIDENCE_RECONCILIATION.md](audits/ROUND-5
 | SRC-OLD-104 | Legacy / PR #23 | Closed draft PR; superseded by PR #24 | Head branch `phase-2/native-flutter-test-starter` | No merge; retained for PR lineage only |
 | SRC-NEW-195 | Build / phase-2/production-bidi-wrap-reproduction | `test/engine_poc/production_bidi_wrap_reproduction_test.dart` | `b2abcd0dbf6f7412619b00ceb7b7ee6e7e09ee6d` | Diagnostic-only fixture test; same blob as Legacy SRC-OLD-102 |
 
+
+
+## 13.69 R0–R9 — build branch delta reconciliation; batch 53 (2026-12-03)
+
+Detailed audit: [ROUND-53_BUILD_BRANCH_DELTA_RECONCILIATION.md](audits/ROUND-53_BUILD_BRANCH_DELTA_RECONCILIATION.md).
+
+- Round 53 compared 39 historical/build branch refs against the current `phase-2-engine-map` base: 37 refs are diverged and two (`feature/question-formatting-controls`, `fix/arabic-template-overflow`) are behind with no ahead-only delta. This is a branch-ref census and path-delta comparison, not a claim that every commit/file in every branch received full semantic review.
+- The selected semantic reinspection confirms the existing legacy-import source (SRC-OLD-075) is a partial branch-only importer: one SQLite DB plus `saveX.xml`, optional `save.xml`, selected document/question fields, and explicit exclusion of legacy headers, logos, font paths, passwords and Tarwesah fields. Reconcile to INV-OLD-131/132; do not call it complete migration or production parity.
+- The two already-pinned template variants SRC-OLD-087 (`feature/exact-official-exam-template`) and SRC-OLD-083 (`work/header-reference-alignment`) use materially different logo placement/size and header geometry. Both remain unmerged historical alternatives. Reconcile to INV-OLD-167 and protected-template controls INV-NEW-147/148; neither variant changes the approved template.
+- PDF responsibility draft SRC-NEW-110 and vector exporter PoC SRC-OLD-079 retain the distinction between PDF import/page interpretation and shared PDF & Print output. The draft is unapproved; the exporter is candidate-only. Reconcile to INV-NEW-142 and INV-OLD-166; no eighth engine, renderer selection, import contract or production acceptance is created.
+- E1 Workspace contract SRC-NEW-112 remains owner-approved design only. It separates canonical page, viewport and pointer spaces; keeps question ownership immutable; distinguishes imageElementId from E6 AssetId; and constrains image import/edit and question reorder. Reconcile to INV-NEW-060/077/153; full production workspace/image lifecycle remains in its approved later phase.
+- Existing source pins were reused; no duplicate feature IDs or branch-file source records were needed. **New canonical INV records: 0. New branch source records: 0.** One new source record pins this Round 53 audit report: SRC-NEW-196.
+- INV register remains **322** unique records (165 INV-OLD; 157 INV-NEW). SRC register becomes **292** unique identifiers (104 SRC-OLD; 188 SRC-NEW). Progress remains **R0 91% | R1 99% | R2 99% | Overall 85% — IN PROGRESS**; this bounded tranche does not justify recomputing the overall percentages or claiming R0–R9 closure.
+- No application code, tests, workflows, dependencies, assets, database, schema, API, migration, merge or CI dispatch was changed or executed. No L1/L2/L3 allocation, phase transition, Document Core closure, Command & History unhold or G3 closure occurred.
+- **Next bounded action: Round 54 — continue remaining unreviewed branch/commit semantic reconciliation and cross-repository identity checks.** Keep the scope on feature and decision inventory; do not switch to implementation, test execution, Core redesign or level allocation without explicit owner authorization.
+
+### Round 53 — new source pin (2026-12-03)
+
+| Source ID | Repository / ref | File | Blob SHA | Authority / evidence status |
+|---|---|---|---|---|
+| SRC-NEW-196 | Build / phase-2-engine-map | `docs/architecture/audits/ROUND-53_BUILD_BRANCH_DELTA_RECONCILIATION.md` | `aaf6db4e90d4f95fcbc65a51266b72d2c0d070e6` | 39-ref build-branch delta reconciliation; semantic conclusions explicitly bounded to inspected source files and existing pinned evidence; documentation-only, no implementation/acceptance promotion |
