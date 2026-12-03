@@ -1281,10 +1281,50 @@ class _QuestionEditorPageState extends State<_QuestionEditorPage> {
   }
   @override
   void dispose() { _controller.dispose(); _leftSideController.dispose(); super.dispose(); }
-  void _save() {
+  Future<void> _confirmSave() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('تأكيد الحفظ'),
+        content: const Text('هل تريد حفظ التعديلات على السؤال؟'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('رجوع'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('حفظ'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
     Navigator.of(context).pop(_QuestionEditResult(
       _controller.text, _fontSize, _isBold, _isItalic, _alignment,
       ExamGradeGridLayout.normalizeGradeInput(_leftSideController.text)));
+  }
+
+  Future<void> _confirmCancel() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('تأكيد الإلغاء'),
+        content: const Text('هل تريد إلغاء التعديلات والعودة دون حفظ؟'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('متابعة التحرير'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: Colors.red),
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('إلغاء التعديلات'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed == true && mounted) Navigator.of(context).pop();
   }
 
   Future<void> _insertMathSymbol() async {
@@ -1329,11 +1369,15 @@ class _QuestionEditorPageState extends State<_QuestionEditorPage> {
       appBar: AppBar(
         title: Text(widget.title, style: const TextStyle(fontWeight: FontWeight.w700)),
         actions: [
-          IconButton(tooltip: 'إلغاء', onPressed: () => Navigator.of(context).pop(),
-            icon: const Icon(Icons.close)),
-          Padding(
-            padding: const EdgeInsetsDirectional.only(end: 10),
-            child: FilledButton.icon(onPressed: _save, icon: const Icon(Icons.check), label: const Text('حفظ')),
+          IconButton(
+            tooltip: 'حفظ',
+            onPressed: _confirmSave,
+            icon: const Icon(Icons.check),
+          ),
+          IconButton(
+            tooltip: 'إلغاء',
+            onPressed: _confirmCancel,
+            icon: const Icon(Icons.close),
           ),
         ],
       ),
@@ -1341,7 +1385,7 @@ class _QuestionEditorPageState extends State<_QuestionEditorPage> {
         Padding(
           padding: const EdgeInsets.fromLTRB(14, 8, 14, 8),
           child: Directionality(
-            textDirection: TextDirection.rtl,
+            textDirection: widget.isEnglish ? TextDirection.ltr : TextDirection.rtl,
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
@@ -1394,7 +1438,9 @@ class _QuestionEditorPageState extends State<_QuestionEditorPage> {
                       isDense: true,
                       filled: true,
                       fillColor: Colors.white,
-                      border: const OutlineInputBorder(),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(16),
+                      ),
                     ),
                   ),
                 ),
@@ -1448,10 +1494,6 @@ class _QuestionEditorPageState extends State<_QuestionEditorPage> {
               border: InputBorder.none, contentPadding: EdgeInsets.zero),
           ),
         )),
-        Padding(padding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
-          child: SizedBox(width: double.infinity,
-            child: FilledButton.icon(onPressed: _save, icon: const Icon(Icons.save_outlined),
-              label: const Text('حفظ السؤال')))),
       ])),
     ),
   );
