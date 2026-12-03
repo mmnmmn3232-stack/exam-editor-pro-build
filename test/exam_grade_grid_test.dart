@@ -133,7 +133,7 @@ void main() {
     expect(ExamGradeGridLayout.formatTotal(11), '11 درجة');
   });
 
-  test('score-grid values mirror capsule labels and sum numeric prefixes only', () {
+  test('score-grid labels are presentation-only while totals use numeric grades', () {
     final values = ExamGradeGridLayout.valuesForPage(
       1,
       totalPages: 1,
