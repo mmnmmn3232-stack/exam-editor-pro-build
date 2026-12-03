@@ -3988,3 +3988,20 @@ Detailed audit: [ROUND-50_APP_AND_POC_SOURCE_OMISSION_RECONCILIATION.md](audits/
 - No architecture decision, renderer selection, backup contract, feature approval, L1/L2/L3 allocation or phase transition was created.
 - The inventory remains OPEN. Round 50 closes only the application/PoC/test source-omission tranche described here.
 - Next bounded action: **Round 51 — continue the feature/decision inventory by semantically reviewing remaining unpinned feature-bearing branch and commit deltas.** Do not switch back to the Source of Truth → Document Core investigation unless the project owner explicitly reopens that scope.
+
+
+## 13.67 R0/R1/R2 — feature-bearing branch delta semantic review; batch 51 (2026-12-03)
+
+Detailed audit: [ROUND-51_BRANCH_DELTA_SEMANTIC_REVIEW.md](audits/ROUND-51_BRANCH_DELTA_SEMANTIC_REVIEW.md).
+
+- Round 51 compared six paired Phase 2 branch families in both repositories against `phase-2-engine-map`: native-flutter-test-starter, native-flutter-test-starter-verify, production-bidi-wrap-reproduction, shared-text-test-corpus, text-engine-v1.2 and textpainter-parity-isolation. All are diverged historical branches sharing merge base `584393bc48ee25e2b31fd08186d62026211382ad`; repeated branch-family changes were deduplicated rather than counted as separate features.
+- Semantic review of the native-starter branch pinned the branch-only side-panel painter, grade-grid layout, editor/template integration, question-management screen and associated tests. The same source blobs were confirmed in both repositories. These sources are not present in the current build `phase-2-engine-map` working branch and are not merged acceptance.
+- Side panels use existing string side-label fields and logical-question grouping. The question-management screen exposes add/edit/delete but no manual reorder action. The `_edit()` fallback `!inserted` branch omits copying `result.sideLabelLeft`; the ordinary add path is not proven to reach that fallback, so this is not promoted to a confirmed ordinary-add defect.
+- The branch's score-grid class supplies fixed 9×3 cell geometry and static labels using seven-question page increments. The template paints non-empty label strings; this source path does not establish editable integer grade inputs, per-question grade binding, calculated totals, or variable page-flow mapping. Keep it separate from the approved typed grade/identity contract and the current-main mismatch in INV-NEW-126.
+- The Text Engine contract remains a proposal, and the shared corpus remains test design explicitly marked not executed. The branch-local REQUIREMENTS_SPEC_v1.2 file claims final approval in its own metadata; this source claim is not a new owner approval and does not supersede the controlling requirement authority by itself.
+- The TextPainter investigation retains ROOT CAUSE UNCONFIRMED. The recorded 441/437 width discrepancy and partial horizontal effect of letterSpacing do not establish a complete causal explanation. Diagnostic tests and historical CI are not handset/PDF/print acceptance.
+- Existing canonical items reconciled: INV-OLD-096, INV-OLD-111…113, INV-OLD-129, INV-OLD-133, INV-OLD-134, INV-OLD-146 and INV-NEW-126. No new INV record was necessary; this round adds source evidence and qualifications to existing records.
+- New Build source records: SRC-NEW-182…194. New Legacy source records: SRC-OLD-097…101. The same panel/grid blobs were already represented by SRC-OLD-094 and SRC-OLD-092 respectively.
+- INV register remains **322** unique records (165 INV-OLD; 157 INV-NEW). SRC register becomes **287** unique identifiers (101 SRC-OLD; 186 SRC-NEW). Progress remains **R0 91% | R1 99% | R2 99% | Overall 85% — IN PROGRESS**; percentages are not recomputed by this partial tranche.
+- No code, test, workflow, API/schema, database, dependency, asset, branch merge, manual CI dispatch, L1/L2/L3 allocation or phase transition occurred.
+- Next bounded action: Round 52 — deduplicate and semantically review remaining branch-specific deltas in production BiDi reproduction, shared text corpus and Text Engine v1.2 branches, including exact source/commit and CI evidence.
