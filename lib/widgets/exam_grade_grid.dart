@@ -81,6 +81,8 @@ class ExamGradeGridLayout {
     final grade = numericGradeFromLabel(rawGrade);
     if (grade == null) return '';
     if (isEnglish) return '$grade ${grade == 1 ? 'mark' : 'marks'}';
+    if (grade == 1) return 'درجة واحدة';
+    if (grade == 2) return 'درجتان';
     return formatTotal(grade);
   }
 
@@ -181,7 +183,11 @@ class ExamGradeGridLayout {
     return values;
   }
 
-  static String formatTotal(int total) => '$total ${gradeUnit(total)}';
+  static String formatTotal(int total) {
+    if (total == 1) return 'درجة واحدة';
+    if (total == 2) return 'درجتان';
+    return '$total ${gradeUnit(total)}';
+  }
 
   static String gradeUnit(int value) {
     final absolute = value.abs();
