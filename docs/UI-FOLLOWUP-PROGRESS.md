@@ -82,3 +82,15 @@ The workflow file `.github/workflows/flutter-ci.yml` confirms that feature branc
 - [ ] Run formatter/analyzer/tests and release APK build using GitHub Actions.
 - [ ] User verifies both creation paths, PDF filename, and all approved UI details on the phone.
 - [ ] Do not merge before CI success and user phone verification.
+
+## Analyzer corrections after CI run 1308 (2026-12-04)
+- Replaced the four deprecated `DropdownButtonFormField.value` initial selections with `initialValue`; the selected grade, subject, month, and semester state and their `onChanged` handlers remain unchanged.
+- Removed the unreferenced private `_ExamLanguageChoice` widget; it had no call sites and was not part of the active language-selection flow.
+- Simplified the PDF export filename interpolation without changing the resulting filename.
+- Changes committed on `fix/question-editor-layout-and-home-actions`:
+  - `97e69c6a6f76fb608623061f6bf8b801c400ea50` — PDF filename interpolation cleanup.
+  - `fd2c90082bd42142d8a098ebbe5c04a54b8b9a12` — dropdown initial values and unused widget removal.
+- CI run 1308 correctly checked the previous head `bcc8fa4a9a5ac7458da10506a6319aaa30740d02` and failed at Analyze; tests and APK build were skipped. The analyzer corrections are now committed, but remain unverified until a new workflow run completes.
+- [ ] Run formatter/analyzer/tests and build APK on the updated feature branch.
+- [ ] User installs and verifies the resulting APK.
+- [ ] Do not merge before successful CI and the user's phone verification.
