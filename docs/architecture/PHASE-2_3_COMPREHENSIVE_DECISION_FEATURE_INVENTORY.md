@@ -4005,3 +4005,18 @@ Detailed audit: [ROUND-51_BRANCH_DELTA_SEMANTIC_REVIEW.md](audits/ROUND-51_BRANC
 - INV register remains **322** unique records (165 INV-OLD; 157 INV-NEW). SRC register becomes **287** unique identifiers (101 SRC-OLD; 186 SRC-NEW). Progress remains **R0 91% | R1 99% | R2 99% | Overall 85% — IN PROGRESS**; percentages are not recomputed by this partial tranche.
 - No code, test, workflow, API/schema, database, dependency, asset, branch merge, manual CI dispatch, L1/L2/L3 allocation or phase transition occurred.
 - Next bounded action: Round 52 — deduplicate and semantically review remaining branch-specific deltas in production BiDi reproduction, shared text corpus and Text Engine v1.2 branches, including exact source/commit and CI evidence.
+
+### Round 51 — Legacy source pins (2026-12-03)
+
+
+### Legacy repository source pins — Round 51
+
+| Source ID | Repository / ref | File | Blob SHA | Evidence status |
+|---|---|---|---|---|
+| SRC-OLD-097 | Legacy / phase-2/native-flutter-test-starter-verify | `lib/features/editor/exam_editor_page.dart` | `a88a8bc4c8b53c22fdd5c90bf4592d1c5cea96c5` | Same source blob as Build branch; branch-only editor integration |
+| SRC-OLD-098 | Legacy / phase-2/native-flutter-test-starter-verify | `lib/widgets/exam_paper_template.dart` | `bf0263ae8fa30319a7ba853260e62b277494361a` | Same source blob as Build branch; branch-only template projection |
+| SRC-OLD-099 | Legacy / phase-2/native-flutter-test-starter-verify | `lib/features/editor/exam_management_pages.dart` | `caf366347279c8e797b28056e986d4d0cee3db42` | Same source blob as Build branch; add/edit/delete question screen |
+| SRC-OLD-100 | Legacy / phase-2/native-flutter-test-starter-verify | `test/question_side_panels_test.dart` | `73d799642a3cdfccc665b0af4fe0642fe24a9189` | Same authored test blob as Build branch; not an acceptance claim |
+| SRC-OLD-101 | Legacy / phase-2/native-flutter-test-starter-verify | `test/exam_grade_grid_test.dart` | `68da0983c16a84dbe6767afcf87bb26fac32653c` | Same authored test blob as Build branch; label/cell geometry only |
+
+
