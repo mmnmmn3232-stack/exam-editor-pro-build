@@ -24,4 +24,6 @@ Implement the four UI corrections requested after the user successfully tested t
 
 ## Branch
 `fix/question-editor-layout-and-home-actions`
-\n\n## CI dispatch note\nThe workflow file `.github/workflows/flutter-ci.yml` confirms that feature branches do not automatically start a run on push or pull request. The workflow must be started manually from Actions with this branch selected. No CI result or new APK is claimed yet.\n
+
+
+## CI dispatch note\nThe workflow file `.github/workflows/flutter-ci.yml` confirms that feature branches do not automatically start a run on push or pull request. The workflow must be started manually from Actions with this branch selected. No CI result or new APK is claimed yet.
