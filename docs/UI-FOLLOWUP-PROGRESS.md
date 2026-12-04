@@ -132,3 +132,25 @@ The workflow file `.github/workflows/flutter-ci.yml` confirms that feature branc
 - [ ] Run full CI against the correction commit and verify Analyze, tests, APK build, and artifact upload.
 - [ ] User installs and verifies the APK on the phone.
 - [ ] Do not merge before successful CI and user's phone verification.
+
+
+## Phone feedback — six UI correction groups (2026-12-04)
+The owner supplied six groups of phone-test corrections. The clarified save/cancel dialog layout is part of group 6 (not a seventh group):
+- Arabic question editor: check and X remain at the far left; reverse their order so check is the outermost-left icon. English: keep both at the far right and reverse their order so check is the outermost-right icon.
+- Both confirmation dialogs stay centered. In Arabic and English alike, title/message are right-aligned; Save / Cancel changes are on the left; Back / Continue editing are on the right.
+- Group 1: visually separate the homepage and exam-page title bars from the system status area while retaining the existing charcoal palette.
+- Group 2: align Settings and Upload file to the physical right edge; label the create action "إنشاء جديد".
+- Group 3: restore the former modern language-choice cards; modernize document-type and details selection with RTL layout; auto-generate the document name from type, subject, grade, period, and year; support duplicate-document choices; allow editing document metadata from the home list.
+- Group 4: retain the separate three-dot page-management menu; correct mixed Arabic/Latin title direction so text such as "محمد2" is not reordered.
+- Group 5: confirm before deleting a question and update the management list immediately after confirmation.
+- Group 6: correct question-editor check/X placement and both centered confirmation dialogs as specified above.
+- Preservation: no edits are permitted to the official paper template, its dimensions, artwork, or template behavior.
+
+### Implementation progress
+- [x] Group 5: ExamQuestionsPage now asks for deletion confirmation and removes the deleted logical question from its visible list immediately after confirmation. Parent document deletion/save callback is retained.
+- [x] Group 6: question-editor app-bar check/X action order reversed; both confirmation dialogs now force RTL layout, right-align title/message, and place the non-destructive action on the right and Save / destructive action on the left. Dialog centering is retained.
+- [ ] Groups 1–4 remain to be implemented and verified.
+- [ ] Add focused widget tests for the changed dialogs and question deletion.
+- [ ] Run GitHub Actions analysis, tests, and APK build; inspect the resulting artifact.
+- [ ] Owner phone verification required before considering these corrections complete.
+- [ ] Do not merge this branch.
