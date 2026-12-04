@@ -154,3 +154,10 @@ The owner supplied six groups of phone-test corrections. The clarified save/canc
 - [ ] Run GitHub Actions analysis, tests, and APK build; inspect the resulting artifact.
 - [ ] Owner phone verification required before considering these corrections complete.
 - [ ] Do not merge this branch.
+
+
+### Follow-up implementation — groups 1, 2, and 4 (2026-12-04)
+- [x] Group 1 partial: homepage status-bar area now uses the same charcoal tone as its title bar; the exam editor status-bar tone now matches its title bar. Existing title-bar rounded border/elevation treatment is retained.
+- [x] Group 2 partial: homepage action-menu items now align to the physical right in RTL; the create action label is now "إنشاء جديد" / "Create new". The FAB remains positioned at the physical right for both locales.
+- [x] Group 4 partial: exam title text now explicitly follows the exam language direction, preventing Arabic/Latin title fragments from inheriting the app UI direction. The page-management three-dot menu remains separate from PDF/print and save actions; no page-menu behavior was changed.
+- [ ] Remaining parts of groups 1–4, especially group 3 (language/type/detail flow, generated naming, duplicate handling, and home metadata editing), are not yet complete.
