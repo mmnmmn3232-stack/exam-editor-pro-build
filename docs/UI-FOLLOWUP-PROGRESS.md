@@ -198,3 +198,14 @@ The owner supplied six groups of phone-test corrections. The clarified save/canc
 - [ ] Do not merge before CI success and user phone verification.
 
 - The exam editor derives its interface direction and localized editor labels from the exam document language, preserving the established English/LTR experience only inside English exams.
+
+
+## English exam interface protection correction (2026-12-04)
+- Removed the application-root Directionality(TextDirection.rtl) wrapper. Arabic RTL remains scoped to the Arabic-only home/settings screens and their own dialogs; the English exam editor retains its own document-language direction boundary.
+- Kept the exam editor's language selection tied to the saved document's examLanguage. The prior source-level replacement of AppLocale.text(...) with _examText(...) retains the same Arabic/English string literals; it does not rewrite the English labels or their wording. It prevents removal of the app-language preference from forcing Arabic text inside an English exam.
+- No changes were made to the official exam template, English exam records, or their stored language metadata.
+- Correction commit: 90326f557ecb7b9a30771d7133607d88f763154c.
+- [ ] Inspect exact diff and verify the editor's English/LTR subtree is not overridden by the application shell.
+- [ ] Run Analyze, tests, release APK build, and artifact upload against the corrected branch head.
+- [ ] User must verify an existing English exam on-device before any merge.
+- [ ] Do not merge.
