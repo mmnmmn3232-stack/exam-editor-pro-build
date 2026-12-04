@@ -128,7 +128,7 @@ class _TemplateTextSlot {
     this.weight = FontWeight.w600,
     this.maxLines = 1,
     this.minimumFontSize = 7.2,
-    this.textDirection = TextDirection.rtl,
+    this.textDirection,
   });
 
   final Rect rect;
@@ -139,7 +139,7 @@ class _TemplateTextSlot {
   final FontWeight weight;
   final int maxLines;
   final double minimumFontSize;
-  final TextDirection textDirection;
+  final TextDirection? textDirection;
 }
 
 class _TemplateTextLayer extends CustomPainter {
