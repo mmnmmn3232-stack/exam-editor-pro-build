@@ -309,7 +309,7 @@ class _ExamHomePageState extends State<ExamHomePage> {
               return SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
                 DropdownButtonFormField<String>(initialValue: grade, isExpanded: true, alignment: AlignmentDirectional.centerEnd, menuMaxHeight: 320,
                   decoration: const InputDecoration(labelText: 'الصف'),
-                  items: _subjectsByGrade.keys.map((v) => DropdownMenuItem(value: v, child: Text(v, textDirection: TextDirection.rtl, textAlign: TextAlign.right))).toList(),
+                  items: _subjectsByGrade.keys.map((v) => DropdownMenuItem(value: v, child: SizedBox(width: double.infinity, child: Text(v, textDirection: TextDirection.rtl, textAlign: TextAlign.right)))).toList(),
                   onChanged: (v) => setDialog(() { grade = v; subject = null; error = null; })),
                 const SizedBox(height: 12),
                 DropdownButtonFormField<String>(initialValue: subject, isExpanded: true, alignment: AlignmentDirectional.centerEnd, menuMaxHeight: 320,
