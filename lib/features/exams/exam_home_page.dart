@@ -288,11 +288,10 @@ class _ExamHomePageState extends State<ExamHomePage> {
           preferredSize: Size.fromHeight(
             78 + MediaQuery.paddingOf(context).top,
           ),
-          child: SafeArea(
-            bottom: false,
-            child: Padding(
-              padding: const EdgeInsets.only(top: 8),
-              child: AppBar(
+          child: Container(
+            color: const Color(0xFF303B49),
+            padding: EdgeInsets.only(top: MediaQuery.paddingOf(context).top),
+            child: AppBar(
                 primary: false,
                 systemOverlayStyle: const SystemUiOverlayStyle(
                   statusBarColor: Color(0xFF303B49),
@@ -306,15 +305,11 @@ class _ExamHomePageState extends State<ExamHomePage> {
                 toolbarHeight: 70,
                 backgroundColor: const Color(0xFF303B49),
                 foregroundColor: Colors.white,
-                elevation: 8,
-                shadowColor: Colors.black38,
+                elevation: 0,
+                shadowColor: Colors.transparent,
                 surfaceTintColor: Colors.transparent,
                 shape: const RoundedRectangleBorder(
-                  borderRadius: BorderRadius.all(Radius.circular(18)),
-                  side: BorderSide(
-                    color: Color(0xFF465568),
-                    width: 0.8,
-                  ),
+                  borderRadius: BorderRadius.zero,
                 ),
                 title: Text(
                   'إمتحاناتي',
