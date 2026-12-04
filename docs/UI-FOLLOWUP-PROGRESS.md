@@ -209,3 +209,14 @@ The owner supplied six groups of phone-test corrections. The clarified save/canc
 - [ ] Run Analyze, tests, release APK build, and artifact upload against the corrected branch head.
 - [ ] User must verify an existing English exam on-device before any merge.
 - [ ] Do not merge.
+
+
+## CI run 1334 — stale AppLocale references (2026-12-04)
+- Run 1334 checked commit `0d3c3c728a46f7e25af336d5f44959474639a251` and failed during Analyze with five diagnostics: the removed `lib/app/app_locale.dart` import and unresolved `AppLocale` references in the exam template and widget test. Tests and APK build were skipped.
+- The feature branch intentionally removed the application-locale module as part of the Arabic-only application-shell scope. The failure was caused by two stale references, not by the English exam interface itself.
+- Corrected the template by removing the unused app-locale import/state pass-through; it had no effect on rendered template output. Removed the obsolete test that manipulated the deleted application-wide locale. Existing tests still cover Arabic/English exam-specific behavior, and the English exam editor remains driven by the document's `examLanguage`.
+- The temporary restoration commit `4638b35326ee4c71847a13b33640eee9954ec0ae` was superseded and the removed module was deleted again. Final code correction commits: `c498e61cf96313289574e15180371285fbcbcb5b`, `970173f4468427e6ced5645ca91237fd889f9b67`, and `0ca0c1ac4f3c2e2362196928bd93cd409699b53f`.
+- No changes were made to the official paper template artwork, dimensions, English exam labels, English exam records, or document language metadata.
+- [ ] Confirm Analyze, all tests, release APK build, and artifact upload on the corrected branch head.
+- [ ] User verifies the resulting APK on the phone, including an existing English exam.
+- [ ] Do not merge before CI success and user phone verification.
