@@ -86,6 +86,9 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     }
   }
 
+  String _examText(String arabic, String english) =>
+      _examLanguage == 'en' ? english : arabic;
+
   void _changed() {
     if (mounted) setState(() => _dirty = true);
   }
@@ -132,14 +135,14 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
       setState(() { _saving = false; _dirty = _saveQueued; });
       if (!quiet && !_saveQueued) {
         ScaffoldMessenger.of(context).showSnackBar(
-          _noticeSnackBar(content: Text(AppLocale.text('تم حفظ الامتحان على الجهاز', 'Exam saved on this device'))),
+          _noticeSnackBar(content: Text(_examText('تم حفظ الامتحان على الجهاز', 'Exam saved on this device'))),
         );
       }
     } catch (error) {
       if (!mounted) return;
       setState(() => _saving = false);
       ScaffoldMessenger.of(context).showSnackBar(
-        _noticeSnackBar(content: Text('${AppLocale.text('تعذر الحفظ', 'Could not save')}: $error')),
+        _noticeSnackBar(content: Text('${_examText('تعذر الحفظ', 'Could not save')}: $error')),
       );
     }
     if (mounted && _saveQueued) {
@@ -1082,7 +1085,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
 
   @override
   Widget build(BuildContext context) => Directionality(
-    textDirection: AppLocale.languageCode.value == 'en' ? TextDirection.ltr : TextDirection.rtl,
+    textDirection: _examLanguage == 'en' ? TextDirection.ltr : TextDirection.rtl,
     child: Scaffold(
       backgroundColor: const Color(0xFFF0F1F3),
       appBar: PreferredSize(
@@ -1114,9 +1117,9 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
                 side: BorderSide(color: Color(0xFF46515D), width: 0.8),
               ),
         leading: IconButton(
-          tooltip: AppLocale.text('رجوع', 'Back'),
+          tooltip: _examText('رجوع', 'Back'),
           onPressed: () => Navigator.of(context).maybePop(),
-          icon: Icon(AppLocale.languageCode.value == 'en'
+          icon: Icon(_examLanguage == 'en'
               ? Icons.arrow_back_rounded
               : Icons.arrow_forward_rounded),
         ),
@@ -1124,8 +1127,8 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
           textDirection: _examLanguage == 'en' ? TextDirection.ltr : TextDirection.rtl,
           child: Text(
             (_title.text.isEmpty ||
-                    _title.text == AppLocale.text('امتحان جديد', 'New exam'))
-                ? AppLocale.text('اسم الامتحان', 'Exam name')
+                    _title.text == _examText('امتحان جديد', 'New exam'))
+                ? _examText('اسم الامتحان', 'Exam name')
                 : _title.text,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
@@ -1140,7 +1143,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
         ),
               actions: [
           PopupMenuButton<String>(
-            tooltip: AppLocale.text('إدارة الأوراق', 'Manage pages'),
+            tooltip: _examText('إدارة الأوراق', 'Manage pages'),
             icon: const Icon(Icons.more_vert_rounded, size: 27),
             color: const Color(0xFF30363E),
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
@@ -1153,16 +1156,16 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
               PopupMenuItem(
                 value: 'add',
                 enabled: _pages.length < 3,
-                child: Text(AppLocale.text('إضافة ورقة', 'Add page')),
+                child: Text(_examText('إضافة ورقة', 'Add page')),
               ),
               PopupMenuItem(
                 value: 'delete',
-                child: Text(AppLocale.text('حذف الورقة', 'Delete page')),
+                child: Text(_examText('حذف الورقة', 'Delete page')),
               ),
             ],
           ),
           PopupMenuButton<String>(
-            tooltip: AppLocale.text('تصدير أو طباعة', 'Export or print'),
+            tooltip: _examText('تصدير أو طباعة', 'Export or print'),
             icon: const Icon(Icons.ios_share_outlined),
             onSelected: (action) {
               if (action == 'pdf') _exportPdf();
@@ -1171,18 +1174,18 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
             itemBuilder: (_) => [
               PopupMenuItem(value: 'pdf', child: ListTile(
                 leading: const Icon(Icons.picture_as_pdf_outlined),
-                title: Text(AppLocale.text('تصدير PDF', 'Export PDF')),
+                title: Text(_examText('تصدير PDF', 'Export PDF')),
                 contentPadding: EdgeInsets.zero,
               )),
               PopupMenuItem(value: 'print', child: ListTile(
                 leading: const Icon(Icons.print_outlined),
-                title: Text(AppLocale.text('طباعة', 'Print')),
+                title: Text(_examText('طباعة', 'Print')),
                 contentPadding: EdgeInsets.zero,
               )),
             ],
           ),
           IconButton(
-            tooltip: AppLocale.text('حفظ', 'Save'),
+            tooltip: _examText('حفظ', 'Save'),
             onPressed: _saving ? null : () => _save(),
             icon: const Icon(Icons.save_outlined),
           ),
@@ -1236,7 +1239,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
                           ),
                         ),
                         child: Text(
-                          AppLocale.text('الورقة ${index + 1}', 'Page ${index + 1}'),
+                          _examText('الورقة ${index + 1}', 'Page ${index + 1}'),
                           style: TextStyle(
                             color: _pageIndex == index
                                 ? Colors.white
