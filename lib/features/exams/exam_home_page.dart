@@ -325,7 +325,6 @@ class _ExamHomePageState extends State<ExamHomePage> {
               ),
             ),
           ),
-        ),
         floatingActionButtonLocation: FloatingActionButtonLocation.startFloat,
         floatingActionButton: Directionality(
           // Keep the action stack physically right-aligned in the Arabic-only app.
