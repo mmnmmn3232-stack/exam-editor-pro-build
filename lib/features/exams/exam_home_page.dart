@@ -302,12 +302,6 @@ class _ExamHomePageState extends State<ExamHomePage> {
           content: SizedBox(
             width: double.maxFinite,
             child: Builder(builder: (contentContext) {
-              final preview = _generatedTitle(
-                documentType: documentType,
-                grade: grade ?? 'الصف',
-                subject: subject ?? 'المادة',
-                period: documentType == 'test' ? (month ?? 'الشهر') : (semester ?? 'الفترة'),
-                year: year.text.trim());
               return SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
                 DropdownButtonFormField<String>(initialValue: grade, isExpanded: true, alignment: AlignmentDirectional.centerEnd,
                   decoration: const InputDecoration(labelText: 'الصف'),
