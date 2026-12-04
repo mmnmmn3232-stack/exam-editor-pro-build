@@ -150,36 +150,40 @@ class _ExamHomePageState extends State<ExamHomePage> {
             content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
               DropdownButtonFormField<String>(
                 initialValue: grade.isEmpty ? null : grade, isExpanded: true,
+                alignment: AlignmentDirectional.centerEnd, menuMaxHeight: 320,
                 decoration: const InputDecoration(labelText: 'الصف'),
-                items: _subjectsByGrade.keys.map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
+                items: _subjectsByGrade.keys.map((v) => DropdownMenuItem(value: v, child: SizedBox(width: double.infinity, child: Text(v, textDirection: TextDirection.rtl, textAlign: TextAlign.right)))).toList(),
                 onChanged: (v) => setDialog(() { grade = v ?? grade; subject = ''; }),
               ),
               const SizedBox(height: 12),
               DropdownButtonFormField<String>(
                 initialValue: subject.isEmpty ? null : subject, isExpanded: true,
+                alignment: AlignmentDirectional.centerEnd, menuMaxHeight: 320,
                 decoration: const InputDecoration(labelText: 'المادة'),
                 items: (grade.isEmpty ? const <String>[] : _subjectsByGrade[grade] ?? const <String>[])
-                    .map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
+                    .map((v) => DropdownMenuItem(value: v, child: SizedBox(width: double.infinity, child: Text(v, textDirection: TextDirection.rtl, textAlign: TextAlign.right)))).toList(),
                 onChanged: grade.isEmpty ? null : (v) => setDialog(() => subject = v ?? subject),
               ),
               const SizedBox(height: 12),
               if (document.documentType == 'exam')
                 DropdownButtonFormField<String>(
                   initialValue: period.isEmpty ? null : period, isExpanded: true,
+                  alignment: AlignmentDirectional.centerEnd, menuMaxHeight: 320,
                   decoration: const InputDecoration(labelText: 'الفترة الدراسية'),
-                  items: const [DropdownMenuItem(value: 'الأول', child: Text('الفصل الأول')), DropdownMenuItem(value: 'الثاني', child: Text('الفصل الثاني'))],
+                  items: const [DropdownMenuItem(value: 'الأول', child: SizedBox(width: double.infinity, child: Text('الفصل الأول', textDirection: TextDirection.rtl, textAlign: TextAlign.right))), DropdownMenuItem(value: 'الثاني', child: SizedBox(width: double.infinity, child: Text('الفصل الثاني', textDirection: TextDirection.rtl, textAlign: TextAlign.right)))],
                   onChanged: (v) => setDialog(() => period = v ?? period),
                 )
               else
                 DropdownButtonFormField<String>(
                   initialValue: period.isEmpty ? null : period, isExpanded: true,
+                  alignment: AlignmentDirectional.centerEnd, menuMaxHeight: 320,
                   decoration: const InputDecoration(labelText: 'شهر الاختبار'),
                   items: const ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر']
-                      .map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
+                      .map((v) => DropdownMenuItem(value: v, child: SizedBox(width: double.infinity, child: Text(v, textDirection: TextDirection.rtl, textAlign: TextAlign.right)))).toList(),
                   onChanged: (v) => setDialog(() => period = v ?? period),
                 ),
               const SizedBox(height: 12),
-              TextField(controller: year, textDirection: TextDirection.ltr, textAlign: TextAlign.right,
+              TextField(controller: year, textDirection: TextDirection.rtl, textAlign: TextAlign.right,
                 decoration: const InputDecoration(labelText: 'العام الدراسي / السنة'), onChanged: (_) => setDialog(() {})),
               const SizedBox(height: 14),
               Container(width: double.infinity, padding: const EdgeInsets.all(12),
@@ -303,24 +307,24 @@ class _ExamHomePageState extends State<ExamHomePage> {
             width: double.maxFinite,
             child: Builder(builder: (contentContext) {
               return SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
-                DropdownButtonFormField<String>(initialValue: grade, isExpanded: true, alignment: AlignmentDirectional.centerEnd,
+                DropdownButtonFormField<String>(initialValue: grade, isExpanded: true, alignment: AlignmentDirectional.centerEnd, menuMaxHeight: 320,
                   decoration: const InputDecoration(labelText: 'الصف'),
                   items: _subjectsByGrade.keys.map((v) => DropdownMenuItem(value: v, child: Text(v, textDirection: TextDirection.rtl, textAlign: TextAlign.right))).toList(),
                   onChanged: (v) => setDialog(() { grade = v; subject = null; error = null; })),
                 const SizedBox(height: 12),
-                DropdownButtonFormField<String>(initialValue: subject, isExpanded: true,
+                DropdownButtonFormField<String>(initialValue: subject, isExpanded: true, alignment: AlignmentDirectional.centerEnd, menuMaxHeight: 320,
                   decoration: const InputDecoration(labelText: 'المادة'),
                   items: (grade == null ? const <String>[] : _subjectsByGrade[grade]!)
-                    .map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
+                    .map((v) => DropdownMenuItem(value: v, child: SizedBox(width: double.infinity, child: Text(v, textDirection: TextDirection.rtl, textAlign: TextAlign.right)))).toList(),
                   onChanged: grade == null ? null : (v) => setDialog(() { subject = v; error = null; })),
                 const SizedBox(height: 12),
                 if (documentType == 'test')
-                  DropdownButtonFormField<String>(initialValue: month, isExpanded: true, alignment: AlignmentDirectional.centerEnd,
+                  DropdownButtonFormField<String>(initialValue: month, isExpanded: true, alignment: AlignmentDirectional.centerEnd, menuMaxHeight: 320,
                     decoration: const InputDecoration(labelText: 'شهر الاختبار'),
-                    items: months.map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
+                    items: months.map((v) => DropdownMenuItem(value: v, child: SizedBox(width: double.infinity, child: Text(v, textDirection: TextDirection.rtl, textAlign: TextAlign.right)))).toList(),
                     onChanged: (v) => setDialog(() { month = v; error = null; }))
                 else
-                  DropdownButtonFormField<String>(initialValue: semester, isExpanded: true,
+                  DropdownButtonFormField<String>(initialValue: semester, isExpanded: true, alignment: AlignmentDirectional.centerEnd, menuMaxHeight: 320,
                     decoration: const InputDecoration(labelText: 'الفترة الدراسية'),
                     items: const [DropdownMenuItem(value: 'الأول', child: Text('الفصل الأول', textDirection: TextDirection.rtl, textAlign: TextAlign.right)),
                       DropdownMenuItem(value: 'الثاني', child: Text('الفصل الثاني', textDirection: TextDirection.rtl, textAlign: TextAlign.right))],
