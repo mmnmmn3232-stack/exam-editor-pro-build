@@ -6,7 +6,7 @@ concurrency:
 
 on:
   push:
-    branches: [main]
+    branches: [main, fix/question-editor-layout-and-home-actions]
   pull_request:
     branches: [main]
   workflow_dispatch:
