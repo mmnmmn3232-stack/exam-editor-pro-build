@@ -309,9 +309,9 @@ class _ExamHomePageState extends State<ExamHomePage> {
                 period: documentType == 'test' ? (month ?? 'الشهر') : (semester ?? 'الفترة'),
                 year: year.text.trim());
               return SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
-                DropdownButtonFormField<String>(initialValue: grade, isExpanded: true,
+                DropdownButtonFormField<String>(initialValue: grade, isExpanded: true, alignment: AlignmentDirectional.centerEnd,
                   decoration: const InputDecoration(labelText: 'الصف'),
-                  items: _subjectsByGrade.keys.map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
+                  items: _subjectsByGrade.keys.map((v) => DropdownMenuItem(value: v, child: Text(v, textDirection: TextDirection.rtl, textAlign: TextAlign.right))).toList(),
                   onChanged: (v) => setDialog(() { grade = v; subject = null; error = null; })),
                 const SizedBox(height: 12),
                 DropdownButtonFormField<String>(initialValue: subject, isExpanded: true,
@@ -321,29 +321,21 @@ class _ExamHomePageState extends State<ExamHomePage> {
                   onChanged: grade == null ? null : (v) => setDialog(() { subject = v; error = null; })),
                 const SizedBox(height: 12),
                 if (documentType == 'test')
-                  DropdownButtonFormField<String>(initialValue: month, isExpanded: true,
+                  DropdownButtonFormField<String>(initialValue: month, isExpanded: true, alignment: AlignmentDirectional.centerEnd,
                     decoration: const InputDecoration(labelText: 'شهر الاختبار'),
                     items: months.map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
                     onChanged: (v) => setDialog(() { month = v; error = null; }))
                 else
                   DropdownButtonFormField<String>(initialValue: semester, isExpanded: true,
                     decoration: const InputDecoration(labelText: 'الفترة الدراسية'),
-                    items: const [DropdownMenuItem(value: 'الأول', child: Text('الفصل الأول')),
-                      DropdownMenuItem(value: 'الثاني', child: Text('الفصل الثاني'))],
+                    items: const [DropdownMenuItem(value: 'الأول', child: Text('الفصل الأول', textDirection: TextDirection.rtl, textAlign: TextAlign.right)),
+                      DropdownMenuItem(value: 'الثاني', child: Text('الفصل الثاني', textDirection: TextDirection.rtl, textAlign: TextAlign.right))],
                     onChanged: (v) => setDialog(() { semester = v; error = null; })),
                 const SizedBox(height: 12),
-                TextField(controller: year, textDirection: TextDirection.ltr, textAlign: TextAlign.right,
+                TextField(controller: year, textDirection: TextDirection.rtl, textAlign: TextAlign.right,
                   decoration: InputDecoration(labelText: documentType == 'test' ? 'السنة' : 'العام الدراسي'),
                   onChanged: (_) => setDialog(() {})),
-                const SizedBox(height: 14),
-                Container(width: double.infinity, padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(color: Theme.of(dialogContext).colorScheme.surfaceContainerHighest,
-                    borderRadius: BorderRadius.circular(14)),
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                    Text('الاسم الذي سيُنشأ تلقائياً', style: Theme.of(dialogContext).textTheme.labelSmall),
-                    const SizedBox(height: 5),
-                    Text(preview, textAlign: TextAlign.right, style: const TextStyle(fontWeight: FontWeight.w700)),
-                  ])),
+                const SizedBox(height: 8),
                 if (error != null) Padding(padding: const EdgeInsets.only(top: 8),
                   child: Text(error!, style: TextStyle(color: Theme.of(dialogContext).colorScheme.error))),
               ]));
@@ -368,7 +360,15 @@ class _ExamHomePageState extends State<ExamHomePage> {
                   'month': documentType == 'test' ? (month ?? '') : '',
                 });
               },
-              child: Text(documentType == 'test' ? 'متابعة إنشاء الاختبار' : 'متابعة إنشاء الامتحان')),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  documentType == 'test' ? 'متابعة إنشاء الاختبار' : 'متابعة إنشاء الامتحان',
+                  maxLines: 1,
+                  softWrap: false,
+                  style: const TextStyle(fontSize: 13),
+                ),
+              )),
           ],
         ),
       )),
