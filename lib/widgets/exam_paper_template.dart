@@ -2,7 +2,6 @@ import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:material_ui/material_ui.dart' as flutter;
-import '../app/app_locale.dart';
 import '../models/exam_document.dart';
 import '../features/editor/question_side_panels.dart';
 import 'exam_grade_grid.dart';
@@ -34,7 +33,6 @@ class ExamPaperTemplate extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isEnglishUi = AppLocale.languageCode.value == 'en';
     return LayoutBuilder(
     builder: (context, constraints) => Stack(
       fit: StackFit.expand,
@@ -84,7 +82,6 @@ class ExamPaperTemplate extends StatelessWidget {
               page: page,
               allPages: allPages,
               isEnglish: isEnglish,
-              isEnglishUi: isEnglishUi,
               questionCount: questionCount,
             ),
           ),
@@ -154,7 +151,6 @@ class _TemplateTextLayer extends CustomPainter {
     required this.page,
     required this.allPages,
     required this.isEnglish,
-    required this.isEnglishUi,
     required this.questionCount,
   });
 
@@ -165,7 +161,6 @@ class _TemplateTextLayer extends CustomPainter {
   final ExamPage page;
   final List<ExamPage> allPages;
   final bool isEnglish;
-  final bool isEnglishUi;
   final int questionCount;
 
   static const _ink = Color(0xFF30245E);
@@ -634,6 +629,5 @@ class _TemplateTextLayer extends CustomPainter {
       oldDelegate.totalPages != totalPages ||
       oldDelegate.page != page ||
       oldDelegate.isEnglish != isEnglish ||
-      oldDelegate.isEnglishUi != isEnglishUi ||
       oldDelegate.questionCount != questionCount;
 }
