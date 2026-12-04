@@ -1435,19 +1435,35 @@ class _QuestionEditorPageState extends State<_QuestionEditorPage> {
   Future<void> _confirmSave() async {
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('تأكيد الحفظ'),
-        content: const Text('هل تريد حفظ التعديلات على السؤال؟'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('رجوع'),
+      builder: (dialogContext) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: AlertDialog(
+          title: const Align(
+            alignment: Alignment.centerRight,
+            child: Text('تأكيد الحفظ', textAlign: TextAlign.right),
           ),
-          FilledButton(
-            onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('حفظ'),
+          content: const Align(
+            alignment: Alignment.centerRight,
+            child: Text('هل تريد حفظ التعديلات على السؤال؟', textAlign: TextAlign.right),
           ),
-        ],
+          actions: [
+            Row(
+              mainAxisSize: MainAxisSize.max,
+              textDirection: TextDirection.rtl,
+              children: [
+                TextButton(
+                  onPressed: () => Navigator.pop(dialogContext, false),
+                  child: const Text('رجوع'),
+                ),
+                const Spacer(),
+                FilledButton(
+                  onPressed: () => Navigator.pop(dialogContext, true),
+                  child: const Text('حفظ'),
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
     if (confirmed != true || !mounted) return;
@@ -1459,20 +1475,36 @@ class _QuestionEditorPageState extends State<_QuestionEditorPage> {
   Future<void> _confirmCancel() async {
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('تأكيد الإلغاء'),
-        content: const Text('هل تريد إلغاء التعديلات والعودة دون حفظ؟'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('متابعة التحرير'),
+      builder: (dialogContext) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: AlertDialog(
+          title: const Align(
+            alignment: Alignment.centerRight,
+            child: Text('تأكيد الإلغاء', textAlign: TextAlign.right),
           ),
-          FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: Colors.red),
-            onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('إلغاء التعديلات'),
+          content: const Align(
+            alignment: Alignment.centerRight,
+            child: Text('هل تريد إلغاء التعديلات والعودة دون حفظ؟', textAlign: TextAlign.right),
           ),
-        ],
+          actions: [
+            Row(
+              mainAxisSize: MainAxisSize.max,
+              textDirection: TextDirection.rtl,
+              children: [
+                TextButton(
+                  onPressed: () => Navigator.pop(dialogContext, false),
+                  child: const Text('متابعة التحرير'),
+                ),
+                const Spacer(),
+                FilledButton(
+                  style: FilledButton.styleFrom(backgroundColor: Colors.red),
+                  onPressed: () => Navigator.pop(dialogContext, true),
+                  child: const Text('إلغاء التعديلات'),
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
     if (confirmed == true && mounted) Navigator.of(context).pop();
@@ -1521,14 +1553,14 @@ class _QuestionEditorPageState extends State<_QuestionEditorPage> {
         title: Text(widget.title, style: const TextStyle(fontWeight: FontWeight.w700)),
         actions: [
           IconButton(
-            tooltip: 'حفظ',
-            onPressed: _confirmSave,
-            icon: const Icon(Icons.check),
-          ),
-          IconButton(
             tooltip: 'إلغاء',
             onPressed: _confirmCancel,
             icon: const Icon(Icons.close),
+          ),
+          IconButton(
+            tooltip: 'حفظ',
+            onPressed: _confirmSave,
+            icon: const Icon(Icons.check),
           ),
         ],
       ),
