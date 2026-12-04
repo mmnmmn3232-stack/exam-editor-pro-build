@@ -1141,24 +1141,28 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
         ),
         title: Directionality(
           textDirection: _examLanguage == 'en' ? TextDirection.ltr : TextDirection.rtl,
-          child: Text(
-            [
-              _subject.text.trim(),
-              widget.document.grade.trim(),
-            ].where((value) => value.isNotEmpty).join(' • ').isEmpty
-                ? 'اسم الامتحان'
-                : [
-                    _subject.text.trim(),
-                    widget.document.grade.trim(),
-                  ].where((value) => value.isNotEmpty).join(' • '),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-              color: Colors.white,
-              fontWeight: FontWeight.w800,
-              fontSize: 19,
-              letterSpacing: 0.2,
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.center,
+            child: Text(
+              [
+                _subject.text.trim(),
+                widget.document.grade.trim(),
+              ].where((value) => value.isNotEmpty).join(' • ').isEmpty
+                  ? 'اسم الامتحان'
+                  : [
+                      _subject.text.trim(),
+                      widget.document.grade.trim(),
+                    ].where((value) => value.isNotEmpty).join(' • '),
+              maxLines: 1,
+              softWrap: false,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.w800,
+                fontSize: 19,
+                letterSpacing: 0.2,
+              ),
             ),
           ),
         ),
