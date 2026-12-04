@@ -116,7 +116,7 @@ class _ExamHomePageState extends State<ExamHomePage> {
     pages: clearPages ? const [ExamPage()] : original.pages,
     examLanguage: language, documentType: documentType,
     testMonth: documentType == 'test' ? month : null,
-    sheetSettings: ExamSheetSettings(
+    sheetSettings: original.sheetSettings.copyWith(
       semester: documentType == 'exam' ? period : '',
       academicYear: year,
     ),
@@ -397,8 +397,15 @@ class _ExamHomePageState extends State<ExamHomePage> {
       createdAt: action == 'overwrite' && previous != null ? previous.createdAt : DateTime.now(),
       examLanguage: language, documentType: documentType,
       testMonth: details['month']!.isEmpty ? null : details['month'],
-      sheetSettings: ExamSheetSettings(semester: documentType == 'exam' ? details['period']! : '',
-        academicYear: details['year']!),
+      sheetSettings: action == 'overwrite' && previous != null
+          ? previous.sheetSettings.copyWith(
+              semester: documentType == 'exam' ? details['period']! : '',
+              academicYear: details['year']!,
+            )
+          : ExamSheetSettings(
+              semester: documentType == 'exam' ? details['period']! : '',
+              academicYear: details['year']!,
+            ),
     );
     await ExamDatabase.instance.save(doc);
     if (!mounted) return;
