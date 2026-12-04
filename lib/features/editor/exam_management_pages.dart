@@ -5,6 +5,7 @@ import '../../models/exam_document.dart';
 class ExamSheetSettingsPage extends StatefulWidget {
   const ExamSheetSettingsPage({super.key, required this.initial, required this.onPickLogo, required this.onRemoveLogo, required this.questionCount, required this.pageCount});
   final ExamSheetSettings initial;
+  final bool isEnglish;
   final VoidCallback onPickLogo;
   final VoidCallback onRemoveLogo;
   final int questionCount;
@@ -61,8 +62,8 @@ class _ExamSheetSettingsPageState extends State<ExamSheetSettingsPage> {
       controller: fields[key],
       minLines: lines,
       maxLines: lines == 1 ? 1 : lines,
-      textDirection: TextDirection.rtl,
-      textAlign: TextAlign.right,
+      textDirection: widget.isEnglish ? TextDirection.ltr : TextDirection.rtl,
+      textAlign: widget.isEnglish ? TextAlign.left : TextAlign.right,
       decoration: InputDecoration(labelText: label, border: const OutlineInputBorder()),
     ),
   );
