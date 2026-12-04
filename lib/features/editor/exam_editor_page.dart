@@ -66,6 +66,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
   bool _saving = false;
   bool _saveQueued = false;
   bool _dirty = false;
+  bool _pageActionsExpanded = false;
   final GlobalKey _paperKey = GlobalKey();
 
   @override
@@ -1089,7 +1090,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
       backgroundColor: const Color(0xFFF0F1F3),
       appBar: PreferredSize(
         preferredSize: Size.fromHeight(
-          56 + MediaQuery.paddingOf(context).top,
+          52 + MediaQuery.paddingOf(context).top,
         ),
         child: AnnotatedRegion<SystemUiOverlayStyle>(
           value: const SystemUiOverlayStyle(
@@ -1113,7 +1114,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
               ),
               automaticallyImplyLeading: false,
               centerTitle: true,
-              toolbarHeight: 56,
+              toolbarHeight: 52,
               backgroundColor: const Color(0xFF30363E),
               foregroundColor: Colors.white,
               elevation: 0,
@@ -1178,30 +1179,70 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
         ),
       ),
       body: Column(children: [
-        // Dedicated page-management strip, matching the original editor layout.
+        // Compact, independently expandable page-management strip.
         Container(
           height: 88,
           width: double.infinity,
           color: Colors.white,
-          padding: const EdgeInsetsDirectional.only(start: 12),
+          padding: const EdgeInsetsDirectional.only(start: 12, end: 12),
+          alignment: Alignment.centerLeft,
           child: Directionality(
             textDirection: TextDirection.ltr,
             child: Row(
+              mainAxisSize: MainAxisSize.max,
               children: [
-                IconButton(
-                  tooltip: 'إضافة ورقة',
-                  onPressed: _pages.length < 3 ? _addPage : null,
-                  icon: const Icon(Icons.note_add_outlined, size: 34),
-                  color: const Color(0xFFB8BEC4),
-                  disabledColor: const Color(0xFFB8BEC4),
+                Material(
+                  color: Colors.transparent,
+                  child: InkWell(
+                    onTap: () => setState(
+                      () => _pageActionsExpanded = !_pageActionsExpanded,
+                    ),
+                    borderRadius: BorderRadius.circular(28),
+                    child: SizedBox(
+                      width: 48,
+                      height: 48,
+                      child: Center(
+                        child: AnimatedRotation(
+                          turns: _pageActionsExpanded ? 0.125 : 0,
+                          duration: const Duration(milliseconds: 260),
+                          curve: Curves.easeInOutCubic,
+                          child: const Icon(
+                            Icons.add,
+                            size: 34,
+                            color: Color(0xFF263238),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
                 ),
-                const SizedBox(width: 22),
-                IconButton(
-                  tooltip: 'حذف الورقة',
-                  onPressed: _pages.length > 1 ? _deleteCurrentPage : null,
-                  icon: const Icon(Icons.delete_outline, size: 34),
-                  color: const Color(0xFFE04B4B),
-                  disabledColor: const Color(0xFFB8BEC4),
+                const SizedBox(width: 8),
+                AnimatedSize(
+                  duration: const Duration(milliseconds: 280),
+                  curve: Curves.easeInOutCubic,
+                  alignment: Alignment.centerLeft,
+                  child: _pageActionsExpanded
+                      ? Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            _pageActionButton(
+                              icon: Icons.note_add_outlined,
+                              label: 'إضافة ورقة',
+                              enabled: _pages.length < 3,
+                              color: const Color(0xFF9AA3AA),
+                              onPressed: _addPage,
+                            ),
+                            const SizedBox(width: 10),
+                            _pageActionButton(
+                              icon: Icons.delete_outline,
+                              label: 'حذف الورقة',
+                              enabled: _pages.length > 1,
+                              color: const Color(0xFFE04B4B),
+                              onPressed: _deleteCurrentPage,
+                            ),
+                          ],
+                        )
+                      : const SizedBox(width: 0, height: 48),
                 ),
               ],
             ),
@@ -1395,6 +1436,32 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
       _dirty = true;
     });
     await _save(quiet: true);
+  }
+
+  Widget _pageActionButton({
+    required IconData icon,
+    required String label,
+    required bool enabled,
+    required Color color,
+    required VoidCallback onPressed,
+  }) {
+    return TextButton.icon(
+      onPressed: enabled
+          ? () {
+              setState(() => _pageActionsExpanded = false);
+              onPressed();
+            }
+          : null,
+      icon: Icon(icon, size: 25),
+      label: Text(label, style: const TextStyle(fontSize: 13)),
+      style: TextButton.styleFrom(
+        foregroundColor: color,
+        disabledForegroundColor: const Color(0xFFB8BEC4),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+        minimumSize: const Size(0, 44),
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      ),
+    );
   }
 
   Widget _tool(IconData icon, String label, VoidCallback action) =>
