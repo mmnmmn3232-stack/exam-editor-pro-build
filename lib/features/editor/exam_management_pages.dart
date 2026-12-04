@@ -514,12 +514,70 @@ class _ExamTitleSectionHeading extends StatelessWidget {
   );
 }
 
-class ExamQuestionsPage extends StatelessWidget {
+class ExamQuestionsPage extends StatefulWidget {
   const ExamQuestionsPage({super.key, required this.questions, required this.onEdit, required this.onDelete, required this.onAdd});
   final List<ExamElement> questions;
   final ValueChanged<ExamElement> onEdit;
   final ValueChanged<ExamElement> onDelete;
   final VoidCallback onAdd;
+
+  @override
+  State<ExamQuestionsPage> createState() => _ExamQuestionsPageState();
+}
+
+class _ExamQuestionsPageState extends State<ExamQuestionsPage> {
+  late List<ExamElement> _questions;
+
+  @override
+  void initState() {
+    super.initState();
+    _questions = List<ExamElement>.of(widget.questions);
+  }
+
+  Future<void> _confirmDelete(ExamElement question) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: AlertDialog(
+          title: const Align(
+            alignment: Alignment.centerRight,
+            child: Text('تأكيد حذف السؤال', textAlign: TextAlign.right),
+          ),
+          content: const Align(
+            alignment: Alignment.centerRight,
+            child: Text('هل تريد حذف هذا السؤال؟', textAlign: TextAlign.right),
+          ),
+          actions: [
+            Row(
+              mainAxisSize: MainAxisSize.max,
+              textDirection: TextDirection.rtl,
+              children: [
+                TextButton(
+                  onPressed: () => Navigator.pop(dialogContext, false),
+                  child: const Text('رجوع'),
+                ),
+                const Spacer(),
+                FilledButton(
+                  style: FilledButton.styleFrom(backgroundColor: Colors.red),
+                  onPressed: () => Navigator.pop(dialogContext, true),
+                  child: const Text('حذف السؤال'),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    final groupId = question.questionGroupId ?? question.id;
+    widget.onDelete(question);
+    setState(() {
+      _questions.removeWhere(
+        (item) => (item.questionGroupId ?? item.id) == groupId,
+      );
+    });
+  }
 
   @override
   Widget build(BuildContext context) => Directionality(
@@ -529,17 +587,17 @@ class ExamQuestionsPage extends StatelessWidget {
       floatingActionButtonLocation: FloatingActionButtonLocation.startFloat,
       floatingActionButton: FloatingActionButton(
         tooltip: 'إضافة سؤال',
-        onPressed: () { Navigator.pop(context); onAdd(); },
+        onPressed: () { Navigator.pop(context); widget.onAdd(); },
         child: const Icon(Icons.add),
       ),
-      body: questions.isEmpty
+      body: _questions.isEmpty
         ? const Center(child: Text('لا توجد أسئلة حتى الآن'))
         : ListView.separated(
           padding: const EdgeInsets.all(16),
-          itemCount: questions.length,
+          itemCount: _questions.length,
           separatorBuilder: (_, __) => const SizedBox(height: 10),
           itemBuilder: (context, index) {
-            final q = questions[index];
+            final q = _questions[index];
             return Card(child: Padding(
               padding: const EdgeInsets.all(12),
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -547,11 +605,15 @@ class ExamQuestionsPage extends StatelessWidget {
                   CircleAvatar(child: Text('${index + 1}')),
                   const SizedBox(width: 10),
                   const Expanded(child: Text('السؤال', style: TextStyle(fontWeight: FontWeight.bold))),
-                  IconButton(tooltip: 'حذف السؤال', onPressed: () => onDelete(q), icon: const Icon(Icons.delete_outline, color: Colors.red)),
+                  IconButton(
+                    tooltip: 'حذف السؤال',
+                    onPressed: () => _confirmDelete(q),
+                    icon: const Icon(Icons.delete_outline, color: Colors.red),
+                  ),
                 ]),
                 Text(q.content.trim().isEmpty ? 'سؤال فارغ' : q.content, maxLines: 4, overflow: TextOverflow.ellipsis, textAlign: TextAlign.right, textDirection: TextDirection.rtl),
                 const SizedBox(height: 8),
-                FilledButton.tonalIcon(onPressed: () { Navigator.pop(context); onEdit(q); }, icon: const Icon(Icons.edit_outlined), label: const Text('تعديل السؤال')),
+                FilledButton.tonalIcon(onPressed: () { Navigator.pop(context); widget.onEdit(q); }, icon: const Icon(Icons.edit_outlined), label: const Text('تعديل السؤال')),
               ]),
             ));
           },
