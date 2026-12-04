@@ -172,3 +172,5 @@ The owner supplied six groups of phone-test corrections. The clarified save/canc
 - [ ] Confirm Analyze, tests, release APK build, and artifact upload on the round-1 head commit.
 - [ ] User must inspect both screens on the phone to confirm the 8 dp separation and retained colors/borders.
 - [ ] Round 1 remains open until CI and phone verification pass. Do not start round 2 before closure.
+
+- CI note: the first push-triggered run (`47248949780`) was cancelled while subsequent round-1 commits were still being pushed; it is not a pass or a code failure. This final progress-record commit triggers verification against the complete round-1 branch head.
