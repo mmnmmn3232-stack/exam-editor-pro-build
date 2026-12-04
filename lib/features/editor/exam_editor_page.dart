@@ -1089,11 +1089,17 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
       backgroundColor: const Color(0xFFF0F1F3),
       appBar: PreferredSize(
         preferredSize: Size.fromHeight(
-          64 + MediaQuery.paddingOf(context).top,
+          56 + MediaQuery.paddingOf(context).top,
         ),
-        child: Container(
-          color: const Color(0xFF30363E),
-          padding: EdgeInsets.only(top: MediaQuery.paddingOf(context).top),
+        child: AnnotatedRegion<SystemUiOverlayStyle>(
+          value: const SystemUiOverlayStyle(
+            statusBarColor: Color(0xFF30363E),
+            statusBarIconBrightness: Brightness.light,
+            statusBarBrightness: Brightness.dark,
+          ),
+          child: Container(
+            color: const Color(0xFF30363E),
+            padding: EdgeInsets.only(top: MediaQuery.paddingOf(context).top),
           child: Directionality(
             textDirection: TextDirection.rtl,
             child: AppBar(
@@ -1188,6 +1194,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
           ),
               ],
             ),
+          ),
           ),
         ),
       ),

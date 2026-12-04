@@ -251,3 +251,14 @@ The owner supplied six groups of phone-test corrections. The clarified save/canc
 - [ ] Verify Analyze, tests, release APK build, and artifact upload on the new head.
 - [ ] Owner verifies the reduced lower edge/height on both screens; check that toolbar controls remain comfortably tappable and do not collide with status icons.
 - [ ] Do not merge before CI and owner confirmation.
+
+
+## Round 4 — status-bar overlay coverage and exact header height (2026-12-04)
+- User visually verified Round 3 on a phone in light theme. The app-bar surfaces remained dark, but Android status icons rendered dark and low-contrast. Root cause: the AppBar's `systemOverlayStyle` region started below the parent Container's status-inset padding, so it did not cover the actual status-bar area.
+- Added an outer `AnnotatedRegion<SystemUiOverlayStyle>` around each complete header Container, including the status inset. It explicitly requests light (white) status icons on the existing dark header colors. The existing AppBar overlay setting is retained; navigation-bar appearance is not changed.
+- Removed the exact 8 dp unused bottom gap: editor PreferredSize is now `56 dp toolbar + status inset` (was 64 + inset); homepage PreferredSize is `58 dp toolbar + status inset` (was 66 + inset). Actual tappable toolbar heights remain 56 dp and 58 dp; only the empty 8 dp tail is removed.
+- Retained the homepage 2 dp teal accent line, colors, title, actions, RTL order, and all existing screen content. No paper template, page dimensions, exam content, English interface text, question editing, save/export, or data logic changed.
+- Files changed in this round: `lib/features/editor/exam_editor_page.dart`, `lib/features/exams/exam_home_page.dart`, this progress document.
+- [ ] Verify the single shared CI run: format/analyze, tests, release APK build, and artifact upload.
+- [ ] Phone verification: status icons are white/readable on both dark headers in light theme; the 8 dp lower blank strip is gone; controls remain comfortably tappable; verify dark theme also.
+- [ ] Do not merge until CI and owner phone verification succeed.

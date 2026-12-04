@@ -286,10 +286,16 @@ class _ExamHomePageState extends State<ExamHomePage> {
       child: Scaffold(
         appBar: PreferredSize(
           preferredSize: Size.fromHeight(
-            66 + MediaQuery.paddingOf(context).top,
+            58 + MediaQuery.paddingOf(context).top,
           ),
-          child: Container(
-            decoration: const BoxDecoration(
+          child: AnnotatedRegion<SystemUiOverlayStyle>(
+            value: const SystemUiOverlayStyle(
+              statusBarColor: Color(0xFF303B49),
+              statusBarIconBrightness: Brightness.light,
+              statusBarBrightness: Brightness.dark,
+            ),
+            child: Container(
+              decoration: const BoxDecoration(
               color: Color(0xFF303B49),
               border: Border(
                 bottom: BorderSide(color: Color(0xFF3B8294), width: 2),
@@ -328,6 +334,7 @@ class _ExamHomePageState extends State<ExamHomePage> {
                 ),
                 actions: const [SizedBox(width: 8)],
               ),
+            ),
             ),
           ),
         floatingActionButtonLocation: FloatingActionButtonLocation.startFloat,
