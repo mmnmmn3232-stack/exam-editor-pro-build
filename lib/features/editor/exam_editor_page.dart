@@ -1206,23 +1206,26 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
               children: [
                 Material(
                   color: Colors.transparent,
-                  child: InkWell(
-                    onTap: () => setState(
-                      () => _pageActionsExpanded = !_pageActionsExpanded,
-                    ),
-                    borderRadius: BorderRadius.circular(28),
-                    child: SizedBox(
-                      width: 48,
-                      height: 48,
-                      child: Center(
-                        child: AnimatedRotation(
-                          turns: _pageActionsExpanded ? 0.125 : 0,
-                          duration: const Duration(milliseconds: 260),
-                          curve: Curves.easeInOutCubic,
-                          child: const Icon(
-                            Icons.add,
-                            size: 34,
-                            color: Color(0xFF263238),
+                  child: Tooltip(
+                    message: 'إدارة الأوراق',
+                    child: InkWell(
+                      onTap: () => setState(
+                        () => _pageActionsExpanded = !_pageActionsExpanded,
+                      ),
+                      borderRadius: BorderRadius.circular(28),
+                      child: SizedBox(
+                        width: 48,
+                        height: 48,
+                        child: Center(
+                          child: AnimatedRotation(
+                            turns: _pageActionsExpanded ? 0.125 : 0,
+                            duration: const Duration(milliseconds: 260),
+                            curve: Curves.easeInOutCubic,
+                            child: const Icon(
+                              Icons.add,
+                              size: 34,
+                              color: Color(0xFF263238),
+                            ),
                           ),
                         ),
                       ),
