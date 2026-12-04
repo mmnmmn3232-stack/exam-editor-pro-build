@@ -284,26 +284,31 @@ class _ExamHomePageState extends State<ExamHomePage> {
     String? grade, subject, semester, month, error;
     const months = <String>['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
     final details = await showDialog<Map<String, String>>(
-      context: context, barrierDismissible: false,
-      builder: (dialogContext) => StatefulBuilder(builder: (dialogContext, setDialog) {
-        final preview = _generatedTitle(documentType: documentType, grade: grade ?? 'الصف',
-          subject: subject ?? 'المادة', period: documentType == 'test' ? (month ?? 'الشهر') : (semester ?? 'الفترة'),
-          year: year.text.trim());
-        return Directionality(
-          textDirection: TextDirection.rtl,
-          child: Dialog(
-            backgroundColor: Colors.transparent, insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
-            child: Container(
-              padding: const EdgeInsets.fromLTRB(22, 24, 22, 20),
-              decoration: BoxDecoration(color: Theme.of(dialogContext).colorScheme.surface, borderRadius: BorderRadius.circular(28),
-                boxShadow: const [BoxShadow(color: Color(0x26000000), blurRadius: 28, offset: Offset(0, 12))]),
-              child: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
-                Text(documentType == 'test' ? 'بيانات الاختبار الجديد' : 'بيانات الامتحان الجديد',
-                  textAlign: TextAlign.center, style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w900)),
-                const SizedBox(height: 9),
-                Container(width: 58, height: 4, decoration: BoxDecoration(
-                  color: Theme.of(dialogContext).colorScheme.primary, borderRadius: BorderRadius.circular(8))),
-                const SizedBox(height: 22),
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: AlertDialog(
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+          title: Column(mainAxisSize: MainAxisSize.min, children: [
+            Text(documentType == 'test' ? 'بيانات الاختبار الجديد' : 'بيانات الامتحان الجديد',
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w900)),
+            const SizedBox(height: 9),
+            Container(width: 58, height: 4, decoration: BoxDecoration(
+              color: Theme.of(dialogContext).colorScheme.primary,
+              borderRadius: BorderRadius.circular(8))),
+          ]),
+          content: SizedBox(
+            width: double.maxFinite,
+            child: StatefulBuilder(builder: (dialogContext, setDialog) {
+              final preview = _generatedTitle(
+                documentType: documentType,
+                grade: grade ?? 'الصف',
+                subject: subject ?? 'المادة',
+                period: documentType == 'test' ? (month ?? 'الشهر') : (semester ?? 'الفترة'),
+                year: year.text.trim());
+              return SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
                 DropdownButtonFormField<String>(initialValue: grade, isExpanded: true,
                   decoration: const InputDecoration(labelText: 'الصف'),
                   items: _subjectsByGrade.keys.map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
@@ -341,24 +346,32 @@ class _ExamHomePageState extends State<ExamHomePage> {
                   ])),
                 if (error != null) Padding(padding: const EdgeInsets.only(top: 8),
                   child: Text(error!, style: TextStyle(color: Theme.of(dialogContext).colorScheme.error))),
-                const SizedBox(height: 18),
-                Row(children: [
-                  Expanded(child: TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('إلغاء'))),
-                  const SizedBox(width: 10),
-                  Expanded(child: FilledButton(onPressed: () {
-                    final period = documentType == 'test' ? month : semester;
-                    if (grade == null || subject == null || period == null || year.text.trim().isEmpty) {
-                      setDialog(() => error = 'أكمل جميع البيانات المطلوبة.'); return;
-                    }
-                    Navigator.pop(dialogContext, {'grade': grade, 'subject': subject, 'period': period,
-                      'year': year.text.trim(), 'month': documentType == 'test' ? (month ?? '') : ''});
-                  }, child: Text(documentType == 'test' ? 'متابعة إنشاء الاختبار' : 'متابعة إنشاء الامتحان'))),
-                ]),
-              ])),
-            ),
+              ]));
+            }),
           ),
-        );
-      }),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(),
+              child: const Text('إلغاء')),
+            FilledButton(
+              onPressed: () {
+                final period = documentType == 'test' ? month : semester;
+                if (grade == null || subject == null || period == null || year.text.trim().isEmpty) {
+                  setState(() => error = 'أكمل جميع البيانات المطلوبة.');
+                  return;
+                }
+                Navigator.of(dialogContext).pop({
+                  'grade': grade!,
+                  'subject': subject!,
+                  'period': period,
+                  'year': year.text.trim(),
+                  'month': documentType == 'test' ? (month ?? '') : '',
+                });
+              },
+              child: Text(documentType == 'test' ? 'متابعة إنشاء الاختبار' : 'متابعة إنشاء الامتحان')),
+          ],
+        ),
+      ),
     );
     year.dispose();
     if (details == null || !mounted) return;
