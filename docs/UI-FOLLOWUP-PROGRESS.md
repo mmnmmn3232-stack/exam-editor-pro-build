@@ -188,7 +188,7 @@ The owner supplied six groups of phone-test corrections. The clarified save/canc
 
 ## Initial-release application language scope clarification (2026-12-04)
 - The application interface outside an English exam is Arabic-only: settings, home, shared dialogs, and the general application shell remain RTL.
-- Removed the app-language selector and stopped loading/saving an application-language preference. The legacy AppLocale API remains as an Arabic-only compatibility shim; it cannot switch the application to English.
+- Removed the app-language selector, application-language preference loader/storage, and the obsolete AppLocale module. The home and settings screens now contain Arabic-only interface strings and fixed RTL layout.
 - The exam-language choice during document creation remains available. Exam language is document metadata and remains independent of the application locale.
 - Inside an English exam, the exam editor keeps its established English/LTR interface behavior, now driven by that document's `examLanguage` rather than the removed app-language setting. Arabic exams remain RTL.
 - Existing English exams remain openable and editable; no English exam records or language metadata are migrated, rewritten, or deleted.
@@ -196,3 +196,5 @@ The owner supplied six groups of phone-test corrections. The clarified save/canc
 - [ ] Verify analyzer, tests, and release APK build on this branch head.
 - [ ] User verifies both Arabic general screens and an English exam screen on the phone.
 - [ ] Do not merge before CI success and user phone verification.
+
+- The exam editor derives its interface direction and localized editor labels from the exam document language, preserving the established English/LTR experience only inside English exams.
