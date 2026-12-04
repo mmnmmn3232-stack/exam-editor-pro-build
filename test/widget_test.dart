@@ -20,7 +20,10 @@ void main() {
       home: ExamEditorPage(document: document),
     ));
 
-    expect(find.text('اختبار تجريبي'), findsOneWidget);
+    // The editor toolbar intentionally shows the concise subject/grade title;
+    // the full exam title remains in the home screen and exported PDF.
+    expect(find.text('الرياضيات'), findsOneWidget);
+    expect(find.text('اختبار تجريبي'), findsNothing);
     expect(find.text('إدارة الأسئلة'), findsOneWidget);
     expect(find.text('تنسيق الورقة'), findsOneWidget);
     expect(find.byTooltip('إدارة الأوراق'), findsOneWidget);
