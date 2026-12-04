@@ -1085,25 +1085,34 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     textDirection: AppLocale.languageCode.value == 'en' ? TextDirection.ltr : TextDirection.rtl,
     child: Scaffold(
       backgroundColor: const Color(0xFFF0F1F3),
-      appBar: AppBar(
-        systemOverlayStyle: const SystemUiOverlayStyle(
-          statusBarColor: Color(0xFF30363E),
-          statusBarIconBrightness: Brightness.light,
-          statusBarBrightness: Brightness.dark,
-          systemNavigationBarColor: Color(0xFF30363E),
-          systemNavigationBarIconBrightness: Brightness.light,
+      appBar: PreferredSize(
+        preferredSize: Size.fromHeight(
+          76 + MediaQuery.paddingOf(context).top,
         ),
-        automaticallyImplyLeading: false,
-        centerTitle: true,
-        toolbarHeight: 68,
-        backgroundColor: const Color(0xFF30363E),
-        foregroundColor: Colors.white,
-        elevation: 3,
-        shadowColor: const Color(0x44000000),
-        shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(bottom: Radius.circular(14)),
-          side: BorderSide(color: Color(0xFF46515D), width: 0.8),
-        ),
+        child: SafeArea(
+          bottom: false,
+          child: Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: AppBar(
+              primary: false,
+              systemOverlayStyle: const SystemUiOverlayStyle(
+                statusBarColor: Color(0xFF30363E),
+                statusBarIconBrightness: Brightness.light,
+                statusBarBrightness: Brightness.dark,
+                systemNavigationBarColor: Color(0xFF30363E),
+                systemNavigationBarIconBrightness: Brightness.light,
+              ),
+              automaticallyImplyLeading: false,
+              centerTitle: true,
+              toolbarHeight: 68,
+              backgroundColor: const Color(0xFF30363E),
+              foregroundColor: Colors.white,
+              elevation: 3,
+              shadowColor: const Color(0x44000000),
+              shape: const RoundedRectangleBorder(
+                borderRadius: BorderRadius.all(Radius.circular(14)),
+                side: BorderSide(color: Color(0xFF46515D), width: 0.8),
+              ),
         leading: IconButton(
           tooltip: AppLocale.text('رجوع', 'Back'),
           onPressed: () => Navigator.of(context).maybePop(),
@@ -1129,7 +1138,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
             ),
           ),
         ),
-        actions: [
+              actions: [
           PopupMenuButton<String>(
             tooltip: AppLocale.text('إدارة الأوراق', 'Manage pages'),
             icon: const Icon(Icons.more_vert_rounded, size: 27),
@@ -1177,7 +1186,10 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
             onPressed: _saving ? null : () => _save(),
             icon: const Icon(Icons.save_outlined),
           ),
-        ],
+              ],
+            ),
+          ),
+        ),
       ),
       body: Column(children: [
         if (_dirty)
