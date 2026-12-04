@@ -286,6 +286,13 @@ class _ExamHomePageState extends State<ExamHomePage> {
       textDirection: english ? TextDirection.ltr : TextDirection.rtl,
       child: Scaffold(
         appBar: AppBar(
+          systemOverlayStyle: const SystemUiOverlayStyle(
+            statusBarColor: Color(0xFF303B49),
+            statusBarIconBrightness: Brightness.light,
+            statusBarBrightness: Brightness.dark,
+            systemNavigationBarColor: Color(0xFF30363E),
+            systemNavigationBarIconBrightness: Brightness.light,
+          ),
           automaticallyImplyLeading: false,
           centerTitle: true,
           toolbarHeight: 70,
@@ -329,7 +336,7 @@ class _ExamHomePageState extends State<ExamHomePage> {
               child: _actionsExpanded
                   ? Column(
                       mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.end,
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         _menuOption(
                           icon: Icons.settings_outlined,
@@ -349,7 +356,7 @@ class _ExamHomePageState extends State<ExamHomePage> {
                         ),
                         _menuOption(
                           icon: Icons.add_rounded,
-                          label: AppLocale.text('إنشاء امتحان جديد', 'Create new exam'),
+                          label: AppLocale.text('إنشاء جديد', 'Create new'),
                           onTap: () { setState(() => _actionsExpanded = false); _create(); },
                         ),
                         const SizedBox(height: 12),
