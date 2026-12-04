@@ -336,10 +336,13 @@ class _ExamHomePageState extends State<ExamHomePage> {
         floatingActionButtonLocation: english
             ? FloatingActionButtonLocation.endFloat
             : FloatingActionButtonLocation.startFloat,
-        floatingActionButton: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
+        floatingActionButton: Directionality(
+          // Keep the action stack physically right-aligned in both app languages.
+          textDirection: TextDirection.rtl,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
             AnimatedSize(
               duration: const Duration(milliseconds: 220),
               curve: Curves.easeOutCubic,
@@ -386,7 +389,8 @@ class _ExamHomePageState extends State<ExamHomePage> {
                 child: const Icon(Icons.add_rounded, size: 30),
               ),
             ),
-          ],
+            ],
+          ),
         ),
         body: _loading
             ? const Center(child: CircularProgressIndicator())
