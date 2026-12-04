@@ -240,3 +240,14 @@ The owner supplied six groups of phone-test corrections. The clarified save/canc
 - Removed only the extra delimiter. No homepage actions, app bar styling, exam editor, English/Arabic exam content, paper template, dimensions, or rendering were changed.
 - [ ] Verify the new push-triggered CI: Analyze, tests, APK build, and artifact upload.
 - [ ] User verifies both top bars and the English exam controls on-device before merge.
+
+
+## Round 3 — compact, refined top bars after phone verification (2026-12-04)
+- Owner confirmed the previous build passed and verified it on-device. New request: reduce the lower height of the exam-editor toolbar and make the homepage header shorter and more modern/distinctive.
+- Exam editor: reduce AppBar toolbar height from 68 dp to 56 dp and total preferred height from 76 dp + status inset to 64 dp + status inset. The top/status-bar integration, colors, RTL toolbar order, Arabic toolbar labels, and all actions are retained.
+- Homepage: reduce toolbar height from 70 dp to 58 dp and preferred height from 78 dp + status inset to 66 dp + status inset; slightly tighten title typography (23 to 21 sp) and add a restrained 2 dp teal lower accent line to distinguish the header. Status-bar integration, colors, title text, and all homepage actions are retained.
+- No paper template, page dimensions, exam content, English exam content, question editor, export, save, or data behavior changed.
+- Files changed: `lib/features/editor/exam_editor_page.dart`, `lib/features/exams/exam_home_page.dart`.
+- [ ] Verify Analyze, tests, release APK build, and artifact upload on the new head.
+- [ ] Owner verifies the reduced lower edge/height on both screens; check that toolbar controls remain comfortably tappable and do not collide with status icons.
+- [ ] Do not merge before CI and owner confirmation.
