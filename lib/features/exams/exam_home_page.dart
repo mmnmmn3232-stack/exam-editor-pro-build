@@ -46,296 +46,359 @@ class _ExamHomePageState extends State<ExamHomePage> {
     'التاسع الأساسي': ['القرآن الكريم', 'التربية الإسلامية', 'اللغة العربية', 'اللغة الإنجليزية', 'الرياضيات', 'العلوم', 'التاريخ', 'الجغرافيا', 'التربية الوطنية'],
   };
 
+  String _generatedTitle({required String documentType, required String grade, required String subject, required String period, required String year, int? sequence}) {
+    final kind = documentType == 'test' ? 'اختبار' : 'امتحان';
+    final gradeName = grade.replaceAll(' الأساسي', '').trim();
+    final periodLabel = documentType == 'test' ? 'اختبار شهر $period' : 'الفصل الدراسي $period';
+    final base = '$kind $subject $gradeName $periodLabel $year';
+    return sequence == null ? base : '$base ($sequence)';
+  }
+
+  Future<String?> _chooseExistingDocumentAction(ExamDocument previous) {
+    final kind = previous.documentType == 'test' ? 'الاختبار' : 'الامتحان';
+    return showDialog<String>(
+      context: context,
+      builder: (dialogContext) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: AlertDialog(
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+          title: Text('يوجد $kind سابق للمادة نفسها', textAlign: TextAlign.center),
+          content: const Text('اختر طريقة التعامل مع المستند السابق قبل المتابعة.', textAlign: TextAlign.right),
+          actions: [
+            Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              FilledButton.tonal(onPressed: () => Navigator.pop(dialogContext, 'rename'), child: const Text('تعديل تسمية المستند السابق')),
+              const SizedBox(height: 8),
+              FilledButton(onPressed: () => Navigator.pop(dialogContext, 'new'), child: const Text('إنشاء مستند جديد مستقل')),
+              const SizedBox(height: 8),
+              OutlinedButton(
+                style: OutlinedButton.styleFrom(foregroundColor: Colors.red),
+                onPressed: () => Navigator.pop(dialogContext, 'overwrite'),
+                child: const Text('الكتابة فوق المستند السابق'),
+              ),
+              TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('إلغاء')),
+            ]),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<bool> _confirmOverwrite(ExamDocument previous) async {
+    final kind = previous.documentType == 'test' ? 'الاختبار' : 'الامتحان';
+    return await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: AlertDialog(
+          title: Text('تأكيد الكتابة فوق $kind', textAlign: TextAlign.center),
+          content: Text('سيتم استبدال محتوى «' + previous.title + '» بالمستند الجديد. لا يمكن التراجع عن هذا الاستبدال.', textAlign: TextAlign.right),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('رجوع')),
+            FilledButton(
+              style: FilledButton.styleFrom(backgroundColor: Colors.red),
+              onPressed: () => Navigator.pop(dialogContext, true),
+              child: const Text('تأكيد الاستبدال'),
+            ),
+          ],
+        ),
+      ),
+    ) ?? false;
+  }
+
+  ExamDocument _withMetadata(ExamDocument original, {
+    required String title, required String grade, required String subject,
+    required String documentType, required String language,
+    required String period, required String year, required String month,
+    bool clearPages = false,
+  }) => ExamDocument(
+    id: original.id, title: title, subject: subject, grade: grade,
+    createdAt: original.createdAt, schemaVersion: original.schemaVersion,
+    pages: clearPages ? const [ExamPage()] : original.pages,
+    examLanguage: language, documentType: documentType,
+    testMonth: documentType == 'test' ? month : null,
+    sheetSettings: ExamSheetSettings(
+      semester: documentType == 'exam' ? period : '',
+      academicYear: year,
+    ),
+  );
+
+  Future<void> _editMetadata(ExamDocument document) async {
+    String grade = document.grade, subject = document.subject;
+    String period = document.documentType == 'test' ? (document.testMonth ?? '') : document.sheetSettings.semester;
+    final year = TextEditingController(text: document.sheetSettings.academicYear);
+    String? error;
+    final updated = await showDialog<ExamDocument>(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) => StatefulBuilder(builder: (dialogContext, setDialog) {
+        final preview = _generatedTitle(
+          documentType: document.documentType, grade: grade.isEmpty ? 'الصف' : grade,
+          subject: subject.isEmpty ? 'المادة' : subject,
+          period: period.isEmpty ? 'الفترة' : period, year: year.text.trim(),
+        );
+        return Directionality(
+          textDirection: TextDirection.rtl,
+          child: AlertDialog(
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(26)),
+            title: Column(children: [
+              Text(document.documentType == 'test' ? 'بيانات الاختبار' : 'بيانات الامتحان',
+                  textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 21)),
+              const SizedBox(height: 8),
+              Container(width: 54, height: 4, decoration: BoxDecoration(
+                color: Theme.of(dialogContext).colorScheme.primary, borderRadius: BorderRadius.circular(8))),
+            ]),
+            content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
+              DropdownButtonFormField<String>(
+                value: grade.isEmpty ? null : grade, isExpanded: true,
+                decoration: const InputDecoration(labelText: 'الصف'),
+                items: _subjectsByGrade.keys.map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
+                onChanged: (v) => setDialog(() { grade = v ?? grade; subject = ''; }),
+              ),
+              const SizedBox(height: 12),
+              DropdownButtonFormField<String>(
+                value: subject.isEmpty ? null : subject, isExpanded: true,
+                decoration: const InputDecoration(labelText: 'المادة'),
+                items: (grade.isEmpty ? const <String>[] : _subjectsByGrade[grade] ?? const <String>[])
+                    .map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
+                onChanged: grade.isEmpty ? null : (v) => setDialog(() => subject = v ?? subject),
+              ),
+              const SizedBox(height: 12),
+              if (document.documentType == 'exam')
+                DropdownButtonFormField<String>(
+                  value: period.isEmpty ? null : period, isExpanded: true,
+                  decoration: const InputDecoration(labelText: 'الفترة الدراسية'),
+                  items: const [DropdownMenuItem(value: 'الأول', child: Text('الفصل الأول')), DropdownMenuItem(value: 'الثاني', child: Text('الفصل الثاني'))],
+                  onChanged: (v) => setDialog(() => period = v ?? period),
+                )
+              else
+                DropdownButtonFormField<String>(
+                  value: period.isEmpty ? null : period, isExpanded: true,
+                  decoration: const InputDecoration(labelText: 'شهر الاختبار'),
+                  items: const ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر']
+                      .map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
+                  onChanged: (v) => setDialog(() => period = v ?? period),
+                ),
+              const SizedBox(height: 12),
+              TextField(controller: year, textDirection: TextDirection.ltr, textAlign: TextAlign.right,
+                decoration: const InputDecoration(labelText: 'العام الدراسي / السنة'), onChanged: (_) => setDialog(() {})),
+              const SizedBox(height: 14),
+              Container(width: double.infinity, padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(color: Theme.of(dialogContext).colorScheme.surfaceContainerHighest, borderRadius: BorderRadius.circular(14)),
+                child: Text(preview, textAlign: TextAlign.right, style: const TextStyle(fontWeight: FontWeight.w700))),
+              if (error != null) Padding(padding: const EdgeInsets.only(top: 8),
+                child: Text(error!, style: TextStyle(color: Theme.of(dialogContext).colorScheme.error))),
+            ])),
+            actions: [
+              TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('إلغاء')),
+              FilledButton(onPressed: () {
+                if (grade.isEmpty || subject.isEmpty || period.isEmpty || year.text.trim().isEmpty) {
+                  setDialog(() => error = 'أكمل جميع البيانات المطلوبة.'); return;
+                }
+                Navigator.pop(dialogContext, _withMetadata(
+                  document, title: _generatedTitle(documentType: document.documentType, grade: grade,
+                    subject: subject, period: period, year: year.text.trim()),
+                  grade: grade, subject: subject, documentType: document.documentType,
+                  language: document.examLanguage, period: period, year: year.text.trim(),
+                  month: document.documentType == 'test' ? period : '',
+                ));
+              }, child: const Text('حفظ التعديلات')),
+            ],
+          ),
+        );
+      }),
+    );
+    year.dispose();
+    if (updated == null || !mounted) return;
+    await ExamDatabase.instance.save(updated);
+    await _reload();
+  }
+
   Future<void> _create() async {
     final documentType = await showDialog<String>(
       context: context,
       barrierDismissible: true,
       builder: (dialogContext) => Dialog(
-        backgroundColor: Colors.transparent,
-        insetPadding: const EdgeInsets.symmetric(horizontal: 24),
+        backgroundColor: Colors.transparent, insetPadding: const EdgeInsets.symmetric(horizontal: 24),
         child: Container(
           padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
-          decoration: BoxDecoration(
-            color: Theme.of(dialogContext).colorScheme.surface,
-            borderRadius: BorderRadius.circular(28),
-            boxShadow: const [
-              BoxShadow(
-                color: Color(0x26000000),
-                blurRadius: 28,
-                offset: Offset(0, 12),
-              ),
-            ],
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 58,
-                height: 58,
-                decoration: BoxDecoration(
-                  color: Theme.of(dialogContext).colorScheme.primaryContainer,
-                  borderRadius: BorderRadius.circular(19),
-                ),
-                child: Icon(
-                  Icons.description_rounded,
-                  size: 30,
-                  color: Theme.of(dialogContext).colorScheme.primary,
-                ),
-              ),
-              const SizedBox(height: 16),
-              const Text(
-                'اختر نوع المستند',
-                textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                'حدد نوع المستند الذي تريد إنشاءه',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 12,
-                  color: Theme.of(dialogContext).colorScheme.onSurfaceVariant,
-                ),
-              ),
-              const SizedBox(height: 22),
-              Row(
-                textDirection: TextDirection.rtl,
-                children: [
-                  Expanded(
-                    child: _DocumentTypeChoice(
-                      title: 'إمتحان',
-                      onTap: () => Navigator.pop(dialogContext, 'exam'),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: _DocumentTypeChoice(
-                      title: 'إختبار',
-                      onTap: () => Navigator.pop(dialogContext, 'test'),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
+          decoration: BoxDecoration(color: Theme.of(dialogContext).colorScheme.surface, borderRadius: BorderRadius.circular(28),
+            boxShadow: const [BoxShadow(color: Color(0x26000000), blurRadius: 28, offset: Offset(0, 12))]),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            Container(width: 58, height: 58, decoration: BoxDecoration(
+              color: Theme.of(dialogContext).colorScheme.primaryContainer, borderRadius: BorderRadius.circular(19)),
+              child: Icon(Icons.description_rounded, size: 30, color: Theme.of(dialogContext).colorScheme.primary)),
+            const SizedBox(height: 16),
+            const Text('اختر نوع المستند', textAlign: TextAlign.center, style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
+            const SizedBox(height: 6),
+            Text('حدد نوع المستند الذي تريد إنشاءه', textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 12, color: Theme.of(dialogContext).colorScheme.onSurfaceVariant)),
+            const SizedBox(height: 22),
+            Row(textDirection: TextDirection.rtl, children: [
+              Expanded(child: _DocumentTypeChoice(title: 'امتحان', onTap: () => Navigator.pop(dialogContext, 'exam'))),
+              const SizedBox(width: 12),
+              Expanded(child: _DocumentTypeChoice(title: 'اختبار', onTap: () => Navigator.pop(dialogContext, 'test'))),
+            ]),
+          ]),
         ),
       ),
     );
     if (documentType == null || !mounted) return;
 
     final language = await showDialog<String>(
-      context: context,
-      barrierDismissible: true,
+      context: context, barrierDismissible: true,
       builder: (dialogContext) => Dialog(
-        backgroundColor: Colors.transparent,
-        insetPadding: const EdgeInsets.symmetric(horizontal: 24),
+        backgroundColor: Colors.transparent, insetPadding: const EdgeInsets.symmetric(horizontal: 24),
         child: Container(
           padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
-          decoration: BoxDecoration(
-            color: Theme.of(dialogContext).colorScheme.surface,
-            borderRadius: BorderRadius.circular(28),
-            boxShadow: const [
-              BoxShadow(
-                color: Color(0x26000000),
-                blurRadius: 28,
-                offset: Offset(0, 12),
-              ),
-            ],
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 58,
-                height: 58,
-                decoration: BoxDecoration(
-                  color: Theme.of(dialogContext).colorScheme.primaryContainer,
-                  borderRadius: BorderRadius.circular(19),
-                ),
-                child: Icon(
-                  Icons.translate_rounded,
-                  size: 30,
-                  color: Theme.of(dialogContext).colorScheme.primary,
-                ),
-              ),
-              const SizedBox(height: 16),
-              const Text(
-                'اختر لغة الامتحان',
-                textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                'حدد لغة واتجاه مساحة الأسئلة',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 12,
-                  color: Theme.of(dialogContext).colorScheme.onSurfaceVariant,
-                ),
-              ),
-              const SizedBox(height: 22),
-              Row(
-                textDirection: TextDirection.rtl,
-                children: [
-                  Expanded(
-                    child: _ExamLanguageChoice(
-                      title: 'امتحان عربي',
-                      subtitle: 'من اليمين إلى اليسار',
-                      icon: Icons.format_textdirection_r_to_l_rounded,
-                      onTap: () => Navigator.pop(dialogContext, 'ar'),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: _ExamLanguageChoice(
-                      title: 'English exam',
-                      subtitle: 'Left to right',
-                      icon: Icons.format_textdirection_l_to_r_rounded,
-                      onTap: () => Navigator.pop(dialogContext, 'en'),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
+          decoration: BoxDecoration(color: Theme.of(dialogContext).colorScheme.surface, borderRadius: BorderRadius.circular(28),
+            boxShadow: const [BoxShadow(color: Color(0x26000000), blurRadius: 28, offset: Offset(0, 12))]),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            Container(width: 58, height: 58, decoration: BoxDecoration(
+              color: Theme.of(dialogContext).colorScheme.primaryContainer, borderRadius: BorderRadius.circular(19)),
+              child: Icon(Icons.translate_rounded, size: 30, color: Theme.of(dialogContext).colorScheme.primary)),
+            const SizedBox(height: 16),
+            Text(documentType == 'test' ? 'اختر لغة الاختبار' : 'اختر لغة الامتحان',
+              textAlign: TextAlign.center, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
+            const SizedBox(height: 6),
+            Text('حدد لغة واتجاه مساحة الأسئلة', textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 12, color: Theme.of(dialogContext).colorScheme.onSurfaceVariant)),
+            const SizedBox(height: 22),
+            Row(textDirection: TextDirection.rtl, children: [
+              Expanded(child: _ExamLanguageChoice(
+                title: documentType == 'test' ? 'اختبار عربي' : 'امتحان عربي',
+                subtitle: 'من اليمين إلى اليسار', icon: Icons.format_textdirection_r_to_l_rounded,
+                onTap: () => Navigator.pop(dialogContext, 'ar'))),
+              const SizedBox(width: 12),
+              Expanded(child: _ExamLanguageChoice(
+                title: documentType == 'test' ? 'English test' : 'English exam',
+                subtitle: 'Left to right', icon: Icons.format_textdirection_l_to_r_rounded,
+                onTap: () => Navigator.pop(dialogContext, 'en'))),
+            ]),
+          ]),
         ),
       ),
     );
     if (language == null || !mounted) return;
 
-    final name = TextEditingController();
-    final year = TextEditingController(text: documentType == 'exam' ? '2026/2027' : '2026');
+    final year = TextEditingController(text: documentType == 'exam' ? '2027/2026' : '2026');
     String? grade, subject, semester, month, error;
-    const months = <String>[
-      'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
-      'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر',
-    ];
+    const months = <String>['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
     final details = await showDialog<Map<String, String>>(
-      context: context,
-      barrierDismissible: false,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setDialog) => AlertDialog(
-          title: Text(documentType == 'test' ? 'بيانات الاختبار الجديد' : 'بيانات الامتحان الجديد'),
-          content: SingleChildScrollView(
-            child: Column(mainAxisSize: MainAxisSize.min, children: [
-              DropdownButtonFormField<String>(
-                initialValue: grade,
-                isExpanded: true,
-                decoration: const InputDecoration(labelText: 'الصف'),
-                items: _subjectsByGrade.keys.map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
-                onChanged: (v) => setDialog(() { grade = v; subject = null; error = null; }),
-              ),
-              const SizedBox(height: 10),
-              DropdownButtonFormField<String>(
-                initialValue: subject,
-                isExpanded: true,
-                decoration: const InputDecoration(labelText: 'المادة'),
-                items: (grade == null ? const <String>[] : _subjectsByGrade[grade]!)
+      context: context, barrierDismissible: false,
+      builder: (dialogContext) => StatefulBuilder(builder: (dialogContext, setDialog) {
+        final preview = _generatedTitle(documentType: documentType, grade: grade ?? 'الصف',
+          subject: subject ?? 'المادة', period: documentType == 'test' ? (month ?? 'الشهر') : (semester ?? 'الفترة'),
+          year: year.text.trim());
+        return Directionality(
+          textDirection: TextDirection.rtl,
+          child: Dialog(
+            backgroundColor: Colors.transparent, insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+            child: Container(
+              padding: const EdgeInsets.fromLTRB(22, 24, 22, 20),
+              decoration: BoxDecoration(color: Theme.of(dialogContext).colorScheme.surface, borderRadius: BorderRadius.circular(28),
+                boxShadow: const [BoxShadow(color: Color(0x26000000), blurRadius: 28, offset: Offset(0, 12))]),
+              child: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
+                Text(documentType == 'test' ? 'بيانات الاختبار الجديد' : 'بيانات الامتحان الجديد',
+                  textAlign: TextAlign.center, style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w900)),
+                const SizedBox(height: 9),
+                Container(width: 58, height: 4, decoration: BoxDecoration(
+                  color: Theme.of(dialogContext).colorScheme.primary, borderRadius: BorderRadius.circular(8))),
+                const SizedBox(height: 22),
+                DropdownButtonFormField<String>(value: grade, isExpanded: true,
+                  decoration: const InputDecoration(labelText: 'الصف'),
+                  items: _subjectsByGrade.keys.map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
+                  onChanged: (v) => setDialog(() { grade = v; subject = null; error = null; })),
+                const SizedBox(height: 12),
+                DropdownButtonFormField<String>(value: subject, isExpanded: true,
+                  decoration: const InputDecoration(labelText: 'المادة'),
+                  items: (grade == null ? const <String>[] : _subjectsByGrade[grade]!)
                     .map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
-                onChanged: grade == null ? null : (v) => setDialog(() { subject = v; error = null; }),
-              ),
-              const SizedBox(height: 10),
-              if (documentType == 'test') ...[
-                DropdownButtonFormField<String>(
-                  initialValue: month,
-                  isExpanded: true,
-                  decoration: const InputDecoration(labelText: 'شهر الاختبار'),
-                  items: months.map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
-                  onChanged: (v) => setDialog(() { month = v; error = null; }),
-                ),
-                const SizedBox(height: 10),
-                TextField(
-                  controller: year,
-                  keyboardType: TextInputType.number,
-                  decoration: const InputDecoration(labelText: 'السنة'),
-                ),
-              ] else ...[
-                DropdownButtonFormField<String>(
-                  initialValue: semester,
-                  decoration: const InputDecoration(labelText: 'الفترة الدراسية'),
-                  items: const [
-                    DropdownMenuItem(value: 'الأول', child: Text('الفصل الأول')),
-                    DropdownMenuItem(value: 'الثاني', child: Text('الفصل الثاني')),
-                  ],
-                  onChanged: (v) => setDialog(() { semester = v; error = null; }),
-                ),
-                const SizedBox(height: 10),
-                TextField(
-                  controller: year,
-                  decoration: const InputDecoration(labelText: 'العام الدراسي'),
-                ),
-              ],
-              const SizedBox(height: 10),
-              TextField(
-                controller: name,
-                decoration: InputDecoration(
-                  labelText: documentType == 'test' ? 'اسم الاختبار / ملف PDF' : 'اسم الامتحان / ملف PDF',
-                ),
-              ),
-              if (error != null)
-                Padding(
-                  padding: const EdgeInsets.only(top: 8),
-                  child: Text(error!, style: TextStyle(color: Theme.of(ctx).colorScheme.error)),
-                ),
-            ]),
-          ),
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('إلغاء')),
-            FilledButton(
-              onPressed: () async {
-                final documentName = name.text.trim();
-                final periodYear = year.text.trim();
-                final invalidFileName = RegExp(r'[\\/:*?"<>|]').hasMatch(documentName);
-                if (grade == null ||
-                    subject == null ||
-                    documentName.isEmpty ||
-                    periodYear.isEmpty ||
-                    (documentType == 'test' ? month == null : semester == null)) {
-                  setDialog(() => error = 'أكمل جميع البيانات المطلوبة.');
-                  return;
-                }
-                if (invalidFileName) {
-                  setDialog(() => error = 'استخدم اسماً صالحاً لملف PDF، دون / أو \\ أو رموز أسماء الملفات المحظورة.');
-                  return;
-                }
-                if (await ExamDatabase.instance.titleExists(documentName)) {
-                  if (ctx.mounted) setDialog(() => error = 'هذا الاسم مستخدم بالفعل بين الاختبارات والامتحانات المحفوظة.');
-                  return;
-                }
-                if (ctx.mounted) {
-                  Navigator.pop(ctx, {
-                    'title': documentName,
-                    'grade': grade!,
-                    'subject': subject!,
-                    'period': documentType == 'test' ? month! : semester!,
-                    'year': periodYear,
-                    'month': month ?? '',
-                  });
-                }
-              },
-              child: Text(documentType == 'test' ? 'إنشاء الاختبار' : 'إنشاء الامتحان'),
+                  onChanged: grade == null ? null : (v) => setDialog(() { subject = v; error = null; })),
+                const SizedBox(height: 12),
+                if (documentType == 'test')
+                  DropdownButtonFormField<String>(value: month, isExpanded: true,
+                    decoration: const InputDecoration(labelText: 'شهر الاختبار'),
+                    items: months.map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
+                    onChanged: (v) => setDialog(() { month = v; error = null; }))
+                else
+                  DropdownButtonFormField<String>(value: semester, isExpanded: true,
+                    decoration: const InputDecoration(labelText: 'الفترة الدراسية'),
+                    items: const [DropdownMenuItem(value: 'الأول', child: Text('الفصل الأول')),
+                      DropdownMenuItem(value: 'الثاني', child: Text('الفصل الثاني'))],
+                    onChanged: (v) => setDialog(() { semester = v; error = null; })),
+                const SizedBox(height: 12),
+                TextField(controller: year, textDirection: TextDirection.ltr, textAlign: TextAlign.right,
+                  decoration: InputDecoration(labelText: documentType == 'test' ? 'السنة' : 'العام الدراسي'),
+                  onChanged: (_) => setDialog(() {})),
+                const SizedBox(height: 14),
+                Container(width: double.infinity, padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(color: Theme.of(dialogContext).colorScheme.surfaceContainerHighest,
+                    borderRadius: BorderRadius.circular(14)),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                    Text('الاسم الذي سيُنشأ تلقائياً', style: Theme.of(dialogContext).textTheme.labelSmall),
+                    const SizedBox(height: 5),
+                    Text(preview, textAlign: TextAlign.right, style: const TextStyle(fontWeight: FontWeight.w700)),
+                  ])),
+                if (error != null) Padding(padding: const EdgeInsets.only(top: 8),
+                  child: Text(error!, style: TextStyle(color: Theme.of(dialogContext).colorScheme.error))),
+                const SizedBox(height: 18),
+                Row(children: [
+                  Expanded(child: TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('إلغاء'))),
+                  const SizedBox(width: 10),
+                  Expanded(child: FilledButton(onPressed: () {
+                    final period = documentType == 'test' ? month : semester;
+                    if (grade == null || subject == null || period == null || year.text.trim().isEmpty) {
+                      setDialog(() => error = 'أكمل جميع البيانات المطلوبة.'); return;
+                    }
+                    Navigator.pop(dialogContext, {'grade': grade!, 'subject': subject!, 'period': period!,
+                      'year': year.text.trim(), 'month': documentType == 'test' ? month! : ''});
+                  }, child: Text(documentType == 'test' ? 'متابعة إنشاء الاختبار' : 'متابعة إنشاء الامتحان'))),
+                ]),
+              ])),
             ),
-          ],
-        ),
-      ),
+          ),
+        );
+      }),
     );
-    name.dispose();
     year.dispose();
     if (details == null || !mounted) return;
 
+    final allDocuments = await ExamDatabase.instance.all();
+    final matches = allDocuments.where((doc) =>
+      doc.documentType == documentType && doc.grade == details['grade'] &&
+      doc.subject.trim().toLowerCase() == details['subject']!.trim().toLowerCase()
+    ).toList();
+    final previous = matches.isEmpty ? null : matches.first;
+    var action = 'new';
+    if (previous != null) {
+      final selectedAction = await _chooseExistingDocumentAction(previous);
+      if (selectedAction == null || !mounted) return;
+      action = selectedAction;
+      if (action == 'overwrite' && !await _confirmOverwrite(previous)) return;
+      if (action == 'rename') {
+        final renamed = _withMetadata(previous,
+          title: _generatedTitle(documentType: documentType, grade: details['grade']!,
+            subject: details['subject']!, period: details['period']!, year: details['year']!),
+          grade: details['grade']!, subject: details['subject']!, documentType: documentType,
+          language: language, period: details['period']!, year: details['year']!, month: details['month']!);
+        await ExamDatabase.instance.save(renamed);
+        await _reload();
+        return;
+      }
+    }
+
+    final sequence = matches.length + 1;
+    final title = _generatedTitle(documentType: documentType, grade: details['grade']!,
+      subject: details['subject']!, period: details['period']!, year: details['year']!,
+      sequence: previous == null ? null : sequence);
     final doc = ExamDocument(
-      id: const Uuid().v4(),
-      title: details['title']!,
-      subject: details['subject']!,
-      grade: details['grade']!,
-      createdAt: DateTime.now(),
-      examLanguage: language,
-      documentType: documentType,
+      id: action == 'overwrite' && previous != null ? previous.id : const Uuid().v4(),
+      title: title, subject: details['subject']!, grade: details['grade']!,
+      createdAt: action == 'overwrite' && previous != null ? previous.createdAt : DateTime.now(),
+      examLanguage: language, documentType: documentType,
       testMonth: details['month']!.isEmpty ? null : details['month'],
-      sheetSettings: ExamSheetSettings(
-        semester: documentType == 'exam' ? details['period']! : '',
-        academicYear: details['year']!,
-      ),
+      sheetSettings: ExamSheetSettings(semester: documentType == 'exam' ? details['period']! : '',
+        academicYear: details['year']!),
     );
     await ExamDatabase.instance.save(doc);
     if (!mounted) return;
@@ -557,7 +620,7 @@ class _ExamHomePageState extends State<ExamHomePage> {
                               child: Icon(Icons.article_outlined)),
                           title: Text(doc.title),
                           subtitle: Text([doc.subject, doc.grade].where((value) => value.isNotEmpty).join(' • ')),
-                          trailing: const Icon(Icons.chevron_left),
+                          trailing: IconButton(tooltip: 'تعديل البيانات', icon: const Icon(Icons.edit_outlined), onPressed: () => _editMetadata(doc)),
                           onTap: () => _open(doc),
                         ),
                       );
