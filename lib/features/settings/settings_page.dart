@@ -1,7 +1,6 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
-import '../../app/app_locale.dart';
 import '../../app/app_theme.dart';
 import '../../data/backup_service.dart';
 
@@ -9,7 +8,7 @@ class SettingsPage extends StatelessWidget {
   const SettingsPage({super.key});
 
   Future<void> _export(BuildContext context) async {
-    final english = AppLocale.languageCode.value == 'en';
+    const english = false;
     try {
       final file = await BackupService.exportBackup();
       if (!context.mounted) return;
@@ -70,12 +69,9 @@ class SettingsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ValueListenableBuilder<String>(
-      valueListenable: AppLocale.languageCode,
-      builder: (context, languageCode, _) {
-        final english = languageCode == 'en';
-        return Directionality(
-          textDirection: english ? TextDirection.ltr : TextDirection.rtl,
+    const english = false;
+    return Directionality(
+      textDirection: TextDirection.rtl,
           child: Scaffold(
             appBar: AppBar(
               title: Text(english ? 'Settings' : 'الإعدادات'),
@@ -106,29 +102,6 @@ class SettingsPage extends StatelessWidget {
                         Card(
                           child: Column(
                             children: [
-                              ListTile(
-                                leading: const Icon(Icons.language),
-                                title: Text(english ? 'App language' : 'لغة التطبيق'),
-                                subtitle: Text(english
-                                    ? 'Choose the interface language'
-                                    : 'اختر لغة واجهة التطبيق'),
-                                trailing: DropdownButton<String>(
-                                  value: languageCode,
-                                  underline: const SizedBox.shrink(),
-                                  items: const [
-                                    DropdownMenuItem(
-                                        value: 'ar', child: Text('العربية')),
-                                    DropdownMenuItem(
-                                        value: 'en', child: Text('English')),
-                                  ],
-                                  onChanged: (value) {
-                                    if (value != null) {
-                                      AppLocale.setLanguage(value);
-                                    }
-                                  },
-                                ),
-                              ),
-                              const Divider(height: 1, indent: 16, endIndent: 16),
                               ValueListenableBuilder<ThemeMode>(
                                 valueListenable: AppTheme.mode,
                                 builder: (context, mode, _) => ListTile(
@@ -225,8 +198,6 @@ class SettingsPage extends StatelessWidget {
               ),
             ),
           ),
-        );
-      },
     );
   }
 
