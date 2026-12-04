@@ -1,5 +1,6 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:uuid/uuid.dart';
 import '../../app/app_locale.dart';
 import '../../data/exam_database.dart';
@@ -285,42 +286,52 @@ class _ExamHomePageState extends State<ExamHomePage> {
     return Directionality(
       textDirection: english ? TextDirection.ltr : TextDirection.rtl,
       child: Scaffold(
-        appBar: AppBar(
-          systemOverlayStyle: const SystemUiOverlayStyle(
-            statusBarColor: Color(0xFF303B49),
-            statusBarIconBrightness: Brightness.light,
-            statusBarBrightness: Brightness.dark,
-            systemNavigationBarColor: Color(0xFF30363E),
-            systemNavigationBarIconBrightness: Brightness.light,
+        appBar: PreferredSize(
+          preferredSize: Size.fromHeight(
+            78 + MediaQuery.paddingOf(context).top,
           ),
-          automaticallyImplyLeading: false,
-          centerTitle: true,
-          toolbarHeight: 70,
-          backgroundColor: const Color(0xFF303B49),
-          foregroundColor: Colors.white,
-          elevation: 8,
-          shadowColor: Colors.black38,
-          surfaceTintColor: Colors.transparent,
-          shape: const RoundedRectangleBorder(
-            borderRadius: BorderRadius.vertical(
-              bottom: Radius.circular(18),
-            ),
-            side: BorderSide(
-              color: Color(0xFF465568),
-              width: 0.8,
+          child: SafeArea(
+            bottom: false,
+            child: Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: AppBar(
+                primary: false,
+                systemOverlayStyle: const SystemUiOverlayStyle(
+                  statusBarColor: Color(0xFF303B49),
+                  statusBarIconBrightness: Brightness.light,
+                  statusBarBrightness: Brightness.dark,
+                  systemNavigationBarColor: Color(0xFF30363E),
+                  systemNavigationBarIconBrightness: Brightness.light,
+                ),
+                automaticallyImplyLeading: false,
+                centerTitle: true,
+                toolbarHeight: 70,
+                backgroundColor: const Color(0xFF303B49),
+                foregroundColor: Colors.white,
+                elevation: 8,
+                shadowColor: Colors.black38,
+                surfaceTintColor: Colors.transparent,
+                shape: const RoundedRectangleBorder(
+                  borderRadius: BorderRadius.all(Radius.circular(18)),
+                  side: BorderSide(
+                    color: Color(0xFF465568),
+                    width: 0.8,
+                  ),
+                ),
+                title: Text(
+                  AppLocale.text('إمتحاناتي', 'My Exams'),
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontSize: 23,
+                    fontWeight: FontWeight.w900,
+                    letterSpacing: 0.2,
+                    color: Colors.white,
+                  ),
+                ),
+                actions: const [SizedBox(width: 8)],
+              ),
             ),
           ),
-          title: Text(
-            AppLocale.text('إمتحاناتي', 'My Exams'),
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-              fontSize: 23,
-              fontWeight: FontWeight.w900,
-              letterSpacing: 0.2,
-              color: Colors.white,
-            ),
-          ),
-          actions: const [SizedBox(width: 8)],
         ),
         floatingActionButtonLocation: english
             ? FloatingActionButtonLocation.endFloat
