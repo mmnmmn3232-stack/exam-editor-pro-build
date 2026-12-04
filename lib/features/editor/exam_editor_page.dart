@@ -1572,35 +1572,27 @@ class _QuestionEditorPageState extends State<_QuestionEditorPage> {
   Future<void> _confirmSave() async {
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (dialogContext) => Directionality(
-        textDirection: TextDirection.rtl,
-        child: AlertDialog(
-          title: const Align(
-            alignment: Alignment.centerRight,
-            child: Text('تأكيد الحفظ', textAlign: TextAlign.right),
+      builder: (dialogContext) => buildExamConfirmationDialog(
+        context: dialogContext,
+        title: 'تأكيد الحفظ',
+        message: 'هل تريد حفظ التعديلات على السؤال؟',
+        actions: [
+          Row(
+            mainAxisSize: MainAxisSize.max,
+            textDirection: TextDirection.rtl,
+            children: [
+              TextButton(
+                onPressed: () => Navigator.pop(dialogContext, false),
+                child: const Text('رجوع'),
+              ),
+              const Spacer(),
+              FilledButton(
+                onPressed: () => Navigator.pop(dialogContext, true),
+                child: const Text('حفظ'),
+              ),
+            ],
           ),
-          content: const Align(
-            alignment: Alignment.centerRight,
-            child: Text('هل تريد حفظ التعديلات على السؤال؟', textAlign: TextAlign.right),
-          ),
-          actions: [
-            Row(
-              mainAxisSize: MainAxisSize.max,
-              textDirection: TextDirection.rtl,
-              children: [
-                TextButton(
-                  onPressed: () => Navigator.pop(dialogContext, false),
-                  child: const Text('رجوع'),
-                ),
-                const Spacer(),
-                FilledButton(
-                  onPressed: () => Navigator.pop(dialogContext, true),
-                  child: const Text('حفظ'),
-                ),
-              ],
-            ),
-          ],
-        ),
+        ],
       ),
     );
     if (confirmed != true || !mounted) return;
@@ -1612,36 +1604,28 @@ class _QuestionEditorPageState extends State<_QuestionEditorPage> {
   Future<void> _confirmCancel() async {
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (dialogContext) => Directionality(
-        textDirection: TextDirection.rtl,
-        child: AlertDialog(
-          title: const Align(
-            alignment: Alignment.centerRight,
-            child: Text('تأكيد الإلغاء', textAlign: TextAlign.right),
+      builder: (dialogContext) => buildExamConfirmationDialog(
+        context: dialogContext,
+        title: 'تأكيد الإلغاء',
+        message: 'هل تريد إلغاء التعديلات والعودة دون حفظ؟',
+        actions: [
+          Row(
+            mainAxisSize: MainAxisSize.max,
+            textDirection: TextDirection.rtl,
+            children: [
+              TextButton(
+                onPressed: () => Navigator.pop(dialogContext, false),
+                child: const Text('متابعة التحرير'),
+              ),
+              const Spacer(),
+              FilledButton(
+                style: FilledButton.styleFrom(backgroundColor: Colors.red),
+                onPressed: () => Navigator.pop(dialogContext, true),
+                child: const Text('إلغاء التعديلات'),
+              ),
+            ],
           ),
-          content: const Align(
-            alignment: Alignment.centerRight,
-            child: Text('هل تريد إلغاء التعديلات والعودة دون حفظ؟', textAlign: TextAlign.right),
-          ),
-          actions: [
-            Row(
-              mainAxisSize: MainAxisSize.max,
-              textDirection: TextDirection.rtl,
-              children: [
-                TextButton(
-                  onPressed: () => Navigator.pop(dialogContext, false),
-                  child: const Text('متابعة التحرير'),
-                ),
-                const Spacer(),
-                FilledButton(
-                  style: FilledButton.styleFrom(backgroundColor: Colors.red),
-                  onPressed: () => Navigator.pop(dialogContext, true),
-                  child: const Text('إلغاء التعديلات'),
-                ),
-              ],
-            ),
-          ],
-        ),
+        ],
       ),
     );
     if (confirmed == true && mounted) Navigator.of(context).pop();
