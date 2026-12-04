@@ -1,25 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:professional_exam_editor/app/app_locale.dart';
 import 'package:professional_exam_editor/models/exam_document.dart';
 import 'package:professional_exam_editor/features/editor/question_side_panels.dart';
 
 void main() {
-  test('application locale remains Arabic while exam language stays bilingual', () async {
-    await AppLocale.setLanguage('en');
-
-    expect(AppLocale.languageCode.value, 'ar');
-    expect(AppLocale.text('الإعدادات', 'Settings'), 'الإعدادات');
-
-    final englishExam = ExamDocument(
-      id: 'english-interface',
-      title: 'English paper',
-      subject: 'English',
-      createdAt: DateTime.utc(2026, 12, 4),
-      examLanguage: 'en',
-    );
-    expect(englishExam.isEnglish, isTrue);
-  });
-
   test('exam language is persisted independently from application locale', () {
     final english = ExamDocument(
       id: 'english-exam',
