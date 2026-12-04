@@ -220,3 +220,14 @@ The owner supplied six groups of phone-test corrections. The clarified save/canc
 - [ ] Confirm Analyze, all tests, release APK build, and artifact upload on the corrected branch head.
 - [ ] User verifies the resulting APK on the phone, including an existing English exam.
 - [ ] Do not merge before CI success and user phone verification.
+
+
+## UI correction round — English exam page direction and integrated top bars (2026-12-04)
+- On English exam pages only, the page-tab strip is explicitly RTL and its labels use Arabic `صفحة 1`, `صفحة 2`, etc.; Arabic exam labels remain as before.
+- The bottom action row is explicitly RTL in both document languages so `إدارة الأسئلة` is physically right and `تنسيق الورقة` physically left.
+- The exam editor toolbar is explicitly RTL even when the exam content is English. Its controls, tooltips, and menu labels are Arabic; the saved exam title and all question content retain their document language. This is scoped to the editor toolbar and does not change the paper template or canvas direction.
+- On both the exam editor and homepage, the app bar now fills the status-bar inset with the same background color, removes the top gap and rounded/outlined card treatment, and uses square lower corners with no floating shadow.
+- Files changed: `lib/features/editor/exam_editor_page.dart`, `lib/features/exams/exam_home_page.dart`. The official paper template, page dimensions, question rendering, PDF/export logic, exam data, and homepage actions are untouched.
+- [ ] Run formatter/analyzer/tests and release APK build on this branch; inspect the diff for scope.
+- [ ] User verifies English exam controls/order and both top bars on-device; also confirm the Arabic editor remains unchanged apart from the requested top-bar shape.
+- [ ] Do not merge before CI success and phone verification.
