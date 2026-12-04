@@ -161,3 +161,14 @@ The owner supplied six groups of phone-test corrections. The clarified save/canc
 - [x] Group 2 partial: homepage action-menu items now align to the physical right in RTL; the create action label is now "إنشاء جديد" / "Create new". The FAB remains positioned at the physical right for both locales.
 - [x] Group 4 partial: exam title text now explicitly follows the exam language direction, preventing Arabic/Latin title fragments from inheriting the app UI direction. The page-management three-dot menu remains separate from PDF/print and save actions; no page-menu behavior was changed.
 - [ ] Remaining parts of groups 1–4, especially group 3 (language/type/detail flow, generated naming, duplicate handling, and home metadata editing), are not yet complete.
+
+
+## Round 1 — top bars on home and exam sheet (2026-12-04)
+- Scope: only the visual separation of the home title bar and the exam-editor title bar from the Android status-bar area. No template/widget, paper geometry, or paper-rendering files were edited in this round.
+- Home: retained the existing charcoal title/status colors, title typography, toolbar height, shadow and border treatment; introduced an 8 dp visible gap above a separately rounded/elevated title bar, with the system status area preserved through SafeArea.
+- Exam editor: applied the same 8 dp separation and rounded/elevated title-bar treatment while retaining its existing charcoal colors, title, navigation, page menu, export, and save actions.
+- CI: enabled push-triggered Flutter CI for `fix/question-editor-layout-and-home-actions` so each round can be verified without merging to main.
+- Commits: home `81d3c18bc6942d4b5b53f1fcffd356fc79700e1b`; exam editor `dd92150d1abf6ea9888dc7aa270f346af50ea09d`; CI trigger `eadf28efcd50a23a0fa19d3b7b5d261e0426817e`.
+- [ ] Confirm Analyze, tests, release APK build, and artifact upload on the round-1 head commit.
+- [ ] User must inspect both screens on the phone to confirm the 8 dp separation and retained colors/borders.
+- [ ] Round 1 remains open until CI and phone verification pass. Do not start round 2 before closure.
