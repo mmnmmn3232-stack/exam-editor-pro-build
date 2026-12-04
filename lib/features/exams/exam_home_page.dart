@@ -2,7 +2,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:uuid/uuid.dart';
-import '../../app/app_locale.dart';
 import '../../data/exam_database.dart';
 import '../../data/legacy_import_service.dart';
 import '../../models/exam_document.dart';
@@ -215,7 +214,7 @@ class _ExamHomePageState extends State<ExamHomePage> {
   Future<void> _uploadFile() async {
     final doc = ExamDocument(
       id: const Uuid().v4(),
-      title: AppLocale.text('ملف PDF مستورد', 'Imported PDF'),
+      title: 'ملف PDF مستورد',
       subject: '',
       createdAt: DateTime.now(),
     );
@@ -282,9 +281,8 @@ class _ExamHomePageState extends State<ExamHomePage> {
 
   @override
   Widget build(BuildContext context) {
-    final english = AppLocale.languageCode.value == 'en';
     return Directionality(
-      textDirection: english ? TextDirection.ltr : TextDirection.rtl,
+      textDirection: TextDirection.rtl,
       child: Scaffold(
         appBar: PreferredSize(
           preferredSize: Size.fromHeight(
@@ -319,7 +317,7 @@ class _ExamHomePageState extends State<ExamHomePage> {
                   ),
                 ),
                 title: Text(
-                  AppLocale.text('إمتحاناتي', 'My Exams'),
+                  'إمتحاناتي',
                   textAlign: TextAlign.center,
                   style: const TextStyle(
                     fontSize: 23,
@@ -333,11 +331,9 @@ class _ExamHomePageState extends State<ExamHomePage> {
             ),
           ),
         ),
-        floatingActionButtonLocation: english
-            ? FloatingActionButtonLocation.endFloat
-            : FloatingActionButtonLocation.startFloat,
+        floatingActionButtonLocation: FloatingActionButtonLocation.startFloat,
         floatingActionButton: Directionality(
-          // Keep the action stack physically right-aligned in both app languages.
+          // Keep the action stack physically right-aligned in the Arabic-only app.
           textDirection: TextDirection.rtl,
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -354,7 +350,7 @@ class _ExamHomePageState extends State<ExamHomePage> {
                       children: [
                         _menuOption(
                           icon: Icons.settings_outlined,
-                          label: AppLocale.text('الإعدادات', 'Settings'),
+                          label: 'الإعدادات',
                           onTap: () async {
                             setState(() => _actionsExpanded = false);
                             await Navigator.of(context).push(
@@ -365,12 +361,12 @@ class _ExamHomePageState extends State<ExamHomePage> {
                         ),
                         _menuOption(
                           icon: Icons.upload_file_rounded,
-                          label: AppLocale.text('رفع ملف', 'Upload file'),
+                          label: 'رفع ملف',
                           onTap: () { setState(() => _actionsExpanded = false); _uploadFile(); },
                         ),
                         _menuOption(
                           icon: Icons.add_rounded,
-                          label: AppLocale.text('إنشاء جديد', 'Create new'),
+                          label: 'إنشاء جديد',
                           onTap: () { setState(() => _actionsExpanded = false); _create(); },
                         ),
                         const SizedBox(height: 12),
@@ -380,7 +376,7 @@ class _ExamHomePageState extends State<ExamHomePage> {
             ),
             FloatingActionButton(
               heroTag: 'home-actions-menu',
-              tooltip: AppLocale.text('فتح قائمة الإجراءات', 'Open actions'),
+              tooltip: 'فتح قائمة الإجراءات',
               onPressed: () => setState(() => _actionsExpanded = !_actionsExpanded),
               child: AnimatedRotation(
                 turns: _actionsExpanded ? 0.125 : 0,
@@ -402,14 +398,10 @@ class _ExamHomePageState extends State<ExamHomePage> {
                         const Icon(Icons.description_outlined,
                             size: 64, color: Colors.blueGrey),
                         const SizedBox(height: 12),
-                        Text(AppLocale.text(
-                            'لا توجد امتحانات بعد', 'No exams yet')),
+                        Text('لا توجد امتحانات بعد'),
                         const SizedBox(height: 6),
                         Text(
-                          AppLocale.text(
-                            'أنشئ امتحانك الأول للبدء',
-                            'Create your first exam to get started',
-                          ),
+                          'أنشئ امتحانك الأول للبدء',
                           style: Theme.of(context).textTheme.bodySmall,
                         ),
                       ],
