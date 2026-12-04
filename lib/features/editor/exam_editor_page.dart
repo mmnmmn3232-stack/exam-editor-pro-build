@@ -1121,38 +1121,11 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
               shape: const RoundedRectangleBorder(
                 borderRadius: BorderRadius.zero,
               ),
-        leadingWidth: 104,
-        leading: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            IconButton(
-              tooltip: 'رجوع',
-              onPressed: () => Navigator.of(context).maybePop(),
-              icon: const Icon(Icons.arrow_forward_rounded),
-            ),
-            PopupMenuButton<String>(
-              tooltip: 'إدارة الأوراق',
-              icon: const Icon(Icons.more_vert_rounded, size: 27),
-              color: const Color(0xFF30363E),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-              elevation: 8,
-              onSelected: (action) {
-                if (action == 'add') _addPage();
-                if (action == 'delete') _deleteCurrentPage();
-              },
-              itemBuilder: (_) => [
-                PopupMenuItem(
-                  value: 'add',
-                  enabled: _pages.length < 3,
-                  child: const Text('إضافة ورقة'),
-                ),
-                PopupMenuItem(
-                  value: 'delete',
-                  child: const Text('حذف الورقة'),
-                ),
-              ],
-            ),
-          ],
+        leadingWidth: 56,
+        leading: IconButton(
+          tooltip: 'رجوع',
+          onPressed: () => Navigator.of(context).maybePop(),
+          icon: const Icon(Icons.arrow_forward_rounded),
         ),
         title: Directionality(
           textDirection: _examLanguage == 'en' ? TextDirection.ltr : TextDirection.rtl,
@@ -1205,6 +1178,35 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
         ),
       ),
       body: Column(children: [
+        // Dedicated page-management strip, matching the original editor layout.
+        Container(
+          height: 88,
+          width: double.infinity,
+          color: Colors.white,
+          padding: const EdgeInsetsDirectional.only(start: 12),
+          child: Directionality(
+            textDirection: TextDirection.ltr,
+            child: Row(
+              children: [
+                IconButton(
+                  tooltip: 'إضافة ورقة',
+                  onPressed: _pages.length < 3 ? _addPage : null,
+                  icon: const Icon(Icons.note_add_outlined, size: 34),
+                  color: const Color(0xFFB8BEC4),
+                  disabledColor: const Color(0xFFB8BEC4),
+                ),
+                const SizedBox(width: 22),
+                IconButton(
+                  tooltip: 'حذف الورقة',
+                  onPressed: _pages.length > 1 ? _deleteCurrentPage : null,
+                  icon: const Icon(Icons.delete_outline, size: 34),
+                  color: const Color(0xFFE04B4B),
+                  disabledColor: const Color(0xFFB8BEC4),
+                ),
+              ],
+            ),
+          ),
+        ),
         if (_dirty)
           Container(
             alignment: AlignmentDirectional.centerEnd,
