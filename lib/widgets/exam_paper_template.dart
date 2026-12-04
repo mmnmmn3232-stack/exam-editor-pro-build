@@ -536,7 +536,12 @@ class _TemplateTextLayer extends CustomPainter {
     var fontSize = slot.fontSize;
     TextPainter makePainter() => TextPainter(
       text: TextSpan(
-        text: slot.text,
+        text: isEnglish
+            ? slot.text
+            : slot.text.replaceAllMapped(
+                RegExp(r'[0-9٠-٩۰-۹]+'),
+                (match) => '\u2066${match.group(0)}\u2069',
+              ),
         style: TextStyle(
           color: slot.color,
           fontSize: fontSize,
@@ -545,7 +550,8 @@ class _TemplateTextLayer extends CustomPainter {
           height: 1.12,
         ),
       ),
-      textDirection: slot.textDirection,
+      textDirection: slot.textDirection ??
+          (isEnglish ? TextDirection.ltr : TextDirection.rtl),
       textAlign: slot.alignment,
       maxLines: slot.maxLines,
       ellipsis: null,
