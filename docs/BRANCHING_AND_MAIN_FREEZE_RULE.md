@@ -36,4 +36,4 @@ Do not merge, cherry-pick, or otherwise transfer prototype changes into `main` u
 
 ## 6. Reopening the freeze
 
-The freeze remains active until the user explicitly authorizes reopening `main` for full-version development or promotion of selected changes.
+The freeze remains active indefinitely unless the user gives the exact explicit instruction: **«افتح الفرع الرئيسي»**. No other wording, inferred intent, general approval, green light, or request to continue work counts as authorization to reopen `main`. Until that exact instruction is received, do not make implementation changes on `main`, do not merge or cherry-pick into it, and do not trigger builds from it. Treat `main` as closed to all work. After the exact instruction is received, reopen only the scope the user authorizes; do not assume blanket permission for unrelated changes.
