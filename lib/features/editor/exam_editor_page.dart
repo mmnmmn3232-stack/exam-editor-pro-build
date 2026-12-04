@@ -685,6 +685,11 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
 
 
 
+  String _isolateNumbersForRtl(String value) => value.replaceAllMapped(
+    RegExp(r'[0-9٠-٩۰-۹]+'),
+    (match) => '\u2066${match.group(0)}\u2069',
+  );
+
   Widget _elementContent(ExamElement element, double scale) {
     if (element.type == 'pdf_background') {
       return Image.file(File(element.content), fit: BoxFit.fill,
@@ -753,7 +758,9 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
         child: SizedBox(
           width: double.infinity,
           child: Text(
-            element.content,
+            _examLanguage == 'en'
+                ? element.content
+                : _isolateNumbersForRtl(element.content),
             textDirection: _examLanguage == 'en' ? TextDirection.ltr : TextDirection.rtl,
             textAlign: alignment,
             style: style,
@@ -761,8 +768,14 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
         ),
       );
     }
-    return Text(element.content, textDirection: _examLanguage == 'en' ? TextDirection.ltr : TextDirection.rtl,
-      textAlign: alignment, style: style);
+    return Text(
+      _examLanguage == 'en'
+          ? element.content
+          : _isolateNumbersForRtl(element.content),
+      textDirection: _examLanguage == 'en' ? TextDirection.ltr : TextDirection.rtl,
+      textAlign: alignment,
+      style: style,
+    );
   }
 
   // Questions begin immediately below the measured lower instruction strip
@@ -1401,6 +1414,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
       MaterialPageRoute(
         builder: (_) => ExamSheetSettingsPage(
           initial: _sheetSettings,
+          isEnglish: _examLanguage == 'en',
           onPickLogo: _pickExamLogo,
           onRemoveLogo: _restoreDefaultLogo,
           questionCount: _questionCount,
