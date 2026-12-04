@@ -286,7 +286,7 @@ class _ExamHomePageState extends State<ExamHomePage> {
     final details = await showDialog<Map<String, String>>(
       context: context,
       barrierDismissible: false,
-      builder: (dialogContext) => Directionality(
+      builder: (dialogContext) => StatefulBuilder(builder: (dialogContext, setDialog) => Directionality(
         textDirection: TextDirection.rtl,
         child: AlertDialog(
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
@@ -301,7 +301,7 @@ class _ExamHomePageState extends State<ExamHomePage> {
           ]),
           content: SizedBox(
             width: double.maxFinite,
-            child: StatefulBuilder(builder: (dialogContext, setDialog) {
+            child: Builder(builder: (contentContext) {
               final preview = _generatedTitle(
                 documentType: documentType,
                 grade: grade ?? 'الصف',
@@ -357,7 +357,7 @@ class _ExamHomePageState extends State<ExamHomePage> {
               onPressed: () {
                 final period = documentType == 'test' ? month : semester;
                 if (grade == null || subject == null || period == null || year.text.trim().isEmpty) {
-                  setState(() => error = 'أكمل جميع البيانات المطلوبة.');
+                  setDialog(() => error = 'أكمل جميع البيانات المطلوبة.');
                   return;
                 }
                 Navigator.of(dialogContext).pop({
@@ -371,7 +371,7 @@ class _ExamHomePageState extends State<ExamHomePage> {
               child: Text(documentType == 'test' ? 'متابعة إنشاء الاختبار' : 'متابعة إنشاء الامتحان')),
           ],
         ),
-      ),
+      )),
     );
     year.dispose();
     if (details == null || !mounted) return;
