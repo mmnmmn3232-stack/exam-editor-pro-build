@@ -1091,10 +1091,11 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
         preferredSize: Size.fromHeight(
           76 + MediaQuery.paddingOf(context).top,
         ),
-        child: SafeArea(
-          bottom: false,
-          child: Padding(
-            padding: const EdgeInsets.only(top: 8),
+        child: Container(
+          color: const Color(0xFF30363E),
+          padding: EdgeInsets.only(top: MediaQuery.paddingOf(context).top),
+          child: Directionality(
+            textDirection: TextDirection.rtl,
             child: AppBar(
               primary: false,
               systemOverlayStyle: const SystemUiOverlayStyle(
@@ -1109,25 +1110,22 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
               toolbarHeight: 68,
               backgroundColor: const Color(0xFF30363E),
               foregroundColor: Colors.white,
-              elevation: 3,
-              shadowColor: const Color(0x44000000),
+              elevation: 0,
+              shadowColor: Colors.transparent,
               shape: const RoundedRectangleBorder(
-                borderRadius: BorderRadius.all(Radius.circular(14)),
-                side: BorderSide(color: Color(0xFF46515D), width: 0.8),
+                borderRadius: BorderRadius.zero,
               ),
         leading: IconButton(
-          tooltip: _examText('رجوع', 'Back'),
+          tooltip: 'رجوع',
           onPressed: () => Navigator.of(context).maybePop(),
-          icon: Icon(_examLanguage == 'en'
-              ? Icons.arrow_back_rounded
-              : Icons.arrow_forward_rounded),
+          icon: const Icon(Icons.arrow_forward_rounded),
         ),
         title: Directionality(
           textDirection: _examLanguage == 'en' ? TextDirection.ltr : TextDirection.rtl,
           child: Text(
             (_title.text.isEmpty ||
                     _title.text == _examText('امتحان جديد', 'New exam'))
-                ? _examText('اسم الامتحان', 'Exam name')
+                ? 'اسم الامتحان'
                 : _title.text,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
@@ -1142,7 +1140,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
         ),
               actions: [
           PopupMenuButton<String>(
-            tooltip: _examText('إدارة الأوراق', 'Manage pages'),
+            tooltip: 'إدارة الأوراق',
             icon: const Icon(Icons.more_vert_rounded, size: 27),
             color: const Color(0xFF30363E),
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
@@ -1155,16 +1153,16 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
               PopupMenuItem(
                 value: 'add',
                 enabled: _pages.length < 3,
-                child: Text(_examText('إضافة ورقة', 'Add page')),
+                child: const Text('إضافة ورقة'),
               ),
               PopupMenuItem(
                 value: 'delete',
-                child: Text(_examText('حذف الورقة', 'Delete page')),
+                child: const Text('حذف الورقة'),
               ),
             ],
           ),
           PopupMenuButton<String>(
-            tooltip: _examText('تصدير أو طباعة', 'Export or print'),
+            tooltip: 'تصدير أو طباعة',
             icon: const Icon(Icons.ios_share_outlined),
             onSelected: (action) {
               if (action == 'pdf') _exportPdf();
@@ -1173,18 +1171,18 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
             itemBuilder: (_) => [
               PopupMenuItem(value: 'pdf', child: ListTile(
                 leading: const Icon(Icons.picture_as_pdf_outlined),
-                title: Text(_examText('تصدير PDF', 'Export PDF')),
+                title: const Text('تصدير PDF'),
                 contentPadding: EdgeInsets.zero,
               )),
               PopupMenuItem(value: 'print', child: ListTile(
                 leading: const Icon(Icons.print_outlined),
-                title: Text(_examText('طباعة', 'Print')),
+                title: const Text('طباعة'),
                 contentPadding: EdgeInsets.zero,
               )),
             ],
           ),
           IconButton(
-            tooltip: _examText('حفظ', 'Save'),
+            tooltip: 'حفظ',
             onPressed: _saving ? null : () => _save(),
             icon: const Icon(Icons.save_outlined),
           ),
@@ -1213,7 +1211,9 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
               bottom: BorderSide(color: Color(0xFFC6D2DC), width: 1),
             ),
           ),
-          child: Row(children: [
+          child: Directionality(
+            textDirection: TextDirection.rtl,
+            child: Row(children: [
             for (var index = 0; index < _pages.length; index++)
               Expanded(
                 child: Padding(
@@ -1238,7 +1238,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
                           ),
                         ),
                         child: Text(
-                          _examText('الورقة ${index + 1}', 'Page ${index + 1}'),
+                          _examLanguage == 'en' ? 'صفحة ${index + 1}' : 'الورقة ${index + 1}',
                           style: TextStyle(
                             color: _pageIndex == index
                                 ? Colors.white
@@ -1254,6 +1254,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
                 ),
               ),
           ]),
+          ),
         ),
         Expanded(child: LayoutBuilder(builder: (context, constraints) {
           final scale = ((constraints.maxWidth - 24) / 595).clamp(0.45, 1.0);
@@ -1326,11 +1327,14 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
         SafeArea(
           top: false,
           child: Container(color: Colors.white, padding: const EdgeInsets.fromLTRB(8, 7, 8, 10),
-            child: Row(children: [
-              Expanded(child: _tool(Icons.quiz_outlined, 'إدارة الأسئلة', _manageQuestions)),
-              const SizedBox(width: 8),
-              Expanded(child: _tool(Icons.tune, 'تنسيق الورقة', _editSheetSettings)),
-            ])),
+            child: Directionality(
+              textDirection: TextDirection.rtl,
+              child: Row(children: [
+                Expanded(child: _tool(Icons.quiz_outlined, 'إدارة الأسئلة', _manageQuestions)),
+                const SizedBox(width: 8),
+                Expanded(child: _tool(Icons.tune, 'تنسيق الورقة', _editSheetSettings)),
+              ]),
+            )),
         ),
       ]),
     ),
