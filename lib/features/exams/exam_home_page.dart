@@ -103,18 +103,14 @@ class _ExamHomePageState extends State<ExamHomePage> {
                 children: [
                   Expanded(
                     child: _DocumentTypeChoice(
-                      title: 'امتحان',
-                      subtitle: 'امتحان دراسي',
-                      icon: Icons.assignment_outlined,
+                      title: 'إمتحان',
                       onTap: () => Navigator.pop(dialogContext, 'exam'),
                     ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
                     child: _DocumentTypeChoice(
-                      title: 'اختبار',
-                      subtitle: 'اختبار قصير',
-                      icon: Icons.quiz_outlined,
+                      title: 'إختبار',
                       onTap: () => Navigator.pop(dialogContext, 'test'),
                     ),
                   ),
@@ -629,14 +625,10 @@ class _ExamLanguageChoice extends StatelessWidget {
 class _DocumentTypeChoice extends StatelessWidget {
   const _DocumentTypeChoice({
     required this.title,
-    required this.subtitle,
-    required this.icon,
     required this.onTap,
   });
 
   final String title;
-  final String subtitle;
-  final IconData icon;
   final VoidCallback onTap;
 
   @override
@@ -648,31 +640,17 @@ class _DocumentTypeChoice extends StatelessWidget {
       child: InkWell(
         borderRadius: BorderRadius.circular(20),
         onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 17),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(icon, size: 28, color: scheme.primary),
-              const SizedBox(height: 10),
-              Text(
-                title,
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontWeight: FontWeight.w800,
-                  fontSize: 14,
-                ),
+        child: SizedBox(
+          height: 112,
+          child: Center(
+            child: Text(
+              title,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontWeight: FontWeight.w800,
+                fontSize: 18,
               ),
-              const SizedBox(height: 5),
-              Text(
-                subtitle,
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 10,
-                  color: scheme.onSurfaceVariant,
-                ),
-              ),
-            ],
+            ),
           ),
         ),
       ),
