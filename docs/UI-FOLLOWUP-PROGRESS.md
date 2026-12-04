@@ -231,3 +231,12 @@ The owner supplied six groups of phone-test corrections. The clarified save/canc
 - [ ] Run formatter/analyzer/tests and release APK build on this branch; inspect the diff for scope.
 - [ ] User verifies English exam controls/order and both top bars on-device; also confirm the Arabic editor remains unchanged apart from the requested top-bar shape.
 - [ ] Do not merge before CI success and phone verification.
+
+
+## CI run 1340 — homepage AppBar nesting syntax correction (2026-12-04)
+- Run 1340 job `144902166259` checked head `2f67210cdc042429ab1094310f138fe1cc1e0a4b` and failed at `flutter analyze`.
+- Root cause: one extra closing parenthesis immediately after the homepage `PreferredSize` appBar wrapper prematurely closed `Scaffold`. Consequently, the following valid `floatingActionButtonLocation`, `floatingActionButton`, and `body` arguments were parsed outside the Scaffold constructor, producing cascading analyzer errors through line 424.
+- The issue is isolated to the wrapper changed for the square integrated homepage top bar; it is not a Flutter API compatibility issue. The `sort_child_properties_last` item at line 286 is informational and not the cause.
+- Removed only the extra delimiter. No homepage actions, app bar styling, exam editor, English/Arabic exam content, paper template, dimensions, or rendering were changed.
+- [ ] Verify the new push-triggered CI: Analyze, tests, APK build, and artifact upload.
+- [ ] User verifies both top bars and the English exam controls on-device before merge.
