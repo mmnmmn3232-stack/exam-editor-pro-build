@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../models/exam_document.dart';
 
 class ExamSheetSettingsPage extends StatefulWidget {
-  const ExamSheetSettingsPage({super.key, required this.initial, required this.onPickLogo, required this.onRemoveLogo, required this.questionCount, required this.pageCount});
+  const ExamSheetSettingsPage({super.key, required this.initial, this.isEnglish = false, required this.onPickLogo, required this.onRemoveLogo, required this.questionCount, required this.pageCount});
   final ExamSheetSettings initial;
   final bool isEnglish;
   final VoidCallback onPickLogo;
