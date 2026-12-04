@@ -63,7 +63,7 @@ class _ExamHomePageState extends State<ExamHomePage> {
         child: AlertDialog(
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
           title: Text('يوجد $kind سابق للمادة نفسها', textAlign: TextAlign.center),
-          content: const Text('اختر طريقة التعامل مع المستند السابق قبل المتابعة.', textAlign: TextAlign.center),
+          content: const Text('اختر طريقة التعامل مع المستند السابق قبل المتابعة.', textAlign: TextAlign.right),
           actions: [
             Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               FilledButton.tonal(onPressed: () => Navigator.pop(dialogContext, 'rename'), child: const Text('تعديل تسمية المستند السابق وترقيمه')),
@@ -91,7 +91,7 @@ class _ExamHomePageState extends State<ExamHomePage> {
         textDirection: TextDirection.rtl,
         child: AlertDialog(
           title: Text('تأكيد الكتابة فوق $kind', textAlign: TextAlign.center),
-          content: Text('سيتم استبدال محتوى «${previous.title}» بالمستند الجديد. لا يمكن التراجع عن هذا الاستبدال.', textAlign: TextAlign.center),
+          content: Text('سيتم استبدال محتوى «${previous.title}» بالمستند الجديد. لا يمكن التراجع عن هذا الاستبدال.', textAlign: TextAlign.right),
           actions: [
             TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('رجوع')),
             FilledButton(
