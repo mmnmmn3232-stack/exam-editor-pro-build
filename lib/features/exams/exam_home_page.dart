@@ -286,10 +286,15 @@ class _ExamHomePageState extends State<ExamHomePage> {
       child: Scaffold(
         appBar: PreferredSize(
           preferredSize: Size.fromHeight(
-            78 + MediaQuery.paddingOf(context).top,
+            66 + MediaQuery.paddingOf(context).top,
           ),
           child: Container(
-            color: const Color(0xFF303B49),
+            decoration: const BoxDecoration(
+              color: Color(0xFF303B49),
+              border: Border(
+                bottom: BorderSide(color: Color(0xFF3B8294), width: 2),
+              ),
+            ),
             padding: EdgeInsets.only(top: MediaQuery.paddingOf(context).top),
             child: AppBar(
                 primary: false,
@@ -302,7 +307,7 @@ class _ExamHomePageState extends State<ExamHomePage> {
                 ),
                 automaticallyImplyLeading: false,
                 centerTitle: true,
-                toolbarHeight: 70,
+                toolbarHeight: 58,
                 backgroundColor: const Color(0xFF303B49),
                 foregroundColor: Colors.white,
                 elevation: 0,
@@ -315,7 +320,7 @@ class _ExamHomePageState extends State<ExamHomePage> {
                   'إمتحاناتي',
                   textAlign: TextAlign.center,
                   style: const TextStyle(
-                    fontSize: 23,
+                    fontSize: 21,
                     fontWeight: FontWeight.w900,
                     letterSpacing: 0.2,
                     color: Colors.white,
