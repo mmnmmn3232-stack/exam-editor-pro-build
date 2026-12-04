@@ -2,6 +2,39 @@
 import 'package:flutter/material.dart';
 import '../../models/exam_document.dart';
 
+// Shared geometry for the three question-confirmation dialogs.
+// Width is fixed to the reference proportion; height remains content-driven.
+Widget buildExamConfirmationDialog({
+  required BuildContext context,
+  required String title,
+  required String message,
+  required List<Widget> actions,
+}) {
+  final screenWidth = MediaQuery.of(context).size.width;
+  final dialogWidth = screenWidth * 0.73;
+
+  return Directionality(
+    textDirection: TextDirection.rtl,
+    child: AlertDialog(
+      constraints: BoxConstraints.tightFor(width: dialogWidth),
+      insetPadding: EdgeInsets.symmetric(
+        horizontal: screenWidth * 0.135,
+        vertical: 24,
+      ),
+      title: Align(
+        alignment: Alignment.centerRight,
+        child: Text(title, textAlign: TextAlign.right),
+      ),
+      content: Align(
+        alignment: Alignment.centerRight,
+        child: Text(message, textAlign: TextAlign.right),
+      ),
+      actions: actions,
+    ),
+  );
+}
+
+
 class ExamSheetSettingsPage extends StatefulWidget {
   const ExamSheetSettingsPage({super.key, required this.initial, this.isEnglish = false, required this.onPickLogo, required this.onRemoveLogo, required this.questionCount, required this.pageCount});
   final ExamSheetSettings initial;
@@ -538,36 +571,28 @@ class _ExamQuestionsPageState extends State<ExamQuestionsPage> {
   Future<void> _confirmDelete(ExamElement question) async {
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (dialogContext) => Directionality(
-        textDirection: TextDirection.rtl,
-        child: AlertDialog(
-          title: const Align(
-            alignment: Alignment.centerRight,
-            child: Text('تأكيد حذف السؤال', textAlign: TextAlign.right),
+      builder: (dialogContext) => buildExamConfirmationDialog(
+        context: dialogContext,
+        title: 'تأكيد حذف السؤال',
+        message: 'هل تريد حذف هذا السؤال؟',
+        actions: [
+          Row(
+            mainAxisSize: MainAxisSize.max,
+            textDirection: TextDirection.rtl,
+            children: [
+              TextButton(
+                onPressed: () => Navigator.pop(dialogContext, false),
+                child: const Text('رجوع'),
+              ),
+              const Spacer(),
+              FilledButton(
+                style: FilledButton.styleFrom(backgroundColor: Colors.red),
+                onPressed: () => Navigator.pop(dialogContext, true),
+                child: const Text('حذف السؤال'),
+              ),
+            ],
           ),
-          content: const Align(
-            alignment: Alignment.centerRight,
-            child: Text('هل تريد حذف هذا السؤال؟', textAlign: TextAlign.right),
-          ),
-          actions: [
-            Row(
-              mainAxisSize: MainAxisSize.max,
-              textDirection: TextDirection.rtl,
-              children: [
-                TextButton(
-                  onPressed: () => Navigator.pop(dialogContext, false),
-                  child: const Text('رجوع'),
-                ),
-                const Spacer(),
-                FilledButton(
-                  style: FilledButton.styleFrom(backgroundColor: Colors.red),
-                  onPressed: () => Navigator.pop(dialogContext, true),
-                  child: const Text('حذف السؤال'),
-                ),
-              ],
-            ),
-          ],
-        ),
+        ],
       ),
     );
     if (confirmed != true || !mounted) return;
