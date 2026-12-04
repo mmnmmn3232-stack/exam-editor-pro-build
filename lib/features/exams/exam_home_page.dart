@@ -91,7 +91,7 @@ class _ExamHomePageState extends State<ExamHomePage> {
         textDirection: TextDirection.rtl,
         child: AlertDialog(
           title: Text('تأكيد الكتابة فوق $kind', textAlign: TextAlign.center),
-          content: Text('سيتم استبدال محتوى «' + previous.title + '» بالمستند الجديد. لا يمكن التراجع عن هذا الاستبدال.', textAlign: TextAlign.right),
+          content: Text('سيتم استبدال محتوى «${previous.title}» بالمستند الجديد. لا يمكن التراجع عن هذا الاستبدال.', textAlign: TextAlign.right),
           actions: [
             TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('رجوع')),
             FilledButton(
@@ -149,14 +149,14 @@ class _ExamHomePageState extends State<ExamHomePage> {
             ]),
             content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
               DropdownButtonFormField<String>(
-                value: grade.isEmpty ? null : grade, isExpanded: true,
+                initialValue: grade.isEmpty ? null : grade, isExpanded: true,
                 decoration: const InputDecoration(labelText: 'الصف'),
                 items: _subjectsByGrade.keys.map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
                 onChanged: (v) => setDialog(() { grade = v ?? grade; subject = ''; }),
               ),
               const SizedBox(height: 12),
               DropdownButtonFormField<String>(
-                value: subject.isEmpty ? null : subject, isExpanded: true,
+                initialValue: subject.isEmpty ? null : subject, isExpanded: true,
                 decoration: const InputDecoration(labelText: 'المادة'),
                 items: (grade.isEmpty ? const <String>[] : _subjectsByGrade[grade] ?? const <String>[])
                     .map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
@@ -165,7 +165,7 @@ class _ExamHomePageState extends State<ExamHomePage> {
               const SizedBox(height: 12),
               if (document.documentType == 'exam')
                 DropdownButtonFormField<String>(
-                  value: period.isEmpty ? null : period, isExpanded: true,
+                  initialValue: period.isEmpty ? null : period, isExpanded: true,
                   decoration: const InputDecoration(labelText: 'الفترة الدراسية'),
                   items: const [DropdownMenuItem(value: 'الأول', child: Text('الفصل الأول')), DropdownMenuItem(value: 'الثاني', child: Text('الفصل الثاني'))],
                   onChanged: (v) => setDialog(() => period = v ?? period),
@@ -304,24 +304,24 @@ class _ExamHomePageState extends State<ExamHomePage> {
                 Container(width: 58, height: 4, decoration: BoxDecoration(
                   color: Theme.of(dialogContext).colorScheme.primary, borderRadius: BorderRadius.circular(8))),
                 const SizedBox(height: 22),
-                DropdownButtonFormField<String>(value: grade, isExpanded: true,
+                DropdownButtonFormField<String>(initialValue: grade, isExpanded: true,
                   decoration: const InputDecoration(labelText: 'الصف'),
                   items: _subjectsByGrade.keys.map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
                   onChanged: (v) => setDialog(() { grade = v; subject = null; error = null; })),
                 const SizedBox(height: 12),
-                DropdownButtonFormField<String>(value: subject, isExpanded: true,
+                DropdownButtonFormField<String>(initialValue: subject, isExpanded: true,
                   decoration: const InputDecoration(labelText: 'المادة'),
                   items: (grade == null ? const <String>[] : _subjectsByGrade[grade]!)
                     .map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
                   onChanged: grade == null ? null : (v) => setDialog(() { subject = v; error = null; })),
                 const SizedBox(height: 12),
                 if (documentType == 'test')
-                  DropdownButtonFormField<String>(value: month, isExpanded: true,
+                  DropdownButtonFormField<String>(initialValue: month, isExpanded: true,
                     decoration: const InputDecoration(labelText: 'شهر الاختبار'),
                     items: months.map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
                     onChanged: (v) => setDialog(() { month = v; error = null; }))
                 else
-                  DropdownButtonFormField<String>(value: semester, isExpanded: true,
+                  DropdownButtonFormField<String>(initialValue: semester, isExpanded: true,
                     decoration: const InputDecoration(labelText: 'الفترة الدراسية'),
                     items: const [DropdownMenuItem(value: 'الأول', child: Text('الفصل الأول')),
                       DropdownMenuItem(value: 'الثاني', child: Text('الفصل الثاني'))],
@@ -350,8 +350,8 @@ class _ExamHomePageState extends State<ExamHomePage> {
                     if (grade == null || subject == null || period == null || year.text.trim().isEmpty) {
                       setDialog(() => error = 'أكمل جميع البيانات المطلوبة.'); return;
                     }
-                    Navigator.pop(dialogContext, {'grade': grade!, 'subject': subject!, 'period': period!,
-                      'year': year.text.trim(), 'month': documentType == 'test' ? month! : ''});
+                    Navigator.pop(dialogContext, {'grade': grade, 'subject': subject, 'period': period,
+                      'year': year.text.trim(), 'month': documentType == 'test' ? (month ?? '') : ''});
                   }, child: Text(documentType == 'test' ? 'متابعة إنشاء الاختبار' : 'متابعة إنشاء الامتحان'))),
                 ]),
               ])),
