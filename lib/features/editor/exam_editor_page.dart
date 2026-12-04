@@ -1030,9 +1030,16 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     child: Scaffold(
       backgroundColor: const Color(0xFFF0F1F3),
       appBar: AppBar(
+        centerTitle: true,
         backgroundColor: Colors.white, foregroundColor: Colors.black87, elevation: 1,
-        title: Text(_title.text.isEmpty ? AppLocale.text('امتحان', 'Exam') : _title.text,
-          style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 17)),
+        title: Directionality(
+          textDirection: TextDirection.rtl,
+          child: Text(
+            _title.text.isEmpty ? 'اسم الامتحان' : _title.text,
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 17),
+          ),
+        ),
         actions: [
           PopupMenuButton<String>(
             tooltip: 'تصدير أو طباعة',
