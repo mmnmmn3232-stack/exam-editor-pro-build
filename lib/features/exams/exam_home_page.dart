@@ -49,12 +49,80 @@ class _ExamHomePageState extends State<ExamHomePage> {
   Future<void> _create() async {
     final documentType = await showDialog<String>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('اختر نوع المستند'),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, 'test'), child: const Text('اختبار')),
-          TextButton(onPressed: () => Navigator.pop(ctx, 'exam'), child: const Text('امتحان')),
-        ],
+      barrierDismissible: true,
+      builder: (dialogContext) => Dialog(
+        backgroundColor: Colors.transparent,
+        insetPadding: const EdgeInsets.symmetric(horizontal: 24),
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
+          decoration: BoxDecoration(
+            color: Theme.of(dialogContext).colorScheme.surface,
+            borderRadius: BorderRadius.circular(28),
+            boxShadow: const [
+              BoxShadow(
+                color: Color(0x26000000),
+                blurRadius: 28,
+                offset: Offset(0, 12),
+              ),
+            ],
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 58,
+                height: 58,
+                decoration: BoxDecoration(
+                  color: Theme.of(dialogContext).colorScheme.primaryContainer,
+                  borderRadius: BorderRadius.circular(19),
+                ),
+                child: Icon(
+                  Icons.description_rounded,
+                  size: 30,
+                  color: Theme.of(dialogContext).colorScheme.primary,
+                ),
+              ),
+              const SizedBox(height: 16),
+              const Text(
+                'اختر نوع المستند',
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                'حدد نوع المستند الذي تريد إنشاءه',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 12,
+                  color: Theme.of(dialogContext).colorScheme.onSurfaceVariant,
+                ),
+              ),
+              const SizedBox(height: 22),
+              Row(
+                textDirection: TextDirection.rtl,
+                children: [
+                  Expanded(
+                    child: _DocumentTypeChoice(
+                      title: 'امتحان',
+                      subtitle: 'امتحان دراسي',
+                      icon: Icons.assignment_outlined,
+                      onTap: () => Navigator.pop(dialogContext, 'exam'),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: _DocumentTypeChoice(
+                      title: 'اختبار',
+                      subtitle: 'اختبار قصير',
+                      icon: Icons.quiz_outlined,
+                      onTap: () => Navigator.pop(dialogContext, 'test'),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
       ),
     );
     if (documentType == null || !mounted) return;
@@ -506,6 +574,60 @@ class _ExamHomePageState extends State<ExamHomePage> {
 
 class _ExamLanguageChoice extends StatelessWidget {
   const _ExamLanguageChoice({
+    required this.title,
+    required this.subtitle,
+    required this.icon,
+    required this.onTap,
+  });
+
+  final String title;
+  final String subtitle;
+  final IconData icon;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Material(
+      color: scheme.surfaceContainerHighest.withValues(alpha: 0.55),
+      borderRadius: BorderRadius.circular(20),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(20),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 17),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, size: 28, color: scheme.primary),
+              const SizedBox(height: 10),
+              Text(
+                title,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontWeight: FontWeight.w800,
+                  fontSize: 14,
+                ),
+              ),
+              const SizedBox(height: 5),
+              Text(
+                subtitle,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 10,
+                  color: scheme.onSurfaceVariant,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _DocumentTypeChoice extends StatelessWidget {
+  const _DocumentTypeChoice({
     required this.title,
     required this.subtitle,
     required this.icon,
