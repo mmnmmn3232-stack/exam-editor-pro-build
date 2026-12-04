@@ -28,7 +28,7 @@ class SettingsPage extends StatelessWidget {
   }
 
   Future<void> _import(BuildContext context) async {
-    final english = AppLocale.languageCode.value == 'en';
+    const english = false;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
