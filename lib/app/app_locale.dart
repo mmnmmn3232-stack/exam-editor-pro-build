@@ -1,22 +1,21 @@
 import 'package:flutter/foundation.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
+/// The application shell is Arabic-only in the initial release.
+/// Exam content language is stored on each ExamDocument and is independent.
 class AppLocale {
   AppLocale._();
-  static final ValueNotifier<String> languageCode = ValueNotifier<String>('ar');
+
+  static final ValueNotifier<String> languageCode =
+      ValueNotifier<String>('ar');
 
   static Future<void> load() async {
-    final preferences = await SharedPreferences.getInstance();
-    languageCode.value = preferences.getString('app_language') ?? 'ar';
+    languageCode.value = 'ar';
   }
 
+  /// Kept as a compatibility no-op for any older call sites.
   static Future<void> setLanguage(String code) async {
-    if (code != 'ar' && code != 'en') return;
-    languageCode.value = code;
-    final preferences = await SharedPreferences.getInstance();
-    await preferences.setString('app_language', code);
+    languageCode.value = 'ar';
   }
 
-  static String text(String arabic, String english) =>
-      languageCode.value == 'en' ? english : arabic;
+  static String text(String arabic, String english) => arabic;
 }
