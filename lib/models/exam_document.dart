@@ -131,6 +131,35 @@ class ExamSheetSettings {
   final double watermarkOpacity;
   final double watermarkScale;
 
+  ExamSheetSettings copyWith({
+    String? semester,
+    String? academicYear,
+  }) => ExamSheetSettings(
+    headerLines: headerLines,
+    gradeLabel: gradeLabel,
+    subjectLabel: subjectLabel,
+    dateLabel: dateLabel,
+    examTitle: examTitle,
+    semester: semester ?? this.semester,
+    academicYear: academicYear ?? this.academicYear,
+    instruction: instruction,
+    examTime: examTime,
+    lowerStripQuestionLabel: lowerStripQuestionLabel,
+    lowerStripGradeLabel: lowerStripGradeLabel,
+    gradeQuestionTitle: gradeQuestionTitle,
+    gradeTotalTitle: gradeTotalTitle,
+    gradeQuestionMarkTitle: gradeQuestionMarkTitle,
+    gradeObtainedMarkTitle: gradeObtainedMarkTitle,
+    questionGrades: questionGrades,
+    studentNameLabel: studentNameLabel,
+    managerName: managerName,
+    teacherName: teacherName,
+    logoPath: logoPath,
+    showWatermark: showWatermark,
+    watermarkOpacity: watermarkOpacity,
+    watermarkScale: watermarkScale,
+  );
+
   Map<String, Object?> toMap() => {
     'header_lines': headerLines,
     'grade_label': gradeLabel,
