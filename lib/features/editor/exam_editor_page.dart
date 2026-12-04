@@ -1089,7 +1089,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
       backgroundColor: const Color(0xFFF0F1F3),
       appBar: PreferredSize(
         preferredSize: Size.fromHeight(
-          76 + MediaQuery.paddingOf(context).top,
+          64 + MediaQuery.paddingOf(context).top,
         ),
         child: Container(
           color: const Color(0xFF30363E),
@@ -1107,7 +1107,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
               ),
               automaticallyImplyLeading: false,
               centerTitle: true,
-              toolbarHeight: 68,
+              toolbarHeight: 56,
               backgroundColor: const Color(0xFF30363E),
               foregroundColor: Colors.white,
               elevation: 0,
