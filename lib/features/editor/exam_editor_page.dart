@@ -1102,9 +1102,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     child: Scaffold(
       backgroundColor: const Color(0xFFF0F1F3),
       appBar: PreferredSize(
-        preferredSize: Size.fromHeight(
-          56 + MediaQuery.paddingOf(context).top,
-        ),
+        preferredSize: const Size.fromHeight(56),
         child: AnnotatedRegion<SystemUiOverlayStyle>(
           value: const SystemUiOverlayStyle(
             statusBarColor: Color(0xFF30363E),
