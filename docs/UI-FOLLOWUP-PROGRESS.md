@@ -174,3 +174,13 @@ The owner supplied six groups of phone-test corrections. The clarified save/canc
 - [ ] Round 1 remains open until CI and phone verification pass. Do not start round 2 before closure.
 
 - CI note: the first push-triggered run (`47248949780`) was cancelled while subsequent round-1 commits were still being pushed; it is not a pass or a code failure. This final progress-record commit triggers verification against the complete round-1 branch head.
+
+
+## Round 2 — homepage action menu physical-right alignment (2026-12-04)
+- Scope: homepage floating action menu only; no exam-paper template or editor-paper code touched.
+- Forced the action-stack's local layout direction to RTL independently of the selected app language. This keeps Settings, Upload file, Create new, and the add/menu control aligned to the physical right edge in both Arabic and English; labels remain localized. The action stack's right edge aligns with the FAB's right edge.
+- Existing label remains "إنشاء جديد" / "Create new"; Settings and Upload file labels and actions are unchanged.
+- Commit: `682f59e5ed605f89fe9b405876f14e6880c7443a`.
+- [ ] Confirm Analyze, tests, release APK build, and artifact upload for this round.
+- [ ] Phone verification will be combined with the other completed rounds; no standalone phone test is required between rounds.
+- [ ] Round 2 remains open until CI passes. Do not begin round 3 before the round-2 code and CI checks are complete.
