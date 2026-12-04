@@ -1121,10 +1121,38 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
               shape: const RoundedRectangleBorder(
                 borderRadius: BorderRadius.zero,
               ),
-        leading: IconButton(
-          tooltip: 'رجوع',
-          onPressed: () => Navigator.of(context).maybePop(),
-          icon: const Icon(Icons.arrow_forward_rounded),
+        leadingWidth: 104,
+        leading: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            IconButton(
+              tooltip: 'رجوع',
+              onPressed: () => Navigator.of(context).maybePop(),
+              icon: const Icon(Icons.arrow_forward_rounded),
+            ),
+            PopupMenuButton<String>(
+              tooltip: 'إدارة الأوراق',
+              icon: const Icon(Icons.more_vert_rounded, size: 27),
+              color: const Color(0xFF30363E),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+              elevation: 8,
+              onSelected: (action) {
+                if (action == 'add') _addPage();
+                if (action == 'delete') _deleteCurrentPage();
+              },
+              itemBuilder: (_) => [
+                PopupMenuItem(
+                  value: 'add',
+                  enabled: _pages.length < 3,
+                  child: const Text('إضافة ورقة'),
+                ),
+                PopupMenuItem(
+                  value: 'delete',
+                  child: const Text('حذف الورقة'),
+                ),
+              ],
+            ),
+          ],
         ),
         title: Directionality(
           textDirection: _examLanguage == 'en' ? TextDirection.ltr : TextDirection.rtl,
@@ -1132,7 +1160,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
             (_title.text.isEmpty ||
                     _title.text == _examText('امتحان جديد', 'New exam'))
                 ? 'اسم الامتحان'
-                : _title.text,
+                : '\u2068${_title.text}\u2069',
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             textAlign: TextAlign.center,
@@ -1145,28 +1173,6 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
           ),
         ),
               actions: [
-          PopupMenuButton<String>(
-            tooltip: 'إدارة الأوراق',
-            icon: const Icon(Icons.more_vert_rounded, size: 27),
-            color: const Color(0xFF30363E),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-            elevation: 8,
-            onSelected: (action) {
-              if (action == 'add') _addPage();
-              if (action == 'delete') _deleteCurrentPage();
-            },
-            itemBuilder: (_) => [
-              PopupMenuItem(
-                value: 'add',
-                enabled: _pages.length < 3,
-                child: const Text('إضافة ورقة'),
-              ),
-              PopupMenuItem(
-                value: 'delete',
-                child: const Text('حذف الورقة'),
-              ),
-            ],
-          ),
           PopupMenuButton<String>(
             tooltip: 'تصدير أو طباعة',
             icon: const Icon(Icons.ios_share_outlined),
