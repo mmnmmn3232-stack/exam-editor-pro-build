@@ -1142,10 +1142,15 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
         title: Directionality(
           textDirection: _examLanguage == 'en' ? TextDirection.ltr : TextDirection.rtl,
           child: Text(
-            (_title.text.isEmpty ||
-                    _title.text == _examText('امتحان جديد', 'New exam'))
+            [
+              _subject.text.trim(),
+              widget.document.grade.trim(),
+            ].where((value) => value.isNotEmpty).join(' • ').isEmpty
                 ? 'اسم الامتحان'
-                : _title.text,
+                : [
+                    _subject.text.trim(),
+                    widget.document.grade.trim(),
+                  ].where((value) => value.isNotEmpty).join(' • '),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             textAlign: TextAlign.center,
@@ -1158,31 +1163,41 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
           ),
         ),
               actions: [
-          PopupMenuButton<String>(
-            tooltip: 'تصدير أو طباعة',
-            icon: const Icon(Icons.ios_share_outlined),
-            onSelected: (action) {
-              if (action == 'pdf') _exportPdf();
-              if (action == 'print') _exportPdf(printAfter: true);
-            },
-            itemBuilder: (_) => [
-              PopupMenuItem(value: 'pdf', child: ListTile(
-                leading: const Icon(Icons.picture_as_pdf_outlined),
-                title: const Text('تصدير PDF'),
-                contentPadding: EdgeInsets.zero,
-              )),
-              PopupMenuItem(value: 'print', child: ListTile(
-                leading: const Icon(Icons.print_outlined),
-                title: const Text('طباعة'),
-                contentPadding: EdgeInsets.zero,
-              )),
-            ],
-          ),
-          IconButton(
-            tooltip: 'حفظ',
-            onPressed: _saving ? null : () => _save(),
-            icon: const Icon(Icons.save_outlined),
-          ),
+                PopupMenuButton<String>(
+                  tooltip: 'المزيد من الخيارات',
+                  icon: const Icon(Icons.more_vert),
+                  onSelected: (action) {
+                    if (action == 'save' && !_saving) _save();
+                    if (action == 'pdf') _exportPdf();
+                    if (action == 'print') _exportPdf(printAfter: true);
+                  },
+                  itemBuilder: (_) => [
+                    PopupMenuItem(
+                      value: 'save',
+                      child: ListTile(
+                        leading: const Icon(Icons.save_outlined),
+                        title: const Text('حفظ الامتحان'),
+                        contentPadding: EdgeInsets.zero,
+                      ),
+                    ),
+                    PopupMenuItem(
+                      value: 'pdf',
+                      child: ListTile(
+                        leading: const Icon(Icons.picture_as_pdf_outlined),
+                        title: const Text('تصدير PDF'),
+                        contentPadding: EdgeInsets.zero,
+                      ),
+                    ),
+                    PopupMenuItem(
+                      value: 'print',
+                      child: ListTile(
+                        leading: const Icon(Icons.print_outlined),
+                        title: const Text('طباعة'),
+                        contentPadding: EdgeInsets.zero,
+                      ),
+                    ),
+                  ],
+                ),
               ],
             ),
           ),
