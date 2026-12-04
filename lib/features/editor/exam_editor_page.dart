@@ -1103,7 +1103,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
       backgroundColor: const Color(0xFFF0F1F3),
       appBar: PreferredSize(
         preferredSize: Size.fromHeight(
-          52 + MediaQuery.paddingOf(context).top,
+          56 + MediaQuery.paddingOf(context).top,
         ),
         child: AnnotatedRegion<SystemUiOverlayStyle>(
           value: const SystemUiOverlayStyle(
@@ -1127,7 +1127,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
               ),
               automaticallyImplyLeading: false,
               centerTitle: true,
-              toolbarHeight: 52,
+              toolbarHeight: 56,
               backgroundColor: const Color(0xFF30363E),
               foregroundColor: Colors.white,
               elevation: 0,
@@ -1194,7 +1194,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
       body: Column(children: [
         // Compact, independently expandable page-management strip.
         Container(
-          height: 88,
+          height: 48,
           width: double.infinity,
           color: Colors.white,
           padding: const EdgeInsetsDirectional.only(start: 12, end: 12),
@@ -1275,7 +1275,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
             ),
           ),
         Container(
-          height: 46,
+          height: 38,
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
           decoration: const BoxDecoration(
             color: Color(0xFFE8EEF3),
