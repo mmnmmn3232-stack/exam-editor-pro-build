@@ -1147,7 +1147,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
             (_title.text.isEmpty ||
                     _title.text == _examText('امتحان جديد', 'New exam'))
                 ? 'اسم الامتحان'
-                : '\u2068${_title.text}\u2069',
+                : _title.text,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             textAlign: TextAlign.center,
