@@ -1087,7 +1087,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
       backgroundColor: const Color(0xFFF0F1F3),
       appBar: AppBar(
         systemOverlayStyle: const SystemUiOverlayStyle(
-          statusBarColor: Color(0xFF20252B),
+          statusBarColor: Color(0xFF30363E),
           statusBarIconBrightness: Brightness.light,
           statusBarBrightness: Brightness.dark,
           systemNavigationBarColor: Color(0xFF30363E),
@@ -1111,19 +1111,22 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
               ? Icons.arrow_back_rounded
               : Icons.arrow_forward_rounded),
         ),
-        title: Text(
-          (_title.text.isEmpty ||
-                  _title.text == AppLocale.text('امتحان جديد', 'New exam'))
-              ? AppLocale.text('اسم الامتحان', 'Exam name')
-              : _title.text,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          textAlign: TextAlign.center,
-          style: const TextStyle(
-            color: Colors.white,
-            fontWeight: FontWeight.w800,
-            fontSize: 19,
-            letterSpacing: 0.2,
+        title: Directionality(
+          textDirection: _examLanguage == 'en' ? TextDirection.ltr : TextDirection.rtl,
+          child: Text(
+            (_title.text.isEmpty ||
+                    _title.text == AppLocale.text('امتحان جديد', 'New exam'))
+                ? AppLocale.text('اسم الامتحان', 'Exam name')
+                : _title.text,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              color: Colors.white,
+              fontWeight: FontWeight.w800,
+              fontSize: 19,
+              letterSpacing: 0.2,
+            ),
           ),
         ),
         actions: [
