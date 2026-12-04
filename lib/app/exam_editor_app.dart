@@ -15,10 +15,6 @@ class ExamEditorApp extends StatelessWidget {
           title: 'محرر الامتحانات',
           debugShowCheckedModeBanner: false,
           locale: const Locale('ar'),
-          builder: (context, child) => Directionality(
-            textDirection: TextDirection.rtl,
-            child: child ?? const SizedBox.shrink(),
-          ),
           themeMode: themeMode,
           theme: ThemeData(
             useMaterial3: true,
