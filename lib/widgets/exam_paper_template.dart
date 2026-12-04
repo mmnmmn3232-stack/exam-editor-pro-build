@@ -455,7 +455,7 @@ class _TemplateTextLayer extends CustomPainter {
           alignment: TextAlign.center,
           weight: FontWeight.w800,
           minimumFontSize: 6.0,
-          textDirection: TextDirection.rtl,
+          textDirection: isEnglish ? TextDirection.ltr : TextDirection.rtl,
         ),
         _TemplateTextSlot(
           rect: const Rect.fromLTRB(42.617, 237.909, 101.625, 262.577),
@@ -465,7 +465,7 @@ class _TemplateTextLayer extends CustomPainter {
           alignment: TextAlign.center,
           weight: FontWeight.w800,
           minimumFontSize: 6.0,
-          textDirection: TextDirection.rtl,
+          textDirection: isEnglish ? TextDirection.ltr : TextDirection.rtl,
         ),
       ],
 
@@ -491,7 +491,7 @@ class _TemplateTextLayer extends CustomPainter {
             alignment: TextAlign.center,
             weight: FontWeight.w800,
             minimumFontSize: 6.0,
-            textDirection: TextDirection.rtl,
+            textDirection: isEnglish ? TextDirection.ltr : TextDirection.rtl,
           ),
 
       // Entered marks and computed total occupy row two; row three stays blank.
@@ -505,7 +505,7 @@ class _TemplateTextLayer extends CustomPainter {
             alignment: TextAlign.center,
             weight: FontWeight.w800,
             minimumFontSize: 5.8,
-            textDirection: TextDirection.rtl,
+            textDirection: isEnglish ? TextDirection.ltr : TextDirection.rtl,
           ),
 
       // Footer cells.
