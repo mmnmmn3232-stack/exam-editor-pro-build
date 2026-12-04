@@ -172,7 +172,7 @@ class _ExamHomePageState extends State<ExamHomePage> {
                 )
               else
                 DropdownButtonFormField<String>(
-                  value: period.isEmpty ? null : period, isExpanded: true,
+                  initialValue: period.isEmpty ? null : period, isExpanded: true,
                   decoration: const InputDecoration(labelText: 'شهر الاختبار'),
                   items: const ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر']
                       .map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
