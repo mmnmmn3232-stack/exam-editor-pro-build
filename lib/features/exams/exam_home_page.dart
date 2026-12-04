@@ -48,7 +48,7 @@ class _ExamHomePageState extends State<ExamHomePage> {
 
   String _generatedTitle({required String documentType, required String grade, required String subject, required String period, required String year, int? sequence}) {
     final kind = documentType == 'test' ? 'اختبار' : 'امتحان';
-    final gradeName = grade.replaceAll(' الأساسي', '').trim();
+    final gradeName = grade.replaceAll(' الأساسي', '').trim().replaceFirst(RegExp(r'^ال'), '');
     final periodLabel = documentType == 'test' ? 'اختبار شهر $period' : 'الفصل الدراسي $period';
     final base = '$kind $subject $gradeName $periodLabel $year';
     return sequence == null ? base : '$base ($sequence)';
@@ -66,7 +66,7 @@ class _ExamHomePageState extends State<ExamHomePage> {
           content: const Text('اختر طريقة التعامل مع المستند السابق قبل المتابعة.', textAlign: TextAlign.right),
           actions: [
             Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              FilledButton.tonal(onPressed: () => Navigator.pop(dialogContext, 'rename'), child: const Text('تعديل تسمية المستند السابق')),
+              FilledButton.tonal(onPressed: () => Navigator.pop(dialogContext, 'rename'), child: const Text('تعديل تسمية المستند السابق وترقيمه')),
               const SizedBox(height: 8),
               FilledButton(onPressed: () => Navigator.pop(dialogContext, 'new'), child: const Text('إنشاء مستند جديد مستقل')),
               const SizedBox(height: 8),
@@ -387,10 +387,10 @@ class _ExamHomePageState extends State<ExamHomePage> {
       }
     }
 
-    final sequence = matches.length + 1;
+    final sequence = matches.length;
     final title = _generatedTitle(documentType: documentType, grade: details['grade']!,
       subject: details['subject']!, period: details['period']!, year: details['year']!,
-      sequence: previous == null ? null : sequence);
+      sequence: previous == null || action == 'overwrite' ? null : sequence);
     final doc = ExamDocument(
       id: action == 'overwrite' && previous != null ? previous.id : const Uuid().v4(),
       title: title, subject: details['subject']!, grade: details['grade']!,
