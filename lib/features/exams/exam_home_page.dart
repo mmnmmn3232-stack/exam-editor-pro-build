@@ -498,9 +498,7 @@ class _ExamHomePageState extends State<ExamHomePage> {
       textDirection: TextDirection.rtl,
       child: Scaffold(
         appBar: PreferredSize(
-          preferredSize: Size.fromHeight(
-            58 + MediaQuery.paddingOf(context).top,
-          ),
+          preferredSize: const Size.fromHeight(56),
           child: AnnotatedRegion<SystemUiOverlayStyle>(
             value: const SystemUiOverlayStyle(
               statusBarColor: Color(0xFF303B49),
@@ -526,7 +524,7 @@ class _ExamHomePageState extends State<ExamHomePage> {
                 ),
                 automaticallyImplyLeading: false,
                 centerTitle: true,
-                toolbarHeight: 58,
+                toolbarHeight: 56,
                 backgroundColor: const Color(0xFF303B49),
                 foregroundColor: Colors.white,
                 elevation: 0,
