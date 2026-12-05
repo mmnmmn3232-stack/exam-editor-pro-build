@@ -24,24 +24,40 @@ String buildPaperExamTitle({
         .where((part) => part.isNotEmpty)
         .join(' ');
   }
-  if (documentType != 'test' && semester.trim().isNotEmpty) {
-    return ['امتحان نهاية الفصل الدراسي ${semester.trim()}', normalizedYear, if (normalizedYear.isNotEmpty) 'م']
-        .where((part) => part.isNotEmpty)
-        .join(' ');
+  if (documentType != 'test') {
+    final selectedSemester = semester.trim();
+    final period = selectedSemester.contains('الثاني')
+        ? 'الثاني'
+        : selectedSemester.contains('الأول') || selectedSemester.contains('الاول')
+            ? 'الأول'
+            : fallbackTitle.contains('الفصل الدراسي الثاني')
+                ? 'الثاني'
+                : fallbackTitle.contains('الفصل الدراسي الأول') ||
+                        fallbackTitle.contains('الفصل الدراسي الاول')
+                    ? 'الأول'
+                    : '';
+    if (period.isNotEmpty) {
+      return ['امتحان نهاية الفصل الدراسي $period', normalizedYear, if (normalizedYear.isNotEmpty) 'م']
+          .where((part) => part.isNotEmpty)
+          .join(' ');
+    }
   }
   return fallbackTitle.trim();
 }
 
 /// Early-primary Arabic subject naming follows the curriculum label on paper.
 String paperSubjectForGrade(String subject, String grade) {
+  // Remove only the unwanted kashida immediately before taa marbuta.
+  // Other intentional kashida characters in the supplied text are preserved.
+  final cleanedSubject = subject.replaceAll('\u0640ة', 'ة');
   final normalizedGrade = grade.replaceAll('الصف', '').trim();
   final isEarlyPrimary = RegExp(r'^(?:الأول|الاول|الثاني|الثالث|1|2|3)(?:\s|$)')
       .hasMatch(normalizedGrade);
   if (isEarlyPrimary &&
-      (subject.contains('اللغة العربية') || subject.contains('القراءة والكتابة'))) {
+      (cleanedSubject.contains('اللغة العربية') || cleanedSubject.contains('القراءة والكتابة'))) {
     return 'القراءة والكتابة';
   }
-  return subject;
+  return cleanedSubject;
 }
 
 /// Versioned, portable document model. Coordinates are logical A4 points.
