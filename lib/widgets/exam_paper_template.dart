@@ -464,20 +464,44 @@ class _TemplateTextLayer extends CustomPainter {
             'مدرسة الحذل للتعليم الأساسي',
           ]
         : settings.headerLines;
+    final sourcePages = allPages.isEmpty ? [page] : allPages;
+    final logicalQuestions = QuestionSidePanelsPainter.logicalQuestions(
+      sourcePages.expand((sourcePage) => sourcePage.elements),
+    );
+    final questionIndexById = <String, int>{
+      for (var i = 0; i < logicalQuestions.length; i++)
+        (logicalQuestions[i].questionGroupId ?? logicalQuestions[i].id): i,
+    };
+    final seenQuestionIds = <String>{};
+    final pageQuestionIndexes = <int>[];
+    for (var pageIndex = 0;
+        pageIndex < pageNumber && pageIndex < sourcePages.length;
+        pageIndex++) {
+      final pageGroups = QuestionSidePanelsPainter.logicalGroupsOnPage(
+        sourcePages[pageIndex].elements
+            .where((element) => element.type == 'question').toList(),
+      );
+      for (final question in pageGroups) {
+        final id = question.questionGroupId ?? question.id;
+        if (!seenQuestionIds.add(id)) continue;
+        if (pageIndex == pageNumber - 1 && questionIndexById.containsKey(id)) {
+          pageQuestionIndexes.add(questionIndexById[id]!);
+        }
+      }
+    }
+    final questionOrdinals = pageQuestionIndexes
+        .map((index) => index + 1).toList(growable: false);
     final gradeGridLabels = ExamGradeGridLayout.labelsForPage(
       pageNumber,
       totalPages: totalPages,
       questionCount: questionCount,
+      questionOrdinals: logicalQuestions.isEmpty ? null : questionOrdinals,
       isEnglish: false,
       questionTitle: 'السؤال',
       totalTitle: 'المجموع',
       overallTitle: 'الدرجة الكلية',
       questionMarkTitle: 'درجة السؤال',
       obtainedMarkTitle: 'الدرجة المستحقة',
-    );
-    final sourcePages = allPages.isEmpty ? [page] : allPages;
-    final logicalQuestions = QuestionSidePanelsPainter.logicalQuestions(
-      sourcePages.expand((sourcePage) => sourcePage.elements),
     );
     final capsuleGradeValues = logicalQuestions
         .map((question) => ExamGradeGridLayout.numericGradeFromLabel(
@@ -486,18 +510,17 @@ class _TemplateTextLayer extends CustomPainter {
         .toList(growable: false);
     final capsuleGradeLabels = logicalQuestions
         .map((question) => ExamGradeGridLayout.formatGradeLabel(
-              question.sideLabelLeft,
-              isEnglish: isEnglish,
+              question.sideLabelLeft, isEnglish: isEnglish,
             ))
         .toList(growable: false);
     final gradeValues = logicalQuestions.isEmpty
-        ? settings.questionGrades
-        : capsuleGradeValues;
+        ? settings.questionGrades : capsuleGradeValues;
     final gradeGridValues = ExamGradeGridLayout.valuesForPage(
       pageNumber,
       totalPages: totalPages,
       questionGrades: gradeValues,
       questionGradeLabels: capsuleGradeLabels,
+      pageQuestionIndexes: logicalQuestions.isEmpty ? null : pageQuestionIndexes,
       totalTitle: 'المجموع',
     );
 
