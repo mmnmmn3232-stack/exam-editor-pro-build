@@ -1,6 +1,8 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:professional_exam_editor/models/exam_document.dart';
 import 'package:professional_exam_editor/features/editor/question_side_panels.dart';
+import 'package:professional_exam_editor/widgets/exam_paper_template.dart';
 
 void main() {
   test('exam language is persisted independently from application locale', () {
@@ -82,4 +84,34 @@ void main() {
     expect(painter.questionLabels['q1'], 'Question One');
     expect(question.sideLabelLeft, '5 marks');
   });
+  testWidgets('editable lower-strip labels remain exposed in the English paper template', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(
+        body: SizedBox(
+          width: 595,
+          height: 842,
+          child: ExamPaperTemplate(
+            settings: const ExamSheetSettings(
+              lowerStripQuestionLabel: 'Question Label',
+              lowerStripGradeLabel: 'Grade Label',
+            ),
+            subject: 'Science',
+            pageNumber: 1,
+            totalPages: 1,
+            isEnglish: true,
+          ),
+        ),
+      ),
+    ));
+    final labelNode = tester.getSemantics(find.byWidgetPredicate(
+      (widget) => widget is Semantics &&
+          widget.container &&
+          (widget.properties.label ?? '').contains('Question Label'),
+    ));
+    expect(labelNode.label, contains('Question Label'));
+    expect(labelNode.label, contains('Grade Label'));
+    semantics.dispose();
+  });
+
 }
