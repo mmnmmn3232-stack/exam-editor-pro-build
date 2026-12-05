@@ -199,6 +199,7 @@ class _TemplateTextLayer extends CustomPainter {
       final next = runes[i + 1];
       if (isArabicLetter(current) &&
           isArabicLetter(next) &&
+          !(current == 0x0621 && next == 0x0629) &&
           !rightJoiningOnly.contains(current)) {
         eligibleCount++;
         if (eligibleCount % interval == 0) result.write('\u0640');
@@ -233,6 +234,7 @@ class _TemplateTextLayer extends CustomPainter {
       for (var i = 0; i < runes.length - 1; i++)
         if (isArabicLetter(runes[i]) &&
             isArabicLetter(runes[i + 1]) &&
+            !(runes[i] == 0x0621 && runes[i + 1] == 0x0629) &&
             !rightJoiningOnly.contains(runes[i]))
           i,
     ];
