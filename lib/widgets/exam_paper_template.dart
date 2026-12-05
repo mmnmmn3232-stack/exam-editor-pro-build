@@ -76,8 +76,8 @@ class ExamPaperTemplate extends StatelessWidget {
             settings.instruction.trim().isEmpty
                 ? 'أجب مستعينًا بالله على جميع الأسئلة الآتية:'
                 : settings.instruction,
-            if (!isEnglish) settings.lowerStripQuestionLabel,
-            if (!isEnglish) settings.lowerStripGradeLabel,
+            settings.lowerStripQuestionLabel,
+            settings.lowerStripGradeLabel,
             settings.examTime,
             'مدير المدرسة: ${settings.managerName}',
             'معلم المادة: ${settings.teacherName}',
@@ -480,10 +480,8 @@ class _TemplateTextLayer extends CustomPainter {
           weight: FontWeight.w800,
         ),
 
-      // The existing lower-strip side boxes use the paired editable labels
-      // only for Arabic exam sheets. Their geometry and center instruction
-      // remain unchanged; English exam sheets leave both boxes empty.
-      if (!isEnglish) ...[
+      // Editable lower-strip labels render for both languages.
+      ...[
         _TemplateTextSlot(
           rect: const Rect.fromLTRB(492.828, 238.457, 551.837, 262.577),
           text: settings.lowerStripQuestionLabel,
