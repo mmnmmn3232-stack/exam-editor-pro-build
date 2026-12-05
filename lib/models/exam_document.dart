@@ -1,5 +1,30 @@
 import 'dart:convert';
 
+String formatExamDate(DateTime date) =>
+    '${date.year}/${date.month.toString().padLeft(2, '0')}/${date.day.toString().padLeft(2, '0')} م';
+
+DateTime? parseStoredExamDate(String raw) {
+  const western = '0123456789';
+  const localized = '٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹';
+  final normalized = raw.split('').map((character) {
+    final index = localized.indexOf(character);
+    if (index < 0) return character;
+    return western[index < 10 ? index : index - 10];
+  }).join();
+  final match = RegExp(r'(\d{1,4})\s*/\s*(\d{1,2})\s*/\s*(\d{1,4})')
+      .firstMatch(normalized);
+  if (match == null) return null;
+  final first = match.group(1)!;
+  final middle = match.group(2)!;
+  final last = match.group(3)!;
+  final year = first.length == 4 ? int.tryParse(first) : int.tryParse(last);
+  final month = int.tryParse(middle);
+  final day = first.length == 4 ? int.tryParse(last) : int.tryParse(first);
+  if (year == null || month == null || day == null) return null;
+  final value = DateTime(year, month, day);
+  return value.year == year && value.month == month && value.day == day ? value : null;
+}
+
 /// Produces the compact exam heading printed in the upper-left paper panel.
 /// The editor title remains separate metadata used by the home list and PDF name.
 String buildPaperExamTitle({
@@ -144,7 +169,7 @@ class ExamSheetSettings {
     this.gradeLabel = 'الصف:',
     this.subjectLabel = 'المادة:',
     this.dateLabel = 'التاريخ:',
-    this.useWesternDateDigits = true,
+    this.examDate,
     this.examTitle = 'امتحان نهاية الفصل الدراسي الأول 2026/2027 م',
     this.semester = '',
     this.academicYear = '',
@@ -171,8 +196,12 @@ class ExamSheetSettings {
   final String gradeLabel;
   final String subjectLabel;
   final String dateLabel;
-  /// Whether the printed date uses Western (1, 2, 3) instead of Arabic-Indic digits.
-  final bool useWesternDateDigits;
+  /// Canonical date value; [dateLabel] remains as a legacy display fallback.
+  final DateTime? examDate;
+
+  String get effectiveDateLabel => examDate == null
+      ? dateLabel
+      : 'التاريخ: ${formatExamDate(examDate!)}';
   final String examTitle;
   final String semester;
   final String academicYear;
@@ -200,13 +229,12 @@ class ExamSheetSettings {
     String? examTitle,
     String? semester,
     String? academicYear,
-    bool? useWesternDateDigits,
   }) => ExamSheetSettings(
     headerLines: headerLines,
     gradeLabel: gradeLabel,
     subjectLabel: subjectLabel,
     dateLabel: dateLabel,
-    useWesternDateDigits: useWesternDateDigits ?? this.useWesternDateDigits,
+    examDate: examDate,
     examTitle: examTitle ?? this.examTitle,
     semester: semester ?? this.semester,
     academicYear: academicYear ?? this.academicYear,
@@ -234,6 +262,7 @@ class ExamSheetSettings {
     'grade_label': gradeLabel,
     'subject_label': subjectLabel,
     'date_label': dateLabel,
+    if (examDate != null) 'date_value': DateTime(examDate!.year, examDate!.month, examDate!.day).toIso8601String(),
     'exam_title': examTitle,
     'semester': semester,
     'academic_year': academicYear,
@@ -255,6 +284,14 @@ class ExamSheetSettings {
     'watermark_opacity': watermarkOpacity,
     'watermark_scale': watermarkScale,
   };
+
+  static DateTime? _readExamDate(Object? rawValue, String legacyLabel) {
+    if (rawValue is String && rawValue.trim().isNotEmpty) {
+      final parsed = DateTime.tryParse(rawValue.trim());
+      if (parsed != null) return DateTime(parsed.year, parsed.month, parsed.day);
+    }
+    return parseStoredExamDate(legacyLabel);
+  }
 
   factory ExamSheetSettings.fromMap(Map<String, dynamic>? map) {
     if (map == null) return const ExamSheetSettings();
@@ -287,8 +324,7 @@ class ExamSheetSettings {
       gradeLabel: map['grade_label'] as String? ?? 'الصف:',
       subjectLabel: map['subject_label'] as String? ?? 'المادة:',
       dateLabel: map['date_label'] as String? ?? 'التاريخ:',
-      // Legacy preference is ignored; dates now always use Western digits.
-      useWesternDateDigits: true,
+      examDate: _readExamDate(map['date_value'], map['date_label'] as String? ?? ''),
       examTitle: map['exam_title'] as String? ??
           'امتحان نهاية الفصل الدراسي الأول 2026/2027 م',
       semester: map['semester'] as String? ?? '',
