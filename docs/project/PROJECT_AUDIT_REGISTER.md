@@ -1600,3 +1600,13 @@ The owner explicitly approved the proposed allocation of all six E5 responsibili
 - Curriculum evidence gaps for C3, C4 and C5 remain open; the owner approval of the level allocation does not convert unverified curriculum claims into requirements.
 
 **Disposition:** E5 L1/L2/L3 responsibility allocation is **OWNER-APPROVED**. The detailed curriculum-to-feature matrix, technology selection, PoC evidence and production implementation remain open at their assigned gates. No application code, dependencies, workflows, branch refs, PRs or issues were changed by this decision.
+
+
+## 2026-12-05 — Disabled image action placeholder
+
+- Working branch: `fix/question-reflow-grade-grid-drag-drop`.
+- Commit: `bb94ed3137609eb550f5a1f6edc0be10358ca66f`.
+- Replaced the reserved 48px toolbar spacer in the question editor with a disabled image icon button (`onPressed: null`); localized tooltip indicates the feature is coming soon.
+- No image insertion workflow was implemented; no schema or document model changes were made.
+- CI run `47562492120` was still in progress at the time of this entry. No test, APK, or device-validation success is claimed.
+- Branch remains unmerged.
