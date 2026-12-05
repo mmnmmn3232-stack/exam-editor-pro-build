@@ -366,6 +366,40 @@ class _ExamSheetSettingsPageState extends State<ExamSheetSettingsPage> {
     );
   }
 
+  Widget _footerNamesRow() {
+    Widget namedField(String key, String label) => Expanded(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(label, textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.w600)),
+          const SizedBox(height: 8),
+          TextField(
+            controller: fields[key],
+            textDirection: TextDirection.rtl,
+            textAlign: TextAlign.center,
+            decoration: const InputDecoration(
+              border: OutlineInputBorder(),
+              contentPadding: EdgeInsets.symmetric(horizontal: 10, vertical: 14),
+            ),
+          ),
+        ],
+      ),
+    );
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Row(
+        textDirection: TextDirection.rtl,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          namedField('teacher', 'معلم المادة'),
+          const SizedBox(width: 8),
+          namedField('manager', 'مدير المدرسة'),
+        ],
+      ),
+    );
+  }
+
   Future<void> _chooseExamTime() async {
     const durations = [
       '30 دقيقة', '45 دقيقة', 'ساعة واحدة',
@@ -444,9 +478,8 @@ class _ExamSheetSettingsPageState extends State<ExamSheetSettingsPage> {
           style: TextStyle(color: Colors.black54),
         ),
         const Divider(height: 24),
-        const Text('بيانات التذييل والشعار', style: TextStyle(fontWeight: FontWeight.w700)),
-        field('manager', 'مدير المدرسة'),
-        field('teacher', 'معلم المادة'),
+        _footerNamesRow(),
+        const Text('بيانات الشعار', style: TextStyle(fontWeight: FontWeight.w700)),
         OutlinedButton.icon(onPressed: widget.onPickLogo, icon: const Icon(Icons.image_outlined), label: const Text('اختيار شعار المدرسة')),
         TextButton.icon(onPressed: widget.onRemoveLogo, icon: const Icon(Icons.delete_outline), label: const Text('إزالة الشعار')),
         SwitchListTile(contentPadding: EdgeInsets.zero, title: const Text('إظهار العلامة المائية'), value: showWatermark, onChanged: (v) => setState(() => showWatermark = v)),
