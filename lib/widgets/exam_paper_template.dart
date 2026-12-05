@@ -465,13 +465,8 @@ class _TemplateTextLayer extends CustomPainter {
           ]
         : settings.headerLines;
     final sourcePages = allPages.isEmpty ? [page] : allPages;
-    final logicalQuestions = QuestionSidePanelsPainter.logicalQuestions(
-      sourcePages.expand((sourcePage) => sourcePage.elements),
-    );
-    final questionIndexById = <String, int>{
-      for (var i = 0; i < logicalQuestions.length; i++)
-        (logicalQuestions[i].questionGroupId ?? logicalQuestions[i].id): i,
-    };
+    final logicalQuestions = <ExamElement>[];
+    final questionIndexById = <String, int>{};
     final seenQuestionIds = <String>{};
     final pageQuestionIndexes = <int>[];
     for (var pageIndex = 0;
@@ -484,8 +479,11 @@ class _TemplateTextLayer extends CustomPainter {
       for (final question in pageGroups) {
         final id = question.questionGroupId ?? question.id;
         if (!seenQuestionIds.add(id)) continue;
-        if (pageIndex == pageNumber - 1 && questionIndexById.containsKey(id)) {
-          pageQuestionIndexes.add(questionIndexById[id]!);
+        final globalIndex = logicalQuestions.length;
+        logicalQuestions.add(question);
+        questionIndexById[id] = globalIndex;
+        if (pageIndex == pageNumber - 1) {
+          pageQuestionIndexes.add(globalIndex);
         }
       }
     }
