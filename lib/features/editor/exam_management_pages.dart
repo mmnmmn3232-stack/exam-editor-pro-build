@@ -335,11 +335,23 @@ class _ExamSheetSettingsPageState extends State<ExamSheetSettingsPage> {
       final index = eastern.indexOf(character);
       return index < 0 ? character : western[index];
     }).join();
-    final match = RegExp(r'(\d{1,2})/(\d{1,2})/(\d{4})').firstMatch(normalized);
+    final match = RegExp(r'(\d{1,4})\s*/\s*(\d{1,2})\s*/\s*(\d{1,4})')
+        .firstMatch(normalized);
     if (match == null) return null;
-    return DateTime.tryParse(
-      '${match.group(3)}-${match.group(2)!.padLeft(2, '0')}-${match.group(1)!.padLeft(2, '0')}',
-    );
+
+    // Current documents use YYYY/M/D; legacy documents used D/M/YYYY.
+    final first = match.group(1)!;
+    final middle = match.group(2)!;
+    final last = match.group(3)!;
+    final year = first.length == 4 ? int.tryParse(first) : int.tryParse(last);
+    final month = int.tryParse(middle);
+    final day = first.length == 4 ? int.tryParse(last) : int.tryParse(first);
+    if (year == null || month == null || day == null) return null;
+    final parsed = DateTime(year, month, day);
+    if (parsed.year != year || parsed.month != month || parsed.day != day) {
+      return null;
+    }
+    return parsed;
   }
 
   Future<void> _chooseExamDate() async {
@@ -357,12 +369,7 @@ class _ExamSheetSettingsPageState extends State<ExamSheetSettingsPage> {
     if (picked == null || !mounted) return;
     setState(() {
       _selectedExamDate = picked;
-      String digits(String value) =>
-          useWesternDateDigits ? value : arabicIndicDigits(value);
-      final year = digits(picked.year.toString());
-      final month = digits(picked.month.toString());
-      final day = digits(picked.day.toString());
-      fields['date']!.text = 'التاريخ: $year/$month/$day م';
+      fields['date']!.text = 'التاريخ: ${formatArabicExamDate(picked)}';
     });
   }
 
@@ -410,31 +417,11 @@ class _ExamSheetSettingsPageState extends State<ExamSheetSettingsPage> {
                 label: 'تاريخ $_documentTerm',
                 value: date == null
                     ? 'لم يُحدد بعد'
-                    : formatArabicExamDate(
-                        date,
-                        useWesternDigits: useWesternDateDigits,
-                      ),
+                    : formatArabicExamDate(date),
                 icon: Icons.calendar_month_outlined,
                 onTap: _chooseExamDate,
               ),
-              const SizedBox(height: 6),
-              ToggleButtons(
-                isSelected: [useWesternDateDigits, !useWesternDateDigits],
-                onPressed: (index) => setState(
-                  () => useWesternDateDigits = index == 0,
-                ),
-                constraints: const BoxConstraints(
-                  minWidth: 38,
-                  minHeight: 28,
-                ),
-                borderRadius: BorderRadius.circular(8),
-                textStyle: const TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
-                ),
-                children: const [Text('1'), Text('١')],
-              ),
-            ],
+],
           ),
         ),
         const SizedBox(width: 10),
@@ -638,12 +625,7 @@ class _ExamSheetSettingsPageState extends State<ExamSheetSettingsPage> {
   String get _dateLabelForTemplate {
     final date = _selectedExamDate;
     if (date == null) return fields['date']!.text;
-    String digits(String value) =>
-        useWesternDateDigits ? value : arabicIndicDigits(value);
-    final year = digits(date.year.toString());
-    final month = digits(date.month.toString());
-    final day = digits(date.day.toString());
-    return 'التاريخ: $year/$month/$day م';
+    return 'التاريخ: ${formatArabicExamDate(date)}';
   }
 
   void save() {
@@ -653,7 +635,7 @@ class _ExamSheetSettingsPageState extends State<ExamSheetSettingsPage> {
       gradeLabel: s.gradeLabel,
       subjectLabel: s.subjectLabel,
       dateLabel: _dateLabelForTemplate,
-      useWesternDateDigits: useWesternDateDigits,
+      useWesternDateDigits: true,
       examTitle: s.examTitle,
       semester: s.semester,
       academicYear: s.academicYear,
