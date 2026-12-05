@@ -466,7 +466,6 @@ class _TemplateTextLayer extends CustomPainter {
         : settings.headerLines;
     final sourcePages = allPages.isEmpty ? [page] : allPages;
     final logicalQuestions = <ExamElement>[];
-    final questionIndexById = <String, int>{};
     final seenQuestionIds = <String>{};
     final pageQuestionIndexes = <int>[];
     for (var pageIndex = 0;
@@ -481,7 +480,6 @@ class _TemplateTextLayer extends CustomPainter {
         if (!seenQuestionIds.add(id)) continue;
         final globalIndex = logicalQuestions.length;
         logicalQuestions.add(question);
-        questionIndexById[id] = globalIndex;
         if (pageIndex == pageNumber - 1) {
           pageQuestionIndexes.add(globalIndex);
         }
