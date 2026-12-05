@@ -1834,8 +1834,8 @@ class _QuestionEditorPageState extends State<_QuestionEditorPage> {
                             ? newValue
                             : oldValue),
                     ],
-                    textAlign: widget.isEnglish ? TextAlign.center : TextAlign.right,
-                    textDirection: widget.isEnglish ? TextDirection.ltr : TextDirection.rtl,
+                    textAlign: TextAlign.right,
+                    textDirection: TextDirection.rtl,
                     decoration: InputDecoration(
                       labelText: widget.isEnglish ? 'Grade' : 'الدرجة',
                       isDense: true,
