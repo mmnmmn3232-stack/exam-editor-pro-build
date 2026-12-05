@@ -5,6 +5,61 @@ import 'package:syncfusion_flutter_pdf/pdf.dart' as sfpdf;
 import 'package:professional_exam_editor/models/exam_document.dart';
 
 void main() {
+  test('paper heading uses chronological academic year and metadata-only wording', () {
+    expect(buildPaperExamTitle(
+      documentType: 'exam', semester: 'الثاني', academicYear: '2027/2026',
+      testMonth: '', fallbackTitle: 'ignored',
+    ), 'امتحان نهاية الفصل الدراسي الثاني 2026/2027 م');
+    expect(buildPaperExamTitle(
+      documentType: 'test', semester: '', academicYear: '2026',
+      testMonth: 'ديسمبر', fallbackTitle: 'ignored',
+    ), 'اختبار شهر ديسمبر 2026 م');
+    expect(buildPaperExamTitle(
+      documentType: 'exam', semester: '', academicYear: '2027/2026',
+      testMonth: '', fallbackTitle: 'امتحان اللغة العربية، ثاني الفصل الدراسي الأول',
+    ), 'امتحان نهاية الفصل الدراسي الأول 2026/2027 م');
+  });
+
+  test('date documents persist canonical DateTime and migrate legacy labels', () {
+    final original = ExamDocument(
+      id: 'date-value', title: 'اختبار التاريخ', subject: '',
+      createdAt: DateTime.utc(2026, 12, 5),
+      sheetSettings: ExamSheetSettings(
+        dateLabel: 'التاريخ: 05/12/2026 م',
+        examDate: DateTime(2026, 12, 5),
+      ),
+    );
+    final restored = ExamDocument.fromMap(original.toMap());
+    expect(restored.sheetSettings.examDate, DateTime(2026, 12, 5));
+    expect(restored.sheetSettings.effectiveDateLabel, 'التاريخ: 2026/12/05 م');
+    expect(restored.sheetSettings.toMap()['date_value'], '2026-12-05T00:00:00.000');
+    expect(restored.sheetSettings.toMap()['date_label'], 'التاريخ: 2026/12/05 م');
+    expect(restored.sheetSettings.toMap().containsKey('use_western_date_digits'), isFalse);
+
+    final legacy = ExamSheetSettings.fromMap({
+      'date_label': 'التاريخ: ٠٥/١٢/٢٠٢٦ م',
+      'use_western_date_digits': false,
+    });
+    expect(legacy.examDate, DateTime(2026, 12, 5));
+    expect(legacy.effectiveDateLabel, 'التاريخ: 2026/12/05 م');
+  });
+
+  test('date formatter and parser enforce Western year-month-day output', () {
+    expect(formatExamDate(DateTime(2026, 12, 24)), '2026/12/24 م');
+    expect(parseStoredExamDate('التاريخ: 2026/12/24 م'), DateTime(2026, 12, 24));
+    expect(parseStoredExamDate('24/12/2026 م'), DateTime(2026, 12, 24));
+    expect(parseStoredExamDate('٢٤/١٢/٢٠٢٦ م'), DateTime(2026, 12, 24));
+    expect(parseStoredExamDate('2026/13/24 م'), isNull);
+  });
+
+  test('early primary Arabic paper subject is shortened to reading and writing', () {
+    expect(paperSubjectForGrade('اللغة العربية (القراءة والكتابة)', 'الأول الأساسي'), 'القراءة والكتابة');
+    expect(paperSubjectForGrade('اللغة العربية', 'الثالث الأساسي'), 'القراءة والكتابة');
+    expect(paperSubjectForGrade('اللغة العربية', 'الرابع الأساسي'), 'اللغة العربية');
+    expect(paperSubjectForGrade('القراء\u0640ة والكتابة', 'الثاني الأساسي'), 'القراءة والكتابة');
+    expect(paperSubjectForGrade('نـصٌّ مُطـوّل', 'الرابع الأساسي'), 'نـصٌّ مُطـوّل');
+  });
+
   test('document round-trip preserves imported pages, editable text, and sheet settings', () {
     final original = ExamDocument(
       id: 'portable-project-test',

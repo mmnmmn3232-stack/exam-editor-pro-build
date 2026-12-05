@@ -1,5 +1,90 @@
 import 'dart:convert';
 
+String formatExamDate(DateTime date) =>
+    '${date.year}/${date.month.toString().padLeft(2, '0')}/${date.day.toString().padLeft(2, '0')} م';
+
+DateTime? parseStoredExamDate(String raw) {
+  const western = '0123456789';
+  const localized = '٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹';
+  final normalized = raw.split('').map((character) {
+    final index = localized.indexOf(character);
+    if (index < 0) return character;
+    return western[index < 10 ? index : index - 10];
+  }).join();
+  final match = RegExp(r'(\d{1,4})\s*/\s*(\d{1,2})\s*/\s*(\d{1,4})')
+      .firstMatch(normalized);
+  if (match == null) return null;
+  final first = match.group(1)!;
+  final middle = match.group(2)!;
+  final last = match.group(3)!;
+  final year = first.length == 4 ? int.tryParse(first) : int.tryParse(last);
+  final month = int.tryParse(middle);
+  final day = first.length == 4 ? int.tryParse(last) : int.tryParse(first);
+  if (year == null || month == null || day == null) return null;
+  final value = DateTime(year, month, day);
+  return value.year == year && value.month == month && value.day == day ? value : null;
+}
+
+/// Produces the compact exam heading printed in the upper-left paper panel.
+/// The editor title remains separate metadata used by the home list and PDF name.
+String buildPaperExamTitle({
+  required String documentType,
+  required String semester,
+  required String academicYear,
+  required String testMonth,
+  required String fallbackTitle,
+}) {
+  final rawYear = academicYear.trim();
+  final academicMatch = RegExp(r'(\d{4})\s*/\s*(\d{4})').firstMatch(rawYear);
+  String normalizedYear = rawYear;
+  if (academicMatch != null) {
+    final years = [int.parse(academicMatch.group(1)!), int.parse(academicMatch.group(2)!)]..sort();
+    normalizedYear = '${years[0]}/${years[1]}';
+  } else {
+    normalizedYear = RegExp(r'\d{4}').firstMatch(rawYear)?.group(0) ?? rawYear;
+  }
+
+  if (documentType == 'test' && testMonth.trim().isNotEmpty) {
+    return ['اختبار شهر ${testMonth.trim()}', normalizedYear, if (normalizedYear.isNotEmpty) 'م']
+        .where((part) => part.isNotEmpty)
+        .join(' ');
+  }
+  if (documentType != 'test') {
+    final selectedSemester = semester.trim();
+    final period = selectedSemester.contains('الثاني')
+        ? 'الثاني'
+        : selectedSemester.contains('الأول') || selectedSemester.contains('الاول')
+            ? 'الأول'
+            : fallbackTitle.contains('الفصل الدراسي الثاني')
+                ? 'الثاني'
+                : fallbackTitle.contains('الفصل الدراسي الأول') ||
+                        fallbackTitle.contains('الفصل الدراسي الاول')
+                    ? 'الأول'
+                    : '';
+    if (period.isNotEmpty) {
+      return ['امتحان نهاية الفصل الدراسي $period', normalizedYear, if (normalizedYear.isNotEmpty) 'م']
+          .where((part) => part.isNotEmpty)
+          .join(' ');
+    }
+  }
+  return fallbackTitle.trim();
+}
+
+/// Early-primary Arabic subject naming follows the curriculum label on paper.
+String paperSubjectForGrade(String subject, String grade) {
+  // Remove only the unwanted kashida immediately before taa marbuta.
+  // Other intentional kashida characters in the supplied text are preserved.
+  final cleanedSubject = subject.replaceAll('\u0640ة', 'ة');
+  final normalizedGrade = grade.replaceAll('الصف', '').trim();
+  final isEarlyPrimary = RegExp(r'^(?:الأول|الاول|الثاني|الثالث|1|2|3)(?:\s|$)')
+      .hasMatch(normalizedGrade);
+  if (isEarlyPrimary &&
+      (cleanedSubject.contains('اللغة العربية') || cleanedSubject.contains('القراءة والكتابة'))) {
+    return 'القراءة والكتابة';
+  }
+  return cleanedSubject;
+}
+
 /// Versioned, portable document model. Coordinates are logical A4 points.
 class ExamDocument {
   ExamDocument({
@@ -12,6 +97,8 @@ class ExamDocument {
     this.pages = const [ExamPage()],
     this.sheetSettings = const ExamSheetSettings(),
     this.examLanguage = 'ar',
+    this.documentType = 'exam',
+    this.testMonth,
   });
 
   final String id;
@@ -25,6 +112,10 @@ class ExamDocument {
   final ExamSheetSettings sheetSettings;
   /// Language and reading direction of question content; independent of app UI locale.
   final String examLanguage;
+  /// `test` for a monthly test, `exam` for a semester exam.
+  final String documentType;
+  /// Month label for monthly tests; null for semester exams and legacy documents.
+  final String? testMonth;
   bool get isEnglish => examLanguage == 'en';
 
   Map<String, Object?> toMap() => {
@@ -38,6 +129,8 @@ class ExamDocument {
       'pages': pages.map((p) => p.toMap()).toList(),
       'sheet_settings': sheetSettings.toMap(),
       'exam_language': examLanguage,
+      'document_type': documentType,
+      'test_month': testMonth,
     }),
   };
 
@@ -56,6 +149,8 @@ class ExamDocument {
         raw['sheet_settings'] as Map<String, dynamic>?,
       ),
       examLanguage: (raw['exam_language'] as String?) == 'en' ? 'en' : 'ar',
+      documentType: (raw['document_type'] as String?) == 'test' ? 'test' : 'exam',
+      testMonth: raw['test_month'] as String?,
     );
   }
 }
@@ -74,7 +169,8 @@ class ExamSheetSettings {
     this.gradeLabel = 'الصف:',
     this.subjectLabel = 'المادة:',
     this.dateLabel = 'التاريخ:',
-    this.examTitle = 'امتحان نهاية الفصل الدراسي الأول 2027/2026 م',
+    this.examDate,
+    this.examTitle = 'امتحان نهاية الفصل الدراسي الأول 2026/2027 م',
     this.semester = '',
     this.academicYear = '',
     this.instruction = 'أجب مستعينًا بالله على جميع الأسئلة الآتية:',
@@ -90,6 +186,7 @@ class ExamSheetSettings {
     this.managerName = 'محسن هيثم العمري',
     this.teacherName = '',
     this.logoPath,
+    this.showDefaultLogo = true,
     this.showWatermark = false,
     this.watermarkOpacity = 0.08,
     this.watermarkScale = 0.55,
@@ -99,6 +196,12 @@ class ExamSheetSettings {
   final String gradeLabel;
   final String subjectLabel;
   final String dateLabel;
+  /// Canonical date value; [dateLabel] remains as a legacy display fallback.
+  final DateTime? examDate;
+
+  String get effectiveDateLabel => examDate == null
+      ? dateLabel
+      : 'التاريخ: ${formatExamDate(examDate!)}';
   final String examTitle;
   final String semester;
   final String academicYear;
@@ -117,15 +220,49 @@ class ExamSheetSettings {
   final String managerName;
   final String teacherName;
   final String? logoPath;
+  final bool showDefaultLogo;
   final bool showWatermark;
   final double watermarkOpacity;
   final double watermarkScale;
+
+  ExamSheetSettings copyWith({
+    String? examTitle,
+    String? semester,
+    String? academicYear,
+  }) => ExamSheetSettings(
+    headerLines: headerLines,
+    gradeLabel: gradeLabel,
+    subjectLabel: subjectLabel,
+    dateLabel: dateLabel,
+    examDate: examDate,
+    examTitle: examTitle ?? this.examTitle,
+    semester: semester ?? this.semester,
+    academicYear: academicYear ?? this.academicYear,
+    instruction: instruction,
+    examTime: examTime,
+    lowerStripQuestionLabel: lowerStripQuestionLabel,
+    lowerStripGradeLabel: lowerStripGradeLabel,
+    gradeQuestionTitle: gradeQuestionTitle,
+    gradeTotalTitle: gradeTotalTitle,
+    gradeQuestionMarkTitle: gradeQuestionMarkTitle,
+    gradeObtainedMarkTitle: gradeObtainedMarkTitle,
+    questionGrades: questionGrades,
+    studentNameLabel: studentNameLabel,
+    managerName: managerName,
+    teacherName: teacherName,
+    logoPath: logoPath,
+    showDefaultLogo: showDefaultLogo,
+    showWatermark: showWatermark,
+    watermarkOpacity: watermarkOpacity,
+    watermarkScale: watermarkScale,
+  );
 
   Map<String, Object?> toMap() => {
     'header_lines': headerLines,
     'grade_label': gradeLabel,
     'subject_label': subjectLabel,
-    'date_label': dateLabel,
+    'date_label': effectiveDateLabel,
+    if (examDate != null) 'date_value': DateTime(examDate!.year, examDate!.month, examDate!.day).toIso8601String(),
     'exam_title': examTitle,
     'semester': semester,
     'academic_year': academicYear,
@@ -142,10 +279,19 @@ class ExamSheetSettings {
     'manager_name': managerName,
     'teacher_name': teacherName,
     'logo_path': logoPath,
+    'show_default_logo': showDefaultLogo,
     'show_watermark': showWatermark,
     'watermark_opacity': watermarkOpacity,
     'watermark_scale': watermarkScale,
   };
+
+  static DateTime? _readExamDate(Object? rawValue, String legacyLabel) {
+    if (rawValue is String && rawValue.trim().isNotEmpty) {
+      final parsed = DateTime.tryParse(rawValue.trim());
+      if (parsed != null) return DateTime(parsed.year, parsed.month, parsed.day);
+    }
+    return parseStoredExamDate(legacyLabel);
+  }
 
   factory ExamSheetSettings.fromMap(Map<String, dynamic>? map) {
     if (map == null) return const ExamSheetSettings();
@@ -178,9 +324,10 @@ class ExamSheetSettings {
       gradeLabel: map['grade_label'] as String? ?? 'الصف:',
       subjectLabel: map['subject_label'] as String? ?? 'المادة:',
       dateLabel: map['date_label'] as String? ?? 'التاريخ:',
+      examDate: _readExamDate(map['date_value'], map['date_label'] as String? ?? ''),
       examTitle: map['exam_title'] as String? ??
-          'امتحان نهاية الفصل الدراسي الأول 2027/2026 م',
-      semester: (map['semester'] as String? ?? '') == 'الأول' ? '' : map['semester'] as String? ?? '',
+          'امتحان نهاية الفصل الدراسي الأول 2026/2027 م',
+      semester: map['semester'] as String? ?? '',
       academicYear: (map['academic_year'] as String? ?? '') == '1448هـ' ? '' : map['academic_year'] as String? ?? '',
       instruction: map['instruction'] as String? ??
           'أجب مستعيناً بالله عن جميع الأسئلة الآتية:',
@@ -198,6 +345,7 @@ class ExamSheetSettings {
       managerName: map['manager_name'] as String? ?? 'محسن هيثم العمري',
       teacherName: map['teacher_name'] as String? ?? '',
       logoPath: map['logo_path'] as String?,
+      showDefaultLogo: map['show_default_logo'] as bool? ?? true,
       showWatermark: map['show_watermark'] as bool? ?? false,
       watermarkOpacity: (map['watermark_opacity'] as num?)?.toDouble() ?? 0.08,
       watermarkScale: (map['watermark_scale'] as num?)?.toDouble() ?? 0.55,

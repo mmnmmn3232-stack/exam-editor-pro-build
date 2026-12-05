@@ -1,12 +1,16 @@
 name: Flutter CI
 
+# APK artifact uploads remain ENABLED through the preliminary-release testing period.
+# Disable uploads only after the user explicitly announces the preliminary release and publication;
+# after that announcement, keep uploads disabled unless the user explicitly changes this decision.
+
 concurrency:
   group: flutter-ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 on:
   push:
-    branches: [main]
+    branches: [main, fix/question-editor-layout-and-home-actions]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -73,9 +77,10 @@ jobs:
         run: flutter test
       - name: Build APK
         run: flutter build apk --release
-      # Temporarily disabled: re-enable this step only when an APK artifact is requested.
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: professional-exam-editor-apk
+          name: exam-editor-pro-release-apk
           path: build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
+          retention-days: 30

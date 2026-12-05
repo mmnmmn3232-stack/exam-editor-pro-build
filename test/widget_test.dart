@@ -1,11 +1,12 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart' as material;
 import 'package:professional_exam_editor/features/editor/exam_editor_page.dart';
 import 'package:professional_exam_editor/models/exam_document.dart';
 import 'package:professional_exam_editor/widgets/exam_paper_template.dart';
+import 'package:professional_exam_editor/widgets/samsung_style_date_picker.dart';
 import 'package:professional_exam_editor/features/editor/question_side_panels.dart';
-import 'package:professional_exam_editor/app/app_locale.dart';
 
 void main() {
   testWidgets('editor renders the supplied Yemen A4 exam background', (tester) async {
@@ -20,15 +21,18 @@ void main() {
       home: ExamEditorPage(document: document),
     ));
 
-    expect(find.text('اختبار تجريبي'), findsOneWidget);
+    // The editor toolbar intentionally shows the concise subject/grade title;
+    // the full exam title remains in the home screen and exported PDF.
+    expect(find.text('الرياضيات'), findsOneWidget);
+    expect(find.text('اختبار تجريبي'), findsNothing);
     expect(find.text('إدارة الأسئلة'), findsOneWidget);
     expect(find.text('تنسيق الورقة'), findsOneWidget);
-    expect(find.byTooltip('إضافة صفحة'), findsOneWidget);
+    expect(find.byTooltip('إدارة الأوراق'), findsOneWidget);
     // Printed page artwork is a fixed image; editable text remains a foreground layer.
     expect(find.byType(CustomPaint), findsWidgets);
     expect(
       find.byWidgetPredicate((widget) =>
-        widget is Image &&
+        widget is material.Image &&
         widget.image is AssetImage &&
         (widget.image as AssetImage).assetName ==
             'assets/images/official_exam_template_v2.png'),
@@ -38,7 +42,7 @@ void main() {
     // The bundled school logo is the default header logo unless the user
     // chooses a replacement image from the gallery.
     expect(find.byWidgetPredicate((widget) =>
-      widget is Image && widget.image is AssetImage &&
+      widget is material.Image && widget.image is AssetImage &&
       (widget.image as AssetImage).assetName == 'assets/images/school_logoV2.jpg'), findsOneWidget);
   });
   testWidgets('exam template applies every editable heading field', (tester) async {
@@ -117,59 +121,35 @@ void main() {
   });
 
 
-  testWidgets('lower strip labels follow exam language, not application UI language', (tester) async {
-    addTearDown(() => AppLocale.languageCode.value = 'ar');
+  testWidgets('exam template uses the default instruction when the saved value is empty', (tester) async {
+    const settings = ExamSheetSettings(instruction: '');
 
-    Future<String> renderLabel({required String uiLanguage, required bool englishExam}) async {
-      AppLocale.languageCode.value = uiLanguage;
-      await tester.pumpWidget(MaterialApp(
-        home: Scaffold(
-          body: SizedBox(
-            width: 595,
-            height: 842,
-            child: ExamPaperTemplate(
-              settings: const ExamSheetSettings(),
-              subject: 'الرياضيات',
-              pageNumber: 1,
-              totalPages: 1,
-              isEnglish: englishExam,
-            ),
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(
+        body: SizedBox(
+          width: 595,
+          height: 842,
+          child: ExamPaperTemplate(
+            settings: settings,
+            subject: 'الرياضيات',
+            pageNumber: 1,
+            totalPages: 1,
           ),
         ),
-      ));
-      final semantics = tester.widget<Semantics>(
-        find.descendant(
-          of: find.byType(ExamPaperTemplate),
-          matching: find.byWidgetPredicate(
-            (widget) => widget is Semantics &&
-                widget.properties.label?.contains('أجب مستعينًا بالله') == true,
-          ),
+      ),
+    ));
+
+    final semantics = tester.widget<Semantics>(
+      find.descendant(
+        of: find.byType(ExamPaperTemplate),
+        matching: find.byWidgetPredicate(
+          (widget) => widget is Semantics &&
+              widget.properties.label?.contains('أجب مستعينًا بالله على جميع الأسئلة الآتية:') == true,
         ),
-      );
-      return semantics.properties.label ?? '';
-    }
-
-    // Arabic app UI must not force Arabic labels onto an English exam sheet.
-    final arabicUiEnglishExam = await renderLabel(
-      uiLanguage: 'ar',
-      englishExam: true,
+      ),
     );
-    expect(arabicUiEnglishExam, isNot(contains('السؤال')));
-    expect(arabicUiEnglishExam, isNot(contains('الدرجة')));
     expect(
-      arabicUiEnglishExam,
-      contains('أجب مستعينًا بالله على جميع الأسئلة الآتية:'),
-    );
-
-    // English app UI must not hide Arabic labels from an Arabic exam sheet.
-    final englishUiArabicExam = await renderLabel(
-      uiLanguage: 'en',
-      englishExam: false,
-    );
-    expect(englishUiArabicExam, contains('السؤال'));
-    expect(englishUiArabicExam, contains('الدرجة'));
-    expect(
-      englishUiArabicExam,
+      semantics.properties.label,
       contains('أجب مستعينًا بالله على جميع الأسئلة الآتية:'),
     );
   });
@@ -243,6 +223,45 @@ void main() {
     expect(panelPainter.visibleGroupCount, 1);
     expect(panelPainter.questions.single.sideLabelRight, 'السؤال الأول');
     expect(panelPainter.questions.single.sideLabelLeft, 'الدرجة الكاملة');
+  });
+
+  testWidgets('date picker calendar and wheel modes keep actions above system safe area', (tester) async {
+    tester.view.physicalSize = const Size(400, 800);
+    tester.view.devicePixelRatio = 1;
+    tester.view.viewPadding = const FakeViewPadding(top: 24, bottom: 24);
+    await tester.pumpWidget(MaterialApp(
+      home: Builder(
+        builder: (context) => Scaffold(
+          body: Center(
+            child: ElevatedButton(
+              onPressed: () => showSamsungStyleDatePicker(
+                context: context,
+                initialDate: DateTime(2026, 12, 24),
+                firstDate: DateTime(2026, 1, 1),
+                lastDate: DateTime(2030, 12, 31),
+              ),
+              child: const Text('Open date picker'),
+            ),
+          ),
+        ),
+      ),
+    ));
+    await tester.tap(find.text('Open date picker'));
+    await tester.pumpAndSettle();
+    expect(find.text('تم'), findsOneWidget);
+    expect(find.text('إلغاء'), findsOneWidget);
+    final confirmRect = tester.getRect(find.text('تم'));
+    expect(confirmRect.bottom, lessThanOrEqualTo(776));
+    expect(tester.takeException(), isNull);
+
+    await tester.tap(find.text('ديسمبر 2026'));
+    await tester.pumpAndSettle();
+    expect(find.text('تم'), findsOneWidget);
+    expect(find.text('إلغاء'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    tester.view.resetPhysicalSize();
+    tester.view.resetDevicePixelRatio();
+    tester.view.resetViewPadding();
   });
 
 }

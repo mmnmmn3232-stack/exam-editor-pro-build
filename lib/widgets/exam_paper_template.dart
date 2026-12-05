@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
-import '../app/app_locale.dart';
+import 'package:material_ui/material_ui.dart' as flutter;
 import '../models/exam_document.dart';
 import '../features/editor/question_side_panels.dart';
 import 'exam_grade_grid.dart';
@@ -14,6 +14,7 @@ class ExamPaperTemplate extends StatelessWidget {
     super.key,
     required this.settings,
     required this.subject,
+    this.grade = '',
     required this.pageNumber,
     required this.totalPages,
     this.page = const ExamPage(),
@@ -24,6 +25,7 @@ class ExamPaperTemplate extends StatelessWidget {
 
   final ExamSheetSettings settings;
   final String subject;
+  final String grade;
   final int pageNumber;
   final int totalPages;
   final ExamPage page;
@@ -33,31 +35,51 @@ class ExamPaperTemplate extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isEnglishUi = AppLocale.languageCode.value == 'en';
+    final lowerStripQuestionLabel = settings.lowerStripQuestionLabel;
+    final lowerStripGradeLabel = settings.lowerStripGradeLabel;
     return LayoutBuilder(
     builder: (context, constraints) => Stack(
       fit: StackFit.expand,
       children: [
         Positioned.fill(
-          child: Image.asset(
+          child: flutter.Image.asset(
             'assets/images/official_exam_template_v2.png',
             fit: BoxFit.fill,
             errorBuilder: (_, __, ___) => const SizedBox.expand(),
           ),
         ),
+        if (settings.showWatermark)
+          Positioned.fill(
+            child: IgnorePointer(
+              child: Center(
+                child: Opacity(
+                  opacity: settings.watermarkOpacity.clamp(0.0, 1.0).toDouble(),
+                  child: SizedBox(
+                    width: constraints.maxWidth *
+                        settings.watermarkScale.clamp(120 / 595, 507.58 / 595).toDouble(),
+                    height: constraints.maxHeight *
+                        settings.watermarkScale.clamp(120 / 595, 507.58 / 595).toDouble(),
+                    child: _buildLogoImage(),
+                  ),
+                ),
+              ),
+            ),
+          ),
         Semantics(
           container: true,
           label: [
             ...settings.headerLines,
             settings.gradeLabel,
             settings.subjectLabel,
-            settings.dateLabel,
+            settings.effectiveDateLabel,
             settings.examTitle,
             settings.semester,
             settings.academicYear,
-            settings.instruction,
-            if (!isEnglish) settings.lowerStripQuestionLabel,
-            if (!isEnglish) settings.lowerStripGradeLabel,
+            settings.instruction.trim().isEmpty
+                ? 'أجب مستعينًا بالله على جميع الأسئلة الآتية:'
+                : settings.instruction,
+            lowerStripQuestionLabel,
+            lowerStripGradeLabel,
             settings.examTime,
             'مدير المدرسة: ${settings.managerName}',
             'معلم المادة: ${settings.teacherName}',
@@ -78,16 +100,20 @@ class ExamPaperTemplate extends StatelessWidget {
             painter: _TemplateTextLayer(
               settings: settings,
               subject: subject,
+              grade: grade,
               pageNumber: pageNumber,
               totalPages: totalPages,
               page: page,
               allPages: allPages,
               isEnglish: isEnglish,
-              isEnglishUi: isEnglishUi,
               questionCount: questionCount,
             ),
           ),
         ),
+        // The watermark is a separate foreground image layer, sourced from
+        // the exact same school-logo selection as the header logo. Keeping it
+        // between the artwork and document content makes it visible without
+        // baking it into the fixed template image.
         Positioned(
           left: constraints.maxWidth * 237.5 / 595,
           top: constraints.maxHeight * 42.5 / 842,
@@ -100,19 +126,24 @@ class ExamPaperTemplate extends StatelessWidget {
   );
   }
 
-  Widget _buildLogo() {
+  /// Resolves the selected school logo once for both the header and watermark.
+  /// A replacement/removal therefore affects both layers together.
+  Widget _buildLogoImage() {
+    if (settings.showDefaultLogo) return _buildDefaultLogo();
     final path = settings.logoPath;
     if (path != null && path.isNotEmpty && File(path).existsSync()) {
-      return Image.file(
+      return flutter.Image.file(
         File(path),
         fit: BoxFit.contain,
-        errorBuilder: (_, __, ___) => _buildDefaultLogo(),
+        errorBuilder: (_, __, ___) => const SizedBox.shrink(),
       );
     }
-    return _buildDefaultLogo();
+    return const SizedBox.shrink();
   }
 
-  Widget _buildDefaultLogo() => Image.asset(
+  Widget _buildLogo() => _buildLogoImage();
+
+  Widget _buildDefaultLogo() => flutter.Image.asset(
     'assets/images/school_logoV2.jpg',
     fit: BoxFit.contain,
     errorBuilder: (_, __, ___) => const SizedBox.shrink(),
@@ -130,7 +161,7 @@ class _TemplateTextSlot {
     this.weight = FontWeight.w600,
     this.maxLines = 1,
     this.minimumFontSize = 7.2,
-    this.textDirection = TextDirection.rtl,
+    this.textDirection,
   });
 
   final Rect rect;
@@ -141,30 +172,30 @@ class _TemplateTextSlot {
   final FontWeight weight;
   final int maxLines;
   final double minimumFontSize;
-  final TextDirection textDirection;
+  final TextDirection? textDirection;
 }
 
 class _TemplateTextLayer extends CustomPainter {
   const _TemplateTextLayer({
     required this.settings,
     required this.subject,
+    required this.grade,
     required this.pageNumber,
     required this.totalPages,
     required this.page,
     required this.allPages,
     required this.isEnglish,
-    required this.isEnglishUi,
     required this.questionCount,
   });
 
   final ExamSheetSettings settings;
   final String subject;
+  final String grade;
   final int pageNumber;
   final int totalPages;
   final ExamPage page;
   final List<ExamPage> allPages;
   final bool isEnglish;
-  final bool isEnglishUi;
   final int questionCount;
 
   static const _ink = Color(0xFF30245E);
@@ -178,7 +209,7 @@ class _TemplateTextLayer extends CustomPainter {
   String _withKashida(String value, {int interval = 2}) {
     if (value.isEmpty) return value;
     const rightJoiningOnly = <int>{
-      0x0622, 0x0623, 0x0624, 0x0625, 0x0627, 0x0629,
+      0x0621, 0x0622, 0x0623, 0x0624, 0x0625, 0x0627, 0x0629,
       0x062F, 0x0630, 0x0631, 0x0632, 0x0648, 0x0671,
       0x0672, 0x0673, 0x0675, 0x0676, 0x0677, 0x0688,
       0x0691, 0x0698, 0x06C0, 0x06C3, 0x06C4, 0x06C5,
@@ -198,6 +229,7 @@ class _TemplateTextLayer extends CustomPainter {
       final next = runes[i + 1];
       if (isArabicLetter(current) &&
           isArabicLetter(next) &&
+          !(current == 0x0621 && next == 0x0629) &&
           !rightJoiningOnly.contains(current)) {
         eligibleCount++;
         if (eligibleCount % interval == 0) result.write('\u0640');
@@ -217,7 +249,7 @@ class _TemplateTextLayer extends CustomPainter {
   }) {
     if (value.trim().isEmpty) return value;
     const rightJoiningOnly = <int>{
-      0x0622, 0x0623, 0x0624, 0x0625, 0x0627, 0x0629,
+      0x0621, 0x0622, 0x0623, 0x0624, 0x0625, 0x0627, 0x0629,
       0x062F, 0x0630, 0x0631, 0x0632, 0x0648, 0x0671,
       0x0672, 0x0673, 0x0675, 0x0676, 0x0677, 0x0688,
       0x0691, 0x0698, 0x06C0, 0x06C3, 0x06C4, 0x06C5,
@@ -232,6 +264,7 @@ class _TemplateTextLayer extends CustomPainter {
       for (var i = 0; i < runes.length - 1; i++)
         if (isArabicLetter(runes[i]) &&
             isArabicLetter(runes[i + 1]) &&
+            !(runes[i] == 0x0621 && runes[i + 1] == 0x0629) &&
             !rightJoiningOnly.contains(runes[i]))
           i,
     ];
@@ -282,6 +315,7 @@ class _TemplateTextLayer extends CustomPainter {
     required String rawText,
     required String defaultLabel,
     String fallbackValue = '',
+    String? valueOverride,
   }) {
     final colonIndex = rawText.contains(':')
         ? rawText.indexOf(':')
@@ -289,9 +323,9 @@ class _TemplateTextLayer extends CustomPainter {
     final label = colonIndex >= 0
         ? rawText.substring(0, colonIndex + 1).trim()
         : defaultLabel;
-    final value = colonIndex >= 0
+    final value = valueOverride ?? (colonIndex >= 0
         ? rawText.substring(colonIndex + 1).trim()
-        : fallbackValue.trim();
+        : fallbackValue.trim());
     const panelLeft = 45.0;
     const halfWidth = 91.5;
     const rowHeight = 16.0;
@@ -308,15 +342,98 @@ class _TemplateTextLayer extends CustomPainter {
         rect: Rect.fromLTWH(panelLeft, top, halfWidth, rowHeight),
         text: _stretchArabicToWidth(value, targetWidth: halfWidth - 8, fontSize: 9.2),
         fontSize: 9.2,
-        minimumFontSize: 6.2,
+        minimumFontSize: 7.2,
         alignment: TextAlign.right,
         weight: FontWeight.w700,
       ),
     ];
   }
 
+  /// Builds the date row from independent visual elements.
+  ///
+  /// The numeric date is painted as one LTR run, while the Arabic Gregorian
+  /// marker is painted in its own fixed RTL slot. This avoids asking the
+  /// Unicode bidi algorithm to reorder slashes and Arabic text in one string.
+  List<_TemplateTextSlot> _headerDateFieldSlots({
+    required double top,
+    required String rawText,
+  }) {
+    final colonIndex = rawText.contains(':')
+        ? rawText.indexOf(':')
+        : rawText.indexOf('：');
+    final label = colonIndex >= 0
+        ? rawText.substring(0, colonIndex + 1).trim()
+        : 'التاريخ:';
+    final value = colonIndex >= 0
+        ? rawText.substring(colonIndex + 1).trim()
+        : rawText.trim();
+    final dateMatch = RegExp(r'\d{4}/\d{2}/\d{2}').firstMatch(value);
+
+    if (dateMatch == null) {
+      return _headerFieldSlots(
+        top: top,
+        rawText: rawText,
+        defaultLabel: 'التاريخ:',
+      );
+    }
+
+    const panelLeft = 45.0;
+    const halfWidth = 91.5;
+    const rowHeight = 16.0;
+    final date = dateMatch.group(0)!;
+    final hasGregorianMarker = value.substring(dateMatch.end).contains('م');
+
+    return [
+      _TemplateTextSlot(
+        rect: Rect.fromLTWH(panelLeft + halfWidth, top, halfWidth, rowHeight),
+        text: _stretchArabicToWidth(
+          label,
+          targetWidth: halfWidth - 8,
+          fontSize: 9.2,
+        ),
+        fontSize: 9.2,
+        minimumFontSize: 7.2,
+        alignment: TextAlign.right,
+        weight: FontWeight.w800,
+      ),
+      _TemplateTextSlot(
+        // The numeric date is a single, uninterrupted LTR visual run.
+        rect: Rect.fromLTWH(
+          panelLeft + halfWidth - 72,
+          top,
+          72,
+          rowHeight,
+        ),
+        text: date,
+        fontSize: 9.2,
+        minimumFontSize: 7.2,
+        alignment: TextAlign.center,
+        weight: FontWeight.w700,
+        textDirection: TextDirection.ltr,
+      ),
+      if (hasGregorianMarker)
+        _TemplateTextSlot(
+          // The marker has its own fixed position left of the numeric date.
+          rect: Rect.fromLTWH(
+            panelLeft + halfWidth - 82,
+            top,
+            10,
+            rowHeight,
+          ),
+          text: 'م',
+          fontSize: 9.2,
+          minimumFontSize: 7.2,
+          alignment: TextAlign.center,
+          weight: FontWeight.w700,
+          textDirection: TextDirection.rtl,
+        ),
+    ];
+  }
+
   List<_TemplateTextSlot> _buildSlots() {
-    final subjectValue = subject.trim();
+    final lowerStripQuestionLabel = settings.lowerStripQuestionLabel;
+    final lowerStripGradeLabel = settings.lowerStripGradeLabel;
+    final subjectValue = paperSubjectForGrade(subject.trim(), grade);
     final subjectLabel = settings.subjectLabel.trim();
     final bareSubjectLabel = subjectLabel
         .replaceAll(':', '')
@@ -381,7 +498,7 @@ class _TemplateTextLayer extends CustomPainter {
       totalPages: totalPages,
       questionGrades: gradeValues,
       questionGradeLabels: capsuleGradeLabels,
-      totalTitle: settings.gradeTotalTitle,
+      totalTitle: 'المجموع',
     );
 
     return [
@@ -414,6 +531,7 @@ class _TemplateTextLayer extends CustomPainter {
         top: 65,
         rawText: settings.gradeLabel,
         defaultLabel: 'الصف:',
+        valueOverride: grade,
       ),
       ..._headerFieldSlots(
         top: 82,
@@ -421,10 +539,9 @@ class _TemplateTextLayer extends CustomPainter {
         defaultLabel: 'المادة:',
         fallbackValue: normalizedSubject,
       ),
-      ..._headerFieldSlots(
+      ..._headerDateFieldSlots(
         top: 99,
-        rawText: settings.dateLabel,
-        defaultLabel: 'التاريخ:',
+        rawText: settings.effectiveDateLabel,
       ),
       ..._headerFieldSlots(
         top: 116,
@@ -440,43 +557,47 @@ class _TemplateTextLayer extends CustomPainter {
       if (pageNumber == 1)
         _TemplateTextSlot(
           rect: const Rect.fromLTWH(43.710, 144.171, 507.580, 23.023),
-          text: isEnglish ? 'Student Name:' : settings.studentNameLabel,
+          text: isEnglish ? 'Student Name:' : 'اسم الطالب:',
           fontSize: 9.5,
           alignment: isEnglish ? TextAlign.left : TextAlign.right,
           textDirection: isEnglish ? TextDirection.ltr : TextDirection.rtl,
           weight: FontWeight.w800,
         ),
 
-      // The existing lower-strip side boxes use the paired editable labels
-      // only for Arabic exam sheets. Their geometry and center instruction
-      // remain unchanged; English exam sheets leave both boxes empty.
-      if (!isEnglish) ...[
+      // Editable lower-strip labels render for both languages.
+      ...[
         _TemplateTextSlot(
-          rect: const Rect.fromLTRB(492.828, 238.457, 551.837, 262.577),
-          text: settings.lowerStripQuestionLabel,
+          // Mirror the Arabic arrangement for English: Question on the
+          // left and Grade on the right in the left-to-right reading order.
+          rect: isEnglish
+              ? const Rect.fromLTRB(42.617, 237.909, 101.625, 262.577)
+              : const Rect.fromLTRB(492.828, 238.457, 551.837, 262.577),
+          text: lowerStripQuestionLabel,
           fontSize: 8.2,
           color: _ink,
           alignment: TextAlign.center,
           weight: FontWeight.w800,
           minimumFontSize: 6.0,
-          textDirection: TextDirection.rtl,
+          textDirection: isEnglish ? TextDirection.ltr : TextDirection.rtl,
         ),
         _TemplateTextSlot(
-          rect: const Rect.fromLTRB(42.617, 237.909, 101.625, 262.577),
-          text: settings.lowerStripGradeLabel,
+          rect: isEnglish
+              ? const Rect.fromLTRB(492.828, 238.457, 551.837, 262.577)
+              : const Rect.fromLTRB(42.617, 237.909, 101.625, 262.577),
+          text: lowerStripGradeLabel,
           fontSize: 8.2,
           color: _ink,
           alignment: TextAlign.center,
           weight: FontWeight.w800,
           minimumFontSize: 6.0,
-          textDirection: TextDirection.rtl,
+          textDirection: isEnglish ? TextDirection.ltr : TextDirection.rtl,
         ),
       ],
 
       // Keep the official instruction phrase in the center box unchanged.
       _TemplateTextSlot(
         rect: const Rect.fromLTRB(104.904, 238.457, 490.096, 262.577),
-        text: settings.instruction,
+        text: 'أجب مستعينًا بالله على جميع الأسئلة الآتية:',
         fontSize: 9.5,
         alignment: TextAlign.center,
         weight: FontWeight.w800,
@@ -495,7 +616,7 @@ class _TemplateTextLayer extends CustomPainter {
             alignment: TextAlign.center,
             weight: FontWeight.w800,
             minimumFontSize: 6.0,
-            textDirection: TextDirection.rtl,
+            textDirection: isEnglish ? TextDirection.ltr : TextDirection.rtl,
           ),
 
       // Entered marks and computed total occupy row two; row three stays blank.
@@ -509,7 +630,7 @@ class _TemplateTextLayer extends CustomPainter {
             alignment: TextAlign.center,
             weight: FontWeight.w800,
             minimumFontSize: 5.8,
-            textDirection: TextDirection.rtl,
+            textDirection: isEnglish ? TextDirection.ltr : TextDirection.rtl,
           ),
 
       // Footer cells.
@@ -540,7 +661,14 @@ class _TemplateTextLayer extends CustomPainter {
     var fontSize = slot.fontSize;
     TextPainter makePainter() => TextPainter(
       text: TextSpan(
-        text: slot.text,
+        text: (slot.textDirection ??
+                (isEnglish ? TextDirection.ltr : TextDirection.rtl)) ==
+            TextDirection.rtl
+            ? slot.text.replaceAllMapped(
+                RegExp(r'[0-9٠-٩۰-۹]+'),
+                (match) => '\u2066${match.group(0)}\u2069',
+              )
+            : slot.text,
         style: TextStyle(
           color: slot.color,
           fontSize: fontSize,
@@ -549,7 +677,8 @@ class _TemplateTextLayer extends CustomPainter {
           height: 1.12,
         ),
       ),
-      textDirection: slot.textDirection,
+      textDirection: slot.textDirection ??
+          (isEnglish ? TextDirection.ltr : TextDirection.rtl),
       textAlign: slot.alignment,
       maxLines: slot.maxLines,
       ellipsis: null,
@@ -633,6 +762,5 @@ class _TemplateTextLayer extends CustomPainter {
       oldDelegate.totalPages != totalPages ||
       oldDelegate.page != page ||
       oldDelegate.isEnglish != isEnglish ||
-      oldDelegate.isEnglishUi != isEnglishUi ||
       oldDelegate.questionCount != questionCount;
 }

@@ -1,6 +1,5 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
-import 'app_locale.dart';
 import 'app_theme.dart';
 import '../features/exams/exam_home_page.dart';
 
@@ -10,15 +9,12 @@ class ExamEditorApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const seed = Color(0xFF245B78);
-    return ValueListenableBuilder<String>(
-      valueListenable: AppLocale.languageCode,
-      builder: (context, languageCode, _) =>
-          ValueListenableBuilder<ThemeMode>(
-        valueListenable: AppTheme.mode,
-        builder: (context, themeMode, __) => MaterialApp(
+    return ValueListenableBuilder<ThemeMode>(
+      valueListenable: AppTheme.mode,
+      builder: (context, themeMode, __) => MaterialApp(
           title: 'محرر الامتحانات',
           debugShowCheckedModeBanner: false,
-          locale: Locale(languageCode),
+          locale: const Locale('ar'),
           themeMode: themeMode,
           theme: ThemeData(
             useMaterial3: true,
@@ -37,7 +33,6 @@ class ExamEditorApp extends StatelessWidget {
           ),
           home: const ExamHomePage(),
         ),
-      ),
     );
   }
 }

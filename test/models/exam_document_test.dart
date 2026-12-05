@@ -40,7 +40,7 @@ void main() {
     expect(restored.sheetSettings.studentNameLabel, 'اسم الطالب:');
     expect(restored.sheetSettings.logoPath, '/local/exam_logo.png');
     expect(restored.sheetSettings.examTitle,
-        'امتحان نهاية الفصل الدراسي الأول 2027/2026 م');
+        'امتحان نهاية الفصل الدراسي الأول 2026/2027 م');
     expect(restored.sheetSettings.showWatermark, isFalse);
     expect(restored.schemaVersion, 1);
   });
@@ -97,8 +97,51 @@ void main() {
       'مدرسة الحذل للتعليم الأساسي',
     ]);
     expect(restored.sheetSettings.logoPath, isNull);
-    expect(restored.sheetSettings.examTitle, 'امتحان نهاية الفصل الدراسي الأول 2027/2026 م');
+    expect(restored.sheetSettings.examTitle, 'امتحان نهاية الفصل الدراسي الأول 2026/2027 م');
     expect(restored.sheetSettings.watermarkOpacity, 0.08);
     expect(restored.sheetSettings.showWatermark, isFalse);
+  });
+
+  test('first semester metadata survives save and reopen', () {
+    final original = ExamDocument(
+      id: 'first-semester',
+      title: 'امتحان اللغة العربية - الصف الثاني الأساسي',
+      subject: 'القراءة والكتابة',
+      grade: 'الثاني الأساسي',
+      createdAt: DateTime.utc(2026, 12, 5),
+      sheetSettings: const ExamSheetSettings(
+        examTitle: 'امتحان نهاية الفصل الدراسي الأول 2026/2027 م',
+        semester: 'الأول',
+        academicYear: '2027/2026',
+      ),
+    );
+
+    final restored = ExamDocument.fromMap(original.toMap());
+    expect(restored.sheetSettings.semester, 'الأول');
+    expect(
+      buildPaperExamTitle(
+        documentType: restored.documentType,
+        semester: restored.sheetSettings.semester,
+        academicYear: restored.sheetSettings.academicYear,
+        testMonth: '',
+        fallbackTitle: restored.title,
+      ),
+      'امتحان نهاية الفصل الدراسي الأول 2026/2027 م',
+    );
+  });
+
+  test('both semester headings use the same chronological year format', () {
+    for (final semester in ['الأول', 'الثاني']) {
+      expect(
+        buildPaperExamTitle(
+          documentType: 'exam',
+          semester: semester,
+          academicYear: '2027/2026',
+          testMonth: '',
+          fallbackTitle: 'fallback',
+        ),
+        'امتحان نهاية الفصل الدراسي $semester 2026/2027 م',
+      );
+    }
   });
 }

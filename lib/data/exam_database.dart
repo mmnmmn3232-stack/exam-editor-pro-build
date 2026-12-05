@@ -36,6 +36,15 @@ class ExamDatabase {
     return _database!;
   }
 
+  Future<bool> titleExists(String title) async {
+    final db = await database;
+    final rows = await db.rawQuery(
+      'SELECT 1 FROM exams WHERE lower(trim(title)) = lower(trim(?)) LIMIT 1',
+      [title],
+    );
+    return rows.isNotEmpty;
+  }
+
   Future<void> save(ExamDocument document) async {
     final db = await database;
     await db.insert('exams', document.toMap(),
