@@ -132,6 +132,7 @@ class ExamSheetSettings {
   final double watermarkScale;
 
   ExamSheetSettings copyWith({
+    String? examTitle,
     String? semester,
     String? academicYear,
   }) => ExamSheetSettings(
@@ -139,7 +140,7 @@ class ExamSheetSettings {
     gradeLabel: gradeLabel,
     subjectLabel: subjectLabel,
     dateLabel: dateLabel,
-    examTitle: examTitle,
+    examTitle: examTitle ?? this.examTitle,
     semester: semester ?? this.semester,
     academicYear: academicYear ?? this.academicYear,
     instruction: instruction,
