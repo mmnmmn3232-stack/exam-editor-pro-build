@@ -97,10 +97,10 @@ class ExamPaperTemplate extends StatelessWidget {
           child: IgnorePointer(
             child: Center(
               child: Opacity(
-                opacity: settings.watermarkOpacity.clamp(0.0, 1.0),
+                opacity: settings.watermarkOpacity.clamp(0.0, 1.0).toDouble(),
                 child: SizedBox(
                   width: constraints.maxWidth *
-                      settings.watermarkScale.clamp(0.1, 1.5),
+                      settings.watermarkScale.clamp(0.1, 1.5).toDouble(),
                   height: constraints.maxHeight *
                       settings.watermarkScale.clamp(0.1, 1.5),
                   child: _buildLogoImage(),
