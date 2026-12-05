@@ -120,6 +120,39 @@ void main() {
   });
 
 
+  testWidgets('exam template uses the default instruction when the saved value is empty', (tester) async {
+    const settings = ExamSheetSettings(instruction: '');
+
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(
+        body: SizedBox(
+          width: 595,
+          height: 842,
+          child: ExamPaperTemplate(
+            settings: settings,
+            subject: 'الرياضيات',
+            pageNumber: 1,
+            totalPages: 1,
+          ),
+        ),
+      ),
+    ));
+
+    final semantics = tester.widget<Semantics>(
+      find.descendant(
+        of: find.byType(ExamPaperTemplate),
+        matching: find.byWidgetPredicate(
+          (widget) => widget is Semantics &&
+              widget.properties.label?.contains('أجب مستعينًا بالله على جميع الأسئلة الآتية:') == true,
+        ),
+      ),
+    );
+    expect(
+      semantics.properties.label,
+      contains('أجب مستعينًا بالله على جميع الأسئلة الآتية:'),
+    );
+  });
+
   testWidgets('final page footer shows the success message', (tester) async {
     await tester.pumpWidget(MaterialApp(
       home: Scaffold(
