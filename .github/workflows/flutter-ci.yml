@@ -10,7 +10,7 @@ concurrency:
 
 on:
   push:
-    branches: [main, fix/question-editor-layout-and-home-actions]
+    branches: [main, fix/question-editor-layout-and-home-actions, fix/question-reflow-grade-grid-drag-drop]
   pull_request:
     branches: [main]
   workflow_dispatch:
