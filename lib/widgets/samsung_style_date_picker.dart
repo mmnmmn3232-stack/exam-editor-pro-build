@@ -15,6 +15,32 @@ const _weekdaysAr = <String>[
 String formatArabicExamDate(DateTime date) =>
     '${date.year}/${date.month}/${date.day} م';
 
+/// Reads both the canonical year-first format and legacy day-first documents.
+DateTime? parseStoredExamDate(String raw) {
+  const western = '0123456789';
+  const eastern = '٠١٢٣٤٥٦٧٨٩';
+  final normalized = raw.split('').map((character) {
+    final index = eastern.indexOf(character);
+    return index < 0 ? character : western[index];
+  }).join();
+  final match = RegExp(r'(\\d{1,4})\\s*/\\s*(\\d{1,2})\\s*/\\s*(\\d{1,4})')
+      .firstMatch(normalized);
+  if (match == null) return null;
+
+  final first = match.group(1)!;
+  final middle = match.group(2)!;
+  final last = match.group(3)!;
+  final year = first.length == 4 ? int.tryParse(first) : int.tryParse(last);
+  final month = int.tryParse(middle);
+  final day = first.length == 4 ? int.tryParse(last) : int.tryParse(first);
+  if (year == null || month == null || day == null) return null;
+  final parsed = DateTime(year, month, day);
+  if (parsed.year != year || parsed.month != month || parsed.day != day) {
+    return null;
+  }
+  return parsed;
+}
+
 Future<DateTime?> showSamsungStyleDatePicker({
   required BuildContext context,
   required DateTime initialDate,
@@ -362,7 +388,7 @@ class _SamsungDatePickerSheetState extends State<_SamsungDatePickerSheet> {
   Widget build(BuildContext context) {
     final height = MediaQuery.sizeOf(context).height;
     final safeBottom = MediaQuery.viewPaddingOf(context).bottom;
-    final sheetHeight = (height * 0.76).clamp(380.0, 470.0);
+    final sheetHeight = (height * 0.70).clamp(380.0, 430.0);
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Container(
