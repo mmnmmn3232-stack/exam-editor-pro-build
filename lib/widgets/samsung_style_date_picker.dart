@@ -335,16 +335,15 @@ class _SamsungDatePickerSheetState extends State<_SamsungDatePickerSheet> {
     children: [
       Row(
         children: [
+          const Spacer(),
+          Text('${_monthsAr[_date.month - 1]} ${arabicIndicDigits(_date.year.toString())}',
+              style: TextStyle(color: _ink, fontSize: 17, fontWeight: FontWeight.w600)),
           IconButton(
             tooltip: 'العودة إلى التقويم',
             onPressed: () => setState(() => _wheelMode = false),
             icon: Icon(Icons.arrow_drop_up, color: _ink, size: 28),
           ),
           const Spacer(),
-          Text('${_monthsAr[_date.month - 1]} ${arabicIndicDigits(_date.year.toString())}',
-              style: TextStyle(color: _ink, fontSize: 17, fontWeight: FontWeight.w600)),
-          const Spacer(),
-          const SizedBox(width: 48),
         ],
       ),
       const Spacer(),
@@ -390,16 +389,16 @@ class _SamsungDatePickerSheetState extends State<_SamsungDatePickerSheet> {
             Row(
               children: [
                 Expanded(child: TextButton(
-                  onPressed: () => Navigator.pop(context, _date),
-                  child: Text('تم', style: TextStyle(
+                  onPressed: () => Navigator.pop(context),
+                  child: Text('إلغاء', style: TextStyle(
                     color: _ink, fontSize: 17, fontWeight: FontWeight.w700,
                   )),
                 )),
                 Container(width: 1, height: 26,
                     color: _dark ? Colors.white24 : Colors.black12),
                 Expanded(child: TextButton(
-                  onPressed: () => Navigator.pop(context),
-                  child: Text('إلغاء', style: TextStyle(
+                  onPressed: () => Navigator.pop(context, _date),
+                  child: Text('تم', style: TextStyle(
                     color: _ink, fontSize: 17, fontWeight: FontWeight.w700,
                   )),
                 )),
