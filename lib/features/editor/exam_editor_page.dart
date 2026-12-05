@@ -1057,33 +1057,28 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     }
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (dialogContext) => Directionality(
-        textDirection: TextDirection.rtl,
-        child: AlertDialog(
-          title: const Align(
-            alignment: Alignment.centerRight,
-            child: Text('حذف الصفحة'),
+      builder: (dialogContext) => buildExamConfirmationDialog(
+        context: dialogContext,
+        title: 'حذف الصفحة',
+        message: 'هل تريد حذف الورقة ${_pageIndex + 1} وجميع محتوياتها؟',
+        actions: [
+          Row(
+            mainAxisSize: MainAxisSize.max,
+            textDirection: TextDirection.rtl,
+            children: [
+              TextButton(
+                onPressed: () => Navigator.pop(dialogContext, false),
+                child: const Text('إلغاء'),
+              ),
+              const Spacer(),
+              FilledButton(
+                style: FilledButton.styleFrom(backgroundColor: Colors.red),
+                onPressed: () => Navigator.pop(dialogContext, true),
+                child: const Text('حذف'),
+              ),
+            ],
           ),
-          content: Text('هل تريد حذف الورقة ${_pageIndex + 1} وجميع محتوياتها؟'),
-          actions: [
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              textDirection: TextDirection.rtl,
-              children: [
-                TextButton(
-                  onPressed: () => Navigator.pop(dialogContext, false),
-                  child: const Text('إلغاء'),
-                ),
-                const SizedBox(width: 8),
-                FilledButton(
-                  style: FilledButton.styleFrom(backgroundColor: Colors.red),
-                  onPressed: () => Navigator.pop(dialogContext, true),
-                  child: const Text('حذف'),
-                ),
-              ],
-            ),
-          ],
-        ),
+        ],
       ),
     );
     if (confirmed != true || !mounted) return;

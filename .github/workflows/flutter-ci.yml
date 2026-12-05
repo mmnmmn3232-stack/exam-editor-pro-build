@@ -73,10 +73,3 @@ jobs:
         run: flutter test
       - name: Build APK
         run: flutter build apk --release
-      - name: Upload APK (test branch only)
-        if: github.ref == 'refs/heads/fix/question-editor-layout-and-home-actions'
-        uses: actions/upload-artifact@v4
-        with:
-          name: professional-exam-editor-apk
-          path: build/app/outputs/flutter-apk/app-release.apk
-          if-no-files-found: error

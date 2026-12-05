@@ -2,38 +2,53 @@
 import 'package:flutter/material.dart';
 import '../../models/exam_document.dart';
 
-// Shared geometry for the three question-confirmation dialogs.
-// Width is fixed to the reference proportion; height remains content-driven.
+// Shared fixed geometry for all confirmation dialogs in the initial release.
+// The reference dialog occupies about 73% of screen width and keeps a compact
+// 1.45:1 aspect ratio instead of expanding to fill the available screen.
 Widget buildExamConfirmationDialog({
   required BuildContext context,
   required String title,
   required String message,
   required List<Widget> actions,
 }) {
-  final screenWidth = MediaQuery.of(context).size.width;
+  final media = MediaQuery.of(context);
+  final screenWidth = media.size.width;
   final dialogWidth = screenWidth * 0.73;
+  final dialogHeight = dialogWidth * (357 / 518);
 
   return Directionality(
     textDirection: TextDirection.rtl,
-    child: AlertDialog(
-      constraints: BoxConstraints.tightFor(width: dialogWidth),
+    child: Dialog(
       insetPadding: EdgeInsets.symmetric(
         horizontal: screenWidth * 0.135,
         vertical: 24,
       ),
-      title: Align(
-        alignment: Alignment.centerRight,
-        child: Text(title, textAlign: TextAlign.right),
+      child: SizedBox(
+        width: dialogWidth,
+        height: dialogHeight,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(24, 24, 24, 16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Align(
+                alignment: Alignment.centerRight,
+                child: Text(title, textAlign: TextAlign.right),
+              ),
+              const SizedBox(height: 18),
+              Align(
+                alignment: Alignment.centerRight,
+                child: Text(message, textAlign: TextAlign.right),
+              ),
+              const Spacer(),
+              ...actions,
+            ],
+          ),
+        ),
       ),
-      content: Align(
-        alignment: Alignment.centerRight,
-        child: Text(message, textAlign: TextAlign.right),
-      ),
-      actions: actions,
     ),
   );
 }
-
 
 class ExamSheetSettingsPage extends StatefulWidget {
   const ExamSheetSettingsPage({super.key, required this.initial, this.isEnglish = false, required this.onPickLogo, required this.onRemoveLogo, required this.questionCount, required this.pageCount});
