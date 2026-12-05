@@ -3,7 +3,6 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:syncfusion_flutter_pdf/pdf.dart' as sfpdf;
 import 'package:professional_exam_editor/models/exam_document.dart';
-import 'package:professional_exam_editor/widgets/samsung_style_date_picker.dart';
 
 void main() {
   test('paper heading uses chronological academic year and metadata-only wording', () {
