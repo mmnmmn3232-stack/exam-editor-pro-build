@@ -86,9 +86,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
         semester: initialSettings.semester,
         academicYear: initialSettings.academicYear,
         testMonth: widget.document.testMonth ?? '',
-        fallbackTitle: initialSettings.examTitle.isNotEmpty
-            ? initialSettings.examTitle
-            : widget.document.title,
+        fallbackTitle: widget.document.title,
       ),
     );
     _examLanguage = widget.document.examLanguage;

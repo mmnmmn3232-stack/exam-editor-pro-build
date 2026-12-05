@@ -10,13 +10,13 @@ String buildPaperExamTitle({
   required String fallbackTitle,
 }) {
   final rawYear = academicYear.trim();
-  final academicMatch = RegExp(r'(\\d{4})\\s*[/\\-]\\s*(\\d{4})').firstMatch(rawYear);
+  final academicMatch = RegExp(r'(\d{4})\s*[/\\-]\s*(\d{4})').firstMatch(rawYear);
   String normalizedYear = rawYear;
   if (academicMatch != null) {
     final years = [int.parse(academicMatch.group(1)!), int.parse(academicMatch.group(2)!)]..sort();
     normalizedYear = '${years[0]}/${years[1]}';
   } else {
-    normalizedYear = RegExp(r'\\d{4}').firstMatch(rawYear)?.group(0) ?? rawYear;
+    normalizedYear = RegExp(r'\d{4}').firstMatch(rawYear)?.group(0) ?? rawYear;
   }
 
   if (documentType == 'test' && testMonth.trim().isNotEmpty) {
@@ -35,7 +35,7 @@ String buildPaperExamTitle({
 /// Early-primary Arabic subject naming follows the curriculum label on paper.
 String paperSubjectForGrade(String subject, String grade) {
   final normalizedGrade = grade.replaceAll('الصف', '').trim();
-  final isEarlyPrimary = RegExp(r'^(?:الأول|الاول|الثاني|الثالث|1|2|3)(?:\\s|$)')
+  final isEarlyPrimary = RegExp(r'^(?:الأول|الاول|الثاني|الثالث|1|2|3)(?:\s|$)')
       .hasMatch(normalizedGrade);
   if (isEarlyPrimary &&
       (subject.contains('اللغة العربية') || subject.contains('القراءة والكتابة'))) {
