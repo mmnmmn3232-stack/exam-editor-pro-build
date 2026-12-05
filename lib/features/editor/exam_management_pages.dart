@@ -94,10 +94,14 @@ class _ExamSheetSettingsPageState extends State<ExamSheetSettingsPage> {
       'header': TextEditingController(text: s.headerLines.join('\n')),
       'date': TextEditingController(text: s.dateLabel),
       'lowerStripQuestion': TextEditingController(
-        text: s.lowerStripQuestionLabel.isEmpty ? 'السؤال' : s.lowerStripQuestionLabel,
+        text: widget.isEnglish
+            ? (s.lowerStripQuestionLabel == 'السؤال' ? '' : s.lowerStripQuestionLabel)
+            : (s.lowerStripQuestionLabel.isEmpty ? 'السؤال' : s.lowerStripQuestionLabel),
       ),
       'lowerStripGrade': TextEditingController(
-        text: s.lowerStripGradeLabel.isEmpty ? 'الدرجة' : s.lowerStripGradeLabel,
+        text: widget.isEnglish
+            ? (s.lowerStripGradeLabel == 'الدرجة' ? '' : s.lowerStripGradeLabel)
+            : (s.lowerStripGradeLabel.isEmpty ? 'الدرجة' : s.lowerStripGradeLabel),
       ),
       'manager': TextEditingController(text: s.managerName),
       'teacher': TextEditingController(text: s.teacherName),
@@ -148,8 +152,9 @@ class _ExamSheetSettingsPageState extends State<ExamSheetSettingsPage> {
       controller: fields[key],
       minLines: lines,
       maxLines: lines == 1 ? 1 : lines,
-      textDirection: widget.isEnglish ? TextDirection.ltr : TextDirection.rtl,
-      textAlign: widget.isEnglish ? TextAlign.left : TextAlign.right,
+      // The sheet-format interface remains RTL for both Arabic and English exams.
+      textDirection: TextDirection.rtl,
+      textAlign: TextAlign.right,
       decoration: _modernInputDecoration(label: label),
     ),
   );
@@ -411,23 +416,52 @@ class _ExamSheetSettingsPageState extends State<ExamSheetSettingsPage> {
     );
   }
 
+  bool _isRtlCodePoint(int codePoint) =>
+      (codePoint >= 0x0590 && codePoint <= 0x08FF) ||
+      (codePoint >= 0xFB1D && codePoint <= 0xFDFF) ||
+      (codePoint >= 0xFE70 && codePoint <= 0xFEFF) ||
+      (codePoint >= 0x1EE00 && codePoint <= 0x1EEFF);
+
+  bool _isLtrCodePoint(int codePoint) =>
+      (codePoint >= 0x0041 && codePoint <= 0x005A) ||
+      (codePoint >= 0x0061 && codePoint <= 0x007A) ||
+      (codePoint >= 0x00C0 && codePoint <= 0x02AF) ||
+      (codePoint >= 0x0370 && codePoint <= 0x052F);
+
+  TextDirection _contentDirection(String value) {
+    for (final rune in value.runes) {
+      if (_isRtlCodePoint(rune)) return TextDirection.rtl;
+      if (_isLtrCodePoint(rune)) return TextDirection.ltr;
+    }
+    return widget.isEnglish ? TextDirection.ltr : TextDirection.rtl;
+  }
+
   Widget _questionAndGradeRow() {
     Widget editableValue(String key, String label) => Expanded(
       child: TextField(
         controller: fields[key],
-        textDirection: TextDirection.rtl,
+        textDirection: _contentDirection(fields[key]!.text),
         textAlign: TextAlign.center,
+        onChanged: (_) => setState(() {}),
         decoration: _modernInputDecoration(label: label),
       ),
     );
 
+    // Keep the row itself RTL. For English exams, reverse only the two
+    // field positions: question on the left and grade on the right.
     return Row(
       textDirection: TextDirection.rtl,
-      children: [
-        editableValue('lowerStripQuestion', 'عنوان السؤال'),
-        const SizedBox(width: 10),
-        editableValue('lowerStripGrade', 'عنوان الدرجة'),
-      ],
+      children: widget.isEnglish
+          ? [
+              editableValue('lowerStripGrade', 'عنوان الدرجة'),
+              const SizedBox(width: 10),
+              editableValue('lowerStripQuestion', 'عنوان السؤال'),
+            ]
+          : [
+              editableValue('lowerStripQuestion', 'عنوان السؤال'),
+              const SizedBox(width: 10),
+              editableValue('lowerStripGrade', 'عنوان الدرجة'),
+            ],
     );
   }
 
