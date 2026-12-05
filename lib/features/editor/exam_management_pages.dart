@@ -358,40 +358,6 @@ class _ExamSheetSettingsPageState extends State<ExamSheetSettingsPage> {
     setState(() => _selectedExamTime = selected);
   }
 
-  Future<void> _chooseExamTime() async {
-    const durations = [
-      '30 دقيقة', '45 دقيقة', 'ساعة واحدة',
-      'ساعة و15 دقيقة', 'ساعة ونصف',
-      'ساعة و45 دقيقة', 'ساعتان',
-      'ساعتان ونصف', 'ثلاث ساعات',
-    ];
-    final selected = await _chooseFromOptions(
-      title: 'اختيار زمن الاختبار',
-      options: durations,
-      currentValue: fields['time']!.text,
-    );
-    if (selected == null || !mounted) return;
-    fields['time']!.text = selected;
-    setState(() {});
-  }
-
-  Widget _pickerButton({
-    required String label,
-    required IconData icon,
-    required VoidCallback onPressed,
-  }) => Padding(
-    padding: const EdgeInsets.only(bottom: 12),
-    child: OutlinedButton.icon(
-      onPressed: onPressed,
-      icon: Icon(icon),
-      label: Text(label),
-      style: OutlinedButton.styleFrom(
-        minimumSize: const Size.fromHeight(44),
-        alignment: Alignment.centerRight,
-      ),
-    ),
-  );
-
   void save() {
     final s = widget.initial;
     Navigator.pop(context, ExamSheetSettings(
