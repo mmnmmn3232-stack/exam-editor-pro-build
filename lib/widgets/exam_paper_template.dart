@@ -399,22 +399,27 @@ class _TemplateTextLayer extends CustomPainter {
       _TemplateTextSlot(
         // The numeric date is a single, uninterrupted LTR visual run.
         rect: Rect.fromLTWH(
-          panelLeft + 10,
+          panelLeft + halfWidth - 72,
           top,
-          halfWidth - 10,
+          72,
           rowHeight,
         ),
         text: date,
         fontSize: 9.2,
         minimumFontSize: 7.2,
-        alignment: TextAlign.right,
+        alignment: TextAlign.center,
         weight: FontWeight.w700,
         textDirection: TextDirection.ltr,
       ),
       if (hasGregorianMarker)
         _TemplateTextSlot(
           // The marker has its own fixed position left of the numeric date.
-          rect: Rect.fromLTWH(panelLeft, top, 10, rowHeight),
+          rect: Rect.fromLTWH(
+            panelLeft + halfWidth - 82,
+            top,
+            10,
+            rowHeight,
+          ),
           text: 'م',
           fontSize: 9.2,
           minimumFontSize: 7.2,
