@@ -25,7 +25,7 @@ void main() {
       id: 'date-value', title: 'اختبار التاريخ', subject: '',
       createdAt: DateTime.utc(2026, 12, 5),
       sheetSettings: ExamSheetSettings(
-        dateLabel: 'التاريخ: 2026/12/05 م',
+        dateLabel: 'التاريخ: 05/12/2026 م',
         examDate: DateTime(2026, 12, 5),
       ),
     );
@@ -33,6 +33,7 @@ void main() {
     expect(restored.sheetSettings.examDate, DateTime(2026, 12, 5));
     expect(restored.sheetSettings.effectiveDateLabel, 'التاريخ: 2026/12/05 م');
     expect(restored.sheetSettings.toMap()['date_value'], '2026-12-05T00:00:00.000');
+    expect(restored.sheetSettings.toMap()['date_label'], 'التاريخ: 2026/12/05 م');
     expect(restored.sheetSettings.toMap().containsKey('use_western_date_digits'), isFalse);
 
     final legacy = ExamSheetSettings.fromMap({
