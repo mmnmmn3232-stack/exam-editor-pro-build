@@ -367,7 +367,7 @@ class _TemplateTextLayer extends CustomPainter {
     final value = colonIndex >= 0
         ? rawText.substring(colonIndex + 1).trim()
         : rawText.trim();
-    final dateMatch = RegExp(r'\\d{4}/\\d{2}/\\d{2}').firstMatch(value);
+    final dateMatch = RegExp(r'\d{4}/\d{2}/\d{2}').firstMatch(value);
 
     if (dateMatch == null) {
       return _headerFieldSlots(
