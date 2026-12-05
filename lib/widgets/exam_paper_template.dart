@@ -79,6 +79,7 @@ class ExamPaperTemplate extends StatelessWidget {
             painter: _TemplateTextLayer(
               settings: settings,
               subject: subject,
+              grade: grade,
               pageNumber: pageNumber,
               totalPages: totalPages,
               page: page,
@@ -148,6 +149,7 @@ class _TemplateTextLayer extends CustomPainter {
   const _TemplateTextLayer({
     required this.settings,
     required this.subject,
+    required this.grade,
     required this.pageNumber,
     required this.totalPages,
     required this.page,
@@ -158,6 +160,7 @@ class _TemplateTextLayer extends CustomPainter {
 
   final ExamSheetSettings settings;
   final String subject;
+  final String grade;
   final int pageNumber;
   final int totalPages;
   final ExamPage page;
