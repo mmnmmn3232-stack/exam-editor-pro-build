@@ -193,49 +193,6 @@ class _ExamSheetSettingsPageState extends State<ExamSheetSettingsPage> {
   );
 
   Future<void> _chooseExamDate() async {
-    const grades = [
-      'الصف: الأول الأساسي', 'الصف: الثاني الأساسي',
-      'الصف: الثالث الأساسي', 'الصف: الرابع الأساسي',
-      'الصف: الخامس الأساسي', 'الصف: السادس الأساسي',
-      'الصف: السابع الأساسي', 'الصف: الثامن الأساسي',
-      'الصف: التاسع الأساسي', 'الصف: الأول الثانوي',
-      'الصف: الثاني الثانوي', 'الصف: الثالث الثانوي',
-    ];
-    final selected = await _chooseFromOptions(
-      title: 'اختيار الصف الدراسي',
-      options: grades,
-      currentValue: fields['grade']!.text,
-    );
-    if (selected == null || !mounted) return;
-    fields['grade']!.text = selected;
-    setState(() {});
-  }
-
-  Future<void> _chooseSubject() async {
-    const subjects = [
-      'القرآن الكريم', 'التربية الإسلامية', 'اللغة العربية',
-      'اللغة الإنجليزية', 'الرياضيات', 'العلوم',
-      'الفيزياء', 'الكيمياء', 'الأحياء',
-      'الاجتماعيات', 'التاريخ', 'الجغرافيا',
-      'التربية الوطنية', 'الفلسفة والمنطق', 'علم الاجتماع',
-      'علم النفس', 'الحاسوب', 'التربية الفنية',
-      'التربية البدنية', 'المهارات الحياتية والأسرية',
-      'التربية المهنية', 'اللغة الفرنسية',
-    ];
-    final current = fields['subject']!.text;
-    final selected = await _chooseFromOptions(
-      title: 'اختيار المادة الدراسية',
-      options: subjects,
-      currentValue: current.contains(':')
-          ? current.substring(current.indexOf(':') + 1).trim()
-          : current.trim(),
-    );
-    if (selected == null || !mounted) return;
-    fields['subject']!.text = 'المادة: $selected';
-    setState(() {});
-  }
-
-  Future<void> _chooseExamDate() async {
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
     const lastAllowedYear = 2030;
