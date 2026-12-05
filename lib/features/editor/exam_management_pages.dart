@@ -358,13 +358,22 @@ class _ExamSheetSettingsPageState extends State<ExamSheetSettingsPage> {
     setState(() => _selectedExamTime = selected);
   }
 
+  String get _dateLabelForTemplate {
+    final date = _selectedExamDate;
+    if (date == null) return fields['date']!.text;
+    final day = arabicIndicDigits(date.day.toString().padLeft(2, '0'));
+    final month = arabicIndicDigits(date.month.toString().padLeft(2, '0'));
+    final year = arabicIndicDigits(date.year.toString());
+    return 'التاريخ: $day/$month/$year';
+  }
+
   void save() {
     final s = widget.initial;
     Navigator.pop(context, ExamSheetSettings(
       headerLines: fields['header']!.text.split('\n').map((v) => v.trim()).where((v) => v.isNotEmpty).toList(),
       gradeLabel: s.gradeLabel,
       subjectLabel: s.subjectLabel,
-      dateLabel: fields['date']!.text,
+      dateLabel: _dateLabelForTemplate,
       examTitle: s.examTitle,
       semester: s.semester,
       academicYear: s.academicYear,
