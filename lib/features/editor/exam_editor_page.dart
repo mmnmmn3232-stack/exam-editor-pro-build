@@ -1753,9 +1753,11 @@ class _QuestionEditorPageState extends State<_QuestionEditorPage> {
     textDirection: widget.isEnglish ? TextDirection.ltr : TextDirection.rtl,
     child: Scaffold(
       backgroundColor: const Color(0xFFF4F6FA),
-      appBar: Directionality(
-        textDirection: TextDirection.rtl,
-        child: AppBar(
+      appBar: PreferredSize(
+        preferredSize: const Size.fromHeight(kToolbarHeight),
+        child: Directionality(
+          textDirection: TextDirection.rtl,
+          child: AppBar(
           automaticallyImplyLeading: false,
           leadingWidth: 56,
           leading: IconButton(
@@ -1774,6 +1776,7 @@ class _QuestionEditorPageState extends State<_QuestionEditorPage> {
               icon: const Icon(Icons.check),
             ),
           ],
+          ),
         ),
       ),
       body: SafeArea(child: Column(children: [
