@@ -160,6 +160,7 @@ class ExamSheetSettings {
     this.managerName = 'محسن هيثم العمري',
     this.teacherName = '',
     this.logoPath,
+    this.showDefaultLogo = true,
     this.showWatermark = false,
     this.watermarkOpacity = 0.08,
     this.watermarkScale = 0.55,
@@ -187,6 +188,7 @@ class ExamSheetSettings {
   final String managerName;
   final String teacherName;
   final String? logoPath;
+  final bool showDefaultLogo;
   final bool showWatermark;
   final double watermarkOpacity;
   final double watermarkScale;
@@ -216,6 +218,7 @@ class ExamSheetSettings {
     managerName: managerName,
     teacherName: teacherName,
     logoPath: logoPath,
+    showDefaultLogo: showDefaultLogo,
     showWatermark: showWatermark,
     watermarkOpacity: watermarkOpacity,
     watermarkScale: watermarkScale,
@@ -242,6 +245,7 @@ class ExamSheetSettings {
     'manager_name': managerName,
     'teacher_name': teacherName,
     'logo_path': logoPath,
+    'show_default_logo': showDefaultLogo,
     'show_watermark': showWatermark,
     'watermark_opacity': watermarkOpacity,
     'watermark_scale': watermarkScale,
@@ -298,6 +302,7 @@ class ExamSheetSettings {
       managerName: map['manager_name'] as String? ?? 'محسن هيثم العمري',
       teacherName: map['teacher_name'] as String? ?? '',
       logoPath: map['logo_path'] as String?,
+      showDefaultLogo: map['show_default_logo'] as bool? ?? true,
       showWatermark: map['show_watermark'] as bool? ?? false,
       watermarkOpacity: (map['watermark_opacity'] as num?)?.toDouble() ?? 0.08,
       watermarkScale: (map['watermark_scale'] as num?)?.toDouble() ?? 0.55,
