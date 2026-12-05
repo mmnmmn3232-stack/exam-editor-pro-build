@@ -144,6 +144,7 @@ class ExamSheetSettings {
     this.gradeLabel = 'الصف:',
     this.subjectLabel = 'المادة:',
     this.dateLabel = 'التاريخ:',
+    this.useWesternDateDigits = false,
     this.examTitle = 'امتحان نهاية الفصل الدراسي الأول 2026/2027 م',
     this.semester = '',
     this.academicYear = '',
@@ -170,6 +171,8 @@ class ExamSheetSettings {
   final String gradeLabel;
   final String subjectLabel;
   final String dateLabel;
+  /// Whether the printed date uses Western (1, 2, 3) instead of Arabic-Indic digits.
+  final bool useWesternDateDigits;
   final String examTitle;
   final String semester;
   final String academicYear;
@@ -197,11 +200,13 @@ class ExamSheetSettings {
     String? examTitle,
     String? semester,
     String? academicYear,
+    bool? useWesternDateDigits,
   }) => ExamSheetSettings(
     headerLines: headerLines,
     gradeLabel: gradeLabel,
     subjectLabel: subjectLabel,
     dateLabel: dateLabel,
+    useWesternDateDigits: useWesternDateDigits ?? this.useWesternDateDigits,
     examTitle: examTitle ?? this.examTitle,
     semester: semester ?? this.semester,
     academicYear: academicYear ?? this.academicYear,
@@ -229,6 +234,7 @@ class ExamSheetSettings {
     'grade_label': gradeLabel,
     'subject_label': subjectLabel,
     'date_label': dateLabel,
+    'use_western_date_digits': useWesternDateDigits,
     'exam_title': examTitle,
     'semester': semester,
     'academic_year': academicYear,
@@ -282,6 +288,7 @@ class ExamSheetSettings {
       gradeLabel: map['grade_label'] as String? ?? 'الصف:',
       subjectLabel: map['subject_label'] as String? ?? 'المادة:',
       dateLabel: map['date_label'] as String? ?? 'التاريخ:',
+      useWesternDateDigits: map['use_western_date_digits'] as bool? ?? false,
       examTitle: map['exam_title'] as String? ??
           'امتحان نهاية الفصل الدراسي الأول 2026/2027 م',
       semester: map['semester'] as String? ?? '',
