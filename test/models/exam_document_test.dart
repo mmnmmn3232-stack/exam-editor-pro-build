@@ -40,7 +40,7 @@ void main() {
     expect(restored.sheetSettings.studentNameLabel, 'اسم الطالب:');
     expect(restored.sheetSettings.logoPath, '/local/exam_logo.png');
     expect(restored.sheetSettings.examTitle,
-        'امتحان نهاية الفصل الدراسي الأول 2027/2026 م');
+        'امتحان نهاية الفصل الدراسي الأول 2026/2027 م');
     expect(restored.sheetSettings.showWatermark, isFalse);
     expect(restored.schemaVersion, 1);
   });
@@ -97,7 +97,7 @@ void main() {
       'مدرسة الحذل للتعليم الأساسي',
     ]);
     expect(restored.sheetSettings.logoPath, isNull);
-    expect(restored.sheetSettings.examTitle, 'امتحان نهاية الفصل الدراسي الأول 2027/2026 م');
+    expect(restored.sheetSettings.examTitle, 'امتحان نهاية الفصل الدراسي الأول 2026/2027 م');
     expect(restored.sheetSettings.watermarkOpacity, 0.08);
     expect(restored.sheetSettings.showWatermark, isFalse);
   });
