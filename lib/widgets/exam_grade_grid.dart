@@ -35,7 +35,8 @@ class ExamGradeGridLayout {
   /// by the same page/finality rules.
   static List<String> labelsForPage(int pageNumber, {
     int totalPages = 1,
-    int questionCount = 7,
+    int questionCount = 6,
+    List<int>? questionOrdinals,
     bool isEnglish = false,
     String questionTitle = 'السؤال',
     String totalTitle = 'المجموع',
@@ -46,16 +47,18 @@ class ExamGradeGridLayout {
     if (pageNumber < 1) throw ArgumentError.value(pageNumber, 'pageNumber');
     if (totalPages < pageNumber) throw ArgumentError.value(totalPages, 'totalPages');
 
-    final firstOrdinal = (pageNumber - 1) * 7 + 1;
+    final firstOrdinal = (pageNumber - 1) * 6 + 1;
     final isSinglePage = totalPages == 1;
     final isFinalMultiPage = totalPages > 1 && pageNumber == totalPages;
-    final questionSlots = isFinalMultiPage ? 6 : 7;
+    final questionSlots = 6;
     final labels = List<String>.filled(27, '');
 
     labels[0] = questionTitle;
     for (var slot = 0; slot < questionSlots; slot++) {
-      final ordinal = firstOrdinal + slot;
-      if (ordinal <= questionCount) {
+      final ordinal = questionOrdinals != null && slot < questionOrdinals.length
+          ? questionOrdinals[slot]
+          : firstOrdinal + slot;
+      if (questionOrdinals != null ? slot < questionOrdinals.length : ordinal <= questionCount) {
         labels[slot + 1] = ordinalWord(ordinal, isEnglish: false);
       }
     }
@@ -134,6 +137,7 @@ class ExamGradeGridLayout {
     required int totalPages,
     required List<int?> questionGrades,
     List<String>? questionGradeLabels,
+    List<int>? pageQuestionIndexes,
     String totalTitle = 'المجموع',
   }) {
     if (pageNumber < 1 || pageNumber > totalPages) {
@@ -141,20 +145,22 @@ class ExamGradeGridLayout {
     }
 
     final values = List<String>.filled(27, '');
-    final firstGradeIndex = (pageNumber - 1) * 7;
+    final firstGradeIndex = (pageNumber - 1) * 6;
     final isFinalMultiPage = totalPages > 1 && pageNumber == totalPages;
-    final questionSlots = isFinalMultiPage ? 6 : 7;
+    final questionSlots = 6;
     final pageGrades = <int>[];
     // Arithmetic always uses integer values. Display labels are presentation-only.
     final allNumericGrades = questionGrades.whereType<int>().toList();
 
     for (var slot = 0; slot < questionSlots; slot++) {
-      final gradeIndex = firstGradeIndex + slot;
-      final grade = gradeIndex < questionGrades.length
+      final gradeIndex = pageQuestionIndexes != null
+          ? (slot < pageQuestionIndexes.length ? pageQuestionIndexes[slot] : -1)
+          : firstGradeIndex + slot;
+      final grade = gradeIndex >= 0 && gradeIndex < questionGrades.length
           ? questionGrades[gradeIndex]
           : null;
       if (questionGradeLabels != null) {
-        if (gradeIndex < questionGradeLabels.length) {
+        if (gradeIndex >= 0 && gradeIndex < questionGradeLabels.length) {
           values[10 + slot] = formatGradeLabel(questionGradeLabels[gradeIndex]);
         }
       } else if (grade != null) {
