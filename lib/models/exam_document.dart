@@ -261,7 +261,7 @@ class ExamSheetSettings {
     'header_lines': headerLines,
     'grade_label': gradeLabel,
     'subject_label': subjectLabel,
-    'date_label': dateLabel,
+    'date_label': effectiveDateLabel,
     if (examDate != null) 'date_value': DateTime(examDate!.year, examDate!.month, examDate!.day).toIso8601String(),
     'exam_title': examTitle,
     'semester': semester,
