@@ -519,7 +519,7 @@ class _TemplateTextLayer extends CustomPainter {
       pageNumber,
       totalPages: totalPages,
       questionGrades: gradeValues,
-      questionGradeLabels: capsuleGradeLabels,
+      questionGradeLabels: logicalQuestions.isEmpty ? null : capsuleGradeLabels,
       pageQuestionIndexes: logicalQuestions.isEmpty ? null : pageQuestionIndexes,
       totalTitle: 'المجموع',
     );
