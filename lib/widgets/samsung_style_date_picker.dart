@@ -3,7 +3,6 @@
 // ignore_for_file: deprecated_member_use
 
 import 'package:flutter/material.dart';
-import '../models/exam_document.dart';
 
 const _monthsAr = <String>[
   'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
@@ -30,7 +29,7 @@ Future<DateTime?> showSamsungStyleDatePicker({
     useSafeArea: false,
     backgroundColor: Colors.transparent,
     barrierColor: Colors.black54,
-    builder: (sheetContext) => SafeArea(
+    builder: (_) => SafeArea(
       top: true,
       bottom: true,
       child: LayoutBuilder(
