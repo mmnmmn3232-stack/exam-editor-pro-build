@@ -359,10 +359,10 @@ class _ExamSheetSettingsPageState extends State<ExamSheetSettingsPage> {
       _selectedExamDate = picked;
       String digits(String value) =>
           useWesternDateDigits ? value : arabicIndicDigits(value);
-      final day = digits(picked.day.toString().padLeft(2, '0'));
-      final month = digits(picked.month.toString().padLeft(2, '0'));
       final year = digits(picked.year.toString());
-      fields['date']!.text = 'التاريخ: $day/$month/$yearم';
+      final month = digits(picked.month.toString());
+      final day = digits(picked.day.toString());
+      fields['date']!.text = 'التاريخ: $year/$month/$day م';
     });
   }
 
@@ -640,10 +640,10 @@ class _ExamSheetSettingsPageState extends State<ExamSheetSettingsPage> {
     if (date == null) return fields['date']!.text;
     String digits(String value) =>
         useWesternDateDigits ? value : arabicIndicDigits(value);
-    final day = digits(date.day.toString().padLeft(2, '0'));
-    final month = digits(date.month.toString().padLeft(2, '0'));
     final year = digits(date.year.toString());
-    return 'التاريخ: $day/$month/$yearم';
+    final month = digits(date.month.toString());
+    final day = digits(date.day.toString());
+    return 'التاريخ: $year/$month/$day م';
   }
 
   void save() {
