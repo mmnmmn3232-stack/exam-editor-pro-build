@@ -862,6 +862,73 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     )];
   }
 
+  /// Returns logical groups in reading order without flattening stored fragments.
+  List<List<ExamElement>> _questionGroups() {
+    final grouped = <String, List<ExamElement>>{};
+    for (final page in _pages) {
+      final questions = page.elements.where((e) => e.type == 'question').toList()
+        ..sort((a, b) => a.y.compareTo(b.y));
+      for (final part in questions) {
+        final key = part.questionGroupId ?? part.id;
+        (grouped[key] ??= <ExamElement>[]).add(part);
+      }
+    }
+    for (final parts in grouped.values) {
+      parts.sort((a, b) => a.segmentIndex.compareTo(b.segmentIndex));
+    }
+    return grouped.values.toList();
+  }
+
+  /// Rebuilds question positions while retaining non-question page elements.
+  Future<bool> _rebuildQuestionGroups(List<List<ExamElement>> groups) async {
+    final rebuilt = List<List<ExamElement>>.generate(
+      _pages.length,
+      (i) => _pages[i].elements.where((e) => e.type != 'question').toList(),
+    );
+    var pageIndex = 0;
+    var cursorY = _questionStartY;
+    for (final group in groups) {
+      final parts = List<ExamElement>.of(group)
+        ..sort((a, b) => a.segmentIndex.compareTo(b.segmentIndex));
+      for (final part in parts) {
+        if (part.height > _questionBottomY - _questionStartY) return false;
+        if (cursorY + part.height > _questionBottomY && cursorY > _questionStartY) {
+          pageIndex++;
+          cursorY = _questionStartY;
+        }
+        if (pageIndex >= 3) {
+          ScaffoldMessenger.of(context).showSnackBar(_noticeSnackBar(
+            content: const Text('تجاوزت الأسئلة مساحة الصفحات الثلاث؛ لم يُحفظ التغيير.'),
+          ));
+          return false;
+        }
+        while (pageIndex >= rebuilt.length) {
+          rebuilt.add(<ExamElement>[]);
+        }
+        rebuilt[pageIndex].add(ExamElement(
+          id: part.id, type: part.type, x: part.x, y: cursorY,
+          width: part.width, height: part.height, content: part.content,
+          fontSize: part.fontSize, isBold: part.isBold, isItalic: part.isItalic,
+          textAlignment: part.textAlignment, sideLabelRight: part.sideLabelRight,
+          sideLabelLeft: part.sideLabelLeft, questionGroupId: part.questionGroupId,
+          segmentIndex: part.segmentIndex, segmentCount: part.segmentCount,
+        ));
+        cursorY += part.height + _questionGap;
+      }
+    }
+    if (!mounted) return false;
+    setState(() {
+      _pages = List.generate(rebuilt.length, (i) {
+        final old = i < _pages.length ? _pages[i] : const ExamPage();
+        return ExamPage(width: old.width, height: old.height,
+          isImportedPdf: old.isImportedPdf, elements: rebuilt[i]);
+      });
+      _pageIndex = _pageIndex.clamp(0, _pages.length - 1).toInt();
+      _dirty = true;
+    });
+    await _save(quiet: true);
+    return true;
+  }
   List<ExamElement> _logicalQuestions() {
     final questions = <ExamElement>[];
     for (final page in _pages) {
