@@ -1006,3 +1006,13 @@ Phase 1 remains CLOSED. Phase 2 remains OPEN / ACTIVE and must be executed stric
 - Exact L2 feature coverage remains subject to authoritative Yemeni textbook/curriculum traceability through Grade 9. Secondary curriculum remains deferred. No chemistry library is selected.
 - Detailed decision and constraints: Section 36.7 of `docs/project/PROJECT_AUDIT_REGISTER.md`.
 - Next E5 audit action: establish level-specific completion criteria and acceptance-test groups against the approved C1–C6 allocation, while keeping curriculum and technology evidence gates explicit.
+
+
+## Handoff update — 2026-12-05 (disabled image placeholder)
+
+- The current working branch is `fix/question-reflow-grade-grid-drag-drop`.
+- Latest code commit: `bb94ed3137609eb550f5a1f6edc0be10358ca66f`.
+- The reserved image slot in the question-editor toolbar is now an image icon button with `onPressed: null`; it is intentionally non-interactive and has localized “coming soon” tooltip text.
+- No image picker, image editing, insertion, persistence, or document-schema behavior was added. `schema v1` remains untouched by this change.
+- CI run: `47562492120`, status was in progress at the time of this update. Do not treat analysis, tests, APK build, or phone validation as passed until the run completes and evidence is reviewed.
+- The working branch has not been merged.
