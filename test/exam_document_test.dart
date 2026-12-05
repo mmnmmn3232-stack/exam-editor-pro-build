@@ -21,34 +21,30 @@ void main() {
     ), 'امتحان نهاية الفصل الدراسي الأول 2026/2027 م');
   });
 
-  test('date digit style persists in document JSON and legacy documents default to Arabic-Indic', () {
+  test('date documents always use Western digits and ignore the legacy preference', () {
     final original = ExamDocument(
       id: 'date-digit-style',
       title: 'اختبار التاريخ',
       subject: '',
       createdAt: DateTime.utc(2026, 12, 5),
       sheetSettings: const ExamSheetSettings(
-        dateLabel: 'التاريخ: 05/12/2026م',
-        useWesternDateDigits: true,
+        dateLabel: 'التاريخ: 2026/12/5 م',
       ),
     );
-
     final restored = ExamDocument.fromMap(original.toMap());
     expect(restored.sheetSettings.useWesternDateDigits, isTrue);
     expect(
-      ExamSheetSettings.fromMap({'date_label': 'التاريخ: ٠٥/١٢/٢٠٢٦م'})
-          .useWesternDateDigits,
-      isFalse,
+      ExamSheetSettings.fromMap({
+        'date_label': 'التاريخ: ٠٥/١٢/٢٠٢٦م',
+        'use_western_date_digits': false,
+      }).useWesternDateDigits,
+      isTrue,
     );
+    expect(restored.sheetSettings.toMap().containsKey('use_western_date_digits'), isFalse);
   });
 
-  test('date formatter supports both digit systems and appends the era marker', () {
-    final date = DateTime(2026, 12, 5);
-    expect(formatArabicExamDate(date), '٢٠٢٦/١٢/٥ م');
-    expect(
-      formatArabicExamDate(date, useWesternDigits: true),
-      '2026/12/5 م',
-    );
+  test('date formatter always uses Western digits and year-month-day order', () {
+    expect(formatArabicExamDate(DateTime(2026, 12, 24)), '2026/12/24 م');
   });
 
   test('early primary Arabic paper subject is shortened to reading and writing', () {
