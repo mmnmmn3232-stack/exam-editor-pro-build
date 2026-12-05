@@ -857,7 +857,14 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     );
     var pageIndex = 0;
     var cursorY = _questionStartY;
+    var pageQuestionCount = 0;
     for (final group in groups) {
+      if (pageQuestionCount >= 6) {
+        pageIndex++;
+        cursorY = _questionStartY;
+        pageQuestionCount = 0;
+      }
+      pageQuestionCount++;
       final parts = List<ExamElement>.of(group)
         ..sort((a, b) => a.segmentIndex.compareTo(b.segmentIndex));
       for (final part in parts) {
@@ -865,6 +872,8 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
         if (cursorY + part.height > _questionBottomY && cursorY > _questionStartY) {
           pageIndex++;
           cursorY = _questionStartY;
+          // A continuation fragment does not consume a new question slot.
+          pageQuestionCount = 0;
         }
         if (pageIndex >= 3) {
           ScaffoldMessenger.of(context).showSnackBar(_noticeSnackBar(
