@@ -39,13 +39,13 @@ Future<String?> showQuestionTemplatePicker(
           child: DefaultTabController(
             length: 3,
             child: Column(children: [
-              const Padding(
+              Padding(
                 padding: EdgeInsets.symmetric(horizontal: 16, vertical: 6),
                 child: Align(alignment: Alignment.centerRight,
                   child: Text(isEnglish ? 'Question tools' : 'قوالب تحرير السؤال',
                     style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold))),
               ),
-              const TabBar(tabs: [
+              TabBar(tabs: [
                 Tab(text: isEnglish ? 'Question templates' : 'نماذج الأسئلة'),
                 Tab(text: isEnglish ? 'Numbering & separators' : 'الترقيم والفواصل'),
                 Tab(text: isEnglish ? 'Math symbols' : 'الرموز الرياضية'),
