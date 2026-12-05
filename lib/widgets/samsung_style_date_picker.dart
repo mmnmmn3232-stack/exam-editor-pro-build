@@ -127,6 +127,11 @@ class _SamsungDatePickerSheetState extends State<_SamsungDatePickerSheet> {
     if (syncWheels) _syncWheels(_date);
   }
 
+  void _openWheels() {
+    setState(() => _wheelMode = true);
+    _syncWheels(_date);
+  }
+
   void _moveMonth(int delta) {
     final target = DateTime(_month.year, _month.month + delta);
     if (target.isBefore(DateTime(widget.firstDate.year, widget.firstDate.month)) ||
@@ -225,7 +230,7 @@ class _SamsungDatePickerSheetState extends State<_SamsungDatePickerSheet> {
             ),
             const Spacer(),
             TextButton(
-              onPressed: () => setState(() => _wheelMode = true),
+              onPressed: _openWheels,
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
