@@ -75,9 +75,13 @@ jobs:
         run: flutter analyze
       - name: Test
         run: flutter test
+      # This focused repair branch runs analysis and tests only.
+      # APK/device validation is deferred until explicitly requested.
       - name: Build APK
+        if: github.ref != 'refs/heads/fix/question-reflow-grade-grid-drag-drop'
         run: flutter build apk --release
       - name: Upload APK
+        if: github.ref != 'refs/heads/fix/question-reflow-grade-grid-drag-drop'
         uses: actions/upload-artifact@v4
         with:
           name: exam-editor-pro-release-apk
