@@ -620,7 +620,7 @@ class _ExamSheetSettingsPageState extends State<ExamSheetSettingsPage> {
       examTitle: s.examTitle,
       semester: s.semester,
       academicYear: s.academicYear,
-      instruction: 'أجب مستعينًا بالله على جميع الأسئلة الآتية:',
+      instruction: s.instruction,
       examTime: _selectedExamTime,
       lowerStripQuestionLabel: fields['lowerStripQuestion']!.text,
       lowerStripGradeLabel: fields['lowerStripGrade']!.text,
