@@ -198,6 +198,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
           managerName: _sheetSettings.managerName,
           teacherName: _sheetSettings.teacherName,
           logoPath: stored.path,
+          showDefaultLogo: false,
           showWatermark: _sheetSettings.showWatermark,
           watermarkOpacity: _sheetSettings.watermarkOpacity,
           watermarkScale: _sheetSettings.watermarkScale,
@@ -234,7 +235,9 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
         studentNameLabel: _sheetSettings.studentNameLabel,
         managerName: _sheetSettings.managerName,
         teacherName: _sheetSettings.teacherName,
-        logoPath: null,
+        // Switching to the default logo must preserve the last custom logo.
+        logoPath: _sheetSettings.logoPath,
+        showDefaultLogo: true,
         showWatermark: _sheetSettings.showWatermark,
         watermarkOpacity: _sheetSettings.watermarkOpacity,
         watermarkScale: _sheetSettings.watermarkScale,
@@ -1469,7 +1472,9 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
         studentNameLabel: result.studentNameLabel,
         managerName: result.managerName,
         teacherName: result.teacherName,
+        // Keep the selected custom logo while toggling the visible source.
         logoPath: _sheetSettings.logoPath,
+        showDefaultLogo: result.showDefaultLogo,
         showWatermark: result.showWatermark,
         watermarkOpacity: result.watermarkOpacity,
         watermarkScale: result.watermarkScale,
