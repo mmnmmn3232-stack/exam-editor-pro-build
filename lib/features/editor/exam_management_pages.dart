@@ -645,12 +645,14 @@ class _ExamSheetSettingsPageState extends State<ExamSheetSettingsPage> {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
         appBar: AppBar(
-          title: Text('تنسيق ورقة $_documentTerm', style: const TextStyle(fontWeight: FontWeight.w800)),
+          title: Text(
+            'تنسيق ورقة $_documentTerm',
+            style: const TextStyle(fontWeight: FontWeight.w800),
+          ),
           centerTitle: true,
           actions: [
             IconButton(
@@ -665,27 +667,27 @@ class _ExamSheetSettingsPageState extends State<ExamSheetSettingsPage> {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(16, 10, 16, 16),
             children: [
-            _sectionCard(
-              icon: Icons.article_outlined,
-              title: 'بيانات الترويسة',
-              child: field('header', 'نصوص الترويسة', lines: 5),
-            ),
-            _sectionCard(
-              icon: Icons.calendar_month_outlined,
-              title: 'موعد $_documentTerm',
-              child: _dateAndTimeRow(),
-            ),
-            _sectionCard(
-              icon: Icons.view_agenda_outlined,
-              title: 'السؤال والدرجة',
-              child: _questionAndGradeRow(),
-            ),
-            _logoAndWatermarkSection(),
-            _sectionCard(
-              icon: Icons.draw_outlined,
-              title: 'التوقيعات والتذييل',
-              child: _footerNamesRow(),
-            ),
+              _sectionCard(
+                icon: Icons.article_outlined,
+                title: 'بيانات الترويسة',
+                child: field('header', 'نصوص الترويسة', lines: 5),
+              ),
+              _sectionCard(
+                icon: Icons.calendar_month_outlined,
+                title: 'موعد $_documentTerm',
+                child: _dateAndTimeRow(),
+              ),
+              _sectionCard(
+                icon: Icons.view_agenda_outlined,
+                title: 'السؤال والدرجة',
+                child: _questionAndGradeRow(),
+              ),
+              _logoAndWatermarkSection(),
+              _sectionCard(
+                icon: Icons.draw_outlined,
+                title: 'التوقيعات والتذييل',
+                child: _footerNamesRow(),
+              ),
             ],
           ),
         ),
