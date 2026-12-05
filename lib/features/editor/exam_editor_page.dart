@@ -1797,35 +1797,34 @@ class _QuestionEditorPageState extends State<_QuestionEditorPage> {
                     ),
                     child: Row(
                       children: [
-                        const Icon(Icons.text_fields, color: Colors.blueGrey),
-                        const SizedBox(width: 6),
+                        const Icon(Icons.text_fields, size: 18, color: Color(0xFF53657D)),
+                        const SizedBox(width: 3),
                         Text(
                           widget.isEnglish ? 'Size' : 'حجم الخط',
-                          style: const TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                          ),
+                          style: const TextStyle(fontSize: 11),
                         ),
-                        Expanded(
-                          child: Slider(
-                            min: 12,
-                            max: 28,
-                            divisions: 16,
-                            value: _fontSize,
-                            label: _fontSize.round().toString(),
-                            onChanged: (value) => setState(() => _fontSize = value),
-                          ),
+                        const Spacer(),
+                        IconButton(
+                          visualDensity: VisualDensity.compact,
+                          padding: EdgeInsets.zero,
+                          constraints: const BoxConstraints.tightFor(width: 24, height: 28),
+                          onPressed: _fontSize <= 12
+                              ? null
+                              : () => setState(() => _fontSize = (_fontSize - 1).clamp(12, 28).toDouble()),
+                          icon: const Icon(Icons.remove),
                         ),
-                        SizedBox(
-                          width: 22,
-                          child: Text(
-                            _fontSize.round().toString(),
-                            textAlign: TextAlign.center,
-                            style: const TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
+                        Text(
+                          _fontSize.toStringAsFixed(0),
+                          style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
+                        ),
+                        IconButton(
+                          visualDensity: VisualDensity.compact,
+                          padding: EdgeInsets.zero,
+                          constraints: const BoxConstraints.tightFor(width: 24, height: 28),
+                          onPressed: _fontSize >= 28
+                              ? null
+                              : () => setState(() => _fontSize = (_fontSize + 1).clamp(12, 28).toDouble()),
+                          icon: const Icon(Icons.add),
                         ),
                       ],
                     ),
