@@ -35,6 +35,12 @@ class ExamPaperTemplate extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final lowerStripQuestionLabel = isEnglish && settings.lowerStripQuestionLabel == 'السؤال'
+        ? ''
+        : settings.lowerStripQuestionLabel;
+    final lowerStripGradeLabel = isEnglish && settings.lowerStripGradeLabel == 'الدرجة'
+        ? ''
+        : settings.lowerStripGradeLabel;
     return LayoutBuilder(
     builder: (context, constraints) => Stack(
       fit: StackFit.expand,
@@ -76,8 +82,8 @@ class ExamPaperTemplate extends StatelessWidget {
             settings.instruction.trim().isEmpty
                 ? 'أجب مستعينًا بالله على جميع الأسئلة الآتية:'
                 : settings.instruction,
-            settings.lowerStripQuestionLabel,
-            settings.lowerStripGradeLabel,
+            lowerStripQuestionLabel,
+            lowerStripGradeLabel,
             settings.examTime,
             'مدير المدرسة: ${settings.managerName}',
             'معلم المادة: ${settings.teacherName}',
@@ -348,6 +354,12 @@ class _TemplateTextLayer extends CustomPainter {
   }
 
   List<_TemplateTextSlot> _buildSlots() {
+    final lowerStripQuestionLabel = isEnglish && settings.lowerStripQuestionLabel == 'السؤال'
+        ? ''
+        : settings.lowerStripQuestionLabel;
+    final lowerStripGradeLabel = isEnglish && settings.lowerStripGradeLabel == 'الدرجة'
+        ? ''
+        : settings.lowerStripGradeLabel;
     final subjectValue = paperSubjectForGrade(subject.trim(), grade);
     final subjectLabel = settings.subjectLabel.trim();
     final bareSubjectLabel = subjectLabel
@@ -484,7 +496,7 @@ class _TemplateTextLayer extends CustomPainter {
       ...[
         _TemplateTextSlot(
           rect: const Rect.fromLTRB(492.828, 238.457, 551.837, 262.577),
-          text: settings.lowerStripQuestionLabel,
+          text: lowerStripQuestionLabel,
           fontSize: 8.2,
           color: _ink,
           alignment: TextAlign.center,
@@ -494,7 +506,7 @@ class _TemplateTextLayer extends CustomPainter {
         ),
         _TemplateTextSlot(
           rect: const Rect.fromLTRB(42.617, 237.909, 101.625, 262.577),
-          text: settings.lowerStripGradeLabel,
+          text: lowerStripGradeLabel,
           fontSize: 8.2,
           color: _ink,
           alignment: TextAlign.center,
