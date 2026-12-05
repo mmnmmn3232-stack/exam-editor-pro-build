@@ -183,7 +183,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
           gradeLabel: _sheetSettings.gradeLabel,
           subjectLabel: _sheetSettings.subjectLabel,
           dateLabel: _sheetSettings.dateLabel,
-          examDate: _sheetSettings.examDate,
+        examDate: _sheetSettings.examDate,
           examTitle: _sheetSettings.examTitle,
           semester: _sheetSettings.semester,
           academicYear: _sheetSettings.academicYear,
