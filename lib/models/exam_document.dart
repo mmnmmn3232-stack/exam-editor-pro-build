@@ -144,7 +144,7 @@ class ExamSheetSettings {
     this.gradeLabel = 'الصف:',
     this.subjectLabel = 'المادة:',
     this.dateLabel = 'التاريخ:',
-    this.useWesternDateDigits = false,
+    this.useWesternDateDigits = true,
     this.examTitle = 'امتحان نهاية الفصل الدراسي الأول 2026/2027 م',
     this.semester = '',
     this.academicYear = '',
@@ -234,7 +234,6 @@ class ExamSheetSettings {
     'grade_label': gradeLabel,
     'subject_label': subjectLabel,
     'date_label': dateLabel,
-    'use_western_date_digits': useWesternDateDigits,
     'exam_title': examTitle,
     'semester': semester,
     'academic_year': academicYear,
@@ -288,7 +287,8 @@ class ExamSheetSettings {
       gradeLabel: map['grade_label'] as String? ?? 'الصف:',
       subjectLabel: map['subject_label'] as String? ?? 'المادة:',
       dateLabel: map['date_label'] as String? ?? 'التاريخ:',
-      useWesternDateDigits: map['use_western_date_digits'] as bool? ?? false,
+      // Legacy preference is ignored; dates now always use Western digits.
+      useWesternDateDigits: true,
       examTitle: map['exam_title'] as String? ??
           'امتحان نهاية الفصل الدراسي الأول 2026/2027 م',
       semester: map['semester'] as String? ?? '',
