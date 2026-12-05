@@ -25,7 +25,7 @@ class ExamGradeGridLayout {
 
   static int effectiveGradeCount(int questionCount, int pageCount) {
     if (questionCount <= 0 || pageCount <= 0) return 0;
-    final capacity = pageCount == 1 ? 7 : math.min(21, pageCount * 7 - 1).toInt();
+    final capacity = math.min(18, pageCount * 6).toInt();
     return math.min(questionCount, capacity).toInt();
   }
 
