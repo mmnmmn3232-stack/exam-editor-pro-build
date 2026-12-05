@@ -69,7 +69,7 @@ class ExamPaperTemplate extends StatelessWidget {
             ...settings.headerLines,
             settings.gradeLabel,
             settings.subjectLabel,
-            settings.dateLabel,
+            settings.effectiveDateLabel,
             settings.examTitle,
             settings.semester,
             settings.academicYear,
@@ -456,7 +456,7 @@ class _TemplateTextLayer extends CustomPainter {
       ),
       ..._headerFieldSlots(
         top: 99,
-        rawText: settings.dateLabel,
+        rawText: settings.effectiveDateLabel,
         defaultLabel: 'التاريخ:',
       ),
       ..._headerFieldSlots(
