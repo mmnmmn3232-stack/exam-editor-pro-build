@@ -77,7 +77,11 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     _titleFocus = FocusNode()..addListener(_saveMetadataOnBlur);
     _subjectFocus = FocusNode()..addListener(_saveMetadataOnBlur);
     _pages = List<ExamPage>.of(widget.document.pages);
-    _sheetSettings = widget.document.sheetSettings;
+    // The exam title generated from the pre-start metadata is authoritative.
+    // This also repairs legacy documents whose sheet title retained a default.
+    _sheetSettings = widget.document.sheetSettings.copyWith(
+      examTitle: widget.document.title,
+    );
     _examLanguage = widget.document.examLanguage;
     if (widget.startWithPdfImport) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -1440,6 +1444,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     );
     if (result == null || !mounted) return;
     setState(() {
+      _title.text = result.examTitle;
       _sheetSettings = ExamSheetSettings(
         headerLines: result.headerLines,
         gradeLabel: result.gradeLabel,
