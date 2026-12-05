@@ -747,7 +747,8 @@ class _ExamQuestionsPageState extends State<ExamQuestionsPage> {
   }
 
   Future<void> _reorder(int oldIndex, int newIndex) async {
-    if (newIndex > oldIndex) newIndex--;
+    // onReorderItem already supplies the insertion index after accounting
+    // for removal of the item at oldIndex.
     final previous = List<ExamElement>.of(_questions);
     final reordered = List<ExamElement>.of(_questions);
     final moved = reordered.removeAt(oldIndex);
@@ -774,7 +775,7 @@ class _ExamQuestionsPageState extends State<ExamQuestionsPage> {
         : ReorderableListView.builder(
             padding: const EdgeInsets.all(16),
             itemCount: _questions.length,
-            onReorder: _reorder,
+            onReorderItem: _reorder,
             buildDefaultDragHandles: false,
             itemBuilder: (context, index) {
               final question = _questions[index];
