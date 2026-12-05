@@ -21,33 +21,31 @@ void main() {
     ), 'امتحان نهاية الفصل الدراسي الأول 2026/2027 م');
   });
 
-  test('date documents always use Western digits and ignore the legacy preference', () {
+  test('date documents persist canonical DateTime and migrate legacy labels', () {
     final original = ExamDocument(
-      id: 'date-digit-style',
-      title: 'اختبار التاريخ',
-      subject: '',
+      id: 'date-value', title: 'اختبار التاريخ', subject: '',
       createdAt: DateTime.utc(2026, 12, 5),
-      sheetSettings: const ExamSheetSettings(
-        dateLabel: 'التاريخ: 2026/12/5 م',
+      sheetSettings: ExamSheetSettings(
+        dateLabel: 'التاريخ: 2026/12/05 م',
+        examDate: DateTime(2026, 12, 5),
       ),
     );
     final restored = ExamDocument.fromMap(original.toMap());
-    expect(restored.sheetSettings.useWesternDateDigits, isTrue);
-    expect(
-      ExamSheetSettings.fromMap({
-        'date_label': 'التاريخ: ٠٥/١٢/٢٠٢٦م',
-        'use_western_date_digits': false,
-      }).useWesternDateDigits,
-      isTrue,
-    );
+    expect(restored.sheetSettings.examDate, DateTime(2026, 12, 5));
+    expect(restored.sheetSettings.effectiveDateLabel, 'التاريخ: 2026/12/05 م');
+    expect(restored.sheetSettings.toMap()['date_value'], '2026-12-05T00:00:00.000');
     expect(restored.sheetSettings.toMap().containsKey('use_western_date_digits'), isFalse);
+
+    final legacy = ExamSheetSettings.fromMap({
+      'date_label': 'التاريخ: ٠٥/١٢/٢٠٢٦ م',
+      'use_western_date_digits': false,
+    });
+    expect(legacy.examDate, DateTime(2026, 12, 5));
+    expect(legacy.effectiveDateLabel, 'التاريخ: 2026/12/05 م');
   });
 
-  test('date formatter always uses Western digits and year-month-day order', () {
-    expect(formatArabicExamDate(DateTime(2026, 12, 24)), '2026/12/24 م');
-  });
-
-  test('stored date parser reads current and legacy formats without swapping day and year', () {
+  test('date formatter and parser enforce Western year-month-day output', () {
+    expect(formatExamDate(DateTime(2026, 12, 24)), '2026/12/24 م');
     expect(parseStoredExamDate('التاريخ: 2026/12/24 م'), DateTime(2026, 12, 24));
     expect(parseStoredExamDate('24/12/2026 م'), DateTime(2026, 12, 24));
     expect(parseStoredExamDate('٢٤/١٢/٢٠٢٦ م'), DateTime(2026, 12, 24));
