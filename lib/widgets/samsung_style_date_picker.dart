@@ -1,3 +1,7 @@
+// The current Flutter SDK deprecates this import; retain it until the replacement
+// package is available in the project's supported SDK range.
+// ignore_for_file: deprecated_member_use
+
 import 'package:flutter/material.dart';
 
 const _monthsAr = <String>[
@@ -100,7 +104,9 @@ class _SamsungDatePickerSheetState extends State<_SamsungDatePickerSheet> {
 
   void _syncWheels(DateTime value) {
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || !_wheelMode) return;
+      if (!mounted || !_wheelMode) {
+        return;
+      }
       _animate(_dayWheel, value.day - 1);
       _animate(_monthWheel, value.month - 1);
       _animate(_yearWheel, value.year - _firstYear);
