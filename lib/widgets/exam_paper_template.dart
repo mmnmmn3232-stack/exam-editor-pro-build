@@ -93,22 +93,23 @@ class ExamPaperTemplate extends StatelessWidget {
         // the exact same school-logo selection as the header logo. Keeping it
         // between the artwork and document content makes it visible without
         // baking it into the fixed template image.
-        Positioned.fill(
-          child: IgnorePointer(
-            child: Center(
-              child: Opacity(
-                opacity: settings.watermarkOpacity.clamp(0.0, 1.0).toDouble(),
-                child: SizedBox(
-                  width: constraints.maxWidth *
-                      settings.watermarkScale.clamp(0.1, 1.5).toDouble(),
-                  height: constraints.maxHeight *
-                      settings.watermarkScale.clamp(0.1, 1.5),
-                  child: _buildLogoImage(),
+        if (settings.showWatermark)
+          Positioned.fill(
+            child: IgnorePointer(
+              child: Center(
+                child: Opacity(
+                  opacity: settings.watermarkOpacity.clamp(0.0, 1.0).toDouble(),
+                  child: SizedBox(
+                    width: constraints.maxWidth *
+                        settings.watermarkScale.clamp(120 / 595, 507.58 / 595).toDouble(),
+                    height: constraints.maxHeight *
+                        settings.watermarkScale.clamp(120 / 595, 507.58 / 595).toDouble(),
+                    child: _buildLogoImage(),
+                  ),
                 ),
               ),
             ),
           ),
-        ),
         Positioned(
           left: constraints.maxWidth * 237.5 / 595,
           top: constraints.maxHeight * 42.5 / 842,
@@ -124,15 +125,16 @@ class ExamPaperTemplate extends StatelessWidget {
   /// Resolves the selected school logo once for both the header and watermark.
   /// A replacement/removal therefore affects both layers together.
   Widget _buildLogoImage() {
+    if (settings.showDefaultLogo) return _buildDefaultLogo();
     final path = settings.logoPath;
     if (path != null && path.isNotEmpty && File(path).existsSync()) {
       return flutter.Image.file(
         File(path),
         fit: BoxFit.contain,
-        errorBuilder: (_, __, ___) => _buildDefaultLogo(),
+        errorBuilder: (_, __, ___) => const SizedBox.shrink(),
       );
     }
-    return _buildDefaultLogo();
+    return const SizedBox.shrink();
   }
 
   Widget _buildLogo() => _buildLogoImage();
