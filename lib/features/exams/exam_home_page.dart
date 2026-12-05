@@ -638,7 +638,6 @@ class _ExamHomePageState extends State<ExamHomePage> {
                           leading: const CircleAvatar(
                               child: Icon(Icons.article_outlined)),
                           title: Text(doc.title),
-                          subtitle: Text([doc.subject, doc.grade].where((value) => value.isNotEmpty).join(' • ')),
                           trailing: IconButton(tooltip: 'تعديل البيانات', icon: const Icon(Icons.edit_outlined), onPressed: () => _editMetadata(doc)),
                           onTap: () => _open(doc),
                         ),
