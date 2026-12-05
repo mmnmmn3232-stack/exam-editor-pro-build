@@ -509,13 +509,26 @@ class _TemplateTextLayer extends CustomPainter {
               question.sideLabelLeft, isEnglish: isEnglish,
             ))
         .toList(growable: false);
-    final gradeValues = logicalQuestions.isEmpty
+    final usesLegacyQuestionGrades =
+        ExamGradeGridLayout.canResolveLegacyQuestionGrades(
+      logicalQuestionCount: logicalQuestions.length,
+      legacyGrades: settings.questionGrades,
+      identityGradeLabels: logicalQuestions
+          .map((question) => question.sideLabelLeft)
+          .toList(growable: false),
+    );
+    final gradeValues = logicalQuestions.isEmpty || usesLegacyQuestionGrades
         ? settings.questionGrades : capsuleGradeValues;
+    final gradeLabels = usesLegacyQuestionGrades
+        ? settings.questionGrades
+            .map((grade) => grade?.toString() ?? '')
+            .toList(growable: false)
+        : capsuleGradeLabels;
     final gradeGridValues = ExamGradeGridLayout.valuesForPage(
       pageNumber,
       totalPages: totalPages,
       questionGrades: gradeValues,
-      questionGradeLabels: logicalQuestions.isEmpty ? null : capsuleGradeLabels,
+      questionGradeLabels: logicalQuestions.isEmpty ? null : gradeLabels,
       pageQuestionIndexes: logicalQuestions.isEmpty ? null : pageQuestionIndexes,
       totalTitle: 'المجموع',
     );
