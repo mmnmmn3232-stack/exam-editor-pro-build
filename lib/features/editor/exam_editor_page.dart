@@ -1726,7 +1726,6 @@ class _QuestionEditorPageState extends State<_QuestionEditorPage> {
   Future<void> _insertQuestionTemplate() async {
     final template = await showQuestionTemplatePicker(
       context,
-      isEnglish: widget.isEnglish,
     );
     if (template == null || !mounted) return;
     final value = _controller.value;
@@ -1761,7 +1760,7 @@ class _QuestionEditorPageState extends State<_QuestionEditorPage> {
           automaticallyImplyLeading: false,
           leadingWidth: 56,
           leading: IconButton(
-            tooltip: widget.isEnglish ? 'Cancel' : 'إلغاء',
+            tooltip: 'إلغاء',
             onPressed: _confirmCancel,
             icon: const Icon(Icons.close),
           ),
@@ -1771,7 +1770,7 @@ class _QuestionEditorPageState extends State<_QuestionEditorPage> {
           ),
           actions: [
             IconButton(
-              tooltip: widget.isEnglish ? 'Save' : 'حفظ',
+              tooltip: 'حفظ',
               onPressed: _confirmSave,
               icon: const Icon(Icons.check),
             ),
@@ -1800,7 +1799,7 @@ class _QuestionEditorPageState extends State<_QuestionEditorPage> {
                         const Icon(Icons.text_fields, size: 18, color: Color(0xFF53657D)),
                         const SizedBox(width: 3),
                         Text(
-                          widget.isEnglish ? 'Size' : 'حجم الخط',
+                          'حجم الخط',
                           style: const TextStyle(fontSize: 11),
                         ),
                         const Spacer(),
@@ -1844,7 +1843,7 @@ class _QuestionEditorPageState extends State<_QuestionEditorPage> {
                     textAlign: TextAlign.right,
                     textDirection: TextDirection.rtl,
                     decoration: InputDecoration(
-                      labelText: widget.isEnglish ? 'Grade' : 'الدرجة',
+                      labelText: 'الدرجة',
                       isDense: true,
                       filled: true,
                       fillColor: Colors.white,
@@ -1877,7 +1876,7 @@ class _QuestionEditorPageState extends State<_QuestionEditorPage> {
             ),
             // Image insertion is intentionally unavailable in the initial release.
             IconButton(
-              tooltip: widget.isEnglish ? 'Insert image (coming soon)' : 'إضافة صورة (قريبًا)',
+              tooltip: 'إضافة صورة (قريبًا)',
               onPressed: null,
               icon: const Icon(Icons.image_outlined),
             ),
