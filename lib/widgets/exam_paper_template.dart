@@ -316,7 +316,6 @@ class _TemplateTextLayer extends CustomPainter {
     required String defaultLabel,
     String fallbackValue = '',
     String? valueOverride,
-    TextDirection? valueDirection,
   }) {
     final colonIndex = rawText.contains(':')
         ? rawText.indexOf(':')
@@ -346,8 +345,83 @@ class _TemplateTextLayer extends CustomPainter {
         minimumFontSize: 7.2,
         alignment: TextAlign.right,
         weight: FontWeight.w700,
-        textDirection: valueDirection,
       ),
+    ];
+  }
+
+  /// Builds the date row from independent visual elements.
+  ///
+  /// The numeric date is painted as one LTR run, while the Arabic Gregorian
+  /// marker is painted in its own fixed RTL slot. This avoids asking the
+  /// Unicode bidi algorithm to reorder slashes and Arabic text in one string.
+  List<_TemplateTextSlot> _headerDateFieldSlots({
+    required double top,
+    required String rawText,
+  }) {
+    final colonIndex = rawText.contains(':')
+        ? rawText.indexOf(':')
+        : rawText.indexOf('：');
+    final label = colonIndex >= 0
+        ? rawText.substring(0, colonIndex + 1).trim()
+        : 'التاريخ:';
+    final value = colonIndex >= 0
+        ? rawText.substring(colonIndex + 1).trim()
+        : rawText.trim();
+    final dateMatch = RegExp(r'\\d{4}/\\d{2}/\\d{2}').firstMatch(value);
+
+    if (dateMatch == null) {
+      return _headerFieldSlots(
+        top: top,
+        rawText: rawText,
+        defaultLabel: 'التاريخ:',
+      );
+    }
+
+    const panelLeft = 45.0;
+    const halfWidth = 91.5;
+    const rowHeight = 16.0;
+    final date = dateMatch.group(0)!;
+    final hasGregorianMarker = value.substring(dateMatch.end).contains('م');
+
+    return [
+      _TemplateTextSlot(
+        rect: Rect.fromLTWH(panelLeft + halfWidth, top, halfWidth, rowHeight),
+        text: _stretchArabicToWidth(
+          label,
+          targetWidth: halfWidth - 8,
+          fontSize: 9.2,
+        ),
+        fontSize: 9.2,
+        minimumFontSize: 7.2,
+        alignment: TextAlign.right,
+        weight: FontWeight.w800,
+      ),
+      _TemplateTextSlot(
+        // The numeric date is a single, uninterrupted LTR visual run.
+        rect: Rect.fromLTWH(
+          panelLeft + 10,
+          top,
+          halfWidth - 10,
+          rowHeight,
+        ),
+        text: date,
+        fontSize: 9.2,
+        minimumFontSize: 7.2,
+        alignment: TextAlign.right,
+        weight: FontWeight.w700,
+        textDirection: TextDirection.ltr,
+      ),
+      if (hasGregorianMarker)
+        _TemplateTextSlot(
+          // The marker has its own fixed position left of the numeric date.
+          rect: Rect.fromLTWH(panelLeft, top, 10, rowHeight),
+          text: 'م',
+          fontSize: 9.2,
+          minimumFontSize: 7.2,
+          alignment: TextAlign.center,
+          weight: FontWeight.w700,
+          textDirection: TextDirection.rtl,
+        ),
     ];
   }
 
@@ -460,13 +534,9 @@ class _TemplateTextLayer extends CustomPainter {
         defaultLabel: 'المادة:',
         fallbackValue: normalizedSubject,
       ),
-      ..._headerFieldSlots(
+      ..._headerDateFieldSlots(
         top: 99,
         rawText: settings.effectiveDateLabel,
-        defaultLabel: 'التاريخ:',
-        // The date contains Arabic text plus an LTR numeric run. Keep the
-        // paragraph RTL so the Arabic "م" remains visually left of the date.
-        valueDirection: TextDirection.rtl,
       ),
       ..._headerFieldSlots(
         top: 116,
