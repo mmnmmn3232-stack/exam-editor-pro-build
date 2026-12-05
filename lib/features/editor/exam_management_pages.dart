@@ -88,12 +88,8 @@ class _ExamSheetSettingsPageState extends State<ExamSheetSettingsPage> {
     final s = widget.initial;
     fields = {
       'header': TextEditingController(text: s.headerLines.join('\n')),
-      'grade': TextEditingController(text: s.gradeLabel),
-      'subject': TextEditingController(text: s.subjectLabel),
       'date': TextEditingController(text: s.dateLabel),
       'title': TextEditingController(text: s.examTitle),
-      'semester': TextEditingController(text: s.semester),
-      'year': TextEditingController(text: s.academicYear),
       'instruction': TextEditingController(text: s.instruction),
       'time': TextEditingController(text: s.examTime),
       'lowerStripQuestion': TextEditingController(text: s.lowerStripQuestionLabel),
@@ -196,7 +192,7 @@ class _ExamSheetSettingsPageState extends State<ExamSheetSettingsPage> {
     ),
   );
 
-  Future<void> _chooseGrade() async {
+  Future<void> _chooseExamDate() async {
     const grades = [
       'الصف: الأول الأساسي', 'الصف: الثاني الأساسي',
       'الصف: الثالث الأساسي', 'الصف: الرابع الأساسي',
@@ -460,12 +456,12 @@ class _ExamSheetSettingsPageState extends State<ExamSheetSettingsPage> {
     final s = widget.initial;
     Navigator.pop(context, ExamSheetSettings(
       headerLines: fields['header']!.text.split('\n').map((v) => v.trim()).where((v) => v.isNotEmpty).toList(),
-      gradeLabel: fields['grade']!.text,
-      subjectLabel: fields['subject']!.text,
+      gradeLabel: s.gradeLabel,
+      subjectLabel: s.subjectLabel,
       dateLabel: fields['date']!.text,
       examTitle: fields['title']!.text,
-      semester: fields['semester']!.text,
-      academicYear: fields['year']!.text,
+      semester: s.semester,
+      academicYear: s.academicYear,
       instruction: fields['instruction']!.text,
       examTime: fields['time']!.text,
       lowerStripQuestionLabel: fields['lowerStripQuestion']!.text,
@@ -496,10 +492,6 @@ class _ExamSheetSettingsPageState extends State<ExamSheetSettingsPage> {
         const Text('بيانات الترويسة', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
         const SizedBox(height: 12),
         field('header', 'أسطر الترويسة (كل سطر منفصل)', lines: 5),
-        field('grade', 'الصف الدراسي'),
-        _pickerButton(label: 'اختيار الصف من القائمة', icon: Icons.school_outlined, onPressed: _chooseGrade),
-        field('subject', 'المادة الدراسية'),
-        _pickerButton(label: 'اختيار المادة من القائمة', icon: Icons.menu_book_outlined, onPressed: _chooseSubject),
         field('date', 'تاريخ الامتحان'),
         _pickerButton(label: 'اختيار التاريخ من تقويم الهاتف', icon: Icons.calendar_month_outlined, onPressed: _chooseExamDate),
         const Divider(height: 28),
@@ -516,8 +508,6 @@ class _ExamSheetSettingsPageState extends State<ExamSheetSettingsPage> {
         ),
         const SizedBox(height: 10),
         field('title', 'عنوان الاختبار (يمكن تعديله يدويًا)', lines: 2),
-        field('semester', 'الفصل الدراسي'),
-        field('year', 'العام الدراسي'),
         field('instruction', 'تعليمات الإجابة'),
         field('time', 'زمن الاختبار'),
         _pickerButton(label: 'اختيار زمن الاختبار المعتمد', icon: Icons.schedule_rounded, onPressed: _chooseExamTime),
