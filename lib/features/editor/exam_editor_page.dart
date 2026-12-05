@@ -1076,6 +1076,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     await Navigator.of(context).push(MaterialPageRoute(
       builder: (_) => ExamQuestionsPage(
         questions: _logicalQuestions(),
+        documentType: widget.document.documentType,
         onEdit: (question) => _edit(question),
         onDelete: _deleteQuestion,
         onReorder: _reorderQuestions,
