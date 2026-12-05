@@ -1443,8 +1443,8 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
       ),
     );
     if (result == null || !mounted) return;
+    _title.text = result.examTitle;
     setState(() {
-      _title.text = result.examTitle;
       _sheetSettings = ExamSheetSettings(
         headerLines: result.headerLines,
         gradeLabel: result.gradeLabel,
