@@ -23,6 +23,19 @@ class ExamGradeGridLayout {
     return Rect.fromLTRB(bounds[0], _rowTops[row], bounds[1], _rowBottoms[row]);
   }
 
+  /// Legacy grades are keyed by visible question order. Resolve them only when
+  /// the list is a complete positional snapshot and no question has an
+  /// identity-bound grade already; partial/mixed data is ambiguous.
+  static bool canResolveLegacyQuestionGrades({
+    required int logicalQuestionCount,
+    required List<int?> legacyGrades,
+    required List<String> identityGradeLabels,
+  }) =>
+      logicalQuestionCount > 0 &&
+      legacyGrades.length == logicalQuestionCount &&
+      identityGradeLabels.length == logicalQuestionCount &&
+      identityGradeLabels.every((label) => label.trim().isEmpty);
+
   static int effectiveGradeCount(int questionCount, int pageCount) {
     if (questionCount <= 0 || pageCount <= 0) return 0;
     final capacity = math.min(18, pageCount * 6).toInt();
