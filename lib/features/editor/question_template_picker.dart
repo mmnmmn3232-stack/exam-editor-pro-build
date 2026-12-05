@@ -23,9 +23,7 @@ const legacyQuestionMarkers = <String>[
   'ـــــــــــــــ',
 ];
 
-Future<String?> showQuestionTemplatePicker(
-  BuildContext context, {
-}) {
+Future<String?> showQuestionTemplatePicker(BuildContext context) {
   return showModalBottomSheet<String>(
     context: context,
     isScrollControlled: true,
