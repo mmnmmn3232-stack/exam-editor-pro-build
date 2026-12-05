@@ -417,8 +417,12 @@ class _ExamSheetSettingsPageState extends State<ExamSheetSettingsPage> {
   }
 
   bool _isRtlCodePoint(int codePoint) =>
-      (codePoint >= 0x0590 && codePoint <= 0x08FF) ||
-      (codePoint >= 0xFB1D && codePoint <= 0xFDFF) ||
+      (codePoint >= 0x0620 && codePoint <= 0x064A) ||
+      (codePoint >= 0x066E && codePoint <= 0x06D3) ||
+      (codePoint >= 0x06FA && codePoint <= 0x06FC) ||
+      (codePoint >= 0x0750 && codePoint <= 0x077F) ||
+      (codePoint >= 0x08A0 && codePoint <= 0x08C9) ||
+      (codePoint >= 0xFB50 && codePoint <= 0xFDFF) ||
       (codePoint >= 0xFE70 && codePoint <= 0xFEFF) ||
       (codePoint >= 0x1EE00 && codePoint <= 0x1EEFF);
 
