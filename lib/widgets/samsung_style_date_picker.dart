@@ -3,6 +3,7 @@
 // ignore_for_file: deprecated_member_use
 
 import 'package:flutter/material.dart';
+import '../models/exam_document.dart';
 
 const _monthsAr = <String>[
   'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
@@ -11,35 +12,6 @@ const _monthsAr = <String>[
 const _weekdaysAr = <String>[
   'الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت',
 ];
-
-String formatArabicExamDate(DateTime date) =>
-    '${date.year}/${date.month}/${date.day} م';
-
-/// Reads both the canonical year-first format and legacy day-first documents.
-DateTime? parseStoredExamDate(String raw) {
-  const western = '0123456789';
-  const eastern = '٠١٢٣٤٥٦٧٨٩';
-  final normalized = raw.split('').map((character) {
-    final index = eastern.indexOf(character);
-    return index < 0 ? character : western[index];
-  }).join();
-  final match = RegExp(r'(\d{1,4})\s*/\s*(\d{1,2})\s*/\s*(\d{1,4})')
-      .firstMatch(normalized);
-  if (match == null) return null;
-
-  final first = match.group(1)!;
-  final middle = match.group(2)!;
-  final last = match.group(3)!;
-  final year = first.length == 4 ? int.tryParse(first) : int.tryParse(last);
-  final month = int.tryParse(middle);
-  final day = first.length == 4 ? int.tryParse(last) : int.tryParse(first);
-  if (year == null || month == null || day == null) return null;
-  final parsed = DateTime(year, month, day);
-  if (parsed.year != year || parsed.month != month || parsed.day != day) {
-    return null;
-  }
-  return parsed;
-}
 
 Future<DateTime?> showSamsungStyleDatePicker({
   required BuildContext context,
@@ -55,13 +27,20 @@ Future<DateTime?> showSamsungStyleDatePicker({
   return showModalBottomSheet<DateTime>(
     context: context,
     isScrollControlled: true,
-    useSafeArea: true,
+    useSafeArea: false,
     backgroundColor: Colors.transparent,
     barrierColor: Colors.black54,
-    builder: (_) => _SamsungDatePickerSheet(
-      initialDate: selected,
-      firstDate: firstDate,
-      lastDate: lastDate,
+    builder: (sheetContext) => SafeArea(
+      top: true,
+      bottom: true,
+      child: LayoutBuilder(
+        builder: (context, constraints) => _SamsungDatePickerSheet(
+          initialDate: selected,
+          firstDate: firstDate,
+          lastDate: lastDate,
+          availableHeight: constraints.maxHeight,
+        ),
+      ),
     ),
   );
 }
@@ -71,10 +50,12 @@ class _SamsungDatePickerSheet extends StatefulWidget {
     required this.initialDate,
     required this.firstDate,
     required this.lastDate,
+    required this.availableHeight,
   });
   final DateTime initialDate;
   final DateTime firstDate;
   final DateTime lastDate;
+  final double availableHeight;
 
   @override
   State<_SamsungDatePickerSheet> createState() => _SamsungDatePickerSheetState();
@@ -243,7 +224,8 @@ class _SamsungDatePickerSheetState extends State<_SamsungDatePickerSheet> {
     final offset = DateTime(_month.year, _month.month, 1).weekday % 7;
     final count = _days(_month.year, _month.month);
     final previousDays = _days(_month.year, _month.month - 1);
-    final cells = ((offset + count + 6) ~/ 7) * 7;
+    final weekCount = (offset + count + 6) ~/ 7;
+    final cells = weekCount * 7;
     return Column(
       children: [
         Row(
@@ -283,25 +265,31 @@ class _SamsungDatePickerSheetState extends State<_SamsungDatePickerSheet> {
           ],
         ),
         const SizedBox(height: 8),
-        GridView.builder(
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          padding: EdgeInsets.zero,
-          itemCount: cells,
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 7,
-            mainAxisExtent: 42,
+        Expanded(
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final rowExtent = constraints.maxHeight / weekCount;
+              return GridView.builder(
+                physics: const NeverScrollableScrollPhysics(),
+                padding: EdgeInsets.zero,
+                itemCount: cells,
+                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 7,
+                  mainAxisExtent: rowExtent,
+                ),
+                itemBuilder: (_, index) {
+                  final day = index - offset + 1;
+                  if (day < 1) {
+                    return _dayCell(previousDays + day, currentMonth: false);
+                  }
+                  if (day > count) {
+                    return _dayCell(day - count, currentMonth: false);
+                  }
+                  return _dayCell(day, currentMonth: true);
+                },
+              );
+            },
           ),
-          itemBuilder: (_, index) {
-            final day = index - offset + 1;
-            if (day < 1) {
-              return _dayCell(previousDays + day, currentMonth: false);
-            }
-            if (day > count) {
-              return _dayCell(day - count, currentMonth: false);
-            }
-            return _dayCell(day, currentMonth: true);
-          },
         ),
       ],
     );
@@ -386,45 +374,53 @@ class _SamsungDatePickerSheetState extends State<_SamsungDatePickerSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final height = MediaQuery.sizeOf(context).height;
-    final safeBottom = MediaQuery.viewPaddingOf(context).bottom;
-    final sheetHeight = (height * 0.70).clamp(380.0, 430.0).toDouble();
-    return Directionality(
-      textDirection: TextDirection.rtl,
-      child: Container(
-        height: sheetHeight,
-        margin: EdgeInsets.only(bottom: safeBottom),
-        padding: const EdgeInsets.fromLTRB(12, 12, 12, 8),
-        decoration: BoxDecoration(
-          color: _surface,
-          borderRadius: const BorderRadius.vertical(
-            top: Radius.circular(32), bottom: Radius.circular(32),
-          ),
-        ),
-        child: Column(
-          children: [
-            Expanded(child: _wheelMode ? _wheels() : _calendar()),
-            const SizedBox(height: 8),
-            Row(
-              children: [
-                Expanded(child: TextButton(
-                  onPressed: () => Navigator.pop(context),
-                  child: Text('إلغاء', style: TextStyle(
-                    color: _ink, fontSize: 17, fontWeight: FontWeight.w700,
-                  )),
-                )),
-                Container(width: 1, height: 26,
-                    color: _dark ? Colors.white24 : Colors.black12),
-                Expanded(child: TextButton(
-                  onPressed: () => Navigator.pop(context, _date),
-                  child: Text('تم', style: TextStyle(
-                    color: _ink, fontSize: 17, fontWeight: FontWeight.w700,
-                  )),
-                )),
-              ],
+    // Size against the safe-area constraints. The footer has its own fixed
+    // slot; only the calendar/wheels consume the remaining flexible height.
+    final sheetHeight = (widget.availableHeight * 0.72)
+        .clamp(320.0, 460.0)
+        .clamp(0.0, widget.availableHeight)
+        .toDouble();
+    return Align(
+      alignment: Alignment.bottomCenter,
+      child: Directionality(
+        textDirection: TextDirection.rtl,
+        child: Container(
+          height: sheetHeight,
+          padding: const EdgeInsets.fromLTRB(12, 12, 12, 8),
+          decoration: BoxDecoration(
+            color: _surface,
+            borderRadius: const BorderRadius.vertical(
+              top: Radius.circular(32), bottom: Radius.circular(32),
             ),
-            const SizedBox(height: 4),
-          ],
+          ),
+          child: Column(
+            children: [
+              Expanded(child: _wheelMode ? _wheels() : _calendar()),
+              const SizedBox(height: 8),
+              SizedBox(
+                height: 48,
+                child: Row(
+                  children: [
+                    Expanded(child: TextButton(
+                      onPressed: () => Navigator.pop(context),
+                      child: Text('إلغاء', style: TextStyle(
+                        color: _ink, fontSize: 17, fontWeight: FontWeight.w700,
+                      )),
+                    )),
+                    Container(width: 1, height: 26,
+                        color: _dark ? Colors.white24 : Colors.black12),
+                    Expanded(child: TextButton(
+                      onPressed: () => Navigator.pop(context, _date),
+                      child: Text('تم', style: TextStyle(
+                        color: _ink, fontSize: 17, fontWeight: FontWeight.w700,
+                      )),
+                    )),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 4),
+            ],
+          ),
         ),
       ),
     );
