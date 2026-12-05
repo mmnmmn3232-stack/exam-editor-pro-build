@@ -1,6 +1,7 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import '../../models/exam_document.dart';
+import '../../widgets/samsung_style_date_picker.dart';
 
 // Shared fixed geometry for all confirmation dialogs in the initial release.
 // The reference dialog occupies about 73% of screen width and keeps a compact
@@ -81,6 +82,7 @@ class _ExamSheetSettingsPageState extends State<ExamSheetSettingsPage> {
   late bool showWatermark;
   late double opacity;
   late double scale;
+  DateTime? _selectedExamDate;
 
   @override
   void initState() {
@@ -104,6 +106,7 @@ class _ExamSheetSettingsPageState extends State<ExamSheetSettingsPage> {
     showWatermark = s.showWatermark;
     opacity = s.watermarkOpacity;
     scale = s.watermarkScale;
+    _selectedExamDate = _parseStoredDate(s.dateLabel);
   }
 
   @override
@@ -177,8 +180,7 @@ class _ExamSheetSettingsPageState extends State<ExamSheetSettingsPage> {
                   return ListTile(
                     dense: true,
                     title: Text(option, textAlign: TextAlign.right),
-                    trailing: selected
-                        ? const Icon(Icons.check_circle, color: Color(0xFF51418B))
+                    trailing: selected                        ? const Icon(Icons.check_circle, color: Color(0xFF51418B))
                         : const Icon(Icons.chevron_left_rounded),
                     onTap: () => Navigator.pop(sheetContext, option),
                   );
@@ -191,36 +193,71 @@ class _ExamSheetSettingsPageState extends State<ExamSheetSettingsPage> {
     ),
   );
 
+  DateTime? _parseStoredDate(String raw) {
+    const western = '0123456789';
+    const eastern = '٠١٢٣٤٥٦٧٨٩';
+    final normalized = raw.split('').map((character) {
+      final index = eastern.indexOf(character);
+      return index < 0 ? character : western[index];
+    }).join();
+    final match = RegExp(r'(\d{1,2})/(\d{1,2})/(\d{4})').firstMatch(normalized);
+    if (match == null) return null;
+    return DateTime.tryParse(
+      '${match.group(3)}-${match.group(2)!.padLeft(2, '0')}-${match.group(1)!.padLeft(2, '0')}',
+    );
+  }
+
   Future<void> _chooseExamDate() async {
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
     const lastAllowedYear = 2030;
-    DateTime initialDate = today;
-    final raw = fields['date']!.text;
-    final match = RegExp(r'(\d{1,2})/(\d{1,2})/(\d{4})').firstMatch(raw);
-    if (match != null) {
-      final parsed = DateTime.tryParse(
-        '${match.group(3)}-${match.group(2)!.padLeft(2, '0')}-${match.group(1)!.padLeft(2, '0')}',
-      );
-      if (parsed != null && !parsed.isBefore(today) &&
-          !parsed.isAfter(DateTime(lastAllowedYear, 12, 31))) {
-        initialDate = parsed;
-      }
-    }
-    final picked = await showDatePicker(
+    final stored = _selectedExamDate;
+    final initialDate = stored == null || stored.isBefore(today) ? today : stored;
+    final picked = await showSamsungStyleDatePicker(
       context: context,
       initialDate: initialDate,
       firstDate: today,
       lastDate: DateTime(lastAllowedYear, 12, 31),
-      helpText: 'اختر تاريخ الامتحان',
-      cancelText: 'إلغاء',
-      confirmText: 'اعتماد',
     );
     if (picked == null || !mounted) return;
-    final day = picked.day.toString().padLeft(2, '0');
-    final month = picked.month.toString().padLeft(2, '0');
-    fields['date']!.text = 'التاريخ: $day/$month/${picked.year}';
-    setState(() {});
+    setState(() {
+      _selectedExamDate = picked;
+      final day = arabicIndicDigits(picked.day.toString().padLeft(2, '0'));
+      final month = arabicIndicDigits(picked.month.toString().padLeft(2, '0'));
+      final year = arabicIndicDigits(picked.year.toString());
+      fields['date']!.text = 'التاريخ: $day/$month/$year';
+    });
+  }
+
+  Widget _datePickerTile() {
+    final date = _selectedExamDate;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Material(
+        color: Theme.of(context).colorScheme.surface,
+        borderRadius: BorderRadius.circular(12),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(12),
+          onTap: _chooseExamDate,
+          child: InputDecorator(
+            decoration: const InputDecoration(
+              labelText: 'تاريخ الامتحان',
+              border: OutlineInputBorder(),
+              suffixIcon: Icon(Icons.calendar_month_outlined),
+            ),
+            child: Text(
+              date == null ? 'لم يُحدد بعد' : formatArabicExamDate(date),
+              textAlign: TextAlign.right,
+              style: TextStyle(
+                color: date == null
+                    ? Theme.of(context).colorScheme.onSurfaceVariant
+                    : Theme.of(context).colorScheme.onSurface,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   Future<void> _chooseExamTime() async {
@@ -297,8 +334,7 @@ class _ExamSheetSettingsPageState extends State<ExamSheetSettingsPage> {
         const Text('بيانات الترويسة', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
         const SizedBox(height: 12),
         field('header', 'أسطر الترويسة (كل سطر منفصل)', lines: 5),
-        field('date', 'تاريخ الامتحان'),
-        _pickerButton(label: 'اختيار التاريخ من تقويم الهاتف', icon: Icons.calendar_month_outlined, onPressed: _chooseExamDate),
+        _datePickerTile(),
         const Divider(height: 28),
         const Text('تعليمات الامتحان', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
         const SizedBox(height: 12),
@@ -357,8 +393,7 @@ class _ExamQuestionsPageState extends State<ExamQuestionsPage> {
   late List<ExamElement> _questions;
 
   @override
-  void initState() {
-    super.initState();
+  void initState() {    super.initState();
     _questions = List<ExamElement>.of(widget.questions);
   }
 
