@@ -12,26 +12,8 @@ const _weekdaysAr = <String>[
   'الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت',
 ];
 
-String arabicIndicDigits(String value) {
-  const western = '0123456789';
-  const eastern = '٠١٢٣٤٥٦٧٨٩';
-  return value.split('').map((c) {
-    final i = western.indexOf(c);
-    return i < 0 ? c : eastern[i];
-  }).join();
-}
-
-String formatArabicExamDate(
-  DateTime date, {
-  bool useWesternDigits = false,
-}) {
-  String formatDigits(String value) =>
-      useWesternDigits ? value : arabicIndicDigits(value);
-  final year = formatDigits(date.year.toString());
-  final month = formatDigits(date.month.toString());
-  final day = formatDigits(date.day.toString());
-  return '$year/$month/$day م';
-}
+String formatArabicExamDate(DateTime date) =>
+    '${date.year}/${date.month}/${date.day} م';
 
 Future<DateTime?> showSamsungStyleDatePicker({
   required BuildContext context,
@@ -217,7 +199,7 @@ class _SamsungDatePickerSheetState extends State<_SamsungDatePickerSheet> {
             height: 42,
             child: Center(
               child: Text(
-                arabicIndicDigits(day.toString()),
+                day.toString(),
                 style: TextStyle(
                   color: selected ? Colors.white : enabled ? _ink : _muted,
                   fontSize: 16,
@@ -251,7 +233,7 @@ class _SamsungDatePickerSheetState extends State<_SamsungDatePickerSheet> {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text('${_monthsAr[_month.month - 1]} ${arabicIndicDigits(_month.year.toString())}',
+                  Text('${_monthsAr[_month.month - 1]} ${_month.year.toString()}',
                       style: TextStyle(color: _ink, fontSize: 17, fontWeight: FontWeight.w600)),
                   Icon(Icons.arrow_drop_down, color: _ink, size: 24),
                 ],
@@ -275,26 +257,25 @@ class _SamsungDatePickerSheetState extends State<_SamsungDatePickerSheet> {
           ],
         ),
         const SizedBox(height: 8),
-        Expanded(
-          child: GridView.builder(
-            physics: const NeverScrollableScrollPhysics(),
-            padding: EdgeInsets.zero,
-            itemCount: cells,
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 7,
-              childAspectRatio: 1.18,
-            ),
-            itemBuilder: (_, index) {
-              final day = index - offset + 1;
-              if (day < 1) {
-                return _dayCell(previousDays + day, currentMonth: false);
-              }
-              if (day > count) {
-                return _dayCell(day - count, currentMonth: false);
-              }
-              return _dayCell(day, currentMonth: true);
-            },
+        GridView.builder(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          padding: EdgeInsets.zero,
+          itemCount: cells,
+          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: 7,
+            mainAxisExtent: 42,
           ),
+          itemBuilder: (_, index) {
+            final day = index - offset + 1;
+            if (day < 1) {
+              return _dayCell(previousDays + day, currentMonth: false);
+            }
+            if (day > count) {
+              return _dayCell(day - count, currentMonth: false);
+            }
+            return _dayCell(day, currentMonth: true);
+          },
         ),
       ],
     );
@@ -345,7 +326,7 @@ class _SamsungDatePickerSheetState extends State<_SamsungDatePickerSheet> {
       Row(
         children: [
           const Spacer(),
-          Text('${_monthsAr[_date.month - 1]} ${arabicIndicDigits(_date.year.toString())}',
+          Text('${_monthsAr[_date.month - 1]} ${_date.year.toString()}',
               style: TextStyle(color: _ink, fontSize: 17, fontWeight: FontWeight.w600)),
           IconButton(
             tooltip: 'العودة إلى التقويم',
@@ -362,13 +343,13 @@ class _SamsungDatePickerSheetState extends State<_SamsungDatePickerSheet> {
           textDirection: TextDirection.rtl,
           children: [
             _wheel(controller: _dayWheel, count: _days(_date.year, _date.month),
-                selected: _date.day - 1, label: (i) => arabicIndicDigits('${i + 1}'),
+                selected: _date.day - 1, label: (i) => '${i + 1}',
                 onChanged: _selectWheelDay),
             _wheel(controller: _monthWheel, count: 12, selected: _date.month - 1,
                 label: (i) => _monthsAr[i], onChanged: _selectWheelMonth),
             _wheel(controller: _yearWheel, count: _lastYear - _firstYear + 1,
                 selected: _date.year - _firstYear,
-                label: (i) => arabicIndicDigits('${_firstYear + i}'),
+                label: (i) => '${_firstYear + i}',
                 onChanged: _selectWheelYear),
           ],
         ),
@@ -380,10 +361,13 @@ class _SamsungDatePickerSheetState extends State<_SamsungDatePickerSheet> {
   @override
   Widget build(BuildContext context) {
     final height = MediaQuery.sizeOf(context).height;
+    final safeBottom = MediaQuery.viewPaddingOf(context).bottom;
+    final sheetHeight = (height * 0.76).clamp(380.0, 470.0);
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Container(
-        height: height * 0.78,
+        height: sheetHeight,
+        margin: EdgeInsets.only(bottom: safeBottom),
         padding: const EdgeInsets.fromLTRB(12, 12, 12, 8),
         decoration: BoxDecoration(
           color: _surface,
