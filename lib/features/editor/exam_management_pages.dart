@@ -690,8 +690,11 @@ class ExamQuestionsPage extends StatefulWidget {
   const ExamQuestionsPage({
     super.key, required this.questions, required this.onEdit,
     required this.onDelete, required this.onReorder, required this.onAdd,
+    this.documentType = 'exam',
   });
   final List<ExamElement> questions;
+  /// Canonical document kind from ExamDocument ('exam' or 'test').
+  final String documentType;
   final ValueChanged<ExamElement> onEdit;
   final Future<bool> Function(ExamElement) onDelete;
   final Future<bool> Function(List<ExamElement>) onReorder;
@@ -763,7 +766,13 @@ class _ExamQuestionsPageState extends State<ExamQuestionsPage> {
   Widget build(BuildContext context) => Directionality(
     textDirection: TextDirection.rtl,
     child: Scaffold(
-      appBar: AppBar(title: const Text('إدارة أسئلة الامتحان')),
+      appBar: AppBar(
+        title: Text(
+          widget.documentType == 'test'
+              ? 'إدارة أسئلة الاختبار'
+              : 'إدارة أسئلة الامتحان',
+        ),
+      ),
       floatingActionButtonLocation: FloatingActionButtonLocation.startFloat,
       floatingActionButton: FloatingActionButton(
         tooltip: 'إضافة سؤال',
@@ -776,6 +785,20 @@ class _ExamQuestionsPageState extends State<ExamQuestionsPage> {
             padding: const EdgeInsets.all(16),
             itemCount: _questions.length,
             onReorderItem: _reorder,
+            // ReorderableListView paints the dragged proxy in an Overlay.
+            // Re-establish RTL at the proxy root while it is detached from
+            // this page's inherited Directionality.
+            proxyDecorator: (child, index, animation) => AnimatedBuilder(
+              animation: animation,
+              child: child,
+              builder: (context, child) => Material(
+                elevation: 6 * animation.value,
+                child: Directionality(
+                  textDirection: TextDirection.rtl,
+                  child: child!,
+                ),
+              ),
+            ),
             buildDefaultDragHandles: false,
             itemBuilder: (context, index) {
               final question = _questions[index];
