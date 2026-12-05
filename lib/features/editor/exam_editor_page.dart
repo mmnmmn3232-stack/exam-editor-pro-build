@@ -1745,7 +1745,9 @@ class _QuestionEditorPageState extends State<_QuestionEditorPage> {
     final selection = value.selection;
     final start = selection.isValid ? selection.start : value.text.length;
     final end = selection.isValid ? selection.end : value.text.length;
-    final prefix = template.startsWith('أ') || template.startsWith('ب') ||
+    final isShortSymbol = template.runes.length <= 2;
+    final prefix = isShortSymbol ||
+        template.startsWith('أ') || template.startsWith('ب') ||
         template.startsWith('ج') || template.startsWith('د') ||
         template.startsWith('١') || template.startsWith('٢') ||
         template.startsWith('٣') || template.startsWith('٤')
@@ -1863,11 +1865,6 @@ class _QuestionEditorPageState extends State<_QuestionEditorPage> {
               tooltip: 'قوالب ونماذج الأسئلة',
               onPressed: _insertQuestionTemplate,
               icon: const Icon(Icons.playlist_add),
-            ),
-            IconButton(
-              tooltip: 'الرموز الرياضية',
-              onPressed: _insertMathSymbol,
-              icon: const Icon(Icons.functions),
             ),
             const VerticalDivider(width: 12),
             IconButton(tooltip: 'محاذاة لليمين', color: _alignment == 'right' ? Colors.indigo : Colors.blueGrey,
