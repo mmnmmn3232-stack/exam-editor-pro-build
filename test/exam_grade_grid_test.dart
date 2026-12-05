@@ -2,6 +2,34 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:professional_exam_editor/widgets/exam_grade_grid.dart';
 
 void main() {
+  group('legacy question-grade resolution', () {
+    test('accepts a complete positional list only when identity grades are absent', () {
+      expect(ExamGradeGridLayout.canResolveLegacyQuestionGrades(
+        logicalQuestionCount: 3,
+        legacyGrades: [2, null, 5],
+        identityGradeLabels: ['', '', ''],
+      ), isTrue);
+    });
+
+    test('rejects mismatched counts and mixed identity-bound grades', () {
+      expect(ExamGradeGridLayout.canResolveLegacyQuestionGrades(
+        logicalQuestionCount: 3,
+        legacyGrades: [2, 5],
+        identityGradeLabels: ['', '', ''],
+      ), isFalse);
+      expect(ExamGradeGridLayout.canResolveLegacyQuestionGrades(
+        logicalQuestionCount: 3,
+        legacyGrades: [2, 3, 5],
+        identityGradeLabels: ['', '3', ''],
+      ), isFalse);
+      expect(ExamGradeGridLayout.canResolveLegacyQuestionGrades(
+        logicalQuestionCount: 0,
+        legacyGrades: [],
+        identityGradeLabels: [],
+      ), isFalse);
+    });
+  });
+
   test('physical grade capacity never exceeds six questions per page', () {
     expect(ExamGradeGridLayout.effectiveGradeCount(9, 1), 6);
     expect(ExamGradeGridLayout.effectiveGradeCount(13, 2), 12);
