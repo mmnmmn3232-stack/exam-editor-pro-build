@@ -1856,7 +1856,9 @@ class _QuestionEditorPageState extends State<_QuestionEditorPage> {
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
           decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12),
             border: Border.all(color: const Color(0xFFE1E6EF))),
-          child: Row(children: [
+          child: Directionality(
+            textDirection: TextDirection.rtl,
+            child: Row(children: [
             IconButton(tooltip: 'عريض', color: _isBold ? Colors.indigo : Colors.blueGrey,
               onPressed: () => setState(() => _isBold = !_isBold), icon: const Icon(Icons.format_bold)),
             IconButton(tooltip: 'مائل', color: _isItalic ? Colors.indigo : Colors.blueGrey,
@@ -1873,7 +1875,8 @@ class _QuestionEditorPageState extends State<_QuestionEditorPage> {
               onPressed: () => setState(() => _alignment = 'center'), icon: const Icon(Icons.format_align_center)),
             IconButton(tooltip: 'محاذاة لليسار', color: _alignment == 'left' ? Colors.indigo : Colors.blueGrey,
               onPressed: () => setState(() => _alignment = 'left'), icon: const Icon(Icons.format_align_left)),
-          ]),
+            ]),
+          ),
         ),
         Expanded(child: Container(
           margin: const EdgeInsets.fromLTRB(14, 4, 14, 14), padding: const EdgeInsets.all(18),
