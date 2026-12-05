@@ -27,7 +27,7 @@ void main() {
         legacyGrades: [],
         identityGradeLabels: [],
       ), isFalse);
-    })
+    });
 
     test('renders a safely resolved legacy list in visible question order', () {
       final grades = <int?>[2, null, 5];
@@ -40,7 +40,7 @@ void main() {
       );
       expect(values.sublist(10, 13), ['درجتان', '', '5 درجات']);
       expect(values[17], '7 درجات');
-    });;
+    });
   });
 
   test('physical grade capacity never exceeds six questions per page', () {
