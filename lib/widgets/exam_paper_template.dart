@@ -35,12 +35,8 @@ class ExamPaperTemplate extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final lowerStripQuestionLabel = isEnglish && settings.lowerStripQuestionLabel == 'السؤال'
-        ? ''
-        : settings.lowerStripQuestionLabel;
-    final lowerStripGradeLabel = isEnglish && settings.lowerStripGradeLabel == 'الدرجة'
-        ? ''
-        : settings.lowerStripGradeLabel;
+    final lowerStripQuestionLabel = settings.lowerStripQuestionLabel;
+    final lowerStripGradeLabel = settings.lowerStripGradeLabel;
     return LayoutBuilder(
     builder: (context, constraints) => Stack(
       fit: StackFit.expand,
@@ -356,12 +352,8 @@ class _TemplateTextLayer extends CustomPainter {
   }
 
   List<_TemplateTextSlot> _buildSlots() {
-    final lowerStripQuestionLabel = isEnglish && settings.lowerStripQuestionLabel == 'السؤال'
-        ? ''
-        : settings.lowerStripQuestionLabel;
-    final lowerStripGradeLabel = isEnglish && settings.lowerStripGradeLabel == 'الدرجة'
-        ? ''
-        : settings.lowerStripGradeLabel;
+    final lowerStripQuestionLabel = settings.lowerStripQuestionLabel;
+    final lowerStripGradeLabel = settings.lowerStripGradeLabel;
     final subjectValue = paperSubjectForGrade(subject.trim(), grade);
     final subjectLabel = settings.subjectLabel.trim();
     final bareSubjectLabel = subjectLabel
@@ -472,9 +464,6 @@ class _TemplateTextLayer extends CustomPainter {
         top: 99,
         rawText: settings.effectiveDateLabel,
         defaultLabel: 'التاريخ:',
-        // Keep the complete numeric date in its canonical year/month/day
-        // order; an RTL paragraph otherwise reorders the slash-separated runs.
-        valueDirection: TextDirection.ltr,
       ),
       ..._headerFieldSlots(
         top: 116,
