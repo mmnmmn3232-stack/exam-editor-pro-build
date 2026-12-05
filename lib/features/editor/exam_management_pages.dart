@@ -33,9 +33,22 @@ Widget buildExamConfirmationDialog({
             children: [
               Align(
                 alignment: Alignment.centerRight,
-                child: Text(title, textAlign: TextAlign.right),
+                child: Text(
+                  title,
+                  textAlign: TextAlign.right,
+                  style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
               ),
-              const SizedBox(height: 18),
+              const SizedBox(height: 12),
+              Divider(
+                height: 1,
+                thickness: 1.6,
+                color: Theme.of(context).colorScheme.outline,
+              ),
+              const SizedBox(height: 12),
               Align(
                 alignment: Alignment.centerRight,
                 child: Text(message, textAlign: TextAlign.right),
