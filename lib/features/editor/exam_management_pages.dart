@@ -116,17 +116,90 @@ class _ExamSheetSettingsPageState extends State<ExamSheetSettingsPage> {
     super.dispose();
   }
 
+  InputDecoration _modernInputDecoration({
+    String? label,
+    Widget? suffixIcon,
+  }) {
+    final colors = Theme.of(context).colorScheme;
+    return InputDecoration(
+      labelText: label,
+      suffixIcon: suffixIcon,
+      filled: true,
+      fillColor: colors.surface,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(15),
+        borderSide: BorderSide(color: colors.outlineVariant),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(15),
+        borderSide: BorderSide(color: colors.outlineVariant),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(15),
+        borderSide: BorderSide(color: colors.primary, width: 1.5),
+      ),
+    );
+  }
+
   Widget field(String key, String label, {int lines = 1}) => Padding(
-    padding: const EdgeInsets.only(bottom: 12),
+    padding: const EdgeInsets.only(bottom: 4),
     child: TextField(
       controller: fields[key],
       minLines: lines,
       maxLines: lines == 1 ? 1 : lines,
       textDirection: widget.isEnglish ? TextDirection.ltr : TextDirection.rtl,
       textAlign: widget.isEnglish ? TextAlign.left : TextAlign.right,
-      decoration: InputDecoration(labelText: label, border: const OutlineInputBorder()),
+      decoration: _modernInputDecoration(label: label),
     ),
   );
+
+  Widget _sectionCard({
+    required IconData icon,
+    required String title,
+    required Widget child,
+  }) {
+    final colors = Theme.of(context).colorScheme;
+    return Container(
+      margin: const EdgeInsets.only(bottom: 14),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: colors.surface,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: colors.outlineVariant.withValues(alpha: 0.7)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            textDirection: TextDirection.rtl,
+            children: [
+              Container(
+                width: 38,
+                height: 38,
+                decoration: BoxDecoration(
+                  color: colors.secondaryContainer,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(icon, color: colors.onSecondaryContainer, size: 20),
+              ),
+              const SizedBox(width: 11),
+              Expanded(
+                child: Text(
+                  title,
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          child,
+        ],
+      ),
+    );
+  }
 
 
   Future<String?> _chooseFromOptions({
@@ -288,16 +361,14 @@ class _ExamSheetSettingsPageState extends State<ExamSheetSettingsPage> {
     required VoidCallback onTap,
   }) => Material(
     color: Theme.of(context).colorScheme.surface,
-    borderRadius: BorderRadius.circular(12),
+    borderRadius: BorderRadius.circular(15),
     child: InkWell(
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(15),
       onTap: onTap,
       child: InputDecorator(
-        decoration: InputDecoration(
-          labelText: label,
-          border: const OutlineInputBorder(),
-          suffixIcon: Icon(icon),
-          contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 14),
+        decoration: _modernInputDecoration(
+          label: label,
+          suffixIcon: Icon(icon, size: 20),
         ),
         child: Text(
           value,
@@ -307,6 +378,7 @@ class _ExamSheetSettingsPageState extends State<ExamSheetSettingsPage> {
           style: TextStyle(
             color: Theme.of(context).colorScheme.onSurface,
             fontSize: 13,
+            fontWeight: FontWeight.w600,
           ),
         ),
       ),
@@ -315,55 +387,46 @@ class _ExamSheetSettingsPageState extends State<ExamSheetSettingsPage> {
 
   Widget _dateAndTimeRow() {
     final date = _selectedExamDate;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: Row(
-        textDirection: TextDirection.rtl,
-        children: [
-          Expanded(
-            child: _selectionTile(
-              label: 'تاريخ الامتحان',
-              value: date == null ? 'لم يُحدد بعد' : formatArabicExamDate(date),
-              icon: Icons.calendar_month_outlined,
-              onTap: _chooseExamDate,
-            ),
+    return Row(
+      textDirection: TextDirection.rtl,
+      children: [
+        Expanded(
+          child: _selectionTile(
+            label: 'تاريخ الامتحان',
+            value: date == null ? 'لم يُحدد بعد' : formatArabicExamDate(date),
+            icon: Icons.calendar_month_outlined,
+            onTap: _chooseExamDate,
           ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: _selectionTile(
-              label: 'زمن الاختبار',
-              value: _selectedExamTime.isEmpty ? 'لم يُحدد بعد' : _selectedExamTime,
-              icon: Icons.schedule_rounded,
-              onTap: _chooseExamTime,
-            ),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: _selectionTile(
+            label: 'زمن الاختبار',
+            value: _selectedExamTime.isEmpty ? 'لم يُحدد بعد' : _selectedExamTime,
+            icon: Icons.schedule_rounded,
+            onTap: _chooseExamTime,
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 
   Widget _questionAndGradeRow() {
-    Widget editableValue(String key) => Expanded(
-      child: Padding(
-        padding: const EdgeInsets.only(bottom: 12),
-        child: TextField(
-          controller: fields[key],
-          textDirection: TextDirection.rtl,
-          textAlign: TextAlign.center,
-          decoration: const InputDecoration(
-            border: OutlineInputBorder(),
-            contentPadding: EdgeInsets.symmetric(horizontal: 10, vertical: 14),
-          ),
-        ),
+    Widget editableValue(String key, String label) => Expanded(
+      child: TextField(
+        controller: fields[key],
+        textDirection: TextDirection.rtl,
+        textAlign: TextAlign.center,
+        decoration: _modernInputDecoration(label: label),
       ),
     );
 
     return Row(
       textDirection: TextDirection.rtl,
       children: [
-        editableValue('lowerStripQuestion'),
-        const SizedBox(width: 8),
-        editableValue('lowerStripGrade'),
+        editableValue('lowerStripQuestion', 'عنوان السؤال'),
+        const SizedBox(width: 10),
+        editableValue('lowerStripGrade', 'عنوان الدرجة'),
       ],
     );
   }
@@ -371,85 +434,116 @@ class _ExamSheetSettingsPageState extends State<ExamSheetSettingsPage> {
   Widget _logoAndWatermarkSection() {
     const minimumScale = 120 / 595;
     const maximumScale = 507.58 / 595;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        const Text('الشعار والعلامة المائية',
-            style: TextStyle(fontWeight: FontWeight.w700)),
-        SwitchListTile(
-          contentPadding: EdgeInsets.zero,
-          title: const Text('استخدام الشعار الافتراضي'),
-          value: showDefaultLogo,
-          onChanged: (value) => setState(() => showDefaultLogo = value),
-        ),
-        OutlinedButton.icon(
-          onPressed: showDefaultLogo ? null : widget.onPickLogo,
-          icon: const Icon(Icons.image_outlined),
-          label: const Text('اختيار شعار من المعرض'),
-        ),
-        const SizedBox(height: 8),
-        SwitchListTile(
-          contentPadding: EdgeInsets.zero,
-          title: const Text('إظهار العلامة المائية'),
-          value: showWatermark,
-          onChanged: (value) => setState(() => showWatermark = value),
-        ),
-        Text('شفافية العلامة المائية: ${(opacity * 100).round()}%'),
-        Slider(
-          value: opacity.clamp(0.01, 0.30).toDouble(),
-          min: 0.01,
-          max: 0.30,
-          divisions: 29,
-          onChanged: showWatermark
-              ? (value) => setState(() => opacity = value)
-              : null,
-        ),
-        Text('حجم العلامة المائية: ${(scale * 100).round()}%'),
-        Slider(
-          value: scale.clamp(minimumScale, maximumScale).toDouble(),
-          min: minimumScale,
-          max: maximumScale,
-          divisions: 26,
-          onChanged: showWatermark
-              ? (value) => setState(() => scale = value)
-              : null,
-        ),
-        const SizedBox(height: 12),
-      ],
-    );
-  }
-
-  Widget _footerNamesRow() {
-    Widget namedField(String key, String label) => Expanded(
+    final colors = Theme.of(context).colorScheme;
+    return _sectionCard(
+      icon: Icons.branding_watermark_outlined,
+      title: 'الشعار والعلامة المائية',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(label, textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.w600)),
+          SwitchListTile.adaptive(
+            contentPadding: EdgeInsets.zero,
+            title: const Text('استخدام الشعار الافتراضي'),
+            value: showDefaultLogo,
+            onChanged: (value) => setState(() => showDefaultLogo = value),
+          ),
+          const SizedBox(height: 4),
+          OutlinedButton.icon(
+            onPressed: showDefaultLogo ? null : widget.onPickLogo,
+            icon: const Icon(Icons.add_photo_alternate_outlined),
+            label: const Text('اختيار شعار من المعرض'),
+            style: OutlinedButton.styleFrom(
+              minimumSize: const Size.fromHeight(48),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+              ),
+            ),
+          ),
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 12),
+            child: Divider(height: 1),
+          ),
+          SwitchListTile.adaptive(
+            contentPadding: EdgeInsets.zero,
+            title: const Text('إظهار العلامة المائية'),
+            value: showWatermark,
+            onChanged: (value) => setState(() => showWatermark = value),
+          ),
           const SizedBox(height: 8),
-          TextField(
-            controller: fields[key],
-            textDirection: TextDirection.rtl,
-            textAlign: TextAlign.center,
-            decoration: const InputDecoration(
-              border: OutlineInputBorder(),
-              contentPadding: EdgeInsets.symmetric(horizontal: 10, vertical: 14),
+          Opacity(
+            opacity: showWatermark ? 1 : 0.48,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    const Expanded(child: Text('الشفافية')),
+                    Text(
+                      '${(opacity * 100).round()}%',
+                      style: TextStyle(
+                        color: colors.primary,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ],
+                ),
+                Slider(
+                  value: opacity.clamp(0.01, 0.30).toDouble(),
+                  min: 0.01,
+                  max: 0.30,
+                  divisions: 29,
+                  onChanged: showWatermark
+                      ? (value) => setState(() => opacity = value)
+                      : null,
+                ),
+                const SizedBox(height: 4),
+                Row(
+                  children: [
+                    const Expanded(child: Text('حجم العلامة المائية')),
+                    Text(
+                      '${(scale * 100).round()}%',
+                      style: TextStyle(
+                        color: colors.primary,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ],
+                ),
+                Slider(
+                  value: scale.clamp(minimumScale, maximumScale).toDouble(),
+                  min: minimumScale,
+                  max: maximumScale,
+                  divisions: 26,
+                  onChanged: showWatermark
+                      ? (value) => setState(() => scale = value)
+                      : null,
+                ),
+              ],
             ),
           ),
         ],
       ),
     );
+  }
 
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: Row(
+  Widget _footerNamesRow() {
+    Widget namedField(String key, String label) => Expanded(
+      child: TextField(
+        controller: fields[key],
         textDirection: TextDirection.rtl,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          namedField('teacher', 'معلم المادة'),
-          const SizedBox(width: 8),
-          namedField('manager', 'مدير المدرسة'),
-        ],
+        textAlign: TextAlign.center,
+        decoration: _modernInputDecoration(label: label),
       ),
+    );
+
+    return Row(
+      textDirection: TextDirection.rtl,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        namedField('teacher', 'معلم المادة'),
+        const SizedBox(width: 10),
+        namedField('manager', 'مدير المدرسة'),
+      ],
     );
   }
 
@@ -509,36 +603,88 @@ class _ExamSheetSettingsPageState extends State<ExamSheetSettingsPage> {
   }
 
   @override
-  Widget build(BuildContext context) => Directionality(
-    textDirection: TextDirection.rtl,
-    child: Scaffold(
-      appBar: AppBar(title: const Text('تنسيق ورقة الامتحان'), actions: [
-        IconButton(onPressed: save, tooltip: 'حفظ', icon: const Icon(Icons.check)),
-      ]),
-      body: ListView(padding: const EdgeInsets.all(16), children: [
-        const Text('بيانات الترويسة', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-        const SizedBox(height: 12),
-        field('header', 'أسطر الترويسة (كل سطر منفصل)', lines: 5),
-        _dateAndTimeRow(),
-        const SizedBox(height: 4),
-        const Text('السؤال والدرجة', style: TextStyle(fontWeight: FontWeight.w700)),
-        const SizedBox(height: 8),
-        _questionAndGradeRow(),
-        _logoAndWatermarkSection(),
-        const Divider(height: 28),
-        const Text('الدرجات والتذييل', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-        const SizedBox(height: 12),
-        const Text(
-          'تُعرض درجات الأسئلة في الشبكة تلقائيًا من كبسولات الدرجات بجانب الأسئلة.',
-          style: TextStyle(color: Colors.black54),
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Scaffold(
+        appBar: AppBar(
+          title: const Text('تنسيق ورقة الامتحان'),
+          centerTitle: true,
+          actions: [
+            IconButton(
+              onPressed: save,
+              tooltip: 'حفظ',
+              icon: const Icon(Icons.check_rounded),
+            ),
+          ],
         ),
-        const Divider(height: 24),
-        _footerNamesRow(),
-        const SizedBox(height: 20),
-        FilledButton.icon(onPressed: save, icon: const Icon(Icons.save_outlined), label: const Text('حفظ التعديلات')),
-      ]),
-    ),
-  );
+        body: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 10, 16, 28),
+          children: [
+            Padding(
+              padding: const EdgeInsets.only(right: 4, bottom: 18),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    'تنسيق ورقة الامتحان',
+                    style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  const SizedBox(height: 5),
+                  Text(
+                    'خصّص مظهر ورقتك وإعداداتها',
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: colors.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            _sectionCard(
+              icon: Icons.article_outlined,
+              title: 'بيانات الترويسة',
+              child: field('header', 'نصوص الترويسة', lines: 5),
+            ),
+            _sectionCard(
+              icon: Icons.calendar_month_outlined,
+              title: 'موعد الاختبار',
+              child: _dateAndTimeRow(),
+            ),
+            _sectionCard(
+              icon: Icons.view_agenda_outlined,
+              title: 'السؤال والدرجة',
+              child: _questionAndGradeRow(),
+            ),
+            _logoAndWatermarkSection(),
+            _sectionCard(
+              icon: Icons.draw_outlined,
+              title: 'التوقيعات والتذييل',
+              child: _footerNamesRow(),
+            ),
+            const SizedBox(height: 4),
+            FilledButton.icon(
+              onPressed: save,
+              icon: const Icon(Icons.save_outlined),
+              label: const Text('حفظ التعديلات'),
+              style: FilledButton.styleFrom(
+                minimumSize: const Size.fromHeight(54),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                textStyle: const TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 class ExamQuestionsPage extends StatefulWidget {
