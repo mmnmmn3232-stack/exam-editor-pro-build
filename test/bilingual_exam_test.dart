@@ -5,6 +5,10 @@ import 'package:professional_exam_editor/features/editor/question_side_panels.da
 import 'package:professional_exam_editor/widgets/exam_paper_template.dart';
 
 void main() {
+  test('exam date formatter keeps western year/month/day order', () {
+    expect(formatExamDate(DateTime(2028, 3, 5)), '2028/03/05 م');
+  });
+
   test('exam language is persisted independently from application locale', () {
     final english = ExamDocument(
       id: 'english-exam',
