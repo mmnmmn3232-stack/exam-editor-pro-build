@@ -960,54 +960,91 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
   Future<void> _edit(ExamElement element) async {
     final groupId = element.questionGroupId ?? element.id;
     final groups = _questionGroups();
-    var groupIndex = groups.indexWhere((group) =>
+    final groupIndex = groups.indexWhere((group) =>
       (group.first.questionGroupId ?? group.first.id) == groupId);
     final existing = groupIndex < 0 ? <ExamElement>[] : groups[groupIndex];
-    if (existing.length > 1) {
-      ScaffoldMessenger.of(context).showSnackBar(_noticeSnackBar(
-        content: const Text(
-          'تحرير السؤال الممتد مع الحفاظ على أجزائه غير مدعوم بعد؛ لم يتغير السؤال.',
-        ),
-      ));
-      return;
-    }
     final source = existing.isEmpty ? element : existing.first;
-    final initialText = source.content;
-    final result = await Navigator.of(context).push<_QuestionEditResult>(
-      MaterialPageRoute(builder: (_) => _QuestionEditorPage(
-        initialText: initialText, initialFontSize: source.fontSize ?? 15,
-        initialBold: source.isBold, initialItalic: source.isItalic,
-        initialAlignment: source.textAlignment,
-        initialSideLabelLeft: source.sideLabelLeft,
-        isEnglish: _examLanguage == 'en', title: 'تحرير السؤال',
-      )),
-    );
-    if (result == null || !mounted) return;
+    final segments = existing.isEmpty ? <ExamElement>[element] : existing;
     final ordinal = groupIndex < 0 ? groups.length + 1 : groupIndex + 1;
-    final height = _measureQuestionHeight(
-      result.text, result.fontSize, isBold: result.isBold,
-      isItalic: result.isItalic,
-      questionNumberLabel: QuestionSidePanelsPainter.questionNumberLabel(
-        ordinal, isEnglish: _examLanguage == 'en'),
-      sideLabelLeft: result.sideLabelLeft,
+    final numberLabel = QuestionSidePanelsPainter.questionNumberLabel(
+      ordinal, isEnglish: _examLanguage == 'en',
     );
-    if (height > _questionBottomY - _questionStartY - 8) {
-      ScaffoldMessenger.of(context).showSnackBar(_noticeSnackBar(
-        content: const Text('نص السؤال أطول من المساحة المتاحة في صفحة واحدة؛ اختصر السؤال أو قلّل حجم الخط.'),
-      ));
-      return;
+
+    // Edit each stored fragment independently. This keeps segment IDs,
+    // order, and group identity intact instead of flattening a multi-page
+    // question into one element.
+    final editedSegments = <_QuestionEditResult>[];
+    for (var index = 0; index < segments.length; index++) {
+      final part = segments[index];
+      final result = await Navigator.of(context).push<_QuestionEditResult>(
+        MaterialPageRoute(builder: (_) => _QuestionEditorPage(
+          initialText: part.content,
+          initialFontSize: part.fontSize ?? source.fontSize ?? 15,
+          initialBold: part.isBold,
+          initialItalic: part.isItalic,
+          initialAlignment: part.textAlignment,
+          initialSideLabelLeft: index == 0
+              ? segments.map((segment) => segment.sideLabelLeft)
+                  .firstWhere((label) => label.trim().isNotEmpty, orElse: () => '')
+              : '',
+          isEnglish: _examLanguage == 'en',
+          title: segments.length == 1
+              ? 'تحرير السؤال'
+              : 'تحرير الجزء ${index + 1} من ${segments.length}',
+        )),
+      );
+      if (result == null || !mounted) return;
+      editedSegments.add(result);
     }
-    final updated = ExamElement(
-      id: groupId, type: 'question', x: 58, y: source.y,
-      width: _questionWidth, height: height, content: result.text,
-      fontSize: result.fontSize, isBold: result.isBold,
-      isItalic: result.isItalic, textAlignment: result.textAlignment,
-      sideLabelLeft: result.sideLabelLeft, questionGroupId: groupId,
-    );
+
+    final updatedParts = <ExamElement>[];
+    for (var index = 0; index < segments.length; index++) {
+      final part = segments[index];
+      final result = editedSegments[index];
+      final isFirst = index == 0;
+      final height = _measureQuestionHeight(
+        result.text,
+        result.fontSize,
+        isBold: result.isBold,
+        isItalic: result.isItalic,
+        questionNumberLabel: isFirst ? numberLabel : '',
+        sideLabelRight: part.sideLabelRight,
+        sideLabelLeft: isFirst ? result.sideLabelLeft : '',
+      );
+      if (height > _questionBottomY - _questionStartY - 8) {
+        ScaffoldMessenger.of(context).showSnackBar(_noticeSnackBar(
+          content: Text(
+            segments.length == 1
+                ? 'نص السؤال أطول من المساحة المتاحة في صفحة واحدة؛ اختصر السؤال أو قلّل حجم الخط.'
+                : 'أحد أجزاء السؤال أطول من المساحة المتاحة في صفحة واحدة؛ لم يُحفظ أي تغيير.',
+          ),
+        ));
+        return;
+      }
+      updatedParts.add(ExamElement(
+        id: part.id,
+        type: 'question',
+        x: part.x,
+        y: part.y,
+        width: part.width,
+        height: height,
+        content: result.text,
+        fontSize: result.fontSize,
+        isBold: result.isBold,
+        isItalic: result.isItalic,
+        textAlignment: result.textAlignment,
+        sideLabelRight: part.sideLabelRight,
+        sideLabelLeft: isFirst ? result.sideLabelLeft : '',
+        questionGroupId: groupId,
+        segmentIndex: part.segmentIndex,
+        segmentCount: part.segmentCount,
+      ));
+    }
+
     if (groupIndex < 0) {
-      groups.add([updated]);
+      groups.add(updatedParts);
     } else {
-      groups[groupIndex] = [updated];
+      groups[groupIndex] = updatedParts;
     }
     await _rebuildQuestionGroups(groups);
   }
