@@ -464,6 +464,9 @@ class _TemplateTextLayer extends CustomPainter {
         top: 99,
         rawText: settings.effectiveDateLabel,
         defaultLabel: 'التاريخ:',
+        // The date contains Arabic text plus an LTR numeric run. Keep the
+        // paragraph RTL so the Arabic "م" remains visually left of the date.
+        valueDirection: TextDirection.rtl,
       ),
       ..._headerFieldSlots(
         top: 116,
@@ -583,12 +586,14 @@ class _TemplateTextLayer extends CustomPainter {
     var fontSize = slot.fontSize;
     TextPainter makePainter() => TextPainter(
       text: TextSpan(
-        text: isEnglish
-            ? slot.text
-            : slot.text.replaceAllMapped(
+        text: (slot.textDirection ??
+                (isEnglish ? TextDirection.ltr : TextDirection.rtl)) ==
+            TextDirection.rtl
+            ? slot.text.replaceAllMapped(
                 RegExp(r'[0-9٠-٩۰-۹]+'),
                 (match) => '\u2066${match.group(0)}\u2069',
-              ),
+              )
+            : slot.text,
         style: TextStyle(
           color: slot.color,
           fontSize: fontSize,
