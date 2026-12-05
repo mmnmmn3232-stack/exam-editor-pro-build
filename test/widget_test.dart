@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' as material;
 import 'package:professional_exam_editor/features/editor/exam_editor_page.dart';
+import 'package:professional_exam_editor/features/editor/exam_management_pages.dart';
 import 'package:professional_exam_editor/models/exam_document.dart';
 import 'package:professional_exam_editor/widgets/exam_paper_template.dart';
 import 'package:professional_exam_editor/widgets/samsung_style_date_picker.dart';
@@ -264,4 +265,36 @@ void main() {
     tester.view.resetViewPadding();
   });
 
+
+  testWidgets('question management page labels an exam document correctly', (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      home: ExamQuestionsPage(
+        questions: const <ExamElement>[],
+        documentType: 'exam',
+        onEdit: (_) {},
+        onDelete: (_) async => true,
+        onReorder: (_) async => true,
+        onAdd: () {},
+      ),
+    ));
+
+    expect(find.text('إدارة أسئلة الامتحان'), findsOneWidget);
+    expect(find.text('إدارة أسئلة الاختبار'), findsNothing);
+  });
+
+  testWidgets('question management page labels a test document correctly', (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      home: ExamQuestionsPage(
+        questions: const <ExamElement>[],
+        documentType: 'test',
+        onEdit: (_) {},
+        onDelete: (_) async => true,
+        onReorder: (_) async => true,
+        onAdd: () {},
+      ),
+    ));
+
+    expect(find.text('إدارة أسئلة الاختبار'), findsOneWidget);
+    expect(find.text('إدارة أسئلة الامتحان'), findsNothing);
+  });
 }
