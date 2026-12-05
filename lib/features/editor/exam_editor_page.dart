@@ -942,140 +942,82 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
 
   Future<void> _edit(ExamElement element) async {
     final groupId = element.questionGroupId ?? element.id;
-    final existingParts = _pages.expand((page) => page.elements)
-        .where((item) => item.type == 'question' &&
-          (item.questionGroupId ?? item.id) == groupId).toList()
-      ..sort((a, b) => a.segmentIndex.compareTo(b.segmentIndex));
-    final source = existingParts.isEmpty ? element : existingParts.first;
-    final initialText = existingParts.isEmpty
-        ? element.content : existingParts.map((part) => part.content).join();
+    final groups = _questionGroups();
+    var groupIndex = groups.indexWhere((group) =>
+      (group.first.questionGroupId ?? group.first.id) == groupId);
+    final existing = groupIndex < 0 ? <ExamElement>[] : groups[groupIndex];
+    final source = existing.isEmpty ? element : existing.first;
+    final initialText = existing.isEmpty
+        ? element.content : existing.map((part) => part.content).join();
     final result = await Navigator.of(context).push<_QuestionEditResult>(
       MaterialPageRoute(builder: (_) => _QuestionEditorPage(
-        initialText: initialText,
-        initialFontSize: source.fontSize ?? 15,
-        initialBold: source.isBold,
-        initialItalic: source.isItalic,
+        initialText: initialText, initialFontSize: source.fontSize ?? 15,
+        initialBold: source.isBold, initialItalic: source.isItalic,
         initialAlignment: source.textAlignment,
         initialSideLabelLeft: source.sideLabelLeft,
-        isEnglish: _examLanguage == 'en',
-        title: 'تحرير السؤال',
+        isEnglish: _examLanguage == 'en', title: 'تحرير السؤال',
       )),
     );
     if (result == null || !mounted) return;
-
-    final allGroups = _logicalQuestions();
-    final orderedGroups = <ExamElement>[];
-    var inserted = false;
-    for (final question in allGroups) {
-      if ((question.questionGroupId ?? question.id) == groupId) {
-        orderedGroups.add(ExamElement(
-          id: groupId, type: 'question', x: 58, y: question.y,
-          width: _questionWidth, height: 0, content: result.text,
-          fontSize: result.fontSize, isBold: result.isBold,
-          isItalic: result.isItalic, textAlignment: result.textAlignment,
-          sideLabelLeft: result.sideLabelLeft,
-          questionGroupId: groupId,
-        ));
-        inserted = true;
-      } else {
-        orderedGroups.add(question);
-      }
-    }
-    if (!inserted) {
-      orderedGroups.add(ExamElement(
-        id: groupId, type: 'question', x: 58, y: _questionStartY,
-        width: _questionWidth, height: 0, content: result.text,
-        fontSize: result.fontSize, isBold: result.isBold,
-        isItalic: result.isItalic, textAlignment: result.textAlignment,
-        sideLabelLeft: result.sideLabelLeft,
-        questionGroupId: groupId,
+    final ordinal = groupIndex < 0 ? groups.length + 1 : groupIndex + 1;
+    final height = _measureQuestionHeight(
+      result.text, result.fontSize, isBold: result.isBold,
+      isItalic: result.isItalic,
+      questionNumberLabel: QuestionSidePanelsPainter.questionNumberLabel(
+        ordinal, isEnglish: _examLanguage == 'en'),
+      sideLabelLeft: result.sideLabelLeft,
+    );
+    if (height > _questionBottomY - _questionStartY - 8) {
+      ScaffoldMessenger.of(context).showSnackBar(_noticeSnackBar(
+        content: const Text('نص السؤال أطول من المساحة المتاحة في صفحة واحدة؛ اختصر السؤال أو قلّل حجم الخط.'),
       ));
+      return;
     }
-
-    // Reflow all logical questions in reading order across the three A4 pages.
-    final rebuilt = List<List<ExamElement>>.generate(
-      _pages.length, (index) => _pages[index].elements
-          .where((item) => item.type != 'question').toList());
-    var pageIndex = 0;
-    var cursorY = _questionStartY;
-    for (var questionIndex = 0; questionIndex < orderedGroups.length; questionIndex++) {
-      final question = orderedGroups[questionIndex];
-      final ordinalLabel = QuestionSidePanelsPainter.questionNumberLabel(
-        questionIndex + 1, isEnglish: _examLanguage == 'en');
-      List<ExamElement> segments;
-      try {
-        segments = _buildQuestionSegments(
-          groupId: question.questionGroupId ?? question.id,
-          content: question.content,
-          fontSize: question.fontSize ?? 15,
-          isBold: question.isBold, isItalic: question.isItalic,
-          alignment: question.textAlignment,
-          questionNumberLabel: ordinalLabel,
-          sideLabelLeft: question.sideLabelLeft,
-        );
-      } on StateError catch (error) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          _noticeSnackBar(content: Text(error.message)),
-        );
-        return;
-      }
-      for (final segment in segments) {
-        if (cursorY + segment.height > _questionBottomY && cursorY > _questionStartY) {
-          pageIndex++;
-          cursorY = _questionStartY;
-        }
-        if (pageIndex >= rebuilt.length) {
-          if (pageIndex >= 3) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              _noticeSnackBar(content: Text('تجاوزت الأسئلة مساحة الصفحات الثلاث؛ لم يُحفظ التعديل ولم يُحذف أي محتوى.')),
-            );
-            return;
-          }
-          rebuilt.add(<ExamElement>[]);
-        }
-        rebuilt[pageIndex].add(ExamElement(
-          id: segment.id, type: segment.type, x: segment.x, y: cursorY,
-          width: segment.width, height: segment.height, content: segment.content,
-          fontSize: segment.fontSize, isBold: segment.isBold,
-          isItalic: segment.isItalic, textAlignment: segment.textAlignment,
-          sideLabelRight: segment.sideLabelRight, sideLabelLeft: segment.sideLabelLeft,
-          questionGroupId: segment.questionGroupId,
-          segmentIndex: segment.segmentIndex, segmentCount: segment.segmentCount,
-        ));
-        cursorY += segment.height + _questionGap;
-      }
+    final updated = ExamElement(
+      id: groupId, type: 'question', x: 58, y: source.y,
+      width: _questionWidth, height: height, content: result.text,
+      fontSize: result.fontSize, isBold: result.isBold,
+      isItalic: result.isItalic, textAlignment: result.textAlignment,
+      sideLabelLeft: result.sideLabelLeft, questionGroupId: groupId,
+    );
+    if (groupIndex < 0) {
+      groups.add([updated]);
+    } else {
+      groups[groupIndex] = [updated];
     }
-    setState(() {
-      _pages = List.generate(rebuilt.length, (index) {
-        final old = index < _pages.length ? _pages[index] : const ExamPage();
-        return ExamPage(width: old.width, height: old.height,
-          isImportedPdf: old.isImportedPdf, elements: rebuilt[index]);
-      });
-      _pageIndex = _pageIndex.clamp(0, _pages.length - 1).toInt();
-      _dirty = true;
-    });
-    await _save(quiet: true);
+    await _rebuildQuestionGroups(groups);
   }
 
+  Future<bool> _deleteQuestion(ExamElement question) async {
+    final id = question.questionGroupId ?? question.id;
+    final groups = _questionGroups()..removeWhere((group) =>
+      (group.first.questionGroupId ?? group.first.id) == id);
+    return _rebuildQuestionGroups(groups);
+  }
+
+  Future<bool> _reorderQuestions(List<ExamElement> reordered) async {
+    final current = _questionGroups();
+    final byId = <String, List<ExamElement>>{
+      for (final group in current)
+        (group.first.questionGroupId ?? group.first.id): group,
+    };
+    final ordered = <List<ExamElement>>[];
+    for (final question in reordered) {
+      final id = question.questionGroupId ?? question.id;
+      final group = byId.remove(id);
+      if (group == null) return false;
+      ordered.add(group);
+    }
+    if (byId.isNotEmpty) return false;
+    return _rebuildQuestionGroups(ordered);
+  }
   Future<void> _manageQuestions() async {
     await Navigator.of(context).push(MaterialPageRoute(
       builder: (_) => ExamQuestionsPage(
         questions: _logicalQuestions(),
         onEdit: (question) => _edit(question),
-        onDelete: (question) {
-          final groupId = question.questionGroupId ?? question.id;
-          setState(() {
-            _pages = _pages.map((page) => ExamPage(
-              width: page.width, height: page.height,
-              isImportedPdf: page.isImportedPdf,
-              elements: page.elements.where((element) =>
-                element.type != 'question' ||
-                (element.questionGroupId ?? element.id) != groupId).toList(),
-            )).toList();
-            _dirty = true;
-          });
-          _save(quiet: true);
-        },
+        onDelete: _deleteQuestion,
+        onReorder: _reorderQuestions,
         onAdd: () => _add('question'),
       ),
     ));
