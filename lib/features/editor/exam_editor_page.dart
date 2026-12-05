@@ -1763,26 +1763,30 @@ class _QuestionEditorPageState extends State<_QuestionEditorPage> {
     textDirection: widget.isEnglish ? TextDirection.ltr : TextDirection.rtl,
     child: Scaffold(
       backgroundColor: const Color(0xFFF4F6FA),
-      appBar: AppBar(
-        title: Text(widget.title, style: const TextStyle(fontWeight: FontWeight.w700)),
-        actions: [
-          IconButton(
-            tooltip: 'إلغاء',
-            onPressed: _confirmCancel,
-            icon: const Icon(Icons.close),
-          ),
-          IconButton(
-            tooltip: 'حفظ',
-            onPressed: _confirmSave,
-            icon: const Icon(Icons.check),
-          ),
-        ],
+      appBar: Directionality(
+        textDirection: TextDirection.rtl,
+        child: AppBar(
+          automaticallyImplyLeading: false,
+          title: Text(widget.title, style: const TextStyle(fontWeight: FontWeight.w700)),
+          actions: [
+            IconButton(
+              tooltip: 'إلغاء',
+              onPressed: _confirmCancel,
+              icon: const Icon(Icons.close),
+            ),
+            IconButton(
+              tooltip: 'حفظ',
+              onPressed: _confirmSave,
+              icon: const Icon(Icons.check),
+            ),
+          ],
+        ),
       ),
       body: SafeArea(child: Column(children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(14, 8, 14, 8),
           child: Directionality(
-            textDirection: widget.isEnglish ? TextDirection.ltr : TextDirection.rtl,
+            textDirection: TextDirection.rtl,
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
@@ -1794,27 +1798,27 @@ class _QuestionEditorPageState extends State<_QuestionEditorPage> {
                       borderRadius: BorderRadius.circular(16),
                       border: Border.all(color: const Color(0xFFE1E6EF)),
                     ),
-                    child: Row(children: [
-                      const Icon(Icons.text_fields, size: 18, color: Color(0xFF53657D)),
-                      const SizedBox(width: 3),
-                      const Text('حجم الخط', style: TextStyle(fontSize: 11)),
-                      const Spacer(),
-                      IconButton(
-                        visualDensity: VisualDensity.compact,
-                        padding: EdgeInsets.zero,
-                        constraints: const BoxConstraints.tightFor(width: 24, height: 28),
-                        onPressed: _fontSize <= 12 ? null : () => setState(() => _fontSize = (_fontSize - 1).clamp(12, 28).toDouble()),
-                        icon: const Icon(Icons.remove),
-                      ),
-                      Text(_fontSize.toStringAsFixed(0), style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
-                      IconButton(
-                        visualDensity: VisualDensity.compact,
-                        padding: EdgeInsets.zero,
-                        constraints: const BoxConstraints.tightFor(width: 24, height: 28),
-                        onPressed: _fontSize >= 28 ? null : () => setState(() => _fontSize = (_fontSize + 1).clamp(12, 28).toDouble()),
-                        icon: const Icon(Icons.add),
-                      ),
-                    ]),
+                    child: Directionality(
+            textDirection: TextDirection.rtl,
+            child: Row(children: [
+              IconButton(tooltip: 'عريض', color: _isBold ? Colors.indigo : Colors.blueGrey,
+                onPressed: () => setState(() => _isBold = !_isBold), icon: const Icon(Icons.format_bold)),
+              IconButton(tooltip: 'مائل', color: _isItalic ? Colors.indigo : Colors.blueGrey,
+                onPressed: () => setState(() => _isItalic = !_isItalic), icon: const Icon(Icons.format_italic)),
+              IconButton(
+                tooltip: 'قوالب ونماذج الأسئلة',
+                onPressed: _insertQuestionTemplate,
+                icon: const Icon(Icons.playlist_add),
+              ),
+              const VerticalDivider(width: 12),
+              IconButton(tooltip: 'محاذاة لليمين', color: _alignment == 'right' ? Colors.indigo : Colors.blueGrey,
+                onPressed: () => setState(() => _alignment = 'right'), icon: const Icon(Icons.format_align_right)),
+              IconButton(tooltip: 'توسيط', color: _alignment == 'center' ? Colors.indigo : Colors.blueGrey,
+                onPressed: () => setState(() => _alignment = 'center'), icon: const Icon(Icons.format_align_center)),
+              IconButton(tooltip: 'محاذاة لليسار', color: _alignment == 'left' ? Colors.indigo : Colors.blueGrey,
+                onPressed: () => setState(() => _alignment = 'left'), icon: const Icon(Icons.format_align_left)),
+            ]),
+          ),
                   ),
                 ),
                 const SizedBox(width: 8),
