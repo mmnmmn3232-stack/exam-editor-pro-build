@@ -843,11 +843,55 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
         (grouped[key] ??= <ExamElement>[]).add(part);
       }
     }
-    for (final parts in grouped.values) {
+    final groups = grouped.values.toList();
+    for (final parts in groups) {
       parts.sort((a, b) => a.segmentIndex.compareTo(b.segmentIndex));
     }
-    return grouped.values.toList();
+
+    // The legacy question_grades field is explicitly keyed by visible
+    // question order. Migrate it only when the complete list maps one-to-one
+    // to logical questions and no identity-bound grade exists yet.
+    final identityGrades = groups.map((parts) {
+      for (final part in parts) {
+        if (part.sideLabelLeft.trim().isNotEmpty) return part.sideLabelLeft;
+      }
+      return '';
+    }).toList(growable: false);
+    if (ExamGradeGridLayout.canResolveLegacyQuestionGrades(
+      logicalQuestionCount: groups.length,
+      legacyGrades: _sheetSettings.questionGrades,
+      identityGradeLabels: identityGrades,
+    )) {
+      return [
+        for (var groupIndex = 0; groupIndex < groups.length; groupIndex++)
+          [
+            for (var partIndex = 0;
+                partIndex < groups[groupIndex].length;
+                partIndex++)
+              _copyQuestionPart(
+                groups[groupIndex][partIndex],
+                sideLabelLeft: partIndex == 0
+                    ? _sheetSettings.questionGrades[groupIndex]?.toString() ?? ''
+                    : groups[groupIndex][partIndex].sideLabelLeft,
+              ),
+          ],
+      ];
+    }
+    return groups;
   }
+
+  ExamElement _copyQuestionPart(
+    ExamElement part, {
+    String? sideLabelLeft,
+  }) => ExamElement(
+    id: part.id, type: part.type, x: part.x, y: part.y,
+    width: part.width, height: part.height, content: part.content,
+    fontSize: part.fontSize, isBold: part.isBold, isItalic: part.isItalic,
+    textAlignment: part.textAlignment, sideLabelRight: part.sideLabelRight,
+    sideLabelLeft: sideLabelLeft ?? part.sideLabelLeft,
+    questionGroupId: part.questionGroupId, segmentIndex: part.segmentIndex,
+    segmentCount: part.segmentCount,
+  );
 
   /// Rebuilds question positions while retaining non-question page elements.
   Future<bool> _rebuildQuestionGroups(List<List<ExamElement>> groups) async {
@@ -908,16 +952,10 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     await _save(quiet: true);
     return true;
   }
-  List<ExamElement> _logicalQuestions() {
-    final questions = <ExamElement>[];
-    for (final page in _pages) {
-      final pageQuestions = page.elements
-          .where((element) => element.type == 'question').toList()
-        ..sort((a, b) => a.y.compareTo(b.y));
-      questions.addAll(pageQuestions);
-    }
-    return QuestionSidePanelsPainter.logicalQuestions(questions);
-  }
+  List<ExamElement> _logicalQuestions() =>
+      QuestionSidePanelsPainter.logicalQuestions(
+        _questionGroups().expand((group) => group),
+      );
 
   Future<void> _edit(ExamElement element) async {
     final groupId = element.questionGroupId ?? element.id;
@@ -925,9 +963,16 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     var groupIndex = groups.indexWhere((group) =>
       (group.first.questionGroupId ?? group.first.id) == groupId);
     final existing = groupIndex < 0 ? <ExamElement>[] : groups[groupIndex];
+    if (existing.length > 1) {
+      ScaffoldMessenger.of(context).showSnackBar(_noticeSnackBar(
+        content: const Text(
+          'تحرير السؤال الممتد مع الحفاظ على أجزائه غير مدعوم بعد؛ لم يتغير السؤال.',
+        ),
+      ));
+      return;
+    }
     final source = existing.isEmpty ? element : existing.first;
-    final initialText = existing.isEmpty
-        ? element.content : existing.map((part) => part.content).join();
+    final initialText = source.content;
     final result = await Navigator.of(context).push<_QuestionEditResult>(
       MaterialPageRoute(builder: (_) => _QuestionEditorPage(
         initialText: initialText, initialFontSize: source.fontSize ?? 15,
