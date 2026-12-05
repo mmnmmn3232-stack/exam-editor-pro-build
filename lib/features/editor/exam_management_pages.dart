@@ -687,10 +687,14 @@ class _ExamSheetSettingsPageState extends State<ExamSheetSettingsPage> {
 }
 
 class ExamQuestionsPage extends StatefulWidget {
-  const ExamQuestionsPage({super.key, required this.questions, required this.onEdit, required this.onDelete, required this.onAdd});
+  const ExamQuestionsPage({
+    super.key, required this.questions, required this.onEdit,
+    required this.onDelete, required this.onReorder, required this.onAdd,
+  });
   final List<ExamElement> questions;
   final ValueChanged<ExamElement> onEdit;
-  final ValueChanged<ExamElement> onDelete;
+  final Future<bool> Function(ExamElement) onDelete;
+  final Future<bool> Function(List<ExamElement>) onReorder;
   final VoidCallback onAdd;
 
   @override
@@ -701,45 +705,57 @@ class _ExamQuestionsPageState extends State<ExamQuestionsPage> {
   late List<ExamElement> _questions;
 
   @override
-  void initState() {    super.initState();
+  void initState() {
+    super.initState();
     _questions = List<ExamElement>.of(widget.questions);
+  }
+
+  @override
+  void didUpdateWidget(covariant ExamQuestionsPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!identical(oldWidget.questions, widget.questions)) {
+      _questions = List<ExamElement>.of(widget.questions);
+    }
   }
 
   Future<void> _confirmDelete(ExamElement question) async {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => buildExamConfirmationDialog(
-        context: dialogContext,
-        title: 'تأكيد حذف السؤال',
+        context: dialogContext, title: 'تأكيد حذف السؤال',
         message: 'هل تريد حذف هذا السؤال؟',
         actions: [
-          Row(
-            mainAxisSize: MainAxisSize.max,
-            textDirection: TextDirection.rtl,
-            children: [
-              TextButton(
-                onPressed: () => Navigator.pop(dialogContext, false),
-                child: const Text('رجوع'),
-              ),
-              const Spacer(),
-              FilledButton(
-                style: FilledButton.styleFrom(backgroundColor: Colors.red),
-                onPressed: () => Navigator.pop(dialogContext, true),
-                child: const Text('حذف السؤال'),
-              ),
-            ],
-          ),
+          Row(mainAxisSize: MainAxisSize.max, textDirection: TextDirection.rtl, children: [
+            TextButton(onPressed: () => Navigator.pop(dialogContext, false),
+              child: const Text('رجوع')),
+            const Spacer(),
+            FilledButton(
+              style: FilledButton.styleFrom(backgroundColor: Colors.red),
+              onPressed: () => Navigator.pop(dialogContext, true),
+              child: const Text('حذف السؤال'),
+            ),
+          ]),
         ],
       ),
     );
     if (confirmed != true || !mounted) return;
-    final groupId = question.questionGroupId ?? question.id;
-    widget.onDelete(question);
-    setState(() {
-      _questions.removeWhere(
-        (item) => (item.questionGroupId ?? item.id) == groupId,
-      );
-    });
+    final id = question.questionGroupId ?? question.id;
+    final accepted = await widget.onDelete(question);
+    if (!mounted || !accepted) return;
+    setState(() => _questions.removeWhere(
+      (item) => (item.questionGroupId ?? item.id) == id));
+  }
+
+  Future<void> _reorder(int oldIndex, int newIndex) async {
+    if (newIndex > oldIndex) newIndex--;
+    final previous = List<ExamElement>.of(_questions);
+    final reordered = List<ExamElement>.of(_questions);
+    final moved = reordered.removeAt(oldIndex);
+    reordered.insert(newIndex, moved);
+    setState(() => _questions = reordered);
+    final accepted = await widget.onReorder(List<ExamElement>.unmodifiable(reordered));
+    if (!mounted || accepted) return;
+    setState(() => _questions = previous);
   }
 
   @override
@@ -755,32 +771,49 @@ class _ExamQuestionsPageState extends State<ExamQuestionsPage> {
       ),
       body: _questions.isEmpty
         ? const Center(child: Text('لا توجد أسئلة حتى الآن'))
-        : ListView.separated(
-          padding: const EdgeInsets.all(16),
-          itemCount: _questions.length,
-          separatorBuilder: (_, __) => const SizedBox(height: 10),
-          itemBuilder: (context, index) {
-            final q = _questions[index];
-            return Card(child: Padding(
-              padding: const EdgeInsets.all(12),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                Row(children: [
-                  CircleAvatar(child: Text('${index + 1}')),
-                  const SizedBox(width: 10),
-                  const Expanded(child: Text('السؤال', style: TextStyle(fontWeight: FontWeight.bold))),
-                  IconButton(
-                    tooltip: 'حذف السؤال',
-                    onPressed: () => _confirmDelete(q),
-                    icon: const Icon(Icons.delete_outline, color: Colors.red),
-                  ),
-                ]),
-                Text(q.content.trim().isEmpty ? 'سؤال فارغ' : q.content, maxLines: 4, overflow: TextOverflow.ellipsis, textAlign: TextAlign.right, textDirection: TextDirection.rtl),
-                const SizedBox(height: 8),
-                FilledButton.tonalIcon(onPressed: () { Navigator.pop(context); widget.onEdit(q); }, icon: const Icon(Icons.edit_outlined), label: const Text('تعديل السؤال')),
-              ]),
-            ));
-          },
-        ),
+        : ReorderableListView.builder(
+            padding: const EdgeInsets.all(16),
+            itemCount: _questions.length,
+            onReorder: _reorder,
+            buildDefaultDragHandles: false,
+            itemBuilder: (context, index) {
+              final question = _questions[index];
+              final id = question.questionGroupId ?? question.id;
+              return Card(
+                key: ValueKey(id),
+                child: Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                    Row(children: [
+                      ReorderableDragStartListener(
+                        index: index,
+                        child: const Padding(
+                          padding: EdgeInsetsDirectional.only(end: 8),
+                          child: Icon(Icons.drag_handle, color: Colors.blueGrey),
+                        ),
+                      ),
+                      CircleAvatar(child: Text('${index + 1}')),
+                      const SizedBox(width: 10),
+                      const Expanded(child: Text('السؤال',
+                        style: TextStyle(fontWeight: FontWeight.bold))),
+                      IconButton(tooltip: 'حذف السؤال',
+                        onPressed: () => _confirmDelete(question),
+                        icon: const Icon(Icons.delete_outline, color: Colors.red)),
+                    ]),
+                    Text(question.content.trim().isEmpty ? 'سؤال فارغ' : question.content,
+                      maxLines: 4, overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.right, textDirection: TextDirection.rtl),
+                    const SizedBox(height: 8),
+                    FilledButton.tonalIcon(
+                      onPressed: () { Navigator.pop(context); widget.onEdit(question); },
+                      icon: const Icon(Icons.edit_outlined),
+                      label: const Text('تعديل السؤال'),
+                    ),
+                  ]),
+                ),
+              );
+            },
+          ),
     ),
   );
 }
