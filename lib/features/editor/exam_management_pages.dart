@@ -82,6 +82,7 @@ class _ExamSheetSettingsPageState extends State<ExamSheetSettingsPage> {
   late final Map<String, TextEditingController> fields;
   late bool showDefaultLogo;
   late bool showWatermark;
+  late bool useWesternDateDigits;
   late double opacity;
   late double scale;
   DateTime? _selectedExamDate;
@@ -111,6 +112,7 @@ class _ExamSheetSettingsPageState extends State<ExamSheetSettingsPage> {
     };
     showDefaultLogo = s.showDefaultLogo;
     showWatermark = s.showWatermark;
+    useWesternDateDigits = s.useWesternDateDigits;
     opacity = s.watermarkOpacity;
     scale = s.watermarkScale;
     _selectedExamDate = _parseStoredDate(s.dateLabel);
@@ -355,10 +357,12 @@ class _ExamSheetSettingsPageState extends State<ExamSheetSettingsPage> {
     if (picked == null || !mounted) return;
     setState(() {
       _selectedExamDate = picked;
-      final day = arabicIndicDigits(picked.day.toString().padLeft(2, '0'));
-      final month = arabicIndicDigits(picked.month.toString().padLeft(2, '0'));
-      final year = arabicIndicDigits(picked.year.toString());
-      fields['date']!.text = 'التاريخ: $day/$month/$year';
+      String digits(String value) =>
+          useWesternDateDigits ? value : arabicIndicDigits(value);
+      final day = digits(picked.day.toString().padLeft(2, '0'));
+      final month = digits(picked.month.toString().padLeft(2, '0'));
+      final year = digits(picked.year.toString());
+      fields['date']!.text = 'التاريخ: $day/$month/$yearم';
     });
   }
 
@@ -399,11 +403,38 @@ class _ExamSheetSettingsPageState extends State<ExamSheetSettingsPage> {
       textDirection: TextDirection.rtl,
       children: [
         Expanded(
-          child: _selectionTile(
-            label: 'تاريخ $_documentTerm',
-            value: date == null ? 'لم يُحدد بعد' : formatArabicExamDate(date),
-            icon: Icons.calendar_month_outlined,
-            onTap: _chooseExamDate,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _selectionTile(
+                label: 'تاريخ $_documentTerm',
+                value: date == null
+                    ? 'لم يُحدد بعد'
+                    : formatArabicExamDate(
+                        date,
+                        useWesternDigits: useWesternDateDigits,
+                      ),
+                icon: Icons.calendar_month_outlined,
+                onTap: _chooseExamDate,
+              ),
+              const SizedBox(height: 6),
+              ToggleButtons(
+                isSelected: [useWesternDateDigits, !useWesternDateDigits],
+                onPressed: (index) => setState(
+                  () => useWesternDateDigits = index == 0,
+                ),
+                constraints: const BoxConstraints(
+                  minWidth: 38,
+                  minHeight: 28,
+                ),
+                borderRadius: BorderRadius.circular(8),
+                textStyle: const TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                ),
+                children: const [Text('1'), Text('١')],
+              ),
+            ],
           ),
         ),
         const SizedBox(width: 10),
@@ -609,8 +640,12 @@ class _ExamSheetSettingsPageState extends State<ExamSheetSettingsPage> {
     if (date == null) return fields['date']!.text;
     final day = arabicIndicDigits(date.day.toString().padLeft(2, '0'));
     final month = arabicIndicDigits(date.month.toString().padLeft(2, '0'));
-    final year = arabicIndicDigits(date.year.toString());
-    return 'التاريخ: $day/$month/$year';
+    String digits(String value) =>
+        useWesternDateDigits ? value : arabicIndicDigits(value);
+    final day = digits(date.day.toString().padLeft(2, '0'));
+    final month = digits(date.month.toString().padLeft(2, '0'));
+    final year = digits(date.year.toString());
+    return 'التاريخ: $day/$month/$yearم';
   }
 
   void save() {
@@ -620,6 +655,7 @@ class _ExamSheetSettingsPageState extends State<ExamSheetSettingsPage> {
       gradeLabel: s.gradeLabel,
       subjectLabel: s.subjectLabel,
       dateLabel: _dateLabelForTemplate,
+      useWesternDateDigits: useWesternDateDigits,
       examTitle: s.examTitle,
       semester: s.semester,
       academicYear: s.academicYear,
