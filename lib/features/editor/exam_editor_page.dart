@@ -24,7 +24,6 @@ import 'exam_management_pages.dart';
 import '../../widgets/exam_paper_template.dart';
 import 'question_layout.dart';
 import 'question_side_panels.dart';
-import 'math_symbol_picker.dart';
 import 'question_template_picker.dart';
 import '../../widgets/exam_grade_grid.dart';
 
@@ -1724,22 +1723,11 @@ class _QuestionEditorPageState extends State<_QuestionEditorPage> {
     if (confirmed == true && mounted) Navigator.of(context).pop();
   }
 
-  Future<void> _insertMathSymbol() async {
-    final symbol = await showMathSymbolPicker(context);
-    if (symbol == null || !mounted) return;
-    final value = _controller.value;
-    final selection = value.selection;
-    final start = selection.isValid ? selection.start : value.text.length;
-    final end = selection.isValid ? selection.end : value.text.length;
-    final updated = value.text.replaceRange(start, end, symbol);
-    _controller.value = TextEditingValue(
-      text: updated,
-      selection: TextSelection.collapsed(offset: start + symbol.length),
-    );
-  }
-
   Future<void> _insertQuestionTemplate() async {
-    final template = await showQuestionTemplatePicker(context);
+    final template = await showQuestionTemplatePicker(
+      context,
+      isEnglish: widget.isEnglish,
+    );
     if (template == null || !mounted) return;
     final value = _controller.value;
     final selection = value.selection;
@@ -1769,15 +1757,19 @@ class _QuestionEditorPageState extends State<_QuestionEditorPage> {
         textDirection: TextDirection.rtl,
         child: AppBar(
           automaticallyImplyLeading: false,
-          title: Text(widget.title, style: const TextStyle(fontWeight: FontWeight.w700)),
+          leadingWidth: 56,
+          leading: IconButton(
+            tooltip: widget.isEnglish ? 'Cancel' : 'إلغاء',
+            onPressed: _confirmCancel,
+            icon: const Icon(Icons.close),
+          ),
+          title: Text(
+            widget.title,
+            style: const TextStyle(fontWeight: FontWeight.w700),
+          ),
           actions: [
             IconButton(
-              tooltip: 'إلغاء',
-              onPressed: _confirmCancel,
-              icon: const Icon(Icons.close),
-            ),
-            IconButton(
-              tooltip: 'حفظ',
+              tooltip: widget.isEnglish ? 'Save' : 'حفظ',
               onPressed: _confirmSave,
               icon: const Icon(Icons.check),
             ),
@@ -1800,27 +1792,40 @@ class _QuestionEditorPageState extends State<_QuestionEditorPage> {
                       borderRadius: BorderRadius.circular(16),
                       border: Border.all(color: const Color(0xFFE1E6EF)),
                     ),
-                    child: Directionality(
-            textDirection: TextDirection.rtl,
-            child: Row(children: [
-              IconButton(tooltip: 'عريض', color: _isBold ? Colors.indigo : Colors.blueGrey,
-                onPressed: () => setState(() => _isBold = !_isBold), icon: const Icon(Icons.format_bold)),
-              IconButton(tooltip: 'مائل', color: _isItalic ? Colors.indigo : Colors.blueGrey,
-                onPressed: () => setState(() => _isItalic = !_isItalic), icon: const Icon(Icons.format_italic)),
-              IconButton(
-                tooltip: 'قوالب ونماذج الأسئلة',
-                onPressed: _insertQuestionTemplate,
-                icon: const Icon(Icons.playlist_add),
-              ),
-              const VerticalDivider(width: 12),
-              IconButton(tooltip: 'محاذاة لليمين', color: _alignment == 'right' ? Colors.indigo : Colors.blueGrey,
-                onPressed: () => setState(() => _alignment = 'right'), icon: const Icon(Icons.format_align_right)),
-              IconButton(tooltip: 'توسيط', color: _alignment == 'center' ? Colors.indigo : Colors.blueGrey,
-                onPressed: () => setState(() => _alignment = 'center'), icon: const Icon(Icons.format_align_center)),
-              IconButton(tooltip: 'محاذاة لليسار', color: _alignment == 'left' ? Colors.indigo : Colors.blueGrey,
-                onPressed: () => setState(() => _alignment = 'left'), icon: const Icon(Icons.format_align_left)),
-            ]),
-          ),
+                    child: Row(
+                      children: [
+                        const Icon(Icons.text_fields, color: Colors.blueGrey),
+                        const SizedBox(width: 6),
+                        Text(
+                          widget.isEnglish ? 'Size' : 'حجم الخط',
+                          style: const TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        Expanded(
+                          child: Slider(
+                            min: 12,
+                            max: 28,
+                            divisions: 16,
+                            value: _fontSize,
+                            label: _fontSize.round().toString(),
+                            onChanged: (value) => setState(() => _fontSize = value),
+                          ),
+                        ),
+                        SizedBox(
+                          width: 22,
+                          child: Text(
+                            _fontSize.round().toString(),
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
                 const SizedBox(width: 8),
@@ -1868,7 +1873,8 @@ class _QuestionEditorPageState extends State<_QuestionEditorPage> {
               onPressed: _insertQuestionTemplate,
               icon: const Icon(Icons.playlist_add),
             ),
-            const VerticalDivider(width: 12),
+            // Reserved space for the future image-insertion action.
+            const SizedBox(width: 48),
             IconButton(tooltip: 'محاذاة لليمين', color: _alignment == 'right' ? Colors.indigo : Colors.blueGrey,
               onPressed: () => setState(() => _alignment = 'right'), icon: const Icon(Icons.format_align_right)),
             IconButton(tooltip: 'توسيط', color: _alignment == 'center' ? Colors.indigo : Colors.blueGrey,

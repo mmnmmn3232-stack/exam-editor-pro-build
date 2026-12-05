@@ -23,7 +23,10 @@ const legacyQuestionMarkers = <String>[
   'ـــــــــــــــ',
 ];
 
-Future<String?> showQuestionTemplatePicker(BuildContext context) {
+Future<String?> showQuestionTemplatePicker(
+  BuildContext context, {
+  bool isEnglish = false,
+}) {
   return showModalBottomSheet<String>(
     context: context,
     isScrollControlled: true,
@@ -39,13 +42,13 @@ Future<String?> showQuestionTemplatePicker(BuildContext context) {
               const Padding(
                 padding: EdgeInsets.symmetric(horizontal: 16, vertical: 6),
                 child: Align(alignment: Alignment.centerRight,
-                  child: Text('قوالب تحرير السؤال',
+                  child: Text(isEnglish ? 'Question tools' : 'قوالب تحرير السؤال',
                     style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold))),
               ),
               const TabBar(tabs: [
-                Tab(text: 'نماذج الأسئلة'),
-                Tab(text: 'الترقيم والفواصل'),
-                Tab(text: 'الرموز الرياضية'),
+                Tab(text: isEnglish ? 'Question templates' : 'نماذج الأسئلة'),
+                Tab(text: isEnglish ? 'Numbering & separators' : 'الترقيم والفواصل'),
+                Tab(text: isEnglish ? 'Math symbols' : 'الرموز الرياضية'),
               ]),
               Expanded(child: TabBarView(children: [
                 _TemplateList(items: legacyQuestionTemplates),
