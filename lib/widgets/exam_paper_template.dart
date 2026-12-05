@@ -320,6 +320,7 @@ class _TemplateTextLayer extends CustomPainter {
     required String defaultLabel,
     String fallbackValue = '',
     String? valueOverride,
+    TextDirection? valueDirection,
   }) {
     final colonIndex = rawText.contains(':')
         ? rawText.indexOf(':')
@@ -349,6 +350,7 @@ class _TemplateTextLayer extends CustomPainter {
         minimumFontSize: 7.2,
         alignment: TextAlign.right,
         weight: FontWeight.w700,
+        textDirection: valueDirection,
       ),
     ];
   }
@@ -470,6 +472,9 @@ class _TemplateTextLayer extends CustomPainter {
         top: 99,
         rawText: settings.effectiveDateLabel,
         defaultLabel: 'التاريخ:',
+        // Keep the complete numeric date in its canonical year/month/day
+        // order; an RTL paragraph otherwise reorders the slash-separated runs.
+        valueDirection: TextDirection.ltr,
       ),
       ..._headerFieldSlots(
         top: 116,
@@ -495,7 +500,11 @@ class _TemplateTextLayer extends CustomPainter {
       // Editable lower-strip labels render for both languages.
       ...[
         _TemplateTextSlot(
-          rect: const Rect.fromLTRB(492.828, 238.457, 551.837, 262.577),
+          // Mirror the Arabic arrangement for English: Question on the
+          // left and Grade on the right in the left-to-right reading order.
+          rect: isEnglish
+              ? const Rect.fromLTRB(42.617, 237.909, 101.625, 262.577)
+              : const Rect.fromLTRB(492.828, 238.457, 551.837, 262.577),
           text: lowerStripQuestionLabel,
           fontSize: 8.2,
           color: _ink,
@@ -505,7 +514,9 @@ class _TemplateTextLayer extends CustomPainter {
           textDirection: isEnglish ? TextDirection.ltr : TextDirection.rtl,
         ),
         _TemplateTextSlot(
-          rect: const Rect.fromLTRB(42.617, 237.909, 101.625, 262.577),
+          rect: isEnglish
+              ? const Rect.fromLTRB(492.828, 238.457, 551.837, 262.577)
+              : const Rect.fromLTRB(42.617, 237.909, 101.625, 262.577),
           text: lowerStripGradeLabel,
           fontSize: 8.2,
           color: _ink,
