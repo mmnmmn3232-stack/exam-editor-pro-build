@@ -89,6 +89,26 @@ class ExamPaperTemplate extends StatelessWidget {
             ),
           ),
         ),
+        // The watermark is a separate foreground image layer, sourced from
+        // the exact same school-logo selection as the header logo. Keeping it
+        // between the artwork and document content makes it visible without
+        // baking it into the fixed template image.
+        Positioned.fill(
+          child: IgnorePointer(
+            child: Center(
+              child: Opacity(
+                opacity: settings.watermarkOpacity.clamp(0.0, 1.0),
+                child: SizedBox(
+                  width: constraints.maxWidth *
+                      settings.watermarkScale.clamp(0.1, 1.5),
+                  height: constraints.maxHeight *
+                      settings.watermarkScale.clamp(0.1, 1.5),
+                  child: _buildLogoImage(),
+                ),
+              ),
+            ),
+          ),
+        ),
         Positioned(
           left: constraints.maxWidth * 237.5 / 595,
           top: constraints.maxHeight * 42.5 / 842,
@@ -101,7 +121,9 @@ class ExamPaperTemplate extends StatelessWidget {
   );
   }
 
-  Widget _buildLogo() {
+  /// Resolves the selected school logo once for both the header and watermark.
+  /// A replacement/removal therefore affects both layers together.
+  Widget _buildLogoImage() {
     final path = settings.logoPath;
     if (path != null && path.isNotEmpty && File(path).existsSync()) {
       return flutter.Image.file(
@@ -112,6 +134,8 @@ class ExamPaperTemplate extends StatelessWidget {
     }
     return _buildDefaultLogo();
   }
+
+  Widget _buildLogo() => _buildLogoImage();
 
   Widget _buildDefaultLogo() => flutter.Image.asset(
     'assets/images/school_logoV2.jpg',
