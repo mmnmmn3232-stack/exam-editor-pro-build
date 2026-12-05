@@ -47,6 +47,13 @@ void main() {
     expect(formatArabicExamDate(DateTime(2026, 12, 24)), '2026/12/24 م');
   });
 
+  test('stored date parser reads current and legacy formats without swapping day and year', () {
+    expect(parseStoredExamDate('التاريخ: 2026/12/24 م'), DateTime(2026, 12, 24));
+    expect(parseStoredExamDate('24/12/2026 م'), DateTime(2026, 12, 24));
+    expect(parseStoredExamDate('٢٤/١٢/٢٠٢٦ م'), DateTime(2026, 12, 24));
+    expect(parseStoredExamDate('2026/13/24 م'), isNull);
+  });
+
   test('early primary Arabic paper subject is shortened to reading and writing', () {
     expect(paperSubjectForGrade('اللغة العربية (القراءة والكتابة)', 'الأول الأساسي'), 'القراءة والكتابة');
     expect(paperSubjectForGrade('اللغة العربية', 'الثالث الأساسي'), 'القراءة والكتابة');
