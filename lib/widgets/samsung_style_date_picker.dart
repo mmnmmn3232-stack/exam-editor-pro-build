@@ -349,9 +349,8 @@ class _SamsungDatePickerSheetState extends State<_SamsungDatePickerSheet> {
           const Spacer(),
         ],
       ),
-      const Spacer(),
-      SizedBox(
-        height: 220,
+      const SizedBox(height: 8),
+      Expanded(
         child: Row(
           textDirection: TextDirection.rtl,
           children: [
@@ -367,7 +366,6 @@ class _SamsungDatePickerSheetState extends State<_SamsungDatePickerSheet> {
           ],
         ),
       ),
-      const Spacer(),
     ],
   );
 
