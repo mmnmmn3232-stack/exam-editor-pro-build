@@ -141,7 +141,9 @@ class _SamsungDatePickerSheetState extends State<_SamsungDatePickerSheet> {
   void _moveMonth(int delta) {
     final target = DateTime(_month.year, _month.month + delta);
     if (target.isBefore(DateTime(widget.firstDate.year, widget.firstDate.month)) ||
-        target.isAfter(DateTime(widget.lastDate.year, widget.lastDate.month))) return;
+        target.isAfter(DateTime(widget.lastDate.year, widget.lastDate.month))) {
+      return;
+    }
     final day = _date.day.clamp(1, _days(target.year, target.month)).toInt();
     _setDate(DateTime(target.year, target.month, day));
   }
