@@ -1445,6 +1445,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
         builder: (_) => ExamSheetSettingsPage(
           initial: _sheetSettings,
           isEnglish: _examLanguage == 'en',
+          documentType: widget.document.documentType,
           onPickLogo: _pickExamLogo,
           onRemoveLogo: _restoreDefaultLogo,
           questionCount: _questionCount,

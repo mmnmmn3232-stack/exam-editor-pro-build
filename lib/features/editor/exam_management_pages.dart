@@ -65,9 +65,10 @@ Widget buildExamConfirmationDialog({
 }
 
 class ExamSheetSettingsPage extends StatefulWidget {
-  const ExamSheetSettingsPage({super.key, required this.initial, this.isEnglish = false, required this.onPickLogo, required this.onRemoveLogo, required this.questionCount, required this.pageCount});
+  const ExamSheetSettingsPage({super.key, required this.initial, this.isEnglish = false, this.documentType = 'exam', required this.onPickLogo, required this.onRemoveLogo, required this.questionCount, required this.pageCount});
   final ExamSheetSettings initial;
   final bool isEnglish;
+  final String documentType;
   final VoidCallback onPickLogo;
   final VoidCallback onRemoveLogo;
   final int questionCount;
@@ -85,6 +86,8 @@ class _ExamSheetSettingsPageState extends State<ExamSheetSettingsPage> {
   late double scale;
   DateTime? _selectedExamDate;
   late String _selectedExamTime;
+
+  String get _documentTerm => widget.documentType == 'test' ? 'الاختبار' : 'الامتحان';
 
   @override
   void initState() {
@@ -397,7 +400,7 @@ class _ExamSheetSettingsPageState extends State<ExamSheetSettingsPage> {
       children: [
         Expanded(
           child: _selectionTile(
-            label: 'تاريخ الامتحان',
+            label: 'تاريخ $_documentTerm',
             value: date == null ? 'لم يُحدد بعد' : formatArabicExamDate(date),
             icon: Icons.calendar_month_outlined,
             onTap: _chooseExamDate,
@@ -406,7 +409,7 @@ class _ExamSheetSettingsPageState extends State<ExamSheetSettingsPage> {
         const SizedBox(width: 10),
         Expanded(
           child: _selectionTile(
-            label: 'زمن الاختبار',
+            label: 'زمن $_documentTerm',
             value: _selectedExamTime.isEmpty ? 'لم يُحدد بعد' : _selectedExamTime,
             icon: Icons.schedule_rounded,
             onTap: _chooseExamTime,
@@ -593,7 +596,7 @@ class _ExamSheetSettingsPageState extends State<ExamSheetSettingsPage> {
       'ساعتان ونصف', 'ثلاث ساعات',
     ];
     final selected = await _chooseFromOptions(
-      title: 'اختيار زمن الاختبار',
+      title: 'اختيار زمن $_documentTerm',
       options: durations,
       currentValue: _selectedExamTime,
     );
@@ -647,7 +650,7 @@ class _ExamSheetSettingsPageState extends State<ExamSheetSettingsPage> {
       textDirection: TextDirection.rtl,
       child: Scaffold(
         appBar: AppBar(
-          title: const Text('تنسيق ورقة الامتحان'),
+          title: Text('تنسيق ورقة $_documentTerm', style: const TextStyle(fontWeight: FontWeight.w800)),
           centerTitle: true,
           actions: [
             IconButton(
@@ -657,30 +660,11 @@ class _ExamSheetSettingsPageState extends State<ExamSheetSettingsPage> {
             ),
           ],
         ),
-        body: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 10, 16, 28),
-          children: [
-            Padding(
-              padding: const EdgeInsets.only(right: 4, bottom: 18),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text(
-                    'تنسيق ورقة الامتحان',
-                    style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                  const SizedBox(height: 5),
-                  Text(
-                    'خصّص مظهر ورقتك وإعداداتها',
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: colors.onSurfaceVariant,
-                    ),
-                  ),
-                ],
-              ),
-            ),
+        body: SafeArea(
+          top: false,
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(16, 10, 16, 16),
+            children: [
             _sectionCard(
               icon: Icons.article_outlined,
               title: 'بيانات الترويسة',
@@ -688,7 +672,7 @@ class _ExamSheetSettingsPageState extends State<ExamSheetSettingsPage> {
             ),
             _sectionCard(
               icon: Icons.calendar_month_outlined,
-              title: 'موعد الاختبار',
+              title: 'موعد $_documentTerm',
               child: _dateAndTimeRow(),
             ),
             _sectionCard(
@@ -702,23 +686,8 @@ class _ExamSheetSettingsPageState extends State<ExamSheetSettingsPage> {
               title: 'التوقيعات والتذييل',
               child: _footerNamesRow(),
             ),
-            const SizedBox(height: 4),
-            FilledButton.icon(
-              onPressed: save,
-              icon: const Icon(Icons.save_outlined),
-              label: const Text('حفظ التعديلات'),
-              style: FilledButton.styleFrom(
-                minimumSize: const Size.fromHeight(54),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                textStyle: const TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
