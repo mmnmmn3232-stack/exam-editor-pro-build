@@ -832,36 +832,6 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     return contentHeight > sideHeight ? contentHeight : sideHeight;
   }
 
-  /// Keeps each logical question intact on a single A4 page.
-  /// Questions keep their complete text; height is measured without a line cap.
-  List<ExamElement> _buildQuestionSegments({
-    required String groupId,
-    required String content,
-    required double fontSize,
-    required bool isBold,
-    required bool isItalic,
-    required String alignment,
-    required String questionNumberLabel,
-    String sideLabelRight = '', String sideLabelLeft = '',
-  }) {
-    final height = _measureQuestionHeight(content, fontSize,
-      isBold: isBold, isItalic: isItalic,
-      questionNumberLabel: questionNumberLabel,
-      sideLabelRight: sideLabelRight, sideLabelLeft: sideLabelLeft);
-    final maxHeight = _questionBottomY - _questionStartY - 8;
-    if (height > maxHeight) {
-      throw StateError('نص السؤال أطول من المساحة المتاحة في صفحة واحدة؛ اختصر السؤال أو قلّل حجم الخط.');
-    }
-    return [ExamElement(
-      id: _uuid.v4(), type: 'question', x: 58, y: _questionStartY,
-      width: _questionWidth, height: height,
-      content: content, fontSize: fontSize, isBold: isBold,
-      isItalic: isItalic, textAlignment: alignment,
-      sideLabelRight: sideLabelRight, sideLabelLeft: sideLabelLeft,
-      questionGroupId: groupId, segmentIndex: 0, segmentCount: 1,
-    )];
-  }
-
   /// Returns logical groups in reading order without flattening stored fragments.
   List<List<ExamElement>> _questionGroups() {
     final grouped = <String, List<ExamElement>>{};
