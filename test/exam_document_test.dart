@@ -44,10 +44,10 @@ void main() {
 
   test('date formatter supports both digit systems and appends the era marker', () {
     final date = DateTime(2026, 12, 5);
-    expect(formatArabicExamDate(date), '٥ ديسمبر ٢٠٢٦م');
+    expect(formatArabicExamDate(date), '٢٠٢٦/١٢/٥ م');
     expect(
       formatArabicExamDate(date, useWesternDigits: true),
-      '5 ديسمبر 2026م',
+      '2026/12/5 م',
     );
   });
 
