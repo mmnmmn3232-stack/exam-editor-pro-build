@@ -638,8 +638,6 @@ class _ExamSheetSettingsPageState extends State<ExamSheetSettingsPage> {
   String get _dateLabelForTemplate {
     final date = _selectedExamDate;
     if (date == null) return fields['date']!.text;
-    final day = arabicIndicDigits(date.day.toString().padLeft(2, '0'));
-    final month = arabicIndicDigits(date.month.toString().padLeft(2, '0'));
     String digits(String value) =>
         useWesternDateDigits ? value : arabicIndicDigits(value);
     final day = digits(date.day.toString().padLeft(2, '0'));
