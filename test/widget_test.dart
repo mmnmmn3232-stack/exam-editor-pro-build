@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart' as material;
 import 'package:professional_exam_editor/features/editor/exam_editor_page.dart';
 import 'package:professional_exam_editor/models/exam_document.dart';
 import 'package:professional_exam_editor/widgets/exam_paper_template.dart';
+import 'package:professional_exam_editor/widgets/samsung_style_date_picker.dart';
 import 'package:professional_exam_editor/features/editor/question_side_panels.dart';
 
 void main() {
@@ -222,6 +223,45 @@ void main() {
     expect(panelPainter.visibleGroupCount, 1);
     expect(panelPainter.questions.single.sideLabelRight, 'السؤال الأول');
     expect(panelPainter.questions.single.sideLabelLeft, 'الدرجة الكاملة');
+  });
+
+  testWidgets('date picker calendar and wheel modes keep actions above system safe area', (tester) async {
+    tester.view.physicalSize = const Size(400, 800);
+    tester.view.devicePixelRatio = 1;
+    tester.view.viewPadding = const FakeViewPadding(top: 24, bottom: 24);
+    await tester.pumpWidget(MaterialApp(
+      home: Builder(
+        builder: (context) => Scaffold(
+          body: Center(
+            child: ElevatedButton(
+              onPressed: () => showSamsungStyleDatePicker(
+                context: context,
+                initialDate: DateTime(2026, 12, 24),
+                firstDate: DateTime(2026, 1, 1),
+                lastDate: DateTime(2030, 12, 31),
+              ),
+              child: const Text('Open date picker'),
+            ),
+          ),
+        ),
+      ),
+    ));
+    await tester.tap(find.text('Open date picker'));
+    await tester.pumpAndSettle();
+    expect(find.text('تم'), findsOneWidget);
+    expect(find.text('إلغاء'), findsOneWidget);
+    final confirmRect = tester.getRect(find.text('تم'));
+    expect(confirmRect.bottom, lessThanOrEqualTo(776));
+    expect(tester.takeException(), isNull);
+
+    await tester.tap(find.text('ديسمبر 2026'));
+    await tester.pumpAndSettle();
+    expect(find.text('تم'), findsOneWidget);
+    expect(find.text('إلغاء'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    tester.view.resetPhysicalSize();
+    tester.view.resetDevicePixelRatio();
+    tester.view.resetViewPadding();
   });
 
 }
