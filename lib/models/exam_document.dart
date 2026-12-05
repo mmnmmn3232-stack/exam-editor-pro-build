@@ -10,7 +10,7 @@ String buildPaperExamTitle({
   required String fallbackTitle,
 }) {
   final rawYear = academicYear.trim();
-  final academicMatch = RegExp(r'(\d{4})\s*[/\\-]\s*(\d{4})').firstMatch(rawYear);
+  final academicMatch = RegExp(r'(\d{4})\s*/\s*(\d{4})').firstMatch(rawYear);
   String normalizedYear = rawYear;
   if (academicMatch != null) {
     final years = [int.parse(academicMatch.group(1)!), int.parse(academicMatch.group(2)!)]..sort();
