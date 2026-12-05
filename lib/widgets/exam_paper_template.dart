@@ -14,6 +14,7 @@ class ExamPaperTemplate extends StatelessWidget {
     super.key,
     required this.settings,
     required this.subject,
+    this.grade = '',
     required this.pageNumber,
     required this.totalPages,
     this.page = const ExamPage(),
@@ -24,6 +25,7 @@ class ExamPaperTemplate extends StatelessWidget {
 
   final ExamSheetSettings settings;
   final String subject;
+  final String grade;
   final int pageNumber;
   final int totalPages;
   final ExamPage page;
@@ -278,6 +280,7 @@ class _TemplateTextLayer extends CustomPainter {
     required String rawText,
     required String defaultLabel,
     String fallbackValue = '',
+    String? valueOverride,
   }) {
     final colonIndex = rawText.contains(':')
         ? rawText.indexOf(':')
@@ -285,9 +288,9 @@ class _TemplateTextLayer extends CustomPainter {
     final label = colonIndex >= 0
         ? rawText.substring(0, colonIndex + 1).trim()
         : defaultLabel;
-    final value = colonIndex >= 0
+    final value = valueOverride ?? (colonIndex >= 0
         ? rawText.substring(colonIndex + 1).trim()
-        : fallbackValue.trim();
+        : fallbackValue.trim());
     const panelLeft = 45.0;
     const halfWidth = 91.5;
     const rowHeight = 16.0;
@@ -304,7 +307,7 @@ class _TemplateTextLayer extends CustomPainter {
         rect: Rect.fromLTWH(panelLeft, top, halfWidth, rowHeight),
         text: _stretchArabicToWidth(value, targetWidth: halfWidth - 8, fontSize: 9.2),
         fontSize: 9.2,
-        minimumFontSize: 6.2,
+        minimumFontSize: 7.2,
         alignment: TextAlign.right,
         weight: FontWeight.w700,
       ),
@@ -410,6 +413,7 @@ class _TemplateTextLayer extends CustomPainter {
         top: 65,
         rawText: settings.gradeLabel,
         defaultLabel: 'الصف:',
+        valueOverride: grade,
       ),
       ..._headerFieldSlots(
         top: 82,
