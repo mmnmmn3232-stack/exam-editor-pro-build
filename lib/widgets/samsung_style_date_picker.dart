@@ -219,9 +219,9 @@ class _SamsungDatePickerSheetState extends State<_SamsungDatePickerSheet> {
         Row(
           children: [
             IconButton(
-              tooltip: 'الشهر التالي',
-              onPressed: () => _moveMonth(1),
-              icon: Icon(Icons.chevron_left, color: _ink, size: 28),
+              tooltip: 'الشهر السابق',
+              onPressed: () => _moveMonth(-1),
+              icon: Icon(Icons.chevron_right, color: _ink, size: 28),
             ),
             const Spacer(),
             TextButton(
@@ -237,9 +237,9 @@ class _SamsungDatePickerSheetState extends State<_SamsungDatePickerSheet> {
             ),
             const Spacer(),
             IconButton(
-              tooltip: 'الشهر السابق',
-              onPressed: () => _moveMonth(-1),
-              icon: Icon(Icons.chevron_right, color: _ink, size: 28),
+              tooltip: 'الشهر التالي',
+              onPressed: () => _moveMonth(1),
+              icon: Icon(Icons.chevron_left, color: _ink, size: 28),
             ),
           ],
         ),
