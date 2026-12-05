@@ -117,6 +117,7 @@ class _ExamHomePageState extends State<ExamHomePage> {
     examLanguage: language, documentType: documentType,
     testMonth: documentType == 'test' ? month : null,
     sheetSettings: original.sheetSettings.copyWith(
+      examTitle: title,
       semester: documentType == 'exam' ? period : '',
       academicYear: year,
     ),
@@ -410,10 +411,12 @@ class _ExamHomePageState extends State<ExamHomePage> {
       testMonth: details['month']!.isEmpty ? null : details['month'],
       sheetSettings: action == 'overwrite' && previous != null
           ? previous.sheetSettings.copyWith(
+              examTitle: title,
               semester: documentType == 'exam' ? details['period']! : '',
               academicYear: details['year']!,
             )
           : ExamSheetSettings(
+              examTitle: title,
               semester: documentType == 'exam' ? details['period']! : '',
               academicYear: details['year']!,
             ),
