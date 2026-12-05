@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart' as material;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:professional_exam_editor/models/exam_document.dart';
 import 'package:professional_exam_editor/features/editor/question_side_panels.dart';
@@ -86,9 +86,9 @@ void main() {
   });
   testWidgets('editable lower-strip labels remain exposed in the English paper template', (tester) async {
     final semantics = tester.ensureSemantics();
-    await tester.pumpWidget(MaterialApp(
-      home: Scaffold(
-        body: SizedBox(
+    await tester.pumpWidget(material.MaterialApp(
+      home: material.Scaffold(
+        body: material.SizedBox(
           width: 595,
           height: 842,
           child: ExamPaperTemplate(
@@ -105,7 +105,7 @@ void main() {
       ),
     ));
     final labelNode = tester.getSemantics(find.byWidgetPredicate(
-      (widget) => widget is Semantics &&
+      (widget) => widget is material.Semantics &&
           widget.container &&
           (widget.properties.label ?? '').contains('Question Label'),
     ));
