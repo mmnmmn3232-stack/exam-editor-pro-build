@@ -77,10 +77,19 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     _titleFocus = FocusNode()..addListener(_saveMetadataOnBlur);
     _subjectFocus = FocusNode()..addListener(_saveMetadataOnBlur);
     _pages = List<ExamPage>.of(widget.document.pages);
-    // The exam title generated from the pre-start metadata is authoritative.
-    // This also repairs legacy documents whose sheet title retained a default.
-    _sheetSettings = widget.document.sheetSettings.copyWith(
-      examTitle: widget.document.title,
+    // The printed heading is derived from the document's type/period metadata.
+    // The full document title remains unchanged for the home list and PDF filename.
+    final initialSettings = widget.document.sheetSettings;
+    _sheetSettings = initialSettings.copyWith(
+      examTitle: buildPaperExamTitle(
+        documentType: widget.document.documentType,
+        semester: initialSettings.semester,
+        academicYear: initialSettings.academicYear,
+        testMonth: widget.document.testMonth ?? '',
+        fallbackTitle: initialSettings.examTitle.isNotEmpty
+            ? initialSettings.examTitle
+            : widget.document.title,
+      ),
     );
     _examLanguage = widget.document.examLanguage;
     if (widget.startWithPdfImport) {
@@ -1443,7 +1452,6 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
       ),
     );
     if (result == null || !mounted) return;
-    _title.text = result.examTitle;
     setState(() {
       _sheetSettings = ExamSheetSettings(
         headerLines: result.headerLines,

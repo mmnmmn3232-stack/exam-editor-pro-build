@@ -318,7 +318,7 @@ class _TemplateTextLayer extends CustomPainter {
   }
 
   List<_TemplateTextSlot> _buildSlots() {
-    final subjectValue = subject.trim();
+    final subjectValue = paperSubjectForGrade(subject.trim(), grade);
     final subjectLabel = settings.subjectLabel.trim();
     final bareSubjectLabel = subjectLabel
         .replaceAll(':', '')

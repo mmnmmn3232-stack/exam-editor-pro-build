@@ -1,5 +1,49 @@
 import 'dart:convert';
 
+/// Produces the compact exam heading printed in the upper-left paper panel.
+/// The editor title remains separate metadata used by the home list and PDF name.
+String buildPaperExamTitle({
+  required String documentType,
+  required String semester,
+  required String academicYear,
+  required String testMonth,
+  required String fallbackTitle,
+}) {
+  final rawYear = academicYear.trim();
+  final academicMatch = RegExp(r'(\\d{4})\\s*[/\\-]\\s*(\\d{4})').firstMatch(rawYear);
+  String normalizedYear = rawYear;
+  if (academicMatch != null) {
+    final years = [int.parse(academicMatch.group(1)!), int.parse(academicMatch.group(2)!)]..sort();
+    normalizedYear = '${years[0]}/${years[1]}';
+  } else {
+    normalizedYear = RegExp(r'\\d{4}').firstMatch(rawYear)?.group(0) ?? rawYear;
+  }
+
+  if (documentType == 'test' && testMonth.trim().isNotEmpty) {
+    return ['اختبار شهر ${testMonth.trim()}', normalizedYear, if (normalizedYear.isNotEmpty) 'م']
+        .where((part) => part.isNotEmpty)
+        .join(' ');
+  }
+  if (documentType != 'test' && semester.trim().isNotEmpty) {
+    return ['امتحان نهاية الفصل الدراسي ${semester.trim()}', normalizedYear, if (normalizedYear.isNotEmpty) 'م']
+        .where((part) => part.isNotEmpty)
+        .join(' ');
+  }
+  return fallbackTitle.trim();
+}
+
+/// Early-primary Arabic subject naming follows the curriculum label on paper.
+String paperSubjectForGrade(String subject, String grade) {
+  final normalizedGrade = grade.replaceAll('الصف', '').trim();
+  final isEarlyPrimary = RegExp(r'^(?:الأول|الاول|الثاني|الثالث|1|2|3)(?:\\s|$)')
+      .hasMatch(normalizedGrade);
+  if (isEarlyPrimary &&
+      (subject.contains('اللغة العربية') || subject.contains('القراءة والكتابة'))) {
+    return 'القراءة والكتابة';
+  }
+  return subject;
+}
+
 /// Versioned, portable document model. Coordinates are logical A4 points.
 class ExamDocument {
   ExamDocument({
@@ -84,7 +128,7 @@ class ExamSheetSettings {
     this.gradeLabel = 'الصف:',
     this.subjectLabel = 'المادة:',
     this.dateLabel = 'التاريخ:',
-    this.examTitle = 'امتحان نهاية الفصل الدراسي الأول 2027/2026 م',
+    this.examTitle = 'امتحان نهاية الفصل الدراسي الأول 2026/2027 م',
     this.semester = '',
     this.academicYear = '',
     this.instruction = 'أجب مستعينًا بالله على جميع الأسئلة الآتية:',
@@ -219,7 +263,7 @@ class ExamSheetSettings {
       subjectLabel: map['subject_label'] as String? ?? 'المادة:',
       dateLabel: map['date_label'] as String? ?? 'التاريخ:',
       examTitle: map['exam_title'] as String? ??
-          'امتحان نهاية الفصل الدراسي الأول 2027/2026 م',
+          'امتحان نهاية الفصل الدراسي الأول 2026/2027 م',
       semester: (map['semester'] as String? ?? '') == 'الأول' ? '' : map['semester'] as String? ?? '',
       academicYear: (map['academic_year'] as String? ?? '') == '1448هـ' ? '' : map['academic_year'] as String? ?? '',
       instruction: map['instruction'] as String? ??

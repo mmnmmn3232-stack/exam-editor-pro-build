@@ -5,6 +5,23 @@ import 'package:syncfusion_flutter_pdf/pdf.dart' as sfpdf;
 import 'package:professional_exam_editor/models/exam_document.dart';
 
 void main() {
+  test('paper heading uses chronological academic year and metadata-only wording', () {
+    expect(buildPaperExamTitle(
+      documentType: 'exam', semester: 'الثاني', academicYear: '2027/2026',
+      testMonth: '', fallbackTitle: 'ignored',
+    ), 'امتحان نهاية الفصل الدراسي الثاني 2026/2027 م');
+    expect(buildPaperExamTitle(
+      documentType: 'test', semester: '', academicYear: '2026',
+      testMonth: 'ديسمبر', fallbackTitle: 'ignored',
+    ), 'اختبار شهر ديسمبر 2026 م');
+  });
+
+  test('early primary Arabic paper subject is shortened to reading and writing', () {
+    expect(paperSubjectForGrade('اللغة العربية (القراءة والكتابة)', 'الأول الأساسي'), 'القراءة والكتابة');
+    expect(paperSubjectForGrade('اللغة العربية', 'الثالث الأساسي'), 'القراءة والكتابة');
+    expect(paperSubjectForGrade('اللغة العربية', 'الرابع الأساسي'), 'اللغة العربية');
+  });
+
   test('document round-trip preserves imported pages, editable text, and sheet settings', () {
     final original = ExamDocument(
       id: 'portable-project-test',

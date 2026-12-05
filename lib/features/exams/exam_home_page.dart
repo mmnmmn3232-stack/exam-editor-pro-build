@@ -285,7 +285,7 @@ class _ExamHomePageState extends State<ExamHomePage> {
     );
     if (language == null || !mounted) return;
 
-    final year = TextEditingController(text: documentType == 'exam' ? '2027/2026' : '2026');
+    final year = TextEditingController(text: documentType == 'exam' ? '2026/2027' : '2026');
     String? grade, subject, semester, month, error;
     const months = <String>['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
     final details = await showDialog<Map<String, String>>(
