@@ -2,6 +2,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:professional_exam_editor/widgets/exam_grade_grid.dart';
 
 void main() {
+  test('physical grade capacity never exceeds six questions per page', () {
+    expect(ExamGradeGridLayout.effectiveGradeCount(9, 1), 6);
+    expect(ExamGradeGridLayout.effectiveGradeCount(13, 2), 12);
+    expect(ExamGradeGridLayout.effectiveGradeCount(21, 3), 18);
+    expect(ExamGradeGridLayout.effectiveGradeCount(4, 3), 4);
+  });
   group('six-slot score grid', () {
     test('single page displays at most six questions and the overall total', () {
       final labels = ExamGradeGridLayout.labelsForPage(
