@@ -34,7 +34,7 @@ Future<String?> showQuestionTemplatePicker(BuildContext context) {
         child: SizedBox(
           height: MediaQuery.sizeOf(sheetContext).height * .72,
           child: DefaultTabController(
-            length: 2,
+            length: 3,
             child: Column(children: [
               const Padding(
                 padding: EdgeInsets.symmetric(horizontal: 16, vertical: 6),
@@ -45,16 +45,54 @@ Future<String?> showQuestionTemplatePicker(BuildContext context) {
               const TabBar(tabs: [
                 Tab(text: 'نماذج الأسئلة'),
                 Tab(text: 'الترقيم والفواصل'),
+                Tab(text: 'الرموز الرياضية'),
               ]),
               Expanded(child: TabBarView(children: [
                 _TemplateList(items: legacyQuestionTemplates),
                 _TemplateList(items: legacyQuestionMarkers),
+                _MathSymbolGrid(),
               ])),
             ]),
           ),
         ),
       ),
     ),
+  );
+}
+
+const _questionMathSymbols = <String>[
+  '+', '−', '×', '÷', '=', '≠', '<', '>', '≤', '≥', '≈', '≡',
+  '±', '∓', '%', '‰', '√', '∛', '∞', 'π', 'θ', 'α', 'β', 'γ',
+  'Δ', 'Ω', '∑', '∏', '∫', '∬', '∂', '∇', '∈', '∉', '⊂', '⊃',
+  '⊆', '⊇', '∪', '∩', '∅', 'ℕ', 'ℤ', 'ℚ', 'ℝ', 'ℂ', '→', '←',
+  '↔', '⇒', '⇔', '↑', '↓', '∠', '⊥', '∥', '°', '′', '″', '¹',
+  '²', '³', 'ⁿ', '₀', '₁', '₂', '₃', 'ₓ', '∴', '∵', '∝',
+];
+
+class _MathSymbolGrid extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => GridView.builder(
+    padding: const EdgeInsets.all(12),
+    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+      crossAxisCount: 7,
+      mainAxisSpacing: 7,
+      crossAxisSpacing: 7,
+      childAspectRatio: 1.12,
+    ),
+    itemCount: _questionMathSymbols.length,
+    itemBuilder: (context, index) {
+      final symbol = _questionMathSymbols[index];
+      return Material(
+        color: Theme.of(context).colorScheme.surfaceContainerHighest,
+        borderRadius: BorderRadius.circular(9),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(9),
+          onTap: () => Navigator.of(context).pop(symbol),
+          child: Center(child: Text(symbol,
+            style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w600))),
+        ),
+      );
+    },
   );
 }
 
