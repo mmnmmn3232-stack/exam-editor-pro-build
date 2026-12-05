@@ -1363,6 +1363,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
                     Positioned.fill(child: ExamPaperTemplate(
                       settings: _sheetSettings,
                       subject: _subject.text,
+                      grade: widget.document.grade,
                       pageNumber: _pageIndex + 1,
                       totalPages: _pages.length,
                       page: _page,
