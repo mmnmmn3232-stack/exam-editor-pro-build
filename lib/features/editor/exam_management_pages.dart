@@ -83,6 +83,7 @@ class _ExamSheetSettingsPageState extends State<ExamSheetSettingsPage> {
   late double opacity;
   late double scale;
   DateTime? _selectedExamDate;
+  late String _selectedExamTime;
 
   @override
   void initState() {
@@ -92,7 +93,6 @@ class _ExamSheetSettingsPageState extends State<ExamSheetSettingsPage> {
       'header': TextEditingController(text: s.headerLines.join('\n')),
       'date': TextEditingController(text: s.dateLabel),
       'instruction': TextEditingController(text: s.instruction),
-      'time': TextEditingController(text: s.examTime),
       'lowerStripQuestion': TextEditingController(text: s.lowerStripQuestionLabel),
       'lowerStripGrade': TextEditingController(text: s.lowerStripGradeLabel),
       'scoreQuestion': TextEditingController(text: s.gradeQuestionTitle),
@@ -107,6 +107,7 @@ class _ExamSheetSettingsPageState extends State<ExamSheetSettingsPage> {
     opacity = s.watermarkOpacity;
     scale = s.watermarkScale;
     _selectedExamDate = _parseStoredDate(s.dateLabel);
+    _selectedExamTime = s.examTime;
   }
 
   @override
@@ -132,66 +133,117 @@ class _ExamSheetSettingsPageState extends State<ExamSheetSettingsPage> {
     required String title,
     required List<String> options,
     String? currentValue,
-  }) => showModalBottomSheet<String>(
-    context: context,
-    isScrollControlled: true,
-    backgroundColor: Colors.transparent,
-    builder: (sheetContext) => DraggableScrollableSheet(
-      expand: false,
-      initialChildSize: 0.72,
-      minChildSize: 0.42,
-      maxChildSize: 0.92,
-      builder: (context, scrollController) => Container(
-        decoration: const BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-        ),
-        child: Column(
-          children: [
-            const SizedBox(height: 10),
-            Container(
-              width: 42, height: 5,
-              decoration: BoxDecoration(
-                color: const Color(0xFFD5D9E2),
-                borderRadius: BorderRadius.circular(8),
-              ),
+  }) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    return showDialog<String>(
+      context: context,
+      builder: (dialogContext) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: Dialog(
+          backgroundColor: colors.surface,
+          surfaceTintColor: Colors.transparent,
+          insetPadding: const EdgeInsets.symmetric(horizontal: 48, vertical: 24),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              maxWidth: 420,
+              maxHeight: MediaQuery.of(dialogContext).size.height * 0.68,
             ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(18, 16, 18, 10),
-              child: Row(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 20, 16, 16),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(Icons.list_alt_rounded, color: Color(0xFF51418B)),
-                  const SizedBox(width: 10),
-                  Expanded(child: Text(title, style: const TextStyle(
-                    fontSize: 18, fontWeight: FontWeight.w800,
-                  ))),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(Icons.list_alt_rounded, color: colors.primary, size: 25),
+                      const SizedBox(width: 10),
+                      Flexible(
+                        child: Text(
+                          title,
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            color: colors.onSurface,
+                            fontSize: 19,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  Container(
+                    width: 92,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: colors.primary,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Flexible(
+                    child: ListView.separated(
+                      shrinkWrap: true,
+                      itemCount: options.length,
+                      separatorBuilder: (_, __) => Divider(
+                        height: 1,
+                        color: colors.outlineVariant,
+                      ),
+                      itemBuilder: (context, index) {
+                        final option = options[index];
+                        final selected = option == currentValue;
+                        return Material(
+                          color: selected
+                              ? colors.secondaryContainer
+                              : Colors.transparent,
+                          child: InkWell(
+                            onTap: () => Navigator.pop(dialogContext, option),
+                            child: SizedBox(
+                              height: 48,
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(horizontal: 12),
+                                child: Row(
+                                  children: [
+                                    Expanded(
+                                      child: Text(
+                                        option,
+                                        textAlign: TextAlign.center,
+                                        style: TextStyle(
+                                          color: colors.onSurface,
+                                          fontSize: 16,
+                                          fontWeight: selected
+                                              ? FontWeight.w700
+                                              : FontWeight.w400,
+                                        ),
+                                      ),
+                                    ),
+                                    Icon(
+                                      selected
+                                          ? Icons.check_circle
+                                          : Icons.chevron_left_rounded,
+                                      color: selected
+                                          ? colors.primary
+                                          : colors.onSurfaceVariant,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
                 ],
               ),
             ),
-            Expanded(
-              child: ListView.separated(
-                controller: scrollController,
-                padding: const EdgeInsets.fromLTRB(12, 4, 12, 24),
-                itemCount: options.length,
-                separatorBuilder: (_, __) => const Divider(height: 1),
-                itemBuilder: (context, index) {
-                  final option = options[index];
-                  final selected = option == currentValue;
-                  return ListTile(
-                    dense: true,
-                    title: Text(option, textAlign: TextAlign.right),
-                    trailing: selected                        ? const Icon(Icons.check_circle, color: Color(0xFF51418B))
-                        : const Icon(Icons.chevron_left_rounded),
-                    onTap: () => Navigator.pop(sheetContext, option),
-                  );
-                },
-              ),
-            ),
-          ],
+          ),
         ),
       ),
-    ),
-  );
+    );
+  }
 
   DateTime? _parseStoredDate(String raw) {
     const western = '0123456789';
@@ -229,35 +281,81 @@ class _ExamSheetSettingsPageState extends State<ExamSheetSettingsPage> {
     });
   }
 
-  Widget _datePickerTile() {
-    final date = _selectedExamDate;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: Material(
-        color: Theme.of(context).colorScheme.surface,
-        borderRadius: BorderRadius.circular(12),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(12),
-          onTap: _chooseExamDate,
-          child: InputDecorator(
-            decoration: const InputDecoration(
-              labelText: 'تاريخ الامتحان',
-              border: OutlineInputBorder(),
-              suffixIcon: Icon(Icons.calendar_month_outlined),
-            ),
-            child: Text(
-              date == null ? 'لم يُحدد بعد' : formatArabicExamDate(date),
-              textAlign: TextAlign.right,
-              style: TextStyle(
-                color: date == null
-                    ? Theme.of(context).colorScheme.onSurfaceVariant
-                    : Theme.of(context).colorScheme.onSurface,
-              ),
-            ),
+  Widget _selectionTile({
+    required String label,
+    required String value,
+    required IconData icon,
+    required VoidCallback onTap,
+  }) => Material(
+    color: Theme.of(context).colorScheme.surface,
+    borderRadius: BorderRadius.circular(12),
+    child: InkWell(
+      borderRadius: BorderRadius.circular(12),
+      onTap: onTap,
+      child: InputDecorator(
+        decoration: InputDecoration(
+          labelText: label,
+          border: const OutlineInputBorder(),
+          suffixIcon: Icon(icon),
+          contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 14),
+        ),
+        child: Text(
+          value,
+          textAlign: TextAlign.center,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(
+            color: Theme.of(context).colorScheme.onSurface,
+            fontSize: 13,
           ),
         ),
       ),
+    ),
+  );
+
+  Widget _dateAndTimeRow() {
+    final date = _selectedExamDate;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Row(
+        textDirection: TextDirection.rtl,
+        children: [
+          Expanded(
+            child: _selectionTile(
+              label: 'تاريخ الامتحان',
+              value: date == null ? 'لم يُحدد بعد' : formatArabicExamDate(date),
+              icon: Icons.calendar_month_outlined,
+              onTap: _chooseExamDate,
+            ),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: _selectionTile(
+              label: 'زمن الاختبار',
+              value: _selectedExamTime.isEmpty ? 'لم يُحدد بعد' : _selectedExamTime,
+              icon: Icons.schedule_rounded,
+              onTap: _chooseExamTime,
+            ),
+          ),
+        ],
+      ),
     );
+  }
+
+  Future<void> _chooseExamTime() async {
+    const durations = [
+      '30 دقيقة', '45 دقيقة', 'ساعة واحدة',
+      'ساعة و15 دقيقة', 'ساعة ونصف',
+      'ساعة و45 دقيقة', 'ساعتان',
+      'ساعتان ونصف', 'ثلاث ساعات',
+    ];
+    final selected = await _chooseFromOptions(
+      title: 'اختيار زمن الاختبار',
+      options: durations,
+      currentValue: _selectedExamTime,
+    );
+    if (selected == null || !mounted) return;
+    setState(() => _selectedExamTime = selected);
   }
 
   Future<void> _chooseExamTime() async {
@@ -305,7 +403,7 @@ class _ExamSheetSettingsPageState extends State<ExamSheetSettingsPage> {
       semester: s.semester,
       academicYear: s.academicYear,
       instruction: fields['instruction']!.text,
-      examTime: fields['time']!.text,
+      examTime: _selectedExamTime,
       lowerStripQuestionLabel: fields['lowerStripQuestion']!.text,
       lowerStripGradeLabel: fields['lowerStripGrade']!.text,
       gradeQuestionTitle: fields['scoreQuestion']!.text,
@@ -334,13 +432,11 @@ class _ExamSheetSettingsPageState extends State<ExamSheetSettingsPage> {
         const Text('بيانات الترويسة', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
         const SizedBox(height: 12),
         field('header', 'أسطر الترويسة (كل سطر منفصل)', lines: 5),
-        _datePickerTile(),
+        _dateAndTimeRow(),
         const Divider(height: 28),
         const Text('تعليمات الامتحان', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
         const SizedBox(height: 12),
         field('instruction', 'تعليمات الإجابة'),
-        field('time', 'زمن الاختبار'),
-        _pickerButton(label: 'اختيار زمن الاختبار المعتمد', icon: Icons.schedule_rounded, onPressed: _chooseExamTime),
         field('student', 'تسمية حقل الطالب'),
         const Divider(height: 28),
         const Text('الدرجات والتذييل', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
