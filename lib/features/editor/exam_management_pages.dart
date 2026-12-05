@@ -92,8 +92,12 @@ class _ExamSheetSettingsPageState extends State<ExamSheetSettingsPage> {
     fields = {
       'header': TextEditingController(text: s.headerLines.join('\n')),
       'date': TextEditingController(text: s.dateLabel),
-      'lowerStripQuestion': TextEditingController(text: s.lowerStripQuestionLabel),
-      'lowerStripGrade': TextEditingController(text: s.lowerStripGradeLabel),
+      'lowerStripQuestion': TextEditingController(
+        text: s.lowerStripQuestionLabel.isEmpty ? 'السؤال' : s.lowerStripQuestionLabel,
+      ),
+      'lowerStripGrade': TextEditingController(
+        text: s.lowerStripGradeLabel.isEmpty ? 'الدرجة' : s.lowerStripGradeLabel,
+      ),
       'manager': TextEditingController(text: s.managerName),
       'teacher': TextEditingController(text: s.teacherName),
     };
@@ -336,6 +340,32 @@ class _ExamSheetSettingsPageState extends State<ExamSheetSettingsPage> {
     );
   }
 
+  Widget _questionAndGradeRow() {
+    Widget editableValue(String key) => Expanded(
+      child: Padding(
+        padding: const EdgeInsets.only(bottom: 12),
+        child: TextField(
+          controller: fields[key],
+          textDirection: TextDirection.rtl,
+          textAlign: TextAlign.center,
+          decoration: const InputDecoration(
+            border: OutlineInputBorder(),
+            contentPadding: EdgeInsets.symmetric(horizontal: 10, vertical: 14),
+          ),
+        ),
+      ),
+    );
+
+    return Row(
+      textDirection: TextDirection.rtl,
+      children: [
+        editableValue('lowerStripQuestion'),
+        const SizedBox(width: 8),
+        editableValue('lowerStripGrade'),
+      ],
+    );
+  }
+
   Future<void> _chooseExamTime() async {
     const durations = [
       '30 دقيقة', '45 دقيقة', 'ساعة واحدة',
@@ -402,15 +432,13 @@ class _ExamSheetSettingsPageState extends State<ExamSheetSettingsPage> {
         const SizedBox(height: 12),
         field('header', 'أسطر الترويسة (كل سطر منفصل)', lines: 5),
         _dateAndTimeRow(),
-        const Divider(height: 28),
+        const SizedBox(height: 4),
+        const Text('السؤال والدرجة', style: TextStyle(fontWeight: FontWeight.w700)),
+        const SizedBox(height: 8),
+        _questionAndGradeRow(),
         const Divider(height: 28),
         const Text('الدرجات والتذييل', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
         const SizedBox(height: 12),
-        const Text('السؤال والدرجة', style: TextStyle(fontWeight: FontWeight.w700)),
-        const SizedBox(height: 8),
-        field('lowerStripQuestion', 'نص مربع السؤال'),
-        field('lowerStripGrade', 'نص مربع الدرجة'),
-        const SizedBox(height: 8),
         const Text(
           'تُعرض درجات الأسئلة في الشبكة تلقائيًا من كبسولات الدرجات بجانب الأسئلة.',
           style: TextStyle(color: Colors.black54),
