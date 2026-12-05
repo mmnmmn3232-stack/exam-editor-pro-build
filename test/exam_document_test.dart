@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:syncfusion_flutter_pdf/pdf.dart' as sfpdf;
 import 'package:professional_exam_editor/models/exam_document.dart';
+import 'package:professional_exam_editor/widgets/samsung_style_date_picker.dart';
 
 void main() {
   test('paper heading uses chronological academic year and metadata-only wording', () {
@@ -18,6 +19,36 @@ void main() {
       documentType: 'exam', semester: '', academicYear: '2027/2026',
       testMonth: '', fallbackTitle: 'امتحان اللغة العربية، ثاني الفصل الدراسي الأول',
     ), 'امتحان نهاية الفصل الدراسي الأول 2026/2027 م');
+  });
+
+  test('date digit style persists in document JSON and legacy documents default to Arabic-Indic', () {
+    final original = ExamDocument(
+      id: 'date-digit-style',
+      title: 'اختبار التاريخ',
+      subject: '',
+      createdAt: DateTime.utc(2026, 12, 5),
+      sheetSettings: const ExamSheetSettings(
+        dateLabel: 'التاريخ: 05/12/2026م',
+        useWesternDateDigits: true,
+      ),
+    );
+
+    final restored = ExamDocument.fromMap(original.toMap());
+    expect(restored.sheetSettings.useWesternDateDigits, isTrue);
+    expect(
+      ExamSheetSettings.fromMap({'date_label': 'التاريخ: ٠٥/١٢/٢٠٢٦م'})
+          .useWesternDateDigits,
+      isFalse,
+    );
+  });
+
+  test('date formatter supports both digit systems and appends the era marker', () {
+    final date = DateTime(2026, 12, 5);
+    expect(formatArabicExamDate(date), '٥ ديسمبر ٢٠٢٦م');
+    expect(
+      formatArabicExamDate(date, useWesternDigits: true),
+      '5 ديسمبر 2026م',
+    );
   });
 
   test('early primary Arabic paper subject is shortened to reading and writing', () {
