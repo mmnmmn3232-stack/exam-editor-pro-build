@@ -82,7 +82,6 @@ class _ExamSheetSettingsPageState extends State<ExamSheetSettingsPage> {
   late final Map<String, TextEditingController> fields;
   late bool showDefaultLogo;
   late bool showWatermark;
-  late bool useWesternDateDigits;
   late double opacity;
   late double scale;
   DateTime? _selectedExamDate;
@@ -112,10 +111,9 @@ class _ExamSheetSettingsPageState extends State<ExamSheetSettingsPage> {
     };
     showDefaultLogo = s.showDefaultLogo;
     showWatermark = s.showWatermark;
-    useWesternDateDigits = s.useWesternDateDigits;
     opacity = s.watermarkOpacity;
     scale = s.watermarkScale;
-    _selectedExamDate = _parseStoredDate(s.dateLabel);
+    _selectedExamDate = s.examDate ?? _parseStoredDate(s.dateLabel);
     _selectedExamTime = s.examTime;
   }
 
@@ -345,7 +343,7 @@ class _ExamSheetSettingsPageState extends State<ExamSheetSettingsPage> {
     if (picked == null || !mounted) return;
     setState(() {
       _selectedExamDate = picked;
-      fields['date']!.text = 'التاريخ: ${formatArabicExamDate(picked)}';
+      fields['date']!.text = 'التاريخ: ${formatExamDate(picked)}';
     });
   }
 
@@ -393,7 +391,7 @@ class _ExamSheetSettingsPageState extends State<ExamSheetSettingsPage> {
                 label: 'تاريخ $_documentTerm',
                 value: date == null
                     ? 'لم يُحدد بعد'
-                    : formatArabicExamDate(date),
+                    : formatExamDate(date),
                 icon: Icons.calendar_month_outlined,
                 onTap: _chooseExamDate,
               ),
@@ -601,7 +599,7 @@ class _ExamSheetSettingsPageState extends State<ExamSheetSettingsPage> {
   String get _dateLabelForTemplate {
     final date = _selectedExamDate;
     if (date == null) return fields['date']!.text;
-    return 'التاريخ: ${formatArabicExamDate(date)}';
+    return 'التاريخ: ${formatExamDate(date)}';
   }
 
   void save() {
@@ -611,7 +609,7 @@ class _ExamSheetSettingsPageState extends State<ExamSheetSettingsPage> {
       gradeLabel: s.gradeLabel,
       subjectLabel: s.subjectLabel,
       dateLabel: _dateLabelForTemplate,
-      useWesternDateDigits: true,
+      examDate: _selectedExamDate,
       examTitle: s.examTitle,
       semester: s.semester,
       academicYear: s.academicYear,
