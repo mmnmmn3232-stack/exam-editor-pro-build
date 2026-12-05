@@ -14,12 +14,18 @@ void main() {
       documentType: 'test', semester: '', academicYear: '2026',
       testMonth: 'ديسمبر', fallbackTitle: 'ignored',
     ), 'اختبار شهر ديسمبر 2026 م');
+    expect(buildPaperExamTitle(
+      documentType: 'exam', semester: '', academicYear: '2027/2026',
+      testMonth: '', fallbackTitle: 'امتحان اللغة العربية، ثاني الفصل الدراسي الأول',
+    ), 'امتحان نهاية الفصل الدراسي الأول 2026/2027 م');
   });
 
   test('early primary Arabic paper subject is shortened to reading and writing', () {
     expect(paperSubjectForGrade('اللغة العربية (القراءة والكتابة)', 'الأول الأساسي'), 'القراءة والكتابة');
     expect(paperSubjectForGrade('اللغة العربية', 'الثالث الأساسي'), 'القراءة والكتابة');
     expect(paperSubjectForGrade('اللغة العربية', 'الرابع الأساسي'), 'اللغة العربية');
+    expect(paperSubjectForGrade('القراء\u0640ة والكتابة', 'الثاني الأساسي'), 'القراءة والكتابة');
+    expect(paperSubjectForGrade('نـصٌّ مُطـوّل', 'الرابع الأساسي'), 'نـصٌّ مُطـوّل');
   });
 
   test('document round-trip preserves imported pages, editable text, and sheet settings', () {
