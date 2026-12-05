@@ -73,7 +73,9 @@ class ExamPaperTemplate extends StatelessWidget {
             settings.examTitle,
             settings.semester,
             settings.academicYear,
-            'أجب مستعينًا بالله على جميع الأسئلة الآتية:',
+            settings.instruction.trim().isEmpty
+                ? 'أجب مستعينًا بالله على جميع الأسئلة الآتية:'
+                : settings.instruction,
             if (!isEnglish) settings.lowerStripQuestionLabel,
             if (!isEnglish) settings.lowerStripGradeLabel,
             settings.examTime,
