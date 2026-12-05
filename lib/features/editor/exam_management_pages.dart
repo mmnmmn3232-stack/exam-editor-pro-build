@@ -79,6 +79,7 @@ class ExamSheetSettingsPage extends StatefulWidget {
 
 class _ExamSheetSettingsPageState extends State<ExamSheetSettingsPage> {
   late final Map<String, TextEditingController> fields;
+  late bool showDefaultLogo;
   late bool showWatermark;
   late double opacity;
   late double scale;
@@ -101,6 +102,7 @@ class _ExamSheetSettingsPageState extends State<ExamSheetSettingsPage> {
       'manager': TextEditingController(text: s.managerName),
       'teacher': TextEditingController(text: s.teacherName),
     };
+    showDefaultLogo = s.showDefaultLogo;
     showWatermark = s.showWatermark;
     opacity = s.watermarkOpacity;
     scale = s.watermarkScale;
@@ -366,6 +368,57 @@ class _ExamSheetSettingsPageState extends State<ExamSheetSettingsPage> {
     );
   }
 
+  Widget _logoAndWatermarkSection() {
+    const minimumScale = 120 / 595;
+    const maximumScale = 507.58 / 595;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const Text('الشعار والعلامة المائية',
+            style: TextStyle(fontWeight: FontWeight.w700)),
+        SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          title: const Text('استخدام الشعار الافتراضي'),
+          value: showDefaultLogo,
+          onChanged: (value) => setState(() => showDefaultLogo = value),
+        ),
+        OutlinedButton.icon(
+          onPressed: showDefaultLogo ? null : widget.onPickLogo,
+          icon: const Icon(Icons.image_outlined),
+          label: const Text('اختيار شعار من المعرض'),
+        ),
+        const SizedBox(height: 8),
+        SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          title: const Text('إظهار العلامة المائية'),
+          value: showWatermark,
+          onChanged: (value) => setState(() => showWatermark = value),
+        ),
+        Text('شفافية العلامة المائية: ${(opacity * 100).round()}%'),
+        Slider(
+          value: opacity.clamp(0.01, 0.30).toDouble(),
+          min: 0.01,
+          max: 0.30,
+          divisions: 29,
+          onChanged: showWatermark
+              ? (value) => setState(() => opacity = value)
+              : null,
+        ),
+        Text('حجم العلامة المائية: ${(scale * 100).round()}%'),
+        Slider(
+          value: scale.clamp(minimumScale, maximumScale).toDouble(),
+          min: minimumScale,
+          max: maximumScale,
+          divisions: 26,
+          onChanged: showWatermark
+              ? (value) => setState(() => scale = value)
+              : null,
+        ),
+        const SizedBox(height: 12),
+      ],
+    );
+  }
+
   Widget _footerNamesRow() {
     Widget namedField(String key, String label) => Expanded(
       child: Column(
@@ -448,6 +501,7 @@ class _ExamSheetSettingsPageState extends State<ExamSheetSettingsPage> {
       managerName: fields['manager']!.text,
       teacherName: fields['teacher']!.text,
       logoPath: s.logoPath,
+      showDefaultLogo: showDefaultLogo,
       showWatermark: showWatermark,
       watermarkOpacity: opacity,
       watermarkScale: scale,
@@ -470,6 +524,7 @@ class _ExamSheetSettingsPageState extends State<ExamSheetSettingsPage> {
         const Text('السؤال والدرجة', style: TextStyle(fontWeight: FontWeight.w700)),
         const SizedBox(height: 8),
         _questionAndGradeRow(),
+        _logoAndWatermarkSection(),
         const Divider(height: 28),
         const Text('الدرجات والتذييل', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
         const SizedBox(height: 12),
@@ -479,14 +534,6 @@ class _ExamSheetSettingsPageState extends State<ExamSheetSettingsPage> {
         ),
         const Divider(height: 24),
         _footerNamesRow(),
-        const Text('بيانات الشعار', style: TextStyle(fontWeight: FontWeight.w700)),
-        OutlinedButton.icon(onPressed: widget.onPickLogo, icon: const Icon(Icons.image_outlined), label: const Text('اختيار شعار المدرسة')),
-        TextButton.icon(onPressed: widget.onRemoveLogo, icon: const Icon(Icons.delete_outline), label: const Text('إزالة الشعار')),
-        SwitchListTile(contentPadding: EdgeInsets.zero, title: const Text('إظهار العلامة المائية'), value: showWatermark, onChanged: (v) => setState(() => showWatermark = v)),
-        Text('شفافية العلامة المائية: ${(opacity * 100).round()}%'),
-        Slider(value: opacity.clamp(0.01, 0.30), min: 0.01, max: 0.30, divisions: 29, onChanged: showWatermark ? (v) => setState(() => opacity = v) : null),
-        Text('حجم العلامة المائية: ${(scale * 100).round()}%'),
-        Slider(value: scale.clamp(0.4, 1.5), min: 0.4, max: 1.5, divisions: 22, onChanged: showWatermark ? (v) => setState(() => scale = v) : null),
         const SizedBox(height: 20),
         FilledButton.icon(onPressed: save, icon: const Icon(Icons.save_outlined), label: const Text('حفظ التعديلات')),
       ]),
