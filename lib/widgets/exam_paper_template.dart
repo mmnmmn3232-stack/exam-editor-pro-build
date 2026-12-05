@@ -56,7 +56,7 @@ class ExamPaperTemplate extends StatelessWidget {
             settings.examTitle,
             settings.semester,
             settings.academicYear,
-            settings.instruction,
+            'أجب مستعينًا بالله على جميع الأسئلة الآتية:',
             if (!isEnglish) settings.lowerStripQuestionLabel,
             if (!isEnglish) settings.lowerStripGradeLabel,
             settings.examTime,
@@ -385,7 +385,7 @@ class _TemplateTextLayer extends CustomPainter {
       totalPages: totalPages,
       questionGrades: gradeValues,
       questionGradeLabels: capsuleGradeLabels,
-      totalTitle: settings.gradeTotalTitle,
+      totalTitle: 'المجموع',
     );
 
     return [
@@ -445,7 +445,7 @@ class _TemplateTextLayer extends CustomPainter {
       if (pageNumber == 1)
         _TemplateTextSlot(
           rect: const Rect.fromLTWH(43.710, 144.171, 507.580, 23.023),
-          text: isEnglish ? 'Student Name:' : settings.studentNameLabel,
+          text: isEnglish ? 'Student Name:' : 'اسم الطالب:',
           fontSize: 9.5,
           alignment: isEnglish ? TextAlign.left : TextAlign.right,
           textDirection: isEnglish ? TextDirection.ltr : TextDirection.rtl,
@@ -481,7 +481,7 @@ class _TemplateTextLayer extends CustomPainter {
       // Keep the official instruction phrase in the center box unchanged.
       _TemplateTextSlot(
         rect: const Rect.fromLTRB(104.904, 238.457, 490.096, 262.577),
-        text: settings.instruction,
+        text: 'أجب مستعينًا بالله على جميع الأسئلة الآتية:',
         fontSize: 9.5,
         alignment: TextAlign.center,
         weight: FontWeight.w800,
