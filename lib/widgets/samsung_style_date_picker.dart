@@ -21,8 +21,14 @@ String arabicIndicDigits(String value) {
   }).join();
 }
 
-String formatArabicExamDate(DateTime date) =>
-    '${arabicIndicDigits(date.day.toString())} ${_monthsAr[date.month - 1]} ${arabicIndicDigits(date.year.toString())}';
+String formatArabicExamDate(
+  DateTime date, {
+  bool useWesternDigits = false,
+}) {
+  String formatDigits(String value) =>
+      useWesternDigits ? value : arabicIndicDigits(value);
+  return '${formatDigits(date.day.toString())} ${_monthsAr[date.month - 1]} ${formatDigits(date.year.toString())}م';
+}
 
 Future<DateTime?> showSamsungStyleDatePicker({
   required BuildContext context,
