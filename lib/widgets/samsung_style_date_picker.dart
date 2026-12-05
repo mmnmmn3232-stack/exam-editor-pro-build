@@ -27,7 +27,10 @@ String formatArabicExamDate(
 }) {
   String formatDigits(String value) =>
       useWesternDigits ? value : arabicIndicDigits(value);
-  return '${formatDigits(date.day.toString())} ${_monthsAr[date.month - 1]} ${formatDigits(date.year.toString())}م';
+  final year = formatDigits(date.year.toString());
+  final month = formatDigits(date.month.toString());
+  final day = formatDigits(date.day.toString());
+  return '$year/$month/$day م';
 }
 
 Future<DateTime?> showSamsungStyleDatePicker({
