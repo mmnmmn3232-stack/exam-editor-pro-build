@@ -328,31 +328,7 @@ class _ExamSheetSettingsPageState extends State<ExamSheetSettingsPage> {
     );
   }
 
-  DateTime? _parseStoredDate(String raw) {
-    const western = '0123456789';
-    const eastern = '٠١٢٣٤٥٦٧٨٩';
-    final normalized = raw.split('').map((character) {
-      final index = eastern.indexOf(character);
-      return index < 0 ? character : western[index];
-    }).join();
-    final match = RegExp(r'(\d{1,4})\s*/\s*(\d{1,2})\s*/\s*(\d{1,4})')
-        .firstMatch(normalized);
-    if (match == null) return null;
-
-    // Current documents use YYYY/M/D; legacy documents used D/M/YYYY.
-    final first = match.group(1)!;
-    final middle = match.group(2)!;
-    final last = match.group(3)!;
-    final year = first.length == 4 ? int.tryParse(first) : int.tryParse(last);
-    final month = int.tryParse(middle);
-    final day = first.length == 4 ? int.tryParse(last) : int.tryParse(first);
-    if (year == null || month == null || day == null) return null;
-    final parsed = DateTime(year, month, day);
-    if (parsed.year != year || parsed.month != month || parsed.day != day) {
-      return null;
-    }
-    return parsed;
-  }
+  DateTime? _parseStoredDate(String raw) => parseStoredExamDate(raw);
 
   Future<void> _chooseExamDate() async {
     final now = DateTime.now();
@@ -421,7 +397,7 @@ class _ExamSheetSettingsPageState extends State<ExamSheetSettingsPage> {
                 icon: Icons.calendar_month_outlined,
                 onTap: _chooseExamDate,
               ),
-],
+            ],
           ),
         ),
         const SizedBox(width: 10),
