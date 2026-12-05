@@ -114,7 +114,7 @@ class _SamsungDatePickerSheetState extends State<_SamsungDatePickerSheet> {
     }
   }
 
-  void _setDate(DateTime value) {
+  void _setDate(DateTime value, {bool syncWheels = true}) {
     final next = value.isBefore(widget.firstDate)
         ? widget.firstDate
         : value.isAfter(widget.lastDate)
@@ -124,7 +124,7 @@ class _SamsungDatePickerSheetState extends State<_SamsungDatePickerSheet> {
       _date = DateTime(next.year, next.month, next.day);
       _month = DateTime(next.year, next.month);
     });
-    _syncWheels(_date);
+    if (syncWheels) _syncWheels(_date);
   }
 
   void _moveMonth(int delta) {
@@ -138,7 +138,7 @@ class _SamsungDatePickerSheetState extends State<_SamsungDatePickerSheet> {
   void _selectWheelDay(int index) {
     final candidate = DateTime(_date.year, _date.month, index + 1);
     if (_allowed(candidate)) {
-      _setDate(candidate);
+      _setDate(candidate, syncWheels: false);
     } else {
       _animate(_dayWheel, _date.day - 1);
     }
@@ -149,7 +149,13 @@ class _SamsungDatePickerSheetState extends State<_SamsungDatePickerSheet> {
     final day = _date.day.clamp(1, _days(_date.year, month)).toInt();
     final candidate = DateTime(_date.year, month, day);
     if (_allowed(candidate)) {
-      _setDate(candidate);
+      final previousDay = _date.day;
+      _setDate(candidate, syncWheels: false);
+      if (day != previousDay) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) _animate(_dayWheel, day - 1);
+        });
+      }
     } else {
       _animate(_monthWheel, _date.month - 1);
     }
@@ -160,7 +166,13 @@ class _SamsungDatePickerSheetState extends State<_SamsungDatePickerSheet> {
     final day = _date.day.clamp(1, _days(year, _date.month)).toInt();
     final candidate = DateTime(year, _date.month, day);
     if (_allowed(candidate)) {
-      _setDate(candidate);
+      final previousDay = _date.day;
+      _setDate(candidate, syncWheels: false);
+      if (day != previousDay) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) _animate(_dayWheel, day - 1);
+        });
+      }
     } else {
       _animate(_yearWheel, _date.year - _firstYear);
     }
