@@ -23,7 +23,7 @@ DateTime? parseStoredExamDate(String raw) {
     final index = eastern.indexOf(character);
     return index < 0 ? character : western[index];
   }).join();
-  final match = RegExp(r'(\\d{1,4})\\s*/\\s*(\\d{1,2})\\s*/\\s*(\\d{1,4})')
+  final match = RegExp(r'(\d{1,4})\s*/\s*(\d{1,2})\s*/\s*(\d{1,4})')
       .firstMatch(normalized);
   if (match == null) return null;
 
@@ -388,7 +388,7 @@ class _SamsungDatePickerSheetState extends State<_SamsungDatePickerSheet> {
   Widget build(BuildContext context) {
     final height = MediaQuery.sizeOf(context).height;
     final safeBottom = MediaQuery.viewPaddingOf(context).bottom;
-    final sheetHeight = (height * 0.70).clamp(380.0, 430.0);
+    final sheetHeight = (height * 0.70).clamp(380.0, 430.0).toDouble();
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Container(
