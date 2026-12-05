@@ -1873,8 +1873,12 @@ class _QuestionEditorPageState extends State<_QuestionEditorPage> {
               onPressed: _insertQuestionTemplate,
               icon: const Icon(Icons.playlist_add),
             ),
-            // Reserved space for the future image-insertion action.
-            const SizedBox(width: 48),
+            // Image insertion is intentionally unavailable in the initial release.
+            IconButton(
+              tooltip: widget.isEnglish ? 'Insert image (coming soon)' : 'إضافة صورة (قريبًا)',
+              onPressed: null,
+              icon: const Icon(Icons.image_outlined),
+            ),
             IconButton(tooltip: 'محاذاة لليمين', color: _alignment == 'right' ? Colors.indigo : Colors.blueGrey,
               onPressed: () => setState(() => _alignment = 'right'), icon: const Icon(Icons.format_align_right)),
             IconButton(tooltip: 'توسيط', color: _alignment == 'center' ? Colors.indigo : Colors.blueGrey,
