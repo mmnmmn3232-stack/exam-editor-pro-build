@@ -970,3 +970,14 @@ Phase 1 remains CLOSED. Phase 2 remains OPEN / ACTIVE and must be executed stric
 - Active copy: new repository, branch `main`; verified blob SHA: `97bf95cf1b88a28fbef06c2214145a348a54e0e3`. The source and destination contents were compared and match exactly (41,341 characters; 396 lines).
 - The copied roadmap remains the binding Phase 2 execution baseline. Its content, order, scope and acceptance criteria were not changed during migration.
 - This repository-authority update and roadmap copy do not authorize implementation, CI execution, merges, releases, or changes to the approved roadmap.
+
+
+## Zoom — الإصلاح الأول: تمركز الورقة في العرض الافتراضي (2026-12-06)
+
+- النطاق: تمركز الورقة أفقيًا وعموديًا داخل مساحة العرض المتاحة عند دخول وضع Zoom، قبل أي تكبير.
+- التشخيص: كان عارض `InteractiveViewer` يستخدم طفلًا غير مقيّد (`constrained: false`) مع مصفوفة تحويل ابتدائية بهوية كاملة؛ قيمة `alignment: Alignment.center` وحدها لم تنقل الورقة إلى مركز مساحة العرض.
+- التنفيذ: أضيفت تهيئة أولية مؤجلة لما بعد أول إطار عرض، تحسب إزاحة مركزية من قياسات `LayoutBuilder` الفعلية وأبعاد الورقة بعد معامل العرض الحالي، ثم تضبط `TransformationController` بإزاحة انتقال فقط.
+- ما لم يتغير: أبعاد الورقة، معامل العرض الافتراضي، `constrained: false`، حدود الحركة، منطق السحب والتكبير، أزرار الرجوع، وإخراج PDF.
+- Commit التنفيذ: `d910882a151136b4ded4088a3d6031795f8e1b21` — `Center paper in the default zoom viewport`.
+- الحالة: التعديل مرفوع إلى الفرع الحالي؛ فحص GitHub Actions والاختبار على الهاتف لم يُحسما بعد. لا يُعد الإصلاح مقبولًا نهائيًا قبل التحقق البصري على الهاتف.
+- فصل النطاق: هذه المعالجة تخص المشكلة الأولى فقط. لا تفتح ملف الهزة ولا تعالج قيود السحب أو الرجوع أو أشرطة النظام.
