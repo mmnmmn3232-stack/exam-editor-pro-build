@@ -300,9 +300,12 @@ class _PrimaryAction extends StatelessWidget {
                 ),
               ),
               Center(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
                     Icon(Icons.fact_check_outlined, color: _noonCream, size: compact ? 38 : 48),
                     SizedBox(height: compact ? 4 : 12),
                     Text(
@@ -321,7 +324,8 @@ class _PrimaryAction extends StatelessWidget {
                       decoration: const BoxDecoration(color: Color(0xFFE9C27B), shape: BoxShape.circle),
                       child: Icon(Icons.arrow_forward_rounded, color: _noonNavy, size: compact ? 24 : 30),
                     ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ],
@@ -359,10 +363,13 @@ class _SectionCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(26),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(icon, color: _noonNavy, size: compact ? 26 : 32),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(icon, color: _noonNavy, size: compact ? 26 : 32),
               SizedBox(height: compact ? 3 : 5),
               Text(
                 title,
@@ -377,7 +384,8 @@ class _SectionCard extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(color: const Color(0xFF68717B), fontSize: compact ? 10 : 11.5),
               ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
