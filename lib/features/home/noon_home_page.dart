@@ -80,8 +80,7 @@ class NoonHomePage extends StatelessWidget {
   }
 }
 
-/// The card is intentionally artwork-only at this stage.
-/// Text, symbols and interaction will be added after its shape is approved.
+/// Artwork only. Text, symbols and interaction are intentionally deferred.
 class _NoonCreateExamCard extends StatelessWidget {
   const _NoonCreateExamCard();
 
@@ -89,6 +88,7 @@ class _NoonCreateExamCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return const RepaintBoundary(
       child: CustomPaint(
+        key: ValueKey<String>('noon-navy-card-paint'),
         painter: _NoonCardPainter(),
         child: SizedBox.expand(),
       ),
@@ -102,7 +102,6 @@ class _NoonCardPainter extends CustomPainter {
   Path _cardPath(Size size) {
     final w = size.width;
     final h = size.height;
-
     return Path()
       ..moveTo(w * 0.055, 0)
       ..lineTo(w * 0.945, 0)
@@ -121,16 +120,12 @@ class _NoonCardPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     if (size.isEmpty) return;
-
     final w = size.width;
     final h = size.height;
     final bounds = Offset.zero & size;
     final card = _cardPath(size);
 
-    // Soft, wide shadow matching the card's lift from the ivory surface.
     canvas.drawShadow(card, const Color(0x50372B20), 12 * (w / 612), true);
-
-    // Deep navy base: slightly brighter at the upper-left, darker below.
     canvas.drawPath(
       card,
       Paint()
@@ -150,7 +145,6 @@ class _NoonCardPainter extends CustomPainter {
     canvas.save();
     canvas.clipPath(card);
 
-    // Gentle upper-left sheen, kept broad and low contrast.
     canvas.drawRect(
       bounds,
       Paint()
@@ -166,7 +160,6 @@ class _NoonCardPainter extends CustomPainter {
         ).createShader(bounds),
     );
 
-    // Left-hand flowing shadow: a broad translucent curved band.
     final leftSweep = Path()
       ..moveTo(-w * 0.08, h * 0.69)
       ..cubicTo(w * 0.015, h * 0.48, w * 0.105, h * 0.27, w * 0.205, h * 0.17)
@@ -176,7 +169,6 @@ class _NoonCardPainter extends CustomPainter {
       ..close();
     canvas.drawPath(leftSweep, Paint()..color = const Color(0x17101F30));
 
-    // A low-contrast diagonal shadow flowing from the right edge inward.
     final rightSweep = Path()
       ..moveTo(w * 1.08, h * 0.43)
       ..cubicTo(w * 0.94, h * 0.59, w * 0.84, h * 0.69, w * 0.70, h * 0.79)
@@ -185,7 +177,6 @@ class _NoonCardPainter extends CustomPainter {
       ..close();
     canvas.drawPath(rightSweep, Paint()..color = const Color(0x17101F30));
 
-    // Lower-right flowing ribbon, built as two separate translucent shapes.
     final lowerRibbon = Path()
       ..moveTo(w * 0.56, h * 1.08)
       ..cubicTo(w * 0.66, h * 0.91, w * 0.77, h * 0.87, w * 0.88, h * 0.90)
