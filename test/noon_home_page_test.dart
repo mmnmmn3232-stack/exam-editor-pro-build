@@ -29,12 +29,10 @@ void main() {
     expect(artworkRect.width, 412);
     expect(artworkRect.height, closeTo(412 / artworkAspectRatio, 0.1));
 
-    expect(
-      find.byWidgetPredicate(
-        (widget) => widget is ColoredBox && widget.color == cream,
-      ),
-      findsOneWidget,
-    );
+    final scaffold = tester.widget<Scaffold>(find.byType(Scaffold));
+    expect(scaffold.backgroundColor, cream);
+    expect(find.byKey(const ValueKey('noon-home-closing-phrase')), findsOneWidget);
+    expect(find.text('بالعلم نرتقي .. وبالكتابة نبدع'), findsOneWidget);
 
     for (var index = 1; index <= 4; index++) {
       expect(find.byKey(ValueKey('noon-home-blank-card-$index')), findsOneWidget);
