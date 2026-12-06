@@ -64,7 +64,7 @@ class NoonHomePage extends StatelessWidget {
                                 physics: const NeverScrollableScrollPhysics(),
                                 crossAxisSpacing: 12,
                                 mainAxisSpacing: 12,
-                                childAspectRatio: compact ? 1.22 : 1.12,
+                                childAspectRatio: compact ? 1.42 : 1.12,
                                 children: [
                                   _SectionCard(
                                     icon: Icons.folder_rounded,
