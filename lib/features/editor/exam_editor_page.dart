@@ -1366,16 +1366,20 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
             ),
           ),
         ),
-        if (_dirty)
-          Container(
+        SizedBox(
+          height: 19,
+          child: Container(
             alignment: AlignmentDirectional.centerEnd,
             padding: const EdgeInsetsDirectional.only(end: 14, top: 3, bottom: 3),
             color: const Color(0xFFF0F1F3),
-            child: const Text(
-              'غير محفوظ',
-              style: TextStyle(color: Color(0xFF8A6D3B), fontSize: 11),
-            ),
+            child: _dirty
+                ? const Text(
+                    'غير محفوظ',
+                    style: TextStyle(color: Color(0xFF8A6D3B), fontSize: 11),
+                  )
+                : const SizedBox.shrink(),
           ),
+        ),
         Container(
           height: 38,
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
