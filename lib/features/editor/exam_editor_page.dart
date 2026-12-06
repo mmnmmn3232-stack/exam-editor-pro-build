@@ -1234,22 +1234,17 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     });
   }
 
-  void _syncZoomPanState() {
-    final fitTransform = _zoomFitTransform;
+  void _syncZoomPanState({bool snapToFit = false}) {
     final currentScale = _zoomController.value.getMaxScaleOnAxis();
 
-    // When the user zooms all the way back out, restore the exact fit
-    // transform (including centering) instead of leaving a translated page.
-    if (_zoomMode && _zoomReady && fitTransform != null &&
-        currentScale <= 1.02) {
-      _zoomController.value = Matrix4.copy(fitTransform);
-      if (mounted && _zoomCanPan) {
-        setState(() => _zoomCanPan = false);
-      }
-      return;
+    // Snap only when the pinch gesture ends, avoiding interference with
+    // the gesture while the user is still changing the zoom level.
+    if (snapToFit && _zoomMode && _zoomReady &&
+        currentScale <= 1.02 && _zoomFitTransform != null) {
+      _zoomController.value = Matrix4.copy(_zoomFitTransform!);
     }
 
-    final canPan = currentScale > 1.02;
+    final canPan = _zoomController.value.getMaxScaleOnAxis() > 1.02;
     if (mounted && canPan != _zoomCanPan) {
       setState(() => _zoomCanPan = canPan);
     }
@@ -1446,7 +1441,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
                   scaleEnabled: true,
                   clipBehavior: Clip.hardEdge,
                   onInteractionUpdate: (_) => _syncZoomPanState(),
-                  onInteractionEnd: (_) => _syncZoomPanState(),
+                  onInteractionEnd: (_) => _syncZoomPanState(snapToFit: true),
                   child: _buildPaperCanvas(fitScale),
                     ),
                   ),
