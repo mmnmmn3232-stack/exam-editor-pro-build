@@ -1379,3 +1379,19 @@ This section records the approved release/commercial strategy. It supersedes old
 - Zoom mode: the centered Return button is constrained to the same 20% width as the normal Zoom capsule instead of stretching across the screen.
 - Application source commit: `cb067875fb7768a282388b73b0924dfb6a40dcb8`.
 - Validation status: source update committed; CI/APK and physical-device verification are not yet confirmed. This is a layout-only change; no editor action, zoom transform, paper content, or PDF behavior was intentionally changed.
+
+
+## Zoom — نتائج الاختبار الميداني وإغلاق البنود (2026-12-06)
+
+**مغلقة بناءً على تأكيد المستخدم بعد الاختبار على الهاتف:**
+- **ZOOM-01 — تمركز الورقة:** نجاح التوسيط الأفقي والعمودي عند دخول وضع Zoom؛ أُغلق.
+- **ZOOM-03 — اعتراض زر الرجوع:** الرجوع أثناء Zoom يعيد المحرر إلى وضعه الطبيعي دون مغادرة صفحة المحرر؛ أُغلق.
+- **ZOOM-04 — أشرطة النظام:** إخفاء شريط الحالة وشريط التنقل أثناء Zoom، مع ظهورهما المؤقت بإيماءة السحب ثم اختفائهما مجددًا؛ أُغلق.
+- **TOOLBAR-LABELS — تسميات الأزرار:** بقاء «إدارة الأسئلة» و«تنسيق الورقة» في سطر واحد؛ أُغلق.
+
+**تبقى مفتوحة ولا يجوز اعتبارها مقبولة:**
+- **ZOOM-02 — التنقل داخل الورقة بعد التكبير:** الوصول إلى كامل الورقة، بما في ذلك الجزء الأعلى؛ لم يؤكد المستخدم نجاحه.
+- **ZOOM-RETURN-WIDTH — عرض زر عودة:** مطابقة عرضه لكبسولة Zoom الأصلية دون تمدد؛ لم يؤكد المستخدم نجاحه.
+- **TOOLBAR-WIDTH-RATIO — توزيع عرض الشريط:** تصغير كبسولة Zoom ومنح المساحة الإضافية للزرين الجانبيين؛ لم يؤكد المستخدم نجاح التوزيع البصري النهائي، رغم إغلاق شرط بقاء التسميات في سطر واحد.
+
+هذا الإغلاق مبني على الاختبار الميداني الذي أبلغ عنه المستخدم، ولا يعني إغلاق بقية عناصر Zoom أو اعتمادها. تظل البنود المفتوحة قيد الإصلاح والتحقق على الهاتف.
