@@ -1,4 +1,6 @@
 import 'package:material_ui/material_ui.dart';
+import 'dart:math' as math;
+
 import 'package:flutter/services.dart';
 
 const _noonCream = Color(0xFFF7EBDD);
@@ -49,14 +51,19 @@ class NoonHomePage extends StatelessWidget {
         body: LayoutBuilder(
           builder: (context, constraints) {
             final artworkHeight = constraints.maxWidth / _artworkAspectRatio;
+            final horizontalPadding = constraints.maxWidth * 0.04;
+            final gridWidth = constraints.maxWidth - (horizontalPadding * 2);
+            final cardHeight = ((gridWidth - 10) / 2) / 1.72;
+            final gridHeight = (cardHeight * 2) + 10;
+            final emptySpaceHeight = math.max(
+              0.0,
+              constraints.maxHeight - artworkHeight - gridHeight,
+            );
 
             return SingleChildScrollView(
-              child: ConstrainedBox(
-                constraints: BoxConstraints(minHeight: constraints.maxHeight),
-                child: IntrinsicHeight(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
                   SizedBox(
                     width: constraints.maxWidth,
                     height: artworkHeight,
@@ -71,9 +78,9 @@ class NoonHomePage extends StatelessWidget {
                   ),
                   Padding(
                     padding: EdgeInsets.fromLTRB(
-                      constraints.maxWidth * 0.04,
+                      horizontalPadding,
                       0,
-                      constraints.maxWidth * 0.04,
+                      horizontalPadding,
                       0,
                     ),
                     child: GridView.count(
@@ -107,14 +114,11 @@ class NoonHomePage extends StatelessWidget {
                       ),
                     ),
                   ),
-                  const Expanded(
-                    child: SizedBox(
-                      key: ValueKey('noon-home-dynamic-empty-space'),
-                    ),
+                  SizedBox(
+                    key: const ValueKey('noon-home-dynamic-empty-space'),
+                    height: emptySpaceHeight,
                   ),
-                    ],
-                  ),
-                ),
+                ],
               ),
             );
           },
