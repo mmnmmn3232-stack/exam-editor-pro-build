@@ -421,24 +421,29 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
         portablePdf.dispose();
       }
       if (!mounted) return;
+      // Keep the exam title intact; sanitize only the destination filename.
+      final safeDocumentName = _title.text
+          .trim()
+          .replaceAll(RegExp(r'[\\/:*?"<>|\x00-\x1F]'), '_')
+          .replaceAll(RegExp(r'\s+'), ' ')
+          .replaceAll(RegExp(r'[. ]+$'), '')
+          .trim();
+      final pdfFileBaseName =
+          safeDocumentName.isEmpty ? 'امتحان' : safeDocumentName;
       if (printAfter) {
         // Printing is independent from export: send the generated PDF bytes
         // directly to Android's print service without creating a user file.
         await Printing.layoutPdf(
           onLayout: (_) async => Uint8List.fromList(bytes),
-          name: '${_title.text.trim().isEmpty ? 'امتحان' : _title.text.trim()}.pdf',
+          name: '$pdfFileBaseName.pdf',
         );
       } else {
-        final exportTitle = _title.text.trim();
-        if (exportTitle.isEmpty || RegExp(r'[\\/:*?"<>|]').hasMatch(exportTitle)) {
-          throw StateError('اسم المستند غير صالح لاسم ملف PDF. عدّل الاسم أولاً.');
-        }
         // Android's system document picker (SAF) lets the user choose a
         // visible destination. Never write the final PDF into app-private
         // Documents/Support storage.
         final savedLocation = await FilePicker.platform.saveFile(
           dialogTitle: 'حفظ نسخة PDF من الامتحان',
-          fileName: '$exportTitle.pdf',
+          fileName: '$pdfFileBaseName.pdf',
           type: FileType.custom,
           allowedExtensions: ['pdf'],
           bytes: Uint8List.fromList(bytes),
