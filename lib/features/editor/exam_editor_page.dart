@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 // ignore: deprecated_member_use
@@ -69,6 +70,10 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
   bool _zoomMode = false;
   bool _zoomCanPan = false;
   bool _zoomInitialCenterPending = false;
+  bool _zoomReady = false;
+  Matrix4? _zoomFitTransform;
+  Size? _zoomViewportSize;
+  int _zoomCenteredPageIndex = -1;
   final TransformationController _zoomController = TransformationController();
   final GlobalKey _paperKey = GlobalKey();
 
@@ -1108,8 +1113,19 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
   void _selectPage(int index) {
     if (index < 0 || index >= _pages.length) return;
     if (_zoomMode) {
-      _zoomController.value = Matrix4.identity();
-      _zoomCanPan = false;
+      final fitTransform = _zoomFitTransform;
+      if (fitTransform != null && _zoomViewportSize != null) {
+        // Every exam page uses the same paper geometry. Reuse the already
+        // measured fit transform so the new page is never painted at identity
+        // before a post-frame recenter can run.
+        _zoomController.value = Matrix4.copy(fitTransform);
+        _zoomCanPan = false;
+        _zoomCenteredPageIndex = index;
+      } else {
+        _zoomInitialCenterPending = true;
+        _zoomCenteredPageIndex = -1;
+        _zoomReady = false;
+      }
     }
     setState(() { _pageIndex = index; });
   }
@@ -1193,6 +1209,10 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     if (!mounted) return;
     _zoomController.value = Matrix4.identity();
     _zoomInitialCenterPending = true;
+    _zoomReady = false;
+    _zoomFitTransform = null;
+    _zoomViewportSize = null;
+    _zoomCenteredPageIndex = -1;
     setState(() {
       _zoomMode = true;
       _zoomCanPan = false;
@@ -1203,6 +1223,11 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
     if (!mounted) return;
     _zoomController.value = Matrix4.identity();
+    _zoomReady = false;
+    _zoomFitTransform = null;
+    _zoomViewportSize = null;
+    _zoomCenteredPageIndex = -1;
+    _zoomInitialCenterPending = false;
     setState(() {
       _zoomMode = false;
       _zoomCanPan = false;
@@ -1210,6 +1235,8 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
   }
 
   void _syncZoomPanState() {
+    // InteractiveViewer enforces minScale: 1.0 continuously, so the paper
+    // naturally stops at its fitted size without a post-gesture reset.
     final canPan = _zoomController.value.getMaxScaleOnAxis() > 1.02;
     if (mounted && canPan != _zoomCanPan) {
       setState(() => _zoomCanPan = canPan);
@@ -1339,56 +1366,104 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
           ? SafeArea(top: true, bottom: false, child: Column(children: [
               _buildPageTabs(),
               Expanded(child: LayoutBuilder(builder: (context, constraints) {
-                final fitScale = ((constraints.maxWidth - 24) / 595).clamp(0.45, 1.0);
-                if (_zoomInitialCenterPending) {
+                const pageWidth = 595.0;
+                const pageHeight = 842.0;
+                const horizontalInset = 12.0;
+                const verticalInset = 12.0;
+                final availableWidth = (constraints.maxWidth - horizontalInset * 2)
+                    .clamp(1.0, double.infinity).toDouble();
+                final availableHeight = (constraints.maxHeight - verticalInset * 2)
+                    .clamp(1.0, double.infinity).toDouble();
+                final fitScale = math.min(
+                  1.0,
+                  math.min(availableWidth / pageWidth, availableHeight / pageHeight),
+                ).toDouble();
+                final viewportSize = Size(constraints.maxWidth, constraints.maxHeight);
+                final pageIndex = _pageIndex;
+                final needsCentering = _zoomInitialCenterPending ||
+                    _zoomViewportSize != viewportSize;
+                if (needsCentering) {
+                  // Keep the paper unpainted while the system-bar transition
+                  // settles and the viewport's final dimensions are measured.
+                  _zoomReady = false;
                   _zoomInitialCenterPending = false;
-                  final centerX = (constraints.maxWidth - 595 * fitScale) / 2;
-                  final centerY = (constraints.maxHeight - 842 * fitScale) / 2;
+                  _zoomViewportSize = viewportSize;
+                  _zoomCenteredPageIndex = pageIndex;
+                  final centerX = (constraints.maxWidth - pageWidth * fitScale) / 2;
+                  final centerY = (constraints.maxHeight - pageHeight * fitScale) / 2;
+                  final fitTransform = Matrix4.translationValues(
+                    centerX,
+                    centerY,
+                    0,
+                  );
                   WidgetsBinding.instance.addPostFrameCallback((_) {
-                    if (!mounted || !_zoomMode) return;
-                    _zoomController.value = Matrix4.translationValues(
-                      centerX,
-                      centerY,
-                      0,
-                    );
+                    if (!mounted ||
+                        !_zoomMode ||
+                        _zoomViewportSize != viewportSize ||
+                        _zoomCenteredPageIndex != pageIndex) {
+                      return;
+                    }
+                    _zoomController.value = Matrix4.copy(fitTransform);
+                    _zoomFitTransform = Matrix4.copy(fitTransform);
+                    _syncZoomPanState();
+                    // Wait one additional frame before revealing the paper.
+                    // If Android reports a final inset/viewport change, the
+                    // next layout pass recenters it while it remains hidden.
+                    WidgetsBinding.instance.addPostFrameCallback((_) {
+                      if (!mounted ||
+                          !_zoomMode ||
+                          _zoomViewportSize != viewportSize ||
+                          _zoomCenteredPageIndex != pageIndex) {
+                        return;
+                      }
+                      if (!_zoomReady) setState(() => _zoomReady = true);
+                    });
                   });
                 }
-                return InteractiveViewer(
+                return IgnorePointer(
+                  ignoring: !_zoomReady,
+                  child: Opacity(
+                    opacity: _zoomReady ? 1 : 0,
+                    child: InteractiveViewer(
                   transformationController: _zoomController,
                   minScale: 1.0,
                   maxScale: 4.0,
                   constrained: false,
-                  alignment: Alignment.center,
-                  boundaryMargin: EdgeInsets.symmetric(
-                    horizontal: constraints.maxWidth,
-                    vertical: constraints.maxHeight,
-                  ),
+                  boundaryMargin: EdgeInsets.zero,
                   panEnabled: _zoomCanPan,
                   scaleEnabled: true,
+                  clipBehavior: Clip.hardEdge,
                   onInteractionUpdate: (_) => _syncZoomPanState(),
                   onInteractionEnd: (_) => _syncZoomPanState(),
                   child: _buildPaperCanvas(fitScale),
+                    ),
+                  ),
                 );
               })),
               SafeArea(
                 top: false,
-                child: LayoutBuilder(builder: (context, constraints) {
-                  final returnWidth =
-                      (constraints.maxWidth - 16 - 12) * 0.2;
-                  return Padding(
-                    padding: const EdgeInsets.fromLTRB(8, 7, 8, 10),
-                    child: Center(
-                      child: SizedBox(
-                        width: returnWidth,
-                        child: OutlinedButton.icon(
-                          onPressed: _exitZoomMode,
-                          icon: const Icon(Icons.close_fullscreen, size: 18),
-                          label: const Text('عودة'),
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(8, 7, 8, 10),
+                  child: Center(
+                    child: SizedBox(
+                      width: 56,
+                      height: 48,
+                      child: OutlinedButton(
+                        onPressed: _exitZoomMode,
+                        style: OutlinedButton.styleFrom(
+                          minimumSize: const Size(56, 48),
+                          maximumSize: const Size(56, 48),
+                          padding: EdgeInsets.zero,
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
                         ),
+                        child: const Icon(Icons.fullscreen_exit, size: 24),
                       ),
                     ),
-                  );
-                }),
+                  ),
+                ),
               ),
             ]))
           : Column(children: [
@@ -1503,7 +1578,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
                 const SizedBox(width: 6),
                 Expanded(
                   flex: 2,
-                  child: _tool(Icons.zoom_in, 'Zoom', _enterZoomMode),
+                  child: _tool(Icons.zoom_in, null, _enterZoomMode),
                 ),
                 const SizedBox(width: 6),
                 Expanded(
@@ -1716,12 +1791,22 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     );
   }
 
-  Widget _tool(IconData icon, String label, VoidCallback action) =>
-    OutlinedButton.icon(
+  Widget _tool(IconData icon, String? label, VoidCallback action) {
+    if (label == null) {
+      return OutlinedButton(
+        onPressed: action,
+        child: Tooltip(
+          message: 'تكبير',
+          child: Icon(icon, size: 22, semanticLabel: 'تكبير'),
+        ),
+      );
+    }
+    return OutlinedButton.icon(
       onPressed: action,
       icon: Icon(icon, size: 18),
       label: Text(label, maxLines: 1, softWrap: false),
     );
+  }
 }
 
  

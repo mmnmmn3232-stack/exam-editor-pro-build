@@ -10,9 +10,9 @@ concurrency:
 
 on:
   push:
-    branches: [main, fix/question-editor-layout-and-home-actions, fix/question-reflow-grade-grid-drag-drop]
+    branches: [main, fix/question-editor-layout-and-home-actions, fix/question-reflow-grade-grid-drag-drop, fix/zoom-fit-bounds-centering]
   pull_request:
-    branches: [main]
+    branches: [main, fix/question-reflow-grade-grid-drag-drop]
   workflow_dispatch:
 
 jobs:
