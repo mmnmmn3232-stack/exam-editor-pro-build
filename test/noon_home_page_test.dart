@@ -20,6 +20,7 @@ void main() {
     expect(find.text('الرئيسية'), findsOneWidget);
     expect(find.text('السجل'), findsOneWidget);
     expect(find.text('المساعدة'), findsOneWidget);
+    expect(find.text('بالعلم نرتقي .. وبالكتابة نبدع'), findsOneWidget);
     expect(tester.takeException(), isNull);
 
     tester.view.resetPhysicalSize();
