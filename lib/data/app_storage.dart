@@ -34,7 +34,7 @@ class AppStorage {
       Directory(p.join(documentsDirectory.path, _rootName));
 
   Future<Directory> _ensurePrivateDirectory(List<String> segments) async {
-    final directory = Directory(p.join(privateRoot.path, ...segments));
+    final directory = Directory(p.joinAll([privateRoot.path, ...segments]));
     await directory.create(recursive: true);
     return directory;
   }
