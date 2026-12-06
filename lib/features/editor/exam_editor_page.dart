@@ -1235,17 +1235,24 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
   }
 
   void _syncZoomPanState() {
-    final canPan = _zoomController.value.getMaxScaleOnAxis() > 1.02;
+    final fitTransform = _zoomFitTransform;
+    final currentScale = _zoomController.value.getMaxScaleOnAxis();
+
+    // When the user zooms all the way back out, restore the exact fit
+    // transform (including centering) instead of leaving a translated page.
+    if (_zoomMode && _zoomReady && fitTransform != null &&
+        currentScale <= 1.02) {
+      _zoomController.value = Matrix4.copy(fitTransform);
+      if (mounted && _zoomCanPan) {
+        setState(() => _zoomCanPan = false);
+      }
+      return;
+    }
+
+    final canPan = currentScale > 1.02;
     if (mounted && canPan != _zoomCanPan) {
       setState(() => _zoomCanPan = canPan);
     }
-  }
-
-  void _resetZoomToFit() {
-    final fitTransform = _zoomFitTransform;
-    if (!_zoomMode || !_zoomReady || fitTransform == null) return;
-    _zoomController.value = Matrix4.copy(fitTransform);
-    if (_zoomCanPan) setState(() => _zoomCanPan = false);
   }
 
   @override
@@ -1450,45 +1457,22 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(8, 7, 8, 10),
                   child: Center(
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        SizedBox(
-                          width: 56,
-                          height: 48,
-                          child: OutlinedButton(
-                            onPressed: _resetZoomToFit,
-                            style: OutlinedButton.styleFrom(
-                              minimumSize: const Size(56, 48),
-                              maximumSize: const Size(56, 48),
-                              padding: EdgeInsets.zero,
-                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                            ),
-                            child: const Icon(Icons.fit_screen, size: 23),
+                    child: SizedBox(
+                      width: 56,
+                      height: 48,
+                      child: OutlinedButton(
+                        onPressed: _exitZoomMode,
+                        style: OutlinedButton.styleFrom(
+                          minimumSize: const Size(56, 48),
+                          maximumSize: const Size(56, 48),
+                          padding: EdgeInsets.zero,
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
                           ),
                         ),
-                        const SizedBox(width: 8),
-                        SizedBox(
-                          width: 56,
-                          height: 48,
-                          child: OutlinedButton(
-                            onPressed: _exitZoomMode,
-                            style: OutlinedButton.styleFrom(
-                              minimumSize: const Size(56, 48),
-                              maximumSize: const Size(56, 48),
-                              padding: EdgeInsets.zero,
-                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                            ),
-                            child: const Icon(Icons.fullscreen_exit, size: 24),
-                          ),
-                        ),
-                      ],
+                        child: const Icon(Icons.fullscreen_exit, size: 24),
+                      ),
                     ),
                   ),
                 ),
