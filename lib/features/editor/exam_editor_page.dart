@@ -66,6 +66,9 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
   bool _saveQueued = false;
   bool _dirty = false;
   bool _pageActionsExpanded = false;
+  bool _zoomMode = false;
+  bool _zoomCanPan = false;
+  final TransformationController _zoomController = TransformationController();
   final GlobalKey _paperKey = GlobalKey();
 
   @override
@@ -115,6 +118,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     _subject.dispose();
     _titleFocus.dispose();
     _subjectFocus.dispose();
+    _zoomController.dispose();
     super.dispose();
   }
 
@@ -385,7 +389,11 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
       for (var index = 0; index < _pages.length; index++) {
         if (!mounted) return;
         if (_pageIndex != index) {
-          setState(() { _pageIndex = index; });
+          if (_zoomMode) {
+      _zoomController.value = Matrix4.identity();
+      _zoomCanPan = false;
+    }
+    setState(() { _pageIndex = index; });
           await WidgetsBinding.instance.endOfFrame;
         }
         final object = _paperKey.currentContext?.findRenderObject();
@@ -1181,12 +1189,35 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
   }
 
 
+  void _enterZoomMode() {
+    _zoomController.value = Matrix4.identity();
+    setState(() {
+      _zoomMode = true;
+      _zoomCanPan = false;
+    });
+  }
+
+  void _exitZoomMode() {
+    _zoomController.value = Matrix4.identity();
+    setState(() {
+      _zoomMode = false;
+      _zoomCanPan = false;
+    });
+  }
+
+  void _syncZoomPanState() {
+    final canPan = _zoomController.value.getMaxScaleOnAxis() > 1.02;
+    if (mounted && canPan != _zoomCanPan) {
+      setState(() => _zoomCanPan = canPan);
+    }
+  }
+
   @override
   Widget build(BuildContext context) => Directionality(
     textDirection: _examLanguage == 'en' ? TextDirection.ltr : TextDirection.rtl,
     child: Scaffold(
       backgroundColor: const Color(0xFFF0F1F3),
-      appBar: PreferredSize(
+      appBar: _zoomMode ? null : PreferredSize(
         preferredSize: const Size.fromHeight(56),
         child: AnnotatedRegion<SystemUiOverlayStyle>(
           value: const SystemUiOverlayStyle(
@@ -1293,7 +1324,38 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
           ),
         ),
       ),
-      body: Column(children: [
+      body: _zoomMode
+          ? Column(children: [
+              _buildPageTabs(),
+              Expanded(child: LayoutBuilder(builder: (context, constraints) {
+                final fitScale = ((constraints.maxWidth - 24) / 595).clamp(0.45, 1.0);
+                return InteractiveViewer(
+                  transformationController: _zoomController,
+                  minScale: 1.0,
+                  maxScale: 4.0,
+                  constrained: false,
+                  alignment: Alignment.center,
+                  boundaryMargin: const EdgeInsets.all(120),
+                  panEnabled: _zoomCanPan,
+                  scaleEnabled: true,
+                  onInteractionUpdate: (_) => _syncZoomPanState(),
+                  onInteractionEnd: (_) => _syncZoomPanState(),
+                  child: _buildPaperCanvas(fitScale),
+                );
+              })),
+              SafeArea(top: false, child: SizedBox(
+                width: double.infinity,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(8, 7, 8, 10),
+                  child: OutlinedButton.icon(
+                    onPressed: _exitZoomMode,
+                    icon: const Icon(Icons.close_fullscreen, size: 18),
+                    label: const Text('عودة'),
+                  ),
+                ),
+              )),
+            ])
+          : Column(children: [
         // Compact, independently expandable page-management strip.
         Container(
           height: 48,
@@ -1380,127 +1442,12 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
                 : const SizedBox.shrink(),
           ),
         ),
-        Container(
-          height: 38,
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
-          decoration: const BoxDecoration(
-            color: Color(0xFFE8EEF3),
-            border: Border(
-              bottom: BorderSide(color: Color(0xFFC6D2DC), width: 1),
-            ),
-          ),
-          child: Directionality(
-            textDirection: TextDirection.rtl,
-            child: Row(children: [
-            for (var index = 0; index < _pages.length; index++)
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 3),
-                  child: Material(
-                    color: Colors.transparent,
-                    child: InkWell(
-                      borderRadius: BorderRadius.circular(9),
-                      onTap: () => _selectPage(index),
-                      child: AnimatedContainer(
-                        duration: const Duration(milliseconds: 180),
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          color: _pageIndex == index
-                              ? const Color(0xFF536F84)
-                              : Colors.transparent,
-                          borderRadius: BorderRadius.circular(9),
-                          border: Border.all(
-                            color: _pageIndex == index
-                                ? const Color(0xFF536F84)
-                                : Colors.transparent,
-                          ),
-                        ),
-                        child: Text(
-                          _examLanguage == 'en' ? 'صفحة ${index + 1}' : 'الورقة ${index + 1}',
-                          style: TextStyle(
-                            color: _pageIndex == index
-                                ? Colors.white
-                                : const Color(0xFF607583),
-                            fontWeight: _pageIndex == index
-                                ? FontWeight.w700
-                                : FontWeight.w500,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-          ]),
-          ),
-        ),
+        _buildPageTabs(),
         Expanded(child: LayoutBuilder(builder: (context, constraints) {
           final scale = ((constraints.maxWidth - 24) / 595).clamp(0.45, 1.0);
-          return SingleChildScrollView(padding: const EdgeInsets.all(12),
-            child: Center(child: SizedBox(width: 595 * scale, height: 842 * scale,
-              child: RepaintBoundary(
-                key: _paperKey,
-                child: DecoratedBox(
-                decoration: BoxDecoration(color: Colors.white, border: Border.all(color: Colors.black87, width: 1.2),
-                  boxShadow: const [BoxShadow(color: Color(0x22000000), blurRadius: 9, offset: Offset(0, 3))]),
-                child: Stack(children: [
-                  if (!_page.isImportedPdf && _sheetSettings.showWatermark)
-                    Positioned.fill(child: IgnorePointer(child: Center(
-                      child: Opacity(
-                        opacity: _sheetSettings.watermarkOpacity.clamp(0.015, 0.18),
-                        child: _sheetSettings.logoPath != null && File(_sheetSettings.logoPath!).existsSync()
-                          ? Image.file(File(_sheetSettings.logoPath!),
-                              width: 205 * scale * _sheetSettings.watermarkScale.clamp(0.4, 1.2),
-                              height: 205 * scale * _sheetSettings.watermarkScale.clamp(0.4, 1.2), fit: BoxFit.contain)
-                          : const SizedBox.shrink())))),
-                  if (!_page.isImportedPdf)
-                    Positioned.fill(child: ExamPaperTemplate(
-                      settings: _sheetSettings,
-                      subject: _subject.text,
-                      grade: widget.document.grade,
-                      pageNumber: _pageIndex + 1,
-                      totalPages: _pages.length,
-                      page: _page,
-                      allPages: _pages,
-                      isEnglish: _examLanguage == 'en',
-                      questionCount: _questionCount,
-                    )),
-                  if (!_page.isImportedPdf)
-                    Positioned.fill(
-                      child: IgnorePointer(
-                        child: QuestionSidePanels(
-                          questions: _page.elements
-                              .where((element) => element.type == 'question')
-                              .toList(),
-                          isEnglish: _examLanguage == 'en',
-                          questionLabels:
-                              QuestionSidePanelsPainter.questionLabelsForPage(
-                            _pages,
-                            _pageIndex,
-                            isEnglish: _examLanguage == 'en',
-                          ),
-                        ),
-                      ),
-                    ),
-                  for (final element in _page.elements)
-                    Positioned(left: element.x * scale, top: element.y * scale,
-                      width: element.width * scale, height: element.height * scale,
-                      child: GestureDetector(
-                        child: Container(
-                          alignment: element.type == 'question' && _examLanguage == 'en'
-                              ? Alignment.centerLeft : Alignment.centerRight,
-                          padding: EdgeInsets.all(5 * scale),
-                          decoration: const BoxDecoration(),
-                          child: element.type == 'image'
-                            ? Image.file(File(element.content), fit: BoxFit.contain,
-                              errorBuilder: (_, __, ___) => const Icon(Icons.broken_image_outlined, color: Colors.red))
-                            : _elementContent(element, scale),
-                        ),
-                      )),
-                ]),
-              ),
-              ),
-            )),
+          return SingleChildScrollView(
+            padding: const EdgeInsets.all(12),
+            child: Center(child: _buildPaperCanvas(scale, key: _paperKey)),
           );
         })),
         SafeArea(
@@ -1510,7 +1457,9 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
               textDirection: TextDirection.rtl,
               child: Row(children: [
                 Expanded(child: _tool(Icons.quiz_outlined, 'إدارة الأسئلة', _manageQuestions)),
-                const SizedBox(width: 8),
+                const SizedBox(width: 6),
+                Expanded(child: _tool(Icons.zoom_in, 'Zoom', _enterZoomMode)),
+                const SizedBox(width: 6),
                 Expanded(child: _tool(Icons.tune, 'تنسيق الورقة', _editSheetSettings)),
               ]),
             )),
@@ -1518,6 +1467,129 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
       ]),
     ),
   );
+
+  Widget _buildPaperCanvas(double scale, {Key? key}) {
+    return SizedBox(
+      width: 595 * scale,
+      height: 842 * scale,
+      child: RepaintBoundary(
+        key: key,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: Colors.white,
+            border: Border.all(color: Colors.black87, width: 1.2),
+            boxShadow: const [BoxShadow(color: Color(0x22000000), blurRadius: 9, offset: Offset(0, 3))],
+          ),
+          child: Stack(children: [
+            if (!_page.isImportedPdf && _sheetSettings.showWatermark)
+              Positioned.fill(child: IgnorePointer(child: Center(
+                child: Opacity(
+                  opacity: _sheetSettings.watermarkOpacity.clamp(0.015, 0.18),
+                  child: _sheetSettings.logoPath != null && File(_sheetSettings.logoPath!).existsSync()
+                    ? Image.file(File(_sheetSettings.logoPath!),
+                        width: 205 * scale * _sheetSettings.watermarkScale.clamp(0.4, 1.2),
+                        height: 205 * scale * _sheetSettings.watermarkScale.clamp(0.4, 1.2), fit: BoxFit.contain)
+                    : const SizedBox.shrink())))),
+            if (!_page.isImportedPdf)
+              Positioned.fill(child: ExamPaperTemplate(
+                settings: _sheetSettings,
+                subject: _subject.text,
+                grade: widget.document.grade,
+                pageNumber: _pageIndex + 1,
+                totalPages: _pages.length,
+                page: _page,
+                allPages: _pages,
+                isEnglish: _examLanguage == 'en',
+                questionCount: _questionCount,
+              )),
+            if (!_page.isImportedPdf)
+              Positioned.fill(child: IgnorePointer(child: QuestionSidePanels(
+                questions: _page.elements.where((element) => element.type == 'question').toList(),
+                isEnglish: _examLanguage == 'en',
+                questionLabels: QuestionSidePanelsPainter.questionLabelsForPage(
+                  _pages, _pageIndex, isEnglish: _examLanguage == 'en',
+                ),
+              ))),
+            for (final element in _page.elements)
+              Positioned(
+                left: element.x * scale,
+                top: element.y * scale,
+                width: element.width * scale,
+                height: element.height * scale,
+                child: GestureDetector(
+                  child: Container(
+                    alignment: element.type == 'question' && _examLanguage == 'en'
+                        ? Alignment.centerLeft : Alignment.centerRight,
+                    padding: EdgeInsets.all(5 * scale),
+                    decoration: const BoxDecoration(),
+                    child: element.type == 'image'
+                      ? Image.file(File(element.content), fit: BoxFit.contain,
+                          errorBuilder: (_, __, ___) => const Icon(Icons.broken_image_outlined, color: Colors.red))
+                      : _elementContent(element, scale),
+                  ),
+                ),
+              ),
+          ]),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildPageTabs() =>
+    Container(
+      height: 38,
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+      decoration: const BoxDecoration(
+        color: Color(0xFFE8EEF3),
+        border: Border(
+          bottom: BorderSide(color: Color(0xFFC6D2DC), width: 1),
+        ),
+      ),
+      child: Directionality(
+        textDirection: TextDirection.rtl,
+        child: Row(children: [
+        for (var index = 0; index < _pages.length; index++)
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 3),
+              child: Material(
+                color: Colors.transparent,
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(9),
+                  onTap: () => _selectPage(index),
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 180),
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: _pageIndex == index
+                          ? const Color(0xFF536F84)
+                          : Colors.transparent,
+                      borderRadius: BorderRadius.circular(9),
+                      border: Border.all(
+                        color: _pageIndex == index
+                            ? const Color(0xFF536F84)
+                            : Colors.transparent,
+                      ),
+                    ),
+                    child: Text(
+                      _examLanguage == 'en' ? 'صفحة ${index + 1}' : 'الورقة ${index + 1}',
+                      style: TextStyle(
+                        color: _pageIndex == index
+                            ? Colors.white
+                            : const Color(0xFF607583),
+                        fontWeight: _pageIndex == index
+                            ? FontWeight.w700
+                            : FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+      ]),
+      ),
+    ),
 
   Future<void> _editSheetSettings() async {
     final result = await Navigator.of(context).push<ExamSheetSettings>(
