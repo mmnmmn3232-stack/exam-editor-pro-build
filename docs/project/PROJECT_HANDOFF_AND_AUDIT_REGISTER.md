@@ -1003,3 +1003,12 @@ Phase 1 remains CLOSED. Phase 2 remains OPEN / ACTIVE and must be executed stric
 - Commit التنفيذ: `d8d05705bcce31dad756a9e130d676c1f2f69331` — `Handle Android back and immersive system bars in zoom mode`.
 - الحالة: التعديل مرفوع على الفرع الحالي. لم يُتحقق بعد من CI أو APK أو الاختبار على الهاتف؛ ولا تُعد المشكلة مقبولة قبل اختبار الرجوع، إيماءات إظهار أشرطة النظام، والعودة إلى المحرر على الجهاز.
 - ملاحظة منصة: وضع Android الغامر اللاصق يسمح للنظام بإظهار أشرطة النظام مؤقتًا عند إيماءة الحافة؛ لا يضمن منع ظهورها مطلقًا.
+
+
+## Editor toolbar width correction — Zoom / Return (2026-12-06)
+
+- Normal editor toolbar: changed the width ratio from equal thirds to 4:2:4 (question management : Zoom : paper formatting), preserving the three-button order and existing toolbar height.
+- The Zoom button now occupies 20% of the available button-row width; the two Arabic action buttons each receive 40%. Button labels are constrained to one line.
+- Zoom mode: the centered Return button is constrained to the same 20% width as the normal Zoom capsule instead of stretching across the screen.
+- Application source commit: `cb067875fb7768a282388b73b0924dfb6a40dcb8`.
+- Validation status: source update committed; CI/APK and physical-device verification are not yet confirmed. This is a layout-only change; no editor action, zoom transform, paper content, or PDF behavior was intentionally changed.
