@@ -15,10 +15,9 @@ import 'package:pdf/widgets.dart' as pw;
 import 'package:flutter/rendering.dart';
 import 'package:flutter_math_fork/flutter_math.dart';
 import 'package:printing/printing.dart';
-import 'package:share_plus/share_plus.dart';
 import 'package:path/path.dart' as p;
-import 'package:path_provider/path_provider.dart';
 import 'package:uuid/uuid.dart';
+import '../../data/app_storage.dart';
 import '../../data/exam_database.dart';
 import '../../models/exam_document.dart';
 import 'exam_management_pages.dart';
@@ -179,8 +178,8 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
         imageQuality: 95,
       );
       if (picked == null || !mounted) return;
-      final root = await getApplicationDocumentsDirectory();
-      final folder = Directory(p.join(root.path, 'ProfessionalExamEditor', 'Branding'));
+      final storage = await AppStorage.create();
+      final folder = await storage.ensureBrandingDirectory();
       await folder.create(recursive: true);
       final extension = p.extension(picked.path).isEmpty ? '.png' : p.extension(picked.path);
       final stored = await File(picked.path).copy(
@@ -323,14 +322,8 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
         final assets = Map<String, dynamic>.from(
           payload['assets'] as Map? ?? const {},
         );
-        final root = await getApplicationDocumentsDirectory();
-        final assetRoot = Directory(p.join(
-          root.path,
-          'ProfessionalExamEditor',
-          'RestoredAssets',
-          _uuid.v4(),
-        ));
-        await assetRoot.create(recursive: true);
+        final storage = await AppStorage.create();
+        final assetRoot = await storage.ensureRestoredAssetsDirectory(_uuid.v4());
 
         final pages = documentJson['pages'] as List<dynamic>? ?? const [];
         for (final rawPage in pages) {
@@ -427,23 +420,38 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
       } finally {
         portablePdf.dispose();
       }
-      final root = await getApplicationDocumentsDirectory();
-      final folder = Directory(p.join(root.path, 'ProfessionalExamEditor', 'Exports'));
-      await folder.create(recursive: true);
-      final exportTitle = _title.text.trim();
-      if (exportTitle.isEmpty || RegExp(r'[\\/:*?"<>|]').hasMatch(exportTitle)) {
-        throw StateError('اسم المستند غير صالح لاسم ملف PDF. عدّل الاسم أولاً.');
-      }
-      final file = File(p.join(folder.path, '$exportTitle.pdf'));
-      await file.writeAsBytes(bytes, flush: true);
       if (!mounted) return;
+      // Keep the exam title intact; sanitize only the destination filename.
+      final safeDocumentName = _title.text
+          .trim()
+          .replaceAll(RegExp(r'[\\/:*?"<>|\x00-\x1F]'), '_')
+          .replaceAll(RegExp(r'\s+'), ' ')
+          .replaceAll(RegExp(r'[. ]+$'), '')
+          .trim();
+      final pdfFileBaseName =
+          safeDocumentName.isEmpty ? 'امتحان' : safeDocumentName;
       if (printAfter) {
-        await Printing.layoutPdf(onLayout: (_) async => Uint8List.fromList(bytes), name: '${_title.text.trim().isEmpty ? 'امتحان' : _title.text.trim()}.pdf');
+        // Printing is independent from export: send the generated PDF bytes
+        // directly to Android's print service without creating a user file.
+        await Printing.layoutPdf(
+          onLayout: (_) async => Uint8List.fromList(bytes),
+          name: '$pdfFileBaseName.pdf',
+        );
       } else {
-        await Share.shareXFiles([XFile(file.path)], text: 'نسخة PDF من الامتحان');
+        // Android's system document picker (SAF) lets the user choose a
+        // visible destination. Never write the final PDF into app-private
+        // Documents/Support storage.
+        final savedLocation = await FilePicker.platform.saveFile(
+          dialogTitle: 'حفظ نسخة PDF من الامتحان',
+          fileName: '$pdfFileBaseName.pdf',
+          type: FileType.custom,
+          allowedExtensions: ['pdf'],
+          bytes: Uint8List.fromList(bytes),
+        );
+        if (savedLocation == null) return;
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            _noticeSnackBar(content: Text('تم حفظ PDF: ${file.path}')),
+            _noticeSnackBar(content: const Text('تم تصدير ملف PDF إلى الموقع الذي اخترته.')),
           );
         }
       }
@@ -502,11 +510,9 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
       if (picked == null || picked.files.single.path == null || !mounted) return;
 
       final source = File(picked.files.single.path!);
-      final root = await getApplicationDocumentsDirectory();
-      final importRoot = Directory(p.join(root.path, 'ProfessionalExamEditor', 'ImportedPdf'));      final originals = Directory(p.join(importRoot.path, 'Originals'));
-      final pageImages = Directory(p.join(importRoot.path, 'PageImages'));
-      await originals.create(recursive: true);
-      await pageImages.create(recursive: true);
+      final storage = await AppStorage.create();
+      final originals = await storage.ensureImportedPdfOriginalsDirectory();
+      final pageImages = await storage.ensureImportedPdfPageImagesDirectory();
 
       // Keep an app-owned copy of the original PDF for traceability and recovery.
       final storedPdf = File(p.join(originals.path, '${_uuid.v4()}.pdf'));
