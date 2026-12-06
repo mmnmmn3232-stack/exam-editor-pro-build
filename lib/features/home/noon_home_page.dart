@@ -24,7 +24,10 @@ class NoonHomePage extends StatelessWidget {
         backgroundColor: _noonCream,
         body: LayoutBuilder(
           builder: (context, constraints) {
+            final statusBarHeight = MediaQuery.paddingOf(context).top;
             final artworkHeight = constraints.maxWidth / _artworkAspectRatio;
+            final artworkTop = statusBarHeight;
+            final artworkBottom = artworkTop + artworkHeight;
             final cardWidth = constraints.maxWidth * (612 / 709);
             final cardHeight = cardWidth * (320 / 612);
             final cardTop = constraints.maxHeight * (586 / 1536);
@@ -34,7 +37,7 @@ class NoonHomePage extends StatelessWidget {
               children: [
                 const ColoredBox(color: _noonCream),
                 Positioned(
-                  top: 0,
+                  top: artworkTop,
                   left: 0,
                   right: 0,
                   height: artworkHeight,
@@ -47,9 +50,9 @@ class NoonHomePage extends StatelessWidget {
                   ),
                 ),
                 Positioned(
+                  top: artworkBottom - artworkHeight * 0.22,
                   left: 0,
                   right: 0,
-                  bottom: constraints.maxHeight - artworkHeight,
                   height: artworkHeight * 0.22,
                   child: const IgnorePointer(
                     child: DecoratedBox(
