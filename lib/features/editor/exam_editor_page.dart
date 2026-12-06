@@ -389,11 +389,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
       for (var index = 0; index < _pages.length; index++) {
         if (!mounted) return;
         if (_pageIndex != index) {
-          if (_zoomMode) {
-      _zoomController.value = Matrix4.identity();
-      _zoomCanPan = false;
-    }
-    setState(() { _pageIndex = index; });
+          setState(() { _pageIndex = index; });
           await WidgetsBinding.instance.endOfFrame;
         }
         final object = _paperKey.currentContext?.findRenderObject();
@@ -1112,6 +1108,10 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
 
   void _selectPage(int index) {
     if (index < 0 || index >= _pages.length) return;
+    if (_zoomMode) {
+      _zoomController.value = Matrix4.identity();
+      _zoomCanPan = false;
+    }
     setState(() { _pageIndex = index; });
   }
 
