@@ -8,6 +8,10 @@ void main() {
   const artworkAspectRatio = 1440 / 1083;
   const cream = Color(0xFFF7EBDD);
 
+  Finder creamCanvasFinder() => find.byWidgetPredicate(
+        (widget) => widget is ColoredBox && widget.color == cream,
+      );
+
   testWidgets('Noon temporary home shows only the fixed brand artwork and cream canvas',
       (tester) async {
     tester.view.physicalSize = const Size(412, 915);
@@ -26,9 +30,7 @@ void main() {
     final artworkSize = tester.getSize(artworkFinder);
     expect(artworkSize.width, 412);
     expect(artworkSize.height, closeTo(412 / artworkAspectRatio, 0.1));
-
-    final scaffold = tester.widget<Scaffold>(find.byType(Scaffold));
-    expect(scaffold.backgroundColor, cream);
+    expect(creamCanvasFinder(), findsOneWidget);
 
     // The old home-screen content is intentionally absent at this stage.
     for (final oldLabel in <String>[
@@ -75,9 +77,7 @@ void main() {
       expect(artworkSize.width, size.width);
       expect(artworkSize.height,
           closeTo(size.width / artworkAspectRatio, 0.1));
-
-      final scaffold = tester.widget<Scaffold>(find.byType(Scaffold));
-      expect(scaffold.backgroundColor, cream);
+      expect(creamCanvasFinder(), findsOneWidget);
       expect(find.text('إنشاء امتحان جديد'), findsNothing);
       expect(find.text('امتحاناتي'), findsNothing);
       expect(tester.takeException(), isNull);
