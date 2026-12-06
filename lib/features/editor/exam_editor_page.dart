@@ -1756,7 +1756,10 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     if (label == null) {
       return OutlinedButton(
         onPressed: action,
-        child: Icon(icon, size: 22),
+        child: Tooltip(
+          message: 'تكبير',
+          child: Icon(icon, size: 22, semanticLabel: 'تكبير'),
+        ),
       );
     }
     return OutlinedButton.icon(
