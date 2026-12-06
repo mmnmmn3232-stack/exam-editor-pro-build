@@ -75,6 +75,7 @@ class NoonHomePage extends StatelessWidget {
                       0,
                     ),
                     child: GridView.count(
+                      padding: EdgeInsets.zero,
                       shrinkWrap: true,
                       physics: const NeverScrollableScrollPhysics(),
                       crossAxisCount: 2,
