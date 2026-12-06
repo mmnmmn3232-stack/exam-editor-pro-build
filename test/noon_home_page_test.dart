@@ -12,7 +12,9 @@ void main() {
         (widget) => widget is ColoredBox && widget.color == cream,
       );
 
-  testWidgets('Noon home shows artwork, blended canvas and the native navy card',
+  Finder cardFinder() => find.byType(CustomPaint);
+
+  testWidgets('Noon home shows artwork, blended canvas and artwork-only navy card',
       (tester) async {
     tester.view.physicalSize = const Size(412, 915);
     tester.view.devicePixelRatio = 1;
@@ -31,13 +33,15 @@ void main() {
     expect(artworkSize.width, 412);
     expect(artworkSize.height, closeTo(412 / artworkAspectRatio, 0.1));
     expect(creamCanvasFinder(), findsOneWidget);
+    expect(cardFinder(), findsOneWidget);
 
-    expect(find.text('إنشاء امتحان جديد'), findsOneWidget);
-    expect(find.text('ابدأ بتصميم ورقتك بكل سهولة'), findsOneWidget);
-    expect(find.byIcon(Icons.fact_check_outlined), findsOneWidget);
-    expect(find.byIcon(Icons.arrow_forward_rounded), findsOneWidget);
+    // The card is intentionally artwork-only until its visual shape is approved.
+    expect(find.text('إنشاء امتحان جديد'), findsNothing);
+    expect(find.text('ابدأ بتصميم ورقتك بكل سهولة'), findsNothing);
+    expect(find.byIcon(Icons.fact_check_outlined), findsNothing);
+    expect(find.byIcon(Icons.arrow_forward_rounded), findsNothing);
 
-    // The remaining legacy home-screen sections stay intentionally absent.
+    // Other home-screen sections remain intentionally absent.
     for (final oldLabel in <String>[
       'نُون',
       'امتحاناتي',
@@ -57,7 +61,8 @@ void main() {
     tester.view.resetDevicePixelRatio();
   });
 
-  testWidgets('Noon card scales with compact and large screens', (tester) async {
+  testWidgets('Noon artwork-only card scales with compact and large screens',
+      (tester) async {
     for (final size in <Size>[
       const Size(320, 640),
       const Size(800, 1280),
@@ -67,10 +72,11 @@ void main() {
       await tester.pumpWidget(const MaterialApp(home: NoonHomePage()));
       await tester.pumpAndSettle();
 
-      final cardTitle = find.text('إنشاء امتحان جديد');
-      expect(cardTitle, findsOneWidget);
-      final card = tester.getRect(cardTitle);
+      expect(cardFinder(), findsOneWidget);
+      final card = tester.getRect(cardFinder());
       expect(card.center.dx, closeTo(size.width / 2, 2));
+      expect(card.width, closeTo(size.width * (612 / 709), 0.1));
+      expect(card.height, closeTo(card.width * (320 / 612), 0.1));
       expect(card.top, greaterThan(size.height * 0.35));
       expect(card.bottom, lessThan(size.height));
 
