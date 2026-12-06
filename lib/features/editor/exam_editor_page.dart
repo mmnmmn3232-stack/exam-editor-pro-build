@@ -1589,7 +1589,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
           ),
       ]),
       ),
-    ),
+    );
 
   Future<void> _editSheetSettings() async {
     final result = await Navigator.of(context).push<ExamSheetSettings>(
