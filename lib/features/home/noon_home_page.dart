@@ -4,6 +4,8 @@ import 'package:flutter/services.dart';
 const _noonCream = Color(0xFFF7EBDD);
 const _cardSurface = Color(0xFFFFF8F0);
 const _cardBorder = Color(0xFFF0E2D2);
+const _goldAccent = Color(0xFFC6A15B);
+const _footerSurface = Color(0xFFFFFCF8);
 
 class NoonHomePage extends StatelessWidget {
   const NoonHomePage({super.key});
@@ -17,15 +19,34 @@ class NoonHomePage extends StatelessWidget {
   Widget build(BuildContext context) {
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: const SystemUiOverlayStyle(
-        // The static artwork extends behind the status bar.
         statusBarColor: Colors.transparent,
         statusBarIconBrightness: Brightness.dark,
         statusBarBrightness: Brightness.light,
-        systemNavigationBarColor: _noonCream,
+        systemNavigationBarColor: _footerSurface,
         systemNavigationBarIconBrightness: Brightness.dark,
       ),
       child: Scaffold(
         backgroundColor: _noonCream,
+        bottomNavigationBar: SafeArea(
+          top: false,
+          child: Container(
+            key: const ValueKey('noon-home-empty-bottom-bar'),
+            height: 76,
+            decoration: const BoxDecoration(
+              color: _footerSurface,
+              borderRadius: BorderRadius.vertical(
+                top: Radius.circular(28),
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: Color(0x120B1822),
+                  blurRadius: 10,
+                  offset: Offset(0, -3),
+                ),
+              ],
+            ),
+          ),
+        ),
         body: LayoutBuilder(
           builder: (context, constraints) {
             final artworkHeight = constraints.maxWidth / _artworkAspectRatio;
@@ -51,7 +72,7 @@ class NoonHomePage extends StatelessWidget {
                       constraints.maxWidth * 0.04,
                       10,
                       constraints.maxWidth * 0.04,
-                      24,
+                      8,
                     ),
                     child: GridView.count(
                       shrinkWrap: true,
@@ -83,11 +104,76 @@ class NoonHomePage extends StatelessWidget {
                       ),
                     ),
                   ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(24, 8, 24, 18),
+                    child: SizedBox(
+                      height: 42,
+                      child: Stack(
+                        alignment: Alignment.bottomCenter,
+                        children: [
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.center,
+                            children: [
+                              const Expanded(
+                                child: _GoldRule(),
+                              ),
+                              Padding(
+                                padding:
+                                    const EdgeInsets.symmetric(horizontal: 12),
+                                child: Text(
+                                  'بالعلم نرتقي .. وبالكتابة نبدع',
+                                  textAlign: TextAlign.center,
+                                  textDirection: TextDirection.rtl,
+                                  style: const TextStyle(
+                                    color: Color(0xFF26394A),
+                                    fontSize: 17,
+                                    fontWeight: FontWeight.w500,
+                                    height: 1.35,
+                                  ),
+                                ),
+                              ),
+                              const Expanded(
+                                child: _GoldRule(),
+                              ),
+                            ],
+                          ),
+                          Positioned(
+                            top: 1,
+                            child: Transform.rotate(
+                              angle: 0.7853981634,
+                              child: Container(
+                                width: 9,
+                                height: 9,
+                                decoration: const BoxDecoration(
+                                  color: _goldAccent,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
                 ],
               ),
             );
           },
         ),
+      ),
+    );
+  }
+}
+
+class _GoldRule extends StatelessWidget {
+  const _GoldRule();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: 1,
+      decoration: BoxDecoration(
+        color: _goldAccent.withOpacity(0.62),
+        borderRadius: BorderRadius.circular(1),
       ),
     );
   }
