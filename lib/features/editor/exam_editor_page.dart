@@ -1219,7 +1219,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
   @override
   Widget build(BuildContext context) => PopScope(
     canPop: !_zoomMode,
-    onPopInvoked: (didPop) {
+    onPopInvokedWithResult: (didPop, result) {
       if (!didPop && _zoomMode) {
         _exitZoomMode();
       }
