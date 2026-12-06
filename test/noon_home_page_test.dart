@@ -28,8 +28,12 @@ void main() {
     expect(artworkRect.width, 412);
     expect(artworkRect.height, closeTo(412 / artworkAspectRatio, 0.1));
 
-    expect(find.byKey(const ValueKey('noon-home-closing-phrase')), findsOneWidget);
-    expect(find.text('بالعلم نرتقي .. وبالكتابة نبدع'), findsOneWidget);
+    expect(find.byKey(const ValueKey('noon-home-closing-phrase')), findsNothing);
+    expect(find.text('بالعلم نرتقي .. وبالكتابة نبدع'), findsNothing);
+    expect(
+      find.byKey(const ValueKey('noon-home-dynamic-empty-space')),
+      findsOneWidget,
+    );
 
     for (var index = 1; index <= 4; index++) {
       expect(find.byKey(ValueKey('noon-home-blank-card-$index')), findsOneWidget);
