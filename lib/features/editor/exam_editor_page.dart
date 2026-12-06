@@ -16,8 +16,8 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_math_fork/flutter_math.dart';
 import 'package:printing/printing.dart';
 import 'package:path/path.dart' as p;
-import 'package:path_provider/path_provider.dart';
 import 'package:uuid/uuid.dart';
+import '../../data/app_storage.dart';
 import '../../data/exam_database.dart';
 import '../../models/exam_document.dart';
 import 'exam_management_pages.dart';
@@ -178,8 +178,8 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
         imageQuality: 95,
       );
       if (picked == null || !mounted) return;
-      final root = await getApplicationDocumentsDirectory();
-      final folder = Directory(p.join(root.path, 'ProfessionalExamEditor', 'Branding'));
+      final storage = await AppStorage.create();
+      final folder = await storage.ensureBrandingDirectory();
       await folder.create(recursive: true);
       final extension = p.extension(picked.path).isEmpty ? '.png' : p.extension(picked.path);
       final stored = await File(picked.path).copy(
@@ -322,14 +322,8 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
         final assets = Map<String, dynamic>.from(
           payload['assets'] as Map? ?? const {},
         );
-        final root = await getApplicationDocumentsDirectory();
-        final assetRoot = Directory(p.join(
-          root.path,
-          'ProfessionalExamEditor',
-          'RestoredAssets',
-          _uuid.v4(),
-        ));
-        await assetRoot.create(recursive: true);
+        final storage = await AppStorage.create();
+        final assetRoot = await storage.ensureRestoredAssetsDirectory(_uuid.v4());
 
         final pages = documentJson['pages'] as List<dynamic>? ?? const [];
         for (final rawPage in pages) {
@@ -511,11 +505,9 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
       if (picked == null || picked.files.single.path == null || !mounted) return;
 
       final source = File(picked.files.single.path!);
-      final root = await getApplicationDocumentsDirectory();
-      final importRoot = Directory(p.join(root.path, 'ProfessionalExamEditor', 'ImportedPdf'));      final originals = Directory(p.join(importRoot.path, 'Originals'));
-      final pageImages = Directory(p.join(importRoot.path, 'PageImages'));
-      await originals.create(recursive: true);
-      await pageImages.create(recursive: true);
+      final storage = await AppStorage.create();
+      final originals = await storage.ensureImportedPdfOriginalsDirectory();
+      final pageImages = await storage.ensureImportedPdfPageImagesDirectory();
 
       // Keep an app-owned copy of the original PDF for traceability and recovery.
       final storedPdf = File(p.join(originals.path, '${_uuid.v4()}.pdf'));
