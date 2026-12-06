@@ -41,7 +41,7 @@ class NoonHomePage extends StatelessWidget {
                   Expanded(
                     child: LayoutBuilder(
                       builder: (context, constraints) {
-                        final compact = constraints.maxHeight < 690;
+                        final compact = constraints.maxHeight < 900;
                         return SingleChildScrollView(
                           padding: EdgeInsets.fromLTRB(20, compact ? 8 : 14, 20, 14),
                           child: Column(
