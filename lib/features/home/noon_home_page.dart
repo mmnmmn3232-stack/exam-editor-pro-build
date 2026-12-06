@@ -31,7 +31,7 @@ class NoonHomePage extends StatelessWidget {
           top: false,
           child: Container(
             key: const ValueKey('noon-home-empty-bottom-bar'),
-            height: 76,
+            height: 60,
             decoration: const BoxDecoration(
               color: _footerSurface,
               borderRadius: BorderRadius.vertical(
@@ -70,16 +70,16 @@ class NoonHomePage extends StatelessWidget {
                   Padding(
                     padding: EdgeInsets.fromLTRB(
                       constraints.maxWidth * 0.04,
-                      10,
+                      0,
                       constraints.maxWidth * 0.04,
-                      8,
+                      0,
                     ),
                     child: GridView.count(
                       shrinkWrap: true,
                       physics: const NeverScrollableScrollPhysics(),
                       crossAxisCount: 2,
-                      crossAxisSpacing: 16,
-                      mainAxisSpacing: 16,
+                      crossAxisSpacing: 10,
+                      mainAxisSpacing: 10,
                       childAspectRatio: 1.72,
                       children: List<Widget>.generate(
                         4,
@@ -105,9 +105,9 @@ class NoonHomePage extends StatelessWidget {
                     ),
                   ),
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(12, 8, 12, 18),
+                    padding: const EdgeInsets.fromLTRB(12, 0, 12, 6),
                     child: SizedBox(
-                      height: 42,
+                      height: 38,
                       child: Stack(
                         alignment: Alignment.bottomCenter,
                         children: [
