@@ -1241,6 +1241,13 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     }
   }
 
+  void _resetZoomToFit() {
+    final fitTransform = _zoomFitTransform;
+    if (!_zoomMode || !_zoomReady || fitTransform == null) return;
+    _zoomController.value = Matrix4.copy(fitTransform);
+    if (_zoomCanPan) setState(() => _zoomCanPan = false);
+  }
+
   @override
   Widget build(BuildContext context) => PopScope(
     canPop: !_zoomMode,
@@ -1443,22 +1450,45 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(8, 7, 8, 10),
                   child: Center(
-                    child: SizedBox(
-                      width: 56,
-                      height: 48,
-                      child: OutlinedButton(
-                        onPressed: _exitZoomMode,
-                        style: OutlinedButton.styleFrom(
-                          minimumSize: const Size(56, 48),
-                          maximumSize: const Size(56, 48),
-                          padding: EdgeInsets.zero,
-                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        SizedBox(
+                          width: 56,
+                          height: 48,
+                          child: OutlinedButton(
+                            onPressed: _resetZoomToFit,
+                            style: OutlinedButton.styleFrom(
+                              minimumSize: const Size(56, 48),
+                              maximumSize: const Size(56, 48),
+                              padding: EdgeInsets.zero,
+                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                            ),
+                            child: const Icon(Icons.fit_screen, size: 23),
                           ),
                         ),
-                        child: const Icon(Icons.fullscreen_exit, size: 24),
-                      ),
+                        const SizedBox(width: 8),
+                        SizedBox(
+                          width: 56,
+                          height: 48,
+                          child: OutlinedButton(
+                            onPressed: _exitZoomMode,
+                            style: OutlinedButton.styleFrom(
+                              minimumSize: const Size(56, 48),
+                              maximumSize: const Size(56, 48),
+                              padding: EdgeInsets.zero,
+                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                            ),
+                            child: const Icon(Icons.fullscreen_exit, size: 24),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ),
