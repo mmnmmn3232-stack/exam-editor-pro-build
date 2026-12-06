@@ -1325,7 +1325,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
         ),
       ),
       body: _zoomMode
-          ? Column(children: [
+          ? SafeArea(top: true, bottom: false, child: Column(children: [
               _buildPageTabs(),
               Expanded(child: LayoutBuilder(builder: (context, constraints) {
                 final fitScale = ((constraints.maxWidth - 24) / 595).clamp(0.45, 1.0);
@@ -1354,7 +1354,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
                   ),
                 ),
               )),
-            ])
+            ]))
           : Column(children: [
         // Compact, independently expandable page-management strip.
         Container(
