@@ -8,7 +8,7 @@ void main() {
   const artworkAspectRatio = 1094 / 1437;
   const cream = Color(0xFFF7EBDD);
 
-  testWidgets('Noon home uses the new full-width artwork from the top edge',
+  testWidgets('Noon home keeps the static artwork and adds four blank cards',
       (tester) async {
     tester.view.physicalSize = const Size(412, 915);
     tester.view.devicePixelRatio = 1;
@@ -36,40 +36,50 @@ void main() {
       findsOneWidget,
     );
 
-    // The navy card is baked into the static artwork; it is not a Flutter widget.
+    for (var index = 1; index <= 4; index++) {
+      expect(find.byKey(ValueKey('noon-home-blank-card-$index')), findsOneWidget);
+    }
+
+    // The cards are intentionally empty: no labels, icons, or actions yet.
+    expect(find.byType(Icon), findsNothing);
+    expect(find.text('امتحاناتي'), findsNothing);
+    expect(find.text('قوالب جاهزة'), findsNothing);
+    expect(find.text('تقارير الأداء'), findsNothing);
+    expect(find.text('المفضلة'), findsNothing);
     expect(find.text('إنشاء امتحان جديد'), findsNothing);
-    expect(find.text('ابدأ بتصميم ورقتك بكل سهولة'), findsNothing);
-    expect(find.byIcon(Icons.fact_check_outlined), findsNothing);
-    expect(find.byIcon(Icons.arrow_forward_rounded), findsNothing);
     expect(tester.takeException(), isNull);
 
     tester.view.resetPhysicalSize();
     tester.view.resetDevicePixelRatio();
   });
 
-  testWidgets('New static artwork scales to compact and large screens',
+  testWidgets('Four blank cards stay within compact and large phone widths',
       (tester) async {
     for (final size in <Size>[
       const Size(320, 640),
-      const Size(800, 1280),
+      const Size(430, 932),
     ]) {
       tester.view.physicalSize = size;
       tester.view.devicePixelRatio = 1;
       await tester.pumpWidget(const MaterialApp(home: NoonHomePage()));
       await tester.pumpAndSettle();
 
-      final artworkFinder = find.byWidgetPredicate(
-        (widget) =>
-            widget is Image &&
-            widget.image is AssetImage &&
-            (widget.image as AssetImage).assetName == artworkPath,
-      );
-      expect(artworkFinder, findsOneWidget);
-      final rect = tester.getRect(artworkFinder);
-      expect(rect.top, 0);
-      expect(rect.width, size.width);
-      expect(rect.height, closeTo(size.width / artworkAspectRatio, 0.1));
-      // The navy card is part of the static artwork, not a separately drawn widget.
+      final cards = <Rect>[
+        for (var index = 1; index <= 4; index++)
+          tester.getRect(find.byKey(ValueKey('noon-home-blank-card-$index'))),
+      ];
+
+      expect(cards, hasLength(4));
+      for (final rect in cards) {
+        expect(rect.left, greaterThanOrEqualTo(0));
+        expect(rect.right, lessThanOrEqualTo(size.width));
+        expect(rect.width, greaterThan(0));
+        expect(rect.height, greaterThan(0));
+      }
+
+      expect(cards[0].top, cards[1].top);
+      expect(cards[2].top, cards[3].top);
+      expect(cards[2].top, greaterThan(cards[0].top));
       expect(tester.takeException(), isNull);
     }
 
