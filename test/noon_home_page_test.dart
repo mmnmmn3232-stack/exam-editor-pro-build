@@ -7,12 +7,13 @@ void main() {
   const artworkPath = 'assets/images/noon_home_background.png';
   const artworkAspectRatio = 1440 / 1083;
   const cream = Color(0xFFF7EBDD);
+  const cardKey = ValueKey<String>('noon-navy-card-paint');
 
   Finder creamCanvasFinder() => find.byWidgetPredicate(
         (widget) => widget is ColoredBox && widget.color == cream,
       );
 
-  Finder cardFinder() => find.byType(CustomPaint);
+  Finder cardFinder() => find.byKey(cardKey);
 
   testWidgets('Noon home shows artwork, blended canvas and artwork-only navy card',
       (tester) async {
@@ -35,13 +36,11 @@ void main() {
     expect(creamCanvasFinder(), findsOneWidget);
     expect(cardFinder(), findsOneWidget);
 
-    // The card is intentionally artwork-only until its visual shape is approved.
     expect(find.text('إنشاء امتحان جديد'), findsNothing);
     expect(find.text('ابدأ بتصميم ورقتك بكل سهولة'), findsNothing);
     expect(find.byIcon(Icons.fact_check_outlined), findsNothing);
     expect(find.byIcon(Icons.arrow_forward_rounded), findsNothing);
 
-    // Other home-screen sections remain intentionally absent.
     for (final oldLabel in <String>[
       'نُون',
       'امتحاناتي',
@@ -79,7 +78,6 @@ void main() {
       expect(card.height, closeTo(card.width * (320 / 612), 0.1));
       expect(card.top, greaterThan(size.height * 0.35));
       expect(card.bottom, lessThan(size.height));
-
       expect(tester.takeException(), isNull);
     }
     tester.view.resetPhysicalSize();
