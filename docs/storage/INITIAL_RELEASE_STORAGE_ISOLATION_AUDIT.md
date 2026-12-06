@@ -3,7 +3,7 @@
 **Project:** Exam Editor Pro  
 **Scope:** Initial release only  
 **Base:** `fix/zoom-fit-bounds-centering`  
-**Status:** Audit completed; implementation not started  
+**Status:** Audit completed; StorageService foundation added; call-site migration in progress  
 **Last updated:** 2026-12-06
 
 ## 1. Goal
@@ -150,11 +150,13 @@ The repository does not currently track an `android/` platform directory; CI gen
 - [x] Existing database and document reference structure inspected.
 - [x] Current test inventory checked; no storage-specific tests found.
 - [x] Target storage boundaries documented.
-- [ ] Confirm exact `file_picker` version/API available under current dependency constraints.
-- [ ] Implement centralized StorageService.
-- [ ] Implement migration and reference-safe lifecycle.
-- [ ] Add storage tests.
+- [x] Add centralized Android path resolver and storage service foundation (`lib/data/storage_service.dart`).
+- [x] Add unit tests for Android/data and Android/media path separation (`test/storage_service_test.dart`).
+- [ ] Confirm exact `file_picker` save API available under current dependency constraints.
+- [ ] Wire all existing storage call sites to StorageService.
+- [ ] Implement legacy migration and reference-safe lifecycle.
+- [ ] Add migration and asset-lifecycle tests.
 - [ ] Run analyze, tests, and Android release build.
 - [ ] Verify actual directories and exported files on a physical Android device.
 
-**No application storage paths have been changed yet.**
+**No existing application storage call sites have been redirected yet.** The new service and path-contract tests are scaffolding only; existing data remains untouched until migration and reference updates are implemented.
