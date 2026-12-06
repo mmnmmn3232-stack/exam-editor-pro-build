@@ -2,9 +2,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 const _noonCream = Color(0xFFF7EBDD);
-const _cardSurface = Color(0xFFFFF8F0);
+const _cardSurface = Color(0xFFF9EEE4);
 const _cardBorder = Color(0xFFF0E2D2);
-const _footerSurface = Color(0xFFFFFCF8);
+const _footerSurface = Color(0xFFFBF2E7);
 
 class NoonHomePage extends StatelessWidget {
   const NoonHomePage({super.key});
