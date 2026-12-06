@@ -427,23 +427,33 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
       } finally {
         portablePdf.dispose();
       }
-      final root = await getApplicationDocumentsDirectory();
-      final folder = Directory(p.join(root.path, 'ProfessionalExamEditor', 'Exports'));
-      await folder.create(recursive: true);
-      final exportTitle = _title.text.trim();
-      if (exportTitle.isEmpty || RegExp(r'[\\/:*?"<>|]').hasMatch(exportTitle)) {
-        throw StateError('اسم المستند غير صالح لاسم ملف PDF. عدّل الاسم أولاً.');
-      }
-      final file = File(p.join(folder.path, '$exportTitle.pdf'));
-      await file.writeAsBytes(bytes, flush: true);
       if (!mounted) return;
       if (printAfter) {
-        await Printing.layoutPdf(onLayout: (_) async => Uint8List.fromList(bytes), name: '${_title.text.trim().isEmpty ? 'امتحان' : _title.text.trim()}.pdf');
+        // Printing is independent from export: send the generated PDF bytes
+        // directly to Android's print service without creating a user file.
+        await Printing.layoutPdf(
+          onLayout: (_) async => Uint8List.fromList(bytes),
+          name: '${_title.text.trim().isEmpty ? 'امتحان' : _title.text.trim()}.pdf',
+        );
       } else {
-        await Share.shareXFiles([XFile(file.path)], text: 'نسخة PDF من الامتحان');
+        final exportTitle = _title.text.trim();
+        if (exportTitle.isEmpty || RegExp(r'[\\/:*?"<>|]').hasMatch(exportTitle)) {
+          throw StateError('اسم المستند غير صالح لاسم ملف PDF. عدّل الاسم أولاً.');
+        }
+        // Android's system document picker (SAF) lets the user choose a
+        // visible destination. Never write the final PDF into app-private
+        // Documents/Support storage.
+        final savedLocation = await FilePicker.platform.saveFile(
+          dialogTitle: 'حفظ نسخة PDF من الامتحان',
+          fileName: '$exportTitle.pdf',
+          type: FileType.custom,
+          allowedExtensions: ['pdf'],
+          bytes: Uint8List.fromList(bytes),
+        );
+        if (savedLocation == null) return;
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            _noticeSnackBar(content: Text('تم حفظ PDF: ${file.path}')),
+            _noticeSnackBar(content: const Text('تم تصدير ملف PDF إلى الموقع الذي اخترته.')),
           );
         }
       }
