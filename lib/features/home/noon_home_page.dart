@@ -1,5 +1,6 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../exams/exam_home_page.dart';
 import '../settings/settings_page.dart';
@@ -29,7 +30,15 @@ class NoonHomePage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Directionality(
       textDirection: TextDirection.rtl,
-      child: Scaffold(
+      child: AnnotatedRegion<SystemUiOverlayStyle>(
+        value: const SystemUiOverlayStyle(
+          statusBarColor: Colors.transparent,
+          statusBarIconBrightness: Brightness.dark,
+          statusBarBrightness: Brightness.light,
+          systemNavigationBarColor: _noonCream,
+          systemNavigationBarIconBrightness: Brightness.dark,
+        ),
+        child: Scaffold(
         backgroundColor: _noonCream,
         body: SafeArea(
           bottom: false,
@@ -59,12 +68,13 @@ class NoonHomePage extends StatelessWidget {
                               ),
                               SizedBox(height: compact ? 14 : 20),
                               GridView.count(
+                                textDirection: TextDirection.ltr,
                                 crossAxisCount: 2,
                                 shrinkWrap: true,
                                 physics: const NeverScrollableScrollPhysics(),
                                 crossAxisSpacing: 12,
                                 mainAxisSpacing: 12,
-                                childAspectRatio: compact ? 1.42 : 1.12,
+                                childAspectRatio: compact ? 1.72 : 1.62,
                                 children: [
                                   _SectionCard(
                                     compact: compact,
@@ -133,6 +143,7 @@ class NoonHomePage extends StatelessWidget {
           ),
         ),
       ),
+      ),
     );
   }
 }
@@ -146,6 +157,7 @@ class _TopActions extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Row(
+      textDirection: TextDirection.ltr,
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         _RoundAction(icon: Icons.person_outline_rounded, onTap: onProfile),
@@ -258,7 +270,7 @@ class _PrimaryAction extends StatelessWidget {
         borderRadius: BorderRadius.circular(30),
         child: SizedBox(
           width: double.infinity,
-          height: compact ? 150 : 202,
+          height: compact ? 178 : 214,
           child: Stack(
             children: [
               Positioned(
@@ -289,7 +301,7 @@ class _PrimaryAction extends StatelessWidget {
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(Icons.fact_check_outlined, color: _noonCream, size: compact ? 30 : 48),
+                    Icon(Icons.fact_check_outlined, color: _noonCream, size: compact ? 38 : 48),
                     SizedBox(height: compact ? 4 : 12),
                     Text(
                       'إنشاء امتحان جديد',
@@ -300,12 +312,12 @@ class _PrimaryAction extends StatelessWidget {
                       'ابدأ بتصميم ورقتك بكل سهولة',
                       style: TextStyle(color: Colors.white.withValues(alpha: 0.62), fontSize: compact ? 11.5 : 15),
                     ),
-                    SizedBox(height: compact ? 4 : 14),
+                    SizedBox(height: compact ? 7 : 14),
                     Container(
-                      width: compact ? 34 : 54,
-                      height: compact ? 34 : 54,
+                      width: compact ? 42 : 54,
+                      height: compact ? 42 : 54,
                       decoration: const BoxDecoration(color: Color(0xFFE9C27B), shape: BoxShape.circle),
-                      child: Icon(Icons.arrow_forward_rounded, color: _noonNavy, size: compact ? 20 : 30),
+                      child: Icon(Icons.arrow_forward_rounded, color: _noonNavy, size: compact ? 24 : 30),
                     ),
                   ],
                 ),
@@ -376,14 +388,30 @@ class _BrandFooter extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
+    return Column(
+      mainAxisSize: MainAxisSize.min,
       children: [
-        Expanded(child: Container(height: 1, color: _noonGold.withValues(alpha: 0.5))),
-        const Padding(
-          padding: EdgeInsets.symmetric(horizontal: 12),
-          child: Icon(Icons.diamond_rounded, color: _noonGold, size: 15),
+        Row(
+          children: [
+            Expanded(child: Container(height: 1, color: _noonGold.withValues(alpha: 0.48))),
+            const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 10),
+              child: Icon(Icons.diamond_rounded, color: _noonGold, size: 13),
+            ),
+            Expanded(child: Container(height: 1, color: _noonGold.withValues(alpha: 0.48))),
+          ],
         ),
-        Expanded(child: Container(height: 1, color: _noonGold.withValues(alpha: 0.5))),
+        const SizedBox(height: 7),
+        const Text(
+          'بالعلم نرتقي .. وبالكتابة نبدع',
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            color: _noonNavy,
+            fontSize: 15,
+            fontWeight: FontWeight.w500,
+            height: 1.2,
+          ),
+        ),
       ],
     );
   }
@@ -412,6 +440,7 @@ class _BottomNavigation extends StatelessWidget {
         ],
       ),
       child: Row(
+        textDirection: TextDirection.ltr,
         children: [
           Expanded(child: _NavItem(icon: Icons.home_rounded, label: 'الرئيسية', active: true, onTap: onHome)),
           Expanded(child: _NavItem(icon: Icons.history_rounded, label: 'السجل', onTap: onHistory)),
