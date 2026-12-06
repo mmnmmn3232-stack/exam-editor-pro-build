@@ -26,4 +26,21 @@ void main() {
     tester.view.resetPhysicalSize();
     tester.view.resetDevicePixelRatio();
   });
+
+  testWidgets('Noon home screen adapts to compact phones and large screens', (tester) async {
+    for (final size in <Size>[
+      const Size(320, 640),
+      const Size(800, 1280),
+    ]) {
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1;
+      await tester.pumpWidget(const MaterialApp(home: NoonHomePage()));
+      await tester.pumpAndSettle();
+      expect(find.text('إنشاء امتحان جديد'), findsOneWidget);
+      expect(find.text('امتحاناتي'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    }
+    tester.view.resetPhysicalSize();
+    tester.view.resetDevicePixelRatio();
+  });
 }
