@@ -1370,17 +1370,26 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
                   child: _buildPaperCanvas(fitScale),
                 );
               })),
-              SafeArea(top: false, child: SizedBox(
-                width: double.infinity,
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(8, 7, 8, 10),
-                  child: OutlinedButton.icon(
-                    onPressed: _exitZoomMode,
-                    icon: const Icon(Icons.close_fullscreen, size: 18),
-                    label: const Text('عودة'),
-                  ),
-                ),
-              )),
+              SafeArea(
+                top: false,
+                child: LayoutBuilder(builder: (context, constraints) {
+                  final returnWidth =
+                      (constraints.maxWidth - 16 - 12) * 0.2;
+                  return Padding(
+                    padding: const EdgeInsets.fromLTRB(8, 7, 8, 10),
+                    child: Center(
+                      child: SizedBox(
+                        width: returnWidth,
+                        child: OutlinedButton.icon(
+                          onPressed: _exitZoomMode,
+                          icon: const Icon(Icons.close_fullscreen, size: 18),
+                          label: const Text('عودة'),
+                        ),
+                      ),
+                    ),
+                  );
+                }),
+              ),
             ]))
           : Column(children: [
         // Compact, independently expandable page-management strip.
@@ -1487,11 +1496,20 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
             child: Directionality(
               textDirection: TextDirection.rtl,
               child: Row(children: [
-                Expanded(child: _tool(Icons.quiz_outlined, 'إدارة الأسئلة', _manageQuestions)),
+                Expanded(
+                  flex: 4,
+                  child: _tool(Icons.quiz_outlined, 'إدارة الأسئلة', _manageQuestions),
+                ),
                 const SizedBox(width: 6),
-                Expanded(child: _tool(Icons.zoom_in, 'Zoom', _enterZoomMode)),
+                Expanded(
+                  flex: 2,
+                  child: _tool(Icons.zoom_in, 'Zoom', _enterZoomMode),
+                ),
                 const SizedBox(width: 6),
-                Expanded(child: _tool(Icons.tune, 'تنسيق الورقة', _editSheetSettings)),
+                Expanded(
+                  flex: 4,
+                  child: _tool(Icons.tune, 'تنسيق الورقة', _editSheetSettings),
+                ),
               ]),
             )),
         ),
@@ -1699,7 +1717,11 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
   }
 
   Widget _tool(IconData icon, String label, VoidCallback action) =>
-    OutlinedButton.icon(onPressed: action, icon: Icon(icon, size: 18), label: Text(label));
+    OutlinedButton.icon(
+      onPressed: action,
+      icon: Icon(icon, size: 18),
+      label: Text(label, maxLines: 1, softWrap: false),
+    );
 }
 
  
