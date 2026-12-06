@@ -2,58 +2,9 @@
 import 'package:flutter/material.dart';
 
 import '../../app/app_theme.dart';
-import '../../data/backup_service.dart';
 
 class SettingsPage extends StatelessWidget {
   const SettingsPage({super.key});
-
-  Future<void> _export(BuildContext context) async {
-    try {
-      final file = await BackupService.exportBackup();
-      if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('حُفظت النسخة الاحتياطية وأصبحت جاهزة للمشاركة: ${file.path}')),
-      );
-    } catch (error) {
-      if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('تعذر تصدير النسخة الاحتياطية: $error')),
-      );
-    }
-  }
-
-  Future<void> _import(BuildContext context) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text('استيراد نسخة احتياطية'),
-        content: Text('ستُدمج النسخة مع امتحاناتك الحالية، وأي امتحان يحمل المعرّف نفسه سيُستبدل بنسخة الملف.'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
-            child: Text('إلغاء'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(dialogContext, true),
-            child: Text('متابعة'),
-          ),
-        ],
-      ),
-    );
-    if (confirmed != true || !context.mounted) return;
-    try {
-      final count = await BackupService.importBackup();
-      if (count == null || !context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('تم استيراد $count امتحان بنجاح')),
-      );
-    } catch (error) {
-      if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('تعذر استيراد النسخة الاحتياطية: $error')),
-      );
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -122,7 +73,7 @@ class SettingsPage extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(height: 12),
-                        _sectionTitle('البيانات والنسخ الاحتياطي'),
+                        _sectionTitle('البيانات والنسخ الاحتياطي (سيتاح في النسخة الكاملة)'),
                         Card(
                           child: Column(
                             children: [
@@ -131,7 +82,7 @@ class SettingsPage extends StatelessWidget {
                                 title: Text('تصدير البيانات'),
                                 subtitle: Text('حفظ نسخة في مجلد التطبيق الداخلي ثم مشاركتها'),
                                 trailing: const Icon(Icons.chevron_right),
-                                onTap: () => _export(context),
+                                enabled: false,
                               ),
                               const Divider(height: 1, indent: 16, endIndent: 16),
                               ListTile(
@@ -139,7 +90,7 @@ class SettingsPage extends StatelessWidget {
                                 title: Text('استيراد البيانات'),
                                 subtitle: Text('استعادة الامتحانات من ملف نسخة احتياطية'),
                                 trailing: const Icon(Icons.chevron_right),
-                                onTap: () => _import(context),
+                                enabled: false,
                               ),
                             ],
                           ),
