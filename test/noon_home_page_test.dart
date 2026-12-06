@@ -4,18 +4,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:professional_exam_editor/features/home/noon_home_page.dart';
 
 void main() {
-  const artworkPath = 'assets/images/noon_home_background.png';
-  const artworkAspectRatio = 1440 / 1083;
+  const artworkPath = 'assets/images/noon_home_background_2.png';
+  const artworkAspectRatio = 1094 / 1437;
   const cream = Color(0xFFF7EBDD);
-  const cardKey = ValueKey<String>('noon-navy-card-paint');
 
-  Finder creamCanvasFinder() => find.byWidgetPredicate(
-        (widget) => widget is ColoredBox && widget.color == cream,
-      );
-
-  Finder cardFinder() => find.byKey(cardKey);
-
-  testWidgets('Noon home shows artwork, blended canvas and artwork-only navy card',
+  testWidgets('Noon home uses the new full-width artwork from the top edge',
       (tester) async {
     tester.view.physicalSize = const Size(412, 915);
     tester.view.devicePixelRatio = 1;
@@ -28,39 +21,34 @@ void main() {
           widget.image is AssetImage &&
           (widget.image as AssetImage).assetName == artworkPath,
     );
+
     expect(artworkFinder, findsOneWidget);
+    final artworkRect = tester.getRect(artworkFinder);
+    expect(artworkRect.top, 0);
+    expect(artworkRect.left, 0);
+    expect(artworkRect.width, 412);
+    expect(artworkRect.height, closeTo(412 / artworkAspectRatio, 0.1));
 
-    final artworkSize = tester.getSize(artworkFinder);
-    expect(artworkSize.width, 412);
-    expect(artworkSize.height, closeTo(412 / artworkAspectRatio, 0.1));
-    expect(creamCanvasFinder(), findsOneWidget);
-    expect(cardFinder(), findsOneWidget);
+    expect(
+      find.byWidgetPredicate(
+        (widget) => widget is ColoredBox && widget.color == cream,
+      ),
+      findsOneWidget,
+    );
 
+    // The card is part of the static image: no Flutter card painter remains.
+    expect(find.byType(CustomPaint), findsNothing);
     expect(find.text('إنشاء امتحان جديد'), findsNothing);
     expect(find.text('ابدأ بتصميم ورقتك بكل سهولة'), findsNothing);
     expect(find.byIcon(Icons.fact_check_outlined), findsNothing);
     expect(find.byIcon(Icons.arrow_forward_rounded), findsNothing);
-
-    for (final oldLabel in <String>[
-      'نُون',
-      'امتحاناتي',
-      'قوالب جاهزة',
-      'تقارير الأداء',
-      'المفضلة',
-      'الرئيسية',
-      'السجل',
-      'المساعدة',
-      'بالعلم نرتقي .. وبالكتابة نبدع',
-    ]) {
-      expect(find.text(oldLabel), findsNothing, reason: oldLabel);
-    }
     expect(tester.takeException(), isNull);
 
     tester.view.resetPhysicalSize();
     tester.view.resetDevicePixelRatio();
   });
 
-  testWidgets('Noon artwork-only card scales with compact and large screens',
+  testWidgets('New static artwork scales to compact and large screens',
       (tester) async {
     for (final size in <Size>[
       const Size(320, 640),
@@ -71,15 +59,21 @@ void main() {
       await tester.pumpWidget(const MaterialApp(home: NoonHomePage()));
       await tester.pumpAndSettle();
 
-      expect(cardFinder(), findsOneWidget);
-      final card = tester.getRect(cardFinder());
-      expect(card.center.dx, closeTo(size.width / 2, 2));
-      expect(card.width, closeTo(size.width * (612 / 709), 0.1));
-      expect(card.height, closeTo(card.width * (320 / 612), 0.1));
-      expect(card.top, greaterThan(size.height * 0.35));
-      expect(card.bottom, lessThan(size.height));
+      final artworkFinder = find.byWidgetPredicate(
+        (widget) =>
+            widget is Image &&
+            widget.image is AssetImage &&
+            (widget.image as AssetImage).assetName == artworkPath,
+      );
+      expect(artworkFinder, findsOneWidget);
+      final rect = tester.getRect(artworkFinder);
+      expect(rect.top, 0);
+      expect(rect.width, size.width);
+      expect(rect.height, closeTo(size.width / artworkAspectRatio, 0.1));
+      expect(find.byType(CustomPaint), findsNothing);
       expect(tester.takeException(), isNull);
     }
+
     tester.view.resetPhysicalSize();
     tester.view.resetDevicePixelRatio();
   });
