@@ -1,9 +1,9 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:path/path.dart' as p;
-import 'package:share_plus/share_plus.dart';
 
 import '../models/exam_document.dart';
 import 'app_storage.dart';
@@ -12,7 +12,7 @@ import 'exam_database.dart';
 class BackupService {
   BackupService._();
 
-  static Future<File> exportBackup() async {
+  static Future<String?> exportBackup() async {
     final documents = await ExamDatabase.instance.all();
     final portable = <Map<String, Object?>>[];
     for (final document in documents) {
@@ -46,13 +46,18 @@ class BackupService {
       portable.add(map);
     }
     final payload = {'format': 'professional_exam_editor_backup', 'version': 1, 'exported_at': DateTime.now().toIso8601String(), 'documents': portable};
-    final storage = await AppStorage.create();
-    final backupDirectory = Directory(p.join(storage.privateRoot.path, 'Backups'));
-    await backupDirectory.create(recursive: true);
-    final file = File(p.join(backupDirectory.path, 'exam_editor_backup_${DateTime.now().millisecondsSinceEpoch}.json'));
-    await file.writeAsString(const JsonEncoder.withIndent('  ').convert(payload), flush: true);
-    await Share.shareXFiles([XFile(file.path)], text: 'نسخة احتياطية من محرر الامتحانات');
-    return file;
+    final fileName = 'exam_editor_backup_${DateTime.now().millisecondsSinceEpoch}.json';
+    final bytes = Uint8List.fromList(
+      utf8.encode(const JsonEncoder.withIndent('  ').convert(payload)),
+    );
+    // Backups are portable user files, never app-private persistent data.
+    return FilePicker.platform.saveFile(
+      dialogTitle: 'حفظ نسخة احتياطية من محرر الامتحانات',
+      fileName: fileName,
+      type: FileType.custom,
+      allowedExtensions: ['json'],
+      bytes: bytes,
+    );
   }
 
   static Future<int?> importBackup() async {
