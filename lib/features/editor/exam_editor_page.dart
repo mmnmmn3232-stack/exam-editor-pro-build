@@ -1348,7 +1348,10 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
                   maxScale: 4.0,
                   constrained: false,
                   alignment: Alignment.center,
-                  boundaryMargin: const EdgeInsets.all(120),
+                  boundaryMargin: EdgeInsets.symmetric(
+                    horizontal: constraints.maxWidth,
+                    vertical: constraints.maxHeight,
+                  ),
                   panEnabled: _zoomCanPan,
                   scaleEnabled: true,
                   onInteractionUpdate: (_) => _syncZoomPanState(),
