@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 // ignore: deprecated_member_use
@@ -69,6 +70,8 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
   bool _zoomMode = false;
   bool _zoomCanPan = false;
   bool _zoomInitialCenterPending = false;
+  Size? _zoomViewportSize;
+  int _zoomCenteredPageIndex = -1;
   final TransformationController _zoomController = TransformationController();
   final GlobalKey _paperKey = GlobalKey();
 
@@ -1110,6 +1113,8 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     if (_zoomMode) {
       _zoomController.value = Matrix4.identity();
       _zoomCanPan = false;
+      _zoomInitialCenterPending = true;
+      _zoomCenteredPageIndex = -1;
     }
     setState(() { _pageIndex = index; });
   }
@@ -1193,6 +1198,8 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     if (!mounted) return;
     _zoomController.value = Matrix4.identity();
     _zoomInitialCenterPending = true;
+    _zoomViewportSize = null;
+    _zoomCenteredPageIndex = -1;
     setState(() {
       _zoomMode = true;
       _zoomCanPan = false;
@@ -1203,6 +1210,9 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
     if (!mounted) return;
     _zoomController.value = Matrix4.identity();
+    _zoomViewportSize = null;
+    _zoomCenteredPageIndex = -1;
+    _zoomInitialCenterPending = false;
     setState(() {
       _zoomMode = false;
       _zoomCanPan = false;
@@ -1339,18 +1349,42 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
           ? SafeArea(top: true, bottom: false, child: Column(children: [
               _buildPageTabs(),
               Expanded(child: LayoutBuilder(builder: (context, constraints) {
-                final fitScale = ((constraints.maxWidth - 24) / 595).clamp(0.45, 1.0);
-                if (_zoomInitialCenterPending) {
+                const pageWidth = 595.0;
+                const pageHeight = 842.0;
+                const horizontalInset = 12.0;
+                const verticalInset = 12.0;
+                final availableWidth = (constraints.maxWidth - horizontalInset * 2)
+                    .clamp(1.0, double.infinity).toDouble();
+                final availableHeight = (constraints.maxHeight - verticalInset * 2)
+                    .clamp(1.0, double.infinity).toDouble();
+                final fitScale = math.min(
+                  1.0,
+                  math.min(availableWidth / pageWidth, availableHeight / pageHeight),
+                ).toDouble();
+                final viewportSize = Size(constraints.maxWidth, constraints.maxHeight);
+                final pageIndex = _pageIndex;
+                final needsCentering = _zoomInitialCenterPending ||
+                    _zoomViewportSize != viewportSize ||
+                    _zoomCenteredPageIndex != pageIndex;
+                if (needsCentering) {
                   _zoomInitialCenterPending = false;
-                  final centerX = (constraints.maxWidth - 595 * fitScale) / 2;
-                  final centerY = (constraints.maxHeight - 842 * fitScale) / 2;
+                  _zoomViewportSize = viewportSize;
+                  _zoomCenteredPageIndex = pageIndex;
+                  final centerX = (constraints.maxWidth - pageWidth * fitScale) / 2;
+                  final centerY = (constraints.maxHeight - pageHeight * fitScale) / 2;
                   WidgetsBinding.instance.addPostFrameCallback((_) {
-                    if (!mounted || !_zoomMode) return;
+                    if (!mounted ||
+                        !_zoomMode ||
+                        _zoomViewportSize != viewportSize ||
+                        _zoomCenteredPageIndex != pageIndex) {
+                      return;
+                    }
                     _zoomController.value = Matrix4.translationValues(
                       centerX,
                       centerY,
                       0,
                     );
+                    _syncZoomPanState();
                   });
                 }
                 return InteractiveViewer(
@@ -1358,13 +1392,10 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
                   minScale: 1.0,
                   maxScale: 4.0,
                   constrained: false,
-                  alignment: Alignment.center,
-                  boundaryMargin: EdgeInsets.symmetric(
-                    horizontal: constraints.maxWidth,
-                    vertical: constraints.maxHeight,
-                  ),
+                  boundaryMargin: EdgeInsets.zero,
                   panEnabled: _zoomCanPan,
                   scaleEnabled: true,
+                  clipBehavior: Clip.hardEdge,
                   onInteractionUpdate: (_) => _syncZoomPanState(),
                   onInteractionEnd: (_) => _syncZoomPanState(),
                   child: _buildPaperCanvas(fitScale),
