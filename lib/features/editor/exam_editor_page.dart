@@ -1403,30 +1403,28 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
               })),
               SafeArea(
                 top: false,
-                child: LayoutBuilder(builder: (context, constraints) {
-                  return Padding(
-                    padding: const EdgeInsets.fromLTRB(8, 7, 8, 10),
-                    child: Center(
-                      child: SizedBox(
-                        width: 56,
-                        height: 48,
-                        child: OutlinedButton(
-                          onPressed: _exitZoomMode,
-                          style: OutlinedButton.styleFrom(
-                            minimumSize: const Size(56, 48),
-                            maximumSize: const Size(56, 48),
-                            padding: EdgeInsets.zero,
-                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
-                            ),
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(8, 7, 8, 10),
+                  child: Center(
+                    child: SizedBox(
+                      width: 56,
+                      height: 48,
+                      child: OutlinedButton(
+                        onPressed: _exitZoomMode,
+                        style: OutlinedButton.styleFrom(
+                          minimumSize: const Size(56, 48),
+                          maximumSize: const Size(56, 48),
+                          padding: EdgeInsets.zero,
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
                           ),
-                          child: const Icon(Icons.fullscreen_exit, size: 24),
                         ),
+                        child: const Icon(Icons.fullscreen_exit, size: 24),
                       ),
                     ),
-                  );
-                }),
+                  ),
+                ),
               ),
             ]))
           : Column(children: [
