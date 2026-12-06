@@ -67,24 +67,28 @@ class NoonHomePage extends StatelessWidget {
                                 childAspectRatio: compact ? 1.42 : 1.12,
                                 children: [
                                   _SectionCard(
+                                    compact: compact,
                                     icon: Icons.folder_rounded,
                                     title: 'امتحاناتي',
                                     subtitle: 'إدارة ومراجعة امتحاناتك',
                                     onTap: () => _open(context, const ExamHomePage()),
                                   ),
                                   _SectionCard(
+                                    compact: compact,
                                     icon: Icons.dashboard_customize_outlined,
                                     title: 'قوالب جاهزة',
                                     subtitle: 'اختر من بين القوالب المتنوعة',
                                     onTap: () => _comingSoon(context, 'القوالب الجاهزة'),
                                   ),
                                   _SectionCard(
+                                    compact: compact,
                                     icon: Icons.query_stats_rounded,
                                     title: 'تقارير الأداء',
                                     subtitle: 'تابع النتائج والإنجازات',
                                     onTap: () => _comingSoon(context, 'تقارير الأداء'),
                                   ),
                                   _SectionCard(
+                                    compact: compact,
                                     icon: Icons.star_rounded,
                                     title: 'المفضلة',
                                     subtitle: 'احفظ ما يعجبك للوصول السريع',
@@ -254,7 +258,7 @@ class _PrimaryAction extends StatelessWidget {
         borderRadius: BorderRadius.circular(30),
         child: SizedBox(
           width: double.infinity,
-          height: compact ? 166 : 202,
+          height: compact ? 150 : 202,
           child: Stack(
             children: [
               Positioned(
@@ -285,23 +289,23 @@ class _PrimaryAction extends StatelessWidget {
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(Icons.fact_check_outlined, color: _noonCream, size: compact ? 36 : 48),
-                    SizedBox(height: compact ? 7 : 12),
+                    Icon(Icons.fact_check_outlined, color: _noonCream, size: compact ? 30 : 48),
+                    SizedBox(height: compact ? 4 : 12),
                     Text(
                       'إنشاء امتحان جديد',
-                      style: TextStyle(color: Colors.white, fontSize: compact ? 22 : 25, fontWeight: FontWeight.w800),
+                      style: TextStyle(color: Colors.white, fontSize: compact ? 20 : 25, fontWeight: FontWeight.w800),
                     ),
                     const SizedBox(height: 5),
                     Text(
                       'ابدأ بتصميم ورقتك بكل سهولة',
-                      style: TextStyle(color: Colors.white.withValues(alpha: 0.62), fontSize: compact ? 13 : 15),
+                      style: TextStyle(color: Colors.white.withValues(alpha: 0.62), fontSize: compact ? 11.5 : 15),
                     ),
-                    SizedBox(height: compact ? 8 : 14),
+                    SizedBox(height: compact ? 4 : 14),
                     Container(
-                      width: compact ? 42 : 54,
-                      height: compact ? 42 : 54,
+                      width: compact ? 34 : 54,
+                      height: compact ? 34 : 54,
                       decoration: const BoxDecoration(color: Color(0xFFE9C27B), shape: BoxShape.circle),
-                      child: Icon(Icons.arrow_forward_rounded, color: _noonNavy, size: compact ? 24 : 30),
+                      child: Icon(Icons.arrow_forward_rounded, color: _noonNavy, size: compact ? 20 : 30),
                     ),
                   ],
                 ),
@@ -316,12 +320,14 @@ class _PrimaryAction extends StatelessWidget {
 
 class _SectionCard extends StatelessWidget {
   const _SectionCard({
+    required this.compact,
     required this.icon,
     required this.title,
     required this.subtitle,
     required this.onTap,
   });
 
+  final bool compact;
   final IconData icon;
   final String title;
   final String subtitle;
@@ -342,20 +348,20 @@ class _SectionCard extends StatelessWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(icon, color: _noonNavy, size: 32),
-              const SizedBox(height: 5),
+              Icon(icon, color: _noonNavy, size: compact ? 26 : 32),
+              SizedBox(height: compact ? 3 : 5),
               Text(
                 title,
                 textAlign: TextAlign.center,
-                style: const TextStyle(color: _noonNavy, fontSize: 17, fontWeight: FontWeight.w800),
+                style: TextStyle(color: _noonNavy, fontSize: compact ? 15 : 17, fontWeight: FontWeight.w800),
               ),
-              const SizedBox(height: 3),
+              SizedBox(height: compact ? 2 : 3),
               Text(
                 subtitle,
                 textAlign: TextAlign.center,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(color: Color(0xFF68717B), fontSize: 11.5),
+                style: TextStyle(color: const Color(0xFF68717B), fontSize: compact ? 10 : 11.5),
               ),
             ],
           ),
