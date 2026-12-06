@@ -105,7 +105,7 @@ class NoonHomePage extends StatelessWidget {
                     ),
                   ),
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(24, 8, 24, 18),
+                    padding: const EdgeInsets.fromLTRB(12, 8, 12, 18),
                     child: SizedBox(
                       height: 42,
                       child: Stack(
@@ -114,27 +114,29 @@ class NoonHomePage extends StatelessWidget {
                           Row(
                             crossAxisAlignment: CrossAxisAlignment.center,
                             children: [
-                              const Expanded(
-                                child: _GoldRule(),
-                              ),
-                              Padding(
-                                padding:
-                                    const EdgeInsets.symmetric(horizontal: 12),
-                                child: Text(
-                                  'بالعلم نرتقي .. وبالكتابة نبدع',
-                                  textAlign: TextAlign.center,
-                                  textDirection: TextDirection.rtl,
-                                  style: const TextStyle(
-                                    color: Color(0xFF26394A),
-                                    fontSize: 17,
-                                    fontWeight: FontWeight.w500,
-                                    height: 1.35,
+                              const Expanded(child: _GoldRule()),
+                              Flexible(
+                                flex: 5,
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                                  child: FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    child: const Text(
+                                      'بالعلم نرتقي .. وبالكتابة نبدع',
+                                      key: ValueKey('noon-home-closing-phrase'),
+                                      textAlign: TextAlign.center,
+                                      textDirection: TextDirection.rtl,
+                                      style: TextStyle(
+                                        color: Color(0xFF26394A),
+                                        fontSize: 17,
+                                        fontWeight: FontWeight.w500,
+                                        height: 1.35,
+                                      ),
+                                    ),
                                   ),
                                 ),
                               ),
-                              const Expanded(
-                                child: _GoldRule(),
-                              ),
+                              const Expanded(child: _GoldRule()),
                             ],
                           ),
                           Positioned(
