@@ -4,7 +4,6 @@ import 'package:flutter/services.dart';
 const _noonCream = Color(0xFFF7EBDD);
 const _cardSurface = Color(0xFFFFF8F0);
 const _cardBorder = Color(0xFFF0E2D2);
-const _goldAccent = Color(0xFFC6A15B);
 const _footerSurface = Color(0xFFFFFCF8);
 
 class NoonHomePage extends StatelessWidget {
@@ -52,9 +51,12 @@ class NoonHomePage extends StatelessWidget {
             final artworkHeight = constraints.maxWidth / _artworkAspectRatio;
 
             return SingleChildScrollView(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                child: IntrinsicHeight(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
                   SizedBox(
                     width: constraints.maxWidth,
                     height: artworkHeight,
@@ -105,59 +107,14 @@ class NoonHomePage extends StatelessWidget {
                       ),
                     ),
                   ),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(12, 0, 12, 6),
+                  const Expanded(
                     child: SizedBox(
-                      height: 38,
-                      child: Stack(
-                        alignment: Alignment.bottomCenter,
-                        children: [
-                          Row(
-                            crossAxisAlignment: CrossAxisAlignment.center,
-                            children: [
-                              const Expanded(child: _GoldRule()),
-                              Flexible(
-                                flex: 5,
-                                child: Padding(
-                                  padding: const EdgeInsets.symmetric(horizontal: 8),
-                                  child: FittedBox(
-                                    fit: BoxFit.scaleDown,
-                                    child: const Text(
-                                      'بالعلم نرتقي .. وبالكتابة نبدع',
-                                      key: ValueKey('noon-home-closing-phrase'),
-                                      textAlign: TextAlign.center,
-                                      textDirection: TextDirection.rtl,
-                                      style: TextStyle(
-                                        color: Color(0xFF26394A),
-                                        fontSize: 17,
-                                        fontWeight: FontWeight.w500,
-                                        height: 1.35,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              const Expanded(child: _GoldRule()),
-                            ],
-                          ),
-                          Positioned(
-                            top: 1,
-                            child: Transform.rotate(
-                              angle: 0.7853981634,
-                              child: Container(
-                                width: 9,
-                                height: 9,
-                                decoration: const BoxDecoration(
-                                  color: _goldAccent,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
+                      key: ValueKey('noon-home-dynamic-empty-space'),
                     ),
                   ),
-                ],
+                    ],
+                  ),
+                ),
               ),
             );
           },
@@ -167,17 +124,3 @@ class NoonHomePage extends StatelessWidget {
   }
 }
 
-class _GoldRule extends StatelessWidget {
-  const _GoldRule();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      height: 1,
-      decoration: BoxDecoration(
-        color: _goldAccent.withValues(alpha: 0.62),
-        borderRadius: BorderRadius.circular(1),
-      ),
-    );
-  }
-}
