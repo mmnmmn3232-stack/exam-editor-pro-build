@@ -497,8 +497,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
 
       final source = File(picked.files.single.path!);
       final root = await getApplicationDocumentsDirectory();
-      final importRoot = Directory(p.join(root.path, 'ProfessionalExamEditor', 'ImportedPdf'));
-      final originals = Directory(p.join(importRoot.path, 'Originals'));
+      final importRoot = Directory(p.join(root.path, 'ProfessionalExamEditor', 'ImportedPdf'));      final originals = Directory(p.join(importRoot.path, 'Originals'));
       final pageImages = Directory(p.join(importRoot.path, 'PageImages'));
       await originals.create(recursive: true);
       await pageImages.create(recursive: true);
@@ -997,8 +996,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
         )),
       );
       if (result == null || !mounted) return;
-      editedSegments.add(result);
-    }
+      editedSegments.add(result);    }
 
     final updatedParts = <ExamElement>[];
     for (var index = 0; index < segments.length; index++) {
@@ -1358,15 +1356,14 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
           : Column(children: [
         // Compact, independently expandable page-management strip.
         Container(
-          height: 48,
+          height: 40,
           width: double.infinity,
           color: Colors.white,
-          padding: const EdgeInsetsDirectional.only(start: 12, end: 12),
+          padding: const EdgeInsetsDirectional.only(start: 8, end: 8),
           alignment: Alignment.centerLeft,
           child: Directionality(
             textDirection: TextDirection.ltr,
             child: Row(
-              mainAxisSize: MainAxisSize.max,
               children: [
                 Material(
                   color: Colors.transparent,
@@ -1376,10 +1373,10 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
                       onTap: () => setState(
                         () => _pageActionsExpanded = !_pageActionsExpanded,
                       ),
-                      borderRadius: BorderRadius.circular(28),
+                      borderRadius: BorderRadius.circular(24),
                       child: SizedBox(
-                        width: 48,
-                        height: 48,
+                        width: 36,
+                        height: 40,
                         child: Center(
                           child: AnimatedRotation(
                             turns: _pageActionsExpanded ? 0.125 : 0,
@@ -1387,7 +1384,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
                             curve: Curves.easeInOutCubic,
                             child: const Icon(
                               Icons.add,
-                              size: 34,
+                              size: 27,
                               color: Color(0xFF263238),
                             ),
                           ),
@@ -1396,7 +1393,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
                     ),
                   ),
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: 4),
                 AnimatedSize(
                   duration: const Duration(milliseconds: 280),
                   curve: Curves.easeInOutCubic,
@@ -1412,7 +1409,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
                               color: const Color(0xFF9AA3AA),
                               onPressed: _addPage,
                             ),
-                            const SizedBox(width: 10),
+                            const SizedBox(width: 4),
                             _pageActionButton(
                               icon: Icons.delete_outline,
                               label: 'حذف الورقة',
@@ -1422,22 +1419,31 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
                             ),
                           ],
                         )
-                      : const SizedBox(width: 0, height: 48),
+                      : const SizedBox(width: 0, height: 40),
+                ),
+                const Spacer(),
+                SizedBox(
+                  width: 76,
+                  height: 30,
+                  child: Align(
+                    alignment: Alignment.centerRight,
+                    child: _dirty
+                        ? const Text(
+                            'غير محفوظ',
+                            maxLines: 1,
+                            softWrap: false,
+                            style: TextStyle(
+                              color: Color(0xFF8A6D3B),
+                              fontSize: 10,
+                            ),
+                          )
+                        : const SizedBox.shrink(),
+                  ),
                 ),
               ],
             ),
           ),
         ),
-        if (_dirty)
-          Container(
-            alignment: AlignmentDirectional.centerEnd,
-            padding: const EdgeInsetsDirectional.only(end: 14, top: 3, bottom: 3),
-            color: const Color(0xFFF0F1F3),
-            child: const Text(
-              'غير محفوظ',
-              style: TextStyle(color: Color(0xFF8A6D3B), fontSize: 11),
-            ),
-          ),
         _buildPageTabs(),
         Expanded(child: LayoutBuilder(builder: (context, constraints) {
           final scale = ((constraints.maxWidth - 24) / 595).clamp(0.45, 1.0);
@@ -1497,8 +1503,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
                 allPages: _pages,
                 isEnglish: _examLanguage == 'en',
                 questionCount: _questionCount,
-              )),
-            if (!_page.isImportedPdf)
+              )),            if (!_page.isImportedPdf)
               Positioned.fill(child: IgnorePointer(child: QuestionSidePanels(
                 questions: _page.elements.where((element) => element.type == 'question').toList(),
                 isEnglish: _examLanguage == 'en',
@@ -1650,13 +1655,14 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
               onPressed();
             }
           : null,
-      icon: Icon(icon, size: 25),
-      label: Text(label, style: const TextStyle(fontSize: 13)),
+      icon: Icon(icon, size: 17),
+      label: Text(label, style: const TextStyle(fontSize: 10.5)),
       style: TextButton.styleFrom(
         foregroundColor: color,
         disabledForegroundColor: const Color(0xFFB8BEC4),
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-        minimumSize: const Size(0, 44),
+        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+        minimumSize: const Size(0, 32),
+        visualDensity: VisualDensity.compact,
         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
       ),
     );
@@ -1997,8 +2003,7 @@ class _GeometryElementPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     canvas.save();
-    canvas.scale(size.width / sourceWidth, size.height / sourceHeight);
-    final pen = Paint()..color = Colors.black..style = PaintingStyle.stroke..strokeWidth = 2.2;
+    canvas.scale(size.width / sourceWidth, size.height / sourceHeight);    final pen = Paint()..color = Colors.black..style = PaintingStyle.stroke..strokeWidth = 2.2;
     for (final shape in shapes) {
       final r = shape.rect;
       switch (shape.kind) {
