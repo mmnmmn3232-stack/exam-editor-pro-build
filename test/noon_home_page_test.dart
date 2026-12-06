@@ -12,7 +12,7 @@ void main() {
         (widget) => widget is ColoredBox && widget.color == cream,
       );
 
-  testWidgets('Noon temporary home shows only the fixed brand artwork and cream canvas',
+  testWidgets('Noon home shows artwork, blended canvas and the native navy card',
       (tester) async {
     tester.view.physicalSize = const Size(412, 915);
     tester.view.devicePixelRatio = 1;
@@ -32,11 +32,14 @@ void main() {
     expect(artworkSize.height, closeTo(412 / artworkAspectRatio, 0.1));
     expect(creamCanvasFinder(), findsOneWidget);
 
-    // The old home-screen content is intentionally absent at this stage.
+    expect(find.text('إنشاء امتحان جديد'), findsOneWidget);
+    expect(find.text('ابدأ بتصميم ورقتك بكل سهولة'), findsOneWidget);
+    expect(find.byIcon(Icons.fact_check_outlined), findsOneWidget);
+    expect(find.byIcon(Icons.arrow_forward_rounded), findsOneWidget);
+
+    // The remaining legacy home-screen sections stay intentionally absent.
     for (final oldLabel in <String>[
       'نُون',
-      'كل امتحان يبدأ بفكرة.',
-      'إنشاء امتحان جديد',
       'امتحاناتي',
       'قوالب جاهزة',
       'تقارير الأداء',
@@ -54,8 +57,7 @@ void main() {
     tester.view.resetDevicePixelRatio();
   });
 
-  testWidgets('Noon artwork keeps its proportions on compact and large screens',
-      (tester) async {
+  testWidgets('Noon card scales with compact and large screens', (tester) async {
     for (final size in <Size>[
       const Size(320, 640),
       const Size(800, 1280),
@@ -65,21 +67,13 @@ void main() {
       await tester.pumpWidget(const MaterialApp(home: NoonHomePage()));
       await tester.pumpAndSettle();
 
-      final artworkFinder = find.byWidgetPredicate(
-        (widget) =>
-            widget is Image &&
-            widget.image is AssetImage &&
-            (widget.image as AssetImage).assetName == artworkPath,
-      );
-      expect(artworkFinder, findsOneWidget);
+      final cardTitle = find.text('إنشاء امتحان جديد');
+      expect(cardTitle, findsOneWidget);
+      final card = tester.getRect(cardTitle);
+      expect(card.center.dx, closeTo(size.width / 2, 2));
+      expect(card.top, greaterThan(size.height * 0.35));
+      expect(card.bottom, lessThan(size.height));
 
-      final artworkSize = tester.getSize(artworkFinder);
-      expect(artworkSize.width, size.width);
-      expect(artworkSize.height,
-          closeTo(size.width / artworkAspectRatio, 0.1));
-      expect(creamCanvasFinder(), findsOneWidget);
-      expect(find.text('إنشاء امتحان جديد'), findsNothing);
-      expect(find.text('امتحاناتي'), findsNothing);
       expect(tester.takeException(), isNull);
     }
     tester.view.resetPhysicalSize();
