@@ -1234,16 +1234,9 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     });
   }
 
-  void _syncZoomPanState({bool snapToFit = false}) {
-    final currentScale = _zoomController.value.getMaxScaleOnAxis();
-
-    // Snap only when the pinch gesture ends, avoiding interference with
-    // the gesture while the user is still changing the zoom level.
-    if (snapToFit && _zoomMode && _zoomReady &&
-        currentScale <= 1.02 && _zoomFitTransform != null) {
-      _zoomController.value = Matrix4.copy(_zoomFitTransform!);
-    }
-
+  void _syncZoomPanState() {
+    // InteractiveViewer enforces minScale: 1.0 continuously, so the paper
+    // naturally stops at its fitted size without a post-gesture reset.
     final canPan = _zoomController.value.getMaxScaleOnAxis() > 1.02;
     if (mounted && canPan != _zoomCanPan) {
       setState(() => _zoomCanPan = canPan);
@@ -1441,7 +1434,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
                   scaleEnabled: true,
                   clipBehavior: Clip.hardEdge,
                   onInteractionUpdate: (_) => _syncZoomPanState(),
-                  onInteractionEnd: (_) => _syncZoomPanState(snapToFit: true),
+                  onInteractionEnd: (_) => _syncZoomPanState(),
                   child: _buildPaperCanvas(fitScale),
                     ),
                   ),
