@@ -107,6 +107,7 @@ class NoonHomePage extends StatelessWidget {
                                   ),
                                 ],
                               ),
+                              ),
                               SizedBox(height: compact ? 16 : 22),
                               const _BrandFooter(),
                             ],
