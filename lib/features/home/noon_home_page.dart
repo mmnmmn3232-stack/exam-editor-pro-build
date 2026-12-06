@@ -254,7 +254,7 @@ class _PrimaryAction extends StatelessWidget {
         borderRadius: BorderRadius.circular(30),
         child: SizedBox(
           width: double.infinity,
-          height: compact ? 176 : 202,
+          height: compact ? 166 : 202,
           child: Stack(
             children: [
               Positioned(
@@ -285,23 +285,23 @@ class _PrimaryAction extends StatelessWidget {
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(Icons.fact_check_outlined, color: _noonCream, size: compact ? 43 : 48),
-                    const SizedBox(height: 12),
-                    const Text(
+                    Icon(Icons.fact_check_outlined, color: _noonCream, size: compact ? 36 : 48),
+                    SizedBox(height: compact ? 7 : 12),
+                    Text(
                       'إنشاء امتحان جديد',
-                      style: TextStyle(color: Colors.white, fontSize: 25, fontWeight: FontWeight.w800),
+                      style: TextStyle(color: Colors.white, fontSize: compact ? 22 : 25, fontWeight: FontWeight.w800),
                     ),
                     const SizedBox(height: 5),
                     Text(
                       'ابدأ بتصميم ورقتك بكل سهولة',
-                      style: TextStyle(color: Colors.white.withValues(alpha: 0.62), fontSize: 15),
+                      style: TextStyle(color: Colors.white.withValues(alpha: 0.62), fontSize: compact ? 13 : 15),
                     ),
-                    const SizedBox(height: 14),
+                    SizedBox(height: compact ? 8 : 14),
                     Container(
-                      width: 54,
-                      height: 54,
+                      width: compact ? 42 : 54,
+                      height: compact ? 42 : 54,
                       decoration: const BoxDecoration(color: Color(0xFFE9C27B), shape: BoxShape.circle),
-                      child: const Icon(Icons.arrow_forward_rounded, color: _noonNavy, size: 30),
+                      child: Icon(Icons.arrow_forward_rounded, color: _noonNavy, size: compact ? 24 : 30),
                     ),
                   ],
                 ),
@@ -338,24 +338,24 @@ class _SectionCard extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(26),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(icon, color: _noonNavy, size: 39),
-              const SizedBox(height: 9),
+              Icon(icon, color: _noonNavy, size: 32),
+              const SizedBox(height: 5),
               Text(
                 title,
                 textAlign: TextAlign.center,
-                style: const TextStyle(color: _noonNavy, fontSize: 19, fontWeight: FontWeight.w800),
+                style: const TextStyle(color: _noonNavy, fontSize: 17, fontWeight: FontWeight.w800),
               ),
-              const SizedBox(height: 5),
+              const SizedBox(height: 3),
               Text(
                 subtitle,
                 textAlign: TextAlign.center,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(color: Color(0xFF68717B), fontSize: 12.5),
+                style: const TextStyle(color: Color(0xFF68717B), fontSize: 11.5),
               ),
             ],
           ),
