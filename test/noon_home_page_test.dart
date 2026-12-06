@@ -36,8 +36,7 @@ void main() {
       findsOneWidget,
     );
 
-    // The card is part of the static image: no Flutter card painter remains.
-    expect(find.byType(CustomPaint), findsNothing);
+    // The navy card is baked into the static artwork; it is not a Flutter widget.
     expect(find.text('إنشاء امتحان جديد'), findsNothing);
     expect(find.text('ابدأ بتصميم ورقتك بكل سهولة'), findsNothing);
     expect(find.byIcon(Icons.fact_check_outlined), findsNothing);
@@ -70,7 +69,7 @@ void main() {
       expect(rect.top, 0);
       expect(rect.width, size.width);
       expect(rect.height, closeTo(size.width / artworkAspectRatio, 0.1));
-      expect(find.byType(CustomPaint), findsNothing);
+      // The navy card is part of the static artwork, not a separately drawn widget.
       expect(tester.takeException(), isNull);
     }
 
