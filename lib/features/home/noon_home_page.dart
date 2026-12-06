@@ -43,6 +43,28 @@ class NoonHomePage extends StatelessWidget {
                     filterQuality: FilterQuality.high,
                   ),
                 ),
+                // Fade the artwork into the cream canvas to remove its hard
+                // bottom edge while preserving the logo and upper details.
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  bottom: constraints.maxHeight - artworkHeight,
+                  height: artworkHeight * 0.22,
+                  child: const IgnorePointer(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [
+                            Color(0x00F7EBDD),
+                            _noonCream,
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
                 // The lower area intentionally remains empty for this stage.
               ],
             );
