@@ -1337,3 +1337,14 @@ This section records the approved release/commercial strategy. It supersedes old
 - The GRADING_AND_MULTI_PAGE_TOTAL / Issue #22 package retains its previously recorded owner-notification trigger; it is not automatically scheduled by this roadmap.
 - The minimum Remote Release & Update Gate remains a Phase 2 prerequisite before the first public APK under ADR-002. The free pilot remains full-access and free, approximately 30 days as a planning target and extendable by the owner; paid activation remains separately gated and requires explicit owner approval.
 - These are documentation changes only. No application source, template asset, dependency, CI workflow, branch ref, PR, or issue was changed. No CI or runtime test was run.
+
+
+## Zoom — الإصلاح الأول: تمركز الورقة في العرض الافتراضي (2026-12-06)
+
+- النطاق: تمركز الورقة أفقيًا وعموديًا داخل مساحة العرض المتاحة عند دخول وضع Zoom، قبل أي تكبير.
+- التشخيص: كان عارض `InteractiveViewer` يستخدم طفلًا غير مقيّد (`constrained: false`) مع مصفوفة تحويل ابتدائية بهوية كاملة؛ قيمة `alignment: Alignment.center` وحدها لم تنقل الورقة إلى مركز مساحة العرض.
+- التنفيذ: أضيفت تهيئة أولية مؤجلة لما بعد أول إطار عرض، تحسب إزاحة مركزية من قياسات `LayoutBuilder` الفعلية وأبعاد الورقة بعد معامل العرض الحالي، ثم تضبط `TransformationController` بإزاحة انتقال فقط.
+- ما لم يتغير: أبعاد الورقة، معامل العرض الافتراضي، `constrained: false`، حدود الحركة، منطق السحب والتكبير، أزرار الرجوع، وإخراج PDF.
+- Commit التنفيذ: `d910882a151136b4ded4088a3d6031795f8e1b21` — `Center paper in the default zoom viewport`.
+- الحالة: التعديل مرفوع إلى الفرع الحالي؛ فحص GitHub Actions والاختبار على الهاتف لم يُحسما بعد. لا يُعد الإصلاح مقبولًا نهائيًا قبل التحقق البصري على الهاتف.
+- فصل النطاق: هذه المعالجة تخص المشكلة الأولى فقط. لا تفتح ملف الهزة ولا تعالج قيود السحب أو الرجوع أو أشرطة النظام.
