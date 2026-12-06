@@ -1,8 +1,6 @@
 name: Flutter CI
 
-# APK artifact uploads remain ENABLED through the preliminary-release testing period.
-# Disable uploads only after the user explicitly announces the preliminary release and publication;
-# after that announcement, keep uploads disabled unless the user explicitly changes this decision.
+# APK artifact uploads are disabled by default. CI performs analysis, tests, and APK build only.
 
 concurrency:
   group: flutter-ci-${{ github.workflow }}-${{ github.ref }}
@@ -77,10 +75,3 @@ jobs:
         run: flutter test
       - name: Build APK
         run: flutter build apk --release
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: exam-editor-pro-release-apk
-          path: build/app/outputs/flutter-apk/app-release.apk
-          if-no-files-found: error
-          retention-days: 30
