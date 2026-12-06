@@ -172,7 +172,7 @@ class _GoldRule extends StatelessWidget {
     return Container(
       height: 1,
       decoration: BoxDecoration(
-        color: _goldAccent.withOpacity(0.62),
+        color: _goldAccent.withValues(alpha: 0.62),
         borderRadius: BorderRadius.circular(1),
       ),
     );
