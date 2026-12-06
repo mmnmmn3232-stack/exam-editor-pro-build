@@ -68,6 +68,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
   bool _pageActionsExpanded = false;
   bool _zoomMode = false;
   bool _zoomCanPan = false;
+  bool _zoomInitialCenterPending = false;
   final TransformationController _zoomController = TransformationController();
   final GlobalKey _paperKey = GlobalKey();
 
@@ -1189,6 +1190,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
 
   void _enterZoomMode() {
     _zoomController.value = Matrix4.identity();
+    _zoomInitialCenterPending = true;
     setState(() {
       _zoomMode = true;
       _zoomCanPan = false;
@@ -1327,6 +1329,19 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
               _buildPageTabs(),
               Expanded(child: LayoutBuilder(builder: (context, constraints) {
                 final fitScale = ((constraints.maxWidth - 24) / 595).clamp(0.45, 1.0);
+                if (_zoomInitialCenterPending) {
+                  _zoomInitialCenterPending = false;
+                  final centerX = (constraints.maxWidth - 595 * fitScale) / 2;
+                  final centerY = (constraints.maxHeight - 842 * fitScale) / 2;
+                  WidgetsBinding.instance.addPostFrameCallback((_) {
+                    if (!mounted || !_zoomMode) return;
+                    _zoomController.value = Matrix4.translationValues(
+                      centerX,
+                      centerY,
+                      0,
+                    );
+                  });
+                }
                 return InteractiveViewer(
                   transformationController: _zoomController,
                   minScale: 1.0,
