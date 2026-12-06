@@ -1188,7 +1188,9 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
   }
 
 
-  void _enterZoomMode() {
+  Future<void> _enterZoomMode() async {
+    await SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
+    if (!mounted) return;
     _zoomController.value = Matrix4.identity();
     _zoomInitialCenterPending = true;
     setState(() {
@@ -1197,7 +1199,9 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     });
   }
 
-  void _exitZoomMode() {
+  Future<void> _exitZoomMode() async {
+    await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+    if (!mounted) return;
     _zoomController.value = Matrix4.identity();
     setState(() {
       _zoomMode = false;
@@ -1213,7 +1217,14 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
   }
 
   @override
-  Widget build(BuildContext context) => Directionality(
+  Widget build(BuildContext context) => PopScope(
+    canPop: !_zoomMode,
+    onPopInvoked: (didPop) {
+      if (!didPop && _zoomMode) {
+        _exitZoomMode();
+      }
+    },
+    child: Directionality(
     textDirection: _examLanguage == 'en' ? TextDirection.ltr : TextDirection.rtl,
     child: Scaffold(
       backgroundColor: const Color(0xFFF0F1F3),
@@ -1485,6 +1496,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
             )),
         ),
       ]),
+    ),
     ),
   );
 
