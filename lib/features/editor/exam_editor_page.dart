@@ -1428,20 +1428,16 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
             ),
           ),
         ),
-        SizedBox(
-          height: 19,
-          child: Container(
+        if (_dirty)
+          Container(
             alignment: AlignmentDirectional.centerEnd,
             padding: const EdgeInsetsDirectional.only(end: 14, top: 3, bottom: 3),
             color: const Color(0xFFF0F1F3),
-            child: _dirty
-                ? const Text(
-                    'غير محفوظ',
-                    style: TextStyle(color: Color(0xFF8A6D3B), fontSize: 11),
-                  )
-                : const SizedBox.shrink(),
+            child: const Text(
+              'غير محفوظ',
+              style: TextStyle(color: Color(0xFF8A6D3B), fontSize: 11),
+            ),
           ),
-        ),
         _buildPageTabs(),
         Expanded(child: LayoutBuilder(builder: (context, constraints) {
           final scale = ((constraints.maxWidth - 24) / 595).clamp(0.45, 1.0);
