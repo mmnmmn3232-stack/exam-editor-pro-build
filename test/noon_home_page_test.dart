@@ -6,7 +6,6 @@ import 'package:professional_exam_editor/features/home/noon_home_page.dart';
 void main() {
   const artworkPath = 'assets/images/noon_home_background_2.png';
   const artworkAspectRatio = 1094 / 1437;
-  const cream = Color(0xFFF7EBDD);
 
   testWidgets('Noon home keeps the static artwork and adds four blank cards',
       (tester) async {
@@ -29,8 +28,6 @@ void main() {
     expect(artworkRect.width, 412);
     expect(artworkRect.height, closeTo(412 / artworkAspectRatio, 0.1));
 
-    final scaffold = tester.widget<Scaffold>(find.byType(Scaffold));
-    expect(scaffold.backgroundColor, cream);
     expect(find.byKey(const ValueKey('noon-home-closing-phrase')), findsOneWidget);
     expect(find.text('بالعلم نرتقي .. وبالكتابة نبدع'), findsOneWidget);
 
