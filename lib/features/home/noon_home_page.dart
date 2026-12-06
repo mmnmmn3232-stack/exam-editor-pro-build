@@ -67,8 +67,9 @@ class NoonHomePage extends StatelessWidget {
                                 onTap: () => _open(context, const ExamHomePage()),
                               ),
                               SizedBox(height: compact ? 14 : 20),
-                              GridView.count(
+                              Directionality(
                                 textDirection: TextDirection.ltr,
+                                child: GridView.count(
                                 crossAxisCount: 2,
                                 shrinkWrap: true,
                                 physics: const NeverScrollableScrollPhysics(),
