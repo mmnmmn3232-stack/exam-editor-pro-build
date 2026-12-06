@@ -1404,17 +1404,24 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
               SafeArea(
                 top: false,
                 child: LayoutBuilder(builder: (context, constraints) {
-                  final returnWidth =
-                      (constraints.maxWidth - 16 - 12) * 0.2;
                   return Padding(
                     padding: const EdgeInsets.fromLTRB(8, 7, 8, 10),
                     child: Center(
                       child: SizedBox(
-                        width: returnWidth,
-                        child: OutlinedButton.icon(
+                        width: 56,
+                        height: 48,
+                        child: OutlinedButton(
                           onPressed: _exitZoomMode,
-                          icon: const Icon(Icons.close_fullscreen, size: 18),
-                          label: const Text('عودة'),
+                          style: OutlinedButton.styleFrom(
+                            minimumSize: const Size(56, 48),
+                            maximumSize: const Size(56, 48),
+                            padding: EdgeInsets.zero,
+                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                          ),
+                          child: const Icon(Icons.fullscreen_exit, size: 24),
                         ),
                       ),
                     ),
@@ -1534,7 +1541,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
                 const SizedBox(width: 6),
                 Expanded(
                   flex: 2,
-                  child: _tool(Icons.zoom_in, 'Zoom', _enterZoomMode),
+                  child: _tool(Icons.zoom_in, null, _enterZoomMode),
                 ),
                 const SizedBox(width: 6),
                 Expanded(
@@ -1747,12 +1754,19 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     );
   }
 
-  Widget _tool(IconData icon, String label, VoidCallback action) =>
-    OutlinedButton.icon(
+  Widget _tool(IconData icon, String? label, VoidCallback action) {
+    if (label == null) {
+      return OutlinedButton(
+        onPressed: action,
+        child: Icon(icon, size: 22),
+      );
+    }
+    return OutlinedButton.icon(
       onPressed: action,
       icon: Icon(icon, size: 18),
       label: Text(label, maxLines: 1, softWrap: false),
     );
+  }
 }
 
  
