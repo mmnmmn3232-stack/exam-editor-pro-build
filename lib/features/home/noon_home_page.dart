@@ -23,7 +23,7 @@ class NoonHomePage extends StatelessWidget {
     _NoonCardItem('امتحاناتي', PhosphorIconsLight.fileText),
     _NoonCardItem('اختباراتي', PhosphorIconsLight.clipboardText),
     _NoonCardItem('رفع ملف PDF', PhosphorIconsLight.fileArrowUp),
-    _NoonCardItem('الذكاء الاصطناعي', PhosphorIconsLight.sparkles),
+    _NoonCardItem('الذكاء الاصطناعي', PhosphorIconsLight.sparkle),
   ];
 
   @override
