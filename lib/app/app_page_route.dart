@@ -42,12 +42,14 @@ class AppFadeThroughPageTransitionsBuilder extends PageTransitionsBuilder {
       ),
     );
     final outgoingOpacity = secondaryAnimation.drive(
-      CurveTween(
-        curve: Interval(
-          0.0,
-          0.30,
-          curve: Curves.easeInCubic,
-        ).flipped,
+      Tween<double>(begin: 1.0, end: 0.0).chain(
+        CurveTween(
+          curve: const Interval(
+            0.0,
+            0.30,
+            curve: Curves.easeInCubic,
+          ),
+        ),
       ),
     );
 
