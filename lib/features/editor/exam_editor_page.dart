@@ -1463,7 +1463,16 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
       body: _initialPdfImporting
           ? const ColoredBox(
               color: Color(0xFFF0F1F3),
-              child: Center(child: CircularProgressIndicator()),
+              child: Center(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    CircularProgressIndicator(),
+                    SizedBox(height: 16),
+                    Text('جارٍ تجهيز ملف PDF...'),
+                  ],
+                ),
+              ),
             )
           : _zoomMode
           ? SafeArea(top: true, bottom: false, child: Column(children: [
