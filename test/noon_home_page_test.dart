@@ -29,7 +29,10 @@ void main() {
     expect(artworkRect.height, closeTo(412 / artworkAspectRatio, 0.1));
 
     expect(find.byKey(const ValueKey('noon-home-closing-phrase')), findsNothing);
-    expect(find.text('بالعلم نرتقي .. وبالكتابة نبدع'), findsNothing);
+    expect(find.text('بالعلم نرتقي .. وبالكتابة نبدع'), findsOneWidget);
+    expect(find.text('كل امتحان يبدأ بفكرة'), findsNothing);
+    expect(find.text('إضافة جديد'), findsOneWidget);
+    expect(find.text('ابدأ تصميم ورقتك بسهولة'), findsOneWidget);
     expect(
       find.byKey(const ValueKey('noon-home-dynamic-empty-space')),
       findsOneWidget,
@@ -39,7 +42,7 @@ void main() {
       expect(find.byKey(ValueKey('noon-home-blank-card-$index')), findsOneWidget);
     }
 
-    expect(find.byType(Icon), findsNWidgets(7));
+    expect(find.byType(Icon), findsNWidgets(8));
     expect(find.text('امتحاناتي'), findsOneWidget);
     expect(find.text('اختباراتي'), findsOneWidget);
     expect(find.text('رفع ملف PDF'), findsOneWidget);
@@ -47,6 +50,10 @@ void main() {
     expect(find.text('الإعدادات'), findsOneWidget);
     expect(find.text('تقديم الملاحظات والشكاوى'), findsOneWidget);
     expect(find.text('الرئيسية'), findsOneWidget);
+    expect(find.text('إدارة ومراجعة امتحاناتك'), findsOneWidget);
+    expect(find.text('إدارة ومراجعة اختباراتك'), findsOneWidget);
+    expect(find.text('استيراد ملفات PDF بسهولة'), findsOneWidget);
+    expect(find.text('أدوات ذكية قادمة لمساعدتك'), findsOneWidget);
     expect(find.text('قوالب جاهزة'), findsNothing);
     expect(find.text('تقارير الأداء'), findsNothing);
     expect(find.text('المفضلة'), findsNothing);
