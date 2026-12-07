@@ -66,9 +66,10 @@ class NoonHomePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final selectedThemeMode = AppTheme.mode.value;
-    final isDark = selectedThemeMode.name == 'dark' ||
-        (selectedThemeMode.name == 'system' &&
-            Theme.of(context).brightness == Brightness.dark);
+    // The home artwork has explicit light/dark variants. Keep Home light
+    // when the app theme follows the system; only an explicit Dark selection
+    // should switch this page to the dark artwork and surfaces.
+    final isDark = selectedThemeMode == ThemeMode.dark;
     final pageBackground = isDark ? const Color(0xFF07182B) : _noonCream;
     final cardSurface = isDark ? const Color(0xFF1D2A3B) : _cardSurface;
     final cardBorder = isDark ? const Color(0xFF34465C) : _cardBorder;
