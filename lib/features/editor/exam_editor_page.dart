@@ -777,10 +777,10 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
       }
     } catch (error) {
       if (mounted && !replaceCurrentPage) {
+        _title.text = previousTitle;
+        _subject.text = previousSubject;
         setState(() {
           _pages = previousPages;
-          _title.text = previousTitle;
-          _subject.text = previousSubject;
           _sheetSettings = previousSheetSettings;
           _examLanguage = previousExamLanguage;
           _pageIndex = previousPageIndex;
