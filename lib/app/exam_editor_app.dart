@@ -1,6 +1,7 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'app_theme.dart';
+import 'app_page_route.dart';
 import '../features/exams/exam_home_page.dart';
 
 class ExamEditorApp extends StatelessWidget {
@@ -22,6 +23,11 @@ class ExamEditorApp extends StatelessWidget {
             fontFamily: 'Arial',
             scaffoldBackgroundColor: const Color(0xFFF4F6F8),
             appBarTheme: const AppBarTheme(centerTitle: false),
+            pageTransitionsTheme: const PageTransitionsTheme(
+              builders: {
+                TargetPlatform.android: AppFadeThroughPageTransitionsBuilder(),
+              },
+            ),
           ),
           darkTheme: ThemeData(
             useMaterial3: true,
@@ -30,6 +36,11 @@ class ExamEditorApp extends StatelessWidget {
               brightness: Brightness.dark,
             ),
             fontFamily: 'Arial',
+            pageTransitionsTheme: const PageTransitionsTheme(
+              builders: {
+                TargetPlatform.android: AppFadeThroughPageTransitionsBuilder(),
+              },
+            ),
           ),
           home: const ExamHomePage(),
         ),
