@@ -158,7 +158,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     try {
       await ExamDatabase.instance.save(_document());
       saved = true;
-      if (!mounted) return false;
+      if (!mounted) return true;
       setState(() { _saving = false; _dirty = _saveQueued; });
       if (!quiet && !_saveQueued) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -1299,7 +1299,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
 
   @override
   Widget build(BuildContext context) => PopScope(
-    canPop: !_zoomMode,
+    canPop: !_zoomMode && !_initialPdfImportPending,
     onPopInvokedWithResult: (didPop, result) {
       if (!didPop && _zoomMode) {
         _exitZoomMode();
