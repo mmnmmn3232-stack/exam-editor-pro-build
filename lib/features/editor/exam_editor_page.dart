@@ -103,10 +103,12 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     if (widget.initialPdfPath != null) {
       _initialPdfImportPending = true;
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _importPdf(
-          replaceCurrentPage: true,
-          sourcePath: widget.initialPdfPath,
-        );
+        if (mounted) {
+          _importPdf(
+            replaceCurrentPage: true,
+            sourcePath: widget.initialPdfPath,
+          );
+        }
       });
     }
   }
