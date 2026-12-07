@@ -583,9 +583,16 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
       }
 
       final textDocument = sfpdf.PdfDocument(inputBytes: pdfBytes);
-      final renderedDocument = await pdfx.PdfDocument.openFile(storedPdf.path);
+      late final pdfx.PdfDocument renderedDocument;
+      try {
+        renderedDocument = await pdfx.PdfDocument.openFile(storedPdf.path);
+      } catch (_) {
+        textDocument.dispose();
+        rethrow;
+      }
+      final importedPageCount = renderedDocument.pagesCount;
       final availablePageSlots = replaceCurrentPage ? 3 : 3 - _pages.length;
-      if (renderedDocument.pagesCount > availablePageSlots) {
+      if (importedPageCount > availablePageSlots) {
         await renderedDocument.close();
         textDocument.dispose();
         throw StateError('لا يمكن استيراد هذا الملف؛ الحد الأقصى للامتحان ثلاث صفحات، والمتاح حاليًا $availablePageSlots.');
@@ -595,7 +602,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
       var pagesWithoutText = 0;
 
       try {
-        for (var pageIndex = 0; pageIndex < renderedDocument.pagesCount; pageIndex++) {
+        for (var pageIndex = 0; pageIndex < importedPageCount; pageIndex++) {
           final page = await renderedDocument.getPage(pageIndex + 1);
           try {
             final extractedLines = sfpdf.PdfTextExtractor(textDocument)
@@ -680,22 +687,23 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
               sourceImage.dispose();
               composed.dispose();
               codec.dispose();
-              if (pngData != null) {
-                final backgroundFile = File(p.join(pageImages.path, '${_uuid.v4()}.png'));
-                await backgroundFile.writeAsBytes(
-                  pngData.buffer.asUint8List(),
-                  flush: true,
-                );
-                elements.insert(0, ExamElement(
-                  id: _uuid.v4(),
-                  type: 'pdf_background',
-                  x: 0,
-                  y: 0,
-                  width: 595,
-                  height: 842,
-                  content: backgroundFile.path,
-                ));
+              if (pngData == null) {
+                throw StateError('تعذر حفظ صورة الصفحة ${pageIndex + 1}؛ أُلغي الاستيراد لحماية محتوى الملف.');
               }
+              final backgroundFile = File(p.join(pageImages.path, '${_uuid.v4()}.png'));
+              await backgroundFile.writeAsBytes(
+                pngData.buffer.asUint8List(),
+                flush: true,
+              );
+              elements.insert(0, ExamElement(
+                id: _uuid.v4(),
+                type: 'pdf_background',
+                x: 0,
+                y: 0,
+                width: 595,
+                height: 842,
+                content: backgroundFile.path,
+              ));
             }
 
             if (elements.any((element) => element.type == 'text')) {
@@ -717,7 +725,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
       }
 
       if (!mounted) return;
-      if (importedPages.length != renderedDocument.pagesCount) {
+      if (importedPages.length != importedPageCount) {
         throw StateError('لم يتم الاحتفاظ بجميع صفحات PDF؛ أُلغي الاستيراد لتجنب فقد المحتوى.');
       }
 

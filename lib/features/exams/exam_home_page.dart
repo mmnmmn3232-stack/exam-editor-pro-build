@@ -463,6 +463,12 @@ class _ExamHomePageState extends State<ExamHomePage> {
           SnackBar(content: Text('تعذر استيراد ملف PDF: $importError')),
         );
       }
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('تعذر فتح ملف PDF: $error')),
+        );
+      }
     } finally {
       if (mounted) setState(() => _uploadingPdf = false);
     }

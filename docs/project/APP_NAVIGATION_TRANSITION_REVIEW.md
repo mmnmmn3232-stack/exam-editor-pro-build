@@ -62,6 +62,16 @@ Verify on a physical Android device:
 
 Do not mark the visual issue resolved until this device verification is complete.
 
+## Additional PDF lifecycle hardening
+
+After the static review, three failure paths were tightened:
+
+1. The Home PDF picker/import launcher now catches picker and route-launch exceptions and reports them through the Home screen instead of allowing an uncaught async error. Its existing `finally` block always clears the upload-in-progress state.
+2. Generic PDF import now disposes the text-extraction document if opening the renderer fails, snapshots the rendered page count before closing the renderer, and no longer queries the renderer after close.
+3. A failed page-image PNG encoding is now a hard import failure. The import cannot silently succeed with an omitted visual background.
+
+These changes do not alter PDF text extraction, page rendering scale, document serialization, or save semantics.
+
 ## Verification boundary
 
-This document records static source findings only. No runtime behavior, animation smoothness, compile status, or device-specific rendering has been verified.
+This document records source changes only. No runtime behavior, animation smoothness, compile status, automated test result, or device-specific rendering has been verified. The next CI run is expected to generate the Android scaffold, launcher icons, set the Android display name to **نُون**, run analysis/tests, and build a release APK.
