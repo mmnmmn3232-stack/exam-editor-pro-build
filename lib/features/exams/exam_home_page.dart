@@ -8,16 +8,17 @@ import '../../models/exam_document.dart';
 import '../editor/exam_editor_page.dart';
 
 class ExamHomePage extends StatefulWidget {
-  const ExamHomePage({super.key, this.autoStartCreate = false, this.autoStartUpload = false, this.documentTypeFilter});
+  const ExamHomePage({super.key, this.autoStartCreate = false, this.autoStartUpload = false, this.documentTypeFilter, this.flowOnly = false});
 
   final bool autoStartCreate;
   final bool autoStartUpload;
   final String? documentTypeFilter;
+  final bool flowOnly;
   @override
-  State<ExamHomePage> createState() => _ExamHomePageState();
+  ExamHomePageState createState() => ExamHomePageState();
 }
 
-class _ExamHomePageState extends State<ExamHomePage> {
+class ExamHomePageState extends State<ExamHomePage> {
   List<ExamDocument> _documents = [];
   bool _loading = true;
 
@@ -28,7 +29,7 @@ class _ExamHomePageState extends State<ExamHomePage> {
   @override
   void initState() {
     super.initState();
-    _reload();
+    if (!widget.flowOnly) _reload();
     if (widget.autoStartCreate || widget.autoStartUpload) {
       WidgetsBinding.instance.addPostFrameCallback((_) async {
         if (!mounted) return;
@@ -41,6 +42,8 @@ class _ExamHomePageState extends State<ExamHomePage> {
       });
     }
   }
+
+  Future<void> startCreate() => _create();
 
   Future<void> _reload() async {
     final docs = await ExamDatabase.instance.all();
@@ -488,6 +491,7 @@ class _ExamHomePageState extends State<ExamHomePage> {
 
   @override
   Widget build(BuildContext context) {
+    if (widget.flowOnly) return const SizedBox.shrink();
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
