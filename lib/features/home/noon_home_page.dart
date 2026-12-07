@@ -1,4 +1,5 @@
 import 'dart:ui' as ui;
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart' as flutter;
 
 import 'package:flutter/services.dart';
@@ -371,7 +372,7 @@ class NoonHomePage extends StatelessWidget {
                                 begin: Alignment.topCenter,
                                 end: Alignment.bottomCenter,
                                 colors: [
-                                  resolvedPageBackground.withOpacity(0),
+                                  resolvedPageBackground.withValues(alpha: 0),
                                   resolvedPageBackground,
                                 ],
                               ),
