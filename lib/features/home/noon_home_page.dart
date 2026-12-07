@@ -153,7 +153,7 @@ class NoonHomePage extends StatelessWidget {
                         ),
                       ),
                     ),
-                  ),;
+                  );
 
             if (constraints.maxHeight >= artworkHeight + gridHeight) {
               return Column(
