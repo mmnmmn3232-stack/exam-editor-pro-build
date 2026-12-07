@@ -12,9 +12,10 @@ const _noonGold = Color(0xFFA47C3E);
 const _noonInk = Color(0xFF263B56);
 
 class NoonHomePage extends StatelessWidget {
-  const NoonHomePage({super.key, this.onAddNew});
+  const NoonHomePage({super.key, this.onAddNew, this.onUploadPdf});
 
   final VoidCallback? onAddNew;
+  final VoidCallback? onUploadPdf;
 
   // Exact dimensions read from the PNG IHDR header: 1094 × 1437 pixels.
   static const double _artworkWidth = 1094;
@@ -24,7 +25,7 @@ class NoonHomePage extends StatelessWidget {
   static const _cardItems = <_NoonCardItem>[
     _NoonCardItem('امتحاناتي', 'إدارة ومراجعة امتحاناتك', PhosphorIconsLight.fileText),
     _NoonCardItem('اختباراتي', 'إدارة ومراجعة اختباراتك', PhosphorIconsLight.clipboardText),
-    _NoonCardItem('رفع ملف PDF', 'استيراد ملفات PDF بسهولة', PhosphorIconsLight.fileArrowUp),
+    _NoonCardItem('رفع ملف PDF', 'استيراد ملفات PDF بسهولة', PhosphorIconsLight.fileArrowUp, action: _NoonCardAction.uploadPdf),
     _NoonCardItem('الذكاء الاصطناعي', 'أدوات ذكية قادمة لمساعدتك', PhosphorIconsLight.sparkle),
   ];
 
@@ -221,6 +222,7 @@ class NoonHomePage extends StatelessWidget {
                           (index) => _NoonActionCard(
                             key: ValueKey('noon-home-blank-card-${index + 1}'),
                             item: _cardItems[index],
+                            onTap: _cardItems[index].action == _NoonCardAction.uploadPdf ? onUploadPdf : null,
                           ),
                         ),
                       ),
@@ -244,18 +246,29 @@ class _NoonCardItem {
   final String label;
   final String description;
   final IconData icon;
+  final _NoonCardAction? action;
 
-  const _NoonCardItem(this.label, this.description, this.icon);
+  const _NoonCardItem(this.label, this.description, this.icon, {this.action});
+}
+
+enum _NoonCardAction { uploadPdf }
 }
 
 class _NoonActionCard extends StatelessWidget {
   final _NoonCardItem item;
+  final VoidCallback? onTap;
 
-  const _NoonActionCard({super.key, required this.item});
+  const _NoonActionCard({super.key, required this.item, this.onTap});
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return Material(
+      color: _cardSurface,
+      borderRadius: BorderRadius.circular(28),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(28),
+        child: Container(
       decoration: BoxDecoration(
         color: _cardSurface,
         borderRadius: BorderRadius.circular(28),
@@ -307,6 +320,8 @@ class _NoonActionCard extends StatelessWidget {
             ),
           ),
         ],
+      ),
+        ),
       ),
     );
   }
