@@ -39,14 +39,14 @@ jobs:
 
           content = app_gradle.read_text()
           updated, count = re.subn(
-              r"compileSdk\\s*(?:=\\s*|Version\\s+)flutter\\.compileSdkVersion",
+              r"compileSdk\s*(?:=\s*|Version\s+)flutter\.compileSdkVersion",
               "compileSdk = 36",
               content,
               count=1,
           )
           if count == 0:
               updated, count = re.subn(
-                  r"compileSdk\\s*=\\s*\\d+",
+                  r"compileSdk\s*=\s*\d+",
                   "compileSdk = 36",
                   content,
                   count=1,
@@ -56,6 +56,8 @@ jobs:
           app_gradle.write_text(updated)
           print(f"Configured {app_gradle} to compile against Android API 36")
           PY
+      - name: Resolve dependencies
+        run: flutter pub get
       - name: Generate Android launcher icons
         run: dart run flutter_launcher_icons
       - name: Set Android app display name
@@ -71,8 +73,6 @@ jobs:
               raise SystemExit("Could not find android:label in AndroidManifest.xml")
           manifest.write_text(updated)
           PY
-      - name: Resolve dependencies
-        run: flutter pub get
       - name: Analyze
         run: flutter analyze
       - name: Test
