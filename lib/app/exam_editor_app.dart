@@ -33,50 +33,56 @@ class ExamEditorApp extends StatelessWidget {
           ),
           fontFamily: 'Arial',
         ),
-        home: Builder(
-          builder: (homeContext) {
-            final creationFlowKey = GlobalKey<ExamHomePageState>();
-            return Stack(
-              children: [
-                Positioned.fill(
-                  child: NoonHomePage(
-                    onExams: () {
-                      Navigator.of(homeContext).push(
-                        MaterialPageRoute(builder: (_) => const ExamHomePage(documentTypeFilter: 'exam')),
-                      );
-                    },
-                    onTests: () {
-                      Navigator.of(homeContext).push(
-                        MaterialPageRoute(builder: (_) => const ExamHomePage(documentTypeFilter: 'test')),
-                      );
-                    },
-                    onSettings: () {
-                      Navigator.of(homeContext).push(
-                        MaterialPageRoute(builder: (_) => const SettingsPage()),
-                      );
-                    },
-                    onAddNew: () {
-                      creationFlowKey.currentState?.startCreate();
-                    },
-                    onUploadPdf: () {
-                      Navigator.of(homeContext).push(
-                        MaterialPageRoute(
-                          builder: (_) => const ExamHomePage(autoStartUpload: true),
-                        ),
-                      );
-                    },
+        // Keep the home route subscribed to theme changes. MaterialApp's
+        // Navigator may retain the existing home route when its configuration
+        // is rebuilt, so listen inside the route as well.
+        home: ValueListenableBuilder<ThemeMode>(
+          valueListenable: AppTheme.mode,
+          builder: (context, _, __) => Builder(
+            builder: (homeContext) {
+              final creationFlowKey = GlobalKey<ExamHomePageState>();
+              return Stack(
+                children: [
+                  Positioned.fill(
+                    child: NoonHomePage(
+                      onExams: () {
+                        Navigator.of(homeContext).push(
+                          MaterialPageRoute(builder: (_) => const ExamHomePage(documentTypeFilter: 'exam')),
+                        );
+                      },
+                      onTests: () {
+                        Navigator.of(homeContext).push(
+                          MaterialPageRoute(builder: (_) => const ExamHomePage(documentTypeFilter: 'test')),
+                        );
+                      },
+                      onSettings: () {
+                        Navigator.of(homeContext).push(
+                          MaterialPageRoute(builder: (_) => const SettingsPage()),
+                        );
+                      },
+                      onAddNew: () {
+                        creationFlowKey.currentState?.startCreate();
+                      },
+                      onUploadPdf: () {
+                        Navigator.of(homeContext).push(
+                          MaterialPageRoute(
+                            builder: (_) => const ExamHomePage(autoStartUpload: true),
+                          ),
+                        );
+                      },
+                    ),
                   ),
-                ),
-                Offstage(
-                  offstage: true,
-                  child: ExamHomePage(
-                    key: creationFlowKey,
-                    flowOnly: true,
+                  Offstage(
+                    offstage: true,
+                    child: ExamHomePage(
+                      key: creationFlowKey,
+                      flowOnly: true,
+                    ),
                   ),
-                ),
-              ],
-            );
-          },
+                ],
+              );
+            },
+          ),
         ),
       ),
     );
