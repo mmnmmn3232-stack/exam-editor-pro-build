@@ -21,6 +21,7 @@ class ExamHomePage extends StatefulWidget {
 class ExamHomePageState extends State<ExamHomePage> {
   List<ExamDocument> _documents = [];
   bool _loading = true;
+  bool _creationInProgress = false;
 
   List<ExamDocument> get _visibleDocuments => widget.documentTypeFilter == null
       ? _documents
@@ -43,7 +44,15 @@ class ExamHomePageState extends State<ExamHomePage> {
     }
   }
 
-  Future<void> startCreate() => _create();
+  Future<void> startCreate() async {
+    if (_creationInProgress || !mounted) return;
+    _creationInProgress = true;
+    try {
+      await _create();
+    } finally {
+      _creationInProgress = false;
+    }
+  }
 
   Future<void> _reload() async {
     final docs = await ExamDatabase.instance.all();
