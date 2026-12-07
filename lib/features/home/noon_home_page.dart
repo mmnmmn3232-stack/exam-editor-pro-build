@@ -20,10 +20,10 @@ class NoonHomePage extends StatelessWidget {
   static const double _artworkAspectRatio = _artworkWidth / _artworkHeight;
 
   static const _cardItems = <_NoonCardItem>[
-    _NoonCardItem('امتحاناتي', PhosphorIconsLight.fileText),
-    _NoonCardItem('اختباراتي', PhosphorIconsLight.clipboardText),
-    _NoonCardItem('رفع ملف PDF', PhosphorIconsLight.fileArrowUp),
-    _NoonCardItem('الذكاء الاصطناعي', PhosphorIconsLight.sparkle),
+    _NoonCardItem('امتحاناتي', 'إدارة ومراجعة امتحاناتك', PhosphorIconsLight.fileText),
+    _NoonCardItem('اختباراتي', 'إدارة ومراجعة اختباراتك', PhosphorIconsLight.clipboardText),
+    _NoonCardItem('رفع ملف PDF', 'استيراد ملفات PDF بسهولة', PhosphorIconsLight.fileArrowUp),
+    _NoonCardItem('الذكاء الاصطناعي', 'أدوات ذكية قادمة لمساعدتك', PhosphorIconsLight.sparkle),
   ];
 
   @override
@@ -63,18 +63,22 @@ class NoonHomePage extends StatelessWidget {
                   Expanded(
                     child: _NoonNavigationItem(
                       icon: PhosphorIconsLight.houseLine,
+                      activeIcon: PhosphorIconsFill.house,
                       label: 'الرئيسية',
+                      active: true,
                     ),
                   ),
                   Expanded(
                     child: _NoonNavigationItem(
                       icon: PhosphorIconsLight.chatCenteredText,
+                      activeIcon: PhosphorIconsFill.chatCenteredText,
                       label: 'تقديم الملاحظات والشكاوى',
                     ),
                   ),
                   Expanded(
                     child: _NoonNavigationItem(
                       icon: PhosphorIconsLight.gearSix,
+                      activeIcon: PhosphorIconsFill.gearSix,
                       label: 'الإعدادات',
                     ),
                   ),
@@ -102,13 +106,90 @@ class NoonHomePage extends StatelessWidget {
                   SizedBox(
                     width: constraints.maxWidth,
                     height: artworkHeight,
-                    child: Image.asset(
-                      'assets/images/noon_home_background_2.png',
-                      width: constraints.maxWidth,
-                      height: artworkHeight,
-                      fit: BoxFit.fill,
-                      alignment: Alignment.topCenter,
-                      filterQuality: FilterQuality.high,
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        Image.asset(
+                          'assets/images/noon_home_background_2.png',
+                          width: constraints.maxWidth,
+                          height: artworkHeight,
+                          fit: BoxFit.fill,
+                          alignment: Alignment.topCenter,
+                          filterQuality: FilterQuality.high,
+                        ),
+                        Positioned(
+                          top: artworkHeight * 0.525,
+                          left: 12,
+                          right: 12,
+                          child: Text(
+                            'بالعلم نرتقي .. وبالكتابة نبدع',
+                            key: const ValueKey('noon-home-brand-phrase'),
+                            textAlign: TextAlign.center,
+                            maxLines: 1,
+                            style: const TextStyle(
+                              color: _noonInk,
+                              fontFamily: 'NotoKufiArabic',
+                              fontSize: 19,
+                              fontWeight: FontWeight.w600,
+                              height: 1.35,
+                            ),
+                          ),
+                        ),
+                        Positioned(
+                          top: artworkHeight * 0.785,
+                          left: 12,
+                          right: 12,
+                          child: Text(
+                            'إضافة جديد',
+                            key: const ValueKey('noon-home-primary-title'),
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontFamily: 'NotoKufiArabic',
+                              fontSize: 22,
+                              fontWeight: FontWeight.w700,
+                              height: 1.3,
+                            ),
+                          ),
+                        ),
+                        Positioned(
+                          top: artworkHeight * 0.858,
+                          left: 12,
+                          right: 12,
+                          child: Text(
+                            'ابدأ تصميم ورقتك بسهولة',
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
+                              color: Color(0xFFB8C2CF),
+                              fontFamily: 'NotoKufiArabic',
+                              fontSize: 14,
+                              fontWeight: FontWeight.w400,
+                              height: 1.3,
+                            ),
+                          ),
+                        ),
+                        Positioned(
+                          top: artworkHeight * 0.918,
+                          left: 0,
+                          right: 0,
+                          child: Center(
+                            child: Container(
+                              width: 36,
+                              height: 36,
+                              decoration: const BoxDecoration(
+                                color: Color(0xFFE8C77E),
+                                shape: BoxShape.circle,
+                              ),
+                              alignment: Alignment.center,
+                              child: const Icon(
+                                PhosphorIconsLight.arrowRight,
+                                color: _noonInk,
+                                size: 23,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                   Padding(
@@ -154,9 +235,10 @@ class NoonHomePage extends StatelessWidget {
 
 class _NoonCardItem {
   final String label;
+  final String description;
   final IconData icon;
 
-  const _NoonCardItem(this.label, this.icon);
+  const _NoonCardItem(this.label, this.description, this.icon);
 }
 
 class _NoonActionCard extends StatelessWidget {
@@ -194,9 +276,26 @@ class _NoonActionCard extends StatelessWidget {
               style: const TextStyle(
                 color: _noonInk,
                 fontFamily: 'NotoKufiArabic',
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-                height: 1.3,
+                fontSize: 14,
+                fontWeight: FontWeight.w700,
+                height: 1.25,
+              ),
+            ),
+          ),
+          const SizedBox(height: 2),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 6),
+            child: Text(
+              item.description,
+              maxLines: 1,
+              textAlign: TextAlign.center,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                color: Color(0xFF756B60),
+                fontFamily: 'NotoKufiArabic',
+                fontSize: 9,
+                fontWeight: FontWeight.w400,
+                height: 1.25,
               ),
             ),
           ),
@@ -208,11 +307,15 @@ class _NoonActionCard extends StatelessWidget {
 
 class _NoonNavigationItem extends StatelessWidget {
   final IconData icon;
+  final IconData activeIcon;
   final String label;
+  final bool active;
 
   const _NoonNavigationItem({
     required this.icon,
+    required this.activeIcon,
     required this.label,
+    this.active = false,
   });
 
   @override
@@ -221,7 +324,8 @@ class _NoonNavigationItem extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.center,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icon, color: _noonGold, size: 21),
+        Icon(active ? activeIcon : icon,
+            color: active ? _noonGold : const Color(0xFF8B8D91), size: 21),
         const SizedBox(height: 2),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 2),
@@ -231,7 +335,7 @@ class _NoonNavigationItem extends StatelessWidget {
               label,
               maxLines: 1,
               style: const TextStyle(
-                color: _noonInk,
+                color: active ? _noonGold : const Color(0xFF8B8D91),
                 fontFamily: 'NotoKufiArabic',
                 fontSize: 9,
                 fontWeight: FontWeight.w500,
@@ -240,6 +344,16 @@ class _NoonNavigationItem extends StatelessWidget {
             ),
           ),
         ),
+        if (active)
+          Container(
+            margin: const EdgeInsets.only(top: 3),
+            width: 62,
+            height: 2.5,
+            decoration: BoxDecoration(
+              color: _noonGold,
+              borderRadius: BorderRadius.circular(10),
+            ),
+          ),
       ],
     );
   }
