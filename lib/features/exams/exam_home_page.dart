@@ -491,7 +491,9 @@ class _ExamHomePageState extends State<ExamHomePage> {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        appBar: PreferredSize(
+        appBar: widget.autoStartCreate
+            ? null
+            : PreferredSize(
           preferredSize: const Size.fromHeight(56),
           child: AnnotatedRegion<SystemUiOverlayStyle>(
             value: const SystemUiOverlayStyle(
@@ -542,8 +544,13 @@ class _ExamHomePageState extends State<ExamHomePage> {
             ),
             ),
           ),
-        body: _loading
-            ? const Center(child: CircularProgressIndicator())
+        backgroundColor: widget.autoStartCreate
+            ? const Color(0xFFFFF7EC)
+            : null,
+        body: widget.autoStartCreate
+            ? const SizedBox.expand()
+            : _loading
+                ? const Center(child: CircularProgressIndicator())
             : _visibleDocuments.isEmpty
                 ? Center(
                     child: Column(
