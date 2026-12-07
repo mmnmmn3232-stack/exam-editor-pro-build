@@ -600,8 +600,9 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
           _dirty = true;
         });
         await _saveImportedDocument();
+        importSucceeded = true;
         if (mounted) {
-          _initialPdfImporting = false;
+          setState(() => _initialPdfImporting = false);
           ScaffoldMessenger.of(context).showSnackBar(
             _noticeSnackBar(content: Text('تمت استعادة مشروع الامتحان وعناصره من ملف PDF.')),
           );
@@ -763,7 +764,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
       await _saveImportedDocument();
       importSucceeded = true;
       if (mounted) {
-        _initialPdfImporting = false;
+        setState(() => _initialPdfImporting = false);
         ScaffoldMessenger.of(context).showSnackBar(
           _noticeSnackBar(
             content: Text(
