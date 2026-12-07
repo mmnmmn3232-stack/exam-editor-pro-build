@@ -1,7 +1,6 @@
 import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
-import 'package:flutter/material.dart' show ThemeMode as FlutterThemeMode;
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/app_theme.dart';
@@ -38,8 +37,8 @@ class NoonHomePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final selectedThemeMode = AppTheme.mode.value;
-    final isDark = selectedThemeMode == FlutterThemeMode.dark ||
-        (selectedThemeMode == FlutterThemeMode.system &&
+    final isDark = selectedThemeMode.name == 'dark' ||
+        (selectedThemeMode.name == 'system' &&
             Theme.of(context).brightness == Brightness.dark);
     final pageBackground = isDark ? const Color(0xFF111B2A) : _noonCream;
     final cardSurface = isDark ? const Color(0xFF1D2A3B) : _cardSurface;
