@@ -8,10 +8,11 @@ import '../../models/exam_document.dart';
 import '../editor/exam_editor_page.dart';
 
 class ExamHomePage extends StatefulWidget {
-  const ExamHomePage({super.key, this.autoStartCreate = false, this.autoStartUpload = false});
+  const ExamHomePage({super.key, this.autoStartCreate = false, this.autoStartUpload = false, this.documentTypeFilter});
 
   final bool autoStartCreate;
   final bool autoStartUpload;
+  final String? documentTypeFilter;
   @override
   State<ExamHomePage> createState() => _ExamHomePageState();
 }
@@ -19,6 +20,10 @@ class ExamHomePage extends StatefulWidget {
 class _ExamHomePageState extends State<ExamHomePage> {
   List<ExamDocument> _documents = [];
   bool _loading = true;
+
+  List<ExamDocument> get _visibleDocuments => widget.documentTypeFilter == null
+      ? _documents
+      : _documents.where((doc) => doc.documentType == widget.documentTypeFilter).toList();
 
   @override
   void initState() {
@@ -523,7 +528,7 @@ class _ExamHomePageState extends State<ExamHomePage> {
                   borderRadius: BorderRadius.zero,
                 ),
                 title: Text(
-                  'إمتحاناتي',
+                  widget.documentTypeFilter == 'test' ? 'اختباراتي' : 'امتحاناتي',
                   textAlign: TextAlign.center,
                   style: const TextStyle(
                     fontSize: 21,
@@ -539,7 +544,7 @@ class _ExamHomePageState extends State<ExamHomePage> {
           ),
         body: _loading
             ? const Center(child: CircularProgressIndicator())
-            : _documents.isEmpty
+            : _visibleDocuments.isEmpty
                 ? Center(
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
@@ -547,10 +552,10 @@ class _ExamHomePageState extends State<ExamHomePage> {
                         const Icon(Icons.description_outlined,
                             size: 64, color: Colors.blueGrey),
                         const SizedBox(height: 12),
-                        Text('لا توجد امتحانات بعد'),
+                        Text(widget.documentTypeFilter == 'test' ? 'لا توجد اختبارات بعد' : 'لا توجد امتحانات بعد'),
                         const SizedBox(height: 6),
                         Text(
-                          'أنشئ امتحانك الأول للبدء',
+                          widget.documentTypeFilter == 'test' ? 'ستظهر اختباراتك هنا' : 'ستظهر امتحاناتك هنا',
                           style: Theme.of(context).textTheme.bodySmall,
                         ),
                       ],
@@ -558,10 +563,10 @@ class _ExamHomePageState extends State<ExamHomePage> {
                   )
                 : ListView.separated(
                     padding: const EdgeInsets.all(16),
-                    itemCount: _documents.length,
+                    itemCount: _visibleDocuments.length,
                     separatorBuilder: (_, __) => const SizedBox(height: 10),
                     itemBuilder: (context, index) {
-                      final doc = _documents[index];
+                      final doc = _visibleDocuments[index];
                       return Card(
                         child: ListTile(
                           leading: const CircleAvatar(
