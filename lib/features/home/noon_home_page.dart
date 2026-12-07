@@ -1,3 +1,5 @@
+import 'dart:ui' as ui;
+
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -10,6 +12,35 @@ const _cardBorder = Color(0xFFF0E2D2);
 const _footerSurface = Color(0xFFFBF2E7);
 const _noonGold = Color(0xFFA47C3E);
 const _noonInk = Color(0xFF263B56);
+
+// Read the actual bottom-center pixel from each artwork so the page surface
+// continues the image's own edge color instead of relying on guessed hexes.
+final Map<String, Future<Color>> _artworkBottomColorCache = {};
+
+Future<Color> _readArtworkBottomColor(String assetPath) {
+  return _artworkBottomColorCache.putIfAbsent(assetPath, () async {
+    final data = await rootBundle.load(assetPath);
+    final codec = await ui.instantiateImageCodec(data.buffer.asUint8List());
+    final frame = await codec.getNextFrame();
+    final image = frame.image;
+    final pixelData = await image.toByteData(format: ui.ImageByteFormat.rawRgba);
+    if (pixelData == null) {
+      image.dispose();
+      codec.dispose();
+      throw StateError('Unable to read artwork edge pixel: $assetPath');
+    }
+    final pixelOffset = ((image.height - 1) * image.width + image.width ~/ 2) * 4;
+    final color = Color.fromARGB(
+      pixelData.getUint8(pixelOffset + 3),
+      pixelData.getUint8(pixelOffset),
+      pixelData.getUint8(pixelOffset + 1),
+      pixelData.getUint8(pixelOffset + 2),
+    );
+    image.dispose();
+    codec.dispose();
+    return color;
+  });
+}
 
 class NoonHomePage extends StatelessWidget {
   const NoonHomePage({super.key, this.onAddNew, this.onUploadPdf, this.onSettings, this.onExams, this.onTests});
@@ -46,7 +77,15 @@ class NoonHomePage extends StatelessWidget {
     final inkColor = isDark ? const Color(0xFFE8EEF6) : _noonInk;
     final descriptionColor = isDark ? const Color(0xFFD0D9E5) : const Color(0xFF756B60);
 
-    return AnnotatedRegion<SystemUiOverlayStyle>(
+    final artworkAsset = isDark
+        ? 'assets/images/noon_home_dark.png'
+        : 'assets/images/noon_home_light.png';
+
+    return FutureBuilder<Color>(
+      future: _readArtworkBottomColor(artworkAsset),
+      builder: (context, artworkColorSnapshot) {
+        final resolvedPageBackground = artworkColorSnapshot.data ?? pageBackground;
+        return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle(
         statusBarColor: Colors.transparent,
         statusBarIconBrightness: isDark ? Brightness.light : Brightness.dark,
@@ -55,7 +94,7 @@ class NoonHomePage extends StatelessWidget {
         systemNavigationBarIconBrightness: isDark ? Brightness.light : Brightness.dark,
       ),
       child: Scaffold(
-        backgroundColor: pageBackground,
+        backgroundColor: resolvedPageBackground,
         bottomNavigationBar: SafeArea(
           top: false,
           child: Container(
@@ -166,9 +205,7 @@ class NoonHomePage extends StatelessWidget {
                       fit: StackFit.expand,
                       children: [
                         Image.asset(
-                          isDark
-                              ? 'assets/images/noon_home_dark.png'
-                              : 'assets/images/noon_home_light.png',
+                          artworkAsset,
                           width: constraints.maxWidth,
                           height: artworkHeight,
                           fit: BoxFit.fill,
@@ -406,6 +443,8 @@ class NoonHomePage extends StatelessWidget {
           },
         ),
       ),
+        );
+      },
     );
   }
 }
