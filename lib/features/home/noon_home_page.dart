@@ -304,14 +304,14 @@ class _NoonActionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: _cardSurface,
+      color: cardSurface,
       borderRadius: BorderRadius.circular(28),
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(28),
         child: Container(
       decoration: BoxDecoration(
-        color: _cardSurface,
+        color: cardSurface,
         borderRadius: BorderRadius.circular(28),
         border: Border.all(color: cardBorder, width: 0.8),
         boxShadow: const [
