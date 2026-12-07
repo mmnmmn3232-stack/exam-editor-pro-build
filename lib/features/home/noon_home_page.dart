@@ -12,7 +12,9 @@ const _noonGold = Color(0xFFA47C3E);
 const _noonInk = Color(0xFF263B56);
 
 class NoonHomePage extends StatelessWidget {
-  const NoonHomePage({super.key});
+  const NoonHomePage({super.key, this.onAddNew});
+
+  final VoidCallback? onAddNew;
 
   // Exact dimensions read from the PNG IHDR header: 1094 × 1437 pixels.
   static const double _artworkWidth = 1094;
@@ -173,18 +175,23 @@ class NoonHomePage extends StatelessWidget {
                           left: 0,
                           right: 0,
                           child: Center(
-                            child: Container(
-                              width: 36,
-                              height: 36,
-                              decoration: const BoxDecoration(
-                                color: Color(0xFFE8C77E),
-                                shape: BoxShape.circle,
-                              ),
-                              alignment: Alignment.center,
-                              child: const Icon(
-                                PhosphorIconsLight.arrowRight,
-                                color: _noonInk,
-                                size: 23,
+                            child: Material(
+                              color: const Color(0xFFE8C77E),
+                              shape: const CircleBorder(),
+                              child: InkWell(
+                                customBorder: const CircleBorder(),
+                                onTap: onAddNew,
+                                child: const SizedBox(
+                                  width: 36,
+                                  height: 36,
+                                  child: Center(
+                                    child: Icon(
+                                      PhosphorIconsLight.arrowRight,
+                                      color: _noonInk,
+                                      size: 23,
+                                    ),
+                                  ),
+                                ),
                               ),
                             ),
                           ),
