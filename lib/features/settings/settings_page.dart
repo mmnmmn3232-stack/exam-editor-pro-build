@@ -1,5 +1,6 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../app/app_theme.dart';
 
@@ -8,11 +9,21 @@ class SettingsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Directionality(
       textDirection: TextDirection.rtl,
           child: Scaffold(
             appBar: AppBar(
               title: Text('الإعدادات'),
+              systemOverlayStyle: SystemUiOverlayStyle(
+                statusBarColor: Theme.of(context).colorScheme.surface,
+                statusBarIconBrightness:
+                    isDark ? Brightness.light : Brightness.dark,
+                statusBarBrightness:
+                    isDark ? Brightness.dark : Brightness.light,
+                systemNavigationBarColor: const Color(0xFF30363E),
+                systemNavigationBarIconBrightness: Brightness.light,
+              ),
             ),
             body: SafeArea(
               child: Column(
