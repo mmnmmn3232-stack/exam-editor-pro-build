@@ -29,9 +29,9 @@ import 'question_template_picker.dart';
 import '../../widgets/exam_grade_grid.dart';
 
 class ExamEditorPage extends StatefulWidget {
-  const ExamEditorPage({super.key, required this.document, this.startWithPdfImport = false});
+  const ExamEditorPage({super.key, required this.document, this.initialPdfPath});
   final ExamDocument document;
-  final bool startWithPdfImport;
+  final String? initialPdfPath;
   @override
   State<ExamEditorPage> createState() => _ExamEditorPageState();
 }
@@ -98,9 +98,12 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
       ),
     );
     _examLanguage = widget.document.examLanguage;
-    if (widget.startWithPdfImport) {
+    if (widget.initialPdfPath != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _importPdf(replaceCurrentPage: true);
+        if (mounted) _importPdf(
+          replaceCurrentPage: true,
+          sourcePath: widget.initialPdfPath,
+        );
       });
     }
   }
@@ -142,16 +145,18 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     testMonth: widget.document.testMonth,
   );
 
-  Future<void> _save({bool quiet = false}) async {
+  Future<bool> _save({bool quiet = false}) async {
     if (_saving) {
       _saveQueued = true;
-      return;
+      return false;
     }
     _saveQueued = false;
     setState(() => _saving = true);
+    var saved = false;
     try {
       await ExamDatabase.instance.save(_document());
-      if (!mounted) { return; }
+      saved = true;
+      if (!mounted) return false;
       setState(() { _saving = false; _dirty = _saveQueued; });
       if (!quiet && !_saveQueued) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -159,7 +164,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
         );
       }
     } catch (error) {
-      if (!mounted) return;
+      if (!mounted) return false;
       setState(() => _saving = false);
       ScaffoldMessenger.of(context).showSnackBar(
         _noticeSnackBar(content: Text('${_examText('تعذر الحفظ', 'Could not save')}: $error')),
@@ -167,8 +172,9 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     }
     if (mounted && _saveQueued) {
       _saveQueued = false;
-      await _save(quiet: true);
+      return await _save(quiet: true);
     }
+    return saved;
   }
 
 
@@ -492,15 +498,17 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
   }
 
 
-  Future<void> _importPdf({bool replaceCurrentPage = false}) async {
+  Future<void> _importPdf({bool replaceCurrentPage = false, String? sourcePath}) async {
+    Directory? importSession;
+    var appliedToEditor = false;
     try {
-      final picked = await FilePicker.platform.pickFiles(
+      final pickedPath = sourcePath ?? (await FilePicker.platform.pickFiles(
         type: FileType.custom,
         allowedExtensions: ['pdf'],
         withData: false,
-      );
+      ))?.files.singleOrNull?.path;
       if (!mounted) return;
-      if (picked == null || picked.files.single.path == null) {
+      if (pickedPath == null) {
         // Initial upload is a dedicated flow: cancelling the system picker
         // must return to the screen that launched it, not leave an empty editor.
         if (replaceCurrentPage && Navigator.of(context).canPop()) {
@@ -509,10 +517,16 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
         return;
       }
 
-      final source = File(picked.files.single.path!);
+      final source = File(pickedPath);
       final root = await getApplicationDocumentsDirectory();
-      final importRoot = Directory(p.join(root.path, 'ProfessionalExamEditor', 'ImportedPdf'));      final originals = Directory(p.join(importRoot.path, 'Originals'));
-      final pageImages = Directory(p.join(importRoot.path, 'PageImages'));
+      importSession = Directory(p.join(
+        root.path,
+        'ProfessionalExamEditor',
+        'ImportedPdf',
+        _uuid.v4(),
+      ));
+      final originals = Directory(p.join(importSession.path, 'Originals'));
+      final pageImages = Directory(p.join(importSession.path, 'PageImages'));
       await originals.create(recursive: true);
       await pageImages.create(recursive: true);
 
@@ -540,7 +554,9 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
           
           _dirty = true;
         });
-        await _save(quiet: true);
+        final saved = await _save(quiet: true);
+        if (!saved) throw StateError('تعذر حفظ الامتحان المستورد؛ لم يكتمل الاستيراد.');
+        appliedToEditor = true;
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             _noticeSnackBar(content: Text('تمت استعادة مشروع الامتحان وعناصره من ملف PDF.')),
@@ -699,7 +715,9 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
         
         _dirty = true;
       });
-      await _save(quiet: true);
+      appliedToEditor = true;
+      final saved = await _save(quiet: true);
+      if (!saved) throw StateError('تعذر حفظ الامتحان المستورد؛ لم يكتمل الاستيراد.');
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           _noticeSnackBar(
@@ -712,6 +730,9 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
         );
       }
     } catch (error) {
+      if (!appliedToEditor && importSession != null && await importSession.exists()) {
+        try { await importSession.delete(recursive: true); } catch (_) {}
+      }
       if (!mounted) return;
       if (replaceCurrentPage) {
         // Return the failure to the launching screen so the user is not left
