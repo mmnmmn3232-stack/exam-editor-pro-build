@@ -1,6 +1,7 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:uuid/uuid.dart';
 import '../../data/exam_database.dart';
 import '../../data/legacy_import_service.dart';
@@ -18,6 +19,7 @@ class _ExamHomePageState extends State<ExamHomePage> {
   List<ExamDocument> _documents = [];
   bool _loading = true;
   bool _actionsExpanded = false;
+  bool _uploadingPdf = false;
 
   @override
   void initState() {
@@ -428,26 +430,39 @@ class _ExamHomePageState extends State<ExamHomePage> {
   }
 
   Future<void> _uploadFile() async {
-    final doc = ExamDocument(
-      id: const Uuid().v4(),
-      title: 'ملف PDF مستورد',
-      subject: '',
-      createdAt: DateTime.now(),
+    if (_uploadingPdf) return;
+    final picked = await FilePicker.platform.pickFiles(
+      type: FileType.custom,
+      allowedExtensions: ['pdf'],
+      withData: false,
     );
-    final importError = await Navigator.of(context).push<String>(
-      MaterialPageRoute(
-        builder: (_) => ExamEditorPage(
-          document: doc,
-          startWithPdfImport: true,
-        ),
-      ),
-    );
-    if (!mounted) return;
-    await _reload();
-    if (importError != null && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('تعذر استيراد ملف PDF: $importError')),
+    if (!mounted || picked == null || picked.files.single.path == null) return;
+
+    setState(() => _uploadingPdf = true);
+    try {
+      final doc = ExamDocument(
+        id: const Uuid().v4(),
+        title: 'ملف PDF مستورد',
+        subject: '',
+        createdAt: DateTime.now(),
       );
+      final importError = await Navigator.of(context).push<String>(
+        MaterialPageRoute(
+          builder: (_) => ExamEditorPage(
+            document: doc,
+            initialPdfPath: picked.files.single.path!,
+          ),
+        ),
+      );
+      if (!mounted) return;
+      await _reload();
+      if (importError != null && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('تعذر استيراد ملف PDF: $importError')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _uploadingPdf = false);
     }
   }
 
