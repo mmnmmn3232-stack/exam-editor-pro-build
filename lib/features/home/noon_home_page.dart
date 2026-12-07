@@ -34,23 +34,32 @@ class NoonHomePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final pageBackground = isDark ? const Color(0xFF111B2A) : _noonCream;
+    final cardSurface = isDark ? const Color(0xFF1D2A3B) : _cardSurface;
+    final cardBorder = isDark ? const Color(0xFF34465C) : _cardBorder;
+    final footerSurface = isDark ? const Color(0xFF172436) : _footerSurface;
+    final accentColor = isDark ? const Color(0xFFD6B16B) : _noonGold;
+    final inkColor = isDark ? const Color(0xFFE8EEF6) : _noonInk;
+    final descriptionColor = isDark ? const Color(0xFFB9C5D4) : const Color(0xFF756B60);
+
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: const SystemUiOverlayStyle(
+      value: SystemUiOverlayStyle(
         statusBarColor: Colors.transparent,
-        statusBarIconBrightness: Brightness.dark,
-        statusBarBrightness: Brightness.light,
-        systemNavigationBarColor: _footerSurface,
-        systemNavigationBarIconBrightness: Brightness.dark,
+        statusBarIconBrightness: isDark ? Brightness.light : Brightness.dark,
+        statusBarBrightness: isDark ? Brightness.dark : Brightness.light,
+        systemNavigationBarColor: footerSurface,
+        systemNavigationBarIconBrightness: isDark ? Brightness.light : Brightness.dark,
       ),
       child: Scaffold(
-        backgroundColor: _noonCream,
+        backgroundColor: pageBackground,
         bottomNavigationBar: SafeArea(
           top: false,
           child: Container(
             key: const ValueKey('noon-home-empty-bottom-bar'),
             height: 60,
-            decoration: const BoxDecoration(
-              color: _footerSurface,
+            decoration: BoxDecoration(
+              color: footerSurface,
               borderRadius: BorderRadius.vertical(
                 top: Radius.circular(28),
               ),
@@ -69,6 +78,7 @@ class NoonHomePage extends StatelessWidget {
                   Expanded(
                     child: _NoonNavigationItem(
                       icon: PhosphorIconsLight.houseLine,
+                      accentColor: accentColor,
                       activeIcon: PhosphorIconsFill.house,
                       label: 'الرئيسية',
                       active: true,
@@ -77,6 +87,7 @@ class NoonHomePage extends StatelessWidget {
                   Expanded(
                     child: _NoonNavigationItem(
                       icon: PhosphorIconsLight.chatCenteredText,
+                      accentColor: accentColor,
                       activeIcon: PhosphorIconsFill.chatCenteredText,
                       label: 'تقديم الملاحظات والشكاوى',
                     ),
@@ -84,6 +95,7 @@ class NoonHomePage extends StatelessWidget {
                   Expanded(
                     child: _NoonNavigationItem(
                       icon: PhosphorIconsLight.gearSix,
+                      accentColor: accentColor,
                       activeIcon: PhosphorIconsFill.gearSix,
                       label: 'الإعدادات',
                       onTap: onSettings,
@@ -117,7 +129,9 @@ class NoonHomePage extends StatelessWidget {
                       fit: StackFit.expand,
                       children: [
                         Image.asset(
-                          'assets/images/noon_home_background_2.png',
+                          isDark
+                              ? 'assets/images/noon_home_dark.png'
+                              : 'assets/images/noon_home_light.png',
                           width: constraints.maxWidth,
                           height: artworkHeight,
                           fit: BoxFit.fill,
@@ -133,8 +147,8 @@ class NoonHomePage extends StatelessWidget {
                             key: const ValueKey('noon-home-brand-phrase'),
                             textAlign: TextAlign.center,
                             maxLines: 1,
-                            style: const TextStyle(
-                              color: _noonInk,
+                            style: TextStyle(
+                              color: inkColor,
                               fontFamily: 'NotoKufiArabic',
                               fontSize: 17,
                               fontWeight: FontWeight.w600,
@@ -166,8 +180,8 @@ class NoonHomePage extends StatelessWidget {
                           child: Text(
                             'ابدأ تصميم ورقتك بسهولة',
                             textAlign: TextAlign.center,
-                            style: const TextStyle(
-                              color: Color(0xFFB8C2CF),
+                            style: TextStyle(
+                              color: isDark ? const Color(0xFFCBD5E1) : const Color(0xFFB8C2CF),
                               fontFamily: 'NotoKufiArabic',
                               fontSize: 14,
                               fontWeight: FontWeight.w400,
@@ -192,7 +206,7 @@ class NoonHomePage extends StatelessWidget {
                                   child: Center(
                                     child: Icon(
                                       PhosphorIconsLight.arrowRight,
-                                      color: _noonInk,
+                                      color: inkColor,
                                       size: 23,
                                     ),
                                   ),
@@ -226,6 +240,11 @@ class NoonHomePage extends StatelessWidget {
                           (index) => _NoonActionCard(
                             key: ValueKey('noon-home-blank-card-${index + 1}'),
                             item: _cardItems[index],
+                            cardSurface: cardSurface,
+                            cardBorder: cardBorder,
+                            accentColor: accentColor,
+                            inkColor: inkColor,
+                            descriptionColor: descriptionColor,
                             onTap: switch (_cardItems[index].action) {
                               _NoonCardAction.exams => onExams,
                               _NoonCardAction.tests => onTests,
@@ -264,9 +283,23 @@ enum _NoonCardAction { exams, tests, uploadPdf }
 
 class _NoonActionCard extends StatelessWidget {
   final _NoonCardItem item;
+  final Color cardSurface;
+  final Color cardBorder;
+  final Color accentColor;
+  final Color inkColor;
+  final Color descriptionColor;
   final VoidCallback? onTap;
 
-  const _NoonActionCard({super.key, required this.item, this.onTap});
+  const _NoonActionCard({
+    super.key,
+    required this.item,
+    required this.cardSurface,
+    required this.cardBorder,
+    required this.accentColor,
+    required this.inkColor,
+    required this.descriptionColor,
+    this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -280,7 +313,7 @@ class _NoonActionCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: _cardSurface,
         borderRadius: BorderRadius.circular(28),
-        border: Border.all(color: _cardBorder, width: 0.8),
+        border: Border.all(color: cardBorder, width: 0.8),
         boxShadow: const [
           BoxShadow(
             color: Color(0x160B1822),
@@ -292,7 +325,7 @@ class _NoonActionCard extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(item.icon, color: _noonGold, size: 32),
+          Icon(item.icon, color: accentColor, size: 32),
           const SizedBox(height: 6),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 5),
@@ -301,8 +334,8 @@ class _NoonActionCard extends StatelessWidget {
               maxLines: 1,
               textAlign: TextAlign.center,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                color: _noonInk,
+              style: TextStyle(
+                color: inkColor,
                 fontFamily: 'NotoKufiArabic',
                 fontSize: 14,
                 fontWeight: FontWeight.w700,
@@ -318,8 +351,8 @@ class _NoonActionCard extends StatelessWidget {
               maxLines: 1,
               textAlign: TextAlign.center,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                color: Color(0xFF756B60),
+              style: TextStyle(
+                color: descriptionColor,
                 fontFamily: 'NotoKufiArabic',
                 fontSize: 9,
                 fontWeight: FontWeight.w400,
@@ -337,6 +370,7 @@ class _NoonActionCard extends StatelessWidget {
 
 class _NoonNavigationItem extends StatelessWidget {
   final IconData icon;
+  final Color accentColor;
   final IconData activeIcon;
   final String label;
   final bool active;
@@ -344,6 +378,7 @@ class _NoonNavigationItem extends StatelessWidget {
 
   const _NoonNavigationItem({
     required this.icon,
+    required this.accentColor,
     required this.activeIcon,
     required this.label,
     this.active = false,
@@ -362,7 +397,7 @@ class _NoonNavigationItem extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         Icon(active ? activeIcon : icon,
-            color: _noonGold, size: 21),
+            color: accentColor, size: 21),
         const SizedBox(height: 2),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 2),
@@ -372,7 +407,7 @@ class _NoonNavigationItem extends StatelessWidget {
               label,
               maxLines: 1,
               style: TextStyle(
-                color: _noonGold,
+                color: accentColor,
                 fontFamily: 'NotoKufiArabic',
                 fontSize: 9,
                 fontWeight: FontWeight.w500,
