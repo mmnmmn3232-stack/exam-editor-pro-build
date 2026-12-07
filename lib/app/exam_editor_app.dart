@@ -33,26 +33,28 @@ class ExamEditorApp extends StatelessWidget {
           ),
           fontFamily: 'Arial',
         ),
-        home: NoonHomePage(
-          onSettings: () {
-            Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => const SettingsPage()),
-            );
-          },
-          onAddNew: () {
-            Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (_) => const ExamHomePage(autoStartCreate: true),
-              ),
-            );
-          },
-          onUploadPdf: () {
-            Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (_) => const ExamHomePage(autoStartUpload: true),
-              ),
-            );
-          },
+        home: Builder(
+          builder: (homeContext) => NoonHomePage(
+            onSettings: () {
+              Navigator.of(homeContext).push(
+                MaterialPageRoute(builder: (_) => const SettingsPage()),
+              );
+            },
+            onAddNew: () {
+              Navigator.of(homeContext).push(
+                MaterialPageRoute(
+                  builder: (_) => const ExamHomePage(autoStartCreate: true),
+                ),
+              );
+            },
+            onUploadPdf: () {
+              Navigator.of(homeContext).push(
+                MaterialPageRoute(
+                  builder: (_) => const ExamHomePage(autoStartUpload: true),
+                ),
+              );
+            },
+          ),
         ),
       ),
     );
