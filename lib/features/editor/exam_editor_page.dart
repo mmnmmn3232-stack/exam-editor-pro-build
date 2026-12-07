@@ -499,7 +499,15 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
         allowedExtensions: ['pdf'],
         withData: false,
       );
-      if (picked == null || picked.files.single.path == null || !mounted) return;
+      if (!mounted) return;
+      if (picked == null || picked.files.single.path == null) {
+        // Initial upload is a dedicated flow: cancelling the system picker
+        // must return to the screen that launched it, not leave an empty editor.
+        if (replaceCurrentPage && Navigator.of(context).canPop()) {
+          Navigator.of(context).pop();
+        }
+        return;
+      }
 
       final source = File(picked.files.single.path!);
       final root = await getApplicationDocumentsDirectory();
@@ -705,6 +713,12 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
       }
     } catch (error) {
       if (!mounted) return;
+      if (replaceCurrentPage) {
+        // Return the failure to the launching screen so the user is not left
+        // inside a blank editor after a failed initial import.
+        Navigator.of(context).pop(error.toString());
+        return;
+      }
       ScaffoldMessenger.of(context).showSnackBar(
         _noticeSnackBar(content: Text('تعذر استيراد ملف PDF: $error')),
       );

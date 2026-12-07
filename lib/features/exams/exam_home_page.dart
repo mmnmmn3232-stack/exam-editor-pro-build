@@ -434,10 +434,21 @@ class _ExamHomePageState extends State<ExamHomePage> {
       subject: '',
       createdAt: DateTime.now(),
     );
-    await Navigator.of(context).push(MaterialPageRoute(
-      builder: (_) => ExamEditorPage(document: doc, startWithPdfImport: true),
-    ));
+    final importError = await Navigator.of(context).push<String>(
+      MaterialPageRoute(
+        builder: (_) => ExamEditorPage(
+          document: doc,
+          startWithPdfImport: true,
+        ),
+      ),
+    );
+    if (!mounted) return;
     await _reload();
+    if (importError != null && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('تعذر استيراد ملف PDF: $importError')),
+      );
+    }
   }
 
   // Kept for legacy-import compatibility; intentionally no longer exposed in the home menu.
