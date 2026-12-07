@@ -29,9 +29,13 @@ import 'question_template_picker.dart';
 import '../../widgets/exam_grade_grid.dart';
 
 class ExamEditorPage extends StatefulWidget {
-  const ExamEditorPage({super.key, required this.document, this.startWithPdfImport = false});
+  const ExamEditorPage({
+    super.key,
+    required this.document,
+    this.initialPdfPath,
+  });
   final ExamDocument document;
-  final bool startWithPdfImport;
+  final String? initialPdfPath;
   @override
   State<ExamEditorPage> createState() => _ExamEditorPageState();
 }
@@ -65,6 +69,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
   }
   bool _saving = false;
   bool _saveQueued = false;
+  bool _initialPdfImporting = false;
   bool _dirty = false;
   bool _pageActionsExpanded = false;
   bool _zoomMode = false;
@@ -98,9 +103,15 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
       ),
     );
     _examLanguage = widget.document.examLanguage;
-    if (widget.startWithPdfImport) {
+    if (widget.initialPdfPath != null) {
+      _initialPdfImporting = true;
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _importPdf(replaceCurrentPage: true);
+        if (mounted) {
+          _importPdf(
+            replaceCurrentPage: true,
+            sourcePath: widget.initialPdfPath,
+          );
+        }
       });
     }
   }
@@ -301,7 +312,10 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     });
   }
 
-  Future<ExamDocument?> _restoreEmbeddedProject(List<int> pdfBytes) async {
+  Future<ExamDocument?> _restoreEmbeddedProject(
+    List<int> pdfBytes, {
+    Directory? attemptRoot,
+  }) async {
     final sourceDocument = sfpdf.PdfDocument(inputBytes: pdfBytes);
     try {
       for (var index = 0; index < sourceDocument.attachments.count; index++) {
@@ -323,13 +337,14 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
         final assets = Map<String, dynamic>.from(
           payload['assets'] as Map? ?? const {},
         );
-        final root = await getApplicationDocumentsDirectory();
-        final assetRoot = Directory(p.join(
-          root.path,
-          'ProfessionalExamEditor',
-          'RestoredAssets',
-          _uuid.v4(),
-        ));
+        final assetRoot = attemptRoot == null
+            ? Directory(p.join(
+                (await getApplicationDocumentsDirectory()).path,
+                'ProfessionalExamEditor',
+                'RestoredAssets',
+                _uuid.v4(),
+              ))
+            : Directory(p.join(attemptRoot.path, 'RestoredAssets'));
         await assetRoot.create(recursive: true);
 
         final pages = documentJson['pages'] as List<dynamic>? ?? const [];
@@ -492,19 +507,68 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
   }
 
 
-  Future<void> _importPdf({bool replaceCurrentPage = false}) async {
+  Future<void> _saveImportedDocument() async {
+    if (_saving) {
+      throw StateError('لا يمكن اعتماد استيراد PDF أثناء عملية حفظ أخرى.');
+    }
+    setState(() => _saving = true);
     try {
-      final picked = await FilePicker.platform.pickFiles(
-        type: FileType.custom,
-        allowedExtensions: ['pdf'],
-        withData: false,
-      );
-      if (picked == null || picked.files.single.path == null || !mounted) return;
+      await ExamDatabase.instance.save(_document());
+      if (mounted) {
+        setState(() {
+          _saving = false;
+          _dirty = false;
+        });
+      }
+    } catch (_) {
+      if (mounted) setState(() => _saving = false);
+      rethrow;
+    }
+  }
 
-      final source = File(picked.files.single.path!);
+  Future<void> _importPdf({
+    bool replaceCurrentPage = false,
+    String? sourcePath,
+  }) async {
+    String? attemptDirectoryPath;
+    var importSucceeded = false;
+    final previousPages = List<ExamPage>.of(_pages);
+    final previousTitle = _title.text;
+    final previousSubject = _subject.text;
+    final previousSheetSettings = _sheetSettings;
+    final previousExamLanguage = _examLanguage;
+    final previousPageIndex = _pageIndex;
+    final previousDirty = _dirty;
+
+    try {
+      var selectedPath = sourcePath;
+      if (selectedPath == null) {
+        final picked = await FilePicker.platform.pickFiles(
+          type: FileType.custom,
+          allowedExtensions: ['pdf'],
+          withData: false,
+        );
+        if (picked == null || !mounted) return;
+        selectedPath = picked.files.single.path;
+      }
+      if (selectedPath == null || selectedPath.isEmpty) {
+        throw StateError('تعذر الوصول إلى ملف PDF المحدد.');
+      }
+
+      final source = File(selectedPath);
+      if (!await source.exists()) {
+        throw StateError('ملف PDF المحدد غير موجود أو لم يعد متاحًا.');
+      }
       final root = await getApplicationDocumentsDirectory();
-      final importRoot = Directory(p.join(root.path, 'ProfessionalExamEditor', 'ImportedPdf'));      final originals = Directory(p.join(importRoot.path, 'Originals'));
-      final pageImages = Directory(p.join(importRoot.path, 'PageImages'));
+      final importRoot = Directory(
+        p.join(root.path, 'ProfessionalExamEditor', 'ImportedPdf'),
+      );
+      final attemptRoot = Directory(
+        p.join(importRoot.path, 'Attempts', _uuid.v4()),
+      );
+      attemptDirectoryPath = attemptRoot.path;
+      final originals = Directory(p.join(attemptRoot.path, 'Originals'));
+      final pageImages = Directory(p.join(attemptRoot.path, 'PageImages'));
       await originals.create(recursive: true);
       await pageImages.create(recursive: true);
 
@@ -516,7 +580,10 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
       // PDFs exported by this editor carry a portable editable project payload.
       // Restore that model and its embedded image assets before attempting
       // generic third-party PDF extraction.
-      final embeddedProject = await _restoreEmbeddedProject(pdfBytes);
+      final embeddedProject = await _restoreEmbeddedProject(
+        pdfBytes,
+        attemptRoot: Directory(attemptDirectoryPath!),
+      );
       if (embeddedProject != null) {
         if (embeddedProject.pages.length > 3) {
           throw StateError('الحد الأقصى للاستيراد هو ثلاث صفحات.');
@@ -532,8 +599,9 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
           
           _dirty = true;
         });
-        await _save(quiet: true);
+        await _saveImportedDocument();
         if (mounted) {
+          _initialPdfImporting = false;
           ScaffoldMessenger.of(context).showSnackBar(
             _noticeSnackBar(content: Text('تمت استعادة مشروع الامتحان وعناصره من ملف PDF.')),
           );
@@ -549,6 +617,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
         textDocument.dispose();
         throw StateError('لا يمكن استيراد هذا الملف؛ الحد الأقصى للامتحان ثلاث صفحات، والمتاح حاليًا $availablePageSlots.');
       }
+      final importedPageCount = renderedDocument.pagesCount;
       final importedPages = <ExamPage>[];
       var pagesWithText = 0;
       var pagesWithoutText = 0;
@@ -676,7 +745,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
       }
 
       if (!mounted) return;
-      if (importedPages.length != renderedDocument.pagesCount) {
+      if (importedPages.length != importedPageCount) {
         throw StateError('لم يتم الاحتفاظ بجميع صفحات PDF؛ أُلغي الاستيراد لتجنب فقد المحتوى.');
       }
 
@@ -691,8 +760,10 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
         
         _dirty = true;
       });
-      await _save(quiet: true);
+      await _saveImportedDocument();
+      importSucceeded = true;
       if (mounted) {
+        _initialPdfImporting = false;
         ScaffoldMessenger.of(context).showSnackBar(
           _noticeSnackBar(
             content: Text(
@@ -704,10 +775,36 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
         );
       }
     } catch (error) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        _noticeSnackBar(content: Text('تعذر استيراد ملف PDF: $error')),
-      );
+      if (mounted && !replaceCurrentPage) {
+        setState(() {
+          _pages = previousPages;
+          _title.text = previousTitle;
+          _subject.text = previousSubject;
+          _sheetSettings = previousSheetSettings;
+          _examLanguage = previousExamLanguage;
+          _pageIndex = previousPageIndex;
+          _dirty = previousDirty;
+        });
+      }
+      if (mounted && replaceCurrentPage) {
+        setState(() => _initialPdfImporting = false);
+        Navigator.of(context).pop(error.toString());
+      } else if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          _noticeSnackBar(content: Text('تعذر استيراد ملف PDF: $error')),
+        );
+      }
+    } finally {
+      if (!importSucceeded && attemptDirectoryPath != null) {
+        final attemptDirectory = Directory(attemptDirectoryPath);
+        try {
+          if (await attemptDirectory.exists()) {
+            await attemptDirectory.delete(recursive: true);
+          }
+        } catch (_) {
+          // A failed cleanup must not hide the original import error.
+        }
+      }
     }
   }
 
@@ -1362,7 +1459,12 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
           ),
         ),
       ),
-      body: _zoomMode
+      body: _initialPdfImporting
+          ? const ColoredBox(
+              color: Color(0xFFF0F1F3),
+              child: Center(child: CircularProgressIndicator()),
+            )
+          : _zoomMode
           ? SafeArea(top: true, bottom: false, child: Column(children: [
               _buildPageTabs(),
               Expanded(child: LayoutBuilder(builder: (context, constraints) {
