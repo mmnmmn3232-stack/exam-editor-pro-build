@@ -334,7 +334,7 @@ class _NoonNavigationItem extends StatelessWidget {
             child: Text(
               label,
               maxLines: 1,
-              style: const TextStyle(
+              style: TextStyle(
                 color: active ? _noonGold : const Color(0xFF8B8D91),
                 fontFamily: 'NotoKufiArabic',
                 fontSize: 9,
