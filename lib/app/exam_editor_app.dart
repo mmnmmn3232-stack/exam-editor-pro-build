@@ -35,6 +35,16 @@ class ExamEditorApp extends StatelessWidget {
         ),
         home: Builder(
           builder: (homeContext) => NoonHomePage(
+            onExams: () {
+              Navigator.of(homeContext).push(
+                MaterialPageRoute(builder: (_) => const ExamHomePage(documentTypeFilter: 'exam')),
+              );
+            },
+            onTests: () {
+              Navigator.of(homeContext).push(
+                MaterialPageRoute(builder: (_) => const ExamHomePage(documentTypeFilter: 'test')),
+              );
+            },
             onSettings: () {
               Navigator.of(homeContext).push(
                 MaterialPageRoute(builder: (_) => const SettingsPage()),
