@@ -289,6 +289,15 @@ class NoonHomePage extends StatelessWidget {
                             ),
                           ),
                         ),
+                        // Cover the final artwork row with the sampled edge color;
+                        // this removes a one-pixel raster seam at the join.
+                        Positioned(
+                          left: 0,
+                          right: 0,
+                          bottom: 0,
+                          height: 1,
+                          child: ColoredBox(color: resolvedPageBackground),
+                        ),
                       ],
                     ),
                   ),
@@ -310,9 +319,7 @@ class NoonHomePage extends StatelessWidget {
                       fit: StackFit.expand,
                       children: [
                         Image.asset(
-                          isDark
-                              ? 'assets/images/noon_home_dark.png'
-                              : 'assets/images/noon_home_light.png',
+                          artworkAsset,
                           width: constraints.maxWidth,
                           height: artworkHeight,
                           fit: BoxFit.fill,
@@ -395,6 +402,15 @@ class NoonHomePage extends StatelessWidget {
                               ),
                             ),
                           ),
+                        ),
+                        // Cover the final artwork row with the sampled edge color;
+                        // this removes a one-pixel raster seam at the join.
+                        Positioned(
+                          left: 0,
+                          right: 0,
+                          bottom: 0,
+                          height: 1,
+                          child: ColoredBox(color: resolvedPageBackground),
                         ),
                       ],
                     ),
