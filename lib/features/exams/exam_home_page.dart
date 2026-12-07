@@ -6,7 +6,6 @@ import '../../data/exam_database.dart';
 import '../../data/legacy_import_service.dart';
 import '../../models/exam_document.dart';
 import '../editor/exam_editor_page.dart';
-import '../settings/settings_page.dart';
 
 class ExamHomePage extends StatefulWidget {
   const ExamHomePage({super.key, this.autoStartCreate = false, this.autoStartUpload = false});
@@ -20,7 +19,6 @@ class ExamHomePage extends StatefulWidget {
 class _ExamHomePageState extends State<ExamHomePage> {
   List<ExamDocument> _documents = [];
   bool _loading = true;
-  bool _actionsExpanded = false;
 
   @override
   void initState() {
@@ -483,32 +481,6 @@ class _ExamHomePageState extends State<ExamHomePage> {
     await _reload();
   }
 
-  Widget _menuOption({
-    required IconData icon,
-    required String label,
-    required VoidCallback onTap,
-  }) => Padding(
-    padding: const EdgeInsets.only(bottom: 9),
-    child: Material(
-      color: Theme.of(context).colorScheme.surface,
-      elevation: 5,
-      shadowColor: Colors.black26,
-      borderRadius: BorderRadius.circular(18),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(18),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 12),
-          child: Row(mainAxisSize: MainAxisSize.min, children: [
-            Icon(icon, color: Theme.of(context).colorScheme.primary, size: 21),
-            const SizedBox(width: 12),
-            Text(label, style: const TextStyle(fontWeight: FontWeight.w700)),
-          ]),
-        ),
-      ),
-    ),
-  );
-
   @override
   Widget build(BuildContext context) {
     return Directionality(
@@ -565,53 +537,6 @@ class _ExamHomePageState extends State<ExamHomePage> {
             ),
             ),
           ),
-        floatingActionButtonLocation: FloatingActionButtonLocation.startFloat,
-        floatingActionButton: Directionality(
-          // Keep the action stack physically right-aligned in the Arabic-only app.
-          textDirection: TextDirection.rtl,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-            AnimatedSize(
-              duration: const Duration(milliseconds: 220),
-              curve: Curves.easeOutCubic,
-              alignment: Alignment.bottomRight,
-              child: _actionsExpanded
-                  ? Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        _menuOption(
-                          icon: Icons.settings_outlined,
-                          label: 'الإعدادات',
-                          onTap: () async {
-                            setState(() => _actionsExpanded = false);
-                            await Navigator.of(context).push(
-                              MaterialPageRoute(builder: (_) => const SettingsPage()),
-                            );
-                            await _reload();
-                          },
-                        ),
-                        const SizedBox(height: 12),
-                      ],
-                    )
-                  : const SizedBox.shrink(),
-            ),
-            FloatingActionButton(
-              heroTag: 'home-actions-menu',
-              tooltip: 'فتح قائمة الإجراءات',
-              onPressed: () => setState(() => _actionsExpanded = !_actionsExpanded),
-              child: AnimatedRotation(
-                turns: _actionsExpanded ? 0.125 : 0,
-                duration: const Duration(milliseconds: 220),
-                curve: Curves.easeOutCubic,
-                child: const Icon(Icons.add_rounded, size: 30),
-              ),
-            ),
-            ],
-          ),
-        ),
         body: _loading
             ? const Center(child: CircularProgressIndicator())
             : _documents.isEmpty
