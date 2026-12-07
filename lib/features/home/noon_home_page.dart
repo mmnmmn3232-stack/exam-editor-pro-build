@@ -125,7 +125,7 @@ class NoonHomePage extends StatelessWidget {
                           filterQuality: FilterQuality.high,
                         ),
                         Positioned(
-                          top: artworkHeight * 0.525,
+                          top: artworkHeight * 0.49,
                           left: 12,
                           right: 12,
                           child: Text(
@@ -136,14 +136,14 @@ class NoonHomePage extends StatelessWidget {
                             style: const TextStyle(
                               color: _noonInk,
                               fontFamily: 'NotoKufiArabic',
-                              fontSize: 19,
+                              fontSize: 17,
                               fontWeight: FontWeight.w600,
                               height: 1.35,
                             ),
                           ),
                         ),
                         Positioned(
-                          top: artworkHeight * 0.785,
+                          top: artworkHeight * 0.775,
                           left: 12,
                           right: 12,
                           child: Text(
@@ -160,7 +160,7 @@ class NoonHomePage extends StatelessWidget {
                           ),
                         ),
                         Positioned(
-                          top: artworkHeight * 0.858,
+                          top: artworkHeight * 0.845,
                           left: 12,
                           right: 12,
                           child: Text(
@@ -176,7 +176,7 @@ class NoonHomePage extends StatelessWidget {
                           ),
                         ),
                         Positioned(
-                          top: artworkHeight * 0.918,
+                          top: artworkHeight * 0.895,
                           left: 0,
                           right: 0,
                           child: Center(
@@ -362,7 +362,7 @@ class _NoonNavigationItem extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         Icon(active ? activeIcon : icon,
-            color: active ? _noonGold : const Color(0xFF8B8D91), size: 21),
+            color: _noonGold, size: 21),
         const SizedBox(height: 2),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 2),
@@ -372,7 +372,7 @@ class _NoonNavigationItem extends StatelessWidget {
               label,
               maxLines: 1,
               style: TextStyle(
-                color: active ? _noonGold : const Color(0xFF8B8D91),
+                color: _noonGold,
                 fontFamily: 'NotoKufiArabic',
                 fontSize: 9,
                 fontWeight: FontWeight.w500,
@@ -381,16 +381,6 @@ class _NoonNavigationItem extends StatelessWidget {
             ),
           ),
         ),
-        if (active)
-          Container(
-            margin: const EdgeInsets.only(top: 3),
-            width: 62,
-            height: 2.5,
-            decoration: BoxDecoration(
-              color: _noonGold,
-              borderRadius: BorderRadius.circular(10),
-            ),
-          ),
       ],
         ),
       ),
