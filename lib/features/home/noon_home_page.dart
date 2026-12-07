@@ -2,6 +2,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+
+import '../../app/app_theme.dart';
 import 'package:phosphor_icons/phosphor_icons.dart';
 
 const _noonCream = Color(0xFFF7EBDD);
@@ -34,7 +36,10 @@ class NoonHomePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final selectedThemeMode = AppTheme.mode.value;
+    final isDark = selectedThemeMode == ThemeMode.dark ||
+        (selectedThemeMode == ThemeMode.system &&
+            Theme.of(context).brightness == Brightness.dark);
     final pageBackground = isDark ? const Color(0xFF111B2A) : _noonCream;
     final cardSurface = isDark ? const Color(0xFF1D2A3B) : _cardSurface;
     final cardBorder = isDark ? const Color(0xFF34465C) : _cardBorder;
