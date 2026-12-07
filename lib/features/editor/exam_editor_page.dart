@@ -66,6 +66,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
   bool _saving = false;
   bool _saveQueued = false;
   bool _dirty = false;
+  bool _initialPdfImportPending = false;
   bool _pageActionsExpanded = false;
   bool _zoomMode = false;
   bool _zoomCanPan = false;
@@ -99,6 +100,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     );
     _examLanguage = widget.document.examLanguage;
     if (widget.initialPdfPath != null) {
+      _initialPdfImportPending = true;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) _importPdf(
           replaceCurrentPage: true,
@@ -570,6 +572,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
         final saved = await _save(quiet: true);
         if (!saved) throw StateError('تعذر حفظ الامتحان المستورد؛ لم يكتمل الاستيراد.');
         appliedToEditor = true;
+        if (mounted) setState(() => _initialPdfImportPending = false);
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             _noticeSnackBar(content: Text('تمت استعادة مشروع الامتحان وعناصره من ملف PDF.')),
@@ -731,6 +734,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
       appliedToEditor = true;
       final saved = await _save(quiet: true);
       if (!saved) throw StateError('تعذر حفظ الامتحان المستورد؛ لم يكتمل الاستيراد.');
+      if (mounted) setState(() => _initialPdfImportPending = false);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           _noticeSnackBar(
@@ -748,6 +752,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
         try { await importSession.delete(recursive: true); } catch (_) {}
       }
       if (!mounted) return;
+      if (replaceCurrentPage) setState(() => _initialPdfImportPending = false);
       if (replaceCurrentPage) {
         // Return the failure to the launching screen so the user is not left
         // inside a blank editor after a failed initial import.
@@ -1411,7 +1416,9 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
           ),
         ),
       ),
-      body: _zoomMode
+      body: _initialPdfImportPending
+          ? const Center(child: CircularProgressIndicator())
+          : _zoomMode
           ? SafeArea(top: true, bottom: false, child: Column(children: [
               _buildPageTabs(),
               Expanded(child: LayoutBuilder(builder: (context, constraints) {
