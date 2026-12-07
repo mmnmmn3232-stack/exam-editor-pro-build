@@ -1,0 +1,43 @@
+name: Runner Diagnostic
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/runner-diagnostic.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  runner-check:
+    name: Test GitHub Runner
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Identify Runner
+        run: |
+          echo "================================"
+          echo "RUNNER ALLOCATION SUCCESSFUL"
+          echo "Runner Name: $RUNNER_NAME"
+          echo "Runner OS: $RUNNER_OS"
+          echo "Runner Architecture: $RUNNER_ARCH"
+          echo "================================"
+
+      - name: Check Git
+        run: git --version
+
+      - name: Check Java
+        run: java -version
+
+      - name: Check Environment
+        run: |
+          echo "GitHub Actions: $GITHUB_ACTIONS"
+          echo "Repository: $GITHUB_REPOSITORY"
+          echo "Branch: $GITHUB_REF_NAME"
+
+      - name: Final Result
+        run: echo "RUNNER DIAGNOSTIC PASSED"
