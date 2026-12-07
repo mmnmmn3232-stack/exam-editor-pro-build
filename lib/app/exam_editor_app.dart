@@ -40,6 +40,13 @@ class ExamEditorApp extends StatelessWidget {
               ),
             );
           },
+          onUploadPdf: () {
+            Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (_) => const ExamHomePage(autoStartUpload: true),
+              ),
+            );
+          },
         ),
       ),
     );
