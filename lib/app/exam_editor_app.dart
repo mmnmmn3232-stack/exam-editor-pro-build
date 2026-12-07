@@ -34,37 +34,49 @@ class ExamEditorApp extends StatelessWidget {
           fontFamily: 'Arial',
         ),
         home: Builder(
-          builder: (homeContext) => NoonHomePage(
-            onExams: () {
-              Navigator.of(homeContext).push(
-                MaterialPageRoute(builder: (_) => const ExamHomePage(documentTypeFilter: 'exam')),
-              );
-            },
-            onTests: () {
-              Navigator.of(homeContext).push(
-                MaterialPageRoute(builder: (_) => const ExamHomePage(documentTypeFilter: 'test')),
-              );
-            },
-            onSettings: () {
-              Navigator.of(homeContext).push(
-                MaterialPageRoute(builder: (_) => const SettingsPage()),
-              );
-            },
-            onAddNew: () {
-              Navigator.of(homeContext).push(
-                MaterialPageRoute(
-                  builder: (_) => const ExamHomePage(autoStartCreate: true),
+          builder: (homeContext) {
+            final creationFlowKey = GlobalKey<ExamHomePageState>();
+            return Stack(
+              children: [
+                Positioned.fill(
+                  child: NoonHomePage(
+                    onExams: () {
+                      Navigator.of(homeContext).push(
+                        MaterialPageRoute(builder: (_) => const ExamHomePage(documentTypeFilter: 'exam')),
+                      );
+                    },
+                    onTests: () {
+                      Navigator.of(homeContext).push(
+                        MaterialPageRoute(builder: (_) => const ExamHomePage(documentTypeFilter: 'test')),
+                      );
+                    },
+                    onSettings: () {
+                      Navigator.of(homeContext).push(
+                        MaterialPageRoute(builder: (_) => const SettingsPage()),
+                      );
+                    },
+                    onAddNew: () {
+                      creationFlowKey.currentState?.startCreate();
+                    },
+                    onUploadPdf: () {
+                      Navigator.of(homeContext).push(
+                        MaterialPageRoute(
+                          builder: (_) => const ExamHomePage(autoStartUpload: true),
+                        ),
+                      );
+                    },
+                  ),
                 ),
-              );
-            },
-            onUploadPdf: () {
-              Navigator.of(homeContext).push(
-                MaterialPageRoute(
-                  builder: (_) => const ExamHomePage(autoStartUpload: true),
+                Offstage(
+                  offstage: true,
+                  child: ExamHomePage(
+                    key: creationFlowKey,
+                    flowOnly: true,
+                  ),
                 ),
-              );
-            },
-          ),
+              ],
+            );
+          },
         ),
       ),
     );
