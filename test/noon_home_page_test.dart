@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:professional_exam_editor/features/home/noon_home_page.dart';
 
+// Keep the home artwork regression test aligned with the active light asset.
 void main() {
   const artworkPath = 'assets/images/noon_home_light.png';
   const artworkAspectRatio = 1094 / 1437;
