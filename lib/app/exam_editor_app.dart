@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import 'app_theme.dart';
 import '../features/home/noon_home_page.dart';
+import '../features/exams/exam_home_page.dart';
 
 class ExamEditorApp extends StatelessWidget {
   const ExamEditorApp({super.key});
@@ -31,7 +32,15 @@ class ExamEditorApp extends StatelessWidget {
           ),
           fontFamily: 'Arial',
         ),
-        home: const NoonHomePage(),
+        home: NoonHomePage(
+          onAddNew: () {
+            Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (_) => const ExamHomePage(autoStartCreate: true),
+              ),
+            );
+          },
+        ),
       ),
     );
   }
