@@ -430,39 +430,46 @@ class _ExamHomePageState extends State<ExamHomePage> {
   }
 
   Future<void> _uploadFile() async {
-    final picked = await FilePicker.platform.pickFiles(
-      type: FileType.custom,
-      allowedExtensions: ['pdf'],
-      withData: false,
-    );
-    if (!mounted || picked == null) return;
-
-    final sourcePath = picked.files.single.path;
-    if (sourcePath == null || sourcePath.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('تعذر الوصول إلى ملف PDF المحدد.')),
+    try {
+      final picked = await FilePicker.platform.pickFiles(
+        type: FileType.custom,
+        allowedExtensions: ['pdf'],
+        withData: false,
       );
-      return;
-    }
+      if (!mounted || picked == null) return;
 
-    final doc = ExamDocument(
-      id: const Uuid().v4(),
-      title: 'ملف PDF مستورد',
-      subject: '',
-      createdAt: DateTime.now(),
-    );
-    final failure = await Navigator.of(context).push<String>(
-      AppPageRoute<String>(
-        builder: (_) => ExamEditorPage(
-          document: doc,
-          initialPdfPath: sourcePath,
+      final sourcePath = picked.files.single.path;
+      if (sourcePath == null || sourcePath.isEmpty) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('تعذر الوصول إلى ملف PDF المحدد.')),
+        );
+        return;
+      }
+
+      final doc = ExamDocument(
+        id: const Uuid().v4(),
+        title: 'ملف PDF مستورد',
+        subject: '',
+        createdAt: DateTime.now(),
+      );
+      final failure = await Navigator.of(context).push<String>(
+        AppPageRoute<String>(
+          builder: (_) => ExamEditorPage(
+            document: doc,
+            initialPdfPath: sourcePath,
+          ),
         ),
-      ),
-    );
-    await _reload();
-    if (mounted && failure != null && failure.isNotEmpty) {
+      );
+      await _reload();
+      if (mounted && failure != null && failure.isNotEmpty) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('تعذر استيراد ملف PDF: $failure')),
+        );
+      }
+    } catch (error) {
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('تعذر استيراد ملف PDF: $failure')),
+        SnackBar(content: Text('تعذر فتح ملف PDF: $error')),
       );
     }
   }
