@@ -307,7 +307,10 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     });
   }
 
-  Future<ExamDocument?> _restoreEmbeddedProject(List<int> pdfBytes) async {
+  Future<ExamDocument?> _restoreEmbeddedProject(
+    List<int> pdfBytes, {
+    Directory? restoreRoot,
+  }) async {
     final sourceDocument = sfpdf.PdfDocument(inputBytes: pdfBytes);
     try {
       for (var index = 0; index < sourceDocument.attachments.count; index++) {
@@ -329,13 +332,13 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
         final assets = Map<String, dynamic>.from(
           payload['assets'] as Map? ?? const {},
         );
-        final root = await getApplicationDocumentsDirectory();
-        final assetRoot = Directory(p.join(
-          root.path,
+        final root = restoreRoot ?? Directory(p.join(
+          (await getApplicationDocumentsDirectory()).path,
           'ProfessionalExamEditor',
           'RestoredAssets',
           _uuid.v4(),
         ));
+        final assetRoot = Directory(p.join(root.path, 'RestoredAssets'));
         await assetRoot.create(recursive: true);
 
         final pages = documentJson['pages'] as List<dynamic>? ?? const [];
@@ -502,11 +505,18 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     Directory? importSession;
     var appliedToEditor = false;
     try {
-      final pickedPath = sourcePath ?? (await FilePicker.platform.pickFiles(
-        type: FileType.custom,
-        allowedExtensions: ['pdf'],
-        withData: false,
-      ))?.files.singleOrNull?.path;
+      final pickedFile = sourcePath == null
+          ? await FilePicker.platform.pickFiles(
+              type: FileType.custom,
+              allowedExtensions: ['pdf'],
+              withData: false,
+            )
+          : null;
+      final pickedPath = sourcePath ?? (
+        pickedFile != null && pickedFile.files.isNotEmpty
+            ? pickedFile.files.single.path
+            : null
+      );
       if (!mounted) return;
       if (pickedPath == null) {
         // Initial upload is a dedicated flow: cancelling the system picker
@@ -538,7 +548,10 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
       // PDFs exported by this editor carry a portable editable project payload.
       // Restore that model and its embedded image assets before attempting
       // generic third-party PDF extraction.
-      final embeddedProject = await _restoreEmbeddedProject(pdfBytes);
+      final embeddedProject = await _restoreEmbeddedProject(
+        pdfBytes,
+        restoreRoot: importSession,
+      );
       if (embeddedProject != null) {
         if (embeddedProject.pages.length > 3) {
           throw StateError('الحد الأقصى للاستيراد هو ثلاث صفحات.');
@@ -730,7 +743,8 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
         );
       }
     } catch (error) {
-      if (!appliedToEditor && importSession != null && await importSession.exists()) {
+      if ((!appliedToEditor || replaceCurrentPage) &&
+          importSession != null && await importSession.exists()) {
         try { await importSession.delete(recursive: true); } catch (_) {}
       }
       if (!mounted) return;
