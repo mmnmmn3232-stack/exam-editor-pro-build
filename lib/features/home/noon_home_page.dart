@@ -12,10 +12,11 @@ const _noonGold = Color(0xFFA47C3E);
 const _noonInk = Color(0xFF263B56);
 
 class NoonHomePage extends StatelessWidget {
-  const NoonHomePage({super.key, this.onAddNew, this.onUploadPdf});
+  const NoonHomePage({super.key, this.onAddNew, this.onUploadPdf, this.onSettings});
 
   final VoidCallback? onAddNew;
   final VoidCallback? onUploadPdf;
+  final VoidCallback? onSettings;
 
   // Exact dimensions read from the PNG IHDR header: 1094 × 1437 pixels.
   static const double _artworkWidth = 1094;
@@ -59,7 +60,7 @@ class NoonHomePage extends StatelessWidget {
                 ),
               ],
             ),
-            child: const Directionality(
+            child: Directionality(
               textDirection: TextDirection.rtl,
               child: Row(
                 children: [
@@ -83,6 +84,7 @@ class NoonHomePage extends StatelessWidget {
                       icon: PhosphorIconsLight.gearSix,
                       activeIcon: PhosphorIconsFill.gearSix,
                       label: 'الإعدادات',
+                      onTap: onSettings,
                     ),
                   ),
                 ],
@@ -252,7 +254,6 @@ class _NoonCardItem {
 }
 
 enum _NoonCardAction { uploadPdf }
-}
 
 class _NoonActionCard extends StatelessWidget {
   final _NoonCardItem item;
@@ -332,17 +333,24 @@ class _NoonNavigationItem extends StatelessWidget {
   final IconData activeIcon;
   final String label;
   final bool active;
+  final VoidCallback? onTap;
 
   const _NoonNavigationItem({
     required this.icon,
     required this.activeIcon,
     required this.label,
     this.active = false,
+    this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Column(
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(16),
+        child: Column(
       mainAxisAlignment: MainAxisAlignment.center,
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -377,6 +385,8 @@ class _NoonNavigationItem extends StatelessWidget {
             ),
           ),
       ],
+        ),
+      ),
     );
   }
 }
