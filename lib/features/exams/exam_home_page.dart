@@ -440,7 +440,9 @@ class _ExamHomePageState extends State<ExamHomePage> {
         withData: false,
       );
       if (!mounted || picked == null || picked.files.isEmpty ||
-          picked.files.first.path == null) return;
+          picked.files.first.path == null) {
+        return;
+      }
 
       final doc = ExamDocument(
         id: const Uuid().v4(),
