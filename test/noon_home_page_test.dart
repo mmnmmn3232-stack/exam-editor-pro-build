@@ -7,7 +7,7 @@ void main() {
   const artworkPath = 'assets/images/noon_home_background_2.png';
   const artworkAspectRatio = 1094 / 1437;
 
-  testWidgets('Noon home keeps the static artwork and adds four blank cards',
+  testWidgets('Noon home shows the approved seven Phosphor navigation icons',
       (tester) async {
     tester.view.physicalSize = const Size(412, 915);
     tester.view.devicePixelRatio = 1;
@@ -39,9 +39,14 @@ void main() {
       expect(find.byKey(ValueKey('noon-home-blank-card-$index')), findsOneWidget);
     }
 
-    // The cards are intentionally empty: no labels, icons, or actions yet.
-    expect(find.byType(Icon), findsNothing);
-    expect(find.text('امتحاناتي'), findsNothing);
+    expect(find.byType(Icon), findsNWidgets(7));
+    expect(find.text('امتحاناتي'), findsOneWidget);
+    expect(find.text('اختباراتي'), findsOneWidget);
+    expect(find.text('رفع ملف PDF'), findsOneWidget);
+    expect(find.text('الذكاء الاصطناعي'), findsOneWidget);
+    expect(find.text('الإعدادات'), findsOneWidget);
+    expect(find.text('تقديم الملاحظات والشكاوى'), findsOneWidget);
+    expect(find.text('الرئيسية'), findsOneWidget);
     expect(find.text('قوالب جاهزة'), findsNothing);
     expect(find.text('تقارير الأداء'), findsNothing);
     expect(find.text('المفضلة'), findsNothing);
@@ -52,7 +57,7 @@ void main() {
     tester.view.resetDevicePixelRatio();
   });
 
-  testWidgets('Four blank cards stay within compact and large phone widths',
+  testWidgets('Four Noon cards stay within compact and large phone widths',
       (tester) async {
     for (final size in <Size>[
       const Size(320, 640),
