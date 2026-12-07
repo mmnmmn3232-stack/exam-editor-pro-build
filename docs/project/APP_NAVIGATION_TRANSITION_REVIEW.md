@@ -4,7 +4,7 @@ Branch: `fix/question-reflow-grade-grid-drag-drop`
 
 ## Scope
 
-Read-only source review of navigation between Home, Editor, Settings, and editor sub-pages. No application code was changed. No build, tests, emulator, or device run was performed.
+Read-only source review of navigation between Home, Editor, Settings, and editor sub-pages. The approved transition policy has now been implemented in source. No build, tests, emulator, or device run was performed.
 
 ## Source findings
 
@@ -36,18 +36,31 @@ Read-only source review of navigation between Home, Editor, Settings, and editor
 - The inspected destination screens use opaque Scaffold surfaces or the theme's opaque scaffold background by default. No explicit transparent route was found in these paths.
 - Source review alone cannot establish whether the reported overlap, flash, or abrupt movement is caused by route animation, system-bar handoff, layout insets, or device rendering.
 
-## Recommended implementation direction (not yet applied)
+## Approved implementation and source changes
 
-1. Define one app-wide transition policy rather than changing each route independently.
-2. Use a restrained, short transition with an opaque destination surface; avoid a transition that intentionally exposes or scales the previous screen.
-3. Keep system status/navigation bar treatment consistent across Home, Editor, and Settings, without changing the app's palette or screen designs.
-4. Keep the Android/system file picker outside the app's route-transition abstraction.
-5. Preserve the existing navigation results, back behavior, PDF import lifecycle, and Editor sub-page callbacks.
-6. Verify push, pop, rapid repeated taps, theme changes in Settings, system bars, and PDF picker cancellation on a physical Android device before calling the issue resolved.
+The user approved a restrained Fade-through transition at approximately 180–220 ms. The implementation uses 200 ms for both forward and reverse route transitions.
 
-## Decision still required
+Implemented:
+1. Added `lib/app/app_page_route.dart` with a shared `AppPageRoute<T>` (200 ms forward/reverse) and a fade-through page transition builder. The outgoing page fades away first; the incoming page fades in afterward, without slide or scale movement.
+2. Registered the transition builder in both light and dark `ThemeData` in `lib/app/exam_editor_app.dart` for Android.
+3. Replaced the inspected Home and Editor `MaterialPageRoute` uses with `AppPageRoute`, preserving route result types, callbacks, and existing back behavior.
+4. Updated Settings' system overlay configuration so its status-bar icon contrast follows the active light/dark theme and its bottom navigation bar uses the same dark surface treatment as Home and Editor.
+5. The Android/system PDF picker remains outside the app route abstraction and is still opened before the Editor route.
 
-The exact transition style and duration are not selected by this review. A restrained fade-through transition (approximately 180–220 ms) is a candidate, not an approved design decision.
+No palette, screen layout, or content changes were made.
+
+## Device verification still required
+
+Verify on a physical Android device:
+- Home → Settings and back.
+- Home → create/open Editor and back.
+- Editor → question management, question editor, and sheet settings and back.
+- Rapid repeated taps and back gestures.
+- Light/dark theme changes in Settings.
+- Status and navigation bar appearance during transitions.
+- PDF picker cancellation, successful selection, and import failure.
+
+Do not mark the visual issue resolved until this device verification is complete.
 
 ## Verification boundary
 
