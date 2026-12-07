@@ -19,6 +19,7 @@ import 'package:share_plus/share_plus.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:uuid/uuid.dart';
+import '../../app/app_page_route.dart';
 import '../../data/exam_database.dart';
 import '../../models/exam_document.dart';
 import 'exam_management_pages.dart';
@@ -1039,7 +1040,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     for (var index = 0; index < segments.length; index++) {
       final part = segments[index];
       final result = await Navigator.of(context).push<_QuestionEditResult>(
-        MaterialPageRoute(builder: (_) => _QuestionEditorPage(
+        AppPageRoute(builder: (_) => _QuestionEditorPage(
           initialText: part.content,
           initialFontSize: part.fontSize ?? source.fontSize ?? 15,
           initialBold: part.isBold,
@@ -1134,7 +1135,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     return _rebuildQuestionGroups(ordered);
   }
   Future<void> _manageQuestions() async {
-    await Navigator.of(context).push(MaterialPageRoute(
+    await Navigator.of(context).push(AppPageRoute(
       builder: (_) => ExamQuestionsPage(
         questions: _logicalQuestions(),
         documentType: widget.document.documentType,
@@ -1773,7 +1774,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
 
   Future<void> _editSheetSettings() async {
     final result = await Navigator.of(context).push<ExamSheetSettings>(
-      MaterialPageRoute(
+      AppPageRoute(
         builder: (_) => ExamSheetSettingsPage(
           initial: _sheetSettings,
           isEnglish: _examLanguage == 'en',
