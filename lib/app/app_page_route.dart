@@ -8,6 +8,7 @@ class AppPageRoute<T> extends PageRouteBuilder<T> {
               builder(context),
           transitionDuration: const Duration(milliseconds: 200),
           reverseTransitionDuration: const Duration(milliseconds: 200),
+          opaque: false,
           transitionsBuilder:
               (context, animation, secondaryAnimation, child) {
             final incoming = CurvedAnimation(
