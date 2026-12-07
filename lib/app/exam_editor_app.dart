@@ -12,7 +12,7 @@ class ExamEditorApp extends StatelessWidget {
     return ValueListenableBuilder<ThemeMode>(
       valueListenable: AppTheme.mode,
       builder: (context, themeMode, __) => MaterialApp(
-          title: 'محرر الامتحانات',
+          title: 'نُون',
           debugShowCheckedModeBanner: false,
           locale: const Locale('ar'),
           themeMode: themeMode,
