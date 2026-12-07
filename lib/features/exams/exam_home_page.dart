@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:uuid/uuid.dart';
+import '../../app/app_page_route.dart';
 import '../../data/exam_database.dart';
 import '../../data/legacy_import_service.dart';
 import '../../models/exam_document.dart';
@@ -425,7 +426,7 @@ class _ExamHomePageState extends State<ExamHomePage> {
     );
     await ExamDatabase.instance.save(doc);
     if (!mounted) return;
-    await Navigator.of(context).push(MaterialPageRoute(builder: (_) => ExamEditorPage(document: doc)));
+    await Navigator.of(context).push(AppPageRoute(builder: (_) => ExamEditorPage(document: doc)));
     await _reload();
   }
 
@@ -448,7 +449,7 @@ class _ExamHomePageState extends State<ExamHomePage> {
         createdAt: DateTime.now(),
       );
       final importError = await Navigator.of(context).push<String>(
-        MaterialPageRoute(
+        AppPageRoute(
           builder: (_) => ExamEditorPage(
             document: doc,
             initialPdfPath: picked.files.first.path!,
@@ -490,7 +491,7 @@ class _ExamHomePageState extends State<ExamHomePage> {
   }
 
   Future<void> _open(ExamDocument doc) async {
-    await Navigator.of(context).push(MaterialPageRoute(
+    await Navigator.of(context).push(AppPageRoute(
       builder: (_) => ExamEditorPage(document: doc),
     ));
     await _reload();
@@ -601,7 +602,7 @@ class _ExamHomePageState extends State<ExamHomePage> {
                           onTap: () async {
                             setState(() => _actionsExpanded = false);
                             await Navigator.of(context).push(
-                              MaterialPageRoute(builder: (_) => const SettingsPage()),
+                              AppPageRoute(builder: (_) => const SettingsPage()),
                             );
                             await _reload();
                           },
