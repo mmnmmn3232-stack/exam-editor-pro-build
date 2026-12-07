@@ -1,10 +1,12 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:uuid/uuid.dart';
 import '../../data/exam_database.dart';
 import '../../data/legacy_import_service.dart';
 import '../../models/exam_document.dart';
+import '../../app/app_page_route.dart';
 import '../editor/exam_editor_page.dart';
 import '../settings/settings_page.dart';
 
@@ -423,21 +425,46 @@ class _ExamHomePageState extends State<ExamHomePage> {
     );
     await ExamDatabase.instance.save(doc);
     if (!mounted) return;
-    await Navigator.of(context).push(MaterialPageRoute(builder: (_) => ExamEditorPage(document: doc)));
+    await Navigator.of(context).push(AppPageRoute(builder: (_) => ExamEditorPage(document: doc)));
     await _reload();
   }
 
   Future<void> _uploadFile() async {
+    final picked = await FilePicker.platform.pickFiles(
+      type: FileType.custom,
+      allowedExtensions: ['pdf'],
+      withData: false,
+    );
+    if (!mounted || picked == null) return;
+
+    final sourcePath = picked.files.single.path;
+    if (sourcePath == null || sourcePath.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('تعذر الوصول إلى ملف PDF المحدد.')),
+      );
+      return;
+    }
+
     final doc = ExamDocument(
       id: const Uuid().v4(),
       title: 'ملف PDF مستورد',
       subject: '',
       createdAt: DateTime.now(),
     );
-    await Navigator.of(context).push(MaterialPageRoute(
-      builder: (_) => ExamEditorPage(document: doc, startWithPdfImport: true),
-    ));
+    final failure = await Navigator.of(context).push<String>(
+      AppPageRoute<String>(
+        builder: (_) => ExamEditorPage(
+          document: doc,
+          initialPdfPath: sourcePath,
+        ),
+      ),
+    );
     await _reload();
+    if (mounted && failure != null && failure.isNotEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('تعذر استيراد ملف PDF: $failure')),
+      );
+    }
   }
 
   // Kept for legacy-import compatibility; intentionally no longer exposed in the home menu.
@@ -463,7 +490,7 @@ class _ExamHomePageState extends State<ExamHomePage> {
   }
 
   Future<void> _open(ExamDocument doc) async {
-    await Navigator.of(context).push(MaterialPageRoute(
+    await Navigator.of(context).push(AppPageRoute(
       builder: (_) => ExamEditorPage(document: doc),
     ));
     await _reload();
@@ -574,7 +601,7 @@ class _ExamHomePageState extends State<ExamHomePage> {
                           onTap: () async {
                             setState(() => _actionsExpanded = false);
                             await Navigator.of(context).push(
-                              MaterialPageRoute(builder: (_) => const SettingsPage()),
+                              AppPageRoute(builder: (_) => const SettingsPage()),
                             );
                             await _reload();
                           },
