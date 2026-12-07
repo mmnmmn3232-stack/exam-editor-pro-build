@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:professional_exam_editor/features/home/noon_home_page.dart';
 
 void main() {
-  const artworkPath = 'assets/images/noon_home_background_2.png';
+  const artworkPath = 'assets/images/noon_home_light.png';
   const artworkAspectRatio = 1094 / 1437;
 
   testWidgets('Noon home shows the approved seven Phosphor navigation icons',
