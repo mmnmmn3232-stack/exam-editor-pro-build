@@ -12,11 +12,13 @@ const _noonGold = Color(0xFFA47C3E);
 const _noonInk = Color(0xFF263B56);
 
 class NoonHomePage extends StatelessWidget {
-  const NoonHomePage({super.key, this.onAddNew, this.onUploadPdf, this.onSettings});
+  const NoonHomePage({super.key, this.onAddNew, this.onUploadPdf, this.onSettings, this.onExams, this.onTests});
 
   final VoidCallback? onAddNew;
   final VoidCallback? onUploadPdf;
   final VoidCallback? onSettings;
+  final VoidCallback? onExams;
+  final VoidCallback? onTests;
 
   // Exact dimensions read from the PNG IHDR header: 1094 × 1437 pixels.
   static const double _artworkWidth = 1094;
@@ -24,8 +26,8 @@ class NoonHomePage extends StatelessWidget {
   static const double _artworkAspectRatio = _artworkWidth / _artworkHeight;
 
   static const _cardItems = <_NoonCardItem>[
-    _NoonCardItem('امتحاناتي', 'إدارة ومراجعة امتحاناتك', PhosphorIconsLight.fileText),
-    _NoonCardItem('اختباراتي', 'إدارة ومراجعة اختباراتك', PhosphorIconsLight.clipboardText),
+    _NoonCardItem('امتحاناتي', 'إدارة ومراجعة امتحاناتك', PhosphorIconsLight.fileText, action: _NoonCardAction.exams),
+    _NoonCardItem('اختباراتي', 'إدارة ومراجعة اختباراتك', PhosphorIconsLight.clipboardText, action: _NoonCardAction.tests),
     _NoonCardItem('رفع ملف PDF', 'استيراد ملفات PDF بسهولة', PhosphorIconsLight.fileArrowUp, action: _NoonCardAction.uploadPdf),
     _NoonCardItem('الذكاء الاصطناعي', 'أدوات ذكية قادمة لمساعدتك', PhosphorIconsLight.sparkle),
   ];
@@ -224,7 +226,12 @@ class NoonHomePage extends StatelessWidget {
                           (index) => _NoonActionCard(
                             key: ValueKey('noon-home-blank-card-${index + 1}'),
                             item: _cardItems[index],
-                            onTap: _cardItems[index].action == _NoonCardAction.uploadPdf ? onUploadPdf : null,
+                            onTap: switch (_cardItems[index].action) {
+                              _NoonCardAction.exams => onExams,
+                              _NoonCardAction.tests => onTests,
+                              _NoonCardAction.uploadPdf => onUploadPdf,
+                              null => null,
+                            },
                           ),
                         ),
                       ),
@@ -253,7 +260,7 @@ class _NoonCardItem {
   const _NoonCardItem(this.label, this.description, this.icon, {this.action});
 }
 
-enum _NoonCardAction { uploadPdf }
+enum _NoonCardAction { exams, tests, uploadPdf }
 
 class _NoonActionCard extends StatelessWidget {
   final _NoonCardItem item;
