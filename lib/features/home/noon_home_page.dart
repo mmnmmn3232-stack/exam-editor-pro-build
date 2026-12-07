@@ -29,12 +29,30 @@ Future<Color> _readArtworkBottomColor(String assetPath) {
       codec.dispose();
       throw StateError('Unable to read artwork edge pixel: $assetPath');
     }
-    final pixelOffset = ((image.height - 1) * image.width + image.width ~/ 2) * 4;
+    // Average the full bottom edge (last 3 rows), rather than sampling
+    // one center pixel. This avoids a visible horizontal seam when edge
+    // pixels vary slightly across the artwork width.
+    const sampleRows = 3;
+    var red = 0;
+    var green = 0;
+    var blue = 0;
+    var alpha = 0;
+    var samples = 0;
+    for (var y = image.height - sampleRows; y < image.height; y++) {
+      for (var x = 0; x < image.width; x++) {
+        final pixelOffset = (y * image.width + x) * 4;
+        red += pixelData.getUint8(pixelOffset);
+        green += pixelData.getUint8(pixelOffset + 1);
+        blue += pixelData.getUint8(pixelOffset + 2);
+        alpha += pixelData.getUint8(pixelOffset + 3);
+        samples++;
+      }
+    }
     final color = Color.fromARGB(
-      pixelData.getUint8(pixelOffset + 3),
-      pixelData.getUint8(pixelOffset),
-      pixelData.getUint8(pixelOffset + 1),
-      pixelData.getUint8(pixelOffset + 2),
+      alpha ~/ samples,
+      red ~/ samples,
+      green ~/ samples,
+      blue ~/ samples,
     );
     image.dispose();
     codec.dispose();
@@ -66,10 +84,11 @@ class NoonHomePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final selectedThemeMode = AppTheme.mode.value;
-    // The home artwork has explicit light/dark variants. Keep Home light
-    // when the app theme follows the system; only an explicit Dark selection
-    // should switch this page to the dark artwork and surfaces.
-    final isDark = selectedThemeMode == ThemeMode.dark;
+    // Explicit theme selection wins; System follows the device brightness
+    // just like the rest of the app.
+    final isDark = selectedThemeMode == ThemeMode.dark ||
+        (selectedThemeMode == ThemeMode.system &&
+            MediaQuery.platformBrightnessOf(context) == Brightness.dark);
     final pageBackground = isDark ? const Color(0xFF07182B) : _noonCream;
     final cardSurface = isDark ? const Color(0xFF1D2A3B) : _cardSurface;
     final cardBorder = isDark ? const Color(0xFF34465C) : _cardBorder;
@@ -213,6 +232,26 @@ class NoonHomePage extends StatelessWidget {
                           alignment: Alignment.topCenter,
                           filterQuality: FilterQuality.high,
                         ),
+                        // Blend the final image edge into the page surface so
+                        // no hard horizontal boundary remains in either theme.
+                        Positioned(
+                          left: 0,
+                          right: 0,
+                          bottom: 0,
+                          height: artworkHeight * 0.018,
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              gradient: LinearGradient(
+                                begin: Alignment.topCenter,
+                                end: Alignment.bottomCenter,
+                                colors: [
+                                  resolvedPageBackground.withOpacity(0),
+                                  resolvedPageBackground,
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
                         Positioned(
                           top: artworkHeight * 0.49,
                           left: 12,
@@ -317,6 +356,26 @@ class NoonHomePage extends StatelessWidget {
                           fit: BoxFit.fill,
                           alignment: Alignment.topCenter,
                           filterQuality: FilterQuality.high,
+                        ),
+                        // Blend the final image edge into the page surface so
+                        // no hard horizontal boundary remains in either theme.
+                        Positioned(
+                          left: 0,
+                          right: 0,
+                          bottom: 0,
+                          height: artworkHeight * 0.018,
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              gradient: LinearGradient(
+                                begin: Alignment.topCenter,
+                                end: Alignment.bottomCenter,
+                                colors: [
+                                  resolvedPageBackground.withOpacity(0),
+                                  resolvedPageBackground,
+                                ],
+                              ),
+                            ),
+                          ),
                         ),
                         Positioned(
                           top: artworkHeight * 0.49,
