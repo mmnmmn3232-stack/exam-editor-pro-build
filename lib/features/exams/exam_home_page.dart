@@ -439,7 +439,7 @@ class _ExamHomePageState extends State<ExamHomePage> {
         withData: false,
       );
       if (!mounted || picked == null || picked.files.isEmpty ||
-          picked.files.single.path == null) return;
+          picked.files.first.path == null) return;
 
       final doc = ExamDocument(
         id: const Uuid().v4(),
@@ -451,7 +451,7 @@ class _ExamHomePageState extends State<ExamHomePage> {
         MaterialPageRoute(
           builder: (_) => ExamEditorPage(
             document: doc,
-            initialPdfPath: picked.files.single.path!,
+            initialPdfPath: picked.files.first.path!,
           ),
         ),
       );
