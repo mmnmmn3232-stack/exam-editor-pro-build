@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -118,10 +116,151 @@ class NoonHomePage extends StatelessWidget {
             final gridWidth = constraints.maxWidth - (horizontalPadding * 2);
             final cardHeight = ((gridWidth - 10) / 2) / 1.72;
             final gridHeight = (cardHeight * 2) + 10;
-            final emptySpaceHeight = math.max(
-              0.0,
-              constraints.maxHeight - artworkHeight - gridHeight,
-            );
+            final cardsGrid = Padding(
+                    padding: EdgeInsets.fromLTRB(
+                      horizontalPadding,
+                      0,
+                      horizontalPadding,
+                      0,
+                    ),
+                    child: Directionality(
+                      textDirection: TextDirection.rtl,
+                      child: GridView.count(
+                        padding: EdgeInsets.zero,
+                        shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
+                        crossAxisCount: 2,
+                        crossAxisSpacing: 10,
+                        mainAxisSpacing: 10,
+                        childAspectRatio: 1.72,
+                        children: List<Widget>.generate(
+                          _cardItems.length,
+                          (index) => _NoonActionCard(
+                            key: ValueKey('noon-home-blank-card-${index + 1}'),
+                            item: _cardItems[index],
+                            cardSurface: cardSurface,
+                            cardBorder: cardBorder,
+                            accentColor: accentColor,
+                            inkColor: inkColor,
+                            descriptionColor: descriptionColor,
+                            onTap: switch (_cardItems[index].action) {
+                              _NoonCardAction.exams => onExams,
+                              _NoonCardAction.tests => onTests,
+                              _NoonCardAction.uploadPdf => onUploadPdf,
+                              null => null,
+                            },
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),;
+
+            if (constraints.maxHeight >= artworkHeight + gridHeight) {
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  SizedBox(
+                    width: constraints.maxWidth,
+                    height: artworkHeight,
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        Image.asset(
+                          isDark
+                              ? 'assets/images/noon_home_dark.png'
+                              : 'assets/images/noon_home_light.png',
+                          width: constraints.maxWidth,
+                          height: artworkHeight,
+                          fit: BoxFit.fill,
+                          alignment: Alignment.topCenter,
+                          filterQuality: FilterQuality.high,
+                        ),
+                        Positioned(
+                          top: artworkHeight * 0.49,
+                          left: 12,
+                          right: 12,
+                          child: Text(
+                            'بالعلم نرتقي .. وبالكتابة نبدع',
+                            key: const ValueKey('noon-home-brand-phrase'),
+                            textAlign: TextAlign.center,
+                            maxLines: 1,
+                            style: TextStyle(
+                              color: inkColor,
+                              fontFamily: 'NotoKufiArabic',
+                              fontSize: 17,
+                              fontWeight: FontWeight.w600,
+                              height: 1.35,
+                            ),
+                          ),
+                        ),
+                        Positioned(
+                          top: artworkHeight * 0.775,
+                          left: 12,
+                          right: 12,
+                          child: Text(
+                            'إضافة جديد',
+                            key: const ValueKey('noon-home-primary-title'),
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontFamily: 'NotoKufiArabic',
+                              fontSize: 22,
+                              fontWeight: FontWeight.w700,
+                              height: 1.3,
+                            ),
+                          ),
+                        ),
+                        Positioned(
+                          top: artworkHeight * 0.845,
+                          left: 12,
+                          right: 12,
+                          child: Text(
+                            'ابدأ تصميم ورقتك بسهولة',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              color: isDark ? const Color(0xFFCBD5E1) : const Color(0xFFB8C2CF),
+                              fontFamily: 'NotoKufiArabic',
+                              fontSize: 14,
+                              fontWeight: FontWeight.w400,
+                              height: 1.3,
+                            ),
+                          ),
+                        ),
+                        Positioned(
+                          top: artworkHeight * 0.895,
+                          left: 0,
+                          right: 0,
+                          child: Center(
+                            child: Material(
+                              color: const Color(0xFFE8C77E),
+                              shape: const CircleBorder(),
+                              child: InkWell(
+                                customBorder: const CircleBorder(),
+                                onTap: onAddNew,
+                                child: SizedBox(
+                                  width: 36,
+                                  height: 36,
+                                  child: Center(
+                                    child: Icon(
+                                      PhosphorIconsLight.arrowRight,
+                                      color: inkColor,
+                                      size: 23,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Expanded(
+                    child: Center(child: cardsGrid),
+                  ),
+                ],
+              );
+            }
 
             return SingleChildScrollView(
               child: Column(
@@ -260,10 +399,6 @@ class NoonHomePage extends StatelessWidget {
                         ),
                       ),
                     ),
-                  ),
-                  SizedBox(
-                    key: const ValueKey('noon-home-dynamic-empty-space'),
-                    height: emptySpaceHeight,
                   ),
                 ],
               ),
