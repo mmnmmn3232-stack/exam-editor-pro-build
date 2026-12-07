@@ -38,13 +38,13 @@ class NoonHomePage extends StatelessWidget {
     final isDark = selectedThemeMode.name == 'dark' ||
         (selectedThemeMode.name == 'system' &&
             Theme.of(context).brightness == Brightness.dark);
-    final pageBackground = isDark ? const Color(0xFF111B2A) : _noonCream;
+    final pageBackground = isDark ? const Color(0xFF07182B) : _noonCream;
     final cardSurface = isDark ? const Color(0xFF1D2A3B) : _cardSurface;
     final cardBorder = isDark ? const Color(0xFF34465C) : _cardBorder;
     final footerSurface = isDark ? const Color(0xFF172436) : _footerSurface;
     final accentColor = isDark ? const Color(0xFFD6B16B) : _noonGold;
     final inkColor = isDark ? const Color(0xFFE8EEF6) : _noonInk;
-    final descriptionColor = isDark ? const Color(0xFFB9C5D4) : const Color(0xFF756B60);
+    final descriptionColor = isDark ? const Color(0xFFD0D9E5) : const Color(0xFF756B60);
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle(
@@ -242,8 +242,8 @@ class NoonHomePage extends StatelessWidget {
                                   height: 36,
                                   child: Center(
                                     child: Icon(
-                                      PhosphorIconsLight.arrowRight,
-                                      color: inkColor,
+                                      PhosphorIconsLight.arrowLeft,
+                                      color: _noonInk,
                                       size: 23,
                                     ),
                                   ),
@@ -349,8 +349,8 @@ class NoonHomePage extends StatelessWidget {
                                   height: 36,
                                   child: Center(
                                     child: Icon(
-                                      PhosphorIconsLight.arrowRight,
-                                      color: inkColor,
+                                      PhosphorIconsLight.arrowLeft,
+                                      color: _noonInk,
                                       size: 23,
                                     ),
                                   ),
