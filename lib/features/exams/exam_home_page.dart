@@ -9,9 +9,10 @@ import '../editor/exam_editor_page.dart';
 import '../settings/settings_page.dart';
 
 class ExamHomePage extends StatefulWidget {
-  const ExamHomePage({super.key, this.autoStartCreate = false});
+  const ExamHomePage({super.key, this.autoStartCreate = false, this.autoStartUpload = false});
 
   final bool autoStartCreate;
+  final bool autoStartUpload;
   @override
   State<ExamHomePage> createState() => _ExamHomePageState();
 }
@@ -25,10 +26,14 @@ class _ExamHomePageState extends State<ExamHomePage> {
   void initState() {
     super.initState();
     _reload();
-    if (widget.autoStartCreate) {
+    if (widget.autoStartCreate || widget.autoStartUpload) {
       WidgetsBinding.instance.addPostFrameCallback((_) async {
         if (!mounted) return;
-        await _create();
+        if (widget.autoStartUpload) {
+          await _uploadFile();
+        } else {
+          await _create();
+        }
         if (mounted) Navigator.of(context).pop();
       });
     }
@@ -587,11 +592,6 @@ class _ExamHomePageState extends State<ExamHomePage> {
                             );
                             await _reload();
                           },
-                        ),
-                        _menuOption(
-                          icon: Icons.upload_file_rounded,
-                          label: 'رفع ملف',
-                          onTap: () { setState(() => _actionsExpanded = false); _uploadFile(); },
                         ),
                         const SizedBox(height: 12),
                       ],
