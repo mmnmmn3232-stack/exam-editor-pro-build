@@ -34,11 +34,6 @@ void main() {
     expect(find.text('كل امتحان يبدأ بفكرة'), findsNothing);
     expect(find.text('إضافة جديد'), findsOneWidget);
     expect(find.text('ابدأ تصميم ورقتك بسهولة'), findsOneWidget);
-    expect(
-      find.byKey(const ValueKey('noon-home-dynamic-empty-space')),
-      findsOneWidget,
-    );
-
     for (var index = 1; index <= 4; index++) {
       expect(find.byKey(ValueKey('noon-home-blank-card-$index')), findsOneWidget);
     }
@@ -59,6 +54,40 @@ void main() {
     expect(find.text('تقارير الأداء'), findsNothing);
     expect(find.text('المفضلة'), findsNothing);
     expect(find.text('إنشاء امتحان جديد'), findsNothing);
+    expect(tester.takeException(), isNull);
+
+    tester.view.resetPhysicalSize();
+    tester.view.resetDevicePixelRatio();
+  });
+
+  testWidgets('Four cards float centered between artwork and bottom navigation on tall screens',
+      (tester) async {
+    tester.view.physicalSize = const Size(430, 932);
+    tester.view.devicePixelRatio = 1;
+
+    await tester.pumpWidget(const MaterialApp(home: NoonHomePage()));
+    await tester.pumpAndSettle();
+
+    final artwork = tester.getRect(find.byWidgetPredicate(
+      (widget) => widget is Image &&
+          widget.image is AssetImage &&
+          (widget.image as AssetImage).assetName == artworkPath,
+    ));
+    final firstCard = tester.getRect(
+      find.byKey(const ValueKey('noon-home-blank-card-1')),
+    );
+    final lastRowCard = tester.getRect(
+      find.byKey(const ValueKey('noon-home-blank-card-3')),
+    );
+    final bottomNavigation = tester.getRect(
+      find.byKey(const ValueKey('noon-home-empty-bottom-bar')),
+    );
+
+    final spaceAboveCards = firstCard.top - artwork.bottom;
+    final spaceBelowCards = bottomNavigation.top - lastRowCard.bottom;
+    expect(spaceAboveCards, greaterThan(0));
+    expect(spaceBelowCards, greaterThan(0));
+    expect(spaceAboveCards, closeTo(spaceBelowCards, 1.0));
     expect(tester.takeException(), isNull);
 
     tester.view.resetPhysicalSize();
