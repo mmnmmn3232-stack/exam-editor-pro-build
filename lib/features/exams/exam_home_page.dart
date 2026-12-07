@@ -431,15 +431,16 @@ class _ExamHomePageState extends State<ExamHomePage> {
 
   Future<void> _uploadFile() async {
     if (_uploadingPdf) return;
-    final picked = await FilePicker.platform.pickFiles(
-      type: FileType.custom,
-      allowedExtensions: ['pdf'],
-      withData: false,
-    );
-    if (!mounted || picked == null || picked.files.single.path == null) return;
-
     setState(() => _uploadingPdf = true);
     try {
+      final picked = await FilePicker.platform.pickFiles(
+        type: FileType.custom,
+        allowedExtensions: ['pdf'],
+        withData: false,
+      );
+      if (!mounted || picked == null || picked.files.isEmpty ||
+          picked.files.single.path == null) return;
+
       final doc = ExamDocument(
         id: const Uuid().v4(),
         title: 'ملف PDF مستورد',
