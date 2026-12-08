@@ -1,4 +1,3 @@
-// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
 import '../../app/app_theme.dart';
@@ -271,7 +270,7 @@ class _SettingsCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: colors.surfaceContainerLow,
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: colors.outlineVariant.withOpacity(0.55)),
+        border: Border.all(color: colors.outlineVariant.withValues(alpha: 0.55)),
       ),
       child: child,
     );
@@ -308,7 +307,7 @@ class _ThemeChoice extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(17),
             border: Border.all(
-              color: selected ? colors.primary : colors.outlineVariant.withOpacity(0.65),
+              color: selected ? colors.primary : colors.outlineVariant.withValues(alpha: 0.65),
               width: selected ? 1.4 : 0.8,
             ),
           ),
@@ -414,7 +413,7 @@ class _SettingsDivider extends StatelessWidget {
     return Divider(
       height: 1,
       thickness: 0.7,
-      color: Theme.of(context).colorScheme.outlineVariant.withOpacity(0.55),
+      color: Theme.of(context).colorScheme.outlineVariant.withValues(alpha: 0.55),
     );
   }
 }
