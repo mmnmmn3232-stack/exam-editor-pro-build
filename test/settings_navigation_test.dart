@@ -33,7 +33,7 @@ void main() {
         findsOneWidget,
         reason: 'The home subtree must stay mounted while settings is visible.',
       );
-      expect(find.text('الإعدادات'), findsOneWidget);
+      expect(find.text('الإعدادات'), findsNWidgets(2));
       expect(find.text('المظهر والتخصيص'), findsOneWidget);
       expect(find.text('البيانات والنسخ الاحتياطي'), findsOneWidget);
       expect(find.text('الدعم والمساعدة'), findsOneWidget);
