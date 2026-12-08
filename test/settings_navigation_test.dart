@@ -25,6 +25,14 @@ void main() {
       expect(originalBar, findsOneWidget);
       expect(find.byKey(const ValueKey('settings-empty-page')), findsOneWidget);
       expect(find.byKey(const ValueKey('noon-home-brand-phrase')), findsNothing);
+      expect(
+        find.byKey(
+          const ValueKey('noon-home-brand-phrase'),
+          skipOffstage: false,
+        ),
+        findsOneWidget,
+        reason: 'The home subtree must stay mounted while settings is visible.',
+      );
       expect(find.text('الإعدادات'), findsOneWidget);
       expect(tester.takeException(), isNull);
 
