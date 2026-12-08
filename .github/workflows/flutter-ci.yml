@@ -1,7 +1,7 @@
 name: Flutter CI
 
 # APK artifact uploads are disabled by default. CI performs analysis, tests, and APK build only.
-# This branch is included to verify the original persistent home navigation.
+# Settings batch branches are included to verify the settings experience without changing navigation.
 
 concurrency:
   group: flutter-ci-${{ github.workflow }}-${{ github.ref }}
@@ -9,7 +9,7 @@ concurrency:
 
 on:
   push:
-    branches: [main, fix/question-editor-layout-and-home-actions, fix/question-reflow-grade-grid-drag-drop, fix/zoom-fit-bounds-centering, design/noon-home-screen, feature/noon-phosphor-icons, recovery/base-1594-selective-1622-fixes, fix/original-bottom-nav-settings-stage-2, feature/settings-structure-batch-1]
+    branches: [main, fix/question-editor-layout-and-home-actions, fix/question-reflow-grade-grid-drag-drop, fix/zoom-fit-bounds-centering, design/noon-home-screen, feature/noon-phosphor-icons, recovery/base-1594-selective-1622-fixes, fix/original-bottom-nav-settings-stage-2, feature/settings-structure-batch-1, feature/settings-oneui8-batch-2]
   pull_request:
     branches: [main, fix/question-reflow-grade-grid-drag-drop]
   workflow_dispatch:
