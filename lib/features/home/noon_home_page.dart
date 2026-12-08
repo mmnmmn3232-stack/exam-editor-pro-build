@@ -331,7 +331,7 @@ class NoonHomePage extends StatelessWidget {
                                   height: 36,
                                   child: Center(
                                     child: Icon(
-                                      PhosphorIconsLight.arrowLeft,
+                                      PhosphorIconsLight.arrowRight,
                                       color: _noonInk,
                                       size: 23,
                                     ),
@@ -456,7 +456,7 @@ class NoonHomePage extends StatelessWidget {
                                   height: 36,
                                   child: Center(
                                     child: Icon(
-                                      PhosphorIconsLight.arrowLeft,
+                                      PhosphorIconsLight.arrowRight,
                                       color: _noonInk,
                                       size: 23,
                                     ),
