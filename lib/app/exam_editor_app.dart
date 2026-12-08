@@ -1,5 +1,6 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+
 import 'app_theme.dart';
 import '../features/home/noon_home_page.dart';
 import '../features/exams/exam_home_page.dart';
@@ -27,61 +28,88 @@ class ExamEditorApp extends StatelessWidget {
         ),
         darkTheme: ThemeData(
           useMaterial3: true,
-          colorScheme: ColorScheme.fromSeed(
-            seedColor: seed,
-            brightness: Brightness.dark,
-          ),
+          colorScheme: ColorScheme.fromSeed(seedColor: seed, brightness: Brightness.dark),
           fontFamily: 'Arial',
         ),
-        // Keep the home route subscribed to theme changes. MaterialApp's
-        // Navigator may retain the existing home route when its configuration
-        // is rebuilt, so listen inside the route as well.
-        home: ValueListenableBuilder<ThemeMode>(
-          valueListenable: AppTheme.mode,
-          builder: (context, _, __) => Builder(
-            builder: (homeContext) {
-              final creationFlowKey = GlobalKey<ExamHomePageState>();
-              return Stack(
+        home: const MainNavigationShell(),
+      ),
+    );
+  }
+}
+
+class MainNavigationShell extends StatefulWidget {
+  const MainNavigationShell({super.key});
+
+  @override
+  State<MainNavigationShell> createState() => _MainNavigationShellState();
+}
+
+class _MainNavigationShellState extends State<MainNavigationShell> {
+  int _selectedIndex = 0;
+  final GlobalKey<ExamHomePageState> _creationFlowKey = GlobalKey<ExamHomePageState>();
+
+  @override
+  Widget build(BuildContext context) {
+    return ValueListenableBuilder<ThemeMode>(
+      valueListenable: AppTheme.mode,
+      builder: (context, _, __) => PopScope<Object?>(
+        canPop: _selectedIndex == 0,
+        onPopInvokedWithResult: (didPop, result) {
+          if (!didPop && _selectedIndex != 0) {
+            setState(() => _selectedIndex = 0);
+          }
+        },
+        child: Scaffold(
+          body: IndexedStack(
+            index: _selectedIndex,
+            children: [
+              Stack(
                 children: [
                   Positioned.fill(
                     child: NoonHomePage(
-                      onExams: () {
-                        Navigator.of(homeContext).push(
-                          MaterialPageRoute(builder: (_) => const ExamHomePage(documentTypeFilter: 'exam')),
-                        );
-                      },
-                      onTests: () {
-                        Navigator.of(homeContext).push(
-                          MaterialPageRoute(builder: (_) => const ExamHomePage(documentTypeFilter: 'test')),
-                        );
-                      },
-                      onSettings: () {
-                        Navigator.of(homeContext).push(
-                          MaterialPageRoute(builder: (_) => const SettingsPage()),
-                        );
-                      },
-                      onAddNew: () {
-                        creationFlowKey.currentState?.startCreate();
-                      },
-                      onUploadPdf: () {
-                        Navigator.of(homeContext).push(
-                          MaterialPageRoute(
-                            builder: (_) => const ExamHomePage(autoStartUpload: true),
-                          ),
-                        );
-                      },
+                      showBottomNavigation: false,
+                      onExams: () => Navigator.of(context).push(
+                        MaterialPageRoute(builder: (_) => const ExamHomePage(documentTypeFilter: 'exam')),
+                      ),
+                      onTests: () => Navigator.of(context).push(
+                        MaterialPageRoute(builder: (_) => const ExamHomePage(documentTypeFilter: 'test')),
+                      ),
+                      onSettings: () => setState(() => _selectedIndex = 1),
+                      onAddNew: () => _creationFlowKey.currentState?.startCreate(),
+                      onUploadPdf: () => Navigator.of(context).push(
+                        MaterialPageRoute(builder: (_) => const ExamHomePage(autoStartUpload: true)),
+                      ),
                     ),
                   ),
                   Offstage(
                     offstage: true,
-                    child: ExamHomePage(
-                      key: creationFlowKey,
-                      flowOnly: true,
-                    ),
+                    child: ExamHomePage(key: _creationFlowKey, flowOnly: true),
                   ),
                 ],
-              );
-            },
+              ),
+              const SettingsPage(),
+            ],
+          ),
+          bottomNavigationBar: NavigationBar(
+            key: const ValueKey('main-navigation-bar'),
+            selectedIndex: _selectedIndex,
+            onDestinationSelected: (index) => setState(() => _selectedIndex = index),
+            height: 68,
+            labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+            destinations: const [
+              NavigationDestination(
+                key: ValueKey('main-navigation-home'),
+                icon: Icon(Icons.home_outlined),
+                selectedIcon: Icon(Icons.home_rounded),
+                label: 'الرئيسية',
+              ),
+              NavigationDestination(
+                key: ValueKey('main-navigation-settings'),
+                icon: Icon(Icons.settings_outlined),
+                selectedIcon: Icon(Icons.settings_rounded),
+                label: 'الإعدادات',
+              ),
+            ],
           ),
         ),
       ),

@@ -38,13 +38,13 @@ void main() {
       expect(find.byKey(ValueKey('noon-home-blank-card-$index')), findsOneWidget);
     }
 
-    expect(find.byType(Icon), findsNWidgets(8));
+    expect(find.byType(Icon), findsNWidgets(7));
     expect(find.text('امتحاناتي'), findsOneWidget);
     expect(find.text('اختباراتي'), findsOneWidget);
     expect(find.text('رفع ملف PDF'), findsOneWidget);
     expect(find.text('الذكاء الاصطناعي'), findsOneWidget);
     expect(find.text('الإعدادات'), findsOneWidget);
-    expect(find.text('تقديم الملاحظات والشكاوى'), findsOneWidget);
+    expect(find.text('تقديم الملاحظات والشكاوى'), findsNothing);
     expect(find.text('الرئيسية'), findsOneWidget);
     expect(find.text('إدارة ومراجعة امتحاناتك'), findsOneWidget);
     expect(find.text('إدارة ومراجعة اختباراتك'), findsOneWidget);

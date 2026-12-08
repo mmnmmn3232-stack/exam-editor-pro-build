@@ -63,13 +63,24 @@ Future<Color> _readArtworkBottomColor(String assetPath) {
 }
 
 class NoonHomePage extends StatelessWidget {
-  const NoonHomePage({super.key, this.onAddNew, this.onUploadPdf, this.onSettings, this.onExams, this.onTests});
+  const NoonHomePage({
+    super.key,
+    this.onAddNew,
+    this.onUploadPdf,
+    this.onSettings,
+    this.onExams,
+    this.onTests,
+    this.showBottomNavigation = true,
+    this.settingsActive = false,
+  });
 
   final VoidCallback? onAddNew;
   final VoidCallback? onUploadPdf;
   final VoidCallback? onSettings;
   final VoidCallback? onExams;
   final VoidCallback? onTests;
+  final bool showBottomNavigation;
+  final bool settingsActive;
 
   // Exact dimensions read from the PNG IHDR header: 1094 × 1437 pixels.
   static const double _artworkWidth = 1094;
@@ -117,59 +128,48 @@ class NoonHomePage extends StatelessWidget {
       ),
       child: Scaffold(
         backgroundColor: resolvedPageBackground,
-        bottomNavigationBar: SafeArea(
-          top: false,
-          child: Container(
-            key: const ValueKey('noon-home-empty-bottom-bar'),
-            height: 60,
-            decoration: BoxDecoration(
-              color: footerSurface,
-              borderRadius: BorderRadius.vertical(
-                top: Radius.circular(28),
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: Color(0x120B1822),
-                  blurRadius: 10,
-                  offset: Offset(0, -3),
+        bottomNavigationBar: showBottomNavigation
+            ? SafeArea(
+                top: false,
+                child: Container(
+                  key: const ValueKey('noon-home-empty-bottom-bar'),
+                  height: 60,
+                  decoration: BoxDecoration(
+                    color: footerSurface,
+                    borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+                    boxShadow: const [
+                      BoxShadow(color: Color(0x120B1822), blurRadius: 10, offset: Offset(0, -3)),
+                    ],
+                  ),
+                  child: Directionality(
+                    textDirection: TextDirection.rtl,
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: _NoonNavigationItem(
+                            icon: PhosphorIconsLight.houseLine,
+                            accentColor: accentColor,
+                            activeIcon: PhosphorIconsFill.house,
+                            label: 'الرئيسية',
+                            active: !settingsActive,
+                          ),
+                        ),
+                        Expanded(
+                          child: _NoonNavigationItem(
+                            icon: PhosphorIconsLight.gearSix,
+                            accentColor: accentColor,
+                            activeIcon: PhosphorIconsFill.gearSix,
+                            label: 'الإعدادات',
+                            active: settingsActive,
+                            onTap: onSettings,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
-              ],
-            ),
-            child: Directionality(
-              textDirection: TextDirection.rtl,
-              child: Row(
-                children: [
-                  Expanded(
-                    child: _NoonNavigationItem(
-                      icon: PhosphorIconsLight.houseLine,
-                      accentColor: accentColor,
-                      activeIcon: PhosphorIconsFill.house,
-                      label: 'الرئيسية',
-                      active: true,
-                    ),
-                  ),
-                  Expanded(
-                    child: _NoonNavigationItem(
-                      icon: PhosphorIconsLight.chatCenteredText,
-                      accentColor: accentColor,
-                      activeIcon: PhosphorIconsFill.chatCenteredText,
-                      label: 'تقديم الملاحظات والشكاوى',
-                    ),
-                  ),
-                  Expanded(
-                    child: _NoonNavigationItem(
-                      icon: PhosphorIconsLight.gearSix,
-                      accentColor: accentColor,
-                      activeIcon: PhosphorIconsFill.gearSix,
-                      label: 'الإعدادات',
-                      onTap: onSettings,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
+              )
+            : null,
         body: LayoutBuilder(
           builder: (context, constraints) {
             final artworkHeight = constraints.maxWidth / _artworkAspectRatio;
