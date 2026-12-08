@@ -33,7 +33,7 @@ class SettingsPage extends StatelessWidget {
                   ),
                   const SizedBox(height: 10),
                   _SettingsCard(
-                    child: ValueListenableBuilder<ThemeMode>(
+                    child: ValueListenableBuilder<dynamic>(
                       valueListenable: AppTheme.mode,
                       builder: (context, mode, _) => Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -57,24 +57,24 @@ class SettingsPage extends StatelessWidget {
                             title: 'تلقائي',
                             subtitle: 'حسب إعدادات مظهر الجهاز',
                             icon: Icons.brightness_auto_outlined,
-                            selected: mode == ThemeMode.system,
-                            onTap: () => AppTheme.setMode(ThemeMode.system),
+                            selected: mode == AppTheme.systemMode,
+                            onTap: () => AppTheme.setMode(AppTheme.systemMode),
                           ),
                           const SizedBox(height: 8),
                           _ThemeChoice(
                             title: 'فاتح',
                             subtitle: 'استخدام المظهر الفاتح',
                             icon: Icons.light_mode_outlined,
-                            selected: mode == ThemeMode.light,
-                            onTap: () => AppTheme.setMode(ThemeMode.light),
+                            selected: mode == AppTheme.lightMode,
+                            onTap: () => AppTheme.setMode(AppTheme.lightMode),
                           ),
                           const SizedBox(height: 8),
                           _ThemeChoice(
                             title: 'داكن',
                             subtitle: 'استخدام المظهر الداكن',
                             icon: Icons.dark_mode_outlined,
-                            selected: mode == ThemeMode.dark,
-                            onTap: () => AppTheme.setMode(ThemeMode.dark),
+                            selected: mode == AppTheme.darkMode,
+                            onTap: () => AppTheme.setMode(AppTheme.darkMode),
                           ),
                         ],
                       ),
