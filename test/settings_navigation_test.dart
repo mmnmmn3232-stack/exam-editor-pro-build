@@ -27,6 +27,11 @@ void main() {
     expect(find.text('المظهر والتخصيص'), findsOneWidget);
     expect(find.text('البيانات والنسخ الاحتياطي'), findsOneWidget);
     expect(find.text('الدعم والمساعدة'), findsOneWidget);
+
+    // The final settings section is below the initial viewport.
+    await tester.drag(find.byType(ListView).last, const Offset(0, -700));
+    await tester.pumpAndSettle();
+
     expect(find.text('حول التطبيق'), findsOneWidget);
     expect(find.byKey(const ValueKey('main-navigation-bar')), findsOneWidget);
     expect(find.text('تقديم الملاحظات والشكاوى'), findsNothing);
