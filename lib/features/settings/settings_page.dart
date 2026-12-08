@@ -28,222 +28,222 @@ class SettingsPage extends StatelessWidget {
       data: settingsTheme,
       child: Directionality(
         textDirection: TextDirection.rtl,
-      child: Scaffold(
-        appBar: AppBar(
-          title: const Text('الإعدادات'),
-        ),
-        body: SafeArea(
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 760),
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
-                children: [
-                  Text(
-                    'خصص تجربة التطبيق',
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+        child: Scaffold(
+          appBar: AppBar(
+            title: const Text('الإعدادات'),
+          ),
+          body: SafeArea(
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 760),
+                child: ListView(
+                  padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
+                  children: [
+                    Text(
+                      'خصص تجربة التطبيق',
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                            color: Theme.of(context).colorScheme.onSurfaceVariant,
+                          ),
+                    ),
+                    const SizedBox(height: 24),
+                    _SectionHeading(
+                      title: 'المظهر والتخصيص',
+                      icon: Icons.palette_outlined,
+                    ),
+                    const SizedBox(height: 10),
+                    _SettingsCard(
+                      child: ValueListenableBuilder<dynamic>(
+                        valueListenable: AppTheme.mode,
+                        builder: (context, mode, _) => Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Text(
+                              'مظهر التطبيق',
+                              style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              'اختر طريقة عرض التطبيق. يُطبّق التغيير مباشرة ويُحفظ على جهازك.',
+                              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                                    height: 1.5,
+                                  ),
+                            ),
+                            const SizedBox(height: 16),
+                            _ThemeChoice(
+                              title: 'تلقائي',
+                              subtitle: 'حسب إعدادات مظهر الجهاز',
+                              icon: Icons.brightness_auto_outlined,
+                              selected: mode == AppTheme.systemMode,
+                              onTap: () => AppTheme.setMode(AppTheme.systemMode),
+                            ),
+                            const SizedBox(height: 8),
+                            _ThemeChoice(
+                              title: 'فاتح',
+                              subtitle: 'استخدام المظهر الفاتح',
+                              icon: Icons.light_mode_outlined,
+                              selected: mode == AppTheme.lightMode,
+                              onTap: () => AppTheme.setMode(AppTheme.lightMode),
+                            ),
+                            const SizedBox(height: 8),
+                            _ThemeChoice(
+                              title: 'داكن',
+                              subtitle: 'استخدام المظهر الداكن',
+                              icon: Icons.dark_mode_outlined,
+                              selected: mode == AppTheme.darkMode,
+                              onTap: () => AppTheme.setMode(AppTheme.darkMode),
+                            ),
+                          ],
                         ),
-                  ),
-                  const SizedBox(height: 24),
-                  _SectionHeading(
-                    title: 'المظهر والتخصيص',
-                    icon: Icons.palette_outlined,
-                  ),
-                  const SizedBox(height: 10),
-                  _SettingsCard(
-                    child: ValueListenableBuilder<dynamic>(
-                      valueListenable: AppTheme.mode,
-                      builder: (context, mode, _) => Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          Text(
-                            'مظهر التطبيق',
-                            style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                                  fontWeight: FontWeight.w700,
-                                ),
+                      ),
+                    ),
+                    const SizedBox(height: 26),
+                    _SectionHeading(
+                      title: 'البيانات والنسخ الاحتياطي',
+                      icon: Icons.storage_outlined,
+                    ),
+                    const SizedBox(height: 10),
+                    _SettingsCard(
+                      child: Column(
+                        children: const [
+                          _UnavailableSetting(
+                            icon: Icons.file_upload_outlined,
+                            title: 'تصدير نسخة احتياطية',
+                            subtitle: 'حفظ نسخة من بيانات وامتحانات التطبيق',
                           ),
-                          const SizedBox(height: 4),
-                          Text(
-                            'اختر طريقة عرض التطبيق. يُطبّق التغيير مباشرة ويُحفظ على جهازك.',
-                            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                                  height: 1.5,
-                                ),
+                          _SettingsDivider(),
+                          _UnavailableSetting(
+                            icon: Icons.file_download_outlined,
+                            title: 'استيراد نسخة احتياطية',
+                            subtitle: 'استعادة البيانات من ملف نسخة احتياطية',
                           ),
-                          const SizedBox(height: 16),
-                          _ThemeChoice(
-                            title: 'تلقائي',
-                            subtitle: 'حسب إعدادات مظهر الجهاز',
-                            icon: Icons.brightness_auto_outlined,
-                            selected: mode == AppTheme.systemMode,
-                            onTap: () => AppTheme.setMode(AppTheme.systemMode),
-                          ),
-                          const SizedBox(height: 8),
-                          _ThemeChoice(
-                            title: 'فاتح',
-                            subtitle: 'استخدام المظهر الفاتح',
-                            icon: Icons.light_mode_outlined,
-                            selected: mode == AppTheme.lightMode,
-                            onTap: () => AppTheme.setMode(AppTheme.lightMode),
-                          ),
-                          const SizedBox(height: 8),
-                          _ThemeChoice(
-                            title: 'داكن',
-                            subtitle: 'استخدام المظهر الداكن',
-                            icon: Icons.dark_mode_outlined,
-                            selected: mode == AppTheme.darkMode,
-                            onTap: () => AppTheme.setMode(AppTheme.darkMode),
+                          SizedBox(height: 8),
+                          _StatusNote(
+                            icon: Icons.info_outline,
+                            text: 'وظائف النسخ الاحتياطي غير متاحة حالياً.',
                           ),
                         ],
                       ),
                     ),
-                  ),
-                  const SizedBox(height: 26),
-                  _SectionHeading(
-                    title: 'البيانات والنسخ الاحتياطي',
-                    icon: Icons.storage_outlined,
-                  ),
-                  const SizedBox(height: 10),
-                  _SettingsCard(
-                    child: Column(
-                      children: const [
-                        _UnavailableSetting(
-                          icon: Icons.file_upload_outlined,
-                          title: 'تصدير نسخة احتياطية',
-                          subtitle: 'حفظ نسخة من بيانات وامتحانات التطبيق',
-                        ),
-                        _SettingsDivider(),
-                        _UnavailableSetting(
-                          icon: Icons.file_download_outlined,
-                          title: 'استيراد نسخة احتياطية',
-                          subtitle: 'استعادة البيانات من ملف نسخة احتياطية',
-                        ),
-                        SizedBox(height: 8),
-                        _StatusNote(
-                          icon: Icons.info_outline,
-                          text: 'وظائف النسخ الاحتياطي غير متاحة حالياً.',
-                        ),
-                      ],
+                    const SizedBox(height: 26),
+                    _SectionHeading(
+                      title: 'الدعم والمساعدة',
+                      icon: Icons.support_agent_outlined,
                     ),
-                  ),
-                  const SizedBox(height: 26),
-                  _SectionHeading(
-                    title: 'الدعم والمساعدة',
-                    icon: Icons.support_agent_outlined,
-                  ),
-                  const SizedBox(height: 10),
-                  _SettingsCard(
-                    child: Column(
-                      children: const [
-                        _UnavailableSetting(
-                          icon: Icons.lightbulb_outline,
-                          title: 'إرسال ملاحظة',
-                          subtitle: 'مشاركة اقتراح أو فكرة لتطوير التطبيق',
-                        ),
-                        _SettingsDivider(),
-                        _UnavailableSetting(
-                          icon: Icons.report_problem_outlined,
-                          title: 'إرسال شكوى',
-                          subtitle: 'إبلاغنا عن تجربة أو مشكلة',
-                        ),
-                        _SettingsDivider(),
-                        _UnavailableSetting(
-                          icon: Icons.bug_report_outlined,
-                          title: 'الإبلاغ عن مشكلة',
-                          subtitle: 'توضيح خلل واجهته أثناء استخدام التطبيق',
-                        ),
-                        _SettingsDivider(),
-                        _UnavailableSetting(
-                          icon: Icons.help_outline,
-                          title: 'طلب مساعدة',
-                          subtitle: 'الحصول على إرشادات حول استخدام التطبيق',
-                        ),
-                        SizedBox(height: 8),
-                        _StatusNote(
-                          icon: Icons.info_outline,
-                          text: 'قنوات التواصل والإرسال قيد التجهيز.',
-                        ),
-                      ],
+                    const SizedBox(height: 10),
+                    _SettingsCard(
+                      child: Column(
+                        children: const [
+                          _UnavailableSetting(
+                            icon: Icons.lightbulb_outline,
+                            title: 'إرسال ملاحظة',
+                            subtitle: 'مشاركة اقتراح أو فكرة لتطوير التطبيق',
+                          ),
+                          _SettingsDivider(),
+                          _UnavailableSetting(
+                            icon: Icons.report_problem_outlined,
+                            title: 'إرسال شكوى',
+                            subtitle: 'إبلاغنا عن تجربة أو مشكلة',
+                          ),
+                          _SettingsDivider(),
+                          _UnavailableSetting(
+                            icon: Icons.bug_report_outlined,
+                            title: 'الإبلاغ عن مشكلة',
+                            subtitle: 'توضيح خلل واجهته أثناء استخدام التطبيق',
+                          ),
+                          _SettingsDivider(),
+                          _UnavailableSetting(
+                            icon: Icons.help_outline,
+                            title: 'طلب مساعدة',
+                            subtitle: 'الحصول على إرشادات حول استخدام التطبيق',
+                          ),
+                          SizedBox(height: 8),
+                          _StatusNote(
+                            icon: Icons.info_outline,
+                            text: 'قنوات التواصل والإرسال قيد التجهيز.',
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 26),
-                  _SectionHeading(
-                    title: 'حول التطبيق',
-                    icon: Icons.info_outline,
-                  ),
-                  const SizedBox(height: 10),
-                  _SettingsCard(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Row(
-                          children: [
-                            Container(
-                              width: 52,
-                              height: 52,
-                              decoration: BoxDecoration(
-                                color: Theme.of(context).colorScheme.primaryContainer,
-                                borderRadius: BorderRadius.circular(17),
+                    const SizedBox(height: 26),
+                    _SectionHeading(
+                      title: 'حول التطبيق',
+                      icon: Icons.info_outline,
+                    ),
+                    const SizedBox(height: 10),
+                    _SettingsCard(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Row(
+                            children: [
+                              Container(
+                                width: 52,
+                                height: 52,
+                                decoration: BoxDecoration(
+                                  color: Theme.of(context).colorScheme.primaryContainer,
+                                  borderRadius: BorderRadius.circular(17),
+                                ),
+                                child: Icon(
+                                  Icons.edit_document,
+                                  size: 27,
+                                  color: Theme.of(context).colorScheme.onPrimaryContainer,
+                                ),
                               ),
-                              child: Icon(
-                                Icons.edit_document,
-                                size: 27,
-                                color: Theme.of(context).colorScheme.onPrimaryContainer,
-                              ),
-                            ),
-                            const SizedBox(width: 14),
-                            const Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    'محرر الامتحانات',
-                                    style: TextStyle(
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.bold,
+                              const SizedBox(width: 14),
+                              const Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      'محرر الامتحانات',
+                                      style: TextStyle(
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.bold,
+                                      ),
                                     ),
-                                  ),
-                                  SizedBox(height: 4),
-                                  Text(
-                                    'إعداد وتحرير أوراق الامتحانات دون اتصال',
-                                    style: TextStyle(fontSize: 12),
-                                  ),
-                                ],
+                                    SizedBox(height: 4),
+                                    Text(
+                                      'إعداد وتحرير أوراق الامتحانات دون اتصال',
+                                      style: TextStyle(fontSize: 12),
+                                    ),
+                                  ],
+                                ),
                               ),
-                            ),
-                          ],
-                        ),
-                        const Padding(
-                          padding: EdgeInsets.symmetric(vertical: 18),
-                          child: _SettingsDivider(),
-                        ),
-                        const _AboutDetail(
-                          icon: Icons.info_outline,
-                          label: 'معلومات التطبيق',
-                          value: 'تطبيق لإنشاء وتحرير أوراق الامتحانات دون اتصال',
-                        ),
-                        const SizedBox(height: 16),
-                        const _AboutDetail(
-                          icon: Icons.tag_outlined,
-                          label: 'الإصدار',
-                          value: '0.1.0+1',
-                        ),
-                        const SizedBox(height: 16),
-                        const _AboutDetail(
-                          icon: Icons.copyright_outlined,
-                          label: 'حقوق التطبيق',
-                          value:
-                              'جميع حقوق البناء والتصميم محفوظة للمبرمج / محمد عبدالحكيم العولقي 773729561',
-                        ),
-                      ],
+                            ],
+                          ),
+                          const Padding(
+                            padding: EdgeInsets.symmetric(vertical: 18),
+                            child: _SettingsDivider(),
+                          ),
+                          const _AboutDetail(
+                            icon: Icons.info_outline,
+                            label: 'معلومات التطبيق',
+                            value: 'تطبيق لإنشاء وتحرير أوراق الامتحانات دون اتصال',
+                          ),
+                          const SizedBox(height: 16),
+                          const _AboutDetail(
+                            icon: Icons.tag_outlined,
+                            label: 'الإصدار',
+                            value: '0.1.0+1',
+                          ),
+                          const SizedBox(height: 16),
+                          const _AboutDetail(
+                            icon: Icons.copyright_outlined,
+                            label: 'حقوق التطبيق',
+                            value:
+                                'جميع حقوق البناء والتصميم محفوظة للمبرمج / محمد عبدالحكيم العولقي 773729561',
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),
-        ),
       ),
       ),
     );
