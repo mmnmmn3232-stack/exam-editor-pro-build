@@ -1,5 +1,6 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart' as material_ui;
 
 import 'app_theme.dart';
 import '../features/home/noon_home_page.dart';
@@ -17,6 +18,14 @@ class ExamEditorApp extends StatelessWidget {
         title: 'نُون',
         debugShowCheckedModeBanner: false,
         locale: const Locale('ar'),
+        supportedLocales: const [Locale('ar'), Locale('en', 'US')],
+        localizationsDelegates: [
+          ...material_ui.GlobalMaterialLocalizations.delegates,
+          // Keep Arabic localization available to the remaining legacy
+          // Flutter Material widgets while Settings uses material_ui.
+          // ignore: deprecated_member_use
+          GlobalMaterialLocalizations.delegate,
+        ],
         themeMode: themeMode,
         theme: ThemeData(
           useMaterial3: true,
