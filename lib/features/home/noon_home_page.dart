@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/app_theme.dart';
+import '../settings/settings_page.dart';
 import 'package:phosphor_icons/phosphor_icons.dart';
 
 const _noonCream = Color(0xFFF7EBDD);
@@ -515,6 +516,7 @@ class NoonHomePage extends StatelessWidget {
             if (showSettings)
               const SizedBox.expand(
                 key: ValueKey('settings-empty-page'),
+                child: SettingsPage(),
               ),
           ],
         ),
