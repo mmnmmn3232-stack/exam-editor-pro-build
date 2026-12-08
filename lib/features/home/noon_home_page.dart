@@ -63,11 +63,13 @@ Future<Color> _readArtworkBottomColor(String assetPath) {
 }
 
 class NoonHomePage extends StatelessWidget {
-  const NoonHomePage({super.key, this.onAddNew, this.onUploadPdf, this.onSettings, this.onExams, this.onTests});
+  const NoonHomePage({super.key, this.onAddNew, this.onUploadPdf, this.onSettings, this.onHome, this.onExams, this.onTests, this.showSettings = false});
 
   final VoidCallback? onAddNew;
   final VoidCallback? onUploadPdf;
   final VoidCallback? onSettings;
+  final VoidCallback? onHome;
+  final bool showSettings;
   final VoidCallback? onExams;
   final VoidCallback? onTests;
 
@@ -145,7 +147,8 @@ class NoonHomePage extends StatelessWidget {
                       accentColor: accentColor,
                       activeIcon: PhosphorIconsFill.house,
                       label: 'الرئيسية',
-                      active: true,
+                      active: !showSettings,
+                      onTap: onHome,
                     ),
                   ),
                   Expanded(
@@ -162,6 +165,7 @@ class NoonHomePage extends StatelessWidget {
                       accentColor: accentColor,
                       activeIcon: PhosphorIconsFill.gearSix,
                       label: 'الإعدادات',
+                      active: showSettings,
                       onTap: onSettings,
                     ),
                   ),
@@ -170,7 +174,9 @@ class NoonHomePage extends StatelessWidget {
             ),
           ),
         ),
-        body: LayoutBuilder(
+        body: showSettings
+            ? const SizedBox.expand(key: ValueKey('settings-empty-page'))
+            : LayoutBuilder(
           builder: (context, constraints) {
             final artworkHeight = constraints.maxWidth / _artworkAspectRatio;
             final horizontalPadding = constraints.maxWidth * 0.04;
