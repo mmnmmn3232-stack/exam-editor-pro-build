@@ -174,9 +174,12 @@ class NoonHomePage extends StatelessWidget {
             ),
           ),
         ),
-        body: showSettings
-            ? const SizedBox.expand(key: ValueKey('settings-empty-page'))
-            : LayoutBuilder(
+        body: Stack(
+          fit: StackFit.expand,
+          children: [
+            Offstage(
+              offstage: showSettings,
+              child: LayoutBuilder(
           builder: (context, constraints) {
             final artworkHeight = constraints.maxWidth / _artworkAspectRatio;
             final horizontalPadding = constraints.maxWidth * 0.04;
@@ -507,6 +510,13 @@ class NoonHomePage extends StatelessWidget {
               ),
             );
           },
+              ),
+            ),
+            if (showSettings)
+              const SizedBox.expand(
+                key: ValueKey('settings-empty-page'),
+              ),
+          ],
         ),
       ),
         );
