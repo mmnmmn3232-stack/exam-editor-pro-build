@@ -42,8 +42,11 @@ def main() -> None:
             line = line[2:].strip()
         if line.startswith("`") and line.endswith("`"):
             line = line[1:-1]
-        if line and not line.startswith("#"):
-            approved.add(line)
+        if not line or line.startswith("#") or line.startswith("<!--"):
+            continue
+        if "*" in line or line.startswith("/") or ".." in line.split("/"):
+            fail(f"scope entries must be exact relative paths: {line}")
+        approved.add(line)
 
     if not approved:
         fail("Approved-Paths section is empty")
