@@ -23,7 +23,8 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(originalBar, findsOneWidget);
-      expect(find.byKey(const ValueKey('settings-empty-page')), findsOneWidget);
+      final settingsPage = find.byKey(const ValueKey('settings-empty-page'));
+      expect(settingsPage, findsOneWidget);
       expect(find.byKey(const ValueKey('noon-home-brand-phrase')), findsNothing);
       expect(
         find.byKey(
@@ -35,19 +36,49 @@ void main() {
       );
       expect(find.text('الإعدادات'), findsNWidgets(2));
       expect(find.text('المظهر والتخصيص'), findsOneWidget);
-      expect(find.text('البيانات والنسخ الاحتياطي'), findsOneWidget);
-      expect(find.text('الدعم والمساعدة'), findsOneWidget);
-      expect(find.text('حول التطبيق'), findsOneWidget);
       expect(find.text('تلقائي'), findsOneWidget);
       expect(find.text('فاتح'), findsOneWidget);
       expect(find.text('داكن'), findsOneWidget);
+
+      final settingsScroll = find.descendant(
+        of: settingsPage,
+        matching: find.byType(Scrollable),
+      ).first;
+
+      await tester.scrollUntilVisible(
+        find.text('البيانات والنسخ الاحتياطي'),
+        300,
+        scrollable: settingsScroll,
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('البيانات والنسخ الاحتياطي'), findsOneWidget);
       expect(find.text('تصدير نسخة احتياطية'), findsOneWidget);
       expect(find.text('استيراد نسخة احتياطية'), findsOneWidget);
+
+      await tester.scrollUntilVisible(
+        find.text('الدعم والمساعدة'),
+        300,
+        scrollable: settingsScroll,
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('الدعم والمساعدة'), findsOneWidget);
       expect(find.text('إرسال ملاحظة'), findsOneWidget);
       expect(find.text('إرسال شكوى'), findsOneWidget);
       expect(find.text('الإبلاغ عن مشكلة'), findsOneWidget);
       expect(find.text('طلب مساعدة'), findsOneWidget);
+
+      await tester.scrollUntilVisible(
+        find.text('حول التطبيق'),
+        300,
+        scrollable: settingsScroll,
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('حول التطبيق'), findsOneWidget);
       expect(find.text('محرر الامتحانات'), findsOneWidget);
+      expect(find.text('معلومات التطبيق'), findsOneWidget);
+      expect(find.text('الإصدار'), findsOneWidget);
+      expect(find.text('حقوق التطبيق'), findsOneWidget);
+
       expect(
         find.text('تقديم الملاحظات والشكاوى'),
         findsOneWidget,
@@ -59,7 +90,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(originalBar, findsOneWidget);
-      expect(find.byKey(const ValueKey('settings-empty-page')), findsNothing);
+      expect(settingsPage, findsNothing);
       expect(find.byKey(const ValueKey('noon-home-brand-phrase')), findsOneWidget);
       expect(tester.takeException(), isNull);
 
