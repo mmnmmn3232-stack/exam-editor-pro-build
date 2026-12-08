@@ -7,8 +7,27 @@ class SettingsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Directionality(
-      textDirection: TextDirection.rtl,
+    final selectedMode = AppTheme.mode.value;
+    final brightness = selectedMode == AppTheme.darkMode
+        ? Brightness.dark
+        : selectedMode == AppTheme.lightMode
+            ? Brightness.light
+            : MediaQuery.platformBrightnessOf(context);
+    final settingsTheme = ThemeData(
+      useMaterial3: true,
+      colorScheme: ColorScheme.fromSeed(
+        seedColor: const Color(0xFF102B46),
+        brightness: brightness,
+      ),
+      fontFamily: 'Arial',
+      scaffoldBackgroundColor:
+          brightness == Brightness.light ? const Color(0xFFFFF7EC) : null,
+      appBarTheme: const AppBarTheme(centerTitle: false),
+    );
+    return Theme(
+      data: settingsTheme,
+      child: Directionality(
+        textDirection: TextDirection.rtl,
       child: Scaffold(
         appBar: AppBar(
           title: const Text('الإعدادات'),
@@ -225,6 +244,7 @@ class SettingsPage extends StatelessWidget {
             ),
           ),
         ),
+      ),
       ),
     );
   }
