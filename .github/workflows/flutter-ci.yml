@@ -1,6 +1,7 @@
 name: Flutter CI
 
 # APK artifact uploads are disabled by default. CI performs analysis, tests, and APK build only.
+# This branch is included to verify the original persistent home navigation.
 
 concurrency:
   group: flutter-ci-${{ github.workflow }}-${{ github.ref }}
