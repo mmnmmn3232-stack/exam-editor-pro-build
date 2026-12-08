@@ -8,6 +8,10 @@ class AppTheme {
   static final ValueNotifier<ThemeMode> mode =
       ValueNotifier<ThemeMode>(ThemeMode.system);
 
+  static ThemeMode get systemMode => ThemeMode.system;
+  static ThemeMode get lightMode => ThemeMode.light;
+  static ThemeMode get darkMode => ThemeMode.dark;
+
   static Future<void> load() async {
     final preferences = await SharedPreferences.getInstance();
     final value = preferences.getString('theme_mode') ?? 'system';
