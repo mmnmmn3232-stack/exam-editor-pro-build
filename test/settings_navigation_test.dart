@@ -34,6 +34,25 @@ void main() {
         reason: 'The home subtree must stay mounted while settings is visible.',
       );
       expect(find.text('الإعدادات'), findsOneWidget);
+      expect(find.text('المظهر والتخصيص'), findsOneWidget);
+      expect(find.text('البيانات والنسخ الاحتياطي'), findsOneWidget);
+      expect(find.text('الدعم والمساعدة'), findsOneWidget);
+      expect(find.text('حول التطبيق'), findsOneWidget);
+      expect(find.text('تلقائي'), findsOneWidget);
+      expect(find.text('فاتح'), findsOneWidget);
+      expect(find.text('داكن'), findsOneWidget);
+      expect(find.text('تصدير نسخة احتياطية'), findsOneWidget);
+      expect(find.text('استيراد نسخة احتياطية'), findsOneWidget);
+      expect(find.text('إرسال ملاحظة'), findsOneWidget);
+      expect(find.text('إرسال شكوى'), findsOneWidget);
+      expect(find.text('الإبلاغ عن مشكلة'), findsOneWidget);
+      expect(find.text('طلب مساعدة'), findsOneWidget);
+      expect(find.text('محرر الامتحانات'), findsOneWidget);
+      expect(
+        find.text('تقديم الملاحظات والشكاوى'),
+        findsOneWidget,
+        reason: 'The original bottom bar must remain unchanged.',
+      );
       expect(tester.takeException(), isNull);
 
       await tester.tap(find.text('الرئيسية'));
