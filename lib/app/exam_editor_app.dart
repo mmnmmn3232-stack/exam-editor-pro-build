@@ -5,6 +5,7 @@
 // ignore_for_file: deprecated_member_use
 
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart' as legacy;
 import 'package:material_ui/material_ui.dart' as material_ui;
 
 import 'app_theme.dart';
@@ -26,6 +27,8 @@ class ExamEditorApp extends StatelessWidget {
         supportedLocales: const [Locale('ar'), Locale('en', 'US')],
         localizationsDelegates: [
           ...material_ui.GlobalMaterialLocalizations.delegates,
+          legacy.GlobalMaterialLocalizations.delegate,
+          legacy.GlobalCupertinoLocalizations.delegate,
         ],
         themeMode: themeMode,
         theme: ThemeData(
