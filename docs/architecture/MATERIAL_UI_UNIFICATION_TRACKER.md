@@ -185,6 +185,110 @@
 - لم تُجرَ أي تغييرات على كود التطبيق في هذه الجولة.
 - نقطة التوقف التالية: استكمال الجرد الشامل لجميع ملفات Dart والتبعيات ذات الصلة.
 
+
+### الجولة الأولى — الجرد الشامل للاستيرادات والملفات
+
+**نقطة القراءة:** الفرع `feature/settings-oneui8-batch-2`، رأس الفرع عند بدء الجرد `2e4ba65f042d0113bf9eaf5ab68640405f494734`. تمت قراءة ملفات Dart من هذا الفرع بعد رفع الوثيقة التأسيسية. لم تُجرَ تغييرات على كود التطبيق.
+
+#### أ. جرد الملفات
+
+- إجمالي ملفات المستودع في شجرة المصدر التي فُحصت: 81 ملفًا قبل إضافة هذه الوثيقة.
+- إجمالي ملفات Dart: 34 ملفًا.
+- ملفات Dart ضمن `lib/`: 22 ملفًا.
+- ملفات Dart ضمن `test/`: 12 ملفًا.
+- ملف `yemen_emblem.dart` موجود في `lib/features/editor/yemen_emblem.dart`.
+
+#### ب. الاستيرادات المباشرة في كود التطبيق — lib/
+
+**استيراد Flutter Material القديم — 12 ملفًا:**
+
+1. `lib/app/app_theme.dart`
+2. `lib/app/exam_editor_app.dart`
+3. `lib/features/editor/exam_editor_page.dart`
+4. `lib/features/editor/exam_management_pages.dart`
+5. `lib/features/editor/exam_tools_page.dart`
+6. `lib/features/editor/math_symbol_picker.dart`
+7. `lib/features/editor/question_side_panels.dart`
+8. `lib/features/editor/question_template_picker.dart`
+9. `lib/features/exams/exam_home_page.dart`
+10. `lib/features/home/noon_home_page.dart`
+11. `lib/main.dart`
+12. `lib/widgets/samsung_style_date_picker.dart`
+
+**استيراد material_ui — 5 ملفات، و6 أسطر استيراد:**
+
+1. `lib/app/exam_editor_app.dart`
+2. `lib/features/editor/yemen_emblem.dart`
+3. `lib/features/home/noon_home_page.dart`
+4. `lib/features/settings/settings_page.dart`
+5. `lib/widgets/exam_paper_template.dart` — يستورد الحزمة مرتين، مرة بالاسم العادي ومرة بالاسم المستعار `flutter`.
+
+**ملفات تجمع المكتبتين مباشرة:**
+
+- `lib/app/exam_editor_app.dart`
+- `lib/features/home/noon_home_page.dart`
+
+#### ج. استيرادات Flutter SDK الأخرى ذات الصلة
+
+هذه ليست استيرادات `package:flutter/material.dart`، ولا يجوز احتسابها تلقائيًا ضمن استيرادات Material القديمة. لكنها تحتاج أن تبقى ظاهرة في خريطة الاعتماديات لأنها توفر واجهات أساسية من Flutter:
+
+- `package:flutter/painting.dart` في `question_layout.dart` و`exam_grade_grid.dart`.
+- `package:flutter/services.dart` في صفحات المحرر والاختبارات والتنقل ذات الصلة.
+- `package:flutter/rendering.dart` في `exam_editor_page.dart` و`exam_tools_page.dart`.
+- `package:flutter_localizations/flutter_localizations.dart` في `exam_editor_app.dart` بالاسم المستعار `legacy`.
+
+استبدال مكتبة Material لا يعني الاستغناء عن Flutter SDK نفسه. يجب تحديد حدود كل استيراد على حدة في مرحلة دراسة التوافق.
+
+#### د. الاختبارات
+
+ضمن 12 ملف اختبار:
+
+- 5 ملفات تستورد `package:flutter/material.dart` مباشرة:
+  - `test/math_symbol_picker_test.dart`
+  - `test/noon_home_page_test.dart`
+  - `test/question_template_picker_test.dart`
+  - `test/settings_navigation_test.dart`
+  - `test/widget_test.dart`
+- ملفان يستوردان `material_ui`:
+  - `test/bilingual_exam_test.dart`
+  - `test/widget_test.dart`
+- `test/widget_test.dart` يجمع المكتبتين في الملف نفسه.
+- `test/question_layout_test.dart` يستورد `package:flutter/painting.dart`.
+
+يجب تضمين الاختبارات في خطة الترحيل والتحقق، لا الاكتفاء بملفات التطبيق.
+
+#### هـ. الاعتماديات المعلنة
+
+أظهر `pubspec.yaml` اعتمادًا مباشرًا على:
+
+- Flutter SDK وFlutter Localizations.
+- `material_ui: ^1.11.1`.
+- `phosphor_icons` و`cupertino_icons`.
+- `sqflite` و`path` و`uuid`.
+- `image_picker` و`path_provider` و`shared_preferences`.
+- `file_picker` و`share_plus` و`cross_file`.
+- `pdf` و`pdfx` و`syncfusion_flutter_pdf` و`image` و`printing`.
+- `flutter_math_fork` و`xml`.
+- أدوات التطوير: `flutter_test` و`flutter_lints`.
+
+لم يظهر `pubspec.lock` ضمن ملفات جذر المستودع في شجرة المصدر التي فُحصت. يجب التحقق من سياسة إدارة الإصدارات وحالة الملف قبل اعتماد أي استنتاج عن الإصدارات المحلولة فعليًا.
+
+#### و. ما لم يُحسم بعد
+
+1. لم تُفحص بعد واجهات API والأنواع المستعملة داخل كل ملف لتحديد مصدر كل نوع بدقة، خصوصًا الأنواع التي قد تكون متاحة عبر أكثر من حزمة.
+2. لم تُراجع شيفرات الحزم الخارجية لتحديد اعتمادها الداخلي على Flutter Material أو حدود توافقها مع `material_ui`.
+3. لم تُدرس بعد تغطية `material_ui` لمكونات Flutter Material المستخدمة فعليًا.
+4. لم تُختبر بعد الفروق في الثيم والتوطين والتنقل والرسم وواجهات الطباعة.
+5. لم يُجرَ أي تحليل أو اختبار أو بناء جديد ضمن هذه الجولة؛ هذا الجرد قراءة ساكنة للاستيرادات والاعتماديات المعلنة فقط.
+
+#### ز. نتيجة الجولة ونقطة التوقف
+
+- اكتمل المسح الأولي لجميع ملفات Dart الـ34 من حيث أسطر الاستيراد والتصدير.
+- اتضح أن نطاق العمل أوسع من الرئيسية والإعدادات، ويشمل صفحات المحرر وإدارة الأسئلة والأدوات والاختبارات.
+- لم يُعدّل أي ملف من ملفات التطبيق أو الاختبارات.
+- **المرحلة الأولى ما زالت نشطة**؛ والخطوة التالية هي تحليل الأنواع والمكونات المستخدمة داخل الملفات المصنفة، ثم فحص اعتماديات الحزم ومصادرها قبل إعلان اكتمال الجرد.
+
+
 ---
 
 **القاعدة الحاكمة للمشروع:**
