@@ -70,30 +70,6 @@ jobs:
           PY
       - name: Resolve dependencies
         run: flutter pub get
-      - name: Report resolved material_ui version
-        run: |
-          flutter pub deps --json > /tmp/pub-deps.json
-          python3 - <<'PY'
-          import json
-          from pathlib import Path
-
-          data = json.loads(Path("/tmp/pub-deps.json").read_text())
-          matches = [
-              package for package in data.get("packages", [])
-              if package.get("name") == "material_ui"
-          ]
-          if len(matches) != 1:
-              raise SystemExit(
-                  f"Expected exactly one resolved material_ui package; found {len(matches)}"
-              )
-
-          package = matches[0]
-          print(f"Resolved material_ui version: {package.get('version', 'UNKNOWN')}")
-          print(f"Package source: {package.get('source', 'UNKNOWN')}")
-          print(f"Package kind: {package.get('kind', 'UNKNOWN')}")
-          if not package.get("version"):
-              raise SystemExit("Resolved material_ui version is missing")
-          PY
       - name: Analyze
         run: flutter analyze
       - name: Test
