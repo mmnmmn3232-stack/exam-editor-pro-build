@@ -6,7 +6,7 @@
 - **فرع العمل:** `feature/settings-oneui8-batch-2`
 - **المرجع المعماري المعتمد:** `docs/architecture/MATERIAL_UI_TARGET_ARCHITECTURE.md`
 - **مرجع التوافق:** القسم 17 وما بعده من `docs/architecture/MATERIAL_UI_UNIFICATION_TRACKER.md`
-- **الحالة:** نسخة منقحة بعد المراجعة الفنية — بانتظار اعتماد المستخدم؛ لا تمنح إذنًا بتنفيذ أي دفعة.
+- **الحالة:** الخطة المنقحة معتمدة صراحةً من المستخدم؛ لا تمنح بذاتها إذنًا ببدء التنفيذ. تحديد تشغيل GitHub Actions كنقطة عودة والتحقق منه شرط سابق للدفعة التمهيدية.
 - **النطاق:** الترحيل التدريجي من `package:flutter/material.dart` إلى `package:material_ui/material_ui.dart` مع المحافظة على السلوك والمظهر الحاليين.
 
 ---
