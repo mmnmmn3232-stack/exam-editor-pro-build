@@ -325,12 +325,15 @@
 
 **النتيجة:** الاتجاه المعماري نحو الحزمة الجديدة يتفق مع مسار Flutter الرسمي، لكن إمكانية إزالة الاستيرادات القديمة بالكامل من هذا التطبيق لا تزال بحاجة إلى جرد API والتبعيات الخارجية واختبارات التوافق.
 
-#### ك. ملاحظة إدارة الإصدارات
+#### ك. ملاحظة إدارة الإصدارات — تحديث بعد مراجعة CI
 
 - يعلن `pubspec.yaml` القيد `material_ui: ^1.11.1`.
-- لم يظهر `pubspec.lock` في جذر الفرع، كما أن `.gitignore` لا يتضمن قاعدة تستبعده.
-- لذلك لم يثبت من ملفات المستودع أي إصدار محلول فعليًا للحزمة في بيئة البناء. يجب الحصول على نسخة الإصدارات المحلولة من سجل CI أو مخرجات `flutter pub deps` قبل تثبيت خط أساس توافق دقيق.
-- لا يجوز تغيير قيد الحزمة أو تحديث إصدارها أثناء مرحلة الجرد.
+- لا يوجد `pubspec.lock` في شجرة الفرع، ولا يستبعده `.gitignore`.
+- تمت مراجعة أحدث CI متاح على الفرع: Run #1704، والتشغيل نفّذ `flutter pub get` بنجاح.
+- سجل CI يثبت بيئة Flutter 3.50.2؛ ويقابلها Dart 3.14.2 وفق سجل إصدار Flutter 3.50.2.
+- إصدار `material_ui 1.13.0` كان منشورًا قبل هذا التشغيل، وقيد Dart الأدنى له 3.13؛ لذلك فهو متوافق مع بيئة Dart 3.14.2 وداخل نطاق القيد `^1.11.1`. وبحسب قواعد حل Pub، فإن 1.13.0 هو الإصدار المتوقع حله ما لم يوجد قيد تعارض غير ظاهر.
+- **لكن الإصدار 1.13.0 لم يظهر نصًا في سجل CI المتاح**؛ لأن خطوة CI لا تطبع `flutter pub deps` أو `pubspec.lock`، كما أن artifact المنشور هو APK فقط. لذلك نسجل 1.13.0 بوصفه الإصدار المرجح بقوة، لا بوصفه قيمة مثبتة مباشرة من lockfile.
+- لا يجوز تغيير قيد الحزمة أو تحديث إصدارها أثناء مرحلة الجرد. يلزم لإغلاق هذا البند دليل مباشر من `pubspec.lock` أو مخرجات `flutter pub deps --json` من بيئة CI نفسها.
 
 #### ل. مصادر Flutter الرسمية التي تمت مراجعتها
 
@@ -346,3 +349,96 @@
 لا نبدأ التنفيذ لأن الترحيل ممكن تقنيًا فقط؛ بل نبدأ عندما نعرف ما الذي سنغيره، وما الذي لن نغيره، وكيف سنثبت أن التطبيق لم يتضرر.
 
 هذه الوثيقة هي المرجع الوحيد لهذا المسار، وأي تغيير في نطاقه أو ترتيب مراحله يُسجل فيها بعد موافقة المستخدم.
+
+
+---
+
+## 10. الجولة الثانية — تدقيق التبعيات الخارجية ومصدر الأنواع
+
+**نطاق الجولة:** قراءة ملفات المصدر والاعتماديات فقط، دون تعديل التطبيق أو الاختبارات أو قيود الحزم.
+
+### 10.1 بيئة البناء التي تمت مراجعتها
+
+- المستودع: `mmnmmn3232-stack/exam-editor-pro-build`.
+- الفرع: `feature/settings-oneui8-batch-2`.
+- رأس الفرع عند هذه الجولة: `5ba12f9647257b2710b01c4eafa205fe87d65b24`.
+- CI: Run #1704 — ID `48250285052`.
+- Commit التشغيل: `5ba12f9647257b2710b01c4eafa205fe87d65b24`.
+- النتيجة: Success؛ اكتملت `flutter pub get` و`flutter analyze` و`flutter test` و`flutter build apk --release`.
+- الاختبارات: 60 اختبارًا ناجحًا.
+- Flutter SDK: `3.50.2`، وDart SDK المقابل: `3.14.2`.
+- artifact الوحيد في التشغيل: `noon-release-apk`؛ لم يُنشر `pubspec.lock` أو تقرير اعتماديات محلولة.
+
+### 10.2 نتيجة تدقيق مصادر الحزم الخارجية
+
+تم الفصل بين استيراد Material القديم داخل مصدر الحزمة، وبين API الذي يستخدمه التطبيق فعليًا:
+
+| الحزمة المعلنة | النتيجة من المصدر/API | استخدام التطبيق الحالي | التصنيف |
+| --- | --- | --- | --- |
+| `flutter_math_fork ^0.7.4` | مصدر المكتبة يستورد `package:flutter/material.dart` في أجزاء أساسية من محرك عرض المعادلات. يستخدم أنواعًا مثل `Widget` و`TextStyle` و`Color` و`Colors` و`DefaultTextStyle` و`MediaQuery`. | يستدعي التطبيق `Math.tex` في `exam_editor_page.dart` و`exam_tools_page.dart`. | **اعتماد قديم فعلي في مسار تشغيل التطبيق**؛ يحتاج معالجة توافق أو بديل/نسخة محدثة قبل إزالة Material القديمة. |
+| `printing ^5.14.2` | مصدر الحزمة يستورد Material القديمة؛ كما أن واجهة `PdfPreview` مبنية على Widgets من Material القديمة. | المسار الظاهر في التطبيق هو `Printing.layoutPdf`؛ توقيع هذا الاستدعاء لا يمرر `ThemeData` أو `ColorScheme` أو Widget من Material. لم يظهر استخدام `PdfPreview` في التطبيق. | **استيراد قديم داخل الحزمة**، لكن الاستدعاء المستخدم حاليًا لا يثبت اعتمادًا نوعيًا مباشرًا على Material. يجب إعادة التحقق عند تغيير API الطباعة أو استخدام `PdfPreview`. |
+| `phosphor_icons ^3.0.1` | الملف الجذري للحزمة يصدّر `PhosphorIcon`، وهذا النوع يرث من `Icon` المستورد من Material القديمة. | التطبيق يستخدم ثوابت `PhosphorIconsLight` و`PhosphorIconsFill` كبيانات أيقونات `IconData`، ولا يستخدم Widget باسم `PhosphorIcon`. | **تصدير عام مرتبط بـ Material القديمة**؛ الاستخدام الحالي للثوابت لا يستدعي Widget القديم، لكن الاستيراد الجذري للحزمة يظل يكشف ذلك النوع. |
+| `pdfx ^2.9.2` | ملفات مكتبة العارض التي تمت مراجعتها تستورد `package:flutter/widgets.dart`، وليس `package:flutter/material.dart`. | الاستخدام الحالي يفتح المستند عبر `PdfDocument.openFile`، ولا يظهر استخدام Widget العارض. | اعتماد Flutter Widgets، وليس اعتماد Material قديمة. |
+| `image_picker ^1.1.2` | واجهة Plugin لالتقاط الصور/اختيارها؛ لم يظهر اعتماد Material في API الأساسي. | يستخدم `ImagePicker` و`ImageSource`. | Plugin يعتمد على Flutter SDK وخدمات المنصة، وليس Material UI. |
+| `file_picker ^10.3.10` | واجهة اختيار ملفات أصلية من النظام؛ لم يظهر اعتماد Material في API الأساسي. | يستخدم `FilePicker.platform` لاختيار الملفات/الحفظ. | Plugin يعتمد على Flutter SDK وخدمات المنصة، وليس Material UI. |
+| `share_plus ^10.1.4` | ملف المكتبة الجذرية يستخدم `dart:ui` وواجهات المنصة، ولا يستورد Material القديمة. | يستخدم لمشاركة مخرجات التطبيق عبر واجهة المشاركة الأصلية. | لا يمثل اعتماد Material UI. |
+| `syncfusion_flutter_pdf ^35.1.46` | مكتبة PDF غير مرئية (non-UI) لإنشاء وقراءة وتعديل المستندات؛ ليست عارض Material. | يستخدم `PdfDocument` وعمليات PDF. | اعتماد PDF غير واجهي. |
+| `pdf ^3.11.3` و`image ^4.5.4` و`xml ^7.0.1` | مكتبات معالجة مستندات/صور/بيانات، وليست واجهات Material. | إنشاء PDF ومعالجة الصور وقراءة XML. | لا تمثل اعتماد Material UI. |
+| `shared_preferences` و`path_provider` و`sqflite` و`path` و`uuid` و`cross_file` | تخزين ومسارات وقاعدة بيانات ومعرّفات وملفات؛ لا تقدم Widgets Material في API المستخدم. | خدمات بيانات وتخزين وملفات. | لا تمثل اعتماد Material UI. |
+| `cupertino_icons` | مجموعة ثوابت أيقونات، وليست Widgets Material. | لا تشكل مصدرًا لأنواع Material. | لا تمثل اعتماد Material UI. |
+
+**ملاحظة منهجية:** مراجعة المصدر هنا تميّز بين استيراد الحزمة لمكتبة Material وبين استعمال التطبيق لمسار API محدد منها. وجود استيراد قديم داخل حزمة لا يعني تلقائيًا أن كل وظيفة من وظائفها تحتاج إلى Widget قديم عند التشغيل، لكنه يظل اعتمادًا يجب توثيقه وفحصه في مرحلة التوافق.
+
+### 10.3 خريطة مصدر الأنواع في كود التطبيق
+
+#### أ. Flutter Material القديمة — `package:flutter/material.dart`
+
+- `lib/app/app_theme.dart`: مصدر `ThemeMode` المستخدم في حالة الثيم المشتركة.
+- `lib/app/exam_editor_app.dart`: مصدر هيكل التطبيق والثيم القديمين، ومن أمثلتهما `MaterialApp` و`ThemeData` و`ColorScheme` و`ThemeMode` و`Brightness`، إضافة إلى عناصر التنقل التي يستوردها Material.
+- `lib/features/home/noon_home_page.dart`: الاستيراد باسم مستعار `flutter`؛ الاستخدام القديم المؤكد هو `flutter.ThemeMode` و`flutter.Brightness`. عناصر Material UI الأخرى في الصفحة تأتي من الاستيراد الجديد غير المستعار.
+- `lib/features/editor/exam_editor_page.dart` و`exam_management_pages.dart` و`exam_tools_page.dart` و`math_symbol_picker.dart` و`question_side_panels.dart` و`question_template_picker.dart`: تستورد Material القديمة مباشرة وتستخدم عائلات عناصر الواجهة والإدخال والتنقل والحوار والرسم.
+- `lib/features/exams/exam_home_page.dart`: تستورد Material القديمة لعناصر واجهة إدارة الامتحانات والتنقل.
+- `lib/widgets/samsung_style_date_picker.dart`: يستورد Material القديمة لعناصر التقويم والحوار والإدخال.
+- `lib/main.dart`: يستورد Material القديمة ضمن نقطة بدء التطبيق.
+
+#### ب. مكتبة `material_ui` الجديدة
+
+- `lib/app/exam_editor_app.dart`: استيراد باسم `material_ui`، والاستخدام المؤكد في هذا الملف هو `material_ui.GlobalMaterialLocalizations.delegates`.
+- `lib/features/home/noon_home_page.dart`: الاستيراد الجديد غير المستعار هو مصدر عناصر Material UI المستخدمة في الصفحة؛ بينما بقي `ThemeMode` و`Brightness` مستوردين صراحةً من المكتبة القديمة باسم `flutter`.
+- `lib/features/settings/settings_page.dart`: مصدر عناصر Material والثيم التي تستخدمها صفحة الإعدادات.
+- `lib/widgets/exam_paper_template.dart`: يستورد الحزمة الجديدة مرتين، مرة دون اسم مستعار ومرة باسم `flutter`. الاستخدام المؤكد للاسم المستعار هو `flutter.Image.asset` و`flutter.Image.file`؛ و`Image` هنا من Flutter Widgets التي تعيد الحزمة تصديرها، وليس عنصر Material خاصًا.
+- `lib/features/editor/yemen_emblem.dart`: يستورد المكتبة الجديدة لعناصر العرض والرسم.
+
+#### ج. أنواع Flutter الأساسية التي لا ينبغي عدّها Material حصرية
+
+أنواع مثل `Widget` و`BuildContext` و`Key` و`Color` و`TextStyle` و`EdgeInsets` و`Image` و`MediaQuery` و`CustomPaint` و`Canvas` و`Paint` و`Offset` مصدرها الفعلي قد يكون Flutter Widgets/Painting/Rendering أو `dart:ui`، حتى لو وصلت إلى الملف عبر استيراد Material الذي يعيد تصديرها. لذلك يجب عند إعداد جدول المطابقة النهائي فصل هذه الأنواع المشتركة عن أنواع Material الخاصة مثل `MaterialApp` و`ThemeData` و`ColorScheme` و`Scaffold` و`AppBar` و`MaterialPageRoute` و`ThemeMode`.
+
+#### د. التوطين
+
+- `material_ui` يوفّر `GlobalMaterialLocalizations` الجديدة.
+- `flutter_localizations` ما زال مستوردًا في `exam_editor_app.dart` بالاسم المستعار `legacy`.
+- يجب التعامل مع `GlobalWidgetsLocalizations` و`GlobalCupertinoLocalizations` و`GlobalMaterialLocalizations` كلٌّ بحسب مصدره الفعلي، وعدم حذف `flutter_localizations` أو تعديل delegates خلال الجرد.
+
+### 10.4 خلاصة التبعيات ذات الصلة بالترحيل
+
+1. ظهرت ثلاثة مصادر حزم خارجية تتضمن Material القديمة في المصدر أو API العام: `flutter_math_fork` و`printing` و`phosphor_icons`.
+2. أعلى اعتماد فعلي ظاهر في مسار التطبيق هو `flutter_math_fork`؛ لأن التطبيق ينشئ Widget المعادلات من الحزمة مباشرة.
+3. `printing` يحتوي واجهة عرض PDF مبنية على Material القديمة، لكن التطبيق يستخدم حاليًا `Printing.layoutPdf` لا Widget `PdfPreview`.
+4. `phosphor_icons` يصدّر Widget مبنيًا على `Icon` القديمة، بينما الاستخدام الحالي في التطبيق هو ثوابت IconData فقط.
+5. لم يظهر في مكتبة `pdfx` الأساسية استيراد Material القديمة في ملفات العارض التي تمت مراجعتها؛ اعتمادها هناك على Flutter Widgets.
+6. بقية Plugins والخدمات التي تمت مراجعتها لا تمثل بحد ذاتها اعتماد Material UI.
+
+### 10.5 حالة إغلاق المرحلة الأولى
+
+| البند | الحالة |
+| --- | --- |
+| جرد ملفات Dart والاستيرادات المباشرة | مكتمل |
+| تحديد الملفات التي تجمع المكتبتين | مكتمل |
+| تصنيف الأنواع والعناصر المستخدمة بحسب مصدر الاستيراد | مكتمل مبدئيًا؛ مع فصل الأنواع الأساسية المشتركة عن Material الخاصة |
+| مراجعة مصادر الحزم الخارجية ذات الصلة | مكتمل للجرد الأولي للحزم المباشرة المرشحة |
+| تثبيت Flutter/Dart في CI | مثبت من Run #1704 |
+| إثبات إصدار `material_ui` المحلول مباشرة من CI | **غير مكتمل**؛ المتوقع 1.13.0 لكن لم يظهر lockfile أو `pub deps` في المخرجات |
+
+**القرار:** تبقى المرحلة الأولى مفتوحة إلى حين الحصول على دليل مباشر للإصدار المحلول من بيئة البناء. لا يبدأ تصميم الترحيل أو دراسة التوافق التنفيذية قبل إغلاق هذا البند واعتماد المستخدم.
+
+**الخطوة الوحيدة المتبقية لإغلاق المرحلة الأولى:** الحصول على `pubspec.lock` أو مخرجات `flutter pub deps --json` من نفس بيئة CI. يتطلب ذلك إذنًا منفصلًا لإضافة إخراج تشخيصي مؤقت إلى مسار CI أو اعتماد طريقة أخرى لا تعدّل كود التطبيق. لم يُجرَ أي تعديل على التطبيق أو الاختبارات أو الاعتماديات في هذه الجولة.
