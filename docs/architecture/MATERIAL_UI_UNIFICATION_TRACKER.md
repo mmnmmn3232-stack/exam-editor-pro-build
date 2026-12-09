@@ -289,6 +289,56 @@
 - **المرحلة الأولى ما زالت نشطة**؛ والخطوة التالية هي تحليل الأنواع والمكونات المستخدمة داخل الملفات المصنفة، ثم فحص اعتماديات الحزم ومصادرها قبل إعلان اكتمال الجرد.
 
 
+
+### استكمال الجولة الأولى — تصنيف أولي للواجهات ومراجعة مصدر المكتبة
+
+#### ح. تصنيف أولي للأنواع والمكونات المستخدمة
+
+تم فحص ملفات التطبيق التي تستورد Material أو `material_ui`، وتحديد عائلات الاستخدام الظاهرة. هذا تصنيف أولي مبني على قراءة المصدر، وليس بعدُ جدول مطابقة نهائيًا لكل رمز ونوع:
+
+- **هيكل التطبيق والثيم:** `MaterialApp`، `ThemeMode`، `ThemeData`، `ColorScheme`، `Brightness`، `MaterialPageRoute`، `Navigator`، `ValueListenableBuilder`.
+- **بنية الواجهات والتنقل:** `Scaffold`، `AppBar`، `SafeArea`، `Drawer`/قوائم التنقل، `Dialog`، `showDialog`، `showModalBottomSheet`.
+- **الإدخال والتفاعل:** `TextField`، `InputDecoration`، `TextButton`، `OutlinedButton`، `IconButton`، `FloatingActionButton`، `Slider`، `InkWell`، `GestureDetector`.
+- **عرض القوائم والمحتوى:** `Card`، `ListTile`، `ListView`، `GridView`، `Divider`، `SnackBar`، `ScaffoldMessenger`.
+- **الرسم والتخطيط:** `CustomPaint`، `CustomPainter`، `LayoutBuilder`، `Stack`، `Positioned`، `Image`، `Container`، `Row`، `Column`، `MediaQuery`.
+- **التوطين:** `GlobalMaterialLocalizations` و`GlobalCupertinoLocalizations` و`GlobalWidgetsLocalizations`، مع وجود خلط حالي بين مصادر التوطين.
+
+#### ط. ملاحظات معمارية ظهرت من قراءة الملفات
+
+1. `app_theme.dart` يعرّف مصدر حالة الوضع `ValueNotifier<ThemeMode>` باستخدام النوع القديم من Flutter Material.
+2. `exam_editor_app.dart` يبني `MaterialApp` والثيم باستخدام المكتبة القديمة، بينما يستدعي delegates الجديدة والقديمة للتوطين في القائمة نفسها.
+3. `noon_home_page.dart` يستورد المكتبتين؛ ويستخدم الاسم المستعار `flutter` للإشارة إلى مكتبة Flutter Material القديمة، لا إلى Flutter SDK عمومًا.
+4. `settings_page.dart` يستخدم `material_ui` لكنه ينشئ `ThemeData` محليًا للصفحة؛ لذلك يجب دراسة علاقته بالثيم العام بدل افتراض أن انتقال الاستيراد وحده حقق توحيد الثيم.
+5. `exam_paper_template.dart` يستورد `material_ui` مرتين، والاستيراد الثاني باسم مستعار `flutter`. هذا الاسم المستعار قد يسبب التباسًا عند القراءة والصيانة، لكنه لا يثبت وحده وجود خطأ وقت التشغيل.
+6. صفحات المحرر وإدارة الأسئلة والأدوات والاختبارات تعتمد مباشرة على Flutter Material القديم، وليست خارج نطاق الترحيل.
+
+#### ي. التحقق من المصدر الرسمي للمكتبة
+
+بمراجعة وثائق Flutter الرسمية وصفحة الحزمة على pub.dev:
+
+- `material_ui` هي مكتبة Material الرسمية التابعة لمشروع Flutter، وليست حزمة طرف ثالث مجهولة المصدر.
+- المكتبة المستقلة كانت سابقًا مدمجة في Flutter SDK تحت `package:flutter/material.dart`.
+- توضح وثائق Flutter أن فصل مكتبات Material وCupertino بدأ إتاحته من Flutter 3.47، وأن المكتبات المدمجة داخل SDK أصبحت مهملة رسميًا في Flutter 3.50.
+- توضح وثائق الترحيل وجود أداة آلية باسم `migrate_design_widgets`، لكن وجودها لا يعني اعتماد تشغيلها مباشرة على هذا المشروع؛ إذ يجب أولًا مراجعة أثرها على الملفات المختلطة والثيم والتوطين والاختبارات.
+- توضح الوثائق وجود `MaterialUiCompatibilityBridge` لدعم بعض الحزم أو المكونات التي ما زالت تستخدم Material القديمة. الجسر لا يحل تعارضات الأنواع إذا كانت واجهة الحزمة الخارجية تستقبل أو تعيد أنواعًا من المكتبة القديمة مثل `ColorScheme` أو `TextTheme` أو `FloatingActionButtonLocation`.
+- توضح الوثائق أن توطين Material انتقل إلى `material_ui`، وأن `flutter_localizations` قد يسبب تعارض استيراد للأسماء العامة القديمة إذا جُمِع مع الحزمة الجديدة دون تقييد الاستيراد أو إزالة ما لم يعد مطلوبًا.
+
+**النتيجة:** الاتجاه المعماري نحو الحزمة الجديدة يتفق مع مسار Flutter الرسمي، لكن إمكانية إزالة الاستيرادات القديمة بالكامل من هذا التطبيق لا تزال بحاجة إلى جرد API والتبعيات الخارجية واختبارات التوافق.
+
+#### ك. ملاحظة إدارة الإصدارات
+
+- يعلن `pubspec.yaml` القيد `material_ui: ^1.11.1`.
+- لم يظهر `pubspec.lock` في جذر الفرع، كما أن `.gitignore` لا يتضمن قاعدة تستبعده.
+- لذلك لم يثبت من ملفات المستودع أي إصدار محلول فعليًا للحزمة في بيئة البناء. يجب الحصول على نسخة الإصدارات المحلولة من سجل CI أو مخرجات `flutter pub deps` قبل تثبيت خط أساس توافق دقيق.
+- لا يجوز تغيير قيد الحزمة أو تحديث إصدارها أثناء مرحلة الجرد.
+
+#### ل. مصادر Flutter الرسمية التي تمت مراجعتها
+
+- دليل الترحيل الرسمي: https://docs.flutter.dev/release/breaking-changes/material-ui-and-cupertino-ui
+- صفحة الحزمة الرسمية: https://pub.dev/packages/material_ui
+- مثال الإصدار 1.11.1: https://pub.dev/packages/material_ui/versions/1.11.1/example
+
+
 ---
 
 **القاعدة الحاكمة للمشروع:**
