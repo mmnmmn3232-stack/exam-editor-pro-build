@@ -107,7 +107,7 @@ flowchart TD
 
 ## 7. التوطين والاتجاه
 
-1. تكون قائمة delegates في جذر التطبيق من مصدر `material_ui` فقط، باستخدام مجموعة delegates المجمعة التي توفرها الحزمة الجديدة؛ لا تضاف delegates القديمة نفسها مرة أخرى.
+1. تكون قائمة delegates في جذر التطبيق من مصدر `material_ui` فقط، باستخدام `GlobalMaterialLocalizations.delegates`. هذه المجموعة تتضمن delegates الخاصة بـMaterial وCupertino وWidgets؛ لذلك تزال إضافات `GlobalMaterialLocalizations.delegate` و`GlobalCupertinoLocalizations.delegate` القديمة المكررة. لا يضاف `GlobalWidgetsLocalizations.delegate` منفردًا إلا إذا أثبت فحص الاستعمالات وجود حاجة مستقلة غير مغطاة بالمجموعة المجمعة.
 2. تبقى اللغات المدعومة المعلنة حاليًا `ar` و`en_US`، وتبقى سياسة اختيار اللغة الحالية دون توسيع أو إضافة إعداد لغة في هذا التصميم.
 3. لا يعني وجود `en_US` في `supportedLocales` أن واجهة التطبيق توفر حاليًا مفتاحًا للتبديل؛ لا نضيف هذه الوظيفة ضمن التوحيد.
 4. اتجاه واجهة التطبيق يُحدد وفق Locale وسياسة الواجهة الحالية، مع الإبقاء على `Directionality` الموضعي حيث تحتاجه مكونات محددة.
@@ -126,10 +126,18 @@ flowchart TD
 ## 9. حدود المكتبات الخارجية وFlutter SDK
 
 - واجهات Material التي ينشئها التطبيق تستورد من `material_ui`.
-- تبقى استيرادات Flutter المتخصصة مثل `services.dart` و`painting.dart` و`rendering.dart` وواجهات `dart:ui` بحسب حاجة كل ملف.
-- لا يضاف `MaterialUiCompatibilityBridge` بناءً على مجرد أن حزمة خارجية تستورد Flutter Material داخليًا؛ لا يستخدم إلا إذا كشف اختبار أو توقيع API عن حاجة محددة ومثبتة، مع توثيق حدوده المؤقتة.
+- تبقى استيرادات Flutter الأساسية والمتخصصة مثل `widgets.dart` و`foundation.dart` و`services.dart` و`painting.dart` و`rendering.dart` وواجهات `dart:ui` بحسب حاجة كل ملف؛ توحيد Material لا يعني استبدال هذه الطبقات.
+- تستورد ملفات التهيئة أقل طبقة لازمة: `main.dart` يستورد `package:flutter/widgets.dart` لتهيئة `WidgetsFlutterBinding`، ولا يستورد Material لمجرد ذلك. ويستورد `app_theme.dart` `package:flutter/foundation.dart` لما يستخدمه من `ValueNotifier`، و`package:material_ui/material_ui.dart` لأنواع Material مثل `ThemeMode` و`ThemeData`.
+- لا يضاف `MaterialUiCompatibilityBridge` لمجرد وجود استيراد داخلي لـFlutter Material في حزمة خارجية. يجوز استخدامه مؤقتًا فقط إذا أثبت اختبار فعلي أن شجرة من صفحات التطبيق التي لم تُرحّل بعد تحتاجه كي تتلقى الثيم/التوطين من الجذر الجديد؛ يوثق الاختبار والحاجة وموضع الجسر قبل إضافته.
+- الجسر مؤقت ومُهمل (deprecated) في التصميم الحالي للحزمة؛ يقتصر دوره على تمرير `ThemeData` و`MaterialLocalizations`، ولا يحل تعارضات أنواع Dart أو اختلافات توقيعات API. تزال طبقة الجسر بعد ترحيل صفحات التطبيق القديمة، وفحص الاعتماديات الخارجية، واجتياز التحليل والاختبارات ذات الصلة.
 - `flutter_math_fork` و`printing` و`phosphor_icons` و`pdfx` تبقى على واجهات الاستخدام الحالية ما لم يظهر عائق فعلي في التحليل أو التشغيل.
 - لا يستخدم `PdfPreview` أو Widget خارجي مبني على Material القديمة دون إعادة تقييم مستقلة.
+
+## 9.1 سياسة تحذيرات الترحيل
+
+- لا يستخدم `// ignore_for_file: deprecated_member_use` على مستوى الملف لإخفاء تحذيرات الترحيل على نطاق واسع.
+- إذا استلزم الاستخدام الانتقالي للجسر كتم تحذير deprecation، يكون الكتم محليًا على السطر أو النطاق الأدنى اللازم، مع تعليق يوضح سبب الاستثناء المؤقت.
+- تزال تعليمات الكتم القديمة التي لم تعد لازمة بعد نقل الاستيرادات، ولا تُخفى تحذيرات API أخرى غير مرتبطة بالجسر.
 
 ## 10. استقلال مسار PDF والطباعة
 
