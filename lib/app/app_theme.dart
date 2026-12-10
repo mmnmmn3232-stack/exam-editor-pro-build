@@ -1,5 +1,5 @@
-// ignore_for_file: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class AppTheme {
@@ -7,6 +7,23 @@ class AppTheme {
 
   static final ValueNotifier<ThemeMode> mode =
       ValueNotifier<ThemeMode>(ThemeMode.system);
+
+  static final ThemeData lightTheme = ThemeData(
+    useMaterial3: true,
+    colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF102B46)),
+    fontFamily: 'Arial',
+    scaffoldBackgroundColor: const Color(0xFFFFF7EC),
+    appBarTheme: const AppBarTheme(centerTitle: false),
+  );
+
+  static final ThemeData darkTheme = ThemeData(
+    useMaterial3: true,
+    colorScheme: ColorScheme.fromSeed(
+      seedColor: const Color(0xFF102B46),
+      brightness: Brightness.dark,
+    ),
+    fontFamily: 'Arial',
+  );
 
   static ThemeMode get systemMode => ThemeMode.system;
   static ThemeMode get lightMode => ThemeMode.light;

@@ -1,7 +1,4 @@
 import 'dart:ui' as ui;
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart' as flutter;
-
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -91,9 +88,9 @@ class NoonHomePage extends StatelessWidget {
     final selectedThemeMode = AppTheme.mode.value;
     // Explicit theme selection wins; System follows the device brightness
     // just like the rest of the app.
-    final isDark = selectedThemeMode == flutter.ThemeMode.dark ||
-        (selectedThemeMode == flutter.ThemeMode.system &&
-            MediaQuery.platformBrightnessOf(context) == flutter.Brightness.dark);
+    final isDark = selectedThemeMode == ThemeMode.dark ||
+        (selectedThemeMode == ThemeMode.system &&
+            MediaQuery.platformBrightnessOf(context) == Brightness.dark);
     final pageBackground = isDark ? const Color(0xFF07182B) : _noonCream;
     final cardSurface = isDark ? const Color(0xFF1D2A3B) : _cardSurface;
     final cardBorder = isDark ? const Color(0xFF34465C) : _cardBorder;
