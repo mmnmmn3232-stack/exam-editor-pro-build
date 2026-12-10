@@ -14,6 +14,7 @@ void main() {
       await tester.pumpWidget(const ExamEditorApp());
       await tester.pumpAndSettle();
 
+      // ignore: deprecated_member_use
       expect(find.byType(modern.MaterialUiCompatibilityBridge), findsOneWidget);
 
       final originalBar = find.byKey(
