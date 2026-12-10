@@ -70,6 +70,19 @@ jobs:
           PY
       - name: Resolve dependencies
         run: flutter pub get
+      - name: Record Flutter, Dart, and resolved dependency baseline
+        run: |
+          flutter --version
+          dart --version
+          test -s pubspec.lock
+          echo "pubspec.lock generated successfully ($(wc -c < pubspec.lock) bytes)"
+      - name: Upload resolved dependency lockfile for review
+        uses: actions/upload-artifact@v4
+        with:
+          name: pubspec-lock-review
+          path: pubspec.lock
+          if-no-files-found: error
+          retention-days: 7
       - name: Analyze
         run: flutter analyze
       - name: Test
