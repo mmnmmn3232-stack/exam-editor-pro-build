@@ -30,7 +30,15 @@ class ExamHomePageState extends State<ExamHomePage> {
   @override
   void initState() {
     super.initState();
-    if (!widget.flowOnly) _reload();
+    if (!widget.flowOnly) {
+      final cached = ExamDatabase.instance.cachedDocuments;
+      if (cached != null) {
+        _documents = List<ExamDocument>.of(cached);
+        _loading = false;
+      } else {
+        _reload();
+      }
+    }
     if (widget.autoStartCreate || widget.autoStartUpload) {
       WidgetsBinding.instance.addPostFrameCallback((_) async {
         if (!mounted) return;
