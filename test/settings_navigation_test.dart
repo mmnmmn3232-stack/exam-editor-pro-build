@@ -152,7 +152,7 @@ void main() {
     );
     expect(homeBrandOnScreen, findsOneWidget);
 
-    await Navigator.of(tester.element(homeBrandOnScreen)).push(
+    Navigator.of(tester.element(homeBrandOnScreen)).push(
       MaterialPageRoute<void>(
         builder: (_) => const _LegacyThemeProbePage(),
       ),
