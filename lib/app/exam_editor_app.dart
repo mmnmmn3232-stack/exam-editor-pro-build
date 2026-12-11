@@ -1,12 +1,4 @@
-// This file intentionally keeps the legacy Flutter Material app shell while
-// Settings is migrated to material_ui. The shared AppTheme and home navigation
-// still use Flutter Material types; suppress only the migration deprecation
-// until that broader compatibility boundary is addressed deliberately.
-// ignore_for_file: deprecated_member_use
-
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart' as legacy;
-import 'package:material_ui/material_ui.dart' as material_ui;
+import 'package:material_ui/material_ui.dart';
 
 import 'app_theme.dart';
 import '../features/home/noon_home_page.dart';
@@ -17,7 +9,6 @@ class ExamEditorApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const seed = Color(0xFF102B46);
     return ValueListenableBuilder<ThemeMode>(
       valueListenable: AppTheme.mode,
       builder: (context, themeMode, __) => MaterialApp(
@@ -25,27 +16,14 @@ class ExamEditorApp extends StatelessWidget {
         debugShowCheckedModeBanner: false,
         locale: const Locale('ar'),
         supportedLocales: const [Locale('ar'), Locale('en', 'US')],
-        localizationsDelegates: [
-          ...material_ui.GlobalMaterialLocalizations.delegates,
-          legacy.GlobalMaterialLocalizations.delegate,
-          legacy.GlobalCupertinoLocalizations.delegate,
-        ],
+        localizationsDelegates: GlobalMaterialLocalizations.delegates,
         themeMode: themeMode,
-        theme: ThemeData(
-          useMaterial3: true,
-          colorScheme: ColorScheme.fromSeed(seedColor: seed),
-          fontFamily: 'Arial',
-          scaffoldBackgroundColor: const Color(0xFFFFF7EC),
-          appBarTheme: const AppBarTheme(centerTitle: false),
-        ),
-        darkTheme: ThemeData(
-          useMaterial3: true,
-          colorScheme: ColorScheme.fromSeed(
-            seedColor: seed,
-            brightness: Brightness.dark,
-          ),
-          fontFamily: 'Arial',
-        ),
+        theme: AppTheme.lightTheme,
+        darkTheme: AppTheme.darkTheme,
+        builder: (context, child) {
+          // ignore: deprecated_member_use
+          return MaterialUiCompatibilityBridge(child: child!);
+        },
         home: const HomeNavigationShell(),
       ),
     );

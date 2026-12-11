@@ -1,5 +1,6 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart' as modern;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:professional_exam_editor/app/exam_editor_app.dart';
 
@@ -12,6 +13,8 @@ void main() {
 
       await tester.pumpWidget(const ExamEditorApp());
       await tester.pumpAndSettle();
+
+      expect(find.byType(modern.MaterialUiCompatibilityBridge), findsOneWidget);
 
       final originalBar = find.byKey(
         const ValueKey('noon-home-empty-bottom-bar'),
@@ -96,6 +99,39 @@ void main() {
 
       tester.view.resetPhysicalSize();
       tester.view.resetDevicePixelRatio();
+    },
+  );
+
+  testWidgets(
+    'compatibility bridge forwards the modern theme and localizations to legacy Material',
+    (tester) async {
+      await tester.pumpWidget(
+        modern.MaterialApp(
+          locale: const Locale('en', 'US'),
+          theme: modern.ThemeData(
+            colorScheme: const modern.ColorScheme.light(
+              primary: Color(0xFF123456),
+            ),
+          ),
+          localizationsDelegates: modern.GlobalMaterialLocalizations.delegates,
+          builder: (context, child) {
+            // ignore: deprecated_member_use
+            return modern.MaterialUiCompatibilityBridge(child: child!);
+          },
+          home: Builder(
+            builder: (context) {
+              final receivesTheme =
+                  Theme.of(context).colorScheme.primary == const Color(0xFF123456);
+              final receivesLocalizations =
+                  MaterialLocalizations.of(context).okButtonLabel == 'OK';
+              return Text('$receivesTheme|$receivesLocalizations');
+            },
+          ),
+        ),
+      );
+
+      expect(find.text('true|true'), findsOneWidget);
+      expect(tester.takeException(), isNull);
     },
   );
 
