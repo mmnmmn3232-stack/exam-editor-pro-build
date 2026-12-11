@@ -132,7 +132,7 @@ Future<_ScenarioResult> _runScenario(
   required bool useBridge,
 }) async {
   final loadingCompleter = Completer<void>();
-  legacy.Route<void>? pushedRoute;
+  legacy.PageRoute<void>? pushedRoute;
 
   final home = legacy.Builder(
     builder: (context) => legacy.Scaffold(
@@ -218,10 +218,10 @@ class _LoadingProbePage extends legacy.StatelessWidget {
   legacy.Widget build(legacy.BuildContext context) {
     return legacy.Scaffold(
       body: legacy.Center(
-        child: FutureBuilder<void>(
+        child: legacy.FutureBuilder<void>(
           future: completion,
           builder: (context, snapshot) {
-            if (snapshot.connectionState != ConnectionState.done) {
+            if (snapshot.connectionState != legacy.ConnectionState.done) {
               return const legacy.CircularProgressIndicator();
             }
             return const legacy.Text('Loading complete');
