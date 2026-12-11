@@ -1,5 +1,4 @@
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart' as modern;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:professional_exam_editor/features/home/noon_home_page.dart';
 
@@ -13,7 +12,7 @@ void main() {
     tester.view.physicalSize = const Size(412, 915);
     tester.view.devicePixelRatio = 1;
 
-    await tester.pumpWidget(const MaterialApp(home: NoonHomePage()));
+    await tester.pumpWidget(const modern.MaterialApp(home: NoonHomePage()));
 
     final artworkFinder = find.byWidgetPredicate(
       (widget) =>
@@ -127,4 +126,47 @@ void main() {
     tester.view.resetPhysicalSize();
     tester.view.resetDevicePixelRatio();
   });
+  testWidgets('home follows the effective Light, Dark, and System theme',
+      (tester) async {
+    final observedBrightness = <modern.Brightness>[];
+
+    Future<void> pumpHome(modern.ThemeMode mode) async {
+      await tester.pumpWidget(
+        modern.MaterialApp(
+          theme: modern.ThemeData.light(),
+          darkTheme: modern.ThemeData.dark(),
+          themeMode: mode,
+          home: Builder(
+            builder: (context) {
+              observedBrightness.add(modern.Theme.of(context).brightness);
+              return const NoonHomePage();
+            },
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    tester.platformDispatcher.platformBrightnessTestValue =
+        modern.Brightness.dark;
+    await pumpHome(modern.ThemeMode.light);
+    expect(observedBrightness.last, modern.Brightness.light);
+
+    tester.platformDispatcher.platformBrightnessTestValue =
+        modern.Brightness.light;
+    await pumpHome(modern.ThemeMode.dark);
+    expect(observedBrightness.last, modern.Brightness.dark);
+
+    await pumpHome(modern.ThemeMode.system);
+    expect(observedBrightness.last, modern.Brightness.light);
+
+    tester.platformDispatcher.platformBrightnessTestValue =
+        modern.Brightness.dark;
+    await tester.pump();
+    await tester.pumpAndSettle();
+    expect(observedBrightness.last, modern.Brightness.dark);
+
+    tester.platformDispatcher.clearPlatformBrightnessTestValue();
+  });
+
 }
