@@ -1,3 +1,5 @@
+// ignore: deprecated_member_use
+import 'package:flutter/material.dart';
 import 'package:material_ui/material_ui.dart' as modern;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:professional_exam_editor/features/home/noon_home_page.dart';
@@ -12,7 +14,7 @@ void main() {
     tester.view.physicalSize = const Size(412, 915);
     tester.view.devicePixelRatio = 1;
 
-    await tester.pumpWidget(const modern.modern.MaterialApp(home: NoonHomePage()));
+    await tester.pumpWidget(const modern.MaterialApp(home: NoonHomePage()));
 
     final artworkFinder = find.byWidgetPredicate(
       (widget) =>
@@ -132,7 +134,7 @@ void main() {
 
     Future<void> pumpHome(modern.ThemeMode mode) async {
       await tester.pumpWidget(
-        modern.modern.MaterialApp(
+        modern.MaterialApp(
           theme: modern.ThemeData.light(),
           darkTheme: modern.ThemeData.dark(),
           themeMode: mode,
