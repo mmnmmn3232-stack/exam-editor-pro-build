@@ -2,7 +2,9 @@
 import 'package:flutter/material.dart';
 import 'package:material_ui/material_ui.dart' as modern;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:professional_exam_editor/app/app_theme.dart';
 import 'package:professional_exam_editor/app/exam_editor_app.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   testWidgets(
@@ -102,6 +104,55 @@ void main() {
       tester.view.resetDevicePixelRatio();
     },
   );
+
+
+  testWidgets('theme changes in settings reach home and the exam route',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    AppTheme.mode.value = modern.ThemeMode.light;
+
+    await tester.pumpWidget(const ExamEditorApp());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('الإعدادات'));
+    await tester.pumpAndSettle();
+
+    final settingsPage = find.byKey(const ValueKey('settings-empty-page'));
+    expect(
+      modern.Theme.of(tester.element(settingsPage)).brightness,
+      modern.Brightness.light,
+    );
+
+    await tester.tap(find.text('داكن').first);
+    await tester.pumpAndSettle();
+
+    expect(AppTheme.mode.value, modern.ThemeMode.dark);
+    expect(
+      modern.Theme.of(tester.element(settingsPage)).brightness,
+      modern.Brightness.dark,
+    );
+
+    final homeBrand = find.byKey(
+      const ValueKey('noon-home-brand-phrase'),
+      skipOffstage: false,
+    );
+    expect(
+      modern.Theme.of(tester.element(homeBrand)).brightness,
+      modern.Brightness.dark,
+    );
+
+    await tester.tap(find.text('الرئيسية'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('امتحاناتي'));
+    await tester.pumpAndSettle();
+
+    final visibleLegacyScaffold = find.byType(Scaffold).last;
+    expect(
+      Theme.of(tester.element(visibleLegacyScaffold)).brightness,
+      Brightness.dark,
+    );
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets(
     'compatibility bridge forwards the modern theme and localizations to legacy Material',
