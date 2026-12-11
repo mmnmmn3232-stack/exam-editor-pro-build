@@ -67,7 +67,7 @@ class ExamDatabase {
     final queryMs = queryWatch.elapsedMilliseconds;
     final parseWatch = Stopwatch()..start();
     final documents = rows.map(ExamDocument.fromMap).toList();
-    diagnosticSummary = '[EXAM_LOAD] فتح قاعدة البيانات: $openMs ms\nالاستعلام: $queryMs ms\nتحويل البيانات: ${parseWatch.elapsedMilliseconds} ms\nإجمالي قاعدة البيانات: ${allWatch.elapsedMilliseconds} ms\nعدد السجلات: ${rows.length}';
+    diagnosticSummary = 'فتح قاعدة البيانات: $openMs ms\nالاستعلام: $queryMs ms\nتحويل البيانات: ${parseWatch.elapsedMilliseconds} ms\nإجمالي قاعدة البيانات: ${allWatch.elapsedMilliseconds} ms\nعدد السجلات: ${rows.length}';
     debugPrint('[EXAM_LOAD] all_breakdown open_ms=$openMs query_ms=$queryMs parse_ms=${parseWatch.elapsedMilliseconds} total_ms=${allWatch.elapsedMilliseconds} rows=${rows.length}');
     return documents;
   }
