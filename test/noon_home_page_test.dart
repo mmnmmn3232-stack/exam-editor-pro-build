@@ -12,7 +12,7 @@ void main() {
     tester.view.physicalSize = const Size(412, 915);
     tester.view.devicePixelRatio = 1;
 
-    await tester.pumpWidget(const modern.MaterialApp(home: NoonHomePage()));
+    await tester.pumpWidget(const modern.modern.MaterialApp(home: NoonHomePage()));
 
     final artworkFinder = find.byWidgetPredicate(
       (widget) =>
@@ -64,7 +64,7 @@ void main() {
     tester.view.physicalSize = const Size(430, 932);
     tester.view.devicePixelRatio = 1;
 
-    await tester.pumpWidget(const MaterialApp(home: NoonHomePage()));
+    await tester.pumpWidget(const modern.MaterialApp(home: NoonHomePage()));
     await tester.pumpAndSettle();
 
     final artwork = tester.getRect(find.byWidgetPredicate(
@@ -101,7 +101,7 @@ void main() {
     ]) {
       tester.view.physicalSize = size;
       tester.view.devicePixelRatio = 1;
-      await tester.pumpWidget(const MaterialApp(home: NoonHomePage()));
+      await tester.pumpWidget(const modern.MaterialApp(home: NoonHomePage()));
       await tester.pumpAndSettle();
 
       final cards = <Rect>[
@@ -132,7 +132,7 @@ void main() {
 
     Future<void> pumpHome(modern.ThemeMode mode) async {
       await tester.pumpWidget(
-        modern.MaterialApp(
+        modern.modern.MaterialApp(
           theme: modern.ThemeData.light(),
           darkTheme: modern.ThemeData.dark(),
           themeMode: mode,
