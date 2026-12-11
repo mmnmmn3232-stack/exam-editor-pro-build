@@ -1,5 +1,5 @@
 // ignore_for_file: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A compact symbol palette inspired by the original Exam Editor 25 toolbar.
 /// Returns the selected character so the caller can insert it at the caret.
