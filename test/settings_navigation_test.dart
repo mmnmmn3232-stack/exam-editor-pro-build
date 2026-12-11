@@ -108,6 +108,9 @@ void main() {
 
   testWidgets('theme changes in settings reach home and the exam route',
       (tester) async {
+    tester.view.physicalSize = const Size(412, 915);
+    tester.view.devicePixelRatio = 1;
+
     SharedPreferences.setMockInitialValues({});
     AppTheme.mode.value = modern.ThemeMode.light;
 
@@ -152,6 +155,9 @@ void main() {
       Brightness.dark,
     );
     expect(tester.takeException(), isNull);
+
+    tester.view.resetPhysicalSize();
+    tester.view.resetDevicePixelRatio();
   });
 
   testWidgets(
