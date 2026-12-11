@@ -47,16 +47,14 @@ class _HomeNavigationShellState extends State<HomeNavigationShell> {
 
   @override
   Widget build(BuildContext context) {
-    return ValueListenableBuilder<ThemeMode>(
-      valueListenable: AppTheme.mode,
-      builder: (context, _, __) => PopScope<Object?>(
-        canPop: !_showSettings,
-        onPopInvokedWithResult: (didPop, result) {
-          if (!didPop && _showSettings) {
-            setState(() => _showSettings = false);
-          }
-        },
-        child: Builder(
+    return PopScope<Object?>(
+      canPop: !_showSettings,
+      onPopInvokedWithResult: (didPop, result) {
+        if (!didPop && _showSettings) {
+          setState(() => _showSettings = false);
+        }
+      },
+      child: Builder(
           builder: (homeContext) => Stack(
             children: [
               Positioned.fill(
@@ -105,7 +103,6 @@ class _HomeNavigationShellState extends State<HomeNavigationShell> {
             ],
           ),
         ),
-      ),
     );
   }
 }
