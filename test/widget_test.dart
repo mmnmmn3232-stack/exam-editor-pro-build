@@ -1,3 +1,4 @@
+// ignore_for_file: deprecated_member_use
 // ignore: deprecated_member_use
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
