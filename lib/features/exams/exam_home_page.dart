@@ -22,8 +22,6 @@ class ExamHomePageState extends State<ExamHomePage> {
   List<ExamDocument> _documents = [];
   bool _loading = true;
   bool _creationInProgress = false;
-  bool _initialDiagnosticsShown = false;
-  int? _diagnosticElapsedMs;
 
   List<ExamDocument> get _visibleDocuments => widget.documentTypeFilter == null
       ? _documents
@@ -57,32 +55,15 @@ class ExamHomePageState extends State<ExamHomePage> {
   }
 
   Future<void> _reload() async {
-    final totalWatch = Stopwatch()..start();
-    debugPrint('[EXAM_LOAD] reload:start');
     final docs = await ExamDatabase.instance.all();
-    final databaseTotalMs = totalWatch.elapsedMilliseconds;
-    debugPrint('[EXAM_LOAD] database_all:complete elapsed_ms=$databaseTotalMs documents=${docs.length}');
-    if (!mounted) {
-      debugPrint('[EXAM_LOAD] reload:widget_unmounted elapsed_ms=${totalWatch.elapsedMilliseconds}');
-      return;
-    }
+    if (!mounted) return;
     setState(() {
       _documents = docs;
       _loading = false;
     });
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final elapsedMs = totalWatch.elapsedMilliseconds;
-      debugPrint('[EXAM_LOAD] first_content_frame elapsed_ms=$elapsedMs database_ms=$databaseTotalMs documents=${docs.length}');
-      if (!_initialDiagnosticsShown && mounted) {
-        setState(() {
-          _initialDiagnosticsShown = true;
-          _diagnosticElapsedMs = elapsedMs;
-        });
-      }
-    });
   }
 
-  static const Map<String, List<String>> _subjectsByGrade = {
+  static const Map<String, List<String>> _subjectsByGrade/ = {
     'الأول الأساسي': ['القرآن الكريم', 'التربية الإسلامية', 'اللغة العربية (القراءة والكتابة)', 'الرياضيات', 'العلوم'],
     'الثاني الأساسي': ['القرآن الكريم', 'التربية الإسلامية', 'اللغة العربية (القراءة والكتابة)', 'الرياضيات', 'العلوم'],
     'الثالث الأساسي': ['القرآن الكريم', 'التربية الإسلامية', 'اللغة العربية (القراءة والكتابة)', 'الرياضيات', 'العلوم'],
@@ -585,24 +566,6 @@ class ExamHomePageState extends State<ExamHomePage> {
                 ? const Center(child: CircularProgressIndicator())
                 : Column(
                     children: [
-                      if (_initialDiagnosticsShown)
-                        Container(
-                          width: double.infinity,
-                          margin: const EdgeInsets.fromLTRB(12, 12, 12, 0),
-                          padding: const EdgeInsets.all(12),
-                          decoration: BoxDecoration(
-                            color: Theme.of(context).colorScheme.surfaceContainerHighest,
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(
-                              color: Theme.of(context).colorScheme.outlineVariant,
-                            ),
-                          ),
-                          child: Text(
-                            '${ExamDatabase.diagnosticSummary}\nحتى ظهور المحتوى: ${_diagnosticElapsedMs ?? 0} ms',
-                            textDirection: TextDirection.rtl,
-                            textAlign: TextAlign.start,
-                          ),
-                        ),
                       Expanded(
                         child: _visibleDocuments.isEmpty
                             ? Center(
