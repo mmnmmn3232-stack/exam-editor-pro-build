@@ -9,7 +9,9 @@ class ExamDatabase {
 
   Future<Database> get database async {
     if (_database != null) return _database!;
+    final openWatch = Stopwatch()..start();
     final root = await getDatabasesPath();
+    final pathMs = openWatch.elapsedMilliseconds;
     _database = await openDatabase(
       p.join(root, 'professional_exam_editor_v1.db'),
       version: 2,
@@ -33,6 +35,7 @@ class ExamDatabase {
         }
       },
     );
+    debugPrint('[EXAM_LOAD] database_open:complete path_ms=$pathMs total_ms=${openWatch.elapsedMilliseconds}');
     return _database!;
   }
 
@@ -52,9 +55,16 @@ class ExamDatabase {
   }
 
   Future<List<ExamDocument>> all() async {
+    final allWatch = Stopwatch()..start();
     final db = await database;
+    final openMs = allWatch.elapsedMilliseconds;
+    final queryWatch = Stopwatch()..start();
     final rows = await db.query('exams', orderBy: 'created_at DESC');
-    return rows.map(ExamDocument.fromMap).toList();
+    final queryMs = queryWatch.elapsedMilliseconds;
+    final parseWatch = Stopwatch()..start();
+    final documents = rows.map(ExamDocument.fromMap).toList();
+    debugPrint('[EXAM_LOAD] all_breakdown open_ms=$openMs query_ms=$queryMs parse_ms=${parseWatch.elapsedMilliseconds} total_ms=${allWatch.elapsedMilliseconds} rows=${rows.length}');
+    return documents;
   }
 
   Future<void> delete(String id) async {

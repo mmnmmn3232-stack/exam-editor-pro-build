@@ -55,11 +55,21 @@ class ExamHomePageState extends State<ExamHomePage> {
   }
 
   Future<void> _reload() async {
+    final totalWatch = Stopwatch()..start();
+    debugPrint('[EXAM_LOAD] reload:start');
     final docs = await ExamDatabase.instance.all();
-    if (!mounted) return;
+    final databaseTotalMs = totalWatch.elapsedMilliseconds;
+    debugPrint('[EXAM_LOAD] database_all:complete elapsed_ms=$databaseTotalMs documents=${docs.length}');
+    if (!mounted) {
+      debugPrint('[EXAM_LOAD] reload:widget_unmounted elapsed_ms=${totalWatch.elapsedMilliseconds}');
+      return;
+    }
     setState(() {
       _documents = docs;
       _loading = false;
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      debugPrint('[EXAM_LOAD] first_content_frame elapsed_ms=${totalWatch.elapsedMilliseconds} database_ms=$databaseTotalMs documents=${docs.length}');
     });
   }
 
