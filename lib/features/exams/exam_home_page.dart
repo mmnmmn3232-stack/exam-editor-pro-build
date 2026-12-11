@@ -22,6 +22,7 @@ class ExamHomePageState extends State<ExamHomePage> {
   List<ExamDocument> _documents = [];
   bool _loading = true;
   bool _creationInProgress = false;
+  bool _initialDiagnosticsShown = false;
 
   List<ExamDocument> get _visibleDocuments => widget.documentTypeFilter == null
       ? _documents
@@ -70,6 +71,17 @@ class ExamHomePageState extends State<ExamHomePage> {
     });
     WidgetsBinding.instance.addPostFrameCallback((_) {
       debugPrint('[EXAM_LOAD] first_content_frame elapsed_ms=${totalWatch.elapsedMilliseconds} database_ms=$databaseTotalMs documents=${docs.length}');
+      if (!_initialDiagnosticsShown && mounted) {
+        _initialDiagnosticsShown = true;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            duration: const Duration(seconds: 12),
+            content: Text(
+              '${ExamDatabase.diagnosticSummary}\\nحتى ظهور المحتوى: ${totalWatch.elapsedMilliseconds} ms',
+            ),
+          ),
+        );
+      }
     });
   }
 
