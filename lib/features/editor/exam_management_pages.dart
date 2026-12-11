@@ -474,11 +474,14 @@ class _ExamSheetSettingsPageState extends State<ExamSheetSettingsPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          SwitchListTile.adaptive(
-            contentPadding: EdgeInsets.zero,
-            title: const Text('استخدام الشعار الافتراضي'),
-            value: showDefaultLogo,
-            onChanged: (value) => setState(() => showDefaultLogo = value),
+          Material(
+            color: Colors.transparent,
+            child: SwitchListTile.adaptive(
+              contentPadding: EdgeInsets.zero,
+              title: const Text('استخدام الشعار الافتراضي'),
+              value: showDefaultLogo,
+              onChanged: (value) => setState(() => showDefaultLogo = value),
+            ),
           ),
           const SizedBox(height: 4),
           OutlinedButton.icon(
@@ -496,11 +499,14 @@ class _ExamSheetSettingsPageState extends State<ExamSheetSettingsPage> {
             padding: EdgeInsets.symmetric(vertical: 12),
             child: Divider(height: 1),
           ),
-          SwitchListTile.adaptive(
-            contentPadding: EdgeInsets.zero,
-            title: const Text('إظهار العلامة المائية'),
-            value: showWatermark,
-            onChanged: (value) => setState(() => showWatermark = value),
+          Material(
+            color: Colors.transparent,
+            child: SwitchListTile.adaptive(
+              contentPadding: EdgeInsets.zero,
+              title: const Text('إظهار العلامة المائية'),
+              value: showWatermark,
+              onChanged: (value) => setState(() => showWatermark = value),
+            ),
           ),
           const SizedBox(height: 8),
           Opacity(
