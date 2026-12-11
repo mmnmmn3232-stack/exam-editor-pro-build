@@ -77,7 +77,7 @@ class ExamHomePageState extends State<ExamHomePage> {
           SnackBar(
             duration: const Duration(seconds: 12),
             content: Text(
-              '${ExamDatabase.diagnosticSummary}\\nحتى ظهور المحتوى: ${totalWatch.elapsedMilliseconds} ms',
+              '${ExamDatabase.diagnosticSummary}\nحتى ظهور المحتوى: ${totalWatch.elapsedMilliseconds} ms',
             ),
           ),
         );
