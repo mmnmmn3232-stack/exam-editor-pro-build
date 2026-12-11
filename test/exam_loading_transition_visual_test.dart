@@ -115,8 +115,14 @@ Future<Uint8List> _captureTransitionFrame(
 
   completer.complete();
   await tester.pump();
-  await tester.pumpAndSettle();
+  // Advance past the finite route transition explicitly. Do not use
+  // pumpAndSettle here: an indeterminate progress indicator schedules frames
+  // continuously and can make pumpAndSettle wait for its ten-minute timeout.
+  await tester.pump(const Duration(milliseconds: 400));
 
+  expect(find.text('Complete'), findsOneWidget);
+  expect(find.byType(legacy.CircularProgressIndicator), findsNothing);
+  expect(pushedRoute!.animation!.status, legacy.AnimationStatus.completed);
   expect(tester.takeException(), isNull);
   return bytes;
 }
