@@ -47,7 +47,7 @@ Future<Uint8List> _captureTransitionFrame(
   required bool modernRoute,
 }) async {
   final completer = Completer<void>();
-  final boundaryKey = GlobalKey();
+  final boundaryKey = legacy.GlobalKey();
   legacy.PageRoute<void>? pushedRoute;
 
   final home = legacy.Builder(
