@@ -23,6 +23,7 @@ class ExamHomePageState extends State<ExamHomePage> {
   bool _loading = true;
   bool _creationInProgress = false;
   bool _initialDiagnosticsShown = false;
+  int? _diagnosticElapsedMs;
 
   List<ExamDocument> get _visibleDocuments => widget.documentTypeFilter == null
       ? _documents
@@ -70,17 +71,13 @@ class ExamHomePageState extends State<ExamHomePage> {
       _loading = false;
     });
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      debugPrint('[EXAM_LOAD] first_content_frame elapsed_ms=${totalWatch.elapsedMilliseconds} database_ms=$databaseTotalMs documents=${docs.length}');
+      final elapsedMs = totalWatch.elapsedMilliseconds;
+      debugPrint('[EXAM_LOAD] first_content_frame elapsed_ms=$elapsedMs database_ms=$databaseTotalMs documents=${docs.length}');
       if (!_initialDiagnosticsShown && mounted) {
-        _initialDiagnosticsShown = true;
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            duration: const Duration(seconds: 12),
-            content: Text(
-              '${ExamDatabase.diagnosticSummary}\nحتى ظهور المحتوى: ${totalWatch.elapsedMilliseconds} ms',
-            ),
-          ),
-        );
+        setState(() {
+          _initialDiagnosticsShown = true;
+          _diagnosticElapsedMs = elapsedMs;
+        });
       }
     });
   }
@@ -586,8 +583,29 @@ class ExamHomePageState extends State<ExamHomePage> {
             ? const SizedBox.expand()
             : _loading
                 ? const Center(child: CircularProgressIndicator())
-            : _visibleDocuments.isEmpty
-                ? Center(
+                : Column(
+                    children: [
+                      if (_initialDiagnosticsShown)
+                        Container(
+                          width: double.infinity,
+                          margin: const EdgeInsets.fromLTRB(12, 12, 12, 0),
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: Theme.of(context).colorScheme.surfaceContainerHighest,
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(
+                              color: Theme.of(context).colorScheme.outlineVariant,
+                            ),
+                          ),
+                          child: Text(
+                            '${ExamDatabase.diagnosticSummary}\nحتى ظهور المحتوى: ${_diagnosticElapsedMs ?? 0} ms',
+                            textDirection: TextDirection.rtl,
+                            textAlign: TextAlign.start,
+                          ),
+                        ),
+                      Expanded(
+                        child: _visibleDocuments.isEmpty
+                            ? Center(
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
@@ -619,6 +637,9 @@ class ExamHomePageState extends State<ExamHomePage> {
                         ),
                       );
                     },
+                  ),
+                      ),
+                    ],
                   ),
       ),
     );
