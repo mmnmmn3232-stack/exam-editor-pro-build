@@ -1,5 +1,5 @@
 // ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' as material;
 import 'package:professional_exam_editor/features/editor/exam_editor_page.dart';
@@ -19,6 +19,7 @@ void main() {
     );
 
     await tester.pumpWidget(MaterialApp(
+      builder: (context, child) => material.MaterialUiCompatibilityBridge(child: child!),
       home: ExamEditorPage(document: document),
     ));
 
@@ -66,6 +67,7 @@ void main() {
     );
 
     await tester.pumpWidget(MaterialApp(
+      builder: (context, child) => material.MaterialUiCompatibilityBridge(child: child!),
       home: Scaffold(
         body: SizedBox(
           width: 595,
@@ -126,6 +128,7 @@ void main() {
     const settings = ExamSheetSettings(instruction: '');
 
     await tester.pumpWidget(MaterialApp(
+      builder: (context, child) => material.MaterialUiCompatibilityBridge(child: child!),
       home: Scaffold(
         body: SizedBox(
           width: 595,
@@ -157,6 +160,7 @@ void main() {
 
   testWidgets('final page footer shows the success message', (tester) async {
     await tester.pumpWidget(MaterialApp(
+      builder: (context, child) => material.MaterialUiCompatibilityBridge(child: child!),
       home: Scaffold(
         body: SizedBox(
           width: 595,
@@ -211,6 +215,7 @@ void main() {
     );
 
     await tester.pumpWidget(MaterialApp(
+      builder: (context, child) => material.MaterialUiCompatibilityBridge(child: child!),
       home: ExamEditorPage(document: document),
     ));
 
@@ -231,6 +236,7 @@ void main() {
     tester.view.devicePixelRatio = 1;
     tester.view.viewPadding = const FakeViewPadding(top: 24, bottom: 24);
     await tester.pumpWidget(MaterialApp(
+      builder: (context, child) => material.MaterialUiCompatibilityBridge(child: child!),
       home: Builder(
         builder: (context) => Scaffold(
           body: Center(
@@ -268,6 +274,7 @@ void main() {
 
   testWidgets('question management page labels an exam document correctly', (tester) async {
     await tester.pumpWidget(MaterialApp(
+      builder: (context, child) => material.MaterialUiCompatibilityBridge(child: child!),
       home: ExamQuestionsPage(
         questions: const <ExamElement>[],
         documentType: 'exam',
@@ -284,6 +291,7 @@ void main() {
 
   testWidgets('question management page labels a test document correctly', (tester) async {
     await tester.pumpWidget(MaterialApp(
+      builder: (context, child) => material.MaterialUiCompatibilityBridge(child: child!),
       home: ExamQuestionsPage(
         questions: const <ExamElement>[],
         documentType: 'test',
@@ -296,5 +304,25 @@ void main() {
 
     expect(find.text('إدارة أسئلة الاختبار'), findsOneWidget);
     expect(find.text('إدارة أسئلة الامتحان'), findsNothing);
+  });
+
+  testWidgets('new settings page opens the legacy Samsung date picker through the compatibility bridge', (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      builder: (context, child) => material.MaterialUiCompatibilityBridge(child: child!),
+      home: ExamSheetSettingsPage(
+        initial: const ExamSheetSettings(),
+        onPickLogo: () {},
+        onRemoveLogo: () {},
+        questionCount: 0,
+        pageCount: 1,
+      ),
+    ));
+
+    await tester.tap(find.text('تاريخ الامتحان'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('تم'), findsOneWidget);
+    expect(find.text('إلغاء'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 }
