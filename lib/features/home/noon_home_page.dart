@@ -2,7 +2,6 @@ import 'dart:ui' as ui;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../app/app_theme.dart';
 import '../settings/settings_page.dart';
 import 'package:phosphor_icons/phosphor_icons.dart';
 
@@ -85,12 +84,9 @@ class NoonHomePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final selectedThemeMode = AppTheme.mode.value;
-    // Explicit theme selection wins; System follows the device brightness
-    // just like the rest of the app.
-    final isDark = selectedThemeMode == ThemeMode.dark ||
-        (selectedThemeMode == ThemeMode.system &&
-            MediaQuery.platformBrightnessOf(context) == Brightness.dark);
+    // Read the effective theme selected by the app root. This keeps the
+    // home artwork and surfaces aligned with every inherited theme update.
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final pageBackground = isDark ? const Color(0xFF07182B) : _noonCream;
     final cardSurface = isDark ? const Color(0xFF1D2A3B) : _cardSurface;
     final cardBorder = isDark ? const Color(0xFF34465C) : _cardBorder;
