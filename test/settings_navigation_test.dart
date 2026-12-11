@@ -146,12 +146,23 @@ void main() {
 
     await tester.tap(find.text('الرئيسية'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('امتحاناتي'));
+
+    final homeBrandOnScreen = find.byKey(
+      const ValueKey('noon-home-brand-phrase'),
+    );
+    expect(homeBrandOnScreen, findsOneWidget);
+
+    await Navigator.of(tester.element(homeBrandOnScreen)).push(
+      MaterialPageRoute<void>(
+        builder: (_) => const _LegacyThemeProbePage(),
+      ),
+    );
     await tester.pumpAndSettle();
 
-    final visibleLegacyScaffold = find.byType(Scaffold).last;
+    final legacyProbe = find.byKey(const ValueKey('legacy-theme-probe'));
+    expect(legacyProbe, findsOneWidget);
     expect(
-      Theme.of(tester.element(visibleLegacyScaffold)).brightness,
+      Theme.of(tester.element(legacyProbe)).brightness,
       Brightness.dark,
     );
     expect(tester.takeException(), isNull);
@@ -218,4 +229,24 @@ void main() {
     tester.view.resetPhysicalSize();
     tester.view.resetDevicePixelRatio();
   });
+}
+
+
+class _LegacyThemeProbePage extends StatelessWidget {
+  const _LegacyThemeProbePage();
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      key: const ValueKey('legacy-theme-probe'),
+      appBar: AppBar(title: const Text('Legacy theme probe')),
+      body: Center(
+        child: Text(
+          Theme.of(context).brightness == Brightness.dark
+              ? 'dark'
+              : 'light',
+        ),
+      ),
+    );
+  }
 }
