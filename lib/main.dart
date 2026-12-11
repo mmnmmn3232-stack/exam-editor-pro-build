@@ -7,6 +7,6 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await AppTheme.load();
   // Initialize SQLite before the user opens the exam or test sections.
-  await ExamDatabase.instance.database;
+  await ExamDatabase.instance.preloadAll();
   runApp(const ExamEditorApp());
 }
