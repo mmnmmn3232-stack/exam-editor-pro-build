@@ -247,3 +247,119 @@ Exit gate:
 - Batch 4 attribution: **not established**.
 - Production changes authorized: **none**.
 - Investigation remains open at Round 1.
+
+
+---
+
+## 6. Expanded symptom scope — navigation and Android lifecycle
+
+**User clarification added:** The delay is not limited to entering the editor from the home page. It has also been observed after returning from Paper Formatting and Question Editing, and after switching away from the app and returning.
+
+The investigation target is therefore the complete **purple-frame visibility/restoration behavior across navigation and app lifecycle transitions**, not merely initial editor entry.
+
+### 6.1 Confirmed reproduction paths reported by the user
+
+Treat each path as an independent reproduction scenario. Do not collapse them into a single "open editor" test.
+
+| ID | Starting state / action | Return transition | Reported result |
+|---|---|---|---|
+| P1 | Enter editor from the home page | Initial editor entry | Purple frame appears after a short delay |
+| P2 | Open Paper Formatting | Return to editor | Purple frame appears after a short delay |
+| P3 | Open Question Editing | Return to editor | Purple frame appears after a short delay |
+| P4 | Remain on home page, then leave the app | Return to app from another app / recent apps | Purple frame appears after a short delay |
+| P5 | Remain in Paper Formatting, then leave the app | Return to app | Purple frame appears after a short delay |
+| P6 | Remain in Question Editing, then leave the app | Return to app | Purple frame appears after a short delay |
+| P7 | Switch between phone apps and return to Exam Editor Pro repeatedly | App resumes without a fresh launch | The issue can recur on each return; it is not limited to the first launch |
+
+These are user-reported observations, not yet instrumented measurements. Round 1 must refine the exact sequence and visible ordering without disputing or narrowing the reported paths.
+
+### 6.2 Expanded investigation domains
+
+The code and runtime investigation must cover all relevant layers, including:
+
+1. **Navigation and route lifecycle**
+   - Push/pop behavior for Paper Formatting and Question Editing.
+   - Whether the editor route remains mounted, is covered, is rebuilt, or is recreated.
+   - Route observer callbacks and route visibility changes, if present.
+   - Whether returning from child routes triggers state changes affecting the frame.
+
+2. **Android application lifecycle**
+   - `inactive`, `paused`, `hidden`, `resumed`, and relevant lifecycle transitions supported by the app's Flutter version.
+   - Whether the app is merely backgrounded or its Activity/process is recreated.
+   - Whether Android memory pressure or process death is involved in any scenario.
+   - Distinguish ordinary app switching from process recreation; do not assume they are equivalent.
+
+3. **Flutter widget lifecycle and state restoration**
+   - `State` retention/disposal/recreation.
+   - `initState`, `didChangeDependencies`, `didUpdateWidget`, `deactivate`, `dispose`, and `reassemble` only where relevant.
+   - `WidgetsBindingObserver`, `AppLifecycleListener`, route observers, restoration, and app-specific resume handlers.
+   - State flags or keys that may be reset or recomputed after navigation/resume.
+
+4. **Static image lifecycle**
+   - Exact asset identity and image provider.
+   - Whether the image remains decoded/cached across route changes and app backgrounding.
+   - Whether image stream listeners or loading callbacks alter frame visibility.
+   - Whether the image is repainted/re-resolved after resume.
+
+5. **Purple frame lifecycle**
+   - Whether the frame is embedded in the static asset or is a separate widget/decoration/overlay.
+   - Its exact visibility predicate and state owner.
+   - Whether it is conditionally removed, hidden, clipped, covered, or repainted during transitions.
+   - Whether its appearance is synchronized to image loading, layout, selection, or a post-frame state update.
+
+6. **Rendering/compositing**
+   - Rebuild versus repaint versus compositing behavior.
+   - Repaint boundaries, layers, opacity/visibility, clipping, transforms, and keys on the relevant subtree.
+   - Only investigate mechanisms supported by the actual widget tree; do not introduce speculative performance explanations.
+
+### 6.3 Revised investigation route
+
+The eight-round structure remains, but the round objectives and exit gates are broadened as follows:
+
+- **Round 1 — Reproduction matrix and event timeline:** Record each path P1–P7, distinguish route return from app resume, and identify whether image and frame appear together. Capture repeat counts and whether the delay recurs on every transition.
+- **Round 2 — Ownership map:** Trace the static image asset, image widget/provider, purple-frame implementation, state owner, and visibility predicate.
+- **Round 3 — Lifecycle and transition trace:** Trace route push/pop and Android/Flutter lifecycle callbacks for all applicable paths. Identify state retention, disposal/recreation, resume handlers, and any asynchronous work that can affect the frame.
+- **Round 4 — Historical attribution:** Compare the exact relevant code/assets and their history between official baseline #1834 and candidate #1850. Include navigation/lifecycle code and indirect dependency effects; do not restrict the diff review to the two Batch 4 files.
+- **Round 5 — Controlled reproduction:** Execute a structured matrix for P1–P7 on comparable builds and device conditions. Separate warm app switching, route return, cold launch, and process recreation. Do not claim process death unless verified.
+- **Round 6 — Root-cause proof:** Correlate the observed frame visibility with route/lifecycle/state/image/render events. Use focused temporary diagnostics if necessary. Establish one complete causal chain that explains all reproduced paths, or explicitly identify multiple causes if the evidence requires them.
+- **Round 7 — Minimal repair proposal:** Propose a correction that covers every affected transition, not just initial entry. Include regression coverage for route returns, app resume from each relevant screen, repeated app switching, and image/frame synchronization.
+- **Round 8 — Authorized implementation and verification:** After explicit approval, implement the narrow fix, run focused and full CI checks, and verify every reproduced path on device before closure.
+
+### 6.4 Required reproduction matrix for verification
+
+At minimum, the final regression pass must cover:
+
+- Home → Editor.
+- Editor → Paper Formatting → Editor.
+- Editor → Question Editing → Editor.
+- Home → background another app → resume.
+- Paper Formatting → background another app → resume.
+- Question Editing → background another app → resume.
+- Repeated app switching without force-stop or fresh launch.
+- A separately identified cold launch.
+- Process recreation only if it can be deliberately and reliably reproduced and distinguished from ordinary resume.
+
+For every scenario record:
+- Build/run identifier.
+- Current screen before transition.
+- Transition type (route pop, app resume, cold launch, verified process recreation).
+- Whether the static image was already visible.
+- Whether the purple frame was visible immediately.
+- Approximate delay and whether it recurred.
+- Any blanking, flicker, clipping, or other intermediate state.
+- Repetition count and consistency.
+
+### 6.5 Root-cause acceptance criteria
+
+A root cause is not accepted merely because a code change makes the first-entry symptom disappear.
+
+The investigation must demonstrate:
+
+1. The exact mechanism that causes the frame to be absent/delayed.
+2. Why the mechanism is triggered by the affected navigation and lifecycle transitions.
+3. Why the static image and purple frame have the observed timing relationship.
+4. How the same causal explanation accounts for all confirmed reproduction paths, or why distinct paths require separate causes.
+5. Why the proposed fix addresses the mechanism rather than masking the symptom with an arbitrary delay or forced rebuild.
+6. Regression evidence that all previously affected paths now behave correctly.
+
+**Current expanded scope status:** P1–P7 recorded from user report. Technical reproduction and root cause remain pending. No implementation is authorized by this clarification.
