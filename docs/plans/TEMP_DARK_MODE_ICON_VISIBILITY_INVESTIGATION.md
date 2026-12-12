@@ -992,3 +992,80 @@ Keep display size, font size, app content, system dark mode, and screen brightne
 | Date | Round | Update |
 |---|---|---|
 | 2026-12-12 | Round 6 artifact inspection | Recovered the exact baseline and Batch 3 APK artifacts; compared all archive entries; isolated differences to ABI-specific libapp.so files; extracted and compared APK v2 signer fingerprints; recorded the signing mismatch and physical-device test requirement. |
+
+
+## 25. Round 6 — physical-device screenshot comparison (user evidence)
+
+The user installed and captured both preserved APKs on the same Samsung device and supplied four screenshots in this order:
+
+1. Batch 3 — light mode.
+2. Batch 3 — dark mode.
+3. Baseline — light mode.
+4. Baseline — dark mode.
+
+### 25.1 Direct visual observations
+
+- In both light-mode screenshots, the increment/decrement controls and the question-template/list icon are clearly visible.
+- In both dark-mode screenshots, those same controls/icons are extremely faint or visually near-invisible against the white control surfaces.
+- The dark-mode appearance is therefore present in the Baseline APK as well as the Batch 3 APK.
+- The screenshots do not show a clear visual regression unique to Batch 3.
+
+### 25.2 Important comparison limitation
+
+The four screenshots are from the same device and the same editor screen, but the captured editor states are not perfectly identical:
+- The grade values differ (55 in the Batch 3 captures; 40 in the Baseline captures).
+- The Baseline dark-mode screenshot shows the grade field focused with a caret, unlike the Batch 3 dark-mode screenshot.
+- The captured content/cursor state also differs.
+
+These differences do not erase the broad light-versus-dark visibility pattern, but they mean the screenshots are not a pixel-controlled A/B test. The correct conclusion is that the issue is visibly present in both builds under the supplied captures; the evidence does not establish that the two builds behave identically in every state.
+
+### 25.3 Revised causal conclusion
+
+This physical-device evidence contradicts the earlier framing that the icon visibility problem first appeared after Batch 3. The problem is observable in the pre-Batch-3 Baseline APK too.
+
+The Round 4 widget-tree diagnostic remains valid as a measurement of the tested Batch 3 production widget tree: the bridge supplies a legacy inherited IconTheme color that material_ui's identity check does not recognize as its own default, producing a white final icon color in dark mode. Round 5's source analysis remains valid for that implementation path.
+
+However, those findings do **not** prove that this mechanism was introduced by Batch 3, nor that it is the sole cause of the dark-mode appearance in both APKs. The Baseline screenshot means the investigation must distinguish:
+1. the pre-existing dark-mode low-contrast behavior common to both builds; and
+2. any additional effect, if one exists, from the Batch 3 import migration.
+
+The previous statement that the Batch 3 migration "exposed" the interaction as the cause of a new regression is not supported by the physical comparison and is withdrawn as an established conclusion. It remains a hypothesis requiring baseline-path runtime evidence.
+
+### 25.4 Round 6 closure
+
+**Round 6 is CLOSED — physical comparison completed, differential result inconclusive.**
+
+Exit-condition result:
+- Both original APKs were tested on the user's same device.
+- Light mode shows the target controls clearly in both captures.
+- Dark mode shows the same near-invisible/faint appearance in both captures.
+- No unique Batch 3-only disappearance is demonstrated.
+- Exact equality between builds is not claimed because the editor states differ.
+
+### 25.5 Round 7 revised scope
+
+Round 7 must no longer assume a post-Batch-3 root cause. It must determine the common dark-mode cause in the Baseline and Batch 3, then separately determine whether Batch 3 changes the rendering path or severity.
+
+Required next checks:
+- Trace the Baseline implementation's IconButton/theme path and compare it with the Batch 3 path.
+- Obtain equivalent runtime color/style diagnostics for the Baseline APK/source, not only the Batch 3 diagnostic widget tree.
+- Explain why the baseline dark-mode screenshot also shows faint/near-invisible icons.
+- Do not declare the Batch 3 import migration a regression cause unless a controlled difference is demonstrated.
+
+No production code, dependency, theme, or UI change is authorized or has been made.
+
+## 26. Current status after Round 6 physical comparison
+
+- Rounds 1–6: **Closed** (Round 6 closed with an inconclusive differential result)
+- Round 7: **Next — common-cause analysis across Baseline and Batch 3**
+- Round 8: Pending — recommendation and acceptance criteria
+- Batch 3: **Open**
+- Production code/dependencies/UI changes: **None**
+- Temporary diagnostic test: **Retained pending further evidence and separately authorized cleanup**
+- Production fix: **Not implemented**
+
+## 27. Update log
+
+| Date | Round | Update |
+|---|---|---|
+| 2026-12-12 | Round 6 physical comparison | Added the user's four same-device screenshots. Confirmed the dark-mode low-visibility pattern in both Baseline and Batch 3; withdrew the unsupported claim that the issue is a Batch 3-only regression; closed Round 6 as differential-inconclusive and revised Round 7 to investigate the common cause. |
