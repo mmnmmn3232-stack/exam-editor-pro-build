@@ -1,27 +1,21 @@
 // ignore: deprecated_member_use
-import 'dart:ui' show Rect;
-import 'package:flutter/widgets.dart' show AssetImage, Builder, Image, Size, ValueKey;
+import 'package:flutter/widgets.dart' show Builder, Size, ValueKey;
 import 'package:material_ui/material_ui.dart' as modern;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:professional_exam_editor/features/home/noon_home_page.dart';
 
-// Keep the home artwork regression test aligned with the active light asset.
 void main() {
-  const artworkPath = 'assets/images/noon_home_light.png';
   const artworkAspectRatio = 1094 / 1437;
 
-  testWidgets('Noon home shows the approved seven Phosphor navigation icons',
+  testWidgets('Noon home renders its hero area without an artwork image',
       (tester) async {
     tester.view.physicalSize = const Size(412, 915);
     tester.view.devicePixelRatio = 1;
 
     await tester.pumpWidget(const modern.MaterialApp(home: NoonHomePage()));
 
-    final artworkFinder = find.byWidgetPredicate(
-      (widget) =>
-          widget is Image &&
-          widget.image is AssetImage &&
-          (widget.image as AssetImage).assetName == artworkPath,
+    final artworkFinder = find.byKey(
+      const ValueKey('noon-home-image-free-hero'),
     );
 
     expect(artworkFinder, findsOneWidget);
@@ -62,7 +56,7 @@ void main() {
     tester.view.resetDevicePixelRatio();
   });
 
-  testWidgets('Four cards float centered between artwork and bottom navigation on tall screens',
+  testWidgets('Four cards float centered between the image-free hero and bottom navigation on tall screens',
       (tester) async {
     tester.view.physicalSize = const Size(430, 932);
     tester.view.devicePixelRatio = 1;
@@ -70,11 +64,9 @@ void main() {
     await tester.pumpWidget(const modern.MaterialApp(home: NoonHomePage()));
     await tester.pumpAndSettle();
 
-    final artwork = tester.getRect(find.byWidgetPredicate(
-      (widget) => widget is Image &&
-          widget.image is AssetImage &&
-          (widget.image as AssetImage).assetName == artworkPath,
-    ));
+    final artwork = tester.getRect(
+      find.byKey(const ValueKey('noon-home-image-free-hero')),
+    );
     final firstCard = tester.getRect(
       find.byKey(const ValueKey('noon-home-blank-card-1')),
     );
