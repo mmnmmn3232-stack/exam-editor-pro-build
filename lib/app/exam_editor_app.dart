@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart' as flutter;
 import 'package:material_ui/material_ui.dart';
 
 import 'app_theme.dart';
@@ -11,7 +12,7 @@ class ExamEditorApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return ValueListenableBuilder<ThemeMode>(
       valueListenable: AppTheme.mode,
-      builder: (context, themeMode, __) => MaterialApp(
+      builder: (context, themeMode, __) => flutter.MaterialApp(
         title: 'نُون',
         debugShowCheckedModeBanner: false,
         locale: const Locale('ar'),
