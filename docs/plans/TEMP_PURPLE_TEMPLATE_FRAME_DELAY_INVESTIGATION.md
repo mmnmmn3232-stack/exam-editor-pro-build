@@ -261,6 +261,53 @@ Exit gate:
 
 ### Round 2 — Asset and visibility ownership map
 
+### Round 3 — Source-level route and lifecycle trace (12 December 2026)
+
+**Files inspected on the investigation branch `feature/settings-oneui8-batch-2`:**
+- `lib/features/exams/exam_home_page.dart`
+- `lib/features/editor/exam_editor_page.dart`
+- `lib/features/editor/exam_management_pages.dart`
+- `lib/widgets/exam_paper_template.dart`
+- `lib/app/exam_editor_app.dart`
+- `lib/main.dart`
+
+**Confirmed route structure:**
+
+1. **P1 — Home/list to editor:** `ExamHomePage._open(ExamDocument doc)` (around lines 501–505) pushes a new `MaterialPageRoute` whose builder creates `ExamEditorPage(document: doc)`. This is a fresh editor route entry.
+2. **P2 — Paper Formatting return:** `_editSheetSettings()` in `ExamEditorPage` pushes `ExamSheetSettingsPage` with `Navigator.push` (around lines 1724–1729). The editor route remains below the child route under normal Navigator stack behavior; popping the child reveals the existing editor route rather than constructing another editor from `ExamHomePage._open`.
+3. **P3 — Question Editing return:** `_manageQuestions()` pushes `ExamQuestionsPage` (around lines 1088–1093). This follows the same parent/child route pattern as P2. Question edit subflows also use pushed routes for individual question editors.
+4. **P8 — Exit editor and reopen same exam:** The editor's app-bar back action calls `Navigator.of(context).maybePop()` (around lines 1296–1300). The list's `_open(doc)` then pushes a new `MaterialPageRoute` and constructs a new `ExamEditorPage` (around lines 501–505). Therefore P8 is a distinct route lifecycle: the prior editor route is popped, and the subsequent list selection creates a new editor route/State. The editor's `dispose()` releases its controllers, focus nodes, and zoom controller (around lines 120–127). This is source-level route behavior; the exact timing of disposal relative to transition animation is governed by Navigator lifecycle and has not been instrumented on-device.
+
+**Editor State initialization and teardown:**
+
+- `_ExamEditorPageState.initState()` initializes document-backed controllers and in-memory page/settings fields (around lines 79–105).
+- `dispose()` releases the editor-owned controllers and transformation controller (around lines 120–127).
+- No `WidgetsBindingObserver`, `AppLifecycleListener`, `didChangeAppLifecycleState`, `RouteObserver`, or `RouteAware` registration appears in the inspected editor, app-root, or entry-point files.
+- `main()` awaits theme and database initialization before `runApp`; it contains no resume/re-entry hook (lines 6–11).
+- `ExamEditorApp` builds a `MaterialApp` rooted at `HomeNavigationShell`; no lifecycle observer or route observer is installed there (lines 7–30).
+
+**Image and zoom visibility interaction:**
+
+- The template asset remains an ordinary `Image.asset` in `ExamPaperTemplate` (lines 42–49 of `exam_paper_template.dart`); no new route-specific image visibility gate was found.
+- The editor has a separate zoom-mode gate: when zoom viewport centering is needed, `_zoomReady` is set false, then the paper subtree is hidden using `Opacity(opacity: _zoomReady ? 1 : 0)` until two post-frame callbacks complete (approximately lines 1389–1433 of `exam_editor_page.dart`).
+- This gate is scoped to zoom mode. The source does not establish that P1–P8 are occurring in zoom mode, so it cannot yet explain the complete reported symptom set.
+
+**Android app-switching paths P4–P7 — current evidence limit:**
+
+- The inspected app root and editor do not install an app lifecycle observer or resume callback.
+- Source inspection alone cannot establish whether Android retained the Activity/process, whether Flutter's engine/context was recreated, whether the decoded asset remained in the image cache, or whether a GPU resource was re-uploaded after resume.
+- P4/P5/P6/P7 therefore remain runtime-unresolved. No claim of process death, cache eviction, or engine recreation is made.
+
+**Round 3 interim conclusion:**
+
+- P2/P3 are ordinary child-route returns and should reveal the existing editor State; they do not inherently create a fresh `ExamEditorPage`.
+- P8 is a true editor route exit followed by a new route construction, so a new editor State is expected on re-entry.
+- The inspected app/editor entry points contain no explicit app-resume handler.
+- The zoom opacity gate is a concrete conditional visibility mechanism, but is not linked to all paths by current evidence.
+- This round is **partially complete at source level, not closed**: Android/Flutter runtime transitions and image/cache behavior still require a focused on-device trace. Do not promote the current findings to a root cause.
+
+**Next required evidence:** Capture lifecycle/state events for P2/P3 and P8, then app lifecycle transitions for P4–P7, while recording whether the editor State identity and template image's first frame are retained or recreated. Use temporary diagnostic instrumentation only; do not commit production behavior changes.
+
 **Confirmed from source:**
 
 1. The fixed bitmap is loaded only at the template layer by `ExamPaperTemplate` using `flutter.Image.asset('assets/images/official_exam_template_v2.png', fit: BoxFit.fill)`.
@@ -284,7 +331,7 @@ Exit gate:
 |---|---|---|---|
 | 1 | Complete — video timeline and source ownership confirmed | The re-uploaded 7.39 s recording was inspected frame-by-frame. The paper and foreground text are visible by 4.88 s without the purple artwork; the full template bitmap appears by 6.31 s. The visible gap is approximately 1.43 s. Source confirms Image.asset is the first child in ExamPaperTemplate's Stack and _TemplateTextLayer paints text later as a separate CustomPaint; the asset image is therefore asynchronous relative to foreground text. | Close Round 1. Round 2 must trace image provider/cache/stream and ownership across route return and app resume; this is a strong mechanism candidate, not yet the complete root cause for P1–P7. |
 | 2 | Complete — source ownership map established | The template bitmap is owned by `ExamPaperTemplate` and loaded with `flutter.Image.asset` without an explicit `frameBuilder`, `loadingBuilder`, `cacheWidth`, custom provider, listener, precache, or eviction call in that widget. The editor includes `ExamPaperTemplate` unconditionally for non-imported-PDF pages. The purple frame is not independently conditional. Foreground text is painted by `_TemplateTextLayer` separately. Parent editor route is pushed under settings/question routes using `Navigator.push`, so it normally remains beneath the child route rather than being deliberately replaced. | Close ownership mapping. Round 3 must establish what happens to the image stream/cache and widget state during route return and Android resume; source inspection alone cannot prove cache eviction or engine/GPU behavior. |
-| 3 | Pending | | |
+| 3 | In progress — source-level route trace recorded; runtime lifecycle pending | P2/P3 child-route pushes retain the parent editor route under normal Navigator behavior; P8 exits the editor route and reopens through a new MaterialPageRoute/ExamEditorPage construction. No explicit app lifecycle observer/resume handler appears in inspected app/editor entry points. Zoom mode has an _zoomReady opacity gate, but its relevance to P1–P8 is unproven. | Keep Round 3 open until runtime route/State and Android resume behavior are traced; no root cause or production fix accepted. |
 | 4 | Pending | | |
 | 5 | Pending | | |
 | 6 | Pending | | |
