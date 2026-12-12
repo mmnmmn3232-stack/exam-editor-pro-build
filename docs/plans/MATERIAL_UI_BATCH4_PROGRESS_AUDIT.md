@@ -248,20 +248,114 @@ Therefore:
 
 ---
 
-## 5. Open items for Round 3
+## 5. Round 3 — Test inventory and SafeArea implementation
 
-1. Complete a repository-wide inventory of test files and confirm whether `ExamHomePage` has existing coverage. A negative result from code search alone is insufficient.
-2. Inspect the exact `ModalBottomSheetRoute` implementation and existing geometry test to define a reliable top/bottom inset test without changing behavior.
-3. Determine a safe way to obtain Analyzer evidence for the target files without committing an unapproved production-code change. If this requires a temporary isolated branch or CI run, document the proposed mechanism before using it.
-4. Keep the actual migration and test edits pending until the review findings are complete.
+**Round status:** Completed — the repository test inventory and the top-inset behavior are now established. No application or test files were changed.
 
-**Round 3 entry condition:** Review and test-design only; no production-code migration yet.
+### 5.1 Complete test-directory inventory
+
+The repository root has no `integration_test/` directory. The `test/` directory contains 14 root-level Dart test files and one nested model test:
+
+- `test/app_storage_test.dart`
+- `test/bilingual_exam_test.dart`
+- `test/dark_mode_icon_visibility_diagnostic_test.dart`
+- `test/exam_document_test.dart`
+- `test/exam_grade_grid_test.dart`
+- `test/exam_loading_transition_diagnostic_test.dart`
+- `test/exam_tools_page_test.dart`
+- `test/math_symbol_picker_test.dart`
+- `test/noon_home_page_test.dart`
+- `test/question_layout_test.dart`
+- `test/question_side_panels_test.dart`
+- `test/question_template_picker_test.dart`
+- `test/settings_navigation_test.dart`
+- `test/widget_test.dart`
+- `test/models/exam_document_test.dart`
+
+A content scan of all 15 files found:
+- No direct `ExamHomePage` reference or dedicated page test.
+- No `TextScaler` / `textScaler` test for the exam page dropdowns.
+- The two known Samsung date-picker tests are both in `test/widget_test.dart`.
+
+**Conclusion:** Batch 4 should add focused `ExamHomePage` widget coverage. For the date picker, extend the existing test(s) in `widget_test.dart`; do not create a duplicate test that merely opens the same picker.
+
+### 5.2 Exact date-picker test coverage found
+
+Existing test A:
+`date picker calendar and wheel modes keep actions above system safe area`
+
+Currently verifies:
+- Picker opens.
+- Confirm and cancel actions exist.
+- Confirm action bottom is at or above the asserted safe-area boundary.
+- Tapping the month/year heading switches to wheel mode.
+- No widget exception occurs.
+
+Existing test B:
+`new settings page opens the legacy Samsung date picker through the compatibility bridge`
+
+Currently verifies:
+- The picker opens from the exam sheet settings page.
+- Confirm and cancel actions are visible.
+- No widget exception occurs.
+
+Still missing:
+- Cancel returns `null`.
+- Confirm returns the selected `DateTime`.
+- Initial dates outside the permitted interval are clamped.
+- Calendar day selection cannot exceed `firstDate` / `lastDate`.
+- Month navigation and wheel day/month/year selection respect boundaries.
+- Top inset behavior under a constrained/short viewport.
+- Explicit Light/Dark and RTL coverage for the picker.
+
+### 5.3 SafeArea behavior confirmed from the exact package source
+
+The exact `material_ui 1.13.0` source documents and implements the following behavior:
+
+- When `useSafeArea == false`, the modal route applies `MediaQuery.removePadding(removeTop: true)`.
+- The source explicitly states that a `SafeArea` inside the bottom sheet then has no effect at the top edge.
+- The implementation branch is:
+  - `useSafeArea == true`: wraps the sheet in `SafeArea(bottom: false)`.
+  - `useSafeArea == false`: wraps the sheet in `MediaQuery.removePadding(... removeTop: true ...)`.
+
+Exact source:
+https://github.com/flutter/packages/blob/7e93a19d318d6ecd3a7dfdfcf2f1c4b31af0350b/packages/material_ui/lib/src/bottom_sheet.dart
+
+Applied to the current picker:
+- `useSafeArea: false` means its inner `SafeArea(top: true)` is ineffective.
+- The bottom inset is not removed by that top-only `removePadding`, so the inner `SafeArea(bottom: true)` can still protect the footer.
+- The existing 400×800 test does not prove top-edge protection: the sheet's capped height leaves substantial space above it.
+- A constrained-height test is needed to determine whether the sheet can approach or overlap the top system inset under small available-height conditions.
+
+**Disposition:** Confirmed implementation mismatch between the apparent intent (`top: true`) and actual behavior. It is not yet decided whether the intended product behavior is to avoid the top inset or deliberately allow edge-to-edge presentation. Do not change `useSafeArea` as part of the import migration. Record a focused test and present the behavior choice separately before any corrective edit.
+
+### 5.4 Round 3 conclusions
+
+- Test inventory is complete for the repository's `test/` tree; no integration-test tree exists at the repository root.
+- No dedicated `ExamHomePage` test currently exists in the inspected test tree.
+- Existing date-picker tests should be extended, not duplicated.
+- Top SafeArea ineffectiveness is confirmed by the package implementation and documentation, not merely inferred from widget layout.
+- Bottom SafeArea behavior remains active and should be protected by the existing footer test.
+- No production code, tests, dependency files, or architecture documents other than this progress audit were changed in this round.
 
 ---
 
-## 6. Change log
+## 6. Open items for Round 4
+
+1. Define the smallest reliable widget-test design for the short-viewport top inset and existing bottom inset.
+2. Decide the product expectation to present for SafeArea: top-safe placement versus current edge-to-edge route behavior. Keep the choice separate from import migration.
+3. Design the `ExamHomePage` widget tests around the actual create/edit/navigation flows, including enlarged and nonlinear `TextScaler`.
+4. Determine how to obtain unsuppressed Analyzer diagnostics without committing an unapproved production-code change. The known deprecated import cause is established, but any additional suppressed diagnostics are not yet ruled out.
+5. After these items are documented, present the final migration/test implementation sequence for execution.
+
+**Round 4 entry condition:** Test design and evidence collection only; no production-code migration yet.
+
+---
+
+## 7. Change log
 
 | Round | Date | Work | Outcome |
 |---|---|---|---|
 | 1 | 12 Dec 2026 | Branch baseline, dependency resolution, source inventory, existing date tests, SafeArea risk | Completed; no code changes |
 | 2 | 12 Dec 2026 | Exact material_ui 1.13.0 source, constructor/export matrix, deprecated import verification | Completed; no code changes |
+| 3 | 12 Dec 2026 | Full test-directory inventory, ExamHomePage coverage check, SafeArea route implementation | Completed; no code changes |
