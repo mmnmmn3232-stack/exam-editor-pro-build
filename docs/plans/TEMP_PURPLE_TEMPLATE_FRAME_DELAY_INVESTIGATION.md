@@ -5,7 +5,7 @@
 **Repository:** `mmnmmn3232-stack/exam-editor-pro-build`  
 **Branch:** `feature/settings-oneui8-batch-2`  
 **Document status:** Open — temporary investigation; update after every round  
-**Investigation status:** Planned — no diagnosis or fix has been accepted  
+**Investigation status:** Active — Rounds 1–2 complete; Round 3 source trace recorded, device-runtime trace pending; no root cause or fix accepted  
 **Date opened:** 12 December 2026
 
 ---
@@ -331,7 +331,7 @@ Exit gate:
 |---|---|---|---|
 | 1 | Complete — video timeline and source ownership confirmed | The re-uploaded 7.39 s recording was inspected frame-by-frame. The paper and foreground text are visible by 4.88 s without the purple artwork; the full template bitmap appears by 6.31 s. The visible gap is approximately 1.43 s. Source confirms Image.asset is the first child in ExamPaperTemplate's Stack and _TemplateTextLayer paints text later as a separate CustomPaint; the asset image is therefore asynchronous relative to foreground text. | Close Round 1. Round 2 must trace image provider/cache/stream and ownership across route return and app resume; this is a strong mechanism candidate, not yet the complete root cause for P1–P7. |
 | 2 | Complete — source ownership map established | The template bitmap is owned by `ExamPaperTemplate` and loaded with `flutter.Image.asset` without an explicit `frameBuilder`, `loadingBuilder`, `cacheWidth`, custom provider, listener, precache, or eviction call in that widget. The editor includes `ExamPaperTemplate` unconditionally for non-imported-PDF pages. The purple frame is not independently conditional. Foreground text is painted by `_TemplateTextLayer` separately. Parent editor route is pushed under settings/question routes using `Navigator.push`, so it normally remains beneath the child route rather than being deliberately replaced. | Close ownership mapping. Round 3 must establish what happens to the image stream/cache and widget state during route return and Android resume; source inspection alone cannot prove cache eviction or engine/GPU behavior. |
-| 3 | In progress — source-level route trace recorded; runtime lifecycle pending | P2/P3 child-route pushes retain the parent editor route under normal Navigator behavior; P8 exits the editor route and reopens through a new MaterialPageRoute/ExamEditorPage construction. No explicit app lifecycle observer/resume handler appears in inspected app/editor entry points. Zoom mode has an _zoomReady opacity gate, but its relevance to P1–P8 is unproven. | Keep Round 3 open until runtime route/State and Android resume behavior are traced; no root cause or production fix accepted. |
+| 3 | In progress — source-level route trace recorded; device-runtime lifecycle pending | P2/P3 child-route pushes retain the parent editor route under normal Navigator behavior; P8 exits the editor route and reopens through a new MaterialPageRoute/ExamEditorPage construction. No explicit app lifecycle observer/resume handler appears in inspected app/editor entry points. Zoom mode has an _zoomReady opacity gate, but its relevance to P1–P8 is unproven. | Keep Round 3 open until runtime route/State and Android resume behavior are traced; no root cause or production fix accepted. |
 | 4 | Pending | | |
 | 5 | Pending | | |
 | 6 | Pending | | |
@@ -340,13 +340,13 @@ Exit gate:
 
 ## 5. Current decision record
 
-- Confirmed symptom: purple frame appears after a short delay when the editor interface opens.
+- Confirmed symptom: the static template bitmap (including its purple frame) appears after a short delay on the reported paths.
 - Confirmed constraint: template is a static image.
 - Explicit exclusion: system font scaling is not the cause and is not part of this investigation.
 - Root cause: **not established**.
 - Batch 4 attribution: **not established**.
 - Production changes authorized: **none**.
-- Investigation remains open at Round 1.
+- Rounds 1 and 2 are complete. Round 3 is open pending device-runtime evidence.
 
 
 ---
@@ -421,7 +421,7 @@ The eight-round structure remains, but the round objectives and exit gates are b
 
 - **Round 1 — Reproduction matrix and event timeline:** Record each path P1–P7, distinguish route return from app resume, and identify whether image and frame appear together. Capture repeat counts and whether the delay recurs on every transition.
 - **Round 2 — Ownership map:** Trace the static image asset, image widget/provider, purple-frame implementation, state owner, and visibility predicate.
-- **Round 3 — Lifecycle and transition trace:** Trace route push/pop and Android/Flutter lifecycle callbacks for all applicable paths. Identify state retention, disposal/recreation, resume handlers, and any asynchronous work that can affect the frame.
+- **Round 3 — Lifecycle and transition trace:** Source-level route push/pop and State ownership have been inspected. Device-runtime tracing of State identity, Flutter lifecycle transitions, and image first-frame/cache behavior remains required for P2–P8.
 - **Round 4 — Historical attribution:** Compare the exact relevant code/assets and their history between official baseline #1834 and candidate #1850. Include navigation/lifecycle code and indirect dependency effects; do not restrict the diff review to the two Batch 4 files.
 - **Round 5 — Controlled reproduction:** Execute a structured matrix for P1–P7 on comparable builds and device conditions. Separate warm app switching, route return, cold launch, and process recreation. Do not claim process death unless verified.
 - **Round 6 — Root-cause proof:** Correlate the observed frame visibility with route/lifecycle/state/image/render events. Use focused temporary diagnostics if necessary. Establish one complete causal chain that explains all reproduced paths, or explicitly identify multiple causes if the evidence requires them.
@@ -466,3 +466,45 @@ The investigation must demonstrate:
 6. Regression evidence that all previously affected paths now behave correctly.
 
 **Current expanded scope status:** P1–P7 recorded from user report. Technical reproduction and root cause remain pending. No implementation is authorized by this clarification.
+
+
+---
+
+## 7. Round 3 continuation — source audit and evidence boundary (12 December 2026)
+
+### Additional source checks
+
+The current branch was re-read after the initial Round 3 entry. The following points are confirmed:
+
+1. `ExamEditorPage` is a `StatefulWidget`; its `initState` initializes document-backed editor state, and its `dispose` releases the text controllers, focus nodes, and transformation controller.
+2. The editor State does not implement or register a Flutter app-lifecycle observer in the inspected source. This is a negative source finding only; it does not describe Android framework behavior.
+3. The app entry point initializes theme/database state before `runApp`; no app-resume callback is installed there.
+4. `ExamEditorApp` builds a `MaterialApp` and compatibility bridge; no app-level `WidgetsBindingObserver` or `AppLifecycleListener` was found in that inspected root.
+5. The home-list opening path constructs `ExamEditorPage(document: doc)` inside a new `MaterialPageRoute`. This is consistent with a fresh State for P8 after the prior editor route has been popped.
+6. P2/P3 are child-route pushes from the existing editor. Under the ordinary Navigator stack, popping those child routes reveals the retained editor route; source inspection does not establish whether some separate runtime event rebuilds or replaces it.
+7. The zoom-mode `_zoomReady` gate can make the entire paper canvas transparent while viewport centering is pending. No evidence yet shows that the reported reproductions were in zoom mode, so it remains a conditional candidate rather than an explanation for the full symptom set.
+
+### What this source audit does not prove
+
+- It does not show whether `State` identity is retained at runtime for P2/P3 or recreated in any exceptional route/process restoration case.
+- It does not show whether Android sends `paused`/ `resumed` (or other lifecycle states) in the reported sequences, nor whether Activity/process/Flutter engine recreation occurs.
+- It does not show whether the decoded asset remains in Flutter's `ImageCache`, whether the image stream emits a new first frame after resume, or whether GPU/compositor resources are recreated.
+- It does not establish that the zoom opacity gate is active during the reported symptom.
+- It does not identify the root cause.
+
+### Runtime trace required to close Round 3
+
+A focused diagnostic run must record, with a stable editor-instance identifier:
+
+- Editor State creation and disposal.
+- Route push/pop and the active screen for P2, P3, and P8.
+- Flutter `AppLifecycleState` transitions while the app is backgrounded and resumed for P4–P7.
+- Whether zoom mode is active and the values/transitions of `_zoomReady` when the paper canvas is hidden/revealed.
+- Template image stream resolution/first-frame events, correlated with a monotonic elapsed-time clock.
+- Whether the same editor State and image widget remain mounted across each transition.
+
+The diagnostic must be temporary and isolated from production behavior. It must not clear the image cache, force precaching, add artificial delays, or otherwise change the behavior being measured. Do not claim process death unless separately verified by Android process evidence.
+
+### Authoritative Round 3 status
+
+**Source-level route and State ownership trace: recorded. Device-runtime trace: not yet performed. Round 3 remains open.** No production code has been changed, no diagnostic instrumentation has been committed, and no root cause has been accepted.
