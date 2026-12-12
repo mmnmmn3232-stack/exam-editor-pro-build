@@ -5,7 +5,7 @@
 **Branch:** `feature/settings-oneui8-batch-2`  
 **Repository:** `mmnmmn3232-stack/exam-editor-pro-build`  
 **Document status:** Open — update after every review round  
-**Execution status:** SafeArea correction implemented and CI-verified; awaiting user-device verification before Material import migration  
+**Execution status:** SafeArea correction passed CI and user-device verification; Material import migration started  
 **Start date:** 12 December 2026
 
 ---
@@ -647,8 +647,9 @@ This confirms the corrected test fixture passed the test suite and the applicati
 - The production SafeArea change remains limited to `useSafeArea: true`; the inner SafeArea and sheet-height formula remain unchanged.
 - The test fixture now sets both `tester.view.viewPadding` and `tester.view.padding` consistently and resets both after the test.
 - No dependency, lockfile, or unrelated production-file changes were made for this correction.
-- **Do not begin Material import migration yet.** The user must install and verify this APK on-device, particularly the date picker at the top and bottom system insets and on a compact viewport if available.
-- After the user confirms device verification, proceed to the separately planned import migration of the two Batch 4 files.
+- **Device verification accepted by the user:** light and dark appearance, top and side clearance, footer/system-navigation clearance, calendar/wheel switching, and date selection/confirmation all passed.
+- The user also confirmed that swipe-down dismissal, system Back, and the explicit Cancel action all close the modal. These are expected independent dismissal paths for a modal bottom sheet; no behavior change is required.
+- SafeArea device verification is complete. The next step is the separately planned Material import migration of the two Batch 4 files.
 
 ---
 
@@ -664,4 +665,39 @@ This confirms the corrected test fixture passed the test suite and the applicati
 
 | 7 | 12 Dec 2026 | Correct compact-viewport sheet finder | CI verification pending at round close |
 | 8 | 12 Dec 2026 | Set both simulated padding and viewPadding in the compact-viewport fixture | CI verification pending at round close |
-| 9 | 12 Dec 2026 | Verify corrected SafeArea test fixture in CI #1846; Analyze, tests, APK build and upload | CI successful; awaiting device verification |
+| 10 | 12 Dec 2026 | Record user-device acceptance; migrate the two approved Material imports | Import migration applied; CI verification pending |
+| 9 | 12 Dec 2026 | Verify corrected SafeArea test fixture in CI #1846; Analyze, tests, APK build and upload | CI successful; subsequently accepted on device |
+
+
+## 13. Round 10 — User-device acceptance and Material import migration
+
+**Round status:** Device verification accepted; import migration applied to the two approved production files. Analyzer/test/ APK CI verification is now required.
+
+### 13.1 User-device verification of Run #1846
+
+The user confirmed successful hands-on verification of the APK from CI Run #1846:
+
+- Light and dark modes were visually inspected; no clipping or unsafe overlap was reported.
+- Top system inset and side clearances were visually correct.
+- Confirmation and cancel actions remained fully visible above the bottom system area.
+- Calendar and wheel modes opened and operated.
+- Selecting a date and confirming returned the expected date.
+- The user confirmed that swipe-down dismissal, Android system Back, and the explicit Cancel button all close the modal. These are expected dismissal mechanisms for a modal bottom sheet; no change to their behavior is needed.
+
+**Device gate: passed.** This acceptance applies to the SafeArea correction in Run #1846, not to the subsequent Material import migration.
+
+### 13.2 Material import migration
+
+After device acceptance, the import-only migration was applied to the two approved files:
+
+- `lib/features/exams/exam_home_page.dart`: replace the deprecated Flutter Material import with `package:material_ui/material_ui.dart`; retain `package:flutter/services.dart` and all other imports.
+- `lib/widgets/samsung_style_date_picker.dart`: replace the deprecated Flutter Material import with `package:material_ui/material_ui.dart`; remove the stale comment and file-level `deprecated_member_use` suppression that existed solely for the old import.
+- No widget behavior, layout, theme, date logic, dependency, SDK constraint, or lockfile change is intended.
+
+### 13.3 Verification gate
+
+- Run Analyzer and the complete test suite, then build the APK through CI.
+- Inspect the resulting diff to confirm only the two approved import changes plus this audit document are present in this migration step.
+- If Analyzer reports any remaining deprecated API use, assess the exact diagnostic before changing code; do not restore broad suppressions without evidence.
+- Batch 4 remains open. Do not treat CI success alone as final closure; any new APK behavior requiring device verification must be tested, and the user must explicitly approve Batch 4 closure.
+
