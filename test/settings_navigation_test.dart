@@ -1,5 +1,6 @@
 // ignore: deprecated_member_use
 import 'package:material_ui/material_ui.dart' as modern;
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:professional_exam_editor/app/app_theme.dart';
 import 'package:professional_exam_editor/app/exam_editor_app.dart';
