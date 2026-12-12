@@ -500,6 +500,7 @@ class ExamHomePageState extends State<ExamHomePage> {
 
   Future<void> _open(ExamDocument doc) async {
     await Navigator.of(context).push(MaterialPageRoute(
+      settings: const RouteSettings(name: 'ExamEditorPage'),
       builder: (_) => ExamEditorPage(document: doc),
     ));
     await _reload();
