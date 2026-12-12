@@ -705,3 +705,38 @@ Workflow run:
 - The bridge is intentionally retained in this test because the test must reproduce the production widget tree exactly. The warning is therefore locally suppressed on that one expression only; no production file or analyzer-wide policy is changed.
 - Corrective test-only commit: pending CI.
 - Runtime measurements: not yet obtained. Round 4 remains OPEN.
+
+
+### 18.2 Diagnostic CI run #1815 — successful execution and measured colors
+
+Workflow:
+- Run #1815: https://github.com/mmnmmn3232-stack/exam-editor-pro-build/actions/runs/48927698079
+- Tested commit: `6633ea5c9bb5dca70b23f2347a95f4ad658f6a04`
+- Job `verify`: SUCCESS.
+- `flutter analyze`: SUCCESS.
+- `flutter test`: SUCCESS; both diagnostic widget tests passed.
+- `flutter build apk --release`: SUCCESS.
+- Release APK artifact upload: SUCCESS.
+
+Runtime widget-tree measurements (three controls in each theme mode):
+| Measurement | Light mode | Dark mode |
+|---|---|---|
+| `Theme.brightnessOf` | `Brightness.light` | `Brightness.dark` |
+| `useMaterial3` | true | true |
+| `ColorScheme.onSurfaceVariant` | RGB approximately (67, 71, 78), alpha 1.0 | RGB approximately (195, 198, 207), alpha 1.0 |
+| Nearest inherited `IconTheme.color` | black, alpha 0.8667 | white, alpha 1.0 |
+| Final child `IconTheme.color` | black, alpha 0.8667 | white, alpha 1.0 |
+| Final child `IconTheme.opacity` | 1.0 | 1.0 |
+| `IconButtonTheme.style.foregroundColor` | null | null |
+
+All three controls returned identical color results within each mode. The test navigated through the real editor flow and found all three icon glyphs. This confirms the effective widget-tree result: in dark mode, the glyphs inherit fully opaque white while their containing controls remain white; in light mode, they inherit near-black and remain visible.
+
+The diagnostic's earlier identity flags compared the inherited color against canonical const white/dark Color instances, not directly against the package's private default-color constants. Those flags were false in both modes and therefore do **not**, by themselves, establish the exact package-constant identity result. The package source's identity-based branch plus the measured inherited/final white color strongly supports the bridge/IconTheme interaction, but the exact identity comparison is being added to the temporary diagnostic below before declaring the root cause.
+
+Corrective test-only commit:
+- `c0d6094c2cf4d8fe2408003f38615bb56202fb7b` — local deprecation suppression for the production compatibility bridge in the test.
+- No production source, dependency, UI, or runtime behavior changed.
+
+Next:
+- Re-run the diagnostic with direct comparisons against `material_ui`'s package default color constants.
+- Keep Round 4 OPEN until that comparison is recorded. Do not apply a production fix yet.
