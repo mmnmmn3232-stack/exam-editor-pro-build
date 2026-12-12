@@ -177,7 +177,10 @@ return FutureBuilder<Color>(
                     child: Stack(
                       fit: StackFit.expand,
                       children: [
-                        ColoredBox(color: resolvedPageBackground),
+                        ColoredBox(
+                          key: const ValueKey('noon-home-image-free-hero'),
+                          color: resolvedPageBackground,
+                        ),
                         // Blend the final image edge into the page surface so
                         // no hard horizontal boundary remains in either theme.
                         Positioned(
@@ -295,7 +298,10 @@ return FutureBuilder<Color>(
                     child: Stack(
                       fit: StackFit.expand,
                       children: [
-                        ColoredBox(color: resolvedPageBackground),
+                        ColoredBox(
+                          key: const ValueKey('noon-home-image-free-hero'),
+                          color: resolvedPageBackground,
+                        ),
                         // Blend the final image edge into the page surface so
                         // no hard horizontal boundary remains in either theme.
                         Positioned(
