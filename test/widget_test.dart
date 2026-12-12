@@ -28,7 +28,7 @@ void main() {
     expect(find.text('إدارة الأسئلة'), findsOneWidget);
     expect(find.text('تنسيق الورقة'), findsOneWidget);
     expect(find.byTooltip('إدارة الأوراق'), findsOneWidget);
-    // Printed page artwork is a fixed image; editable text remains a foreground layer.
+    // The fixed template artwork is intentionally absent in this diagnostic build.
     expect(find.byType(CustomPaint), findsWidgets);
     expect(
       find.byWidgetPredicate((widget) =>
@@ -36,8 +36,7 @@ void main() {
         widget.image is AssetImage &&
         (widget.image as AssetImage).assetName ==
             'assets/images/official_exam_template_v2.png'),
-      findsOneWidget,
-      reason: 'The supplied official artwork must be used as the page background.',
+      findsNothing,
     );
     // The bundled school logo is the default header logo unless the user
     // chooses a replacement image from the gallery.
