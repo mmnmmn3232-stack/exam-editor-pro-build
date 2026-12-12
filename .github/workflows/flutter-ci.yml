@@ -9,7 +9,7 @@ concurrency:
 
 on:
   push:
-    branches: [main, fix/question-editor-layout-and-home-actions, fix/question-reflow-grade-grid-drag-drop, fix/zoom-fit-bounds-centering, design/noon-home-screen, feature/noon-phosphor-icons, recovery/base-1594-selective-1622-fixes, fix/original-bottom-nav-settings-stage-2, feature/settings-structure-batch-1, feature/settings-oneui8-batch-2]
+    branches: [main, fix/question-editor-layout-and-home-actions, fix/question-reflow-grade-grid-drag-drop, fix/zoom-fit-bounds-centering, design/noon-home-screen, feature/noon-phosphor-icons, recovery/base-1594-selective-1622-fixes, fix/original-bottom-nav-settings-stage-2, feature/settings-structure-batch-1, feature/settings-oneui8-batch-2, diagnostic/purple-template-lifecycle-trace]
   pull_request:
     branches: [main, fix/question-reflow-grade-grid-drag-drop]
   workflow_dispatch:
@@ -74,12 +74,12 @@ jobs:
         run: flutter analyze
       - name: Test
         run: flutter test
-      - name: Build APK
-        run: flutter build apk --release
-      - name: Upload release APK
+      - name: Build diagnostic APK
+        run: flutter build apk --release --dart-define=PURPLE_TEMPLATE_TRACE=true
+      - name: Upload diagnostic APK
         uses: actions/upload-artifact@v4
         with:
-          name: noon-release-apk
+          name: purple-template-diagnostic-apk
           path: build/app/outputs/flutter-apk/app-release.apk
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 3
