@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:uuid/uuid.dart';
 import '../../data/exam_database.dart';
+import '../../diagnostics/database_diagnostics.dart';
+import '../../diagnostics/purple_template_diagnostics.dart';
 import '../../data/legacy_import_service.dart';
 import '../../models/exam_document.dart';
 import '../editor/exam_editor_page.dart';
@@ -21,6 +23,8 @@ class ExamHomePageState extends State<ExamHomePage> {
   List<ExamDocument> _documents = [];
   bool _loading = true;
   bool _creationInProgress = false;
+  final Stopwatch _contentClock = Stopwatch();
+  bool _contentTimingRecorded = false;
 
   List<ExamDocument> get _visibleDocuments => widget.documentTypeFilter == null
       ? _documents
@@ -29,6 +33,7 @@ class ExamHomePageState extends State<ExamHomePage> {
   @override
   void initState() {
     super.initState();
+    _contentClock.start();
     if (!widget.flowOnly) {
       final cached = ExamDatabase.instance.cachedDocuments;
       if (cached != null) {
@@ -509,6 +514,13 @@ class ExamHomePageState extends State<ExamHomePage> {
   @override
   Widget build(BuildContext context) {
     if (widget.flowOnly) return const SizedBox.shrink();
+    if (!_loading && !_contentTimingRecorded) {
+      _contentTimingRecorded = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        DatabaseDiagnostics.recordContentVisible(_contentClock.elapsed);
+      });
+    }
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
@@ -568,50 +580,63 @@ class ExamHomePageState extends State<ExamHomePage> {
         backgroundColor: widget.autoStartCreate
             ? const Color(0xFFFFF7EC)
             : null,
-        body: widget.autoStartCreate
-            ? const SizedBox.expand()
-            : _loading
-                ? const Center(child: CircularProgressIndicator())
-                : Column(
-                    children: [
-                      Expanded(
-                        child: _visibleDocuments.isEmpty
-                            ? Center(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(Icons.description_outlined,
-                            size: 64, color: Colors.blueGrey),
-                        const SizedBox(height: 12),
-                        Text(widget.documentTypeFilter == 'test' ? 'لا توجد اختبارات بعد' : 'لا توجد امتحانات بعد'),
-                        const SizedBox(height: 6),
-                        Text(
-                          widget.documentTypeFilter == 'test' ? 'ستظهر اختباراتك هنا' : 'ستظهر امتحاناتك هنا',
-                          style: Theme.of(context).textTheme.bodySmall,
-                        ),
-                      ],
-                    ),
-                  )
-                : ListView.separated(
-                    padding: const EdgeInsets.all(16),
-                    itemCount: _visibleDocuments.length,
-                    separatorBuilder: (_, __) => const SizedBox(height: 10),
-                    itemBuilder: (context, index) {
-                      final doc = _visibleDocuments[index];
-                      return Card(
-                        child: ListTile(
-                          leading: const CircleAvatar(
-                              child: Icon(Icons.article_outlined)),
-                          title: Text(doc.title),
-                          trailing: IconButton(tooltip: 'تعديل البيانات', icon: const Icon(Icons.edit_outlined), onPressed: () => _editMetadata(doc)),
-                          onTap: () => _open(doc),
-                        ),
-                      );
-                    },
+        body: Stack(
+          fit: StackFit.expand,
+          children: [
+            if (widget.autoStartCreate)
+              const SizedBox.expand()
+            else if (_loading)
+              const Center(child: CircularProgressIndicator())
+            else
+              Column(
+                children: [
+                  Expanded(
+                    child: _visibleDocuments.isEmpty
+                        ? Center(
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const Icon(Icons.description_outlined,
+                                    size: 64, color: Colors.blueGrey),
+                                const SizedBox(height: 12),
+                                Text(widget.documentTypeFilter == 'test' ? 'لا توجد اختبارات بعد' : 'لا توجد امتحانات بعد'),
+                                const SizedBox(height: 6),
+                                Text(
+                                  widget.documentTypeFilter == 'test' ? 'ستظهر اختباراتك هنا' : 'ستظهر امتحاناتك هنا',
+                                  style: Theme.of(context).textTheme.bodySmall,
+                                ),
+                              ],
+                            ),
+                          )
+                        : ListView.separated(
+                            padding: const EdgeInsets.all(16),
+                            itemCount: _visibleDocuments.length,
+                            separatorBuilder: (_, __) => const SizedBox(height: 10),
+                            itemBuilder: (context, index) {
+                              final doc = _visibleDocuments[index];
+                              return Card(
+                                child: ListTile(
+                                  leading: const CircleAvatar(
+                                      child: Icon(Icons.article_outlined)),
+                                  title: Text(doc.title),
+                                  trailing: IconButton(tooltip: 'تعديل البيانات', icon: const Icon(Icons.edit_outlined), onPressed: () => _editMetadata(doc)),
+                                  onTap: () => _open(doc),
+                                ),
+                              );
+                            },
+                          ),
                   ),
-                      ),
-                    ],
-                  ),
+                ],
+              ),
+            if (PurpleTemplateDiagnostics.enabled && !widget.autoStartCreate)
+              const Positioned(
+                top: 8,
+                left: 16,
+                right: 16,
+                child: _DatabaseTimingPanel(),
+              ),
+          ],
+        ),
       ),
     );
   }
@@ -703,6 +728,53 @@ class _DocumentTypeChoice extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+
+class _DatabaseTimingPanel extends StatelessWidget {
+  const _DatabaseTimingPanel();
+
+  @override
+  Widget build(BuildContext context) {
+    return ValueListenableBuilder<int>(
+      valueListenable: DatabaseDiagnostics.revision,
+      builder: (context, revision, child) {
+        final scheme = Theme.of(context).colorScheme;
+        Widget metric(String label, String value) => Padding(
+          padding: const EdgeInsets.symmetric(vertical: 2),
+          child: Text(
+            '$label: $value',
+            textDirection: TextDirection.rtl,
+            textAlign: TextAlign.right,
+            style: TextStyle(color: scheme.onSurface, fontSize: 14),
+          ),
+        );
+        return Card(
+          color: scheme.surfaceContainerHighest.withValues(alpha: 0.96),
+          elevation: 2,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                metric('فتح قاعدة البيانات',
+                    '${DatabaseDiagnostics.databaseOpenMs} ms${DatabaseDiagnostics.databaseWasCached ? ' (مفتوحة مسبقًا)' : ''}'),
+                metric('الاستعلام', '${DatabaseDiagnostics.queryMs} ms'),
+                metric('تحويل البيانات', '${DatabaseDiagnostics.conversionMs} ms'),
+                metric('إجمالي قاعدة البيانات', '${DatabaseDiagnostics.totalMs} ms'),
+                metric('عدد السجلات', '${DatabaseDiagnostics.recordCount}'),
+                metric('حتى ظهور المحتوى', '${DatabaseDiagnostics.contentVisibleMs} ms'),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 }
