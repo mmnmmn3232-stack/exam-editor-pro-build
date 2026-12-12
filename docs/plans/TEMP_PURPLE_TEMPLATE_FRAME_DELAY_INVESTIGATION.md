@@ -237,11 +237,11 @@ Exit gate:
 2. `lib/widgets/exam_paper_template.dart`, `ExamPaperTemplate.build`, renders that asset using `flutter.Image.asset(..., fit: BoxFit.fill)` inside a `Positioned.fill`.
 3. The editor canvas includes `ExamPaperTemplate` through `_buildPaperCanvas` in `lib/features/editor/exam_editor_page.dart`.
 4. The normal editor layout renders `_buildPaperCanvas` directly. The zoom layout additionally wraps the whole canvas in `IgnorePointer` and `Opacity(opacity: _zoomReady ? 1 : 0)`.
-5. In zoom mode, `_zoomReady` is reset while viewport centering is pending and set to true only after two successive post-frame callbacks. This hides the entire paper canvas, including the PNG and its purple frame, during that interval. This is a concrete code path, but its connection to the user's reported delay across P1–P7 is not yet established.
+5. In zoom mode, `_zoomReady` is reset while viewport centering is pending and set to true only after two successive post-frame callbacks. This hides the entire paper canvas, including the PNG and its purple frame, during that interval. This is a concrete code path, but its connection to the user's reported delay across P1–P8 is not yet established.
 
 **Timeline and evidence limits:**
 
-- P1–P7 remain user-reported scenarios recorded in Section 6.1; they are not yet instrumented.
+- P1–P8 remain user-reported scenarios recorded in Section 6.1; they are not yet instrumented.
 - At source level, the purple frame and the rest of the template artwork belong to the same image. They are not independently loaded Flutter elements. If the image has not yet been painted, the bitmap's frame cannot be painted independently from its other pixels.
 - The white paper background in `_buildPaperCanvas` can exist independently of the asset, so a blank/white paper appearing before the purple artwork would be consistent with the image not yet being visible. This is a possible visual interpretation, not a measured observation.
 - The original screen recording referenced in the preceding conversation is not available among the files accessible in this conversation. Therefore no frame timestamps, image-versus-frame appearance order, or exact delay duration are claimed here.
@@ -323,8 +323,11 @@ Treat each path as an independent reproduction scenario. Do not collapse them in
 | P5 | Remain in Paper Formatting, then leave the app | Return to app | Purple frame appears after a short delay |
 | P6 | Remain in Question Editing, then leave the app | Return to app | Purple frame appears after a short delay |
 | P7 | Switch between phone apps and return to Exam Editor Pro repeatedly | App resumes without a fresh launch | The issue can recur on each return; it is not limited to the first launch |
+| P8 | From the editor, navigate back to the exams list | Select the same exam and enter the editor again | User has added this as another path that must be investigated; whether the delay reproduces on every such re-entry is to be confirmed during controlled reproduction |
 
 These are user-reported observations, not yet instrumented measurements. Round 1 must refine the exact sequence and visible ordering without disputing or narrowing the reported paths.
+
+**Important distinction for P8:** This is not the same transition as P2/P3. P2/P3 return from a child route to an editor route that normally remains underneath it. P8 exits the editor back to the exams list and then opens the editor again, which may dispose the previous editor route and create a new `ExamEditorPage` State. The investigation must verify the actual route stack and State lifecycle rather than assume either retention or recreation.
 
 ### 6.2 Expanded investigation domains
 
