@@ -1,5 +1,5 @@
 // ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart' show AssetImage, Image, Size, ValueKey;
 import 'package:material_ui/material_ui.dart' as modern;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:professional_exam_editor/features/home/noon_home_page.dart';
