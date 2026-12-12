@@ -572,7 +572,40 @@ Run CI on this test-only correction. If the corrected sheet-root measurement sti
 
 ---
 
-## 10. Change log
+
+
+## 10. Round 8 — Correct the simulated safe-area metrics
+
+**Round status:** Test environment corrected; CI verification pending.
+
+### 10.1 Run #1844 result
+
+- Analyzer passed.
+- Test failed again at the top-boundary assertion: measured outer sheet top = 40 px, expected >= 48 px.
+- The structural finder did locate the outer date-picker sheet, so the prior finder-only diagnosis was insufficient.
+- APK build was skipped because the test job failed.
+
+### 10.2 Root cause in the test setup
+
+- Flutter's `SafeArea` consumes `MediaQuery.padding`, not `MediaQuery.viewPadding` directly.
+- `MediaQueryData.fromView` obtains these as two distinct values from `FlutterView.padding` and `FlutterView.viewPadding`.
+- The test had overridden only `tester.view.viewPadding`; it left `tester.view.padding` at the test view's existing value. The measured 40 px therefore reflected the effective padding supplied to SafeArea, not the intended 48 px fixture.
+- Flutter API references: `FlutterView.padding`, `FlutterView.viewPadding`, and `MediaQueryData.fromView`.
+
+### 10.3 Test correction
+
+- Set both `tester.view.viewPadding` and `tester.view.padding` to the same 48 px top / 24 px bottom fixture.
+- Reset both properties in `addTearDown` to prevent test-state leakage.
+- Kept the outer-sheet structural finder and the 48/24 px geometry assertions.
+- No production widget, SafeArea configuration, sheet-height formula, dependency, or lockfile was changed.
+
+### 10.4 Next action
+
+Run CI again. If it passes, proceed to the planned device verification; do not start Material import migration until SafeArea verification is complete.
+
+---
+
+## 11. Change log
 
 | Round | Date | Work | Outcome |
 |---|---|---|---|
