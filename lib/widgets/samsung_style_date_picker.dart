@@ -1,8 +1,4 @@
-// The current Flutter SDK deprecates this import; retain it until the replacement
-// package is available in the project's supported SDK range.
-// ignore_for_file: deprecated_member_use
-
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 const _monthsAr = <String>[
   'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
