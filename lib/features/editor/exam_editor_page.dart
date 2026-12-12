@@ -80,6 +80,14 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
   @override
   void initState() {
     super.initState();
+    final editorFirstFrameClock = Stopwatch()..start();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      PurpleTemplateDiagnostics.log(
+        'editor.first_frame',
+        details: 'init_to_first_frame_ms=${editorFirstFrameClock.elapsedMilliseconds}',
+      );
+    });
     PurpleTemplateDiagnostics.log(
       'editor.state.init',
       details: 'state=${identityHashCode(this)} document=${widget.document.id}',
