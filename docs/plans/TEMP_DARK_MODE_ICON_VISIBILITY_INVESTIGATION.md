@@ -669,3 +669,27 @@ No production code, dependency, UI, or architecture changes were made. No build 
 | Date | Round | Update |
 |---|---|---|
 | 2026-12-12 | Round 4 | Traced production ThemeMode and ThemeData selection, editor import and target widgets, confirmed the bridge's nearer legacy IconTheme in the editor subtree, and identified an identity-based foreground-color path that can explain white icons on white controls in dark mode. Round 4 remains open pending runtime value confirmation. |
+
+
+## 18. Temporary runtime diagnostic harness — prepared
+
+User authorization received on 2026-12-12 to prepare and run temporary diagnostic instrumentation, tests, and a diagnostic build if needed, while keeping production behavior unchanged.
+
+Added:
+- `test/dark_mode_icon_visibility_diagnostic_test.dart`
+- Commit: `faf8e1372e0db08d144d8aa6f06b014eb80a9706`
+- The test opens the actual production `ExamEditorPage`, navigates through the real “إدارة الأسئلة” → “إضافة سؤال” flow, and reaches the private question editor through the same production callback/navigation path.
+- It runs the route twice, once with `AppTheme.lightTheme` and once with `AppTheme.darkTheme`, with `MaterialUiCompatibilityBridge` installed in the MaterialApp builder exactly as in production.
+- It records for each of the three reported icons (font-size decrement, font-size increment, question-template picker): modern theme brightness, Material 3 flag, `ColorScheme.onSurfaceVariant`, nearest inherited `IconTheme` color, identity comparisons against canonical white/dark colors, `IconButtonTheme` style, theme foreground, and final child-icon `IconTheme` color/opacity.
+- It asserts that all three controls are present and that each final icon color resolves. It also checks that the widget test finishes without a framework exception.
+
+Scope and safety:
+- No production source, dependencies, UI, or runtime behavior changed.
+- The diagnostic test is intentionally temporary and must be removed after the relevant investigation rounds have recorded their findings.
+- The test's GitHub Actions run has not yet been confirmed. Do not claim successful execution or runtime measurements until the CI job logs show them.
+- A widget test can prove the effective Flutter widget-tree colors and identity behavior, but it does not replace a physical-device visual check if the result depends on device rendering/compositing.
+
+Current status:
+- Round 4 remains OPEN pending the diagnostic test result.
+- Diagnostic harness: added to the project branch; execution/result pending.
+- Next action: inspect the Flutter CI run for commit `faf8e1372e0db08d144d8aa6f06b014eb80a9706`, correct any diagnostic-only compile/test issues, then extract the six mode/control measurements from its logs.
