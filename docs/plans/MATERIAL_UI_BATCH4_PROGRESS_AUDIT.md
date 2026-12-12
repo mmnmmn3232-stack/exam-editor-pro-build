@@ -39,7 +39,7 @@ The approved work sequence is:
 
 ## 2. Round 1 — Baseline and initial compatibility inventory
 
-**Round status:** Completed — baseline facts recorded; constructor-level verification continues in the next round.
+**Round status:** Completed — baseline facts and initial constructor compatibility were recorded; remaining API and analyzer checks continue in the next round.
 
 ### 2.1 Repository files inspected
 
@@ -170,12 +170,98 @@ The package documentation confirms the general migration route. It does **not**,
 4. Complete the test-file inventory for any existing `ExamHomePage` coverage.
 5. Keep the SafeArea investigation separate from the import-only migration.
 
-**Round 2 entry condition:** Continue source/API inspection only. No production or test edits until the compatibility findings and analyzer evidence are recorded and reviewed.
+**Round 2 entry condition:** Continue source/API inspection only. No production or test edits until the remaining test inventory and analyzer evidence are recorded and reviewed.
 
 ---
 
-## 4. Change log
+
+## 4. Round 2 — Constructor/API compatibility and deprecation source
+
+**Round status:** Completed — no blocking constructor mismatch found in the inspected API surface. Analyzer execution and full test inventory remain open.
+
+### 4.1 Exact package source verified
+
+The official `flutter/packages` source at commit `7e93a19d318d6ecd3a7dfdfcf2f1c4b31af0350b` declares package version **1.13.0** in `packages/material_ui/pubspec.yaml`. This is the same version resolved in the project's committed lockfile.
+
+Official source references:
+- Package manifest: https://github.com/flutter/packages/blob/7e93a19d318d6ecd3a7dfdfcf2f1c4b31af0350b/packages/material_ui/pubspec.yaml
+- Public library exports: https://github.com/flutter/packages/blob/7e93a19d318d6ecd3a7dfdfcf2f1c4b31af0350b/packages/material_ui/lib/material_ui.dart
+- Dropdown API: https://github.com/flutter/packages/blob/7e93a19d318d6ecd3a7dfdfcf2f1c4b31af0350b/packages/material_ui/lib/src/dropdown.dart
+- Modal bottom sheet API: https://github.com/flutter/packages/blob/7e93a19d318d6ecd3a7dfdfcf2f1c4b31af0350b/packages/material_ui/lib/src/bottom_sheet.dart
+- Dialog API: https://github.com/flutter/packages/blob/7e93a19d318d6ecd3a7dfdfcf2f1c4b31af0350b/packages/material_ui/lib/src/dialog.dart
+- FilledButton API: https://github.com/flutter/packages/blob/7e93a19d318d6ecd3a7dfdfcf2f1c4b/packages/material_ui/lib/src/filled_button.dart
+- Version changelog: https://github.com/flutter/packages/blob/7e93a19d318d6ecd3a7dfdfcf2f1c4b31af0350b/packages/material_ui/CHANGELOG.md
+
+### 4.2 Compatibility matrix
+
+| Current usage | Verified package API/export | Result |
+|---|---|---|
+| `showDialog<T>` with `context`, `builder`, `barrierDismissible` | Exported from `src/dialog.dart`; these parameters exist | Compatible |
+| `showModalBottomSheet<DateTime>` with `context`, `builder`, `isScrollControlled`, `useSafeArea`, `backgroundColor`, `barrierColor` | Exported from `src/bottom_sheet.dart`; all used parameters exist | Compatible |
+| `DropdownButtonFormField<String>` with `initialValue`, `items`, `isExpanded`, `alignment`, `menuMaxHeight`, `decoration`, `onChanged` | Exported from `src/dropdown.dart`; all used parameters exist | Compatible |
+| `FilledButton` and `FilledButton.tonal` | Both constructors are present in `src/filled_button.dart` | Compatible |
+| `OutlinedButton`, `TextButton`, `IconButton`, `AppBar`, `Scaffold`, `AlertDialog`, `Dialog`, `Material`, `InkWell`, `Theme`, `ColorScheme`, `Colors`, `Icons` | Corresponding libraries are exported by `material_ui.dart` | Compatible at export/API-presence level |
+| `Directionality`, `LayoutBuilder`, `SafeArea`, `Navigator`, `MaterialPageRoute`, `FixedExtentScrollController`, `ListWheelScrollView`, `GridView` and other framework widgets | `material_ui.dart` re-exports `package:flutter/widgets.dart` | Compatible at export/API-presence level |
+| `SystemUiOverlayStyle` | Remains supplied by `package:flutter/services.dart` | Preserve the services import |
+
+This matrix verifies the relevant API names and constructor parameters against the exact package source version. It is a source-level compatibility result, not a substitute for running the project's analyzer and tests after the import migration.
+
+### 4.3 Dropdown-specific result
+
+- The project uses `initialValue`, which is supported by the 1.13.0 constructor.
+- The package source still exposes `value` only as a deprecated compatibility parameter; no migration to it is needed.
+- The 1.13.0 changelog explicitly fixes clipping of selected dropdown text when `isDense` is used with taller fonts or nonlinear text scaling.
+- This reinforces the approved requirement to test the actual page dropdowns under enlarged and nonlinear `TextScaler` settings. It does not justify changing their layout or styling preemptively.
+
+### 4.4 Bottom-sheet API result
+
+- The package's `showModalBottomSheet` signature includes every named argument currently used by the custom picker.
+- Its default remains `useSafeArea: false`; the file explicitly passes that value.
+- API compatibility is therefore not the issue in the SafeArea concern. The remaining question is whether the current top inset behavior meets the intended visual/interaction contract. Keep that as a separate behavior test and decision.
+
+### 4.5 Deprecation suppression — root cause identified
+
+Flutter 3.50.3 source marks the entire `package:flutter/material.dart` library with `@Deprecated`, with the message:
+
+`Use package:material_ui/material_ui.dart instead.`
+
+The exact source is:
+https://github.com/flutter/flutter/blob/3.50.3/packages/flutter/lib/material.dart
+
+The separate `package:flutter/services.dart` library is not marked deprecated in its corresponding Flutter 3.50.3 source:
+https://github.com/flutter/flutter/blob/3.50.3/packages/flutter/lib/services.dart
+
+Therefore:
+- The known reason for the `deprecated_member_use` suppression in both target files is the deprecated Material library import.
+- After replacing that import, the suppression should be removed from the relevant line/file.
+- Final removal remains conditional on Analyzer confirming that no other deprecated members are being suppressed in those files.
+- The date-picker comment claiming the replacement package is not yet available in the supported SDK range is stale: the project already resolves `material_ui 1.13.0`, whose manifest requires Flutter `>=3.47.0`.
+
+### 4.6 Round 2 conclusions
+
+- No blocking constructor/API mismatch was found in the inspected Material APIs used by the two files.
+- The exact deprecation source is the old Flutter Material library import, not the services import.
+- The project's existing `initialValue` usage is already correct.
+- Enlarged/nonlinear text testing remains mandatory because 1.13.0 includes a targeted dropdown clipping fix.
+- SafeArea remains a separate behavior issue; API compatibility alone does not settle it.
+- Analyzer has not yet been run against a migrated copy, and no code was changed in this round.
+
+---
+
+## 5. Open items for Round 3
+
+1. Complete a repository-wide inventory of test files and confirm whether `ExamHomePage` has existing coverage. A negative result from code search alone is insufficient.
+2. Inspect the exact `ModalBottomSheetRoute` implementation and existing geometry test to define a reliable top/bottom inset test without changing behavior.
+3. Determine a safe way to obtain Analyzer evidence for the target files without committing an unapproved production-code change. If this requires a temporary isolated branch or CI run, document the proposed mechanism before using it.
+4. Keep the actual migration and test edits pending until the review findings are complete.
+
+**Round 3 entry condition:** Review and test-design only; no production-code migration yet.
+
+---
+
+## 6. Change log
 
 | Round | Date | Work | Outcome |
 |---|---|---|---|
 | 1 | 12 Dec 2026 | Branch baseline, dependency resolution, source inventory, existing date tests, SafeArea risk | Completed; no code changes |
+| 2 | 12 Dec 2026 | Exact material_ui 1.13.0 source, constructor/export matrix, deprecated import verification | Completed; no code changes |
