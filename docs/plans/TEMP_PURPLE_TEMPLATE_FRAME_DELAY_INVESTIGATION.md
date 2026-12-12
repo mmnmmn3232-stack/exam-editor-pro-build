@@ -583,3 +583,24 @@ For each pass, preserve the complete `PURPLE_TRACE` event order and note the vis
 - Because PR #32 intentionally targets the feature branch, no CI run or status check was created for its head commit. The GitHub connection available in this session exposes workflow-run reads and reruns, but no workflow-dispatch action. Retargeting this PR to `main` would pull in the unrelated, very large feature-branch history and is not an acceptable workaround.
 - The existing CI build recipe is confirmed from Run #1850: Flutter stable 3.50.3, Android scaffold generation, compile SDK 36, dependency resolution, `flutter analyze`, `flutter test`, and `flutter build apk --release`. A diagnostic run must add `--dart-define=PURPLE_TEMPLATE_TRACE=true` to the APK build command.
 - Therefore the diagnostic source is prepared and isolated, but compilation and APK creation remain pending a workflow dispatch against the diagnostic branch. Do not treat the source as build-verified or install it on the user's phone yet.
+
+
+### Diagnostic workflow dispatch prepared
+
+- The diagnostic branch contains its own copy of `.github/workflows/flutter-ci.yml`. The workflow already exists on the repository default branch, so it is available in the Actions UI.
+- The diagnostic branch's workflow explicitly:
+  - Includes `diagnostic/purple-template-lifecycle-trace` in the push branch filter.
+  - Runs `flutter analyze` and `flutter test`.
+  - Builds with `flutter build apk --release --dart-define=PURPLE_TEMPLATE_TRACE=true`.
+  - Uploads `purple-template-diagnostic-apk` with a three-day retention period.
+- The duplicate standalone workflow file was removed; only the branch-local diagnostic variant of the existing CI workflow remains.
+- GitHub App/API commits in this session did not create an Actions run. A workflow dispatch must be initiated from the GitHub Actions UI; the available GitHub connector here has no workflow-dispatch write action.
+- Dispatch procedure:
+  1. Open the repository's **Actions** tab.
+  2. Select **Flutter CI**.
+  3. Click **Run workflow**.
+  4. In **Use workflow from**, select `diagnostic/purple-template-lifecycle-trace`.
+  5. Run the workflow.
+- The selected branch is essential: running the workflow from `main` would build without the diagnostic define. The diagnostic branch run should upload the APK artifact named `purple-template-diagnostic-apk`.
+- Current diagnostic branch head after workflow preparation: `49c33ce9ccda472fd34ad164172b047283600bd2`.
+- Until that dispatch completes successfully and the artifact is available, there is no verified diagnostic APK and no device test can begin.
