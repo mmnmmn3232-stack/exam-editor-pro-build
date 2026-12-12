@@ -36,6 +36,7 @@ class ExamPaperTemplate extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final imageRequestClock = Stopwatch()..start();
     final lowerStripQuestionLabel = settings.lowerStripQuestionLabel;
     final lowerStripGradeLabel = settings.lowerStripGradeLabel;
     return LayoutBuilder(
@@ -59,6 +60,10 @@ class ExamPaperTemplate extends StatelessWidget {
                       'template-first-frame:${identityHashCode(context)}',
                       'template.image.first_frame',
                       details: 'frame=$frame synchronous=$wasSynchronouslyLoaded',
+                    );
+                    PurpleTemplateDiagnostics.log(
+                      'template.image.request_to_first_frame',
+                      details: 'ms=${imageRequestClock.elapsedMilliseconds} synchronous=$wasSynchronouslyLoaded',
                     );
                   }
                   return child;
