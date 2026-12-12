@@ -26,6 +26,7 @@ import 'question_layout.dart';
 import 'question_side_panels.dart';
 import 'question_template_picker.dart';
 import '../../widgets/exam_grade_grid.dart';
+import '../../diagnostics/purple_template_diagnostics.dart';
 
 class ExamEditorPage extends StatefulWidget {
   const ExamEditorPage({super.key, required this.document, this.startWithPdfImport = false});
@@ -79,6 +80,10 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
   @override
   void initState() {
     super.initState();
+    PurpleTemplateDiagnostics.log(
+      'editor.state.init',
+      details: 'state=${identityHashCode(this)} document=${widget.document.id}',
+    );
     _title = TextEditingController(text: widget.document.title)..addListener(_changed);
     _subject = TextEditingController(text: widget.document.subject)..addListener(_changed);
     _titleFocus = FocusNode()..addListener(_saveMetadataOnBlur);
@@ -119,6 +124,10 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
 
   @override
   void dispose() {
+    PurpleTemplateDiagnostics.log(
+      'editor.state.dispose',
+      details: 'state=${identityHashCode(this)} document=${widget.document.id}',
+    );
     _title.dispose();
     _subject.dispose();
     _titleFocus.dispose();
@@ -1392,6 +1401,10 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
                   // Keep the paper unpainted while the system-bar transition
                   // settles and the viewport's final dimensions are measured.
                   _zoomReady = false;
+                  PurpleTemplateDiagnostics.log(
+                    'editor.zoom.paper_hidden',
+                    details: 'state=${identityHashCode(this)} page=$pageIndex viewport=$viewportSize',
+                  );
                   _zoomInitialCenterPending = false;
                   _zoomViewportSize = viewportSize;
                   _zoomCenteredPageIndex = pageIndex;
@@ -1422,7 +1435,13 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
                           _zoomCenteredPageIndex != pageIndex) {
                         return;
                       }
-                      if (!_zoomReady) setState(() => _zoomReady = true);
+                      if (!_zoomReady) {
+                        PurpleTemplateDiagnostics.log(
+                          'editor.zoom.paper_revealed',
+                          details: 'state=${identityHashCode(this)} page=$pageIndex',
+                        );
+                        setState(() => _zoomReady = true);
+                      }
                     });
                   });
                 }
