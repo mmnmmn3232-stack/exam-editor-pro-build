@@ -3,12 +3,16 @@
 // theme modes, then records inherited and final icon colors for the three
 // reported controls. This test does not modify production behavior.
 
+import 'package:flutter/material.dart' as flutter;
+import 'package:flutter/src/material/constants.dart' as flutter_constants;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' as material;
 import 'package:material_ui/src/constants.dart' as material_constants;
 import 'package:professional_exam_editor/app/app_theme.dart';
 import 'package:professional_exam_editor/features/editor/exam_editor_page.dart';
 import 'package:professional_exam_editor/models/exam_document.dart';
+
+void _noop() {}
 
 void main() {
   Future<void> openQuestionEditor(
@@ -104,6 +108,81 @@ void main() {
 
     expect(finalIconTheme.color, isNotNull, reason: '$label must resolve a foreground color');
   }
+
+  testWidgets(
+    'compare Flutter and material_ui IconButton under the same dark compatibility bridge',
+    (tester) async {
+      await tester.pumpWidget(
+        material.MaterialApp(
+          theme: AppTheme.lightTheme,
+          darkTheme: AppTheme.darkTheme,
+          themeMode: material.ThemeMode.dark,
+          builder: (context, child) =>
+              // ignore: deprecated_member_use
+              material.MaterialUiCompatibilityBridge(child: child!),
+          home: const flutter.Scaffold(
+            body: flutter.Row(
+              children: [
+                flutter.IconButton(
+                  tooltip: 'flutter-icon-button',
+                  onPressed: _noop,
+                  icon: flutter.Icon(flutter.Icons.add),
+                ),
+                material.IconButton(
+                  tooltip: 'material-ui-icon-button',
+                  onPressed: _noop,
+                  icon: material.Icon(material.Icons.add),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final flutterButton = find.byTooltip('flutter-icon-button');
+      final packageButton = find.byTooltip('material-ui-icon-button');
+      expect(flutterButton, findsOneWidget);
+      expect(packageButton, findsOneWidget);
+
+      final flutterContext = tester.element(flutterButton);
+      final packageContext = tester.element(packageButton);
+      final flutterIconFinder = find.descendant(
+        of: flutterButton,
+        matching: find.byType(flutter.Icon),
+      );
+      final packageIconFinder = find.descendant(
+        of: packageButton,
+        matching: find.byType(material.Icon),
+      );
+      final flutterIconContext = tester.element(flutterIconFinder);
+      final packageIconContext = tester.element(packageIconFinder);
+
+      final inherited = flutter.IconTheme.of(flutterContext).color;
+      final flutterFinal = flutter.IconTheme.of(flutterIconContext);
+      final packageFinal = material.IconTheme.of(packageIconContext);
+
+      // ignore: avoid_print
+      print(
+        'ICON_BUTTON_DIFFERENTIAL '
+        'brightness=${flutter.Theme.brightnessOf(flutterContext)} '
+        'inheritedColor=$inherited '
+        'inheritedIsFlutterDefaultDark=${identical(inherited, flutter_constants.kDefaultIconLightColor)} '
+        'flutterFinalColor=${flutterFinal.color} '
+        'flutterFinalOpacity=${flutterFinal.opacity} '
+        'materialUiFinalColor=${packageFinal.color} '
+        'materialUiFinalOpacity=${packageFinal.opacity}',
+      );
+
+      expect(
+        identical(inherited, flutter_constants.kDefaultIconLightColor),
+        isTrue,
+        reason: 'The legacy Flutter Theme should provide its own dark default icon color identity.',
+      );
+      expect(flutterFinal.color, isNot(packageFinal.color));
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   for (final mode in <material.ThemeMode>[
     material.ThemeMode.light,
