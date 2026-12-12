@@ -2025,6 +2025,7 @@ class _QuestionEditorPageState extends State<_QuestionEditorPage> {
                         ),
                         const Spacer(),
                         IconButton(
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
                           visualDensity: VisualDensity.compact,
                           padding: EdgeInsets.zero,
                           constraints: const BoxConstraints.tightFor(width: 24, height: 28),
@@ -2038,6 +2039,7 @@ class _QuestionEditorPageState extends State<_QuestionEditorPage> {
                           style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
                         ),
                         IconButton(
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
                           visualDensity: VisualDensity.compact,
                           padding: EdgeInsets.zero,
                           constraints: const BoxConstraints.tightFor(width: 24, height: 28),
@@ -2092,6 +2094,7 @@ class _QuestionEditorPageState extends State<_QuestionEditorPage> {
               onPressed: () => setState(() => _isItalic = !_isItalic), icon: const Icon(Icons.format_italic)),
             IconButton(
               tooltip: 'قوالب ونماذج الأسئلة',
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
               onPressed: _insertQuestionTemplate,
               icon: const Icon(Icons.playlist_add),
             ),
