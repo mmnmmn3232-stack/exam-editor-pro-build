@@ -572,3 +572,14 @@ For each pass, preserve the complete `PURPLE_TRACE` event order and note the vis
 - No CI result has yet been accepted for this branch.
 - The image stream's internal resolve-start timestamp is intentionally not instrumented by adding a second listener; the diagnostic records widget construction and Flutter's first-frame callback without perturbing image loading.
 - Round 3 remains open until the diagnostic build is compiled, exercised across P1–P8, and its logs are correlated. No root cause or repair is accepted at this point.
+
+
+### CI/build handoff update
+
+- Diagnostic draft PR: [#32 — Isolate purple template lifecycle diagnostics](https://github.com/mmnmmn3232-stack/exam-editor-pro-build/pull/32)
+- PR state: open, draft, not merged.
+- The PR targets `feature/settings-oneui8-batch-2` to keep the diagnostic changes separate from the production baseline.
+- The repository's `main` workflow `.github/workflows/flutter-ci.yml` runs automatically only for pushes to `main` and pull requests targeting `main`; it also exposes `workflow_dispatch`.
+- Because PR #32 intentionally targets the feature branch, no CI run or status check was created for its head commit. The GitHub connection available in this session exposes workflow-run reads and reruns, but no workflow-dispatch action. Retargeting this PR to `main` would pull in the unrelated, very large feature-branch history and is not an acceptable workaround.
+- The existing CI build recipe is confirmed from Run #1850: Flutter stable 3.50.3, Android scaffold generation, compile SDK 36, dependency resolution, `flutter analyze`, `flutter test`, and `flutter build apk --release`. A diagnostic run must add `--dart-define=PURPLE_TEMPLATE_TRACE=true` to the APK build command.
+- Therefore the diagnostic source is prepared and isolated, but compilation and APK creation remain pending a workflow dispatch against the diagnostic branch. Do not treat the source as build-verified or install it on the user's phone yet.
