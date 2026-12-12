@@ -5,6 +5,7 @@
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' as material;
+import 'package:material_ui/src/constants.dart' as material_constants;
 import 'package:professional_exam_editor/app/app_theme.dart';
 import 'package:professional_exam_editor/features/editor/exam_editor_page.dart';
 import 'package:professional_exam_editor/models/exam_document.dart';
@@ -93,7 +94,7 @@ void main() {
       'inheritedIconThemeColor=${inheritedIconTheme.color} '
       'inheritedIsConstWhite=${identical(inheritedIconTheme.color, const material.Color(0xFFFFFFFF))} '
       'inheritedIsConstDark=${identical(inheritedIconTheme.color, const material.Color(0xDD000000))} '
-      'iconButtonThemeStyle=$buttonTheme '
+      'inheritedIsPackageDefaultLight=${identical(inheritedIconTheme.color, material_constants.kDefaultIconLightColor)} '\n      'inheritedIsPackageDefaultDark=${identical(inheritedIconTheme.color, material_constants.kDefaultIconDarkColor)} '\n      'iconButtonThemeStyle=$buttonTheme '
       'themeForeground=$resolvedForeground '
       'finalIconColor=${finalIconTheme.color} '
       'finalIconOpacity=${finalIconTheme.opacity}',
