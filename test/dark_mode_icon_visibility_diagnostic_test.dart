@@ -1,3 +1,4 @@
+// ignore_for_file: deprecated_member_use
 // TEMPORARY DIAGNOSTIC — remove after Round 4/5 root-cause confirmation.
 // Exercises the real production editor route and compatibility bridge in both
 // theme modes, then records inherited and final icon colors for the three
@@ -32,7 +33,6 @@ void main() {
         darkTheme: AppTheme.darkTheme,
         themeMode: mode,
         builder: (context, child) =>
-            // ignore: deprecated_member_use
             material.MaterialUiCompatibilityBridge(child: child!),
         home: ExamEditorPage(document: document),
       ),
@@ -118,7 +118,6 @@ void main() {
           darkTheme: AppTheme.darkTheme,
           themeMode: material.ThemeMode.dark,
           builder: (context, child) =>
-              // ignore: deprecated_member_use
               material.MaterialUiCompatibilityBridge(child: child!),
           home: const flutter.Scaffold(
             body: flutter.Row(
@@ -146,7 +145,6 @@ void main() {
       expect(packageButton, findsOneWidget);
 
       final flutterContext = tester.element(flutterButton);
-      final packageContext = tester.element(packageButton);
       final flutterIconFinder = find.descendant(
         of: flutterButton,
         matching: find.byType(flutter.Icon),
