@@ -301,3 +301,98 @@ Next action: begin Round 2 by inspecting all production and test diffs from `766
 |---|---|---|
 | 2026-12-12 | Initial | Created investigation plan and recorded completed Round 1 baseline/change inventory. |
 | 2026-12-12 | Round 1 closure | Added explicit closure decision, exit-condition evidence, deferred questions, and Round 2 handoff. |
+
+## 10. Round 2 results — 2026-12-12
+
+### 10.1 Scope and diff inventory
+
+Inspected the complete changed-file inventory for the range:
+`7667ab39255ef04a17bb9f636c7e575b12ca0e86` → `6fb6b668f99eac904781b07cacef2045f3fb4d03`.
+
+GitHub compare reports 13 commits and 10 changed files:
+
+| File | Change | Rendering-path classification |
+|---|---|---|
+| `lib/features/editor/exam_editor_page.dart` | Material import replaced by material_ui import | **Direct candidate** — changes the widget implementation/import resolution for the three unchanged IconButtons. |
+| `lib/features/editor/exam_management_pages.dart` | Material import replaced; two Material wrappers added around `SwitchListTile.adaptive` | Import is part of migration; wrappers are local to settings switches and not on the editor's three icon controls. |
+| `lib/features/editor/exam_tools_page.dart` | Material import replaced | **Indirect candidate** — changes Material widget implementations in the tools page, but no direct connection to the three controls established. |
+| `lib/features/editor/math_symbol_picker.dart` | Material import replaced | **Indirect candidate** — affects picker widgets/routes, not the three editor toolbar controls directly. |
+| `lib/features/editor/question_side_panels.dart` | Material import replaced | **Indirect candidate** — changes Material widget implementation in side panels; no direct control-level link established. |
+| `lib/features/editor/question_template_picker.dart` | Material import replaced | **Indirect candidate** — affects template picker widgets; the list control that opens the picker is in the editor page. |
+| `test/exam_tools_page_test.dart` | New widget test | Test-only; no production rendering effect. |
+| `test/math_symbol_picker_test.dart` | Test import replaced | Test-only migration. |
+| `test/question_template_picker_test.dart` | Test import replaced | Test-only migration. |
+| `test/widget_test.dart` | Material import migration, compatibility bridge in test app builders, and additional date-picker test | Test-only; validates bridge/date-picker integration, not icon color/visibility. |
+
+### 10.2 Production changes examined
+
+**Editor page**
+- The only change in `exam_editor_page.dart` remains the import replacement established in Round 1.
+- The `Icons.remove`, `Icons.add`, and `Icons.playlist_add` IconButton declarations and callbacks remain unchanged.
+- This is the narrowest direct candidate because it changes which Material implementation those unchanged declarations resolve to.
+
+**Exam management page**
+- The two new wrappers are `Material(color: Colors.transparent)` around the logo and watermark `SwitchListTile.adaptive` widgets.
+- They address the settings-page switch subtree and are not ancestors of the three editor toolbar controls.
+- No direct rendering-path connection to the reported icon disappearance was found.
+
+**Other four production files**
+- `exam_tools_page.dart`, `math_symbol_picker.dart`, `question_side_panels.dart`, and `question_template_picker.dart` each change the Material import.
+- No other production code changes were identified in those files in this range.
+- They remain possible integration context for the broader migration, but the inspected diffs do not show them modifying the three target IconButtons or their immediate editor-page ancestry.
+
+### 10.3 Test changes examined
+
+- `exam_tools_page_test.dart` adds a widget test for opening the tools route, inserting a math payload, and checking the returned result.
+- `math_symbol_picker_test.dart` changes the test import to material_ui while retaining the symbol-selection test.
+- `question_template_picker_test.dart` changes the test import to material_ui while retaining the template-selection test.
+- `widget_test.dart` migrates imports, wraps relevant test app builders with `MaterialUiCompatibilityBridge`, and adds a settings/date-picker integration test.
+- None of these tests asserts the visibility, effective color, opacity, or rendered pixels of the three affected editor icons in dark mode.
+
+### 10.4 Round 2 classification
+
+**Direct candidate**
+1. The `exam_editor_page.dart` import substitution, because it changes the implementation used by the unchanged `IconButton` and `Icon` declarations.
+
+**Indirect migration candidates**
+1. Import substitutions in the other production editor files, pending dependency/export/theme-scope analysis.
+2. The compatibility bridge integration used by tests, pending confirmation of where and how the bridge is applied in the actual application widget tree.
+
+**Not a direct candidate based on inspected scope**
+1. The two transparent Material wrappers around settings-page switches.
+2. Test-only changes, which do not alter production APK rendering.
+
+### 10.5 Round 2 conclusion
+
+**Round 2 is complete.**
+
+The change inventory narrows the primary candidate to the import substitution in `exam_editor_page.dart`. The production diff contains no direct edits to the three affected buttons, their callbacks, or their local layout. The settings-page wrappers are outside their subtree. Tests added or migrated in this batch do not test dark-mode icon visibility.
+
+**No root cause is declared.** An import substitution can change the resolved widget implementation and defaults, but Round 2 alone does not establish which package code path or inherited value caused the visual regression.
+
+### 10.6 Remaining questions handed to Round 3
+
+- What exact `material_ui` package source/revision was resolved by the Batch 3 lockfile?
+- Does that source change `IconButton`, `Icon`, theme resolution, or exports relative to Flutter 3.50.3?
+- Is the app's compatibility bridge applied at runtime, and what does it actually bridge?
+- Do any other imported widgets or theme scopes in the editor subtree alter the effective icon color?
+
+## 11. Current status and next action
+
+- Round 1: **Formally closed**
+- Round 2: **Complete**
+- Round 3: **Next — exact material_ui provenance and implementation inspection**
+- Rounds 4–8: Not started
+- Batch 3: **Open**
+- Production code/dependencies/UI changes: **None**
+- Investigation documentation: Updated only
+- Implementation commits: **None**
+- Builds/tests run by this investigation: **None**
+
+Next action: inspect the exact lockfile resolution and immutable package source for `material_ui` used by Batch 3, then compare its relevant widget/theme implementation against Flutter 3.50.3.
+
+## 12. Update log
+
+| Date | Round | Update |
+|---|---|---|
+| 2026-12-12 | Round 2 | Completed full 10-file diff inventory, classified production versus test changes, narrowed direct candidate to the editor-page Material import substitution, and recorded handoff to Round 3. |
