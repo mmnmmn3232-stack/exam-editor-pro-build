@@ -27,6 +27,7 @@ void main() {
         darkTheme: AppTheme.darkTheme,
         themeMode: mode,
         builder: (context, child) =>
+            // ignore: deprecated_member_use
             material.MaterialUiCompatibilityBridge(child: child!),
         home: ExamEditorPage(document: document),
       ),
