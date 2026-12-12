@@ -15,7 +15,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // ignore: deprecated_member_use
-      expect(find.byType(modern.MaterialUiCompatibilityBridge), findsOneWidget);
+      expect(find.byType(modern.MaterialUiCompatibilityBridge), findsNothing);
 
       final originalBar = find.byKey(
         const ValueKey('noon-home-empty-bottom-bar'),
