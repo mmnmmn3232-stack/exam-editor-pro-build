@@ -1,5 +1,3 @@
-import 'dart:ui' as ui;
-
 import 'package:flutter/rendering.dart';
 
 import 'exam_grade_grid.dart';
@@ -16,14 +14,14 @@ class PurpleExamTemplatePainter extends CustomPainter {
   static const double _pageWidth = 595;
   static const double _pageHeight = 842;
 
-  final Paint _outline = Paint()
+  static final Paint _outline = Paint()
     ..color = _purple
     ..style = PaintingStyle.stroke
     ..strokeWidth = 2.2
     ..strokeJoin = StrokeJoin.round
     ..strokeCap = StrokeCap.round;
 
-  final Paint _innerOutline = Paint()
+  static final Paint _innerOutline = Paint()
     ..color = _purple
     ..style = PaintingStyle.stroke
     ..strokeWidth = 1.35
