@@ -331,7 +331,7 @@ Exit gate:
 |---|---|---|---|
 | 1 | Complete — video timeline and source ownership confirmed | The re-uploaded 7.39 s recording was inspected frame-by-frame. The paper and foreground text are visible by 4.88 s without the purple artwork; the full template bitmap appears by 6.31 s. The visible gap is approximately 1.43 s. Source confirms Image.asset is the first child in ExamPaperTemplate's Stack and _TemplateTextLayer paints text later as a separate CustomPaint; the asset image is therefore asynchronous relative to foreground text. | Close Round 1. Round 2 must trace image provider/cache/stream and ownership across route return and app resume; this is a strong mechanism candidate, not yet the complete root cause for P1–P7. |
 | 2 | Complete — source ownership map established | The template bitmap is owned by `ExamPaperTemplate` and loaded with `flutter.Image.asset` without an explicit `frameBuilder`, `loadingBuilder`, `cacheWidth`, custom provider, listener, precache, or eviction call in that widget. The editor includes `ExamPaperTemplate` unconditionally for non-imported-PDF pages. The purple frame is not independently conditional. Foreground text is painted by `_TemplateTextLayer` separately. Parent editor route is pushed under settings/question routes using `Navigator.push`, so it normally remains beneath the child route rather than being deliberately replaced. | Close ownership mapping. Round 3 must establish what happens to the image stream/cache and widget state during route return and Android resume; source inspection alone cannot prove cache eviction or engine/GPU behavior. |
-| 3 | In progress — source-level route trace recorded; device-runtime lifecycle pending | P2/P3 child-route pushes retain the parent editor route under normal Navigator behavior; P8 exits the editor route and reopens through a new MaterialPageRoute/ExamEditorPage construction. No explicit app lifecycle observer/resume handler appears in inspected app/editor entry points. Zoom mode has an _zoomReady opacity gate, but its relevance to P1–P8 is unproven. | Keep Round 3 open until runtime route/State and Android resume behavior are traced; no root cause or production fix accepted. |
+| 3 | In progress — source trace and P1–P10 device visual results recorded; Logcat/runtime trace pending | P1–P3 did not reproduce during normal navigation. P4–P7 reproduced delay after app switching. P8 did not reproduce without a preceding app switch. P9 refines the editor-visible resume path: delay may appear only after subsequent navigation. P10 reports faster disappearance after Zoom entry/exit. These are user-reported visual results, not instrumented lifecycle/image events. | Keep Round 3 open until diagnostic Logcat correlates lifecycle, route/State identity, Zoom/canvas visibility, and template image first-frame events; no root cause or production fix accepted. |
 | 4 | Pending | | |
 | 5 | Pending | | |
 | 6 | Pending | | |
@@ -465,7 +465,7 @@ The investigation must demonstrate:
 5. Why the proposed fix addresses the mechanism rather than masking the symptom with an arbitrary delay or forced rebuild.
 6. Regression evidence that all previously affected paths now behave correctly.
 
-**Current expanded scope status:** P1–P7 recorded from user report. Technical reproduction and root cause remain pending. No implementation is authorized by this clarification.
+**Current expanded scope status:** P1–P10 have now been exercised on the diagnostic APK and visual outcomes recorded in the Round 3 evidence log. Instrumented runtime correlation and root cause remain pending. No implementation is authorized.
 
 
 ---
@@ -523,6 +523,36 @@ The diagnostic must be temporary and isolated from production behavior. It must 
 - Keep this observation distinct from the confirmed fact that the purple frame is embedded in `assets/images/official_exam_template_v2.png`.
 
 **Diagnostic consequence:** During P1–P8 log analysis, correlate the template image's first-frame event with any relevant paper/canvas container rebuild, decoration/border change, visibility transition, or repaint. If existing diagnostics do not identify the black/dark outline's owner, record that as a remaining evidence gap; do not infer it from appearance alone.
+
+### Device visual test results — P1–P10 (12 December 2026)
+
+**Test conditions and evidence level:** The user executed the paths on the already-installed diagnostic APK and reported the observations below. These are device-side visual observations reported by the user; Android Logcat has not yet been collected or analyzed. No lifecycle, State-identity, image-stream, cache, process, or GPU event is considered instrumentally verified by these results.
+
+| ID | Device action | Reported visual result |
+|---|---|---|
+| P1 | Home → Editor | No purple-frame delay during normal navigation. |
+| P2 | Editor → Paper Formatting → Back | No purple-frame delay during normal navigation. |
+| P3 | Editor → Question Management → Back | No purple-frame delay during normal navigation. |
+| P4 | Leave app while on Home; switch to another app; return; then open Editor | Delay occurs when opening the editor after returning. |
+| P5 | Leave app while on Paper Formatting; switch to another app; return | Delay occurs. |
+| P6 | Leave app while on Question Management; switch to another app; return | Delay occurs. |
+| P7 | Repeatedly switch between apps and return | Delay recurs on every app return. |
+| P8 | Editor → Exams list → reopen the same exam, without first leaving the app for another app | Delay does not occur. The user clarifies that it does occur if the app was first backgrounded by switching to another app and then returned to. |
+| P9 | Leave app while Editor is visible; switch to another app; return to Editor | No immediate delay is observed on return. The delay appears later if the user opens Question Management, opens Paper Formatting, or exits to the Exams list and reopens the editor. |
+| P10 | While Editor is visible, switch away and return; enter Zoom and return to the editor | The delay clears/disappears faster than in the other cases. If the app is left while Zoom is active, then resumed and Zoom is exited, the same faster result is observed. |
+
+**Interpretation boundaries:**
+
+- P1–P3 distinguish ordinary in-app route navigation from app background/resume: ordinary navigation did not reproduce the symptom in this test.
+- P4–P7 report recurrence associated with app switching, but P9 refines this: when the editor itself remains the visible screen during backgrounding, the symptom is not necessarily immediate and may become visible only after a later route transition.
+- P8 is conditional, not a blanket negative result: reopening the same exam alone did not reproduce the delay; the preceding app-switch/resume sequence changes the observed outcome.
+- P10 identifies a correlation between entering/exiting Zoom and faster disappearance of the delayed-template state. It does not prove that _zoomReady, a forced repaint, image-cache behavior, or any specific zoom implementation causes the improvement.
+- These results do not yet identify the root cause. In particular, they do not establish whether the image is re-decoded, re-resolved, repainted, or whether a containing layer changes visibility.
+- The temporary black/dark outer outline remains a separate visual observation. Its appearance/disappearance was not independently timed for each P1–P10 path.
+
+**Round 3 consequence:** The device observations now provide a useful transition matrix. The runtime diagnostic analysis must preserve the distinctions between (a) app background/resume from Home, (b) background/resume from child routes, (c) background/resume while the Editor itself is visible, (d) subsequent navigation after that resume, and (e) Zoom entry/exit after resume. Do not collapse these into one generic “resume” case.
+
+**Next evidence required:** Export Android Logcat from the diagnostic APK for representative reproductions, with timestamps covering the transition and the subsequent appearance of the template image. Correlate these with the existing diagnostic tags/events for lifecycle, navigation, editor identity, canvas visibility, image first frame, and image-loading errors. If the current diagnostic build does not log a needed event, record the gap before proposing any instrumentation change.
 
 ### Authoritative Round 3 status
 
