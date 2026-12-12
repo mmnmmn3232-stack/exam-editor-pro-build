@@ -275,14 +275,20 @@ void main() {
   testWidgets('date picker respects top and bottom safe areas on a compact viewport', (tester) async {
     tester.view.physicalSize = const Size(400, 360);
     tester.view.devicePixelRatio = 1;
-    tester.view.viewPadding = const FakeViewPadding(
+    const safeInsets = FakeViewPadding(
       top: 48,
       bottom: 24,
     );
+    // SafeArea reads MediaQuery.padding, which comes from FlutterView.padding.
+    // Set both independently in TestFlutterView so the simulated system insets
+    // are consistent instead of retaining the test view's default padding.
+    tester.view.viewPadding = safeInsets;
+    tester.view.padding = safeInsets;
     addTearDown(() {
       tester.view.resetPhysicalSize();
       tester.view.resetDevicePixelRatio();
       tester.view.resetViewPadding();
+      tester.view.resetPadding();
     });
 
     await tester.pumpWidget(MaterialApp(
