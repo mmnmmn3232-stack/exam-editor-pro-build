@@ -36,10 +36,7 @@ flutter:
   uses-material-design: true
   assets:
     - assets/images/school_logoV2.jpg
-    - assets/images/official_exam_template_v2.png
     - assets/images/noon_home_background.png
-    - assets/images/noon_home_light.png
-    - assets/images/noon_home_dark.png
   fonts:
     - family: NotoKufiArabic
       fonts:
