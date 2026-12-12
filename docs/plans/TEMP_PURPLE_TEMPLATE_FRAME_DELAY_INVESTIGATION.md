@@ -505,6 +505,25 @@ A focused diagnostic run must record, with a stable editor-instance identifier:
 
 The diagnostic must be temporary and isolated from production behavior. It must not clear the image cache, force precaching, add artificial delays, or otherwise change the behavior being measured. Do not claim process death unless separately verified by Android process evidence.
 
+### Additional visual evidence — temporary black outer outline (12 December 2026)
+
+**Observed in the two user-supplied editor screenshots:**
+
+1. In the earlier screenshot, the foreground text and programmatically rendered document content are already visible before the static purple template artwork appears.
+2. At that earlier stage, a thin black/dark outline is also visible around the paper area. Its outer bounds are wider than the purple frame visible in the later screenshot.
+3. In the later screenshot, the purple template bitmap is visible, including its decorated outer frame and internal artwork; the previously visible black/dark outline is no longer apparent.
+4. The screenshots therefore show an additional visual transition: the black/dark outer outline is present in the pre-template state and is absent after the purple template artwork appears.
+
+**Evidence boundary:**
+
+- This is a visual observation from two screenshots, not a source-level identification of the black/dark outline.
+- Its owner is unknown. It may belong to a paper/canvas container, a temporary fallback/boundary, or another layer; none of these explanations is established.
+- The screenshots do not establish whether disappearance of the black/dark outline is directly caused by the image's first frame, by a rebuild/state transition, or by another rendering event.
+- Do not remove, replace, or synchronize this outline as a proposed fix before identifying its source in the widget tree and correlating it with runtime logs.
+- Keep this observation distinct from the confirmed fact that the purple frame is embedded in `assets/images/official_exam_template_v2.png`.
+
+**Diagnostic consequence:** During P1–P8 log analysis, correlate the template image's first-frame event with any relevant paper/canvas container rebuild, decoration/border change, visibility transition, or repaint. If existing diagnostics do not identify the black/dark outline's owner, record that as a remaining evidence gap; do not infer it from appearance alone.
+
 ### Authoritative Round 3 status
 
 **Source-level route and State ownership trace: recorded. Device-runtime trace: not yet performed. Round 3 remains open.** No production code has been changed, no diagnostic instrumentation has been committed, and no root cause has been accepted.
