@@ -94,7 +94,9 @@ void main() {
       'inheritedIconThemeColor=${inheritedIconTheme.color} '
       'inheritedIsConstWhite=${identical(inheritedIconTheme.color, const material.Color(0xFFFFFFFF))} '
       'inheritedIsConstDark=${identical(inheritedIconTheme.color, const material.Color(0xDD000000))} '
-      'inheritedIsPackageDefaultLight=${identical(inheritedIconTheme.color, material_constants.kDefaultIconLightColor)} '\n      'inheritedIsPackageDefaultDark=${identical(inheritedIconTheme.color, material_constants.kDefaultIconDarkColor)} '\n      'iconButtonThemeStyle=$buttonTheme '
+      'inheritedIsPackageDefaultLight=${identical(inheritedIconTheme.color, material_constants.kDefaultIconLightColor)} '
+      'inheritedIsPackageDefaultDark=${identical(inheritedIconTheme.color, material_constants.kDefaultIconDarkColor)} '
+      'iconButtonThemeStyle=$buttonTheme '
       'themeForeground=$resolvedForeground '
       'finalIconColor=${finalIconTheme.color} '
       'finalIconOpacity=${finalIconTheme.opacity}',
