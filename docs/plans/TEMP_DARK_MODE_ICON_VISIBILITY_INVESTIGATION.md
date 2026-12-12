@@ -4,7 +4,7 @@
 - **Repository:** `mmnmmn3232-stack/exam-editor-pro-build`
 - **Working branch:** `feature/settings-oneui8-batch-2`
 - **Flutter CI version:** `3.50.3`
-- **Status:** Open — diagnostic only; Round 4 formally closed, Round 5 next
+- **Status:** Open — diagnostic only; Rounds 1–5 formally closed, Round 6 next
 - **Document type:** Temporary, round-by-round investigation record
 - **Last updated:** 2026-12-12
 
@@ -790,3 +790,123 @@ The evidence does not indicate a glyph-codepoint defect, a missing icon asset, a
 Round 5 is now next. Its purpose is to validate the package/framework boundary against exact Flutter 3.50.3 source and confirm that the compatibility bridge's legacy IconTheme behavior is framework-default behavior rather than an unexpected app-level override. It must also establish the smallest safe correction point without implementing it.
 
 No production code, dependency, or UI change has been made. The only code change in this diagnostic cycle is the temporary test file. The diagnostic test must remain until its evidence is recorded in the final investigation report, then be removed in a separately tracked cleanup step after the user authorizes the appropriate next action.
+
+
+## 19. Round 5 results — Flutter 3.50.3 framework/package boundary
+
+### 19.1 Exact Flutter 3.50.3 source inspected
+
+Inspected the following files from the exact Flutter tag `3.50.3`:
+
+- `packages/flutter/lib/src/material/icon_button.dart`
+- `packages/flutter/lib/src/material/icon_button_theme.dart`
+- `packages/flutter/lib/src/material/theme_data.dart`
+- `packages/flutter/lib/src/material/constants.dart`
+- `packages/flutter/lib/src/widgets/icon_theme.dart`
+
+Compared them with the exact resolved `material_ui 1.13.0` release source:
+
+- `packages/material_ui/lib/src/icon_button.dart`
+- `packages/material_ui/lib/src/theme_data.dart`
+- `packages/material_ui/lib/src/constants.dart`
+- `packages/material_ui/lib/src/migration_utility.dart`
+
+Immutable source references:
+- Flutter IconButton: https://github.com/flutter/flutter/blob/3.50.3/packages/flutter/lib/src/material/icon_button.dart
+- Flutter ThemeData: https://github.com/flutter/flutter/blob/3.50.3/packages/flutter/lib/src/material/theme_data.dart
+- Flutter constants: https://github.com/flutter/flutter/blob/3.50.3/packages/flutter/lib/src/material/constants.dart
+- Flutter IconTheme: https://github.com/flutter/flutter/blob/3.50.3/packages/flutter/lib/src/widgets/icon_theme.dart
+- material_ui IconButton: https://github.com/flutter/packages/blob/material_ui-v1.13.0/packages/material_ui/lib/src/icon_button.dart
+- material_ui ThemeData: https://github.com/flutter/packages/blob/material_ui-v1.13.0/packages/material_ui/lib/src/theme_data.dart
+- material_ui constants: https://github.com/flutter/packages/blob/material_ui-v1.13.0/packages/material_ui/lib/src/constants.dart
+- material_ui bridge: https://github.com/flutter/packages/blob/material_ui-v1.13.0/packages/material_ui/lib/src/migration_utility.dart
+
+### 19.2 Framework behavior confirmed
+
+Flutter 3.50.3's Material 3 IconButton uses the same relevant decision pattern as material_ui 1.13.0:
+
+1. Read the nearest `IconTheme.of(context)`.
+2. Compare its color with the default icon color selected for the current brightness using `identical(...)`.
+3. If it is not recognized as the default, contribute that inherited color as an explicit foreground color.
+4. Otherwise, leave the foreground unset so the Material 3 default can apply.
+
+Flutter 3.50.3's standard IconButton default foreground is:
+- Disabled: `ColorScheme.onSurface` at 0.38 opacity.
+- Selected: `ColorScheme.primary`.
+- Otherwise: `ColorScheme.onSurfaceVariant`.
+
+The inspected material_ui 1.13.0 implementation has the same relevant default foreground-state behavior. The source does not show a Flutter 3.50.3 rule that makes a standard enabled IconButton white merely because the app is in dark mode; its normal enabled/unselected path is `onSurfaceVariant`.
+
+Flutter's `IconTheme.of(context)` resolves the nearest inherited IconTheme. Flutter's ThemeData creates that IconTheme from its own default icon color when no explicit iconTheme is supplied. This confirms that the bridge's legacy Theme contributes framework-default inherited icon colors; no custom application-level IconTheme override is needed to produce the measured values.
+
+### 19.3 Cross-library identity mismatch established
+
+The decisive source detail is that both libraries define their own separately allocated default-color objects:
+
+- Flutter 3.50.3 `constants.dart` declares `final Color kDefaultIconLightColor = Color(0xFFFFFFFF)` and `final Color kDefaultIconDarkColor = Color(0xDD000000)`.
+- material_ui 1.13.0 `constants.dart` declares corresponding `final Color` values independently.
+- Flutter ThemeData initializes the legacy Theme's default `IconThemeData` using Flutter's constants.
+- The migrated editor's IconButton is material_ui's implementation, whose identity check compares against material_ui's constants.
+
+The ARGB values can match while object identity does not. This is exactly consistent with Round 4's runtime diagnostic: the nearest inherited color was not identical to either material_ui default-color constant for any of the three controls in either theme.
+
+Consequently, when a material_ui IconButton reads the legacy Flutter IconTheme supplied by the compatibility bridge, the cross-library identity check classifies that color as a non-default override. It promotes the inherited value to an explicit foreground color.
+
+### 19.4 Why the defect appears only in dark mode
+
+The identity mismatch occurs in both modes; the visibility outcome differs because the inherited colors differ:
+
+| Mode | Legacy inherited IconTheme color | White control surface | Result |
+|---|---|---|---|
+| Light | Near-black, alpha approximately 0.8667 | White | Visible |
+| Dark | White, alpha 1.0 | White | Visually disappears |
+
+Thus, dark mode is not triggering a special broken glyph or a different icon font. It exposes the cross-library identity mismatch because the legacy default foreground becomes white, which has insufficient contrast against the editor's fixed white control surfaces.
+
+The icon codepoints, IconData mapping, and font rendering are not implicated by the evidence collected. The widget-tree diagnostic found the three icons and measured the final child IconTheme color/opacity; all three shared the same result.
+
+### 19.5 Round 5 conclusion
+
+**Round 5 is formally CLOSED.**
+
+The framework-versus-package boundary is established:
+
+- Flutter 3.50.3's IconButton behavior is internally consistent with its own ThemeData and constants.
+- material_ui 1.13.0 follows the same identity-based convention using its own constants.
+- The production compatibility bridge deliberately places a legacy Flutter Theme inside the modern material_ui Theme.
+- Combining a material_ui IconButton with the legacy Flutter IconTheme crosses the two libraries' independently allocated identity sentinels. The values match numerically, but `identical` is false.
+- This cross-library integration causes the inherited legacy color to be treated as an explicit override. The dark-mode white foreground then disappears against the white editor control surfaces.
+
+**Root-cause mechanism is now supported by both exact source comparison and runtime widget-tree evidence.** It is not a standalone Flutter 3.50.3 rendering defect, a missing icon, a glyph-codepoint mismatch, or a zero-opacity issue. The causal integration boundary is the use of material_ui IconButton below the legacy Flutter Theme introduced by MaterialUiCompatibilityBridge.
+
+No production code, dependency, UI, theme, or architecture change was made in Round 5. No fix was implemented.
+
+### 19.6 Remaining evidence boundary and Round 6 handoff
+
+The remaining gap is physical-device reproduction/isolation:
+- The diagnostic widget tests and CI release build establish the effective widget-tree colors and package/framework interaction.
+- They do not independently establish the exact visual output of the diagnostic APK on the user's Samsung device.
+- The baseline and Batch 3 APKs still need a controlled same-device comparison if both artifacts remain available.
+
+Round 6 will compare the baseline Run #1787 and Batch 3 Run #1806 APKs under matching device/theme/editor conditions, or document precisely which artifact/device evidence is unavailable. No additional production changes are authorized by this closure.
+
+## 20. Current status after Round 5
+
+- Round 1: **Formally closed**
+- Round 2: **Formally closed**
+- Round 3: **Formally closed**
+- Round 4: **Formally closed**
+- Round 5: **Formally closed**
+- Round 6: **Next — controlled reproduction and isolation**
+- Rounds 7–8: Pending
+- Batch 3: **Open**
+- Production code/dependencies/UI changes: **None**
+- Temporary diagnostic test: **Retained pending completion of evidence recording and separately authorized cleanup**
+- Production fix: **Not implemented**
+- Investigation document: **Documentation-only update**
+
+## 21. Update log
+
+| Date | Round | Update |
+|---|---|---|
+| 2026-12-12 | Round 5 | Compared exact Flutter 3.50.3 IconButton/ThemeData/IconTheme/constants with material_ui 1.13.0; established the independent identity sentinels and cross-library mismatch; explained the dark-only visibility outcome; formally closed Round 5 and handed off Round 6. |
