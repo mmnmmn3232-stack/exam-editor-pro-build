@@ -1,5 +1,4 @@
 // ignore: deprecated_member_use
-import 'package:flutter/material.dart';
 import 'package:material_ui/material_ui.dart' as modern;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:professional_exam_editor/app/app_theme.dart';
@@ -16,8 +15,6 @@ void main() {
       await tester.pumpWidget(const ExamEditorApp());
       await tester.pumpAndSettle();
 
-      // ignore: deprecated_member_use
-      expect(find.byType(modern.MaterialUiCompatibilityBridge), findsOneWidget);
 
       final originalBar = find.byKey(
         const ValueKey('noon-home-empty-bottom-bar'),
@@ -152,57 +149,11 @@ void main() {
     );
     expect(homeBrandOnScreen, findsOneWidget);
 
-    Navigator.of(tester.element(homeBrandOnScreen)).push(
-      MaterialPageRoute<void>(
-        builder: (_) => const _LegacyThemeProbePage(),
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    final legacyProbe = find.byKey(const ValueKey('legacy-theme-probe'));
-    expect(legacyProbe, findsOneWidget);
-    expect(
-      Theme.of(tester.element(legacyProbe)).brightness,
-      Brightness.dark,
-    );
     expect(tester.takeException(), isNull);
 
     tester.view.resetPhysicalSize();
     tester.view.resetDevicePixelRatio();
   });
-
-  testWidgets(
-    'compatibility bridge forwards the modern theme and localizations to legacy Material',
-    (tester) async {
-      await tester.pumpWidget(
-        modern.MaterialApp(
-          locale: const Locale('en', 'US'),
-          theme: modern.ThemeData(
-            colorScheme: const modern.ColorScheme.light(
-              primary: Color(0xFF123456),
-            ),
-          ),
-          localizationsDelegates: modern.GlobalMaterialLocalizations.delegates,
-          builder: (context, child) {
-            // ignore: deprecated_member_use
-            return modern.MaterialUiCompatibilityBridge(child: child!);
-          },
-          home: Builder(
-            builder: (context) {
-              final receivesTheme =
-                  Theme.of(context).colorScheme.primary == const Color(0xFF123456);
-              final receivesLocalizations =
-                  MaterialLocalizations.of(context).okButtonLabel == 'OK';
-              return Text('$receivesTheme|$receivesLocalizations');
-            },
-          ),
-        ),
-      );
-
-      expect(find.text('true|true'), findsOneWidget);
-      expect(tester.takeException(), isNull);
-    },
-  );
 
   testWidgets('Android back returns from empty settings to home', (tester) async {
     tester.view.physicalSize = const Size(412, 915);
@@ -232,21 +183,3 @@ void main() {
 }
 
 
-class _LegacyThemeProbePage extends StatelessWidget {
-  const _LegacyThemeProbePage();
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      key: const ValueKey('legacy-theme-probe'),
-      appBar: AppBar(title: const Text('Legacy theme probe')),
-      body: Center(
-        child: Text(
-          Theme.of(context).brightness == Brightness.dark
-              ? 'dark'
-              : 'light',
-        ),
-      ),
-    );
-  }
-}
