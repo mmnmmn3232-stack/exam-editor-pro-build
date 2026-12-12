@@ -65,7 +65,7 @@ Expected test change:
 - Keep tests for the actual editor navigation path, not only a synthetic isolated button.
 - Remove temporary debug printing and private Flutter/material_ui constants imports when no longer needed. Retain a stable regression test that fails if the inherited white foreground returns.
 
-No implementation is authorized by this recommendation document. User approval is required before production edits.
+The user approved this recommendation on 2026-12-12. The implementation below was applied within the approved scope.
 
 ## 5. Acceptance criteria
 
@@ -124,12 +124,37 @@ The production correction is intentionally isolated to three widget properties i
 
 ## 8. Final recommendation status
 
-**Round 8 recommendation prepared.**
+**Round 8 implementation in progress — recommendation approved.**
 
 - Root cause: proven in Round 7.
 - Proposed correction: explicit per-widget `onSurfaceVariant` color on the three affected buttons.
 - Expected production scope: one file, three property additions.
 - Global theme/bridge/dependency changes: not recommended.
-- Implementation: not performed.
+- Implementation: applied; CI verification pending.
 - Batch 3: remains open.
-- User decision: required before implementation.
+- User decision: approved.
+
+
+## 9. Approved implementation record — 2026-12-12
+
+The user approved the recommendation. The following changes were committed to the build repository only:
+
+### Production
+- File: `lib/features/editor/exam_editor_page.dart`
+- Commit: `6b8f2ed28fbd3af79dc5faa69b2a83ac9e328746`
+- Added `Theme.of(context).colorScheme.onSurfaceVariant` as the explicit `color` on exactly the three approved material_ui IconButton instances: font-size decrement, font-size increment, and question-template picker.
+- No theme, bridge, dependency, layout, callback, or other production file was changed.
+
+### Regression test
+- File: `test/dark_mode_icon_visibility_diagnostic_test.dart`
+- Commit: `1b5994a4a6be1b9c8c7f6a19d4dccea8d6d3f1d8`
+- Replaced temporary paired debug logging/private-constant diagnostics with focused assertions against the actual editor navigation path.
+- The test checks all three icons in light and dark modes, requiring their resolved IconTheme foreground to equal the active `colorScheme.onSurfaceVariant` and opacity to remain 1.0.
+
+### CI
+- Run #1832: https://github.com/mmnmmn3232-stack/exam-editor-pro-build/actions/runs/48934797156
+- Head commit: `1b5994a4a6be1b9c8c7f6a19d4dccea8d6d3f1d8`
+- Status at documentation update: pending; no job result available yet.
+- Run #1831 for the production-only commit was automatically cancelled when the immediately following test commit superseded it. Run #1832 is the authoritative verification run.
+
+Physical-device verification is still required after a successful release APK build. Batch 3 remains open until that verification and user acceptance.
