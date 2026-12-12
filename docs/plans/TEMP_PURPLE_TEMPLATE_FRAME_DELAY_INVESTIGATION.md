@@ -227,9 +227,33 @@ Exit gate:
 
 ## 4. Evidence log
 
+### Round 1 — Initial source-level observations (12 December 2026)
+
+**Confirmed from repository source and the actual PNG asset:**
+
+1. The purple frame is part of the bitmap itself, not a separately declared Flutter border or overlay:
+   - Asset: `assets/images/official_exam_template_v2.png`.
+   - Its visible pixels include the purple outer frame and internal purple dividers.
+2. `lib/widgets/exam_paper_template.dart`, `ExamPaperTemplate.build`, renders that asset using `flutter.Image.asset(..., fit: BoxFit.fill)` inside a `Positioned.fill`.
+3. The editor canvas includes `ExamPaperTemplate` through `_buildPaperCanvas` in `lib/features/editor/exam_editor_page.dart`.
+4. The normal editor layout renders `_buildPaperCanvas` directly. The zoom layout additionally wraps the whole canvas in `IgnorePointer` and `Opacity(opacity: _zoomReady ? 1 : 0)`.
+5. In zoom mode, `_zoomReady` is reset while viewport centering is pending and set to true only after two successive post-frame callbacks. This hides the entire paper canvas, including the PNG and its purple frame, during that interval. This is a concrete code path, but its connection to the user's reported delay across P1–P7 is not yet established.
+
+**Timeline and evidence limits:**
+
+- P1–P7 remain user-reported scenarios recorded in Section 6.1; they are not yet instrumented.
+- At source level, the purple frame and the rest of the template artwork belong to the same image. They are not independently loaded Flutter elements. If the image has not yet been painted, the bitmap's frame cannot be painted independently from its other pixels.
+- The white paper background in `_buildPaperCanvas` can exist independently of the asset, so a blank/white paper appearing before the purple artwork would be consistent with the image not yet being visible. This is a possible visual interpretation, not a measured observation.
+- The original screen recording referenced in the preceding conversation is not available among the files accessible in this conversation. Therefore no frame timestamps, image-versus-frame appearance order, or exact delay duration are claimed here.
+- No evidence currently establishes process death, image-cache eviction, or an Android lifecycle callback as the trigger.
+
+**Round 1 interim conclusion:** The object whose visibility is delayed is at least the static template bitmap (or an ancestor that hides that bitmap), not a separately rendered purple border. The zoom-mode opacity gate is one identified candidate path. It is not yet a root cause and does not, by itself, explain all reported navigation and app-resume scenarios.
+
+**Required evidence to finish Round 1:** Review the original recording or a fresh recording that shows one affected transition continuously, including the moment before transition, the return/resume, and the first appearance of the template artwork.
+
 | Round | Status | Evidence / result | Decision |
 |---|---|---|---|
-| 1 | Pending | | |
+| 1 | Partially complete — source ownership confirmed; recording timeline pending | Purple frame is baked into `assets/images/official_exam_template_v2.png`; it is rendered by `ExamPaperTemplate` through `Image.asset`. User-reported paths P1–P7 remain the reproduction matrix. The original screen recording is not available in the current conversation's accessible files, so frame-by-frame timing and the exact point of first visibility cannot yet be measured. | Do not treat the frame as a separate overlay. Obtain the recording for visual event timing, then close Round 1. |
 | 2 | Pending | | |
 | 3 | Pending | | |
 | 4 | Pending | | |
