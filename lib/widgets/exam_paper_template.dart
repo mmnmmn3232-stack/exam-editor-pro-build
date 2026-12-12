@@ -146,7 +146,7 @@ class ExamPaperTemplate extends StatelessWidget {
   Widget _buildLogo() => _buildLogoImage();
 
   Widget _buildDefaultLogo() => flutter.Image.asset(
-    'assets/images/school_logoV2.jpg',
+    'assets/images/school_logo_noon.png',
     fit: BoxFit.contain,
     errorBuilder: (_, __, ___) => const SizedBox.shrink(),
   );

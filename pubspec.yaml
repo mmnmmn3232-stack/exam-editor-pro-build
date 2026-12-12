@@ -35,7 +35,7 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   assets:
-    - assets/images/school_logoV2.jpg
+    - assets/images/school_logo_noon.png
     - assets/images/noon_home_background.png
   fonts:
     - family: NotoKufiArabic

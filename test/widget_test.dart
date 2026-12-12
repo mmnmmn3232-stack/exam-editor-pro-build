@@ -48,7 +48,7 @@ void main() {
     // chooses a replacement image from the gallery.
     expect(find.byWidgetPredicate((widget) =>
       widget is Image && widget.image is AssetImage &&
-      (widget.image as AssetImage).assetName == 'assets/images/school_logoV2.jpg'), findsOneWidget);
+      (widget.image as AssetImage).assetName == 'assets/images/school_logo_noon.png'), findsOneWidget);
   });
   testWidgets('exam template applies every editable heading field', (tester) async {
     const settings = ExamSheetSettings(
