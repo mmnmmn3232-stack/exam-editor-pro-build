@@ -1185,3 +1185,53 @@ No production code, dependency, theme, or UI change has been made. The temporary
 | Date | Round | Update |
 |---|---|---|
 | 2026-12-12 | Round 7 — initial differential analysis | Re-fetched Baseline and Batch 3 editor source; confirmed the three controls and their local layout/callbacks are unchanged while the Material import changes. Recorded the cross-library identity-sentinel differential as a strong but not yet proven hypothesis. Added a temporary paired Flutter/material_ui IconButton diagnostic test; execution remains pending. |
+
+
+## 31. Round 6 — final confirmation and formal closure
+
+The user has explicitly confirmed that the two screenshots recorded in Section 25 are from the exact original APK artifacts recovered from GitHub Actions:
+- Baseline APK from Run #1787 (noon-release-apk, Artifact ID 16564191317).
+- Batch 3 APK from Run #1806 (noon-release-apk, Artifact ID 16573595681).
+
+The user also confirmed that both APKs were run on the same physical phone. This resolves the outstanding question recorded during the later review of Round 6: the screenshots were not from substitute builds or unrelated versions.
+
+### 31.1 Final Round 6 determination
+
+**Round 6 is FULLY CLOSED.** Its controlled-comparison exit condition is satisfied by the user's confirmation that the exact recovered original artifacts were compared on the same device, with the before/after screenshots already documented in Section 25.
+
+The authoritative observed result remains:
+- Baseline #1787: +, −, and playlist_add are faint but visible.
+- Batch 3 #1806: those same three glyphs are completely absent.
+- The pre-existing low-contrast symptom is distinct from the new complete-disappearance regression.
+
+No further APK installation, rebuild, or same-device comparison is required for Round 6. The different APK signing certificates do not invalidate this completed comparison; they only explain why the APKs could not be installed as in-place updates and why sequential testing would require separate installation handling.
+
+### 31.2 Round 7 handoff
+
+Round 6 now provides the differential physical-device evidence needed by Round 7. Round 7 remains OPEN and must reconcile:
+1. the exact Baseline-versus-Batch-3 visual difference confirmed above;
+2. the unchanged control declarations and the changed Material import;
+3. the Batch 3 runtime color/identity findings from Round 4; and
+4. the exact framework/package source behavior established in Round 5.
+
+The unexecuted paired diagnostic added during Round 7 is not automatically a mandatory gate. Round 7 must assess whether the existing Round 4 runtime evidence, Round 5 source evidence, and now-confirmed Round 6 artifact comparison are sufficient to prove the differential cause. If not, it must identify the smallest remaining diagnostic needed. Do not add further tests merely to duplicate already-established evidence.
+
+No production code, dependency, theme, or UI change is authorized by this closure.
+
+## 32. Current authoritative status
+
+This section supersedes earlier interim status summaries where they described Round 6 as awaiting physical-device confirmation.
+
+- Rounds 1–6: **Formally closed**
+- Round 7: **Open — differential root-cause analysis**
+- Round 8: Pending Round 7 closure
+- Batch 3: **Open**
+- Production code/dependencies/UI changes: **None**
+- Temporary paired diagnostic test: **Present but unexecuted; necessity to be assessed in Round 7**
+- Production fix: **Not implemented**
+
+## 33. Update log
+
+| Date | Round | Update |
+|---|---|---|
+| 2026-12-12 | Round 6 final confirmation | User confirmed that the two comparison screenshots are from the exact original Baseline #1787 and Batch 3 #1806 APK artifacts, run on the same physical phone. Fully closed Round 6; removed the need for further physical-device comparison; handed the confirmed differential evidence to Round 7. |
