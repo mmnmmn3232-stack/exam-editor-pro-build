@@ -693,3 +693,15 @@ Current status:
 - Round 4 remains OPEN pending the diagnostic test result.
 - Diagnostic harness: added to the project branch; execution/result pending.
 - Next action: inspect the Flutter CI run for commit `faf8e1372e0db08d144d8aa6f06b014eb80a9706`, correct any diagnostic-only compile/test issues, then extract the six mode/control measurements from its logs.
+
+
+### 18.1 First diagnostic CI attempt — analyzer gate
+
+Workflow run:
+- Run #1813: https://github.com/mmnmmn3232-stack/exam-editor-pro-build/actions/runs/48927508853
+- Commit: `2081ca0afb749d99b0ca286d323ca0dc79986368`
+- Result: failed at `flutter analyze`; widget tests and APK build were skipped.
+- Exact analyzer output: two `info` diagnostics (`deprecated_member_use`) at the diagnostic test's use of `MaterialUiCompatibilityBridge` (constructor and type). No compile error or production-source diagnostic was reported.
+- The bridge is intentionally retained in this test because the test must reproduce the production widget tree exactly. The warning is therefore locally suppressed on that one expression only; no production file or analyzer-wide policy is changed.
+- Corrective test-only commit: pending CI.
+- Runtime measurements: not yet obtained. Round 4 remains OPEN.
