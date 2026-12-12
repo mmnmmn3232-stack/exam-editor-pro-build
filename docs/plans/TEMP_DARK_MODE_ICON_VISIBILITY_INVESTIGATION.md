@@ -1235,3 +1235,76 @@ This section supersedes earlier interim status summaries where they described Ro
 | Date | Round | Update |
 |---|---|---|
 | 2026-12-12 | Round 6 final confirmation | User confirmed that the two comparison screenshots are from the exact original Baseline #1787 and Batch 3 #1806 APK artifacts, run on the same physical phone. Fully closed Round 6; removed the need for further physical-device comparison; handed the confirmed differential evidence to Round 7. |
+
+## 34. Round 7–8 final outcome and investigation closure — 2026-12-12
+
+This section supersedes all earlier interim status summaries in this document and records the final verified disposition.
+
+### 34.1 Approved correction
+
+The approved production correction is confined to three `material_ui.IconButton` instances in `lib/features/editor/exam_editor_page.dart`:
+
+- Font-size decrement: `Icons.remove`
+- Font-size increment: `Icons.add`
+- Question-template picker: `Icons.playlist_add`
+
+Each receives the active `Theme.of(context).colorScheme.onSurfaceVariant` as its explicit `color`.
+
+Production implementation commit:
+`6b8f2ed28fbd3af79dc5faa69b2a83ac9e328746`
+
+No compatibility bridge, global theme, dependency, layout, callback, or other production file was changed.
+
+### 34.2 Regression test and CI correction
+
+The focused regression test is in:
+`test/dark_mode_icon_visibility_diagnostic_test.dart`
+
+It exercises the actual editor route in light and dark modes and checks all three icons' resolved foreground color and opacity.
+
+A local deprecation suppression was added only at the test's compatibility-bridge invocation, with an explanatory comment. The bridge remains in the test to preserve the production theme topology being reproduced.
+
+Test correction commit:
+`09f52c113e9cf04d8bf5b454f747081b85a0413b`
+
+### 34.3 Authoritative successful CI
+
+- Run #1834: https://github.com/mmnmmn3232-stack/exam-editor-pro-build/actions/runs/48934973686
+- Verified head commit: `09f52c113e9cf04d8bf5b454f747081b85a0413b`
+- Analyze: **passed**
+- Test: **passed**
+- Release APK build: **passed**
+- Release APK artifact upload: **passed**
+
+Artifact details:
+- Name: `noon-release-apk`
+- Artifact ID: `16599833342`
+- Size: 39,123,407 bytes
+- SHA-256: `a2b1b3cb23a2318106dce3663bbfe8aa3028c8ae649fb1d72f910d78e9a0b961`
+- Expiry: 2026-12-26 05:18:16 UTC
+
+Run #1833 failed only because the test referenced a deprecated bridge without a local suppression; the subsequent test-only correction is included in #1834, which passed every required job step. Runs #1831 and #1832 were superseded/cancelled by later pushes and are not authoritative.
+
+### 34.4 Physical-device result
+
+The user installed and tested the successful #1834 build on the physical phone and explicitly reported that the result was successful.
+
+This completes the previously outstanding device-verification and user-acceptance gates. The fix is accepted.
+
+### 34.5 Final status
+
+- Rounds 1–6: **Closed**
+- Round 7: **Closed — differential root cause proven**
+- Round 8: **Closed — correction implemented, CI-verified, device-tested, and accepted**
+- Batch 3 dark-mode icon disappearance regression: **Resolved**
+- Batch 3 icon-visibility investigation: **CLOSED**
+- Pre-existing grade/font-label low-contrast issue: **Not changed; remains explicitly out of scope**
+
+No further work is required for this icon-disappearance regression. Do not reopen it unless new contradictory evidence or a new regression appears.
+
+## 35. Final update log
+
+| Date | Round | Update |
+|---|---|---|
+| 2026-12-12 | Final closure | Recorded approved three-widget foreground correction, regression test, successful CI #1834 including analysis/tests/APK build/artifact upload, artifact SHA-256, and user's successful physical-device test. Closed Round 7, Round 8, and this Batch 3 icon-visibility investigation. |
+
