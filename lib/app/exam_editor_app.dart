@@ -20,10 +20,6 @@ class ExamEditorApp extends StatelessWidget {
         themeMode: themeMode,
         theme: AppTheme.lightTheme,
         darkTheme: AppTheme.darkTheme,
-        builder: (context, child) {
-          // ignore: deprecated_member_use
-          return MaterialUiCompatibilityBridge(child: child!);
-        },
         home: const HomeNavigationShell(),
       ),
     );
