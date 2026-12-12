@@ -542,7 +542,37 @@ The existing test for keeping the footer above the bottom safe area remains in p
 
 ---
 
-## 9. Change log
+
+
+## 9. Round 7 — Correct the compact-viewport test target
+
+**Round status:** Test locator corrected; CI verification pending.
+
+### 9.1 Run #1842 diagnosis
+
+- Run #1842 failed only in the newly added compact-viewport test; Analyzer passed and APK build was skipped because the test job failed.
+- The failing assertion measured a generic first `Container` ancestor of the confirm label. That finder did not identify the date picker's outer sheet and could select an internal container, so its top coordinate was not a valid measurement of the sheet boundary.
+- The failure value (40 px against the expected 48 px) therefore did not establish a production SafeArea regression.
+
+### 9.2 Test correction
+
+- Replaced the ambiguous ancestor finder with a structural finder for the date picker's outer container, identified by its existing padding and rounded-rectangle decoration.
+- Added an explicit `findsOneWidget` assertion so the test fails clearly if the intended sheet root is not uniquely located.
+- Retained the 48 px top and 24 px bottom safe-boundary assertions and the no-exception check.
+- No production code, height formula, dependency, or lockfile was changed in this round.
+
+### 9.3 Baseline clarification
+
+- The user's designated Batch 4 return point is **CI Run #1834**: https://github.com/mmnmmn3232-stack/exam-editor-pro-build/actions/runs/48934973686
+- Run #1806 is an earlier Batch 3 run and is not the Batch 4 baseline.
+
+### 9.4 Next action
+
+Run CI on this test-only correction. If the corrected sheet-root measurement still violates the 48 px boundary, investigate the actual layout before changing production code. Continue to defer the Material import migration until SafeArea verification passes.
+
+---
+
+## 10. Change log
 
 | Round | Date | Work | Outcome |
 |---|---|---|---|
