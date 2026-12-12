@@ -575,3 +575,97 @@ Next action: trace the modern and legacy theme scopes from the production Materi
 | Date | Round | Update |
 |---|---|---|
 | 2026-12-12 | Round 3 | Verified lockfile resolution at both endpoints, identified immutable package release source, inspected relevant exports/widgets/icon constants and Flutter 3.50.3 counterparts, confirmed production bridge placement, closed Round 3, and handed off Round 4. |
+
+
+## 16. Round 4 — effective theme trace (in progress)
+
+### 16.1 Production theme selection and editor route
+
+Inspected the Batch 3 production sources:
+- `lib/app/exam_editor_app.dart`
+- `lib/app/app_theme.dart`
+- `lib/features/editor/exam_editor_page.dart`
+
+Verified source facts:
+1. `AppTheme.mode` starts as `ThemeMode.system`; the selected value is passed to the production `MaterialApp.themeMode`.
+2. The production MaterialApp receives `AppTheme.lightTheme` and `AppTheme.darkTheme`.
+3. Both app themes are constructed using `material_ui.ThemeData` with `useMaterial3: true`.
+4. The dark theme uses `ColorScheme.fromSeed(seedColor: Color(0xFF102B46), brightness: Brightness.dark)`.
+5. The editor page imports `package:material_ui/material_ui.dart`. The target `IconButton` instances and their `Icon` children are therefore the standalone package widgets/constants discussed in Round 3.
+6. The target controls are built inside white containers: the font-size control container has `color: Colors.white`; the formatting toolbar container also has `color: Colors.white`. The editor Scaffold and question sheet are independently assigned fixed light colors.
+7. The decrement and increment controls have conditional callbacks: decrement is disabled at `_fontSize <= 12`; increment is disabled at `_fontSize >= 28`. The template button remains enabled. Disabled-state rendering must therefore be distinguished from the template button when checking runtime output.
+
+### 16.2 Confirmed inherited-theme topology
+
+The source establishes the following structure:
+
+```
+material_ui MaterialApp
+  modern Theme (selected lightTheme/darkTheme)
+    MaterialApp.builder
+      MaterialUiCompatibilityBridge
+        legacy Flutter Theme
+          legacy Localizations.override
+            Navigator / routes / editor page
+              material_ui IconButton + Icon
+```
+
+The bridge calls `modern.Theme.of(context)` before creating a legacy Flutter `Theme`. Its mapped legacy ThemeData is then placed around the MaterialApp builder child. The legacy Theme implementation, like the modern Theme implementation, wraps descendants with an `IconTheme(data: data.iconTheme)`.
+
+Therefore, inside the editor route:
+- The modern material_ui Theme remains an ancestor and is still the source returned by `material_ui.Theme.of(context)`.
+- The bridge's legacy Flutter Theme is nested below the modern Theme and contributes a nearer widgets-layer `IconTheme`.
+- The target package IconButton's `themeStyleOf(context)` reads `IconTheme.of(context)`; it can therefore see the bridge-provided legacy IconTheme rather than the modern Theme's own IconTheme.
+
+This is a confirmed structural interaction, not merely a hypothetical possibility.
+
+### 16.3 Exact conditional color path requiring runtime confirmation
+
+The standalone package IconButton source implements this logic in `themeStyleOf`:
+- Read `IconTheme.of(context)`.
+- Compare its color by object identity (`identical`) against the package's default icon color selected using `Theme.brightnessOf(context)`.
+- If considered default, contribute no explicit foreground color from IconTheme.
+- If not considered default, contribute the inherited IconTheme color as an explicit foreground color.
+- Merge that style with `IconButtonTheme.of(context).style`.
+
+The package Material 3 defaults then ordinarily use `ColorScheme.onSurfaceVariant` for enabled, unselected icons, and `onSurface` at 0.38 opacity for disabled icons.
+
+The bridge's legacy ThemeData is constructed from the modern color scheme. Its own ThemeData then supplies its default iconTheme based on the legacy dark/light brightness. This creates a specific dark-mode risk:
+- The nearer legacy IconTheme can supply the default light icon color (white) in dark mode.
+- If the package IconButton's identity check does not recognize that legacy color as its own default constant, the package can promote that white value into an explicit foreground color.
+- Since the affected controls sit on white containers, that path would make the glyphs visually disappear against the white background.
+- In light mode, the legacy default icon color is dark, which would remain visible against those same white containers.
+
+**Important qualification:** source inspection proves the nearer legacy IconTheme and the identity-based decision path. It does not prove the result of the cross-library `identical` comparison at runtime, nor the final resolved `ButtonStyle`/paint color for these specific buttons. Thus this is a strong, symptom-consistent mechanism, not yet a proven root cause.
+
+### 16.4 Current Round 4 findings
+
+Confirmed:
+- The bridge introduces a nearer legacy IconTheme into the production editor subtree.
+- The target standalone IconButtons consult that nearest IconTheme during style resolution.
+- The dark-mode legacy default icon color is white by the legacy ThemeData defaulting rule.
+- The toolbar backgrounds are white, so an inherited white foreground would explain the observed invisibility and the light/dark difference.
+- The package Material 3 defaults otherwise use onSurfaceVariant for enabled unselected icons.
+
+Not yet established:
+- The actual result of the package-vs-legacy default-color identity comparison on the running device.
+- The effective `IconButtonThemeData.style` and any nearer `IconTheme` overrides at the three target contexts.
+- The final resolved foreground/icon color and opacity for enabled and disabled states.
+- Whether the observed build has any runtime behavior that differs from the static source path.
+
+### 16.5 Round 4 status and next action
+
+**Round 4 remains OPEN.** The source-level inheritance path is now traced, and a strong candidate mechanism has been identified, but the round's exit condition requires confirming the effective values rather than inferring them.
+
+Next diagnostic step:
+- Obtain a runtime observation at the three target IconButton contexts in dark and light mode, recording `Theme.brightnessOf(context)`, `Theme.of(context).useMaterial3`, `Theme.of(context).colorScheme.onSurfaceVariant`, `IconTheme.of(context).color`, `IconButtonTheme.of(context).style`, `identical(iconTheme.color, expectedDefaultColor)`, and the resolved foreground/icon color.
+- This must be done without changing production source. If an instrumented build or test is needed, obtain the user's authorization before making any code/test change or running a new build.
+- Do not declare the bridge the root cause until the runtime identity check and resolved paint color confirm the predicted path.
+
+No production code, dependency, UI, or architecture changes were made. No build or test was run in this update.
+
+## 17. Update log
+
+| Date | Round | Update |
+|---|---|---|
+| 2026-12-12 | Round 4 | Traced production ThemeMode and ThemeData selection, editor import and target widgets, confirmed the bridge's nearer legacy IconTheme in the editor subtree, and identified an identity-based foreground-color path that can explain white icons on white controls in dark mode. Round 4 remains open pending runtime value confirmation. |
