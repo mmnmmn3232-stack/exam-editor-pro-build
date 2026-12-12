@@ -58,6 +58,8 @@ class QuestionSidePanelsPainter extends CustomPainter {
   // Slim separators sit in the clear gutters between the text column and capsules.
   static const double leftDividerX = 70.0;
   static const double rightDividerX = 522.0;
+  static const double questionAreaTop = 261.82;
+  static const double questionAreaBottom = 763.96;
   static const double dividerStrokeWidth = 2.2;
 
   static const Color fillColor = Color(0xFFE4F2FD);
@@ -255,6 +257,20 @@ class QuestionSidePanelsPainter extends CustomPainter {
       ..strokeWidth = dividerStrokeWidth
       ..strokeCap = StrokeCap.square;
 
+    // These two rules belong to the fixed question-area structure, not to
+    // individual questions. Keep them visible even when the page has no
+    // questions; capsules and horizontal separators remain question-driven.
+    canvas.drawLine(
+      const Offset(leftDividerX, questionAreaTop),
+      const Offset(leftDividerX, questionAreaBottom),
+      dividerPaint,
+    );
+    canvas.drawLine(
+      const Offset(rightDividerX, questionAreaTop),
+      const Offset(rightDividerX, questionAreaBottom),
+      dividerPaint,
+    );
+
     for (var index = 0; index < groups.length; index++) {
       final source = groups[index];
       final gradeLabel = formatGradeCapsule(
@@ -284,26 +300,6 @@ class QuestionSidePanelsPainter extends CustomPainter {
         questionGroupId: source.questionGroupId,
       );
 
-      // Extend the two slim side rules to the exact separator junctions.
-      // This joins the rules to the horizontal separators without changing
-      // either capsule's fill, outline, dimensions, radius or coordinates.
-      final topY = index == 0
-          ? question.y
-          : _separatorY(groups[index - 1], question);
-      final bottomY = index == groups.length - 1
-          ? question.y + question.height
-          : _separatorY(question, groups[index + 1]);
-      canvas.drawLine(
-        Offset(leftDividerX, topY),
-        Offset(leftDividerX, bottomY),
-        dividerPaint,
-      );
-      canvas.drawLine(
-        Offset(rightDividerX, topY),
-        Offset(rightDividerX, bottomY),
-        dividerPaint,
-      );
-
       _paintPanel(
         canvas,
         panelRectFor(question, right: false),
@@ -317,12 +313,6 @@ class QuestionSidePanelsPainter extends CustomPainter {
     }
 
     canvas.restore();
-  }
-
-  double _separatorY(ExamElement current, ExamElement next) {
-    final bottom = current.y + current.height;
-    final gap = next.y - bottom;
-    return gap > 8 ? bottom + gap / 2 : next.y - 3;
   }
 
   void _paintPanel(Canvas canvas, Rect outerRect, String label) {
