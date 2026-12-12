@@ -18,10 +18,7 @@ class ExamDatabase {
 
   Future<Database> get database async {
     if (_database != null) {
-      DatabaseDiagnostics.recordDatabaseOpen(
-        Duration.zero,
-        cached: true,
-      );
+      PurpleTemplateDiagnostics.log('database.open.cache_hit');
       return _database!;
     }
     final openClock = Stopwatch()..start();
