@@ -409,19 +409,111 @@ This is preferable to creating a speculative scratch commit or changing unrelate
 
 ---
 
-## 7. Open items for Round 5
+## 7. Round 5 — Independent verification against Flutter 3.50.3
 
-1. Obtain the user's decision on the separate top SafeArea correction.
-2. Proceed with the two-file import migration only; preserve `flutter/services.dart` in `exam_home_page.dart`.
-3. Remove the now-unnecessary import deprecation suppressions and stale date-picker comment.
-4. Run Analyze immediately after the import change; record every diagnostic before deciding whether any additional API correction is needed.
-5. Keep the date-picker behavior unchanged unless the separate SafeArea correction is explicitly accepted.
+**Round status:** Completed — the SafeArea recommendation was checked against the exact Flutter SDK tag and the resolved `material_ui 1.13.0` implementation. No code was changed.
 
-**Round 5 entry condition:** The import migration is ready to execute after the SafeArea disposition is acknowledged. No other production files are in scope.
+### 7.1 Exact Flutter 3.50.3 source
+
+The project CI SDK version is Flutter **3.50.3**. The official Flutter source at tag `3.50.3` confirms:
+
+- `useSafeArea` defaults to `false`.
+- With `useSafeArea: false`, the route applies `MediaQuery.removePadding(removeTop: true)`.
+- Flutter explicitly documents that an inner `SafeArea` then cannot protect the top edge.
+- With `useSafeArea: true`, the route wraps the sheet content in `SafeArea(bottom: false)`.
+
+Exact SDK source:
+https://github.com/flutter/flutter/blob/3.50.3/packages/flutter/lib/src/material/bottom_sheet.dart
+
+Relevant source lines in that tag:
+- API documentation around lines 1025–1035.
+- Route wrapper around lines 1164–1166.
+
+Official API documentation:
+- https://api.flutter.dev/flutter/material/showModalBottomSheet.html
+- https://api.flutter.dev/flutter/material/ModalBottomSheetRoute/useSafeArea.html
+
+### 7.2 Exact resolved package implementation
+
+The project's locked `material_ui 1.13.0` source was also checked. It implements the same relevant route behavior:
+
+- `useSafeArea: true` -> `SafeArea(bottom: false, child: sheet)`.
+- `useSafeArea: false` -> `MediaQuery.removePadding(removeTop: true, child: sheet)`.
+
+Package source:
+https://github.com/flutter/packages/blob/7e93a19d318d6ecd3a7dfdfcf2f1c4b31af0350b/packages/material_ui/lib/src/bottom_sheet.dart
+
+Thus the recommendation is valid for the actual package used by this app, not just for Flutter's SDK Material implementation.
+
+### 7.3 Exact effect on this date picker
+
+Current structure:
+
+```dart
+showModalBottomSheet<DateTime>(
+  ...
+  useSafeArea: false,
+  builder: (_) => SafeArea(
+    top: true,
+    bottom: true,
+    child: LayoutBuilder(...),
+  ),
+);
+```
+
+If only `useSafeArea` is changed to `true`, the effective insets are:
+
+| Edge | Effective behavior |
+|---|---|
+| Top | Applied by the route's outer `SafeArea(bottom: false)`; inner top SafeArea sees the consumed padding and does not apply it twice |
+| Left / right | Also applied by the route's outer SafeArea; inner SafeArea does not double-apply them |
+| Bottom | Not applied by the route wrapper because it sets `bottom: false`; the existing inner `SafeArea(bottom: true)` continues to protect the footer |
+
+This is the important detail: changing to `useSafeArea: true` does **not** remove bottom protection and does **not** inherently double the top padding. The outer SafeArea consumes top/left/right padding in the descendant MediaQuery; the existing inner SafeArea can still consume the bottom padding.
+
+### 7.4 Geometry caveat — the recommendation is correct, but not behavior-neutral
+
+The current picker calculates its height from the `LayoutBuilder` constraints:
+
+```dart
+final sheetHeight = (widget.availableHeight * 0.72)
+    .clamp(320.0, 460.0)
+    .clamp(0.0, widget.availableHeight)
+    .toDouble();
+```
+
+With `useSafeArea: true`, the available height is reduced by the top safe inset (the bottom inset is already consumed by the inner SafeArea in both cases). On ordinary tall portrait screens, the 460-pixel cap will often keep the picker at the same height. On compact screens, the available height and therefore the sheet height can become smaller. The route also avoids left/right intrusions, which can reduce width on cutout or landscape devices.
+
+This is expected SafeArea behavior, but it is a real layout change. It must be tested, not assumed harmless.
+
+### 7.5 Verdict and refined recommendation
+
+**Verdict: the technical recommendation is correct for Flutter 3.50.3 and material_ui 1.13.0, with the geometry caveat above.**
+
+Recommended isolated correction:
+- Change only `useSafeArea: false` to `useSafeArea: true`.
+- Initially retain the inner `SafeArea(top: true, bottom: true)`; it will not double-apply the already-consumed top/side padding and it preserves the existing bottom protection.
+- Do not alter the picker height formula or its visual design in the same change.
+- Test top inset, bottom footer inset, compact height, landscape/side insets, and ensure no overflow or double spacing.
+- If tests show the inner `top: true` is merely redundant, a later cleanup may set it to `top: false`, but that is not required for correctness and should not be bundled into the first fix.
+
+**Approval boundary:** This is an engineering recommendation, not an authorization to edit. The SafeArea correction remains separate from the import-only migration and requires the user's explicit approval before implementation.
 
 ---
 
-## 8. Change log
+## 8. Open items for Round 6
+
+1. Obtain explicit approval or deferral for the isolated `useSafeArea: true` correction.
+2. If approved, implement and test that correction in its own isolated change before or after the import migration, without combining unrelated edits.
+3. If deferred, preserve `useSafeArea: false` and document the known top-inset limitation; do not claim the inner `SafeArea(top: true)` protects the top.
+4. After the SafeArea disposition, proceed with the two-file Material import migration and immediate Analyzer run.
+5. Keep the agreed date-picker, ExamHomePage, TextScaler, and device validation coverage.
+
+**Round 6 entry condition:** Await the user's decision on the separate SafeArea correction. No production-code change has been made.
+
+---
+
+## 9. Change log
 
 | Round | Date | Work | Outcome |
 |---|---|---|---|
@@ -429,3 +521,4 @@ This is preferable to creating a speculative scratch commit or changing unrelate
 | 2 | 12 Dec 2026 | Exact material_ui 1.13.0 source, constructor/export matrix, deprecated import verification | Completed; no code changes |
 | 3 | 12 Dec 2026 | Full test-directory inventory, ExamHomePage coverage check, SafeArea route implementation | Completed; no code changes |
 | 4 | 12 Dec 2026 | ExamHomePage test seam, date-picker test design, SafeArea recommendation, Analyzer strategy | Completed; no code changes |
+| 5 | 12 Dec 2026 | Exact Flutter 3.50.3 and material_ui 1.13.0 SafeArea route verification; geometry impact | Completed; no code changes |
