@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart' as flutter;
 import '../models/exam_document.dart';
 import '../features/editor/question_side_panels.dart';
 import 'exam_grade_grid.dart';
+import 'purple_exam_template_painter.dart';
 
 /// Build verification: duplicated trailing source removed.
 /// A4 exam sheet with a plain white diagnostic background.
@@ -43,6 +44,11 @@ class ExamPaperTemplate extends StatelessWidget {
       children: [
         const Positioned.fill(
           child: ColoredBox(color: Colors.white),
+        ),
+        const Positioned.fill(
+          child: CustomPaint(
+            painter: PurpleExamTemplatePainter(),
+          ),
         ),
         if (settings.showWatermark)
           Positioned.fill(
