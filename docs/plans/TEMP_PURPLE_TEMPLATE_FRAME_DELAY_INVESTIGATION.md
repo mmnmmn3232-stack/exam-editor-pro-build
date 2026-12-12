@@ -508,3 +508,67 @@ The diagnostic must be temporary and isolated from production behavior. It must 
 ### Authoritative Round 3 status
 
 **Source-level route and State ownership trace: recorded. Device-runtime trace: not yet performed. Round 3 remains open.** No production code has been changed, no diagnostic instrumentation has been committed, and no root cause has been accepted.
+
+
+## 8. Round 3 continuation — isolated diagnostic instrumentation prepared (12 December 2026)
+
+### Diagnostic branch
+
+- Branch: `diagnostic/purple-template-lifecycle-trace`
+- Base: `feature/settings-oneui8-batch-2`
+- Latest diagnostic source commit at preparation time: `bc948eb050e46065cef5f7903c63f23dfb5821fd`
+- This branch is isolated from the working/production branch. It has not been merged.
+- The instrumentation is opt-in and is enabled only with:
+  `--dart-define=PURPLE_TEMPLATE_TRACE=true`
+- With the define omitted (the default), the lifecycle observer and Navigator observer are not installed, and diagnostic logging calls return immediately.
+
+### Instrumentation added
+
+1. New helper: `lib/diagnostics/purple_template_diagnostics.dart`
+   - Uses a monotonic `Stopwatch` and emits `PURPLE_TRACE` events with elapsed microseconds.
+   - Installs an `AppLifecycleListener` to record Flutter lifecycle state changes.
+   - Provides a passive `NavigatorObserver` for push, pop, remove, and replace events.
+2. `lib/main.dart`
+   - Installs the lifecycle listener only when diagnostics are enabled.
+3. `lib/app/exam_editor_app.dart`
+   - Attaches the route observer only in diagnostic builds.
+4. `lib/features/editor/exam_editor_page.dart`
+   - Records editor State identity and document ID at `initState` and `dispose`.
+   - Records when zoom layout hides/reveals the paper canvas.
+   - Adds diagnostic-only route labels for `ExamEditorPage`, `ExamSheetSettingsPage`, and `ExamQuestionsPage`, so route events can distinguish P1/P8 from P2/P3.
+5. `lib/widgets/exam_paper_template.dart`
+   - Records template image widget construction and the first image frame callback, including whether Flutter reports it as synchronously loaded.
+   - Records asset image errors if any occur.
+
+### Measurement design and safeguards
+
+- All events use one monotonic clock within the diagnostic app process, allowing route, lifecycle, State, zoom, and first-image-frame events to be correlated.
+- The image's first-frame event is taken from Flutter's existing `Image.frameBuilder`; no second `ImageStreamListener` is attached. A second listener could initiate or accelerate image resolution and alter the cache/timing behavior under investigation.
+- The widget-build event is a source-side marker, not a claim that the internal ImageStream has already resolved.
+- No `precacheImage`, image-cache clearing, artificial delay, forced rebuild, asset replacement, or rendering behavior change has been introduced.
+- No dependency, `pubspec.yaml`, `pubspec.lock`, database, or document model changes were made.
+- The diagnostic branch is not a production fix and must not be merged as one.
+
+### Runtime collection sequence
+
+On the diagnostic APK, capture one continuous log while executing each path separately and label the start/end of each pass:
+
+- P1: Home/list → open an exam → Editor.
+- P2: Editor → Paper Formatting → back to Editor.
+- P3: Editor → Question Editing → back to Editor.
+- P4: Home → switch to another app → resume.
+- P5: Paper Formatting → switch to another app → resume.
+- P6: Question Editing → switch to another app → resume.
+- P7: Repeat app switching several times without force-stop or relaunch.
+- P8: Editor → back to exam list → reopen the same exam.
+
+For each pass, preserve the complete `PURPLE_TRACE` event order and note the visual moment at which the purple artwork appears. Do not force-stop between P4–P7 unless a separate cold-start/process-recreation pass is intentionally being tested.
+
+### Current status and exit gate
+
+- Instrumentation source has been prepared on an isolated branch.
+- No diagnostic APK has yet been built or installed.
+- No device-runtime trace has yet been collected.
+- No CI result has yet been accepted for this branch.
+- The image stream's internal resolve-start timestamp is intentionally not instrumented by adding a second listener; the diagnostic records widget construction and Flutter's first-frame callback without perturbing image loading.
+- Round 3 remains open until the diagnostic build is compiled, exercised across P1–P8, and its logs are correlated. No root cause or repair is accepted at this point.
