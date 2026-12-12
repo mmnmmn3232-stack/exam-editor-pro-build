@@ -709,3 +709,12 @@ After device acceptance, the import-only migration was applied to the two approv
 - Workflow: [Flutter CI #1850](https://github.com/mmnmmn3232-stack/exam-editor-pro-build/actions/runs/48946271674).
 - The Material import migration in both approved production files passed the CI workflow, including its configured verification/build stages.
 - User has installed the resulting APK on the device. **Post-migration device verification is pending**; do not mark the import migration or Batch 4 as fully accepted until the user checks the affected screens.
+
+
+## Owner decision addendum — temporary Batch 4 closure — 12 December 2026
+
+- The owner explicitly stated: "الرابعة تغلق مؤقتا بهذا التشغيل" and designated GitHub Actions Run #1850 (Run ID `48946271674`, commit `a468f4dc3b0913c97330c2021c413d7995c81313`) as the temporary closure point.
+- Run #1850 completed successfully. The user installed the resulting APK; the owner decision is to close Batch 4 temporarily at this run.
+- This addendum supersedes the earlier "post-migration device verification is pending" status above for current tracking purposes.
+- **Status: temporarily closed by owner at Run #1850.** This is not a claim of permanent closure, and it does not authorize reopening or changing Batch 4 without a new owner instruction.
+- The next batch proceeds from this designated parent/baseline on the same approved branch.
