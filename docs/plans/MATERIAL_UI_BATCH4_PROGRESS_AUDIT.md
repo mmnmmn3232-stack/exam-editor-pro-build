@@ -501,15 +501,44 @@ Recommended isolated correction:
 
 ---
 
-## 8. Open items for Round 6
+## 8. Round 6 — SafeArea correction approved and implemented
 
-1. Obtain explicit approval or deferral for the isolated `useSafeArea: true` correction.
-2. If approved, implement and test that correction in its own isolated change before or after the import migration, without combining unrelated edits.
-3. If deferred, preserve `useSafeArea: false` and document the known top-inset limitation; do not claim the inner `SafeArea(top: true)` protects the top.
-4. After the SafeArea disposition, proceed with the two-file Material import migration and immediate Analyzer run.
-5. Keep the agreed date-picker, ExamHomePage, TextScaler, and device validation coverage.
+**Round status:** Implementation committed; CI/widget-test verification pending.
 
-**Round 6 entry condition:** Await the user's decision on the separate SafeArea correction. No production-code change has been made.
+### 8.1 User decision
+
+On 12 December 2026, the user explicitly approved the isolated top SafeArea correction.
+
+### 8.2 Production change
+
+In `lib/widgets/samsung_style_date_picker.dart`:
+
+- Changed only the modal route argument from `useSafeArea: false` to `useSafeArea: true`.
+- Retained the inner `SafeArea(top: true, bottom: true)`.
+- Preserved the sheet-height formula, visual styling, date-selection behavior, and all other picker logic.
+
+This makes the route honor the intended top and side safe areas. The route's outer SafeArea keeps `bottom: false`, so the existing inner SafeArea remains responsible for the footer's bottom inset.
+
+### 8.3 Regression test added
+
+Extended `test/widget_test.dart` with a compact-viewport regression test using a 400×360 logical viewport, a 48-pixel top inset, and a 24-pixel bottom inset. It asserts that the date-picker sheet remains within both safe boundaries and that no widget exception occurs.
+
+The existing test for keeping the footer above the bottom safe area remains in place.
+
+### 8.4 Scope and verification
+
+- Changed files are limited to the date-picker implementation, its existing widget-test file, and this audit document.
+- No dependency or lockfile changes.
+- No height-formula adjustment.
+- No Material import migration in this change.
+- CI execution and review of the resulting run remain pending; this round is not closed until the test result is inspected.
+
+### 8.5 Next actions
+
+1. Inspect the CI run triggered by this commit, including the focused widget tests, analyzer, and build.
+2. If the compact-viewport assertion exposes a layout issue, diagnose it before changing the height formula.
+3. After SafeArea verification, begin the separately scoped Material import migration for the two Batch 4 files.
+4. Preserve the remaining ExamHomePage, date-boundary, TextScaler, and device validation work.
 
 ---
 
@@ -521,4 +550,4 @@ Recommended isolated correction:
 | 2 | 12 Dec 2026 | Exact material_ui 1.13.0 source, constructor/export matrix, deprecated import verification | Completed; no code changes |
 | 3 | 12 Dec 2026 | Full test-directory inventory, ExamHomePage coverage check, SafeArea route implementation | Completed; no code changes |
 | 4 | 12 Dec 2026 | ExamHomePage test seam, date-picker test design, SafeArea recommendation, Analyzer strategy | Completed; no code changes |
-| 5 | 12 Dec 2026 | Exact Flutter 3.50.3 and material_ui 1.13.0 SafeArea route verification; geometry impact | Completed; no code changes |
+| 5 | 12 Dec 2026 | Exact Flutter 3.50.3 and material_ui 1.13.0 SafeArea route verification; geometry impact | Completed; no code changes |\n| 6 | 12 Dec 2026 | Implement approved SafeArea correction; add compact-viewport top/bottom inset regression test | Implemented; CI verification pending |

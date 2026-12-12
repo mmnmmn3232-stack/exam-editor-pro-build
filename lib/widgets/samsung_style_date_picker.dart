@@ -26,7 +26,7 @@ Future<DateTime?> showSamsungStyleDatePicker({
   return showModalBottomSheet<DateTime>(
     context: context,
     isScrollControlled: true,
-    useSafeArea: false,
+    useSafeArea: true,
     backgroundColor: Colors.transparent,
     barrierColor: Colors.black54,
     builder: (_) => SafeArea(

@@ -272,6 +272,52 @@ void main() {
   });
 
 
+  testWidgets('date picker respects top and bottom safe areas on a compact viewport', (tester) async {
+    tester.view.physicalSize = const Size(400, 360);
+    tester.view.devicePixelRatio = 1;
+    tester.view.viewPadding = const FakeViewPadding(
+      top: 48,
+      bottom: 24,
+    );
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+      tester.view.resetViewPadding();
+    });
+
+    await tester.pumpWidget(MaterialApp(
+      builder: (context, child) => material.MaterialUiCompatibilityBridge(child: child!),
+      home: Builder(
+        builder: (context) => Scaffold(
+          body: Center(
+            child: ElevatedButton(
+              onPressed: () => showSamsungStyleDatePicker(
+                context: context,
+                initialDate: DateTime(2026, 12, 24),
+                firstDate: DateTime(2026, 1, 1),
+                lastDate: DateTime(2030, 12, 31),
+              ),
+              child: const Text('Open date picker'),
+            ),
+          ),
+        ),
+      ),
+    ));
+
+    await tester.tap(find.text('Open date picker'));
+    await tester.pumpAndSettle();
+
+    final sheet = find.ancestor(
+      of: find.text('تم'),
+      matching: find.byType(Container),
+    ).first;
+    final sheetRect = tester.getRect(sheet);
+    expect(sheetRect.top, greaterThanOrEqualTo(48));
+    expect(sheetRect.bottom, lessThanOrEqualTo(336));
+    expect(tester.takeException(), isNull);
+  });
+
+
   testWidgets('question management page labels an exam document correctly', (tester) async {
     await tester.pumpWidget(MaterialApp(
       builder: (context, child) => material.MaterialUiCompatibilityBridge(child: child!),
