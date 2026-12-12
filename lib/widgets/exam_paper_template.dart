@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:material_ui/material_ui.dart' as flutter;
+import '../diagnostics/purple_template_diagnostics.dart';
 import '../models/exam_document.dart';
 import '../features/editor/question_side_panels.dart';
 import 'exam_grade_grid.dart';
@@ -42,10 +43,35 @@ class ExamPaperTemplate extends StatelessWidget {
       fit: StackFit.expand,
       children: [
         Positioned.fill(
-          child: flutter.Image.asset(
-            'assets/images/official_exam_template_v2.png',
-            fit: BoxFit.fill,
-            errorBuilder: (_, __, ___) => const SizedBox.expand(),
+          child: Builder(
+            builder: (imageContext) {
+              PurpleTemplateDiagnostics.logOnce(
+                'template-widget:${identityHashCode(imageContext)}',
+                'template.widget.built',
+                details: 'context=${identityHashCode(imageContext)}',
+              );
+              return flutter.Image.asset(
+                'assets/images/official_exam_template_v2.png',
+                fit: BoxFit.fill,
+                frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
+                  if (frame != null) {
+                    PurpleTemplateDiagnostics.logOnce(
+                      'template-first-frame:${identityHashCode(context)}',
+                      'template.image.first_frame',
+                      details: 'frame=$frame synchronous=$wasSynchronouslyLoaded',
+                    );
+                  }
+                  return child;
+                },
+                errorBuilder: (_, __, ___) {
+                  PurpleTemplateDiagnostics.log(
+                    'template.image.error',
+                    details: 'asset=official_exam_template_v2.png',
+                  );
+                  return const SizedBox.expand();
+                },
+              );
+            },
           ),
         ),
         if (settings.showWatermark)
