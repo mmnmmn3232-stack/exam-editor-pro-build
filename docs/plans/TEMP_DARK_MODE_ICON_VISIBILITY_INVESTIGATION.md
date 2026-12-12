@@ -1,0 +1,271 @@
+# TEMPORARY INVESTIGATION — Dark-mode editor icon visibility after Material UI Batch 3
+
+- **Project:** Exam Editor Pro
+- **Repository:** `mmnmmn3232-stack/exam-editor-pro-build`
+- **Working branch:** `feature/settings-oneui8-batch-2`
+- **Flutter CI version:** `3.50.3`
+- **Status:** Open — diagnostic only
+- **Document type:** Temporary, round-by-round investigation record
+- **Last updated:** 2026-12-12
+
+> This document tracks the investigation only. It does not authorize code, dependency, UI, or architecture changes. Update this file after every completed investigation round. Do not start Material UI Batch 4 or Batch 5 before Batch 3 is closed and the user explicitly approves.
+
+## 1. Problem statement
+
+After Material UI Batch 3, the following controls became visually invisible in the dark theme while their hit areas/actions remained responsive:
+
+1. Font-size decrement button (`Icons.remove`).
+2. Font-size increment button (`Icons.add`).
+3. Question-template/list button (`Icons.playlist_add`).
+
+The user supplied a direct same-device comparison:
+- **Dark theme:** the three icons are not visible.
+- **Light theme:** all three icons are visible.
+- The question-editor surface remains white in both themes.
+
+Keep this new regression separate from the pre-existing low-contrast appearance of the grade value and font-size label. That older issue dates from the editor's initial creation on 2026-11-18, remains in dark theme, and is not present in light theme. The disabled image-insertion control's faded appearance is intentional and out of scope.
+
+## 2. Authoritative comparison points
+
+### Baseline before Batch 3
+
+- **Run:** #1787
+- **Run URL:** https://github.com/mmnmmn3232-stack/exam-editor-pro-build/actions/runs/48861796095
+- **Commit:** `1a4e671d931cf55b469a1a49f32791853cc8da93`
+
+### Batch 3 current result
+
+- **Run:** #1806
+- **Run URL:** https://github.com/mmnmmn3232-stack/exam-editor-pro-build/actions/runs/48878909741
+- **Commit:** `6fb6b668f99eac904781b07cacef2045f3fb4d03`
+- **CI:** succeeded on the second attempt.
+
+### Batch 3 migration start marker
+
+- **Commit:** `7667ab39255ef04a17bb9f636c7e575b12ca0e86`
+- Commit message: `Record loading fix and start Batch 3`
+
+The baseline-to-start comparison and start-to-current comparison are kept separate so pre-Batch-3 documentation/authorization commits are not misattributed to the migration itself.
+
+## 3. Investigation rules
+
+1. Use only `mmnmmn3232-stack/exam-editor-pro-build`; never use the historical `Xhdkxnnd/exam-editor-pro` repository.
+2. Use Flutter 3.50.3 source and documentation, and the exact resolved package source/version.
+3. Distinguish verified facts, user-provided runtime observations, hypotheses, and unresolved items.
+4. Do not claim a file, source, runtime, APK, or test was inspected unless it was actually inspected.
+5. CI success is not proof of correct device rendering.
+6. Do not modify application code, dependencies, UI, or architecture during this investigation.
+7. Do not create implementation commits, run implementation builds, or execute changing operations without explicit user approval.
+8. This investigation document may be updated after each round as explicitly requested by the user. Keep its updates documentation-only.
+9. Do not treat the old grade/font-label low-contrast issue as part of the new icon-visibility regression.
+10. Do not close Batch 3 or begin Batch 4/5 without the user's explicit approval.
+
+## 4. End-to-end investigation plan
+
+### Round 1 — Baseline and change inventory
+
+**Question:** What changed between the pre-Batch-3 baseline and the Batch 3 result, and which relevant elements remained identical?
+
+Actions:
+- Verify repository, branch, baseline commit, Batch 3 commit, and ancestry.
+- Compare baseline to the Batch 3 start marker.
+- Compare the Batch 3 start marker to the current Batch 3 commit.
+- Compare the editor page at baseline and current commit, including the three controls and their callbacks.
+- Compare app theme definitions and record blob identity/content differences.
+- Record user-supplied dark/light runtime evidence separately from repository evidence.
+
+**Exit condition:** A verified change inventory and a list of relevant unchanged elements. Do not infer the root cause in this round.
+
+### Round 2 — Complete rendering-related change inventory
+
+**Question:** Which Batch 3 code and test changes can affect the editor's icon-rendering path, directly or indirectly?
+
+Actions:
+- Inspect every changed production file and relevant test diff in the Batch 3 range.
+- Trace imports, exports, compatibility shims, inherited themes, and widget construction.
+- Separate direct rendering-path changes from unrelated changes.
+- Identify the smallest set of candidate changes with source evidence.
+
+**Exit condition:** Candidate list with exact files, symbols, commit(s), and rationale; unrelated changes explicitly excluded.
+
+### Round 3 — Resolve and inspect material_ui
+
+**Question:** What exact material_ui source was used by the Batch 3 build, and how does it implement the relevant widgets?
+
+Actions:
+- Read the exact `pubspec.lock` resolution, source type, version, and package checksum.
+- Establish the immutable source revision/archive for that exact package release.
+- Inspect its `IconButton`, `Icon`, theme, icon-theme, exports, and compatibility bridge implementations.
+- Compare against Flutter 3.50.3, not a moving main branch or unrelated release.
+
+**Exit condition:** Exact package provenance and source-level behavior documented with references.
+
+### Round 4 — Trace the effective theme and icon color
+
+**Question:** What effective values reach the three icons in light and dark themes, and where do they first diverge?
+
+Actions:
+- Trace `ThemeData`, `ColorScheme`, `ThemeMode`, `IconTheme`, and `IconButtonTheme`.
+- Trace `MaterialUiCompatibilityBridge` and any inherited/local overrides.
+- Follow `IconButton → Icon → IconData` to the final paint inputs.
+- Compare the effective enabled/disabled states and color/opacity values for all three controls.
+- Identify the first point at which the dark-theme path differs from the expected visible result.
+
+**Exit condition:** A source-backed value/path trace. If runtime values cannot be obtained, state precisely what is missing and do not present static inference as runtime proof.
+
+### Round 5 — Verify Flutter 3.50.3 behavior
+
+**Question:** Is the observed behavior explained by Flutter 3.50.3 itself, by material_ui, or by their integration?
+
+Actions:
+- Inspect the exact Flutter 3.50.3 source for `IconButton`, `Icon`, `IconTheme`, `IconButtonTheme`, `ThemeData`, and relevant Material 3 defaults.
+- Verify icon color resolution, disabled/enabled behavior, inherited theme resolution, and icon font/rendering behavior.
+- Compare the relevant source paths with material_ui.
+
+**Exit condition:** The framework-versus-package boundary is supported by exact source evidence.
+
+### Round 6 — Controlled reproduction and isolation
+
+**Question:** Can the regression be reproduced and isolated to one variable?
+
+Actions:
+- Use baseline Run #1787 APK and Batch 3 Run #1806 APK on the same device.
+- Keep theme mode, brightness, device settings, editor content, and page state constant.
+- Record screenshots and runtime observations for light and dark modes.
+- If necessary, perform isolated diagnostic experiments outside the protected working branch and without changing the branch or its commits. Obtain user approval first if the experiment requires building or changing project files.
+
+**Exit condition:** Reproducible evidence identifying the variable that causes the regression, or a precise explanation of why reproduction is blocked.
+
+### Round 7 — Root-cause report
+
+**Question:** What exact change caused the new post-Batch-3 disappearance?
+
+Required evidence:
+- The responsible change/commit/file/symbol is identified.
+- Its effect on the rendering/theme path is demonstrated.
+- The difference from the baseline is established.
+- The dark-versus-light behavior is explained.
+- Main alternative causes are addressed.
+
+**Exit condition:** Root cause proven, or explicitly unresolved with the remaining evidence gap stated.
+
+### Round 8 — Recommendation and acceptance criteria
+
+**Question:** What is the smallest safe correction, and how will it be validated?
+
+Deliver:
+- Proposed correction and affected files.
+- Scope boundaries and regression risks.
+- Rollback approach.
+- Device and automated acceptance tests.
+- Confirmation that the editor's white surface and approved layout remain unchanged.
+- Confirmation that the pre-existing grade/font-label low contrast is not silently changed.
+
+**Exit condition:** A recommendation-only report ready for user decision. No implementation until explicit approval.
+
+## 5. Round 1 results — 2026-12-12
+
+### 5.1 Repository and branch verification
+
+- Repository queried: `mmnmmn3232-stack/exam-editor-pro-build`.
+- Branch queried: `feature/settings-oneui8-batch-2`.
+- Branch HEAD returned by GitHub: `6fb6b668f99eac904781b07cacef2045f3fb4d03`.
+- This matches the supplied Batch 3 commit.
+- The historical repository was not used.
+
+### 5.2 Commit-range separation
+
+GitHub compare results:
+
+| Range | Commits ahead | Changed files | Finding |
+|---|---:|---:|---|
+| Baseline `1a4e671` → Batch 3 start `7667ab3` | 2 | 2 | Only the two Material UI planning/tracker documents changed. No application source file changed in this interval. |
+| Batch 3 start `7667ab3` → current `6fb6b66` | 13 | 10 | Contains the Batch 3 production-file import migrations, the exam-management widget adjustment, and associated tests. |
+
+This separation matters: the 15-commit total from baseline to current includes two pre-migration documentation/authorization commits and 13 commits from the Batch 3 start marker onward.
+
+### 5.3 Editor-page comparison
+
+Compared:
+- `lib/features/editor/exam_editor_page.dart` at baseline `1a4e671...`.
+- The same file at current Batch 3 `6fb6b668...`.
+
+GitHub reports exactly **1 addition and 1 deletion** in this file. Direct content inspection confirms the change is the Material import:
+
+Baseline:
+```dart
+import 'package:flutter/material.dart';
+```
+
+Batch 3:
+```dart
+import 'package:material_ui/material_ui.dart';
+```
+
+The inspected definitions remain present at the same source locations in both versions:
+
+- `_QuestionEditorPageState`: around lines 1861 onward.
+- Decrement `IconButton` with `Icons.remove`: around lines 2027–2037.
+- Increment `IconButton` with `Icons.add`: around lines 2040–2050.
+- Question-template `IconButton` with `Icons.playlist_add`: around lines 2096–2100.
+
+Their callbacks, icon declarations, constraints, and local layout code are unchanged in the inspected comparison. Thus, the editor-page change is an import substitution, not a direct edit to these three controls.
+
+### 5.4 App theme comparison
+
+Compared `lib/app/app_theme.dart` at baseline and current Batch 3.
+
+- Both versions import `package:material_ui/material_ui.dart`.
+- The returned content blob SHA is identical in both versions: `6d95a11c3f1e114e4af587ca9cc1b725d4521566`.
+- The `ThemeData`, light theme, dark theme, and theme-mode selection code are therefore unchanged between these two commits.
+
+Important implication: the app theme was already using material_ui before the Batch 3 editor-page import migration. Do not attribute the regression to a new app_theme rewrite without further evidence.
+
+### 5.5 User-provided runtime evidence
+
+The user supplied same-device screenshots and confirmed:
+- Dark mode: the three target icons disappear visually.
+- Light mode: the same three icons are visible.
+- The editor's white question surface remains white in both modes.
+- The older grade/font-label low-contrast issue predates Batch 3 and is a separate issue.
+
+These are user-provided observations, not a runtime reproduction performed by the investigation.
+
+### 5.6 Round 1 conclusion
+
+**Round 1 is complete.**
+
+Verified facts:
+1. The branch HEAD matches the supplied Batch 3 commit.
+2. The baseline-to-Batch-3-start range changed only the two planning/tracker documents.
+3. The editor page changed only its Material import in the Batch 3 range.
+4. The three target controls and their local definitions were not edited in the compared editor file.
+5. `app_theme.dart` is byte-identical by blob SHA between baseline and current Batch 3.
+6. The migration's editor-page import change is the strongest direct candidate to investigate next, but this is not yet proof of root cause.
+
+Not established in Round 1:
+- The exact effective color/opacity reaching the icons.
+- Whether material_ui changes `IconButton` behavior in the relevant dark-theme path.
+- Whether the compatibility bridge or another inherited theme scope contributes.
+- The exact package source behavior for the resolved build.
+- A runtime reproduction by the investigation.
+
+**No root cause is declared in Round 1.**
+
+## 6. Current status and next action
+
+- Round 1: **Complete**
+- Round 2: **Next**
+- Rounds 3–8: Not started
+- Batch 3: **Open**
+- Code/dependency/UI changes: **None**
+- Implementation commits: **None**
+- Builds/tests run by this investigation: **None**
+
+Next action: inspect all Batch 3 production and test diffs from `7667ab39255ef04a17bb9f636c7e575b12ca0e86` through `6fb6b668f99eac904781b07cacef2045f3fb4d03`, then classify which changes can affect the editor's icon rendering path.
+
+## 7. Update log
+
+| Date | Round | Update |
+|---|---|---|
+| 2026-12-12 | Initial | Created investigation plan and recorded completed Round 1 baseline/change inventory. |
