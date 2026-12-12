@@ -1,0 +1,135 @@
+# Round 8 — Root-Cause Correction Recommendation and Acceptance Criteria
+
+- Project: Exam Editor Pro
+- Repository: `mmnmmn3232-stack/exam-editor-pro-build`
+- Branch: `feature/settings-oneui8-batch-2`
+- Date: 2026-12-12
+- Investigation parent: [TEMP_DARK_MODE_ICON_VISIBILITY_INVESTIGATION.md](./TEMP_DARK_MODE_ICON_VISIBILITY_INVESTIGATION.md)
+- Round 7 evidence: [TEMP_DARK_MODE_ICON_VISIBILITY_ROUND7_CI_EVIDENCE.md](./TEMP_DARK_MODE_ICON_VISIBILITY_ROUND7_CI_EVIDENCE.md)
+
+## 1. Decision
+
+**Recommended correction: explicitly provide the foreground color on only the three affected material_ui IconButton instances in `lib/features/editor/exam_editor_page.dart`.**
+
+Use the active Material 3 color scheme:
+
+```dart
+color: Theme.of(context).colorScheme.onSurfaceVariant,
+```
+
+Apply that property to:
+1. Font-size decrement `Icons.remove`.
+2. Font-size increment `Icons.add`.
+3. Question-template `Icons.playlist_add`.
+
+Do not change the `Icon` widgets, callbacks, constraints, padding, visual density, surrounding Row/Container layout, editor surface, theme definitions, or compatibility bridge.
+
+## 2. Why this is the smallest safe correction
+
+Round 7 demonstrated that the inherited dark-theme IconTheme color is opaque white. The material_ui IconButton incorrectly retains it because its package-local identity sentinel does not recognize the Flutter-owned inherited default color.
+
+The material_ui IconButton API provides a widget-level `color` property. The API documents this as the color used for the icon when enabled, and the IconButton resolution order gives the widget property precedence over IconButtonTheme and IconTheme. Setting it explicitly bypasses the faulty inherited-default identity decision for these three instances without changing global theme behavior.
+
+The proposed value, `Theme.of(context).colorScheme.onSurfaceVariant`, is the same semantic color Flutter's baseline IconButton selected in the verified differential test:
+- Dark theme: RGB(195,198,207), restoring the baseline's faint-but-visible appearance.
+- Light theme: the active light ColorScheme onSurfaceVariant, preserving the existing light-theme semantic color.
+
+This intentionally restores the pre-existing baseline appearance; it does not attempt to solve the separately excluded low-contrast issue.
+
+API reference: https://pub.dev/documentation/material_ui/latest/material_ui/IconButton-class.html
+
+## 3. Why not change the compatibility bridge
+
+The bridge exists to support legacy Flutter Material subtrees under the modern material_ui application theme. Altering its inherited IconTheme would affect every legacy widget below it, not just these three editor controls. That is a wider blast radius than required and risks regressions in third-party widgets and other editor controls.
+
+Do not change:
+- `MaterialUiCompatibilityBridge`.
+- `AppTheme.lightTheme` or `AppTheme.darkTheme`.
+- `IconTheme` globally.
+- `IconButtonTheme` globally.
+- material_ui version, package source, or dependency lock.
+- the import migration across the editor page.
+
+A prefixed Flutter IconButton for the three instances is a technically viable fallback, but is not preferred: it reintroduces mixed widget implementations into the migrated page when the material_ui widget already exposes a direct, documented foreground override.
+
+## 4. Scope of the authorized implementation, if approved
+
+Expected production change:
+- One file only: `lib/features/editor/exam_editor_page.dart`.
+- Three additions of the explicit `color` property.
+- No other production file changes.
+
+Expected test change:
+- Convert the temporary diagnostic evidence into focused regression assertions, preferably in the existing editor/widget test structure.
+- Assert the three target buttons resolve to the active `colorScheme.onSurfaceVariant` in both light and dark modes.
+- Keep tests for the actual editor navigation path, not only a synthetic isolated button.
+- Remove temporary debug printing and private Flutter/material_ui constants imports when no longer needed. Retain a stable regression test that fails if the inherited white foreground returns.
+
+No implementation is authorized by this recommendation document. User approval is required before production edits.
+
+## 5. Acceptance criteria
+
+### Automated
+
+1. Flutter analyze passes with no new warnings or errors.
+2. All existing tests pass.
+3. The actual editor route test finds all three target controls in light and dark modes.
+4. In both modes, each enabled target IconButton's effective foreground equals the active `Theme.of(context).colorScheme.onSurfaceVariant`.
+5. The three controls retain their original callbacks and behavior:
+   - decrement reduces font size by one within the existing 12–28 range;
+   - increment increases font size by one within the existing 12–28 range;
+   - question-template button still opens the same picker.
+6. Existing disabled behavior at font-size boundaries remains unchanged.
+7. Existing dimensions and layout remain unchanged: compact density, zero padding, 24×28 constraints for the font-size buttons, and the existing toolbar layout.
+8. No exceptions or framework errors occur in either theme.
+9. Release APK build and artifact upload succeed. If Maven Central again returns HTTP 429, classify it as external dependency resolution, retry after rate-limit recovery, and do not mark the build as a source failure.
+
+### Physical-device
+
+Install the newly built APK and verify on the same Samsung device used for the original comparison:
+
+- Light mode: all three icons visible.
+- Dark mode: all three icons visible on the white editor surface.
+- The grade value and font-size label retain their existing pre-fix appearance; do not bundle a contrast redesign.
+- No change to button spacing, sizing, alignment, tap targets, or surrounding white editor surface.
+- Verify increment/decrement and template-picker actions.
+- Verify min/max disabled states.
+- Capture comparable screenshots in both themes.
+
+### Regression boundary
+
+The fix must not alter:
+- any other IconButton in the application;
+- the global dark theme or light theme;
+- the compatibility bridge;
+- other legacy Material widgets;
+- the disabled image-insertion button's intentional faded state;
+- the existing grade/font-label low-contrast issue.
+
+## 6. Rollback
+
+The production correction is intentionally isolated to three widget properties in one source file. If any acceptance criterion fails, revert the single implementation commit. No data migration, storage change, dependency change, or persisted-state migration is involved.
+
+## 7. Build and verification sequence after approval
+
+1. Apply only the three explicit color properties.
+2. Add/adjust focused tests for both theme modes and all three controls.
+3. Run formatting and static analysis.
+4. Run the full test suite.
+5. Build the release APK and retain the exact artifact/run identity.
+6. Install and inspect the APK on the user's Samsung device in light and dark modes.
+7. Compare screenshots against the original Baseline #1787 and Batch 3 #1806 evidence.
+8. Report the exact changed files, commit, CI run, test results, APK hash, and device result.
+9. Only after the user accepts the verified result should Batch 3 closure be considered.
+
+## 8. Final recommendation status
+
+**Round 8 recommendation prepared.**
+
+- Root cause: proven in Round 7.
+- Proposed correction: explicit per-widget `onSurfaceVariant` color on the three affected buttons.
+- Expected production scope: one file, three property additions.
+- Global theme/bridge/dependency changes: not recommended.
+- Implementation: not performed.
+- Batch 3: remains open.
+- User decision: required before implementation.
