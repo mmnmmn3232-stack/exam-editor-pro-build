@@ -25,6 +25,9 @@ void main() {
         darkTheme: AppTheme.darkTheme,
         themeMode: mode,
         builder: (context, child) =>
+            // The production migration bridge is intentionally retained here
+            // to reproduce the exact legacy-to-material_ui theme topology.
+            // ignore: deprecated_member_use
             material.MaterialUiCompatibilityBridge(child: child!),
         home: ExamEditorPage(document: document),
       ),
