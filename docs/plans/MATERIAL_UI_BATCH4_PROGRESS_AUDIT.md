@@ -340,22 +340,92 @@ Applied to the current picker:
 
 ---
 
-## 6. Open items for Round 4
+## 6. Round 4 — Test design and implementation boundaries
 
-1. Define the smallest reliable widget-test design for the short-viewport top inset and existing bottom inset.
-2. Decide the product expectation to present for SafeArea: top-safe placement versus current edge-to-edge route behavior. Keep the choice separate from import migration.
-3. Design the `ExamHomePage` widget tests around the actual create/edit/navigation flows, including enlarged and nonlinear `TextScaler`.
-4. Determine how to obtain unsuppressed Analyzer diagnostics without committing an unapproved production-code change. The known deprecated import cause is established, but any additional suppressed diagnostics are not yet ruled out.
-5. After these items are documented, present the final migration/test implementation sequence for execution.
+**Round status:** Completed — proposed test strategy and SafeArea disposition recorded. No production or test code changed.
 
-**Round 4 entry condition:** Test design and evidence collection only; no production-code migration yet.
+### 6.1 ExamHomePage test seam
+
+The page exposes `startCreate()`, and the widget has a `flowOnly` mode that skips the exam-list loading path. This allows focused dialog/dropdown tests without opening the database, provided the test cancels the details dialog before submitting it.
+
+Recommended focused widget test:
+1. Mount `ExamHomePage(flowOnly: true)` with a `GlobalKey<ExamHomePageState>` inside the same Material app/compatibility setup used by current tests.
+2. Invoke `startCreate()` directly; do not use `autoStartCreate` for this test because its post-frame wrapper also pops the hosting route when the flow completes.
+3. Select the document type and language.
+4. Verify the details dialog, RTL direction, and grade/subject/period dropdowns.
+5. Open and select dropdown options under a large text scale and a nonlinear test `TextScaler`.
+6. Verify the dependent subject list updates when grade changes.
+7. Exercise the required-field validation path.
+8. Cancel the dialog before submission so the test does not invoke the singleton SQLite database.
+
+This gives deterministic coverage of the UI surface being migrated without introducing a database mock or new dependency solely for an import migration.
+
+**Boundary:** Successful persistence, opening an existing saved document, metadata editing against a stored document, and the complete editor navigation remain part of the manual device checklist unless an existing database test seam can be reused without expanding dependencies or changing production architecture.
+
+### 6.2 Date-picker test design
+
+Extend the existing test in `test/widget_test.dart` rather than duplicating the current open/switch-mode check.
+
+Proposed assertions:
+- Cancel path: returned future resolves to `null`.
+- Confirm path: returned future resolves to the selected calendar date.
+- Initial date before/after the allowed range is clamped to the corresponding boundary.
+- Calendar selection and month navigation cannot move outside the allowed range.
+- Wheel day/month/year changes cannot move outside the allowed range and the wheels return to the accepted value.
+- Existing bottom-footer safe-area assertion remains.
+- Add a short-viewport top-inset diagnostic using explicit top/bottom `viewPadding` and a constrained physical height.
+- Run the same core opening/confirmation path under Light and Dark themes; retain explicit RTL verification.
+
+### 6.3 SafeArea disposition and recommendation
+
+The source-level behavior is confirmed: the current internal `SafeArea(top: true)` cannot protect the top edge while the modal route is invoked with `useSafeArea: false`.
+
+The widget itself explicitly requests `SafeArea(top: true, bottom: true)`, and its layout comment says it sizes against safe-area constraints. Those are strong indicators that top-safe placement is intended, not edge-to-edge overlap.
+
+**Engineering recommendation:** Treat this as a small, separately identified behavior correction: test the short-viewport case, then consider changing the modal call to `useSafeArea: true` while retaining the internal bottom SafeArea. This aligns the route with the apparent intent and leaves the footer's bottom-inset handling in place. Because it changes route geometry on constrained screens, do not make this change silently or bundle it into the import-only commit. It requires an explicit user decision after the diagnostic test confirms the visible effect.
+
+### 6.4 Analyzer evidence boundary
+
+The exact old-import deprecation is proven from Flutter 3.50.3 source. However, the broad file-level suppression in the date picker could also hide additional deprecated-member diagnostics.
+
+The repository's `analysis_options.yaml` only includes `flutter_lints`; it does not add a custom deprecation rule that would explain the suppressions.
+
+A normal CI run on the current code cannot reveal diagnostics hidden by the existing ignores. The safe sequence is:
+1. Replace the deprecated Material import in the two target files in the authorized migration change.
+2. Remove the corresponding suppression comments as part of that same import replacement.
+3. Run Analyze immediately.
+4. If Analyzer reports other deprecated API usage, inspect each diagnostic and make only the minimum in-scope correction; do not bulk-fix unrelated code.
+
+This is preferable to creating a speculative scratch commit or changing unrelated files solely to expose diagnostics.
+
+### 6.5 Round 4 conclusions
+
+- A deterministic ExamHomePage dialog/dropdown test can avoid SQLite by using `flowOnly` and `startCreate()`, then cancelling before persistence.
+- No database dependency or production seam should be added for this migration.
+- Existing date-picker tests should be extended for result values, boundaries, wheels, and safe-area geometry.
+- The SafeArea top issue is confirmed; the recommended correction is separate and awaits the user's decision.
+- The import migration itself has no identified constructor incompatibility.
+- No application code or tests were changed in this round.
 
 ---
 
-## 7. Change log
+## 7. Open items for Round 5
+
+1. Obtain the user's decision on the separate top SafeArea correction.
+2. Proceed with the two-file import migration only; preserve `flutter/services.dart` in `exam_home_page.dart`.
+3. Remove the now-unnecessary import deprecation suppressions and stale date-picker comment.
+4. Run Analyze immediately after the import change; record every diagnostic before deciding whether any additional API correction is needed.
+5. Keep the date-picker behavior unchanged unless the separate SafeArea correction is explicitly accepted.
+
+**Round 5 entry condition:** The import migration is ready to execute after the SafeArea disposition is acknowledged. No other production files are in scope.
+
+---
+
+## 8. Change log
 
 | Round | Date | Work | Outcome |
 |---|---|---|---|
 | 1 | 12 Dec 2026 | Branch baseline, dependency resolution, source inventory, existing date tests, SafeArea risk | Completed; no code changes |
 | 2 | 12 Dec 2026 | Exact material_ui 1.13.0 source, constructor/export matrix, deprecated import verification | Completed; no code changes |
 | 3 | 12 Dec 2026 | Full test-directory inventory, ExamHomePage coverage check, SafeArea route implementation | Completed; no code changes |
+| 4 | 12 Dec 2026 | ExamHomePage test seam, date-picker test design, SafeArea recommendation, Analyzer strategy | Completed; no code changes |
