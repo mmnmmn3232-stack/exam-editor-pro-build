@@ -264,8 +264,40 @@ Not established in Round 1:
 
 Next action: inspect all Batch 3 production and test diffs from `7667ab39255ef04a17bb9f636c7e575b12ca0e86` through `6fb6b668f99eac904781b07cacef2045f3fb4d03`, then classify which changes can affect the editor's icon rendering path.
 
-## 7. Update log
+## 7. Round 1 formal closure record
+
+**Closure decision: CLOSED — evidence sufficient for the scope of Round 1.**
+
+Round 1's scope was baseline verification and change inventory, not root-cause identification. Its exit condition has been met:
+- The repository, branch, baseline, migration-start marker, and Batch 3 endpoint were verified.
+- The two comparison ranges were separated and their changed-file counts recorded.
+- The editor page and app theme were compared at the required commits.
+- The three target controls were confirmed unchanged in their local definitions.
+- User-provided runtime observations were recorded separately from source evidence.
+
+The following are explicitly carried forward as open questions, not treated as Round 1 blockers:
+- Why the import migration changes dark-mode rendering.
+- Which package/framework code path causes the different effective icon appearance.
+- The exact runtime paint values and reproduction details.
+
+**No root cause has been declared.** Round 1 is not to be reopened unless new evidence contradicts one of its verified findings.
+
+## 8. Current status and next action
+
+- Round 1: **Formally closed**
+- Round 2: **Authorized next investigation round; not yet started**
+- Rounds 3–8: Not started
+- Batch 3: **Open**
+- Code/dependency/UI changes: **None**
+- Investigation documentation update: **Documentation-only**
+- Implementation commits: **None**
+- Builds/tests run by this investigation: **None**
+
+Next action: begin Round 2 by inspecting all production and test diffs from `7667ab39255ef04a17bb9f636c7e575b12ca0e86` through `6fb6b668f99eac904781b07cacef2045f3fb4d03`, then classify which changes can affect the editor's icon-rendering path.
+
+## 9. Update log
 
 | Date | Round | Update |
 |---|---|---|
 | 2026-12-12 | Initial | Created investigation plan and recorded completed Round 1 baseline/change inventory. |
+| 2026-12-12 | Round 1 closure | Added explicit closure decision, exit-condition evidence, deferred questions, and Round 2 handoff. |
