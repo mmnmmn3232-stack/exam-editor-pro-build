@@ -259,10 +259,31 @@ Exit gate:
 
 **Round 1 closure:** The recording and source ownership question are now sufficiently established. The remaining lifecycle/cache questions move to Round 2.
 
+### Round 2 — Asset and visibility ownership map
+
+**Confirmed from source:**
+
+1. The fixed bitmap is loaded only at the template layer by `ExamPaperTemplate` using `flutter.Image.asset('assets/images/official_exam_template_v2.png', fit: BoxFit.fill)`.
+2. That image widget has no explicit `frameBuilder`, `loadingBuilder`, `cacheWidth`, or custom `ImageProvider`; it also has no explicit stream listener, precache call, or cache-eviction call in this widget.
+3. For non-imported-PDF pages, `ExamEditorPage._buildPaperCanvas` always inserts `ExamPaperTemplate` as a full-page child. The purple artwork is not gated by a frame-specific boolean or selection predicate.
+4. `_TemplateTextLayer` is a separate `CustomPaint` later in the same Stack. The editor then places question side panels and document elements above the template. This explains the observed ordering: foreground text can be visible while the background asset is still awaiting its first image frame.
+5. Paper Formatting and Question Editing are opened with `Navigator.push` from the editor. The editor route is therefore retained underneath the pushed route under ordinary Navigator stack behavior; returning does not, by itself, imply a new `ExamEditorPage` instance.
+6. The editor State does not register an app lifecycle observer in its inspected `initState`/`dispose` implementation. No explicit app-resume image reload or cache clearing is present in the inspected editor/template code.
+
+**Not established:**
+
+- Whether the asset's decoded image remains in Flutter's global image cache across the user's repeated app-switching scenarios.
+- Whether Android background/resume causes a GPU resource re-upload or any other rendering-layer delay on this device.
+- Whether the user's reported route-return paths preserve the same editor State in the exact observed runtime, or whether any route/process recreation occurs in those sessions.
+- Whether the same delay occurs when the app is resumed while the editor route is visible versus while a child route is visible.
+
+**Round 2 conclusion:** The purple artwork has one source and one visibility path: the fixed PNG image. There is no separate purple-frame state to repair. The observed late appearance is consistent with the asset image not yet producing a visible frame while independently painted foreground content is already present. The reason that condition recurs after navigation/app resume remains open and is the subject of Round 3. No production changes are authorized.
+
+
 | Round | Status | Evidence / result | Decision |
 |---|---|---|---|
 | 1 | Complete — video timeline and source ownership confirmed | The re-uploaded 7.39 s recording was inspected frame-by-frame. The paper and foreground text are visible by 4.88 s without the purple artwork; the full template bitmap appears by 6.31 s. The visible gap is approximately 1.43 s. Source confirms Image.asset is the first child in ExamPaperTemplate's Stack and _TemplateTextLayer paints text later as a separate CustomPaint; the asset image is therefore asynchronous relative to foreground text. | Close Round 1. Round 2 must trace image provider/cache/stream and ownership across route return and app resume; this is a strong mechanism candidate, not yet the complete root cause for P1–P7. |
-| 2 | Pending | | |
+| 2 | Complete — source ownership map established | The template bitmap is owned by `ExamPaperTemplate` and loaded with `flutter.Image.asset` without an explicit `frameBuilder`, `loadingBuilder`, `cacheWidth`, custom provider, listener, precache, or eviction call in that widget. The editor includes `ExamPaperTemplate` unconditionally for non-imported-PDF pages. The purple frame is not independently conditional. Foreground text is painted by `_TemplateTextLayer` separately. Parent editor route is pushed under settings/question routes using `Navigator.push`, so it normally remains beneath the child route rather than being deliberately replaced. | Close ownership mapping. Round 3 must establish what happens to the image stream/cache and widget state during route return and Android resume; source inspection alone cannot prove cache eviction or engine/GPU behavior. |
 | 3 | Pending | | |
 | 4 | Pending | | |
 | 5 | Pending | | |
