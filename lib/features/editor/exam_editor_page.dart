@@ -1096,6 +1096,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
   }
   Future<void> _manageQuestions() async {
     await Navigator.of(context).push(MaterialPageRoute(
+      settings: const RouteSettings(name: 'ExamQuestionsPage'),
       builder: (_) => ExamQuestionsPage(
         questions: _logicalQuestions(),
         documentType: widget.document.documentType,
@@ -1743,6 +1744,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
   Future<void> _editSheetSettings() async {
     final result = await Navigator.of(context).push<ExamSheetSettings>(
       MaterialPageRoute(
+        settings: const RouteSettings(name: 'ExamSheetSettingsPage'),
         builder: (_) => ExamSheetSettingsPage(
           initial: _sheetSettings,
           isEnglish: _examLanguage == 'en',
