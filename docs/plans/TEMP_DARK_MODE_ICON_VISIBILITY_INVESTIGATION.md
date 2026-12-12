@@ -996,68 +996,66 @@ Keep display size, font size, app content, system dark mode, and screen brightne
 
 ## 25. Round 6 — physical-device screenshot comparison (user evidence)
 
-The user installed and captured both preserved APKs on the same Samsung device and supplied four screenshots in this order:
+The user supplied four screenshots in this order:
 
 1. Batch 3 — light mode.
 2. Batch 3 — dark mode.
 3. Baseline — light mode.
 4. Baseline — dark mode.
 
-### 25.1 Direct visual observations
+The user subsequently clarified the historical distinction that must govern interpretation:
+- The low-contrast/faded icon appearance has existed since the editor page was created on 2026-11-18. It is a pre-existing issue and is visible in the Baseline.
+- The complete disappearance of the three icon glyphs while their buttons remain responsive began with Batch 3. This is the primary regression under investigation.
 
-- In both light-mode screenshots, the increment/decrement controls and the question-template/list icon are clearly visible.
-- In both dark-mode screenshots, those same controls/icons are extremely faint or visually near-invisible against the white control surfaces.
-- The dark-mode appearance is therefore present in the Baseline APK as well as the Batch 3 APK.
-- The screenshots do not show a clear visual regression unique to Batch 3.
+### 25.1 Corrected visual interpretation
 
-### 25.2 Important comparison limitation
+- Baseline screenshots: the three controls/icons remain present and visible, although their appearance is faded/low-contrast in dark mode. This matches the pre-existing issue dating from 2026-11-18.
+- Batch 3 screenshots: in dark mode, the +, −, and question-template/list icon glyphs are completely absent while the corresponding controls remain responsive to touch.
+- Light-mode screenshots show the icons.
+- Therefore the physical comparison does demonstrate a Batch 3-specific change in the dark-mode symptom: pre-existing faint rendering in Baseline versus complete glyph disappearance in Batch 3.
 
-The four screenshots are from the same device and the same editor screen, but the captured editor states are not perfectly identical:
-- The grade values differ (55 in the Batch 3 captures; 40 in the Baseline captures).
-- The Baseline dark-mode screenshot shows the grade field focused with a caret, unlike the Batch 3 dark-mode screenshot.
-- The captured content/cursor state also differs.
+The earlier interpretation in §25.1–§25.3 that the complete disappearance was present in both builds was incorrect and is withdrawn. The user's clarification is authoritative for the chronology and distinction between the two symptoms.
 
-These differences do not erase the broad light-versus-dark visibility pattern, but they mean the screenshots are not a pixel-controlled A/B test. The correct conclusion is that the issue is visibly present in both builds under the supplied captures; the evidence does not establish that the two builds behave identically in every state.
+### 25.2 Causal implications
 
-### 25.3 Revised causal conclusion
+The original investigation question is reinstated:
+**What change in Batch 3 changed the pre-existing faded dark-mode icons into completely invisible glyphs, while leaving the button hit areas/actions functional?**
 
-This physical-device evidence contradicts the earlier framing that the icon visibility problem first appeared after Batch 3. The problem is observable in the pre-Batch-3 Baseline APK too.
+Round 4's runtime diagnostic remains relevant evidence for the Batch 3 path: the legacy Flutter IconTheme color is promoted by material_ui's identity-based IconButton style resolution, yielding a white final icon color in dark mode against the white editor controls. Round 5's exact-source analysis explains that cross-library identity mismatch.
 
-The Round 4 widget-tree diagnostic remains valid as a measurement of the tested Batch 3 production widget tree: the bridge supplies a legacy inherited IconTheme color that material_ui's identity check does not recognize as its own default, producing a white final icon color in dark mode. Round 5's source analysis remains valid for that implementation path.
+However, that mechanism must now be correlated with the Baseline path and the actual difference in visible severity. The Baseline's faint-but-present appearance means the diagnostic's simple description of white-on-white cannot, by itself, fully account for the difference between the two APKs. Round 7 must identify the exact rendering/style difference that accounts for complete disappearance in Batch 3, rather than treating the underlying long-standing low contrast as the regression itself.
 
-However, those findings do **not** prove that this mechanism was introduced by Batch 3, nor that it is the sole cause of the dark-mode appearance in both APKs. The Baseline screenshot means the investigation must distinguish:
-1. the pre-existing dark-mode low-contrast behavior common to both builds; and
-2. any additional effect, if one exists, from the Batch 3 import migration.
+### 25.3 Round 6 closure — corrected
 
-The previous statement that the Batch 3 migration "exposed" the interaction as the cause of a new regression is not supported by the physical comparison and is withdrawn as an established conclusion. It remains a hypothesis requiring baseline-path runtime evidence.
-
-### 25.4 Round 6 closure
-
-**Round 6 is CLOSED — physical comparison completed, differential result inconclusive.**
+**Round 6 is CLOSED — same-device comparison confirms the Batch 3-specific complete-disappearance symptom.**
 
 Exit-condition result:
-- Both original APKs were tested on the user's same device.
-- Light mode shows the target controls clearly in both captures.
-- Dark mode shows the same near-invisible/faint appearance in both captures.
-- No unique Batch 3-only disappearance is demonstrated.
-- Exact equality between builds is not claimed because the editor states differ.
-
-### 25.5 Round 7 revised scope
-
-Round 7 must no longer assume a post-Batch-3 root cause. It must determine the common dark-mode cause in the Baseline and Batch 3, then separately determine whether Batch 3 changes the rendering path or severity.
-
-Required next checks:
-- Trace the Baseline implementation's IconButton/theme path and compare it with the Batch 3 path.
-- Obtain equivalent runtime color/style diagnostics for the Baseline APK/source, not only the Batch 3 diagnostic widget tree.
-- Explain why the baseline dark-mode screenshot also shows faint/near-invisible icons.
-- Do not declare the Batch 3 import migration a regression cause unless a controlled difference is demonstrated.
+- Both original APKs were tested on the same device.
+- The pre-existing dark-mode low-contrast appearance is present in Baseline.
+- Complete disappearance of the three glyphs, with responsive controls, is present in Batch 3.
+- Light mode remains the visible control condition.
+- The key symptom distinction is established; exact equality of editor state between screenshots is not claimed.
 
 No production code, dependency, theme, or UI change is authorized or has been made.
 
-## 26. Current status after Round 6 physical comparison
+### 25.4 Round 7 scope
 
-- Rounds 1–6: **Closed** (Round 6 closed with an inconclusive differential result)
-- Round 7: **Next — common-cause analysis across Baseline and Batch 3**
+Round 7 must determine the precise Batch 3 change responsible for escalating the old low-contrast appearance into complete icon-glyph disappearance.
+
+Required checks:
+- Compare the Baseline Flutter IconButton path with the Batch 3 material_ui IconButton path under equivalent dark-mode conditions.
+- Obtain equivalent runtime color/style diagnostics for Baseline and Batch 3.
+- Determine why Baseline icons remain faintly visible while Batch 3 glyphs are completely absent.
+- Correlate final foreground color, opacity, IconTheme, IconButtonTheme, Material/Ink rendering, and any other relevant paint inputs.
+- Keep the old low-contrast issue separate from the Batch 3 regression.
+- Do not declare a cause unless the differential evidence explains the distinct visual outcomes.
+
+No production code, dependency, theme, or UI change is authorized or has been made.
+
+## 26. Current status after Round 6 physical comparison — corrected
+
+- Rounds 1–6: **Closed** (Round 6 confirms the Batch 3-specific complete-disappearance symptom)
+- Round 7: **Next — identify the differential cause of complete disappearance in Batch 3**
 - Round 8: Pending — recommendation and acceptance criteria
 - Batch 3: **Open**
 - Production code/dependencies/UI changes: **None**
@@ -1068,4 +1066,4 @@ No production code, dependency, theme, or UI change is authorized or has been ma
 
 | Date | Round | Update |
 |---|---|---|
-| 2026-12-12 | Round 6 physical comparison | Added the user's four same-device screenshots. Confirmed the dark-mode low-visibility pattern in both Baseline and Batch 3; withdrew the unsupported claim that the issue is a Batch 3-only regression; closed Round 6 as differential-inconclusive and revised Round 7 to investigate the common cause. |
+| 2026-12-12 | Round 6 physical comparison — interpretation corrected | Recorded the user's clarification: pre-existing faint icons date from 2026-11-18 and remain present in Baseline; complete disappearance with responsive buttons began in Batch 3. Withdrew the prior misinterpretation that complete disappearance occurred in both builds; reinstated Round 7's focus on the Batch 3 differential cause. |
