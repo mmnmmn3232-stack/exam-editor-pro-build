@@ -1,5 +1,3 @@
-import 'dart:developer' as developer;
-
 import 'package:flutter/widgets.dart';
 
 /// Temporary, opt-in tracing for the delayed static exam-template image.
@@ -19,9 +17,8 @@ abstract final class PurpleTemplateDiagnostics {
 
   static void log(String event, {String details = ''}) {
     if (!enabled) return;
-    developer.log(
+    debugPrint(
       '[PURPLE_TRACE $_elapsed] $event${details.isEmpty ? '' : ' | $details'}',
-      name: 'PurpleTemplateDiagnostics',
     );
   }
 
