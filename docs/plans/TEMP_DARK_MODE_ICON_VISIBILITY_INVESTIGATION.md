@@ -396,3 +396,182 @@ Next action: inspect the exact lockfile resolution and immutable package source 
 | Date | Round | Update |
 |---|---|---|
 | 2026-12-12 | Round 2 | Completed full 10-file diff inventory, classified production versus test changes, narrowed direct candidate to the editor-page Material import substitution, and recorded handoff to Round 3. |
+
+
+## 13. Round 3 results — 2026-12-12
+
+### 13.1 Exact lockfile resolution and comparison
+
+Inspected `pubspec.lock` at both authoritative commits:
+- Baseline parent: `1a4e671d931cf55b469a1a49f32791853cc8da93`
+- Batch 3: `6fb6b668f99eac904781b07cacef2045f3fb4d03`
+
+The `material_ui` lock entry is identical at both endpoints:
+
+```yaml
+material_ui:
+  dependency: "direct main"
+  description:
+    name: material_ui
+    sha256: a18af9f26adffed477925df0217e9a34e0ec932c5a67cc5588a7fa1e21e1cad7
+    url: "https://pub.dev"
+  source: hosted
+  version: "1.13.0"
+```
+
+The fetched `pubspec.lock` blob SHA is also identical at both endpoints:
+`43af45f422e572ec601671943a60b988bc193e2b`.
+
+**Finding:** there was no resolved `material_ui` version, hosted-source, or lockfile-checksum change between the baseline and Batch 3. The dependency is direct-main, hosted from pub.dev, resolved to 1.13.0.
+
+The checksum above is the checksum recorded by Pub in the lockfile. It was not independently recomputed from a downloaded archive in this investigation; do not describe it as a locally verified archive hash.
+
+### 13.2 Immutable package source identification
+
+The official `flutter/packages` repository exposes the release tag:
+- Tag: `material_ui-v1.13.0`
+- Tag target commit: `4b0f29c6931ef1964cbb0c647bec19ebc21934c4`
+- Commit date: 2026-12-07
+- Commit message: `[material_ui] Batch release (#13917)`
+- Package manifest at that tag declares `name: material_ui` and `version: 1.13.0`.
+
+This establishes a version-matched, immutable upstream source revision for inspection. The tag is the official Flutter package release tag, not a moving `main` branch. The lockfile's hosted checksum remains the authoritative package-resolution integrity value; a byte-for-byte archive-to-tag comparison was not performed.
+
+Source references:
+- Release tag: https://github.com/flutter/packages/tree/material_ui-v1.13.0/packages/material_ui
+- Release commit: https://github.com/flutter/packages/commit/4b0f29c6931ef1964cbb0c647bec19ebc21934c4
+- Package manifest: https://github.com/flutter/packages/blob/4b0f29c6931ef1964cbb0c647bec19ebc21934c4/packages/material_ui/pubspec.yaml
+- pub.dev version page: https://pub.dev/packages/material_ui/versions/1.13.0
+
+### 13.3 Export barrel and widget ownership
+
+Inspected `packages/material_ui/lib/material_ui.dart` at the immutable release tag.
+
+The barrel:
+- Exports `package:flutter/widgets.dart`.
+- Exports the package's own `src/icon_button.dart`, `src/icon_button_theme.dart`, `src/icons.dart`, `src/theme.dart`, and `src/theme_data.dart`.
+- Exports `src/migration_utility.dart`, which contains `MaterialUiCompatibilityBridge`.
+
+Consequences for the migrated editor import:
+- `IconButton` resolves to the standalone `material_ui` implementation.
+- `Icons` resolves to the standalone package's icon constants.
+- `Icon` is supplied through the exported Flutter widgets library; it is not a separate Material UI implementation in this barrel.
+
+### 13.4 Relevant IconButton and icon-source behavior
+
+Inspected the release-tag implementation of:
+- `packages/material_ui/lib/src/icon_button.dart`
+- `packages/material_ui/lib/src/icon_button_theme.dart`
+- `packages/material_ui/lib/src/generated/icon_button_defaults_m3.g.dart`
+- `packages/material_ui/lib/src/icons.dart`
+
+The standalone `IconButton` has a Material 3 default style path and additional Material 3 Expressive support. For the ordinary Material 3 standard variant, the generated foreground-color resolution is:
+- disabled: `Theme.colorScheme.onSurface` at 0.38 opacity;
+- selected: `Theme.colorScheme.primary`;
+- otherwise: `Theme.colorScheme.onSurfaceVariant`.
+
+Its `themeStyleOf` also reads `IconTheme.of(context)`, distinguishes the framework's default icon color from an explicitly supplied icon-theme color, and merges the applicable `IconButtonTheme.of(context).style`.
+
+The release source documents the precedence of widget-level properties, IconButtonTheme, IconTheme, and internal defaults. This is relevant to Round 4, where the actual inherited values and state must be traced.
+
+The three target icon constants were inspected in both the standalone package and Flutter 3.50.3:
+- `Icons.add`: code point `0xe047`, font family `MaterialIcons`.
+- `Icons.remove`: code point `0xe516`, font family `MaterialIcons`.
+- `Icons.playlist_add`: code point `0xe4d2`, font family `MaterialIcons`, `matchTextDirection: true`.
+
+The inspected declarations match between the package release and Flutter 3.50.3. No icon-codepoint discrepancy was found for the three affected symbols.
+
+### 13.5 Comparison with Flutter 3.50.3 source
+
+Inspected the corresponding Flutter source at the immutable Flutter tag `3.50.3`:
+- `packages/flutter/lib/src/material/icon_button.dart`
+- `packages/flutter/lib/src/material/icon_button_theme.dart`
+- `packages/flutter/lib/src/material/icons.dart`
+
+The relevant ordinary Material 3 IconButton foreground-color rule in Flutter 3.50.3 is the same: disabled uses `onSurface` with 0.38 opacity, selected uses `primary`, and the normal enabled state uses `onSurfaceVariant`. The target icon constants also match.
+
+The standalone package's implementation has additional Material 3 Expressive variant and style properties beyond the Flutter 3.50.3 in-SDK implementation. This is a real source-level difference in the wider widget API. However, the inspected default Material 3 foreground-color rule and the three icon glyph identifiers do not, by themselves, explain why these enabled icons would disappear only in dark mode.
+
+Source references:
+- Flutter 3.50.3 IconButton: https://github.com/flutter/flutter/blob/3.50.3/packages/flutter/lib/src/material/icon_button.dart
+- Flutter 3.50.3 IconButtonTheme: https://github.com/flutter/flutter/blob/3.50.3/packages/flutter/lib/src/material/icon_button_theme.dart
+- Flutter 3.50.3 Icons: https://github.com/flutter/flutter/blob/3.50.3/packages/flutter/lib/src/material/icons.dart
+- Standalone release IconButton: https://github.com/flutter/packages/blob/4b0f29c6931ef1964cbb0c647bec19ebc21934c4/packages/material_ui/lib/src/icon_button.dart
+- Standalone release M3 defaults: https://github.com/flutter/packages/blob/4b0f29c6931ef1964cbb0c647bec19ebc21934c4/packages/material_ui/lib/src/generated/icon_button_defaults_m3.g.dart
+
+### 13.6 Compatibility bridge: package behavior and actual app placement
+
+The release bridge is implemented in:
+`packages/material_ui/lib/src/migration_utility.dart`.
+
+It reads the modern `material_ui` ThemeData and wraps the child with:
+- a legacy `package:flutter/material.dart` Theme, created by mapping the modern color scheme and text theme;
+- legacy Localizations delegates.
+
+It is documented as a temporary migration utility for legacy widgets and dependencies. It is not an override of the modern `material_ui` ThemeData; its explicit Theme wrapper is the legacy Flutter Material Theme.
+
+Crucially, the bridge is **not merely present in tests**. The Batch 3 application source `lib/app/exam_editor_app.dart` places `MaterialUiCompatibilityBridge(child: child!)` in the actual `MaterialApp.builder`. The app's production widget tree therefore includes the bridge. The same file configures the modern MaterialApp with `AppTheme.lightTheme`, `AppTheme.darkTheme`, and the selected `ThemeMode`.
+
+The app theme source `lib/app/app_theme.dart` uses the standalone package's `ThemeData` and `ColorScheme.fromSeed`, with `useMaterial3: true`; the dark scheme is generated with `Brightness.dark`.
+
+This establishes actual runtime placement of the bridge, but does not prove that the bridge causes the disappearance. Its source maps modern values into the legacy theme namespace; Round 4 must establish which Theme/ThemeData each target IconButton actually resolves and whether any legacy subtree or mixed import is involved.
+
+Source references:
+- App MaterialApp and bridge placement: https://github.com/mmnmmn3232-stack/exam-editor-pro-build/blob/6fb6b668f99eac904781b07cacef2045f3fb4d03/lib/app/exam_editor_app.dart
+- App theme definitions: https://github.com/mmnmmn3232-stack/exam-editor-pro-build/blob/6fb6b668f99eac904781b07cacef2045f3fb4d03/lib/app/app_theme.dart
+- Bridge source: https://github.com/flutter/packages/blob/4b0f29c6931ef1964cbb0c647bec19ebc21934c4/packages/material_ui/lib/src/migration_utility.dart
+
+### 13.7 Round 3 conclusion
+
+**Round 3 is complete.**
+
+Verified:
+1. The parent and Batch 3 resolve the same hosted `material_ui 1.13.0` package with the same lockfile SHA-256 entry.
+2. The official immutable source tag `material_ui-v1.13.0` points to commit `4b0f29c6931ef1964cbb0c647bec19ebc21934c4`, whose package manifest declares version 1.13.0.
+3. The migrated import selects the standalone package's IconButton and Icons, while Icon is exported from Flutter widgets.
+4. The three icon constants match Flutter 3.50.3.
+5. The normal Material 3 enabled IconButton foreground-color default is `ColorScheme.onSurfaceVariant` in both inspected implementations.
+6. The compatibility bridge is present in the production MaterialApp.builder, not only in tests.
+7. The bridge maps the modern theme into a legacy Flutter Material Theme; its presence alone is not proof of the icon regression's cause.
+
+Limitations:
+- The hosted archive was not downloaded and independently hashed against the lockfile checksum.
+- No effective runtime values for `ThemeData`, `ColorScheme`, `IconTheme`, `IconButtonTheme`, or the final icon paint color/opacity were captured.
+- No device reproduction or APK comparison was performed in this round.
+- The wider package IconButton implementation contains additions beyond Flutter 3.50.3; the current source comparison does not prove every internal path is byte-identical.
+
+**No root cause is declared.** The evidence does not show a changed package version or changed icon glyph identifiers. The import migration remains a direct candidate because it changes the IconButton implementation selected by the editor page. The bridge is confirmed in the app tree but remains an unproven contributing factor.
+
+### 13.8 Formal closure and Round 4 handoff
+
+**Closure decision: CLOSED — Round 3 exit condition met for source provenance and static implementation inspection.**
+
+Round 4 is the next authorized diagnostic round:
+- Trace the actual modern Theme and any legacy Theme scopes from MaterialApp through the editor route and down to the three IconButtons.
+- Resolve the effective `ThemeData.useMaterial3`, brightness, `ColorScheme.onSurfaceVariant`, `IconThemeData.color`, and `IconButtonThemeData.style`.
+- Determine the actual enabled/selected state and the final foreground color passed to the child Icon.
+- Identify the first divergence, if any, between the expected visible dark-mode color and the actual effective value.
+- Distinguish static source inference from runtime-observed values; do not claim runtime values without capturing them.
+
+No source-code, dependency, UI, or architecture changes were made. No implementation build or test was run.
+
+## 14. Current status and next action
+
+- Round 1: **Formally closed**
+- Round 2: **Formally closed**
+- Round 3: **Formally closed**
+- Round 4: **Next — effective theme and icon-color trace**
+- Rounds 5–8: Not started
+- Batch 3: **Open**
+- Production code/dependencies/UI changes: **None**
+- Investigation document: Updated only
+- Implementation commits: **None**
+- Builds/tests run by this investigation: **None**
+
+Next action: trace the modern and legacy theme scopes from the production MaterialApp through the editor route and inspect the effective values reaching the three target IconButtons.
+
+## 15. Update log
+
+| Date | Round | Update |
+|---|---|---|
+| 2026-12-12 | Round 3 | Verified lockfile resolution at both endpoints, identified immutable package release source, inspected relevant exports/widgets/icon constants and Flutter 3.50.3 counterparts, confirmed production bridge placement, closed Round 3, and handed off Round 4. |
