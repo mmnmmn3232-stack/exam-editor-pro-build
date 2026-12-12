@@ -7,7 +7,7 @@ import '../features/editor/question_side_panels.dart';
 import 'exam_grade_grid.dart';
 
 /// Build verification: duplicated trailing source removed.
-/// A4 exam sheet using the supplied artwork as a fixed background.
+/// A4 exam sheet with a plain white diagnostic background.
 /// Text and question content are rendered as independent foreground layers.
 class ExamPaperTemplate extends StatelessWidget {
   const ExamPaperTemplate({
@@ -41,12 +41,8 @@ class ExamPaperTemplate extends StatelessWidget {
     builder: (context, constraints) => Stack(
       fit: StackFit.expand,
       children: [
-        Positioned.fill(
-          child: flutter.Image.asset(
-            'assets/images/official_exam_template_v2.png',
-            fit: BoxFit.fill,
-            errorBuilder: (_, __, ___) => const SizedBox.expand(),
-          ),
+        const Positioned.fill(
+          child: ColoredBox(color: Colors.white),
         ),
         if (settings.showWatermark)
           Positioned.fill(
