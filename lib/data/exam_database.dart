@@ -1,6 +1,8 @@
 import 'package:path/path.dart' as p;
 import 'package:sqflite/sqflite.dart';
 import '../models/exam_document.dart';
+import '../diagnostics/database_diagnostics.dart';
+import '../diagnostics/purple_template_diagnostics.dart';
 
 class ExamDatabase {
   ExamDatabase._();
@@ -15,7 +17,14 @@ class ExamDatabase {
   Future<List<ExamDocument>> preloadAll() => all();
 
   Future<Database> get database async {
-    if (_database != null) return _database!;
+    if (_database != null) {
+      DatabaseDiagnostics.recordDatabaseOpen(
+        Duration.zero,
+        cached: true,
+      );
+      return _database!;
+    }
+    final openClock = Stopwatch()..start();
     final root = await getDatabasesPath();
     _database = await openDatabase(
       p.join(root, 'professional_exam_editor_v1.db'),
@@ -39,6 +48,10 @@ class ExamDatabase {
           await db.execute("ALTER TABLE exams ADD COLUMN grade TEXT NOT NULL DEFAULT ''");
         }
       },
+    );
+    DatabaseDiagnostics.recordDatabaseOpen(
+      openClock.elapsed,
+      cached: false,
     );
     return _database!;
   }
@@ -65,21 +78,44 @@ class ExamDatabase {
   }
 
   Future<List<ExamDocument>> all() async {
+    final totalClock = Stopwatch()..start();
     final cached = _documentsCache;
-    if (cached != null) return List<ExamDocument>.of(cached);
+    if (cached != null) {
+      DatabaseDiagnostics.recordAll(
+        elapsed: totalClock.elapsed,
+        count: cached.length,
+      );
+      return List<ExamDocument>.of(cached);
+    }
     final pending = _allPending;
-    if (pending != null) return List<ExamDocument>.of(await pending);
+    if (pending != null) {
+      final documents = await pending;
+      DatabaseDiagnostics.recordAll(
+        elapsed: totalClock.elapsed,
+        count: documents.length,
+      );
+      return List<ExamDocument>.of(documents);
+    }
 
     final loading = () async {
       final db = await database;
+      final queryClock = Stopwatch()..start();
       final rows = await db.query('exams', orderBy: 'created_at DESC');
+      DatabaseDiagnostics.recordQuery(queryClock.elapsed);
+      final conversionClock = Stopwatch()..start();
       final documents = rows.map(ExamDocument.fromMap).toList();
+      DatabaseDiagnostics.recordConversion(conversionClock.elapsed);
       _documentsCache = documents;
       return documents;
     }();
     _allPending = loading;
     try {
-      return List<ExamDocument>.of(await loading);
+      final documents = await loading;
+      DatabaseDiagnostics.recordAll(
+        elapsed: totalClock.elapsed,
+        count: documents.length,
+      );
+      return List<ExamDocument>.of(documents);
     } finally {
       if (identical(_allPending, loading)) _allPending = null;
     }
