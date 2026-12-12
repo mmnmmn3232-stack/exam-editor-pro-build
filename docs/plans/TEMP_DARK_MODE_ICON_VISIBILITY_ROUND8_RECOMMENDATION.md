@@ -158,3 +158,47 @@ The user approved the recommendation. The following changes were committed to th
 - Run #1831 for the production-only commit was automatically cancelled when the immediately following test commit superseded it. Run #1832 is the authoritative verification run.
 
 Physical-device verification is still required after a successful release APK build. Batch 3 remains open until that verification and user acceptance.
+
+## 10. Final verification and user acceptance — 2026-12-12
+
+**Round 8: CLOSED — correction verified and accepted.**
+
+### CI #1834
+
+- Run: https://github.com/mmnmmn3232-stack/exam-editor-pro-build/actions/runs/48934973686
+- Run number: #1834
+- Head commit: `09f52c113e9cf04d8bf5b454f747081b85a0413b`
+- Job `verify`: **success**
+- Analyze: **passed**
+- Test: **passed**
+- Build APK: **passed**
+- Upload release APK: **passed**
+
+The test's compatibility-bridge deprecation diagnostic was suppressed locally at the bridge invocation only, with an explanatory comment. The bridge remains in the test because it reproduces the production theme topology; no production behavior was changed by this test-only adjustment.
+
+### Uploaded release artifact
+
+- Artifact: `noon-release-apk`
+- Artifact ID: `16599833342`
+- Size: 39,123,407 bytes
+- SHA-256: `a2b1b3cb23a2318106dce3663bbfe8aa3028c8ae649fb1d72f910d78e9a0b961`
+- Expires: 2026-12-26 05:18:16 UTC
+
+### Physical-device verification and acceptance
+
+The user installed and tested the successful build on the same physical phone and reported: **the result is successful**. This is the authoritative user-reported device acceptance for this correction.
+
+Therefore:
+- The three affected icons are confirmed restored in the tested build.
+- Automated analysis, tests, APK build, and artifact upload all passed.
+- Physical-device verification is complete by user confirmation.
+- The approved fix remains limited to the three explicit per-widget foreground colors.
+- The pre-existing low-contrast issue remains out of scope and was not bundled into this correction.
+
+### Final disposition
+
+- Round 7 root cause: **proven and closed**.
+- Round 8 correction: **implemented, CI-verified, device-tested, and accepted**.
+- Dark-mode icon disappearance regression introduced by Batch 3: **resolved**.
+- Batch 3 icon-visibility investigation: **CLOSED**.
+
