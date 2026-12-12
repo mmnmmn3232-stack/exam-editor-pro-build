@@ -5,6 +5,7 @@ import 'package:professional_exam_editor/features/editor/exam_editor_page.dart';
 import 'package:professional_exam_editor/features/editor/exam_management_pages.dart';
 import 'package:professional_exam_editor/models/exam_document.dart';
 import 'package:professional_exam_editor/widgets/exam_paper_template.dart';
+import 'package:professional_exam_editor/widgets/purple_exam_template_painter.dart';
 import 'package:professional_exam_editor/widgets/samsung_style_date_picker.dart';
 import 'package:professional_exam_editor/features/editor/question_side_panels.dart';
 
@@ -28,8 +29,13 @@ void main() {
     expect(find.text('إدارة الأسئلة'), findsOneWidget);
     expect(find.text('تنسيق الورقة'), findsOneWidget);
     expect(find.byTooltip('إدارة الأوراق'), findsOneWidget);
-    // The fixed template artwork is intentionally absent in this diagnostic build.
+    // The fixed template geometry is rendered in code; the source artwork asset stays absent.
     expect(find.byType(CustomPaint), findsWidgets);
+    expect(
+      find.byWidgetPredicate((widget) =>
+        widget is CustomPaint && widget.painter is PurpleExamTemplatePainter),
+      findsOneWidget,
+    );
     expect(
       find.byWidgetPredicate((widget) =>
         widget is Image &&
