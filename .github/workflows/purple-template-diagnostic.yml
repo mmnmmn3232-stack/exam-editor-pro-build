@@ -1,0 +1,75 @@
+name: Purple Template Diagnostic Build
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: purple-template-diagnostic-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  diagnostic-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Generate Android platform scaffold
+        run: flutter create --platforms=android .
+      - name: Set Android compile SDK to 36
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          candidates = [Path("android/app/build.gradle"), Path("android/app/build.gradle.kts")]
+          app_gradle = next((path for path in candidates if path.exists()), None)
+          if app_gradle is None:
+              raise SystemExit("Android app Gradle file was not generated")
+
+          content = app_gradle.read_text()
+          updated, count = re.subn(
+              r"compileSdk\s*(?:=\s*|Version\s+)flutter\.compileSdkVersion",
+              "compileSdk = 36",
+              content,
+              count=1,
+          )
+          if count == 0:
+              updated, count = re.subn(r"compileSdk\s*=\s*\d+", "compileSdk = 36", content, count=1)
+          if count == 0:
+              raise SystemExit(f"Could not locate compileSdk declaration in {app_gradle}")
+          app_gradle.write_text(updated)
+          PY
+      - name: Set Android app display name
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          manifest = Path("android/app/src/main/AndroidManifest.xml")
+          content = manifest.read_text()
+          updated, count = re.subn(r'android:label="[^"]*"', 'android:label="نُون — تشخيص القالب"', content, count=1)
+          if count == 0:
+              raise SystemExit("Could not find android:label in AndroidManifest.xml")
+          manifest.write_text(updated)
+          PY
+      - name: Resolve dependencies
+        run: flutter pub get
+      - name: Analyze
+        run: flutter analyze
+      - name: Test
+        run: flutter test
+      - name: Build diagnostic APK
+        run: flutter build apk --release --dart-define=PURPLE_TEMPLATE_TRACE=true
+      - name: Upload diagnostic APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: purple-template-diagnostic-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
+          retention-days: 3
