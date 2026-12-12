@@ -9,7 +9,7 @@ concurrency:
 
 on:
   push:
-    branches: [main, fix/question-editor-layout-and-home-actions, fix/question-reflow-grade-grid-drag-drop, fix/zoom-fit-bounds-centering, design/noon-home-screen, feature/noon-phosphor-icons, recovery/base-1594-selective-1622-fixes, fix/original-bottom-nav-settings-stage-2, feature/settings-structure-batch-1, feature/settings-oneui8-batch-2]
+    branches: [main, fix/question-editor-layout-and-home-actions, fix/question-reflow-grade-grid-drag-drop, fix/zoom-fit-bounds-centering, design/noon-home-screen, feature/noon-phosphor-icons, recovery/base-1594-selective-1622-fixes, fix/original-bottom-nav-settings-stage-2, feature/settings-structure-batch-1, feature/settings-oneui8-batch-2, diagnostic/three-images-removed]
   pull_request:
     branches: [main, fix/question-reflow-grade-grid-drag-drop]
   workflow_dispatch:
