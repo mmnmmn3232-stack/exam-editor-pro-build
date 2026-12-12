@@ -701,3 +701,11 @@ After device acceptance, the import-only migration was applied to the two approv
 - If Analyzer reports any remaining deprecated API use, assess the exact diagnostic before changing code; do not restore broad suppressions without evidence.
 - Batch 4 remains open. Do not treat CI success alone as final closure; any new APK behavior requiring device verification must be tested, and the user must explicitly approve Batch 4 closure.
 
+
+
+### Round 10 CI result — Run #1850
+
+- GitHub Actions Run #1850 completed successfully for commit `a468f4dc3b0913c97330c2021c413d7995c81313`.
+- Workflow: [Flutter CI #1850](https://github.com/mmnmmn3232-stack/exam-editor-pro-build/actions/runs/48946271674).
+- The Material import migration in both approved production files passed the CI workflow, including its configured verification/build stages.
+- User has installed the resulting APK on the device. **Post-migration device verification is pending**; do not mark the import migration or Batch 4 as fully accepted until the user checks the affected screens.
