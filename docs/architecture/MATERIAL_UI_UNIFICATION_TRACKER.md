@@ -1004,3 +1004,57 @@
 - الدفعة 3 مغلقة رسميًا.
 - المطلوب التالي هو استكمال مسار إغلاق الدفعة 4 وفق نطاقها ونقطة العودة المعتمدين.
 - تحقيق تأخر الصور عُلّق مؤقتًا بصورة مستقلة، ولا يُدمج في محضر الدفعة 3 أو يُسجل على أنه محلول.
+
+
+## 30. Batch 5 — test Material import cleanup and final repository inventory — 12 December 2026
+
+### Scope and implementation record
+
+- Batch 5 was executed on `feature/settings-oneui8-batch-2`, without modifying production files under `lib/`, dependency declarations, SDK constraints, or lockfiles.
+- The test cleanup covered `test/noon_home_page_test.dart` and `test/widget_test.dart`; the former now imports only the required Flutter UI primitives plus `dart:ui` types and uses `material_ui` for Material widgets, while the latter has one unaliased `material_ui` import and no stale `material.` references.
+- The other planned test files were reviewed as part of the batch; the already-approved legacy imports in `test/settings_navigation_test.dart` and `test/exam_loading_transition_diagnostic_test.dart` were intentionally preserved.
+
+### Final direct-import inventory
+
+- A recursive Git tree inventory of the current branch head `48c79f1e59404bcb8178f52153c87bb3a27afced` identified 37 Dart files across `lib/` and `test/`; all 37 files were inspected for the exact direct import `package:flutter/material.dart`.
+- Exactly two direct imports remain:
+  1. `test/settings_navigation_test.dart` — approved compatibility test. It deliberately uses legacy `Theme.of`/Material widgets and a `_LegacyThemeProbePage` to verify the `MaterialUiCompatibilityBridge` forwards modern theme and localization data.
+  2. `test/exam_loading_transition_diagnostic_test.dart` — approved diagnostic baseline. It deliberately retains legacy `MaterialApp`, routes, widgets, and theme types to compare legacy behavior with a modern app/bridge scenario.
+- Both are the two explicit owner-approved exceptions recorded before this batch. No direct Flutter Material import was found in any of the other 35 Dart files inspected in `lib/` and `test/`.
+- The exceptions are intentional test fixtures, not missed migration work. Do not remove them as part of a blanket import cleanup; any future removal requires a separate decision after the compatibility/diagnostic purpose is retired.
+
+### CI evidence
+
+- GitHub Actions Run #1884, Run ID `48982744818`, completed with `completed / success` on this branch.
+- The `verify` job succeeded through Flutter setup, Android scaffold/configuration, dependency resolution, Analyze, Test, Release APK build, and artifact upload.
+- The earlier Run #1882 (ID `48982603101`) failed at Analyze after the initial import narrowing. Its missing explicit imports and stale alias references were corrected in the subsequent commits; Run #1884 is the successful verification after those corrections.
+- Run #1884: https://github.com/mmnmmn3232-stack/exam-editor-pro-build/actions/runs/48982744818
+
+### User-device verification
+
+The user reported all 37 items in the Batch 5 phone checklist as successful, covering:
+- first launch and navigation;
+- light/dark/system theme behavior and persistence;
+- Arabic RTL and English LTR content direction;
+- document-type/language/data dialogs and input controls;
+- editor, question/template/math-symbol interactions, saving and page management;
+- home images and exam template visibility through navigation, app switching, and restart;
+- document save/reopen, PDF export/rendering, and printing where available.
+
+This is the user's device-test report; it is not a claim that the assistant independently operated a physical device.
+
+### Deferred observation — delayed image/template appearance
+
+- The user explicitly reported that home-page images and the exam-page template still appear with a delay.
+- The user designated this issue as deferred. The successful checklist items establish that the images/template eventually appeared and remained available in the exercised flows; they do not establish that the delay is resolved.
+- The delay is recorded as a separate deferred issue, not attributed to Batch 5 and not treated as evidence that this batch's import cleanup caused a regression.
+- Do not modify image loading, template rendering, database startup, lifecycle handling, or production code under the authority of Batch 5. Reopen that investigation only under a separate explicit scope.
+
+### Acceptance state
+
+- Repository-wide direct-import inventory: complete; only the two approved test exceptions remain.
+- CI Analyze/Test/Release APK: passed in Run #1884.
+- User-device checklist: all 37 reported successful.
+- Deferred image/template delay: remains open separately.
+- **Batch 5 is ready for the owner's explicit closure decision; this record does not independently declare the batch closed.**
+
