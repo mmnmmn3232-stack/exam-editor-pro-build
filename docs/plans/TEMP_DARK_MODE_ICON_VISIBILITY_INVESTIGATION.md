@@ -910,3 +910,85 @@ Round 6 will compare the baseline Run #1787 and Batch 3 Run #1806 APKs under mat
 | Date | Round | Update |
 |---|---|---|
 | 2026-12-12 | Round 5 | Compared exact Flutter 3.50.3 IconButton/ThemeData/IconTheme/constants with material_ui 1.13.0; established the independent identity sentinels and cross-library mismatch; explained the dark-only visibility outcome; formally closed Round 5 and handed off Round 6. |
+
+
+## 22. Round 6 — controlled APK comparison (artifact inspection)
+
+### 22.1 Original CI artifacts recovered
+
+Both original release APK artifacts were still available in GitHub Actions and were downloaded without rebuilding either commit:
+
+**Baseline — Run #1787**
+- Run: https://github.com/mmnmmn3232-stack/exam-editor-pro-build/actions/runs/48861796095
+- Commit: `1a4e671d931cf55b469a1a49f32791853cc8da93`
+- Artifact ID: `16564191317`
+- Artifact: `noon-release-apk`
+- Artifact SHA-256 (ZIP): `473e0ec6b2609a8ea20e05159c076e864b6f3c292c30707db4fd9f42ce319a01`
+- Extracted APK SHA-256: `add6c0aaa56237189ab444c78f1b128b610bb7cb729222f1ca1f36c11bac848a`
+
+**Batch 3 — Run #1806**
+- Run: https://github.com/mmnmmn3232-stack/exam-editor-pro-build/actions/runs/48878909741
+- Commit: `6fb6b668f99eac904781b07cacef2045f3fb4d03`
+- Artifact ID: `16573595681`
+- Artifact: `noon-release-apk`
+- Artifact SHA-256 (ZIP): `13ba5585c2e002de33af863b9c6051de51c4b7011c4f3ffa19ea9e3d41ab646a`
+- Extracted APK SHA-256: `6b78c2ae883142880d2720a75c4874c05a66d1a383b7e50250d1778a56ccbb43`
+
+The two original APKs have been preserved as separate files for the physical comparison. No APK was rebuilt or modified.
+
+### 22.2 Binary comparison
+
+Both APK archives contain the same 417 entry names. Only three archive entries differ:
+
+- `lib/arm64-v8a/libapp.so`
+- `lib/armeabi-v7a/libapp.so`
+- `lib/x86_64/libapp.so`
+
+The following inspected entries are byte-identical:
+- `classes.dex`
+- `lib/arm64-v8a/libflutter.so`
+- `resources.arsc`
+- `AndroidManifest.xml`
+- Android Gradle Plugin metadata
+- Version-control metadata
+
+This narrows the compiled application difference to Flutter's compiled Dart application library (`libapp.so`) for each ABI. The shared Flutter engine library and Android packaging/resource/manifest entries are unchanged. This is consistent with the source diff in which the editor's Material import resolution changed while the local control declarations remained unchanged.
+
+### 22.3 Signing constraint discovered
+
+The APKs have different APK Signature Scheme v2 signer certificate fingerprints:
+
+- Baseline Run #1787: `bee3a40c5ffc132e04351b36f396deacd51e28469940265cc39c381c313b7948`
+- Batch 3 Run #1806: `72b7a439b6183088505d4f2ff9b41ca95c1803c4c70c64ed83e681983ec6682f`
+
+Therefore, Android will not accept one as an in-place update over the other under the same package identity. A sequential comparison on one phone requires uninstalling the first APK before installing the second, which erases that app installation's local data. Do not uninstall an installation containing data that must be preserved. An alternative is to use two isolated Android user/profile environments or a second device, if available, while matching dark-mode settings.
+
+The APK manifests are byte-identical, but aapt/apksigner/adb are not installed in the investigation runtime, so package metadata and installability were not independently queried with Android SDK tools. The certificate fingerprints above were extracted directly from the APK v2 signing blocks.
+
+### 22.4 Physical-device comparison status
+
+The investigation runtime has no attached Android device/ADB target. Therefore, the actual Samsung Android 16 visual comparison cannot be performed remotely from this environment.
+
+**Round 6 remains OPEN.** Artifact recovery and binary isolation are complete; the remaining exit condition is same-device visual confirmation under matched conditions. The two original APKs are ready for that test. Record:
+- Baseline APK, dark mode: visibility of the three icons.
+- Batch 3 APK, dark mode: visibility of the same three icons.
+- Light mode control check, if practical.
+- Confirmation that the same editor route and control surface were used.
+
+Keep display size, font size, app content, system dark mode, and screen brightness unchanged between captures. Do not change application code or theme settings during this comparison.
+
+## 23. Current status after Round 6 artifact inspection
+
+- Rounds 1–5: **Formally closed**
+- Round 6: **Open — original APKs recovered and binary comparison completed; physical-device visual confirmation pending**
+- Round 7: Pending
+- Round 8: Pending
+- Production code/dependencies/UI changes: **None**
+- Temporary diagnostic test: **Retained**
+- Production fix: **Not implemented**
+
+## 24. Update log
+
+| Date | Round | Update |
+|---|---|---|
+| 2026-12-12 | Round 6 artifact inspection | Recovered the exact baseline and Batch 3 APK artifacts; compared all archive entries; isolated differences to ABI-specific libapp.so files; extracted and compared APK v2 signer fingerprints; recorded the signing mismatch and physical-device test requirement. |
