@@ -5,7 +5,7 @@
 **Branch:** `feature/settings-oneui8-batch-2`  
 **Repository:** `mmnmmn3232-stack/exam-editor-pro-build`  
 **Document status:** Open — update after every review round  
-**Execution status:** Review only; no application-code changes authorized by this round  
+**Execution status:** SafeArea correction implemented and CI-verified; awaiting user-device verification before Material import migration  
 **Start date:** 12 December 2026
 
 ---
@@ -605,7 +605,54 @@ Run CI again. If it passes, proceed to the planned device verification; do not s
 
 ---
 
-## 11. Change log
+## 11. Round 9 — SafeArea regression test and CI verification
+
+**Round status:** CI passed in full; user-device verification is the remaining gate before Material import migration.
+
+### 11.1 Run #1846 result
+
+- Workflow: Flutter CI, run #1846.
+- Run URL: https://github.com/mmnmmn3232-stack/exam-editor-pro-build/actions/runs/48944414293
+- Branch: `feature/settings-oneui8-batch-2`.
+- Commit: `ac17d7ef88a901859384a34a78656179dccf320c` (`Record compact viewport test metrics correction`).
+- Overall status: `completed`; conclusion: `success`.
+- The `verify` job completed successfully.
+
+### 11.2 Verified CI steps
+
+All required steps completed with success:
+1. Checkout.
+2. Flutter SDK setup.
+3. Android platform scaffold generation.
+4. Android compile SDK configuration (36).
+5. App display-name configuration.
+6. Dependency resolution.
+7. Analyze.
+8. Test.
+9. Build APK.
+10. Upload release APK.
+
+This confirms the corrected test fixture passed the test suite and the application still analyzes and builds successfully. The earlier #1842 and #1844 failures are resolved at the test-fixture level; no further production SafeArea change was needed.
+
+### 11.3 APK artifact
+
+- Artifact: `noon-release-apk`
+- Artifact ID: `16603982578`
+- Size: 39,122,991 bytes.
+- SHA-256: `c95e69e165effe085df58b049f74292a6833de1343b797b49633e14856224df7`
+- Expiry: 26 December 2026.
+
+### 11.4 Scope and next gate
+
+- The production SafeArea change remains limited to `useSafeArea: true`; the inner SafeArea and sheet-height formula remain unchanged.
+- The test fixture now sets both `tester.view.viewPadding` and `tester.view.padding` consistently and resets both after the test.
+- No dependency, lockfile, or unrelated production-file changes were made for this correction.
+- **Do not begin Material import migration yet.** The user must install and verify this APK on-device, particularly the date picker at the top and bottom system insets and on a compact viewport if available.
+- After the user confirms device verification, proceed to the separately planned import migration of the two Batch 4 files.
+
+---
+
+## 12. Change log
 
 | Round | Date | Work | Outcome |
 |---|---|---|---|
@@ -614,3 +661,7 @@ Run CI again. If it passes, proceed to the planned device verification; do not s
 | 3 | 12 Dec 2026 | Full test-directory inventory, ExamHomePage coverage check, SafeArea route implementation | Completed; no code changes |
 | 4 | 12 Dec 2026 | ExamHomePage test seam, date-picker test design, SafeArea recommendation, Analyzer strategy | Completed; no code changes |
 | 5 | 12 Dec 2026 | Exact Flutter 3.50.3 and material_ui 1.13.0 SafeArea route verification; geometry impact | Completed; no code changes |\n| 6 | 12 Dec 2026 | Implement approved SafeArea correction; add compact-viewport top/bottom inset regression test | Implemented; CI verification pending |
+
+| 7 | 12 Dec 2026 | Correct compact-viewport sheet finder | CI verification pending at round close |
+| 8 | 12 Dec 2026 | Set both simulated padding and viewPadding in the compact-viewport fixture | CI verification pending at round close |
+| 9 | 12 Dec 2026 | Verify corrected SafeArea test fixture in CI #1846; Analyze, tests, APK build and upload | CI successful; awaiting device verification |
