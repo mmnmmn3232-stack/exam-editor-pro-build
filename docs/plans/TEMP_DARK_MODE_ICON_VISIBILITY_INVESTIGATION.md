@@ -4,7 +4,7 @@
 - **Repository:** `mmnmmn3232-stack/exam-editor-pro-build`
 - **Working branch:** `feature/settings-oneui8-batch-2`
 - **Flutter CI version:** `3.50.3`
-- **Status:** Open — diagnostic only; Rounds 1–5 formally closed, Round 6 next
+- **Status:** Open — diagnostic only; Rounds 1–6 formally closed; Round 7 pending user direction
 - **Document type:** Temporary, round-by-round investigation record
 - **Last updated:** 2026-12-12
 
@@ -996,67 +996,82 @@ Keep display size, font size, app content, system dark mode, and screen brightne
 
 ## 25. Round 6 — physical-device screenshot comparison (user evidence)
 
-The user supplied four screenshots in this order:
+The user supplied a direct two-image comparison and explicitly clarified its order:
 
-1. Batch 3 — light mode.
-2. Batch 3 — dark mode.
-3. Baseline — light mode.
-4. Baseline — dark mode.
+1. **First image — before Batch 3 / Baseline:** the three target glyphs are present and faint.
+2. **Second image — after Batch 3:** the three target glyphs are completely absent, although their control positions remain in the interface.
 
-The user subsequently clarified the historical distinction that must govern interpretation:
-- The low-contrast/faded icon appearance has existed since the editor page was created on 2026-11-18. It is a pre-existing issue and is visible in the Baseline.
-- The complete disappearance of the three icon glyphs while their buttons remain responsive began with Batch 3. This is the primary regression under investigation.
+This explicit before/after identification supersedes the earlier interpretation that treated the screenshots as evidence of complete disappearance in both builds.
 
-### 25.1 Corrected visual interpretation
+### 25.1 Correct visual distinction
 
-- Baseline screenshots: the three controls/icons remain present and visible, although their appearance is faded/low-contrast in dark mode. This matches the pre-existing issue dating from 2026-11-18.
-- Batch 3 screenshots: in dark mode, the +, −, and question-template/list icon glyphs are completely absent while the corresponding controls remain responsive to touch.
-- Light-mode screenshots show the icons.
-- Therefore the physical comparison does demonstrate a Batch 3-specific change in the dark-mode symptom: pre-existing faint rendering in Baseline versus complete glyph disappearance in Batch 3.
+The comparison establishes two different symptoms that must not be conflated:
 
-The earlier interpretation in §25.1–§25.3 that the complete disappearance was present in both builds was incorrect and is withdrawn. The user's clarification is authoritative for the chronology and distinction between the two symptoms.
+| Symptom | Before Batch 3 (first image) | After Batch 3 (second image) |
+|---|---|---|
+| `+` increment icon | Present, but faint/low-contrast | Completely absent |
+| `−` decrement icon | Present, but faint/low-contrast | Completely absent |
+| `playlist_add` question/list icon | Present, but faint/low-contrast | Completely absent |
+| Relevant controls | Present | Control positions remain; the buttons remain responsive as previously reported |
 
-### 25.2 Causal implications
+The faint appearance is a pre-existing visual-quality issue. It is not the regression being investigated in this round and is explicitly deferred for later improvement.
 
-The original investigation question is reinstated:
-**What change in Batch 3 changed the pre-existing faded dark-mode icons into completely invisible glyphs, while leaving the button hit areas/actions functional?**
+The regression introduced with Batch 3 is the **complete disappearance of the three glyphs**, not their earlier low contrast.
 
-Round 4's runtime diagnostic remains relevant evidence for the Batch 3 path: the legacy Flutter IconTheme color is promoted by material_ui's identity-based IconButton style resolution, yielding a white final icon color in dark mode against the white editor controls. Round 5's exact-source analysis explains that cross-library identity mismatch.
+### 25.2 Correction to the previous Round 6 interpretation
 
-However, that mechanism must now be correlated with the Baseline path and the actual difference in visible severity. The Baseline's faint-but-present appearance means the diagnostic's simple description of white-on-white cannot, by itself, fully account for the difference between the two APKs. Round 7 must identify the exact rendering/style difference that accounts for complete disappearance in Batch 3, rather than treating the underlying long-standing low contrast as the regression itself.
+The previous interpretation that complete disappearance was present in both Baseline and Batch 3 was wrong. It resulted from conflating faint-but-visible glyphs in the pre-Batch-3 image with fully absent glyphs in the post-Batch-3 image.
 
-### 25.3 Round 6 closure — corrected
+That conclusion is withdrawn. The user's explicit identification of the first image as before Batch 3 and the second as after Batch 3 is the authoritative comparison basis.
 
-**Round 6 is CLOSED — same-device comparison confirms the Batch 3-specific complete-disappearance symptom.**
+The earlier four-screenshot interpretation must not be used to override this clarified two-image before/after comparison.
 
-Exit-condition result:
-- Both original APKs were tested on the same device.
-- The pre-existing dark-mode low-contrast appearance is present in Baseline.
-- Complete disappearance of the three glyphs, with responsive controls, is present in Batch 3.
-- Light mode remains the visible control condition.
-- The key symptom distinction is established; exact equality of editor state between screenshots is not claimed.
+### 25.3 What Round 6 establishes — and what it does not
 
-No production code, dependency, theme, or UI change is authorized or has been made.
+Established by the user's before/after screenshots and clarification:
 
-### 25.4 Round 7 scope
+- Before Batch 3, all three target icons are present, though faint.
+- After Batch 3, all three target icons are completely absent.
+- The reported regression is therefore a change in visibility severity introduced between the compared builds.
+- The older faint/low-contrast appearance is separate from the new complete-disappearance regression.
 
-Round 7 must determine the precise Batch 3 change responsible for escalating the old low-contrast appearance into complete icon-glyph disappearance.
+Not established by the screenshots alone:
 
-Required checks:
-- Compare the Baseline Flutter IconButton path with the Batch 3 material_ui IconButton path under equivalent dark-mode conditions.
-- Obtain equivalent runtime color/style diagnostics for Baseline and Batch 3.
-- Determine why Baseline icons remain faintly visible while Batch 3 glyphs are completely absent.
-- Correlate final foreground color, opacity, IconTheme, IconButtonTheme, Material/Ink rendering, and any other relevant paint inputs.
-- Keep the old low-contrast issue separate from the Batch 3 regression.
-- Do not declare a cause unless the differential evidence explains the distinct visual outcomes.
+- The exact source line or commit responsible for the regression.
+- Whether the previously identified cross-library IconTheme identity mismatch fully explains the difference between the two builds.
+- A complete controlled pixel-for-pixel comparison of every device and editor-state variable.
 
-No production code, dependency, theme, or UI change is authorized or has been made.
+Round 4 and Round 5 findings remain technical evidence about the Batch 3 rendering path, but they do not by themselves close the differential explanation between Baseline and Batch 3. The root cause must account for why Baseline glyphs remain faintly visible while Batch 3 glyphs disappear completely.
 
-## 26. Current status after Round 6 physical comparison — corrected
+### 25.4 Round 6 closure — corrected
 
-- Rounds 1–6: **Closed** (Round 6 confirms the Batch 3-specific complete-disappearance symptom)
-- Round 7: **Next — identify the differential cause of complete disappearance in Batch 3**
-- Round 8: Pending — recommendation and acceptance criteria
+**Round 6 is CLOSED for its comparison objective: the before/after symptom distinction is established.**
+
+Closure basis:
+- The user explicitly identified the first image as pre-Batch-3 and the second as post-Batch-3.
+- The three icons are faint but present before Batch 3.
+- The same three icons are completely absent after Batch 3.
+- The old low-contrast issue is excluded from the new regression.
+
+This closure does **not** mean the root cause has been proven. It closes the comparison/evidence round only. Root-cause analysis remains outstanding.
+
+No production code, dependency, theme, or UI change was made or authorized by this round.
+
+### 25.5 Round 7 handoff — not started
+
+Round 7 remains pending and must not begin until the user directs that work to proceed.
+
+When authorized, its task is to identify the exact Batch 3 differential that changes the icons from faint-but-visible to completely absent. It must compare the Baseline Flutter IconButton path with the Batch 3 material_ui path and obtain equivalent runtime evidence sufficient to explain the different outcomes.
+
+The investigation must not treat the old low-contrast symptom as the regression, and must not declare the cross-library identity mismatch to be the complete root cause unless it explains the Baseline-versus-Batch-3 difference.
+
+No production implementation or fix is authorized.
+
+## 26. Current status after corrected Round 6
+
+- Rounds 1–6: **Formally closed**; Round 6 closes the before/after symptom comparison only.
+- Round 7: **Pending user direction — not started**
+- Round 8: Pending
 - Batch 3: **Open**
 - Production code/dependencies/UI changes: **None**
 - Temporary diagnostic test: **Retained pending further evidence and separately authorized cleanup**
@@ -1066,4 +1081,4 @@ No production code, dependency, theme, or UI change is authorized or has been ma
 
 | Date | Round | Update |
 |---|---|---|
-| 2026-12-12 | Round 6 physical comparison — interpretation corrected | Recorded the user's clarification: pre-existing faint icons date from 2026-11-18 and remain present in Baseline; complete disappearance with responsive buttons began in Batch 3. Withdrew the prior misinterpretation that complete disappearance occurred in both builds; reinstated Round 7's focus on the Batch 3 differential cause. |
+| 2026-12-12 | Round 6 physical comparison — corrected from user's explicit before/after identification | Corrected the comparison basis: first image is before Batch 3 and shows faint but present +, −, and playlist_add glyphs; second image is after Batch 3 and shows complete glyph disappearance. Withdrew the mistaken interpretation that complete disappearance existed in both builds. Closed Round 6 for symptom comparison only; Round 7 remains pending user direction and has not started. |
