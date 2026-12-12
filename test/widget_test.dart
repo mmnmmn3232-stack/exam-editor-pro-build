@@ -307,10 +307,19 @@ void main() {
     await tester.tap(find.text('Open date picker'));
     await tester.pumpAndSettle();
 
-    final sheet = find.ancestor(
-      of: find.text('تم'),
-      matching: find.byType(Container),
-    ).first;
+    // Target the date picker's outer sheet container, not an arbitrary
+    // ancestor (the nearest Container may be an internal footer element).
+    final sheet = find.byWidgetPredicate((widget) {
+      if (widget is! Container) return false;
+      final decoration = widget.decoration;
+      return widget.padding == const EdgeInsets.fromLTRB(12, 12, 12, 8) &&
+          decoration is BoxDecoration &&
+          decoration.borderRadius == const BorderRadius.vertical(
+            top: Radius.circular(32),
+            bottom: Radius.circular(32),
+          );
+    });
+    expect(sheet, findsOneWidget);
     final sheetRect = tester.getRect(sheet);
     expect(sheetRect.top, greaterThanOrEqualTo(48));
     expect(sheetRect.bottom, lessThanOrEqualTo(336));
