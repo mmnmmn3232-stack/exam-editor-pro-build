@@ -1628,7 +1628,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
         child: DecoratedBox(
           decoration: BoxDecoration(
             color: Colors.white,
-            border: Border.all(color: Colors.black87, width: 1.2),
+            border: _page.isImportedPdf ? Border.all(color: Colors.black87, width: 1.2) : null,
             boxShadow: const [BoxShadow(color: Color(0x22000000), blurRadius: 9, offset: Offset(0, 3))],
           ),
           child: Stack(children: [
