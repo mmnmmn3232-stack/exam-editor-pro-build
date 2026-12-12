@@ -4,7 +4,7 @@
 - **Repository:** `mmnmmn3232-stack/exam-editor-pro-build`
 - **Working branch:** `feature/settings-oneui8-batch-2`
 - **Flutter CI version:** `3.50.3`
-- **Status:** Open — diagnostic only
+- **Status:** Open — diagnostic only; Round 4 formally closed, Round 5 next
 - **Document type:** Temporary, round-by-round investigation record
 - **Last updated:** 2026-12-12
 
@@ -737,6 +737,56 @@ Corrective test-only commit:
 - `c0d6094c2cf4d8fe2408003f38615bb56202fb7b` — local deprecation suppression for the production compatibility bridge in the test.
 - No production source, dependency, UI, or runtime behavior changed.
 
-Next:
-- Re-run the diagnostic with direct comparisons against `material_ui`'s package default color constants.
-- Keep Round 4 OPEN until that comparison is recorded. Do not apply a production fix yet.
+Superseded by Section 18.3: the direct package-constant identity comparison has now completed successfully in CI. Round 4 is formally closed; proceed to Round 5. No production fix has been applied.
+
+
+### 18.3 Diagnostic CI run #1818 — direct package-constant identity confirmed
+
+Workflow:
+- Run #1818: https://github.com/mmnmmn3232-stack/exam-editor-pro-build/actions/runs/48928804181
+- Tested commit: `c83fdf78039b57e4421d5b18934f7bbf05a75dcd`
+- Job `verify`: SUCCESS.
+- Flutter setup, Android scaffold, compile SDK configuration, app display name, dependency resolution, `flutter analyze`, `flutter test`, release APK build, and artifact upload: all SUCCESS.
+- Both diagnostic widget tests passed.
+
+The test now compares the inherited IconTheme color directly against the package's own internal constants:
+- `material_constants.kDefaultIconLightColor`
+- `material_constants.kDefaultIconDarkColor`
+
+Observed results for **each of the three target icons**:
+
+| Runtime value | Light theme | Dark theme |
+|---|---|---|
+| Theme brightness | `Brightness.light` | `Brightness.dark` |
+| `ColorScheme.onSurfaceVariant` | RGB (67, 71, 78), alpha 1.0 | RGB (195, 198, 207), alpha 1.0 |
+| Nearest inherited `IconTheme.color` | black, alpha 0.8667 | white, alpha 1.0 |
+| Identity with package default light constant | false | false |
+| Identity with package default dark constant | false | false |
+| `IconButtonTheme.style.foregroundColor` | null | null |
+| Final child IconTheme color | black, alpha 0.8667 | white, alpha 1.0 |
+| Final child IconTheme opacity | 1.0 | 1.0 |
+
+### 18.4 Round 4 causal finding and formal closure
+
+**Round 4 is formally CLOSED.**
+
+The direct runtime identity comparison confirms the exact mechanism predicted by the source trace:
+
+1. The production compatibility bridge inserts a legacy Flutter Theme below the modern material_ui Theme.
+2. The legacy Theme contributes the nearest inherited IconTheme to the editor's material_ui IconButtons.
+3. In dark mode, that inherited color is white. In light mode, it is near-black.
+4. Neither inherited color is identical to either package default color constant. Therefore, material_ui's identity-based check does not classify the inherited color as its own default in either mode; it promotes the inherited color into the IconButton foreground style.
+5. The final icon color is consequently white in dark mode and near-black in light mode. The editor's relevant control surfaces remain white in both modes.
+6. This produces the exact observed visibility split: white glyphs on white controls in dark mode, visible dark glyphs on white controls in light mode.
+
+**Root-cause mechanism established:** the integration between the production `MaterialUiCompatibilityBridge` legacy Theme/nearest `IconTheme` and the standalone `material_ui 1.13.0` `IconButton.themeStyleOf` identity-based inherited-color handling. The editor-page import migration in Batch 3 routes the three controls through that standalone IconButton implementation, exposing the interaction.
+
+The evidence does not indicate a glyph-codepoint defect, a missing icon asset, an opacity-zero condition, or a change to the three button declarations. The three controls share the same inherited-color outcome. The older grade/font-label contrast issue remains separate.
+
+**Evidence boundary:** this proves the effective Flutter widget-tree color/style path under the production route and bridge in widget tests, and the CI release APK build succeeds. It does not replace a physical-device visual comparison of the diagnostic APK. No production correction has been implemented or tested.
+
+### 18.5 Round 5 handoff — Flutter 3.50.3 integration boundary
+
+Round 5 is now next. Its purpose is to validate the package/framework boundary against exact Flutter 3.50.3 source and confirm that the compatibility bridge's legacy IconTheme behavior is framework-default behavior rather than an unexpected app-level override. It must also establish the smallest safe correction point without implementing it.
+
+No production code, dependency, or UI change has been made. The only code change in this diagnostic cycle is the temporary test file. The diagnostic test must remain until its evidence is recorded in the final investigation report, then be removed in a separately tracked cleanup step after the user authorizes the appropriate next action.
