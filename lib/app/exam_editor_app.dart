@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'app_theme.dart';
+import '../diagnostics/purple_template_diagnostics.dart';
 import '../features/home/noon_home_page.dart';
 import '../features/exams/exam_home_page.dart';
 
@@ -14,6 +15,9 @@ class ExamEditorApp extends StatelessWidget {
       builder: (context, themeMode, __) => MaterialApp(
         title: 'نُون',
         debugShowCheckedModeBanner: false,
+        navigatorObservers: PurpleTemplateDiagnostics.enabled
+            ? <NavigatorObserver>[PurpleTemplateRouteObserver()]
+            : const <NavigatorObserver>[],
         locale: const Locale('ar'),
         supportedLocales: const [Locale('ar'), Locale('en', 'US')],
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
