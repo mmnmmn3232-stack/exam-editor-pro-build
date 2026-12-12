@@ -1,5 +1,6 @@
 // ignore: deprecated_member_use
-import 'package:flutter/widgets.dart' show AssetImage, Image, Size, ValueKey;
+import 'dart:ui' show Rect;
+import 'package:flutter/widgets.dart' show AssetImage, Builder, Image, Size, ValueKey;
 import 'package:material_ui/material_ui.dart' as modern;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:professional_exam_editor/features/home/noon_home_page.dart';
@@ -39,7 +40,7 @@ void main() {
       expect(find.byKey(ValueKey('noon-home-blank-card-$index')), findsOneWidget);
     }
 
-    expect(find.byType(Icon), findsNWidgets(8));
+    expect(find.byType(modern.Icon), findsNWidgets(8));
     expect(find.text('امتحاناتي'), findsOneWidget);
     expect(find.text('اختباراتي'), findsOneWidget);
     expect(find.text('رفع ملف PDF'), findsOneWidget);
