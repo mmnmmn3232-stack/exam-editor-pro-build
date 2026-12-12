@@ -1,3 +1,4 @@
+import 'dart:ui' show Rect;
 // ignore: deprecated_member_use
 import 'package:flutter/widgets.dart' show Builder, Size, ValueKey;
 import 'package:material_ui/material_ui.dart' as modern;
