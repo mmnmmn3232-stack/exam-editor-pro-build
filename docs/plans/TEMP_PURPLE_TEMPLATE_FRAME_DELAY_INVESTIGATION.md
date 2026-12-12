@@ -249,11 +249,19 @@ Exit gate:
 
 **Round 1 interim conclusion:** The object whose visibility is delayed is at least the static template bitmap (or an ancestor that hides that bitmap), not a separately rendered purple border. The zoom-mode opacity gate is one identified candidate path. It is not yet a root cause and does not, by itself, explain all reported navigation and app-resume scenarios.
 
-**Required evidence to finish Round 1:** Review the original recording or a fresh recording that shows one affected transition continuously, including the moment before transition, the return/resume, and the first appearance of the template artwork.
+**Video evidence added after re-upload (7.394 s, 109 frames, approximately 14.74 fps):**
+
+- At 4.884 s (frame 72), the editor paper and foreground text are already visible; the purple template artwork is absent.
+- The same state persists through sampled frames at 5.088 s (frame 75), 5.291 s (frame 78), 5.495 s (frame 81), 5.698 s (frame 84), 5.902 s (frame 87), and 6.105 s (frame 90).
+- At 6.309 s (frame 93), the full purple template artwork appears, including its border, internal dividers, header panels, and logo.
+- The observed gap from the first clear paper-with-text frame to the first full-template frame is approximately 1.425 seconds. This is a frame-based estimate, not a precise instrumentation timestamp.
+- The source widget confirms the ordering: ExamPaperTemplate inserts flutter.Image.asset(...) first in the Stack; foreground text is painted separately by _TemplateTextLayer in a later CustomPaint. The editor also paints question side panels and document elements in later layers. This supports the observation that foreground text can be painted before the asynchronous asset image has completed its first visible frame.
+
+**Round 1 closure:** The recording and source ownership question are now sufficiently established. The remaining lifecycle/cache questions move to Round 2.
 
 | Round | Status | Evidence / result | Decision |
 |---|---|---|---|
-| 1 | Partially complete — source ownership confirmed; recording timeline pending | Purple frame is baked into `assets/images/official_exam_template_v2.png`; it is rendered by `ExamPaperTemplate` through `Image.asset`. User-reported paths P1–P7 remain the reproduction matrix. The original screen recording is not available in the current conversation's accessible files, so frame-by-frame timing and the exact point of first visibility cannot yet be measured. | Do not treat the frame as a separate overlay. Obtain the recording for visual event timing, then close Round 1. |
+| 1 | Complete — video timeline and source ownership confirmed | The re-uploaded 7.39 s recording was inspected frame-by-frame. The paper and foreground text are visible by 4.88 s without the purple artwork; the full template bitmap appears by 6.31 s. The visible gap is approximately 1.43 s. Source confirms Image.asset is the first child in ExamPaperTemplate's Stack and _TemplateTextLayer paints text later as a separate CustomPaint; the asset image is therefore asynchronous relative to foreground text. | Close Round 1. Round 2 must trace image provider/cache/stream and ownership across route return and app resume; this is a strong mechanism candidate, not yet the complete root cause for P1–P7. |
 | 2 | Pending | | |
 | 3 | Pending | | |
 | 4 | Pending | | |
