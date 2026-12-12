@@ -4,7 +4,7 @@
 - **Repository:** `mmnmmn3232-stack/exam-editor-pro-build`
 - **Working branch:** `feature/settings-oneui8-batch-2`
 - **Flutter CI version:** `3.50.3`
-- **Status:** Open — diagnostic only; Rounds 1–6 formally closed; Round 7 pending user direction
+- **Status:** Open — diagnostic only; Rounds 1–6 formally closed; Round 7 in progress
 - **Document type:** Temporary, round-by-round investigation record
 - **Last updated:** 2026-12-12
 
@@ -1082,3 +1082,106 @@ No production implementation or fix is authorized.
 | Date | Round | Update |
 |---|---|---|
 | 2026-12-12 | Round 6 physical comparison — corrected from user's explicit before/after identification | Corrected the comparison basis: first image is before Batch 3 and shows faint but present +, −, and playlist_add glyphs; second image is after Batch 3 and shows complete glyph disappearance. Withdrew the mistaken interpretation that complete disappearance existed in both builds. Closed Round 6 for symptom comparison only; Round 7 remains pending user direction and has not started. |
+
+
+## 28. Round 7 — differential root-cause analysis (in progress)
+
+### 28.1 Question and scope
+
+Round 7 investigates the precise Batch 3 change that escalated the pre-existing faint appearance of the three dark-mode icons into complete glyph disappearance.
+
+The comparison basis is fixed by the corrected Round 6 record:
+- Before Batch 3: the three glyphs are faint but present.
+- After Batch 3: the three glyphs are completely absent.
+- The older low-contrast issue is not the regression under investigation.
+
+No production implementation, dependency change, or UI adjustment is part of this round.
+
+### 28.2 Reconfirmed source differential
+
+The exact editor source was fetched at both comparison commits:
+- Baseline: `1a4e671d931cf55b469a1a49f32791853cc8da93`
+- Batch 3: `6fb6b668f99eac904781b07cacef2045f3fb4d03`
+
+At the three affected control declarations, the following remain unchanged:
+- `Icons.remove`, `Icons.add`, and `Icons.playlist_add`.
+- Their `IconButton` declarations and child `Icon` declarations.
+- The callbacks, compact density, padding, and explicit constraints inspected in the relevant source range.
+- The surrounding white control surfaces.
+
+The editor-page source change remains the import substitution:
+- Baseline: `package:flutter/material.dart`
+- Batch 3: `package:material_ui/material_ui.dart`
+
+The production app's `MaterialUiCompatibilityBridge` placement and `app_theme.dart` content are unchanged between these comparison commits. This isolates the direct source-level implementation change to the editor page's Material widget import; it does not, by itself, prove the full visual cause.
+
+### 28.3 Differential mechanism indicated by the existing evidence
+
+Round 4's Batch 3 runtime diagnostic recorded that the legacy Flutter Theme inside the compatibility bridge supplies the nearest inherited IconTheme. In dark mode that inherited color is white. The material_ui IconButton diagnostic found that this inherited color was not identical to either material_ui package default-color sentinel, and its final child IconTheme therefore retained white as the foreground.
+
+Round 5's exact-source comparison established that Flutter 3.50.3 and material_ui 1.13.0 each use an identity comparison against their own separately allocated default-color constants when deciding whether the inherited IconTheme color should be treated as a custom override.
+
+This yields a specific differential hypothesis:
+
+1. **Baseline path:** the editor imports Flutter Material, so the Flutter IconButton compares the inherited legacy Flutter IconTheme color against Flutter's own default-color sentinel. The sentinel identity should match. The button should then use its normal Material 3 enabled foreground, `ColorScheme.onSurfaceVariant`, which can remain faint but visible on the white editor control.
+2. **Batch 3 path:** the editor imports material_ui, so the material_ui IconButton compares the same inherited Flutter IconTheme color against material_ui's separately allocated sentinel. The identity does not match. The inherited dark-mode white is treated as an explicit foreground and is painted against the same white editor control surface, making the glyph disappear.
+
+This mechanism is consistent with the user's before/after screenshots and the Batch 3 runtime evidence. The Baseline identity and final resolved foreground still need equivalent runtime capture before the differential mechanism can be declared proven.
+
+### 28.4 Paired diagnostic instrumentation added
+
+A temporary test-only diagnostic was added to:
+`test/dark_mode_icon_visibility_diagnostic_test.dart`
+
+Commit:
+`10d9e62be8a0f08085b6a0646fa9d2485127388c`
+
+The added test places one Flutter IconButton and one material_ui IconButton under the same dark MaterialApp theme and the same MaterialUiCompatibilityBridge, then records:
+- the inherited legacy IconTheme color;
+- whether that inherited color is identical to Flutter's dark-background/default-light-icon sentinel;
+- the final child IconTheme color and opacity for each implementation.
+
+The test is diagnostic-only. It does not modify production files or behavior.
+
+**Execution status:** the test has been committed but has not yet been executed in CI or on a device. The available GitHub Actions connector exposes run inspection and rerun operations, but no workflow-dispatch operation; the commit did not produce a push-triggered workflow run when checked. Therefore, no runtime result is claimed for this new paired test.
+
+### 28.5 Round 7 evidence status
+
+**Verified**
+- The affected editor controls themselves are unchanged between Baseline and Batch 3.
+- The editor import changes from Flutter Material to material_ui.
+- The app theme and production compatibility-bridge placement are unchanged between the compared commits.
+- Batch 3 runtime diagnostics show the inherited dark-mode white being promoted to the final material_ui icon foreground.
+- Exact source inspection shows each library uses its own identity sentinel for this decision.
+
+**Strongly indicated, not yet proven differentially**
+- Baseline Flutter IconButton should recognize the inherited Flutter Theme default by identity and use the normal Material 3 foreground.
+- Batch 3 material_ui IconButton fails that cross-library identity check and promotes white to explicit foreground.
+- This explains the visual transition from faint-but-visible to white-on-white disappearance.
+
+**Outstanding**
+- Execute the paired Flutter-versus-material_ui diagnostic and capture both final foreground colors under the same bridge/theme.
+- If the paired result differs from the predicted behavior, inspect the exact Flutter/material_ui style-resolution path and revise the hypothesis.
+- Correlate the paired diagnostic result with the actual Baseline and Batch 3 production widget paths.
+
+### 28.6 Round 7 status and next action
+
+**Round 7 remains OPEN.** The differential mechanism is now narrowly identified and supported by the source comparison plus Batch 3 runtime evidence, but the paired runtime test has not run. Do not close Round 7 or declare the differential root cause proven until that evidence gap is resolved.
+
+No production code, dependency, theme, or UI change has been made. The temporary paired test is the only new code and is confined to the diagnostic test file.
+
+## 29. Current status after initial Round 7 investigation
+
+- Rounds 1–6: **Formally closed**
+- Round 7: **In progress — differential source path identified; paired runtime test pending execution**
+- Round 8: Pending
+- Batch 3: **Open**
+- Production code/dependencies/UI changes: **None**
+- Temporary diagnostic test: **Retained; paired implementation comparison added but not yet executed**
+- Production fix: **Not implemented**
+
+## 30. Update log
+
+| Date | Round | Update |
+|---|---|---|
+| 2026-12-12 | Round 7 — initial differential analysis | Re-fetched Baseline and Batch 3 editor source; confirmed the three controls and their local layout/callbacks are unchanged while the Material import changes. Recorded the cross-library identity-sentinel differential as a strong but not yet proven hypothesis. Added a temporary paired Flutter/material_ui IconButton diagnostic test; execution remains pending. |
