@@ -557,3 +557,41 @@ The diagnostic must be temporary and isolated from production behavior. It must 
 ### Authoritative Round 3 status
 
 **Source-level route and State ownership trace: recorded. Device-runtime trace: not yet performed. Round 3 remains open.** No production code has been changed, no diagnostic instrumentation has been committed, and no root cause has been accepted.
+
+
+---
+
+## 8. Round 4 — diagnostic log transport adjustment (12 December 2026)
+
+### Owner-approved, diagnostic-only change
+
+The owner approved a narrowly scoped change after the prior Logcat capture contained no `PURPLE_TRACE` messages:
+
+- In `lib/diagnostics/purple_template_diagnostics.dart`, replace the `dart:developer` `developer.log()` sink with Flutter's `debugPrint()`.
+- Preserve the existing `[PURPLE_TRACE ...]` message format, event names, elapsed-time clock, once-only behavior, lifecycle observer, and route observer.
+- Do not alter image loading, image cache, widget scheduling, lifecycle behavior, or production UI.
+- No production files, dependencies, or `pubspec.yaml` entries are changed.
+
+**Reason:** The previous collection method was Android Logcat via LADB, while the diagnostic events were emitted through `dart:developer.log`. That channel was not observed in the captured Logcat output. This change makes the diagnostic messages use Flutter's console-print path, which is a more direct target for the next Logcat capture. It is a logging-transport experiment, not evidence that the previous sink was definitively broken.
+
+### Change record
+
+- Branch: `diagnostic/purple-template-lifecycle-trace`
+- Commit: `1a39723d02ff6f09365c068a137141ef990d75ae`
+- Changed file: `lib/diagnostics/purple_template_diagnostics.dart`
+- Change scope: one logging call and removal of the now-unused `dart:developer` import.
+- No APK has yet been built or installed from this commit.
+- No runtime verification has yet been performed.
+
+### Additional startup observation
+
+The user separately confirmed that the purple-template delay can also occur on the first application launch (Cold Start), without first switching to another app. Record Cold Start as an independent reproduction condition, not as P11. This is a user-reported visual observation and does not identify a cause.
+
+### Next verification
+
+1. Confirm the diagnostic branch CI result for this commit, including analyze, tests, and diagnostic Release APK build.
+2. Only after a successful build, install/use that diagnostic APK and collect a fresh Logcat sample without clearing the log buffer.
+3. Check for `PURPLE_TRACE` output and correlate the event timestamps with the user's Cold Start and representative P4/P5/P9 reproductions.
+4. If the messages remain absent, stop and inspect the actual build/runtime output path before changing instrumentation again.
+
+**Round 4 status:** Logging sink changed on the diagnostic branch only. Build, installation, Logcat visibility, and runtime event correlation remain unverified. Root cause remains open.
