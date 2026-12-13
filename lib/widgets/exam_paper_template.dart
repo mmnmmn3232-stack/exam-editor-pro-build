@@ -790,8 +790,8 @@ class _TemplateTextLayer extends CustomPainter {
         // Match the measured inner edges of the template's outer frame.
         // Shared calibrated bounds keep separators flush with the frame,
         // student-name band, and score-grid outer edges.
-        const frameLeft = 43.950;
-        const frameRight = 551.050;
+        const frameLeft = 70.0;
+        const frameRight = 522.0;
         canvas.drawLine(
           Offset(frameLeft, y),
           Offset(frameRight, y),
