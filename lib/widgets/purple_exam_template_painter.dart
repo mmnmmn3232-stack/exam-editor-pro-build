@@ -21,10 +21,10 @@ class PurpleExamTemplatePainter extends CustomPainter {
     ..strokeJoin = StrokeJoin.round
     ..strokeCap = StrokeCap.round;
 
-  static final Paint _innerOutline = Paint()
+  static final Paint _outerFrameOutline = Paint()
     ..color = _purple
     ..style = PaintingStyle.stroke
-    ..strokeWidth = 1.35
+    ..strokeWidth = 3.55
     ..strokeJoin = StrokeJoin.round
     ..strokeCap = StrokeCap.round;
 
@@ -53,12 +53,7 @@ class PurpleExamTemplatePainter extends CustomPainter {
       34.975, 29.605, 560.025, 812.943,
       const Radius.circular(8.5),
     );
-    final inner = RRect.fromLTRBR(
-      37.0, 32.0, 550.1, 800.9,
-      const Radius.circular(7.0),
-    );
-    canvas.drawRRect(outer, _outline);
-    canvas.drawRRect(inner, _innerOutline);
+    canvas.drawRRect(outer, _outerFrameOutline);
   }
 
   void _paintHeader(Canvas canvas) {
