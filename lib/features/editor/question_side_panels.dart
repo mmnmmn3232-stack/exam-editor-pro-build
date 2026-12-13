@@ -261,13 +261,13 @@ class QuestionSidePanelsPainter extends CustomPainter {
     // individual questions. Keep them visible even when the page has no
     // questions; capsules and horizontal separators remain question-driven.
     canvas.drawLine(
-      const Offset(leftDividerX, questionAreaTop),
-      const Offset(leftDividerX, questionAreaBottom),
+      const Offset(leftDividerX + 1.5, questionAreaTop),
+      const Offset(leftDividerX + 1.5, questionAreaBottom),
       dividerPaint,
     );
     canvas.drawLine(
-      const Offset(rightDividerX, questionAreaTop),
-      const Offset(rightDividerX, questionAreaBottom),
+      const Offset(rightDividerX + 1.5, questionAreaTop),
+      const Offset(rightDividerX + 1.5, questionAreaBottom),
       dividerPaint,
     );
 
