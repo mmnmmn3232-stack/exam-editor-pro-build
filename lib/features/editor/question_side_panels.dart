@@ -61,7 +61,7 @@ class QuestionSidePanelsPainter extends CustomPainter {
   static const double questionAreaTop = 264.32;
   static const double questionAreaBottom = 773.56;
   static const double dividerStrokeWidth = 2.2;
-  static const double firstQuestionCapsuleCompression = 6.0;
+  static const double firstQuestionCapsuleCompression = 3.5;
 
   static const Color fillColor = Color(0xFFE4F2FD);
   static const Color outlineColor = Color(0xFF5B7397);
@@ -238,8 +238,9 @@ class QuestionSidePanelsPainter extends CustomPainter {
         (isFirstQuestion ? firstQuestionCapsuleCompression : 0.0);
     final minimumHeight = labelHeight + verticalBleed * 2;
     final height = math.max(compressedHeight, minimumHeight).toDouble();
-    final centerY = question.y + question.height / 2 +
-        (isFirstQuestion ? firstQuestionCapsuleCompression / 2 : 0.0);
+    // Compress symmetrically around the original center so both edges
+    // clear the frame without shifting the capsule down into the question. 
+    final centerY = question.y + question.height / 2;
 
     return Rect.fromLTWH(
       right ? rightX : leftX,
