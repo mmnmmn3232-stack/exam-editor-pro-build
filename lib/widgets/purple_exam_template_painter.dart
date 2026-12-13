@@ -124,13 +124,14 @@ class PurpleExamTemplatePainter extends CustomPainter {
     const right = 547.67;
     const top = 264.32;
     const bottom = 773.56;
+    const footerCornerBend = 10.0;
     const radius = 5.0;
     final path = Path()
       ..moveTo(left + radius, top)
       ..lineTo(right - radius, top)
       ..quadraticBezierTo(right, top, right, top + radius)
-      ..lineTo(right, bottom)
-      ..moveTo(left, bottom)
+      ..lineTo(right, bottom + footerCornerBend)
+      ..moveTo(left, bottom + footerCornerBend)
       ..lineTo(left, top + radius)
       ..quadraticBezierTo(left, top, left + radius, top);
     canvas.drawPath(path, _outline);

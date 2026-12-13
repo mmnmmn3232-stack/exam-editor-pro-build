@@ -774,9 +774,9 @@ class _TemplateTextLayer extends CustomPainter {
     // Match the prominent outer frame weight while keeping all separator
     // coordinates and the fixed template artwork unchanged.
     final paint = Paint()
-      ..color = const Color(0xFF9B1DBE)
-      ..strokeWidth = 3.0
-      ..strokeCap = StrokeCap.square;
+      ..color = const Color(0xFFA93DCA)
+      ..strokeWidth = 2.2
+      ..strokeCap = StrokeCap.butt;
     for (var index = 0; index < questions.length - 1; index++) {
       final current = questions[index];
       final next = questions[index + 1];
