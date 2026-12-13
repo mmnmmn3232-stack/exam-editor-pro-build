@@ -112,7 +112,7 @@ class PurpleExamTemplatePainter extends CustomPainter {
   void _paintQuestionArea(Canvas canvas) {
     canvas.drawRRect(
       RRect.fromLTRBAndCorners(
-        40.57, 261.82, 547.67, 763.96,
+        40.57, 261.82, 547.67, 773.56,
         topLeft: const Radius.circular(5.0),
         topRight: const Radius.circular(5.0),
         bottomLeft: const Radius.circular(5.0),
@@ -125,7 +125,7 @@ class PurpleExamTemplatePainter extends CustomPainter {
   void _paintFooter(Canvas canvas) {
     canvas.drawRRect(
       RRect.fromLTRBR(
-        40.57, 763.96, 547.67, 797.33,
+        40.57, 773.56, 547.67, 806.93,
         const Radius.circular(6.0),
       ),
       _outline,
