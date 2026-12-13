@@ -72,12 +72,17 @@ class PurpleExamTemplatePainter extends CustomPainter {
       RRect.fromLTRBR(359.48, top, 547.67, bottom,
           const Radius.circular(14.0)),
     ];
+    canvas.save();
+    canvas.translate(3.38, 0);
     for (final section in sections) {
       canvas.drawRRect(section, _outline);
     }
+    canvas.restore();
   }
 
   void _paintStudentBand(Canvas canvas) {
+    canvas.save();
+    canvas.translate(0.56, 0);
     canvas.drawRRect(
       RRect.fromLTRBR(
         40.57, 140.80, 553.31, 166.81,
@@ -85,9 +90,12 @@ class PurpleExamTemplatePainter extends CustomPainter {
       ),
       _outline,
     );
+    canvas.restore();
   }
 
   void _paintGradeGrid(Canvas canvas) {
+    canvas.save();
+    canvas.translate(3.95, 0);
     for (var index = 0; index < 27; index++) {
       final rect = ExamGradeGridLayout.cellRect(index);
       canvas.drawRRect(
@@ -95,6 +103,7 @@ class PurpleExamTemplatePainter extends CustomPainter {
         _outline,
       );
     }
+    canvas.restore();
   }
 
   void _paintInstructionStrip(Canvas canvas) {
@@ -103,15 +112,20 @@ class PurpleExamTemplatePainter extends CustomPainter {
       Rect.fromLTRB(104.904, 238.457, 490.096, 262.577),
       Rect.fromLTRB(492.828, 238.457, 551.837, 262.577),
     ];
+    canvas.save();
+    canvas.translate(0.27, 0);
     for (final rect in boxes) {
       canvas.drawRRect(
         RRect.fromRectAndRadius(rect, const Radius.circular(6.0)),
         _outline,
       );
     }
+    canvas.restore();
   }
 
   void _paintQuestionArea(Canvas canvas) {
+    canvas.save();
+    canvas.translate(3.38, 0);
     canvas.drawRRect(
       RRect.fromLTRBAndCorners(
         40.57, 261.82, 547.67, 773.56,
@@ -122,16 +136,28 @@ class PurpleExamTemplatePainter extends CustomPainter {
       ),
       _outline,
     );
+    canvas.restore();
   }
 
   void _paintFooter(Canvas canvas) {
-    canvas.drawRRect(
-      RRect.fromLTRBR(
-        40.57, 773.56, 547.67, 806.93,
-        const Radius.circular(6.0),
-      ),
-      _outline,
-    );
+    // The question-area bottom edge at Y=773.56 is the single shared top edge.
+    // Draw only the footer's two sides and bottom to avoid a doubled stroke.
+    canvas.save();
+    canvas.translate(3.38, 0);
+    const left = 40.57;
+    const right = 547.67;
+    const top = 773.56;
+    const bottom = 806.93;
+    const radius = 6.0;
+    final footerPath = Path()
+      ..moveTo(left, top)
+      ..lineTo(left, bottom - radius)
+      ..quadraticBezierTo(left, bottom, left + radius, bottom)
+      ..lineTo(right - radius, bottom)
+      ..quadraticBezierTo(right, bottom, right, bottom - radius)
+      ..lineTo(right, top);
+    canvas.drawPath(footerPath, _outline);
+    canvas.restore();
   }
 
   @override
