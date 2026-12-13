@@ -127,13 +127,16 @@ class PurpleExamTemplatePainter extends CustomPainter {
     const footerCornerBend = 10.0;
     const radius = 5.0;
     final path = Path()
-      ..moveTo(left + radius, top)
-      ..lineTo(right - radius, top)
-      ..quadraticBezierTo(right, top, right, top + radius)
+      ..moveTo(left + footerCornerBend, top)
+      ..lineTo(right - footerCornerBend, top)
+      // Mirror the footer's paired bends at the upper ends of both rails.
+      ..quadraticBezierTo(right - 4.0, top, right - 2.0, top + 4.0)
+      ..quadraticBezierTo(right, top + 7.0, right, top + footerCornerBend)
       ..lineTo(right, bottom + footerCornerBend)
       ..moveTo(left, bottom + footerCornerBend)
-      ..lineTo(left, top + radius)
-      ..quadraticBezierTo(left, top, left + radius, top);
+      ..lineTo(left, top + footerCornerBend)
+      ..quadraticBezierTo(left, top + 7.0, left + 2.0, top + 4.0)
+      ..quadraticBezierTo(left + 4.0, top, left + footerCornerBend, top);
     canvas.drawPath(path, _outline);
     canvas.restore();
   }
