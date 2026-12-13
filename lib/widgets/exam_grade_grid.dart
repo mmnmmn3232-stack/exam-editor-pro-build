@@ -11,8 +11,9 @@ class ExamGradeGridLayout {
     [210.468, 262.986], [267.291, 320.355], [323.567, 376.632],
     [380.390, 433.455], [437.213, 490.277], [494.036, 547.100],
   ];
-  static const List<double> _rowTops = [169.387, 191.314, 213.789];
-  static const List<double> _rowBottoms = [189.669, 211.596, 234.620];
+  // Identical shared Y coordinates keep adjacent row borders to one line.
+  static const List<double> _rowTops = [169.387, 190.4915, 212.6925];
+  static const List<double> _rowBottoms = [190.4915, 212.6925, 234.620];
 
   static Rect cellRect(int logicalCellIndex) {
     if (logicalCellIndex < 0 || logicalCellIndex >= 27) {

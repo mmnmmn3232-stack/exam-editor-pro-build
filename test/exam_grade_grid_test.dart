@@ -49,6 +49,18 @@ void main() {
     expect(ExamGradeGridLayout.effectiveGradeCount(21, 3), 18);
     expect(ExamGradeGridLayout.effectiveGradeCount(4, 3), 4);
   });
+
+  test('adjacent score-grid rows share one horizontal boundary', () {
+    final firstRow = ExamGradeGridLayout.cellRect(0);
+    final secondRow = ExamGradeGridLayout.cellRect(9);
+    final thirdRow = ExamGradeGridLayout.cellRect(18);
+
+    expect(firstRow.top, 169.387);
+    expect(firstRow.bottom, secondRow.top);
+    expect(secondRow.bottom, thirdRow.top);
+    expect(thirdRow.bottom, 234.620);
+  });
+
   group('six-slot score grid', () {
     test('single page displays at most six questions and the overall total', () {
       final labels = ExamGradeGridLayout.labelsForPage(

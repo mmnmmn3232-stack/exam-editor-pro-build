@@ -80,7 +80,7 @@ class PurpleExamTemplatePainter extends CustomPainter {
     canvas.translate(0.56, 0);
     canvas.drawRRect(
       RRect.fromLTRBR(
-        43.39, 140.80, 550.49, 166.81,
+        43.39, 143.00, 550.49, 169.387,
         const Radius.circular(6.0),
       ),
       _outline,
@@ -100,9 +100,9 @@ class PurpleExamTemplatePainter extends CustomPainter {
 
   void _paintInstructionStrip(Canvas canvas) {
     const boxes = <Rect>[
-      Rect.fromLTRB(43.680, 237.909, 101.625, 262.577),
-      Rect.fromLTRB(104.904, 238.457, 490.096, 262.577),
-      Rect.fromLTRB(492.828, 238.457, 550.780, 262.577),
+      Rect.fromLTRB(43.680, 234.620, 101.625, 260.077),
+      Rect.fromLTRB(104.904, 234.620, 490.096, 260.077),
+      Rect.fromLTRB(492.828, 234.620, 550.780, 260.077),
     ];
     canvas.save();
     canvas.translate(0.27, 0);
@@ -120,7 +120,7 @@ class PurpleExamTemplatePainter extends CustomPainter {
     canvas.translate(3.38, 0);
     canvas.drawRRect(
       RRect.fromLTRBAndCorners(
-        40.57, 261.82, 547.67, 773.56,
+        40.57, 264.32, 547.67, 773.56,
         topLeft: const Radius.circular(5.0),
         topRight: const Radius.circular(5.0),
         bottomLeft: const Radius.circular(5.0),
@@ -142,12 +142,12 @@ class PurpleExamTemplatePainter extends CustomPainter {
     const bottom = 806.93;
     const radius = 6.0;
     final footerPath = Path()
-      ..moveTo(left, top)
+      ..moveTo(left, top - 5.0)
       ..lineTo(left, bottom - radius)
       ..quadraticBezierTo(left, bottom, left + radius, bottom)
       ..lineTo(right - radius, bottom)
       ..quadraticBezierTo(right, bottom, right, bottom - radius)
-      ..lineTo(right, top);
+      ..lineTo(right, top - 5.0);
     canvas.drawPath(footerPath, _outline);
     canvas.restore();
   }
