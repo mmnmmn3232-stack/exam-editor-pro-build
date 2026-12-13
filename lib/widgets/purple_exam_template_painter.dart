@@ -125,7 +125,6 @@ class PurpleExamTemplatePainter extends CustomPainter {
     const top = 264.32;
     const bottom = 773.56;
     const footerCornerBend = 10.0;
-    const radius = 5.0;
     final path = Path()
       ..moveTo(left + footerCornerBend, top)
       ..lineTo(right - footerCornerBend, top)
