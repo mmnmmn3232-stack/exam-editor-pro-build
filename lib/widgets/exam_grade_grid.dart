@@ -20,7 +20,7 @@ class ExamGradeGridLayout {
     }
     final row = logicalCellIndex ~/ 9;
     final bounds = _physicalColumns[8 - (logicalCellIndex % 9)];
-    return Rect.fromLTRB(bounds[0], _rowTops[row], bounds[1], _rowBottoms[row]);
+    return Rect.fromLTRB(bounds[0] + 3.95, _rowTops[row], bounds[1] + 3.95, _rowBottoms[row]);
   }
 
   /// Legacy grades are keyed by visible question order. Resolve them only when
