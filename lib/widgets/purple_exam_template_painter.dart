@@ -85,7 +85,7 @@ class PurpleExamTemplatePainter extends CustomPainter {
     canvas.translate(0.56, 0);
     canvas.drawRRect(
       RRect.fromLTRBR(
-        40.57, 140.80, 553.31, 166.81,
+        43.39, 140.80, 550.49, 166.81,
         const Radius.circular(6.0),
       ),
       _outline,
@@ -94,8 +94,6 @@ class PurpleExamTemplatePainter extends CustomPainter {
   }
 
   void _paintGradeGrid(Canvas canvas) {
-    canvas.save();
-    canvas.translate(3.95, 0);
     for (var index = 0; index < 27; index++) {
       final rect = ExamGradeGridLayout.cellRect(index);
       canvas.drawRRect(
@@ -103,14 +101,13 @@ class PurpleExamTemplatePainter extends CustomPainter {
         _outline,
       );
     }
-    canvas.restore();
   }
 
   void _paintInstructionStrip(Canvas canvas) {
     const boxes = <Rect>[
-      Rect.fromLTRB(42.617, 237.909, 101.625, 262.577),
+      Rect.fromLTRB(43.680, 237.909, 101.625, 262.577),
       Rect.fromLTRB(104.904, 238.457, 490.096, 262.577),
-      Rect.fromLTRB(492.828, 238.457, 551.837, 262.577),
+      Rect.fromLTRB(492.828, 238.457, 550.780, 262.577),
     ];
     canvas.save();
     canvas.translate(0.27, 0);

@@ -59,7 +59,7 @@ class QuestionSidePanelsPainter extends CustomPainter {
   static const double leftDividerX = 70.0;
   static const double rightDividerX = 522.0;
   static const double questionAreaTop = 261.82;
-  static const double questionAreaBottom = 763.96;
+  static const double questionAreaBottom = 773.56;
   static const double dividerStrokeWidth = 2.2;
 
   static const Color fillColor = Color(0xFFE4F2FD);

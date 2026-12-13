@@ -540,7 +540,7 @@ class _TemplateTextLayer extends CustomPainter {
       // measured right header rectangle. The background artwork owns the box.
       for (var i = 0; i < 5; i++)
         _TemplateTextSlot(
-          rect: Rect.fromLTWH(367, 39 + i * 19, 182, 17),
+          rect: Rect.fromLTWH(367, 39 + i * 19, 180.67, 17),
           text: i < headers.length ? headers[i] : '',
           fontSize: i == 4 ? 9.0 : 9.4,
           color: _ink,
@@ -590,7 +590,7 @@ class _TemplateTextLayer extends CustomPainter {
       // area itself remains blank for the student to fill by hand.
       if (pageNumber == 1)
         _TemplateTextSlot(
-          rect: const Rect.fromLTWH(43.710, 144.171, 507.580, 23.023),
+          rect: const Rect.fromLTWH(43.390, 144.171, 507.100, 23.023),
           text: isEnglish ? 'Student Name:' : 'اسم الطالب:',
           fontSize: 9.5,
           alignment: isEnglish ? TextAlign.left : TextAlign.right,
@@ -604,8 +604,8 @@ class _TemplateTextLayer extends CustomPainter {
           // Mirror the Arabic arrangement for English: Question on the
           // left and Grade on the right in the left-to-right reading order.
           rect: isEnglish
-              ? const Rect.fromLTRB(42.617, 237.909, 101.625, 262.577)
-              : const Rect.fromLTRB(492.828, 238.457, 551.837, 262.577),
+              ? const Rect.fromLTRB(43.680, 237.909, 101.625, 262.577)
+              : const Rect.fromLTRB(492.828, 238.457, 550.780, 262.577),
           text: lowerStripQuestionLabel,
           fontSize: 8.2,
           color: _ink,
@@ -616,8 +616,8 @@ class _TemplateTextLayer extends CustomPainter {
         ),
         _TemplateTextSlot(
           rect: isEnglish
-              ? const Rect.fromLTRB(492.828, 238.457, 551.837, 262.577)
-              : const Rect.fromLTRB(42.617, 237.909, 101.625, 262.577),
+              ? const Rect.fromLTRB(492.828, 238.457, 550.780, 262.577)
+              : const Rect.fromLTRB(43.680, 237.909, 101.625, 262.577),
           text: lowerStripGradeLabel,
           fontSize: 8.2,
           color: _ink,
@@ -669,19 +669,19 @@ class _TemplateTextLayer extends CustomPainter {
 
       // Footer cells.
       _TemplateTextSlot(
-        rect: const Rect.fromLTWH(36, 779, 166, 29),
+        rect: const Rect.fromLTWH(40.570, 776.5, 161.000, 28.5),
         text: 'مدير المدرسة: ${settings.managerName.isEmpty ? '................' : settings.managerName}',
         fontSize: 10.2,
         alignment: TextAlign.center,
       ),
       _TemplateTextSlot(
-        rect: const Rect.fromLTWH(205, 779, 190, 29),
+        rect: const Rect.fromLTWH(204.570, 776.5, 190.000, 28.5),
         text: _footerMessage,
         fontSize: 8.0,
         alignment: TextAlign.center,
       ),
       _TemplateTextSlot(
-        rect: const Rect.fromLTWH(397, 779, 162, 29),
+        rect: const Rect.fromLTWH(397.570, 776.5, 150.100, 28.5),
         text: 'معلم المادة: ${settings.teacherName.isEmpty ? '................' : settings.teacherName}',
         fontSize: 8.0,
         alignment: TextAlign.center,
@@ -787,8 +787,8 @@ class _TemplateTextLayer extends CustomPainter {
         // Match the measured inner edges of the template's outer frame.
         // Shared calibrated bounds keep separators flush with the frame,
         // student-name band, and score-grid outer edges.
-        const frameLeft = 43.710;
-        const frameRight = 551.290;
+        const frameLeft = 43.950;
+        const frameRight = 551.050;
         canvas.drawLine(
           Offset(frameLeft, y),
           Offset(frameRight, y),
