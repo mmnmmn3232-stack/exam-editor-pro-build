@@ -47,8 +47,10 @@ class PurpleExamTemplatePainter extends CustomPainter {
   }
 
   void _paintOuterFrame(Canvas canvas) {
+    // The reference bounds describe the visible outside edge. Flutter centers
+    // a stroke on its path, so inset the path by half the 2.2-point stroke.
     final outer = RRect.fromLTRBR(
-      33.81, 28.84, 553.31, 804.11,
+      34.975, 29.605, 560.025, 812.943,
       const Radius.circular(8.5),
     );
     final inner = RRect.fromLTRBR(
