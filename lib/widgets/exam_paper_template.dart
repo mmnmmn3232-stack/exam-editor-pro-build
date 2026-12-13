@@ -726,7 +726,17 @@ class _TemplateTextLayer extends CustomPainter {
     }
 
     canvas.save();
-    canvas.clipRect(slot.rect);
+    final slotShiftX = slot.rect.top < 138.54
+        ? 3.38
+        : slot.rect.top >= 773.0
+            ? 3.38
+            : slot.rect.top >= 237.0 && slot.rect.top < 263.0
+                ? 0.27
+                : slot.rect.top >= 140.0 && slot.rect.top < 168.0
+                    ? 0.56
+                    : 0.0;
+    canvas.translate(slotShiftX, 0);
+    canvas.clipRect(slot.rect.shift(Offset(slotShiftX, 0)));
     final dx = slot.alignment == TextAlign.center
         ? (slot.rect.width - painter.width) / 2
         : slot.alignment == TextAlign.right
