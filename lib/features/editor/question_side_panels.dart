@@ -50,7 +50,7 @@ class QuestionSidePanelsPainter extends CustomPainter {
   static const double leftX = 42.5;
   static const double leftWidth = 25.6;
   static const double rightX = 525.0;
-  static const double rightWidth = 27.3;
+  static const double rightWidth = 23.0;
   static const double verticalBleed = 2.75;
   static const double strokeWidth = 2.2;
   static const double cornerRadius = 7.1;
