@@ -47,8 +47,8 @@ class QuestionSidePanelsPainter extends CustomPainter {
   static const double pageHeight = 842;
 
   // Calibrated from the supplied filled reference image (307974.jpg).
-  static const double leftX = 42.5;
-  static const double leftWidth = 25.6;
+  static const double leftX = 46.225;
+  static const double leftWidth = 23.0;
   static const double rightX = 525.0;
   static const double rightWidth = 23.0;
   static const double verticalBleed = 2.75;
