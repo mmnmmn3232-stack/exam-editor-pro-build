@@ -116,24 +116,30 @@ class PurpleExamTemplatePainter extends CustomPainter {
   }
 
   void _paintQuestionArea(Canvas canvas) {
+    // The question/footer separator is drawn once by _paintFooter so its
+    // two-stage corner curves remain a single shared boundary.
     canvas.save();
     canvas.translate(3.38, 0);
-    canvas.drawRRect(
-      RRect.fromLTRBAndCorners(
-        40.57, 264.32, 547.67, 773.56,
-        topLeft: const Radius.circular(5.0),
-        topRight: const Radius.circular(5.0),
-        bottomLeft: const Radius.circular(5.0),
-        bottomRight: const Radius.circular(5.0),
-      ),
-      _outline,
-    );
+    const left = 40.57;
+    const right = 547.67;
+    const top = 264.32;
+    const bottom = 773.56;
+    const radius = 5.0;
+    final path = Path()
+      ..moveTo(left + radius, top)
+      ..lineTo(right - radius, top)
+      ..quadraticBezierTo(right, top, right, top + radius)
+      ..lineTo(right, bottom)
+      ..moveTo(left, bottom)
+      ..lineTo(left, top + radius)
+      ..quadraticBezierTo(left, top, left + radius, top);
+    canvas.drawPath(path, _outline);
     canvas.restore();
   }
 
   void _paintFooter(Canvas canvas) {
-    // The question-area bottom edge at Y=773.56 is the single shared top edge.
-    // Draw only the footer's two sides and bottom to avoid a doubled stroke.
+    // One continuous footer outline owns the shared question/footer separator.
+    // Each upper corner uses two smooth bends rather than a single hook.
     canvas.save();
     canvas.translate(3.38, 0);
     const left = 40.57;
@@ -141,13 +147,19 @@ class PurpleExamTemplatePainter extends CustomPainter {
     const top = 773.56;
     const bottom = 806.93;
     const radius = 6.0;
+    const bend = 10.0;
     final footerPath = Path()
-      ..moveTo(left, top - 5.0)
+      ..moveTo(left + bend, top)
+      ..quadraticBezierTo(left + 4.0, top, left + 2.0, top + 4.0)
+      ..quadraticBezierTo(left, top + 7.0, left, top + bend)
       ..lineTo(left, bottom - radius)
       ..quadraticBezierTo(left, bottom, left + radius, bottom)
       ..lineTo(right - radius, bottom)
       ..quadraticBezierTo(right, bottom, right, bottom - radius)
-      ..lineTo(right, top - 5.0);
+      ..lineTo(right, top + bend)
+      ..quadraticBezierTo(right, top + 7.0, right - 2.0, top + 4.0)
+      ..quadraticBezierTo(right - 4.0, top, right - bend, top)
+      ..lineTo(left + bend, top);
     canvas.drawPath(footerPath, _outline);
     canvas.restore();
   }

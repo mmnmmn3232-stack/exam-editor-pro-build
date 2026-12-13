@@ -416,10 +416,12 @@ class _TemplateTextLayer extends CustomPainter {
       if (hasGregorianMarker)
         _TemplateTextSlot(
           // The marker has its own fixed position left of the numeric date.
+          // Give the Gregorian marker its own wider slot so the full glyph
+          // cannot be clipped or covered by the adjacent numeric date.
           rect: Rect.fromLTWH(
-            panelLeft + halfWidth - 82,
+            panelLeft + halfWidth - 88,
             top,
-            10,
+            16,
             rowHeight,
           ),
           text: 'م',
@@ -684,7 +686,8 @@ class _TemplateTextLayer extends CustomPainter {
         rect: const Rect.fromLTWH(397.570, 776.5, 150.100, 28.5),
         text: 'معلم المادة: ${settings.teacherName.isEmpty ? '................' : settings.teacherName}',
         fontSize: 8.0,
-        alignment: TextAlign.center,
+        alignment: TextAlign.right,
+        textDirection: TextDirection.rtl,
       ),
     ];
   }

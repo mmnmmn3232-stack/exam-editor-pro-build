@@ -55,6 +55,11 @@ void main() {
     expect(labels['q3'], 'السؤال الثالث');
   });
 
+  test('vertical dividers stop at the upper question border', () {
+    expect(QuestionSidePanelsPainter.questionAreaTop, 264.32);
+    expect(QuestionSidePanelsPainter.questionAreaBottom, 773.56);
+  });
+
   test('vertical dividers stay in the gutters between capsules and question text', () {
     expect(QuestionSidePanelsPainter.leftDividerX, closeTo(70.0, 0.001));
     expect(QuestionSidePanelsPainter.leftDividerX, lessThan(525.0));
@@ -117,6 +122,35 @@ void main() {
     expect(expandedPanel.top, closeTo(expanded.y - 2.75, 0.001));
   });
 
+  test('first question capsules are slightly compressed to clear the upper edge', () {
+    const question = ExamElement(
+      id: 'first',
+      type: 'question',
+      x: 58,
+      y: 265.5,
+      width: 475,
+      height: 180,
+      content: 'السؤال الأول',
+      sideLabelRight: 'السؤال الأول',
+      sideLabelLeft: 'درجتان',
+    );
+
+    final regular = QuestionSidePanelsPainter.panelRectFor(
+      question,
+      right: true,
+    );
+    final first = QuestionSidePanelsPainter.panelRectFor(
+      question,
+      right: true,
+      isFirstQuestion: true,
+    );
+
+    expect(first.height, closeTo(regular.height - 3.5, 0.001));
+    expect(first.top, greaterThan(QuestionSidePanelsPainter.questionAreaTop));
+    expect(first.top, greaterThan(regular.top));
+    expect(first.bottom, lessThan(regular.bottom));
+  });
+
   test('both panels retain the calibrated independent page coordinates', () {
     const question = ExamElement(
       id: 'group',
@@ -141,7 +175,7 @@ void main() {
 
     expect(left.left, closeTo(46.225, 0.001));
     expect(left.width, closeTo(23.0, 0.001));
-    expect(right.left, closeTo(525.0, 0.001));
+    expect(right.left, closeTo(525.8, 0.001));
     expect(right.width, closeTo(23.0, 0.001));
     expect(left.center.dy, closeTo(right.center.dy, 0.001));
     expect(left.height, closeTo(right.height, 0.001));

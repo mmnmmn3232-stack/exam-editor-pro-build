@@ -49,7 +49,7 @@ class QuestionSidePanelsPainter extends CustomPainter {
   // Calibrated from the supplied filled reference image (307974.jpg).
   static const double leftX = 46.225;
   static const double leftWidth = 23.0;
-  static const double rightX = 525.0;
+  static const double rightX = 525.8;
   static const double rightWidth = 23.0;
   static const double verticalBleed = 2.75;
   static const double strokeWidth = 2.2;
@@ -58,9 +58,10 @@ class QuestionSidePanelsPainter extends CustomPainter {
   // Slim separators sit in the clear gutters between the text column and capsules.
   static const double leftDividerX = 70.0;
   static const double rightDividerX = 522.0;
-  static const double questionAreaTop = 261.82;
+  static const double questionAreaTop = 264.32;
   static const double questionAreaBottom = 773.56;
   static const double dividerStrokeWidth = 2.2;
+  static const double firstQuestionCapsuleCompression = 3.5;
 
   static const Color fillColor = Color(0xFFE4F2FD);
   static const Color outlineColor = Color(0xFF5B7397);
@@ -226,14 +227,17 @@ class QuestionSidePanelsPainter extends CustomPainter {
   static Rect panelRectFor(
     ExamElement question, {
     required bool right,
+    bool isFirstQuestion = false,
   }) {
     final labelHeight = math.max(
       QuestionLayout.measureVerticalLabelHeight(question.sideLabelRight),
       QuestionLayout.measureVerticalLabelHeight(question.sideLabelLeft),
     ).toDouble();
-    final contentHeight = question.height + verticalBleed * 2;
+    final fullHeight = question.height + verticalBleed * 2;
+    final compressedHeight = fullHeight -
+        (isFirstQuestion ? firstQuestionCapsuleCompression : 0.0);
     final minimumHeight = labelHeight + verticalBleed * 2;
-    final height = math.max(contentHeight, minimumHeight).toDouble();
+    final height = math.max(compressedHeight, minimumHeight).toDouble();
     final centerY = question.y + question.height / 2;
 
     return Rect.fromLTWH(
@@ -254,22 +258,15 @@ class QuestionSidePanelsPainter extends CustomPainter {
     final groups = logicalGroupsOnPage(questions);
     final dividerPaint = Paint()
       ..color = const Color(0xFF9B1DBE)
+      ..style = PaintingStyle.stroke
       ..strokeWidth = dividerStrokeWidth
-      ..strokeCap = StrokeCap.square;
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
 
-    // These two rules belong to the fixed question-area structure, not to
-    // individual questions. Keep them visible even when the page has no
-    // questions; capsules and horizontal separators remain question-driven.
-    canvas.drawLine(
-      const Offset(leftDividerX + 1.5, questionAreaTop),
-      const Offset(leftDividerX + 1.5, questionAreaBottom),
-      dividerPaint,
-    );
-    canvas.drawLine(
-      const Offset(rightDividerX + 1.5, questionAreaTop),
-      const Offset(rightDividerX + 1.5, questionAreaBottom),
-      dividerPaint,
-    );
+    // The capsule rails meet the question frame at both ends. Two quadratic
+    // bends at each junction create the paired rounded transitions (8 total).
+    canvas.drawPath(_dividerRailPath(leftDividerX + 1.5), dividerPaint);
+    canvas.drawPath(_dividerRailPath(rightDividerX + 1.5), dividerPaint);
 
     for (var index = 0; index < groups.length; index++) {
       final source = groups[index];
@@ -302,17 +299,39 @@ class QuestionSidePanelsPainter extends CustomPainter {
 
       _paintPanel(
         canvas,
-        panelRectFor(question, right: false),
+        panelRectFor(question, right: false, isFirstQuestion: index == 0),
         question.sideLabelLeft.trim(),
       );
       _paintPanel(
         canvas,
-        panelRectFor(question, right: true),
+        panelRectFor(question, right: true, isFirstQuestion: index == 0),
         question.sideLabelRight,
       );
     }
 
     canvas.restore();
+  }
+
+  static Path _dividerRailPath(double x) {
+    final direction = x < pageWidth / 2 ? -1.0 : 1.0;
+    return Path()
+      ..moveTo(x + direction * 10.0, questionAreaTop)
+      ..quadraticBezierTo(
+        x + direction * 4.0, questionAreaTop, x + direction * 2.0,
+        questionAreaTop + 4.0,
+      )
+      ..quadraticBezierTo(
+        x, questionAreaTop + 7.0, x, questionAreaTop + 10.0,
+      )
+      ..lineTo(x, questionAreaBottom - 10.0)
+      ..quadraticBezierTo(
+        x, questionAreaBottom - 7.0, x + direction * 2.0,
+        questionAreaBottom - 4.0,
+      )
+      ..quadraticBezierTo(
+        x + direction * 4.0, questionAreaBottom,
+        x + direction * 10.0, questionAreaBottom,
+      );
   }
 
   void _paintPanel(Canvas canvas, Rect outerRect, String label) {
