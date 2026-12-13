@@ -78,7 +78,7 @@ class PurpleExamTemplatePainter extends CustomPainter {
   void _paintStudentBand(Canvas canvas) {
     canvas.drawRRect(
       RRect.fromLTRBR(
-        40.57, 140.80, 547.67, 166.81,
+        40.57, 140.80, 553.31, 166.81,
         const Radius.circular(6.0),
       ),
       _outline,
