@@ -1514,3 +1514,12 @@ These events are intentionally distinct: if the editor route is active but the p
 - The next capture must start from a clean Logcat buffer and include a deliberate entry into a non-imported exam's template, followed by enough time for the first image frame and any delayed presentation to occur. Preserve the untrimmed screen recording.
 
 **Status:** Expanded template-entry and image-layer coverage committed for CI validation. The absence of template events in the preceding capture is recorded as a coverage failure, not a negative result about template rendering. Root cause remains unconfirmed.
+
+
+### Additional source-path audit — editor canvas image layers
+
+A second source-level audit found an additional image path outside `ExamPaperTemplate`: the editor paper canvas can paint a custom-file watermark directly above the template subtree. Page elements can also render independent `Image.file` widgets. These paths were not covered by the template's fixed-artwork or logo probes.
+
+The diagnostic branch now wraps the editor-canvas watermark and page-element images with independent lifecycle/frame/error probes. Their labels include the page index and, for page elements, the element ID. This ensures the next trace can distinguish the fixed template background, header logo, template watermark logo, editor-canvas watermark, and user-inserted page images instead of treating them as one generic image.
+
+No image fit, size, opacity, position, provider, or fallback behavior is intentionally changed. This remains diagnostic-only instrumentation.
