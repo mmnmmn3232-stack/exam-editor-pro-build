@@ -1523,3 +1523,13 @@ A second source-level audit found an additional image path outside `ExamPaperTem
 The diagnostic branch now wraps the editor-canvas watermark and page-element images with independent lifecycle/frame/error probes. Their labels include the page index and, for page elements, the element ID. This ensures the next trace can distinguish the fixed template background, header logo, template watermark logo, editor-canvas watermark, and user-inserted page images instead of treating them as one generic image.
 
 No image fit, size, opacity, position, provider, or fallback behavior is intentionally changed. This remains diagnostic-only instrumentation.
+
+
+### CI #33 — analyzer lint correction
+
+- Run: [49261594616](https://github.com/mmnmmn3232-stack/exam-editor-pro-build/actions/runs/49261594616)
+- Dependency resolution succeeded with the locked dependencies.
+- `flutter analyze` stopped on one informational lint: unnecessary interpolation of the already-complete `label` variable in the no-logo-image diagnostic event at `exam_paper_template.dart:178`.
+- Tests and APK build were correctly skipped because analysis failed.
+- Corrected only the diagnostic string argument from `'$label'` to `label`; no runtime behavior or image path changed.
+- A new push triggers a clean CI run. No APK from Run #33 is valid for device testing.
