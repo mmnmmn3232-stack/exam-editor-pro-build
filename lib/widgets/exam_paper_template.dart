@@ -38,6 +38,10 @@ class ExamPaperTemplate extends StatelessWidget {
   Widget build(BuildContext context) {
     final lowerStripQuestionLabel = settings.lowerStripQuestionLabel;
     final lowerStripGradeLabel = settings.lowerStripGradeLabel;
+    ImageLifecycleDiagnostics.event(
+      'exam-template-build',
+      'build page=$pageNumber importedPdf=${page.isImportedPdf} watermark=${settings.showWatermark} defaultLogo=${settings.showDefaultLogo} customLogo=${settings.logoPath != null} elements=${page.elements.length}',
+    );
     return LayoutBuilder(
     builder: (context, constraints) => Stack(
       fit: StackFit.expand,
@@ -72,7 +76,7 @@ class ExamPaperTemplate extends StatelessWidget {
                         settings.watermarkScale.clamp(120 / 595, 507.58 / 595).toDouble(),
                     height: constraints.maxHeight *
                         settings.watermarkScale.clamp(120 / 595, 507.58 / 595).toDouble(),
-                    child: _buildLogoImage(),
+                    child: _buildLogoImage(label: 'exam-template:watermark-logo:page=$pageNumber'),
                   ),
                 ),
               ),
@@ -141,26 +145,42 @@ class ExamPaperTemplate extends StatelessWidget {
 
   /// Resolves the selected school logo once for both the header and watermark.
   /// A replacement/removal therefore affects both layers together.
-  Widget _buildLogoImage() {
-    if (settings.showDefaultLogo) return _buildDefaultLogo();
-    final path = settings.logoPath;
-    if (path != null && path.isNotEmpty && File(path).existsSync()) {
-      return flutter.Image.file(
-        File(path),
-        fit: BoxFit.contain,
-        errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+  Widget _buildLogoImage({required String label}) {
+    if (settings.showDefaultLogo) {
+      return ImageLifecycleProbe(
+        label: '$label:default-asset',
+        child: flutter.Image.asset(
+          'assets/images/school_logoV2.jpg',
+          fit: BoxFit.contain,
+          frameBuilder: ImageLifecycleDiagnostics.frameBuilder('$label:default-asset'),
+          errorBuilder: (_, error, stackTrace) {
+            ImageLifecycleDiagnostics.imageError('$label:default-asset', error);
+            return const SizedBox.shrink();
+          },
+        ),
       );
     }
+    final path = settings.logoPath;
+    if (path != null && path.isNotEmpty && File(path).existsSync()) {
+      return ImageLifecycleProbe(
+        label: '$label:custom-file',
+        child: flutter.Image.file(
+          File(path),
+          fit: BoxFit.contain,
+          frameBuilder: ImageLifecycleDiagnostics.frameBuilder('$label:custom-file'),
+          errorBuilder: (_, error, stackTrace) {
+            ImageLifecycleDiagnostics.imageError('$label:custom-file', error);
+            return const SizedBox.shrink();
+          },
+        ),
+      );
+    }
+    ImageLifecycleDiagnostics.event('$label', 'no-logo-image pathExists=false');
     return const SizedBox.shrink();
   }
 
-  Widget _buildLogo() => _buildLogoImage();
-
-  Widget _buildDefaultLogo() => flutter.Image.asset(
-    'assets/images/school_logoV2.jpg',
-    fit: BoxFit.contain,
-    errorBuilder: (_, __, ___) => const SizedBox.shrink(),
-  );
+  Widget _buildLogo() =>
+      _buildLogoImage(label: 'exam-template:header-logo:page=$pageNumber');
 }
 
 /// A single text slot in the original artwork's A4 coordinate system.
