@@ -22,8 +22,10 @@
 
 ### Not yet verified
 
-- [ ] Exact Flutter 3.50.3 framework revision used by the baseline build.
-- [ ] Exact Dart and engine revisions.
+- [x] Flutter 3.50.3 framework revision identified: `493b58a7f990b9f69491a0116208c713946ece77`.
+- [x] Engine revision identified from Flutter 3.50.3 `bin/internal/engine.version`: `95122026668d749d712dbdb069255e7385e5029f`.
+- [x] Dart SDK identified as 3.14.3; Dart source revision from Flutter 3.50.3 `DEPS`: `a1c36d80a694895d4174b7229251261d7d524d2d`.
+- [ ] Exact tap-by-tap reproduction sequence and route-specific trigger; to be established in Phase 1.
 - [ ] Reproduction of the original symptom under a controlled, instrumented test.
 - [ ] Source-level root cause in Flutter 3.50.3.
 - [ ] Any candidate root-cause fix.
@@ -32,7 +34,7 @@
 
 ### Initial repository/CI observation
 
-The current `.github/workflows/flutter-ci.yml` contains an explicit push branch allowlist and does not currently list `investigation/route-snapshotting-flutter-3.50.3`. The workflow also declares `workflow_dispatch`. A push to this branch must not be assumed to start CI; confirm manual dispatch capability or review a narrowly scoped CI trigger change before the final candidate build.
+The current `.github/workflows/flutter-ci.yml` contains an explicit push branch allowlist and does not currently list `investigation/route-snapshotting-flutter-3.50.3`. The workflow also declares `workflow_dispatch`. A push to this branch must not be assumed to start CI; confirm manual dispatch capability or review a narrowly scoped CI trigger change before the final candidate build. The workflow requests `channel: stable` without pinning `flutter-version`; Run #1967 is proven to have used 3.50.3, but future runs could resolve a newer stable version.
 
 The workflow currently includes dependency resolution, `flutter analyze`, `flutter test`, `flutter build apk --release`, and an APK artifact upload step. Verify actual workflow execution and repository artifact policy at build time.
 
@@ -40,7 +42,7 @@ The workflow currently includes dependency resolution, `flutter analyze`, `flutt
 
 | Phase | Description | Status | Evidence / exit record |
 |---|---|---|---|
-| 0 | Exact baseline and SDK pinning | Not started | Pending |
+| 0 | Exact baseline, SDK identity, route and image-source inventory | **Complete** | Run #1967 logs, Flutter 3.50.3 tag/DEPS/engine.version, baseline source inventory; details appended in Session 1 |
 | 1 | Reproduction and instrumentation | Not started | Pending |
 | 2 | Flutter 3.50.3 source inspection | Not started | Pending |
 | 3 | Candidate evaluation | Not started | Pending |
@@ -123,3 +125,21 @@ Add dated updates below. Each update must state what was actually inspected or c
 - Code changes: None authorized or made by this documentation step.
 - Production branch: Remains frozen and untouched.
 - Result: Investigation is formally tracked; technical investigation has not yet begun.
+
+
+### Session 1 — Phase 0 baseline and SDK verification
+
+- Date: 2026-12-15
+- Working branch checked: `investigation/route-snapshotting-flutter-3.50.3`, HEAD before this documentation update: `8f7df01da25d876ec7e23cb430978fb921f06cf9`.
+- Frozen production branch checked independently: `feature/purple-template-programmatic` still points to `217a9cb4169d6d64522e8ecfdbcd16417408a039`.
+- Baseline run checked: Run #1967 / `49396762311`; job `verify` completed successfully. Steps included dependency resolution, analyze, tests (73 passed), release APK build, and artifact upload.
+- SDK evidence from the run log: Flutter action setup requested `3.50.3`; installed path was `stable-3.50.3-x64`; cache key contained framework SHA `493b58a7f990b9f69491a0116208c713946ece77`.
+- SDK source identity cross-checked against Flutter tag `3.50.3`: framework SHA `493b58a7f990b9f69491a0116208c713946ece77`; engine SHA `95122026668d749d712dbdb069255e7385e5029f`; Dart 3.14.3; Dart source SHA `a1c36d80a694895d4174b7229251261d7d524d2d`.
+- Repository inspection covered `pubspec.yaml`, `.github/workflows/flutter-ci.yml`, app navigation, exam navigation, editor routes, home image assets, editor file images, and template logo providers.
+- Route observations: initial home route, Exams/Tests list routes, and editor-entry routes explicitly disable Snapshotting. The Home-to-upload-PDF list route and nested question/editor-settings routes do not explicitly override the framework default.
+- Image-source observations: home artwork uses asset images; editor content and custom logos use file images; the paper template also uses a default asset logo.
+- CI finding: workflow uses `channel: stable` without an explicit Flutter version pin; investigation branch is not in push allowlist; `workflow_dispatch` exists but branch dispatch has not yet been exercised.
+- Phase 0 result: **Complete**. Phase 1 has not started. The exact tap-by-tap reproduction route is not in the recovered prior evidence and must be established during controlled reproduction; no route is declared causal yet.
+- Changes in this session: documentation only. No application source, CI workflow, build configuration, merge, or cherry-pick was changed.
+- Frozen production branch and Run #1967: untouched.
+- Next action: Phase 1 — design and execute controlled reproduction/instrumentation against the same baseline commit and SDK identity before changing application behavior.
