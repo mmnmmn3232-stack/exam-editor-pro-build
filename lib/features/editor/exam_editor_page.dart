@@ -996,7 +996,9 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     for (var index = 0; index < segments.length; index++) {
       final part = segments[index];
       final result = await Navigator.of(context).push<_QuestionEditResult>(
-        MaterialPageRoute(builder: (_) => _QuestionEditorPage(
+        MaterialPageRoute(
+          settings: const RouteSettings(name: '/editor/question-edit'),
+          builder: (_) => _QuestionEditorPage(
           initialText: part.content,
           initialFontSize: part.fontSize ?? source.fontSize ?? 15,
           initialBold: part.isBold,
@@ -1092,6 +1094,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
   }
   Future<void> _manageQuestions() async {
     await Navigator.of(context).push(MaterialPageRoute(
+      settings: const RouteSettings(name: '/editor/question-management'),
       builder: (_) => ExamQuestionsPage(
         questions: _logicalQuestions(),
         documentType: widget.document.documentType,
@@ -1737,6 +1740,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
   Future<void> _editSheetSettings() async {
     final result = await Navigator.of(context).push<ExamSheetSettings>(
       MaterialPageRoute(
+        settings: const RouteSettings(name: '/editor/sheet-settings'),
         builder: (_) => ExamSheetSettingsPage(
           initial: _sheetSettings,
           isEnglish: _examLanguage == 'en',
