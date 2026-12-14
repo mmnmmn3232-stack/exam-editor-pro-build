@@ -3,9 +3,9 @@
 **Project:** Exam Editor Pro  
 **Track:** Batch 4 — Material UI unification  
 **Repository:** `mmnmmn3232-stack/exam-editor-pro-build`  
-**Branch:** `feature/settings-oneui8-batch-2`  
+**Branch:** `diagnostic/image-lifecycle-trace`  
 **Document status:** Open — temporary investigation; update after every round  
-**Investigation status:** Active — four-way home-artwork A/B test non-discriminating; passive image-lifecycle diagnostic implemented on isolated branch and awaiting CI/device trace; root cause unproven and no fix accepted  
+**Investigation status:** Active — passive image lifecycle, repaint-boundary, and per-frame geometry traces completed; per-ancestor transform tracing added for the next device capture; root cause unproven and no production fix accepted  
 **Date opened:** 12 December 2026
 
 ---
@@ -1431,3 +1431,47 @@ The observer uses `addPersistentFrameCallback` and `addPostFrameCallback` only. 
 - Lint correction commit: `02de899f93f233916d9795942ddb2aaf6e4ce0f6`.
 
 **Status:** Awaiting CI validation of the lint-only correction. No diagnostic APK from Run #24 is valid for device testing. Root cause remains unconfirmed.
+
+
+## 22. Per-ancestor transform and layout-position tracing — implementation (14 December 2026)
+
+### Evidence motivating this iteration
+
+The latest device capture showed the template image probe's global horizontal origin moving from approximately x=106.9 to x=12.0 over roughly 440 ms. During the same interval, the nearest repaint-boundary layer was observed detached and later attached. This is a strong temporal correlation, but the existing probe only recorded the image's global bounds and each ancestor's runtime type/size. It could not identify which ancestor introduced the changing position or transform.
+
+Source review identified two distinct editor presentation paths:
+
+- Normal editor mode places the paper in a `SingleChildScrollView` with a `Center`.
+- Zoom mode places the paper under `InteractiveViewer`, controlled by a `TransformationController` and a post-frame centering transform.
+
+The previous capture contained no `zoom-enter`, `zoom-center-start`, or `zoom-ready` events. Therefore, the movement must not be attributed to zoom mode without new evidence.
+
+### Diagnostic-only instrumentation added
+
+The passive per-frame snapshot now includes geometry for each ancestor RenderBox in the bounded render-object chain:
+
+- RenderBox size.
+- Global origin in logical pixels.
+- Global x-axis and y-axis basis vectors, derived by mapping unit local offsets to global coordinates.
+
+These values expose both layout-position changes and affine transform changes (translation, scale, rotation, or skew) at each ancestor level. The per-frame observer now compares this ancestor geometry alongside the image bounds and repaint-boundary state, logging only when the snapshot changes.
+
+No render object is inserted or removed by this iteration. No layout, constraints, image provider, decoding, image bytes, transform controller, animation, template, or navigation behavior is changed. The instrumentation only reads existing RenderBox geometry during already-occurring frame callbacks.
+
+### Reading the next capture
+
+- If the image probe and all ancestors below a particular RenderBox move together while that RenderBox's own global transform remains stable, inspect the first ancestor whose origin or basis changes.
+- If an ancestor's origin stays fixed but its basis vectors change, investigate a transform/scale/rotation at that level.
+- If parent geometry stays stable while a child RenderBox origin changes, investigate layout positioning/alignment or scroll offset at that boundary.
+- If no Flutter ancestor geometry changes while the screen recording shows the image moving or appearing, investigate a later composition/presentation stage; Flutter geometry alone cannot establish physical display presentation.
+- Compare the same template entry in normal mode and, only if relevant to reproduction, zoom mode. Preserve the screen recording and Logcat trace.
+
+### Scope and validation gate
+
+- Diagnostic branch only: `diagnostic/image-lifecycle-trace`.
+- No production repair is authorized or included.
+- No dependencies or lockfiles changed.
+- Run Analyze, tests, and diagnostic APK build before device testing.
+- Root cause remains unconfirmed until the next trace identifies the moving ancestor and the result is correlated with the screen recording.
+
+**Status:** Per-ancestor geometry tracing committed for CI validation. Awaiting Analyze/tests/build and then a device capture. No production fix accepted.
