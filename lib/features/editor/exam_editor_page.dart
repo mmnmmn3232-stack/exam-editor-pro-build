@@ -26,6 +26,7 @@ import 'question_layout.dart';
 import 'question_side_panels.dart';
 import 'question_template_picker.dart';
 import '../../widgets/exam_grade_grid.dart';
+import '../../diagnostics/image_lifecycle_probe.dart';
 
 class ExamEditorPage extends StatefulWidget {
   const ExamEditorPage({super.key, required this.document, this.startWithPdfImport = false});
@@ -1213,6 +1214,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
   Future<void> _enterZoomMode() async {
     await SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
     if (!mounted) return;
+    ImageLifecycleDiagnostics.event('editor-zoom', 'zoom-enter ready=false');
     _zoomController.value = Matrix4.identity();
     _zoomInitialCenterPending = true;
     _zoomReady = false;
@@ -1228,6 +1230,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
   Future<void> _exitZoomMode() async {
     await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
     if (!mounted) return;
+    ImageLifecycleDiagnostics.event('editor-zoom', 'zoom-exit ready=false');
     _zoomController.value = Matrix4.identity();
     _zoomReady = false;
     _zoomFitTransform = null;
@@ -1392,6 +1395,10 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
                   // Keep the paper unpainted while the system-bar transition
                   // settles and the viewport's final dimensions are measured.
                   _zoomReady = false;
+                  ImageLifecycleDiagnostics.event(
+                    'editor-zoom',
+                    'zoom-center-start page=$pageIndex viewport=${viewportSize.width}x${viewportSize.height}',
+                  );
                   _zoomInitialCenterPending = false;
                   _zoomViewportSize = viewportSize;
                   _zoomCenteredPageIndex = pageIndex;
@@ -1422,7 +1429,10 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
                           _zoomCenteredPageIndex != pageIndex) {
                         return;
                       }
-                      if (!_zoomReady) setState(() => _zoomReady = true);
+                      if (!_zoomReady) {
+                        ImageLifecycleDiagnostics.event('editor-zoom', 'zoom-ready=true page=$pageIndex');
+                        setState(() => _zoomReady = true);
+                      }
                     });
                   });
                 }
