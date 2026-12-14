@@ -76,6 +76,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
   int _zoomCenteredPageIndex = -1;
   final TransformationController _zoomController = TransformationController();
   final GlobalKey _paperKey = GlobalKey();
+  bool _diagnosticRouteReported = false;
 
   @override
   void initState() {
@@ -85,6 +86,11 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
     _titleFocus = FocusNode()..addListener(_saveMetadataOnBlur);
     _subjectFocus = FocusNode()..addListener(_saveMetadataOnBlur);
     _pages = List<ExamPage>.of(widget.document.pages);
+    ImageLifecycleDiagnostics.event(
+      'exam-editor-route',
+      'init startWithPdfImport=${widget.startWithPdfImport} '
+      'importedPdf=${_pages[_pageIndex].isImportedPdf} pageCount=${_pages.length}',
+    );
     // The printed heading is derived from the document's type/period metadata.
     // The full document title remains unchanged for the home list and PDF filename.
     final initialSettings = widget.document.sheetSettings;
@@ -119,7 +125,22 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_diagnosticRouteReported) {
+      _diagnosticRouteReported = true;
+      final route = ModalRoute.of(context);
+      ImageLifecycleDiagnostics.event(
+        'exam-editor-route',
+        'dependencies route=${route?.runtimeType ?? 'none'} '
+        'isCurrent=${route?.isCurrent}',
+      );
+    }
+  }
+
+  @override
   void dispose() {
+    ImageLifecycleDiagnostics.event('exam-editor-route', 'dispose');
     _title.dispose();
     _subject.dispose();
     _titleFocus.dispose();
