@@ -165,3 +165,13 @@ Add dated updates below. Each update must state what was actually inspected or c
 - No APK has been installed; no device reproduction or performance measurement has been claimed.
 - No forced Snapshotting override has been applied. Production fallback remains unchanged.
 - Next: verify Run #1969; if it passes, add a narrowly scoped A/B switch for only the home/list routes that were selectively disabled, build the diagnostic variants, and test light/dark home artwork plus push/pop/back behavior on the user's Samsung device.
+
+
+#### Run #1969 interim status
+
+- Run #1969 / 49406710493, commit 05f5ee3957eea538ad3d93ebdcbb6cb7c74ea46c.
+- Flutter setup and dependency resolution: success.
+- flutter analyze: success.
+- flutter test: success.
+- flutter build apk --release with ROUTE_SNAPSHOT_DIAGNOSTICS=true: in progress at log update time.
+- Artifact upload: not started; APK not yet confirmed.
