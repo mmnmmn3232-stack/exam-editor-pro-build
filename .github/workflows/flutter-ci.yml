@@ -99,14 +99,37 @@ jobs:
         run: flutter analyze
       - name: Test
         run: flutter test
+      # Investigation A/B artifacts are built from the same commit and SDK.
+      # A preserves the selective Snapshotting-disable fallback.
+      - name: Build A - selective Snapshotting fallback
+        if: github.ref_name == 'investigation/route-snapshotting-flutter-3.50.3'
+        run: flutter build apk --release --dart-define=ROUTE_SNAPSHOT_DIAGNOSTICS=true
+      - name: Upload A - selective Snapshotting fallback
+        if: github.ref_name == 'investigation/route-snapshotting-flutter-3.50.3'
+        uses: actions/upload-artifact@v4
+        with:
+          name: route-snapshotting-A-fallback
+          path: build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
+          retention-days: 14
+      # B changes only the allowSnapshotting flag on '/', '/exams', and '/tests'.
+      - name: Build B - Snapshotting enabled on Home/Exams/Tests
+        if: github.ref_name == 'investigation/route-snapshotting-flutter-3.50.3'
+        run: flutter build apk --release --dart-define=ROUTE_SNAPSHOT_DIAGNOSTICS=true --dart-define=ROUTE_SNAPSHOT_FORCE_HOME_ROUTES=true
+      - name: Upload B - Snapshotting enabled on Home/Exams/Tests
+        if: github.ref_name == 'investigation/route-snapshotting-flutter-3.50.3'
+        uses: actions/upload-artifact@v4
+        with:
+          name: route-snapshotting-B-home-exams-tests
+          path: build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
+          retention-days: 14
+      # Keep the normal single-APK behavior for every non-investigation branch.
       - name: Build APK
-        run: |
-          if [ "$GITHUB_REF_NAME" = "investigation/route-snapshotting-flutter-3.50.3" ]; then
-            flutter build apk --release --dart-define=ROUTE_SNAPSHOT_DIAGNOSTICS=true
-          else
-            flutter build apk --release
-          fi
+        if: github.ref_name != 'investigation/route-snapshotting-flutter-3.50.3'
+        run: flutter build apk --release
       - name: Upload release APK
+        if: github.ref_name != 'investigation/route-snapshotting-flutter-3.50.3'
         uses: actions/upload-artifact@v4
         with:
           name: noon-release-apk
