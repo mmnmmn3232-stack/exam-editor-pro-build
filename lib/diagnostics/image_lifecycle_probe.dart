@@ -269,14 +269,62 @@ class _RenderImagePaintProbe extends RenderProxyBox {
 
   int _markNeedsPaintCount = 0;
 
+  String _repaintBoundarySnapshot() {
+    RenderObject? ancestor = parent;
+    var depth = 0;
+    while (ancestor != null && depth < 16) {
+      if (ancestor is RenderRepaintBoundary) {
+        final layer = ancestor.layer;
+        return 'depth=$depth needsPaint=${ancestor.debugNeedsPaint} '
+            'layer=${layer?.runtimeType ?? 'null'} '
+            'layerId=${layer == null ? 'null' : identityHashCode(layer)} '
+            'layerAttached=${layer?.attached ?? false}';
+      }
+      ancestor = ancestor.parent;
+      depth++;
+    }
+    return 'none';
+  }
+
+  void _traceScheduledFrame(int sequence) {
+    final scheduler = SchedulerBinding.instance;
+    ImageLifecycleDiagnostics.renderProbeEvent(
+      label,
+      'frame-request sequence=$sequence phase=${scheduler.schedulerPhase} '
+      'hasScheduledFrame=${scheduler.hasScheduledFrame} '
+      'boundary={${_repaintBoundarySnapshot()}}',
+    );
+    scheduler.scheduleFrameCallback((timestamp) {
+      ImageLifecycleDiagnostics.renderProbeEvent(
+        label,
+        'next-frame-transient sequence=$sequence '
+        'timestampUs=${timestamp.inMicroseconds} '
+        'phase=${scheduler.schedulerPhase} '
+        'boundary={${_repaintBoundarySnapshot()}}',
+      );
+      scheduler.addPostFrameCallback((_) {
+        ImageLifecycleDiagnostics.renderProbeEvent(
+          label,
+          'next-frame-post sequence=$sequence '
+          'phase=${scheduler.schedulerPhase} '
+          'boundary={${_repaintBoundarySnapshot()}}',
+        );
+      });
+    });
+  }
+
   @override
   void markNeedsPaint() {
     super.markNeedsPaint();
     _markNeedsPaintCount++;
     ImageLifecycleDiagnostics.renderProbeEvent(
       label,
-      'render-mark-needs-paint count=$_markNeedsPaintCount attached=$attached',
+      'render-mark-needs-paint count=$_markNeedsPaintCount attached=$attached '
+      'phase=${SchedulerBinding.instance.schedulerPhase} '
+      'hasScheduledFrame=${SchedulerBinding.instance.hasScheduledFrame} '
+      'boundary={${_repaintBoundarySnapshot()}}',
     );
+    _traceScheduledFrame(_markNeedsPaintCount);
   }
 
   @override
