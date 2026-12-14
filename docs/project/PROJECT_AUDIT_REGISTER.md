@@ -1395,3 +1395,16 @@ This section records the approved release/commercial strategy. It supersedes old
 - **TOOLBAR-WIDTH-RATIO — توزيع عرض الشريط:** تصغير كبسولة Zoom ومنح المساحة الإضافية للزرين الجانبيين؛ لم يؤكد المستخدم نجاح التوزيع البصري النهائي، رغم إغلاق شرط بقاء التسميات في سطر واحد.
 
 هذا الإغلاق مبني على الاختبار الميداني الذي أبلغ عنه المستخدم، ولا يعني إغلاق بقية عناصر Zoom أو اعتمادها. تظل البنود المفتوحة قيد الإصلاح والتحقق على الهاتف.
+
+
+## Image-delay investigation — production acceptance (2026-12-14)
+
+- Root cause accepted: Route Snapshotting in the affected Material UI page transitions caused the observed delayed visibility of image content. The controlled diagnostic device test removed the delay without changing image loading/rendering code.
+- Production repair branch: `fix/static-image-delay-route-snapshotting`.
+- Accepted commit: `1c2373dabeb57543b38cedb52419a39f00af8610`.
+- Flutter CI #1958: https://github.com/mmnmmn3232-stack/exam-editor-pro-build/actions/runs/49348162569 — Analyze, Test, Build APK, and artifact upload succeeded.
+- Release artifact ID: `16789535494`; SHA-256: `4649a86e0920b733f17a52cae88c6f7aa37804101bb71cabc5e2bb72a3c38287`.
+- User-confirmed production APK test on the phone: **passed**. The production verification gate is closed and the repair is accepted.
+- Baseline Run #1928 remains the approved reference baseline; accepting the repair does not itself merge or replace that baseline.
+- Home-screen light/dark images remain scheduled for restoration after focused regression checks. The old static editor-template image will not return; the current programmatic template is the accepted design.
+- Future-proofing follow-up: establish route-transition rules and regression coverage for current and future image-bearing routes, including future question-field images. This follow-up is not yet claimed as implemented.
