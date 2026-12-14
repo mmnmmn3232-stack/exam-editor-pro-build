@@ -22,11 +22,15 @@ class ExamEditorApp extends StatelessWidget {
         theme: AppTheme.lightTheme,
         darkTheme: AppTheme.darkTheme,
         home: const HomeNavigationShell(),
-        builder: (context, child) => Listener(
-          behavior: HitTestBehavior.translucent,
-          onPointerDown: ImageLifecycleDiagnostics.pointerDown,
-          child: child ?? const SizedBox.shrink(),
-        ),
+        builder: (context, child) {
+          final content = child ?? const SizedBox.shrink();
+          if (!ImageLifecycleDiagnostics.enabled) return content;
+          return Listener(
+            behavior: HitTestBehavior.translucent,
+            onPointerDown: ImageLifecycleDiagnostics.pointerDown,
+            child: content,
+          );
+        },
       ),
     );
   }
