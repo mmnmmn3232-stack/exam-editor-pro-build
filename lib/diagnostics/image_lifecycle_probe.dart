@@ -1,5 +1,6 @@
 import 'dart:ui' as ui;
 
+import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 
@@ -15,6 +16,21 @@ class ImageLifecycleDiagnostics {
   static final Set<String> _pendingFrameReported = <String>{};
   static final Set<String> _pendingRasterLabels = <String>{};
   static bool _timingsCallbackRegistered = false;
+
+  static int get elapsedMicroseconds => _clock.elapsedMicroseconds;
+
+  static void event(String label, String event) => _log(label, event);
+
+  static void pointerDown(PointerDownEvent event) {
+    if (!enabled) return;
+    _log(
+      'screen-sync',
+      'pointer-down x=${event.position.dx.toStringAsFixed(1)} '
+      'y=${event.position.dy.toStringAsFixed(1)} kind=${event.kind}',
+    );
+  }
+
+  static void renderProbeEvent(String label, String event) => _log(label, event);
 
   static void _log(String label, String event) {
     if (!enabled) return;
@@ -88,13 +104,18 @@ class ImageLifecycleDiagnostics {
         'event=raster-timing-after-image-frame images=${labels.join(",")} '
         'buildUs=${timing.buildDuration.inMicroseconds} '
         'rasterUs=${timing.rasterDuration.inMicroseconds} '
-        'totalUs=${timing.totalSpan.inMicroseconds}',
+        'totalUs=${timing.totalSpan.inMicroseconds} '
+        'vsyncStartUs=${timing.timestampInMicroseconds(ui.FramePhase.vsyncStart)} '
+        'buildStartUs=${timing.timestampInMicroseconds(ui.FramePhase.buildStart)} '
+        'buildFinishUs=${timing.timestampInMicroseconds(ui.FramePhase.buildFinish)} '
+        'rasterStartUs=${timing.timestampInMicroseconds(ui.FramePhase.rasterStart)} '
+        'rasterFinishUs=${timing.timestampInMicroseconds(ui.FramePhase.rasterFinish)}',
       );
     }
   }
 }
 
-/// This wrapper has no render object of its own and returns [child] directly.
+/// Stateful lifecycle wrapper; its child is placed inside a pass-through paint probe.
 class ImageLifecycleProbe extends StatefulWidget {
   const ImageLifecycleProbe({
     super.key,
@@ -148,6 +169,130 @@ class _ImageLifecycleProbeState extends State<ImageLifecycleProbe>
     if (ImageLifecycleDiagnostics.enabled) {
       ImageLifecycleDiagnostics._log(widget.label, 'image-widget-build');
     }
-    return widget.child;
+    return ImagePaintProbe(label: widget.label, child: widget.child);
+  }
+}
+
+/// A pass-through RenderProxyBox that records layout and paint submissions.
+/// It does not alter the child's constraints, size, transform, or paint output.
+class ImagePaintProbe extends SingleChildRenderObjectWidget {
+  const ImagePaintProbe({super.key, required this.label, required super.child});
+
+  final String label;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderImagePaintProbe(label);
+
+  @override
+  void updateRenderObject(
+    BuildContext context,
+    _RenderImagePaintProbe renderObject,
+  ) {
+    renderObject.label = label;
+  }
+}
+
+class _RenderImagePaintProbe extends RenderProxyBox {
+  _RenderImagePaintProbe(this.label);
+
+  String label;
+  int _paintCount = 0;
+  bool _hasPainted = false;
+  int _lastPaintAtUs = 0;
+  String? _lastPaintAncestors;
+  String? _lastLayoutAncestors;
+
+  String _ancestorSnapshot() {
+    final entries = <String>[];
+    RenderObject? ancestor = parent;
+    var depth = 0;
+    while (ancestor != null && depth < 12) {
+      final state = <String>[];
+      if (ancestor is RenderOpacity) {
+        state.add('opacity=${ancestor.opacity.toStringAsFixed(3)}');
+      }
+      if (ancestor is RenderOffstage) {
+        state.add('offstage=${ancestor.offstage}');
+      }
+      if (ancestor is RenderClipRect) {
+        state.add('clip=${ancestor.clipBehavior}');
+      } else if (ancestor is RenderClipRRect) {
+        state.add('clip=${ancestor.clipBehavior}');
+      } else if (ancestor is RenderClipOval) {
+        state.add('clip=${ancestor.clipBehavior}');
+      }
+      if (ancestor is RenderIgnorePointer) {
+        state.add('ignoring=${ancestor.ignoring}');
+      }
+      if (ancestor is RenderAbsorbPointer) {
+        state.add('absorbing=${ancestor.absorbing}');
+      }
+      final size = ancestor.hasSize
+          ? '${ancestor.size.width.toStringAsFixed(1)}x${ancestor.size.height.toStringAsFixed(1)}'
+          : 'no-size';
+      entries.add('${ancestor.runtimeType}(size=$size${state.isEmpty ? '' : ',${state.join(',')}'})');
+      ancestor = ancestor.parent;
+      depth++;
+    }
+    return entries.join(' <- ');
+  }
+
+  String _globalBounds() {
+    try {
+      final origin = localToGlobal(Offset.zero);
+      return 'x=${origin.dx.toStringAsFixed(1)},y=${origin.dy.toStringAsFixed(1)},'
+          'w=${size.width.toStringAsFixed(1)},h=${size.height.toStringAsFixed(1)}';
+    } catch (_) {
+      return 'unavailable';
+    }
+  }
+
+  @override
+  void performLayout() {
+    super.performLayout();
+    final ancestors = _ancestorSnapshot();
+    if (_lastLayoutAncestors != ancestors) {
+      _lastLayoutAncestors = ancestors;
+      ImageLifecycleDiagnostics.renderProbeEvent(
+        label,
+        'render-layout size=${size.width.toStringAsFixed(1)}x${size.height.toStringAsFixed(1)} '
+        'ancestors={$ancestors}',
+      );
+    }
+  }
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    final startUs = ImageLifecycleDiagnostics.elapsedMicroseconds;
+    final ancestors = _ancestorSnapshot();
+    super.paint(context, offset);
+    final endUs = ImageLifecycleDiagnostics.elapsedMicroseconds;
+    _paintCount++;
+    if (!_hasPainted ||
+        ancestors != _lastPaintAncestors ||
+        endUs - _lastPaintAtUs >= 250000) {
+      ImageLifecycleDiagnostics.renderProbeEvent(
+        label,
+        'render-paint count=$_paintCount elapsedSincePreviousUs=${_hasPainted ? endUs - _lastPaintAtUs : -1} '
+        'paintCallUs=${endUs - startUs} bounds={${_globalBounds()}} '
+        'ancestors={$ancestors}',
+      );
+      _lastPaintAncestors = ancestors;
+    }
+    _hasPainted = true;
+    _lastPaintAtUs = endUs;
+  }
+
+  @override
+  void detach() {
+    ImageLifecycleDiagnostics.renderProbeEvent(label, 'render-detached');
+    super.detach();
+  }
+
+  @override
+  void attach(PipelineOwner owner) {
+    super.attach(owner);
+    ImageLifecycleDiagnostics.renderProbeEvent(label, 'render-attached');
   }
 }
