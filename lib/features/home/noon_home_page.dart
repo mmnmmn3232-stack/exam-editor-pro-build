@@ -15,6 +15,7 @@ const _footerSurface = Color(0xFFFBF2E7);
 const _noonGold = Color(0xFFA47C3E);
 const _noonInk = Color(0xFF263B56);
 
+// Compile-time A/B switches are used only by the isolated diagnostic branch.
 const _homeDiagTrace = bool.fromEnvironment('HOME_DIAG_TRACE');
 const _homeDiagLegacyScaffold = bool.fromEnvironment('HOME_DIAG_LEGACY_SCAFFOLD');
 const _homeDiagDisableEdgeSample = bool.fromEnvironment('HOME_DIAG_DISABLE_EDGE_SAMPLE');
