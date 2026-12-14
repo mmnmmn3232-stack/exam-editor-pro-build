@@ -248,7 +248,6 @@ Exit gate:
 - No evidence currently establishes process death, image-cache eviction, or an Android lifecycle callback as the trigger.
 
 **Round 1 interim conclusion:** The object whose visibility is delayed is at least the static template bitmap (or an ancestor that hides that bitmap), not a separately rendered purple border. The zoom-mode opacity gate is one identified candidate path. It is not yet a root cause and does not, by itself, explain all reported navigation and app-resume scenarios.
-
 **Video evidence added after re-upload (7.394 s, 109 frames, approximately 14.74 fps):**
 
 - At 4.884 s (frame 72), the editor paper and foreground text are already visible; the purple template artwork is absent.
@@ -497,8 +496,7 @@ The current branch was re-read after the initial Round 3 entry. The following po
 A focused diagnostic run must record, with a stable editor-instance identifier:
 
 - Editor State creation and disposal.
-- Route push/pop and the active screen for P2, P3, and P8.
-- Flutter `AppLifecycleState` transitions while the app is backgrounded and resumed for P4–P7.
+- Route push/pop and the active screen for P2, P3, and P8.- Flutter `AppLifecycleState` transitions while the app is backgrounded and resumed for P4–P7.
 - Whether zoom mode is active and the values/transitions of `_zoomReady` when the paper canvas is hidden/revealed.
 - Template image stream resolution/first-frame events, correlated with a monotonic elapsed-time clock.
 - Whether the same editor State and image widget remain mounted across each transition.
@@ -804,3 +802,88 @@ The fact that both default and custom logos reproduce the issue means the sympto
 ### Updated diagnostic priority
 
 Do not exclude either `Image.asset` or `Image.file`. If instrumentation is extended, compare the default logo and custom logo as separate cases, while retaining the affected home/template image paths as primary references. Keep the watermark as a control only if its unaffected status is reconfirmed. No production fix is authorized or accepted.
+
+
+## 11. First known appearance of the home-page image delay — Batch 1 boundary (14 December 2026)
+
+### User-supplied comparison builds
+
+The user identified two consecutive relevant CI builds and explicitly reports that the first is unaffected while the second exhibits the delay on the home page only:
+
+- **Unaffected build:** Run #1745 / Run ID `48627934013`
+  - Branch: `feature/settings-oneui8-batch-2`
+  - Commit: `1a334661b0e890ae9a5cc08f27c38d56a6eeeb4c`
+  - Result: `completed / success`
+  - User-reported device result: no home-page image delay.
+  - URL: https://github.com/mmnmmn3232-stack/exam-editor-pro-build/actions/runs/48627934013
+- **First affected build:** Run #1747 / Run ID `48631375600`
+  - Branch: `feature/settings-oneui8-batch-2`
+  - Commit: `a76187cea0f059668d69c5e545acec2f9fa4688a`
+  - Result: `completed / success`
+  - User-reported device result: home-page image delay present; at this point the user reports that the exam-template image and logo had not yet developed the symptom.
+  - URL: https://github.com/mmnmmn3232-stack/exam-editor-pro-build/actions/runs/48631375600
+
+The user has explicitly narrowed the current investigation target to the **home-page image delay at its first appearance**. The later appearance of similar symptoms in the exam template and logo during Batch 4 is historical context only and is not part of the immediate reproduction target.
+
+### Exact Git history between the two builds
+
+GitHub comparison confirms that the first affected commit is exactly two commits ahead of the unaffected commit:
+
+1. `76dd0492ad8f4c19ab5752f6b8e173b6a4247660` — **Migrate app theme root to material_ui (Batch 1)**. Parent: unaffected Run #1745 commit `1a334661b0e890ae9a5cc08f27c38d56a6eeeb4c`.
+2. `a76187cea0f059668d69c5e545acec2f9fa4688a` — **Fix Batch 1 analyzer findings**. Parent: `76dd0492ad8f4c19ab5752f6b8e173b6a4247660`. This is the head commit of affected Run #1747.
+
+The intermediate migration commit `76dd049` triggered Run #1746 / ID `48630909807`, which failed at `flutter analyze`; the Test and Build APK steps were skipped. The analyzer failure was limited to:
+- An unnecessary `package:flutter/foundation.dart` import in `lib/app/app_theme.dart`.
+- A deprecated-use diagnostic for `MaterialUiCompatibilityBridge` in a test.
+
+Run #1747's commit `a76187c` removes that unnecessary import and adds an ignore comment for the deprecated bridge use in the test. Its production changes are analyzer cleanup only; it does not change the home-page image widget or the application-shell migration introduced by `76dd049`.
+
+### Production diff introduced at the migration boundary
+
+The two-commit comparison `1a33466...a76187c` reports six changed files:
+- `lib/app/app_theme.dart`
+- `lib/app/exam_editor_app.dart`
+- `lib/features/home/noon_home_page.dart`
+- `lib/features/settings/settings_page.dart`
+- `lib/main.dart`
+- `test/settings_navigation_test.dart`
+
+The substantive first commit `76dd049` made these changes:
+
+1. **Application root migration:** `lib/app/exam_editor_app.dart` changed its app-shell import from Flutter Material (plus Flutter localizations) to `package:material_ui/material_ui.dart`. The app now uses the standalone package's `MaterialApp` and `GlobalMaterialLocalizations.delegates`.
+2. **Compatibility bridge introduced:** the app's `MaterialApp.builder` now wraps the application child with `MaterialUiCompatibilityBridge`.
+3. **Theme provider moved:** `AppTheme.lightTheme` and `AppTheme.darkTheme` were moved into `lib/app/app_theme.dart` and now use `material_ui` ThemeData/ColorScheme types.
+4. **Home page import/type migration:** `noon_home_page.dart` removed its aliased `flutter/material.dart` import and now resolves `ThemeMode` and `Brightness` from `material_ui`. The affected home image rendering itself was not changed in this commit.
+5. **Settings and entry-point cleanup:** settings-local theme wrapping was removed in favor of the shared root theme, and `main.dart` now imports `flutter/widgets.dart` rather than Flutter Material.
+
+### Home-page image path unchanged at the boundary
+
+Source comparison of `lib/features/home/noon_home_page.dart` at the unaffected commit and the migration commit shows:
+
+- The two artwork asset paths remain `assets/images/noon_home_dark.png` and `assets/images/noon_home_light.png`.
+- Both continue to render through `Image.asset` with the same fit, alignment, dimensions, and `FilterQuality.high`.
+- The `_readArtworkBottomColor` helper remains in place. It loads the same asset using `rootBundle.load`, decodes it with `ui.instantiateImageCodec`, samples the bottom edge, and supplies a color through the existing `FutureBuilder`.
+- The `FutureBuilder`/image widget composition is not changed by the migration commit.
+- The only home-page source change in this migration commit is the type/import switch for theme mode and brightness.
+
+The `pubspec.yaml` dependency declaration is also unchanged between the two compared commits: `material_ui: ^1.11.1` and `image: ^4.5.4`. The comparison does not show a dependency-file change at this boundary. Do not attribute the regression to a package version upgrade without further evidence.
+
+### Evidence-based conclusion and limits
+
+**Strong temporal attribution:** The first user-reported affected build is the first successful build containing the application-root migration introduced by commit `76dd049`. The home-page image widget and its image-decode/color-sampling helper were unchanged across this boundary. This makes the app-shell migration—especially the switch to the standalone `material_ui` MaterialApp and the newly added compatibility bridge—the leading historical suspect.
+
+**Not yet a proven root cause:** The current evidence does not establish whether the cause is the standalone MaterialApp implementation, the compatibility bridge, changed inherited theme/localization context, a rendering/compositing interaction, or an indirect interaction with the existing asynchronous artwork color-sampling FutureBuilder. No claim is made that `MaterialUiCompatibilityBridge` itself delays images.
+
+The current test evidence also does not show that the two commits changed the image provider, image asset bytes, `Image.asset` parameters, or the home-page layout around the artwork. The first known symptom is specifically home-page-only; the later Batch 4 template/logo reports must not be retroactively treated as proof that those elements were already affected in Run #1747.
+
+### Next investigation step — isolate the app-shell migration
+
+Keep the investigation restricted to the home page. Before implementing a production fix:
+
+1. Inspect the exact `material_ui 1.13.0` implementation used by the lockfile at the time, particularly `MaterialApp`, `MaterialApp.builder`, and `MaterialUiCompatibilityBridge`. Distinguish package code from application code.
+2. Compare the Flutter MaterialApp and standalone MaterialApp build/context behavior relevant to image scheduling and the root widget tree. Do not assume a theme/localization bridge directly affects image decoding.
+3. Design a controlled A/B diagnostic build that changes only one app-shell variable at a time (root MaterialApp migration versus bridge presence/placement), while keeping the home image assets, image widgets, helper, layout, Flutter SDK, and dependency lockfile identical.
+4. Use the user's known-good Run #1745 and first-affected Run #1747 as historical anchors. Record the exact tested APK for each experiment and verify both light and dark home artwork.
+5. Do not edit production behavior, dependencies, assets, or lockfiles until the diagnostic comparison identifies a responsible mechanism.
+
+**Current status:** The first regression boundary is narrowed to the Batch 1 application-root migration. This is a high-value lead, not yet a root-cause proof. The home-page-focused investigation remains open; no production fix is authorized or accepted.
