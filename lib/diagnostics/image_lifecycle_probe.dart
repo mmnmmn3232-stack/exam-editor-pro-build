@@ -13,6 +13,7 @@ class ImageLifecycleDiagnostics {
 
   static final Stopwatch _clock = Stopwatch()..start();
   static final Set<String> _firstFrameReported = <String>{};
+  static final Set<String> _pendingFrameReported = <String>{};
   static final Set<String> _pendingRasterLabels = <String>{};
   static bool _timingsCallbackRegistered = false;
 
@@ -27,6 +28,7 @@ class ImageLifecycleDiagnostics {
   static void probeMounted(String label) {
     if (!enabled) return;
     _firstFrameReported.remove(label);
+    _pendingFrameReported.remove(label);
     _log(label, 'image-widget-mounted');
     if (_timingsCallbackRegistered) return;
     _timingsCallbackRegistered = true;
@@ -52,6 +54,10 @@ class ImageLifecycleDiagnostics {
     bool wasSynchronouslyLoaded,
   ) frameBuilder(String label) {
     return (context, child, frame, wasSynchronouslyLoaded) {
+      if (enabled && frame == null && !wasSynchronouslyLoaded &&
+          _pendingFrameReported.add(label)) {
+        _log(label, 'image-frame-pending');
+      }
       if (enabled && (frame != null || wasSynchronouslyLoaded)) {
         if (_firstFrameReported.add(label)) {
           _log(
@@ -139,5 +145,10 @@ class _ImageLifecycleProbeState extends State<ImageLifecycleProbe>
   }
 
   @override
-  Widget build(BuildContext context) => widget.child;
+  Widget build(BuildContext context) {
+    if (ImageLifecycleDiagnostics.enabled) {
+      ImageLifecycleDiagnostics._log(widget.label, 'image-widget-build');
+    }
+    return widget.child;
+  }
 }
