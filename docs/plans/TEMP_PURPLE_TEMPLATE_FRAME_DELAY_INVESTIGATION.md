@@ -3,9 +3,9 @@
 **Project:** Exam Editor Pro  
 **Track:** Batch 4 — Material UI unification  
 **Repository:** `mmnmmn3232-stack/exam-editor-pro-build`  
-**Branch:** `feature/settings-oneui8-batch-2`  
+**Branch:** `fix/static-image-delay-route-snapshotting`  
 **Document status:** Open — temporary investigation; update after every round  
-**Investigation status:** Active — Rounds 1–2 complete; Round 3 source trace recorded, device-runtime trace pending; no root cause or fix accepted  
+**Investigation status:** Root cause confirmed by controlled device experiment; production fix branch under CI/device verification  
 **Date opened:** 12 December 2026
 
 ---
@@ -604,3 +604,49 @@ For each pass, preserve the complete `PURPLE_TRACE` event order and note the vis
 - The selected branch is essential: running the workflow from `main` would build without the diagnostic define. The diagnostic branch run should upload the APK artifact named `purple-template-diagnostic-apk`.
 - Current diagnostic branch head after workflow preparation: `49c33ce9ccda472fd34ad164172b047283600bd2`.
 - Until that dispatch completes successfully and the artifact is available, there is no verified diagnostic APK and no device test can begin.
+
+
+---
+
+## 25. Root-cause confirmation and production repair — 14 December 2026
+
+### 25.1 Controlled device experiment
+
+A dedicated diagnostic branch, `diagnostic/disable-route-snapshotting-test`, was built with route snapshotting disabled on the home route, the two home-to-exam-list routes, and the three exam-list-to-editor routes. No image assets, image providers, decode/cache settings, image layout, opacity, fit, template construction, or dependencies were changed.
+
+- Diagnostic branch: `diagnostic/disable-route-snapshotting-test`
+- Tested commit: `6deb4ca0e51d78d4243f1a601e5f1c869f8c1b09`
+- Diagnostic Workflow #45: https://github.com/mmnmmn3232-stack/exam-editor-pro-build/actions/runs/49340137254
+- CI: Analyze, tests, and diagnostic APK build all passed.
+- Device result, confirmed by the user on 14 December: the image delay disappeared in every tested case, including the home artwork, purple template, default/custom logos, watermarks, page images, both light and dark modes, and the tested navigation/return/re-entry paths.
+
+### 25.2 Accepted root cause
+
+**Root cause:** Route snapshotting during Material UI page transitions was freezing the visible route snapshot while image frames and/or live subtree updates were becoming ready. The updated image content therefore did not become visible until the route transition completed. Disabling snapshotting on the relevant routes removed the delay without changing image loading or rendering code.
+
+This is now supported by a controlled on-device A/B result, not timing correlation alone. The previous image-decode/cache, image-provider, asset, and image-layout hypotheses are not supported as the primary cause of the observed delay.
+
+### 25.3 Production repair scope
+
+A separate production repair branch was created from the working feature baseline; the diagnostic branch itself is not being merged.
+
+- Production branch: `fix/static-image-delay-route-snapshotting`
+- Base: `feature/purple-template-programmatic`
+- Root route: replaced the implicit `home` route with an explicit initial `MaterialPageRoute` using `allowSnapshotting: false`.
+- Home navigation: disabled snapshotting for the routes that open the Exams and Tests lists.
+- Editor navigation: disabled snapshotting for the three routes that open the editor (new exam, PDF import, and opening an existing exam).
+- No image/rendering code, assets, dependencies, `pubspec.yaml`, or lockfiles were changed.
+- No diagnostic probes, observers, A/B switches, or diagnostic build defines were copied into the production branch.
+- The upload-navigation route and unrelated child routes were left unchanged; the tested editor route itself has snapshotting disabled, so its content is not snapshotted while child routes are pushed over it.
+
+### 25.4 Current verification gate
+
+- Production code commits:
+  - `f1cb5013f9277f169c5c9b82334ddf82841d5a96` — root/home route snapshotting.
+  - `2b99c884453a059412223640a304d5b038178741` — editor route snapshotting.
+  - `d6009c06a5276a63e630ca3f550aa515a4bb3d43` — enable Flutter CI for the repair branch.
+- Flutter CI Run # is pending/underway: https://github.com/mmnmmn3232-stack/exam-editor-pro-build/actions/runs/49348052400
+- Do not merge or close this repair until CI succeeds, the production APK is installed, and the same user-confirmed scenarios are rechecked on that production build.
+- After successful production-device verification, update this section with the final run/artifact and close the investigation.
+
+**Status:** Root cause accepted. Production repair implemented on an isolated branch. CI and production APK device verification remain open.
