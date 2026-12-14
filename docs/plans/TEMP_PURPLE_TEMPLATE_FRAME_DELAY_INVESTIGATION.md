@@ -674,3 +674,62 @@ This distinction matters for causal interpretation:
 - Do not treat the parent-to-head comparison as a controlled test of the editor image, logo, or watermark.
 
 **Next evidence needed:** identify the exact commit/build (or local diff) that replaced the exam template with programmatic drawing and produced the delayed logo/watermark observation. Until then, keep the home-image experiment and the editor-template experiment as two separately sourced observations.
+
+
+## 10. Programmatic-template experiment — source and build verified (14 December 2026)
+
+The user identified the experiment build:
+- Repository: `mmnmmn3232-stack/exam-editor-pro-build`
+- Branch: `feature/purple-template-programmatic`
+- Commit: `a381ce6e9dd9dd05034b1832a35d212beb7e7c24`
+- GitHub Actions Run #1928 / Run ID `49148012641`
+- Run: https://github.com/mmnmmn3232-stack/exam-editor-pro-build/actions/runs/49148012641
+
+### CI verification
+Run #1928 is `completed / success`. The `verify` job completed all steps successfully, including dependency resolution, `flutter analyze`, `flutter test`, release APK build, and artifact upload.
+- Artifact: `noon-release-apk`
+- Artifact ID: `16689859189`
+- Size: 36,341,246 bytes
+- SHA-256: `8e32c15b614959dd5679d6622b4e4e8aea05e63a347d9ed4d294894b6c68fdf2`
+- Expiry: 27 December 2026.
+
+### Exact code state at the supplied commit
+
+Verified source files at commit `a381ce6`:
+
+1. `lib/features/home/noon_home_page.dart`: neither former home artwork image is rendered. The two hero artwork areas are now built with programmatic widgets/painted content (including `ColoredBox` and positioned text/decorations).
+2. `lib/widgets/exam_paper_template.dart`: the original `official_exam_template_v2.png` is replaced by `CustomPaint(painter: PurpleExamTemplatePainter())`; the structural purple paper artwork is now drawn by `lib/widgets/purple_exam_template_painter.dart`.
+3. The logo remains image-based:
+   - selected user logo: `Image.file(File(path))`;
+   - default logo: `Image.asset('assets/images/school_logo_noon.png')`.
+   The watermark is another rendered instance of the selected logo image, placed in a separate foreground layer. Thus the user's report that logo and watermark retain the same delayed-image symptom is consistent with the checked source.
+4. The painter file defines the template geometry with Flutter Canvas drawing operations; it is not an image asset.
+
+### Comparison boundary and caveat
+
+The supplied commit `a381ce6` itself is titled `Remove unused template painter variable` and changes only one unused local constant in `purple_exam_template_painter.dart`. It is the tested branch head, not the commit that originally introduced the full programmatic-template experiment.
+
+Comparing the supplied parent/reference `a989416` to `a381ce6` shows the branch is 47 commits ahead. The cumulative comparison includes the home-artwork removals, removal of `official_exam_template_v2.png`, addition of `school_logo_noon.png`, programmatic painter, template integration, and other changes including workflow, tracker, tests, and `pubspec.yaml`. Therefore do not attribute every cumulative change to a single isolated experiment or use this broad comparison as proof of a specific low-level cause.
+
+Earlier exact comparison of `a989416` to `3004531` remains valid: commit `3004531` changed only `noon_home_page.dart`, and did not change `exam_paper_template.dart`. The latter was changed later in the 47-commit history leading to `a381ce6`.
+
+### Updated evidence interpretation
+
+The combined experiment provides a stronger cross-component isolation:
+- Replacing the home artwork with programmatic UI removes the affected home image elements.
+- Replacing the exam-template artwork with Canvas drawing removes that large template bitmap.
+- The remaining logo image and its watermark instance continue to exhibit the user's reported delayed-appearance behavior.
+
+This strongly narrows the shared symptom to image-rendering behavior rather than the particular home/template artwork. It still does not identify the responsible stage (asset/file provider, decode, cache, frame scheduling, raster/GPU upload, compositor, lifecycle restoration, or shared app-level visibility logic). No root cause has yet been proven.
+
+### Next investigation step
+
+Do not modify production behavior yet. Use the existing diagnostic branch as a starting point, but broaden passive instrumentation to cover:
+- `Image.asset` default logo;
+- `Image.file` selected logo;
+- watermark image instance;
+- representative remaining image(s) used elsewhere.
+
+Compare first-frame timing and synchronous-load status across asset and file providers under cold entry, warm navigation, app resume, and repeated switching. Keep a single monotonic clock with route/lifecycle markers. Do not introduce precaching, cache clearing, forced rebuilds, artificial delays, or a second image-stream listener until the baseline trace is captured.
+
+Round 3 remains open; this commit/build identification completes the source provenance gap for the programmatic-template experiment, but does not replace the outstanding device trace or establish root cause.
