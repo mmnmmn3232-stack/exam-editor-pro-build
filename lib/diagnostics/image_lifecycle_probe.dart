@@ -16,8 +16,48 @@ class ImageLifecycleDiagnostics {
   static final Set<String> _pendingFrameReported = <String>{};
   static final Set<String> _pendingRasterLabels = <String>{};
   static bool _timingsCallbackRegistered = false;
+  static bool _frameObserverRegistered = false;
+  static int _nextFrameObserverId = 0;
+  static final Map<int, String Function()> _frameObservers =
+      <int, String Function()>{};
+  static final Map<int, String> _lastFrameSnapshots = <int, String>{};
 
   static int get elapsedMicroseconds => _clock.elapsedMicroseconds;
+
+  static int registerFrameObserver(String Function() snapshot) {
+    final id = ++_nextFrameObserverId;
+    _frameObservers[id] = snapshot;
+    if (!_frameObserverRegistered) {
+      _frameObserverRegistered = true;
+      SchedulerBinding.instance.addPersistentFrameCallback((_) {
+        final observers = Map<int, String Function()>.from(_frameObservers);
+        for (final entry in observers.entries) {
+          final before = entry.value();
+          if (_lastFrameSnapshots[entry.key] != before) {
+            _lastFrameSnapshots[entry.key] = before;
+            _log('frame-observer-' + entry.key.toString(),
+                'persistent-frame-state {' + before + '}');
+          }
+          SchedulerBinding.instance.addPostFrameCallback((__) {
+            if (!_frameObservers.containsKey(entry.key)) return;
+            final after = entry.value();
+            if (_lastFrameSnapshots[entry.key] != after) {
+              _lastFrameSnapshots[entry.key] = after;
+              _log('frame-observer-' + entry.key.toString(),
+                  'post-frame-state {' + after + '}');
+            }
+          });
+        }
+      });
+    }
+    return id;
+  }
+
+  static void unregisterFrameObserver(int? id) {
+    if (id == null) return;
+    _frameObservers.remove(id);
+    _lastFrameSnapshots.remove(id);
+  }
 
   static void event(String label, String event) => _log(label, event);
 
@@ -206,6 +246,7 @@ class _RenderImagePaintProbe extends RenderProxyBox {
   int _lastPaintAtUs = 0;
   String? _lastPaintAncestors;
   String? _lastLayoutSignature;
+  int? _frameObserverId;
 
   String _ancestorSnapshot() {
     final entries = <String>[];
@@ -252,17 +293,29 @@ class _RenderImagePaintProbe extends RenderProxyBox {
     }
   }
 
+  String _frameStateSnapshot() {
+    if (!attached || !hasSize) return 'attached=' + attached.toString() +
+        ' hasSize=' + hasSize.toString();
+    return 'phase=' + SchedulerBinding.instance.schedulerPhase.toString() +
+        ' hasScheduledFrame=' + SchedulerBinding.instance.hasScheduledFrame.toString() +
+        ' bounds={' + _globalBounds() + '} boundary={' +
+        _repaintBoundarySnapshot() + '}';
+  }
+
   @override
   void performLayout() {
     super.performLayout();
     final ancestors = _ancestorSnapshot();
-    final signature = '${size.width.toStringAsFixed(1)}x${size.height.toStringAsFixed(1)}|$ancestors';
+    final bounds = _globalBounds();
+    final signature = size.width.toStringAsFixed(1) + 'x' +
+        size.height.toStringAsFixed(1) + '|' + bounds + '|' + ancestors;
     if (_lastLayoutSignature != signature) {
       _lastLayoutSignature = signature;
       ImageLifecycleDiagnostics.renderProbeEvent(
         label,
-        'render-layout size=${size.width.toStringAsFixed(1)}x${size.height.toStringAsFixed(1)} '
-        'ancestors={$ancestors}',
+        'render-layout size=' + size.width.toStringAsFixed(1) + 'x' +
+        size.height.toStringAsFixed(1) + ' bounds={' + bounds +
+        '} ancestors={' + ancestors + '}',
       );
     }
   }
@@ -345,6 +398,8 @@ class _RenderImagePaintProbe extends RenderProxyBox {
 
   @override
   void detach() {
+    ImageLifecycleDiagnostics.unregisterFrameObserver(_frameObserverId);
+    _frameObserverId = null;
     ImageLifecycleDiagnostics.renderProbeEvent(label, 'render-detached');
     super.detach();
   }
@@ -353,5 +408,8 @@ class _RenderImagePaintProbe extends RenderProxyBox {
   void attach(PipelineOwner owner) {
     super.attach(owner);
     ImageLifecycleDiagnostics.renderProbeEvent(label, 'render-attached');
+    _frameObserverId = ImageLifecycleDiagnostics.registerFrameObserver(
+      _frameStateSnapshot,
+    );
   }
 }
