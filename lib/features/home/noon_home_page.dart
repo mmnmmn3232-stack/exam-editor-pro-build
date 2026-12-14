@@ -1,3 +1,4 @@
+import 'dart:ui' as ui;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -11,6 +12,53 @@ const _footerSurface = Color(0xFFFBF2E7);
 const _noonGold = Color(0xFFA47C3E);
 const _noonInk = Color(0xFF263B56);
 
+// Read the actual bottom-center pixel from each artwork so the page surface
+// continues the image's own edge color instead of relying on guessed hexes.
+final Map<String, Future<Color>> _artworkBottomColorCache = {};
+
+Future<Color> _readArtworkBottomColor(String assetPath) {
+  return _artworkBottomColorCache.putIfAbsent(assetPath, () async {
+    final data = await rootBundle.load(assetPath);
+    final codec = await ui.instantiateImageCodec(data.buffer.asUint8List());
+    final frame = await codec.getNextFrame();
+    final image = frame.image;
+    final pixelData = await image.toByteData(format: ui.ImageByteFormat.rawRgba);
+    if (pixelData == null) {
+      image.dispose();
+      codec.dispose();
+      throw StateError('Unable to read artwork edge pixel: $assetPath');
+    }
+    // Average the full bottom edge (last 3 rows), rather than sampling
+    // one center pixel. This avoids a visible horizontal seam when edge
+    // pixels vary slightly across the artwork width.
+    const sampleRows = 3;
+    var red = 0;
+    var green = 0;
+    var blue = 0;
+    var alpha = 0;
+    var samples = 0;
+    for (var y = image.height - sampleRows; y < image.height; y++) {
+      for (var x = 0; x < image.width; x++) {
+        final pixelOffset = (y * image.width + x) * 4;
+        red += pixelData.getUint8(pixelOffset);
+        green += pixelData.getUint8(pixelOffset + 1);
+        blue += pixelData.getUint8(pixelOffset + 2);
+        alpha += pixelData.getUint8(pixelOffset + 3);
+        samples++;
+      }
+    }
+    final color = Color.fromARGB(
+      alpha ~/ samples,
+      red ~/ samples,
+      green ~/ samples,
+      blue ~/ samples,
+    );
+    image.dispose();
+    codec.dispose();
+    return color;
+  });
+}
+
 class NoonHomePage extends StatelessWidget {
   const NoonHomePage({super.key, this.onAddNew, this.onUploadPdf, this.onSettings, this.onHome, this.onExams, this.onTests, this.showSettings = false});
 
@@ -22,10 +70,10 @@ class NoonHomePage extends StatelessWidget {
   final VoidCallback? onExams;
   final VoidCallback? onTests;
 
-  // Preserve the existing hero-area proportions during the image-free diagnostic.
-  static const double _heroWidth = 1094;
-  static const double _heroHeight = 1437;
-  static const double _heroAspectRatio = _heroWidth / _heroHeight;
+  // Exact dimensions read from the PNG IHDR header: 1094 × 1437 pixels.
+  static const double _artworkWidth = 1094;
+  static const double _artworkHeight = 1437;
+  static const double _artworkAspectRatio = _artworkWidth / _artworkHeight;
 
   static const _cardItems = <_NoonCardItem>[
     _NoonCardItem('امتحاناتي', 'إدارة ومراجعة امتحاناتك', PhosphorIconsLight.fileText, action: _NoonCardAction.exams),
@@ -47,8 +95,12 @@ class NoonHomePage extends StatelessWidget {
     final inkColor = isDark ? const Color(0xFFE8EEF6) : _noonInk;
     final descriptionColor = isDark ? const Color(0xFFD0D9E5) : const Color(0xFF756B60);
 
-return FutureBuilder<Color>(
-      future: Future<Color>.value(pageBackground),
+    final artworkAsset = isDark
+        ? 'assets/images/noon_home_dark.png'
+        : 'assets/images/noon_home_light.png';
+
+    return FutureBuilder<Color>(
+      future: _readArtworkBottomColor(artworkAsset),
       builder: (context, artworkColorSnapshot) {
         final resolvedPageBackground = artworkColorSnapshot.data ?? pageBackground;
         return AnnotatedRegion<SystemUiOverlayStyle>(
@@ -123,7 +175,7 @@ return FutureBuilder<Color>(
               offstage: showSettings,
               child: LayoutBuilder(
           builder: (context, constraints) {
-            final artworkHeight = constraints.maxWidth / _heroAspectRatio;
+            final artworkHeight = constraints.maxWidth / _artworkAspectRatio;
             final horizontalPadding = constraints.maxWidth * 0.04;
             final gridWidth = constraints.maxWidth - (horizontalPadding * 2);
             final cardHeight = ((gridWidth - 10) / 2) / 1.72;
@@ -177,9 +229,13 @@ return FutureBuilder<Color>(
                     child: Stack(
                       fit: StackFit.expand,
                       children: [
-                        ColoredBox(
-                          key: const ValueKey('noon-home-image-free-hero'),
-                          color: resolvedPageBackground,
+                        Image.asset(
+                          artworkAsset,
+                          width: constraints.maxWidth,
+                          height: artworkHeight,
+                          fit: BoxFit.fill,
+                          alignment: Alignment.topCenter,
+                          filterQuality: FilterQuality.high,
                         ),
                         // Blend the final image edge into the page surface so
                         // no hard horizontal boundary remains in either theme.
@@ -298,9 +354,13 @@ return FutureBuilder<Color>(
                     child: Stack(
                       fit: StackFit.expand,
                       children: [
-                        ColoredBox(
-                          key: const ValueKey('noon-home-image-free-hero'),
-                          color: resolvedPageBackground,
+                        Image.asset(
+                          artworkAsset,
+                          width: constraints.maxWidth,
+                          height: artworkHeight,
+                          fit: BoxFit.fill,
+                          alignment: Alignment.topCenter,
+                          filterQuality: FilterQuality.high,
                         ),
                         // Blend the final image edge into the page surface so
                         // no hard horizontal boundary remains in either theme.
