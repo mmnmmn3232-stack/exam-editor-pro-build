@@ -21,6 +21,7 @@ class ExamEditorApp extends StatelessWidget {
         themeMode: themeMode,
         theme: AppTheme.lightTheme,
         darkTheme: AppTheme.darkTheme,
+        initialRoute: Navigator.defaultRouteName,
         home: null,
         onGenerateInitialRoutes: (initialRoute) => [
           MaterialPageRoute<void>(
