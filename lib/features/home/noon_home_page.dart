@@ -280,19 +280,19 @@ class NoonHomePage extends StatelessWidget {
                       fit: StackFit.expand,
                       children: [
                         ImageLifecycleProbe(
-                            label: 'home-artwork:$artworkAsset',
-                            child: Image.asset(
-                          artworkAsset,
-                          width: constraints.maxWidth,
-                          height: artworkHeight,
-                          fit: BoxFit.fill,
-                          alignment: Alignment.topCenter,
-                          filterQuality: FilterQuality.high,
-                          frameBuilder: ImageLifecycleDiagnostics.frameBuilder(
-                            'home-artwork:$artworkAsset',
+                          label: 'home-artwork:$artworkAsset',
+                          child: Image.asset(
+                            artworkAsset,
+                            width: constraints.maxWidth,
+                            height: artworkHeight,
+                            fit: BoxFit.fill,
+                            alignment: Alignment.topCenter,
+                            filterQuality: FilterQuality.high,
+                            frameBuilder: ImageLifecycleDiagnostics.frameBuilder(
+                              'home-artwork:$artworkAsset',
+                            ),
                           ),
                         ),
-                          ),
                         // Blend the final image edge into the page surface so
                         // no hard horizontal boundary remains in either theme.
                         Positioned(
@@ -411,19 +411,19 @@ class NoonHomePage extends StatelessWidget {
                       fit: StackFit.expand,
                       children: [
                         ImageLifecycleProbe(
-                            label: 'home-artwork:$artworkAsset',
-                            child: Image.asset(
-                          artworkAsset,
-                          width: constraints.maxWidth,
-                          height: artworkHeight,
-                          fit: BoxFit.fill,
-                          alignment: Alignment.topCenter,
-                          filterQuality: FilterQuality.high,
-                          frameBuilder: ImageLifecycleDiagnostics.frameBuilder(
-                            'home-artwork:$artworkAsset',
+                          label: 'home-artwork:$artworkAsset',
+                          child: Image.asset(
+                            artworkAsset,
+                            width: constraints.maxWidth,
+                            height: artworkHeight,
+                            fit: BoxFit.fill,
+                            alignment: Alignment.topCenter,
+                            filterQuality: FilterQuality.high,
+                            frameBuilder: ImageLifecycleDiagnostics.frameBuilder(
+                              'home-artwork:$artworkAsset',
+                            ),
                           ),
                         ),
-                          ),
                         // Blend the final image edge into the page surface so
                         // no hard horizontal boundary remains in either theme.
                         Positioned(
