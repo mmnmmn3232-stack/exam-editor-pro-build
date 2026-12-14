@@ -1610,6 +1610,10 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
   );
 
   Widget _buildPaperCanvas(double scale, {Key? key}) {
+    ImageLifecycleDiagnostics.event(
+      'editor-paper-canvas',
+      'build page=$_pageIndex importedPdf=${_page.isImportedPdf} zoomMode=$_zoomMode zoomReady=$_zoomReady scale=${scale.toStringAsFixed(4)} elements=${_page.elements.length} watermark=${_sheetSettings.showWatermark} defaultLogo=${_sheetSettings.showDefaultLogo} customLogo=${_sheetSettings.logoPath != null}',
+    );
     return SizedBox(
       width: 595 * scale,
       height: 842 * scale,
@@ -1632,7 +1636,9 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
                         height: 205 * scale * _sheetSettings.watermarkScale.clamp(0.4, 1.2), fit: BoxFit.contain)
                     : const SizedBox.shrink())))),
             if (!_page.isImportedPdf)
-              Positioned.fill(child: ExamPaperTemplate(
+              Positioned.fill(child: ImageLifecycleProbe(
+                label: 'editor-template-subtree:page=$_pageIndex:zoom=$_zoomMode',
+                child: ExamPaperTemplate(
                 settings: _sheetSettings,
                 subject: _subject.text,
                 grade: widget.document.grade,
@@ -1642,6 +1648,7 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
                 allPages: _pages,
                 isEnglish: _examLanguage == 'en',
                 questionCount: _questionCount,
+                ),
               )),            if (!_page.isImportedPdf)
               Positioned.fill(child: IgnorePointer(child: QuestionSidePanels(
                 questions: _page.elements.where((element) => element.type == 'question').toList(),
