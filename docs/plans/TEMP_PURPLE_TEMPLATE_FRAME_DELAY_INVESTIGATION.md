@@ -1366,3 +1366,55 @@ These are interpretation branches, not predeclared diagnoses. Compare first entr
 - Root cause remains unconfirmed. No production repair is authorized by this diagnostic iteration.
 
 **Status:** Instrumentation committed; CI validation and the next on-device capture are pending.
+
+
+## 21. Passive per-frame boundary and geometry observation — next diagnostic iteration (14 December 2026)
+
+### Evidence motivating this iteration
+
+The previous device capture showed a repeatable distinction between first entry and warm re-entry:
+
+- On two asynchronous first-entry cases, the image frame-builder callback immediately triggered `markNeedsPaint` on both the image-child and outer probes.
+- The next observed paint followed approximately 337 ms and 411 ms after those frame-delivery callbacks in the latest capture.
+- A synchronous warm-cache entry painted promptly.
+- The first and delayed paints also showed a global horizontal-position change from approximately `x=106.9` to `x=12`. The timing correlation does not establish whether this geometry change causes, follows, or merely coincides with the delayed paint.
+- Existing boundary snapshots were sparse checkpoints and did not show how boundary/layer state evolved across intervening frames.
+
+### Diagnostic-only instrumentation added
+
+The probe now registers a single passive persistent-frame observer and maintains a registry of currently attached image probes:
+
+1. Each attached probe contributes a snapshot of scheduler phase, `hasScheduledFrame`, global bounds, nearest `RenderRepaintBoundary` state, and layer attachment/identity.
+2. The persistent-frame callback samples the registered probes on frames that Flutter is already producing.
+3. A post-frame callback samples the same probes after that frame's pipeline work.
+4. Only changed snapshots are logged, avoiding a per-frame flood when state is stable.
+5. Probe detach unregisters its snapshot callback; the shared observer does not retain detached render objects in its active registry.
+6. Layout-change records now include global bounds, not only size and ancestor signatures. This makes position-only changes visible in the trace.
+
+The observer uses `addPersistentFrameCallback` and `addPostFrameCallback` only. Neither callback requests a frame. No repaint boundary or layer is inserted, replaced, or mutated. No image provider, image bytes, decoding, layout constraints, alignment, fit, opacity, zoom behavior, or production navigation logic is changed.
+
+### Questions this capture is intended to answer
+
+- Does the nearest repaint boundary become dirty after the image frame callback, and on which already-scheduled frame is that state observed?
+- Does its layer become attached or change identity before the delayed paint?
+- Does global image position change during layout before the delayed paint, or only at/after the paint that finally reaches the image child?
+- Do the frame-state transitions align with the existing `centering-start` and `zoom-ready` events?
+- Does the warm-cache re-entry avoid the same intermediate boundary/geometry state?
+
+### Interpretation limits
+
+- Persistent-frame and post-frame callbacks observe Flutter's frame pipeline; they do not measure Android SurfaceFlinger composition or physical panel presentation.
+- The first persistent callback may run after other persistent callbacks depending on registration order; treat it as a frame checkpoint, not a guaranteed pre-build/pre-layout sample.
+- A layer identity or attachment transition is correlation, not proof of causality.
+- Global bounds are logical-pixel geometry reported by the render object. They do not establish which pixels were ultimately visible after overlays, clipping, compositor composition, or display scan-out.
+- The shared observer logs only state transitions. Absence of a log means no change was detected by these snapshots, not that no frame occurred.
+
+### Validation and next capture
+
+- Branch: `diagnostic/image-lifecycle-trace`.
+- Run Analyze, tests, and the diagnostic APK build before any device test.
+- Compare asynchronous first entry and synchronous warm re-entry on the same device and APK.
+- Preserve screen recording and `IMAGE_LIFECYCLE` Logcat capture.
+- Correlate geometry/boundary transitions with `centering-start`, `zoom-ready`, `render-layout`, `render-mark-needs-paint`, and `render-paint`.
+
+**Status:** Passive per-frame boundary and global-geometry instrumentation committed as `2a5334f02c42ee489e3bb9a905118a5ac688ce59`. CI validation and device capture are pending. Root cause remains unconfirmed; no production repair is authorized.
