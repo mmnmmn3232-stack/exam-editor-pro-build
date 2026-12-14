@@ -5,7 +5,7 @@
 **Repository:** `mmnmmn3232-stack/exam-editor-pro-build`  
 **Branch:** `feature/settings-oneui8-batch-2`  
 **Document status:** Open — temporary investigation; update after every round  
-**Investigation status:** Active — Rounds 1–2 complete; Round 3 source trace recorded, device-runtime trace pending; no root cause or fix accepted  
+**Investigation status:** Active — home-page regression boundary narrowed; MaterialApp source comparison complete; controlled Scaffold/edge-sampling A/B builds in progress; no root cause or fix accepted  
 **Date opened:** 12 December 2026
 
 ---
@@ -929,3 +929,111 @@ The next comparison must therefore separate at least these variables:
 Do not describe `a989416` as a Flutter-Material-root rollback. Do not claim that removing the bridge tests or disproves the standalone `material_ui` root. No production fix is authorized.
 
 **Investigation scope remains home page only.** Root cause remains unproven; the bridge is downgraded from leading suspect to a ruled-out necessary condition.
+
+
+## 13. Exact package-source comparison — MaterialApp is not an implementation delta (14 December 2026)
+
+The locked dependency was verified directly in pubspec.lock at all three relevant revisions:
+
+- Unaffected Run #1745 commit 1a334661b0e890ae9a5cc08f27c38d56a6eeeb4c: material_ui 1.13.0.
+- Migration commit 76dd0492ad8f4c19ab5752f6b8e173b6a4247660: material_ui 1.13.0.
+- User-supplied bridge-free commit a989416598cef430f9240ae85f850f6f87bb2e42: material_ui 1.13.0.
+
+The package version and package archive hash are identical in these lockfiles. The pubspec.yaml constraint is ^1.11.1; that is a version range, not the resolved version. The resolved version for these builds is 1.13.0. No package-version transition occurred at the first-known regression boundary.
+
+### 13.1 MaterialApp source comparison
+
+Compared the exact material_ui 1.13.0 source at tag material_ui-v1.13.0 against Flutter SDK 3.50.3:
+
+- packages/material_ui/lib/src/app.dart
+- packages/flutter/lib/src/material/app.dart
+
+After excluding documentation/comment lines and normalizing the Cupertino import path, the executable/non-comment lines match exactly: 549 package lines, 549 SDK lines, 549 common lines, zero code-line edits.
+
+**Conclusion:** The standalone package's MaterialApp implementation is not a separate/different implementation from Flutter 3.50.3's MaterialApp in the compared source. The migration changes the library/type namespace and associated package graph, but the MaterialApp implementation itself is not a supported explanation for a rendering delay. Do not continue treating the app-root class implementation as the primary suspect.
+
+### 13.2 Relevant package-source differences discovered
+
+The same comparison was extended to the Material widgets used by the home page:
+
+| Source | Comparison result | Potential relevance |
+|---|---|---|
+| material.dart | Executable code identical (490/490 non-comment lines) | The Material widget implementation itself is not a code delta. |
+| scaffold.dart | Material UI package has 2,224 non-comment lines versus 2,130 in Flutter SDK; 124 line-level edits after normalization | Relevant candidate because NoonHomePage uses Scaffold. |
+| theme.dart | Small implementation delta in fallback-theme caching | Low relevance while the app supplies explicit light/dark themes; not yet tied to the symptom. |
+| theme_data.dart | Package includes newer Material 3 contrast/ColorScheme behavior and generated defaults absent from SDK 3.50.3 | Potential theme/context delta, but no direct image decode path identified. |
+
+The Scaffold source differences include:
+
+1. The package version adds keyboard-inset handling for bottom sheets. The home page does not currently present a bottom sheet in the affected artwork path; this change is not presently a direct candidate for the reported first-frame delay.
+2. The package version changes _ScaffoldScope from an InheritedModel to an InheritedWidget and changes related dependency notification behavior. This can broaden descendant rebuild notifications. It is a plausible widget-tree/rebuild candidate, but no evidence yet ties it to the artwork image's first frame.
+3. The inspected body layout constraints and body placement logic are unchanged in the compared source sections. No demonstrated geometry change explains the artwork delay.
+
+The package's ThemeData and Theme differences must remain separate from the MaterialApp conclusion. A source-identical MaterialApp does not mean every Material widget or theme implementation in the package is source-identical to Flutter 3.50.3.
+
+### 13.3 Revised causal assessment
+
+- MaterialUiCompatibilityBridge is not a necessary condition: the user reports the issue persists in bridge-free commit a989416.
+- The MaterialApp class implementation itself is not materially different in the exact package/SDK source comparison.
+- The home Image.asset declarations and _readArtworkBottomColor helper did not change at the first-known boundary.
+- The package's Scaffold and theme implementations do contain real source differences. These now deserve controlled testing before any causal claim.
+- The first-known temporal boundary remains the Batch 1 migration, but temporal correlation alone does not establish that the MaterialApp class caused the regression.
+
+**No root cause has been established. No production fix is authorized.**
+
+## 14. Controlled home-artwork diagnostic A/B matrix
+
+A separate diagnostic branch was created from the latest investigation state:
+
+- Branch: diagnostic/home-artwork-ab
+- Base commit: d98f8fc9d8e41d1e9e8654ecf70ef4cb1586aa9f
+- Purpose: test the actual home page's Scaffold implementation and asynchronous edge-color sampling without changing the production branch.
+- No asset, dependency declaration, lockfile, production theme, or image layout was intentionally changed.
+
+### Diagnostic factors
+
+The app root remains the current material_ui MaterialApp for all four variants. This is deliberate: the compared MaterialApp implementation is source-identical to Flutter 3.50.3, so spending a device build on that nominal distinction would not test a meaningful implementation delta.
+
+Two independent factors are varied:
+
+1. **Scaffold implementation**
+   - modern: material_ui Scaffold (current production path).
+   - legacy: Flutter SDK Scaffold, nested through the package compatibility bridge so it receives the migrated app's theme/localizations. The bridge is used here only as an adapter for the legacy Scaffold test; it is not treated as the suspected cause.
+
+2. **Artwork edge-color sampling**
+   - enabled: original _readArtworkBottomColor path, including rootBundle.load, instantiateImageCodec, pixel readback, and the original FutureBuilder result.
+   - disabled: substitutes an already-resolved page-background color while retaining the FutureBuilder structure. The Image.asset widget, selected asset, dimensions, fit, alignment, filter quality, and page layout remain unchanged.
+
+### Four device-test variants
+
+| Variant | Scaffold | Edge-color sampling |
+|---|---|---|
+| A | material_ui | enabled |
+| B | material_ui | disabled |
+| C | Flutter legacy (bridged) | enabled |
+| D | Flutter legacy (bridged) | disabled |
+
+All builds are pinned to Flutter 3.50.3 and resolve dependencies with the existing lockfile enforcement. The diagnostic workflow builds a separate APK artifact for each matrix cell.
+
+### Passive event trace
+
+When HOME_DIAG_TRACE=true, the home page logs:
+- Home build and selected light/dark artwork asset.
+- Selected Scaffold implementation.
+- Edge-sampling request, start, and completion duration.
+- FutureBuilder completion/error state.
+- First delivered image frame callback for the visible artwork.
+
+The trace is observational only: no artificial delay, cache clearing, precaching, image-provider replacement, forced rebuild, or GPU workaround is introduced.
+
+### Interpretation rules
+
+- If A and B both show the delay while C and D do not, the Scaffold implementation is the leading causal factor; the trace must confirm the difference before calling it the root cause.
+- If A and C show the delay while B and D do not, edge-color sampling is implicated, but the event trace must establish whether sampling completion competes with or gates the first image frame.
+- If only A shows the delay, an interaction between package Scaffold and edge sampling is indicated.
+- If all four show the delay, neither factor alone explains it; proceed to image-stream/cache/compositor and app lifecycle evidence.
+- If none show the delay, the reduced reproduction did not capture the full trigger; do not infer that the issue is fixed or disproven.
+
+The four variants must be tested on the same device, in both light and dark modes, with the same launch and return sequence. Install and test one APK at a time; record the exact artifact name and result. CI success is not a device result.
+
+**Status at this update:** Diagnostic source and matrix workflow are committed to the isolated branch. CI execution and device results are pending. The investigation remains open and no production change is authorized.
