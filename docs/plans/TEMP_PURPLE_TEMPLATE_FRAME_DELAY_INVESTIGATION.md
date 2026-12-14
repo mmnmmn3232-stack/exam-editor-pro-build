@@ -1326,3 +1326,43 @@ This paired observation is intended to distinguish invalidation from paint submi
 - Compare child and outer `render-mark-needs-paint` / `render-paint` event order around the frame-builder notification. Only then decide whether the next target should be Flutter invalidation/rendering or Android compositor/surface presentation.
 
 **Status:** Child-level repaint and invalidation instrumentation committed as `7b10fcb3e3dcc409b10ab4c76b375cb00c6a5f5b`. CI and device validation are pending. Root cause remains unconfirmed; no production fix is authorized.
+
+
+## 20. Repaint-boundary and frame-scheduling trace — implementation (14 December 2026)
+
+### Evidence motivating this iteration
+
+The latest child/outer probe capture produced the same sequence on two template entries:
+
+- The image frame-builder callback was followed almost immediately by `markNeedsPaint` on both the image-child and outer probes.
+- The next observed paint on those probes occurred approximately 367 ms and 416 ms after the respective frame-delivery callbacks.
+- This shows that invalidation was requested; it does not establish when the enclosing repaint boundary was marked dirty, when a frame was scheduled, or whether a composited layer was attached/updated.
+
+### Diagnostic-only instrumentation added
+
+The image-child and outer pass-through probes now additionally:
+
+1. Walk upward to the nearest `RenderRepaintBoundary` and record its depth, `debugNeedsPaint` state, layer runtime type, layer identity, and layer attachment state.
+2. Record scheduler phase and `hasScheduledFrame` at each probe `markNeedsPaint`.
+3. Register a transient callback to timestamp the next scheduled frame and a post-frame callback to record the state after that frame.
+4. Re-sample the nearest repaint boundary at invalidation, transient-frame, and post-frame checkpoints.
+
+The probe does not insert, remove, or replace a repaint boundary or layer. It does not invoke `toImage`, mutate layer properties, force a frame, schedule an extra frame intentionally, or alter the image provider/render configuration. The transient and post-frame callbacks are observational; they are registered only after an observed invalidation.
+
+### What the next capture must distinguish
+
+- **Boundary remains clean / no scheduled frame:** investigate why the child invalidation does not propagate to the expected frame scheduling path.
+- **Boundary becomes dirty and a transient callback runs promptly, but probe paint remains delayed:** inspect the build/layout/paint pipeline and frame timing for that frame.
+- **Boundary layer is absent or detached:** correlate with attach/detach, route transitions, and layer lifecycle; do not assume this alone explains visual delay.
+- **Boundary is attached and a frame completes, but the image remains visually absent in the recording:** the remaining investigation boundary is downstream of Flutter's observed paint path, including compositor/platform presentation. Flutter callbacks still do not prove panel scan-out.
+
+These are interpretation branches, not predeclared diagnoses. Compare first entry and warm re-entry on the same device and APK.
+
+### Validation constraints
+
+- Diagnostic branch only: `diagnostic/image-lifecycle-trace`.
+- No production behavior, image assets/providers, layout, template, dependency declarations, or lockfile changes.
+- Run Analyze, tests, and the isolated diagnostic APK build before device testing.
+- Root cause remains unconfirmed. No production repair is authorized by this diagnostic iteration.
+
+**Status:** Instrumentation committed; CI validation and the next on-device capture are pending.
