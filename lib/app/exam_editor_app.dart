@@ -1,8 +1,19 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../diagnostics/route_snapshotting_diagnostics.dart';
+
 import 'app_theme.dart';
 import '../features/home/noon_home_page.dart';
 import '../features/exams/exam_home_page.dart';
+
+RouteSnapshottingObserver? _routeSnapshottingObserver;
+
+List<NavigatorObserver> get _appNavigatorObservers {
+  if (!routeSnapshotDiagnosticsEnabled) return const <NavigatorObserver>[];
+  return <NavigatorObserver>[
+    _routeSnapshottingObserver ??= RouteSnapshottingObserver(),
+  ];
+}
 
 class ExamEditorApp extends StatelessWidget {
   const ExamEditorApp({super.key});
@@ -14,6 +25,7 @@ class ExamEditorApp extends StatelessWidget {
       builder: (context, themeMode, __) => MaterialApp(
         title: 'نُون',
         debugShowCheckedModeBanner: false,
+        navigatorObservers: _appNavigatorObservers,
         locale: const Locale('ar'),
         supportedLocales: const [Locale('ar'), Locale('en', 'US')],
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
