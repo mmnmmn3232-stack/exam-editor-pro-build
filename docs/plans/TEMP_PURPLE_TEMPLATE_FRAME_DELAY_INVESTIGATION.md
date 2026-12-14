@@ -1344,10 +1344,10 @@ The image-child and outer pass-through probes now additionally:
 
 1. Walk upward to the nearest `RenderRepaintBoundary` and record its depth, `debugNeedsPaint` state, layer runtime type, layer identity, and layer attachment state.
 2. Record scheduler phase and `hasScheduledFrame` at each probe `markNeedsPaint`.
-3. Register a transient callback to timestamp the next scheduled frame and a post-frame callback to record the state after that frame.
-4. Re-sample the nearest repaint boundary at invalidation, transient-frame, and post-frame checkpoints.
+3. Register a post-frame callback to record the state after the next frame that occurs. This callback does not request or force a frame.
+4. Re-sample the nearest repaint boundary at invalidation and post-frame checkpoints. The scheduler phase and `hasScheduledFrame` value are captured at invalidation and post-frame.
 
-The probe does not insert, remove, or replace a repaint boundary or layer. It does not invoke `toImage`, mutate layer properties, force a frame, schedule an extra frame intentionally, or alter the image provider/render configuration. The transient and post-frame callbacks are observational; they are registered only after an observed invalidation.
+The probe does not insert, remove, or replace a repaint boundary or layer. It does not invoke `toImage`, mutate layer properties, force a frame, schedule an extra frame, or alter the image provider/render configuration. The post-frame callback is observational and is registered only after an observed invalidation; it runs only if the framework proceeds through a frame.
 
 ### What the next capture must distinguish
 
