@@ -1278,3 +1278,51 @@ Extend the passive image-lifecycle trace to observe the render-object path after
 No image asset, image provider, display dimensions, fit, alignment, filter quality, template design, or production behavior was intentionally changed. No dependency or lockfile change was made.
 
 **Status:** Diagnostic implementation committed to the isolated branch. Analyze, tests, APK build, and device capture are pending. Root cause remains unproven; no production repair is authorized.
+
+
+## 19. First render-gap analysis and child-level repaint instrumentation — next diagnostic iteration (14 December 2026)
+
+### Review of the 14 December device capture
+
+The user supplied the screen recording and `image-paint-trace.txt` from CI #15. The first template entry records:
+
+- Template probe mounted at `+7,275,419 us`.
+- The template's first outer-probe paint occurred at `+7,282,414 us`, before the image frame callback.
+- `first-image-frame-delivered frame=0 synchronous=false` was logged at `+7,372,655 us`, approximately 97 ms after mount.
+- The post-frame callback followed at `+7,374,359 us`.
+- The next outer-probe paint was logged at `+7,723,274 us`, approximately 448 ms after mount and 351 ms after the frame-builder notification.
+
+The first outer paint must not be interpreted as painting the decoded image: it preceded the frame-builder notification. The subsequent paint gap is therefore the key interval for further investigation.
+
+The outer probe updates its last-paint timestamp on every invocation, including invocations that are not printed. Accordingly, the 440,860 us gap recorded by the next printed paint means no intervening call to that probe's paint method was observed; it is not merely the 250 ms log-sampling threshold hiding intermediate paint calls.
+
+The ancestor chain recorded for the template probe at initial layout/paint contains no `RenderOpacity` or `RenderOffstage` ancestor. This makes those common ancestor visibility gates unsupported as an explanation for this captured first entry. It does not exclude visibility gates below the probe, sibling overlays, clipping/compositing effects, or Android surface presentation behavior.
+
+On the second template entry, the frame-builder notification was synchronous and the first logged paint followed roughly 10 ms after mount. This is consistent with a warm-cache re-entry, but does not identify the cause of the first-entry delay.
+
+### Code review finding
+
+The existing `ImagePaintProbe` wraps the complete `Image` widget. It observes paint calls reaching that outer proxy, but it does not separately observe repaint invalidation and paint at the image child boundary. The current evidence therefore cannot distinguish whether:
+
+1. the image child receives a frame but does not request/complete a repaint;
+2. the image child repaints while the outer probe is not invoked due to an intervening render/compositing boundary; or
+3. the Flutter render path completes while the actual visible presentation is delayed later in the pipeline/platform.
+
+### Diagnostic-only change prepared
+
+The next iteration adds two observations without changing the image provider or image presentation configuration:
+
+- A second pass-through `ImagePaintProbe` around the image child returned by `frameBuilder`, labeled with the suffix `:image-child`.
+- A `render-mark-needs-paint` event on each probe, recording each `markNeedsPaint()` call separately from actual `render-paint` calls.
+
+This paired observation is intended to distinguish invalidation from paint submission at the child and outer boundaries. The additional render-object wrappers and logs remain confined to the diagnostic branch and APK.
+
+### Constraints and next validation
+
+- No changes to image assets, providers, decoding, precaching, fit, layout, dimensions, opacity, template design, or production navigation behavior.
+- No dependency or lockfile changes.
+- Do not infer Android panel presentation from Flutter paint callbacks.
+- Run Analyze, tests, and the isolated diagnostic APK build. If CI succeeds, repeat the same first-entry and warm re-entry paths on the same phone with screen recording and Logcat capture.
+- Compare child and outer `render-mark-needs-paint` / `render-paint` event order around the frame-builder notification. Only then decide whether the next target should be Flutter invalidation/rendering or Android compositor/surface presentation.
+
+**Status:** Child-level repaint and invalidation instrumentation committed as `7b10fcb3e3dcc409b10ab4c76b375cb00c6a5f5b`. CI and device validation are pending. Root cause remains unconfirmed; no production fix is authorized.
