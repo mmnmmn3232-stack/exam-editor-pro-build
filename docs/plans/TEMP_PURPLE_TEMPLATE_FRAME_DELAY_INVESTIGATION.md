@@ -1565,3 +1565,38 @@ The previous device log recorded home-artwork events and pointer activity but no
 - Run Analyze, tests, and diagnostic APK build before requesting another device capture.
 
 **Status:** Navigator/editor-route instrumentation committed for CI validation. Root cause remains unconfirmed.
+
+
+## 25. Route snapshotting isolation test — implementation (14 December 2026)
+
+### Source-level finding
+
+The Flutter 3.50.3 `MaterialPageRoute` constructor exposes `allowSnapshotting` and defaults it to `true`. Its route contract explicitly states that snapshot-based transitions can freeze updates occurring inside the entering/exiting route while the transition runs. The application uses the modern `material_ui` MaterialApp and MaterialPageRoute APIs on the affected home-to-exam and exam-to-editor navigation paths.
+
+This makes snapshotting a directly testable mechanism, rather than an inference from timing alone.
+
+### Diagnostic intervention
+
+Created isolated branch `diagnostic/disable-route-snapshotting-test` from the current lifecycle-diagnostic baseline. The branch sets `allowSnapshotting: false` on:
+
+1. The initial HomeNavigationShell route, using a PageRouteBuilder instead of MaterialApp's implicit home route.
+2. The three HomeNavigationShell routes that open ExamHomePage.
+3. The three ExamHomePage routes that open ExamEditorPage.
+
+No image provider, decode, cache, widget layout, template artwork, opacity, or asset is changed. No dependency or lockfile is changed. This is a diagnostic intervention only; it is not approved as a production repair.
+
+### Test interpretation
+
+- If the delayed home/editor images become visible promptly on the same navigation sequence, snapshotting is strongly implicated.
+- If the delay remains unchanged, snapshotting is not sufficient to explain the observed issue and must not be declared the root cause.
+- The test must include both initial home display and repeated navigation into/out of ExamEditorPage. Record whether the home artwork, template background, logos, and user images change independently.
+
+### Validation gate
+
+- Branch: `diagnostic/disable-route-snapshotting-test`.
+- Baseline commit: `3be88c77eadd464858cdba662a663ea073718d5f`.
+- Diagnostic commits: app route intervention `479718dac53be525f5b364a3d82b82bd022dc6f3`; editor route intervention `cc5c80fe21e9ab92146dcbca9db7894c8cd78942`.
+- CI must pass Analyze, tests, and release APK build before device testing.
+- No production merge or release is authorized by this experiment.
+
+**Status:** Snapshotting-off experiment implemented; awaiting CI and device result. Root cause remains unconfirmed until the controlled device comparison is complete.
