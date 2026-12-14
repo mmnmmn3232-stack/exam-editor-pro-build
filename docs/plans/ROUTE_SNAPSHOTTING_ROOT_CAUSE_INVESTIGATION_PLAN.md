@@ -230,3 +230,43 @@ At the time this plan is created:
 - No root-cause solution has yet been established.
 - No new implementation candidate has been accepted.
 - The next action is Phase 0: verify the exact SDK revision and establish the reproducible baseline.
+
+
+## 8. Phase 0 — verified baseline inventory (2026-12-15)
+
+### Frozen baseline and SDK identity
+
+- Baseline Actions run: [Run #1967](https://github.com/mmnmmn3232-stack/exam-editor-pro-build/actions/runs/49396762311).
+- Baseline commit: `217a9cb4169d6d64522e8ecfdbcd16417408a039`.
+- The run's job log records the Flutter action setup argument `-n '3.50.3'`, SDK directory `stable-3.50.3-x64`, and cache key containing framework revision `493b58a7f990b9f69491a0116208c713946ece77`.
+- Flutter tag `3.50.3` resolves to framework commit `493b58a7f990b9f69491a0116208c713946ece77`.
+- The Flutter 3.50.3 tag's `bin/internal/engine.version` is `95122026668d749d712dbdb069255e7385e5029f`.
+- The same tag's `DEPS` pins Dart source revision `a1c36d80a694895d4174b7229251261d7d524d2d`; Flutter 3.50.3 release metadata identifies the bundled Dart SDK as 3.14.3.
+- Evidence sources: [Flutter 3.50.3 tag](https://github.com/flutter/flutter/tree/3.50.3), [Flutter DEPS](https://github.com/flutter/flutter/blob/3.50.3/DEPS), [engine.version](https://github.com/flutter/flutter/blob/3.50.3/bin/internal/engine.version), and the Run #1967 job log.
+
+### Project route inventory at the frozen baseline
+
+- `lib/app/exam_editor_app.dart`: the initial `MaterialPageRoute` for `HomeNavigationShell` explicitly sets `allowSnapshotting: false`.
+- The same file's Exams and Tests navigation routes to `ExamHomePage` explicitly set `allowSnapshotting: false`.
+- The Home screen's Upload PDF navigation route to `ExamHomePage(autoStartUpload: true)` does not explicitly set the flag and therefore inherits the framework default.
+- `lib/features/exams/exam_home_page.dart`: the create, upload-to-editor, and open-existing-document routes to `ExamEditorPage` explicitly set `allowSnapshotting: false`.
+- `lib/features/editor/exam_editor_page.dart`: the nested routes to the question editor, question-management page, and sheet-settings page do not explicitly set the flag; they inherit the framework default unless their route type or surrounding configuration changes that behavior.
+- These are route-configuration observations, not proof that each route reproduces the image symptom.
+
+### Image-source inventory
+
+- `lib/features/home/noon_home_page.dart`: two `Image.asset` call sites (lines 232 and 357 in the baseline source), corresponding to home-screen artwork/background usage.
+- `lib/features/editor/exam_editor_page.dart`: `Image.file` usage for imported PDF page backgrounds, document image elements, and the watermark logo.
+- `lib/widgets/exam_paper_template.dart`: custom school logo via `Image.file` and default school logo via `Image.asset('assets/images/school_logo_noon.png')`.
+- The inventory identifies image-provider families and call sites; it does not yet establish which provider timing or route snapshot is causal.
+
+### CI reproducibility finding
+
+- Run #1967 did use Flutter 3.50.3, as proven by its job log and matching framework-revision cache key.
+- The checked-in `.github/workflows/flutter-ci.yml` currently requests `channel: stable` without an explicit `flutter-version: 3.50.3`. Thus, the historical run is identified exactly, but future runs are not version-pinned by the workflow and could resolve a later stable SDK.
+- The investigation branch is absent from the workflow's explicit push-branch allowlist. `workflow_dispatch` is declared, but manual dispatch to this branch must be verified before the final candidate build.
+- No CI configuration was changed in this phase.
+
+### Phase 0 conclusion
+
+The frozen baseline, exact Flutter framework revision, engine revision, Dart SDK version/source revision, route configuration, and principal image-provider call sites have been inventoried. Phase 0 is complete. The original symptom's exact tap-by-tap reproduction sequence and route-specific trigger remain unproven and are Phase 1 work. No application code, CI configuration, or frozen production branch was modified during this phase.
