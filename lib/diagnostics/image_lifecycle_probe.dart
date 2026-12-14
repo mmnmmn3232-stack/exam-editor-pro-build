@@ -86,7 +86,11 @@ class ImageLifecycleDiagnostics {
           });
         }
       }
-      return child;
+      if (!enabled) return child;
+      return ImagePaintProbe(
+        label: '$label:image-child',
+        child: child,
+      );
     };
   }
 
@@ -261,6 +265,18 @@ class _RenderImagePaintProbe extends RenderProxyBox {
         'ancestors={$ancestors}',
       );
     }
+  }
+
+  int _markNeedsPaintCount = 0;
+
+  @override
+  void markNeedsPaint() {
+    super.markNeedsPaint();
+    _markNeedsPaintCount++;
+    ImageLifecycleDiagnostics.renderProbeEvent(
+      label,
+      'render-mark-needs-paint count=$_markNeedsPaintCount attached=$attached',
+    );
   }
 
   @override
