@@ -33,6 +33,7 @@ Widget _buildHomeScaffold({
 }) {
   if (_homeDiagLegacyScaffold) {
     _homeDiagLog('scaffold=flutter.material');
+    // ignore: deprecated_member_use
     return MaterialUiCompatibilityBridge(
       child: legacy.Scaffold(
         backgroundColor: backgroundColor,
@@ -417,6 +418,14 @@ class NoonHomePage extends StatelessWidget {
                           fit: BoxFit.fill,
                           alignment: Alignment.topCenter,
                           filterQuality: FilterQuality.high,
+                          frameBuilder: _homeDiagTrace
+                              ? (context, child, frame, wasSynchronouslyLoaded) {
+                                  if (frame != null || wasSynchronouslyLoaded) {
+                                    _homeDiagLog('image-frame asset=$artworkAsset frame=$frame sync=$wasSynchronouslyLoaded');
+                                  }
+                                  return child;
+                                }
+                              : null,
                         ),
                         // Blend the final image edge into the page surface so
                         // no hard horizontal boundary remains in either theme.
