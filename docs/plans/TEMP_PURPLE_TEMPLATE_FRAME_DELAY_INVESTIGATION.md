@@ -1533,3 +1533,35 @@ No image fit, size, opacity, position, provider, or fallback behavior is intenti
 - Tests and APK build were correctly skipped because analysis failed.
 - Corrected only the diagnostic string argument from `'$label'` to `label`; no runtime behavior or image path changed.
 - A new push triggers a clean CI run. No APK from Run #33 is valid for device testing.
+
+
+## 24. Navigator and editor-route coverage — implementation (14 December 2026)
+
+### Reason for this iteration
+
+The previous device log recorded home-artwork events and pointer activity but no `editor-paper-canvas`, `editor-template-subtree`, or `exam-template-build` events. Source inspection confirms that both normal and zoom editor layouts call `_buildPaperCanvas`, while `ExamPaperTemplate` is conditionally inserted only for non-imported-PDF pages. The prior trace therefore did not distinguish failure to enter the editor route from a failure to build the canvas or an imported-PDF path.
+
+### Diagnostic-only changes
+
+1. Added a passive `NavigatorObserver` that records route push, pop, replace, and remove transitions, including route runtime type and route settings name when present.
+2. Registered the observer with `MaterialApp` only when `IMAGE_LIFECYCLE_TRACE=true`; ordinary builds receive an empty observer list.
+3. Added explicit `exam-editor-route` events when `ExamEditorPage` initializes, receives its first dependency/route association, and disposes. Initialization records only whether PDF import was requested, the initial imported-PDF flag, and page count.
+4. Kept the existing `editor-paper-canvas` event and image-level probes unchanged. Together, the event sequence distinguishes route entry, editor lifecycle, canvas build, template-subtree insertion, template build, and actual image frame delivery.
+
+### Interpretation of the next capture
+
+- No `exam-editor-route init` after a Navigator push: the pushed route did not instantiate `ExamEditorPage`, or the capture ended before route construction; inspect the route transition and interaction sequence.
+- `exam-editor-route init` without `editor-paper-canvas`: editor instantiated but the observed editor build did not reach either paper-canvas presentation branch; inspect route lifecycle and build state.
+- `editor-paper-canvas importedPdf=true`: expected absence of `ExamPaperTemplate`; this is an imported-PDF editor path, not a template-image failure.
+- `editor-paper-canvas importedPdf=false` without `exam-template-build`: investigate the conditional subtree/build path between canvas and template.
+- `exam-template-build` with no fixed-artwork image mount/frame: inspect the direct Image widget/provider lifecycle.
+
+### Constraints and validation
+
+- Diagnostic branch only: `diagnostic/image-lifecycle-trace`.
+- No production navigation, route construction, image provider, decode, layout, animation, or rendering behavior is intentionally changed.
+- No dependency or lockfile changes.
+- The route observer is absent from normal builds when the trace define is false.
+- Run Analyze, tests, and diagnostic APK build before requesting another device capture.
+
+**Status:** Navigator/editor-route instrumentation committed for CI validation. Root cause remains unconfirmed.
