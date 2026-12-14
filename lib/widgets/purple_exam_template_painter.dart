@@ -2,11 +2,11 @@ import 'package:flutter/rendering.dart';
 
 import 'exam_grade_grid.dart';
 
-/// First structural reconstruction of the fixed purple A4 paper artwork.
+/// Structural reconstruction of the fixed purple A4 paper artwork.
 ///
 /// Coordinates are kept in the existing 595 x 842 logical page space.
-/// Decorative hatching is intentionally deferred; this painter owns only
-/// fixed geometry and never changes document content coordinates.
+/// Header decoration is painted as one continuous pattern beneath the three
+/// header dividers; all existing frame and content geometry stays unchanged.
 class PurpleExamTemplatePainter extends CustomPainter {
   const PurpleExamTemplatePainter();
 
@@ -28,6 +28,11 @@ class PurpleExamTemplatePainter extends CustomPainter {
     ..strokeJoin = StrokeJoin.round
     ..strokeCap = StrokeCap.round;
 
+  static final Paint _decorationPaint = Paint()
+    ..color = const Color(0xFFC7C7C7)
+    ..style = PaintingStyle.fill
+    ..isAntiAlias = true;
+
   @override
   void paint(Canvas canvas, Size size) {
     if (size.width <= 0 || size.height <= 0) return;
@@ -36,6 +41,7 @@ class PurpleExamTemplatePainter extends CustomPainter {
     canvas.scale(size.width / _pageWidth, size.height / _pageHeight);
 
     _paintOuterFrame(canvas);
+    _paintHeaderDecoration(canvas);
     _paintHeader(canvas);
     _paintStudentBand(canvas);
     _paintGradeGrid(canvas);
@@ -54,6 +60,73 @@ class PurpleExamTemplatePainter extends CustomPainter {
       const Radius.circular(8.5),
     );
     canvas.drawRRect(outer, _outerFrameOutline);
+  }
+
+  /// Paints one globally aligned hatch across all three header panels.
+  ///
+  /// The single clip and single pattern origin are intentional: the hatch
+  /// continues through panel boundaries as if the panels were adjacent tiles.
+  /// _paintHeader is called afterwards, so its purple dividers remain fully
+  /// visible above the decoration.
+  void _paintHeaderDecoration(Canvas canvas) {
+    const headerLeft = 43.95;
+    const headerTop = 35.06;
+    const headerRight = 551.05;
+    const headerBottom = 138.54;
+    const cornerRadius = 14.0;
+
+    final headerClip = RRect.fromLTRBR(
+      headerLeft,
+      headerTop,
+      headerRight,
+      headerBottom,
+      const Radius.circular(cornerRadius),
+    );
+
+    // These dimensions are the approved visual starting values converted
+    // from the reference raster into the existing A4 logical coordinate
+    // space. They remain centralized here for later visual calibration.
+    const pieceLength = 8.2;
+    const pieceWidth = 1.9;
+    const horizontalPitch = 8.5;
+    const verticalPitch = 9.9;
+    const angle = 0.872664626; // 50 degrees in radians.
+
+    canvas.save();
+    canvas.clipRRect(headerClip);
+
+    var row = 0;
+    for (var y = headerTop - verticalPitch;
+        y <= headerBottom + verticalPitch;
+        y += verticalPitch) {
+      final rowOffset = row.isOdd ? horizontalPitch / 2 : 0.0;
+      var column = 0;
+      for (var x = headerLeft - horizontalPitch;
+          x <= headerRight + horizontalPitch;
+          x += horizontalPitch) {
+        final center = Offset(x + rowOffset, y);
+        final directionIsPositive = (row + column).isOdd;
+        canvas.save();
+        canvas.translate(center.dx, center.dy);
+        canvas.rotate(directionIsPositive ? angle : -angle);
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(
+            Rect.fromCenter(
+              center: Offset.zero,
+              width: pieceLength,
+              height: pieceWidth,
+            ),
+            const Radius.circular(pieceWidth / 2),
+          ),
+          _decorationPaint,
+        );
+        canvas.restore();
+        column++;
+      }
+      row++;
+    }
+
+    canvas.restore();
   }
 
   void _paintHeader(Canvas canvas) {
