@@ -653,3 +653,24 @@ This does **not** yet identify the root cause. The evidence does not distinguish
 - The user reports diagnostic APK from CI #1863 is already installed on the phone. CI #1863 succeeded on diagnostic branch commit `49c33ce9ccda472fd34ad164172b047283600bd2`; the artifact was `purple-template-diagnostic-apk`. The earlier statement above that build/install were pending is superseded by this update.
 - Device trace collection for P1–P8 remains outstanding unless the user supplies logs/results.
 - Round 3 remains open. The investigation's target is broadened to a common image-display root cause; no root cause or production repair has been accepted.
+
+
+### 9.1 Commit-level verification of the supplied diagnostic change (14 December 2026)
+
+The user supplied:
+- Parent/reference commit: `a989416598cef430f9240ae85f850f6f87bb2e42`
+- Image-removal diagnostic commit: `3004531d7151f8cfecc3a2e3c91df87165674719`
+
+GitHub comparison confirms that the diagnostic commit is exactly one commit ahead of the supplied parent and changes **one file only**:
+- `lib/features/home/noon_home_page.dart` — 9 additions, 76 deletions.
+
+The verified diff removes the two home artwork `Image.asset` renderings (light/dark selection) and replaces their display area with a `ColoredBox`. It also removes the home artwork pixel-sampling/decode helper that loaded the artwork through `rootBundle.load` and `ui.instantiateImageCodec`.
+
+**Important correction to the experiment record:** At the supplied diagnostic commit, `lib/widgets/exam_paper_template.dart` has the exact same blob SHA as its parent. It still renders `assets/images/official_exam_template_v2.png` using `Image.asset`; the default school logo also remains an image asset, and the watermark uses the selected logo image. Therefore commit `3004531` itself does **not** remove or replace the exam-template image, logo, or watermark. The programmatic-template/logo/watermark observation remains the user's reported separate experiment, but its source commit/build has not yet been identified.
+
+This distinction matters for causal interpretation:
+- The supplied commit is a clean, narrow removal of the home-page artwork path, but it does not by itself prove that all three images were removed in that build.
+- The user's reported disappearance of the home-page delay after this commit is consistent with the home artwork being implicated, but this commit alone does not isolate the editor template image.
+- Do not treat the parent-to-head comparison as a controlled test of the editor image, logo, or watermark.
+
+**Next evidence needed:** identify the exact commit/build (or local diff) that replaced the exam template with programmatic drawing and produced the delayed logo/watermark observation. Until then, keep the home-image experiment and the editor-template experiment as two separately sourced observations.
