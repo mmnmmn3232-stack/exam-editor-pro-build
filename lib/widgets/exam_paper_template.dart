@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart' as flutter;
 import '../models/exam_document.dart';
 import '../features/editor/question_side_panels.dart';
 import 'exam_grade_grid.dart';
+import '../diagnostics/image_lifecycle_probe.dart';
 
 /// Build verification: duplicated trailing source removed.
 /// A4 exam sheet using the supplied artwork as a fixed background.
@@ -42,10 +43,22 @@ class ExamPaperTemplate extends StatelessWidget {
       fit: StackFit.expand,
       children: [
         Positioned.fill(
-          child: flutter.Image.asset(
-            'assets/images/official_exam_template_v2.png',
-            fit: BoxFit.fill,
-            errorBuilder: (_, __, ___) => const SizedBox.expand(),
+          child: ImageLifecycleProbe(
+            label: 'exam-template:official_exam_template_v2.png:page=$pageNumber',
+            child: flutter.Image.asset(
+              'assets/images/official_exam_template_v2.png',
+              fit: BoxFit.fill,
+              frameBuilder: ImageLifecycleDiagnostics.frameBuilder(
+                'exam-template:official_exam_template_v2.png:page=$pageNumber',
+              ),
+              errorBuilder: (context, error, stackTrace) {
+                ImageLifecycleDiagnostics.imageError(
+                  'exam-template:official_exam_template_v2.png:page=$pageNumber',
+                  error,
+                );
+                return const SizedBox.expand();
+              },
+            ),
           ),
         ),
         if (settings.showWatermark)
