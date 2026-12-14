@@ -17,6 +17,7 @@ import 'package:flutter_math_fork/flutter_math.dart';
 import 'package:printing/printing.dart';
 import 'package:path/path.dart' as p;
 import 'package:uuid/uuid.dart';
+import '../../diagnostics/route_snapshotting_diagnostics.dart';
 import '../../data/app_storage.dart';
 import '../../data/exam_database.dart';
 import '../../models/exam_document.dart';
@@ -727,6 +728,10 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
   Widget _elementContent(ExamElement element, double scale) {
     if (element.type == 'pdf_background') {
       return Image.file(File(element.content), fit: BoxFit.fill,
+        frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
+          RouteSnapshottingDiagnostics.imageFrame('editor-pdf-background', frame, wasSynchronouslyLoaded);
+          return child;
+        },
         errorBuilder: (_, __, ___) => const Center(child: Icon(Icons.picture_as_pdf, color: Colors.red)));
     }
     if (element.type == 'geometry') {
@@ -1619,7 +1624,11 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
                   child: _sheetSettings.logoPath != null && File(_sheetSettings.logoPath!).existsSync()
                     ? Image.file(File(_sheetSettings.logoPath!),
                         width: 205 * scale * _sheetSettings.watermarkScale.clamp(0.4, 1.2),
-                        height: 205 * scale * _sheetSettings.watermarkScale.clamp(0.4, 1.2), fit: BoxFit.contain)
+                        height: 205 * scale * _sheetSettings.watermarkScale.clamp(0.4, 1.2), fit: BoxFit.contain,
+                        frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
+                          RouteSnapshottingDiagnostics.imageFrame('editor-watermark-file', frame, wasSynchronouslyLoaded);
+                          return child;
+                        })
                     : const SizedBox.shrink())))),
             if (!_page.isImportedPdf)
               Positioned.fill(child: ExamPaperTemplate(
@@ -1654,6 +1663,10 @@ class _ExamEditorPageState extends State<ExamEditorPage> {
                     decoration: const BoxDecoration(),
                     child: element.type == 'image'
                       ? Image.file(File(element.content), fit: BoxFit.contain,
+                          frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
+                            RouteSnapshottingDiagnostics.imageFrame('editor-element-image', frame, wasSynchronouslyLoaded);
+                            return child;
+                          },
                           errorBuilder: (_, __, ___) => const Icon(Icons.broken_image_outlined, color: Colors.red))
                       : _elementContent(element, scale),
                   ),
