@@ -1,0 +1,232 @@
+# Route Snapshotting Root-Cause Investigation Plan
+
+- Status: **Planned; investigation not yet started**
+- Scope: Exam Editor Pro / Noon
+- Working branch: `investigation/route-snapshotting-flutter-3.50.3`
+- Frozen production baseline: `feature/purple-template-programmatic`
+- Baseline commit: `217a9cb4169d6d64522e8ecfdbcd16417408a039`
+- Baseline workflow: [Run #1967](https://github.com/mmnmmn3232-stack/exam-editor-pro-build/actions/runs/49396762311)
+- Framework target stated for this investigation: Flutter **3.50.3** (must be verified and pinned before experiments)
+
+## 1. Purpose and decision to be made
+
+Find and prove a root-cause solution for the observed stale/delayed static-image presentation associated with route transitions and Flutter Route Snapshotting, while retaining Snapshotting's transition-performance benefits where technically possible.
+
+The investigation must not assume that Snapshotting itself is defective. It must distinguish among image decode/readiness timing, frame scheduling, route transition lifecycle, snapshot capture/refresh behavior, image-provider/cache behavior, and framework implementation constraints.
+
+The final decision must be evidence-based:
+
+1. **Accept a root-cause solution** only if image correctness, transition smoothness, memory behavior, route lifecycle behavior, and release build integrity all pass the gates in this plan.
+2. **Reject or defer a candidate** if it fixes image appearance by creating unacceptable performance, memory, stability, compatibility, or maintenance costs.
+3. If no safe root solution is proven, preserve the existing selective `allowSnapshotting: false` production workaround as the approved fallback. Do not broaden the workaround to the whole application.
+
+## 2. Immutable baseline and branch governance
+
+### Production baseline
+
+The following is the known-good fallback and must remain unchanged during this investigation:
+
+- Branch: `feature/purple-template-programmatic`
+- Commit: `217a9cb4169d6d64522e8ecfdbcd16417408a039`
+- Run: #1967 / ID `49396762311`
+
+The user has tested this build and confirmed that the primary delayed-image problem disappeared after selective Snapshotting disablement.
+
+### Investigation branch
+
+All research notes, probes, candidate code, tests, and experiments belong on:
+
+`investigation/route-snapshotting-flutter-3.50.3`
+
+This branch was created directly from the frozen baseline commit. Verify that ancestry before the first code change.
+
+### Non-negotiable controls
+
+- Never commit, push, rebase, reset, or otherwise modify the frozen production branch as part of this investigation.
+- Do not merge, cherry-pick, or synchronize unrelated branches.
+- Do not change the fallback implementation while testing candidates.
+- Keep experiments isolated and reversible; record each candidate commit and its exact diff.
+- No production adoption without explicit user approval after evidence review.
+- Do not treat a successful APK build as proof that the runtime issue is fixed.
+
+## 3. Investigation phases and exit gates
+
+### Phase 0 — Establish exact, reproducible baseline
+
+**Tasks**
+1. Verify the investigation branch HEAD equals the frozen baseline SHA.
+2. Identify the exact Flutter SDK used by the successful baseline build, including Flutter framework revision, Dart version, and engine revision. Do not infer this solely from a moving `stable` channel label.
+3. Verify the project’s actual SDK constraints and CI workflow behavior.
+4. Record Android device/build details and the exact routes where the issue was observed.
+5. Preserve the current production workaround and record the affected route list from source.
+
+**Evidence**
+- Branch ancestry and clean working-tree evidence.
+- Flutter/Dart/engine version output.
+- Baseline CI run and build configuration.
+- Reproduction steps, route inventory, device details, and screen recordings/logs where available.
+
+**Exit gate:** The SDK and reproduction environment are pinned well enough that two candidate runs can be compared fairly. If the baseline symptom cannot be reproduced under a controlled test, investigate the discrepancy before proposing a fix.
+
+### Phase 1 — Reproduce and instrument the behavior
+
+**Tasks**
+1. Build a minimal reproduction inside the investigation branch, or isolate the smallest existing route/image flow that still reproduces the behavior.
+2. Cover both static asset images and any other image-provider types actually used by the app.
+3. Instrument image lifecycle events where feasible: provider resolution, decode completion, first paint, route push/pop, transition start/end, app lifecycle resume, and frame timing.
+4. Separate cold launch, first visit, warm revisit, route return, and resume-from-background cases.
+5. Compare the current selective-disable fallback against a controlled Snapshotting-enabled candidate without changing the frozen production branch.
+
+**Required scenarios**
+- Cold launch into the home route.
+- First presentation of each home artwork variant.
+- Push to and pop from exam/test lists.
+- Enter editor creation, PDF import, and existing-document routes.
+- Return to a route after it has been covered by another route.
+- Background/resume and repeated navigation.
+- Light and dark themes.
+- Repeated runs after image cache warm-up and after a clean app restart.
+
+**Exit gate:** A repeatable test matrix identifies when the symptom occurs and provides observable evidence that distinguishes image readiness from snapshot capture/refresh timing.
+
+### Phase 2 — Inspect Flutter 3.50.3 implementation
+
+**Tasks**
+1. Check out the exact Flutter 3.50.3 source revision identified in Phase 0; record its framework and engine SHAs.
+2. Trace the route transition and Snapshotting implementation from the public route API down to the actual snapshot capture, caching, invalidation, and rendering path.
+3. Trace how live image widgets, image streams, decoded frames, repaint boundaries/layers, and route lifecycle events interact with that path.
+4. Inspect the relevant framework tests and existing regression coverage.
+5. Identify public extension points and constraints before considering a framework patch.
+6. Confirm every technical claim against the checked-out source and tests; distinguish documented API behavior from observations in implementation.
+
+**Deliverable:** A source-backed root-cause report with file paths, symbols, call flow, lifecycle sequence, and a clear statement of what is and is not controllable from application code.
+
+**Exit gate:** A falsifiable root-cause hypothesis is supported by source inspection and instrumentation. No speculative framework modification proceeds without this gate.
+
+### Phase 3 — Evaluate solution candidates
+
+Evaluate candidates in this order, without presuming any candidate is viable:
+
+1. **Image readiness / lifecycle coordination:** ensure the correct decoded image state is ready before the relevant transition or snapshot event, without introducing visible stalls or unnecessary eager decoding.
+2. **Snapshot invalidation / refresh correctness:** determine whether the snapshot can be refreshed or invalidated at the correct lifecycle point through supported APIs.
+3. **Layering or composition boundary:** investigate whether a narrowly scoped live-image layer can coexist with the route snapshot without breaking clipping, transforms, semantics, hit testing, or transitions.
+4. **Framework-level correction:** only if source evidence proves the defect is inside Flutter and no safe public application-level mechanism can address it. Keep any patch minimal, isolated, documented, and maintainable; assess the cost of carrying a custom Flutter SDK.
+5. **Selective live-content fallback:** retain selective Snapshotting disablement on only the affected routes if other candidates fail acceptance.
+
+For each candidate document:
+- Hypothesis and causal mechanism.
+- Exact files/APIs/framework code involved.
+- Expected behavior and failure modes.
+- Memory and frame scheduling implications.
+- Compatibility and maintenance cost.
+- Reversibility and rollback commit.
+- Test results, including negative results.
+
+**Exit gate:** One candidate has a plausible, source-supported mechanism and a testable implementation plan. User approval is required before a consequential framework or application implementation if its scope exceeds the agreed investigation.
+
+### Phase 4 — Implement a controlled candidate
+
+**Tasks**
+1. Implement only the selected candidate on the investigation branch.
+2. Keep the diff limited to the proven cause; avoid unrelated refactoring or feature work.
+3. Add regression tests for the reproduction and route/image lifecycle scenarios.
+4. Add comments only where they explain non-obvious lifecycle or framework constraints.
+5. Record the candidate commit and compare its diff against the baseline.
+
+**Exit gate:** Automated tests demonstrate the candidate behavior, and code review finds no unrelated changes or hidden broad Snapshotting disablement.
+
+### Phase 5 — Functional, performance, and memory validation
+
+Run the same test matrix against:
+- A: the frozen production fallback (selective Snapshotting disablement).
+- B: the candidate root-cause solution with Snapshotting retained where intended.
+- C: the unmodified Snapshotting behavior, only where a controlled test can safely enable it.
+
+**Functional acceptance**
+- No missing, stale, frozen, late, or incorrectly themed image in the required scenarios.
+- Correct behavior on push, pop, repeated navigation, cold launch, and resume.
+- No broken route state, gestures, semantics, clipping, or rendering order.
+- No regressions in editor entry, PDF import, or existing-document navigation.
+
+**Performance and memory acceptance**
+- Measure transition frame times and jank using the same device, build mode, route sequence, and repeat count.
+- Record frame build/raster timings and missed-frame/jank indicators using Flutter performance tooling.
+- Record memory (including peak and post-navigation steady-state memory) using the same profiling method.
+- Check for image decode spikes, duplicate retained images, unbounded cache growth, and memory not released after route disposal.
+- Compare results against candidate A. A candidate must not create a material regression; numerical tolerances must be agreed and recorded from measured baseline data before final acceptance, rather than invented after seeing results.
+
+**Device coverage**
+- Use the available Samsung Galaxy S21 FE Snapdragon 888 / 6 GB device as one validation device.
+- Add at least one genuinely lower-tier Android device if available; otherwise record this coverage gap explicitly.
+- Test release/profile behavior, not debug-only observations.
+
+**Exit gate:** All functional scenarios pass and performance/memory results meet predeclared thresholds on the available device matrix. Any untested device class remains an explicit limitation.
+
+### Phase 6 — Final regression and release readiness
+
+**Tasks**
+1. Run formatting, static analysis, unit/widget/integration tests available for the project.
+2. Run the complete Flutter CI workflow from the investigation branch.
+3. Verify the workflow actually ran dependency resolution, `flutter analyze`, `flutter test`, and `flutter build apk --release`.
+4. Confirm the produced APK exists, is non-empty, and is the artifact from the candidate commit.
+5. Install the release APK on the validation device and repeat the acceptance scenarios.
+6. Inspect workflow logs and artifact metadata; record the run ID, commit SHA, artifact name, and checksum if available.
+7. Produce a final evidence report and recommendation: accept, reject, or retain fallback.
+
+**Important CI note:** At plan creation, `.github/workflows/flutter-ci.yml` uses an explicit push-branch allowlist that does not include this investigation branch. A push to this branch therefore must not be assumed to trigger CI. Before the final build, either:
+- run the existing workflow manually with `workflow_dispatch` targeting this branch, if supported and available; or
+- make a narrowly scoped, separately reviewed CI configuration change to include this branch.
+
+Do not alter CI merely to create a build before the candidate is ready. APK artifact upload behavior must be checked against the actual workflow and repository policy at execution time.
+
+**Final exit gate:** A release APK is built from the reviewed candidate commit, automated checks pass, runtime validation passes, and the user explicitly approves the evidence-based result.
+
+## 4. Required comparison record
+
+For every candidate, maintain a table with:
+
+| Field | Required record |
+|---|---|
+| Candidate ID | Stable identifier |
+| Commit | Exact SHA |
+| Flutter SDK | Version, framework SHA, engine SHA |
+| Device | Model, chipset, RAM, Android version |
+| Build mode | Profile or release |
+| Scenarios | Exact test matrix subset |
+| Image correctness | Pass/fail with evidence |
+| Frame performance | Measurements and method |
+| Memory | Baseline, peak, steady state |
+| Regression tests | Commands and results |
+| CI | Workflow run URL and conclusion |
+| APK | Artifact identity and checksum if available |
+| Decision | Accept / reject / investigate |
+
+## 5. Rollback and stop conditions
+
+Stop a candidate and return to the last known-good investigation-branch commit if it:
+- causes missing, stale, frozen, or delayed images;
+- creates material frame-time or memory regression;
+- breaks route transitions, editor entry, PDF import, or navigation state;
+- depends on fragile private APIs or an unmaintainable custom engine without explicit approval;
+- cannot be reproduced or validated reliably.
+
+The production fallback remains the frozen branch and commit recorded above. Returning to it does not require a merge or modification of that branch.
+
+## 6. What this plan does not authorize
+
+This document authorizes a disciplined investigation on the dedicated branch. It does **not** authorize:
+- modifying the frozen production branch;
+- merging branches or changing the default branch;
+- broad application-wide Snapshotting disablement;
+- adopting a custom Flutter SDK or engine patch without review;
+- unrelated product fixes or refactors;
+- declaring success from CI alone without runtime and performance evidence.
+
+## 7. Initial status
+
+At the time this plan is created:
+- The investigation branch exists and points to the frozen production baseline commit.
+- The production fallback has been tested by the user and the primary image-delay problem was reported resolved.
+- No root-cause solution has yet been established.
+- No new implementation candidate has been accepted.
+- The next action is Phase 0: verify the exact SDK revision and establish the reproducible baseline.
