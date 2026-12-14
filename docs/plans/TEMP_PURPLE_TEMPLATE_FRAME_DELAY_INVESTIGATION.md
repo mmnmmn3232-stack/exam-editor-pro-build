@@ -604,3 +604,52 @@ For each pass, preserve the complete `PURPLE_TRACE` event order and note the vis
 - The selected branch is essential: running the workflow from `main` would build without the diagnostic define. The diagnostic branch run should upload the APK artifact named `purple-template-diagnostic-apk`.
 - Current diagnostic branch head after workflow preparation: `49c33ce9ccda472fd34ad164172b047283600bd2`.
 - Until that dispatch completes successfully and the artifact is available, there is no verified diagnostic APK and no device test can begin.
+
+
+## 9. Expanded investigation — cross-screen image-delay evidence (14 December 2026)
+
+### User-performed isolation experiment
+
+The user temporarily removed the two home-page images and the original exam-template image, then built a programmatically drawn exam template.
+
+Reported result:
+- The previously observed delay disappeared from the three removed-image locations.
+- In the programmatically drawn template, the logo and watermark remain image assets; both show the same delayed-appearance behavior.
+- The user confirms that the logo and watermark delay is identical in presentation to the earlier cases: foreground/programmatically drawn content appears first, and the image appears afterward.
+
+This is a user-reported experiment. The exact experimental commit, asset/widget diff, build identifier, and device conditions have not yet been captured in this investigation document. Do not claim repository-level verification until those are inspected.
+
+### Revised scope
+
+The investigation is no longer limited to the purple template bitmap or the editor-opening path. It now targets the common image-display behavior across:
+- The two static home-page images (light and dark variants).
+- The original static exam-template image.
+- The logo image in the programmatically drawn template.
+- The watermark image in the programmatically drawn template.
+- Future question-field images and other document images, as a forward-compatibility requirement.
+
+### Evidence-based interpretation
+
+The same visible symptom across separate screens and image assets, including images layered over a programmatically drawn template, strongly supports investigating a shared image-display path rather than a template-specific border, home-page layout, or editor-only state gate.
+
+The removal experiment also supports the conclusion that the delayed visual elements are image-dependent: removing the affected images removed the corresponding delay, while remaining image assets (logo and watermark) continued to exhibit it.
+
+This does **not** yet identify the root cause. The evidence does not distinguish among image-provider resolution, decoding, cache behavior, frame scheduling, Flutter rendering/compositing, Android lifecycle/resource restoration, or a shared application-level loading/visibility mechanism. Material UI migration remains a historical lead to test, not an established cause.
+
+### Required investigation changes
+
+1. Expand diagnostic coverage beyond `ExamPaperTemplate` to representative home-page images, logo, and watermark. Preserve passive measurement; do not add a second image-stream listener if it could perturb resolution/cache timing.
+2. Record image identity, widget/provider creation, first-frame timing, synchronous-load status where available, route/lifecycle events, and visual reproduction path on one monotonic timeline.
+3. Inspect the user's temporary programmatic-template experiment and exact diff/build before treating the experiment as a controlled comparison.
+4. Compare image-related code and dependency behavior before/after the first Material UI migration batch. Establish exact changed files and commits; temporal association alone is insufficient.
+5. Test the same representative assets across cold entry, warm route return, app resume, and repeated switching. Include the new logo/watermark cases.
+6. Keep the future question-image feature in scope for architectural acceptance: the eventual fix must address the shared image path, not hide symptoms by replacing current images with custom drawing.
+
+### Current decision and status
+
+- Do not replace all static images with programmatic drawing as a workaround.
+- Do not implement a speculative image cache, precache, delay, forced rebuild, or GPU workaround before root-cause proof.
+- Preserve the diagnostic branch and PR #32 as isolated diagnostics; do not merge them as a production fix.
+- The user reports diagnostic APK from CI #1863 is already installed on the phone. CI #1863 succeeded on diagnostic branch commit `49c33ce9ccda472fd34ad164172b047283600bd2`; the artifact was `purple-template-diagnostic-apk`. The earlier statement above that build/install were pending is superseded by this update.
+- Device trace collection for P1–P8 remains outstanding unless the user supplies logs/results.
+- Round 3 remains open. The investigation's target is broadened to a common image-display root cause; no root cause or production repair has been accepted.
