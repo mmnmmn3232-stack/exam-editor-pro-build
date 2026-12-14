@@ -1,5 +1,8 @@
 import 'dart:ui' as ui;
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter/services.dart';
+// ignore: deprecated_member_use
+import 'package:flutter/material.dart' as legacy;
 import 'package:material_ui/material_ui.dart';
 
 import '../settings/settings_page.dart';
@@ -12,12 +15,49 @@ const _footerSurface = Color(0xFFFBF2E7);
 const _noonGold = Color(0xFFA47C3E);
 const _noonInk = Color(0xFF263B56);
 
+const _homeDiagTrace = bool.fromEnvironment('HOME_DIAG_TRACE');
+const _homeDiagLegacyScaffold = bool.fromEnvironment('HOME_DIAG_LEGACY_SCAFFOLD');
+const _homeDiagDisableEdgeSample = bool.fromEnvironment('HOME_DIAG_DISABLE_EDGE_SAMPLE');
+final Stopwatch _homeDiagClock = Stopwatch()..start();
+
+void _homeDiagLog(String event) {
+  if (_homeDiagTrace) {
+    debugPrint('[HOME_ARTWORK_DIAG +${_homeDiagClock.elapsedMilliseconds}ms] $event');
+  }
+}
+
+Widget _buildHomeScaffold({
+  required Color backgroundColor,
+  required Widget bottomNavigationBar,
+  required Widget body,
+}) {
+  if (_homeDiagLegacyScaffold) {
+    _homeDiagLog('scaffold=flutter.material');
+    return MaterialUiCompatibilityBridge(
+      child: legacy.Scaffold(
+        backgroundColor: backgroundColor,
+        bottomNavigationBar: bottomNavigationBar,
+        body: body,
+      ),
+    );
+  }
+  _homeDiagLog('scaffold=material_ui');
+  return Scaffold(
+    backgroundColor: backgroundColor,
+    bottomNavigationBar: bottomNavigationBar,
+    body: body,
+  );
+}
+
 // Read the actual bottom-center pixel from each artwork so the page surface
 // continues the image's own edge color instead of relying on guessed hexes.
 final Map<String, Future<Color>> _artworkBottomColorCache = {};
 
 Future<Color> _readArtworkBottomColor(String assetPath) {
+  _homeDiagLog('edge-sample-request asset=$assetPath');
   return _artworkBottomColorCache.putIfAbsent(assetPath, () async {
+    final sampleClock = Stopwatch()..start();
+    _homeDiagLog('edge-sample-start asset=$assetPath');
     final data = await rootBundle.load(assetPath);
     final codec = await ui.instantiateImageCodec(data.buffer.asUint8List());
     final frame = await codec.getNextFrame();
@@ -55,6 +95,7 @@ Future<Color> _readArtworkBottomColor(String assetPath) {
     );
     image.dispose();
     codec.dispose();
+    _homeDiagLog('edge-sample-complete asset=$assetPath elapsedMs=${sampleClock.elapsedMilliseconds}');
     return color;
   });
 }
@@ -99,9 +140,16 @@ class NoonHomePage extends StatelessWidget {
         ? 'assets/images/noon_home_dark.png'
         : 'assets/images/noon_home_light.png';
 
+    final edgeSampleEnabled = !_homeDiagDisableEdgeSample;
+    _homeDiagLog('home-build asset=$artworkAsset edgeSample=$edgeSampleEnabled legacyScaffold=$_homeDiagLegacyScaffold');
     return FutureBuilder<Color>(
-      future: _readArtworkBottomColor(artworkAsset),
+      future: edgeSampleEnabled
+          ? _readArtworkBottomColor(artworkAsset)
+          : Future<Color>.value(pageBackground),
       builder: (context, artworkColorSnapshot) {
+        if (artworkColorSnapshot.connectionState == ConnectionState.done) {
+          _homeDiagLog('edge-future-done asset=$artworkAsset hasError=${artworkColorSnapshot.hasError}');
+        }
         final resolvedPageBackground = artworkColorSnapshot.data ?? pageBackground;
         return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle(
@@ -111,7 +159,7 @@ class NoonHomePage extends StatelessWidget {
         systemNavigationBarColor: footerSurface,
         systemNavigationBarIconBrightness: isDark ? Brightness.light : Brightness.dark,
       ),
-      child: Scaffold(
+      child: _buildHomeScaffold(
         backgroundColor: resolvedPageBackground,
         bottomNavigationBar: SafeArea(
           top: false,
@@ -236,6 +284,14 @@ class NoonHomePage extends StatelessWidget {
                           fit: BoxFit.fill,
                           alignment: Alignment.topCenter,
                           filterQuality: FilterQuality.high,
+                          frameBuilder: _homeDiagTrace
+                              ? (context, child, frame, wasSynchronouslyLoaded) {
+                                  if (frame != null || wasSynchronouslyLoaded) {
+                                    _homeDiagLog('image-frame asset=$artworkAsset frame=$frame sync=$wasSynchronouslyLoaded');
+                                  }
+                                  return child;
+                                }
+                              : null,
                         ),
                         // Blend the final image edge into the page surface so
                         // no hard horizontal boundary remains in either theme.
