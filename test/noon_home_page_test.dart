@@ -1,22 +1,25 @@
 import 'dart:ui' show Rect;
 // ignore: deprecated_member_use
-import 'package:flutter/widgets.dart' show Builder, Size, ValueKey;
+import 'package:flutter/widgets.dart' show AssetImage, Builder, Image, Size, ValueKey;
 import 'package:material_ui/material_ui.dart' as modern;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:professional_exam_editor/features/home/noon_home_page.dart';
 
 void main() {
+  const lightArtworkPath = 'assets/images/noon_home_light.png';
+  const darkArtworkPath = 'assets/images/noon_home_dark.png';
   const artworkAspectRatio = 1094 / 1437;
 
-  testWidgets('Noon home renders its hero area without an artwork image',
+  testWidgets('Noon home displays the light artwork image',
       (tester) async {
     tester.view.physicalSize = const Size(412, 915);
     tester.view.devicePixelRatio = 1;
 
     await tester.pumpWidget(const modern.MaterialApp(home: NoonHomePage()));
 
-    final artworkFinder = find.byKey(
-      const ValueKey('noon-home-image-free-hero'),
+    final artworkFinder = find.byWidgetPredicate(
+      (widget) => widget is Image && widget.image is AssetImage &&
+          (widget.image as AssetImage).assetName == lightArtworkPath,
     );
 
     expect(artworkFinder, findsOneWidget);
@@ -57,7 +60,7 @@ void main() {
     tester.view.resetDevicePixelRatio();
   });
 
-  testWidgets('Four cards float centered between the image-free hero and bottom navigation on tall screens',
+  testWidgets('Four cards float centered between artwork and bottom navigation on tall screens',
       (tester) async {
     tester.view.physicalSize = const Size(430, 932);
     tester.view.devicePixelRatio = 1;
@@ -65,9 +68,10 @@ void main() {
     await tester.pumpWidget(const modern.MaterialApp(home: NoonHomePage()));
     await tester.pumpAndSettle();
 
-    final artwork = tester.getRect(
-      find.byKey(const ValueKey('noon-home-image-free-hero')),
-    );
+    final artwork = tester.getRect(find.byWidgetPredicate(
+      (widget) => widget is Image && widget.image is AssetImage &&
+          (widget.image as AssetImage).assetName == lightArtworkPath,
+    ));
     final firstCard = tester.getRect(
       find.byKey(const ValueKey('noon-home-blank-card-1')),
     );
@@ -122,6 +126,20 @@ void main() {
     tester.view.resetPhysicalSize();
     tester.view.resetDevicePixelRatio();
   });
+  testWidgets('home selects the dark artwork when the effective theme is dark', (tester) async {
+    await tester.pumpWidget(modern.MaterialApp(
+      theme: modern.ThemeData.light(),
+      darkTheme: modern.ThemeData.dark(),
+      themeMode: modern.ThemeMode.dark,
+      home: const NoonHomePage(),
+    ));
+    await tester.pumpAndSettle();
+    expect(find.byWidgetPredicate((widget) => widget is Image &&
+      widget.image is AssetImage &&
+      (widget.image as AssetImage).assetName == darkArtworkPath), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('home follows the effective Light, Dark, and System theme',
       (tester) async {
     final observedBrightness = <modern.Brightness>[];
