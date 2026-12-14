@@ -270,3 +270,51 @@ At the time this plan is created:
 ### Phase 0 conclusion
 
 The frozen baseline, exact Flutter framework revision, engine revision, Dart SDK version/source revision, route configuration, and principal image-provider call sites have been inventoried. Phase 0 is complete. The original symptom's exact tap-by-tap reproduction sequence and route-specific trigger remain unproven and are Phase 1 work. No application code, CI configuration, or frozen production branch was modified during this phase.
+
+
+## 9. Phase 1 — diagnostic instrumentation design (2026-12-15)
+
+### Diagnostic implementation added on the investigation branch
+
+An opt-in probe was added under lib/diagnostics/route_snapshotting_diagnostics.dart. It is disabled by default and enabled only with --dart-define=ROUTE_SNAPSHOT_DIAGNOSTICS=true.
+
+When enabled, it records:
+- Navigator push/pop/remove/replace events and route animation status.
+- The route label and its effective allowSnapshotting value.
+- Frame build/raster/total durations while a route transition is active.
+- First rendered image frames for the home light/dark artwork, editor PDF background, document image, watermark, and paper-template logos.
+- Start/completion of the separate home-artwork edge-pixel decode used by the page background FutureBuilder.
+- App lifecycle state changes.
+
+The probe uses Image.frameBuilder and does not resolve image providers or request additional decodes. It is compile-time opt-in; the normal build path leaves the observer unattached and image callbacks inert.
+
+### Route labeling
+
+Named the primary navigation and editor routes so captured logs can be mapped to:
+- /exams, /tests, /upload-pdf
+- /editor/create, /editor/import-pdf, /editor/open-existing
+- /editor/question-edit, /editor/question-management, /editor/sheet-settings
+
+The initial route retains its existing initial-route setting.
+
+### Diagnostic CI isolation
+
+The existing workflow was changed narrowly:
+- Added only investigation/route-snapshotting-flutter-3.50.3 to the push allowlist.
+- Pins Flutter 3.50.3 only when the current ref is this investigation branch.
+- Enables ROUTE_SNAPSHOT_DIAGNOSTICS=true only for builds on this branch.
+- Other branches retain their existing Flutter channel/build command behavior.
+
+This is an investigation-only build path, not a production release change. The workflow's APK artifact upload step is used for the diagnostic APK so it can be installed on the validation device.
+
+### Validation status and limits
+
+- Run #1968 failed at flutter analyze: the initial probe attempted to read animation from base Route, which does not expose that getter. The probe was corrected to observe only TransitionRoute<dynamic>; redundant imports were removed.
+- Run #1969 is the validation run for that correction. Its outcome must be checked before treating the probe as buildable.
+- No APK from the corrected probe has yet been installed or exercised on the Samsung device.
+- No root cause is established. The original user-visible check remains light/dark home artwork, navigation transitions, and back navigation.
+- Snapshotting has not been forcibly re-enabled on production-fallback routes yet. A route-scoped A/B switch must be added only for the affected home/navigation route set; no app-wide override is allowed.
+
+### Phase 1 current exit status
+
+Phase 1 is in progress. Instrumentation source is present, but the diagnostic build must pass, then the baseline and route-scoped Snapshotting-enabled variants must be exercised with the same scenario sequence and device. Do not proceed to Phase 2 root-cause claims until the reproduction matrix yields usable evidence.
