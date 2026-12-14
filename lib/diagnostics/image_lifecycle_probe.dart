@@ -290,26 +290,20 @@ class _RenderImagePaintProbe extends RenderProxyBox {
     final scheduler = SchedulerBinding.instance;
     ImageLifecycleDiagnostics.renderProbeEvent(
       label,
-      'frame-request sequence=$sequence phase=${scheduler.schedulerPhase} '
+      'frame-request-observed sequence=$sequence phase=${scheduler.schedulerPhase} '
       'hasScheduledFrame=${scheduler.hasScheduledFrame} '
       'boundary={${_repaintBoundarySnapshot()}}',
     );
-    scheduler.scheduleFrameCallback((timestamp) {
+    // addPostFrameCallback is observational: unlike scheduleFrameCallback,
+    // it does not request a new frame. It runs only if a frame occurs.
+    scheduler.addPostFrameCallback((_) {
       ImageLifecycleDiagnostics.renderProbeEvent(
         label,
-        'next-frame-transient sequence=$sequence '
-        'timestampUs=${timestamp.inMicroseconds} '
+        'next-frame-post sequence=$sequence '
         'phase=${scheduler.schedulerPhase} '
+        'hasScheduledFrame=${scheduler.hasScheduledFrame} '
         'boundary={${_repaintBoundarySnapshot()}}',
       );
-      scheduler.addPostFrameCallback((_) {
-        ImageLifecycleDiagnostics.renderProbeEvent(
-          label,
-          'next-frame-post sequence=$sequence '
-          'phase=${scheduler.schedulerPhase} '
-          'boundary={${_repaintBoundarySnapshot()}}',
-        );
-      }, scheduleNewFrame: false);
     });
   }
 
