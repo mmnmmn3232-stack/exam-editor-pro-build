@@ -254,11 +254,30 @@ class _RenderImagePaintProbe extends RenderProxyBox {
   String? _lastLayoutSignature;
   int? _frameObserverId;
 
+  String _renderBoxGeometry(RenderBox box) {
+    if (!box.hasSize) return 'no-size';
+    try {
+      final origin = box.localToGlobal(Offset.zero);
+      final xAxis = box.localToGlobal(const Offset(1, 0)) - origin;
+      final yAxis = box.localToGlobal(const Offset(0, 1)) - origin;
+      return 'size=${box.size.width.toStringAsFixed(1)}x'
+          '${box.size.height.toStringAsFixed(1)} '
+          'origin=(${origin.dx.toStringAsFixed(2)},'
+          '${origin.dy.toStringAsFixed(2)}) '
+          'basisX=(${xAxis.dx.toStringAsFixed(3)},'
+          '${xAxis.dy.toStringAsFixed(3)}) '
+          'basisY=(${yAxis.dx.toStringAsFixed(3)},'
+          '${yAxis.dy.toStringAsFixed(3)})';
+    } catch (_) {
+      return 'geometry-unavailable';
+    }
+  }
+
   String _ancestorSnapshot() {
     final entries = <String>[];
     RenderObject? ancestor = parent;
     var depth = 0;
-    while (ancestor != null && depth < 12) {
+    while (ancestor != null && depth < 14) {
       final state = <String>[];
       if (ancestor is RenderOpacity) {
         state.add('opacity=${ancestor.opacity.toStringAsFixed(3)}');
@@ -279,10 +298,13 @@ class _RenderImagePaintProbe extends RenderProxyBox {
       if (ancestor is RenderAbsorbPointer) {
         state.add('absorbing=${ancestor.absorbing}');
       }
-      final size = ancestor is RenderBox && ancestor.hasSize
-          ? '${ancestor.size.width.toStringAsFixed(1)}x${ancestor.size.height.toStringAsFixed(1)}'
-          : 'no-size';
-      entries.add('${ancestor.runtimeType}(size=$size${state.isEmpty ? '' : ',${state.join(',')}'})');
+      final geometry = ancestor is RenderBox
+          ? _renderBoxGeometry(ancestor)
+          : 'non-box';
+      entries.add(
+        '${ancestor.runtimeType}($geometry'
+        '${state.isEmpty ? '' : ',${state.join(',')}'} )',
+      );
       ancestor = ancestor.parent;
       depth++;
     }
@@ -306,6 +328,7 @@ class _RenderImagePaintProbe extends RenderProxyBox {
     return 'phase=${SchedulerBinding.instance.schedulerPhase} '
         'hasScheduledFrame=${SchedulerBinding.instance.hasScheduledFrame} '
         'bounds={${_globalBounds()}} '
+        'ancestors={${_ancestorSnapshot()}} '
         'boundary={${_repaintBoundarySnapshot()}}';
   }
 
