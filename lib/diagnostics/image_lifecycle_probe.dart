@@ -35,16 +35,22 @@ class ImageLifecycleDiagnostics {
           final before = entry.value();
           if (_lastFrameSnapshots[entry.key] != before) {
             _lastFrameSnapshots[entry.key] = before;
-            _log('frame-observer-' + entry.key.toString(),
-                'persistent-frame-state {' + before + '}');
+            _log(
+              'frame-observer-${entry.key}',
+              'persistent-frame-state {$before}',
+            );
           }
           SchedulerBinding.instance.addPostFrameCallback((__) {
-            if (!_frameObservers.containsKey(entry.key)) return;
+            if (!_frameObservers.containsKey(entry.key)) {
+              return;
+            }
             final after = entry.value();
             if (_lastFrameSnapshots[entry.key] != after) {
               _lastFrameSnapshots[entry.key] = after;
-              _log('frame-observer-' + entry.key.toString(),
-                  'post-frame-state {' + after + '}');
+              _log(
+                'frame-observer-${entry.key}',
+                'post-frame-state {$after}',
+              );
             }
           });
         }
@@ -294,12 +300,13 @@ class _RenderImagePaintProbe extends RenderProxyBox {
   }
 
   String _frameStateSnapshot() {
-    if (!attached || !hasSize) return 'attached=' + attached.toString() +
-        ' hasSize=' + hasSize.toString();
-    return 'phase=' + SchedulerBinding.instance.schedulerPhase.toString() +
-        ' hasScheduledFrame=' + SchedulerBinding.instance.hasScheduledFrame.toString() +
-        ' bounds={' + _globalBounds() + '} boundary={' +
-        _repaintBoundarySnapshot() + '}';
+    if (!attached || !hasSize) {
+      return 'attached=$attached hasSize=$hasSize';
+    }
+    return 'phase=${SchedulerBinding.instance.schedulerPhase} '
+        'hasScheduledFrame=${SchedulerBinding.instance.hasScheduledFrame} '
+        'bounds={${_globalBounds()}} '
+        'boundary={${_repaintBoundarySnapshot()}}';
   }
 
   @override
@@ -307,15 +314,17 @@ class _RenderImagePaintProbe extends RenderProxyBox {
     super.performLayout();
     final ancestors = _ancestorSnapshot();
     final bounds = _globalBounds();
-    final signature = size.width.toStringAsFixed(1) + 'x' +
-        size.height.toStringAsFixed(1) + '|' + bounds + '|' + ancestors;
+    final signature =
+        '${size.width.toStringAsFixed(1)}x${size.height.toStringAsFixed(1)}'
+        '|$bounds|$ancestors';
     if (_lastLayoutSignature != signature) {
       _lastLayoutSignature = signature;
       ImageLifecycleDiagnostics.renderProbeEvent(
         label,
-        'render-layout size=' + size.width.toStringAsFixed(1) + 'x' +
-        size.height.toStringAsFixed(1) + ' bounds={' + bounds +
-        '} ancestors={' + ancestors + '}',
+        'render-layout '
+        'size=${size.width.toStringAsFixed(1)}x'
+        '${size.height.toStringAsFixed(1)} '
+        'bounds={$bounds} ancestors={$ancestors}',
       );
     }
   }
