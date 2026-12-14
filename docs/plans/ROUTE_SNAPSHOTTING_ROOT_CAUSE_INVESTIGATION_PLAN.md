@@ -1,6 +1,6 @@
 # Route Snapshotting Root-Cause Investigation Plan
 
-- Status: **Planned; investigation not yet started**
+- Status: **Phase 1 in progress — route-scoped A/B builds submitted; device comparison pending**
 - Scope: Exam Editor Pro / Noon
 - Working branch: `investigation/route-snapshotting-flutter-3.50.3`
 - Frozen production baseline: `feature/purple-template-programmatic`
@@ -326,3 +326,38 @@ Phase 1 is in progress. Instrumentation source is present, but the diagnostic bu
 - The Flutter action setup, Android scaffold, dependency resolution, and flutter analyze steps completed successfully.
 - flutter test completed successfully.
 - The release APK build was still in progress at the time of this update; no APK or artifact is declared available yet.
+
+
+## 10. Phase 1 — device fallback check and route-scoped A/B preparation (2026-12-15)
+
+### Run #1969 device check
+
+- Diagnostic fallback APK: Run #1969 / ID `49406710493`.
+- The user installed and exercised this build on the Samsung Galaxy S21 FE Snapdragon device.
+- User-reported result: application behavior was normal; no issue was observed in the tested usage.
+- This is a functional observation of the existing selective-disable fallback with diagnostics enabled. It is not evidence that Snapshotting-enabled routes are safe, and no frame-time, memory, or device-log measurements were supplied.
+- The earlier CI result for Run #1969 is successful; the user test result is recorded separately from CI evidence.
+
+### Route-scoped A/B implementation
+
+- Working branch: `investigation/route-snapshotting-flutter-3.50.3`.
+- Code change commit: `aef5695e25d1ed9d36f9237b2d6744dcc373ac88`.
+- CI workflow change commit: `478f988cb30fc8359a9686220e30dd1d245c2506`.
+- The compile-time switch `ROUTE_SNAPSHOT_FORCE_HOME_ROUTES` defaults to `false`.
+- Variant A leaves the switch false and preserves the existing selective Snapshotting-disable fallback.
+- Variant B sets the switch true, changing only `allowSnapshotting` on the initial Home route, `/exams`, and `/tests`.
+- No other route's Snapshotting setting is changed by this switch. The PDF-upload route and editor routes remain as configured before this experiment.
+- Both variants use Flutter 3.50.3 and `ROUTE_SNAPSHOT_DIAGNOSTICS=true`, and are built as separate release APK artifacts from the same workflow run.
+- Artifact names: `route-snapshotting-A-fallback` and `route-snapshotting-B-home-exams-tests`.
+- The workflow change is conditional on the investigation branch; non-investigation branches retain their prior single-APK build path.
+- Diff review against the frozen baseline confirms the experiment remains on the dedicated investigation branch. No merge or cherry-pick was performed, and the production branch was not modified.
+
+### CI execution status
+
+- Run #1971 / ID `49410361675`: [GitHub Actions run](https://github.com/mmnmmn3232-stack/exam-editor-pro-build/actions/runs/49410361675).
+- Run was observed in progress during this documentation update; Flutter setup was running. Analyze, tests, both APK builds, and artifact uploads were not yet confirmed.
+- The next evidence gate is successful completion of Analyze/Test and both distinct APK artifact uploads, followed by installation and identical device scenarios for A and B.
+
+### Phase 1 conclusion at this point
+
+The user has confirmed normal behavior on the diagnostic fallback. The route-scoped A/B switch and two-artifact workflow have been submitted, but no conclusion about Snapshotting-enabled behavior can be drawn until Variant B is installed and tested. No root cause is established; Phase 2 source investigation remains pending.
