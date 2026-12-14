@@ -1418,3 +1418,16 @@ The observer uses `addPersistentFrameCallback` and `addPostFrameCallback` only. 
 - Correlate geometry/boundary transitions with `centering-start`, `zoom-ready`, `render-layout`, `render-mark-needs-paint`, and `render-paint`.
 
 **Status:** Passive per-frame boundary and global-geometry instrumentation committed as `2a5334f02c42ee489e3bb9a905118a5ac688ce59`. CI validation and device capture are pending. Root cause remains unconfirmed; no production repair is authorized.
+
+
+### CI #24 validation finding and lint-only correction (14 December 2026)
+
+- Run #24: [49247706884](https://github.com/mmnmmn3232-stack/exam-editor-pro-build/actions/runs/49247706884).
+- Commit under test: `26fe3ce5b00516578cd9c4b1e1773ebbfee4a6d9`.
+- Environment setup, Flutter 3.50.3, Android scaffold generation, compile SDK 36 setup, and `flutter pub get --enforce-lockfile` all succeeded.
+- `flutter analyze` failed with 18 lint infos in the new diagnostic probe: primarily `prefer_interpolation_to_compose_strings`, plus one `curly_braces_in_flow_control_structures`.
+- Tests, APK build, and artifact upload were skipped because Analyze exited non-zero.
+- Corrected only string construction and the flagged control-flow formatting in `lib/diagnostics/image_lifecycle_probe.dart`; no instrumentation semantics or application behavior were intentionally changed.
+- Lint correction commit: `02de899f93f233916d9795942ddb2aaf6e4ce0f6`.
+
+**Status:** Awaiting CI validation of the lint-only correction. No diagnostic APK from Run #24 is valid for device testing. Root cause remains unconfirmed.
