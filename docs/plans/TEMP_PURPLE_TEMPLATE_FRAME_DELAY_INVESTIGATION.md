@@ -650,3 +650,34 @@ A separate production repair branch was created from the working feature baselin
 - After successful production-device verification, update this section with the final run/artifact and close the investigation.
 
 **Status:** Root cause accepted. Production repair implemented on an isolated branch. CI and production APK device verification remain open.
+
+
+---
+
+## 26. Production acceptance and closure — 14 December 2026
+
+### 26.1 Production CI and device acceptance
+
+- Production branch: `fix/static-image-delay-route-snapshotting`
+- Accepted production commit: `1c2373dabeb57543b38cedb52419a39f00af8610`
+- Flutter CI Run #1958: https://github.com/mmnmmn3232-stack/exam-editor-pro-build/actions/runs/49348162569
+- CI conclusion: success; Analyze, Test, Build APK, and release-artifact upload all passed.
+- Release artifact: `noon-release-apk`, artifact ID `16789535494`.
+- APK SHA-256: `4649a86e0920b733f17a52cae88c6f7aa37804101bb71cabc5e2bb72a3c38287`.
+- Device acceptance: the user installed and tested the production APK on the phone and confirmed that the test succeeded (14 December 2026).
+
+The production verification gate is therefore passed. This supersedes the pending/underway CI and device-verification status recorded in §25.4. The production repair is accepted; no merge into the baseline branch is implied by this acceptance record.
+
+### 26.2 Image restoration and product decisions
+
+- The light-mode and dark-mode home-screen artwork were removed in the approved baseline Run #1928 because of the shared image-delay issue. Their restoration is deferred until the image-path regression checks below are completed.
+- The former static editor-template image will **not** be restored. The programmatic purple template is the accepted design and remains unchanged.
+- The accepted fix addresses the shared route-transition trigger; it is not a reason to add per-image workarounds or alter image providers, decoding, caching, or layout.
+
+### 26.3 Future-proofing and remaining follow-up
+
+The investigation's root-cause repair is accepted and its production verification is closed. A separate regression-prevention/restoration task remains: define and enforce route-transition rules for routes containing live image content, and test image visibility across navigation, return, and re-entry paths when new image-bearing UI is introduced (including future question-field images). Do not claim this future-route guard or a dedicated automated regression suite is already implemented until it is added and verified.
+
+Next controlled step: restore only the two home-screen images, then validate light/dark modes and affected navigation paths. Keep the programmatic editor template unchanged.
+
+**Status:** Root cause experimentally confirmed; production repair CI passed; production APK device test passed; repair accepted. Home artwork restoration and future-route regression guard remain follow-up work, not blockers to accepting the current repair.
