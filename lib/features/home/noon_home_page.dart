@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../settings/settings_page.dart';
 import 'package:phosphor_icons/phosphor_icons.dart';
+import '../../diagnostics/image_lifecycle_probe.dart';
 
 const _noonCream = Color(0xFFF7EBDD);
 const _cardSurface = Color(0xFFF9EEE4);
@@ -278,22 +279,20 @@ class NoonHomePage extends StatelessWidget {
                     child: Stack(
                       fit: StackFit.expand,
                       children: [
-                        Image.asset(
+                        ImageLifecycleProbe(
+                            label: 'home-artwork:$artworkAsset',
+                            child: Image.asset(
                           artworkAsset,
                           width: constraints.maxWidth,
                           height: artworkHeight,
                           fit: BoxFit.fill,
                           alignment: Alignment.topCenter,
                           filterQuality: FilterQuality.high,
-                          frameBuilder: _homeDiagTrace
-                              ? (context, child, frame, wasSynchronouslyLoaded) {
-                                  if (frame != null || wasSynchronouslyLoaded) {
-                                    _homeDiagLog('image-frame asset=$artworkAsset frame=$frame sync=$wasSynchronouslyLoaded');
-                                  }
-                                  return child;
-                                }
-                              : null,
+                          frameBuilder: ImageLifecycleDiagnostics.frameBuilder(
+                            'home-artwork:$artworkAsset',
+                          ),
                         ),
+                          ),
                         // Blend the final image edge into the page surface so
                         // no hard horizontal boundary remains in either theme.
                         Positioned(
@@ -411,22 +410,20 @@ class NoonHomePage extends StatelessWidget {
                     child: Stack(
                       fit: StackFit.expand,
                       children: [
-                        Image.asset(
+                        ImageLifecycleProbe(
+                            label: 'home-artwork:$artworkAsset',
+                            child: Image.asset(
                           artworkAsset,
                           width: constraints.maxWidth,
                           height: artworkHeight,
                           fit: BoxFit.fill,
                           alignment: Alignment.topCenter,
                           filterQuality: FilterQuality.high,
-                          frameBuilder: _homeDiagTrace
-                              ? (context, child, frame, wasSynchronouslyLoaded) {
-                                  if (frame != null || wasSynchronouslyLoaded) {
-                                    _homeDiagLog('image-frame asset=$artworkAsset frame=$frame sync=$wasSynchronouslyLoaded');
-                                  }
-                                  return child;
-                                }
-                              : null,
+                          frameBuilder: ImageLifecycleDiagnostics.frameBuilder(
+                            'home-artwork:$artworkAsset',
+                          ),
                         ),
+                          ),
                         // Blend the final image edge into the page surface so
                         // no hard horizontal boundary remains in either theme.
                         Positioned(
