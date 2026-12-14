@@ -1,0 +1,65 @@
+name: Image Lifecycle Diagnostic
+
+on:
+  push:
+    branches:
+      - diagnostic/image-lifecycle-trace
+  workflow_dispatch:
+
+concurrency:
+  group: image-lifecycle-diagnostic-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.3'
+          channel: stable
+          cache: true
+      - name: Generate Android platform scaffold
+        run: flutter create --platforms=android .
+      - name: Set Android compile SDK to 36
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          candidates = [Path("android/app/build.gradle"), Path("android/app/build.gradle.kts")]
+          app_gradle = next((path for path in candidates if path.exists()), None)
+          if app_gradle is None:
+              raise SystemExit("Android app Gradle file was not generated")
+
+          content = app_gradle.read_text()
+          updated, count = re.subn(
+              r"compileSdk\s*(?:=\s*|Version\s+)flutter\.compileSdkVersion",
+              "compileSdk = 36",
+              content,
+              count=1,
+          )
+          if count == 0:
+              updated, count = re.subn(r"compileSdk\s*=\s*\d+", "compileSdk = 36", content, count=1)
+          if count == 0:
+              raise SystemExit(f"Could not locate compileSdk declaration in {app_gradle}")
+          app_gradle.write_text(updated)
+          PY
+      - name: Resolve locked dependencies
+        run: flutter pub get --enforce-lockfile
+      - name: Analyze
+        run: flutter analyze
+      - name: Test
+        run: flutter test
+      - name: Build image-lifecycle diagnostic APK
+        run: |
+          flutter build apk --release \
+            --dart-define=IMAGE_LIFECYCLE_TRACE=true
+      - name: Upload diagnostic APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: image-lifecycle-trace-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
+          retention-days: 7
