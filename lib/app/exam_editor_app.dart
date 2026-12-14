@@ -23,11 +23,10 @@ class ExamEditorApp extends StatelessWidget {
         darkTheme: AppTheme.darkTheme,
         home: null,
         onGenerateInitialRoutes: (initialRoute) => [
-          PageRouteBuilder<void>(
+          MaterialPageRoute<void>(
             settings: RouteSettings(name: initialRoute),
             allowSnapshotting: false,
-            pageBuilder: (context, animation, secondaryAnimation) =>
-                const HomeNavigationShell(),
+            builder: (_) => const HomeNavigationShell(),
           ),
         ],
         navigatorObservers: ImageLifecycleDiagnostics.enabled
