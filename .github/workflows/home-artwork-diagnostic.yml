@@ -1,0 +1,113 @@
+name: Home Artwork Diagnostic A-B
+
+on:
+  push:
+    branches:
+      - diagnostic/home-artwork-ab
+  workflow_dispatch:
+
+concurrency:
+  group: home-artwork-diagnostic-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.3'
+          channel: stable
+          cache: true
+      - name: Generate Android platform scaffold
+        run: flutter create --platforms=android .
+      - name: Set Android compile SDK to 36
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          candidates = [Path("android/app/build.gradle"), Path("android/app/build.gradle.kts")]
+          app_gradle = next((path for path in candidates if path.exists()), None)
+          if app_gradle is None:
+              raise SystemExit("Android app Gradle file was not generated")
+
+          content = app_gradle.read_text()
+          updated, count = re.subn(
+              r"compileSdk\\s*(?:=\\s*|Version\\s+)flutter\\.compileSdkVersion",
+              "compileSdk = 36",
+              content,
+              count=1,
+          )
+          if count == 0:
+              updated, count = re.subn(r"compileSdk\\s*=\\s*\\d+", "compileSdk = 36", content, count=1)
+          if count == 0:
+              raise SystemExit(f"Could not locate compileSdk declaration in {app_gradle}")
+          app_gradle.write_text(updated)
+          PY
+      - name: Resolve locked dependencies
+        run: flutter pub get --enforce-lockfile
+      - name: Analyze
+        run: flutter analyze
+      - name: Test
+        run: flutter test
+
+  build:
+    needs: verify
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        scaffold: [modern, legacy]
+        edge_sample: [enabled, disabled]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.3'
+          channel: stable
+          cache: true
+      - name: Generate Android platform scaffold
+        run: flutter create --platforms=android .
+      - name: Set Android compile SDK to 36
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          candidates = [Path("android/app/build.gradle"), Path("android/app/build.gradle.kts")]
+          app_gradle = next((path for path in candidates if path.exists()), None)
+          if app_gradle is None:
+              raise SystemExit("Android app Gradle file was not generated")
+
+          content = app_gradle.read_text()
+          updated, count = re.subn(
+              r"compileSdk\\s*(?:=\\s*|Version\\s+)flutter\\.compileSdkVersion",
+              "compileSdk = 36",
+              content,
+              count=1,
+          )
+          if count == 0:
+              updated, count = re.subn(r"compileSdk\\s*=\\s*\\d+", "compileSdk = 36", content, count=1)
+          if count == 0:
+              raise SystemExit(f"Could not locate compileSdk declaration in {app_gradle}")
+          app_gradle.write_text(updated)
+          PY
+      - name: Resolve locked dependencies
+        run: flutter pub get --enforce-lockfile
+      - name: Build diagnostic APK
+        run: |
+          if [ "${{ matrix.scaffold }}" = "legacy" ]; then LEGACY_SCAFFOLD=true; else LEGACY_SCAFFOLD=false; fi
+          if [ "${{ matrix.edge_sample }}" = "disabled" ]; then DISABLE_EDGE_SAMPLE=true; else DISABLE_EDGE_SAMPLE=false; fi
+          flutter build apk --release \\
+            --dart-define=HOME_DIAG_TRACE=true \\
+            --dart-define=HOME_DIAG_LEGACY_SCAFFOLD=$LEGACY_SCAFFOLD \\
+            --dart-define=HOME_DIAG_DISABLE_EDGE_SAMPLE=$DISABLE_EDGE_SAMPLE
+      - name: Upload diagnostic APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: home-artwork-${{ matrix.scaffold }}-scaffold-edge-${{ matrix.edge_sample }}
+          path: build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
+          retention-days: 7
