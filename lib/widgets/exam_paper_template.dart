@@ -175,7 +175,7 @@ class ExamPaperTemplate extends StatelessWidget {
         ),
       );
     }
-    ImageLifecycleDiagnostics.event('$label', 'no-logo-image pathExists=false');
+    ImageLifecycleDiagnostics.event(label, 'no-logo-image pathExists=false');
     return const SizedBox.shrink();
   }
 
