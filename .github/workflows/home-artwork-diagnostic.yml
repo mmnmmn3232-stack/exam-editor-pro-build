@@ -35,13 +35,13 @@ jobs:
 
           content = app_gradle.read_text()
           updated, count = re.subn(
-              r"compileSdk\\s*(?:=\\s*|Version\\s+)flutter\\.compileSdkVersion",
+              r"compileSdk\s*(?:=\s*|Version\s+)flutter\.compileSdkVersion",
               "compileSdk = 36",
               content,
               count=1,
           )
           if count == 0:
-              updated, count = re.subn(r"compileSdk\\s*=\\s*\\d+", "compileSdk = 36", content, count=1)
+              updated, count = re.subn(r"compileSdk\s*=\s*\d+", "compileSdk = 36", content, count=1)
           if count == 0:
               raise SystemExit(f"Could not locate compileSdk declaration in {app_gradle}")
           app_gradle.write_text(updated)
@@ -83,13 +83,13 @@ jobs:
 
           content = app_gradle.read_text()
           updated, count = re.subn(
-              r"compileSdk\\s*(?:=\\s*|Version\\s+)flutter\\.compileSdkVersion",
+              r"compileSdk\s*(?:=\s*|Version\s+)flutter\.compileSdkVersion",
               "compileSdk = 36",
               content,
               count=1,
           )
           if count == 0:
-              updated, count = re.subn(r"compileSdk\\s*=\\s*\\d+", "compileSdk = 36", content, count=1)
+              updated, count = re.subn(r"compileSdk\s*=\s*\d+", "compileSdk = 36", content, count=1)
           if count == 0:
               raise SystemExit(f"Could not locate compileSdk declaration in {app_gradle}")
           app_gradle.write_text(updated)
@@ -100,9 +100,9 @@ jobs:
         run: |
           if [ "${{ matrix.scaffold }}" = "legacy" ]; then LEGACY_SCAFFOLD=true; else LEGACY_SCAFFOLD=false; fi
           if [ "${{ matrix.edge_sample }}" = "disabled" ]; then DISABLE_EDGE_SAMPLE=true; else DISABLE_EDGE_SAMPLE=false; fi
-          flutter build apk --release \\
-            --dart-define=HOME_DIAG_TRACE=true \\
-            --dart-define=HOME_DIAG_LEGACY_SCAFFOLD=$LEGACY_SCAFFOLD \\
+          flutter build apk --release \
+            --dart-define=HOME_DIAG_TRACE=true \
+            --dart-define=HOME_DIAG_LEGACY_SCAFFOLD=$LEGACY_SCAFFOLD \
             --dart-define=HOME_DIAG_DISABLE_EDGE_SAMPLE=$DISABLE_EDGE_SAMPLE
       - name: Upload diagnostic APK
         uses: actions/upload-artifact@v4
