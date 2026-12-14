@@ -298,7 +298,6 @@ Exit gate:
 - P4/P5/P6/P7 therefore remain runtime-unresolved. No claim of process death, cache eviction, or engine recreation is made.
 
 **Round 3 interim conclusion:**
-
 - P2/P3 are ordinary child-route returns and should reveal the existing editor State; they do not inherently create a fresh `ExamEditorPage`.
 - P8 is a true editor route exit followed by a new route construction, so a new editor State is expected on re-entry.
 - The inspected app/editor entry points contain no explicit app-resume handler.
@@ -597,8 +596,7 @@ For each pass, preserve the complete `PURPLE_TRACE` event order and note the vis
   1. Open the repository's **Actions** tab.
   2. Select **Flutter CI**.
   3. Click **Run workflow**.
-  4. In **Use workflow from**, select `diagnostic/purple-template-lifecycle-trace`.
-  5. Run the workflow.
+  4. In **Use workflow from**, select `diagnostic/purple-template-lifecycle-trace`.  5. Run the workflow.
 - The selected branch is essential: running the workflow from `main` would build without the diagnostic define. The diagnostic branch run should upload the APK artifact named `purple-template-diagnostic-apk`.
 - Current diagnostic branch head after workflow preparation: `49c33ce9ccda472fd34ad164172b047283600bd2`.
 - Until that dispatch completes successfully and the artifact is available, there is no verified diagnostic APK and no device test can begin.
@@ -887,3 +885,47 @@ Keep the investigation restricted to the home page. Before implementing a produc
 5. Do not edit production behavior, dependencies, assets, or lockfiles until the diagnostic comparison identifies a responsible mechanism.
 
 **Current status:** The first regression boundary is narrowed to the Batch 1 application-root migration. This is a high-value lead, not yet a root-cause proof. The home-page-focused investigation remains open; no production fix is authorized or accepted.
+
+## 12. User-supplied post-migration build — compatibility bridge absent, home delay persists (14 December 2026)
+
+The user supplied commit `a989416598cef430f9240ae85f850f6f87bb2e42` and clarified that this is a build after completion of the Material UI migration and removal of `MaterialUiCompatibilityBridge`; the home-page image delay remained present in this build.
+
+### Source verification at commit `a989416`
+
+The following files were fetched directly at the supplied commit:
+
+1. `lib/app/exam_editor_app.dart`
+   - Imports `package:material_ui/material_ui.dart`.
+   - Builds the package's `MaterialApp`.
+   - Does **not** import or instantiate `MaterialUiCompatibilityBridge`.
+   - Uses the package's `GlobalMaterialLocalizations.delegates`.
+2. `lib/features/home/noon_home_page.dart`
+   - Imports `package:material_ui/material_ui.dart`.
+   - Retains both home artwork assets and renders the selected light/dark asset through `Image.asset`.
+   - Retains `FilterQuality.high`, the same layout/alignment/fit path, and the asynchronous `_readArtworkBottomColor` path using `rootBundle.load` and `ui.instantiateImageCodec`.
+3. `lib/main.dart`
+   - Initializes Flutter bindings, theme and database, then calls `runApp(const ExamEditorApp())`.
+4. `pubspec.yaml`
+   - Declares `material_ui: ^1.11.1`.
+
+### What this evidence changes
+
+The user-reported persistence of the home-page delay in this post-migration, bridge-free build means:
+
+- `MaterialUiCompatibilityBridge` is **not necessary** for the symptom to occur. The bridge-specific explanation is therefore substantially weakened and must not remain the leading cause.
+- The standalone `material_ui` `MaterialApp` remains in use. Consequently, this build does **not** roll the application root back to Flutter's `MaterialApp`; it removes the compatibility bridge while retaining the package's root app implementation.
+- The evidence does not yet determine whether the standalone `material_ui` app root, another migration-related change, the unchanged home image/color-sampling composition, or an interaction between them is responsible.
+- The home image widget and its decode/color-sampling helper remain present, so the symptom's persistence is not evidence that those unchanged paths are innocent; it only shows that bridge removal alone did not resolve it.
+
+### Revised causal position
+
+The first known regression boundary remains between Run #1745 (unaffected) and Run #1747 (affected), with the Batch 1 app-root migration in that interval. However, the later bridge-free commit demonstrates that the bridge itself is not required to reproduce the issue.
+
+The next comparison must therefore separate at least these variables:
+1. Flutter `MaterialApp` versus `material_ui` `MaterialApp`.
+2. Presence versus absence of `MaterialUiCompatibilityBridge` (now known not to be required).
+3. The home page's unchanged image widget and asynchronous artwork edge-color sampling path.
+
+Do not describe `a989416` as a Flutter-Material-root rollback. Do not claim that removing the bridge tests or disproves the standalone `material_ui` root. No production fix is authorized.
+
+**Investigation scope remains home page only.** Root cause remains unproven; the bridge is downgraded from leading suspect to a ruled-out necessary condition.
