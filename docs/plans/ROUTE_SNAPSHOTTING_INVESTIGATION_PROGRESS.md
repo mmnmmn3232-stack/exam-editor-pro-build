@@ -1,6 +1,6 @@
 # Route Snapshotting Investigation Progress Log
 
-- Status: **Opened — Phase 0 not yet executed**
+- Status: **Phase 1 in progress — A/B workflow Run #1971 pending**
 - Working branch: `investigation/route-snapshotting-flutter-3.50.3`
 - Frozen production branch: `feature/purple-template-programmatic`
 - Frozen baseline commit: `217a9cb4169d6d64522e8ecfdbcd16417408a039`
@@ -43,7 +43,7 @@ The workflow currently includes dependency resolution, `flutter analyze`, `flutt
 | Phase | Description | Status | Evidence / exit record |
 |---|---|---|---|
 | 0 | Exact baseline, SDK identity, route and image-source inventory | **Complete** | Run #1967 logs, Flutter 3.50.3 tag/DEPS/engine.version, baseline source inventory; details appended in Session 1 |
-| 1 | Reproduction and instrumentation | Not started | Pending |
+| 1 | Reproduction, instrumentation, and controlled route A/B | **In progress** | Run #1969 device fallback check normal; A/B APK workflow Run #1971 pending |
 | 2 | Flutter 3.50.3 source inspection | Not started | Pending |
 | 3 | Candidate evaluation | Not started | Pending |
 | 4 | Controlled implementation | Not started | Pending |
@@ -109,9 +109,7 @@ Add one subsection per experiment. Never overwrite a failed result; append a new
 
 ## 7. Current next action
 
-**Execute Phase 0 only.** Verify the exact Flutter SDK/framework/engine revision, confirm the investigation branch still points to the intended baseline, inventory the affected routes and image providers, and record reproducible baseline scenarios.
-
-Do not implement a speculative fix or change CI at this stage.
+**Complete the route-scoped A/B validation.** Wait for Run #1971, verify both APK artifacts, then test A and B on the same device using the same navigation sequence. Record image correctness, transition behavior, and any available timing/memory evidence. Do not proceed to Phase 2 root-cause claims until the comparison is documented.
 
 ## 8. Append-only session updates
 
@@ -175,3 +173,21 @@ Add dated updates below. Each update must state what was actually inspected or c
 - flutter test: success.
 - flutter build apk --release with ROUTE_SNAPSHOT_DIAGNOSTICS=true: in progress at log update time.
 - Artifact upload: not started; APK not yet confirmed.
+
+
+### Session 3 — user fallback check and route-scoped A/B build preparation
+
+- Date: 2026-12-15
+- User-reported device result for Run #1969: application behavior was normal; no issue was observed. This validates only the diagnostic build using the existing selective Snapshotting-disable fallback. It does not test Snapshotting enabled.
+- Added a compile-time experiment switch in `lib/app/exam_editor_app.dart`: `ROUTE_SNAPSHOT_FORCE_HOME_ROUTES`, default false.
+- The switch changes only three route flags when true: initial Home route, `/exams`, and `/tests`. It does not modify PDF-upload or editor routes.
+- Application code commit: `aef5695e25d1ed9d36f9237b2d6744dcc373ac88`.
+- Updated only the investigation-branch CI path to build and upload two separate release APKs with diagnostics enabled and Flutter 3.50.3 pinned:
+  - A: `route-snapshotting-A-fallback` (switch false).
+  - B: `route-snapshotting-B-home-exams-tests` (switch true).
+- CI workflow commit: `478f988cb30fc8359a9686220e30dd1d245c2506`.
+- Run #1971 / `49410361675` was created by the workflow update and was still in progress at the time of this entry. Artifact availability and build success are not yet confirmed.
+- Static repository verification confirmed the switch is present on exactly the three intended routes, the workflow defines both artifact paths, and the non-investigation branch retains its original single-APK build path.
+- Compare against frozen baseline: investigation branch is 22 commits ahead, 0 behind, with merge base exactly `217a9cb4169d6d64522e8ecfdbcd16417408a039`. No merge or cherry-pick was made.
+- Frozen production branch `feature/purple-template-programmatic` and Run #1967 remain untouched.
+- Next: verify Run #1971 and both artifacts, then ask the user to compare A and B using identical light/dark home artwork, Exams/Tests push/pop, and back-navigation scenarios. Do not infer Snapshotting success from CI.
