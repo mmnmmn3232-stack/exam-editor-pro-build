@@ -309,7 +309,7 @@ class _RenderImagePaintProbe extends RenderProxyBox {
           'phase=${scheduler.schedulerPhase} '
           'boundary={${_repaintBoundarySnapshot()}}',
         );
-      });
+      }, scheduleNewFrame: false);
     });
   }
 
