@@ -21,7 +21,15 @@ class ExamEditorApp extends StatelessWidget {
         themeMode: themeMode,
         theme: AppTheme.lightTheme,
         darkTheme: AppTheme.darkTheme,
-        home: const HomeNavigationShell(),
+        home: null,
+        onGenerateInitialRoutes: (initialRoute) => [
+          PageRouteBuilder<void>(
+            settings: RouteSettings(name: initialRoute),
+            allowSnapshotting: false,
+            pageBuilder: (context, animation, secondaryAnimation) =>
+                const HomeNavigationShell(),
+          ),
+        ],
         navigatorObservers: ImageLifecycleDiagnostics.enabled
             ? <NavigatorObserver>[ImageLifecycleDiagnostics.routeObserver()]
             : const <NavigatorObserver>[],
@@ -74,6 +82,7 @@ class _HomeNavigationShellState extends State<HomeNavigationShell> {
                   onExams: () {
                     Navigator.of(homeContext).push(
                       MaterialPageRoute(
+                        allowSnapshotting: false,
                         builder: (_) => const ExamHomePage(
                           documentTypeFilter: 'exam',
                         ),
@@ -83,6 +92,7 @@ class _HomeNavigationShellState extends State<HomeNavigationShell> {
                   onTests: () {
                     Navigator.of(homeContext).push(
                       MaterialPageRoute(
+                        allowSnapshotting: false,
                         builder: (_) => const ExamHomePage(
                           documentTypeFilter: 'test',
                         ),
