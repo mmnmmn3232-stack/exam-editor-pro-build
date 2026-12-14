@@ -1206,3 +1206,75 @@ The evidence shifts the leading investigation boundary downstream of Image widge
 Before implementing any change, the next experiment should correlate the user's exact moment of visible appearance with a passive observation of the image render object's paint/visibility path (or an equivalent frame-by-frame screen recording synchronized with the lifecycle trace). It must preserve the image provider, image bytes, layout, and production behavior.
 
 **Round 16 result:** The passive trace was successfully collected and analyzed. It narrows the evidence but does not establish root cause. Investigation remains open; no production fix is authorized or accepted.
+
+
+## 18. Render-paint and screen-recording synchronization diagnostic — implementation prepared (14 December 2026)
+
+### Objective
+
+Extend the passive image-lifecycle trace to observe the render-object path after Image frame delivery and correlate those events with the exact visible transition in a device screen recording. This remains diagnostic-only on `diagnostic/image-lifecycle-trace`; no production branch or image asset is changed.
+
+### Instrumentation added
+
+1. **Pass-through render probe**
+   - `ImageLifecycleProbe` now places its unchanged child inside `ImagePaintProbe`, a `SingleChildRenderObjectWidget` backed by `RenderProxyBox`.
+   - The proxy forwards layout and paint to its child without changing constraints, size, offset, transform, image provider, or paint output.
+   - It records:
+     - `render-attached` / `render-detached`;
+     - `render-layout` when the ancestor signature changes;
+     - `render-paint` on first paint, after a paint gap of at least 250 ms, or when the ancestor signature changes.
+   - Paint records include paint-call duration, global bounds, paint count, and a bounded ancestor chain.
+   - Ancestor metadata includes runtime type and, where applicable, `RenderOpacity.opacity`, `RenderOffstage.offstage`, clip behavior, and pointer-ignore/absorb state.
+   - The probe does not introduce a repaint boundary or its own composited layer.
+
+2. **Pointer-to-video synchronization**
+   - A diagnostic-only `Listener` is installed through `MaterialApp.builder`.
+   - Every pointer-down is timestamped as a `screen-sync pointer-down` event, including Flutter logical x/y coordinates and pointer kind.
+   - This listener has no gesture recognizer and uses translucent hit testing; it does not replace child gesture handling.
+   - The user can enable Android Developer Options → Input → Show taps. The visible touch dot in the screen recording can then be matched to the corresponding timestamped pointer event in Logcat.
+
+3. **Frame timing detail**
+   - Existing FrameTiming records now include vsync, build-start/build-finish, raster-start/raster-finish timestamps in addition to duration fields.
+   - These remain frame-pipeline timings, not a hardware display-presentation fence.
+
+4. **Editor zoom visibility gate**
+   - The existing `_zoomReady` transitions are timestamped: zoom entry/exit, centering start, and `zoom-ready=true`.
+   - The production logic and the existing two-post-frame centering sequence are unchanged.
+
+### Interpretation contract
+
+- `render-paint` means Flutter invoked the probe's paint path and the proxy forwarded painting to the image subtree. It does not independently prove that the pixels were physically presented or were not covered by a later sibling, clipped, transparent, or hidden by a platform compositor.
+- The ancestor snapshot helps identify common Flutter visibility gates, but it is bounded and does not fully model every clip, transform, overlay, or platform surface.
+- A missing paint event must be interpreted with layout, attach/detach, opacity/offstage state, and route events. It is not automatically evidence of an image failure.
+- The video touch dot and `screen-sync pointer-down` event provide a visual/log anchor. They synchronize user interaction, not the exact panel scan-out time. The first visible image frame is still identified by frame-by-frame inspection of the recording.
+- The RenderProxyBox wrapper is a diagnostic observer and introduces a render-object node. Although it forwards the child's geometry and paint, its effect must remain isolated to this diagnostic APK; do not carry it into production without separate review.
+
+### Device capture protocol
+
+1. On Android, enable Developer Options → Input → Show taps.
+2. Start the built-in screen recorder before reproducing the issue. Keep the screen recording running through the complete sequence.
+3. In LADB, run `logcat -c` immediately before the reproduction sequence.
+4. Reproduce one path at a time so the video and log remain easy to correlate:
+   - Home artwork first appearance in light mode.
+   - Home artwork first appearance in dark mode.
+   - Exam template first entry.
+   - Return from Paper Formatting.
+   - Return from Question Editing.
+   - Exit to the exam list and reopen the same exam.
+   - Zoom entry/centering/exit, if the reported delay can be reproduced in zoom mode.
+5. Stop the screen recording after the last reproduction.
+6. In LADB, extract the trace:
+   ```sh
+   logcat -d -v time | grep -F "IMAGE_LIFECYCLE" > /sdcard/Download/image-paint-trace.txt
+   ```
+7. Attach both `image-paint-trace.txt` and the original screen recording. Do not trim or re-encode the recording; preserve its original frame timing.
+
+### Files changed
+
+- `lib/diagnostics/image_lifecycle_probe.dart`
+- `lib/app/exam_editor_app.dart`
+- `lib/features/editor/exam_editor_page.dart`
+
+No image asset, image provider, display dimensions, fit, alignment, filter quality, template design, or production behavior was intentionally changed. No dependency or lockfile change was made.
+
+**Status:** Diagnostic implementation committed to the isolated branch. Analyze, tests, APK build, and device capture are pending. Root cause remains unproven; no production repair is authorized.
