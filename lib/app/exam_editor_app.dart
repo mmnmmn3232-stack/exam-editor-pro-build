@@ -6,6 +6,13 @@ import 'app_theme.dart';
 import '../features/home/noon_home_page.dart';
 import '../features/exams/exam_home_page.dart';
 
+/// A/B experiment switch. When true, Snapshotting is enabled only for the
+/// initial Home route and the Exams/Tests list routes listed below.
+const bool routeSnapshotForceHomeRoutesEnabled = bool.fromEnvironment(
+  'ROUTE_SNAPSHOT_FORCE_HOME_ROUTES',
+  defaultValue: false,
+);
+
 RouteSnapshottingObserver? _routeSnapshottingObserver;
 
 List<NavigatorObserver> get _appNavigatorObservers {
@@ -37,7 +44,7 @@ class ExamEditorApp extends StatelessWidget {
         onGenerateInitialRoutes: (initialRoute) => [
           MaterialPageRoute<void>(
             settings: RouteSettings(name: initialRoute),
-            allowSnapshotting: false,
+            allowSnapshotting: routeSnapshotForceHomeRoutesEnabled,
             builder: (_) => const HomeNavigationShell(),
           ),
         ],
@@ -82,7 +89,7 @@ class _HomeNavigationShellState extends State<HomeNavigationShell> {
                     Navigator.of(homeContext).push(
                       MaterialPageRoute(
                         settings: const RouteSettings(name: '/exams'),
-                        allowSnapshotting: false,
+                        allowSnapshotting: routeSnapshotForceHomeRoutesEnabled,
                         builder: (_) => const ExamHomePage(
                           documentTypeFilter: 'exam',
                         ),
@@ -93,7 +100,7 @@ class _HomeNavigationShellState extends State<HomeNavigationShell> {
                     Navigator.of(homeContext).push(
                       MaterialPageRoute(
                         settings: const RouteSettings(name: '/tests'),
-                        allowSnapshotting: false,
+                        allowSnapshotting: routeSnapshotForceHomeRoutesEnabled,
                         builder: (_) => const ExamHomePage(
                           documentTypeFilter: 'test',
                         ),
