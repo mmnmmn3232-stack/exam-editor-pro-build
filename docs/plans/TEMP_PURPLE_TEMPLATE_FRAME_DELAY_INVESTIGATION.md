@@ -733,3 +733,27 @@ Do not modify production behavior yet. Use the existing diagnostic branch as a s
 Compare first-frame timing and synchronous-load status across asset and file providers under cold entry, warm navigation, app resume, and repeated switching. Keep a single monotonic clock with route/lifecycle markers. Do not introduce precaching, cache clearing, forced rebuilds, artificial delays, or a second image-stream listener until the baseline trace is captured.
 
 Round 3 remains open; this commit/build identification completes the source provenance gap for the programmatic-template experiment, but does not replace the outstanding device trace or establish root cause.
+
+
+### 10.1 User correction — custom logo and watermark do not reproduce the delay (14 December 2026)
+
+The user has now explicitly clarified the device-test result:
+
+- The **custom logo** does not exhibit the delayed-appearance problem.
+- The **watermark** does not exhibit the delayed-appearance problem.
+- The user reports no issue with either of these elements.
+
+This latest direct test result **supersedes the earlier Section 9 and Section 10 statements** that the logo and watermark exhibited the same delay. Those earlier statements must not be used as current evidence.
+
+### Revised evidence interpretation
+
+- The evidence no longer supports treating every image widget, every provider type, or all image instances as affected.
+- The delayed behavior remains associated with the previously reported home-page artwork and the original static exam-template artwork, subject to the exact build/path conditions already recorded.
+- The custom logo and watermark are negative controls: they show that at least some image-rendering paths/elements work normally in the tested conditions.
+- This distinction may indicate that the issue depends on particular assets, widget ancestry/layout, image dimensions/decoding cost, loading path, or navigation/lifecycle conditions. None of these explanations is established yet.
+- Do not infer that `Image.file` or watermark rendering is globally healthy under every condition; record only the user's tested cases.
+- The default `Image.asset('assets/images/school_logo_noon.png')` has not been separately confirmed by this correction unless the user explicitly says it was included in the test.
+
+### Updated next step
+
+Before expanding instrumentation, identify precisely which image elements still reproduce the delay and which do not, using the same build and comparable navigation/device conditions. Keep custom logo and watermark out of the primary suspect set for now. If further instrumentation is warranted, prioritize the affected home artwork/template paths and compare their asset/provider/widget context against the confirmed-normal logo and watermark cases. No production fix is authorized or accepted.
