@@ -67,6 +67,24 @@ class ImageLifecycleDiagnostics {
 
   static void event(String label, String event) => _log(label, event);
 
+  static String _routeDescription(Route<dynamic>? route) {
+    if (route == null) return 'none';
+    final name = route.settings.name ?? 'unnamed';
+    return '${route.runtimeType}(name=$name)';
+  }
+
+  /// Observes Navigator transitions without changing route construction or behavior.
+  static NavigatorObserver routeObserver() => _ImageLifecycleRouteObserver();
+
+  static void routeEvent(String action, Route<dynamic>? route,
+      [Route<dynamic>? previousRoute]) {
+    _log(
+      'navigator-route',
+      '$action current=${_routeDescription(route)} '
+      'previous=${_routeDescription(previousRoute)}',
+    );
+  }
+
   static void pointerDown(PointerDownEvent event) {
     if (!enabled) return;
     _log(
@@ -443,5 +461,32 @@ class _RenderImagePaintProbe extends RenderProxyBox {
     _frameObserverId = ImageLifecycleDiagnostics.registerFrameObserver(
       _frameStateSnapshot,
     );
+  }
+}
+
+/// Passive Navigator observer enabled only in image-lifecycle diagnostic builds.
+class _ImageLifecycleRouteObserver extends NavigatorObserver {
+  @override
+  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    super.didPush(route, previousRoute);
+    ImageLifecycleDiagnostics.routeEvent('push', route, previousRoute);
+  }
+
+  @override
+  void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    super.didPop(route, previousRoute);
+    ImageLifecycleDiagnostics.routeEvent('pop', route, previousRoute);
+  }
+
+  @override
+  void didReplace({Route<dynamic>? newRoute, Route<dynamic>? oldRoute}) {
+    super.didReplace(newRoute: newRoute, oldRoute: oldRoute);
+    ImageLifecycleDiagnostics.routeEvent('replace', newRoute, oldRoute);
+  }
+
+  @override
+  void didRemove(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    super.didRemove(route, previousRoute);
+    ImageLifecycleDiagnostics.routeEvent('remove', route, previousRoute);
   }
 }
