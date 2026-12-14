@@ -2,6 +2,8 @@ import 'dart:ui' as ui;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../diagnostics/route_snapshotting_diagnostics.dart';
+
 import '../settings/settings_page.dart';
 import 'package:phosphor_icons/phosphor_icons.dart';
 
@@ -18,9 +20,11 @@ final Map<String, Future<Color>> _artworkBottomColorCache = {};
 
 Future<Color> _readArtworkBottomColor(String assetPath) {
   return _artworkBottomColorCache.putIfAbsent(assetPath, () async {
+    RouteSnapshottingDiagnostics.mark('ARTWORK_EDGE_DECODE_START asset=$assetPath');
     final data = await rootBundle.load(assetPath);
     final codec = await ui.instantiateImageCodec(data.buffer.asUint8List());
     final frame = await codec.getNextFrame();
+    RouteSnapshottingDiagnostics.mark('ARTWORK_EDGE_DECODE_COMPLETE asset=$assetPath');
     final image = frame.image;
     final pixelData = await image.toByteData(format: ui.ImageByteFormat.rawRgba);
     if (pixelData == null) {
@@ -236,6 +240,14 @@ class NoonHomePage extends StatelessWidget {
                           fit: BoxFit.fill,
                           alignment: Alignment.topCenter,
                           filterQuality: FilterQuality.high,
+                          frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
+                            RouteSnapshottingDiagnostics.imageFrame(
+                              'home-artwork:$artworkAsset',
+                              frame,
+                              wasSynchronouslyLoaded,
+                            );
+                            return child;
+                          },
                         ),
                         // Blend the final image edge into the page surface so
                         // no hard horizontal boundary remains in either theme.
