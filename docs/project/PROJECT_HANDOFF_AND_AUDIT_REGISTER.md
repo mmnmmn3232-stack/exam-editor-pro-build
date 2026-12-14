@@ -1028,3 +1028,20 @@ Phase 1 remains CLOSED. Phase 2 remains OPEN / ACTIVE and must be executed stric
 - **TOOLBAR-WIDTH-RATIO — توزيع عرض الشريط:** تصغير كبسولة Zoom ومنح المساحة الإضافية للزرين الجانبيين؛ لم يؤكد المستخدم نجاح التوزيع البصري النهائي، رغم إغلاق شرط بقاء التسميات في سطر واحد.
 
 هذا الإغلاق مبني على الاختبار الميداني الذي أبلغ عنه المستخدم، ولا يعني إغلاق بقية عناصر Zoom أو اعتمادها. تظل البنود المفتوحة قيد الإصلاح والتحقق على الهاتف.
+
+
+## Production image-delay repair — handoff status (2026-12-14)
+
+**ACCEPTED — production device verification passed.**
+
+- Working repository: `mmnmmn3232-stack/exam-editor-pro-build`.
+- Repair branch: `fix/static-image-delay-route-snapshotting`.
+- Accepted commit: `1c2373dabeb57543b38cedb52419a39f00af8610`.
+- CI: Flutter CI #1958 succeeded, including analysis, tests, release APK build, and artifact upload: https://github.com/mmnmmn3232-stack/exam-editor-pro-build/actions/runs/49348162569
+- APK artifact: `16789535494`; SHA-256 `4649a86e0920b733f17a52cae88c6f7aa37804101bb71cabc5e2bb72a3c38287`.
+- The user confirmed that testing the production APK on the phone succeeded. The production acceptance gate is closed.
+- Approved reference baseline remains Run #1928 on `feature/purple-template-programmatic`; this repair acceptance does not imply a merge or baseline replacement.
+
+**Image decisions:** restore the two home-screen artwork images (light and dark) only after focused regression checks. Do not restore the former static editor-template image; retain the accepted programmatic template.
+
+**Remaining follow-up:** document/enforce safe route-transition behavior for future image-bearing routes and add regression coverage so future images (including question-field images) do not reintroduce the delay. This future-proofing work remains open and must not be described as already implemented.
