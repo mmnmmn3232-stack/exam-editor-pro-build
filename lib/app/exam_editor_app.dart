@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'app_theme.dart';
+import '../diagnostics/image_lifecycle_probe.dart';
 import '../features/home/noon_home_page.dart';
 import '../features/exams/exam_home_page.dart';
 
@@ -21,6 +22,11 @@ class ExamEditorApp extends StatelessWidget {
         theme: AppTheme.lightTheme,
         darkTheme: AppTheme.darkTheme,
         home: const HomeNavigationShell(),
+        builder: (context, child) => Listener(
+          behavior: HitTestBehavior.translucent,
+          onPointerDown: ImageLifecycleDiagnostics.pointerDown,
+          child: child ?? const SizedBox.shrink(),
+        ),
       ),
     );
   }
