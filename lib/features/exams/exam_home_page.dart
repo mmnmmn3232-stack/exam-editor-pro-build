@@ -459,7 +459,7 @@ class ExamHomePageState extends State<ExamHomePage> {
     );
     await ExamDatabase.instance.save(doc);
     if (!mounted) return;
-    await Navigator.of(context).push(MaterialPageRoute(builder: (_) => ExamEditorPage(document: doc)));
+    await Navigator.of(context).push(MaterialPageRoute(allowSnapshotting: false, builder: (_) => ExamEditorPage(document: doc)));
     await _reload();
   }
 
@@ -471,6 +471,7 @@ class ExamHomePageState extends State<ExamHomePage> {
       createdAt: DateTime.now(),
     );
     await Navigator.of(context).push(MaterialPageRoute(
+      allowSnapshotting: false,
       builder: (_) => ExamEditorPage(document: doc, startWithPdfImport: true),
     ));
     await _reload();
@@ -500,6 +501,7 @@ class ExamHomePageState extends State<ExamHomePage> {
 
   Future<void> _open(ExamDocument doc) async {
     await Navigator.of(context).push(MaterialPageRoute(
+      allowSnapshotting: false,
       builder: (_) => ExamEditorPage(document: doc),
     ));
     await _reload();
